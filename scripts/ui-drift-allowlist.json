@@ -1376,16 +1376,6 @@
     "raw-color": 2,
     "scale": 7
   },
-  "src/ui/features/snippets/ExecutionResultsDialog.tsx": {
-    "lucide": 1,
-    "scale": 11,
-    "line": 8,
-    "raw-color": 3,
-    "motion": 1,
-    "raw-length": 3,
-    "arbitrary": 3,
-    "uppercase": 1
-  },
   "src/ui/features/snippets/HostSnippetsSection.tsx": {
     "lucide": 1,
     "scale": 17,
@@ -1400,90 +1390,13 @@
     "scale": 4,
     "motion": 1
   },
-  "src/ui/features/snippets/SnippetEditor.tsx": {
-    "lucide": 1,
-    "raw-length": 8,
-    "arbitrary": 9,
-    "scale": 19,
-    "uppercase": 1,
-    "line": 9,
-    "motion": 2,
-    "raw-color": 5
-  },
-  "src/ui/features/snippets/SnippetFolderDialog.tsx": {
-    "scale": 17,
-    "raw-length": 4,
-    "arbitrary": 4,
-    "uppercase": 3,
-    "motion": 2,
-    "line": 4,
-    "raw-color": 1
-  },
-  "src/ui/features/snippets/SnippetSecretsSection.tsx": {
-    "lucide": 1,
-    "scale": 13,
-    "line": 3
-  },
-  "src/ui/features/snippets/SnippetShareView.tsx": {
-    "lucide": 1,
-    "scale": 37,
-    "line": 19,
-    "raw-color": 14,
-    "motion": 2,
-    "raw-length": 7,
-    "arbitrary": 7,
-    "uppercase": 3
-  },
-  "src/ui/features/snippets/SnippetTree.tsx": {
-    "lucide": 1,
-    "scale": 23,
-    "line": 4,
-    "raw-color": 7,
-    "motion": 1,
-    "raw-length": 6,
-    "arbitrary": 7
-  },
-  "src/ui/features/snippets/SnippetVariablesDialog.tsx": {
-    "scale": 9,
-    "raw-length": 2,
-    "arbitrary": 2,
-    "uppercase": 2,
-    "line": 5,
-    "raw-color": 3
-  },
   "src/ui/features/snippets/SnippetsCard.tsx": {
     "lucide": 1,
     "scale": 2
   },
-  "src/ui/features/snippets/SnippetsCompanion.tsx": {
-    "lucide": 1,
-    "scale": 4,
-    "raw-length": 1,
-    "arbitrary": 1
-  },
-  "src/ui/features/snippets/SnippetsPanel.tsx": {
-    "lucide": 1,
-    "scale": 11,
-    "raw-length": 1,
-    "line": 3,
-    "arbitrary": 1
-  },
   "src/ui/features/snippets/SnippetsWidget.tsx": {
     "lucide": 1,
     "scale": 3
-  },
-  "src/ui/features/snippets/TargetTerminals.tsx": {
-    "lucide": 1,
-    "scale": 8,
-    "raw-length": 3,
-    "arbitrary": 3,
-    "uppercase": 1,
-    "raw-color": 3,
-    "line": 3,
-    "motion": 1
-  },
-  "src/ui/features/snippets/folder-icons.tsx": {
-    "lucide": 1
   },
   "src/ui/features/snippets/index.tsx": {
     "lucide": 1

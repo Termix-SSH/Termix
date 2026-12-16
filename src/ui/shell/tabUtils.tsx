@@ -157,11 +157,13 @@ const PanelAsTab = memo(function PanelAsTab({
   isVisible,
   targetTab,
   shell,
+  tabData,
 }: {
   panel: PanelDef;
   isVisible: boolean;
   targetTab?: Tab;
   shell: TabShellCallbacks;
+  tabData?: Record<string, unknown>;
 }) {
   const Panel = panel.component;
   return withTabSuspense(
@@ -172,6 +174,7 @@ const PanelAsTab = memo(function PanelAsTab({
         shell={shell}
         setEditing={noop}
         placement="tab"
+        tabData={tabData}
       />
     </PanelTabFrame>,
   );
@@ -220,6 +223,7 @@ export function renderTabContent(tab: Tab, context: TabRenderContext) {
               isVisible={isVisible}
               targetTab={context.panelTargetTab}
               shell={shell}
+              tabData={tab.data}
             />
           );
         }

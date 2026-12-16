@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { Terminal } from "lucide-react";
 import { invokeAction, useShell, useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
+import { ListRow } from "@/components/list-row";
 import type { RunTarget } from "./use-snippet-runner";
 
-interface OpenTerminal {
+export interface OpenTerminal {
   id: string;
   kind?: "local";
   label?: string;
@@ -16,10 +18,11 @@ interface OpenTerminal {
 const POLL_MS = 1500;
 
 /** The open terminal sessions, refreshed while the panel is on screen. */
-export function useOpenTerminals(): OpenTerminal[] {
+export function useOpenTerminals(enabled = true): OpenTerminal[] {
   const tabs = useShell()?.tabs.list;
   const [terminals, setTerminals] = useState<OpenTerminal[]>([]);
   useEffect(() => {
+    if (!enabled) return;
     let cancelled = false;
     const load = () => {
       void invokeAction("terminal.listSessions")
@@ -46,7 +49,7 @@ export function useOpenTerminals(): OpenTerminal[] {
       cancelled = true;
       clearInterval(timer);
     };
-  }, []);
+  }, [enabled]);
   if (!tabs) return terminals;
   const open = new Set(tabs.map((tab) => tab.id));
   return terminals.filter((terminal) => open.has(terminal.id));
@@ -83,7 +86,7 @@ export function TargetTerminals({
   onChange: (next: Set<string>) => void;
 }) {
   const { t } = useTranslation();
-  if (terminals.length < 2) return null;
+  if (terminals.length === 0) return null;
 
   const toggle = (id: string) => {
     const next = new Set(selected);
@@ -93,60 +96,39 @@ export function TargetTerminals({
   };
 
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center justify-between px-0.5">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-          {t("targetTerminals")}{" "}
-          <span className="font-normal normal-case tracking-normal text-muted-foreground/60">
-            ({t("targetTerminalsHint")})
-          </span>
+    <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex items-center gap-2">
+        <span className="min-w-0 flex-1 truncate text-small text-fg-dim">
+          {t("targetTerminalsHint")}
         </span>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onChange(new Set(terminals.map((item) => item.id)))}
-            className="text-[10px] text-accent-brand hover:text-accent-brand/70"
-          >
-            {t("selectAll")}
-          </button>
-          <button
-            type="button"
-            onClick={() => onChange(new Set())}
-            className="text-[10px] text-accent-brand hover:text-accent-brand/70"
-          >
-            {t("selectNone")}
-          </button>
-        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => onChange(new Set(terminals.map((item) => item.id)))}
+        >
+          {t("selectAll")}
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => onChange(new Set())}>
+          {t("selectNone")}
+        </Button>
       </div>
-      <div className="flex flex-col gap-0.5 max-h-32 overflow-y-auto thin-scrollbar">
+      <div
+        role="listbox"
+        aria-multiselectable
+        aria-label={t("targetTerminals")}
+        className="flex max-h-list flex-col overflow-y-auto"
+      >
         {terminals.map((terminal) => {
-          const isSelected = selected.has(terminal.id);
+          const checked = selected.has(terminal.id);
           return (
-            <button
-              type="button"
+            <ListRow
               key={terminal.id}
-              aria-pressed={isSelected}
-              onClick={() => toggle(terminal.id)}
-              className={`flex items-center gap-2 px-2 py-1 border text-left transition-colors ${
-                isSelected
-                  ? "border-accent-brand/40 bg-accent-brand/10 text-accent-brand"
-                  : "border-border text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <span
-                className={`size-3 border-2 flex items-center justify-center shrink-0 ${
-                  isSelected
-                    ? "border-accent-brand bg-accent-brand"
-                    : "border-border/60"
-                }`}
-              >
-                {isSelected && <span className="size-1.5 bg-background" />}
-              </span>
-              <Terminal className="size-3 shrink-0 opacity-60" />
-              <span className="text-xs truncate flex-1">
-                {terminal.label || terminal.hostName || terminal.id}
-              </span>
-            </button>
+              selected={checked}
+              onSelect={() => toggle(terminal.id)}
+              icon={<Checkbox checked={checked} tabIndex={-1} aria-hidden />}
+              title={terminal.label || terminal.hostName || terminal.id}
+              detail={terminal.kind === "local" ? undefined : terminal.ip}
+            />
           );
         })}
       </div>

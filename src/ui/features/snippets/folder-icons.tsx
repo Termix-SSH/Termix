@@ -1,30 +1,30 @@
 import type { CSSProperties } from "react";
 import {
-  Box,
-  Cloud,
-  Copy,
-  Cpu,
-  Database,
-  Folder,
-  Globe,
-  Network,
-  Server,
-  Settings,
-  type LucideIcon,
-} from "lucide-react";
+  CloudIcon,
+  CopyIcon,
+  CpuIcon,
+  DatabaseIcon,
+  FileDirectoryIcon,
+  GearIcon,
+  GlobeIcon,
+  LinkIcon,
+  PackageIcon,
+  ServerIcon,
+  type Icon,
+} from "@/components/icons";
 import type { FolderIconId } from "./types";
 
-const ICONS: Record<FolderIconId, LucideIcon> = {
-  folder: Folder,
-  server: Server,
-  cloud: Cloud,
-  database: Database,
-  box: Box,
-  network: Network,
-  copy: Copy,
-  settings: Settings,
-  cpu: Cpu,
-  globe: Globe,
+const ICONS: Record<FolderIconId, Icon> = {
+  folder: FileDirectoryIcon,
+  server: ServerIcon,
+  cloud: CloudIcon,
+  database: DatabaseIcon,
+  box: PackageIcon,
+  network: LinkIcon,
+  copy: CopyIcon,
+  settings: GearIcon,
+  cpu: CpuIcon,
+  globe: GlobeIcon,
 };
 
 export function FolderIcon({
@@ -36,6 +36,10 @@ export function FolderIcon({
   className?: string;
   style?: CSSProperties;
 }) {
-  const Icon = ICONS[(icon ?? "folder") as FolderIconId] ?? Folder;
-  return <Icon className={className} style={style} />;
+  const Glyph = ICONS[(icon ?? "folder") as FolderIconId] ?? FileDirectoryIcon;
+  return (
+    <span className="inline-flex" style={style}>
+      <Glyph className={className} />
+    </span>
+  );
 }

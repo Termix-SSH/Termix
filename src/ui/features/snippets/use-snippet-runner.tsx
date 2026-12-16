@@ -10,10 +10,6 @@ import {
 import { SnippetVariablesDialog } from "./SnippetVariablesDialog";
 import { createSnippetsApi } from "./snippets-api";
 import { MissingSecretsError, secretValuesFor } from "./secret-values";
-import {
-  ExecutionResultsDialog,
-  type HostExecutionResult,
-} from "./ExecutionResultsDialog";
 import { errorMessage, type Snippet } from "./types";
 
 export interface TargetHost {
@@ -35,18 +31,14 @@ export interface RunTarget {
  * present, and gates on the confirm-before-running setting. Sends through
  * the ssh-terminal plugin's terminal.sendToActive/sendToSession actions
  * rather than touching a terminal ref directly, since core's tab state is
- * not part of the plugin surface. runOnHosts instead runs a command over a
- * fresh SSH connection to each of the snippet's target hosts.
+ * not part of the plugin surface. runOnHosts instead starts a server job
+ * that runs the command over SSH on each host.
  */
 export function useSnippetRunner(confirmExecution = false) {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const api = usePluginApi();
   const client = useMemo(() => createSnippetsApi(api), [api]);
-  const [execution, setExecution] = useState<{
-    snippetName: string;
-    results: HostExecutionResult[];
-  } | null>(null);
   const [runningSnippet, setRunningSnippet] = useState<{
     snippet: Snippet;
     host: SnippetHostContext | null;
@@ -208,63 +200,26 @@ export function useSnippetRunner(confirmExecution = false) {
     [handleConfirmRun, loadSecrets, t],
   );
 
+  // Runs over SSH on each host as one job on the server. Results show on
+  // the Snippets page under Runs.
   const runOnHosts = useCallback(
-    (snippet: Snippet, hosts: TargetHost[]) => {
+    (
+      snippet: Snippet,
+      hosts: TargetHost[],
+      onStarted?: (runId: string) => void,
+    ) => {
       if (hosts.length === 0) return;
       const execute = (inputValues: Record<string, string>) => {
-        const label = (host: TargetHost) =>
-          host.name || host.ip || String(host.id);
-        setExecution({
-          snippetName: snippet.name,
-          results: hosts.map((host) => ({
-            hostId: host.id,
-            hostLabel: label(host),
-            success: null,
-            output: "",
-          })),
-        });
-        const update = (result: HostExecutionResult) =>
-          setExecution((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  results: prev.results.map((r) =>
-                    r.hostId === result.hostId ? result : r,
-                  ),
-                }
-              : prev,
-          );
         const inputs =
           Object.keys(inputValues).length > 0 ? inputValues : undefined;
-        void Promise.all(
-          hosts.map(async (host) => {
-            try {
-              const result = await client.execute(snippet.id, host.id, inputs);
-              update({ hostId: host.id, hostLabel: label(host), ...result });
-              return result.success;
-            } catch (err) {
-              update({
-                hostId: host.id,
-                hostLabel: label(host),
-                success: false,
-                output: "",
-                error: errorMessage(err, t("executionFailed")),
-              });
-              return false;
-            }
-          }),
-        ).then((outcomes) => {
-          if (outcomes.every(Boolean)) {
-            toast.success(
-              t("directRunSuccess", {
-                name: snippet.name,
-                count: hosts.length,
-              }),
-            );
-          } else {
-            toast.error(t("directRunPartialFail", { name: snippet.name }));
-          }
-        });
+        void client
+          .startRun(
+            snippet.id,
+            hosts.map((host) => host.id),
+            inputs,
+          )
+          .then((started) => onStarted?.(started.runId))
+          .catch((err) => toast.error(errorMessage(err, t("executionFailed"))));
       };
 
       const runWithInputs = (inputValues: Record<string, string>) =>
@@ -301,18 +256,7 @@ export function useSnippetRunner(confirmExecution = false) {
     />
   ) : null;
 
-  const dialog = (
-    <>
-      {variablesDialog}
-      {execution && (
-        <ExecutionResultsDialog
-          snippetName={execution.snippetName}
-          results={execution.results}
-          onClose={() => setExecution(null)}
-        />
-      )}
-    </>
-  );
+  const dialog = variablesDialog;
 
   return { runSnippet, runOnActive, runOnHosts, handleConfirmRun, dialog };
 }

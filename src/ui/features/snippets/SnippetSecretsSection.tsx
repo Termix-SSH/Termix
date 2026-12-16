@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
-import { SectionCard } from "@/components/section-card";
+import {
+  ErrorLine,
+  FormActions,
+  FormRow,
+  SectionHeading,
+} from "@/components/form-row";
+import { KeyIcon, PencilIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { ListRow } from "@/components/list-row";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { isSecretName } from "../../../types/snippets/variables.js";
 import { createSnippetsApi, type SnippetSecret } from "./snippets-api";
@@ -88,115 +94,119 @@ export function SnippetSecretsSection() {
     }
   };
 
+  const editRow = (secret: SnippetSecret) =>
+    setDraft({
+      id: secret.id,
+      name: secret.name,
+      value: "",
+      description: secret.description ?? "",
+    });
+
   return (
-    <SectionCard
-      title={t("secrets.title")}
-      icon={<KeyRound className="size-3.5" />}
-    >
-      <p className="px-1 pb-2 text-xs text-muted-foreground">
-        {t("secrets.description", { example: "{{NAME}}" })}
-      </p>
-      {secrets.length === 0 && !draft && (
-        <p className="px-1 pb-2 text-xs text-muted-foreground">
-          {t("secrets.empty")}
-        </p>
-      )}
-      {secrets.map((secret) => (
-        <div
-          key={secret.id}
-          className="flex items-center gap-2 border-b border-border px-1 py-1.5 last:border-b-0"
-        >
-          <div className="min-w-0 flex-1">
-            <div className="truncate font-mono text-sm">{`{{${secret.name}}}`}</div>
-            {secret.description && (
-              <div className="truncate text-xs text-muted-foreground">
-                {secret.description}
-              </div>
-            )}
-          </div>
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label={t("secrets.edit")}
-            title={t("secrets.edit")}
-            onClick={() =>
-              setDraft({
-                id: secret.id,
-                name: secret.name,
-                value: "",
-                description: secret.description ?? "",
-              })
-            }
-          >
-            <Pencil className="size-3.5" />
-          </Button>
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label={t("secrets.delete")}
-            title={t("secrets.delete")}
-            onClick={() => void remove(secret)}
-          >
-            <Trash2 className="size-3.5" />
-          </Button>
-        </div>
-      ))}
-      {draft ? (
-        <div className="flex flex-col gap-2 px-1 pt-2">
-          <Input
-            autoFocus
-            placeholder={t("secrets.namePlaceholder")}
-            value={draft.name}
-            onChange={(e) =>
-              setDraft({ ...draft, name: e.target.value.toUpperCase() })
-            }
-          />
-          {draft.name && !nameValid && (
-            <p className="text-xs text-destructive">
-              {t("secrets.nameInvalid")}
-            </p>
-          )}
-          <PasswordInput
-            className="h-8 pr-8 text-xs"
-            placeholder={
-              draft.id === null
-                ? t("secrets.valuePlaceholder")
-                : t("secrets.valueKeepPlaceholder")
-            }
-            value={draft.value}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setDraft({ ...draft, value: e.target.value })
-            }
-            autoComplete="new-password"
-          />
-          <Input
-            placeholder={t("secrets.descriptionPlaceholder")}
-            value={draft.description}
-            onChange={(e) =>
-              setDraft({ ...draft, description: e.target.value })
-            }
-          />
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" size="sm" onClick={() => setDraft(null)}>
-              {t("secrets.cancel")}
+    <div className="flex flex-col gap-3">
+      <SectionHeading
+        title={t("secrets.title")}
+        description={t("secrets.description", { example: "{{NAME}}" })}
+        actions={
+          !draft && (
+            <Button onClick={() => setDraft(EMPTY)}>
+              <PlusIcon />
+              {t("secrets.add")}
             </Button>
+          )
+        }
+      />
+      {secrets.length === 0 && !draft && (
+        <p className="text-normal text-fg-dim">{t("secrets.empty")}</p>
+      )}
+      {secrets.length > 0 && (
+        <div role="listbox" aria-label={t("secrets.title")}>
+          {secrets.map((secret) => (
+            <ListRow
+              key={secret.id}
+              icon={<KeyIcon />}
+              title={<span className="font-mono">{`{{${secret.name}}}`}</span>}
+              detail={secret.description ?? undefined}
+              onOpen={() => editRow(secret)}
+              actions={[
+                {
+                  id: "edit",
+                  label: t("secrets.edit"),
+                  icon: <PencilIcon />,
+                  onSelect: () => editRow(secret),
+                },
+                {
+                  id: "delete",
+                  label: t("secrets.delete"),
+                  icon: <TrashIcon />,
+                  danger: true,
+                  separator: true,
+                  onSelect: () => void remove(secret),
+                },
+              ]}
+            />
+          ))}
+        </div>
+      )}
+      {draft && (
+        <div className="flex flex-col gap-3">
+          <FormRow label={t("secrets.name")} htmlFor="snippet-secret-name">
+            <Input
+              id="snippet-secret-name"
+              autoFocus
+              className="font-mono"
+              placeholder={t("secrets.namePlaceholder")}
+              value={draft.name}
+              onChange={(e) =>
+                setDraft({ ...draft, name: e.target.value.toUpperCase() })
+              }
+            />
+            {draft.name && !nameValid && (
+              <ErrorLine>{t("secrets.nameInvalid")}</ErrorLine>
+            )}
+          </FormRow>
+          <FormRow label={t("secrets.value")} htmlFor="snippet-secret-value">
+            <PasswordInput
+              id="snippet-secret-value"
+              placeholder={
+                draft.id === null
+                  ? t("secrets.valuePlaceholder")
+                  : t("secrets.valueKeepPlaceholder")
+              }
+              value={draft.value}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setDraft({ ...draft, value: e.target.value })
+              }
+              autoComplete="new-password"
+            />
+          </FormRow>
+          <FormRow
+            label={t("secrets.descriptionLabel")}
+            htmlFor="snippet-secret-description"
+          >
+            <Input
+              id="snippet-secret-description"
+              placeholder={t("secrets.descriptionPlaceholder")}
+              value={draft.description}
+              onChange={(e) =>
+                setDraft({ ...draft, description: e.target.value })
+              }
+            />
+          </FormRow>
+          <FormActions>
             <Button
-              size="sm"
+              variant="primary"
               disabled={!canSave || saving}
               onClick={() => void save()}
             >
               {t("secrets.save")}
             </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="px-1 pt-2">
-          <Button variant="outline" size="sm" onClick={() => setDraft(EMPTY)}>
-            <Plus className="size-3.5" />
-            {t("secrets.add")}
-          </Button>
+            <Button variant="ghost" onClick={() => setDraft(null)}>
+              {t("secrets.cancel")}
+            </Button>
+          </FormActions>
         </div>
       )}
-    </SectionCard>
+    </div>
   );
 }

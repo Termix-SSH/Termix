@@ -45,23 +45,24 @@ export function FormRow({
   className?: string;
   children: React.ReactNode;
 }) {
+  // Rows stack when the form is narrow, like in a side list, not only on
+  // small screens.
   return (
-    <div
-      data-slot="form-row"
-      className={cn("flex flex-col gap-1 sm:flex-row sm:gap-3", className)}
-    >
-      <label
-        htmlFor={htmlFor}
-        className="text-normal text-fg sm:flex sm:min-h-control sm:w-form-label sm:shrink-0 sm:items-center sm:justify-end sm:text-right"
-      >
-        {label}
-      </label>
-      <div className="flex min-w-0 flex-1 flex-col gap-1 sm:max-w-form-width">
-        {children}
-        {hint && !error && (
-          <span className="text-small text-fg-dim">{hint}</span>
-        )}
-        {error && <ErrorLine>{error}</ErrorLine>}
+    <div data-slot="form-row" className={cn("@container", className)}>
+      <div className="flex flex-col gap-1 @md:flex-row @md:gap-3">
+        <label
+          htmlFor={htmlFor}
+          className="text-normal text-fg @md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:justify-end @md:text-right"
+        >
+          {label}
+        </label>
+        <div className="flex min-w-0 flex-1 flex-col gap-1 @md:max-w-form-width">
+          {children}
+          {hint && !error && (
+            <span className="text-small text-fg-dim">{hint}</span>
+          )}
+          {error && <ErrorLine>{error}</ErrorLine>}
+        </div>
       </div>
     </div>
   );
@@ -76,16 +77,15 @@ export function FormActions({
   children: React.ReactNode;
 }) {
   return (
-    <div
-      data-slot="form-actions"
-      className={cn("flex flex-col sm:flex-row sm:gap-3", className)}
-    >
-      <span
-        aria-hidden
-        className="hidden sm:block sm:w-form-label sm:shrink-0"
-      />
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:max-w-form-width">
-        {children}
+    <div data-slot="form-actions" className={cn("@container", className)}>
+      <div className="flex flex-col @md:flex-row @md:gap-3">
+        <span
+          aria-hidden
+          className="hidden @md:block @md:w-form-label @md:shrink-0"
+        />
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 @md:max-w-form-width">
+          {children}
+        </div>
       </div>
     </div>
   );

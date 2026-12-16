@@ -34,6 +34,30 @@ interface SnippetExecutionResult {
   error?: string;
 }
 
+export type HostRunState = "waiting" | "running" | "ok" | "failed" | "skipped";
+
+export interface HostRun {
+  hostId: number;
+  hostName: string;
+  state: HostRunState;
+  exitCode: number | null;
+  output: string;
+  error: string | null;
+  durationMs: number | null;
+}
+
+/** A snippet run on many hosts, kept by the server for a while. */
+export interface SnippetRun {
+  id: string;
+  jobId: string;
+  snippetId: number;
+  snippetName: string;
+  startedAt: string;
+  endedAt: string | null;
+  state: "running" | "done" | "stopped";
+  hosts: HostRun[];
+}
+
 export interface SnippetSecret {
   id: number;
   name: string;
@@ -86,6 +110,21 @@ export function createSnippetsApi(api: PluginApiClient) {
           inputValues,
         }),
       ),
+    startRun: (
+      snippetId: number,
+      hostIds: number[],
+      inputValues?: Record<string, string>,
+    ) =>
+      data(
+        api.post<{ runId: string; jobId: string }>("/runs", {
+          snippetId,
+          hostIds,
+          inputValues,
+        }),
+      ),
+    listRuns: () => data(api.get<{ runs: SnippetRun[] }>("/runs")),
+    getRun: (id: string) =>
+      data(api.get<SnippetRun>(`/runs/${encodeURIComponent(id)}`)),
     reorder: (updates: SnippetReorderUpdate[]) =>
       data(api.put<{ success: boolean }>("/reorder", { snippets: updates })),
     export: () =>

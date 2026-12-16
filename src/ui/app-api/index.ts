@@ -473,6 +473,8 @@ export interface PanelProps {
   activeTabType?: string;
   /** Where the panel is rendered. */
   placement: "left" | "right" | "tab";
+  /** Data the tab was opened with, like a job link's. Only for placement tab. */
+  tabData?: Record<string, unknown>;
 }
 
 export interface PanelOptions {

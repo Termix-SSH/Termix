@@ -6,6 +6,7 @@ import {
   PanePrompt,
   useSurfaceKind,
 } from "@/components/surface/surface-scope";
+import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import {
   extractSnippetInputs,
@@ -53,13 +54,15 @@ export function SnippetVariablesDialog({
   const preview = resolveSnippetContent(snippet.content, host, values);
 
   const fields = (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {inputs.map((input) => (
-        <div key={input.key} className="flex flex-col gap-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            {input.label}
-          </label>
+        <FormRow
+          key={input.key}
+          label={input.label}
+          htmlFor={`snippet-input-${input.key}`}
+        >
           <Input
+            id={`snippet-input-${input.key}`}
             autoFocus={inputs[0]?.key === input.key}
             value={values[input.key] ?? ""}
             onChange={(e) =>
@@ -72,30 +75,22 @@ export function SnippetVariablesDialog({
               if (e.key === "Enter") onConfirm(preview, values);
             }}
           />
-        </div>
+        </FormRow>
       ))}
-      <div className="flex flex-col gap-1.5">
-        <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-          {t("variablesPreviewLabel")}
-        </label>
-        <span className="min-w-0 whitespace-pre-wrap break-all border border-border bg-muted/20 px-2.5 py-2 font-mono text-xs text-muted-foreground">
+      <FormRow label={t("variablesPreviewLabel")}>
+        <code className="min-w-0 whitespace-pre-wrap break-all font-mono text-small text-fg-dim">
           {preview}
-        </span>
-      </div>
+        </code>
+      </FormRow>
     </div>
   );
 
   const actions = (
     <>
-      <Button variant="ghost" size="sm" onClick={onCancel}>
+      <Button variant="ghost" onClick={onCancel}>
         {t("cancel")}
       </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        className="border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand"
-        onClick={() => onConfirm(preview, values)}
-      >
+      <Button variant="primary" onClick={() => onConfirm(preview, values)}>
         {t("variablesConfirmButton")}
       </Button>
     </>
@@ -113,10 +108,12 @@ export function SnippetVariablesDialog({
         title={title}
         footer={<div className="ml-auto flex gap-2">{actions}</div>}
       >
-        <p className="text-xs text-muted-foreground">
-          {t("variablesDialogDescription")}
-        </p>
-        {fields}
+        <div className="flex flex-col gap-3 p-4">
+          <p className="text-small text-fg-dim">
+            {t("variablesDialogDescription")}
+          </p>
+          {fields}
+        </div>
       </InlineView>
     );
   }

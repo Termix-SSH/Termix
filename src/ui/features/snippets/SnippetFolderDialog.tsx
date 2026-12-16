@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "@/app-api";
-import { FOLDER_COLORS } from "@/lib/theme";
-import { FormFooter } from "@/components/list-kit";
+import { IconButton } from "@/components/button";
+import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
+import { FormFooter } from "@/components/list-kit";
 import { InlineView } from "@/components/surface/surface-scope";
+import { FOLDER_COLORS } from "@/lib/theme";
 import { FolderIcon } from "./folder-icons";
 import { FOLDER_ICONS, type FolderIconId, type SnippetFolder } from "./types";
 
@@ -13,13 +15,14 @@ export interface FolderFormValues {
   icon: FolderIconId;
 }
 
+/** Add or edit a folder: its name, color and icon. */
 export function SnippetFolderDialog({
   folder,
   onClose,
   onSave,
 }: {
   /** The folder being edited, or null to create one. */
-  folder: SnippetFolder | null;
+  folder: Pick<SnippetFolder, "name" | "color" | "icon"> | null;
   onClose: () => void;
   onSave: (values: FolderFormValues) => Promise<void>;
 }) {
@@ -30,7 +33,6 @@ export function SnippetFolderDialog({
     (folder?.icon as FolderIconId) ?? "folder",
   );
   const [saving, setSaving] = useState(false);
-
   const isEdit = folder !== null;
 
   async function handleSave() {
@@ -45,7 +47,7 @@ export function SnippetFolderDialog({
 
   return (
     <InlineView
-      open={true}
+      open
       onOpenChange={(open) => !open && onClose()}
       title={t(isEdit ? "editFolderTitle" : "createFolderTitle")}
       footer={
@@ -58,15 +60,13 @@ export function SnippetFolderDialog({
         />
       }
     >
-      <p className="text-xs text-muted-foreground">
-        {t(isEdit ? "editFolderDescription" : "createFolderDescription")}
-      </p>
-      <div className="flex flex-col gap-4 mt-1">
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            {t("folderNameLabel")}
-          </label>
+      <div className="flex flex-col gap-3 p-4">
+        <p className="text-small text-fg-dim">
+          {t(isEdit ? "editFolderDescription" : "createFolderDescription")}
+        </p>
+        <FormRow label={t("folderNameLabel")} htmlFor="snippet-folder-name">
           <Input
+            id="snippet-folder-name"
             autoFocus
             value={name}
             placeholder={t("folderNamePlaceholder")}
@@ -75,52 +75,35 @@ export function SnippetFolderDialog({
               if (e.key === "Enter") void handleSave();
             }}
           />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            {t("folderColorLabel")}
-          </label>
-          <div className="grid grid-cols-8 gap-1.5">
+        </FormRow>
+        <FormRow label={t("folderColorLabel")}>
+          <div role="group" className="flex flex-wrap gap-1">
             {FOLDER_COLORS.map((c) => (
-              <button
+              <IconButton
                 key={c}
-                type="button"
-                title={c}
+                label={c}
+                aria-pressed={color === c}
                 onClick={() => setColor(c)}
-                className={`h-7 transition-all ${color === c ? "ring-2 ring-offset-2 ring-offset-background ring-foreground/50" : "opacity-75 hover:opacity-100"}`}
-                style={{ backgroundColor: c }}
-              />
-            ))}
-          </div>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            {t("folderIconLabel")}
-          </label>
-          <div className="grid grid-cols-5 gap-1.5">
-            {FOLDER_ICONS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                title={id}
-                onClick={() => setIcon(id)}
-                className={`flex items-center justify-center h-9 border transition-colors ${
-                  icon === id
-                    ? "border-accent-brand/40 bg-accent-brand/10 text-accent-brand"
-                    : "border-border text-muted-foreground hover:text-foreground hover:border-muted-foreground"
-                }`}
               >
-                <FolderIcon icon={id} className="size-4" />
-              </button>
+                <FolderIcon icon={icon} style={{ color: c }} />
+              </IconButton>
             ))}
           </div>
-        </div>
-        <div className="flex items-center gap-2 px-2.5 py-2 border border-border bg-muted/20">
-          <FolderIcon icon={icon} className="size-4" style={{ color }} />
-          <span className="text-[13px] font-bold tracking-tight truncate">
-            {name.trim() || t("folderNamePlaceholder")}
-          </span>
-        </div>
+        </FormRow>
+        <FormRow label={t("folderIconLabel")}>
+          <div role="group" className="flex flex-wrap gap-1">
+            {FOLDER_ICONS.map((id) => (
+              <IconButton
+                key={id}
+                label={id}
+                aria-pressed={icon === id}
+                onClick={() => setIcon(id)}
+              >
+                <FolderIcon icon={id} style={{ color }} />
+              </IconButton>
+            ))}
+          </div>
+        </FormRow>
       </div>
     </InlineView>
   );

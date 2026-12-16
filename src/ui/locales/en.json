@@ -6094,7 +6094,10 @@
         "deleteFailed": "Could not delete the secret",
         "missing": "This snippet uses secrets you have not saved: {{names}}",
         "loadFailed": "Could not load the secrets this snippet uses",
-        "usesSecrets": "Uses saved secrets"
+        "usesSecrets": "Uses saved secrets",
+        "name": "Name",
+        "value": "Value",
+        "descriptionLabel": "Description"
       },
       "operations": {
         "list": {
@@ -6112,7 +6115,54 @@
         "copy": "Copy",
         "copied": "Copied",
         "maxItems": "Snippets to show"
-      }
+      },
+      "runOnHosts": "Run on hosts",
+      "runOnHostsTitle": "Run {{name}} on hosts",
+      "runOnHostsStart_one": "Run on {{count}} host",
+      "runOnHostsStart_other": "Run on {{count}} hosts",
+      "runOnHostsHint": "Runs over SSH on each host, without a terminal. Results show under Runs.",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "moveOutOfFolder": "Move out of folder",
+      "moveToNamedFolder": "Move to {{name}}",
+      "page": {
+        "library": "Snippets",
+        "pick": "Pick a snippet to see it here",
+        "folderCount_one": "{{count}} snippet",
+        "folderCount_other": "{{count}} snippets"
+      },
+      "runs": {
+        "title": "Runs",
+        "empty": "No runs yet",
+        "emptyHint": "Runs on many hosts show here with each host's result.",
+        "started": "Started",
+        "snippet": "Snippet",
+        "hosts": "Hosts",
+        "result": "Result",
+        "hostColumn": "Host",
+        "exitCode": "Exit",
+        "time": "Time",
+        "output": "Output",
+        "back": "Back to runs",
+        "hostsLabel": "Hosts in this run",
+        "outputOf": "Output on {{host}}",
+        "noOutput": "No output",
+        "failedOn": "Failed on {{failed}} of {{total}}",
+        "state": {
+          "running": "Running",
+          "done": "Done",
+          "stopped": "Stopped"
+        },
+        "hostState": {
+          "waiting": "Waiting",
+          "running": "Running",
+          "ok": "Done",
+          "failed": "Failed",
+          "skipped": "Skipped"
+        }
+      },
+      "runsInTerminals_one": "Runs in {{count}} picked terminal",
+      "runsInTerminals_other": "Runs in {{count}} picked terminals"
     },
     "tunnels": {
       "hosts": {

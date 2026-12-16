@@ -144,6 +144,68 @@ describe("snippets panel beside a terminal", () => {
   });
 });
 
+describe("snippets beside a terminal, more", () => {
+  it("adds a snippet without leaving the terminal", async () => {
+    const api = {
+      get: vi.fn(async () => ({ data: [deploy] })),
+      post: vi.fn(async () => ({ data: { id: 9 } })),
+    };
+    rendered = await renderWithApp(withCompanion, {
+      manifest,
+      locales,
+      api: api as never,
+      permissions: ["snippets.view", "snippets.create"],
+    });
+    rendered.renderSlot("test.companion");
+    await screen.findByText("Deploy");
+    fireEvent.click(screen.getByRole("button", { name: locales.newSnippet }));
+    fireEvent.change(screen.getByPlaceholderText(locales.namePlaceholder), {
+      target: { value: "Disk" },
+    });
+    fireEvent.change(screen.getByPlaceholderText(locales.commandPlaceholder), {
+      target: { value: "df -h" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: locales.createSnippetButton }),
+    );
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith(
+        "/",
+        expect.objectContaining({ name: "Disk", content: "df -h" }),
+      ),
+    );
+  });
+
+  it("sends a snippet to every picked terminal", async () => {
+    send.mockClear();
+    const api = { get: vi.fn(async () => ({ data: [deploy] })) };
+    rendered = await renderWithApp(withCompanion, {
+      manifest,
+      locales,
+      api: api as never,
+      permissions: ["snippets.view"],
+    });
+    rendered.app.registerAction("terminal.listSessions", () => [
+      { id: "tab-1", label: "web", hostName: "web", ip: "10.0.0.7" },
+      { id: "tab-2", label: "db", hostName: "db", ip: "10.0.0.8" },
+    ]);
+    rendered.renderSlot("test.companion");
+    await screen.findByText("Deploy");
+    fireEvent.click(
+      screen.getByRole("button", { name: locales.targetTerminals }),
+    );
+    fireEvent.click(await screen.findByText(locales.selectAll));
+    fireEvent.click(screen.getByText("Deploy"));
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+    expect(send).toHaveBeenCalledWith("tab-1", "deploy 10.0.0.7", {
+      run: true,
+    });
+    expect(send).toHaveBeenCalledWith("tab-2", "deploy 10.0.0.8", {
+      run: true,
+    });
+  });
+});
+
 describe("snippets dashboard card", () => {
   it("lists snippets", async () => {
     const api = { get: vi.fn(async () => ({ data: [deploy] })) };

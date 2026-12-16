@@ -1,25 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
-import {
-  Check,
-  ListChecks,
-  Share2,
-  Shield,
-  User,
-  Users,
-  X,
-} from "lucide-react";
+import { PeopleIcon, PersonIcon, ShieldCheckIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/dropdown-menu";
+import { ErrorLine, FormRow, SectionHeading } from "@/components/form-row";
+import { ListRow } from "@/components/list-row";
+import { ToolbarSelect } from "@/components/panel-layout";
+import { SearchBox } from "@/components/search-box";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
-import { PanelSearch, Segmented, TOOLBAR_FIT } from "@/components/panel-layout";
+import { Table, type TableColumn } from "@/components/table";
+import { ViewTabs } from "@/components/view-tabs";
 import type {
   ShareableRole,
   ShareableUser,
@@ -28,7 +19,6 @@ import type {
 } from "./snippets-api";
 import { errorMessage, type Snippet, type SnippetAccessEntry } from "./types";
 import { docsUrl } from "./docs";
-import { rowPress } from "./row-press";
 
 export type ShareTarget =
   { kind: "snippet"; snippet: Snippet } | { kind: "folder"; name: string };
@@ -37,6 +27,18 @@ const EXPIRY_HOURS = [0, 1, 24, 168, 720] as const;
 
 const DOCS_URL = docsUrl("", "share");
 
+function accessName(entry: SnippetAccessEntry): string {
+  return String(
+    entry.username ??
+      entry.roleDisplayName ??
+      entry.roleName ??
+      entry.userId ??
+      entry.roleId ??
+      "",
+  );
+}
+
+/** Share a snippet or a folder with users and roles, and see who has it. */
 export function SnippetShareView({
   target,
   client,
@@ -169,267 +171,182 @@ export function SnippetShareView({
     }
   }
 
-  const rowClass = (selected: boolean) =>
-    `flex cursor-pointer items-center gap-2 px-2.5 py-1.5 text-xs text-left border-b border-border/50 last:border-0 transition-colors shrink-0 ${selected ? "bg-accent-brand/10 text-accent-brand" : "hover:bg-muted/40"}`;
+  const columns: TableColumn<SnippetAccessEntry>[] = [
+    {
+      id: "who",
+      header: t("shareWith"),
+      cell: (entry) => (
+        <span className="flex min-w-0 items-center gap-1">
+          {entry.targetType === "user" ? <PersonIcon /> : <ShieldCheckIcon />}
+          <span className="truncate">{accessName(entry)}</span>
+        </span>
+      ),
+      sortValue: accessName,
+      width: 200,
+    },
+    {
+      id: "by",
+      header: t("grantedBy"),
+      cell: (entry) => entry.grantedByUsername ?? "",
+      dim: true,
+      width: 140,
+    },
+    {
+      id: "expires",
+      header: t("shareExpiry"),
+      cell: (entry) => {
+        if (entry.expiresAt && new Date(entry.expiresAt) < new Date()) {
+          return <span className="text-error">{t("expired")}</span>;
+        }
+        return entry.expiresAt
+          ? new Date(entry.expiresAt).toLocaleString()
+          : t("shareExpiryOptions.h0");
+      },
+      dim: true,
+    },
+  ];
 
-  const checkbox = (selected: boolean) => (
-    <Checkbox
-      checked={selected}
-      tabIndex={-1}
-      aria-hidden
-      className="pointer-events-none"
-    />
-  );
+  const people =
+    tab === "user"
+      ? filteredUsers.map((user) => ({
+          key: user.id,
+          name: user.username,
+          checked: selectedUsers.has(user.id),
+          toggle: () => setSelectedUsers((prev) => toggle(prev, user.id)),
+        }))
+      : filteredRoles.map((role) => ({
+          key: String(role.id),
+          name: role.displayName || role.name,
+          checked: selectedRoles.has(role.id),
+          toggle: () => setSelectedRoles((prev) => toggle(prev, role.id)),
+        }));
 
   return (
     <InlineView
       open
       onOpenChange={(open) => !open && onBack()}
-      icon={<Share2 className="size-4" />}
       title={
         target.kind === "snippet"
           ? t("shareSnippetTitle", { name: target.snippet.name })
           : t("shareFolderTitle", { name: target.name })
       }
-      scroll={false}
-      bare
-    >
-      {loadError && (
-        <div className="flex items-start gap-2 px-3 py-2 shrink-0 border-b border-destructive/30 bg-destructive/5 text-xs text-destructive">
-          <Shield className="size-3.5 shrink-0 mt-0.5" />
-          <div>{t("shareLoadFailed")}</div>
-        </div>
-      )}
-
-      <div
-        className={`flex flex-col gap-2 shrink-0 px-3 py-2 border-b border-border ${TOOLBAR_FIT}`}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            <Users className="size-3.5" />
-            {t("shareWith")}
-          </div>
-          <a
-            href={DOCS_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="text-[10px] text-accent-brand hover:underline shrink-0"
-          >
+      actions={
+        <Button variant="link" asChild>
+          <a href={DOCS_URL} target="_blank" rel="noreferrer">
             {t("docsLink")}
           </a>
-        </div>
-
-        <Segmented<"user" | "role">
-          value={tab}
-          onChange={setTab}
-
-          options={[
-            {
-              value: "user",
-              label: t("usersTab"),
-              icon: <User className="size-3" />,
-              count: selectedUsers.size || undefined,
-            },
-            {
-              value: "role",
-              label: t("rolesTab"),
-              icon: <Shield className="size-3" />,
-              count: selectedRoles.size || undefined,
-            },
-          ]}
-        />
-
-        <PanelSearch
-          value={search}
-          onChange={setSearch}
-          placeholder={t("shareSearchPlaceholder")}
-          fill
-        />
-
-        <div className="flex flex-col border border-border h-28 overflow-y-auto">
-          {tab === "user" &&
-            (filteredUsers.length === 0 ? (
-              <div className="px-3 py-4 text-xs text-muted-foreground/50 text-center">
+        </Button>
+      }
+    >
+      <div className="flex flex-col gap-3 p-4">
+        {loadError && <ErrorLine>{t("shareLoadFailed")}</ErrorLine>}
+        <FormRow
+          label={t("shareWith")}
+          hint={target.kind === "folder" ? t("shareFolderHint") : undefined}
+        >
+          <ViewTabs
+            label={t("shareWith")}
+            value={tab}
+            onChange={setTab}
+            tabs={[
+              {
+                id: "user",
+                label: t("usersTab"),
+                count: selectedUsers.size || undefined,
+              },
+              {
+                id: "role",
+                label: t("rolesTab"),
+                count: selectedRoles.size || undefined,
+              },
+            ]}
+          />
+          <SearchBox
+            value={search}
+            onChange={setSearch}
+            placeholder={t("shareSearchPlaceholder")}
+          />
+          <div
+            role="listbox"
+            aria-multiselectable
+            aria-label={t(tab === "user" ? "usersTab" : "rolesTab")}
+            className="flex max-h-list flex-col overflow-y-auto"
+          >
+            {people.length === 0 ? (
+              <span className="p-2 text-small text-fg-dim">
                 {t("shareNoMatches")}
-              </div>
+              </span>
             ) : (
-              filteredUsers.map((user) => {
-                const selected = selectedUsers.has(user.id);
-                return (
-                  <div
-                    key={user.id}
-                    {...rowPress(() =>
-                      setSelectedUsers((prev) => toggle(prev, user.id)),
-                    )}
-                    className={rowClass(selected)}
-                  >
-                    {checkbox(selected)}
-                    <User className="size-3 text-muted-foreground shrink-0" />
-                    <span className="truncate">{user.username}</span>
-                  </div>
-                );
-              })
-            ))}
-          {tab === "role" &&
-            (filteredRoles.length === 0 ? (
-              <div className="px-3 py-4 text-xs text-muted-foreground/50 text-center">
-                {t("shareNoMatches")}
-              </div>
-            ) : (
-              filteredRoles.map((role) => {
-                const selected = selectedRoles.has(role.id);
-                return (
-                  <div
-                    key={role.id}
-                    {...rowPress(() =>
-                      setSelectedRoles((prev) => toggle(prev, role.id)),
-                    )}
-                    className={rowClass(selected)}
-                  >
-                    {checkbox(selected)}
-                    <Shield className="size-3 text-muted-foreground shrink-0" />
-                    <span className="truncate">
-                      {role.displayName || role.name}
-                    </span>
-                  </div>
-                );
-              })
-            ))}
-        </div>
-
-        <div className="flex items-end gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="flex flex-col gap-1 flex-1 min-w-0">
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground text-left">
-                  {t("shareExpiry")}
-                </span>
-                <span className="h-8 flex items-center px-2.5 text-xs border border-border hover:bg-muted/40 transition-colors whitespace-nowrap">
-                  {t(`shareExpiryOptions.h${expiryHours}`)}
-                </span>
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="text-xs">
-              {EXPIRY_HOURS.map((hours) => (
-                <DropdownMenuItem
-                  key={hours}
-                  onClick={() => setExpiryHours(hours)}
-                >
-                  {expiryHours === hours ? (
-                    <Check className="size-3 mr-1.5" />
-                  ) : (
-                    <span className="size-3 mr-1.5" />
-                  )}
-                  {t(`shareExpiryOptions.h${hours}`)}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
+              people.map((entry) => (
+                <ListRow
+                  key={entry.key}
+                  selected={entry.checked}
+                  onSelect={entry.toggle}
+                  icon={
+                    <Checkbox
+                      checked={entry.checked}
+                      tabIndex={-1}
+                      aria-hidden
+                    />
+                  }
+                  title={entry.name}
+                />
+              ))
+            )}
+          </div>
+        </FormRow>
+        <FormRow label={t("shareExpiry")}>
+          <ToolbarSelect
+            label={t("shareExpiry")}
+            value={String(expiryHours)}
+            onChange={(next) => setExpiryHours(Number(next))}
+            options={EXPIRY_HOURS.map((hours) => ({
+              value: String(hours),
+              label: t(`shareExpiryOptions.h${hours}`),
+            }))}
+          />
+        </FormRow>
+        <div className="flex justify-end">
           <Button
-            variant="outline"
-            className="h-8 shrink-0 border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand"
+            variant="primary"
             disabled={selectedCount === 0 || submitting}
             onClick={() => void handleShare()}
           >
-            <Share2 className="size-3.5 mr-1.5" />
+            <PeopleIcon />
             {selectedCount > 0
               ? t("shareWithCount", { count: selectedCount })
               : t("shareButton")}
           </Button>
         </div>
-
-        {target.kind === "folder" && (
-          <p className="text-[11px] text-muted-foreground leading-snug">
-            {t("shareFolderHint")}
+        {target.kind === "folder" && folderSummary !== null && (
+          <p className="text-small text-fg-dim">
+            {t("shareFolderSummary", { count: folderSummary })}
           </p>
         )}
       </div>
-
-      {target.kind === "folder" && folderSummary !== null && (
-        <div className="flex items-center gap-1.5 px-3 py-2 shrink-0 text-xs text-muted-foreground">
-          <ListChecks className="size-3.5 shrink-0" />
-          {t("shareFolderSummary", { count: folderSummary })}
-        </div>
-      )}
-
       {target.kind === "snippet" && (
-        <div className="flex flex-col flex-1 min-h-0">
-          <div className="flex items-center gap-1.5 px-3 py-2 shrink-0 border-b border-border text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            <ListChecks className="size-3.5" />
-            {t("currentAccess")}
-            {access.length > 0 && (
-              <span className="text-muted-foreground/40">
-                ({access.length})
-              </span>
-            )}
-          </div>
-          <div className="flex-1 min-h-0 overflow-y-auto">
-            {access.length === 0 && (
-              <div className="px-3 py-6 text-xs text-muted-foreground/50 text-center">
+        <>
+          <SectionHeading className="px-4" title={t("currentAccess")} />
+          <Table
+            label={t("currentAccess")}
+            columns={columns}
+            rows={access}
+            rowKey={(entry) => String(entry.id)}
+            rowActions={(entry) => [
+              {
+                id: "revoke",
+                label: t("revokeAccess"),
+                danger: true,
+                onSelect: () => void handleRevoke(entry),
+              },
+            ]}
+            state={
+              <span className="text-small text-fg-dim">
                 {t("notSharedYet")}
-              </div>
-            )}
-            {access.map((entry) => {
-              const expired =
-                entry.expiresAt && new Date(entry.expiresAt) < new Date();
-              return (
-                <div
-                  key={entry.id}
-                  className="flex flex-col gap-1 px-3 py-2 border-b border-border/60 last:border-0 text-xs"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      {entry.targetType === "user" ? (
-                        <User className="size-3 text-muted-foreground shrink-0" />
-                      ) : (
-                        <Shield className="size-3 text-muted-foreground shrink-0" />
-                      )}
-                      <span className="font-semibold truncate">
-                        {entry.username ??
-                          entry.roleDisplayName ??
-                          entry.roleName ??
-                          entry.userId ??
-                          entry.roleId}
-                      </span>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 text-[10px] px-2 text-destructive hover:bg-destructive/10"
-                      onClick={() => void handleRevoke(entry)}
-                    >
-                      {t("revokeAccess")}
-                    </Button>
-                  </div>
-                  <div className="flex items-center gap-3 text-[10px] text-muted-foreground pl-4">
-                    <span>
-                      {t("grantedBy")}:{" "}
-                      <span className="text-foreground/70">
-                        {entry.grantedByUsername ?? "?"}
-                      </span>
-                    </span>
-                    <span className={expired ? "text-destructive" : ""}>
-                      {t("shareExpiry")}:{" "}
-                      {expired ? (
-                        <span className="inline-flex items-center gap-0.5 text-destructive">
-                          <X className="size-3" />
-                          {t("expired")}
-                        </span>
-                      ) : (
-                        <span className="text-foreground/70">
-                          {entry.expiresAt
-                            ? new Date(entry.expiresAt).toLocaleString()
-                            : t("shareExpiryOptions.h0")}
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+              </span>
+            }
+          />
+        </>
       )}
     </InlineView>
   );

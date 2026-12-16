@@ -8,7 +8,7 @@ import type {
   TermixApp,
 } from "@/app-api";
 import type { Snippet } from "./types";
-import { SnippetsPanel } from "./SnippetsPanel";
+import { SnippetsScreen } from "./SnippetsScreen";
 import { createSnippetsApi } from "./snippets-api";
 import {
   extractSnippetInputs,
@@ -79,7 +79,7 @@ export function activate(app: TermixApp): void {
   });
 
   app.registerPanel("snippets", (props: PanelProps) => (
-    <SnippetsPanel {...props} />
+    <SnippetsScreen {...props} />
   ));
 
   app.registerDashboardCard({

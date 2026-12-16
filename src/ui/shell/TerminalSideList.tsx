@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { Pane } from "@/components/pane";
+import { SurfaceScope } from "@/components/surface/surface-scope";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { hostToSSHHost } from "@/lib/host-to-ssh-host";
@@ -337,16 +338,18 @@ function CompanionLayout({
                 </button>
               </div>
               <Pane edge="top" className="flex-1 overflow-hidden">
-                <Component
-                  tab={tab}
-                  host={tab.host}
-                  sshHost={sshHost}
-                  getHandle={getHandle}
-                  side={side}
-                  isVisible={isVisible && open}
-                  close={close}
-                  setSide={setSide}
-                />
+                <SurfaceScope className="h-full">
+                  <Component
+                    tab={tab}
+                    host={tab.host}
+                    sshHost={sshHost}
+                    getHandle={getHandle}
+                    side={side}
+                    isVisible={isVisible && open}
+                    close={close}
+                    setSide={setSide}
+                  />
+                </SurfaceScope>
               </Pane>
             </Pane>
           );

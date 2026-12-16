@@ -50,10 +50,11 @@ function fakeApi(snippets: unknown[], folders: unknown[] = []) {
         return { data: { users: [{ id: "u2", username: "bob" }] } };
       if (path === "/share-targets/roles") return { data: { roles: [] } };
       if (path.endsWith("/access")) return { data: [] };
+      if (path === "/runs") return { data: { runs: [] } };
       return { data: snippets };
     }),
     post: vi.fn(async (path: string) => ({
-      data: path === "/execute" ? { success: true, output: "up 3 days" } : {},
+      data: path === "/runs" ? { runId: "r1", jobId: "j1" } : {},
     })),
     put: vi.fn(async () => ({ data: {} })),
     patch: vi.fn(async () => ({ data: {} })),
@@ -80,11 +81,28 @@ async function renderPanel(api: PluginApiClient) {
   rendered.renderPanel("snippets", { active: true });
 }
 
-describe("snippets panel", () => {
-  it("lists root snippets with their command", async () => {
+/** Picks a snippet in the tree so the right side shows it. */
+async function pick(name: string) {
+  fireEvent.click(await screen.findByText(name));
+}
+
+function withTerminals(
+  app: RenderedPluginApp["app"],
+  sessions: Array<Record<string, unknown>>,
+  sent: Array<[string, string]>,
+) {
+  app.registerAction("terminal.listSessions", () => sessions);
+  app.registerAction("terminal.sendToSession", ((id: string, text: string) => {
+    sent.push([id, text]);
+    return true;
+  }) as never);
+}
+
+describe("snippets page", () => {
+  it("lists root snippets and shows the command of the picked one", async () => {
     await renderPanel(fakeApi([snippet({})]));
-    expect(await screen.findByText("List files")).toBeTruthy();
-    expect(screen.getByText("ls -la")).toBeTruthy();
+    await pick("List files");
+    expect(await screen.findByText("ls -la")).toBeTruthy();
   });
 
   it("shows empty folders and opens them on click", async () => {
@@ -108,7 +126,7 @@ describe("snippets panel", () => {
     ]);
     await renderPanel(api);
     await screen.findByText("One");
-    fireEvent.change(screen.getByPlaceholderText(/search snippets/i), {
+    fireEvent.change(screen.getByPlaceholderText(locales.searchPlaceholder), {
       target: { value: "df" },
     });
     expect(await screen.findByText("Two")).toBeTruthy();
@@ -118,8 +136,8 @@ describe("snippets panel", () => {
   it("creates a snippet in the inline editor", async () => {
     const api = fakeApi([]);
     await renderPanel(api);
-    await screen.findByText(locales.emptyTitle);
-    fireEvent.click(screen.getByTitle(locales.newSnippet));
+    await screen.findAllByText(locales.emptyTitle);
+    fireEvent.click(screen.getByRole("button", { name: locales.newSnippet }));
     fireEvent.change(screen.getByPlaceholderText(locales.namePlaceholder), {
       target: { value: "Uptime" },
     });
@@ -139,15 +157,17 @@ describe("snippets panel", () => {
         hostFilter: null,
       }),
     );
-    expect(await screen.findByPlaceholderText(/search snippets/i)).toBeTruthy();
+    await waitFor(() =>
+      expect(screen.queryByPlaceholderText(locales.namePlaceholder)).toBeNull(),
+    );
   });
 
   it("offers folders that only exist on snippets in the editor", async () => {
     const api = fakeApi([snippet({ folder: "deploy" })]);
     await renderPanel(api);
     await screen.findByText("deploy");
-    fireEvent.click(screen.getByTitle(locales.newSnippet));
-    fireEvent.click(screen.getByRole("button", { name: locales.noFolder }));
+    fireEvent.click(screen.getByRole("button", { name: locales.newSnippet }));
+    fireEvent.click(screen.getByLabelText(locales.folderLabel));
     expect(
       (await screen.findAllByRole("option", { name: "deploy" })).length,
     ).toBeGreaterThan(0);
@@ -155,11 +175,9 @@ describe("snippets panel", () => {
 
   it("opens its page in Settings", async () => {
     await renderPanel(fakeApi([]));
-    await screen.findByText(locales.emptyTitle);
-    fireEvent.pointerDown(screen.getByTitle(locales.moreActions), {
-      button: 0,
-      ctrlKey: false,
-    });
+    await screen.findAllByText(locales.emptyTitle);
+    const menus = screen.getAllByRole("button", { name: "More actions" });
+    fireEvent.pointerDown(menus[0], { button: 0, ctrlKey: false });
     fireEvent.click(await screen.findByText(locales.settingsTitle));
     expect(rendered!.shellCalls).toContainEqual({
       method: "openSingletonTab",
@@ -170,8 +188,10 @@ describe("snippets panel", () => {
   it("shares a snippet with a user", async () => {
     const api = fakeApi([snippet({})]);
     await renderPanel(api);
-    await screen.findByText("List files");
-    fireEvent.click(screen.getByTitle(locales.shareSnippet));
+    await pick("List files");
+    fireEvent.click(
+      await screen.findByRole("button", { name: locales.shareSnippet }),
+    );
     fireEvent.click(await screen.findByText("bob"));
     fireEvent.click(screen.getByRole("button", { name: /share with 1/i }));
     await waitFor(() =>
@@ -188,19 +208,73 @@ describe("snippets panel", () => {
     );
   });
 
-  it("runs a snippet with target hosts on those hosts", async () => {
+  it("runs a snippet with target hosts on those hosts as one run", async () => {
     const api = fakeApi([snippet({ hostFilter: "[5]" })]);
     await renderPanel(api);
+    await pick("List files");
     expect(await screen.findByText("web-1")).toBeTruthy();
-    fireEvent.click(screen.getByTitle(locales.runOnTargets));
+    fireEvent.click(screen.getByRole("button", { name: locales.runOnHosts }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Run on 1 host" }),
+    );
     await waitFor(() =>
-      expect(api.post).toHaveBeenCalledWith("/execute", {
+      expect(api.post).toHaveBeenCalledWith("/runs", {
         snippetId: 1,
-        hostId: 5,
+        hostIds: [5],
         inputValues: undefined,
       }),
     );
+    expect(
+      await screen.findByRole("table", { name: locales.runs.title }),
+    ).toBeTruthy();
+  });
+
+  it("opens a run from a job link", async () => {
+    const api = fakeApi([]);
+    api.get.mockImplementation(async (path: string) => {
+      if (path === "/runs")
+        return {
+          data: {
+            runs: [
+              {
+                id: "r9",
+                jobId: "j9",
+                snippetId: 1,
+                snippetName: "List files",
+                startedAt: "2026-12-16T10:00:00Z",
+                endedAt: "2026-12-16T10:00:01Z",
+                state: "done",
+                hosts: [
+                  {
+                    hostId: 5,
+                    hostName: "web-1",
+                    state: "ok",
+                    exitCode: 0,
+                    output: "up 3 days",
+                    error: null,
+                    durationMs: 900,
+                  },
+                ],
+              },
+            ],
+          },
+        };
+      return { data: [] };
+    });
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      api,
+      permissions: PERMISSIONS,
+    });
+    rendered.renderPanel("snippets", {
+      active: true,
+      tabData: { runId: "r9" },
+    } as never);
     expect(await screen.findByText("up 3 days")).toBeTruthy();
+    expect(
+      screen.getByRole("table", { name: locales.runs.hostsLabel }),
+    ).toBeTruthy();
   });
 
   it("reorders snippets by dragging", async () => {
@@ -212,18 +286,53 @@ describe("snippets panel", () => {
     const row = (name: string) =>
       screen.getByText(name).closest("[draggable]") as HTMLElement;
     await screen.findByText("First");
-    // jsdom has no layout, so a drop always lands below the target row.
-    fireEvent.dragStart(row("First"), {
-      dataTransfer: { effectAllowed: "" },
-    });
-    fireEvent.dragOver(row("Second"));
-    fireEvent.drop(row("Second"));
+    const dataTransfer = {
+      data: {} as Record<string, string>,
+      types: [] as string[],
+      setData(type: string, value: string) {
+        this.data[type] = value;
+        this.types.push(type);
+      },
+      getData(type: string) {
+        return this.data[type] ?? "";
+      },
+      effectAllowed: "",
+    };
+    fireEvent.dragStart(row("Second"), { dataTransfer });
+    fireEvent.dragOver(row("First"), { dataTransfer });
+    fireEvent.drop(row("First"), { dataTransfer });
     await waitFor(() =>
       expect(api.put).toHaveBeenCalledWith("/reorder", {
         snippets: [
           { id: 2, order: 0, folder: "" },
           { id: 1, order: 1, folder: "" },
         ],
+      }),
+    );
+  });
+});
+
+describe("snippet secrets", () => {
+  it("adds a secret from the Secrets view", async () => {
+    const api = fakeApi([]);
+    await renderPanel(api);
+    await screen.findAllByText(locales.emptyTitle);
+    fireEvent.click(screen.getByRole("tab", { name: locales.secrets.title }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: locales.secrets.add }),
+    );
+    fireEvent.change(screen.getByLabelText(locales.secrets.name), {
+      target: { value: "db_pass" },
+    });
+    fireEvent.change(screen.getByLabelText(locales.secrets.value), {
+      target: { value: "hunter2" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: locales.secrets.save }));
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith("/secrets", {
+        name: "DB_PASS",
+        value: "hunter2",
+        description: null,
       }),
     );
   });
@@ -239,21 +348,18 @@ describe("snippet target terminals", () => {
       permissions: PERMISSIONS,
       hosts: HOSTS as never,
     });
-    rendered.app.registerAction("terminal.listSessions", () => [
-      { id: "s1", label: "web-1", hostName: "web-1" },
-      { id: "s2", label: "web-2", hostName: "web-2" },
-    ]);
-    rendered.app.registerAction("terminal.sendToSession", ((
-      id: string,
-      text: string,
-    ) => {
-      sent.push([id, text]);
-      return true;
-    }) as never);
+    withTerminals(
+      rendered.app,
+      [
+        { id: "s1", label: "web-1", hostName: "web-1" },
+        { id: "s2", label: "web-2", hostName: "web-2" },
+      ],
+      sent,
+    );
     rendered.renderPanel("snippets", { active: true });
-
+    await pick("List files");
     fireEvent.click(await screen.findByText(locales.selectAll));
-    fireEvent.click(screen.getAllByTitle(locales.run)[0]);
+    fireEvent.click(screen.getByRole("button", { name: locales.run }));
     await waitFor(() =>
       expect(sent).toEqual([
         ["s1", "ls -la"],
@@ -261,6 +367,7 @@ describe("snippet target terminals", () => {
       ]),
     );
   });
+
   it("runs a snippet with target hosts in the picked terminals instead", async () => {
     const sent: Array<[string, string]> = [];
     const api = fakeApi([snippet({ hostFilter: "[5]" })]);
@@ -271,29 +378,25 @@ describe("snippet target terminals", () => {
       permissions: PERMISSIONS,
       hosts: HOSTS as never,
     });
-    rendered.app.registerAction("terminal.listSessions", () => [
-      { id: "s1", label: "web-1", hostName: "web-1" },
-      { id: "s2", label: "web-2", hostName: "web-2" },
-    ]);
-    rendered.app.registerAction("terminal.sendToSession", ((
-      id: string,
-      text: string,
-    ) => {
-      sent.push([id, text]);
-      return true;
-    }) as never);
+    withTerminals(
+      rendered.app,
+      [
+        { id: "s1", label: "web-1", hostName: "web-1" },
+        { id: "s2", label: "web-2", hostName: "web-2" },
+      ],
+      sent,
+    );
     rendered.renderPanel("snippets", { active: true });
-
-    expect(await screen.findByTitle(locales.runOnTargets)).toBeTruthy();
+    await pick("List files");
     fireEvent.click(await screen.findByText(locales.selectAll));
-    fireEvent.click(await screen.findByTitle(locales.run));
+    fireEvent.click(screen.getByRole("button", { name: locales.run }));
     await waitFor(() =>
       expect(sent).toEqual([
         ["s1", "ls -la"],
         ["s2", "ls -la"],
       ]),
     );
-    expect(api.post).not.toHaveBeenCalledWith("/execute", expect.anything());
+    expect(api.post).not.toHaveBeenCalledWith("/runs", expect.anything());
   });
 
   it("runs in the panel's target terminal with no terminals picked", async () => {
@@ -306,23 +409,18 @@ describe("snippet target terminals", () => {
       permissions: PERMISSIONS,
       hosts: HOSTS as never,
     });
-    rendered.app.registerAction("terminal.listSessions", () => [
-      { id: "s1", label: "web-1", hostName: "web-1" },
-    ]);
+    withTerminals(
+      rendered.app,
+      [{ id: "s1", label: "web-1", hostName: "web-1" }],
+      sent,
+    );
     rendered.app.registerAction("terminal.sendToActive", sendToActive as never);
-    rendered.app.registerAction("terminal.sendToSession", ((
-      id: string,
-      text: string,
-    ) => {
-      sent.push([id, text]);
-      return true;
-    }) as never);
     rendered.renderPanel("snippets", {
       active: true,
       targetTab: { id: "s1", type: "terminal", label: "web-1", host: HOSTS[0] },
     } as never);
-
-    fireEvent.click((await screen.findAllByTitle(locales.run))[0]);
+    // Double click runs straight from the tree.
+    fireEvent.doubleClick(await screen.findByText("List files"));
     await waitFor(() => expect(sent).toEqual([["s1", "echo 10.0.0.5"]]));
     expect(sendToActive).not.toHaveBeenCalled();
   });
@@ -349,7 +447,8 @@ describe("snippet target terminals", () => {
         targetTab: { id: "local", type: "local-terminal", label: "Local" },
       } as never);
       const error = vi.spyOn(toast, "error");
-      fireEvent.click((await screen.findAllByTitle(locales.run))[0]);
+      await pick("List files");
+      fireEvent.click(screen.getByRole("button", { name: locales.run }));
       await waitFor(() =>
         expect(send).toHaveBeenCalledWith("local", content, {
           run: true,
@@ -379,9 +478,9 @@ describe("snippet target terminals", () => {
       (() => false) as never,
     );
     rendered.renderPanel("snippets", { active: true });
-
     const error = vi.spyOn(toast, "error");
-    fireEvent.click((await screen.findAllByTitle(locales.run))[0]);
+    await pick("List files");
+    fireEvent.click(screen.getByRole("button", { name: locales.run }));
     await waitFor(() =>
       expect(error).toHaveBeenCalledWith(locales.noTerminalTabsOpen),
     );
@@ -389,10 +488,12 @@ describe("snippet target terminals", () => {
   });
 });
 
-describe("snippet action buttons", () => {
-  it("are always shown by default", async () => {
+describe("snippet actions", () => {
+  it("are always in reach on each row", async () => {
     await renderPanel(fakeApi([snippet({})]));
-    const run = (await screen.findAllByTitle(locales.run))[0];
-    expect(run.closest(".hidden")).toBeNull();
+    const row = (await screen.findByText("List files")).closest(
+      "[role=treeitem]",
+    ) as HTMLElement;
+    expect(row.querySelector("[aria-label='More actions']")).toBeTruthy();
   });
 });
