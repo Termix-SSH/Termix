@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Copy, Zap } from "lucide-react";
+import { CopyIcon, ZapIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
@@ -47,15 +47,13 @@ function SnippetsWidget({
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<Zap size={11} />} />
+      <WidgetTitle title={widget.title} icon={<ZapIcon size={11} />} />
       {!snippets ? (
         <LoadingState compact label={t("widget.loading")} />
       ) : (
         <PanelList
           empty={
-            <p className="p-3 text-xs text-muted-foreground">
-              {t("widget.empty")}
-            </p>
+            <p className="p-3 text-small text-fg-dim">{t("widget.empty")}</p>
           }
         >
           {snippets.slice(0, max).map((snippet, index) => (
@@ -68,7 +66,7 @@ function SnippetsWidget({
                   label={t("widget.copy")}
                   onClick={() => void copy(snippet)}
                 >
-                  <Copy />
+                  <CopyIcon />
                 </ListRowAction>
               }
             />
@@ -86,7 +84,7 @@ function SnippetsWidgetEditForm({
   const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs font-medium text-muted-foreground">
+      <label className="text-small font-strong text-fg-dim">
         {t("widget.maxItems")}
       </label>
       <Input
@@ -108,7 +106,7 @@ export const snippetsWidget: WidgetDefinition<SnippetsWidgetConfig> = {
   name: "Snippets",
   description: "Your saved snippets, one click to copy",
   category: "system",
-  icon: <Zap size={14} />,
+  icon: <ZapIcon size={14} />,
   defaultConfig: { maxItems: DEFAULT_MAX },
   defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 8 },
   minSize: { w: GRID_SIZE * 6, h: GRID_SIZE * 5 },

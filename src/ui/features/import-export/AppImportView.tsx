@@ -1,11 +1,11 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import {
-  FileUp,
-  FolderOpen,
-  Monitor,
-  Server,
-  TriangleAlert,
-} from "lucide-react";
+  AlertIcon,
+  DeviceDesktopIcon,
+  FileDirectoryIcon,
+  ServerIcon,
+  UploadIcon,
+} from "@/components/icons";
 import { toast } from "sonner";
 import { useTranslation, type PluginApiClient } from "@/app-api";
 import { Button } from "@/components/button";
@@ -138,7 +138,7 @@ export function AppImportView({
       stacked
       open
       onOpenChange={(open) => !open && onClose()}
-      icon={<FileUp className="size-4" />}
+      icon={<UploadIcon className="size-icon" />}
       title={t("appImport.title")}
       footer={
         <FormFooter
@@ -155,7 +155,7 @@ export function AppImportView({
         />
       }
     >
-      <SectionCard title={t("appImport.source")} icon={<FileUp />}>
+      <SectionCard title={t("appImport.source")} icon={<UploadIcon />}>
         <div className="flex flex-col gap-3 py-2">
           <SelectField
             label={t("appImport.app")}
@@ -173,12 +173,12 @@ export function AppImportView({
               })),
             ]}
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-small text-fg-dim">
             {t(`appImport.hints.${format}`)}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" onClick={() => fileInput.current?.click()}>
-              <FileUp className="size-3.5" />
+              <UploadIcon className="size-icon" />
               {t("appImport.pickFiles")}
             </Button>
             <Button
@@ -186,11 +186,11 @@ export function AppImportView({
               variant="outline"
               onClick={() => folderInput.current?.click()}
             >
-              <FolderOpen className="size-3.5" />
+              <FileDirectoryIcon className="size-icon" />
               {t("appImport.pickFolder")}
             </Button>
             {files.length > 0 && (
-              <span className="text-xs text-muted-foreground truncate">
+              <span className="text-small text-fg-dim truncate">
                 {files.length === 1
                   ? files[0].name
                   : t("appImport.filesPicked", { count: files.length })}
@@ -216,7 +216,7 @@ export function AppImportView({
             <div className="flex items-end gap-2">
               <div className="flex-1 flex flex-col gap-1">
                 <label
-                  className="text-sm font-medium"
+                  className="text-normal font-strong"
                   htmlFor="app-import-password"
                 >
                   {t("appImport.masterPassword")}
@@ -228,7 +228,7 @@ export function AppImportView({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-small text-fg-dim">
                   {t("appImport.masterPasswordHint")}
                 </p>
               </div>
@@ -252,7 +252,7 @@ export function AppImportView({
             count: preview.hosts.length,
             app: t(`appImport.apps.${preview.format}`),
           })}
-          icon={<Server />}
+          icon={<ServerIcon />}
         >
           <div className="flex flex-col gap-3 py-2">
             {missingUser > 0 && (
@@ -274,7 +274,7 @@ export function AppImportView({
             />
             <PanelList
               empty={
-                <p className="px-3 py-2 text-xs text-muted-foreground">
+                <p className="px-3 py-2 text-small text-fg-dim">
                   {t("hosts.importNoHosts")}
                 </p>
               }
@@ -286,9 +286,9 @@ export function AppImportView({
                   icon={
                     host.connectionType === "rdp" ||
                     host.connectionType === "vnc" ? (
-                      <Monitor className="size-3.5" />
+                      <DeviceDesktopIcon className="size-icon" />
                     ) : (
-                      <Server className="size-3.5" />
+                      <ServerIcon className="size-icon" />
                     )
                   }
                   title={host.name}
@@ -310,7 +310,7 @@ export function AppImportView({
       {preview && preview.skipped.length > 0 && (
         <SectionCard
           title={t("appImport.notImported", { count: preview.skipped.length })}
-          icon={<TriangleAlert />}
+          icon={<AlertIcon />}
         >
           <PanelList>
             {preview.skipped.map((entry, index) => (
@@ -328,9 +328,9 @@ export function AppImportView({
       {errors.length > 0 && (
         <SectionCard
           title={t("appImport.errors", { count: errors.length })}
-          icon={<TriangleAlert />}
+          icon={<AlertIcon />}
         >
-          <ul className="py-2 text-xs text-destructive flex flex-col gap-1">
+          <ul className="py-2 text-small text-error flex flex-col gap-1">
             {errors.map((error, index) => (
               <li key={index}>{error}</li>
             ))}

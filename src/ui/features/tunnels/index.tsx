@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Network } from "lucide-react";
+import { LinkIcon } from "@/components/icons";
 import { getExtension, type TabProps, type TermixApp } from "@/app-api";
 import { TunnelAuthPrompts } from "./TunnelAuthPrompts";
 import { hostTunnelsEnabled } from "./host-tunnels";
@@ -98,7 +98,7 @@ export function activate(app: TermixApp): void {
   // Keeps the "tunnel" tab type and ?view=tunnel links from before the
   // conversion, so saved layouts and recent activity still open here.
   app.registerTab("tunnel", TunnelTabView as ComponentType<TabProps>, {
-    icon: Network,
+    icon: LinkIcon,
     titleKey: "nav.tunnels",
     persistent: true,
     hostless: true,
@@ -109,7 +109,7 @@ export function activate(app: TermixApp): void {
   app.registerHostAction({
     id: "tunnel",
     titleKey: "nav.tunnels",
-    icon: Network,
+    icon: LinkIcon,
     kind: "open",
     order: 40,
     tabType: "tunnel",
@@ -121,7 +121,7 @@ export function activate(app: TermixApp): void {
     id: "tunnels",
     group: "ssh",
     titleKey: "hosts.tabTunnels",
-    icon: Network,
+    icon: LinkIcon,
     order: 20,
     component: HostTunnelsSection,
   });
@@ -129,7 +129,7 @@ export function activate(app: TermixApp): void {
   app.registerPanel("port-forwarding", PortForwardingPanel);
   app.registerRailItem({
     id: "tunnel",
-    icon: Network,
+    icon: LinkIcon,
     titleKey: "nav.tunnels",
     kind: "tab",
     group: "tools",
@@ -143,7 +143,7 @@ export function activate(app: TermixApp): void {
     name: "Tunnel Manager",
     description: "Embedded SSH tunnel manager for a configured host",
     category: "system",
-    icon: <Network size={14} />,
+    icon: <LinkIcon size={14} />,
     defaultConfig: { hostId: 0 },
     defaultSize: { w: GRID_SIZE * 16, h: GRID_SIZE * 10 },
     minSize: { w: GRID_SIZE * 8, h: GRID_SIZE * 6 },
@@ -179,7 +179,7 @@ export function activate(app: TermixApp): void {
   app.registerSlotContribution("host-page.tiles", {
     actionId: "tunnels.hostTile",
     titleKey: "hostTile.title",
-    icon: Network,
+    icon: LinkIcon,
     kind: "component",
     component: TunnelsHostTile as unknown as ComponentType<
       Record<string, unknown>

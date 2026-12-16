@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Copy, Zap } from "lucide-react";
+import { CopyIcon, ZapIcon } from "@/components/icons";
 import { toast } from "sonner";
 import {
   useHosts,
@@ -81,7 +81,7 @@ export function SnippetsCard({ isVisible, shell }: DashboardCardProps) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       {failed ? (
-        <p className="p-3 text-xs text-destructive">{failed}</p>
+        <p className="p-3 text-small text-error">{failed}</p>
       ) : !snippets ? (
         <LoadingState compact label={t("loading")} />
       ) : (
@@ -90,7 +90,7 @@ export function SnippetsCard({ isVisible, shell }: DashboardCardProps) {
             <button
               type="button"
               onClick={() => shell.openRailView("snippets")}
-              className="p-3 text-left text-xs text-muted-foreground hover:text-foreground"
+              className="p-3 text-left text-small text-fg-dim hover:text-foreground"
             >
               {t("emptyTitle")}
             </button>
@@ -119,14 +119,14 @@ export function SnippetsCard({ isVisible, shell }: DashboardCardProps) {
                         tone="brand"
                         onClick={() => runOnHosts(snippet, targets)}
                       >
-                        <Zap />
+                        <ZapIcon />
                       </ListRowAction>
                     )}
                     <ListRowAction
                       label={t("copyToClipboard")}
                       onClick={() => copy(snippet)}
                     >
-                      <Copy />
+                      <CopyIcon />
                     </ListRowAction>
                   </>
                 }

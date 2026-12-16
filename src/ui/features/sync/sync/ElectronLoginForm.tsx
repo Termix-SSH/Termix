@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/alert";
+import { Button, IconButton } from "@/components/button";
+import { ErrorLine } from "@/components/form-row";
+import { ToolRow } from "@/components/pane";
 import { getErrorMessage } from "@/lib/error-message";
 import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
-import { AlertCircle, ArrowLeft, RefreshCw } from "lucide-react";
+import { ArrowLeftIcon, SyncIcon } from "@/components/icons";
 
 interface ElectronLoginFormProps {
   serverUrl: string;
@@ -245,54 +247,36 @@ export function ElectronLoginForm({
   const displayUrl = currentUrl.replace(/^https?:\/\//, "");
 
   return (
-    <div className="relative w-full h-full bg-background flex flex-col">
-      {isAuthenticating && (
-        <LoadingState className="absolute inset-0 bg-background z-50" />
-      )}
+    <div className="relative flex h-full w-full flex-col">
+      {isAuthenticating && <LoadingState className="absolute inset-0 z-50" />}
 
       {!isAuthenticating && (
-        <div className="flex items-center justify-between p-4 pr-12 bg-background border-b border-border">
-          <button
-            onClick={onChangeServer}
-            className="flex items-center gap-2 text-foreground hover:text-link transition-colors"
-          >
-            <ArrowLeft className="h-5 w-5" />
-            <span className="text-base font-medium">
-              {t("sync.wizard.back")}
-            </span>
-          </button>
-          <div className="flex-1 mx-4 text-center">
-            <span className="text-muted-foreground text-sm truncate block">
-              {displayUrl}
-            </span>
-          </div>
-          <button
+        <ToolRow>
+          <Button variant="ghost" onClick={onChangeServer}>
+            <ArrowLeftIcon />
+            {t("sync.wizard.back")}
+          </Button>
+          <span className="min-w-0 flex-1 truncate text-center text-fg-dim">
+            {displayUrl}
+          </span>
+          <IconButton
+            label={t("common.refresh")}
             onClick={handleRefresh}
-            className="p-2 text-foreground hover:text-link transition-colors"
             disabled={loading}
           >
-            <RefreshCw className={`h-5 w-5 ${loading ? "animate-spin" : ""}`} />
-          </button>
-        </div>
+            <SyncIcon />
+          </IconButton>
+        </ToolRow>
       )}
 
       {error && !isAuthenticating && (
-        <div className="absolute top-20 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-md px-4">
-          <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>{t("common.error")}</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
+        <div className="p-3">
+          <ErrorLine>{error}</ErrorLine>
         </div>
       )}
 
       {loading && !isAuthenticating && (
-        <div
-          className="absolute inset-0 flex items-center justify-center bg-background z-40"
-          style={{ marginTop: "60px" }}
-        >
-          <LoadingState label={t("auth.loadingServer")} />
-        </div>
+        <LoadingState label={t("auth.loadingServer")} />
       )}
 
       <div

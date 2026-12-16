@@ -1,4 +1,4 @@
-import { Cloud } from "lucide-react";
+import { CloudIcon } from "@/components/icons";
 import type { TermixApp } from "@/app-api";
 import { AccountSwitcher } from "./AccountSwitcher";
 import { SitesCard } from "./SitesCard";
@@ -25,7 +25,7 @@ export function activate(app: TermixApp): void {
   app.registerPanel("sync", SyncPanel);
   app.registerRailItem({
     id: "sync",
-    icon: Cloud,
+    icon: CloudIcon,
     titleKey: "sync.navTitle",
     kind: "panel",
     electronOnly: true,

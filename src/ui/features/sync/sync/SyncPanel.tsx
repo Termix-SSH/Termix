@@ -1,6 +1,9 @@
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { Button } from "@/components/button";
 import { Switch } from "@/components/switch";
+import { Pane } from "@/components/pane";
+import { ToolbarSelect } from "@/components/panel-layout";
+import { cn } from "@/lib/utils";
 import { notifySyncChanged } from "@/lib/linked-server";
 import { invalidateServerStatusCache } from "@/lib/hosts-request-cache";
 import { LoadingState } from "@/components/loading-state";
@@ -35,38 +38,68 @@ import {
 } from "react";
 import { toast } from "sonner";
 import {
-  AlertTriangle,
-  Cloud,
-  CloudOff,
-  Loader2,
-  RefreshCw,
-  Unlink,
-} from "lucide-react";
+  AlertIcon,
+  CloudIcon,
+  CloudOfflineIcon,
+  SyncIcon,
+  XIcon,
+} from "@/components/icons";
+import { Spinner } from "@/components/spinner";
 
 type DesktopSettings = { defaultConnectionOrigin: "local" | "remote" };
 
 function Section({
   title,
   description,
+  action,
   children,
 }: {
   title: string;
   description?: string;
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <div className="border border-border bg-muted/10 p-3 flex flex-col gap-3">
-      <div className="flex flex-col gap-0.5">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-          {title}
-        </span>
-        {description && (
-          <span className="text-[10px] text-muted-foreground leading-relaxed">
-            {description}
-          </span>
-        )}
+    <Pane as="section" edge="top" className="flex flex-col gap-3 p-4">
+      <div className="flex min-h-control items-start gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h2 className="text-normal font-strong text-fg">{title}</h2>
+          {description && (
+            <p className="text-small text-fg-dim">{description}</p>
+          )}
+        </div>
+        {action && <div className="flex shrink-0 gap-2">{action}</div>}
       </div>
       {children}
+    </Pane>
+  );
+}
+
+function SwitchLine({
+  label,
+  hint,
+  checked,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <div className="flex min-h-control items-center justify-between gap-3">
+      <div className="flex min-w-0 flex-col">
+        <span className="text-normal text-fg">{label}</span>
+        {hint && <span className="text-small text-fg-dim">{hint}</span>}
+      </div>
+      <Switch
+        aria-label={label}
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={onChange}
+      />
     </div>
   );
 }
@@ -201,29 +234,27 @@ export function SyncPanel() {
 
   if (!status.linked) {
     return (
-      <div className="flex flex-col gap-3 p-3">
-        <div className="border border-border bg-muted/10 p-4 flex flex-col gap-3">
-          <div className="flex items-center gap-2">
-            <CloudOff className="size-4 text-muted-foreground" />
-            <span className="text-sm font-bold">{t("sync.unlinkedTitle")}</span>
-          </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {t("sync.unlinkedBody")}
-          </p>
-          <ul className="text-xs text-muted-foreground list-disc pl-4 flex flex-col gap-1">
-            <li>{t("sync.unlinkedPointHosts")}</li>
-            <li>{t("sync.unlinkedPointOffline")}</li>
-            <li>{t("sync.unlinkedPointAccount")}</li>
-          </ul>
-          <Button
-            variant="outline"
-            className="self-start rounded-none border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
-            onClick={() => setLinkOpen(true)}
-          >
-            <Cloud className="size-4" />
-            {t("sync.linkButton")}
-          </Button>
+      <div className="flex flex-col gap-3 p-4">
+        <div className="flex items-center gap-2">
+          <CloudOfflineIcon className="text-fg-dim" />
+          <h2 className="text-normal font-strong text-fg">
+            {t("sync.unlinkedTitle")}
+          </h2>
         </div>
+        <p className="text-normal text-fg-dim">{t("sync.unlinkedBody")}</p>
+        <ul className="flex list-disc flex-col gap-1 pl-4 text-normal text-fg-dim">
+          <li>{t("sync.unlinkedPointHosts")}</li>
+          <li>{t("sync.unlinkedPointOffline")}</li>
+          <li>{t("sync.unlinkedPointAccount")}</li>
+        </ul>
+        <Button
+          variant="primary"
+          className="self-start"
+          onClick={() => setLinkOpen(true)}
+        >
+          <CloudIcon />
+          {t("sync.linkButton")}
+        </Button>
         {linkDialog}
       </div>
     );
@@ -268,97 +299,79 @@ export function SyncPanel() {
     allowInvalidCertificate: !!status.allowInvalidCertificate,
   };
 
+  const syncing = busy === "sync" || state === "syncing";
+
   return (
-    <div className="flex flex-col gap-3 p-3">
-      <div className="border border-border bg-muted/10 p-3 flex flex-col gap-3">
+    <div className="flex flex-col">
+      <div className="flex flex-col gap-3 p-4">
         <div className="flex items-start gap-2">
-          <Cloud className="size-4 text-accent-brand mt-0.5 shrink-0" />
-          <div className="flex flex-col min-w-0">
-            <span className="text-sm font-bold truncate">
+          <CloudIcon className="mt-1 shrink-0 text-fg-dim" />
+          <div className="flex min-w-0 flex-col">
+            <span className="truncate text-normal font-strong text-fg">
               {status.serverName || t("sync.server")}
             </span>
-            <span className="text-[10px] text-muted-foreground break-all">
+            <span className="break-all text-small text-fg-dim">
               {status.serverUrl}
             </span>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="flex flex-col">
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">
-              {t("sync.account")}
-            </span>
-            <span className="font-semibold truncate">
+        <dl className="grid grid-cols-2 gap-2 text-normal">
+          <div className="flex min-w-0 flex-col">
+            <dt className="text-small text-fg-dim">{t("sync.account")}</dt>
+            <dd className="truncate text-fg">
               {status.account?.username || "-"}
-            </span>
+            </dd>
           </div>
-          <div className="flex flex-col">
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">
-              {t("sync.status")}
-            </span>
-            <span
-              className={`font-semibold flex items-center gap-1 ${
+          <div className="flex min-w-0 flex-col">
+            <dt className="text-small text-fg-dim">{t("sync.status")}</dt>
+            <dd
+              className={cn(
+                "flex items-center gap-1",
                 state === "idle" || state === "syncing"
-                  ? ""
-                  : "text-destructive"
-              }`}
-            >
-              {state === "syncing" && (
-                <Loader2 className="size-3 animate-spin" />
+                  ? "text-fg"
+                  : "text-error",
               )}
+            >
+              {state === "syncing" && <Spinner decorative />}
               {stateText}
-            </span>
+            </dd>
           </div>
-        </div>
+        </dl>
         {status.lastError && state !== "idle" && state !== "syncing" && (
-          <p className="text-[10px] text-muted-foreground break-words">
+          <p className="break-words text-small text-fg-dim">
             {status.lastError}
           </p>
         )}
         {!!status.pending && (
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-small text-fg-dim">
             {t("sync.pending", { count: status.pending })}
           </p>
         )}
         <div className="flex flex-wrap gap-2">
           {state === "signed_out" ? (
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 text-[10px] rounded-none border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
-              onClick={() => setReloginOpen(true)}
-            >
+            <Button variant="primary" onClick={() => setReloginOpen(true)}>
               {t("sync.signInAgain")}
             </Button>
           ) : (
             <Button
-              size="sm"
-              variant="outline"
-              className="h-7 text-[10px] rounded-none"
-              disabled={busy === "sync" || state === "syncing"}
+              disabled={syncing}
               onClick={() =>
                 run("sync", async () => {
                   apply(await syncNow());
                 })
               }
             >
-              {busy === "sync" || state === "syncing" ? (
-                <Loader2 className="size-3 animate-spin" />
-              ) : (
-                <RefreshCw className="size-3" />
-              )}
+              {syncing ? <Spinner decorative /> : <SyncIcon />}
               {t("sync.syncNow")}
             </Button>
           )}
           <Button
-            size="sm"
-            variant="outline"
-            className="h-7 text-[10px] rounded-none"
             onClick={() => {
               setKeepData(true);
               setUnlinkOpen(true);
             }}
           >
-            <Unlink className="size-3" />
+            <XIcon />
             {t("sync.unlink")}
           </Button>
         </div>
@@ -368,76 +381,69 @@ export function SyncPanel() {
         <Section
           title={t("sync.conflictsTitle")}
           description={t("sync.conflictsDescription")}
+          action={
+            conflicts.length > 1 && (
+              <>
+                <Button
+                  disabled={busy === "conflicts:all"}
+                  onClick={() => void settleAll("mine")}
+                >
+                  {t("sync.keepAllMine")}
+                </Button>
+                <Button
+                  disabled={busy === "conflicts:all"}
+                  onClick={() => void settleAll("server")}
+                >
+                  {t("sync.keepAllServer")}
+                </Button>
+              </>
+            )
+          }
         >
-          {conflicts.length > 1 && (
-            <div className="flex justify-end gap-1">
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-6 text-[10px] rounded-none"
-                disabled={busy === "conflicts:all"}
-                onClick={() => void settleAll("mine")}
+          <div role="list" className="flex flex-col">
+            {conflicts.map((conflict) => (
+              <div
+                key={conflict.id}
+                role="listitem"
+                className="flex min-h-row items-center justify-between gap-2"
               >
-                {t("sync.keepAllMine")}
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-6 text-[10px] rounded-none"
-                disabled={busy === "conflicts:all"}
-                onClick={() => void settleAll("server")}
-              >
-                {t("sync.keepAllServer")}
-              </Button>
-            </div>
-          )}
-          {conflicts.map((conflict) => (
-            <div
-              key={conflict.id}
-              className="flex items-center justify-between gap-2 border border-border p-2"
-            >
-              <div className="flex flex-col min-w-0">
-                <span className="text-xs font-semibold truncate">
-                  {conflict.name}
-                </span>
-                <span className="text-[10px] text-muted-foreground">
-                  {t(`sync.entities.${conflict.entityType}`, {
-                    defaultValue: conflict.entityType,
-                  })}
-                </span>
+                <div className="flex min-w-0 flex-col">
+                  <span className="truncate text-normal text-fg">
+                    {conflict.name}
+                  </span>
+                  <span className="text-small text-fg-dim">
+                    {t(`sync.entities.${conflict.entityType}`, {
+                      defaultValue: conflict.entityType,
+                    })}
+                  </span>
+                </div>
+                <div className="flex shrink-0 gap-1">
+                  <Button
+                    disabled={busy === `conflict:${conflict.id}`}
+                    onClick={() =>
+                      run(`conflict:${conflict.id}`, async () => {
+                        await settleSyncConflict(conflict.id, "mine");
+                        refreshSyncStatus();
+                      })
+                    }
+                  >
+                    {t("sync.keepMine")}
+                  </Button>
+                  <Button
+                    disabled={busy === `conflict:${conflict.id}`}
+                    onClick={() =>
+                      run(`conflict:${conflict.id}`, async () => {
+                        await settleSyncConflict(conflict.id, "server");
+                        refreshSyncStatus();
+                      })
+                    }
+                  >
+                    {t("sync.keepServer")}
+                  </Button>
+                </div>
               </div>
-              <div className="flex gap-1 shrink-0">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-6 text-[10px] rounded-none"
-                  disabled={busy === `conflict:${conflict.id}`}
-                  onClick={() =>
-                    run(`conflict:${conflict.id}`, async () => {
-                      await settleSyncConflict(conflict.id, "mine");
-                      refreshSyncStatus();
-                    })
-                  }
-                >
-                  {t("sync.keepMine")}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-6 text-[10px] rounded-none"
-                  disabled={busy === `conflict:${conflict.id}`}
-                  onClick={() =>
-                    run(`conflict:${conflict.id}`, async () => {
-                      await settleSyncConflict(conflict.id, "server");
-                      refreshSyncStatus();
-                    })
-                  }
-                >
-                  {t("sync.keepServer")}
-                </Button>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </Section>
       )}
 
@@ -445,40 +451,42 @@ export function SyncPanel() {
         <Section
           title={t("sync.errorsTitle")}
           description={t("sync.errorsDescription")}
-        >
-          {errors.map((error) => (
-            <div
-              key={`${error.entityType}:${error.syncId}`}
-              className="flex items-start gap-2 border border-border p-2"
+          action={
+            <Button
+              disabled={busy === "retry"}
+              onClick={() =>
+                run("retry", async () => {
+                  apply(await retrySyncErrors());
+                })
+              }
             >
-              <AlertTriangle className="size-3.5 text-destructive shrink-0 mt-0.5" />
-              <div className="flex flex-col min-w-0">
-                <span className="text-xs font-semibold">
-                  {t(`sync.entities.${error.entityType}`, {
-                    defaultValue: error.entityType,
-                  })}
-                </span>
-                <span className="text-[10px] text-muted-foreground break-words">
-                  {error.reason === "permission"
-                    ? t("sync.errorPermission")
-                    : error.reason}
-                </span>
+              {t("sync.retry")}
+            </Button>
+          }
+        >
+          <div role="list" className="flex flex-col gap-2">
+            {errors.map((error) => (
+              <div
+                key={`${error.entityType}:${error.syncId}`}
+                role="listitem"
+                className="flex items-start gap-2"
+              >
+                <AlertIcon className="mt-1 shrink-0 text-error" />
+                <div className="flex min-w-0 flex-col">
+                  <span className="text-normal text-fg">
+                    {t(`sync.entities.${error.entityType}`, {
+                      defaultValue: error.entityType,
+                    })}
+                  </span>
+                  <span className="break-words text-small text-fg-dim">
+                    {error.reason === "permission"
+                      ? t("sync.errorPermission")
+                      : error.reason}
+                  </span>
+                </div>
               </div>
-            </div>
-          ))}
-          <Button
-            size="sm"
-            variant="outline"
-            className="self-start h-7 text-[10px] rounded-none"
-            disabled={busy === "retry"}
-            onClick={() =>
-              run("retry", async () => {
-                apply(await retrySyncErrors());
-              })
-            }
-          >
-            {t("sync.retry")}
-          </Button>
+            ))}
+          </div>
         </Section>
       )}
 
@@ -487,73 +495,69 @@ export function SyncPanel() {
         description={t("sync.whatSyncsDescription")}
       >
         {groups.map(([owner, entities]) => (
-          <div key={owner} className="flex flex-col gap-1.5">
-            <span className="text-[10px] font-semibold text-muted-foreground">
+          <div key={owner} className="flex flex-col gap-1">
+            <h3 className="text-small text-fg-dim">
               {owner === "core"
                 ? t("sync.coreGroup")
                 : (entities[0]?.ownerName ?? owner)}
-            </span>
+            </h3>
             {entities.map((entity) => (
-              <div
+              <SwitchLine
                 key={entity.type}
-                className="flex items-center justify-between gap-3"
-              >
-                <div className="flex flex-col min-w-0">
-                  <span className="text-xs">{entityLabel(t, entity)}</span>
-                  {!entity.onServer && (
-                    <span className="text-[10px] text-muted-foreground">
-                      {t("sync.notOnServer")}
-                    </span>
-                  )}
-                  {entity.onServer && !entity.onDevice && (
-                    <span className="text-[10px] text-muted-foreground">
-                      {t("sync.notOnDevice")}
-                    </span>
-                  )}
-                </div>
-                <Switch
-                  checked={entity.enabled}
-                  disabled={busy === `type:${entity.type}`}
-                  onCheckedChange={(checked) =>
-                    void toggleType(entity.type, checked)
-                  }
-                />
-              </div>
+                label={entityLabel(t, entity)}
+                hint={
+                  !entity.onServer
+                    ? t("sync.notOnServer")
+                    : !entity.onDevice
+                      ? t("sync.notOnDevice")
+                      : undefined
+                }
+                checked={entity.enabled}
+                disabled={busy === `type:${entity.type}`}
+                onChange={(checked) => void toggleType(entity.type, checked)}
+              />
             ))}
           </div>
         ))}
-        <p className="text-[10px] text-muted-foreground leading-relaxed">
-          {t("sync.localOnlyHint")}
-        </p>
+        <p className="text-small text-fg-dim">{t("sync.localOnlyHint")}</p>
       </Section>
 
       <Section
         title={t("sync.originTitle")}
         description={t("sync.originDescription")}
       >
-        <div className="flex border border-border overflow-hidden w-fit">
-          {(["local", "remote"] as const).map((origin) => (
-            <button
-              key={origin}
-              type="button"
-              onClick={() => void handleOriginChange(origin)}
-              className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                desktopSettings.defaultConnectionOrigin === origin
-                  ? "bg-accent-brand text-background"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              }`}
-            >
-              {origin === "local"
-                ? t("sync.originLocal")
-                : t("sync.originRemote")}
-            </button>
-          ))}
-        </div>
+        <ToolbarSelect<"local" | "remote">
+          label={t("sync.originTitle")}
+          value={desktopSettings.defaultConnectionOrigin}
+          onChange={(origin) => void handleOriginChange(origin)}
+          options={[
+            { value: "local", label: t("sync.originLocal") },
+            { value: "remote", label: t("sync.originRemote") },
+          ]}
+          className="self-start"
+        />
       </Section>
 
       <Section
         title={t("sync.proxy.title")}
         description={t("sync.proxy.description")}
+        action={
+          proxyDraft && (
+            <Button
+              variant="primary"
+              disabled={busy === "proxy"}
+              onClick={() =>
+                run("proxy", async () => {
+                  apply(await updateSyncSettings(proxyDraft));
+                  setProxyDraft(null);
+                  toast.success(t("sync.proxy.saved"));
+                })
+              }
+            >
+              {t("common.save")}
+            </Button>
+          )
+        }
       >
         <ProxySettingsFields
           customHeaders={draft.customHeaders}
@@ -562,39 +566,14 @@ export function SyncPanel() {
           onChange={(next) => setProxyDraft({ ...draft, ...next })}
           serverUrl={status.serverUrl ?? undefined}
         />
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex flex-col gap-0.5">
-            <span className="text-xs">
-              {t("sync.proxy.allowInvalidCertificate")}
-            </span>
-            <span className="text-[10px] text-muted-foreground">
-              {t("sync.proxy.allowInvalidCertificateHint")}
-            </span>
-          </div>
-          <Switch
-            checked={draft.allowInvalidCertificate}
-            onCheckedChange={(checked) =>
-              setProxyDraft({ ...draft, allowInvalidCertificate: checked })
-            }
-          />
-        </div>
-        {proxyDraft && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="self-start h-7 text-[10px] rounded-none border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
-            disabled={busy === "proxy"}
-            onClick={() =>
-              run("proxy", async () => {
-                apply(await updateSyncSettings(proxyDraft));
-                setProxyDraft(null);
-                toast.success(t("sync.proxy.saved"));
-              })
-            }
-          >
-            {t("common.save")}
-          </Button>
-        )}
+        <SwitchLine
+          label={t("sync.proxy.allowInvalidCertificate")}
+          hint={t("sync.proxy.allowInvalidCertificateHint")}
+          checked={draft.allowInvalidCertificate}
+          onChange={(checked) =>
+            setProxyDraft({ ...draft, allowInvalidCertificate: checked })
+          }
+        />
       </Section>
 
       <LinkServerDialog
@@ -610,16 +589,11 @@ export function SyncPanel() {
         title={t("sync.unlinkTitle")}
         footer={
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-            <Button
-              variant="outline"
-              className="rounded-none"
-              onClick={() => setUnlinkOpen(false)}
-            >
+            <Button onClick={() => setUnlinkOpen(false)}>
               {t("common.cancel")}
             </Button>
             <Button
-              variant="destructive"
-              className="rounded-none"
+              variant="danger"
               disabled={busy === "unlink"}
               onClick={() =>
                 run("unlink", async () => {
@@ -629,47 +603,21 @@ export function SyncPanel() {
                 })
               }
             >
-              {busy === "unlink" && <Loader2 className="size-4 animate-spin" />}
+              {busy === "unlink" && <Spinner decorative />}
               {t("sync.unlink")}
             </Button>
           </div>
         }
       >
-        <p className="text-xs text-muted-foreground">
-          {t("sync.unlinkDescription")}
-        </p>
-        <div className="flex flex-col gap-2">
-          {(
-            [
-              {
-                value: true,
-                title: t("sync.unlinkKeepTitle"),
-                body: t("sync.unlinkKeepBody"),
-              },
-              {
-                value: false,
-                title: t("sync.unlinkRemoveTitle"),
-                body: t("sync.unlinkRemoveBody"),
-              },
-            ] as const
-          ).map((option) => (
-            <button
-              key={String(option.value)}
-              type="button"
-              onClick={() => setKeepData(option.value)}
-              className={`text-left border p-3 flex flex-col gap-1 transition-colors ${
-                keepData === option.value
-                  ? "border-accent-brand bg-accent-brand/10"
-                  : "border-border hover:bg-muted/40"
-              }`}
-            >
-              <span className="text-sm font-semibold">{option.title}</span>
-              <span className="text-xs text-muted-foreground">
-                {option.body}
-              </span>
-            </button>
-          ))}
-        </div>
+        <p className="text-normal text-fg-dim">{t("sync.unlinkDescription")}</p>
+        <SwitchLine
+          label={t("sync.unlinkKeepTitle")}
+          hint={
+            keepData ? t("sync.unlinkKeepBody") : t("sync.unlinkRemoveBody")
+          }
+          checked={keepData}
+          onChange={setKeepData}
+        />
       </InlineView>
 
       {linkDialog}

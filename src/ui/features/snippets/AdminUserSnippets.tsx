@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pencil, Plus, RefreshCw, Terminal, Trash2 } from "lucide-react";
+import {
+  PencilIcon,
+  PlusIcon,
+  SyncIcon,
+  TerminalIcon,
+  TrashIcon,
+} from "@/components/icons";
 import { toast } from "sonner";
 import { usePluginApi, useTranslation, type PluginApiClient } from "@/app-api";
-import { Button } from "@/components/button";
+import { Button, IconButton } from "@/components/button";
+import { ActionRow, Pane } from "@/components/pane";
 import { FormFooter, ListRow, ListRowAction } from "@/components/list-kit";
 import { Input } from "@/components/input";
 import { Textarea } from "@/components/textarea";
@@ -122,37 +129,33 @@ export function AdminUserSnippets({
 
   return (
     <div className="flex flex-col">
-      <div className="flex items-center justify-between py-2 border-b border-border">
-        <span className="text-[10px] text-muted-foreground">
-          {t("admin.count", { count: snippets.length })}
-        </span>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-6 text-muted-foreground hover:text-foreground"
-            onClick={reload}
-          >
-            <RefreshCw className="size-3" />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-6 text-[10px] border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand"
-            onClick={() => {
-              setForm({ name: "", content: "", folder: "" });
-              setEditing("new");
-            }}
-          >
-            <Plus className="size-3" />
-            {t("admin.add")}
-          </Button>
-        </div>
-      </div>
+      <ActionRow
+        className="px-0"
+        end={
+          <>
+            <span className="text-small text-fg-dim">
+              {t("admin.count", { count: snippets.length })}
+            </span>
+            <IconButton label={t("admin.reload")} onClick={reload}>
+              <SyncIcon />
+            </IconButton>
+          </>
+        }
+      >
+        <Button
+          variant="primary"
+          onClick={() => {
+            setForm({ name: "", content: "", folder: "" });
+            setEditing("new");
+          }}
+        >
+          <PlusIcon />
+          {t("admin.add")}
+        </Button>
+      </ActionRow>
       {editing && (
-        <div className="flex flex-col gap-2.5 py-3 border-b border-border">
+        <Pane edge="top" className="flex flex-col gap-2 py-3">
           <Input
-            className="h-8 text-xs"
             placeholder={t("admin.namePlaceholder")}
             value={form.name}
             onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
@@ -164,10 +167,9 @@ export function AdminUserSnippets({
             onChange={(e) =>
               setForm((p) => ({ ...p, content: e.target.value }))
             }
-            className="resize-none font-mono text-xs"
+            className="resize-none font-mono text-small"
           />
           <Input
-            className="h-8 text-xs"
             placeholder={t("admin.folderPlaceholder")}
             value={form.folder}
             onChange={(e) => setForm((p) => ({ ...p, folder: e.target.value }))}
@@ -178,18 +180,16 @@ export function AdminUserSnippets({
             onSave={save}
             saveLabel={t("admin.save")}
           />
-        </div>
+        </Pane>
       )}
       {!loading && snippets.length === 0 && !editing && (
-        <span className="text-xs text-muted-foreground py-3">
-          {t("admin.empty")}
-        </span>
+        <span className="text-small text-fg-dim py-3">{t("admin.empty")}</span>
       )}
       {snippets.map((snippet, index) => (
         <ListRow
           key={snippet.id}
           stripe={index}
-          icon={<Terminal />}
+          icon={<TerminalIcon />}
           title={snippet.name}
           meta={<span className="font-mono">{snippet.content}</span>}
           actions={
@@ -205,14 +205,14 @@ export function AdminUserSnippets({
                   setEditing(snippet);
                 }}
               >
-                <Pencil />
+                <PencilIcon />
               </ListRowAction>
               <ListRowAction
                 label={t("deleteSnippet")}
                 tone="destructive"
                 onClick={() => remove(snippet)}
               >
-                <Trash2 />
+                <TrashIcon />
               </ListRowAction>
             </>
           }

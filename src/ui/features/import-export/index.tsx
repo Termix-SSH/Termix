@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentType } from "react";
-import { CloudUpload, Download, FileUp, Upload } from "lucide-react";
+import { DownloadIcon, UploadIcon } from "@/components/icons";
 import { notifyHostsChanged, type TermixApp } from "@/app-api";
 import { getSSHHosts, type SSHHostWithStatus } from "@/main-axios";
 import { AppImportView } from "./AppImportView";
@@ -113,43 +113,43 @@ export function activate(app: TermixApp): void {
   const items: Array<{
     id: string;
     titleKey: string;
-    icon: typeof Upload;
+    icon: typeof UploadIcon;
     view: () => View;
   }> = [
     {
       id: "import-export.importJson",
       titleKey: "hosts.importSkipExisting",
-      icon: Upload,
+      icon: UploadIcon,
       view: () => ({ type: "json", overwrite: false }),
     },
     {
       id: "import-export.importJsonOverwrite",
       titleKey: "hosts.importOverwrite",
-      icon: Upload,
+      icon: UploadIcon,
       view: () => ({ type: "json", overwrite: true }),
     },
     {
       id: "import-export.importSshConfig",
       titleKey: "hosts.importSSHConfig",
-      icon: Upload,
+      icon: UploadIcon,
       view: () => ({ type: "ssh" }),
     },
     {
       id: "import-export.importApp",
       titleKey: "appImport.menuItem",
-      icon: FileUp,
+      icon: UploadIcon,
       view: () => ({ type: "app" }),
     },
     {
       id: "import-export.export",
       titleKey: "hosts.export.menuItem",
-      icon: Download,
+      icon: DownloadIcon,
       view: () => ({ type: "export", hostIds: [] }),
     },
     {
       id: "import-export.backup",
       titleKey: "backup.menuItem",
-      icon: CloudUpload,
+      icon: UploadIcon,
       view: () => ({ type: "backup" }),
     },
   ];
@@ -177,6 +177,6 @@ export function activate(app: TermixApp): void {
   app.registerSlotContribution("hosts.selectionActions", {
     actionId: "import-export.exportSelected",
     titleKey: "hosts.export.bulkButton",
-    icon: Download as never,
+    icon: DownloadIcon as never,
   });
 }

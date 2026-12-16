@@ -60,9 +60,9 @@ function errorMessage(error: unknown): string {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex flex-col border border-border px-3 py-2">
-      <span className="text-lg font-semibold tabular-nums">{value}</span>
-      <span className="text-xs text-muted-foreground">{label}</span>
+    <div className="flex flex-col">
+      <span className="text-medium font-strong tabular-nums">{value}</span>
+      <span className="text-small text-fg-dim">{label}</span>
     </div>
   );
 }
@@ -175,14 +175,14 @@ export function SitesSetting(_props: SettingsComponentProps) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold">{t("sites.title")}</h2>
+        <h2 className="text-normal font-strong">{t("sites.title")}</h2>
         <AddButton label={t("sites.add")} onClick={() => setForm(EMPTY)} />
       </div>
 
-      <p className="text-xs text-muted-foreground">{t("sites.intro")}</p>
+      <p className="text-small text-fg-dim">{t("sites.intro")}</p>
 
       {overview && overview.sites > 0 && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-6">
           <Stat label={t("sites.stats.sites")} value={overview.sites} />
           <Stat label={t("sites.stats.reachable")} value={overview.reachable} />
           <Stat
@@ -272,9 +272,7 @@ export function SitesSetting(_props: SettingsComponentProps) {
         {form && (
           <div className="flex flex-col gap-3 p-4">
             {adding && (
-              <p className="text-xs text-muted-foreground">
-                {t("sites.addHelp")}
-              </p>
+              <p className="text-small text-fg-dim">{t("sites.addHelp")}</p>
             )}
             <TextField
               label={t("sites.name")}
@@ -296,22 +294,22 @@ export function SitesSetting(_props: SettingsComponentProps) {
               hint={adding ? t("sites.apiKeyHint") : t("sites.apiKeyKeep")}
               onChange={(apiKey) => setForm({ ...form, apiKey })}
             />
-            <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium">
+            <div className="flex flex-col gap-1">
+              <span className="text-small font-strong">
                 {t("sites.shareWith")}
               </span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-small text-fg-dim">
                 {t("sites.shareHint")}
               </span>
               {roles.length === 0 && (
-                <span className="text-xs text-muted-foreground">
+                <span className="text-small text-fg-dim">
                   {t("sites.noRoles")}
                 </span>
               )}
               {roles.map((role) => (
                 <label
                   key={role.id}
-                  className="flex items-center gap-2 text-sm"
+                  className="flex items-center gap-2 text-normal"
                 >
                   <input
                     type="checkbox"

@@ -456,7 +456,7 @@ export function ResourcesView({
               onChange={(event) =>
                 setForm((current) => ({ ...current, name: event.target.value }))
               }
-              placeholder={kind === "image" ? "nginx:latest" : "my-data"}
+              placeholder={kind === "image" ? "nginx:latest" : "app-data"}
               spellCheck={false}
               className="font-mono"
             />

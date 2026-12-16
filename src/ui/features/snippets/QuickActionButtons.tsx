@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { Spinner } from "@/components/spinner";
 import { toast } from "sonner";
 import { usePermission, usePluginApi, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
@@ -133,17 +133,17 @@ export function QuickActionButtons(props: Record<string, unknown>) {
               key={index}
               variant="outline"
               size="sm"
-              className="h-8 text-xs font-semibold"
+              className="h-control text-small font-strong"
               disabled={busy}
               onClick={() => void run(action)}
             >
-              {busy && <RefreshCw className="mr-1 size-3 animate-spin" />}
+              {busy && <Spinner decorative />}
               {action.name}
             </Button>
           );
         })}
       </div>
-      <Separator orientation="vertical" className="mx-3 h-8" />
+      <Separator orientation="vertical" className="mx-3 h-control" />
     </>
   );
 }

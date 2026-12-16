@@ -1,7 +1,10 @@
 import { useHosts, useTranslation } from "@/app-api";
-import { Select2 } from "@/components/select2";
+import { FormRow } from "@/components/form-row";
+import { ToolbarSelect } from "@/components/panel-layout";
 import type { DockerWidgetConfig, WidgetEditFormProps } from "./homepage";
 import { dockerEnabled } from "./types";
+
+const NONE = "none";
 
 export function DockerWidgetEditForm({
   config,
@@ -14,24 +17,22 @@ export function DockerWidgetEditForm({
   );
 
   return (
-    <div className="flex flex-col gap-1">
-      <label className="text-xs font-medium text-muted-foreground">
-        {t("common.host")}
-      </label>
-      <Select2
-        value={config.hostId || ""}
-        onChange={(e) =>
-          onChange({ ...config, hostId: Number(e.target.value) })
+    <FormRow label={t("common.host")}>
+      <ToolbarSelect
+        label={t("common.host")}
+        value={config.hostId ? String(config.hostId) : NONE}
+        onChange={(value) =>
+          onChange({ ...config, hostId: value === NONE ? 0 : Number(value) })
         }
-        className="h-8 text-xs border border-border bg-background px-2"
-      >
-        <option value="">{t("common.selectHost")}</option>
-        {options.map((host) => (
-          <option key={host.id} value={host.id}>
-            {host.name || host.ip}
-          </option>
-        ))}
-      </Select2>
-    </div>
+        options={[
+          { value: NONE, label: t("common.selectHost") },
+          ...options.map((host) => ({
+            value: String(host.id),
+            label: host.name || host.ip,
+          })),
+        ]}
+        className="self-start"
+      />
+    </FormRow>
   );
 }

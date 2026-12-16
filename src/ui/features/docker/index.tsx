@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType } from "react";
-import { Box } from "lucide-react";
+import { ContainerIcon } from "@/components/icons";
 import type { StandaloneViewProps, TabProps, TermixApp } from "@/app-api";
 import { dockerWidget } from "./DockerWidget";
 import { dockerEnabled, toDockerHost, type DockerHostSource } from "./types";
@@ -53,7 +53,7 @@ export function activate(app: TermixApp): void {
   });
 
   app.registerTab("docker", DockerTab, {
-    icon: Box,
+    icon: ContainerIcon,
     titleKey: "nav.docker",
     requiresHost: true,
     noHostMessageKey: "docker.noHostSelected",
@@ -66,7 +66,7 @@ export function activate(app: TermixApp): void {
   app.registerHostAction({
     id: "docker",
     titleKey: "nav.docker",
-    icon: Box,
+    icon: ContainerIcon,
     kind: "open",
     order: 30,
     tabType: "docker",
@@ -77,7 +77,7 @@ export function activate(app: TermixApp): void {
   app.registerPaletteEntry({
     id: "docker.open",
     titleKey: "nav.docker",
-    icon: Box,
+    icon: ContainerIcon,
     keywords: ["container", "containers", "compose", "podman"],
     scope: "host",
     when: (host) => canUse && !!host?.enableSsh && dockerEnabled(host),
@@ -89,7 +89,7 @@ export function activate(app: TermixApp): void {
   app.registerSlotContribution("host-page.tiles", {
     actionId: "docker.hostTile",
     titleKey: "tile.title",
-    icon: Box,
+    icon: ContainerIcon,
     kind: "component",
     component: DockerHostTile as unknown as ComponentType<
       Record<string, unknown>

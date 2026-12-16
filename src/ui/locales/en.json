@@ -311,12 +311,6 @@
     "manualHint": "Download it from the release page and install it over this one.",
     "ready": "Termix {{version}} is ready to install",
     "readyHint": "It installs the next time Termix restarts.",
-    "downloading": "Downloading Termix {{version}}",
-    "downloadProgress": "Download progress",
-    "downloadedOf": "{{done}} of {{total}}",
-    "speed": "{{speed}}/s",
-    "checkingDownload": "Checking the download",
-    "downloadFailed": "The update could not be downloaded",
     "checkNow": "Check now",
     "mode": "Updates",
     "status": "Version {{version}}",
@@ -5937,6 +5931,7 @@
         "count_one": "{{count}} snippet",
         "count_other": "{{count}} snippets",
         "add": "Add Snippet",
+        "reload": "Reload",
         "namePlaceholder": "Snippet name",
         "contentPlaceholder": "Command content",
         "folderPlaceholder": "Folder (optional)",
@@ -7676,7 +7671,6 @@
         "unlinkDescription": "It stops syncing and signs out of the server. Hosts shared with you by others are removed from this device either way.",
         "unlinkKeepTitle": "Keep my data here",
         "unlinkKeepBody": "Your hosts, credentials and settings stay on this device and keep working on their own.",
-        "unlinkRemoveTitle": "Remove synced data",
         "unlinkRemoveBody": "Everything that came from the server is removed from this device. Hosts kept on this device only stay.",
         "conflictsTitle": "Conflicts",
         "conflictsDescription": "These were changed here and on the server at the same time. The server version is in use. Keep yours to send it to the server instead.",
@@ -7774,7 +7768,8 @@
           "link": "Link",
           "linking": "Linking and running the first sync...",
           "linked": "Linked. Your data is syncing now.",
-          "signedInAgain": "Signed in. Sync is running again."
+          "signedInAgain": "Signed in. Sync is running again.",
+          "modeLabel": "Data already on this device"
         },
         "entities": {
           "hosts": "Hosts",
@@ -7811,7 +7806,8 @@
       "common": {
         "cancel": "Cancel",
         "save": "Save",
-        "error": "Error"
+        "error": "Error",
+        "refresh": "Reload"
       },
       "errors": {
         "authTokenMissing": "The server did not return a new authentication token. Please sign in again.",
@@ -8924,7 +8920,8 @@
         "destroy": "Removing {{name}}"
       },
       "snippetRun_one": "Running {{name}} on {{count}} host",
-      "snippetRun_other": "Running {{name}} on {{count}} hosts"
+      "snippetRun_other": "Running {{name}} on {{count}} hosts",
+      "desktopUpdate": "Downloading Termix {{version}}"
     },
     "detail": {
       "deleteFailed": "Some files could not be removed",

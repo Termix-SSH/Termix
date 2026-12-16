@@ -237,20 +237,6 @@
     "scale": 3,
     "line": 1
   },
-  "src/ui/features/alerts/AlertToaster.tsx": {
-    "lucide": 1,
-    "raw-length": 1,
-    "arbitrary": 2,
-    "line": 4,
-    "scale": 7
-  },
-  "src/ui/features/alerts/actions.tsx": {
-    "lucide": 1,
-    "scale": 1
-  },
-  "src/ui/features/alerts/markdown.tsx": {
-    "scale": 1
-  },
   "src/ui/features/classic-layout/index.tsx": {
     "lucide": 1
   },
@@ -416,34 +402,6 @@
     "motion": 10,
     "raw-length": 9,
     "arbitrary": 9
-  },
-  "src/ui/features/docker/DockerHostTile.tsx": {
-    "scale": 1
-  },
-  "src/ui/features/docker/DockerHostsCard.tsx": {
-    "lucide": 1,
-    "scale": 4
-  },
-  "src/ui/features/docker/DockerWidget.tsx": {
-    "lucide": 1,
-    "raw-color": 1,
-    "scale": 1
-  },
-  "src/ui/features/docker/DockerWidgetEditForm.tsx": {
-    "scale": 4,
-    "line": 3
-  },
-  "src/ui/features/docker/components/console-look.ts": {
-    "raw-color": 4
-  },
-  "src/ui/features/docker/index.tsx": {
-    "lucide": 1
-  },
-  "src/ui/features/docker/resources/ResourcesView.tsx": {
-    "scale": 1
-  },
-  "src/ui/features/docker/stacks/StacksView.tsx": {
-    "scale": 1
   },
   "src/ui/features/file-manager/AskUsernamePrompt.tsx": {
     "lucide": 1,
@@ -1213,66 +1171,6 @@
     "line": 3,
     "raw-color": 4
   },
-  "src/ui/features/import-export/AppImportView.tsx": {
-    "lucide": 1,
-    "scale": 11
-  },
-  "src/ui/features/import-export/BackupView.tsx": {
-    "lucide": 1,
-    "scale": 9
-  },
-  "src/ui/features/import-export/ExportDialog.tsx": {
-    "lucide": 1,
-    "scale": 18,
-    "raw-length": 1,
-    "line": 3,
-    "arbitrary": 1
-  },
-  "src/ui/features/import-export/FileImportView.tsx": {
-    "lucide": 1,
-    "scale": 3
-  },
-  "src/ui/features/import-export/index.tsx": {
-    "lucide": 1
-  },
-  "src/ui/features/snippets/AdminUserSnippets.tsx": {
-    "lucide": 1,
-    "line": 6,
-    "raw-length": 2,
-    "arbitrary": 2,
-    "raw-color": 2,
-    "scale": 7
-  },
-  "src/ui/features/snippets/HostSnippetsSection.tsx": {
-    "lucide": 1,
-    "scale": 17,
-    "raw-length": 1,
-    "arbitrary": 2,
-    "raw-color": 2,
-    "line": 8,
-    "motion": 1
-  },
-  "src/ui/features/snippets/QuickActionButtons.tsx": {
-    "lucide": 1,
-    "scale": 4,
-    "motion": 1
-  },
-  "src/ui/features/snippets/SnippetsCard.tsx": {
-    "lucide": 1,
-    "scale": 2
-  },
-  "src/ui/features/snippets/SnippetsWidget.tsx": {
-    "lucide": 1,
-    "scale": 3
-  },
-  "src/ui/features/snippets/index.tsx": {
-    "lucide": 1
-  },
-  "src/ui/features/snippets/keybinding.tsx": {
-    "scale": 5,
-    "line": 5,
-    "arbitrary": 1
-  },
   "src/ui/features/ssh-terminal/history/HistoryPanel.tsx": {
     "scale": 3
   },
@@ -1470,62 +1368,6 @@
     "line": 23,
     "raw-color": 5
   },
-  "src/ui/features/sync/AccountSwitcher.tsx": {
-    "lucide": 1,
-    "raw-color": 8,
-    "line": 18,
-    "raw-length": 1,
-    "arbitrary": 1,
-    "scale": 16,
-    "uppercase": 1,
-    "motion": 2
-  },
-  "src/ui/features/sync/SitesCard.tsx": {
-    "lucide": 1,
-    "scale": 2
-  },
-  "src/ui/features/sync/SitesTab.tsx": {
-    "line": 2,
-    "scale": 13
-  },
-  "src/ui/features/sync/index.tsx": {
-    "lucide": 1
-  },
-  "src/ui/features/sync/sync/ElectronLoginForm.tsx": {
-    "lucide": 1,
-    "line": 6,
-    "scale": 10,
-    "motion": 2,
-    "raw-length": 1
-  },
-  "src/ui/features/sync/sync/LinkServerDialog.tsx": {
-    "lucide": 1,
-    "scale": 22,
-    "raw-length": 4,
-    "arbitrary": 4,
-    "uppercase": 2,
-    "line": 20,
-    "raw-color": 12,
-    "motion": 2
-  },
-  "src/ui/features/sync/sync/ProxySettingsFields.tsx": {
-    "lucide": 1,
-    "line": 9,
-    "scale": 29,
-    "raw-length": 5,
-    "arbitrary": 5,
-    "uppercase": 2
-  },
-  "src/ui/features/sync/sync/SyncPanel.tsx": {
-    "lucide": 1,
-    "line": 28,
-    "raw-color": 15,
-    "scale": 43,
-    "raw-length": 24,
-    "arbitrary": 24,
-    "uppercase": 4,
-    "motion": 5
-  },
   "src/ui/features/telemetry/StatusSetting.tsx": {
     "raw-length": 3,
     "arbitrary": 4,
@@ -1541,9 +1383,6 @@
     "raw-length": 8,
     "arbitrary": 8,
     "uppercase": 1
-  },
-  "src/ui/features/tunnels/index.tsx": {
-    "lucide": 1
   },
   "src/ui/features/webauthn/PasskeyEnrollment.tsx": {
     "lucide": 1,
@@ -1695,12 +1534,6 @@
     "arbitrary": 1,
     "raw-color": 1
   },
-  "src/ui/shell/DesktopUpdateToasts.tsx": {
-    "scale": 3,
-    "line": 2,
-    "arbitrary": 1,
-    "motion": 2
-  },
   "src/ui/shell/ShellLayout.tsx": {
     "line": 1
   },
@@ -1774,48 +1607,5 @@
   },
   "src/ui/sidebar/rail-items.ts": {
     "lucide": 1
-  },
-  "src/ui/ssh/dialogs/BrowserSignInDialog.tsx": {
-    "lucide": 1,
-    "scale": 14,
-    "raw-length": 2,
-    "arbitrary": 2,
-    "uppercase": 2,
-    "line": 5,
-    "raw-color": 2
-  },
-  "src/ui/ssh/dialogs/HostKeyVerificationDialog.tsx": {
-    "lucide": 1,
-    "scale": 14,
-    "raw-length": 4,
-    "arbitrary": 4,
-    "uppercase": 3,
-    "raw-color": 5,
-    "line": 14,
-    "motion": 1
-  },
-  "src/ui/ssh/dialogs/PassphraseDialog.tsx": {
-    "lucide": 1,
-    "scale": 2,
-    "raw-color": 1,
-    "line": 2,
-    "raw-length": 1,
-    "arbitrary": 1
-  },
-  "src/ui/ssh/dialogs/SSHAuthDialog.tsx": {
-    "lucide": 1,
-    "scale": 24,
-    "line": 10,
-    "raw-length": 12,
-    "arbitrary": 10,
-    "uppercase": 8,
-    "raw-color": 3
-  },
-  "src/ui/ssh/dialogs/TOTPDialog.tsx": {
-    "lucide": 1,
-    "raw-color": 2,
-    "line": 4,
-    "scale": 4,
-    "motion": 1
   }
 }

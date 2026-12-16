@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
-import { X } from "lucide-react";
+import { XIcon } from "@/components/icons";
 import { usePluginApi, useSettings, useTabs, useTranslation } from "@/app-api";
-import { Button } from "@/components/button";
+import { Button, IconButton } from "@/components/button";
+import { ToastCard } from "@/components/sonner";
 import type { AlertItem } from "../../../types/alerts/types.js";
 import { ActionButtons, itemActions, itemDisplay } from "./actions";
 import { createAlertsApi } from "./api";
@@ -29,26 +30,17 @@ export function AnnouncementCard({
   onView: () => void;
 }) {
   return (
-    <div
-      role="region"
-      aria-label={item.title}
-      className="flex w-[356px] max-w-[calc(100vw-2rem)] flex-col gap-2 border border-border bg-popover p-3 text-popover-foreground shadow-lg"
-    >
+    <ToastCard role="region" aria-label={item.title}>
       <div className="flex items-start gap-2">
-        <span className="flex-1 text-sm font-semibold">{item.title}</span>
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          aria-label={labels.close}
-          onClick={onClose}
-        >
-          <X />
-        </Button>
+        <span className="flex-1 text-normal font-strong">{item.title}</span>
+        <IconButton label={labels.close} onClick={onClose}>
+          <XIcon />
+        </IconButton>
       </div>
       {item.body && (
         <Markdown
           text={item.body}
-          className="max-h-64 overflow-y-auto text-xs leading-snug text-muted-foreground"
+          className="max-h-side-list overflow-y-auto text-small text-fg-dim"
         />
       )}
       <ActionButtons
@@ -56,14 +48,10 @@ export function AnnouncementCard({
         openTab={openTab}
         onAction={onClose}
       />
-      <button
-        type="button"
-        className="self-start text-xs text-muted-foreground hover:text-foreground hover:underline"
-        onClick={onView}
-      >
+      <Button variant="link" className="self-start" onClick={onView}>
         {labels.view}
-      </button>
-    </div>
+      </Button>
+    </ToastCard>
   );
 }
 

@@ -39,9 +39,7 @@ export function DockerHostTile({
 
   if (!allowed) return null;
   if (!row || row.error) {
-    return (
-      <p className="p-3 text-xs text-muted-foreground">{t("tile.empty")}</p>
-    );
+    return <p className="p-3 text-small text-fg-dim">{t("tile.empty")}</p>;
   }
   return (
     <TileWall size="3">

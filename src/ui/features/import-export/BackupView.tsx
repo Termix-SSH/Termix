@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArchiveRestore, CloudUpload, FileArchive } from "lucide-react";
+import { HistoryIcon, PackageIcon, UploadIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { useTranslation, type PluginApiClient } from "@/app-api";
 import { Button } from "@/components/button";
@@ -189,7 +189,7 @@ export function BackupView({
       stacked
       open
       onOpenChange={(open) => !open && onClose()}
-      icon={<CloudUpload className="size-4" />}
+      icon={<UploadIcon className="size-icon" />}
       title={t("backup.title")}
       status={
         config?.lastRunAt
@@ -215,16 +215,16 @@ export function BackupView({
       {!state ? (
         <LoadingState compact />
       ) : !state.available ? (
-        <p className="px-3 py-3 text-sm text-muted-foreground">
+        <p className="px-3 py-3 text-normal text-fg-dim">
           {t("backup.needsStorage")}
         </p>
       ) : state.accounts.length === 0 ? (
-        <p className="px-3 py-3 text-sm text-muted-foreground">
+        <p className="px-3 py-3 text-normal text-fg-dim">
           {t("backup.noAccounts")}
         </p>
       ) : (
         <>
-          <SectionCard title={t("backup.where")} icon={<CloudUpload />}>
+          <SectionCard title={t("backup.where")} icon={<UploadIcon />}>
             <div className="flex flex-col gap-3 py-2">
               <SelectField
                 label={t("backup.account")}
@@ -254,7 +254,7 @@ export function BackupView({
             </div>
           </SectionCard>
 
-          <SectionCard title={t("backup.when")} icon={<FileArchive />}>
+          <SectionCard title={t("backup.when")} icon={<PackageIcon />}>
             <div className="flex flex-col gap-3 py-2">
               <SelectField
                 label={t("backup.schedule")}
@@ -289,7 +289,10 @@ export function BackupView({
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium" htmlFor="backup-pass">
+                <label
+                  className="text-normal font-strong"
+                  htmlFor="backup-pass"
+                >
                   {t("backup.passphrase")}
                 </label>
                 <Input
@@ -302,18 +305,18 @@ export function BackupView({
                   }
                   onChange={(e) => setPassphrase(e.target.value)}
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-small text-fg-dim">
                   {t("backup.passphraseHint")}
                 </p>
               </div>
               {config?.lastError && (
-                <p className="text-xs text-destructive">{config.lastError}</p>
+                <p className="text-small text-error">{config.lastError}</p>
               )}
             </div>
           </SectionCard>
 
           {config && (
-            <SectionCard title={t("backup.files")} icon={<ArchiveRestore />}>
+            <SectionCard title={t("backup.files")} icon={<HistoryIcon />}>
               <div className="flex flex-col gap-2 py-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
@@ -321,7 +324,7 @@ export function BackupView({
                     disabled={running}
                     onClick={() => void runNow()}
                   >
-                    <CloudUpload className="size-3.5" />
+                    <UploadIcon className="size-icon" />
                     {running ? t("backup.running") : t("backup.runNow")}
                   </Button>
                 </div>
@@ -336,7 +339,7 @@ export function BackupView({
                 ) : (
                   <PanelList
                     empty={
-                      <p className="px-3 py-2 text-xs text-muted-foreground">
+                      <p className="px-3 py-2 text-small text-fg-dim">
                         {t("backup.noFiles")}
                       </p>
                     }
@@ -345,7 +348,7 @@ export function BackupView({
                       <ListRow
                         key={file.key}
                         stripe={index}
-                        icon={<FileArchive className="size-3.5" />}
+                        icon={<PackageIcon className="size-icon" />}
                         title={when(file.modifiedAt) || file.key}
                         meta={file.key}
                         trailing={

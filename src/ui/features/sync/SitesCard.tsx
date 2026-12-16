@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Cloud } from "lucide-react";
+import { CloudIcon } from "@/components/icons";
 import {
   usePermission,
   usePluginApi,
@@ -45,15 +45,13 @@ export function SitesCard({ isVisible }: DashboardCardProps) {
   }
   return (
     <PanelList
-      empty={
-        <p className="p-3 text-xs text-muted-foreground">{t("card.empty")}</p>
-      }
+      empty={<p className="p-3 text-small text-fg-dim">{t("card.empty")}</p>}
     >
       {overview.sites > 0 && (
         <ListRow
           stripe={0}
           tone={overview.unreachable > 0 ? "destructive" : "none"}
-          icon={<Cloud className="size-3.5" />}
+          icon={<CloudIcon className="size-icon" />}
           title={t("card.sites", {
             reachable: overview.reachable,
             total: overview.sites,

@@ -1,5 +1,6 @@
 import { useTheme } from "@/components/theme-provider";
 import { Toaster as Sonner } from "sonner";
+import { cn } from "@/lib/utils";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
@@ -9,6 +10,9 @@ const OFFSET = {
   right: "var(--tmx-space-4)",
   left: "var(--tmx-space-4)",
 };
+
+const TOAST_BOX =
+  "w-full rounded-card line-box bg-frame p-3 text-normal text-fg shadow-menu";
 
 /**
  * Toasts float, so they have the frame color, the line and the menu shadow.
@@ -29,8 +33,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         unstyled: true,
         classNames: {
-          toast:
-            "flex w-full items-start gap-2 rounded-card line-box bg-frame p-3 text-normal text-fg shadow-menu",
+          toast: cn("flex items-start gap-2", TOAST_BOX),
           title: "font-strong",
           description: "text-fg-dim",
           actionButton:
@@ -50,4 +53,17 @@ const Toaster = ({ ...props }: ToasterProps) => {
   );
 };
 
-export { Toaster };
+/** The toast box for `toast.custom`, which gets no styling of its own. */
+function ToastCard({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={cn("flex flex-col gap-2", TOAST_BOX, className)}
+      {...props}
+    />
+  );
+}
+
+export { Toaster, ToastCard };

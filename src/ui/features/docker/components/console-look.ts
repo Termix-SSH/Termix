@@ -16,29 +16,44 @@ export interface ConsoleLook {
   scrollback: number;
 }
 
-/** Plain colors, for when the SSH terminal plugin is off. */
-export const FALLBACK_CONSOLE_LOOK: ConsoleLook = {
-  colors: {
-    background: "#0c0d0b",
-    foreground: "#fafafa",
-    cursor: "#fafafa",
-    cursorAccent: "#0c0d0b",
-  },
-  fontFamily: '"SF Mono", Consolas, "Liberation Mono", monospace',
-  fontSize: 14,
-  cursorStyle: "bar",
-  cursorBlink: true,
-  letterSpacing: 0,
-  lineHeight: 1,
-  scrollback: 10000,
-};
+/** A theme color as the browser resolves it, so the terminal can read it. */
+function themeColor(token: string): string {
+  if (typeof document === "undefined" || !document.body) return "";
+  const probe = document.createElement("span");
+  probe.style.color = `var(--tmx-${token})`;
+  document.body.appendChild(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+/** Theme colors, for when the SSH terminal plugin is off. */
+export function fallbackConsoleLook(): ConsoleLook {
+  const background = themeColor("content");
+  const foreground = themeColor("fg");
+  return {
+    colors: {
+      background,
+      foreground,
+      cursor: foreground,
+      cursorAccent: background,
+    },
+    fontFamily: '"SF Mono", Consolas, "Liberation Mono", monospace',
+    fontSize: 14,
+    cursorStyle: "bar",
+    cursorBlink: true,
+    letterSpacing: 0,
+    lineHeight: 1,
+    scrollback: 10000,
+  };
+}
 
 /** The look the SSH terminal uses on this host, or plain colors without it. */
 export function useConsoleLook(
   host: PluginHostRecord | null | undefined,
   appTheme: string,
 ): ConsoleLook {
-  const [look, setLook] = useState<ConsoleLook>(FALLBACK_CONSOLE_LOOK);
+  const [look, setLook] = useState<ConsoleLook>(fallbackConsoleLook);
   // The terminal's settings live with the terminal, so it resolves them from
   // the host id.
   const hostId = host?.id;
@@ -46,10 +61,10 @@ export function useConsoleLook(
     let active = true;
     invokeAction("terminal.resolveTheme", { hostId, appTheme })
       .then((resolved) => {
-        if (active) setLook((resolved as ConsoleLook) ?? FALLBACK_CONSOLE_LOOK);
+        if (active) setLook((resolved as ConsoleLook) ?? fallbackConsoleLook());
       })
       .catch(() => {
-        if (active) setLook(FALLBACK_CONSOLE_LOOK);
+        if (active) setLook(fallbackConsoleLook());
       });
     return () => {
       active = false;

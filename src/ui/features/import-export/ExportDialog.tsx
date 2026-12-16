@@ -8,7 +8,7 @@ import { Input } from "@/components/input";
 import { type SSHHostWithStatus } from "@/main-axios";
 import { useTranslation, type PluginApiClient } from "@/app-api";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Search } from "lucide-react";
+import { SearchIcon } from "@/components/icons";
 import { toast } from "sonner";
 import {
   buildExportPayload,
@@ -231,43 +231,41 @@ export function ExportDialog({
       }
     >
       <div className="flex flex-col md:flex-row gap-4 flex-1 min-h-0 min-w-0 overflow-y-auto md:overflow-visible">
-        <div className="flex flex-col gap-2 md:w-56 shrink-0 min-h-0">
-          <div className="text-xs text-muted-foreground">
+        <div className="flex flex-col gap-2 md:w-list shrink-0 min-h-0">
+          <div className="text-small text-fg-dim">
             {t("hosts.export.scope")}
           </div>
           <div className="flex gap-1">
             <Button
-              size="sm"
-              variant={scope === "all" ? "default" : "outline"}
+              aria-pressed={scope === "all"}
               onClick={() => setScope("all")}
             >
               {t("hosts.export.scopeAll")}
             </Button>
             <Button
-              size="sm"
-              variant={scope === "selected" ? "default" : "outline"}
+              aria-pressed={scope === "selected"}
               onClick={() => setScope("selected")}
             >
               {t("hosts.export.scopeSelected")}
             </Button>
           </div>
           <div className="relative">
-            <Search className="size-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <SearchIcon className="size-icon absolute left-2 top-1/2 -translate-y-1/2 text-fg-dim" />
             <Input
-              className="pl-7 h-8 text-xs"
+              className="pl-6 h-control text-small"
               placeholder={t("hosts.export.searchHosts")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               disabled={scope === "all"}
             />
           </div>
-          <div className="flex-1 min-h-0 overflow-y-auto max-h-64 flex flex-col gap-1 pr-1">
+          <div className="flex-1 min-h-0 overflow-y-auto max-h-side-list flex flex-col gap-1 pr-1">
             {visibleHosts.map((host) => {
               const key = hostKey(host as unknown as Record<string, unknown>);
               return (
                 <label
                   key={String(host.id)}
-                  className="flex items-center gap-2 text-xs cursor-pointer"
+                  className="flex items-center gap-2 text-small cursor-pointer"
                 >
                   <Checkbox
                     checked={scope === "all" || selectedKeys.has(key)}
@@ -281,15 +279,15 @@ export function ExportDialog({
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 md:w-48 shrink-0 md:overflow-y-auto">
-          <div className="text-xs text-muted-foreground">
+        <div className="flex flex-col gap-2 md:w-form-label shrink-0 md:overflow-y-auto">
+          <div className="text-small text-fg-dim">
             {t("hosts.export.include")}
           </div>
-          <label className="flex items-center gap-2 text-xs opacity-60">
+          <label className="flex items-center gap-2 text-small text-fg-dim">
             <Checkbox checked disabled />
             <span>{t("hosts.export.groupConnection")}</span>
           </label>
-          <label className="flex items-center gap-2 text-xs cursor-pointer">
+          <label className="flex items-center gap-2 text-small cursor-pointer">
             <Checkbox
               checked={withCredentials}
               onCheckedChange={(v) => setWithCredentials(v === true)}
@@ -299,7 +297,7 @@ export function ExportDialog({
           {GROUPS.filter((g) => g.key !== "connection").map((group) => (
             <label
               key={group.key}
-              className="flex items-center gap-2 text-xs cursor-pointer"
+              className="flex items-center gap-2 text-small cursor-pointer"
             >
               <Checkbox
                 checked={groups.has(group.key)}
@@ -311,16 +309,16 @@ export function ExportDialog({
         </div>
 
         <div className="flex flex-col gap-2 flex-1 min-w-0 min-h-0">
-          <div className="text-xs text-muted-foreground">
+          <div className="text-small text-fg-dim">
             {t("hosts.export.preview")}
           </div>
-          <pre className="flex-1 w-full min-w-0 overflow-auto max-h-64 md:max-h-none rounded-sm bg-muted border border-border p-2 text-[11px] leading-relaxed whitespace-pre">
+          <pre className="flex-1 w-full min-w-0 overflow-auto max-h-side-list md:max-h-none font-mono text-small text-fg-dim whitespace-pre">
             {preview}
           </pre>
         </div>
       </div>
 
-      <div className="shrink-0 text-xs text-muted-foreground">
+      <div className="shrink-0 text-small text-fg-dim">
         {count === 0 ? (
           t("hosts.export.noneSelected")
         ) : (

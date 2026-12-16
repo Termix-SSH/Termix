@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { LinkExternalIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { cn } from "@/lib/utils";
 import type {
@@ -38,7 +38,7 @@ export function ActionButtons({
 }) {
   if (actions.length === 0) return null;
   return (
-    <div className={cn("flex flex-wrap gap-1.5", className)}>
+    <div className={cn("flex flex-wrap gap-1", className)}>
       {actions.map((action, index) =>
         action.url ? (
           <Button
@@ -57,7 +57,7 @@ export function ActionButtons({
               }}
             >
               {action.label}
-              <ExternalLink />
+              <LinkExternalIcon />
             </a>
           </Button>
         ) : (

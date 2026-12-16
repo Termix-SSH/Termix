@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Box, RefreshCw } from "lucide-react";
+import { ContainerIcon, SyncIcon } from "@/components/icons";
 import {
   useHosts,
   usePermission,
@@ -74,7 +74,7 @@ export function DockerHostsCard({ isVisible }: DashboardCardProps) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center gap-1 px-3 pt-1">
-        <span className="flex-1 text-xs text-muted-foreground">
+        <span className="flex-1 text-small text-fg-dim">
           {t("card.summary", totals)}
         </span>
         <Button
@@ -85,13 +85,11 @@ export function DockerHostsCard({ isVisible }: DashboardCardProps) {
           onClick={() => void load(true)}
           title={t("card.refresh")}
         >
-          <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
+          <SyncIcon className={`size-icon ${loading ? "animate-spin" : ""}`} />
         </Button>
       </div>
       <PanelList
-        empty={
-          <p className="p-3 text-xs text-muted-foreground">{t("card.empty")}</p>
-        }
+        empty={<p className="p-3 text-small text-fg-dim">{t("card.empty")}</p>}
       >
         {rows.map((row, index) => {
           const host = hosts.find((h) => Number(h.id) === row.hostId);
@@ -108,7 +106,7 @@ export function DockerHostsCard({ isVisible }: DashboardCardProps) {
                       ? "success"
                       : "muted"
               }
-              icon={<Box className="size-3.5" />}
+              icon={<ContainerIcon className="size-icon" />}
               title={host?.name || host?.ip || `#${row.hostId}`}
               badges={
                 row.unhealthy > 0 ? (

@@ -5,7 +5,7 @@ import {
   PROMPT_BUTTON,
   PROMPT_PRIMARY_BUTTON,
 } from "@/components/surface/prompt-styles";
-import { KeyRound } from "lucide-react";
+import { KeyIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 
 interface PassphraseDialogProps {
@@ -46,20 +46,20 @@ export function PassphraseDialog({
       open
       layer="connection"
       backgroundColor={backgroundColor}
-      icon={<KeyRound className="size-4" />}
+      icon={<KeyIcon className="size-icon" />}
       title={t("auth.passphraseRequired")}
       description={<span className="font-mono">{hostDisplay}</span>}
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1">
           <PasswordInput
             id="passphrase"
             name="passphrase"
             autoFocus
             placeholder={t("placeholders.keyPassword")}
-            className="rounded-none bg-muted/50 border-border text-xs"
+            className="text-small"
           />
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-small text-fg-dim">
             {t("auth.passphraseRequiredDescription")}
           </p>
         </div>

@@ -5,7 +5,8 @@ import {
   PROMPT_BUTTON,
   PROMPT_PRIMARY_BUTTON,
 } from "@/components/surface/prompt-styles";
-import { Shield, Loader2 } from "lucide-react";
+import { ShieldCheckIcon } from "@/components/icons";
+import { Spinner } from "@/components/spinner";
 import { useTranslation } from "react-i18next";
 import type { MFAPromptMode } from "@/app-api";
 
@@ -19,8 +20,7 @@ interface TOTPDialogProps {
   backgroundColor?: string;
 }
 
-const CODE_INPUT =
-  "rounded-none bg-muted/50 border-border text-center text-sm tracking-widest";
+const CODE_INPUT = "text-center font-mono text-medium";
 
 export function TOTPDialog({
   isOpen,
@@ -86,15 +86,15 @@ export function TOTPDialog({
       open
       layer="connection"
       backgroundColor={backgroundColor}
-      icon={<Shield className="size-4" />}
+      icon={<ShieldCheckIcon className="size-icon" />}
       title={title}
       description={label}
     >
       {showWaiting ? (
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-3 py-1">
-            <Loader2 className="size-4 animate-spin text-accent-brand shrink-0" />
-            <p className="text-xs text-muted-foreground">
+            <Spinner />
+            <p className="text-small text-fg-dim">
               {t("sshAuth.mfaWaitingApproval")}
             </p>
           </div>
@@ -110,7 +110,7 @@ export function TOTPDialog({
               autoComplete="current-password"
               autoFocus
               placeholder={t("placeholders.enterPassword")}
-              className="rounded-none bg-muted/50 border-border text-sm"
+              className="text-normal"
             />
           ) : isMenu ? (
             <Input

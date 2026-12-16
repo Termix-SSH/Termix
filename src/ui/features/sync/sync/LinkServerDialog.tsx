@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "@/app-api";
 
 import { toast } from "sonner";
-import { AlertCircle, Loader2, X } from "lucide-react";
+import { ChevronDownIcon, ChevronRightIcon, XIcon } from "@/components/icons";
+import { ErrorLine, FormRow } from "@/components/form-row";
+import { ListRow } from "@/components/list-row";
+import { ToolbarSelect } from "@/components/panel-layout";
+import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/button";
 import { DocsLink } from "@/components/docs-link";
 import { InlineView } from "@/components/surface/surface-scope";
@@ -268,73 +272,64 @@ export function LinkServerDialog({
             void handleCheck();
           }}
         >
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold" htmlFor="sync-server-url">
+          <div className="flex flex-col gap-1">
+            <label className="text-normal text-fg" htmlFor="sync-server-url">
               {t("sync.wizard.serverUrl")}
             </label>
             <Input
               id="sync-server-url"
               autoFocus
-              className="rounded-none"
               placeholder="https://termix.example.com"
               value={target.serverUrl}
               onChange={(event) =>
                 setTarget({ ...target, serverUrl: event.target.value })
               }
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-small text-fg-dim">
               {t("sync.wizard.serverUrlHint")}
             </p>
             {!relogin && savedUrls.length > 0 && (
               <div className="flex flex-col gap-1 pt-1">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span className="text-small text-fg-dim">
                   {t("sync.wizard.savedServers")}
                 </span>
-                {savedUrls.map((url) => (
-                  <div
-                    key={url}
-                    className="flex items-center border border-border hover:bg-muted"
-                  >
-                    <button
-                      type="button"
-                      className="flex-1 min-w-0 truncate px-2 py-1.5 text-left font-mono text-xs"
-                      onClick={() => setTarget({ ...target, serverUrl: url })}
-                    >
-                      {url}
-                    </button>
-                    <button
-                      type="button"
-                      title={t("sync.wizard.removeServer")}
-                      className="px-2 py-1.5 text-muted-foreground hover:text-destructive"
-                      onClick={() => setSavedUrls(forgetServerUrl(url))}
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </div>
-                ))}
+                <div role="listbox" aria-label={t("sync.wizard.savedServers")}>
+                  {savedUrls.map((url) => (
+                    <ListRow
+                      key={url}
+                      title={<span className="font-mono">{url}</span>}
+                      selected={target.serverUrl === url}
+                      onSelect={() => setTarget({ ...target, serverUrl: url })}
+                      actions={[
+                        {
+                          id: "forget",
+                          label: t("sync.wizard.removeServer"),
+                          icon: <XIcon />,
+                          onSelect: () => setSavedUrls(forgetServerUrl(url)),
+                        },
+                      ]}
+                    />
+                  ))}
+                </div>
               </div>
             )}
           </div>
 
-          {problem && (
-            <div className="flex gap-2 border border-destructive/40 bg-destructive/10 p-2.5 text-xs">
-              <AlertCircle className="size-4 shrink-0 text-destructive" />
-              <span>{problem}</span>
-            </div>
-          )}
+          {problem && <ErrorLine>{problem}</ErrorLine>}
 
           {(problemKind === "tls_untrusted" ||
             target.allowInvalidCertificate) && (
-            <div className="flex items-center justify-between gap-3 border border-border p-2.5">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-xs font-medium">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col gap-1">
+                <span className="text-normal text-fg">
                   {t("sync.proxy.allowInvalidCertificate")}
                 </span>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-small text-fg-dim">
                   {t("sync.proxy.allowInvalidCertificateHint")}
                 </span>
               </div>
               <Switch
+                aria-label={t("sync.proxy.allowInvalidCertificate")}
                 checked={!!target.allowInvalidCertificate}
                 onCheckedChange={(checked) =>
                   setTarget({ ...target, allowInvalidCertificate: checked })
@@ -343,15 +338,18 @@ export function LinkServerDialog({
             </div>
           )}
 
-          <button
+          <Button
             type="button"
-            className="self-start text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
+            variant="ghost"
+            className="self-start"
+            aria-expanded={showAdvanced}
             onClick={() => setShowAdvanced((value) => !value)}
           >
+            {showAdvanced ? <ChevronDownIcon /> : <ChevronRightIcon />}
             {showAdvanced
               ? t("sync.wizard.hideProxySettings")
               : t("sync.wizard.showProxySettings")}
-          </button>
+          </Button>
           {showAdvanced && (
             <ProxySettingsFields
               customHeaders={target.customHeaders ?? []}
@@ -366,21 +364,15 @@ export function LinkServerDialog({
           )}
 
           <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="rounded-none"
-              onClick={() => onOpenChange(false)}
-            >
+            <Button type="button" onClick={() => onOpenChange(false)}>
               {t("common.cancel")}
             </Button>
             <Button
-              variant="outline"
               type="submit"
-              className="rounded-none border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
+              variant="primary"
               disabled={checking || !target.serverUrl.trim()}
             >
-              {checking && <Loader2 className="size-4 animate-spin" />}
+              {checking && <Spinner decorative />}
               {t("sync.wizard.continue")}
             </Button>
           </div>
@@ -402,55 +394,33 @@ export function LinkServerDialog({
 
       {step === "choose" && (
         <div className="flex flex-col gap-3">
-          {finishError && (
-            <div className="flex gap-2 border border-destructive/40 bg-destructive/10 p-2.5 text-xs">
-              <AlertCircle className="size-4 shrink-0 text-destructive" />
-              <span>{finishError}</span>
-            </div>
-          )}
-          {(
-            [
-              {
-                value: "merge",
-                title: t("sync.wizard.mergeTitle"),
-                body: t("sync.wizard.mergeBody", { count: localTotal }),
-              },
-              {
-                value: "replace",
-                title: t("sync.wizard.replaceTitle"),
-                body: t("sync.wizard.replaceBody", { count: localTotal }),
-              },
-            ] as const
-          ).map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => setMode(option.value)}
-              className={`text-left border p-3 flex flex-col gap-1 transition-colors ${
-                mode === option.value
-                  ? "border-accent-brand bg-accent-brand/10"
-                  : "border-border hover:bg-muted/40"
-              }`}
-            >
-              <span className="text-sm font-semibold">{option.title}</span>
-              <span className="text-xs text-muted-foreground">
-                {option.body}
-              </span>
-            </button>
-          ))}
+          {finishError && <ErrorLine>{finishError}</ErrorLine>}
+          <FormRow
+            label={t("sync.wizard.modeLabel")}
+            hint={
+              mode === "merge"
+                ? t("sync.wizard.mergeBody", { count: localTotal })
+                : t("sync.wizard.replaceBody", { count: localTotal })
+            }
+          >
+            <ToolbarSelect<"merge" | "replace">
+              label={t("sync.wizard.modeLabel")}
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: "merge", label: t("sync.wizard.mergeTitle") },
+                { value: "replace", label: t("sync.wizard.replaceTitle") },
+              ]}
+              className="self-start"
+            />
+          </FormRow>
           <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="rounded-none"
-              onClick={() => onOpenChange(false)}
-            >
+            <Button type="button" onClick={() => onOpenChange(false)}>
               {t("common.cancel")}
             </Button>
             <Button
-              variant="outline"
               type="button"
-              className="rounded-none border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
+              variant="primary"
               disabled={!token}
               onClick={() => token && void finish(token, mode)}
             >
@@ -476,7 +446,7 @@ export function LinkServerDialog({
       scroll={!wide}
     >
       {!wide && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-small text-fg-dim">
           {description} {step === "server" && <DocsLink core="desktopSync" />}
         </p>
       )}

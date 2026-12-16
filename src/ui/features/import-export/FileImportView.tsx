@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from "react";
-import { Download, FileUp } from "lucide-react";
+import { DownloadIcon, UploadIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { useTranslation, type PluginApiClient } from "@/app-api";
 import { Button } from "@/components/button";
@@ -137,12 +137,12 @@ export function FileImportView({
       stacked
       open
       onOpenChange={(open) => !open && onClose()}
-      icon={<FileUp className="size-4" />}
+      icon={<UploadIcon className="size-icon" />}
       title={title}
     >
-      <SectionCard title={t("fileImport.file")} icon={<FileUp />}>
+      <SectionCard title={t("fileImport.file")} icon={<UploadIcon />}>
         <div className="flex flex-col gap-3 py-2">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-small text-fg-dim">
             {t(
               kind === "ssh"
                 ? "fileImport.sshHint"
@@ -157,7 +157,7 @@ export function FileImportView({
               disabled={busy}
               onClick={() => input.current?.click()}
             >
-              <FileUp className="size-3.5" />
+              <UploadIcon className="size-icon" />
               {busy ? t("fileImport.importing") : t("fileImport.pick")}
             </Button>
             {kind === "json" && (
@@ -168,7 +168,7 @@ export function FileImportView({
                   downloadJson("termix-hosts-sample.json", SAMPLE_HOSTS)
                 }
               >
-                <Download className="size-3.5" />
+                <DownloadIcon className="size-icon" />
                 {t("hosts.downloadSample")}
               </Button>
             )}

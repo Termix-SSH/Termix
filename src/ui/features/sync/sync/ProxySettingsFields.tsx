@@ -1,8 +1,10 @@
 import { useTranslation } from "@/app-api";
 import { useState } from "react";
-import { LogIn, Plus, Trash2 } from "lucide-react";
+import { KeyIcon, PlusIcon, TrashIcon } from "@/components/icons";
 import { toast } from "sonner";
+import { Button, IconButton, buttonVariants } from "@/components/button";
 import { Input } from "@/components/input";
+import { cn } from "@/lib/utils";
 import { PasswordInput } from "@/components/password-input";
 import { Switch } from "@/components/switch";
 import type { SyncBasicAuth, SyncClientCert, SyncProxyHeader } from "./api";
@@ -86,22 +88,21 @@ export function ProxySettingsFields({
   };
 
   return (
-    <div className="flex flex-col gap-4 border border-border p-3">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-semibold">
+        <div className="flex flex-col gap-1">
+          <span className="text-normal text-fg">
             {t("sync.proxy.headersTitle")}
           </span>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-small text-fg-dim">
             {t("sync.proxy.headersHint")}
           </span>
         </div>
         {canSignIn && (
-          <button
-            type="button"
+          <Button
             disabled={signingIn}
             title={t("sync.proxy.signInHint")}
-            className="self-start flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-accent-brand hover:underline disabled:opacity-50"
+            className="self-start"
             onClick={async () => {
               setSigningIn(true);
               try {
@@ -115,14 +116,13 @@ export function ProxySettingsFields({
               }
             }}
           >
-            <LogIn className="size-3" />
+            <KeyIcon />
             {t("sync.proxy.signIn")}
-          </button>
+          </Button>
         )}
         {customHeaders.map((header, index) => (
           <div key={index} className="flex items-center gap-2">
             <Input
-              className="rounded-none h-8 text-xs"
               placeholder={t("sync.proxy.headerName")}
               value={header.name}
               onChange={(event) =>
@@ -130,7 +130,6 @@ export function ProxySettingsFields({
               }
             />
             <PasswordInput
-              className="rounded-none h-8 text-xs"
               placeholder={
                 header.set
                   ? t("sync.proxy.savedValue")
@@ -141,41 +140,39 @@ export function ProxySettingsFields({
                 setHeader(index, { value: event.target.value })
               }
             />
-            <button
-              type="button"
-              aria-label={t("sync.proxy.removeHeader")}
-              className="p-1.5 text-muted-foreground hover:text-destructive"
+            <IconButton
+              label={t("sync.proxy.removeHeader")}
               onClick={() =>
                 onChange({
                   customHeaders: customHeaders.filter((_, i) => i !== index),
                 })
               }
             >
-              <Trash2 className="size-3.5" />
-            </button>
+              <TrashIcon />
+            </IconButton>
           </div>
         ))}
-        <button
-          type="button"
-          className="self-start flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
+        <Button
+          variant="ghost"
+          className="self-start"
           onClick={() =>
             onChange({
               customHeaders: [...customHeaders, { name: "", value: "" }],
             })
           }
         >
-          <Plus className="size-3" />
+          <PlusIcon />
           {t("sync.proxy.addHeader")}
-        </button>
+        </Button>
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-border pt-3">
+      <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex flex-col gap-0.5">
-            <span className="text-xs font-semibold">
+          <div className="flex flex-col gap-1">
+            <span className="text-normal text-fg">
               {t("sync.proxy.basicAuthTitle")}
             </span>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-small text-fg-dim">
               {t("sync.proxy.basicAuthHint")}
             </span>
           </div>
@@ -191,7 +188,6 @@ export function ProxySettingsFields({
         {basicAuth && (
           <div className="flex items-center gap-2">
             <Input
-              className="rounded-none h-8 text-xs"
               placeholder={t("sync.proxy.username")}
               value={basicAuth.username}
               onChange={(event) =>
@@ -201,7 +197,6 @@ export function ProxySettingsFields({
               }
             />
             <PasswordInput
-              className="rounded-none h-8 text-xs"
               placeholder={
                 basicAuth.set
                   ? t("sync.proxy.savedValue")
@@ -218,13 +213,13 @@ export function ProxySettingsFields({
         )}
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-border pt-3">
+      <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex flex-col gap-0.5">
-            <span className="text-xs font-semibold">
+          <div className="flex flex-col gap-1">
+            <span className="text-normal text-fg">
               {t("sync.proxy.clientCertTitle")}
             </span>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-small text-fg-dim">
               {t("sync.proxy.clientCertHint")}
             </span>
           </div>
@@ -241,7 +236,7 @@ export function ProxySettingsFields({
         </div>
         {clientCert && (
           <div className="flex items-center gap-2">
-            <label className="flex h-8 shrink-0 cursor-pointer items-center border border-border px-2 text-xs hover:bg-muted">
+            <label className={cn(buttonVariants(), "shrink-0 cursor-pointer")}>
               {t("sync.proxy.chooseCert")}
               <input
                 type="file"
@@ -264,11 +259,11 @@ export function ProxySettingsFields({
                 }}
               />
             </label>
-            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+            <span className="min-w-0 flex-1 truncate text-small text-fg-dim">
               {clientCert.name ?? t("sync.proxy.noCert")}
             </span>
             <PasswordInput
-              className="rounded-none h-8 w-40 text-xs"
+              className="max-w-form-label"
               placeholder={t("sync.proxy.certPassphrase")}
               value={clientCert.passphrase}
               onChange={(event) =>

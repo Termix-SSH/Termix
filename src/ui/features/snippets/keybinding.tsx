@@ -24,8 +24,8 @@ export function RunSnippetEditor({
   const { t } = useTranslation();
   const { options } = useSnippetOptions();
   return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-semibold">
+    <div className="flex flex-col gap-1">
+      <label className="text-small text-fg-dim">
         {t("keybindings.snippetLabel")}
       </label>
       <Select2
@@ -38,7 +38,6 @@ export function RunSnippetEditor({
             appendEnter: true,
           })
         }
-        className="h-8 border border-border bg-(--field) px-2 text-xs outline-none focus:ring-1 focus:ring-ring"
       >
         <option value="">{t("keybindings.selectSnippet")}</option>
         {options.map((snippet) => (
@@ -59,9 +58,7 @@ export function RunSnippetSummary({ action }: KeybindingActionEditorProps) {
   const snippet = options.find((s) => String(s.id) === snippetIdOf(action));
   if (snippet) return <span>({snippet.name})</span>;
   return (
-    <span className="text-destructive">
-      ({t("keybindings.snippetMissing")})
-    </span>
+    <span className="text-error">({t("keybindings.snippetMissing")})</span>
   );
 }
 

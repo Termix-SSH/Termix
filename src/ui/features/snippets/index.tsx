@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { SelectedHostSnippets } from "./SelectedHostSnippets";
-import { Clipboard, Play } from "lucide-react";
+import { PasteIcon, PlayIcon } from "@/components/icons";
 import type {
   PaletteItem,
   PanelProps,
@@ -71,7 +71,7 @@ export function activate(app: TermixApp): void {
 
   app.registerRailItem({
     id: "snippets",
-    icon: Play,
+    icon: PlayIcon,
     titleKey: "nav.snippets",
     permission: "view",
     // The most approachable power feature, so Simple keeps it.
@@ -97,7 +97,7 @@ export function activate(app: TermixApp): void {
   // Cores before 26.10.3 have no panels beside tabs.
   if (typeof app.registerCompanion === "function") {
     app.registerCompanion("snippets", SnippetsCompanion, {
-      icon: Play,
+      icon: PlayIcon,
       titleKey: "nav.snippets",
       order: 60,
       tabTypes: ["terminal", "local-terminal"],
@@ -114,7 +114,7 @@ export function activate(app: TermixApp): void {
     app.registerSlotContribution("tab.menu", {
       actionId: "snippets.togglePanel",
       titleKey: "companion.toggle",
-      icon: Play,
+      icon: PlayIcon,
       kind: "button",
       order: 9,
       when: (context) => {
@@ -136,7 +136,7 @@ export function activate(app: TermixApp): void {
     id: "snippets.run",
     titleKey: "nav.snippets",
     scope: "global",
-    icon: Play,
+    icon: PlayIcon,
     run: async (shell) => {
       shell.openRailView("snippets");
     },
@@ -157,7 +157,7 @@ export function activate(app: TermixApp): void {
         id: String(snippet.id),
         title: snippet.name,
         description: snippet.content,
-        icon: snippet.isNote ? Clipboard : Play,
+        icon: snippet.isNote ? PasteIcon : PlayIcon,
         keywords: [snippet.description ?? ""],
         needsTarget: true,
         hint: app.t(snippet.isNote ? "paletteHintPaste" : "paletteHintRun"),
@@ -206,7 +206,7 @@ export function activate(app: TermixApp): void {
   app.registerSlotContribution("hosts.selectionActions", {
     actionId: "snippets.runSelected",
     titleKey: "runSelectedButton",
-    icon: Play,
+    icon: PlayIcon,
   });
   // Keeps the input dialog and the confirm setting alive at the shell root.
   app.registerSlotContribution("shell.overlay", {
@@ -229,7 +229,7 @@ export function activate(app: TermixApp): void {
     id: "snippets",
     group: "ssh",
     titleKey: "host.tabTitle",
-    icon: Play,
+    icon: PlayIcon,
     order: 15,
     defaults: true,
     component: HostSnippetsSection,

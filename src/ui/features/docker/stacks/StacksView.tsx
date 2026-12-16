@@ -278,7 +278,7 @@ export function StacksView({
               autoFocus
               value={newName}
               onChange={(event) => setNewName(event.target.value)}
-              placeholder="my-stack"
+              placeholder="web-app"
               spellCheck={false}
               className="font-mono"
             />

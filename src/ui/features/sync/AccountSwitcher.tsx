@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import { Check, ChevronsUpDown, Plus, Trash2 } from "lucide-react";
+import {
+  CheckIcon,
+  PersonIcon,
+  PlusIcon,
+  TrashIcon,
+  UnfoldIcon,
+} from "@/components/icons";
+import { Button, IconButton } from "@/components/button";
+import { ListRow } from "@/components/list-row";
+import { Pane } from "@/components/pane";
+import { StatusDot } from "@/components/status";
 import { toast } from "sonner";
 import { useCurrentUser, usePluginApi, useTranslation } from "@/app-api";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
@@ -52,11 +62,7 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-const DOT = {
-  ok: "bg-green-500",
-  busy: "bg-amber-500",
-  bad: "bg-red-500",
-} as const;
+const TONE = { ok: "ok", busy: "warn", bad: "bad" } as const;
 
 function stateOf(status: string | null): Row["state"] {
   if (status === "idle") return "ok";
@@ -83,65 +89,48 @@ function AccountList({
   const { t } = useTranslation();
   return (
     <div className="flex flex-col">
-      <div className="border-b border-border px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="flex h-tool-row shrink-0 items-center px-3 font-strong text-fg">
         {t("accounts.title")}
       </div>
-      <ul className="max-h-72 overflow-auto">
-        {rows.map((row) => (
-          <li
-            key={row.id}
-            className="group flex items-center gap-2 px-3 py-2 hover:bg-muted/60"
-          >
-            <button
-              type="button"
-              disabled={row.active}
-              onClick={() => onPick(row.id)}
-              className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
-            >
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-accent-brand/30 bg-accent-brand/20 text-xs font-bold text-accent-brand">
-                {row.title.charAt(0).toUpperCase() || "?"}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-sm font-medium">
-                  {row.title}
-                </span>
-                <span className="truncate text-xs text-muted-foreground">
-                  {row.detail}
-                </span>
-              </span>
-              {row.state && (
-                <span
-                  className={`size-2 shrink-0 rounded-full ${DOT[row.state]}`}
-                />
-              )}
-              {row.active && (
-                <Check className="size-4 shrink-0 text-accent-brand" />
-              )}
-            </button>
-            {!row.active && (
-              <button
-                type="button"
-                onClick={() => onRemove(row)}
-                aria-label={t("accounts.removeLabel", { name: row.title })}
-                title={t("accounts.removeLabel", { name: row.title })}
-                className="shrink-0 p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100"
-              >
-                <Trash2 className="size-4" />
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        onClick={onAdd}
-        className="flex items-center gap-3 border-t border-border px-3 py-2 text-left text-sm text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-      >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-dashed border-border text-muted-foreground">
-          <Plus className="size-4" />
-        </span>
-        {addLabel}
-      </button>
+      <Pane edge="top" className="max-h-side-list overflow-y-auto">
+        <div role="listbox" aria-label={t("accounts.title")}>
+          {rows.map((row) => (
+            <ListRow
+              key={row.id}
+              icon={<PersonIcon />}
+              title={row.title}
+              detail={row.detail}
+              selected={row.active}
+              end={
+                <>
+                  {row.state && <StatusDot tone={TONE[row.state]} />}
+                  {row.active && <CheckIcon />}
+                </>
+              }
+              onSelect={row.active ? undefined : () => onPick(row.id)}
+              actions={
+                row.active
+                  ? undefined
+                  : [
+                      {
+                        id: "remove",
+                        label: t("accounts.removeLabel", { name: row.title }),
+                        icon: <TrashIcon />,
+                        danger: true,
+                        onSelect: () => onRemove(row),
+                      },
+                    ]
+              }
+            />
+          ))}
+        </div>
+      </Pane>
+      <Pane edge="top" className="flex h-action-row shrink-0 items-center px-2">
+        <Button variant="ghost" onClick={onAdd}>
+          <PlusIcon />
+          {addLabel}
+        </Button>
+      </Pane>
     </div>
   );
 }
@@ -159,21 +148,16 @@ function Shell({
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          title={t("accounts.switch")}
-          aria-label={t("accounts.switch")}
-          className="flex size-7 items-center justify-center text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
-        >
-          <ChevronsUpDown className="size-4" />
-        </button>
+        <IconButton label={t("accounts.switch")}>
+          <UnfoldIcon />
+        </IconButton>
       </PopoverTrigger>
       <PopoverContent
         side="right"
         align="end"
         sideOffset={4}
         alignOffset={-6}
-        className="w-72 p-0"
+        className="p-0"
       >
         {children}
       </PopoverContent>
