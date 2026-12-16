@@ -694,6 +694,11 @@ export function useTabs({
         }
         return openSingletonTab("hosts");
       }
+      if (type === "plugins") {
+        return openSingletonTab("settings", undefined, undefined, {
+          section: "plugins",
+        });
+      }
       // Profile and admin are pages of the one Settings tab now.
       if (type === "user-profile" || type === "admin-settings") {
         return openSingletonTab(

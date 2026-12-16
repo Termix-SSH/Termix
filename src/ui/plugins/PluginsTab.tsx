@@ -127,7 +127,7 @@ function PluginsTabBody() {
   const [view, setView] = useStoredChoice<PanelViewMode>(
     "pluginsTab.view",
     ["grid", "list"],
-    "grid",
+    "list",
   );
   const [columns, setColumns] = useStoredChoice<GridSize>(
     "pluginsTab.columns",
@@ -515,22 +515,41 @@ function PluginCollection({
   );
 }
 
-function NameCell({ plugin, muted }: { plugin: PluginEntry; muted?: boolean }) {
+function NameCell({
+  plugin,
+  muted,
+  manager,
+}: {
+  plugin: PluginEntry;
+  muted?: boolean;
+  manager: PluginsManager;
+}) {
   return (
-    <div className="flex min-w-0 items-center gap-2">
-      <PluginIconBox name={plugin.icon} size="sm" muted={muted} />
-      <span
-        className={cn(
-          "truncate font-semibold",
-          muted && "text-muted-foreground",
-        )}
-      >
-        {plugin.name}
-      </span>
-      {plugin.unverified && <UnverifiedBadge />}
-      <SourceBadge source={plugin.source} registryName={plugin.registryName} />
-      {plugin.isBeta && <BetaBadge />}
-    </div>
+    <>
+      <div className="flex min-w-0 items-center gap-2">
+        <PluginIconBox name={plugin.icon} size="sm" muted={muted} />
+        <span
+          className={cn(
+            "truncate font-semibold",
+            muted && "text-muted-foreground",
+          )}
+        >
+          {plugin.name}
+          {plugin.author && (
+            <span className="block truncate text-small font-normal text-fg-dim">
+              {plugin.author}
+            </span>
+          )}
+        </span>
+        {plugin.unverified && <UnverifiedBadge />}
+        <SourceBadge
+          source={plugin.source}
+          registryName={plugin.registryName}
+        />
+        {plugin.isBeta && <BetaBadge />}
+      </div>
+      <AdoptionLine plugin={plugin} manager={manager} />
+    </>
   );
 }
 
@@ -943,7 +962,9 @@ function InstalledSection({
       key: "name",
       header: t("plugins.manager.table.name"),
       width: "minmax(0,1.3fr)",
-      cell: (p) => <NameCell plugin={p} muted={p.status !== "running"} />,
+      cell: (p) => (
+        <NameCell manager={manager} plugin={p} muted={p.status !== "running"} />
+      ),
     },
     {
       key: "description",
@@ -1487,7 +1508,9 @@ function BrowseSection({
       key: "name",
       header: t("plugins.manager.table.name"),
       width: "minmax(0,1.3fr)",
-      cell: (p) => <NameCell plugin={p} muted={p.unsupported} />,
+      cell: (p) => (
+        <NameCell manager={manager} plugin={p} muted={p.unsupported} />
+      ),
     },
     {
       key: "description",

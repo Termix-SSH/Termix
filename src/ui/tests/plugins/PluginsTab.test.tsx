@@ -357,6 +357,7 @@ describe("PluginsTab", () => {
   });
 
   it("switches to a table and remembers it", async () => {
+    localStorage.setItem("pluginsTab.view", "grid");
     await renderTab();
     expect(screen.queryByRole("table")).toBeNull();
     expect(screen.getByLabelText(en.panel.columns.title)).toBeTruthy();
@@ -374,6 +375,7 @@ describe("PluginsTab", () => {
   });
 
   it("uses the saved column count for the grid", async () => {
+    localStorage.setItem("pluginsTab.view", "grid");
     localStorage.setItem("pluginsTab.columns", "5");
     const { container } = await renderTab();
     const grid = container.querySelector<HTMLElement>(
@@ -384,6 +386,7 @@ describe("PluginsTab", () => {
   });
 
   it("fits auto columns to the tab width, not the window", async () => {
+    localStorage.setItem("pluginsTab.view", "grid");
     const { container } = await renderTab();
     const grid = container.querySelector<HTMLElement>(
       "[style*='grid-template-columns']",

@@ -228,7 +228,10 @@ export function SettingsPage(props: SettingsPageProps) {
   const View = plugin ? null : PLACE_VIEWS[placeId];
   const docs = usePluginDocsUrl(plugin?.id);
   const detail = (
-    <div ref={detailRef} className="min-h-0">
+    <div
+      ref={detailRef}
+      className={placeId === "plugins" ? "h-full min-h-0" : "min-h-0"}
+    >
       <React.Suspense fallback={<LoadingState label={t("common.loading")} />}>
         {plugin ? (
           <PluginPlace key={plugin.id} plugin={plugin} />

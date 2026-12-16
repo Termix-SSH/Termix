@@ -35,6 +35,8 @@
 
 ### Changed
 
+- Settings opens the plugin list and After the update page in place
+
 - Plugin pages follow the colors, font and corner size from Look
 
 - The Status bar, Counters bar and Busiest hosts dashboard cards are now one Fleet card, and Host status is the All hosts view of Pinned and recent hosts. Saved dashboards get the new card in the same spot

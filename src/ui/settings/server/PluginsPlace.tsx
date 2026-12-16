@@ -1,12 +1,11 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Button } from "@/components/button";
+import { PluginsTab } from "@/plugins/PluginsTab";
 import { Switch } from "@/components/switch";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { getDeveloperMode, setDeveloperMode } from "@/api/plugins-api";
-import { OPEN_PLUGINS_EVENT } from "@/plugins/open-plugins";
-import { Advanced, Block, Muted, PlaceBody, SettingRow } from "../parts";
+import { Advanced, Muted, SettingRow } from "../parts";
 
 /** Lets admins install plugins from a file. Asks before turning it on. */
 function DeveloperMode() {
@@ -72,27 +71,16 @@ function DeveloperMode() {
 
 /** Settings > Plugins: the Plugins page, and file installs for developers. */
 export default function PluginsPlace() {
-  const { t } = useTranslation();
   return (
-    <PlaceBody>
-      <Block title={t("settings.place.plugins")}>
-        <SettingRow
-          id="plugins.open"
-          label={t("settings.plugins.open")}
-          hint={t("settings.plugins.openHint")}
-        >
-          <Button
-            onClick={() =>
-              window.dispatchEvent(new CustomEvent(OPEN_PLUGINS_EVENT))
-            }
-          >
-            {t("settings.plugins.openButton")}
-          </Button>
-        </SettingRow>
+    <div className="flex h-full min-h-0 flex-col" data-setting="plugins.open">
+      <div className="min-h-0 flex-1">
+        <PluginsTab />
+      </div>
+      <div className="shrink-0 px-3 py-1">
         <Advanced>
           <DeveloperMode />
         </Advanced>
-      </Block>
-    </PlaceBody>
+      </div>
+    </div>
   );
 }
