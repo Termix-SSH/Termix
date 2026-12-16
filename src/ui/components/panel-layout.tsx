@@ -68,7 +68,7 @@ export function ToolbarSelect<T extends string>({
     >
       <SelectTrigger
         aria-label={label}
-        className={cn("h-8 w-auto text-xs", className)}
+        className={cn("h-8 w-auto shrink-0 text-xs", className)}
       >
         <SelectValue />
       </SelectTrigger>
