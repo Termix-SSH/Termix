@@ -5152,6 +5152,9 @@
           },
           "hostGuacdMigrated": {
             "label": "Per-host guacd addresses moved"
+          },
+          "guacdCheck": {
+            "button": "Check"
           }
         },
         "host": {

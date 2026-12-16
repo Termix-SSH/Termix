@@ -30,6 +30,7 @@ import { Pane } from "@/components/pane";
 import { isElectron } from "@/lib/electron";
 import { toast } from "sonner";
 import type { GuacamoleAppHandle } from "./GuacamoleApp";
+import { GuacdCheck } from "./GuacdCheck";
 import {
   getGuacamoleTokenFromHost,
   getGuacdStatus,
@@ -470,6 +471,7 @@ function registerHostSurfaces(app: TermixApp): void {
 export function activate(app: TermixApp): void {
   setRemoteDesktopApp(app);
   app.onDispose(() => setRemoteDesktopApp(null));
+  app.registerSettingsComponent("guacdCheck", GuacdCheck);
 
   // Guest pages only draw shared streams.
   app.registerSlotContribution("session.remoteDisplay", {

@@ -259,6 +259,12 @@ export const manifest: PluginManifest = {
           default: "",
         },
         {
+          key: "guacdCheck",
+          type: "custom",
+          component: "guacdCheck",
+          requires: "useGuacd",
+        },
+        {
           key: "hostGuacd",
           type: "json",
           labelKey: "settings.admin.hostGuacd.label",
