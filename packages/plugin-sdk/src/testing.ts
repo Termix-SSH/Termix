@@ -868,7 +868,14 @@ export function createFakeContext(
     add: (dispose) => disposals.push(dispose),
   };
 
+  let jobNumber = 0;
   const ctx: PluginContext = {
+    jobs: {
+      start: async () => String(++jobNumber),
+      update: async () => {},
+      finish: async () => {},
+      fail: async () => {},
+    },
     pluginId,
     manifest,
     log: noopLogger(),

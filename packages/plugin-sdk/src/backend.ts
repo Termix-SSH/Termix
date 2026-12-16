@@ -3915,7 +3915,15 @@ export interface PluginOperations {
   };
 }
 
+export interface PluginJobs {
+  start(title: string, onStop?: () => void | Promise<void>): Promise<string>;
+  update(id: string, percent: number | null): Promise<void>;
+  finish(id: string): Promise<void>;
+  fail(id: string): Promise<void>;
+}
+
 export interface PluginContext {
+  readonly jobs: PluginJobs;
   readonly pluginId: string;
   readonly manifest: PluginManifest;
   readonly log: PluginLogger;

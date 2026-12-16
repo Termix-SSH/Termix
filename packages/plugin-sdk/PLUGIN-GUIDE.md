@@ -703,6 +703,11 @@ ctx.operations.register("demo.restart", {
   core draws the All hosts table and host page section. Attach actions with `scope: "resource"`.
 - Signals are status tiles: a read action returns `{ value, status, label }` as `data`, with status `ok`, `warn`, `fail` or
   `unknown`. `fix` names the action offered when it is not ok. Keep these reads cheap, they run for every host.
+- Declared actions appear in the bottom bar. For other work, call
+  `const id = await ctx.jobs.start(title, onStop)` from a user's request. The optional stop handler cancels the work.
+  Call `await ctx.jobs.update(id, percent)` as progress changes. Pass null for unknown progress.
+  End with `await ctx.jobs.finish(id)` or `await ctx.jobs.fail(id)`. Each plugin can have 16 active jobs and start
+  60 per minute. A plugin exit marks unfinished jobs as failed.
 - Events: declare them, then call `ctx.operations.emit(id, payload, { hostId })`.
 - Handlers must watch `signal` and stop when it fires. Throw on failure; a failed run never counts against your
   plugin's error budget. Throw an error with `code = "NEEDS_INTERACTION"` when a host needs a person to sign in first.

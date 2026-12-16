@@ -253,7 +253,13 @@ function themeTokens() {
   for (const match of body[1].matchAll(
     /["']?([\w-]+)["']?\s*:\s*["']([\w-]+)["']/g,
   )) {
-    out[`--${match[1]}`] = "color";
+    const kitName = match[1];
+    out[`--${kitName}`] =
+      kitName === "font-ui"
+        ? "font"
+        : kitName === "radius"
+          ? "length"
+          : "color";
   }
   return out;
 }
