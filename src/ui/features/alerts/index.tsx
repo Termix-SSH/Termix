@@ -1,6 +1,5 @@
-import { PanelShell } from "@/components/panel-layout";
 import { lazy, Suspense, type ComponentType } from "react";
-import { Bell } from "lucide-react";
+import { BellIcon } from "@/components/icons";
 import {
   usePermission,
   useTranslation,
@@ -11,7 +10,7 @@ import {
 } from "@/app-api";
 import { AlertToaster } from "./AlertToaster";
 import { createSectionRequests } from "./sections";
-import { InboxView } from "./InboxView";
+import { BellMenu } from "./BellMenu";
 import { createAlertsStore, useUnreadCount } from "./store";
 import {
   createUserEventsClient,
@@ -59,33 +58,26 @@ export function activate(app: TermixApp): void {
 
   function Panel({ active }: PanelProps) {
     if (!active) return null;
-    return <InboxView store={store} compact onOpenAll={openTab} />;
+    return <BellMenu store={store} onOpenPage={openTab} />;
   }
 
   function InboxCard({ isVisible }: DashboardCardProps) {
     const { t } = useTranslation();
     const allowed = usePermission("use");
     if (!allowed) {
-      return (
-        <p className="p-3 text-xs text-muted-foreground">{t("card.denied")}</p>
-      );
+      return <p className="p-3 text-fg-dim">{t("card.denied")}</p>;
     }
     if (!isVisible) return null;
-    return <InboxView store={store} compact onOpenAll={openTab} />;
+    return (
+      <BellMenu store={store} onOpenPage={openTab} limit={25} title={false} />
+    );
   }
 
   function AlertsTab() {
-    const { t } = useTranslation();
     return (
-      <PanelShell
-        icon={<Bell className="size-4" />}
-        title={t("nav.alerts")}
-        scroll={false}
-      >
-        <Suspense fallback={null}>
-          <AlertsView store={store} sections={sections} />
-        </Suspense>
-      </PanelShell>
+      <Suspense fallback={null}>
+        <AlertsView store={store} sections={sections} />
+      </Suspense>
     );
   }
 
@@ -95,7 +87,7 @@ export function activate(app: TermixApp): void {
 
   app.registerRailItem({
     id: VIEW_ID,
-    icon: Bell,
+    icon: BellIcon,
     titleKey: "nav.alerts",
     placement: "footer",
     simplePreset: true,
@@ -107,7 +99,7 @@ export function activate(app: TermixApp): void {
   });
   app.registerPanel(VIEW_ID, Panel);
   app.registerTab(VIEW_ID, AlertsTab as ComponentType<TabProps>, {
-    icon: Bell,
+    icon: BellIcon,
     titleKey: "nav.alerts",
     singleton: true,
     hostless: true,
@@ -136,7 +128,7 @@ export function activate(app: TermixApp): void {
     name: "Alert Feed",
     description: "Your latest alerts",
     category: "monitoring",
-    icon: <Bell size={14} />,
+    icon: <BellIcon />,
     defaultConfig: DEFAULT_ALERT_FEED_CONFIG,
     defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 10 },
     minSize: { w: GRID_SIZE * 6, h: GRID_SIZE * 5 },
@@ -150,7 +142,7 @@ export function activate(app: TermixApp): void {
   app.registerPaletteEntry({
     id: "alerts.open",
     titleKey: "nav.alerts",
-    icon: Bell,
+    icon: BellIcon,
     keywords: ["alerts", "notifications", "inbox", "unread"],
     scope: "global",
     run: () => openTab(),

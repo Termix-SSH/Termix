@@ -63,8 +63,8 @@ export function GuacdCheck(_props: SettingsComponentProps) {
           role="status"
           className={
             result?.kind === "missing" || result?.kind === "failed"
-              ? "text-xs text-destructive"
-              : "text-xs text-muted-foreground"
+              ? "text-small text-error"
+              : "text-small text-fg-dim"
           }
         >
           {line}

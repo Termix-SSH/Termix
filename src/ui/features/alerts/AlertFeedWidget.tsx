@@ -1,16 +1,13 @@
 import { useEffect, useState } from "react";
-import {
-  AlertCircle,
-  AlertTriangle,
-  Bell,
-  Check,
-  CheckCircle,
-  Info,
-} from "lucide-react";
+import { BellIcon, CheckCircleIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import { Checkbox } from "@/components/checkbox";
 import { LoadingState } from "@/components/loading-state";
+import { FormRow } from "@/components/form-row";
+import { ListRow } from "@/components/list-row";
+import { Pane } from "@/components/pane";
+import { SeverityIcon } from "./severity";
 import type { AlertItem } from "../../../types/alerts/types.js";
 import type { AlertsApi } from "./api";
 import { timeAgo } from "./format";
@@ -27,16 +24,6 @@ export const DEFAULT_ALERT_FEED_CONFIG: AlertFeedConfig = {
   maxItems: 10,
   showRead: false,
 };
-
-function SeverityIcon({ severity }: { severity: AlertItem["severity"] }) {
-  if (severity === "critical")
-    return <AlertCircle size={11} className="shrink-0 text-red-500" />;
-  if (severity === "warning")
-    return <AlertTriangle size={11} className="shrink-0 text-warning" />;
-  if (severity === "success")
-    return <CheckCircle size={11} className="shrink-0 text-green-500" />;
-  return <Info size={11} className="shrink-0 text-blue-400" />;
-}
 
 function showsRead(config: Partial<AlertFeedConfig>): boolean {
   return config.showRead ?? config.showAcknowledged ?? false;
@@ -93,48 +80,45 @@ export function createAlertFeedWidget(api: AlertsApi, store: AlertsStore) {
     }
 
     return (
-      <div className="flex flex-col w-full h-full overflow-hidden">
-        <div className="flex items-center gap-1.5 px-2 py-1.5 border-b border-border/50 text-[11px] font-semibold text-muted-foreground">
-          <Bell size={11} />
+      <div className="flex h-full w-full flex-col overflow-hidden">
+        <div className="flex h-row shrink-0 items-center gap-2 px-2 text-fg-dim">
+          <BellIcon className="size-icon" />
           <span className="truncate">{widget.title || t("widget.name")}</span>
         </div>
-        {items.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-2">
-            <CheckCircle size={20} className="text-green-500" />
-            <span className="text-xs text-muted-foreground">
-              {t("widget.allClear")}
-            </span>
-          </div>
-        ) : (
-          <div className="flex-1 overflow-auto">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className={`flex items-start gap-2 px-2 py-1.5 border-b border-border/30 ${item.readAt ? "opacity-50" : ""}`}
-              >
-                <SeverityIcon severity={item.severity} />
-                <div className="flex flex-col min-w-0 flex-1">
-                  <span className="text-[10px] font-semibold text-foreground truncate">
-                    {item.title}
-                  </span>
-                  <span className="text-[9px] text-muted-foreground truncate">
-                    {timeAgo(item.createdAt, language)}
-                  </span>
-                </div>
-                {!item.readAt && (
-                  <button
-                    type="button"
-                    title={t("inbox.markRead")}
-                    onClick={() => void markRead(item.id)}
-                    className="shrink-0 p-0.5 text-muted-foreground hover:text-foreground"
-                  >
-                    <Check size={11} />
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+        <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
+          {items.length === 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-2">
+              <CheckCircleIcon className="size-icon text-ok" />
+              <span className="text-fg-dim">{t("widget.allClear")}</span>
+            </div>
+          ) : (
+            <div className="min-h-0 flex-1 overflow-auto">
+              {items.map((item) => (
+                <ListRow
+                  key={item.id}
+                  icon={<SeverityIcon severity={item.severity} />}
+                  title={
+                    <span className={item.readAt ? "text-fg-dim" : undefined}>
+                      {item.title}
+                    </span>
+                  }
+                  detail={timeAgo(item.createdAt, language)}
+                  actions={
+                    item.readAt
+                      ? undefined
+                      : [
+                          {
+                            id: "read",
+                            label: t("inbox.markRead"),
+                            onSelect: () => void markRead(item.id),
+                          },
+                        ]
+                  }
+                />
+              ))}
+            </div>
+          )}
+        </Pane>
       </div>
     );
   }
@@ -151,10 +135,7 @@ export function AlertFeedEditForm({
   const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
-          {t("widget.maxItems")}
-        </label>
+      <FormRow label={t("widget.maxItems")}>
         <Input
           type="number"
           min={1}
@@ -166,22 +147,23 @@ export function AlertFeedEditForm({
               maxItems: Math.min(50, Math.max(1, Number(e.target.value))),
             })
           }
-          className="h-8 text-xs"
         />
-      </div>
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
-        <Checkbox
-          checked={showsRead(config)}
-          onCheckedChange={(checked) =>
-            onChange({
-              ...config,
-              showRead: checked === true,
-              showAcknowledged: undefined,
-            })
-          }
-        />
-        {t("widget.showRead")}
-      </label>
+      </FormRow>
+      <FormRow label={t("widget.showRead")}>
+        <span className="flex min-h-control items-center">
+          <Checkbox
+            aria-label={t("widget.showRead")}
+            checked={showsRead(config)}
+            onCheckedChange={(checked) =>
+              onChange({
+                ...config,
+                showRead: checked === true,
+                showAcknowledged: undefined,
+              })
+            }
+          />
+        </span>
+      </FormRow>
     </div>
   );
 }

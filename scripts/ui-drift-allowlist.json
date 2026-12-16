@@ -237,28 +237,6 @@
     "scale": 3,
     "line": 1
   },
-  "src/ui/features/alerts/AlertFeedWidget.tsx": {
-    "lucide": 1,
-    "raw-color": 6,
-    "raw-length": 3,
-    "scale": 12,
-    "line": 4,
-    "arbitrary": 3
-  },
-  "src/ui/features/alerts/AlertList.tsx": {
-    "lucide": 1,
-    "raw-color": 3,
-    "line": 3,
-    "scale": 8,
-    "raw-length": 2,
-    "arbitrary": 2
-  },
-  "src/ui/features/alerts/AlertSettings.tsx": {
-    "raw-length": 2,
-    "arbitrary": 2,
-    "line": 2,
-    "raw-color": 1
-  },
   "src/ui/features/alerts/AlertToaster.tsx": {
     "lucide": 1,
     "raw-length": 1,
@@ -266,55 +244,12 @@
     "line": 4,
     "scale": 7
   },
-  "src/ui/features/alerts/AlertsView.tsx": {
-    "lucide": 1,
-    "line": 3,
-    "scale": 1
-  },
-  "src/ui/features/alerts/ChannelDialog.tsx": {
-    "raw-length": 5,
-    "arbitrary": 5,
-    "scale": 42,
-    "uppercase": 1,
-    "line": 9,
-    "motion": 2,
-    "raw-color": 5
-  },
-  "src/ui/features/alerts/ChannelsView.tsx": {
-    "lucide": 1,
-    "raw-length": 1,
-    "arbitrary": 1,
-    "scale": 1,
-    "motion": 1
-  },
-  "src/ui/features/alerts/InboxView.tsx": {
-    "lucide": 1,
-    "scale": 7,
-    "line": 2,
-    "raw-length": 2,
-    "arbitrary": 2
-  },
-  "src/ui/features/alerts/RulesView.tsx": {
-    "lucide": 1,
-    "raw-length": 7,
-    "arbitrary": 7,
-    "scale": 19,
-    "uppercase": 5,
-    "line": 5,
-    "raw-color": 2
-  },
   "src/ui/features/alerts/actions.tsx": {
     "lucide": 1,
     "scale": 1
   },
-  "src/ui/features/alerts/index.tsx": {
-    "lucide": 1,
-    "scale": 1
-  },
   "src/ui/features/alerts/markdown.tsx": {
-    "raw-length": 1,
-    "arbitrary": 1,
-    "scale": 2
+    "scale": 1
   },
   "src/ui/features/classic-layout/index.tsx": {
     "lucide": 1

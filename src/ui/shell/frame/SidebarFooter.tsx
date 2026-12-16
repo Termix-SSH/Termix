@@ -3,7 +3,6 @@ import { IconButton } from "@/components/button";
 import { Pane } from "@/components/pane";
 import {
   ArrowLeftIcon,
-  BellIcon,
   GearIcon,
   PersonIcon,
   SearchIcon,
@@ -22,7 +21,6 @@ import {
 } from "@/components/dropdown-menu";
 import { useTheme } from "@/components/theme-provider";
 import { useBranding } from "@/contexts/BrandingContext";
-import { RailBadge } from "@/features/classic-layout/sidebar/RailBadge";
 import { APP_VERSION } from "@/lib/app-version";
 import { getBasePath } from "@/lib/base-path";
 import { useChooseTheme } from "@/look/use-look-theme";
@@ -30,6 +28,7 @@ import { useThemeOptions } from "@/settings/appearance/appearance-controls";
 import { useRailItems } from "@/sidebar/rail-items";
 import { ComponentSlot } from "../ActionSlot";
 import { useShellController } from "../controller/ShellControllerProvider";
+import { BellButton } from "./BellButton";
 import { PageList } from "./PageList";
 
 /** Picks a theme without opening Settings. Hidden with only one theme. */
@@ -69,7 +68,6 @@ export function Footer({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
   const {
     tabs,
-    callbacks,
     username,
     logout,
     isMobile,
@@ -124,19 +122,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           <ThemeChoice />
         </DropdownMenuContent>
       </DropdownMenu>
-      {alerts && (
-        <span className="relative">
-          <IconButton
-            label={t("features.alerts.nav.alerts")}
-            onClick={() => callbacks.openRailView("alerts")}
-          >
-            <BellIcon />
-          </IconButton>
-          {alerts.useBadge && (
-            <RailBadge useBadge={alerts.useBadge} className="top-0 right-0" />
-          )}
-        </span>
-      )}
+      {alerts && <BellButton item={alerts} />}
       {!isMobile && (
         <>
           <IconButton

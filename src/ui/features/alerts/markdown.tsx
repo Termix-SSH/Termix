@@ -18,7 +18,7 @@ function Link({ href, children }: { href: string; children: ReactNode }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-accent-brand hover:underline"
+      className="text-link hover:underline"
       onClick={(event) => event.stopPropagation()}
     >
       {children}
@@ -37,13 +37,13 @@ function inline(text: string, key = "i"): ReactNode[] {
     const [whole, code, bold, label, href, star, under, bare] = match;
     if (code !== undefined) {
       out.push(
-        <code key={id} className="bg-muted px-1 font-mono text-[0.95em]">
+        <code key={id} className="font-mono">
           {code}
         </code>,
       );
     } else if (bold !== undefined) {
       out.push(
-        <strong key={id} className="font-semibold text-foreground">
+        <strong key={id} className="font-strong text-fg">
           {inline(bold, id)}
         </strong>,
       );
@@ -127,12 +127,12 @@ export function Markdown({
   className?: string;
 }) {
   return (
-    <div className={cn("space-y-1.5 break-words", className)}>
+    <div className={cn("flex flex-col gap-2 break-words", className)}>
       {blocks(text).map((block, index) => {
         const key = `b${index}`;
         if (block.kind === "heading") {
           return (
-            <p key={key} className="font-semibold text-foreground">
+            <p key={key} className="font-strong text-fg">
               {inline(block.text, key)}
             </p>
           );
@@ -145,7 +145,7 @@ export function Markdown({
           <List
             key={key}
             className={cn(
-              "flex flex-col gap-0.5 pl-4",
+              "flex flex-col gap-1 pl-4",
               List === "ul" ? "list-disc" : "list-decimal",
             )}
           >

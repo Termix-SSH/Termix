@@ -1,23 +1,25 @@
 import { useEffect, useMemo, useState } from "react";
-import { Bell, Radio, Route, SlidersHorizontal } from "lucide-react";
 import { usePluginApi, useTranslation } from "@/app-api";
-import { Button } from "@/components/button";
-import { TabStrip } from "@/components/tab-strip";
+import { IconButton } from "@/components/button";
+import { SlidersIcon } from "@/components/icons";
+import { ToolbarSelect } from "@/components/panel-layout";
+import { ViewTabs } from "@/components/view-tabs";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useOpenSettingsPage } from "./AlertSettings";
 import { createAlertsApi } from "./api";
 import { ChannelsView } from "./ChannelsView";
-import { InboxView } from "./InboxView";
+import { HistoryView } from "./HistoryView";
 import { RulesView } from "./RulesView";
 import type { AlertsStore } from "./store";
-
 import type { Section, SectionRequests } from "./sections";
 
-const SECTIONS: Array<{ id: Section; icon: typeof Bell; labelKey: string }> = [
-  { id: "inbox", icon: Bell, labelKey: "sections.inbox" },
-  { id: "channels", icon: Radio, labelKey: "sections.channels" },
-  { id: "rules", icon: Route, labelKey: "sections.rules" },
+const SECTIONS: Array<{ id: Section; labelKey: string }> = [
+  { id: "inbox", labelKey: "sections.history" },
+  { id: "rules", labelKey: "sections.rules" },
+  { id: "channels", labelKey: "sections.channels" },
 ];
 
+/** The Alerts page: History, Rules and Channels. */
 export function AlertsView({
   store,
   sections,
@@ -26,6 +28,7 @@ export function AlertsView({
   sections: SectionRequests;
 }) {
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
   const client = usePluginApi();
   const api = useMemo(() => createAlertsApi(client), [client]);
   const [section, setSection] = useState<Section>(
@@ -42,35 +45,40 @@ export function AlertsView({
     [sections],
   );
 
+  const options = SECTIONS.map(({ id, labelKey }) => ({
+    id,
+    label: t(labelKey),
+  }));
+  const tabs = isMobile ? (
+    <ToolbarSelect<Section>
+      label={t("nav.alerts")}
+      value={section}
+      onChange={setSection}
+      options={options.map((tab) => ({ value: tab.id, label: tab.label }))}
+    />
+  ) : (
+    <ViewTabs
+      tabs={options}
+      value={section}
+      onChange={setSection}
+      label={t("nav.alerts")}
+    />
+  );
+  const end = (
+    <IconButton label={t("alertSettings.title")} onClick={openSettingsPage}>
+      <SlidersIcon />
+    </IconButton>
+  );
+
   return (
-    <div className="flex flex-col flex-1 min-h-0 h-full bg-background">
-      <div className="shrink-0 border-b border-border px-1">
-        <TabStrip
-          tabs={SECTIONS.map(({ id, icon: Icon, labelKey }) => ({
-            id,
-            label: t(labelKey),
-            icon: <Icon className="size-3.5" />,
-          }))}
-          activeTab={section}
-          onTabChange={(id) => setSection(id as Section)}
-          trailing={
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              title={t("alertSettings.title")}
-              aria-label={t("alertSettings.title")}
-              onClick={() => openSettingsPage()}
-            >
-              <SlidersHorizontal />
-            </Button>
-          }
-        />
-      </div>
-      <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
-        {section === "inbox" && <InboxView store={store} />}
-        {section === "channels" && <ChannelsView api={api} />}
-        {section === "rules" && <RulesView api={api} />}
-      </div>
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      {section === "inbox" && (
+        <HistoryView store={store} tabs={tabs} end={end} />
+      )}
+      {section === "rules" && <RulesView api={api} tabs={tabs} end={end} />}
+      {section === "channels" && (
+        <ChannelsView api={api} tabs={tabs} end={end} />
+      )}
     </div>
   );
 }

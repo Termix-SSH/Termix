@@ -176,6 +176,8 @@ export const manifest: PluginManifest = {
           labelKey: "settings.user.alwaysShowActions.label",
           descriptionKey: "settings.user.alwaysShowActions.description",
           default: false,
+          // Row buttons are always shown now; kept so old values survive.
+          hidden: true,
         },
       ],
     },

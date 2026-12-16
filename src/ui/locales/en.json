@@ -6579,9 +6579,9 @@
         }
       },
       "sections": {
-        "inbox": "Inbox",
         "channels": "Channels",
-        "rules": "Delivery rules"
+        "rules": "Rules",
+        "history": "History"
       },
       "severity": {
         "info": "Info",
@@ -6595,7 +6595,6 @@
         "view": "View",
         "viewInInbox": "View in inbox",
         "close": "Close",
-        "unread": "Unread",
         "deliveryFailed_one": "{{count}} channel failed",
         "deliveryFailed_other": "{{count}} channels failed",
         "markRead": "Mark as read",
@@ -6609,7 +6608,6 @@
         "filterUnread": "Unread",
         "anySeverity": "Any severity",
         "anySource": "Any source",
-        "openAll": "Open in a tab",
         "empty": "No alerts yet.",
         "emptyUnread": "You are all caught up.",
         "loadMore": "Load more",
@@ -6685,12 +6683,14 @@
         "emailTo": "Send to",
         "emailHint": "Separate more than one address with commas.",
         "privateNetwork": "Allow a private network address",
-        "privateNetworkHint": "Only works for hosts an admin allows in the private endpoint list."
+        "privateNetworkHint": "Only works for hosts an admin allows in the private endpoint list.",
+        "off": "Off",
+        "turnOff": "Turn off",
+        "turnOn": "Turn on"
       },
       "rules": {
         "intro": "A delivery rule sends matching alerts to your channels. Alerts always stay in the inbox too.",
         "add": "Add rule",
-        "edit": "Edit rule",
         "empty": "No rules yet, so alerts only show up in the inbox.",
         "needChannel": "Add a channel first.",
         "enabled": "Enabled",
@@ -6699,11 +6699,19 @@
         "match": "Alerts to send",
         "matchHint": "* for everything, automations.* for everything from automations, or one exact kind.",
         "minSeverity": "At least",
-        "channels": "Send to",
         "channelRequired": "Pick at least one channel",
         "deleteConfirm": "Delete the rule \"{{name}}\"?",
         "everything": "Everything",
-        "summary": "{{match}}, {{severity}} or higher, to {{channels}}"
+        "off": "Off",
+        "turnOff": "Turn off",
+        "turnOn": "Turn on",
+        "pick": "Pick a rule, or add one.",
+        "allFrom": "everything from {{source}}",
+        "customMatch": "a pattern I type",
+        "pickChannels": "pick channels",
+        "sentenceSend": "Send",
+        "sentenceAbout": "and higher alerts about",
+        "sentenceTo": "to"
       },
       "actions": {
         "cancel": "Cancel",
@@ -6723,8 +6731,7 @@
         "description": "One inbox for every alert in Termix, with delivery to webhooks, ntfy, Discord and email."
       },
       "alertSettings": {
-        "title": "Alert settings",
-        "display": "Display"
+        "title": "Alert settings"
       },
       "card": {
         "title": "Alerts",
@@ -6744,6 +6751,16 @@
           "warning": "Warning",
           "critical": "Critical"
         }
+      },
+      "bell": {
+        "openPage": "Open alerts"
+      },
+      "history": {
+        "alert": "Alert",
+        "source": "From",
+        "severity": "Severity",
+        "time": "When",
+        "more": "More"
       }
     },
     "host-metrics": {

@@ -71,11 +71,17 @@ const ITEMS = [
 
 function stubApi() {
   const calls: Array<[string, string, unknown?]> = [];
+  const deleted = new Set<string>();
   const api = {
     get: vi.fn(async (url: string) => {
       calls.push(["GET", url]);
       if (url.startsWith("/items"))
-        return { data: { items: ITEMS, unread: 1 } };
+        return {
+          data: {
+            items: ITEMS.filter((item) => !deleted.has(`/items/${item.id}`)),
+            unread: 1,
+          },
+        };
       if (url === "/unread") return { data: { count: 1 } };
       return { data: [] };
     }),
@@ -85,6 +91,7 @@ function stubApi() {
     }),
     delete: vi.fn(async (url: string) => {
       calls.push(["DELETE", url]);
+      deleted.add(url);
       return { data: { success: true } };
     }),
     put: vi.fn(),
@@ -160,8 +167,15 @@ describe("the alerts dashboard card", () => {
   });
 });
 
-describe("the alerts panel", () => {
-  it("lists alerts, flags a failed delivery and marks one read", async () => {
+async function pickRowAction(row: HTMLElement, name: string) {
+  fireEvent.keyDown(within(row).getByRole("button", { name: "More actions" }), {
+    key: "Enter",
+  });
+  fireEvent.click(await screen.findByRole("menuitem", { name }));
+}
+
+describe("the bell menu", () => {
+  it("lists the newest alerts and marks them all read", async () => {
     const { api, calls } = stubApi();
     rendered = await renderWithApp(plugin, { manifest, locales, api });
 
@@ -170,10 +184,28 @@ describe("the alerts panel", () => {
       expect(panel.textContent).toContain("Certificate renewal failed"),
     );
     expect(panel.textContent).toContain("Termix 2.9 is out");
-    expect(panel.textContent).toContain("1 channel failed");
-    expect(panel.textContent).toContain("Read more");
+    expect(calls).toContainEqual(["GET", "/items?limit=8"]);
 
-    fireEvent.click(panel.querySelector('[aria-label="Mark as read"]')!);
+    fireEvent.click(
+      within(panel).getByRole("button", { name: locales.inbox.markAllRead }),
+    );
+    await waitFor(() =>
+      expect(calls).toContainEqual([
+        "POST",
+        "/items/read",
+        { all: true, read: true },
+      ]),
+    );
+  });
+
+  it("marks an alert read and opens the page when a row is clicked", async () => {
+    const { api, calls } = stubApi();
+    rendered = await renderWithApp(plugin, { manifest, locales, api });
+
+    const panel = rendered.renderPanel("alerts", { active: true });
+    fireEvent.click(
+      await within(panel).findByText("Certificate renewal failed"),
+    );
     await waitFor(() =>
       expect(calls).toContainEqual([
         "POST",
@@ -181,27 +213,21 @@ describe("the alerts panel", () => {
         { ids: [2], read: true },
       ]),
     );
-  });
-
-  it("shows an announcement's buttons and Markdown body", async () => {
-    const { api, calls } = stubApi();
-    rendered = await renderWithApp(plugin, { manifest, locales, api });
-
-    const panel = rendered.renderPanel("alerts", { active: true });
-    await waitFor(() =>
-      expect(panel.textContent).toContain("Plugins are here"),
-    );
-    expect(panel.querySelector("strong")?.textContent).toBe("new");
-    const post = within(panel).getByRole("link", { name: /Read the post/ });
-    expect(post.getAttribute("href")).toBe("https://termix.site/blog");
-
-    fireEvent.click(
-      within(panel).getByRole("button", { name: "Open settings" }),
-    );
     expect(rendered.shellCalls).toContainEqual({
       method: "openSingletonTab",
-      args: ["settings"],
+      args: ["alerts"],
     });
+  });
+
+  it("marks one alert read from its row menu", async () => {
+    const { api, calls } = stubApi();
+    rendered = await renderWithApp(plugin, { manifest, locales, api });
+    const panel = rendered.renderPanel("alerts", { active: true });
+    const title = await within(panel).findByText("Plugins are here");
+    await pickRowAction(
+      title.closest("[data-slot=list-row]") as HTMLElement,
+      locales.inbox.markRead,
+    );
     await waitFor(() =>
       expect(calls).toContainEqual([
         "POST",
@@ -210,21 +236,58 @@ describe("the alerts panel", () => {
       ]),
     );
   });
+});
 
-  it("deletes an alert", async () => {
+describe("the alert history", () => {
+  it("lists alerts and flags a failed delivery", async () => {
+    const { api } = stubApi();
+    rendered = await renderWithApp(plugin, { manifest, locales, api });
+    const tab = rendered.renderTab("alerts");
+    await waitFor(() =>
+      expect(tab.textContent).toContain("Certificate renewal failed"),
+    );
+    expect(tab.textContent).toContain("1 channel failed");
+    expect(tab.textContent).toContain(locales.sections.history);
+  });
+
+  it("opens an announcement with its buttons and Markdown body", async () => {
     const { api, calls } = stubApi();
     rendered = await renderWithApp(plugin, { manifest, locales, api });
-
-    const panel = rendered.renderPanel("alerts", { active: true });
+    const tab = rendered.renderTab("alerts");
+    fireEvent.click(await within(tab).findByText("Plugins are here"));
     await waitFor(() =>
-      expect(panel.textContent).toContain("Certificate renewal failed"),
+      expect(calls).toContainEqual([
+        "POST",
+        "/items/read",
+        { ids: [3], read: true },
+      ]),
     );
-    fireEvent.click(panel.querySelectorAll('[aria-label="Delete"]')[0]);
+    const strong = await screen.findByText("new");
+    expect(strong.tagName).toBe("STRONG");
+    const post = screen.getByRole("link", { name: /Read the post/ });
+    expect(post.getAttribute("href")).toBe("https://termix.site/blog");
+    fireEvent.click(screen.getByRole("button", { name: "Open settings" }));
+    expect(rendered.shellCalls).toContainEqual({
+      method: "openSingletonTab",
+      args: ["settings"],
+    });
+  });
+
+  it("deletes an alert from its row menu", async () => {
+    const { api, calls } = stubApi();
+    rendered = await renderWithApp(plugin, { manifest, locales, api });
+    const tab = rendered.renderTab("alerts");
+    const title = await within(tab).findByText("Certificate renewal failed");
+    await pickRowAction(
+      title.closest("tr") as HTMLElement,
+      locales.inbox.delete,
+    );
     const prompt = await screen.findByRole("alertdialog");
     fireEvent.click(within(prompt).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(calls).toContainEqual(["DELETE", "/items/2"]));
+    expect(calls.some(([method]) => method === "POST")).toBe(false);
     await waitFor(() =>
-      expect(panel.textContent).not.toContain("Certificate renewal failed"),
+      expect(tab.textContent).not.toContain("Certificate renewal failed"),
     );
   });
 });
@@ -253,7 +316,11 @@ describe("the alert feed homepage widget", () => {
       expect(view.textContent).toContain("Certificate renewal failed"),
     );
     expect(calls).toContainEqual(["GET", "/items?unread=true&limit=5"]);
-    fireEvent.click(view.querySelector('[title="Mark as read"]')!);
+    const title = await within(view).findByText("Certificate renewal failed");
+    await pickRowAction(
+      title.closest("[data-slot=list-row]") as HTMLElement,
+      locales.inbox.markRead,
+    );
     await waitFor(() =>
       expect(calls).toContainEqual([
         "POST",
