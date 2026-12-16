@@ -4,7 +4,7 @@
 # that moment, so a rebuild of the same commit gets the same packages.
 # The builders only produce JS, so they run on the build machine's own arch
 # once instead of under QEMU per target. Rolldown hangs under arm64 emulation.
-FROM --platform=$BUILDPLATFORM node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS deps
+FROM --platform=$BUILDPLATFORM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS deps
 WORKDIR /app
 
 ARG SOURCE_DATE_EPOCH
@@ -61,7 +61,7 @@ RUN --mount=type=cache,target=/app/node_modules/.cache/termix-bundled-plugins \
     node scripts/build-plugins.cjs --profile "$PLUGIN_PROFILE"
 
 # Stage 4: Download OPKSSH binary for the target platform so the image works offline
-FROM node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS opkssh-downloader
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS opkssh-downloader
 ARG TARGETARCH
 ARG OPKSSH_VERSION=v0.19.2
 ARG OPKSSH_SHA256_AMD64=e799b780d5477e8d986a2e6784773ebb2451d860dd842d23e271baf88aee2da3
@@ -82,7 +82,7 @@ RUN case "$TARGETARCH" in \
     echo -n "$OPKSSH_VERSION" > version.txt
 
 # Stage 5: Production dependencies only
-FROM node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS production-deps
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS production-deps
 WORKDIR /app
 
 ARG SOURCE_DATE_EPOCH
@@ -114,7 +114,7 @@ RUN npm ci --omit=dev --ignore-scripts && \
 
 # Stage 6: Final optimized image
 # The runtime never calls npm, so the copy the base image ships is removed.
-FROM node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
 WORKDIR /app
 
 # The release the opkssh-downloader stage baked in, so the plugin trusts that
