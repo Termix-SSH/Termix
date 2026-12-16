@@ -124,7 +124,6 @@
   },
   "src/ui/components/tab-strip.tsx": {
     "lucide": 1,
-    "motion": 3,
     "scale": 2,
     "raw-length": 1,
     "arbitrary": 1

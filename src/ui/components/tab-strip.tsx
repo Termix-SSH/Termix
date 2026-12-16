@@ -11,7 +11,7 @@ interface TabStripItem {
   count?: number;
 }
 
-/** Scrollable underline tabs with overflow arrows. */
+/** Scrollable tabs with overflow arrows. */
 export function TabStrip({
   tabs,
   activeTab,
@@ -78,10 +78,8 @@ export function TabStrip({
         onClick={() => onTabChange(tab.id)}
         className={`flex items-center gap-1.5 px-3 ${
           variant === "secondary" ? "py-1.5 text-[11px]" : "py-2 text-xs"
-        } font-medium whitespace-nowrap border-b-2 transition-colors shrink-0 ${
-          active
-            ? "border-accent-brand text-accent-brand"
-            : "border-transparent text-muted-foreground hover:text-foreground"
+        } font-medium whitespace-nowrap shrink-0 ${
+          active ? "bg-selected text-selected-fg" : "text-fg-dim hover:text-fg"
         }`}
       >
         {tab.icon}
@@ -115,7 +113,7 @@ export function TabStrip({
           onClick={() =>
             ref.current?.scrollBy({
               left: -ref.current.clientWidth * 0.75,
-              behavior: "smooth",
+              behavior: "instant",
             })
           }
         >
@@ -137,7 +135,7 @@ export function TabStrip({
           onClick={() =>
             ref.current?.scrollBy({
               left: ref.current.clientWidth * 0.75,
-              behavior: "smooth",
+              behavior: "instant",
             })
           }
         >

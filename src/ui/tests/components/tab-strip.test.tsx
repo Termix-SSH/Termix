@@ -55,7 +55,7 @@ it("reveals clipped tabs and updates the scroll controls after scrolling and res
   expect(left.disabled).toBe(true);
   expect(right.disabled).toBe(false);
   fireEvent.click(right);
-  expect(scrollBy).toHaveBeenCalledWith({ left: 150, behavior: "smooth" });
+  expect(scrollBy).toHaveBeenCalledWith({ left: 150, behavior: "instant" });
   const strip = view.container.querySelector(".overflow-x-auto") as HTMLElement;
   strip.scrollLeft = 400;
   fireEvent.scroll(strip);
