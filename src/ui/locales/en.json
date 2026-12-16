@@ -8921,6 +8921,13 @@
       },
       "snippetRun_one": "Running {{name}} on {{count}} host",
       "snippetRun_other": "Running {{name}} on {{count}} hosts",
+      "hostImport": "Importing hosts",
+      "exportHosts": "Preparing a host export",
+      "backup": "Backing up hosts",
+      "restore": "Restoring hosts",
+      "firstSync": "Syncing for the first time",
+      "pluginInstall": "Installing a plugin",
+      "pluginUpdate": "Updating plugins",
       "desktopUpdate": "Downloading Termix {{version}}"
     },
     "detail": {

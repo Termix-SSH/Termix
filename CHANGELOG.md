@@ -4,6 +4,10 @@
 
 ### Added
 
+- Open the bell to read recent alerts or mark them read. The Alerts page has history, rules and channels
+- Remote desktop settings can test the connection to guacd
+- The jobs list shows host imports and exports, backups, restores, the first sync, plugin installs and updates, and desktop update downloads
+
 - All hosts has a searchable table with folder groups, column choices and stats for visible rows
 - Select several hosts to add a tag or move them to a folder
 - Host Overview shows container state, activity, sharing details and editable notes

@@ -1,3 +1,4 @@
+import { asLocalJob } from "@/jobs";
 import { InlineView } from "@/components/surface/surface-scope";
 import { FormFooter } from "@/components/list-kit";
 import { getErrorMessage } from "@/lib/error-message";
@@ -108,11 +109,12 @@ export function ExportDialog({
     }
     let cancelled = false;
     setLoading(true);
-    api
-      .get<ExportPayload>(
+    asLocalJob("jobs.title.exportHosts", () =>
+      api.get<ExportPayload>(
         "/export",
         withCredentials ? {} : { params: { share: "1" } },
-      )
+      ),
+    )
       .then(({ data }) => {
         if (cancelled) return;
         cache.current[mode] = data;

@@ -1,3 +1,4 @@
+import { asLocalJob } from "@/jobs";
 import { useCallback, useEffect, useState } from "react";
 import { HistoryIcon, PackageIcon, UploadIcon } from "@/components/icons";
 import { toast } from "sonner";
@@ -166,11 +167,13 @@ export function BackupView({
     });
     if (!ok) return;
     try {
-      const { data } = await api.post<{
-        success: number;
-        updated: number;
-        failed: number;
-      }>("/backup/restore", { key: file.key, overwrite });
+      const { data } = await asLocalJob("jobs.title.restore", () =>
+        api.post<{
+          success: number;
+          updated: number;
+          failed: number;
+        }>("/backup/restore", { key: file.key, overwrite }),
+      );
       toast.success(
         t("backup.restored", {
           added: data.success,

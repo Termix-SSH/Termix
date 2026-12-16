@@ -1,3 +1,4 @@
+import { asLocalJob } from "@/jobs";
 import { rbacApi } from "@/main-axios";
 import type {
   ChangelogRelease,
@@ -458,9 +459,8 @@ export async function installPlugin(
   options: { version?: string; capabilities: string[]; registryId?: string },
 ): Promise<{ id: string; version: string; state: string }> {
   try {
-    const response = await rbacApi.post(
-      `${pluginPath(pluginId)}/install`,
-      options,
+    const response = await asLocalJob("jobs.title.pluginInstall", () =>
+      rbacApi.post(`${pluginPath(pluginId)}/install`, options),
     );
     return response.data;
   } finally {
@@ -477,9 +477,8 @@ export async function updatePlugin(
   } = {},
 ): Promise<{ id: string; version: string; state: string }> {
   try {
-    const response = await rbacApi.post(
-      `${pluginPath(pluginId)}/update`,
-      options,
+    const response = await asLocalJob("jobs.title.pluginUpdate", () =>
+      rbacApi.post(`${pluginPath(pluginId)}/update`, options),
     );
     return response.data;
   } finally {
@@ -497,9 +496,8 @@ export async function switchPluginRegistry(
   },
 ): Promise<{ id: string; version: string; state: string }> {
   try {
-    const response = await rbacApi.post(
-      `${pluginPath(pluginId)}/switch-registry`,
-      options,
+    const response = await asLocalJob("jobs.title.pluginInstall", () =>
+      rbacApi.post(`${pluginPath(pluginId)}/switch-registry`, options),
     );
     return response.data;
   } finally {
@@ -564,7 +562,9 @@ export async function removeRegistry(id: string): Promise<void> {
 
 export async function updateAllPlugins(): Promise<UpdateAllResult> {
   try {
-    const response = await rbacApi.post("/plugins/update-all");
+    const response = await asLocalJob("jobs.title.pluginUpdate", () =>
+      rbacApi.post("/plugins/update-all"),
+    );
     return response.data;
   } finally {
     announcePluginsChanged();
@@ -764,9 +764,10 @@ export async function installUploadedPlugin(
   capabilities: string[],
 ): Promise<{ id: string; version: string; state: string }> {
   try {
-    const response = await rbacApi.post(
-      `/plugins/upload/${encodeURIComponent(token)}/install`,
-      { capabilities },
+    const response = await asLocalJob("jobs.title.pluginInstall", () =>
+      rbacApi.post(`/plugins/upload/${encodeURIComponent(token)}/install`, {
+        capabilities,
+      }),
     );
     return response.data;
   } finally {

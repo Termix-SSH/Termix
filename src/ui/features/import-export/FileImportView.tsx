@@ -1,3 +1,4 @@
+import { asLocalJob } from "@/jobs";
 import { useRef, useState, type ChangeEvent } from "react";
 import { DownloadIcon, UploadIcon } from "@/components/icons";
 import { toast } from "sonner";
@@ -85,11 +86,13 @@ export function FileImportView({
       port: h.port ?? h.sshPort ?? 22,
       enableSsh: h.enableSsh ?? h.connectionType === "ssh",
     }));
-    const { data } = await api.post<ImportResult>("/bulk-import", {
-      hosts: normalized,
-      overwrite,
-      credentials,
-    });
+    const { data } = await asLocalJob("jobs.title.hostImport", () =>
+      api.post<ImportResult>("/bulk-import", {
+        hosts: normalized,
+        overwrite,
+        credentials,
+      }),
+    );
     done(data);
   }
 
@@ -103,10 +106,12 @@ export function FileImportView({
       if (kind === "json") {
         await importJson(text);
       } else {
-        const { data } = await api.post<ImportResult>("/ssh-config-import", {
-          content: text,
-          overwrite,
-        });
+        const { data } = await asLocalJob("jobs.title.hostImport", () =>
+          api.post<ImportResult>("/ssh-config-import", {
+            content: text,
+            overwrite,
+          }),
+        );
         done(data);
       }
     } catch (error) {

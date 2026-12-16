@@ -1,3 +1,4 @@
+import { asLocalJob } from "@/jobs";
 import { useRef, useState, type ChangeEvent } from "react";
 import {
   AlertIcon,
@@ -104,7 +105,9 @@ export function AppImportView({
   async function runImport() {
     setImporting(true);
     try {
-      const { data } = await api.post<AppImportResult>("/app-import", body());
+      const { data } = await asLocalJob("jobs.title.hostImport", () =>
+        api.post<AppImportResult>("/app-import", body()),
+      );
       setErrors(data.errors ?? []);
       toast.success(
         t("hosts.importSummary", {

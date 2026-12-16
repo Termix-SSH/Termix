@@ -45,6 +45,24 @@ export function jobsStore(): JobsStore {
   return shared;
 }
 
+export async function asLocalJob<T>(
+  titleKey: string,
+  work: () => Promise<T>,
+): Promise<T> {
+  const job = jobsStore().startLocal({
+    kind: titleKey,
+    title: { key: titleKey },
+  });
+  try {
+    const result = await work();
+    job.done();
+    return result;
+  } catch (error) {
+    job.fail();
+    throw error;
+  }
+}
+
 export function useAppJobs(): ClientJob[] {
   return useJobs(jobsStore());
 }

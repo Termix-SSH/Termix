@@ -210,6 +210,12 @@ export function createBackups(ctx: PluginContext) {
   async function run(userId: string): Promise<{ key: string; hosts: number }> {
     const config = await read(userId);
     if (!config) throw new BackupError("Set up the backup first", 404);
+    const job = (await import("../../jobs/jobs.js")).jobs.start({
+      ownerId: userId,
+      featureId: "import-export",
+      kind: "host-backup",
+      title: { key: "jobs.title.backup" },
+    });
     try {
       const passphrase = await ctx.secrets.unseal(config.passphraseSealed);
       if (!passphrase)
@@ -243,8 +249,10 @@ export function createBackups(ctx: PluginContext) {
         lastStatus: "success",
         lastError: null,
       });
+      job.done();
       return { key, hosts: exported.hosts.length };
     } catch (error) {
+      job.fail();
       const message = error instanceof Error ? error.message : String(error);
       await write(userId, {
         ...config,

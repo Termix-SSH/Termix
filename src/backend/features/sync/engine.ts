@@ -190,6 +190,15 @@ export class SyncEngine {
       return;
     }
     await this.updateLink({ status: "syncing" });
+    const job =
+      link.knownTypes.length === 0
+        ? (await import("../../jobs/jobs.js")).jobs.start({
+            ownerId: link.userId,
+            featureId: "sync",
+            kind: "first-sync",
+            title: { key: "jobs.title.firstSync" },
+          })
+        : null;
 
     try {
       await this.refreshSession(link);
@@ -225,7 +234,9 @@ export class SyncEngine {
       const done = (await this.getLink())!;
       await this.applyProxy(done).catch(() => {});
       this.openEvents(done);
+      job?.done();
     } catch (error) {
+      job?.fail();
       await this.fail(error);
     }
   }

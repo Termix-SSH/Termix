@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Spinner } from "@/components/spinner";
+import { jobsStore } from "@/jobs";
 import { toast } from "sonner";
 import { usePermission, usePluginApi, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
@@ -58,8 +58,13 @@ export function QuickActionButtons(props: Record<string, unknown>) {
   ) {
     const toastId = `quick-action-${hostId}-${action.snippetId}`;
     setBusy(action.snippetId, true);
-    toast.loading(t("quickActions.running", { name: action.name }), {
-      id: toastId,
+    const job = jobsStore().startLocal({
+      kind: "snippet-action",
+      hostIds: [hostId],
+      title: {
+        key: "jobs.title.snippetRun",
+        params: { name: action.name, count: 1 },
+      },
     });
     try {
       const result = await client.execute(
@@ -68,12 +73,14 @@ export function QuickActionButtons(props: Record<string, unknown>) {
         Object.keys(inputValues).length > 0 ? inputValues : undefined,
       );
       if (result.success) {
+        job.done();
         toast.success(t("quickActions.succeeded", { name: action.name }), {
           id: toastId,
           description: result.output?.substring(0, 200),
           duration: 5000,
         });
       } else {
+        job.fail();
         toast.error(t("quickActions.failed", { name: action.name }), {
           id: toastId,
           description: result.error || result.output,
@@ -81,6 +88,7 @@ export function QuickActionButtons(props: Record<string, unknown>) {
         });
       }
     } catch (error) {
+      job.fail();
       toast.error(t("quickActions.error", { name: action.name }), {
         id: toastId,
         description: errorMessage(error, t("executionFailed")),
@@ -137,7 +145,6 @@ export function QuickActionButtons(props: Record<string, unknown>) {
               disabled={busy}
               onClick={() => void run(action)}
             >
-              {busy && <Spinner decorative />}
               {action.name}
             </Button>
           );

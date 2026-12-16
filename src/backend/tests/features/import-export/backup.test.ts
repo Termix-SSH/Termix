@@ -19,6 +19,10 @@ import {
   nextBackupAt,
 } from "../../../features/import-export/s3-backup.js";
 
+const job = vi.hoisted(() => ({ done: vi.fn(), fail: vi.fn() }));
+const startJob = vi.hoisted(() => vi.fn(() => job));
+vi.mock("../../../jobs/jobs.js", () => ({ jobs: { start: startJob } }));
+
 const manifest = manifestJson as unknown as PluginManifest;
 
 describe("backup files", () => {
@@ -177,6 +181,10 @@ describe("backup routes", () => {
     bucket.set("termix/termix-hosts-20200101-000000.json", "old");
     const run = await request("POST", "/backup/run");
     expect(run.status).toBe(200);
+    expect(startJob).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "host-backup" }),
+    );
+    expect(job.done).toHaveBeenCalledOnce();
     expect(run.body.hosts).toBe(1);
     expect([...bucket.keys()]).toEqual([run.body.key]);
     expect(bucket.get(run.body.key)).not.toContain("hunter2");
