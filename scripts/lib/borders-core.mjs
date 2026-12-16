@@ -140,6 +140,22 @@ export function extractBoxes() {
     return found;
   }
 
+  // An open inline view covers its surface, so lines under it are hidden.
+  const covers = [...document.querySelectorAll("[data-overlay]")]
+    .filter((el) => !el.closest(".hidden") && el.getClientRects().length)
+    .map((el) => ({ el, rect: el.getBoundingClientRect() }));
+  const covered = (el, rect) =>
+    covers.some(
+      (c) =>
+        !c.el.contains(el) &&
+        !el.contains(c.el) &&
+        c.el.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING &&
+        rect.left >= c.rect.left - 1 &&
+        rect.right <= c.rect.right + 1 &&
+        rect.top >= c.rect.top - 1 &&
+        rect.bottom <= c.rect.bottom + 1,
+    );
+
   const boxes = [];
   const all = document.body.querySelectorAll("*");
   for (const el of all) {
@@ -151,6 +167,7 @@ export function extractBoxes() {
       continue;
     const rect = el.getBoundingClientRect();
     if (rect.width < 1 || rect.height < 1) continue;
+    if (covered(el, rect)) continue;
     const style = getComputedStyle(el);
     // Sonner draws its own toast element, so it can't carry data-area.
     const area =
