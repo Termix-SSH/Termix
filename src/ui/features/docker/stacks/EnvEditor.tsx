@@ -1,8 +1,11 @@
 import React from "react";
-import { Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "@/app-api";
-import { Button } from "@/components/button";
-import { Segmented, ToolbarBand } from "@/components/panel-layout";
+import { Button, IconButton } from "@/components/button";
+import { EyeClosedIcon, EyeIcon, TrashIcon } from "@/components/icons";
+import { Input } from "@/components/input";
+import { ActionRow, Pane } from "@/components/pane";
+import { Textarea } from "@/components/textarea";
+import { ViewTabs } from "@/components/view-tabs";
 import { parseEnv, serializeEnv } from "./stack-utils";
 
 interface EnvEditorProps {
@@ -37,118 +40,111 @@ export function EnvEditor({
       return next;
     });
 
-  const inputClass =
-    "h-8 w-full border border-border bg-(--field) px-2 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-ring";
-
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <ToolbarBand>
-        <Segmented
+    <div className="flex min-h-0 flex-1 flex-col">
+      <ActionRow
+        end={
+          mode === "table" && (
+            <Button
+              onClick={() =>
+                update([...lines, { kind: "kv", key: "", value: "" }])
+              }
+            >
+              {t("docker.stacks.addVariable")}
+            </Button>
+          )
+        }
+      >
+        <ViewTabs
+          label={t("docker.stacks.env")}
           value={mode}
-          onChange={(next) => setMode(next as "table" | "raw")}
-          options={[
-            { value: "table", label: t("docker.stacks.envTable") },
-            { value: "raw", label: t("docker.stacks.envRaw") },
+          onChange={setMode}
+          tabs={[
+            { id: "table", label: t("docker.stacks.envTable") },
+            { id: "raw", label: t("docker.stacks.envRaw") },
           ]}
         />
-        {mode === "table" && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="ml-auto"
-            onClick={() =>
-              update([...lines, { kind: "kv", key: "", value: "" }])
-            }
-          >
-            <Plus className="mr-1 size-4" />
-            {t("docker.stacks.addVariable")}
-          </Button>
-        )}
-      </ToolbarBand>
-      {mode === "raw" ? (
-        <textarea
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          spellCheck={false}
-          className="min-h-0 flex-1 resize-none bg-background p-3 font-mono text-xs focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
-          aria-label={t("docker.stacks.envRaw")}
-        />
-      ) : (
-        <div className="min-h-0 flex-1 overflow-auto">
-          {lines.every((line) => line.kind === "raw") && (
-            <p className="py-6 text-center text-sm text-muted-foreground">
-              {t("docker.stacks.noVariables")}
-            </p>
-          )}
-          <div className="flex flex-col gap-1 p-3">
-            {lines.map((line, index) =>
-              line.kind === "kv" ? (
-                <div key={index} className="flex items-center gap-1">
-                  <input
-                    value={line.key}
-                    onChange={(event) =>
-                      update(
-                        lines.map((item, i) =>
-                          i === index
-                            ? { ...line, key: event.target.value }
-                            : item,
-                        ),
-                      )
-                    }
-                    placeholder={t("docker.stacks.variableName")}
-                    spellCheck={false}
-                    className={`${inputClass} max-w-[16rem]`}
-                  />
-                  <input
-                    value={line.value}
-                    type={revealed.has(index) ? "text" : "password"}
-                    onChange={(event) =>
-                      update(
-                        lines.map((item, i) =>
-                          i === index
-                            ? { ...line, value: event.target.value }
-                            : item,
-                        ),
-                      )
-                    }
-                    placeholder={t("docker.stacks.variableValue")}
-                    spellCheck={false}
-                    autoComplete="off"
-                    className={inputClass}
-                  />
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => toggle(index)}
-                    title={t("docker.stacks.reveal")}
-                  >
-                    {revealed.has(index) ? (
-                      <EyeOff className="size-4" />
-                    ) : (
-                      <Eye className="size-4" />
-                    )}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => update(lines.filter((_, i) => i !== index))}
-                    title={t("common.remove")}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </div>
-              ) : line.text.trim().startsWith("#") ? (
-                <div
-                  key={index}
-                  className="truncate px-1 font-mono text-xs text-muted-foreground"
-                >
-                  {line.text}
-                </div>
-              ) : null,
+      </ActionRow>
+      <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
+        {mode === "raw" ? (
+          <Textarea
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            spellCheck={false}
+            className="min-h-0 flex-1 resize-none font-mono"
+            aria-label={t("docker.stacks.envRaw")}
+          />
+        ) : (
+          <div className="min-h-0 flex-1 overflow-auto">
+            {lines.every((line) => line.kind === "raw") && (
+              <p className="p-6 text-center text-normal text-fg-dim">
+                {t("docker.stacks.noVariables")}
+              </p>
             )}
+            <div className="flex flex-col gap-1 p-3">
+              {lines.map((line, index) =>
+                line.kind === "kv" ? (
+                  <div key={index} className="flex items-center gap-1">
+                    <Input
+                      value={line.key}
+                      onChange={(event) =>
+                        update(
+                          lines.map((item, i) =>
+                            i === index
+                              ? { ...line, key: event.target.value }
+                              : item,
+                          ),
+                        )
+                      }
+                      placeholder={t("docker.stacks.variableName")}
+                      spellCheck={false}
+                      className="w-1/3 shrink-0 font-mono"
+                    />
+                    <Input
+                      value={line.value}
+                      type={revealed.has(index) ? "text" : "password"}
+                      onChange={(event) =>
+                        update(
+                          lines.map((item, i) =>
+                            i === index
+                              ? { ...line, value: event.target.value }
+                              : item,
+                          ),
+                        )
+                      }
+                      placeholder={t("docker.stacks.variableValue")}
+                      spellCheck={false}
+                      autoComplete="off"
+                      className="font-mono"
+                    />
+                    <IconButton
+                      label={t("docker.stacks.reveal")}
+                      onClick={() => toggle(index)}
+                    >
+                      {revealed.has(index) ? <EyeClosedIcon /> : <EyeIcon />}
+                    </IconButton>
+                    <IconButton
+                      label={t("common.remove")}
+                      onClick={() =>
+                        update(lines.filter((_, i) => i !== index))
+                      }
+                    >
+                      <TrashIcon />
+                    </IconButton>
+                  </div>
+                ) : line.text.trim().startsWith("#") ? (
+                  <div
+                    key={index}
+                    className="truncate px-1 font-mono text-small text-fg-dim"
+                  >
+                    {line.text}
+                  </div>
+                ) : null,
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Pane>
     </div>
   );
 }

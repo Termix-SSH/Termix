@@ -29,7 +29,7 @@ import {
   loadPdfPreview,
 } from "../file-preview-preload";
 import { shortcutKey } from "../lib/shortcut-key";
-import type { CodeEditorHandle } from "./CodeEditor.tsx";
+import type { CodeEditorHandle } from "@/components/code-editor";
 
 const ArchivePreview = lazy(() => import("./ArchivePreview"));
 const CodeEditor = lazy(loadCodeEditor);

@@ -1,21 +1,18 @@
 import "@xterm/xterm/css/xterm.css";
 import { getErrorMessage } from "../error-message";
-import { Button } from "@/components/button";
+import { Button, IconButton } from "@/components/button";
 import {
   ConnectionLogProvider,
   useConnectionLog,
 } from "@/ssh/connection-log/ConnectionLogContext";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { RobustClipboardProvider } from "@/lib/clipboard-provider";
-import { Select2 } from "@/components/select2";
-import { cn } from "@/lib/utils";
 import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
 import { isElectron } from "@/lib/electron";
 import { pluginWsUrl } from "@/lib/plugin-transport";
 import { resolveConnectionOrigin } from "@/lib/connection-origin";
 import { useTheme } from "@/components/theme-provider";
-import { NoticePanel } from "@/components/notice-panel";
-import { ToolbarBand } from "@/components/panel-layout";
+import { ToolbarSelect } from "@/components/panel-layout";
 import type { DockerHost } from "../types";
 import { useConsoleLook, type ConsoleLook } from "./console-look";
 import React from "react";
@@ -23,13 +20,10 @@ import { useXTerm } from "react-xtermjs";
 import { FitAddon } from "@xterm/addon-fit";
 import { ClipboardAddon } from "@xterm/addon-clipboard";
 import { WebLinksAddon } from "@xterm/addon-web-links";
-import {
-  Copy,
-  Power,
-  PowerOff,
-  Terminal as TerminalIcon,
-  Trash2,
-} from "lucide-react";
+import { CopyIcon, TerminalIcon, TrashIcon } from "@/components/icons";
+import { EmptyState } from "@/components/empty-state";
+import { ActionRow, Pane } from "@/components/pane";
+import { StatusDot } from "@/components/status";
 import { toast } from "sonner";
 import { useTranslation, useConnectionRetry } from "@/app-api";
 
@@ -498,9 +492,11 @@ function ConsoleTerminalInner({
 
   if (containerState !== "running") {
     return (
-      <NoticePanel icon={TerminalIcon} title={t("docker.containerNotRunning")}>
-        {t("docker.startContainerToAccess")}
-      </NoticePanel>
+      <EmptyState
+        icon={TerminalIcon}
+        title={t("docker.containerNotRunning")}
+        hint={t("docker.startContainerToAccess")}
+      />
     );
   }
 
@@ -520,84 +516,60 @@ function ConsoleTerminalInner({
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <ToolbarBand>
-        <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-          <span
-            className={cn(
-              "size-2 shrink-0 rounded-full",
-              isConnected
-                ? "bg-green-500"
-                : isConnecting
-                  ? "bg-warning animate-pulse"
-                  : "bg-muted-foreground/40",
-            )}
-          />
-          <span className="truncate">
-            {isConnected
-              ? t("docker.connectedTo", { containerName })
-              : isConnecting
-                ? t("docker.connecting")
-                : t("docker.notConnected")}
-          </span>
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          <Select2
-            value={selectedShell}
-            onChange={(event) => setSelectedShell(event.target.value)}
-            disabled={isConnected || isConnecting}
-            placeholder={t("docker.selectShell")}
-            title={t("docker.selectShell")}
-            className="h-8 w-24 text-xs"
-            align="end"
-          >
-            <option value="bash">{t("docker.bash")}</option>
-            <option value="sh">{t("docker.sh")}</option>
-            <option value="ash">{t("docker.ash")}</option>
-          </Select2>
-          <div className="flex items-center">
-            <Button
-              variant="ghost"
-              size="icon"
+    <div className="flex min-h-0 flex-1 flex-col">
+      <ActionRow
+        end={
+          <>
+            <ToolbarSelect
+              value={selectedShell}
+              onChange={setSelectedShell}
+              disabled={isConnected || isConnecting}
+              label={t("docker.selectShell")}
+              options={[
+                { value: "bash", label: t("docker.bash") },
+                { value: "sh", label: t("docker.sh") },
+                { value: "ash", label: t("docker.ash") },
+              ]}
+            />
+            <IconButton
+              label={t("docker.copyConsole")}
               onClick={copyBuffer}
               disabled={!isConnected}
-              title={t("docker.copyConsole")}
-              aria-label={t("docker.copyConsole")}
             >
-              <Copy className="size-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
+              <CopyIcon />
+            </IconButton>
+            <IconButton
+              label={t("docker.clear")}
               onClick={() => terminal?.clear()}
               disabled={!isConnected}
-              title={t("docker.clear")}
-              aria-label={t("docker.clear")}
             >
-              <Trash2 className="size-4" />
-            </Button>
-          </div>
-          {!isConnected ? (
-            <Button
-              variant="outline"
-              onClick={connect}
-              disabled={isConnecting}
-              className="border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
-            >
-              <Power className="size-4" />
-              {t("docker.connect")}
-            </Button>
-          ) : (
-            <Button onClick={disconnect} variant="destructive">
-              <PowerOff className="size-4" />
-              {t("docker.disconnect")}
-            </Button>
-          )}
-        </div>
-      </ToolbarBand>
+              <TrashIcon />
+            </IconButton>
+            {isConnected ? (
+              <Button variant="danger" onClick={disconnect}>
+                {t("docker.disconnect")}
+              </Button>
+            ) : (
+              <Button onClick={connect} busy={isConnecting}>
+                {t("docker.connect")}
+              </Button>
+            )}
+          </>
+        }
+      >
+        <StatusDot tone={isConnected ? "ok" : isConnecting ? "warn" : "idle"} />
+        <span className="min-w-0 truncate text-normal text-fg-dim">
+          {isConnected
+            ? t("docker.connectedTo", { containerName })
+            : isConnecting
+              ? t("docker.connecting")
+              : t("docker.notConnected")}
+        </span>
+      </ActionRow>
 
-      <div
-        className="relative flex-1 min-h-0 overflow-hidden pt-1"
+      <Pane
+        edge="top"
+        className="relative min-h-0 flex-1 overflow-hidden"
         style={{ background: themeColors.background }}
       >
         <div
@@ -613,17 +585,12 @@ function ConsoleTerminalInner({
           !isConnecting &&
           retry.status !== "error" &&
           retry.status !== "disconnected" && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="text-center space-y-2">
-                <TerminalIcon className="h-12 w-12 text-muted-foreground/50 mx-auto" />
-                <p className="text-muted-foreground">
-                  {t("docker.notConnected")}
-                </p>
-                <p className="text-muted-foreground text-sm">
-                  {t("docker.clickToConnect")}
-                </p>
-              </div>
-            </div>
+            <EmptyState
+              className="absolute inset-0"
+              icon={TerminalIcon}
+              title={t("docker.notConnected")}
+              hint={t("docker.clickToConnect")}
+            />
           )}
 
         {!isConnected &&
@@ -643,7 +610,7 @@ function ConsoleTerminalInner({
               onClose={false}
             />
           )}
-      </div>
+      </Pane>
     </div>
   );
 }

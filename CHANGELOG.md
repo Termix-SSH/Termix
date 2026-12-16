@@ -59,6 +59,10 @@
 - Files open directly in the app: browse, edit and move files on SSH, FTP, WebDAV and SMB hosts. Saved bookmarks, recent files and transfer history are kept
 - Remote desktop opens directly in the app: RDP, VNC and Telnet with clipboard, audio, drives and resize. Saved connections, recording settings and guest links are kept
 - Docker opens directly in the app: containers, images, volumes, networks, stacks, logs, stats and a container shell. Host settings and dashboard cards are kept
+- Docker shows every container in one table with state, image, ports, CPU and memory, and Start, Stop, Restart, Logs and Shell on each row. Containers, Stacks, Images, Volumes and Networks sit in one small row of views
+- Docker logs follow as they come and can be searched. The stack editor is the same text editor as Files
+- Docker stack actions and container updates show in Jobs
+- When Docker can't be used on a host, the message says why (not found, no rights, sudo failed, not running) with Check again and a link to the host's Docker settings
 - SSH tunnels, desktop forwarding and X11 apps are available on every install. Saved tunnels and presets are kept
 - Snippets are available on every install, including saved commands, notes and secrets
 - Host stats open directly in the app: live CPU, memory, disk, network and GPU cards, history, health checks and the card grid. Saved layouts and templates are kept

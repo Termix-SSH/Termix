@@ -5517,7 +5517,12 @@
             "unpause": "Resumed {{service}}",
             "down": "Took down {{name}}",
             "destroy": "Destroyed {{name}}"
-          }
+          },
+          "managed": "Managed",
+          "open": "Open",
+          "services": "Services",
+          "source": "Source",
+          "time": "Time"
         },
         "updates": {
           "badge": "Update",
@@ -5581,6 +5586,42 @@
             "empty": "No networks on this host",
             "confirmRemove": "Remove network {{name}}?",
             "confirmPrune": "Remove every network that no container uses?"
+          }
+        },
+        "containers": "Containers",
+        "view": "View",
+        "copyId": "Copy ID",
+        "working": "Working",
+        "cpu": "CPU",
+        "memory": "Memory",
+        "follow": "Follow",
+        "lastLines": "Last {{count}} lines",
+        "lineCount_one": "{{count}} line",
+        "lineCount_other": "{{count}} lines",
+        "linesShown": "{{shown}} of {{total}} lines",
+        "unavailable": {
+          "title": "Docker can not be used on this host",
+          "checkAgain": "Check again",
+          "settings": "Docker settings",
+          "notInstalled": {
+            "title": "Docker was not found",
+            "hint": "Install Docker on the host, or set the path to the docker command in the Docker settings of the host."
+          },
+          "noRights": {
+            "title": "No rights to use Docker",
+            "hint": "Add the user to the docker group, or turn on sudo for Docker in the Docker settings of the host."
+          },
+          "sudoFailed": {
+            "title": "Sudo did not work",
+            "hint": "Check the sudo password of the host, or let the user run docker with sudo without a password."
+          },
+          "notRunning": {
+            "title": "Docker is not running",
+            "hint": "Start the Docker service on the host, then check again."
+          },
+          "disabled": {
+            "title": "Docker is off for this host",
+            "hint": "Turn on Docker in the Docker settings of the host."
           }
         }
       },

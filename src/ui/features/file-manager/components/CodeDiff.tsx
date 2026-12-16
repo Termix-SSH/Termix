@@ -3,7 +3,7 @@ import { MergeView, unifiedMergeView } from "@codemirror/merge";
 import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView, lineNumbers } from "@codemirror/view";
 import { oneDark } from "@codemirror/theme-one-dark";
-import { getLanguageExtension } from "./CodeEditor.tsx";
+import { getLanguageExtension } from "@/components/code-editor";
 
 interface CodeDiffProps {
   fileName: string;

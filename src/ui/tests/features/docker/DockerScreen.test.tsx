@@ -32,16 +32,21 @@ function host(enableDocker: boolean) {
   };
 }
 
-function stubApi(connectResult: Record<string, unknown>) {
+function stubApi(
+  connectResult: Record<string, unknown>,
+  validation: Record<string, unknown> = {
+    available: true,
+    version: "27.1.1",
+    runtime: "docker",
+  },
+) {
   const post = vi.fn(async (url: string) => {
     if (url === "/ssh/connect") return { data: connectResult };
     return { data: { success: true } };
   });
   const get = vi.fn(async (url: string) => {
     if (url.startsWith("/validate/")) {
-      return {
-        data: { available: true, version: "27.1.1", runtime: "docker" },
-      };
+      return { data: validation };
     }
     if (url.startsWith("/updates/")) return { data: { images: {} } };
     if (url.includes("/abc123")) {
@@ -76,7 +81,7 @@ function stubApi(connectResult: Record<string, unknown>) {
   } & PluginApiClient;
 }
 
-describe("DockerManager", () => {
+describe("DockerScreen", () => {
   it("says Docker is off for a host without the switch", async () => {
     const api = stubApi({ success: true });
     rendered = await renderWithApp(plugin, {
@@ -168,5 +173,25 @@ describe("DockerManager", () => {
       isVisible: true,
     });
     expect(await screen.findByText("Verification code:")).toBeTruthy();
+  });
+
+  it("says Docker was not found and offers the host settings", async () => {
+    const api = stubApi(
+      { success: true, status: "success" },
+      { available: false, code: "NOT_INSTALLED", error: "docker: not found" },
+    );
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      hosts: [host(true)],
+      api,
+    });
+    rendered.renderTab("docker", {
+      host: host(true),
+      label: "box",
+      isVisible: true,
+    });
+    expect(await screen.findByText("Docker was not found")).toBeTruthy();
+    expect(screen.getByText("Check again")).toBeTruthy();
   });
 });

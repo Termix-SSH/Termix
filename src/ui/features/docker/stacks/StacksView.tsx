@@ -1,42 +1,54 @@
 import React from "react";
-import { AlertTriangle, Layers, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
-import { AddButton, FormFooter } from "@/components/list-kit";
-import { Button } from "@/components/button";
-import { InlineView } from "@/components/surface/surface-scope";
-import { PanelSearch, PanelShell, Segmented } from "@/components/panel-layout";
-import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
-import { LoadingState } from "@/components/loading-state";
-import { NoticePanel } from "@/components/notice-panel";
+import { Button, IconButton } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
+import { ErrorLine, FormRow } from "@/components/form-row";
+import { ContainerIcon, SyncIcon } from "@/components/icons";
 import { Input } from "@/components/input";
+import { TableLayout } from "@/components/layouts/layouts";
+import { FormFooter } from "@/components/list-kit";
+import { LoadingState } from "@/components/loading-state";
+import { Pane } from "@/components/pane";
+import { ToolbarSelect } from "@/components/panel-layout";
+import { SearchBox } from "@/components/search-box";
+import { InlineView } from "@/components/surface/surface-scope";
+import { Table, type TableColumn } from "@/components/table";
+import { Textarea } from "@/components/textarea";
+import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "../error-message";
 import { useDockerApi } from "../docker-api";
 import type { DockerHost, StackSummary } from "../types";
+import { ComposeEditor } from "./ComposeEditor";
 import { StackDetail } from "./StackDetail";
 import { StackStateBadge } from "./StackStateBadge";
 import { COMPOSE_TEMPLATE, STACK_NAME_RE } from "./stack-utils";
 
+type StackFilter = "all" | "running" | "stopped" | "issues" | "idle";
+
 interface StacksViewProps {
   sessionId: string;
   host: DockerHost;
-  /** The Current | Manage switcher the Docker tab shows above the list. */
-  switcher: React.ReactNode;
+  /** The view tabs that start the action row. */
+  nav: React.ReactNode;
 }
 
+/** Every compose stack on the host. A row opens the stack. */
 export function StacksView({
   sessionId,
   host,
-  switcher,
+  nav,
 }: StacksViewProps): React.ReactElement {
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
   const docker = useDockerApi();
   const [stacks, setStacks] = React.useState<StackSummary[]>([]);
   const [root, setRoot] = React.useState("");
   const [loaded, setLoaded] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [search, setSearch] = React.useState("");
-  const [filter, setFilter] = React.useState("all");
+  const [filter, setFilter] = React.useState<StackFilter>("all");
   const [selected, setSelected] = React.useState<string | null>(null);
   const [creating, setCreating] = React.useState(false);
   const [newName, setNewName] = React.useState("");
@@ -119,115 +131,124 @@ export function StacksView({
     return stack.state === "not-deployed";
   });
 
-  const textClass =
-    "w-full border border-border bg-background p-2 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-ring";
+  const columns: TableColumn<StackSummary>[] = [
+    {
+      id: "name",
+      header: t("docker.stacks.name"),
+      width: 240,
+      sortValue: (stack) => stack.name,
+      cell: (stack) => (
+        <span className="truncate font-strong">{stack.name}</span>
+      ),
+    },
+    {
+      id: "state",
+      header: t("docker.state"),
+      width: 130,
+      sortValue: (stack) => stack.state,
+      cell: (stack) => <StackStateBadge state={stack.state} />,
+    },
+    {
+      id: "services",
+      header: t("docker.stacks.services"),
+      width: 160,
+      dim: true,
+      sortValue: (stack) => stack.running,
+      cell: (stack) =>
+        t("docker.stacks.servicesRunning", {
+          running: stack.running,
+          total: stack.total,
+        }),
+    },
+    {
+      id: "kind",
+      header: t("docker.stacks.source"),
+      dim: true,
+      cell: (stack) =>
+        stack.managed
+          ? t("docker.stacks.managed")
+          : t("docker.stacks.external"),
+    },
+  ];
 
   return (
     <>
-      <PanelShell
-        icon={<Layers className="size-4" />}
-        title={t("docker.stacks.title")}
-        status={root || undefined}
+      <TableLayout
         actions={
           <>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => void refresh()}
-              title={t("docker.refresh")}
-              className="text-accent-brand"
-            >
-              <RefreshCw className="size-4" />
+            {nav}
+            <Button variant="primary" onClick={() => setCreating(true)}>
+              {t("docker.stacks.new")}
             </Button>
           </>
         }
-        toolbar={
+        end={
           <>
-            {switcher}
-            <PanelSearch
+            <SearchBox
               value={search}
               onChange={setSearch}
               placeholder={t("docker.stacks.search")}
             />
-            <AddButton
-              label={t("docker.stacks.new")}
-              onClick={() => setCreating(true)}
-            />
-            <Segmented
+            <ToolbarSelect
               value={filter}
               onChange={setFilter}
+              label={t("docker.state")}
               options={[
                 { value: "all", label: t("docker.allStatuses") },
                 { value: "running", label: t("docker.stateRunning") },
                 { value: "stopped", label: t("docker.stacks.state.stopped") },
                 { value: "issues", label: t("docker.stacks.state.partial") },
-                {
-                  value: "idle",
-                  label: t("docker.stacks.state.not-deployed"),
-                },
+                { value: "idle", label: t("docker.stacks.state.not-deployed") },
               ]}
             />
+            <IconButton
+              label={t("docker.refresh")}
+              onClick={() => void refresh()}
+            >
+              <SyncIcon />
+            </IconButton>
           </>
         }
       >
-        {!loaded ? (
-          <LoadingState label={t("docker.stacks.loading")} />
-        ) : error ? (
-          <NoticePanel
-            tone="destructive"
-            icon={AlertTriangle}
-            title={t("docker.error")}
-          >
-            {error}
-          </NoticePanel>
-        ) : visible.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 py-16 text-center">
-            <p className="text-sm text-muted-foreground">
-              {stacks.length === 0
-                ? t("docker.stacks.empty", { root })
-                : t("docker.stacks.noMatches")}
-            </p>
-            {stacks.length === 0 && (
-              <AddButton
-                label={t("docker.stacks.new")}
-                onClick={() => setCreating(true)}
-              />
-            )}
-          </div>
-        ) : (
-          <div className="flex flex-col">
-            {visible.map((stack) => (
-              <button
-                key={stack.name}
-                type="button"
-                onClick={() => setSelected(stack.name)}
-                className="flex items-center gap-3 border-b border-border px-3 py-2 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              >
-                <Layers className="size-4 shrink-0 text-muted-foreground" />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-semibold">
-                    {stack.name}
-                  </div>
-                  <div className="truncate text-xs text-muted-foreground">
-                    {stack.managed
-                      ? t("docker.stacks.servicesRunning", {
-                          running: stack.running,
-                          total: stack.total,
-                        })
-                      : `${t("docker.stacks.external")} | ${t("docker.stacks.servicesRunning", { running: stack.running, total: stack.total })}`}
-                  </div>
-                </div>
-                <StackStateBadge state={stack.state} />
-              </button>
-            ))}
+        {error && loaded && (
+          <div className="p-3">
+            <ErrorLine>{error}</ErrorLine>
           </div>
         )}
-      </PanelShell>
+        <Table
+          label={t("docker.stacks.title")}
+          columns={isMobile ? columns.slice(0, 2) : columns}
+          rows={visible}
+          rowKey={(stack) => stack.name}
+          openOnClick
+          onRowOpen={(stack) => setSelected(stack.name)}
+          rowActions={(stack) => [
+            {
+              id: "open",
+              label: t("docker.stacks.open"),
+              onSelect: () => setSelected(stack.name),
+            },
+          ]}
+          state={
+            !loaded ? (
+              <LoadingState label={t("docker.stacks.loading")} />
+            ) : error ? null : (
+              <EmptyState
+                icon={ContainerIcon}
+                title={
+                  stacks.length === 0
+                    ? t("docker.stacks.empty", { root })
+                    : t("docker.stacks.noMatches")
+                }
+              />
+            )
+          }
+        />
+      </TableLayout>
       <InlineView
         open={creating}
         onOpenChange={setCreating}
         title={t("docker.stacks.new")}
-        icon={<Layers className="size-4" />}
         footer={
           <FormFooter
             onCancel={() => setCreating(false)}
@@ -239,44 +260,55 @@ export function StacksView({
           />
         }
       >
-        <div className="flex flex-col gap-3 p-3">
-          <label className="flex flex-col gap-1 text-xs font-semibold">
-            {t("docker.stacks.name")}
+        <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
+          <FormRow
+            label={t("docker.stacks.name")}
+            htmlFor="docker-stack-name"
+            hint={
+              newName && !nameValid
+                ? undefined
+                : t("docker.stacks.nameHint", { root })
+            }
+            error={
+              newName && !nameValid ? t("docker.stacks.nameInvalid") : undefined
+            }
+          >
             <Input
+              id="docker-stack-name"
+              autoFocus
               value={newName}
               onChange={(event) => setNewName(event.target.value)}
               placeholder="my-stack"
               spellCheck={false}
-              className="font-mono font-normal"
+              className="font-mono"
             />
-            <span className="font-normal text-muted-foreground">
-              {newName && !nameValid
-                ? t("docker.stacks.nameInvalid")
-                : t("docker.stacks.nameHint", { root })}
-            </span>
-          </label>
-          <label className="flex flex-col gap-1 text-xs font-semibold">
-            {t("docker.stacks.compose")}
-            <textarea
-              value={newCompose}
-              onChange={(event) => setNewCompose(event.target.value)}
-              spellCheck={false}
-              wrap="off"
-              rows={14}
-              className={textClass}
-            />
-          </label>
-          <label className="flex flex-col gap-1 text-xs font-semibold">
-            {t("docker.stacks.envOptional")}
-            <textarea
+          </FormRow>
+          <FormRow
+            label={t("docker.stacks.compose")}
+            className="min-h-0 flex-1"
+          >
+            <Pane edge="top" className="flex h-dialog min-h-0 flex-1 flex-col">
+              <ComposeEditor
+                value={newCompose}
+                onChange={setNewCompose}
+                placeholder={t("docker.stacks.compose")}
+              />
+            </Pane>
+          </FormRow>
+          <FormRow
+            label={t("docker.stacks.envOptional")}
+            htmlFor="docker-stack-env"
+          >
+            <Textarea
+              id="docker-stack-env"
               value={newEnv}
               onChange={(event) => setNewEnv(event.target.value)}
               spellCheck={false}
               rows={5}
               placeholder="KEY=value"
-              className={textClass}
+              className="font-mono"
             />
-          </label>
+          </FormRow>
         </div>
       </InlineView>
     </>

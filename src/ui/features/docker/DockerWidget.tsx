@@ -2,14 +2,14 @@ import { Box } from "lucide-react";
 import { useHost, useTranslation } from "@/app-api";
 import { WidgetTitle } from "@/lib/widget-title";
 import { DockerWidgetEditForm } from "./DockerWidgetEditForm";
-import { DockerManager } from "./DockerManager";
+import { DockerScreen } from "./DockerScreen";
 import {
   GRID_SIZE,
   type DockerWidgetConfig,
   type WidgetComponentProps,
   type WidgetDefinition,
 } from "./homepage";
-import { dockerEnabled, hostTitle, toDockerHost } from "./types";
+import { dockerEnabled, toDockerHost } from "./types";
 
 function DockerWidget({
   widget,
@@ -35,13 +35,7 @@ function DockerWidget({
         className="flex-1 overflow-hidden"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <DockerManager
-          host={host}
-          title={hostTitle(host)}
-          isVisible={true}
-          isTopbarOpen={false}
-          embedded={true}
-        />
+        <DockerScreen host={host} />
       </div>
     </div>
   );

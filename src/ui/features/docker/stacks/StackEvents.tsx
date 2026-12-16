@@ -1,9 +1,10 @@
 import React from "react";
-import { Trash2 } from "lucide-react";
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
-import { cn } from "@/lib/utils";
-import { ToolbarBand } from "@/components/panel-layout";
+import { EmptyState } from "@/components/empty-state";
+import { ActionRow, Pane } from "@/components/pane";
+import { StatusDot } from "@/components/status";
+import { Table } from "@/components/table";
 
 export interface StackEvent {
   id: number;
@@ -13,75 +14,71 @@ export interface StackEvent {
   output?: string;
 }
 
-interface StackEventsProps {
-  events: StackEvent[];
-  onClear: () => void;
-}
+const TONE = { info: "idle", success: "ok", error: "bad" } as const;
 
-const levelClass: Record<StackEvent["level"], string> = {
-  info: "bg-muted-foreground",
-  success: "bg-accent-brand",
-  error: "bg-destructive",
-};
-
+/** What happened to a stack while it was open. A row opens its output. */
 export function StackEvents({
   events,
   onClear,
-}: StackEventsProps): React.ReactElement {
+}: {
+  events: StackEvent[];
+  onClear: () => void;
+}): React.ReactElement {
   const { t } = useTranslation();
+  const [open, setOpen] = React.useState<number | null>(null);
+  const shown = events.find((event) => event.id === open && event.output);
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <ToolbarBand>
-        <span className="text-xs text-muted-foreground">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <ActionRow
+        end={
+          <Button disabled={events.length === 0} onClick={onClear}>
+            {t("docker.stacks.clearEvents")}
+          </Button>
+        }
+      >
+        <span className="truncate text-normal text-fg-dim">
           {t("docker.stacks.eventsHint")}
         </span>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="ml-auto"
-          disabled={events.length === 0}
-          onClick={onClear}
-        >
-          <Trash2 className="mr-1 size-4" />
-          {t("docker.stacks.clearEvents")}
-        </Button>
-      </ToolbarBand>
-      <div className="min-h-0 flex-1 overflow-auto">
-        {events.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">
-            {t("docker.stacks.noEvents")}
-          </p>
-        ) : (
-          events.map((event) => (
-            <div
-              key={event.id}
-              className="border-b border-border px-3 py-2 last:border-b-0"
-            >
-              <div className="flex items-center gap-2">
-                <span
-                  className={cn("size-2 shrink-0", levelClass[event.level])}
-                />
-                <span className="min-w-0 flex-1 truncate text-sm">
-                  {event.title}
+      </ActionRow>
+      <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
+        <Table
+          label={t("docker.stacks.events")}
+          rows={events}
+          rowKey={(event) => String(event.id)}
+          openOnClick
+          onRowOpen={(event) =>
+            setOpen((current) => (current === event.id ? null : event.id))
+          }
+          columns={[
+            {
+              id: "title",
+              header: t("docker.stacks.events"),
+              width: 420,
+              cell: (event) => (
+                <span className="flex min-w-0 items-center gap-2">
+                  <StatusDot tone={TONE[event.level]} />
+                  <span className="truncate">{event.title}</span>
                 </span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {new Date(event.time).toLocaleTimeString()}
-                </span>
-              </div>
-              {event.output?.trim() && (
-                <details className="mt-1 pl-4">
-                  <summary className="cursor-pointer text-xs text-muted-foreground">
-                    {t("docker.stacks.showOutput")}
-                  </summary>
-                  <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-all border border-border bg-background p-2 font-mono text-xs">
-                    {event.output}
-                  </pre>
-                </details>
-              )}
-            </div>
-          ))
-        )}
-      </div>
+              ),
+            },
+            {
+              id: "time",
+              header: t("docker.stacks.time"),
+              mono: true,
+              dim: true,
+              cell: (event) => new Date(event.time).toLocaleTimeString(),
+            },
+          ]}
+          state={<EmptyState title={t("docker.stacks.noEvents")} />}
+        />
+      </Pane>
+      {shown && (
+        <Pane edge="top" className="h-1/3 shrink-0 overflow-auto">
+          <pre className="whitespace-pre-wrap break-all p-3 font-mono text-small text-fg">
+            {shown.output}
+          </pre>
+        </Pane>
+      )}
     </div>
   );
 }

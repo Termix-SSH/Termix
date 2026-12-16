@@ -44,6 +44,9 @@
     "arbitrary": 1,
     "uppercase": 1
   },
+  "src/ui/components/code-editor.tsx": {
+    "raw-color": 2
+  },
   "src/ui/components/command.tsx": {
     "lucide": 1,
     "scale": 10,
@@ -486,12 +489,6 @@
     "lucide": 1,
     "scale": 4
   },
-  "src/ui/features/docker/DockerManager.tsx": {
-    "lucide": 1,
-    "line": 3,
-    "raw-color": 1,
-    "scale": 3
-  },
   "src/ui/features/docker/DockerWidget.tsx": {
     "lucide": 1,
     "raw-color": 1,
@@ -501,61 +498,6 @@
     "scale": 4,
     "line": 3
   },
-  "src/ui/features/docker/components/CompactContainerList.tsx": {
-    "lucide": 1,
-    "line": 7,
-    "scale": 4,
-    "raw-color": 2,
-    "raw-length": 1,
-    "arbitrary": 1
-  },
-  "src/ui/features/docker/components/ConsoleTerminal.tsx": {
-    "lucide": 1,
-    "scale": 8,
-    "raw-color": 7,
-    "line": 7,
-    "motion": 1
-  },
-  "src/ui/features/docker/components/ContainerCard.tsx": {
-    "lucide": 1,
-    "motion": 6,
-    "line": 7,
-    "scale": 13,
-    "raw-length": 5,
-    "arbitrary": 5,
-    "uppercase": 2,
-    "raw-color": 2
-  },
-  "src/ui/features/docker/components/ContainerDetail.tsx": {
-    "lucide": 1,
-    "scale": 3
-  },
-  "src/ui/features/docker/components/ContainerList.tsx": {
-    "lucide": 1
-  },
-  "src/ui/features/docker/components/ContainerStats.tsx": {
-    "lucide": 1,
-    "scale": 30,
-    "line": 4,
-    "raw-color": 2
-  },
-  "src/ui/features/docker/components/ContainerTable.tsx": {
-    "lucide": 1,
-    "line": 12,
-    "scale": 10,
-    "raw-length": 6,
-    "arbitrary": 6,
-    "uppercase": 1,
-    "motion": 2,
-    "raw-color": 2
-  },
-  "src/ui/features/docker/components/LogViewer.tsx": {
-    "lucide": 1,
-    "motion": 3,
-    "scale": 9,
-    "line": 8,
-    "raw-color": 5
-  },
   "src/ui/features/docker/components/console-look.ts": {
     "raw-color": 4
   },
@@ -563,51 +505,10 @@
     "lucide": 1
   },
   "src/ui/features/docker/resources/ResourcesView.tsx": {
-    "lucide": 1,
-    "scale": 22,
-    "line": 9,
-    "raw-length": 2,
-    "arbitrary": 2,
-    "uppercase": 1,
-    "raw-color": 1
-  },
-  "src/ui/features/docker/stacks/EnvEditor.tsx": {
-    "lucide": 1,
-    "scale": 5,
-    "line": 9,
-    "arbitrary": 2,
-    "raw-length": 1
-  },
-  "src/ui/features/docker/stacks/StackDetail.tsx": {
-    "lucide": 1,
-    "scale": 23,
-    "motion": 1,
-    "line": 11,
-    "raw-length": 1,
-    "arbitrary": 1
-  },
-  "src/ui/features/docker/stacks/StackEvents.tsx": {
-    "lucide": 1,
-    "line": 9,
-    "scale": 8
-  },
-  "src/ui/features/docker/stacks/StackLogs.tsx": {
-    "lucide": 1,
-    "motion": 1,
-    "line": 1,
     "scale": 1
   },
   "src/ui/features/docker/stacks/StacksView.tsx": {
-    "lucide": 1,
-    "line": 10,
-    "scale": 13,
-    "motion": 1,
-    "raw-color": 1
-  },
-  "src/ui/features/docker/updates.tsx": {
-    "lucide": 1,
-    "raw-color": 1,
-    "motion": 1
+    "scale": 1
   },
   "src/ui/features/file-manager/AskUsernamePrompt.tsx": {
     "lucide": 1,
@@ -700,10 +601,6 @@
   },
   "src/ui/features/file-manager/components/CodeDiff.tsx": {
     "raw-length": 1
-  },
-  "src/ui/features/file-manager/components/CodeEditor.tsx": {
-    "raw-length": 1,
-    "raw-color": 2
   },
   "src/ui/features/file-manager/components/ColumnResizeHandle.tsx": {
     "scale": 3,

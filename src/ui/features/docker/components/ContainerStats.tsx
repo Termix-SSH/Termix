@@ -1,217 +1,124 @@
-import { getErrorMessage } from "../error-message";
-import { EmptyState } from "@/components/empty-state";
-import { LoadingState } from "@/components/loading-state";
-import { NoticePanel } from "@/components/notice-panel";
-import { SectionCard } from "@/components/section-card";
-import { StatTile } from "@/components/stat-tile";
-import { TileWall } from "@/components/tile-grid";
-import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
-import type { DockerStats } from "../types";
 import React from "react";
-import {
-  Activity,
-  Cpu,
-  HardDrive,
-  Info,
-  MemoryStick,
-  Network,
-} from "lucide-react";
-import { useDockerApi } from "../docker-api";
 import { useTranslation } from "@/app-api";
-import { DockerBadge } from "./ContainerCard.tsx";
+import { EmptyState } from "@/components/empty-state";
+import { ErrorLine, SectionHeading } from "@/components/form-row";
+import { PulseIcon } from "@/components/icons";
+import { LoadingState } from "@/components/loading-state";
+import { Meter } from "@/components/meter";
+import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
+import { getErrorMessage } from "../error-message";
+import { useDockerApi } from "../docker-api";
+import type { DockerStats } from "../types";
 
-interface ContainerStatsProps {
-  sessionId: string;
-  containerId: string;
-  containerName: string;
-  containerState: string;
+function Fact({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-3 text-normal">
+      <span className="text-fg-dim">{label}</span>
+      <span className="font-mono text-fg">{value}</span>
+    </div>
+  );
 }
 
+/** Live CPU, memory, network and disk numbers of one running container. */
 export function ContainerStats({
   sessionId,
   containerId,
   containerName,
   containerState,
-}: ContainerStatsProps): React.ReactElement {
+}: {
+  sessionId: string;
+  containerId: string;
+  containerName: string;
+  containerState: string;
+}): React.ReactElement {
   const { t } = useTranslation();
   const docker = useDockerApi();
   const [stats, setStats] = React.useState<DockerStats | null>(null);
-  const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const statsRef = React.useRef(stats);
-  statsRef.current = stats;
-
-  const fetchStats = React.useCallback(async () => {
-    if (containerState !== "running") return false;
-    setIsLoading(true);
-    setError(null);
-    try {
-      const data = await docker.stats(sessionId, containerId);
-      const previous = statsRef.current;
-      const changed =
-        !previous ||
-        Math.abs(parseFloat(data.cpu) - parseFloat(previous.cpu)) >= 1.5 ||
-        Math.abs(
-          parseFloat(data.memoryPercent) - parseFloat(previous.memoryPercent),
-        ) >= 1 ||
-        data.pids !== previous.pids;
-      statsRef.current = data;
-      setStats(data);
-      return changed;
-    } catch (err) {
-      setError(getErrorMessage(err, t("docker.failedToFetchStats")));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [sessionId, containerId, containerState, t, docker]);
+  const running = containerState === "running";
 
   useAdaptivePolling(
-    fetchStats,
+    async () => {
+      try {
+        const data = await docker.stats(sessionId, containerId);
+        setError(null);
+        let changed = true;
+        setStats((previous) => {
+          changed =
+            !previous ||
+            Math.abs(parseFloat(data.cpu) - parseFloat(previous.cpu)) >= 1.5 ||
+            Math.abs(
+              parseFloat(data.memoryPercent) -
+                parseFloat(previous.memoryPercent),
+            ) >= 1 ||
+            data.pids !== previous.pids;
+          return data;
+        });
+        return changed;
+      } catch (err) {
+        setError(getErrorMessage(err, t("docker.failedToFetchStats")));
+        return false;
+      }
+    },
     {
       minIntervalMs: 2_000,
       maxIntervalMs: 12_000,
       stablePollsPerStep: 2,
       maxRequestDutyCycle: 0.2,
     },
-    containerState === "running",
+    running,
   );
 
-  if (containerState !== "running") {
+  if (!running) {
     return (
       <EmptyState
-        icon={Activity}
+        icon={PulseIcon}
         title={t("docker.containerNotRunning")}
         hint={t("docker.startContainerToViewStats")}
       />
     );
   }
-
-  if (isLoading && !stats) {
-    return <LoadingState label={t("docker.loadingStats")} />;
-  }
-
-  if (error) {
-    return (
-      <NoticePanel
-        icon={Activity}
-        tone="destructive"
-        title={t("docker.errorLoadingStats")}
-      >
-        {error}
-      </NoticePanel>
+  if (!stats) {
+    return error ? (
+      <div className="p-3">
+        <ErrorLine>{error}</ErrorLine>
+      </div>
+    ) : (
+      <LoadingState label={t("docker.loadingStats")} />
     );
   }
 
-  if (!stats) {
-    return <EmptyState icon={Activity} title={t("docker.noStatsAvailable")} />;
-  }
-
-  const cpuPercent = parseFloat(stats.cpu) || 0;
-  const memPercent = parseFloat(stats.memoryPercent) || 0;
-
   return (
-    <TileWall gridClassName="grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-      <StatTile
-        label={t("docker.cpuUsage")}
-        icon={<Cpu />}
-        value={stats.cpu}
-        percent={cpuPercent}
-        hint={t("docker.current")}
-      />
-
-      <StatTile
-        label={t("docker.memoryUsage")}
-        icon={<MemoryStick />}
-        value={stats.memoryPercent}
-        percent={memPercent}
-        hint={`${stats.memoryUsed} / ${stats.memoryLimit}`}
-      />
-
-      <SectionCard
-        title={t("docker.networkIo")}
-        icon={<Network className="size-3.5" />}
-      >
-        <div className="flex flex-col gap-1 py-1">
-          <div className="flex justify-between items-center py-1">
-            <span className="text-xs text-muted-foreground font-semibold">
-              {t("docker.input")}
-            </span>
-            <span className="text-sm font-mono font-bold">
-              {stats.netInput}
-            </span>
-          </div>
-          <div className="flex justify-between items-center py-1">
-            <span className="text-xs text-muted-foreground font-semibold">
-              {t("docker.output")}
-            </span>
-            <span className="text-sm font-mono font-bold text-accent-brand">
-              {stats.netOutput}
-            </span>
-          </div>
+    <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto">
+      <div className="flex max-w-form-width flex-col gap-4 p-4">
+        {error && <ErrorLine>{error}</ErrorLine>}
+        <Meter
+          label={t("docker.cpuUsage")}
+          percent={parseFloat(stats.cpu) || 0}
+          value={stats.cpu}
+        />
+        <Meter
+          label={t("docker.memoryUsage")}
+          percent={parseFloat(stats.memoryPercent) || 0}
+          value={`${stats.memoryUsed} / ${stats.memoryLimit}`}
+        />
+        <div className="flex flex-col gap-2">
+          <SectionHeading title={t("docker.networkIo")} />
+          <Fact label={t("docker.input")} value={stats.netInput} />
+          <Fact label={t("docker.output")} value={stats.netOutput} />
         </div>
-      </SectionCard>
-
-      <SectionCard
-        title={t("docker.blockIo")}
-        icon={<HardDrive className="size-3.5" />}
-      >
-        <div className="flex flex-col gap-1 py-1">
-          <div className="flex justify-between items-center py-1">
-            <span className="text-xs text-muted-foreground font-semibold">
-              {t("docker.read")}
-            </span>
-            <span className="text-sm font-mono font-bold">
-              {stats.blockRead}
-            </span>
-          </div>
-          <div className="flex justify-between items-center py-1">
-            <span className="text-xs text-muted-foreground font-semibold">
-              {t("docker.write")}
-            </span>
-            <span className="text-sm font-mono font-bold text-accent-brand">
-              {stats.blockWrite}
-            </span>
-          </div>
-          {stats.pids && (
-            <div className="flex justify-between items-center py-1">
-              <span className="text-xs text-muted-foreground font-semibold">
-                {t("docker.pids")}
-              </span>
-              <span className="text-sm font-mono font-bold">{stats.pids}</span>
-            </div>
-          )}
+        <div className="flex flex-col gap-2">
+          <SectionHeading title={t("docker.blockIo")} />
+          <Fact label={t("docker.read")} value={stats.blockRead} />
+          <Fact label={t("docker.write")} value={stats.blockWrite} />
         </div>
-      </SectionCard>
-
-      <SectionCard
-        title={t("docker.containerInformation")}
-        icon={<Info className="size-3.5" />}
-      >
-        <div className="flex flex-col gap-1.5 py-1">
-          <div className="flex justify-between items-center text-xs py-1 border-b border-border/50">
-            <span className="text-muted-foreground font-semibold">
-              {t("docker.name")}
-            </span>
-            <span className="font-mono">{containerName}</span>
-          </div>
-          <div className="flex justify-between items-center text-xs py-1 border-b border-border/50">
-            <span className="text-muted-foreground font-semibold">
-              {t("docker.id")}
-            </span>
-            <span className="font-mono">{containerId.substring(0, 12)}</span>
-          </div>
-          <div className="flex justify-between items-center text-xs py-1">
-            <span className="text-muted-foreground font-semibold">
-              {t("docker.state")}
-            </span>
-            <DockerBadge
-              state={
-                containerState as import("../types").DockerContainer["state"]
-              }
-            />
-          </div>
+        <div className="flex flex-col gap-2">
+          <SectionHeading title={t("docker.containerInformation")} />
+          <Fact label={t("docker.name")} value={containerName} />
+          <Fact label={t("docker.id")} value={containerId.slice(0, 12)} />
+          {stats.pids && <Fact label={t("docker.pids")} value={stats.pids} />}
         </div>
-      </SectionCard>
-    </TileWall>
+      </div>
+    </div>
   );
 }

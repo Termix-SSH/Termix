@@ -113,7 +113,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
             "&": { backgroundColor: "var(--background)" },
             ".cm-gutters": {
               backgroundColor: "var(--background)",
-              borderRight: "1px solid var(--border)",
+              borderRight: "var(--tmx-line-width) solid var(--color-line)",
             },
             // See-through, so a selection on the current line still shows.
             ".cm-activeLine": {

@@ -75,7 +75,7 @@ export function resolveFilePreviewKind(filename: string): FilePreviewKind {
 }
 
 export const loadCodeEditor = () =>
-  import("./components/CodeEditor.tsx").then((module) => ({
+  import("@/components/code-editor").then((module) => ({
     default: module.CodeEditor,
   }));
 export const loadImagePreview = () =>

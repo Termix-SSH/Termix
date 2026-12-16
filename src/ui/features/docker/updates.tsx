@@ -1,8 +1,6 @@
 import React from "react";
-import { ArrowUpCircle, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
-import { Button } from "@/components/button";
 import { StatusBadge } from "@/components/status";
 import { getErrorMessage } from "./error-message";
 import { useDockerApi } from "./docker-api";
@@ -20,12 +18,15 @@ const UpdatesContext = React.createContext<UpdatesValue>({
   update: () => {},
 });
 
-const useUpdates = () => React.useContext(UpdatesContext);
+export const useUpdates = () => React.useContext(UpdatesContext);
 export const UpdatesProvider = UpdatesContext.Provider;
 
 const RECHECK_MS = 30 * 60 * 1000;
 
-/** Update checks for a session: on open, every 30 minutes and on demand. */
+/**
+ * Update checks for a session: on open, every 30 minutes and on demand.
+ * An update runs as a job on the server, so it shows in the bottom bar.
+ */
 export function useUpdateChecker(
   sessionId: string | null,
   active: boolean,
@@ -86,7 +87,7 @@ export function useUpdateChecker(
               : t("docker.updates.pulled", { name }),
           );
           onUpdated();
-          void check(true);
+          void check(false);
         })
         .catch((error) =>
           toast.error(
@@ -117,6 +118,7 @@ export function useUpdateChecker(
   return { value, check, checking, available };
 }
 
+/** "Update" next to a container whose image has a newer version. */
 export function UpdateBadge({
   image,
 }: {
@@ -126,36 +128,4 @@ export function UpdateBadge({
   const { statusOf } = useUpdates();
   if (statusOf(image)?.status !== "update") return null;
   return <StatusBadge tone="info">{t("docker.updates.badge")}</StatusBadge>;
-}
-
-/** The update button, shown only when the image has a newer version. */
-export function UpdateButton({
-  container,
-}: {
-  container: DockerContainer;
-}): React.ReactElement | null {
-  const { t } = useTranslation();
-  const { statusOf, updating, update } = useUpdates();
-  if (statusOf(container.image)?.status !== "update") return null;
-  const busy = updating.has(container.id);
-  return (
-    <Button
-      variant="ghost"
-      size="icon-xs"
-      className="text-blue-400"
-      disabled={busy}
-      title={t("docker.updates.update")}
-      aria-label={t("docker.updates.update")}
-      onClick={(event) => {
-        event.stopPropagation();
-        update(container);
-      }}
-    >
-      {busy ? (
-        <RefreshCw className="size-3 animate-spin" />
-      ) : (
-        <ArrowUpCircle className="size-3" />
-      )}
-    </Button>
-  );
 }

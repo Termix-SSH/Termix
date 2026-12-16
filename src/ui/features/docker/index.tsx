@@ -8,24 +8,21 @@ import { DockerHostTile } from "./DockerHostTile";
 import { registerTreeChildren } from "./tree-children";
 
 // The manager and its screens load only when a Docker tab opens.
-const DockerManager = lazy(() =>
-  import("./DockerManager").then((m) => ({ default: m.DockerManager })),
+const DockerScreen = lazy(() =>
+  import("./DockerScreen").then((m) => ({ default: m.DockerScreen })),
 );
 const DockerApp = lazy(() => import("./DockerApp"));
 
-function DockerTab({ host, sshHost, label, isVisible, tab }: TabProps) {
+function DockerTab({ host, sshHost, isVisible, tab }: TabProps) {
   const record = host ?? (sshHost as DockerHostSource | undefined);
   const focus = (tab?.data as { focus?: { container?: string } } | undefined)
     ?.focus;
   return (
     <Suspense fallback={null}>
-      <DockerManager
+      <DockerScreen
         focus={focus}
         host={record ? toDockerHost(record) : undefined}
-        title={label}
         isVisible={isVisible}
-        isTopbarOpen={false}
-        embedded={true}
       />
     </Suspense>
   );
@@ -63,7 +60,7 @@ export function activate(app: TermixApp): void {
     persistent: true,
     activityTypes: ["docker"],
     standalone: DockerStandalone,
-    preload: () => import("./DockerManager"),
+    preload: () => import("./DockerScreen"),
   });
 
   app.registerHostAction({

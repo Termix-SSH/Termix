@@ -1,31 +1,26 @@
 import React from "react";
-import {
-  AlertTriangle,
-  Download,
-  Eraser,
-  FileJson,
-  HardDrive,
-  Layers,
-  Network,
-  Trash2,
-} from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
-import { AddButton, FormFooter } from "@/components/list-kit";
-import { Button } from "@/components/button";
+import { FormFooter } from "@/components/list-kit";
+import { Button, IconButton } from "@/components/button";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
-import { Input } from "@/components/input";
-import { LoadingState } from "@/components/loading-state";
-import { NoticePanel } from "@/components/notice-panel";
+import { EmptyState } from "@/components/empty-state";
+import { ErrorLine, FormRow } from "@/components/form-row";
 import {
-  PanelSearch,
-  PanelShell,
-  RefreshButton,
-  Segmented,
-  ToolbarSelect,
-} from "@/components/panel-layout";
+  CodeSquareIcon,
+  PackageIcon,
+  SyncIcon,
+  TrashIcon,
+} from "@/components/icons";
+import { Input } from "@/components/input";
+import { TableLayout } from "@/components/layouts/layouts";
+import { LoadingState } from "@/components/loading-state";
+import { ToolbarSelect } from "@/components/panel-layout";
+import { SearchBox } from "@/components/search-box";
 import { StatusBadge } from "@/components/status";
+import { Table, type TableColumn } from "@/components/table";
 import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "../error-message";
 import { useDockerApi } from "../docker-api";
 import type {
@@ -52,7 +47,8 @@ type Row = {
   key: string;
   /** What the remove and inspect actions get. */
   target: string;
-  cells: React.ReactNode[];
+  /** Values by column id. */
+  values: Record<string, string>;
   search: string;
   inUse: boolean | null;
   removable: boolean;
@@ -61,17 +57,19 @@ type Row = {
 interface ResourcesViewProps {
   sessionId: string;
   section: ResourceSection;
-  switcher: React.ReactNode;
+  nav: React.ReactNode;
 }
 
+/** Images, volumes or networks of a host, with add, inspect, remove and prune. */
 export function ResourcesView({
   sessionId,
   section,
-  switcher,
+  nav,
 }: ResourcesViewProps): React.ReactElement {
   const { t } = useTranslation();
   const docker = useDockerApi();
   const confirm = useConfirm();
+  const isMobile = useIsMobile();
   const kind = KIND[section];
   const [images, setImages] = React.useState<DockerImage[]>([]);
   const [volumes, setVolumes] = React.useState<DockerVolume[]>([]);
@@ -145,15 +143,15 @@ export function ResourcesView({
           key: image.id + label,
           target:
             named && image.tag !== "<none>" ? label : image.id.slice(0, 12),
-          cells: [
-            <span className="font-semibold">
-              {named ? image.repository : t("docker.resources.untagged")}
-            </span>,
-            image.tag,
-            <span className="font-mono">{image.id.slice(0, 12)}</span>,
-            image.size,
-            image.created,
-          ],
+          values: {
+            repository: named
+              ? image.repository
+              : t("docker.resources.untagged"),
+            tag: image.tag,
+            id: image.id.slice(0, 12),
+            size: image.size,
+            created: image.created,
+          },
           search: `${image.repository} ${image.tag} ${image.id}`,
           inUse: image.inUse,
           removable: true,
@@ -164,13 +162,11 @@ export function ResourcesView({
       return volumes.map((volume) => ({
         key: volume.name,
         target: volume.name,
-        cells: [
-          <span className="font-semibold font-mono">{volume.name}</span>,
-          volume.driver,
-          <span className="font-mono text-muted-foreground">
-            {volume.mountpoint}
-          </span>,
-        ],
+        values: {
+          name: volume.name,
+          driver: volume.driver,
+          mountpoint: volume.mountpoint,
+        },
         search: volume.name,
         inUse: volume.inUse,
         removable: true,
@@ -179,37 +175,62 @@ export function ResourcesView({
     return networks.map((network) => ({
       key: network.id,
       target: network.name,
-      cells: [
-        <span className="font-semibold">{network.name}</span>,
-        network.driver,
-        <span className="font-mono">{network.id.slice(0, 12)}</span>,
-      ],
+      values: {
+        name: network.name,
+        driver: network.driver,
+        id: network.id.slice(0, 12),
+      },
       search: `${network.name} ${network.id}`,
       inUse: null,
       removable: !network.builtIn,
     }));
   }, [images, networks, section, t, volumes]);
 
-  const headers =
+  const MONO = new Set(["id", "mountpoint", "tag"]);
+  const ids =
     section === "images"
-      ? [
-          t("docker.resources.repository"),
-          t("docker.resources.tag"),
-          t("docker.resources.id"),
-          t("docker.resources.size"),
-          t("docker.resources.created"),
-        ]
+      ? ["repository", "tag", "id", "size", "created"]
       : section === "volumes"
-        ? [
-            t("docker.name"),
-            t("docker.resources.driver"),
-            t("docker.resources.mountpoint"),
-          ]
-        : [
-            t("docker.name"),
-            t("docker.resources.driver"),
-            t("docker.resources.id"),
-          ];
+        ? ["name", "driver", "mountpoint"]
+        : ["name", "driver", "id"];
+  const HEADER: Record<string, string> = {
+    repository: t("docker.resources.repository"),
+    tag: t("docker.resources.tag"),
+    id: t("docker.resources.id"),
+    size: t("docker.resources.size"),
+    created: t("docker.resources.created"),
+    name: t("docker.name"),
+    driver: t("docker.resources.driver"),
+    mountpoint: t("docker.resources.mountpoint"),
+  };
+  const columns: TableColumn<Row>[] = [
+    ...ids.map((id, index): TableColumn<Row> => ({
+      id,
+      header: HEADER[id],
+      width: index === 0 ? 240 : 140,
+      mono: MONO.has(id),
+      dim: index > 0,
+      sortValue: (row) => row.values[id],
+      cell: (row) => <span className="truncate">{row.values[id]}</span>,
+    })),
+    ...(kind !== "network"
+      ? [
+          {
+            id: "usage",
+            header: t("docker.resources.usage"),
+            width: 100,
+            sortValue: (row: Row) => (row.inUse ? 1 : 0),
+            cell: (row: Row) => (
+              <StatusBadge tone={row.inUse ? "ok" : "idle"}>
+                {row.inUse
+                  ? t("docker.resources.inUse")
+                  : t("docker.resources.unused")}
+              </StatusBadge>
+            ),
+          },
+        ]
+      : []),
+  ];
 
   const needle = search.trim().toLowerCase();
   const visible = rows.filter((row) => {
@@ -310,42 +331,32 @@ export function ResourcesView({
     }
   };
 
-  const Icon =
-    section === "images" ? Layers : section === "volumes" ? HardDrive : Network;
-
   return (
     <>
-      <PanelShell
-        icon={<Icon className="size-4" />}
-        title={t(`docker.resources.${kind}.title`)}
-        status={
-          loaded
-            ? t(`docker.resources.${kind}.count`, { count: rows.length })
-            : undefined
-        }
+      <TableLayout
         actions={
-          <RefreshButton
-            onClick={() => void refresh()}
-            loading={!loaded}
-            label={t("docker.refresh")}
-          />
-        }
-        toolbar={
           <>
-            {switcher}
-            <PanelSearch
+            {nav}
+            <Button variant="primary" onClick={() => setCreating(true)}>
+              {t(`docker.resources.${kind}.add`)}
+            </Button>
+            <Button busy={busy === "prune"} onClick={prune}>
+              {t("docker.resources.prune")}
+            </Button>
+          </>
+        }
+        end={
+          <>
+            <SearchBox
               value={search}
               onChange={setSearch}
               placeholder={t("docker.resources.search")}
             />
-            <AddButton
-              label={t(`docker.resources.${kind}.add`)}
-              onClick={() => setCreating(true)}
-            />
             {kind !== "network" && (
-              <Segmented
+              <ToolbarSelect
                 value={filter}
                 onChange={setFilter}
+                label={t("docker.resources.usage")}
                 options={[
                   { value: "all", label: t("docker.resources.all") },
                   { value: "used", label: t("docker.resources.inUse") },
@@ -353,120 +364,68 @@ export function ResourcesView({
                 ]}
               />
             )}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={prune}
-              disabled={busy === "prune"}
-              className="ml-auto text-xs"
+            <IconButton
+              label={t("docker.refresh")}
+              onClick={() => void refresh()}
             >
-              <Eraser className="size-3.5" />
-              {t("docker.resources.prune")}
-            </Button>
+              <SyncIcon />
+            </IconButton>
           </>
         }
       >
-        {!loaded ? (
-          <LoadingState label={t("docker.resources.loading")} />
-        ) : error ? (
-          <NoticePanel
-            tone="destructive"
-            icon={AlertTriangle}
-            title={t("docker.error")}
-          >
-            {error}
-          </NoticePanel>
-        ) : visible.length === 0 ? (
-          <p className="py-16 text-center text-sm text-muted-foreground">
-            {rows.length === 0
-              ? t(`docker.resources.${kind}.empty`)
-              : t("docker.resources.noMatches")}
-          </p>
-        ) : (
-          <div className="overflow-auto">
-            <table className="w-full border-collapse text-xs">
-              <thead className="sticky top-0 z-10 bg-background">
-                <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
-                  {headers.map((header) => (
-                    <th
-                      key={header}
-                      className="px-3 py-2 text-left font-semibold"
-                    >
-                      {header}
-                    </th>
-                  ))}
-                  {kind !== "network" && (
-                    <th className="px-3 py-2 text-left font-semibold">
-                      {t("docker.resources.usage")}
-                    </th>
-                  )}
-                  <th className="px-3 py-2 text-right font-semibold">
-                    {t("docker.actions")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border border-b border-border">
-                {visible.map((row) => (
-                  <tr key={row.key} className="hover:bg-muted/40">
-                    {row.cells.map((cell, index) => (
-                      <td
-                        key={index}
-                        className="max-w-[24rem] truncate px-3 py-2"
-                      >
-                        {cell}
-                      </td>
-                    ))}
-                    {row.inUse !== null && (
-                      <td className="px-3 py-2">
-                        <StatusBadge tone={row.inUse ? "ok" : "idle"}>
-                          {row.inUse
-                            ? t("docker.resources.inUse")
-                            : t("docker.resources.unused")}
-                        </StatusBadge>
-                      </td>
-                    )}
-                    <td className="px-3 py-2">
-                      <div className="flex justify-end gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          title={t("docker.resources.inspect")}
-                          onClick={() => void inspect(row)}
-                        >
-                          <FileJson className="size-3.5" />
-                        </Button>
-                        {row.removable && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            title={t("common.remove")}
-                            disabled={busy === row.key}
-                            onClick={() => remove(row)}
-                            className="text-destructive"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {error && loaded && (
+          <div className="p-3">
+            <ErrorLine>{error}</ErrorLine>
           </div>
         )}
-      </PanelShell>
+        <Table
+          columns={isMobile ? columns.slice(0, 1) : columns}
+          rows={visible}
+          rowKey={(row) => row.key}
+          label={t(`docker.resources.${kind}.title`)}
+          openOnClick={isMobile}
+          onRowOpen={(row) => void inspect(row)}
+          rowActions={(row) => [
+            {
+              id: "inspect",
+              label: t("docker.resources.inspect"),
+              icon: <CodeSquareIcon />,
+              onSelect: () => void inspect(row),
+            },
+            ...(row.removable
+              ? [
+                  {
+                    id: "remove",
+                    label: t("common.remove"),
+                    icon: <TrashIcon />,
+                    danger: true,
+                    separator: true,
+                    disabled: busy === row.key,
+                    onSelect: () => remove(row),
+                  },
+                ]
+              : []),
+          ]}
+          state={
+            !loaded ? (
+              <LoadingState label={t("docker.resources.loading")} />
+            ) : error ? null : (
+              <EmptyState
+                icon={PackageIcon}
+                title={
+                  rows.length === 0
+                    ? t(`docker.resources.${kind}.empty`)
+                    : t("docker.resources.noMatches")
+                }
+              />
+            )
+          }
+        />
+      </TableLayout>
       <InlineView
         open={creating}
         onOpenChange={setCreating}
         title={t(`docker.resources.${kind}.add`)}
-        icon={
-          kind === "image" ? (
-            <Download className="size-4" />
-          ) : (
-            <Icon className="size-4" />
-          )
-        }
         footer={
           <FormFooter
             onCancel={() => setCreating(false)}
@@ -478,30 +437,33 @@ export function ResourcesView({
           />
         }
       >
-        <div className="flex flex-col gap-3 p-3">
-          <label className="flex flex-col gap-1 text-xs font-semibold">
-            {kind === "image"
-              ? t("docker.resources.image.ref")
-              : t("docker.name")}
+        <div className="flex flex-col gap-3 p-4">
+          <FormRow
+            label={
+              kind === "image"
+                ? t("docker.resources.image.ref")
+                : t("docker.name")
+            }
+            htmlFor="docker-resource-name"
+            hint={
+              kind === "image" ? t("docker.resources.image.refHint") : undefined
+            }
+          >
             <Input
+              id="docker-resource-name"
+              autoFocus
               value={form.name}
               onChange={(event) =>
                 setForm((current) => ({ ...current, name: event.target.value }))
               }
               placeholder={kind === "image" ? "nginx:latest" : "my-data"}
               spellCheck={false}
-              className="font-mono font-normal"
+              className="font-mono"
             />
-            {kind === "image" && (
-              <span className="font-normal text-muted-foreground">
-                {t("docker.resources.image.refHint")}
-              </span>
-            )}
-          </label>
+          </FormRow>
           {kind === "network" && (
             <>
-              <div className="flex flex-col gap-1 text-xs font-semibold">
-                {t("docker.resources.driver")}
+              <FormRow label={t("docker.resources.driver")}>
                 <ToolbarSelect
                   value={form.driver}
                   onChange={(driver) =>
@@ -513,10 +475,13 @@ export function ResourcesView({
                     label: driver,
                   }))}
                 />
-              </div>
-              <label className="flex flex-col gap-1 text-xs font-semibold">
-                {t("docker.resources.network.subnet")}
+              </FormRow>
+              <FormRow
+                label={t("docker.resources.network.subnet")}
+                htmlFor="docker-network-subnet"
+              >
                 <Input
+                  id="docker-network-subnet"
                   value={form.subnet}
                   onChange={(event) =>
                     setForm((current) => ({
@@ -526,9 +491,9 @@ export function ResourcesView({
                   }
                   placeholder="10.20.0.0/24"
                   spellCheck={false}
-                  className="font-mono font-normal"
+                  className="font-mono"
                 />
-              </label>
+              </FormRow>
             </>
           )}
         </div>
@@ -539,9 +504,8 @@ export function ResourcesView({
           if (!open) setInspecting(null);
         }}
         title={inspecting?.name ?? ""}
-        icon={<FileJson className="size-4" />}
       >
-        <pre className="overflow-auto p-3 font-mono text-xs">
+        <pre className="overflow-auto p-3 font-mono text-small text-fg">
           {inspecting ? JSON.stringify(inspecting.data, null, 2) : ""}
         </pre>
       </InlineView>

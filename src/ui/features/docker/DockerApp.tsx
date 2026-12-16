@@ -2,7 +2,7 @@ import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { FullScreenAppWrapper } from "@/components/FullScreenAppWrapper";
 import React from "react";
 import { useTranslation } from "@/app-api";
-import { DockerManager } from "./DockerManager.tsx";
+import { DockerScreen } from "./DockerScreen";
 import { toDockerHost, type DockerHostSource } from "./types";
 
 interface DockerAppProps {
@@ -37,13 +37,8 @@ const DockerApp: React.FC<DockerAppProps> = ({ hostId }) => {
         }
 
         return (
-          <DockerManager
+          <DockerScreen
             host={toDockerHost(hostConfig as unknown as DockerHostSource)}
-            title={hostConfig.name || `${hostConfig.username}@${hostConfig.ip}`}
-            isVisible={true}
-            isTopbarOpen={false}
-            embedded={true}
-            onClose={() => {}}
           />
         );
       }}

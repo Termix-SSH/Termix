@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 
 const api = vi.hoisted(() => ({
   listImages: vi.fn(async () => [
@@ -34,24 +40,47 @@ vi.mock("@/features/docker/docker-api", () => ({
 
 import { ResourcesView } from "@/features/docker/resources/ResourcesView";
 
+// Radix scrolls the open select to its item; jsdom has no scrolling.
+Element.prototype.scrollIntoView ??= () => {};
+
 describe("ResourcesView", () => {
   it("lists images and filters to unused ones", async () => {
-    render(<ResourcesView sessionId="s1" section="images" switcher={null} />);
+    render(<ResourcesView sessionId="s1" section="images" nav={null} />);
     await waitFor(() => expect(screen.getByText("nginx")).toBeTruthy());
     expect(screen.getByText("redis")).toBeTruthy();
-    fireEvent.click(screen.getAllByText("docker.resources.unused")[0]);
+    fireEvent.keyDown(screen.getByLabelText("docker.resources.usage"), {
+      key: "Enter",
+    });
+    fireEvent.click(
+      await screen.findByRole("option", { name: "docker.resources.unused" }),
+    );
     await waitFor(() => expect(screen.queryByText("nginx")).toBeNull());
     expect(screen.getByText("redis")).toBeTruthy();
   });
 
   it("offers no remove button on the runtime's own networks", async () => {
-    render(<ResourcesView sessionId="s1" section="networks" switcher={null} />);
+    render(<ResourcesView sessionId="s1" section="networks" nav={null} />);
     await waitFor(() => expect(screen.getByText("app")).toBeTruthy());
-    expect(screen.getAllByTitle("common.remove")).toHaveLength(1);
+    const menuOf = async (name: string) => {
+      const row = screen.getAllByText(name)[0].closest("tr") as HTMLElement;
+      fireEvent.keyDown(
+        within(row).getByLabelText(/moreActions|More actions/),
+        {
+          key: "Enter",
+        },
+      );
+      return screen.findByRole("menu");
+    };
+    let menu = await menuOf("app");
+    expect(within(menu).queryByText("common.remove")).toBeTruthy();
+    fireEvent.keyDown(menu, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    menu = await menuOf("bridge");
+    expect(within(menu).queryByText("common.remove")).toBeNull();
   });
 
   it("pulls an image from the form", async () => {
-    render(<ResourcesView sessionId="s1" section="images" switcher={null} />);
+    render(<ResourcesView sessionId="s1" section="images" nav={null} />);
     await waitFor(() => expect(screen.getByText("nginx")).toBeTruthy());
     fireEvent.click(screen.getAllByText("docker.resources.image.add")[0]);
     fireEvent.change(screen.getByPlaceholderText("nginx:latest"), {

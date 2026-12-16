@@ -181,20 +181,6 @@ export const manifest: PluginManifest = {
         },
       ],
     },
-    uiPresets: {
-      simple: {
-        viewMode: "list",
-        containerLayout: "card",
-      },
-      balanced: {
-        viewMode: "list",
-        containerLayout: "card",
-      },
-      advanced: {
-        viewMode: "detail",
-        containerLayout: "table",
-      },
-    },
     uses: ["homepage.widgets", "terminal.resolveTheme"],
     dashboardCards: [
       {
