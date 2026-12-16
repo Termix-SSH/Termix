@@ -1074,14 +1074,28 @@
     "updateAvailable": "Actualització disponible",
     "beta": "Beta",
     "noRecentActivity": "Cap activitat recent",
-    "reportBug": "Informar d'un error"
+    "reportBug": "Informar d'un error",
+    "title": "Tauler de control",
+    "reset": "Restablir",
+    "justNow": "ara mateix",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Documentació",
+    "donate": "Donar"
   },
   "dashboardTab": {
     "stable": "ESTABLE",
     "onlineCount_many": "{{count}} en línia",
     "hostCount_one": "{{count}} host",
     "hostCount_many": "{{count}} hosts",
-    "hostCount_other": "{{count}} hosts"
+    "hostCount_other": "{{count}} hosts",
+    "clearActivityConfirm": "Vols esborrar l'activitat recent?",
+    "clear": "Esborra",
+    "clearFailed": "No s'ha pogut esborrar l'activitat recent",
+    "fromPlugins": "Dels connectors",
+    "resetConfirm": "Vols restablir el tauler al disseny predeterminat?",
+    "help": "Ajuda",
+    "noHostsConfigured": "Cap servidor configurat"
   },
   "admin": {
     "usersCount_one": "{{count}} usuari",
@@ -7334,12 +7348,7 @@
         "hostName": "p. ex., Servidor Web de Producció"
       },
       "dashboard": {
-        "title": "Tauler de control",
-        "github": "GitHub",
         "reportBug": "Informar d'un error",
-        "discord": "Discord",
-        "docs": "Documentació",
-        "donate": "Donar",
         "serverOverview": "Vista general del servidor",
         "version": "Versió",
         "uptime": "Temps de funcionament",
@@ -7347,18 +7356,9 @@
         "healthy": "Sa",
         "error": "Error",
         "totalHosts": "Total de servidors",
-        "totalCredentials": "Total de credencials",
-        "recentActivity": "Activitat recent",
-        "reset": "Restablir",
         "noRecentActivity": "Cap activitat recent",
-        "quickActions": "Accions ràpides",
-        "addHost": "Afegir servidor",
-        "addCredential": "Afegir credencial",
-        "adminSettings": "Configuració d'administrador",
-        "userProfile": "Perfil d'usuari",
         "serverStats": "Estadístiques del servidor",
-        "customizeLayout": "Personalitzar el tauler de control",
-        "justNow": "ara mateix"
+        "customizeLayout": "Personalitzar el tauler de control"
       },
       "dashboardTab": {
         "registerNewServer": "Registra un nou servidor",
@@ -7366,20 +7366,12 @@
         "manageUsersAndRoles": "Gestiona usuaris i rols",
         "manageYourAccount": "Gestiona el teu compte",
         "hostStatus": "Estat del servidor",
-        "noHostsConfigured": "Cap servidor configurat",
         "checking": "VERIFICANT",
         "commandPalette": "Paleta de comandes",
         "done": "Fet",
-        "clear": "Esborra",
         "hostsAvailable": "Hosts disponibles",
         "addSection": "Afegeix mosaics",
-        "fromPlugins": "Dels connectors",
-        "dropHere": "Encara no hi ha mosaics. Afegeix-ne alguns de la llista.",
-        "dragToReorder": "Arrossega els mosaics per moure'ls i les vores per redimensionar-los",
-        "clearActivityConfirm": "Vols esborrar l'activitat recent?",
-        "resetConfirm": "Vols restablir el tauler al disseny predeterminat?",
-        "clearFailed": "No s'ha pogut esborrar l'activitat recent",
-        "help": "Ajuda"
+        "dragToReorder": "Arrossega els mosaics per moure'ls i les vores per redimensionar-los"
       },
       "admin": {
         "sectionUsers": "Usuaris",
@@ -7966,7 +7958,6 @@
         "homepagePreview": "Vista prèvia de la pàgina d'inici"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Enllaços de serveis",
         "serviceLinksEmpty": "Encara no hi ha enllaços de serveis",
         "serviceLinksAdd": "Afegeix",
         "serviceLinksLabelPlaceholder": "El meu servei",

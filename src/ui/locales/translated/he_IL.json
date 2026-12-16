@@ -1074,14 +1074,28 @@
     "updateAvailable": "עדכון זמין",
     "beta": "בטא",
     "noRecentActivity": "אין פעילות אחרונה",
-    "reportBug": "דווח על באג"
+    "reportBug": "דווח על באג",
+    "title": "לוח בקרה",
+    "reset": "אפס",
+    "justNow": "עכשיו",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "תיעוד",
+    "donate": "תרומה"
   },
   "dashboardTab": {
     "stable": "יציב",
     "onlineCount_two": "{{count}} מחוברים",
     "hostCount_one": "{{count}} מארח",
     "hostCount_two": "{{count}} מארחים",
-    "hostCount_other": "{{count}} מארחים"
+    "hostCount_other": "{{count}} מארחים",
+    "clearActivityConfirm": "לנקות את הפעילות האחרונה שלך?",
+    "clear": "נקה",
+    "clearFailed": "לא ניתן היה לנקות את הפעילות האחרונה",
+    "fromPlugins": "מתוספים",
+    "resetConfirm": "לאפס את לוח הבקרה לפריסה המוגדרת כברירת מחדל?",
+    "help": "עזרה",
+    "noHostsConfigured": "לא הוגדרו מארחים"
   },
   "admin": {
     "usersCount_one": "{{count}} משתמש",
@@ -7333,12 +7347,7 @@
         "hostName": "למשל, שרת אינטרנט לייצור"
       },
       "dashboard": {
-        "title": "לוח בקרה",
-        "github": "GitHub",
         "reportBug": "דווח על באג",
-        "discord": "Discord",
-        "docs": "תיעוד",
-        "donate": "תרומה",
         "serverOverview": "סקירת שרת",
         "version": "גרסה",
         "uptime": "זמן פעולה",
@@ -7346,18 +7355,9 @@
         "healthy": "בריא",
         "error": "שגיאה",
         "totalHosts": "סה״כ מארחים",
-        "totalCredentials": "סה״כ אישורים",
-        "recentActivity": "פעילות אחרונה",
-        "reset": "אפס",
         "noRecentActivity": "אין פעילות אחרונה",
-        "quickActions": "פעולות מהירות",
-        "addHost": "הוסף מארח",
-        "addCredential": "הוסף אישור",
-        "adminSettings": "הגדרות מנהל",
-        "userProfile": "פרופיל משתמש",
         "serverStats": "סטטיסטיקות שרת",
-        "customizeLayout": "התאם אישית את לוח הבקרה",
-        "justNow": "עכשיו"
+        "customizeLayout": "התאם אישית את לוח הבקרה"
       },
       "dashboardTab": {
         "registerNewServer": "רשום שרת חדש",
@@ -7365,20 +7365,12 @@
         "manageUsersAndRoles": "נהל משתמשים ותפקידים",
         "manageYourAccount": "נהל את החשבון שלך",
         "hostStatus": "סטטוס מארח",
-        "noHostsConfigured": "לא הוגדרו מארחים",
         "checking": "בודק",
         "commandPalette": "פלטת פקודות",
         "done": "בוצע",
-        "clear": "נקה",
         "hostsAvailable": "מארחים זמינים",
         "addSection": "הוסף אריחים",
-        "fromPlugins": "מתוספים",
-        "dropHere": "אין אריחים עדיין. הוסף כמה מהרשימה.",
-        "dragToReorder": "גרור אריחים כדי להזיז אותם, וגרור את הקצוות כדי לשנות גודל",
-        "clearActivityConfirm": "לנקות את הפעילות האחרונה שלך?",
-        "resetConfirm": "לאפס את לוח הבקרה לפריסה המוגדרת כברירת מחדל?",
-        "clearFailed": "לא ניתן היה לנקות את הפעילות האחרונה",
-        "help": "עזרה"
+        "dragToReorder": "גרור אריחים כדי להזיז אותם, וגרור את הקצוות כדי לשנות גודל"
       },
       "admin": {
         "sectionUsers": "משתמשים",
@@ -7965,7 +7957,6 @@
         "homepagePreview": "תצוגה מקדימה של דף הבית"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "קישורי שירותים",
         "serviceLinksEmpty": "אין עדיין קישורי שירותים",
         "serviceLinksAdd": "הוסף",
         "serviceLinksLabelPlaceholder": "השירות שלי",

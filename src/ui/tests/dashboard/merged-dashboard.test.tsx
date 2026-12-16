@@ -7,7 +7,7 @@ const saved = vi.hoisted(() => ({
   grid: [
     "stats_bar_0|stats_bar|0|0|12|76||",
     "host_status_0|host_status|0|76|8|440||",
-    "recent_activity_0|recent_activity|8|76|4|440||",
+    "recent_activity_0|recent_activity|8|150|4|440||",
     "homepage_preview_1|homepage_preview|0|516|8|320||",
   ],
   prefs: {} as Record<string, unknown>,
@@ -41,8 +41,6 @@ vi.mock("@/features/homepage/api", () => homepageApi);
 
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  useTranslation: () => ({ t: (key: string) => key, language: "en" }),
-  usePluginUiPreferences: () => ({ values: saved.prefs, set: saved.set }),
 }));
 
 vi.mock("@/main-axios", async (importOriginal) => ({
@@ -66,7 +64,12 @@ vi.mock("@/api/credentials-api", async (importOriginal) => ({
 }));
 vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useUiPreferencesContext: () => ({ loaded: true }),
+  useUiPreferencesContext: () => ({
+    loaded: true,
+    resolvePlugin: () => saved.prefs,
+    setPluginOverride: (_id: string, key: string, value: unknown) =>
+      saved.set(key, value),
+  }),
 }));
 vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -74,7 +77,7 @@ vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
   useServerStatusMeta: () => ({ initialLoadComplete: true }),
 }));
 
-import { DashboardTab } from "@/features/classic-layout/dashboard/DashboardTab";
+import { DashboardPage as DashboardTab } from "@/dashboard/DashboardPage";
 
 beforeEach(() => {
   localStorage.clear();
@@ -98,8 +101,13 @@ describe("the one dashboard", () => {
     render(<DashboardTab onOpenSingletonTab={vi.fn()} onOpenTab={vi.fn()} />);
     await waitFor(() => expect(lastGrid()?.join()).toContain("hp_12"));
     const grid = lastGrid();
-    // The Dashboard's own cards keep their places; the preview is gone.
-    expect(grid.slice(0, 3)).toEqual(saved.grid.slice(0, 3));
+    // The Dashboard's own cards keep their order, merged cards swapped for
+    // the card they became; the preview is gone.
+    expect(grid.slice(0, 3)).toEqual([
+      "stats_bar_0|fleet|0|0|12|150||",
+      "host_status_0|hosts|0|150|8|440||%7B%22show%22%3A%22all%22%7D",
+      "recent_activity_0|recent_activity|8|150|4|440||",
+    ]);
     expect(grid.some((line) => line.includes("homepage_preview"))).toBe(false);
     // Both Homepage widgets follow, under the Dashboard's bottom edge.
     const widgets = grid.slice(3).map((line) => line.split("|"));
@@ -108,8 +116,8 @@ describe("the one dashboard", () => {
       ["hp_12", "homepage_item"],
     ]);
     expect(widgets.map(([, , x, y, w]) => [x, y, w])).toEqual([
-      ["0", "516", "6"],
-      ["6", "516", "6"],
+      ["0", "590", "6"],
+      ["6", "590", "6"],
     ]);
     // The old rows stay: nothing is deleted, the Homepage layout is kept.
     expect(homepageApi.deleteHomepageItem).not.toHaveBeenCalled();
@@ -120,7 +128,7 @@ describe("the one dashboard", () => {
     render(<DashboardTab onOpenSingletonTab={vi.fn()} onOpenTab={vi.fn()} />);
     await waitFor(() => expect(lastGrid()?.join()).toContain("hp_12"));
     const grid = lastGrid();
-    expect(grid[0].startsWith("stats_bar_0|stats_bar|")).toBe(true);
+    expect(grid[0].startsWith("fleet_0|fleet|")).toBe(true);
     const keys = grid.map((line) => line.split("|")[0]);
     expect(keys.slice(-2)).toEqual(["hp_11", "hp_12"]);
   });

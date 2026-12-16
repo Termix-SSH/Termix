@@ -1182,12 +1182,66 @@
     "updateAvailable": "Update Available",
     "beta": "Beta",
     "noRecentActivity": "No recent activity",
-    "reportBug": "Report a bug"
+    "reportBug": "Report a bug",
+    "recentActivity": "Recent activity",
+    "quickActions": "Quick actions",
+    "title": "Dashboard",
+    "reset": "Reset",
+    "totalCredentials": "Credentials",
+    "justNow": "just now",
+    "addHost": "Add host",
+    "addCredential": "Add credential",
+    "adminSettings": "Admin settings",
+    "userProfile": "User profile",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Docs",
+    "donate": "Donate",
+    "cards": {
+      "fleet": "Fleet",
+      "hosts": "Pinned and recent hosts",
+      "links": "Your links"
+    },
+    "hosts": {
+      "show": "Show",
+      "pinned": "Pinned and recent",
+      "all": "All hosts",
+      "sort": "Sort",
+      "empty": "Pin a host or connect to one and it shows here."
+    },
+    "edit": {
+      "start": "Edit",
+      "undo": "Undo",
+      "redo": "Redo",
+      "addCard": "Add a card",
+      "hint": "Drag a card to move it, drag an edge to resize it.",
+      "up": "Up",
+      "down": "Down",
+      "remove": "Remove"
+    },
+    "fleet": {
+      "online": "Online",
+      "offline": "Offline",
+      "cpuHot": "CPU hot spots",
+      "memoryHot": "Memory hot spots",
+      "calm": "None over 75%",
+      "up": "Up {{time}}",
+      "databaseOk": "Database ok",
+      "databaseError": "Database error"
+    }
   },
   "dashboardTab": {
     "stable": "STABLE",
     "hostCount_one": "{{count}} host",
-    "hostCount_other": "{{count}} hosts"
+    "hostCount_other": "{{count}} hosts",
+    "clearActivityConfirm": "Clear your recent activity?",
+    "clear": "Clear",
+    "clearFailed": "Could not clear recent activity",
+    "fromPlugins": "From plugins",
+    "resetConfirm": "Reset the dashboard to its default layout?",
+    "help": "Help",
+    "dropHere": "No cards yet. Add some with Edit.",
+    "noHostsConfigured": "No hosts configured"
   },
   "admin": {
     "usersCount_one": "{{count}} user",
@@ -6599,7 +6653,7 @@
         },
         "architecture": "Architecture",
         "refresh": "Refresh",
-        "discardChanges": "Discard all changes",
+        "discardChanges": "Discard changes",
         "cardSettings": {
           "title": "{{card}} settings",
           "chartSize": "Graph size",
@@ -6632,10 +6686,10 @@
           "showAddresses": "Show IP addresses and interface DNS",
           "showLink": "Show adapter and link details"
         },
-        "customize": "Customize layout",
+        "customize": "Edit",
         "reset": "Reset",
         "tabLive": "Live",
-        "editModeInstructions": "Drag a card to move it. Drag an edge or the bottom right corner to resize it. Cards below move out of the way. Ctrl+Z undoes, Ctrl+Y redoes.",
+        "editModeInstructions": "Drag a card to move it, drag an edge to resize it.",
         "health": {
           "warning": "Warning",
           "failing": "Failing"
@@ -6645,8 +6699,8 @@
           "empty": "No cards yet. Add one from the list.",
           "cards": "Host Metrics"
         },
-        "undoLayout": "Undo layout change (Ctrl+Z)",
-        "redoLayout": "Redo layout change (Ctrl+Y)",
+        "undoLayout": "Undo",
+        "redoLayout": "Redo",
         "transfer": {
           "open": "Export / Import",
           "title": "Export and import",
@@ -6822,7 +6876,8 @@
         "hostPage": {
           "totp": "Open Host Metrics once to sign in to this host.",
           "failed": "Could not read metrics from this host."
-        }
+        },
+        "timeRange": "Time range"
       },
       "metricsHistory": {
         "download": "RX",
@@ -7743,12 +7798,7 @@
         "hostName": "e.g. Web Server Production"
       },
       "dashboard": {
-        "title": "Dashboard",
-        "github": "GitHub",
         "reportBug": "Report a bug",
-        "discord": "Discord",
-        "docs": "Docs",
-        "donate": "Donate",
         "serverOverview": "Server Overview",
         "version": "Version",
         "uptime": "Uptime",
@@ -7756,18 +7806,9 @@
         "healthy": "Healthy",
         "error": "Error",
         "totalHosts": "Total Hosts",
-        "totalCredentials": "Total Credentials",
-        "recentActivity": "Recent Activity",
-        "reset": "Reset",
         "noRecentActivity": "No recent activity",
-        "quickActions": "Quick Actions",
-        "addHost": "Add Host",
-        "addCredential": "Add Credential",
-        "adminSettings": "Admin Settings",
-        "userProfile": "User Profile",
         "serverStats": "Server Stats",
-        "customizeLayout": "Customize Dashboard",
-        "justNow": "just now"
+        "customizeLayout": "Customize Dashboard"
       },
       "dashboardTab": {
         "registerNewServer": "Register a new server",
@@ -7775,20 +7816,12 @@
         "manageUsersAndRoles": "Manage users and roles",
         "manageYourAccount": "Manage your account",
         "hostStatus": "Host Status",
-        "noHostsConfigured": "No hosts configured",
         "checking": "CHECKING",
         "commandPalette": "Command Palette",
         "done": "Done",
-        "clear": "Clear",
         "hostsAvailable": "Hosts Available",
         "addSection": "Add tiles",
-        "fromPlugins": "From plugins",
-        "dropHere": "No tiles yet. Add some from the list.",
-        "dragToReorder": "Drag tiles to move them and their edges to resize",
-        "clearActivityConfirm": "Clear your recent activity?",
-        "resetConfirm": "Reset the dashboard to its default layout?",
-        "clearFailed": "Could not clear recent activity",
-        "help": "Help"
+        "dragToReorder": "Drag tiles to move them and their edges to resize"
       },
       "admin": {
         "sectionUsers": "Users",
@@ -8340,18 +8373,23 @@
         "homepage": "Homepage"
       },
       "dashboard": {
-        "serviceLinks": "Service Links",
+        "serviceLinks": "Your links",
         "homepagePreview": "Homepage Preview"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Service Links",
-        "serviceLinksEmpty": "No service links yet",
+        "serviceLinksEmpty": "No links yet. Add the web pages you open often.",
         "serviceLinksAdd": "Add",
-        "serviceLinksLabelPlaceholder": "My Service",
+        "serviceLinksLabelPlaceholder": "Name",
         "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
         "serviceLinksInvalidUrl": "Enter a valid web address",
         "serviceLinksAddFailed": "Failed to add service link",
-        "serviceLinksDeleteConfirm": "Delete the link {{name}}?"
+        "serviceLinksDeleteConfirm": "Delete the link {{name}}?",
+        "serviceLinksAddLink": "Add link",
+        "serviceLinksCheck": {
+          "up": "Answering",
+          "down": "Not answering",
+          "unknown": "Not checked yet"
+        }
       },
       "homepage": {
         "addWidget": "Add Widget",

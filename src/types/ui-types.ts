@@ -202,12 +202,7 @@ export type Tab = {
 
 /** Core cards are named here; plugin cards add their own ids. */
 export type DashboardCardId =
-  | "stats_bar"
-  | "counters_bar"
-  | "quick_actions"
-  | "host_status"
-  | "recent_activity"
-  | (string & {});
+  "fleet" | "hosts" | "quick_actions" | "recent_activity" | (string & {});
 
 export type DashboardCardConfig = {
   id: DashboardCardId;

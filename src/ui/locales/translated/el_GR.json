@@ -1061,12 +1061,26 @@
     "updateAvailable": "Διαθέσιμη Ενημέρωση",
     "beta": "Beta",
     "noRecentActivity": "Καμία πρόσφατη δραστηριότητα",
-    "reportBug": "Αναφορά σφάλματος"
+    "reportBug": "Αναφορά σφάλματος",
+    "title": "Πίνακας Ελέγχου",
+    "reset": "Επαναφορά",
+    "justNow": "μόλις τώρα",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Τεκμηρίωση",
+    "donate": "Δωρεά"
   },
   "dashboardTab": {
     "stable": "ΣΤΑΘΕΡΗ",
     "hostCount_one": "{{count}} ξενιστής",
-    "hostCount_other": "{{count}} ξενιστές"
+    "hostCount_other": "{{count}} ξενιστές",
+    "clearActivityConfirm": "Εκκαθάριση της πρόσφατης δραστηριότητάς σας;",
+    "clear": "Εκκαθάριση",
+    "clearFailed": "Αδυναμία διαγραφής πρόσφατης δραστηριότητας",
+    "fromPlugins": "Από πρόσθετα",
+    "resetConfirm": "Επαναφορά του πίνακα ελέγχου στην προεπιλεγμένη διάταξη;",
+    "help": "Βοήθεια",
+    "noHostsConfigured": "Δεν έχουν οριστεί διακομιστές"
   },
   "admin": {
     "usersCount_one": "{{count}} χρήστης",
@@ -7203,12 +7217,7 @@
         "hostName": "π.χ. Διακομιστής Ιστού Παραγωγής"
       },
       "dashboard": {
-        "title": "Πίνακας Ελέγχου",
-        "github": "GitHub",
         "reportBug": "Αναφορά σφάλματος",
-        "discord": "Discord",
-        "docs": "Τεκμηρίωση",
-        "donate": "Δωρεά",
         "serverOverview": "Επισκόπηση Διακομιστή",
         "version": "Έκδοση",
         "uptime": "Χρόνος Λειτουργίας",
@@ -7216,18 +7225,9 @@
         "healthy": "Σταθερή",
         "error": "Σφάλμα",
         "totalHosts": "Συνολικοί Διακομιστές",
-        "totalCredentials": "Συνολικά Στοιχεία Ελέγχου Ταυτότητας",
-        "recentActivity": "Πρόσφατη Δραστηριότητα",
-        "reset": "Επαναφορά",
         "noRecentActivity": "Καμία πρόσφατη δραστηριότητα",
-        "quickActions": "Γρήγορες Ενέργειες",
-        "addHost": "Προσθήκη Διακομιστή",
-        "addCredential": "Προσθήκη Στοιχείου Ελέγχου Ταυτότητας",
-        "adminSettings": "Ρυθμίσεις Διαχειριστή",
-        "userProfile": "Προφίλ Χρήστη",
         "serverStats": "Στατιστικά Διακομιστή",
-        "customizeLayout": "Προσαρμογή Πίνακα Ελέγχου",
-        "justNow": "μόλις τώρα"
+        "customizeLayout": "Προσαρμογή Πίνακα Ελέγχου"
       },
       "dashboardTab": {
         "registerNewServer": "Εγγραφή νέου διακομιστή",
@@ -7235,20 +7235,12 @@
         "manageUsersAndRoles": "Διαχείριση χρηστών και ρόλων",
         "manageYourAccount": "Διαχείριση του λογαριασμού σας",
         "hostStatus": "Κατάσταση Διακομιστή",
-        "noHostsConfigured": "Δεν έχουν οριστεί διακομιστές",
         "checking": "ΕΛΕΓΧΟΣ",
         "commandPalette": "Παλέτα Εντολών",
         "done": "Ολοκληρώθηκε",
-        "clear": "Εκκαθάριση",
         "hostsAvailable": "Διαθέσιμοι Ξενιστές",
         "addSection": "Προσθήκη πλακιδίων",
-        "fromPlugins": "Από πρόσθετα",
-        "dropHere": "Δεν υπάρχουν ακόμη πλακίδια. Προσθέστε μερικά από τη λίστα.",
-        "dragToReorder": "Σύρετε τα πλακίδια για να τα μετακινήσετε και τις άκρες τους για να αλλάξετε το μέγεθος",
-        "clearActivityConfirm": "Εκκαθάριση της πρόσφατης δραστηριότητάς σας;",
-        "resetConfirm": "Επαναφορά του πίνακα ελέγχου στην προεπιλεγμένη διάταξη;",
-        "clearFailed": "Αδυναμία διαγραφής πρόσφατης δραστηριότητας",
-        "help": "Βοήθεια"
+        "dragToReorder": "Σύρετε τα πλακίδια για να τα μετακινήσετε και τις άκρες τους για να αλλάξετε το μέγεθος"
       },
       "admin": {
         "sectionUsers": "Χρήστες",
@@ -7827,7 +7819,6 @@
         "homepagePreview": "Προεπισκόπηση αρχικής σελίδας"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Σύνδεσμοι υπηρεσιών",
         "serviceLinksEmpty": "Δεν υπάρχουν ακόμη σύνδεσμοι υπηρεσιών",
         "serviceLinksAdd": "Προσθήκη",
         "serviceLinksLabelPlaceholder": "Η υπηρεσία μου",

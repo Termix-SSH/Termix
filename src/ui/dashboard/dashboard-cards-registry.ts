@@ -27,7 +27,7 @@ interface DashboardCardEntry {
 }
 
 /**
- * A dashboard card a plugin contributes. DashboardTab offers registered cards
+ * A dashboard card a plugin contributes. The dashboard offers registered cards
  * next to the core ones, and a saved slot whose card is not registered keeps
  * its place and shows a placeholder, so turning a plugin off and on again
  * puts the card back where it was.

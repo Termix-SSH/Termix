@@ -1048,11 +1048,25 @@
     "updateAvailable": "Pembaruan Tersedia",
     "beta": "Beta",
     "noRecentActivity": "Tidak ada aktivitas terbaru",
-    "reportBug": "Laporkan bug"
+    "reportBug": "Laporkan bug",
+    "title": "Dasbor",
+    "reset": "Reset",
+    "justNow": "baru saja",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokumentasi",
+    "donate": "Donasi"
   },
   "dashboardTab": {
     "stable": "STABIL",
-    "hostCount_other": "{{count}} host"
+    "hostCount_other": "{{count}} host",
+    "clearActivityConfirm": "Hapus aktivitas terbaru Anda?",
+    "clear": "Hapus",
+    "clearFailed": "Tidak dapat menghapus aktivitas terbaru",
+    "fromPlugins": "Dari plugin",
+    "resetConfirm": "Atur ulang dasbor ke tata letak default?",
+    "help": "Bantuan",
+    "noHostsConfigured": "Tidak ada host yang dikonfigurasi"
   },
   "admin": {
     "usersCount_one": "{{count}} pengguna",
@@ -7072,12 +7086,7 @@
         "hostName": "mis. Server Web Produksi"
       },
       "dashboard": {
-        "title": "Dasbor",
-        "github": "GitHub",
         "reportBug": "Laporkan bug",
-        "discord": "Discord",
-        "docs": "Dokumentasi",
-        "donate": "Donasi",
         "serverOverview": "Ikhtisar Server",
         "version": "Versi",
         "uptime": "Waktu Aktif",
@@ -7085,18 +7094,9 @@
         "healthy": "Sehat",
         "error": "Kesalahan",
         "totalHosts": "Total Host",
-        "totalCredentials": "Total Kredensial",
-        "recentActivity": "Aktivitas Terbaru",
-        "reset": "Reset",
         "noRecentActivity": "Tidak ada aktivitas terbaru",
-        "quickActions": "Tindakan Cepat",
-        "addHost": "Tambah Host",
-        "addCredential": "Tambah Kredensial",
-        "adminSettings": "Pengaturan Admin",
-        "userProfile": "Profil Pengguna",
         "serverStats": "Statistik Server",
-        "customizeLayout": "Sesuaikan Dasbor",
-        "justNow": "baru saja"
+        "customizeLayout": "Sesuaikan Dasbor"
       },
       "dashboardTab": {
         "registerNewServer": "Daftarkan server baru",
@@ -7104,20 +7104,12 @@
         "manageUsersAndRoles": "Kelola pengguna dan peran",
         "manageYourAccount": "Kelola akun Anda",
         "hostStatus": "Status Host",
-        "noHostsConfigured": "Tidak ada host yang dikonfigurasi",
         "checking": "MEMERIKSA",
         "commandPalette": "Palet Perintah",
         "done": "Selesai",
-        "clear": "Hapus",
         "hostsAvailable": "Host Tersedia",
         "addSection": "Tambahkan ubin",
-        "fromPlugins": "Dari plugin",
-        "dropHere": "Belum ada ubin. Tambahkan beberapa dari daftar.",
-        "dragToReorder": "Seret ubin untuk memindahkannya dan tepinya untuk mengubah ukuran",
-        "clearActivityConfirm": "Hapus aktivitas terbaru Anda?",
-        "resetConfirm": "Atur ulang dasbor ke tata letak default?",
-        "clearFailed": "Tidak dapat menghapus aktivitas terbaru",
-        "help": "Bantuan"
+        "dragToReorder": "Seret ubin untuk memindahkannya dan tepinya untuk mengubah ukuran"
       },
       "admin": {
         "sectionUsers": "Pengguna",
@@ -7688,7 +7680,6 @@
         "homepagePreview": "Pratinjau Beranda"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Tautan Layanan",
         "serviceLinksEmpty": "Belum ada tautan layanan",
         "serviceLinksAdd": "Tambah",
         "serviceLinksLabelPlaceholder": "Layanan Saya",

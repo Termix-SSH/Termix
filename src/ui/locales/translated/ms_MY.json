@@ -1048,11 +1048,25 @@
     "updateAvailable": "Kemas Kini Tersedia",
     "beta": "Beta",
     "noRecentActivity": "Tiada aktiviti terkini",
-    "reportBug": "Laporkan pepijat"
+    "reportBug": "Laporkan pepijat",
+    "title": "Papan Pemuka",
+    "reset": "Set Semula",
+    "justNow": "baru sahaja",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokumen",
+    "donate": "Derma"
   },
   "dashboardTab": {
     "stable": "STABIL",
-    "hostCount_other": "{{count}} hos"
+    "hostCount_other": "{{count}} hos",
+    "clearActivityConfirm": "Kosongkan aktiviti terkini anda?",
+    "clear": "Kosongkan",
+    "clearFailed": "Gagal membersihkan aktiviti terkini",
+    "fromPlugins": "Dari plugin",
+    "resetConfirm": "Set semula papan pemuka kepada susun atur asal?",
+    "help": "Bantuan",
+    "noHostsConfigured": "Tiada hosten dikonfigurasi"
   },
   "admin": {
     "usersCount_one": "pengguna {{count}}",
@@ -7072,12 +7086,7 @@
         "hostName": "cth. Pelayan Web Pengeluaran"
       },
       "dashboard": {
-        "title": "Papan Pemuka",
-        "github": "GitHub",
         "reportBug": "Laporkan pepijat",
-        "discord": "Discord",
-        "docs": "Dokumen",
-        "donate": "Derma",
         "serverOverview": "Gambaran Keseluruhan Pelayan",
         "version": "Versi",
         "uptime": "Masa Aktif",
@@ -7085,18 +7094,9 @@
         "healthy": "Sihat",
         "error": "Ralat",
         "totalHosts": "Jumlah Hosten",
-        "totalCredentials": "Jumlah Kelayakan",
-        "recentActivity": "Aktiviti Terkini",
-        "reset": "Set Semula",
         "noRecentActivity": "Tiada aktiviti terkini",
-        "quickActions": "Tindakan Pantas",
-        "addHost": "Tambah Hosten",
-        "addCredential": "Tambah Kelayakan",
-        "adminSettings": "Tetapan Pentadbir",
-        "userProfile": "Profil Pengguna",
         "serverStats": "Statistik Pelayan",
-        "customizeLayout": "Sesuaikan Papan Pemuka",
-        "justNow": "baru sahaja"
+        "customizeLayout": "Sesuaikan Papan Pemuka"
       },
       "dashboardTab": {
         "registerNewServer": "Daftar pelayan baharu",
@@ -7104,20 +7104,12 @@
         "manageUsersAndRoles": "Urus pengguna dan peranan",
         "manageYourAccount": "Urus akaun anda",
         "hostStatus": "Status Hosten",
-        "noHostsConfigured": "Tiada hosten dikonfigurasi",
         "checking": "SEMANGKA SEMAK",
         "commandPalette": "Palet Arahan",
         "done": "Selesai",
-        "clear": "Kosongkan",
         "hostsAvailable": "Hos Tersedia",
         "addSection": "Tambah jubin",
-        "fromPlugins": "Dari plugin",
-        "dropHere": "Tiada jubin lagi. Tambah beberapa daripada senarai.",
-        "dragToReorder": "Seret jubin untuk memindahkannya dan seret tepinya untuk mengubah saiz",
-        "clearActivityConfirm": "Kosongkan aktiviti terkini anda?",
-        "resetConfirm": "Set semula papan pemuka kepada susun atur asal?",
-        "clearFailed": "Gagal membersihkan aktiviti terkini",
-        "help": "Bantuan"
+        "dragToReorder": "Seret jubin untuk memindahkannya dan seret tepinya untuk mengubah saiz"
       },
       "admin": {
         "sectionUsers": "Pengguna",
@@ -7688,7 +7680,6 @@
         "homepagePreview": "Pratonton Laman Utama"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Pautan Perkhidmatan",
         "serviceLinksEmpty": "Tiada pautan perkhidmatan lagi",
         "serviceLinksAdd": "Tambah",
         "serviceLinksLabelPlaceholder": "Perkhidmatan Saya",

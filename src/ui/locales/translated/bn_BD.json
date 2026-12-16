@@ -1061,12 +1061,26 @@
     "updateAvailable": "আপডেট উপলব্ধ",
     "beta": "বেটা",
     "noRecentActivity": "কোনো সাম্প্রতিক কার্যকলাপ নেই",
-    "reportBug": "বাগ রিপোর্ট করুন"
+    "reportBug": "বাগ রিপোর্ট করুন",
+    "title": "ড্যাশবোর্ড",
+    "reset": "রিসেট",
+    "justNow": "এইমাত্র",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "ডক্স",
+    "donate": "দান করুন"
   },
   "dashboardTab": {
     "stable": "স্থিতিশীল",
     "hostCount_one": "{{count}} হোস্ট",
-    "hostCount_other": "{{count}} হোস্ট"
+    "hostCount_other": "{{count}} হোস্ট",
+    "clearActivityConfirm": "আপনার সাম্প্রতিক কার্যকলাপ মুছে ফেলবেন?",
+    "clear": "মুছুন",
+    "clearFailed": "সাম্প্রতিক কার্যকলাপ মুছে ফেলা যায়নি",
+    "fromPlugins": "প্লাগইন থেকে",
+    "resetConfirm": "ড্যাশবোর্ডের লেআউট ডিফল্টে রিসেট করবেন?",
+    "help": "সাহায্য",
+    "noHostsConfigured": "কোনো হোস্ট কনফিগার করা নেই"
   },
   "admin": {
     "usersCount_one": "{{count}}টি ব্যবহারকারী",
@@ -7203,12 +7217,7 @@
         "hostName": "যেমন, Web Server Production"
       },
       "dashboard": {
-        "title": "ড্যাশবোর্ড",
-        "github": "GitHub",
         "reportBug": "বাগ রিপোর্ট করুন",
-        "discord": "Discord",
-        "docs": "ডক্স",
-        "donate": "দান করুন",
         "serverOverview": "সার্ভারের সারসংক্ষেপ",
         "version": "ভার্সন",
         "uptime": "আপটাইম",
@@ -7216,18 +7225,9 @@
         "healthy": "সুস্থ",
         "error": "ত্রুটি",
         "totalHosts": "মোট হোস্ট",
-        "totalCredentials": "মোট ক্রেডেনশিয়াল",
-        "recentActivity": "সাম্প্রতিক কার্যকলাপ",
-        "reset": "রিসেট",
         "noRecentActivity": "কোনো সাম্প্রতিক কার্যকলাপ নেই",
-        "quickActions": "দ্রুত অ্যাকশন",
-        "addHost": "হোস্ট যোগ করুন",
-        "addCredential": "ক্রেডেনশিয়াল যোগ করুন",
-        "adminSettings": "প্রশাসক সেটিংস",
-        "userProfile": "ব্যবহারকারীর প্রোফাইল",
         "serverStats": "সার্ভার পরিসংখ্যান",
-        "customizeLayout": "ড্যাশবোর্ড কাস্টমাইজ করুন",
-        "justNow": "এইমাত্র"
+        "customizeLayout": "ড্যাশবোর্ড কাস্টমাইজ করুন"
       },
       "dashboardTab": {
         "registerNewServer": "একটি নতুন সার্ভার রেজিস্টার করুন",
@@ -7235,20 +7235,12 @@
         "manageUsersAndRoles": "ব্যবহারকারী এবং ভূমিকা পরিচালনা করুন",
         "manageYourAccount": "আপনার অ্যাকাউন্ট পরিচালনা করুন",
         "hostStatus": "হোস্টের অবস্থা",
-        "noHostsConfigured": "কোনো হোস্ট কনফিগার করা নেই",
         "checking": "পরীক্ষা চলছে",
         "commandPalette": "কমান্ড প্যালেট",
         "done": "সম্পন্ন",
-        "clear": "মুছুন",
         "hostsAvailable": "হোস্ট উপলব্ধ",
         "addSection": "টাইলস যোগ করুন",
-        "fromPlugins": "প্লাগইন থেকে",
-        "dropHere": "এখনো কোনো টাইলস নেই। তালিকা থেকে কিছু যোগ করুন।",
-        "dragToReorder": "টাইলস সরানোর জন্য ড্র্যাগ করুন এবং আকার পরিবর্তনের জন্য প্রান্ত টানুন",
-        "clearActivityConfirm": "আপনার সাম্প্রতিক কার্যকলাপ মুছে ফেলবেন?",
-        "resetConfirm": "ড্যাশবোর্ডের লেআউট ডিফল্টে রিসেট করবেন?",
-        "clearFailed": "সাম্প্রতিক কার্যকলাপ মুছে ফেলা যায়নি",
-        "help": "সাহায্য"
+        "dragToReorder": "টাইলস সরানোর জন্য ড্র্যাগ করুন এবং আকার পরিবর্তনের জন্য প্রান্ত টানুন"
       },
       "admin": {
         "sectionUsers": "ব্যবহারকারী",
@@ -7827,7 +7819,6 @@
         "homepagePreview": "হোমপেজ প্রিভিউ"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "সার্ভিস লিংক",
         "serviceLinksEmpty": "এখনো কোনো সার্ভিস লিংক নেই",
         "serviceLinksAdd": "যোগ করুন",
         "serviceLinksLabelPlaceholder": "আমার সার্ভিস",

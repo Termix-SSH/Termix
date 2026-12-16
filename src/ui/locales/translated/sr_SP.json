@@ -1074,14 +1074,28 @@
     "updateAvailable": "Доступно ажурирање",
     "beta": "Бета",
     "noRecentActivity": "Нема скорашње активности",
-    "reportBug": "Пријави грешку"
+    "reportBug": "Пријави грешку",
+    "title": "Контролна табла",
+    "reset": "Ресетуј",
+    "justNow": "управо сада",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Документација",
+    "donate": "Донирај"
   },
   "dashboardTab": {
     "stable": "СТАБИЛНО",
     "onlineCount_few": "{{count}} активна",
     "hostCount_one": "{{count}} хост",
     "hostCount_few": "{{count}} хоста",
-    "hostCount_other": "{{count}} хостова"
+    "hostCount_other": "{{count}} хостова",
+    "clearActivityConfirm": "Очистити вашу недавну активност?",
+    "clear": "Очисти",
+    "clearFailed": "Није могуће очистити недавну активност",
+    "fromPlugins": "Из додатака",
+    "resetConfirm": "Ресетовати таблу на подразумевани распоред?",
+    "help": "Помоћ",
+    "noHostsConfigured": "Није конфигурисан ниједан хост"
   },
   "admin": {
     "usersCount_one": "{{count}} корисник",
@@ -7334,12 +7348,7 @@
         "hostName": "нпр. Веб сервер за продукцију"
       },
       "dashboard": {
-        "title": "Контролна табла",
-        "github": "GitHub",
         "reportBug": "Пријави грешку",
-        "discord": "Discord",
-        "docs": "Документација",
-        "donate": "Донирај",
         "serverOverview": "Преглед сервера",
         "version": "Верзија",
         "uptime": "Време рада",
@@ -7347,18 +7356,9 @@
         "healthy": "Здраво",
         "error": "Грешка",
         "totalHosts": "Укупан број хостова",
-        "totalCredentials": "Укупан број акредитива",
-        "recentActivity": "Скорашња активност",
-        "reset": "Ресетуј",
         "noRecentActivity": "Нема скорашње активности",
-        "quickActions": "Брзе акције",
-        "addHost": "Додај хост",
-        "addCredential": "Додај акредитив",
-        "adminSettings": "Администраторска подешавања",
-        "userProfile": "Профил корисника",
         "serverStats": "Статистика сервера",
-        "customizeLayout": "Прилагоди контролну таблу",
-        "justNow": "управо сада"
+        "customizeLayout": "Прилагоди контролну таблу"
       },
       "dashboardTab": {
         "registerNewServer": "Региструј нови сервер",
@@ -7366,20 +7366,12 @@
         "manageUsersAndRoles": "Управљај корисницима и улогама",
         "manageYourAccount": "Управљај својим налогом",
         "hostStatus": "Статус хоста",
-        "noHostsConfigured": "Није конфигурисан ниједан хост",
         "checking": "ПРОВЕРАВА СЕ",
         "commandPalette": "Палета команди",
         "done": "Готово",
-        "clear": "Очисти",
         "hostsAvailable": "Доступни хостови",
         "addSection": "Додај плочице",
-        "fromPlugins": "Из додатака",
-        "dropHere": "Још нема плочица. Додајте неке са листе.",
-        "dragToReorder": "Превуците плочице да их померите, а ивице да промените величину",
-        "clearActivityConfirm": "Очистити вашу недавну активност?",
-        "resetConfirm": "Ресетовати таблу на подразумевани распоред?",
-        "clearFailed": "Није могуће очистити недавну активност",
-        "help": "Помоћ"
+        "dragToReorder": "Превуците плочице да их померите, а ивице да промените величину"
       },
       "admin": {
         "sectionUsers": "Корисници",
@@ -7966,7 +7958,6 @@
         "homepagePreview": "Преглед почетне странице"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Везе до услуга",
         "serviceLinksEmpty": "Још нема веза до услуга",
         "serviceLinksAdd": "Додај",
         "serviceLinksLabelPlaceholder": "Моја услуга",

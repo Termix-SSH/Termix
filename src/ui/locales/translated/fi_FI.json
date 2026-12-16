@@ -1061,12 +1061,26 @@
     "updateAvailable": "Päivitys saatavilla",
     "beta": "Beta",
     "noRecentActivity": "Ei viimeaikaista toimintaa",
-    "reportBug": "Ilmoita virheestä"
+    "reportBug": "Ilmoita virheestä",
+    "title": "Kojelauta",
+    "reset": "Nollaa",
+    "justNow": "juuri nyt",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokumentaatio",
+    "donate": "Lahjoita"
   },
   "dashboardTab": {
     "stable": "VAKAA",
     "hostCount_one": "{{count}} isäntäpalvelin",
-    "hostCount_other": "{{count}} isäntäpalvelinta"
+    "hostCount_other": "{{count}} isäntäpalvelinta",
+    "clearActivityConfirm": "Haluatko tyhjentää viimeisimmän toimintasi?",
+    "clear": "Tyhjennä",
+    "clearFailed": "Viimeisintä toimintaa ei voitu tyhjentää",
+    "fromPlugins": "Liitännäisistä",
+    "resetConfirm": "Haluatko palauttaa kojelaudan oletusasetteluun?",
+    "help": "Ohje",
+    "noHostsConfigured": "Palvelimia ei ole määritetty"
   },
   "admin": {
     "usersCount_one": "{{count}} käyttäjä",
@@ -7203,12 +7217,7 @@
         "hostName": "esim. Tuotannon web-palvelin"
       },
       "dashboard": {
-        "title": "Kojelauta",
-        "github": "GitHub",
         "reportBug": "Ilmoita virheestä",
-        "discord": "Discord",
-        "docs": "Dokumentaatio",
-        "donate": "Lahjoita",
         "serverOverview": "Palvelimen yleiskatsaus",
         "version": "Versio",
         "uptime": "Käyttöaika",
@@ -7216,18 +7225,9 @@
         "healthy": "Kunnossa",
         "error": "Virhe",
         "totalHosts": "Palvelimia yhteensä",
-        "totalCredentials": "Tunnuksia yhteensä",
-        "recentActivity": "Viimeisin toiminta",
-        "reset": "Nollaa",
         "noRecentActivity": "Ei viimeaikaista toimintaa",
-        "quickActions": "Pikatoiminnot",
-        "addHost": "Lisää palvelin",
-        "addCredential": "Lisää tunnus",
-        "adminSettings": "Järjestelmänvalvojan asetukset",
-        "userProfile": "Käyttäjäprofiili",
         "serverStats": "Palvelimen tilastot",
-        "customizeLayout": "Mukauta kojelautaa",
-        "justNow": "juuri nyt"
+        "customizeLayout": "Mukauta kojelautaa"
       },
       "dashboardTab": {
         "registerNewServer": "Rekisteröi uusi palvelin",
@@ -7235,20 +7235,12 @@
         "manageUsersAndRoles": "Hallinnoi käyttäjiä ja rooleja",
         "manageYourAccount": "Hallinnoi tiliäsi",
         "hostStatus": "Palvelimen tila",
-        "noHostsConfigured": "Palvelimia ei ole määritetty",
         "checking": "TARKISTETAAN",
         "commandPalette": "Komentovalikko",
         "done": "Valmis",
-        "clear": "Tyhjennä",
         "hostsAvailable": "Saatavilla olevat isäntäpalvelimet",
         "addSection": "Lisää laattoja",
-        "fromPlugins": "Liitännäisistä",
-        "dropHere": "Laattoja ei vielä. Lisää niitä listasta.",
-        "dragToReorder": "Vedä laattoja siirtääksesi niitä ja reunoja muuttaaksesi kokoa",
-        "clearActivityConfirm": "Haluatko tyhjentää viimeisimmän toimintasi?",
-        "resetConfirm": "Haluatko palauttaa kojelaudan oletusasetteluun?",
-        "clearFailed": "Viimeisintä toimintaa ei voitu tyhjentää",
-        "help": "Ohje"
+        "dragToReorder": "Vedä laattoja siirtääksesi niitä ja reunoja muuttaaksesi kokoa"
       },
       "admin": {
         "sectionUsers": "Käyttäjät",
@@ -7827,7 +7819,6 @@
         "homepagePreview": "Kotisivun esikatselu"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Palvelulinkit",
         "serviceLinksEmpty": "Palvelulinkkejä ei ole vielä lisätty",
         "serviceLinksAdd": "Lisää",
         "serviceLinksLabelPlaceholder": "Palveluni",

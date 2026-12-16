@@ -1113,7 +1113,14 @@
     "updateAvailable": "تحديث متاح",
     "beta": "تجريبي",
     "noRecentActivity": "لا يوجد نشاط حديث",
-    "reportBug": "الإبلاغ عن خطأ"
+    "reportBug": "الإبلاغ عن خطأ",
+    "title": "لوحة التحكم",
+    "reset": "إعادة تعيين",
+    "justNow": "الآن",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "التوثيق",
+    "donate": "تبرع"
   },
   "dashboardTab": {
     "stable": "مستقر",
@@ -1126,7 +1133,14 @@
     "hostCount_two": "مضيفان",
     "hostCount_few": "{{count}} مضيفون",
     "hostCount_many": "{{count}} مضيفاً",
-    "hostCount_other": "{{count}} مضيف"
+    "hostCount_other": "{{count}} مضيف",
+    "clearActivityConfirm": "مسح نشاطك الأخير؟",
+    "clear": "مسح",
+    "clearFailed": "تعذر مسح النشاط الأخير",
+    "fromPlugins": "من الإضافات",
+    "resetConfirm": "إعادة ضبط لوحة التحكم إلى تخطيطها الافتراضي؟",
+    "help": "المساعدة",
+    "noHostsConfigured": "لم يتم تكوين أي مضيفين"
   },
   "admin": {
     "usersCount_one": "مستخدم واحد",
@@ -7727,12 +7741,7 @@
         "hostName": "مثل: خادم الويب للإنتاج"
       },
       "dashboard": {
-        "title": "لوحة التحكم",
-        "github": "GitHub",
         "reportBug": "الإبلاغ عن خطأ",
-        "discord": "Discord",
-        "docs": "التوثيق",
-        "donate": "تبرع",
         "serverOverview": "نظرة عامة على الخادم",
         "version": "الإصدار",
         "uptime": "وقت التشغيل",
@@ -7740,18 +7749,9 @@
         "healthy": "سليم",
         "error": "خطأ",
         "totalHosts": "إجمالي المضيفين",
-        "totalCredentials": "إجمالي بيانات الاعتماد",
-        "recentActivity": "النشاط الأخير",
-        "reset": "إعادة تعيين",
         "noRecentActivity": "لا يوجد نشاط حديث",
-        "quickActions": "إجراءات سريعة",
-        "addHost": "إضافة مضيف",
-        "addCredential": "إضافة بيانات اعتماد",
-        "adminSettings": "إعدادات المسؤول",
-        "userProfile": "ملف المستخدم الشخصي",
         "serverStats": "إحصائيات الخادم",
-        "customizeLayout": "تخصيص لوحة التحكم",
-        "justNow": "الآن"
+        "customizeLayout": "تخصيص لوحة التحكم"
       },
       "dashboardTab": {
         "registerNewServer": "تسجيل خادم جديد",
@@ -7759,20 +7759,12 @@
         "manageUsersAndRoles": "إدارة المستخدمين والأدوار",
         "manageYourAccount": "إدارة حسابك",
         "hostStatus": "حالة المضيف",
-        "noHostsConfigured": "لم يتم تكوين أي مضيفين",
         "checking": "جارٍ التحقق",
         "commandPalette": "لوحة الأوامر",
         "done": "تم",
-        "clear": "مسح",
         "hostsAvailable": "المضيفون المتاحون",
         "addSection": "إضافة عناصر",
-        "fromPlugins": "من الإضافات",
-        "dropHere": "لا توجد عناصر بعد. أضف بعضها من القائمة.",
-        "dragToReorder": "اسحب العناصر لتحريكها، واسحب حوافها لتغيير حجمها",
-        "clearActivityConfirm": "مسح نشاطك الأخير؟",
-        "resetConfirm": "إعادة ضبط لوحة التحكم إلى تخطيطها الافتراضي؟",
-        "clearFailed": "تعذر مسح النشاط الأخير",
-        "help": "المساعدة"
+        "dragToReorder": "اسحب العناصر لتحريكها، واسحب حوافها لتغيير حجمها"
       },
       "admin": {
         "sectionUsers": "المستخدمون",
@@ -8383,7 +8375,6 @@
         "homepagePreview": "معاينة الصفحة الرئيسية"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "روابط الخدمات",
         "serviceLinksEmpty": "لا توجد روابط خدمات بعد",
         "serviceLinksAdd": "إضافة",
         "serviceLinksLabelPlaceholder": "خدمتي",

@@ -1061,12 +1061,26 @@
     "updateAvailable": "Uuendus saadaval",
     "beta": "Beeta",
     "noRecentActivity": "Viimastel hetkedel tegevust ei olnud",
-    "reportBug": "Teata veast"
+    "reportBug": "Teata veast",
+    "title": "Juhtpaneel",
+    "reset": "Lähtesta",
+    "justNow": "just nüüd",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokumentatsioon",
+    "donate": "Anneta"
   },
   "dashboardTab": {
     "stable": "STABIILNE",
     "hostCount_one": "{{count}} host",
-    "hostCount_other": "{{count}} hosti"
+    "hostCount_other": "{{count}} hosti",
+    "clearActivityConfirm": "Kas tühjendada hiljutine tegevus?",
+    "clear": "Tühjenda",
+    "clearFailed": "Viimast tegevust ei õnnestunud kustutada",
+    "fromPlugins": "Pärast pistikprogramme",
+    "resetConfirm": "Kas taastada töölaud vaikepaigutusele?",
+    "help": "Abi",
+    "noHostsConfigured": "Hoste pole konfigureeritud"
   },
   "admin": {
     "usersCount_one": "{{count}} kasutaja",
@@ -7203,12 +7217,7 @@
         "hostName": "nt Tootmise veebiserver"
       },
       "dashboard": {
-        "title": "Juhtpaneel",
-        "github": "GitHub",
         "reportBug": "Teata veast",
-        "discord": "Discord",
-        "docs": "Dokumentatsioon",
-        "donate": "Anneta",
         "serverOverview": "Serveri ülevaade",
         "version": "Versioon",
         "uptime": "Tööaeg",
@@ -7216,18 +7225,9 @@
         "healthy": "Töökorras",
         "error": "Viga",
         "totalHosts": "Hoste kokku",
-        "totalCredentials": "Tunnusteid kokku",
-        "recentActivity": "Viimane tegevus",
-        "reset": "Lähtesta",
         "noRecentActivity": "Viimastel hetkedel tegevust ei olnud",
-        "quickActions": "Kiired toimingud",
-        "addHost": "Lisa host",
-        "addCredential": "Lisa tunnus",
-        "adminSettings": "Administraatori seaded",
-        "userProfile": "Kasutaja profiil",
         "serverStats": "Serveri statistika",
-        "customizeLayout": "Juhtpaneeli kohandamine",
-        "justNow": "just nüüd"
+        "customizeLayout": "Juhtpaneeli kohandamine"
       },
       "dashboardTab": {
         "registerNewServer": "Registreeri uus server",
@@ -7235,20 +7235,12 @@
         "manageUsersAndRoles": "Halda kasutajaid ja rolle",
         "manageYourAccount": "Halda oma kontot",
         "hostStatus": "Hosti olek",
-        "noHostsConfigured": "Hoste pole konfigureeritud",
         "checking": "KONTROLLITAV",
         "commandPalette": "Käskude palett",
         "done": "Valmis",
-        "clear": "Tühjenda",
         "hostsAvailable": "Saadaval olevad hostid",
         "addSection": "Lisa plaate",
-        "fromPlugins": "Pärast pistikprogramme",
-        "dropHere": "Plaate veel ei ole. Lisa neid nimekirjast.",
-        "dragToReorder": "Lohista plaate, et neid liigutada, ja servu, et suurust muuta",
-        "clearActivityConfirm": "Kas tühjendada hiljutine tegevus?",
-        "resetConfirm": "Kas taastada töölaud vaikepaigutusele?",
-        "clearFailed": "Viimast tegevust ei õnnestunud kustutada",
-        "help": "Abi"
+        "dragToReorder": "Lohista plaate, et neid liigutada, ja servu, et suurust muuta"
       },
       "admin": {
         "sectionUsers": "Kasutajad",
@@ -7827,7 +7819,6 @@
         "homepagePreview": "Avalehe eelvaade"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Teenuse lingid",
         "serviceLinksEmpty": "Teenuse linke pole veel lisatud",
         "serviceLinksAdd": "Lisa",
         "serviceLinksLabelPlaceholder": "Minu teenus",

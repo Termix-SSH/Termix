@@ -1061,12 +1061,26 @@
     "updateAvailable": "अपडेट उपलब्ध",
     "beta": "बीटा",
     "noRecentActivity": "कोई हाल की गतिविधि नहीं",
-    "reportBug": "बग की रिपोर्ट करें"
+    "reportBug": "बग की रिपोर्ट करें",
+    "title": "डैशबोर्ड",
+    "reset": "रीसेट",
+    "justNow": "बस अभी",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "दस्तावेज़",
+    "donate": "दान करें"
   },
   "dashboardTab": {
     "stable": "स्थिर",
     "hostCount_one": "{{count}} होस्ट",
-    "hostCount_other": "{{count}} होस्ट"
+    "hostCount_other": "{{count}} होस्ट",
+    "clearActivityConfirm": "अपनी हालिया गतिविधि साफ़ करें?",
+    "clear": "साफ़ करें",
+    "clearFailed": "हाल की गतिविधि साफ नहीं की जा सकी",
+    "fromPlugins": "प्लगइन्स से",
+    "resetConfirm": "डैशबोर्ड को उसके डिफ़ॉल्ट लेआउट पर रीसेट करें?",
+    "help": "सहायता",
+    "noHostsConfigured": "कोई होस्ट कॉन्फ़िगर नहीं"
   },
   "admin": {
     "usersCount_one": "{{count}} उपयोगकर्ता",
@@ -7203,12 +7217,7 @@
         "hostName": "उदा. Web Server Production"
       },
       "dashboard": {
-        "title": "डैशबोर्ड",
-        "github": "GitHub",
         "reportBug": "बग की रिपोर्ट करें",
-        "discord": "Discord",
-        "docs": "दस्तावेज़",
-        "donate": "दान करें",
         "serverOverview": "सर्वर अवलोकन",
         "version": "संस्करण",
         "uptime": "अपटाइम",
@@ -7216,18 +7225,9 @@
         "healthy": "स्वस्थ",
         "error": "त्रुटि",
         "totalHosts": "कुल होस्ट",
-        "totalCredentials": "कुल क्रेडेंशियल",
-        "recentActivity": "हाल की गतिविधि",
-        "reset": "रीसेट",
         "noRecentActivity": "कोई हाल की गतिविधि नहीं",
-        "quickActions": "त्वरित क्रियाएँ",
-        "addHost": "होस्ट जोड़ें",
-        "addCredential": "क्रेडेंशियल जोड़ें",
-        "adminSettings": "प्रशासनिक सेटिंग्स",
-        "userProfile": "उपयोगकर्ता प्रोफ़ाइल",
         "serverStats": "सर्वर सांख्यिकी",
-        "customizeLayout": "डैशबोर्ड अनुकूलित करें",
-        "justNow": "बस अभी"
+        "customizeLayout": "डैशबोर्ड अनुकूलित करें"
       },
       "dashboardTab": {
         "registerNewServer": "एक नया सर्वर पंजीकृत करें",
@@ -7235,20 +7235,12 @@
         "manageUsersAndRoles": "उपयोगकर्ताओं और भूमिकाओं का प्रबंधन करें",
         "manageYourAccount": "अपने खाते का प्रबंधन करें",
         "hostStatus": "होस्ट स्थिति",
-        "noHostsConfigured": "कोई होस्ट कॉन्फ़िगर नहीं",
         "checking": "जाँच रहे हैं",
         "commandPalette": "कमांड पैलेट",
         "done": "पूर्ण",
-        "clear": "साफ़ करें",
         "hostsAvailable": "उपलब्ध होस्ट",
         "addSection": "टाइल्स जोड़ें",
-        "fromPlugins": "प्लगइन्स से",
-        "dropHere": "अभी तक कोई टाइल नहीं। सूची से कुछ जोड़ें।",
-        "dragToReorder": "टाइल्स को खींचकर उनकी स्थिति बदलें और किनारों को खींचकर आकार बदलें",
-        "clearActivityConfirm": "अपनी हालिया गतिविधि साफ़ करें?",
-        "resetConfirm": "डैशबोर्ड को उसके डिफ़ॉल्ट लेआउट पर रीसेट करें?",
-        "clearFailed": "हाल की गतिविधि साफ नहीं की जा सकी",
-        "help": "सहायता"
+        "dragToReorder": "टाइल्स को खींचकर उनकी स्थिति बदलें और किनारों को खींचकर आकार बदलें"
       },
       "admin": {
         "sectionUsers": "उपयोगकर्ता",
@@ -7827,7 +7819,6 @@
         "homepagePreview": "होमपेज पूर्वावलोकन"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "सर्विस लिंक्स",
         "serviceLinksEmpty": "अभी तक कोई सर्विस लिंक नहीं",
         "serviceLinksAdd": "जोड़ें",
         "serviceLinksLabelPlaceholder": "मेरी सर्विस",

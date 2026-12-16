@@ -1061,12 +1061,26 @@
     "updateAvailable": "Güncelleme Mevcut",
     "beta": "Beta",
     "noRecentActivity": "Son aktiviteler yok",
-    "reportBug": "Hata bildir"
+    "reportBug": "Hata bildir",
+    "title": "Gösterge Paneli",
+    "reset": "Sıfırla",
+    "justNow": "az önce",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokümanlar",
+    "donate": "Bağış Yap"
   },
   "dashboardTab": {
     "stable": "KARARLI",
     "hostCount_one": "{{count}} sunucu",
-    "hostCount_other": "{{count}} sunucu"
+    "hostCount_other": "{{count}} sunucu",
+    "clearActivityConfirm": "Son aktiviteleriniz temizlensin mi?",
+    "clear": "Temizle",
+    "clearFailed": "Son aktiviteler temizlenemedi",
+    "fromPlugins": "Eklentilerden",
+    "resetConfirm": "Kontrol paneli varsayılan düzenine sıfırlansın mı?",
+    "help": "Yardım",
+    "noHostsConfigured": "Yapılandırılmış sunucu yok"
   },
   "admin": {
     "usersCount_one": "{{count}} kullanıcı",
@@ -7203,12 +7217,7 @@
         "hostName": "ör. Web Sunucusu Üretim"
       },
       "dashboard": {
-        "title": "Gösterge Paneli",
-        "github": "GitHub",
         "reportBug": "Hata bildir",
-        "discord": "Discord",
-        "docs": "Dokümanlar",
-        "donate": "Bağış Yap",
         "serverOverview": "Sunucu Genel Bakış",
         "version": "Sürüm",
         "uptime": "Çalışma Süresi",
@@ -7216,18 +7225,9 @@
         "healthy": "Sağlıklı",
         "error": "Hata",
         "totalHosts": "Toplam Sunucu",
-        "totalCredentials": "Toplam Kimlik Bilgisi",
-        "recentActivity": "Son Aktiviteler",
-        "reset": "Sıfırla",
         "noRecentActivity": "Son aktiviteler yok",
-        "quickActions": "Hızlı İşlemler",
-        "addHost": "Sunucu Ekle",
-        "addCredential": "Kimlik Bilgisi Ekle",
-        "adminSettings": "Yönetici Ayarları",
-        "userProfile": "Kullanıcı Profili",
         "serverStats": "Sunucu İstatistikleri",
-        "customizeLayout": "Gösterge Panelini Özelleştir",
-        "justNow": "az önce"
+        "customizeLayout": "Gösterge Panelini Özelleştir"
       },
       "dashboardTab": {
         "registerNewServer": "Yeni bir sunucu kaydet",
@@ -7235,20 +7235,12 @@
         "manageUsersAndRoles": "Kullanıcıları ve rolleri yönet",
         "manageYourAccount": "Hesabınızı yönetin",
         "hostStatus": "Sunucu Durumu",
-        "noHostsConfigured": "Yapılandırılmış sunucu yok",
         "checking": "KONTROL EDİLİYOR",
         "commandPalette": "Komut Paleti",
         "done": "Tamam",
-        "clear": "Temizle",
         "hostsAvailable": "Ulaşılabilir Sunucular",
         "addSection": "Karo ekle",
-        "fromPlugins": "Eklentilerden",
-        "dropHere": "Henüz karo yok. Listeden ekleyin.",
-        "dragToReorder": "Karoları taşımak için sürükleyin, kenarlarını sürükleyerek boyutlarını değiştirin",
-        "clearActivityConfirm": "Son aktiviteleriniz temizlensin mi?",
-        "resetConfirm": "Kontrol paneli varsayılan düzenine sıfırlansın mı?",
-        "clearFailed": "Son aktiviteler temizlenemedi",
-        "help": "Yardım"
+        "dragToReorder": "Karoları taşımak için sürükleyin, kenarlarını sürükleyerek boyutlarını değiştirin"
       },
       "admin": {
         "sectionUsers": "Kullanıcılar",
@@ -7827,7 +7819,6 @@
         "homepagePreview": "Ana Sayfa Önizlemesi"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Hizmet Bağlantıları",
         "serviceLinksEmpty": "Henüz hizmet bağlantısı yok",
         "serviceLinksAdd": "Ekle",
         "serviceLinksLabelPlaceholder": "Hizmetim",

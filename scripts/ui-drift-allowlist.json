@@ -24,17 +24,15 @@
   "src/ui/components/charts/BarSeries.tsx": {
     "scale": 3,
     "raw-length": 1,
-    "arbitrary": 1,
-    "motion": 2
+    "arbitrary": 1
   },
   "src/ui/components/charts/LineChart.tsx": {
-    "scale": 8
+    "scale": 1
   },
   "src/ui/components/charts/RadialGauge.tsx": {
-    "arbitrary": 2,
-    "motion": 2,
     "scale": 6,
     "raw-length": 1,
+    "arbitrary": 1,
     "uppercase": 1
   },
   "src/ui/components/charts/Sparkline.tsx": {
@@ -126,12 +124,6 @@
     "arbitrary": 2,
     "raw-color": 2
   },
-  "src/ui/components/metric-card.tsx": {
-    "scale": 5,
-    "uppercase": 1,
-    "raw-length": 1,
-    "arbitrary": 1
-  },
   "src/ui/components/notice-panel.tsx": {
     "lucide": 1,
     "raw-color": 2,
@@ -196,15 +188,9 @@
     "raw-length": 1,
     "arbitrary": 1
   },
-  "src/ui/components/tile-grid/TileFrame.tsx": {
-    "scale": 5,
-    "raw-length": 2,
-    "arbitrary": 2,
-    "uppercase": 2
-  },
   "src/ui/components/tile-grid/TileGrid.tsx": {
     "lucide": 1,
-    "raw-color": 8,
+    "raw-color": 7,
     "raw-length": 14,
     "scale": 8
   },
@@ -326,26 +312,6 @@
     "raw-length": 1,
     "arbitrary": 1,
     "scale": 2
-  },
-  "src/ui/features/classic-layout/dashboard/DashboardTab.tsx": {
-    "lucide": 1,
-    "raw-length": 2,
-    "line": 6,
-    "arbitrary": 3,
-    "scale": 4,
-    "raw-color": 1
-  },
-  "src/ui/features/classic-layout/dashboard/dashboard-core-cards.tsx": {
-    "lucide": 1,
-    "scale": 42,
-    "raw-length": 10,
-    "arbitrary": 10,
-    "line": 20,
-    "motion": 5,
-    "raw-color": 12
-  },
-  "src/ui/features/classic-layout/dashboard/quarter-borders.ts": {
-    "line": 4
   },
   "src/ui/features/classic-layout/index.tsx": {
     "lucide": 1
@@ -866,16 +832,6 @@
   "src/ui/features/file-manager/index.tsx": {
     "lucide": 1
   },
-  "src/ui/features/homepage/ServiceLinksCard.tsx": {
-    "lucide": 1,
-    "line": 15,
-    "scale": 11,
-    "raw-length": 4,
-    "arbitrary": 4,
-    "uppercase": 1,
-    "raw-color": 6,
-    "motion": 2
-  },
   "src/ui/features/homepage/dashboard-widgets.tsx": {
     "lucide": 1,
     "scale": 2
@@ -1249,9 +1205,6 @@
     "arbitrary": 6,
     "line": 2
   },
-  "src/ui/features/host-metrics/BusiestHostsCard.tsx": {
-    "scale": 1
-  },
   "src/ui/features/host-metrics/DataTransfer.tsx": {
     "lucide": 1,
     "scale": 10,
@@ -1267,11 +1220,7 @@
     "motion": 2
   },
   "src/ui/features/host-metrics/HostMetricsTab.tsx": {
-    "lucide": 1,
-    "raw-length": 11,
-    "scale": 6,
-    "line": 3,
-    "arbitrary": 1
+    "raw-length": 10
   },
   "src/ui/features/host-metrics/HostPageTiles.tsx": {
     "scale": 1
@@ -1295,27 +1244,11 @@
     "raw-length": 3,
     "arbitrary": 3
   },
-  "src/ui/features/host-metrics/SummaryViews.tsx": {
-    "raw-color": 2,
-    "line": 4,
-    "scale": 4,
-    "raw-length": 2,
-    "arbitrary": 2
-  },
   "src/ui/features/host-metrics/card-settings.tsx": {
     "lucide": 1,
     "scale": 3,
     "line": 6,
     "raw-color": 2
-  },
-  "src/ui/features/host-metrics/cards/CardTimeTabs.tsx": {
-    "scale": 4,
-    "raw-length": 1,
-    "arbitrary": 1,
-    "uppercase": 1,
-    "motion": 1,
-    "line": 4,
-    "raw-color": 1
   },
   "src/ui/features/host-metrics/cards/ChartPlaceholder.tsx": {
     "raw-length": 1,
@@ -1327,8 +1260,7 @@
     "line": 6,
     "raw-color": 3,
     "raw-length": 3,
-    "arbitrary": 3,
-    "motion": 4
+    "arbitrary": 2
   },
   "src/ui/features/host-metrics/cards/DiskCard.tsx": {
     "lucide": 1,
@@ -1359,10 +1291,9 @@
   "src/ui/features/host-metrics/cards/LiveUsage.tsx": {
     "scale": 9,
     "raw-length": 2,
-    "arbitrary": 3,
+    "arbitrary": 2,
     "uppercase": 2,
-    "line": 1,
-    "motion": 4
+    "line": 1
   },
   "src/ui/features/host-metrics/cards/LoginStatsCard.tsx": {
     "lucide": 1,

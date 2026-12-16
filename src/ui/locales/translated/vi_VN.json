@@ -1048,11 +1048,25 @@
     "updateAvailable": "Có bản cập nhật",
     "beta": "Beta",
     "noRecentActivity": "Không có hoạt động gần đây",
-    "reportBug": "Báo cáo lỗi"
+    "reportBug": "Báo cáo lỗi",
+    "title": "Bảng điều khiển",
+    "reset": "Đặt lại",
+    "justNow": "vừa xong",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Tài liệu",
+    "donate": "Quyên góp"
   },
   "dashboardTab": {
     "stable": "ỔN ĐỊNH",
-    "hostCount_other": "{{count}} máy chủ"
+    "hostCount_other": "{{count}} máy chủ",
+    "clearActivityConfirm": "Xóa hoạt động gần đây của bạn?",
+    "clear": "Xóa",
+    "clearFailed": "Không thể xóa hoạt động gần đây",
+    "fromPlugins": "Từ plugin",
+    "resetConfirm": "Đặt lại bảng điều khiển về bố cục mặc định?",
+    "help": "Trợ giúp",
+    "noHostsConfigured": "Chưa cấu hình máy chủ nào"
   },
   "admin": {
     "usersCount_one": "{{count}} người dùng",
@@ -7073,12 +7087,7 @@
         "hostName": "ví dụ: Máy chủ Web Sản xuất"
       },
       "dashboard": {
-        "title": "Bảng điều khiển",
-        "github": "GitHub",
         "reportBug": "Báo cáo lỗi",
-        "discord": "Discord",
-        "docs": "Tài liệu",
-        "donate": "Quyên góp",
         "serverOverview": "Tổng quan Máy chủ",
         "version": "Phiên bản",
         "uptime": "Thời gian hoạt động",
@@ -7086,18 +7095,9 @@
         "healthy": "Hoạt động tốt",
         "error": "Lỗi",
         "totalHosts": "Tổng số Máy chủ",
-        "totalCredentials": "Tổng số Thông tin xác thực",
-        "recentActivity": "Hoạt động gần đây",
-        "reset": "Đặt lại",
         "noRecentActivity": "Không có hoạt động gần đây",
-        "quickActions": "Hành động nhanh",
-        "addHost": "Thêm Máy chủ",
-        "addCredential": "Thêm Thông tin xác thực",
-        "adminSettings": "Cài đặt Quản trị viên",
-        "userProfile": "Hồ sơ Người dùng",
         "serverStats": "Thống kê Máy chủ",
-        "customizeLayout": "Tùy chỉnh Bảng điều khiển",
-        "justNow": "vừa xong"
+        "customizeLayout": "Tùy chỉnh Bảng điều khiển"
       },
       "dashboardTab": {
         "registerNewServer": "Đăng ký máy chủ mới",
@@ -7105,20 +7105,12 @@
         "manageUsersAndRoles": "Quản lý người dùng và vai trò",
         "manageYourAccount": "Quản lý tài khoản của bạn",
         "hostStatus": "Trạng thái Máy chủ",
-        "noHostsConfigured": "Chưa cấu hình máy chủ nào",
         "checking": "ĐANG KIỂM TRA",
         "commandPalette": "Bảng lệnh",
         "done": "Xong",
-        "clear": "Xóa",
         "hostsAvailable": "Máy chủ khả dụng",
         "addSection": "Thêm ô",
-        "fromPlugins": "Từ plugin",
-        "dropHere": "Chưa có ô nào. Thêm từ danh sách.",
-        "dragToReorder": "Kéo thả ô để di chuyển, kéo cạnh để thay đổi kích thước",
-        "clearActivityConfirm": "Xóa hoạt động gần đây của bạn?",
-        "resetConfirm": "Đặt lại bảng điều khiển về bố cục mặc định?",
-        "clearFailed": "Không thể xóa hoạt động gần đây",
-        "help": "Trợ giúp"
+        "dragToReorder": "Kéo thả ô để di chuyển, kéo cạnh để thay đổi kích thước"
       },
       "admin": {
         "sectionUsers": "Người dùng",
@@ -7689,7 +7681,6 @@
         "homepagePreview": "Xem trước trang chủ"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Liên kết dịch vụ",
         "serviceLinksEmpty": "Chưa có liên kết dịch vụ nào",
         "serviceLinksAdd": "Thêm",
         "serviceLinksLabelPlaceholder": "Dịch vụ của tôi",

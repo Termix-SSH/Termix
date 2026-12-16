@@ -1087,7 +1087,14 @@
     "updateAvailable": "Dostępna aktualizacja",
     "beta": "Beta",
     "noRecentActivity": "Brak ostatniej aktywności",
-    "reportBug": "Zgłoś błąd"
+    "reportBug": "Zgłoś błąd",
+    "title": "Panel główny",
+    "reset": "Resetuj",
+    "justNow": "właśnie teraz",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokumentacja",
+    "donate": "Wspomóż"
   },
   "dashboardTab": {
     "stable": "STABILNA",
@@ -1096,7 +1103,14 @@
     "hostCount_one": "{{count}} host",
     "hostCount_few": "{{count}} hosty",
     "hostCount_many": "{{count}} hostów",
-    "hostCount_other": "{{count}} hosta"
+    "hostCount_other": "{{count}} hosta",
+    "clearActivityConfirm": "Wyczyścić ostatnią aktywność?",
+    "clear": "Wyczyść",
+    "clearFailed": "Nie udało się wyczyścić ostatniej aktywności",
+    "fromPlugins": "Z wtyczek",
+    "resetConfirm": "Zresetować układ pulpitu do ustawień domyślnych?",
+    "help": "Pomoc",
+    "noHostsConfigured": "Brak skonfigurowanych hostów"
   },
   "admin": {
     "usersCount_one": "{{count}} użytkownik",
@@ -7465,12 +7479,7 @@
         "hostName": "np. Serwer WWW produkcyjny"
       },
       "dashboard": {
-        "title": "Panel główny",
-        "github": "GitHub",
         "reportBug": "Zgłoś błąd",
-        "discord": "Discord",
-        "docs": "Dokumentacja",
-        "donate": "Wspomóż",
         "serverOverview": "Przegląd serwera",
         "version": "Wersja",
         "uptime": "Czas działania",
@@ -7478,18 +7487,9 @@
         "healthy": "Zdrowy",
         "error": "Błąd",
         "totalHosts": "Łączna liczba hostów",
-        "totalCredentials": "Łączna liczba poświadczeń",
-        "recentActivity": "Ostatnia aktywność",
-        "reset": "Resetuj",
         "noRecentActivity": "Brak ostatniej aktywności",
-        "quickActions": "Szybkie akcje",
-        "addHost": "Dodaj hosta",
-        "addCredential": "Dodaj poświadczenie",
-        "adminSettings": "Ustawienia administratora",
-        "userProfile": "Profil użytkownika",
         "serverStats": "Statystyki serwera",
-        "customizeLayout": "Dostosuj panel główny",
-        "justNow": "właśnie teraz"
+        "customizeLayout": "Dostosuj panel główny"
       },
       "dashboardTab": {
         "registerNewServer": "Zarejestruj nowy serwer",
@@ -7497,20 +7497,12 @@
         "manageUsersAndRoles": "Zarządzaj użytkownikami i rolami",
         "manageYourAccount": "Zarządzaj swoim kontem",
         "hostStatus": "Status hosta",
-        "noHostsConfigured": "Brak skonfigurowanych hostów",
         "checking": "SPRAWDZANIE",
         "commandPalette": "Paleta poleceń",
         "done": "Gotowe",
-        "clear": "Wyczyść",
         "hostsAvailable": "Dostępne hosty",
         "addSection": "Dodaj kafelki",
-        "fromPlugins": "Z wtyczek",
-        "dropHere": "Brak kafelków. Dodaj kilka z listy.",
-        "dragToReorder": "Przeciągnij kafelki, aby je przesuwać, a ich krawędzie, aby zmieniać rozmiar",
-        "clearActivityConfirm": "Wyczyścić ostatnią aktywność?",
-        "resetConfirm": "Zresetować układ pulpitu do ustawień domyślnych?",
-        "clearFailed": "Nie udało się wyczyścić ostatniej aktywności",
-        "help": "Pomoc"
+        "dragToReorder": "Przeciągnij kafelki, aby je przesuwać, a ich krawędzie, aby zmieniać rozmiar"
       },
       "admin": {
         "sectionUsers": "Użytkownicy",
@@ -8105,7 +8097,6 @@
         "homepagePreview": "Podgląd strony głównej"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Linki do usług",
         "serviceLinksEmpty": "Brak linków do usług",
         "serviceLinksAdd": "Dodaj",
         "serviceLinksLabelPlaceholder": "Moja usługa",

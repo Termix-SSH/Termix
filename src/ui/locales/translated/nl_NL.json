@@ -1061,12 +1061,26 @@
     "updateAvailable": "Update beschikbaar",
     "beta": "Beta",
     "noRecentActivity": "Geen recente activiteit",
-    "reportBug": "Bug melden"
+    "reportBug": "Bug melden",
+    "title": "Dashboard",
+    "reset": "Resetten",
+    "justNow": "zojuist",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Documentatie",
+    "donate": "Doneren"
   },
   "dashboardTab": {
     "stable": "STABIEL",
     "hostCount_one": "{{count}} host",
-    "hostCount_other": "{{count}} hosts"
+    "hostCount_other": "{{count}} hosts",
+    "clearActivityConfirm": "Recente activiteit wissen?",
+    "clear": "Wissen",
+    "clearFailed": "Kon recente activiteit niet wissen",
+    "fromPlugins": "Van plugins",
+    "resetConfirm": "Dashboard terugzetten naar de standaardindeling?",
+    "help": "Help",
+    "noHostsConfigured": "Geen hosts geconfigureerd"
   },
   "admin": {
     "usersCount_one": "{{count}} gebruiker",
@@ -7203,12 +7217,7 @@
         "hostName": "bijv. Productiewebsite"
       },
       "dashboard": {
-        "title": "Dashboard",
-        "github": "GitHub",
         "reportBug": "Bug melden",
-        "discord": "Discord",
-        "docs": "Documentatie",
-        "donate": "Doneren",
         "serverOverview": "Serveroverzicht",
         "version": "Versie",
         "uptime": "Uptime",
@@ -7216,18 +7225,9 @@
         "healthy": "Gezond",
         "error": "Fout",
         "totalHosts": "Totaal aantal hosts",
-        "totalCredentials": "Totaal aantal referenties",
-        "recentActivity": "Recente activiteit",
-        "reset": "Resetten",
         "noRecentActivity": "Geen recente activiteit",
-        "quickActions": "Snelle acties",
-        "addHost": "Host toevoegen",
-        "addCredential": "Referentie toevoegen",
-        "adminSettings": "Beheerdersinstellingen",
-        "userProfile": "Gebruikersprofiel",
         "serverStats": "Serverstatistieken",
-        "customizeLayout": "Dashboard aanpassen",
-        "justNow": "zojuist"
+        "customizeLayout": "Dashboard aanpassen"
       },
       "dashboardTab": {
         "registerNewServer": "Een nieuwe server registreren",
@@ -7235,20 +7235,12 @@
         "manageUsersAndRoles": "Gebruikers en rollen beheren",
         "manageYourAccount": "Uw account beheren",
         "hostStatus": "Hoststatus",
-        "noHostsConfigured": "Geen hosts geconfigureerd",
         "checking": "CONTROLEREN",
         "commandPalette": "Commandopallet",
         "done": "Klaar",
-        "clear": "Wissen",
         "hostsAvailable": "Beschikbare hosts",
         "addSection": "Kaarten toevoegen",
-        "fromPlugins": "Van plugins",
-        "dropHere": "Nog geen kaarten. Voeg er een toe uit de lijst.",
-        "dragToReorder": "Sleep kaarten om ze te verplaatsen en de randen om de grootte aan te passen",
-        "clearActivityConfirm": "Recente activiteit wissen?",
-        "resetConfirm": "Dashboard terugzetten naar de standaardindeling?",
-        "clearFailed": "Kon recente activiteit niet wissen",
-        "help": "Help"
+        "dragToReorder": "Sleep kaarten om ze te verplaatsen en de randen om de grootte aan te passen"
       },
       "admin": {
         "sectionUsers": "Gebruikers",
@@ -7827,7 +7819,6 @@
         "homepagePreview": "Startpagina-voorbeeld"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Servicelinks",
         "serviceLinksEmpty": "Nog geen servicelinks",
         "serviceLinksAdd": "Toevoegen",
         "serviceLinksLabelPlaceholder": "Mijn service",

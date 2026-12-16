@@ -1074,14 +1074,28 @@
     "updateAvailable": "Mise à jour disponible",
     "beta": "Bêta",
     "noRecentActivity": "Aucune activité récente",
-    "reportBug": "Signaler un bug"
+    "reportBug": "Signaler un bug",
+    "title": "Tableau de bord",
+    "reset": "Réinitialiser",
+    "justNow": "à l'instant",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Documentation",
+    "donate": "Faire un don"
   },
   "dashboardTab": {
     "stable": "STABLE",
     "onlineCount_many": "{{count}} en ligne",
     "hostCount_one": "{{count}} hôte",
     "hostCount_many": "{{count}} hôtes",
-    "hostCount_other": "{{count}} hôtes"
+    "hostCount_other": "{{count}} hôtes",
+    "clearActivityConfirm": "Effacer votre activité récente ?",
+    "clear": "Effacer",
+    "clearFailed": "Impossible de vider l'historique récent",
+    "fromPlugins": "Depuis les plugins",
+    "resetConfirm": "Réinitialiser le tableau de bord à sa mise en page par défaut ?",
+    "help": "Aide",
+    "noHostsConfigured": "Aucun hôte configuré"
   },
   "admin": {
     "usersCount_one": "{{count}} utilisateur",
@@ -7334,12 +7348,7 @@
         "hostName": "ex. Serveur Web Production"
       },
       "dashboard": {
-        "title": "Tableau de bord",
-        "github": "GitHub",
         "reportBug": "Signaler un bug",
-        "discord": "Discord",
-        "docs": "Documentation",
-        "donate": "Faire un don",
         "serverOverview": "Aperçu du serveur",
         "version": "Version",
         "uptime": "Temps de fonctionnement",
@@ -7347,18 +7356,9 @@
         "healthy": "Sain",
         "error": "Erreur",
         "totalHosts": "Total des hôtes",
-        "totalCredentials": "Total des identifiants",
-        "recentActivity": "Activité récente",
-        "reset": "Réinitialiser",
         "noRecentActivity": "Aucune activité récente",
-        "quickActions": "Actions rapides",
-        "addHost": "Ajouter un hôte",
-        "addCredential": "Ajouter un identifiant",
-        "adminSettings": "Paramètres administrateur",
-        "userProfile": "Profil utilisateur",
         "serverStats": "Statistiques du serveur",
-        "customizeLayout": "Personnaliser le tableau de bord",
-        "justNow": "à l'instant"
+        "customizeLayout": "Personnaliser le tableau de bord"
       },
       "dashboardTab": {
         "registerNewServer": "Enregistrer un nouveau serveur",
@@ -7366,20 +7366,12 @@
         "manageUsersAndRoles": "Gérer les utilisateurs et les rôles",
         "manageYourAccount": "Gérer votre compte",
         "hostStatus": "État de l'hôte",
-        "noHostsConfigured": "Aucun hôte configuré",
         "checking": "VÉRIFICATION",
         "commandPalette": "Palette de commandes",
         "done": "Terminé",
-        "clear": "Effacer",
         "hostsAvailable": "Hôtes disponibles",
         "addSection": "Ajouter des tuiles",
-        "fromPlugins": "Depuis les plugins",
-        "dropHere": "Aucune tuile pour le moment. Ajoutez-en depuis la liste.",
-        "dragToReorder": "Faites glisser les tuiles pour les déplacer et leurs bords pour les redimensionner",
-        "clearActivityConfirm": "Effacer votre activité récente ?",
-        "resetConfirm": "Réinitialiser le tableau de bord à sa mise en page par défaut ?",
-        "clearFailed": "Impossible de vider l'historique récent",
-        "help": "Aide"
+        "dragToReorder": "Faites glisser les tuiles pour les déplacer et leurs bords pour les redimensionner"
       },
       "admin": {
         "sectionUsers": "Utilisateurs",
@@ -7966,7 +7958,6 @@
         "homepagePreview": "Aperçu de la page d'accueil"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Liens de services",
         "serviceLinksEmpty": "Aucun lien de service pour le moment",
         "serviceLinksAdd": "Ajouter",
         "serviceLinksLabelPlaceholder": "Mon service",

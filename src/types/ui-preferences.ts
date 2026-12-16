@@ -149,11 +149,10 @@ const SIMPLE_HIDDEN_RAIL_TABS = CORE_HIDEABLE_RAIL_VIEWS.filter(
 
 /** Dashboard card ids, mirroring DASHBOARD_CARDS in ui/lib/theme.ts. */
 const BALANCED_DASHBOARD_CARDS = [
-  "stats_bar",
-  "counters_bar",
-  "quick_actions",
-  "host_status",
+  "fleet",
+  "hosts",
   "recent_activity",
+  "quick_actions",
 ];
 // Only core's own cards: a plugin's cards are added from the Add card tray.
 const ADVANCED_DASHBOARD_CARDS = [...BALANCED_DASHBOARD_CARDS];
@@ -178,12 +177,7 @@ export const PRESETS: Record<Exclude<UiPreset, "custom">, UiAreaPreferences> = {
     credentialList: { density: "comfortable", showTags: false },
     rail: { hiddenTabs: SIMPLE_HIDDEN_RAIL_TABS, hidePluginItems: true },
     dashboard: {
-      enabledCards: [
-        "stats_bar",
-        "counters_bar",
-        "quick_actions",
-        "host_status",
-      ],
+      enabledCards: ["fleet", "hosts", "quick_actions"],
     },
     hostEditor: { mode: "simple" },
   },

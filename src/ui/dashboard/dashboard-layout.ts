@@ -1,3 +1,4 @@
+import { settleTiles } from "@/components/tile-grid/layout";
 /**
  * The dashboard layout as the user's saved UI preferences keep it, so it
  * follows them to every browser instead of living in one. Preferences hold
@@ -180,14 +181,10 @@ export function sameGrid(a: GridCard[], b: GridCard[]): boolean {
 }
 
 /**
- * The grid someone who never arranged their dashboard sees. Strips across
- * the top, then rows of a wide and a narrow card that end on the same line.
- * Plugin first cards (Needs attention) get a row of their own with Quick
- * actions beside them. `room` is the height of the view: the last row grows
- * to fill it, so the dashboard reaches the bottom of the screen.
+ * The grid the dashboard had before 27.1. Kept only to tell a layout that
+ * was never arranged from one somebody made.
  */
-export function defaultGrid(registered: string[], room = 0): GridCard[] {
-  // The stats bar already shows the counts, and quick actions are in the palette.
+export function legacyDefaultGrid(registered: string[]): GridCard[] {
   const first = AUTO_FIRST_CARDS.filter((id) => registered.includes(id));
   const cards: GridCard[] = [
     { key: "stats_bar_0", id: "stats_bar", x: 0, y: 0, w: 12, h: 76 },
@@ -197,7 +194,7 @@ export function defaultGrid(registered: string[], room = 0): GridCard[] {
     cards.push({ key: `${id}_auto`, id, x: 0, y, w: 8, h: 180 });
     y += 180;
   }
-  const h = Math.max(440, room - y);
+  const h = 440;
   cards.push(
     { key: "host_status_0", id: "host_status", x: 0, y, w: 8, h },
     {
@@ -210,4 +207,129 @@ export function defaultGrid(registered: string[], room = 0): GridCard[] {
     },
   );
   return cards;
+}
+
+/** Feature cards the default dashboard shows when their feature is on. */
+export const ALERTS_CARD = "alerts-inbox";
+export const LINKS_CARD = "service_links";
+
+export const FLEET_HEIGHT = 150;
+const ROW_HEIGHT = 360;
+const LINKS_HEIGHT = 152;
+
+/**
+ * The dashboard someone who never arranged theirs sees: fleet numbers
+ * across the top, then their hosts, alerts and recent activity side by
+ * side, then their links. `room` is the height of the view: the middle row
+ * grows to fill it, so the dashboard reaches the bottom of the screen.
+ */
+export function defaultGrid(registered: string[], room = 0): GridCard[] {
+  const has = (id: string) => registered.includes(id);
+  const cards: GridCard[] = [
+    { key: "fleet_0", id: "fleet", x: 0, y: 0, w: 12, h: FLEET_HEIGHT },
+  ];
+  let y = FLEET_HEIGHT;
+  for (const id of AUTO_FIRST_CARDS.filter(has)) {
+    cards.push({ key: `${id}_auto`, id, x: 0, y, w: 12, h: 180 });
+    y += 180;
+  }
+  const links = has(LINKS_CARD) ? LINKS_HEIGHT : 0;
+  const h = Math.max(ROW_HEIGHT, room - y - links);
+  const row = ["hosts", ...(has(ALERTS_CARD) ? [ALERTS_CARD] : [])];
+  row.push("recent_activity");
+  const w = 12 / row.length;
+  row.forEach((id, index) =>
+    cards.push({ key: `${id}_0`, id, x: index * w, y, w, h }),
+  );
+  if (links)
+    cards.push({
+      key: `${LINKS_CARD}_0`,
+      id: LINKS_CARD,
+      x: 0,
+      y: y + h,
+      w: 12,
+      h: links,
+    });
+  return cards;
+}
+
+/**
+ * Cards that showed nearly the same thing as another one and were merged
+ * into it in 27.1. A saved layout gets the new card at the same spot.
+ */
+export const MERGED_CARDS: Record<
+  string,
+  { into: string; config?: Record<string, unknown> }
+> = {
+  stats_bar: { into: "fleet" },
+  counters_bar: { into: "fleet" },
+  "busiest-hosts": { into: "fleet" },
+  host_status: { into: "hosts", config: { show: "all" } },
+};
+
+/**
+ * Swaps merged cards for the card they became, in reading order. When two
+ * old cards became one, the first keeps its spot and the rest go, so the
+ * cards under them move up. Returns the same array when nothing changes.
+ */
+export function mergeOldCards<T extends GridCard>(cards: T[]): T[] {
+  if (!cards.some((card) => MERGED_CARDS[card.id])) return cards;
+  const order = [...cards].sort((a, b) => a.y - b.y || a.x - b.x);
+  const taken = new Set(
+    cards.filter((card) => !MERGED_CARDS[card.id]).map((card) => card.id),
+  );
+  const swapped = new Map<string, T | null>();
+  for (const card of order) {
+    const merge = MERGED_CARDS[card.id];
+    if (!merge) continue;
+    // A merged card that keeps its own settings stays one per place.
+    const single = !merge.config;
+    if (single && taken.has(merge.into)) {
+      swapped.set(card.key, null);
+      continue;
+    }
+    taken.add(merge.into);
+    swapped.set(card.key, {
+      ...card,
+      id: merge.into,
+      ...(merge.config ? { config: { ...merge.config, ...card.config } } : {}),
+    });
+  }
+  let out = cards.flatMap((card) => {
+    if (!swapped.has(card.key)) return [card];
+    const next = swapped.get(card.key);
+    return next ? [next] : [];
+  });
+  // An old strip was shorter than the fleet card; move what was under it down.
+  for (const fleet of out.filter(
+    (card) => swapped.get(card.key) === card && card.id === "fleet",
+  )) {
+    const h = fleet.h ?? FLEET_HEIGHT;
+    if (h >= FLEET_HEIGHT) continue;
+    const bottom = fleet.y + h;
+    const grow = FLEET_HEIGHT - h;
+    out = out.map((card) =>
+      card.key === fleet.key
+        ? { ...card, h: FLEET_HEIGHT }
+        : card.y >= bottom
+          ? { ...card, y: card.y + grow }
+          : card,
+    );
+  }
+  // Cards under a dropped one move up into its place.
+  const settled = new Map(
+    settleTiles(
+      out.map((card) => ({
+        id: card.key,
+        x: card.x,
+        y: card.y,
+        w: card.w,
+        h: card.h ?? ROW_HEIGHT,
+      })),
+    ).map((box) => [box.id, box.y]),
+  );
+  return out.map((card) => {
+    const y = settled.get(card.key) ?? card.y;
+    return y === card.y ? card : { ...card, y };
+  });
 }

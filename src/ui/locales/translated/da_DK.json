@@ -1061,12 +1061,26 @@
     "updateAvailable": "Opdatering tilgængelig",
     "beta": "Beta",
     "noRecentActivity": "Ingen seneste aktivitet",
-    "reportBug": "Rapportér en fejl"
+    "reportBug": "Rapportér en fejl",
+    "title": "Dashboard",
+    "reset": "Nulstil",
+    "justNow": "lige nu",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokumentation",
+    "donate": "Donér"
   },
   "dashboardTab": {
     "stable": "STABIL",
     "hostCount_one": "{{count}} vært",
-    "hostCount_other": "{{count}} værter"
+    "hostCount_other": "{{count}} værter",
+    "clearActivityConfirm": "Ryd din seneste aktivitet?",
+    "clear": "Ryd",
+    "clearFailed": "Kunne ikke rydde seneste aktivitet",
+    "fromPlugins": "Fra plugins",
+    "resetConfirm": "Nulstil dashboardet til standardlayoutet?",
+    "help": "Hjælp",
+    "noHostsConfigured": "Ingen værter konfigureret"
   },
   "admin": {
     "usersCount_one": "{{count}} bruger",
@@ -7203,12 +7217,7 @@
         "hostName": "f.eks. Web Server Production"
       },
       "dashboard": {
-        "title": "Dashboard",
-        "github": "GitHub",
         "reportBug": "Rapportér en fejl",
-        "discord": "Discord",
-        "docs": "Dokumentation",
-        "donate": "Donér",
         "serverOverview": "Serveroversigt",
         "version": "Version",
         "uptime": "Oppetid",
@@ -7216,18 +7225,9 @@
         "healthy": "Sund",
         "error": "Fejl",
         "totalHosts": "Samlet antal værter",
-        "totalCredentials": "Samlet antal legitimationsoplysninger",
-        "recentActivity": "Seneste aktivitet",
-        "reset": "Nulstil",
         "noRecentActivity": "Ingen seneste aktivitet",
-        "quickActions": "Hurtige handlinger",
-        "addHost": "Tilføj vært",
-        "addCredential": "Tilføj legitimationsoplysning",
-        "adminSettings": "Admin-indstillinger",
-        "userProfile": "Brugerprofil",
         "serverStats": "Serverstatistik",
-        "customizeLayout": "Tilpas dashboard",
-        "justNow": "lige nu"
+        "customizeLayout": "Tilpas dashboard"
       },
       "dashboardTab": {
         "registerNewServer": "Registrer en ny server",
@@ -7235,20 +7235,12 @@
         "manageUsersAndRoles": "Administrer brugere og roller",
         "manageYourAccount": "Administrer din konto",
         "hostStatus": "Værtstatus",
-        "noHostsConfigured": "Ingen værter konfigureret",
         "checking": "TJENER",
         "commandPalette": "Kommandopalette",
         "done": "Færdig",
-        "clear": "Ryd",
         "hostsAvailable": "Tilgængelige værter",
         "addSection": "Tilføj fliser",
-        "fromPlugins": "Fra plugins",
-        "dropHere": "Ingen fliser endnu. Tilføj nogle fra listen.",
-        "dragToReorder": "Træk i fliserne for at flytte dem, og træk i kanterne for at ændre størrelse",
-        "clearActivityConfirm": "Ryd din seneste aktivitet?",
-        "resetConfirm": "Nulstil dashboardet til standardlayoutet?",
-        "clearFailed": "Kunne ikke rydde seneste aktivitet",
-        "help": "Hjælp"
+        "dragToReorder": "Træk i fliserne for at flytte dem, og træk i kanterne for at ændre størrelse"
       },
       "admin": {
         "sectionUsers": "Brugere",
@@ -7827,7 +7819,6 @@
         "homepagePreview": "Forhåndsvisning af hjemmeside"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Tjenestelinks",
         "serviceLinksEmpty": "Ingen tjenestelinks endnu",
         "serviceLinksAdd": "Tilføj",
         "serviceLinksLabelPlaceholder": "Min tjeneste",

@@ -1048,11 +1048,25 @@
     "updateAvailable": "มีอัปเดตใหม่",
     "beta": "เบต้า",
     "noRecentActivity": "ไม่มีกิจกรรมล่าสุด",
-    "reportBug": "รายงานข้อบกพร่อง"
+    "reportBug": "รายงานข้อบกพร่อง",
+    "title": "แดชบอร์ด",
+    "reset": "รีเซ็ต",
+    "justNow": "เมื่อสักครู่",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "เอกสาร",
+    "donate": "บริจาค"
   },
   "dashboardTab": {
     "stable": "เสถียร",
-    "hostCount_other": "{{count}} โฮสต์"
+    "hostCount_other": "{{count}} โฮสต์",
+    "clearActivityConfirm": "ล้างกิจกรรมล่าสุดของคุณหรือไม่?",
+    "clear": "ล้าง",
+    "clearFailed": "ไม่สามารถล้างกิจกรรมล่าสุดได้",
+    "fromPlugins": "จากปลั๊กอิน",
+    "resetConfirm": "รีเซ็ตแดชบอร์ดเป็นเลย์เอาต์เริ่มต้นหรือไม่?",
+    "help": "ช่วยเหลือ",
+    "noHostsConfigured": "ไม่ได้กำหนดค่าโฮสต์"
   },
   "admin": {
     "usersCount_one": "ผู้ใช้ {{count}} คน",
@@ -7074,12 +7088,7 @@
         "hostName": "เช่น Web Server Production"
       },
       "dashboard": {
-        "title": "แดชบอร์ด",
-        "github": "GitHub",
         "reportBug": "รายงานข้อบกพร่อง",
-        "discord": "Discord",
-        "docs": "เอกสาร",
-        "donate": "บริจาค",
         "serverOverview": "ภาพรวมของเซิร์ฟเวอร์",
         "version": "เวอร์ชัน",
         "uptime": "เวลาทำงานต่อเนื่อง",
@@ -7087,18 +7096,9 @@
         "healthy": "ปกติ",
         "error": "ข้อผิดพลาด",
         "totalHosts": "จำนวนโฮสต์ทั้งหมด",
-        "totalCredentials": "จำนวนข้อมูลเข้าสู่ระบบทั้งหมด",
-        "recentActivity": "กิจกรรมล่าสุด",
-        "reset": "รีเซ็ต",
         "noRecentActivity": "ไม่มีกิจกรรมล่าสุด",
-        "quickActions": "การดำเนินการด่วน",
-        "addHost": "เพิ่มโฮสต์",
-        "addCredential": "เพิ่มข้อมูลเข้าสู่ระบบ",
-        "adminSettings": "การตั้งค่าผู้ดูแลระบบ",
-        "userProfile": "โปรไฟล์ผู้ใช้",
         "serverStats": "สถิติเซิร์ฟเวอร์",
-        "customizeLayout": "ปรับแต่งแดชบอร์ด",
-        "justNow": "เมื่อสักครู่"
+        "customizeLayout": "ปรับแต่งแดชบอร์ด"
       },
       "dashboardTab": {
         "registerNewServer": "ลงทะเบียนเซิร์ฟเวอร์ใหม่",
@@ -7106,20 +7106,12 @@
         "manageUsersAndRoles": "จัดการผู้ใช้และบทบาท",
         "manageYourAccount": "จัดการบัญชีของคุณ",
         "hostStatus": "สถานะโฮสต์",
-        "noHostsConfigured": "ไม่ได้กำหนดค่าโฮสต์",
         "checking": "กำลังตรวจสอบ",
         "commandPalette": "พาเลตคำสั่ง",
         "done": "เสร็จสิ้น",
-        "clear": "ล้าง",
         "hostsAvailable": "โฮสต์ที่พร้อมใช้งาน",
         "addSection": "เพิ่มไทล์",
-        "fromPlugins": "จากปลั๊กอิน",
-        "dropHere": "ยังไม่มีไทล์ เพิ่มจากรายการได้",
-        "dragToReorder": "ลากไทล์เพื่อเปลี่ยนตำแหน่ง และลากขอบเพื่อปรับขนาด",
-        "clearActivityConfirm": "ล้างกิจกรรมล่าสุดของคุณหรือไม่?",
-        "resetConfirm": "รีเซ็ตแดชบอร์ดเป็นเลย์เอาต์เริ่มต้นหรือไม่?",
-        "clearFailed": "ไม่สามารถล้างกิจกรรมล่าสุดได้",
-        "help": "ช่วยเหลือ"
+        "dragToReorder": "ลากไทล์เพื่อเปลี่ยนตำแหน่ง และลากขอบเพื่อปรับขนาด"
       },
       "admin": {
         "sectionUsers": "ผู้ใช้",
@@ -7690,7 +7682,6 @@
         "homepagePreview": "ตัวอย่างหน้าแรก"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "ลิงก์บริการ",
         "serviceLinksEmpty": "ยังไม่มีลิงก์บริการ",
         "serviceLinksAdd": "เพิ่ม",
         "serviceLinksLabelPlaceholder": "บริการของฉัน",

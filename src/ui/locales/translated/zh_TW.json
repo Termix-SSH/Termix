@@ -1048,11 +1048,25 @@
     "updateAvailable": "有可用更新",
     "beta": "Beta",
     "noRecentActivity": "無近期活動",
-    "reportBug": "回報錯誤"
+    "reportBug": "回報錯誤",
+    "title": "儀表板",
+    "reset": "重設",
+    "justNow": "剛剛",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "文件",
+    "donate": "贊助"
   },
   "dashboardTab": {
     "stable": "穩定版",
-    "hostCount_other": "{{count}} 個主機"
+    "hostCount_other": "{{count}} 個主機",
+    "clearActivityConfirm": "清除您的近期活動？",
+    "clear": "清除",
+    "clearFailed": "無法清除近期活動",
+    "fromPlugins": "來自外掛",
+    "resetConfirm": "將儀表板重設為預設版面配置？",
+    "help": "說明",
+    "noHostsConfigured": "未設定任何主機"
   },
   "admin": {
     "usersCount_one": "其他：{{count}} 位使用者",
@@ -7074,12 +7088,7 @@
         "hostName": "例如：Web Server Production"
       },
       "dashboard": {
-        "title": "儀表板",
-        "github": "GitHub",
         "reportBug": "回報錯誤",
-        "discord": "Discord",
-        "docs": "文件",
-        "donate": "贊助",
         "serverOverview": "伺服器概覽",
         "version": "版本",
         "uptime": "正常運作時間",
@@ -7087,18 +7096,9 @@
         "healthy": "正常",
         "error": "錯誤",
         "totalHosts": "主機總數",
-        "totalCredentials": "憑證總數",
-        "recentActivity": "近期活動",
-        "reset": "重設",
         "noRecentActivity": "無近期活動",
-        "quickActions": "快速操作",
-        "addHost": "新增主機",
-        "addCredential": "新增憑證",
-        "adminSettings": "管理員設定",
-        "userProfile": "使用者個人資料",
         "serverStats": "伺服器統計",
-        "customizeLayout": "自訂儀表板",
-        "justNow": "剛剛"
+        "customizeLayout": "自訂儀表板"
       },
       "dashboardTab": {
         "registerNewServer": "註冊新伺服器",
@@ -7106,20 +7106,12 @@
         "manageUsersAndRoles": "管理使用者與角色",
         "manageYourAccount": "管理您的帳號",
         "hostStatus": "主機狀態",
-        "noHostsConfigured": "未設定任何主機",
         "checking": "檢查中",
         "commandPalette": "命令面板",
         "done": "完成",
-        "clear": "清除",
         "hostsAvailable": "可用主機",
         "addSection": "新增小工具",
-        "fromPlugins": "來自外掛",
-        "dropHere": "尚無小工具。請從清單中新增一些。",
-        "dragToReorder": "拖曳小工具以移動，拖曳邊緣以調整大小",
-        "clearActivityConfirm": "清除您的近期活動？",
-        "resetConfirm": "將儀表板重設為預設版面配置？",
-        "clearFailed": "無法清除近期活動",
-        "help": "說明"
+        "dragToReorder": "拖曳小工具以移動，拖曳邊緣以調整大小"
       },
       "admin": {
         "sectionUsers": "使用者",
@@ -7690,7 +7682,6 @@
         "homepagePreview": "首頁預覽"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "服務連結",
         "serviceLinksEmpty": "尚無服務連結",
         "serviceLinksAdd": "新增",
         "serviceLinksLabelPlaceholder": "我的服務",

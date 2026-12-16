@@ -1087,7 +1087,14 @@
     "updateAvailable": "Yra naujinimas",
     "beta": "Beta",
     "noRecentActivity": "Neseniai veiklos nebuvo",
-    "reportBug": "Pranešti apie klaidą"
+    "reportBug": "Pranešti apie klaidą",
+    "title": "Valdymo skydelis",
+    "reset": "Atstatyti",
+    "justNow": "bent jau dabar",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokumentacija",
+    "donate": "Paaukoti"
   },
   "dashboardTab": {
     "stable": "STABILUS",
@@ -1096,7 +1103,14 @@
     "hostCount_one": "{{count}} serveris",
     "hostCount_few": "{{count}} serveriai",
     "hostCount_many": "{{count}} serverių",
-    "hostCount_other": "{{count}} serveriai"
+    "hostCount_other": "{{count}} serveriai",
+    "clearActivityConfirm": "Išvalyti neseniai atliktus veiksmus?",
+    "clear": "Išvalyti",
+    "clearFailed": "Nepavyko išvalyti neseniai vykdytų veiksmų",
+    "fromPlugins": "Iš įskiepių",
+    "resetConfirm": "Atstatyti skydelį į numatytąjį išdėstymą?",
+    "help": "Pagalba",
+    "noHostsConfigured": "Serverių nesukonfigūruota"
   },
   "admin": {
     "usersCount_one": "{{count}} vartotojas",
@@ -7465,12 +7479,7 @@
         "hostName": "pvz., Web Server Production"
       },
       "dashboard": {
-        "title": "Valdymo skydelis",
-        "github": "GitHub",
         "reportBug": "Pranešti apie klaidą",
-        "discord": "Discord",
-        "docs": "Dokumentacija",
-        "donate": "Paaukoti",
         "serverOverview": "Serverio apžvalga",
         "version": "Versija",
         "uptime": "Veikimo laikas",
@@ -7478,18 +7487,9 @@
         "healthy": "Veikia",
         "error": "Klaida",
         "totalHosts": "Iš viso serverių",
-        "totalCredentials": "Iš viso prisijungimo duomenų",
-        "recentActivity": "Neseniai veikla",
-        "reset": "Atstatyti",
         "noRecentActivity": "Neseniai veiklos nebuvo",
-        "quickActions": "Greitosios veiksmai",
-        "addHost": "Pridėti serverį",
-        "addCredential": "Pridėti prisijungimo duomenis",
-        "adminSettings": "Administratoriaus nustatymai",
-        "userProfile": "Vartotojo profilis",
         "serverStats": "Serverio statistika",
-        "customizeLayout": "Derinti valdymo skydelį",
-        "justNow": "bent jau dabar"
+        "customizeLayout": "Derinti valdymo skydelį"
       },
       "dashboardTab": {
         "registerNewServer": "Registruoti naują serverį",
@@ -7497,20 +7497,12 @@
         "manageUsersAndRoles": "Tvarkyti vartotojus ir vaidmenis",
         "manageYourAccount": "Tvarkyti savo paskyrą",
         "hostStatus": "Serverio būsena",
-        "noHostsConfigured": "Serverių nesukonfigūruota",
         "checking": "TIKRINAMA",
         "commandPalette": "Komandų paletė",
         "done": "Atlikta",
-        "clear": "Išvalyti",
         "hostsAvailable": "Prieinami serveriai",
         "addSection": "Pridėti plyteles",
-        "fromPlugins": "Iš įskiepių",
-        "dropHere": "Dar nėra plytelių. Pridėkite kelių iš sąrašo.",
-        "dragToReorder": "Vilkite plyteles, kad jas perkeltumėte, o kraštus – kad pakeistumėte dydį",
-        "clearActivityConfirm": "Išvalyti neseniai atliktus veiksmus?",
-        "resetConfirm": "Atstatyti skydelį į numatytąjį išdėstymą?",
-        "clearFailed": "Nepavyko išvalyti neseniai vykdytų veiksmų",
-        "help": "Pagalba"
+        "dragToReorder": "Vilkite plyteles, kad jas perkeltumėte, o kraštus – kad pakeistumėte dydį"
       },
       "admin": {
         "sectionUsers": "Naudotojai",
@@ -8105,7 +8097,6 @@
         "homepagePreview": "Pagrindinio puslapio peržiūra"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Paslaugų nuorodos",
         "serviceLinksEmpty": "Dar nėra paslaugų nuorodų",
         "serviceLinksAdd": "Pridėti",
         "serviceLinksLabelPlaceholder": "Mano paslauga",

@@ -1087,7 +1087,14 @@
     "updateAvailable": "Dostupná aktualizace",
     "beta": "Beta",
     "noRecentActivity": "Žádná nedávná aktivita",
-    "reportBug": "Nahlásit chybu"
+    "reportBug": "Nahlásit chybu",
+    "title": "Přehled",
+    "reset": "Resetovat",
+    "justNow": "právě teď",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokumentace",
+    "donate": "Přispět"
   },
   "dashboardTab": {
     "stable": "STABILNÍ",
@@ -1096,7 +1103,14 @@
     "hostCount_one": "{{count}} host",
     "hostCount_few": "{{count}} hosty",
     "hostCount_many": "{{count}} hostů",
-    "hostCount_other": "{{count}} hostů"
+    "hostCount_other": "{{count}} hostů",
+    "clearActivityConfirm": "Vymazat vaši nedávnou aktivitu?",
+    "clear": "Vymazat",
+    "clearFailed": "Nepodařilo se vymazat nedávnou aktivitu",
+    "fromPlugins": "Z pluginů",
+    "resetConfirm": "Obnovit ovládací panel na výchozí rozložení?",
+    "help": "Nápověda",
+    "noHostsConfigured": "Nejsou nakonfigurováni žádní hostitelé"
   },
   "admin": {
     "usersCount_one": "{{count}} uživatel",
@@ -7465,12 +7479,7 @@
         "hostName": "např. Produkční webový server"
       },
       "dashboard": {
-        "title": "Přehled",
-        "github": "GitHub",
         "reportBug": "Nahlásit chybu",
-        "discord": "Discord",
-        "docs": "Dokumentace",
-        "donate": "Přispět",
         "serverOverview": "Přehled serveru",
         "version": "Verze",
         "uptime": "Doba běhu",
@@ -7478,18 +7487,9 @@
         "healthy": "V pořádku",
         "error": "Chyba",
         "totalHosts": "Celkový počet hostitelů",
-        "totalCredentials": "Celkový počet přihlašovacích údajů",
-        "recentActivity": "Nedávná aktivita",
-        "reset": "Resetovat",
         "noRecentActivity": "Žádná nedávná aktivita",
-        "quickActions": "Rychlé akce",
-        "addHost": "Přidat hostitele",
-        "addCredential": "Přidat přihlašovací údaje",
-        "adminSettings": "Nastavení administrátora",
-        "userProfile": "Profil uživatele",
         "serverStats": "Statistiky serveru",
-        "customizeLayout": "Přizpůsobit přehled",
-        "justNow": "právě teď"
+        "customizeLayout": "Přizpůsobit přehled"
       },
       "dashboardTab": {
         "registerNewServer": "Registrovat nový server",
@@ -7497,20 +7497,12 @@
         "manageUsersAndRoles": "Spravovat uživatele a role",
         "manageYourAccount": "Spravovat svůj účet",
         "hostStatus": "Stav hostitele",
-        "noHostsConfigured": "Nejsou nakonfigurováni žádní hostitelé",
         "checking": "KONTROLUJE SE",
         "commandPalette": "Paleta příkazů",
         "done": "Hotovo",
-        "clear": "Vymazat",
         "hostsAvailable": "Dostupné hosty",
         "addSection": "Přidat dlaždice",
-        "fromPlugins": "Z pluginů",
-        "dropHere": "Zatím žádné dlaždice. Přidejte některé ze seznamu.",
-        "dragToReorder": "Přetáhněte dlaždice pro přesun a jejich okraje pro změnu velikosti",
-        "clearActivityConfirm": "Vymazat vaši nedávnou aktivitu?",
-        "resetConfirm": "Obnovit ovládací panel na výchozí rozložení?",
-        "clearFailed": "Nepodařilo se vymazat nedávnou aktivitu",
-        "help": "Nápověda"
+        "dragToReorder": "Přetáhněte dlaždice pro přesun a jejich okraje pro změnu velikosti"
       },
       "admin": {
         "sectionUsers": "Uživatelé",
@@ -8105,7 +8097,6 @@
         "homepagePreview": "Náhled domovské stránky"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Odkazy na služby",
         "serviceLinksEmpty": "Zatím žádné odkazy na služby",
         "serviceLinksAdd": "Přidat",
         "serviceLinksLabelPlaceholder": "Moje služba",

@@ -6,34 +6,28 @@ import type {
 
 export const DASHBOARD_CARDS: DashboardCardConfig[] = [
   {
-    id: "stats_bar",
-    label: "Status Bar",
-    description: "Version, uptime, database health, hosts online",
+    id: "fleet",
+    label: "Fleet",
+    description: "Hosts on and off, CPU and memory hot spots, server facts",
     defaultEnabled: true,
   },
   {
-    id: "counters_bar",
-    label: "Counters Bar",
-    description: "Host and credential totals, plus any counters plugins add",
-    defaultEnabled: true,
-  },
-  {
-    id: "quick_actions",
-    label: "Quick Actions",
-    description: "Shortcuts to add hosts, credentials, settings",
-    defaultEnabled: true,
-  },
-  {
-    id: "host_status",
-    label: "Host Status",
-    description: "Live status list with CPU/RAM per host",
+    id: "hosts",
+    label: "Pinned and recent hosts",
+    description: "Pinned hosts and the ones used last, or every host",
     defaultEnabled: true,
   },
   {
     id: "recent_activity",
-    label: "Recent Activity",
+    label: "Recent activity",
     description: "Feed of recent connection events",
     defaultEnabled: true,
+  },
+  {
+    id: "quick_actions",
+    label: "Quick actions",
+    description: "Shortcuts to add hosts, credentials, settings",
+    defaultEnabled: false,
   },
 ];
 

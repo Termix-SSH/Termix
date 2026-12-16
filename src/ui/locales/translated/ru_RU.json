@@ -1087,7 +1087,14 @@
     "updateAvailable": "Доступно обновление",
     "beta": "Бета",
     "noRecentActivity": "Нет недавней активности",
-    "reportBug": "Сообщить об ошибке"
+    "reportBug": "Сообщить об ошибке",
+    "title": "Панель управления",
+    "reset": "Сбросить",
+    "justNow": "только что",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Документация",
+    "donate": "Пожертвовать"
   },
   "dashboardTab": {
     "stable": "СТАБИЛЬНАЯ",
@@ -1096,7 +1103,14 @@
     "hostCount_one": "{{count}} хост",
     "hostCount_few": "{{count}} хоста",
     "hostCount_many": "{{count}} хостов",
-    "hostCount_other": "{{count}} хостов"
+    "hostCount_other": "{{count}} хостов",
+    "clearActivityConfirm": "Очистить недавнюю активность?",
+    "clear": "Очистить",
+    "clearFailed": "Не удалось очистить недавнюю активность",
+    "fromPlugins": "Из плагинов",
+    "resetConfirm": "Сбросить панель к стандартному виду?",
+    "help": "Справка",
+    "noHostsConfigured": "Хосты не настроены"
   },
   "admin": {
     "usersCount_one": "{{count}} пользователь",
@@ -7465,12 +7479,7 @@
         "hostName": "например, Web Server Production"
       },
       "dashboard": {
-        "title": "Панель управления",
-        "github": "GitHub",
         "reportBug": "Сообщить об ошибке",
-        "discord": "Discord",
-        "docs": "Документация",
-        "donate": "Пожертвовать",
         "serverOverview": "Обзор сервера",
         "version": "Версия",
         "uptime": "Время работы",
@@ -7478,18 +7487,9 @@
         "healthy": "Работает",
         "error": "Ошибка",
         "totalHosts": "Всего хостов",
-        "totalCredentials": "Всего учетных данных",
-        "recentActivity": "Последняя активность",
-        "reset": "Сбросить",
         "noRecentActivity": "Нет недавней активности",
-        "quickActions": "Быстрые действия",
-        "addHost": "Добавить хост",
-        "addCredential": "Добавить учетные данные",
-        "adminSettings": "Настройки администратора",
-        "userProfile": "Профиль пользователя",
         "serverStats": "Статистика сервера",
-        "customizeLayout": "Настроить панель управления",
-        "justNow": "только что"
+        "customizeLayout": "Настроить панель управления"
       },
       "dashboardTab": {
         "registerNewServer": "Зарегистрировать новый сервер",
@@ -7497,20 +7497,12 @@
         "manageUsersAndRoles": "Управлять пользователями и ролями",
         "manageYourAccount": "Управлять своей учетной записью",
         "hostStatus": "Статус хоста",
-        "noHostsConfigured": "Хосты не настроены",
         "checking": "ПРОВЕРКА",
         "commandPalette": "Палитра команд",
         "done": "Готово",
-        "clear": "Очистить",
         "hostsAvailable": "Доступные хосты",
         "addSection": "Добавить плитки",
-        "fromPlugins": "Из плагинов",
-        "dropHere": "Плиток пока нет. Добавьте их из списка.",
-        "dragToReorder": "Перетаскивайте плитки для перемещения, а их края — для изменения размера",
-        "clearActivityConfirm": "Очистить недавнюю активность?",
-        "resetConfirm": "Сбросить панель к стандартному виду?",
-        "clearFailed": "Не удалось очистить недавнюю активность",
-        "help": "Справка"
+        "dragToReorder": "Перетаскивайте плитки для перемещения, а их края — для изменения размера"
       },
       "admin": {
         "sectionUsers": "Пользователи",
@@ -8105,7 +8097,6 @@
         "homepagePreview": "Предпросмотр главной"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Ссылки на сервисы",
         "serviceLinksEmpty": "Ссылок на сервисы пока нет",
         "serviceLinksAdd": "Добавить",
         "serviceLinksLabelPlaceholder": "Мой сервис",

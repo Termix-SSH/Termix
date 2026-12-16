@@ -12,7 +12,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
   useTranslation: () => ({ t: (key: string) => key, language: "en" }),
 }));
 
-import { PluginCardSlot } from "@/features/classic-layout/dashboard/DashboardTab";
+import { PluginCardSlot } from "@/dashboard/PluginCardSlot";
 
 afterEach(() => {
   cleanup();

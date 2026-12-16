@@ -1074,14 +1074,28 @@
     "updateAvailable": "Actualización disponible",
     "beta": "Beta",
     "noRecentActivity": "No hay actividad reciente",
-    "reportBug": "Informar de un error"
+    "reportBug": "Informar de un error",
+    "title": "Panel de control",
+    "reset": "Restablecer",
+    "justNow": "ahora mismo",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Documentación",
+    "donate": "Donar"
   },
   "dashboardTab": {
     "stable": "ESTABLE",
     "onlineCount_many": "{{count}} en línea",
     "hostCount_one": "{{count}} host",
     "hostCount_many": "{{count}} hosts",
-    "hostCount_other": "{{count}} hosts"
+    "hostCount_other": "{{count}} hosts",
+    "clearActivityConfirm": "¿Quieres borrar tu actividad reciente?",
+    "clear": "Limpiar",
+    "clearFailed": "No se ha podido borrar la actividad reciente",
+    "fromPlugins": "De complementos",
+    "resetConfirm": "¿Quieres restablecer el panel de control a su diseño predeterminado?",
+    "help": "Ayuda",
+    "noHostsConfigured": "No hay hosts configurados"
   },
   "admin": {
     "usersCount_one": "{{count}} usuario",
@@ -7334,12 +7348,7 @@
         "hostName": "p. ej., Servidor web de producción"
       },
       "dashboard": {
-        "title": "Panel de control",
-        "github": "GitHub",
         "reportBug": "Informar de un error",
-        "discord": "Discord",
-        "docs": "Documentación",
-        "donate": "Donar",
         "serverOverview": "Resumen del servidor",
         "version": "Versión",
         "uptime": "Tiempo de actividad",
@@ -7347,18 +7356,9 @@
         "healthy": "Correcto",
         "error": "Error",
         "totalHosts": "Total de hosts",
-        "totalCredentials": "Total de credenciales",
-        "recentActivity": "Actividad reciente",
-        "reset": "Restablecer",
         "noRecentActivity": "No hay actividad reciente",
-        "quickActions": "Acciones rápidas",
-        "addHost": "Añadir host",
-        "addCredential": "Añadir credencial",
-        "adminSettings": "Configuración de administrador",
-        "userProfile": "Perfil de usuario",
         "serverStats": "Estadísticas del servidor",
-        "customizeLayout": "Personalizar panel de control",
-        "justNow": "ahora mismo"
+        "customizeLayout": "Personalizar panel de control"
       },
       "dashboardTab": {
         "registerNewServer": "Registrar un nuevo servidor",
@@ -7366,20 +7366,12 @@
         "manageUsersAndRoles": "Gestionar usuarios y roles",
         "manageYourAccount": "Gestionar tu cuenta",
         "hostStatus": "Estado del host",
-        "noHostsConfigured": "No hay hosts configurados",
         "checking": "VERIFICANDO",
         "commandPalette": "Paleta de comandos",
         "done": "Hecho",
-        "clear": "Limpiar",
         "hostsAvailable": "Hosts disponibles",
         "addSection": "Añadir widgets",
-        "fromPlugins": "De complementos",
-        "dropHere": "Aún no hay widgets. Añade algunos desde la lista.",
-        "dragToReorder": "Arrastra los widgets para moverlos y sus bordes para cambiar su tamaño",
-        "clearActivityConfirm": "¿Quieres borrar tu actividad reciente?",
-        "resetConfirm": "¿Quieres restablecer el panel de control a su diseño predeterminado?",
-        "clearFailed": "No se ha podido borrar la actividad reciente",
-        "help": "Ayuda"
+        "dragToReorder": "Arrastra los widgets para moverlos y sus bordes para cambiar su tamaño"
       },
       "admin": {
         "sectionUsers": "Usuarios",
@@ -7966,7 +7958,6 @@
         "homepagePreview": "Vista previa de la página de inicio"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Enlaces de servicios",
         "serviceLinksEmpty": "Aún no hay enlaces de servicios",
         "serviceLinksAdd": "Añadir",
         "serviceLinksLabelPlaceholder": "Mi servicio",

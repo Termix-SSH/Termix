@@ -1061,12 +1061,26 @@
     "updateAvailable": "Update verfügbar",
     "beta": "Beta",
     "noRecentActivity": "Keine aktuellen Aktivitäten",
-    "reportBug": "Fehler melden"
+    "reportBug": "Fehler melden",
+    "title": "Dashboard",
+    "reset": "Zurücksetzen",
+    "justNow": "gerade eben",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokumentation",
+    "donate": "Spenden"
   },
   "dashboardTab": {
     "stable": "STABIL",
     "hostCount_one": "{{count}} Host",
-    "hostCount_other": "{{count}} Hosts"
+    "hostCount_other": "{{count}} Hosts",
+    "clearActivityConfirm": "Letzte Aktivitäten löschen?",
+    "clear": "Leeren",
+    "clearFailed": "Aktivitätsverlauf konnte nicht gelöscht werden",
+    "fromPlugins": "Aus Plugins",
+    "resetConfirm": "Dashboard auf das Standard-Layout zurücksetzen?",
+    "help": "Hilfe",
+    "noHostsConfigured": "Keine Hosts konfiguriert"
   },
   "admin": {
     "usersCount_one": "{{count}} Benutzer",
@@ -7203,12 +7217,7 @@
         "hostName": "z. B. Webserver Produktion"
       },
       "dashboard": {
-        "title": "Dashboard",
-        "github": "GitHub",
         "reportBug": "Fehler melden",
-        "discord": "Discord",
-        "docs": "Dokumentation",
-        "donate": "Spenden",
         "serverOverview": "Serverübersicht",
         "version": "Version",
         "uptime": "Betriebszeit",
@@ -7216,18 +7225,9 @@
         "healthy": "Funktionsfähig",
         "error": "Fehler",
         "totalHosts": "Gesamtzahl der Hosts",
-        "totalCredentials": "Gesamtzahl der Anmeldeinformationen",
-        "recentActivity": "Letzte Aktivitäten",
-        "reset": "Zurücksetzen",
         "noRecentActivity": "Keine aktuellen Aktivitäten",
-        "quickActions": "Schnellaktionen",
-        "addHost": "Host hinzufügen",
-        "addCredential": "Anmeldeinformation hinzufügen",
-        "adminSettings": "Admin-Einstellungen",
-        "userProfile": "Benutzerprofil",
         "serverStats": "Serverstatistiken",
-        "customizeLayout": "Dashboard anpassen",
-        "justNow": "gerade eben"
+        "customizeLayout": "Dashboard anpassen"
       },
       "dashboardTab": {
         "registerNewServer": "Neuen Server registrieren",
@@ -7235,20 +7235,12 @@
         "manageUsersAndRoles": "Benutzer und Rollen verwalten",
         "manageYourAccount": "Ihr Konto verwalten",
         "hostStatus": "Host-Status",
-        "noHostsConfigured": "Keine Hosts konfiguriert",
         "checking": "PRÜFUNG",
         "commandPalette": "Befehlspalette",
         "done": "Fertig",
-        "clear": "Leeren",
         "hostsAvailable": "Verfügbare Hosts",
         "addSection": "Kacheln hinzufügen",
-        "fromPlugins": "Aus Plugins",
-        "dropHere": "Noch keine Kacheln. Fügen Sie einige aus der Liste hinzu.",
-        "dragToReorder": "Ziehen Sie Kacheln, um sie zu verschieben, und ziehen Sie die Ränder, um die Größe zu ändern",
-        "clearActivityConfirm": "Letzte Aktivitäten löschen?",
-        "resetConfirm": "Dashboard auf das Standard-Layout zurücksetzen?",
-        "clearFailed": "Aktivitätsverlauf konnte nicht gelöscht werden",
-        "help": "Hilfe"
+        "dragToReorder": "Ziehen Sie Kacheln, um sie zu verschieben, und ziehen Sie die Ränder, um die Größe zu ändern"
       },
       "admin": {
         "sectionUsers": "Benutzer",
@@ -7827,7 +7819,6 @@
         "homepagePreview": "Vorschau der Startseite"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Service-Links",
         "serviceLinksEmpty": "Noch keine Service-Links",
         "serviceLinksAdd": "Hinzufügen",
         "serviceLinksLabelPlaceholder": "Mein Service",

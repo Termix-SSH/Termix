@@ -1048,11 +1048,25 @@
     "updateAvailable": "アップデート利用可能",
     "beta": "ベータ",
     "noRecentActivity": "最近のアクティビティはありません",
-    "reportBug": "バグを報告"
+    "reportBug": "バグを報告",
+    "title": "ダッシュボード",
+    "reset": "リセット",
+    "justNow": "たった今",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "ドキュメント",
+    "donate": "寄付"
   },
   "dashboardTab": {
     "stable": "安定版",
-    "hostCount_other": "{{count}} 台のホスト"
+    "hostCount_other": "{{count}} 台のホスト",
+    "clearActivityConfirm": "最近のアクティビティをクリアしますか？",
+    "clear": "クリア",
+    "clearFailed": "最近のアクティビティをクリアできませんでした",
+    "fromPlugins": "プラグインから",
+    "resetConfirm": "ダッシュボードをデフォルトのレイアウトにリセットしますか？",
+    "help": "ヘルプ",
+    "noHostsConfigured": "設定されたホストはありません"
   },
   "admin": {
     "usersCount_one": "ユーザー {{count}} 人",
@@ -7074,12 +7088,7 @@
         "hostName": "例: Web Server Production"
       },
       "dashboard": {
-        "title": "ダッシュボード",
-        "github": "GitHub",
         "reportBug": "バグを報告",
-        "discord": "Discord",
-        "docs": "ドキュメント",
-        "donate": "寄付",
         "serverOverview": "サーバー概要",
         "version": "バージョン",
         "uptime": "稼働時間",
@@ -7087,18 +7096,9 @@
         "healthy": "正常",
         "error": "エラー",
         "totalHosts": "ホスト合計",
-        "totalCredentials": "認証情報合計",
-        "recentActivity": "最近のアクティビティ",
-        "reset": "リセット",
         "noRecentActivity": "最近のアクティビティはありません",
-        "quickActions": "クイックアクション",
-        "addHost": "ホストを追加",
-        "addCredential": "認証情報を追加",
-        "adminSettings": "管理者設定",
-        "userProfile": "ユーザープロフィール",
         "serverStats": "サーバー統計",
-        "customizeLayout": "ダッシュボードのカスタマイズ",
-        "justNow": "たった今"
+        "customizeLayout": "ダッシュボードのカスタマイズ"
       },
       "dashboardTab": {
         "registerNewServer": "新しいサーバーを登録",
@@ -7106,20 +7106,12 @@
         "manageUsersAndRoles": "ユーザーとロールを管理",
         "manageYourAccount": "アカウントを管理",
         "hostStatus": "ホストのステータス",
-        "noHostsConfigured": "設定されたホストはありません",
         "checking": "確認中",
         "commandPalette": "コマンドパレット",
         "done": "完了",
-        "clear": "クリア",
         "hostsAvailable": "利用可能なホスト",
         "addSection": "タイルを追加",
-        "fromPlugins": "プラグインから",
-        "dropHere": "まだタイルがありません。リストから追加してください。",
-        "dragToReorder": "タイルをドラッグして移動し、端をドラッグしてサイズを変更します",
-        "clearActivityConfirm": "最近のアクティビティをクリアしますか？",
-        "resetConfirm": "ダッシュボードをデフォルトのレイアウトにリセットしますか？",
-        "clearFailed": "最近のアクティビティをクリアできませんでした",
-        "help": "ヘルプ"
+        "dragToReorder": "タイルをドラッグして移動し、端をドラッグしてサイズを変更します"
       },
       "admin": {
         "sectionUsers": "ユーザー",
@@ -7690,7 +7682,6 @@
         "homepagePreview": "ホームページプレビュー"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "サービスリンク",
         "serviceLinksEmpty": "サービスリンクはまだありません",
         "serviceLinksAdd": "追加",
         "serviceLinksLabelPlaceholder": "マイサービス",

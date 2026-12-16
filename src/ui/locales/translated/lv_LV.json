@@ -1074,14 +1074,28 @@
     "updateAvailable": "Pieejams atjauninājums",
     "beta": "Beta",
     "noRecentActivity": "Nav nesenās aktivitātes",
-    "reportBug": "Ziņot par kļūdu"
+    "reportBug": "Ziņot par kļūdu",
+    "title": "Panelis",
+    "reset": "Atiestatīt",
+    "justNow": "tikko",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokumentācija",
+    "donate": "Ziedot"
   },
   "dashboardTab": {
     "stable": "STABILA",
     "onlineCount_zero": "{{count}} tiešsaistē",
     "hostCount_zero": "{{count}} mezgli",
     "hostCount_one": "{{count}} mezgls",
-    "hostCount_other": "{{count}} mezgli"
+    "hostCount_other": "{{count}} mezgli",
+    "clearActivityConfirm": "Vai notīrīt jūsu nesenā darbība?",
+    "clear": "Notīrīt",
+    "clearFailed": "Neizdevās notīrīt nesenā aktivitāte",
+    "fromPlugins": "No spraudņiem",
+    "resetConfirm": "Vai atiestatīt informācijas paneli uz noklusējuma izkārtojumu?",
+    "help": "Palīdzība",
+    "noHostsConfigured": "Nav konfigurētu hostu"
   },
   "admin": {
     "usersCount_one": "{{count}} lietotājs",
@@ -7334,12 +7348,7 @@
         "hostName": "piem., Web Server Production"
       },
       "dashboard": {
-        "title": "Panelis",
-        "github": "GitHub",
         "reportBug": "Ziņot par kļūdu",
-        "discord": "Discord",
-        "docs": "Dokumentācija",
-        "donate": "Ziedot",
         "serverOverview": "Servera pārskats",
         "version": "Versija",
         "uptime": "Darbības laiks",
@@ -7347,18 +7356,9 @@
         "healthy": "Darbojas",
         "error": "Kļūda",
         "totalHosts": "Kopā hostu",
-        "totalCredentials": "Kopā akreditācijas datu",
-        "recentActivity": "Nesenā aktivitāte",
-        "reset": "Atiestatīt",
         "noRecentActivity": "Nav nesenās aktivitātes",
-        "quickActions": "Ātrās darbības",
-        "addHost": "Pievienot hostu",
-        "addCredential": "Pievienot akreditācijas datus",
-        "adminSettings": "Administratora iestatījumi",
-        "userProfile": "Lietotāja profils",
         "serverStats": "Servera statistika",
-        "customizeLayout": "Pielāgot paneli",
-        "justNow": "tikko"
+        "customizeLayout": "Pielāgot paneli"
       },
       "dashboardTab": {
         "registerNewServer": "Reģistrēt jaunu serveri",
@@ -7366,20 +7366,12 @@
         "manageUsersAndRoles": "Pārvaldīt lietotājus un lomas",
         "manageYourAccount": "Pārvaldīt savu kontu",
         "hostStatus": "Hosta statuss",
-        "noHostsConfigured": "Nav konfigurētu hostu",
         "checking": "PĀRBAUDA",
         "commandPalette": "Komandu palete",
         "done": "Gatavs",
-        "clear": "Notīrīt",
         "hostsAvailable": "Pieejamie mezgli",
         "addSection": "Pievienot flīzes",
-        "fromPlugins": "No spraudņiem",
-        "dropHere": "Vēl nav flīžu. Pievienojiet dažas no saraksta.",
-        "dragToReorder": "Velciet flīzes, lai pārvietotu tās, un to malas, lai mainītu izmēru",
-        "clearActivityConfirm": "Vai notīrīt jūsu nesenā darbība?",
-        "resetConfirm": "Vai atiestatīt informācijas paneli uz noklusējuma izkārtojumu?",
-        "clearFailed": "Neizdevās notīrīt nesenā aktivitāte",
-        "help": "Palīdzība"
+        "dragToReorder": "Velciet flīzes, lai pārvietotu tās, un to malas, lai mainītu izmēru"
       },
       "admin": {
         "sectionUsers": "Lietotāji",
@@ -7966,7 +7958,6 @@
         "homepagePreview": "Sākumlapas priekšskatījums"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Pakalpojumu saites",
         "serviceLinksEmpty": "Pakalpojumu saites vēl nav",
         "serviceLinksAdd": "Pievienot",
         "serviceLinksLabelPlaceholder": "Manis pakalpojums",

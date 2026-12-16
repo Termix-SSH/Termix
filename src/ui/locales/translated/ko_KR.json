@@ -1048,11 +1048,25 @@
     "updateAvailable": "업데이트 가능",
     "beta": "베타",
     "noRecentActivity": "최근 활동 없음",
-    "reportBug": "버그 신고"
+    "reportBug": "버그 신고",
+    "title": "대시보드",
+    "reset": "재설정",
+    "justNow": "방금",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "문서",
+    "donate": "후원하기"
   },
   "dashboardTab": {
     "stable": "안정 버전",
-    "hostCount_other": "{{count}}개 호스트"
+    "hostCount_other": "{{count}}개 호스트",
+    "clearActivityConfirm": "최근 활동을 지우시겠습니까?",
+    "clear": "지우기",
+    "clearFailed": "최근 활동을 지울 수 없습니다",
+    "fromPlugins": "플러그인에서",
+    "resetConfirm": "대시보드를 기본 레이아웃으로 초기화하시겠습니까?",
+    "help": "도움말",
+    "noHostsConfigured": "구성된 호스트 없음"
   },
   "admin": {
     "usersCount_one": "사용자 {{count}}명",
@@ -7074,12 +7088,7 @@
         "hostName": "예: 웹 서버 프로덕션"
       },
       "dashboard": {
-        "title": "대시보드",
-        "github": "GitHub",
         "reportBug": "버그 신고",
-        "discord": "Discord",
-        "docs": "문서",
-        "donate": "후원하기",
         "serverOverview": "서버 개요",
         "version": "버전",
         "uptime": "가동 시간",
@@ -7087,18 +7096,9 @@
         "healthy": "정상",
         "error": "오류",
         "totalHosts": "총 호스트 수",
-        "totalCredentials": "총 자격 증명 수",
-        "recentActivity": "최근 활동",
-        "reset": "재설정",
         "noRecentActivity": "최근 활동 없음",
-        "quickActions": "빠른 작업",
-        "addHost": "호스트 추가",
-        "addCredential": "자격 증명 추가",
-        "adminSettings": "관리자 설정",
-        "userProfile": "사용자 프로필",
         "serverStats": "서버 통계",
-        "customizeLayout": "대시보드 사용자 정의",
-        "justNow": "방금"
+        "customizeLayout": "대시보드 사용자 정의"
       },
       "dashboardTab": {
         "registerNewServer": "새 서버 등록",
@@ -7106,20 +7106,12 @@
         "manageUsersAndRoles": "사용자 및 역할 관리",
         "manageYourAccount": "계정 관리",
         "hostStatus": "호스트 상태",
-        "noHostsConfigured": "구성된 호스트 없음",
         "checking": "확인 중",
         "commandPalette": "명령어 팔레트",
         "done": "완료",
-        "clear": "지우기",
         "hostsAvailable": "사용 가능한 호스트",
         "addSection": "타일 추가",
-        "fromPlugins": "플러그인에서",
-        "dropHere": "아직 타일이 없습니다. 목록에서 추가하세요.",
-        "dragToReorder": "타일을 드래그하여 이동하고, 가장자리를 드래그하여 크기를 조정하세요.",
-        "clearActivityConfirm": "최근 활동을 지우시겠습니까?",
-        "resetConfirm": "대시보드를 기본 레이아웃으로 초기화하시겠습니까?",
-        "clearFailed": "최근 활동을 지울 수 없습니다",
-        "help": "도움말"
+        "dragToReorder": "타일을 드래그하여 이동하고, 가장자리를 드래그하여 크기를 조정하세요."
       },
       "admin": {
         "sectionUsers": "사용자",
@@ -7690,7 +7682,6 @@
         "homepagePreview": "홈페이지 미리보기"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "서비스 링크",
         "serviceLinksEmpty": "서비스 링크가 없습니다",
         "serviceLinksAdd": "추가",
         "serviceLinksLabelPlaceholder": "내 서비스",

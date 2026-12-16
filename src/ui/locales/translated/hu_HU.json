@@ -1061,12 +1061,26 @@
     "updateAvailable": "Frissítés elérhető",
     "beta": "Béta",
     "noRecentActivity": "Nincs legutóbbi tevékenység",
-    "reportBug": "Hiba bejelentése"
+    "reportBug": "Hiba bejelentése",
+    "title": "Vezérlőpult",
+    "reset": "Visszaállítás",
+    "justNow": "épp most",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokumentáció",
+    "donate": "Támogatás"
   },
   "dashboardTab": {
     "stable": "STABIL",
     "hostCount_one": "{{count}} gazdagép",
-    "hostCount_other": "{{count}} gazdagép"
+    "hostCount_other": "{{count}} gazdagép",
+    "clearActivityConfirm": "Törli a legutóbbi tevékenységeit?",
+    "clear": "Törlés",
+    "clearFailed": "Nem sikerült törölni a legutóbbi tevékenységet",
+    "fromPlugins": "Bővítményekből",
+    "resetConfirm": "Visszaállítja a vezérlőpultot az alapértelmezett elrendezésre?",
+    "help": "Súgó",
+    "noHostsConfigured": "Nincs konfigurált gazdagép"
   },
   "admin": {
     "usersCount_one": "{{count}} felhasználó",
@@ -7203,12 +7217,7 @@
         "hostName": "pl. Éles webes szerver"
       },
       "dashboard": {
-        "title": "Vezérlőpult",
-        "github": "GitHub",
         "reportBug": "Hiba bejelentése",
-        "discord": "Discord",
-        "docs": "Dokumentáció",
-        "donate": "Támogatás",
         "serverOverview": "Szerver áttekintés",
         "version": "Verzió",
         "uptime": "Üzemidő",
@@ -7216,18 +7225,9 @@
         "healthy": "Jó állapot",
         "error": "Hiba",
         "totalHosts": "Összes gazdagép",
-        "totalCredentials": "Összes hitelesítő adat",
-        "recentActivity": "Legutóbbi tevékenység",
-        "reset": "Visszaállítás",
         "noRecentActivity": "Nincs legutóbbi tevékenység",
-        "quickActions": "Gyors műveletek",
-        "addHost": "Gazdagép hozzáadása",
-        "addCredential": "Hitelesítő adat hozzáadása",
-        "adminSettings": "Rendszergazdai beállítások",
-        "userProfile": "Felhasználói profil",
         "serverStats": "Szerver statisztikák",
-        "customizeLayout": "Vezérlőpult testreszabása",
-        "justNow": "épp most"
+        "customizeLayout": "Vezérlőpult testreszabása"
       },
       "dashboardTab": {
         "registerNewServer": "Új szerver regisztrálása",
@@ -7235,20 +7235,12 @@
         "manageUsersAndRoles": "Felhasználók és szerepkörök kezelése",
         "manageYourAccount": "Fiókja kezelése",
         "hostStatus": "Gazdagép állapota",
-        "noHostsConfigured": "Nincs konfigurált gazdagép",
         "checking": "ELLLENŐRZÉS",
         "commandPalette": "Parancspaletta",
         "done": "Kész",
-        "clear": "Törlés",
         "hostsAvailable": "Elérhető gazdagépek",
         "addSection": "Kockák hozzáadása",
-        "fromPlugins": "Bővítményekből",
-        "dropHere": "Még nincsenek kockák. Adj hozzá néhányat a listából.",
-        "dragToReorder": "Húzza a kockákat az áthelyezéshez, a széleket pedig a méretezéshez",
-        "clearActivityConfirm": "Törli a legutóbbi tevékenységeit?",
-        "resetConfirm": "Visszaállítja a vezérlőpultot az alapértelmezett elrendezésre?",
-        "clearFailed": "Nem sikerült törölni a legutóbbi tevékenységet",
-        "help": "Súgó"
+        "dragToReorder": "Húzza a kockákat az áthelyezéshez, a széleket pedig a méretezéshez"
       },
       "admin": {
         "sectionUsers": "Felhasználók",
@@ -7827,7 +7819,6 @@
         "homepagePreview": "Főoldal előnézete"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Szolgáltatási hivatkozások",
         "serviceLinksEmpty": "Még nincsenek szolgáltatási hivatkozások",
         "serviceLinksAdd": "Hozzáadás",
         "serviceLinksLabelPlaceholder": "Saját szolgáltatás",

@@ -1061,12 +1061,26 @@
     "updateAvailable": "Oppdatering tilgjengelig",
     "beta": "Beta",
     "noRecentActivity": "Ingen nylig aktivitet",
-    "reportBug": "Rapporter en feil"
+    "reportBug": "Rapporter en feil",
+    "title": "Dashbord",
+    "reset": "Tilbakestill",
+    "justNow": "akkurat nå",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokumentasjon",
+    "donate": "Doner"
   },
   "dashboardTab": {
     "stable": "STABIL",
     "hostCount_one": "{{count}} vertsmaskin",
-    "hostCount_other": "{{count}} vertsmaskiner"
+    "hostCount_other": "{{count}} vertsmaskiner",
+    "clearActivityConfirm": "Vil du tømme nylig aktivitet?",
+    "clear": "Tøm",
+    "clearFailed": "Kunne ikke tømme nylig aktivitet",
+    "fromPlugins": "Fra plugins",
+    "resetConfirm": "Vil du tilbakestille dashbordet til standardoppsettet?",
+    "help": "Hjelp",
+    "noHostsConfigured": "Ingen vertsmaskiner konfigurert"
   },
   "admin": {
     "usersCount_one": "{{count}} bruker",
@@ -7203,12 +7217,7 @@
         "hostName": "f.eks. Web Server Produksjon"
       },
       "dashboard": {
-        "title": "Dashbord",
-        "github": "GitHub",
         "reportBug": "Rapporter en feil",
-        "discord": "Discord",
-        "docs": "Dokumentasjon",
-        "donate": "Doner",
         "serverOverview": "Serveroversikt",
         "version": "Versjon",
         "uptime": "Oppetid",
@@ -7216,18 +7225,9 @@
         "healthy": "Frisk",
         "error": "Feil",
         "totalHosts": "Totalt antall vertsmaskiner",
-        "totalCredentials": "Totalt antall legitimasjon",
-        "recentActivity": "Nylig aktivitet",
-        "reset": "Tilbakestill",
         "noRecentActivity": "Ingen nylig aktivitet",
-        "quickActions": "Hurtigaksjoner",
-        "addHost": "Legg til vertsmaskin",
-        "addCredential": "Legg til legitimasjon",
-        "adminSettings": "Administratorinnstillinger",
-        "userProfile": "Brukerprofil",
         "serverStats": "Serverstatistikk",
-        "customizeLayout": "Tilpass dashbord",
-        "justNow": "akkurat nå"
+        "customizeLayout": "Tilpass dashbord"
       },
       "dashboardTab": {
         "registerNewServer": "Registrer en ny server",
@@ -7235,20 +7235,12 @@
         "manageUsersAndRoles": "Administrer brukere og roller",
         "manageYourAccount": "Administrer kontoen din",
         "hostStatus": "Vertsmaskinstatus",
-        "noHostsConfigured": "Ingen vertsmaskiner konfigurert",
         "checking": "SJEKKER",
         "commandPalette": "Kommandopalette",
         "done": "Ferdig",
-        "clear": "Tøm",
         "hostsAvailable": "Tilgjengelige vertsmaskiner",
         "addSection": "Legg til fliser",
-        "fromPlugins": "Fra plugins",
-        "dropHere": "Ingen fliser ennå. Legg til noen fra listen.",
-        "dragToReorder": "Dra i flisene for å flytte dem, og dra i kantene for å endre størrelse",
-        "clearActivityConfirm": "Vil du tømme nylig aktivitet?",
-        "resetConfirm": "Vil du tilbakestille dashbordet til standardoppsettet?",
-        "clearFailed": "Kunne ikke tømme nylig aktivitet",
-        "help": "Hjelp"
+        "dragToReorder": "Dra i flisene for å flytte dem, og dra i kantene for å endre størrelse"
       },
       "admin": {
         "sectionUsers": "Brukere",
@@ -7827,7 +7819,6 @@
         "homepagePreview": "Forhåndsvisning av hjemmesiden"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Tjenestelenker",
         "serviceLinksEmpty": "Ingen tjenestelenker ennå",
         "serviceLinksAdd": "Legg til",
         "serviceLinksLabelPlaceholder": "Min tjeneste",

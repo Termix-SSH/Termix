@@ -1061,12 +1061,26 @@
     "updateAvailable": "Налична актуализация",
     "beta": "Бета",
     "noRecentActivity": "Няма последна активност",
-    "reportBug": "Съобщете за грешка"
+    "reportBug": "Съобщете за грешка",
+    "title": "Табло",
+    "reset": "Нулиране",
+    "justNow": "току-що",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Документация",
+    "donate": "Дарете"
   },
   "dashboardTab": {
     "stable": "СТАБИЛНА",
     "hostCount_one": "{{count}} хост",
-    "hostCount_other": "{{count}} хоста"
+    "hostCount_other": "{{count}} хоста",
+    "clearActivityConfirm": "Да изчистите ли наскоро активността си?",
+    "clear": "Изчистване",
+    "clearFailed": "Неуспешно изчистване на последната активност",
+    "fromPlugins": "От плъгини",
+    "resetConfirm": "Да нулирате ли таблото до стандартния му изглед?",
+    "help": "Помощ",
+    "noHostsConfigured": "Няма конфигурирани хостове"
   },
   "admin": {
     "usersCount_one": "{{count}} потребител",
@@ -7203,12 +7217,7 @@
         "hostName": "напр. Web Server Production"
       },
       "dashboard": {
-        "title": "Табло",
-        "github": "GitHub",
         "reportBug": "Съобщете за грешка",
-        "discord": "Discord",
-        "docs": "Документация",
-        "donate": "Дарете",
         "serverOverview": "Преглед на сървъра",
         "version": "Версия",
         "uptime": "Време на работа",
@@ -7216,18 +7225,9 @@
         "healthy": "Здравословно",
         "error": "Грешка",
         "totalHosts": "Общо хостове",
-        "totalCredentials": "Общо идентификационни данни",
-        "recentActivity": "Последна активност",
-        "reset": "Нулиране",
         "noRecentActivity": "Няма последна активност",
-        "quickActions": "Бързи действия",
-        "addHost": "Добави хост",
-        "addCredential": "Добави идентификационни данни",
-        "adminSettings": "Настройки на администратора",
-        "userProfile": "Профил на потребителя",
         "serverStats": "Статистика на сървъра",
-        "customizeLayout": "Персонализирай таблото",
-        "justNow": "току-що"
+        "customizeLayout": "Персонализирай таблото"
       },
       "dashboardTab": {
         "registerNewServer": "Регистрирайте нов сървър",
@@ -7235,20 +7235,12 @@
         "manageUsersAndRoles": "Управлявайте потребители и роли",
         "manageYourAccount": "Управлявайте вашия акаунт",
         "hostStatus": "Състояние на хоста",
-        "noHostsConfigured": "Няма конфигурирани хостове",
         "checking": "ПРОВЕРКА",
         "commandPalette": "Палитра за команди",
         "done": "Готово",
-        "clear": "Изчистване",
         "hostsAvailable": "Налични хостове",
         "addSection": "Добави плочки",
-        "fromPlugins": "От плъгини",
-        "dropHere": "Все още няма плочки. Добавете някои от списъка.",
-        "dragToReorder": "Плъзнете плочките, за да ги преместите, и ръбовете им, за да промените размера",
-        "clearActivityConfirm": "Да изчистите ли наскоро активността си?",
-        "resetConfirm": "Да нулирате ли таблото до стандартния му изглед?",
-        "clearFailed": "Неуспешно изчистване на последната активност",
-        "help": "Помощ"
+        "dragToReorder": "Плъзнете плочките, за да ги преместите, и ръбовете им, за да промените размера"
       },
       "admin": {
         "sectionUsers": "Потребители",
@@ -7827,7 +7819,6 @@
         "homepagePreview": "Преглед на началната страница"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Връзки към услуги",
         "serviceLinksEmpty": "Все още няма връзки към услуги",
         "serviceLinksAdd": "Добавяне",
         "serviceLinksLabelPlaceholder": "Моята услуга",

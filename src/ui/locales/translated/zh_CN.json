@@ -1048,11 +1048,25 @@
     "updateAvailable": "可用更新",
     "beta": "测试版",
     "noRecentActivity": "无最近活动",
-    "reportBug": "报告错误"
+    "reportBug": "报告错误",
+    "title": "仪表板",
+    "reset": "重置",
+    "justNow": "刚刚",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "文档",
+    "donate": "捐赠"
   },
   "dashboardTab": {
     "stable": "稳定版",
-    "hostCount_other": "{{count}} 台主机"
+    "hostCount_other": "{{count}} 台主机",
+    "clearActivityConfirm": "清除您的最近活动？",
+    "clear": "清除",
+    "clearFailed": "无法清除最近活动",
+    "fromPlugins": "来自插件",
+    "resetConfirm": "将仪表板重置为默认布局？",
+    "help": "帮助",
+    "noHostsConfigured": "未配置主机"
   },
   "admin": {
     "usersCount_one": "其他：{{count}} 个用户",
@@ -7074,12 +7088,7 @@
         "hostName": "例如：Web 服务器 生产环境"
       },
       "dashboard": {
-        "title": "仪表板",
-        "github": "GitHub",
         "reportBug": "报告错误",
-        "discord": "Discord",
-        "docs": "文档",
-        "donate": "捐赠",
         "serverOverview": "服务器概览",
         "version": "版本",
         "uptime": "运行时间",
@@ -7087,18 +7096,9 @@
         "healthy": "正常",
         "error": "错误",
         "totalHosts": "主机总数",
-        "totalCredentials": "凭据总数",
-        "recentActivity": "最近活动",
-        "reset": "重置",
         "noRecentActivity": "无最近活动",
-        "quickActions": "快捷操作",
-        "addHost": "添加主机",
-        "addCredential": "添加凭据",
-        "adminSettings": "管理员设置",
-        "userProfile": "用户资料",
         "serverStats": "服务器统计",
-        "customizeLayout": "自定义仪表板",
-        "justNow": "刚刚"
+        "customizeLayout": "自定义仪表板"
       },
       "dashboardTab": {
         "registerNewServer": "注册新服务器",
@@ -7106,20 +7106,12 @@
         "manageUsersAndRoles": "管理用户和角色",
         "manageYourAccount": "管理您的账户",
         "hostStatus": "主机状态",
-        "noHostsConfigured": "未配置主机",
         "checking": "检查中",
         "commandPalette": "命令面板",
         "done": "完成",
-        "clear": "清除",
         "hostsAvailable": "可用主机",
         "addSection": "添加小部件",
-        "fromPlugins": "来自插件",
-        "dropHere": "暂无小部件。请从列表中添加。",
-        "dragToReorder": "拖拽小部件可移动，拖拽边缘可调整大小",
-        "clearActivityConfirm": "清除您的最近活动？",
-        "resetConfirm": "将仪表板重置为默认布局？",
-        "clearFailed": "无法清除最近活动",
-        "help": "帮助"
+        "dragToReorder": "拖拽小部件可移动，拖拽边缘可调整大小"
       },
       "admin": {
         "sectionUsers": "用户",
@@ -7690,7 +7682,6 @@
         "homepagePreview": "主页预览"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "服务链接",
         "serviceLinksEmpty": "暂无服务链接",
         "serviceLinksAdd": "添加",
         "serviceLinksLabelPlaceholder": "我的服务",

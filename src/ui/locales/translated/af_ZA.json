@@ -1061,12 +1061,26 @@
     "updateAvailable": "Opdatering beskikbaar",
     "beta": "Beta",
     "noRecentActivity": "Geen onlangse aktiviteit nie",
-    "reportBug": "Rapporteer 'n fout"
+    "reportBug": "Rapporteer 'n fout",
+    "title": "Kontrolepaneel",
+    "reset": "Herstel",
+    "justNow": "net nou",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokumentasie",
+    "donate": "Doneer"
   },
   "dashboardTab": {
     "stable": "STABIL",
     "hostCount_one": "{{count}} host",
-    "hostCount_other": "{{count}} hosts"
+    "hostCount_other": "{{count}} hosts",
+    "clearActivityConfirm": "Vee jou onlangse aktiwiteit uit?",
+    "clear": "Vee uit",
+    "clearFailed": "Kon nie onlangse aktiwiteit wis nie",
+    "fromPlugins": "Van plugins",
+    "resetConfirm": "Stel die dashboard terug na die standaard uitleg?",
+    "help": "Hulp",
+    "noHostsConfigured": "Geen gasheerbedieners geconfigureer nie"
   },
   "admin": {
     "usersCount_one": "{{count}} gebruiker",
@@ -7203,12 +7217,7 @@
         "hostName": "bv. Webbediener Produksie"
       },
       "dashboard": {
-        "title": "Kontrolepaneel",
-        "github": "GitHub",
         "reportBug": "Rapporteer 'n fout",
-        "discord": "Discord",
-        "docs": "Dokumentasie",
-        "donate": "Doneer",
         "serverOverview": "Bedieneroorsig",
         "version": "Weergawe",
         "uptime": "Bedryfstyd",
@@ -7216,18 +7225,9 @@
         "healthy": "Gesond",
         "error": "Fout",
         "totalHosts": "Totale gasheerbedieners",
-        "totalCredentials": "Totale geloofsbriewe",
-        "recentActivity": "Onlangse aktiviteit",
-        "reset": "Herstel",
         "noRecentActivity": "Geen onlangse aktiviteit nie",
-        "quickActions": "Vinnige aksies",
-        "addHost": "Voeg gasheerbediener by",
-        "addCredential": "Voeg geloofsbryf by",
-        "adminSettings": "Admin-instellings",
-        "userProfile": "Gebruikerprofiel",
         "serverStats": "Bedienerstatistieke",
-        "customizeLayout": "Pas kontrolepaneel aan",
-        "justNow": "net nou"
+        "customizeLayout": "Pas kontrolepaneel aan"
       },
       "dashboardTab": {
         "registerNewServer": "Registreer 'n nuwe bediener",
@@ -7235,20 +7235,12 @@
         "manageUsersAndRoles": "Bestuur gebruikers en rolle",
         "manageYourAccount": "Bestuur jou rekening",
         "hostStatus": "Gasheerbedienerstatus",
-        "noHostsConfigured": "Geen gasheerbedieners geconfigureer nie",
         "checking": "TOETS",
         "commandPalette": "Opdragpalet",
         "done": "Klaar",
-        "clear": "Vee uit",
         "hostsAvailable": "Hosts Beskikbaar",
         "addSection": "Voeg teëls by",
-        "fromPlugins": "Van plugins",
-        "dropHere": "Nog geen teëls nie. Voeg een of meer by uit die lys.",
-        "dragToReorder": "Sleep teëls om hulle te verskuif en die rande om die grootte te verander",
-        "clearActivityConfirm": "Vee jou onlangse aktiwiteit uit?",
-        "resetConfirm": "Stel die dashboard terug na die standaard uitleg?",
-        "clearFailed": "Kon nie onlangse aktiwiteit wis nie",
-        "help": "Hulp"
+        "dragToReorder": "Sleep teëls om hulle te verskuif en die rande om die grootte te verander"
       },
       "admin": {
         "sectionUsers": "Gebruikers",
@@ -7827,7 +7819,6 @@
         "homepagePreview": "Tuisbladvoorskou"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Diensskakels",
         "serviceLinksEmpty": "Nog geen diensskakels nie",
         "serviceLinksAdd": "Voeg by",
         "serviceLinksLabelPlaceholder": "My Diens",

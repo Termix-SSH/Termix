@@ -1074,14 +1074,28 @@
     "updateAvailable": "Actualizare disponibilă",
     "beta": "Beta",
     "noRecentActivity": "Nicio activitate recentă",
-    "reportBug": "Raportează o eroare"
+    "reportBug": "Raportează o eroare",
+    "title": "Panou de control",
+    "reset": "Resetează",
+    "justNow": "acum",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Documentație",
+    "donate": "Donează"
   },
   "dashboardTab": {
     "stable": "STABIL",
     "onlineCount_few": "{{count}} online",
     "hostCount_one": "{{count}} gazdă",
     "hostCount_few": "{{count}} gazde",
-    "hostCount_other": "{{count}} gazde"
+    "hostCount_other": "{{count}} gazde",
+    "clearActivityConfirm": "Ștergi activitatea recentă?",
+    "clear": "Șterge",
+    "clearFailed": "Nu s-a putut șterge activitatea recentă",
+    "fromPlugins": "Din plugin-uri",
+    "resetConfirm": "Resetezi tabloul de bord la aspectul implicit?",
+    "help": "Ajutor",
+    "noHostsConfigured": "Nicio gazdă configurată"
   },
   "admin": {
     "usersCount_one": "{{count}} utilizator",
@@ -7334,12 +7348,7 @@
         "hostName": "de ex. Server Web Producție"
       },
       "dashboard": {
-        "title": "Panou de control",
-        "github": "GitHub",
         "reportBug": "Raportează o eroare",
-        "discord": "Discord",
-        "docs": "Documentație",
-        "donate": "Donează",
         "serverOverview": "Prezentare generală server",
         "version": "Versiune",
         "uptime": "Timp de funcționare",
@@ -7347,18 +7356,9 @@
         "healthy": "Funcțional",
         "error": "Eroare",
         "totalHosts": "Total gazde",
-        "totalCredentials": "Total credentiale",
-        "recentActivity": "Activitate recentă",
-        "reset": "Resetează",
         "noRecentActivity": "Nicio activitate recentă",
-        "quickActions": "Acțiuni rapide",
-        "addHost": "Adaugă gazdă",
-        "addCredential": "Adaugă credentiale",
-        "adminSettings": "Setări administrator",
-        "userProfile": "Profil utilizator",
         "serverStats": "Statistici server",
-        "customizeLayout": "Personalizează panoul de control",
-        "justNow": "acum"
+        "customizeLayout": "Personalizează panoul de control"
       },
       "dashboardTab": {
         "registerNewServer": "Înregistrează un server nou",
@@ -7366,20 +7366,12 @@
         "manageUsersAndRoles": "Gestionează utilizatorii și rolurile",
         "manageYourAccount": "Gestionează-ți contul",
         "hostStatus": "Starea gazdei",
-        "noHostsConfigured": "Nicio gazdă configurată",
         "checking": "VERIFICARE",
         "commandPalette": "Paletă de comenzi",
         "done": "Gata",
-        "clear": "Șterge",
         "hostsAvailable": "Gazde disponibile",
         "addSection": "Adaugă plăcuțe",
-        "fromPlugins": "Din plugin-uri",
-        "dropHere": "Încă nu există plăcuțe. Adaugă unele din listă.",
-        "dragToReorder": "Trage plăcuțele pentru a le muta și marginile pentru a le redimensiona",
-        "clearActivityConfirm": "Ștergi activitatea recentă?",
-        "resetConfirm": "Resetezi tabloul de bord la aspectul implicit?",
-        "clearFailed": "Nu s-a putut șterge activitatea recentă",
-        "help": "Ajutor"
+        "dragToReorder": "Trage plăcuțele pentru a le muta și marginile pentru a le redimensiona"
       },
       "admin": {
         "sectionUsers": "Utilizatori",
@@ -7966,7 +7958,6 @@
         "homepagePreview": "Previzualizare pagină principală"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Legături servicii",
         "serviceLinksEmpty": "Nicio legătură de serviciu încă",
         "serviceLinksAdd": "Adaugă",
         "serviceLinksLabelPlaceholder": "Serviciul meu",

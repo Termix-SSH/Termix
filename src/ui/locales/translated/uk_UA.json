@@ -1087,7 +1087,14 @@
     "updateAvailable": "Доступне оновлення",
     "beta": "Бета",
     "noRecentActivity": "Немає недавньої активності",
-    "reportBug": "Повідомити про помилку"
+    "reportBug": "Повідомити про помилку",
+    "title": "Панель керування",
+    "reset": "Скинути",
+    "justNow": "щойно",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Документація",
+    "donate": "Підтримати"
   },
   "dashboardTab": {
     "stable": "СТАБІЛЬНА",
@@ -1096,7 +1103,14 @@
     "hostCount_one": "{{count}} хост",
     "hostCount_few": "{{count}} хости",
     "hostCount_many": "{{count}} хостів",
-    "hostCount_other": "{{count}} хоста"
+    "hostCount_other": "{{count}} хоста",
+    "clearActivityConfirm": "Очистити вашу недавню активність?",
+    "clear": "Очистити",
+    "clearFailed": "Не вдалося очистити недавню активність",
+    "fromPlugins": "З плагінів",
+    "resetConfirm": "Скинути панель керування до типового вигляду?",
+    "help": "Довідка",
+    "noHostsConfigured": "Хости не налаштовано"
   },
   "admin": {
     "usersCount_one": "{{count}} користувач",
@@ -7465,12 +7479,7 @@
         "hostName": "напр., Веб-сервер продакшену"
       },
       "dashboard": {
-        "title": "Панель керування",
-        "github": "GitHub",
         "reportBug": "Повідомити про помилку",
-        "discord": "Discord",
-        "docs": "Документація",
-        "donate": "Підтримати",
         "serverOverview": "Огляд сервера",
         "version": "Версія",
         "uptime": "Час роботи",
@@ -7478,18 +7487,9 @@
         "healthy": "Нормально",
         "error": "Помилка",
         "totalHosts": "Всього хостів",
-        "totalCredentials": "Всього облікових даних",
-        "recentActivity": "Остання активність",
-        "reset": "Скинути",
         "noRecentActivity": "Немає недавньої активності",
-        "quickActions": "Швидкі дії",
-        "addHost": "Додати хост",
-        "addCredential": "Додати облікові дані",
-        "adminSettings": "Налаштування адміністратора",
-        "userProfile": "Профіль користувача",
         "serverStats": "Статистика сервера",
-        "customizeLayout": "Налаштувати панель керування",
-        "justNow": "щойно"
+        "customizeLayout": "Налаштувати панель керування"
       },
       "dashboardTab": {
         "registerNewServer": "Зареєструвати новий сервер",
@@ -7497,20 +7497,12 @@
         "manageUsersAndRoles": "Керувати користувачами та ролями",
         "manageYourAccount": "Керувати своїм обліковим записом",
         "hostStatus": "Стан хоста",
-        "noHostsConfigured": "Хости не налаштовано",
         "checking": "ПЕРЕВІРКА",
         "commandPalette": "Палітра команд",
         "done": "Готово",
-        "clear": "Очистити",
         "hostsAvailable": "Доступні хости",
         "addSection": "Додати плитки",
-        "fromPlugins": "З плагінів",
-        "dropHere": "Ще немає плиток. Додайте їх зі списку.",
-        "dragToReorder": "Перетягуйте плитки, щоб перемістити їх, а їхні краї — щоб змінити розмір",
-        "clearActivityConfirm": "Очистити вашу недавню активність?",
-        "resetConfirm": "Скинути панель керування до типового вигляду?",
-        "clearFailed": "Не вдалося очистити недавню активність",
-        "help": "Довідка"
+        "dragToReorder": "Перетягуйте плитки, щоб перемістити їх, а їхні краї — щоб змінити розмір"
       },
       "admin": {
         "sectionUsers": "Користувачі",
@@ -8105,7 +8097,6 @@
         "homepagePreview": "Попередній перегляд головної"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Посилання на сервіси",
         "serviceLinksEmpty": "Ще немає посилань на сервіси",
         "serviceLinksAdd": "Додати",
         "serviceLinksLabelPlaceholder": "Мій сервіс",

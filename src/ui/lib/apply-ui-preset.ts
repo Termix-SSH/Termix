@@ -38,15 +38,14 @@ import { getRegisteredDashboardCard } from "@/dashboard/dashboard-cards-registry
 // registration (registerDashboardCard's defaultHeight/defaultPanel), read
 // below, so this preset never has to spell the plugin's card id itself.
 const CORE_DASHBOARD_SLOT_HEIGHTS: Record<string, number | null> = {
-  stats_bar: 96,
-  counters_bar: 48,
+  fleet: 150,
+  hosts: null,
   quick_actions: 160,
-  host_status: null,
   recent_activity: null,
 };
 
 /** Core cards that belong in the narrower side column rather than the main one. */
-const CORE_DASHBOARD_SIDE_CARDS = new Set(["recent_activity"]);
+const CORE_DASHBOARD_SIDE_CARDS = new Set(["recent_activity", "quick_actions"]);
 
 export function buildDashboardSlots(cardIds: string[]) {
   let mainOrder = 0;

@@ -1074,14 +1074,28 @@
     "updateAvailable": "Dostupno ažuriranje",
     "beta": "Beta",
     "noRecentActivity": "Nema nedavne aktivnosti",
-    "reportBug": "Prijavi grešku"
+    "reportBug": "Prijavi grešku",
+    "title": "Nadzorna ploča",
+    "reset": "Resetiraj",
+    "justNow": "upravo sada",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokumentacija",
+    "donate": "Doniraj"
   },
   "dashboardTab": {
     "stable": "STABILNO",
     "onlineCount_few": "{{count}} online",
     "hostCount_one": "{{count}} host",
     "hostCount_few": "{{count}} hosta",
-    "hostCount_other": "{{count}} hostova"
+    "hostCount_other": "{{count}} hostova",
+    "clearActivityConfirm": "Očistiti nedavnu aktivnost?",
+    "clear": "Očisti",
+    "clearFailed": "Nije moguće obrisati nedavnu aktivnost",
+    "fromPlugins": "Iz dodataka",
+    "resetConfirm": "Vratiti nadzornu ploču na zadani raspored?",
+    "help": "Pomoć",
+    "noHostsConfigured": "Nema konfiguriranih domaćina"
   },
   "admin": {
     "usersCount_one": "{{count}} korisnik",
@@ -7334,12 +7348,7 @@
         "hostName": "npr. Web poslužitelj za produkciju"
       },
       "dashboard": {
-        "title": "Nadzorna ploča",
-        "github": "GitHub",
         "reportBug": "Prijavi grešku",
-        "discord": "Discord",
-        "docs": "Dokumentacija",
-        "donate": "Doniraj",
         "serverOverview": "Pregled poslužitelja",
         "version": "Verzija",
         "uptime": "Vrijeme rada",
@@ -7347,18 +7356,9 @@
         "healthy": "Ispravno",
         "error": "Greška",
         "totalHosts": "Ukupno domaćina",
-        "totalCredentials": "Ukupno vjerodajnica",
-        "recentActivity": "Nedavna aktivnost",
-        "reset": "Resetiraj",
         "noRecentActivity": "Nema nedavne aktivnosti",
-        "quickActions": "Brze radnje",
-        "addHost": "Dodaj domaćina",
-        "addCredential": "Dodaj vjerodajnice",
-        "adminSettings": "Postavke administratora",
-        "userProfile": "Korisnički profil",
         "serverStats": "Statistika poslužitelja",
-        "customizeLayout": "Prilagodi nadzornu ploču",
-        "justNow": "upravo sada"
+        "customizeLayout": "Prilagodi nadzornu ploču"
       },
       "dashboardTab": {
         "registerNewServer": "Registriraj novi poslužitelj",
@@ -7366,20 +7366,12 @@
         "manageUsersAndRoles": "Upravljaj korisnicima i ulogama",
         "manageYourAccount": "Upravljaj svojim računom",
         "hostStatus": "Status domaćina",
-        "noHostsConfigured": "Nema konfiguriranih domaćina",
         "checking": "PROVJERA",
         "commandPalette": "Paleta naredbi",
         "done": "Gotovo",
-        "clear": "Očisti",
         "hostsAvailable": "Dostupni hostovi",
         "addSection": "Dodaj pločice",
-        "fromPlugins": "Iz dodataka",
-        "dropHere": "Još nema pločica. Dodajte ih s popisa.",
-        "dragToReorder": "Povucite pločice za pomicanje, a rubove za promjenu veličine",
-        "clearActivityConfirm": "Očistiti nedavnu aktivnost?",
-        "resetConfirm": "Vratiti nadzornu ploču na zadani raspored?",
-        "clearFailed": "Nije moguće obrisati nedavnu aktivnost",
-        "help": "Pomoć"
+        "dragToReorder": "Povucite pločice za pomicanje, a rubove za promjenu veličine"
       },
       "admin": {
         "sectionUsers": "Korisnici",
@@ -7966,7 +7958,6 @@
         "homepagePreview": "Pregled početne stranice"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Poveznice usluga",
         "serviceLinksEmpty": "Još nema poveznica usluga",
         "serviceLinksAdd": "Dodaj",
         "serviceLinksLabelPlaceholder": "Moja usluga",

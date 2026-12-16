@@ -1061,12 +1061,26 @@
     "updateAvailable": "Uppdatering tillgänglig",
     "beta": "Beta",
     "noRecentActivity": "Ingen sen aktivitet",
-    "reportBug": "Rapportera ett fel"
+    "reportBug": "Rapportera ett fel",
+    "title": "Instrumentpanel",
+    "reset": "Återställ",
+    "justNow": "just nu",
+    "github": "GitHub",
+    "discord": "Discord",
+    "docs": "Dokumentation",
+    "donate": "Donera"
   },
   "dashboardTab": {
     "stable": "STABIL",
     "hostCount_one": "{{count}} värd",
-    "hostCount_other": "{{count}} värdar"
+    "hostCount_other": "{{count}} värdar",
+    "clearActivityConfirm": "Vill du rensa din senaste aktivitet?",
+    "clear": "Rensa",
+    "clearFailed": "Kunde inte rensa senaste aktivitet",
+    "fromPlugins": "Från plugins",
+    "resetConfirm": "Vill du återställa instrumentpanelen till standardlayouten?",
+    "help": "Hjälp",
+    "noHostsConfigured": "Inga värdar konfigurerade"
   },
   "admin": {
     "usersCount_one": "{{count}} användare",
@@ -7203,12 +7217,7 @@
         "hostName": "t.ex. Webbserver Produktion"
       },
       "dashboard": {
-        "title": "Instrumentpanel",
-        "github": "GitHub",
         "reportBug": "Rapportera ett fel",
-        "discord": "Discord",
-        "docs": "Dokumentation",
-        "donate": "Donera",
         "serverOverview": "Översikt över server",
         "version": "Version",
         "uptime": "Drifttid",
@@ -7216,18 +7225,9 @@
         "healthy": "Frisk",
         "error": "Fel",
         "totalHosts": "Totalt antal värdar",
-        "totalCredentials": "Totalt antal inloggningsuppgifter",
-        "recentActivity": "Senaste aktiviteten",
-        "reset": "Återställ",
         "noRecentActivity": "Ingen sen aktivitet",
-        "quickActions": "Snabbkommandon",
-        "addHost": "Lägg till värd",
-        "addCredential": "Lägg till inloggningsuppgift",
-        "adminSettings": "Administratörsinställningar",
-        "userProfile": "Användarprofil",
         "serverStats": "Serverstatistik",
-        "customizeLayout": "Anpassa instrumentpanelen",
-        "justNow": "just nu"
+        "customizeLayout": "Anpassa instrumentpanelen"
       },
       "dashboardTab": {
         "registerNewServer": "Registrera en ny server",
@@ -7235,20 +7235,12 @@
         "manageUsersAndRoles": "Hantera användare och roller",
         "manageYourAccount": "Hantera ditt konto",
         "hostStatus": "Värdstatus",
-        "noHostsConfigured": "Inga värdar konfigurerade",
         "checking": "KONTROLLERAR",
         "commandPalette": "Kommandopalette",
         "done": "Klar",
-        "clear": "Rensa",
         "hostsAvailable": "Tillgängliga värdar",
         "addSection": "Lägg till kakel",
-        "fromPlugins": "Från plugins",
-        "dropHere": "Inga kakel ännu. Lägg till några från listan.",
-        "dragToReorder": "Dra i kakel för att flytta dem och i kanterna för att ändra storlek",
-        "clearActivityConfirm": "Vill du rensa din senaste aktivitet?",
-        "resetConfirm": "Vill du återställa instrumentpanelen till standardlayouten?",
-        "clearFailed": "Kunde inte rensa senaste aktivitet",
-        "help": "Hjälp"
+        "dragToReorder": "Dra i kakel för att flytta dem och i kanterna för att ändra storlek"
       },
       "admin": {
         "sectionUsers": "Användare",
@@ -7827,7 +7819,6 @@
         "homepagePreview": "Förhandsgranskning av startsida"
       },
       "dashboardTab": {
-        "serviceLinksTitle": "Tjänstelänkar",
         "serviceLinksEmpty": "Inga tjänstelänkar ännu",
         "serviceLinksAdd": "Lägg till",
         "serviceLinksLabelPlaceholder": "Min tjänst",
