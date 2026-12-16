@@ -4,6 +4,7 @@
 
 ### Added
 
+- More tools shows the targets a plugin offers for that host
 - The active tab in Settings uses the selection color and shares the line under the tab row
 - Opening a plugin from More pages shows its connection picker when the plugin also has a session tab with the same name
 

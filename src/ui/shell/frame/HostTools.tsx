@@ -17,6 +17,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
 } from "@/components/dropdown-menu";
 import {
   hostActionsFor,
@@ -114,12 +117,40 @@ export function HostTools({ side }: { side: boolean }) {
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {others.map((action) => (
-            <DropdownMenuItem key={action.id} onSelect={() => select(action)}>
-              <action.icon />
-              {t(action.titleKey)}
-            </DropdownMenuItem>
-          ))}
+          {others.map((action) => {
+            const items = action.items?.(host) ?? [];
+            const label = action.label?.(host) ?? t(action.titleKey);
+            if (items.length > 1)
+              return (
+                <DropdownMenuSub key={action.id}>
+                  <DropdownMenuSubTrigger>
+                    <action.icon />
+                    {label}
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    {items.map((item) => (
+                      <DropdownMenuItem
+                        key={item.id}
+                        onSelect={() => item.run(host, callbacks)}
+                      >
+                        {item.label}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+              );
+            return (
+              <DropdownMenuItem
+                key={action.id}
+                onSelect={() =>
+                  items.length ? items[0].run(host, callbacks) : select(action)
+                }
+              >
+                <action.icon />
+                {label}
+              </DropdownMenuItem>
+            );
+          })}
           {hostTabs.length > 1 && (
             <>
               <DropdownMenuSeparator />

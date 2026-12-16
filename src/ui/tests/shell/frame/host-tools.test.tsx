@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 const m = vi.hoisted(() => {
   const host = { id: "9", name: "Testing" };
   return {
+    target: vi.fn(),
     host,
     tabs: [{ id: "t1", type: "terminal", host, label: "Testing" }],
   };
@@ -32,6 +33,13 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
 vi.mock("@/sidebar/host-contributions", () => ({
   useHostActions: () => [],
   hostActionsFor: () => [
+    {
+      id: "endpoint",
+      titleKey: "Endpoint",
+      label: () => "Status page",
+      icon: () => null,
+      items: () => [{ id: "status", label: "Status", run: m.target }],
+    },
     {
       id: "packages",
       titleKey: "Packages",
@@ -110,6 +118,13 @@ describe("HostTools more menu", () => {
     ).toHaveLength(1);
     expect(screen.queryByRole("menuitem", { name: "dupe" })).toBeNull();
     expect(screen.getByRole("menuitem", { name: "Share" })).toBeTruthy();
+  });
+
+  it("runs a plugin tool with one target from More tools", () => {
+    render(<HostTools side={false} />);
+    openMore();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Status page" }));
+    expect(m.target).toHaveBeenCalledWith(m.host, expect.anything());
   });
 
   it("gives a terminal tab the terminal menu with its side lists", () => {
