@@ -4,6 +4,8 @@
 
 ### Added
 
+- Opening a plugin from More pages shows its connection picker when the plugin also has a session tab with the same name
+
 - Open the bell to read recent alerts or mark them read. The Alerts page has history, rules and channels
 - Remote desktop settings can test the connection to guacd
 - The jobs list shows host imports and exports, backups, restores, the first sync, plugin installs and updates, and desktop update downloads

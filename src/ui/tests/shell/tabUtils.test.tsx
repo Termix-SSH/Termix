@@ -50,6 +50,23 @@ describe("renderTabContent", () => {
     expect(screen.queryByText("panel")).toBeNull();
   });
 
+  it("opens the rail panel before starting a session with the same type", () => {
+    registerPanel({ id: "device", component: () => <div>choose device</div> });
+    registerRailItem({
+      id: "device",
+      labelKey: "device",
+      icon: () => null,
+    } as never);
+    registerTabType({ id: "device", component: () => <div>connected</div> });
+    const tab = tabOf("device");
+    const view = render(<>{renderTabContent(tab, { shell })}</>);
+    expect(screen.getByText("choose device")).toBeInTheDocument();
+    view.rerender(
+      <>{renderTabContent({ ...tab, data: { port: 1 } }, { shell })}</>,
+    );
+    expect(screen.getByText("connected")).toBeInTheDocument();
+  });
+
   it("draws nothing for the home tab when no layout gave it a type", () => {
     expect(renderTabContent(tabOf("dashboard"), { shell })).toBeNull();
   });

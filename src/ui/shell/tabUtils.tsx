@@ -12,6 +12,7 @@ import {
   type TabShellCallbacks,
   type TabTypeDef,
 } from "./tab-registry";
+import { listRegisteredRailItems } from "@/sidebar/rail-items";
 import { getPanel, type PanelDef } from "./panel-registry";
 import { TerminalSideList } from "./TerminalSideList";
 import {
@@ -214,8 +215,15 @@ export function renderTabContent(tab: Tab, context: TabRenderContext) {
       const def = getTabType(tab.type);
       // The home tab is empty until the layout gives it a tab type.
       if (!def && tab.type === "dashboard") return null;
-      if (!def) {
-        const panel = getPanel(tab.type);
+      const panel = getPanel(tab.type);
+      const opensPanel =
+        panel &&
+        !tab.host &&
+        !tab.data &&
+        listRegisteredRailItems().some(
+          (item) => item.id === tab.type && item.kind !== "tab",
+        );
+      if (!def || opensPanel) {
         if (panel) {
           return (
             <PanelAsTab
