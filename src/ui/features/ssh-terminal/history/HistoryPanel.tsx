@@ -136,10 +136,10 @@ export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
             title={t("history.clearAll")}
             aria-label={t("history.clearAll")}
             disabled={commands.length === 0}
-            className="hover:text-destructive"
+            className="hover:text-error"
             onClick={() => void handleClearAll()}
           >
-            <Trash2 className="size-3.5" />
+            <Trash2 className="size-icon" />
           </Button>
           <Button
             variant="outline"
@@ -148,12 +148,12 @@ export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
             aria-label={t("history.settingsTitle")}
             onClick={() => openSettingsPage()}
           >
-            <SlidersHorizontal className="size-3.5" />
+            <SlidersHorizontal className="size-icon" />
           </Button>
         </div>
         <Facts className="text-small text-fg-dim">
           <span className="flex items-center gap-1">
-            <Terminal className="size-3 text-accent-brand" />
+            <Terminal className="size-icon text-accent" />
             {activeTab.label}
           </span>
           <span>{t("history.commandCount", { count: filtered.length })}</span>
@@ -170,7 +170,9 @@ export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
             }}
             stripe={i}
             tone="muted"
-            title={<span className="font-mono text-xs font-normal">{cmd}</span>}
+            title={
+              <span className="font-mono text-small font-normal">{cmd}</span>
+            }
             {...rowActionProps(
               alwaysShowActions,
               <>

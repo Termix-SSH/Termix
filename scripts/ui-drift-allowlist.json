@@ -54,15 +54,6 @@
     "arbitrary": 1,
     "motion": 1
   },
-  "src/ui/components/connection/ConnectionLogPanel.tsx": {
-    "lucide": 1,
-    "raw-length": 5,
-    "arbitrary": 7,
-    "raw-color": 2,
-    "motion": 3,
-    "scale": 15,
-    "uppercase": 1
-  },
   "src/ui/components/connection/ConnectionScreen.tsx": {
     "lucide": 1,
     "scale": 20,
@@ -126,11 +117,6 @@
     "raw-length": 2,
     "arbitrary": 2,
     "raw-color": 2
-  },
-  "src/ui/components/notice-panel.tsx": {
-    "lucide": 1,
-    "raw-color": 2,
-    "scale": 5
   },
   "src/ui/components/panel-layout.tsx": {
     "lucide": 1,
@@ -1170,9 +1156,6 @@
   "src/ui/features/host-metrics/process-view.ts": {
     "line": 3,
     "raw-color": 4
-  },
-  "src/ui/features/ssh-terminal/history/HistoryPanel.tsx": {
-    "scale": 3
   },
   "src/ui/features/ssh-terminal/index.tsx": {
     "lucide": 1
