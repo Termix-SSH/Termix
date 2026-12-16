@@ -1675,87 +1675,8 @@
     "arbitrary": 8,
     "uppercase": 1
   },
-  "src/ui/features/tunnels/ActiveTunnelsCounter.tsx": {
-    "lucide": 1,
-    "scale": 7,
-    "line": 1,
-    "motion": 1,
-    "raw-length": 1,
-    "arbitrary": 1,
-    "uppercase": 1
-  },
-  "src/ui/features/tunnels/C2STunnelPresetManager.tsx": {
-    "lucide": 1,
-    "scale": 83,
-    "raw-length": 30,
-    "arbitrary": 33,
-    "uppercase": 22,
-    "raw-color": 21,
-    "line": 50,
-    "motion": 4
-  },
-  "src/ui/features/tunnels/GatewayNotice.tsx": {
-    "scale": 1
-  },
-  "src/ui/features/tunnels/HostTunnelsSection.tsx": {
-    "lucide": 1,
-    "scale": 2
-  },
-  "src/ui/features/tunnels/TunnelAuthPrompts.tsx": {
-    "scale": 2,
-    "raw-color": 4,
-    "line": 4
-  },
-  "src/ui/features/tunnels/TunnelEditorView.tsx": {
-    "lucide": 1,
-    "scale": 1
-  },
-  "src/ui/features/tunnels/TunnelForm.tsx": {
-    "lucide": 1,
-    "scale": 19,
-    "arbitrary": 10,
-    "raw-length": 9,
-    "uppercase": 1,
-    "line": 1,
-    "motion": 1,
-    "raw-color": 1
-  },
-  "src/ui/features/tunnels/TunnelList.tsx": {
-    "lucide": 1,
-    "scale": 1
-  },
-  "src/ui/features/tunnels/TunnelTab.tsx": {
-    "lucide": 1,
-    "line": 14,
-    "scale": 35,
-    "raw-length": 8,
-    "arbitrary": 5,
-    "uppercase": 4,
-    "motion": 3,
-    "raw-color": 8
-  },
-  "src/ui/features/tunnels/TunnelsCard.tsx": {
-    "scale": 2
-  },
-  "src/ui/features/tunnels/TunnelsHome.tsx": {
-    "scale": 1
-  },
-  "src/ui/features/tunnels/X11AppsView.tsx": {
-    "lucide": 1,
-    "line": 2,
-    "scale": 9
-  },
   "src/ui/features/tunnels/index.tsx": {
     "lucide": 1
-  },
-  "src/ui/features/tunnels/views.tsx": {
-    "lucide": 1,
-    "scale": 10,
-    "raw-color": 2,
-    "line": 2,
-    "raw-length": 1,
-    "arbitrary": 1,
-    "uppercase": 1
   },
   "src/ui/features/webauthn/PasskeyEnrollment.tsx": {
     "lucide": 1,

@@ -1,4 +1,3 @@
-import { Network } from "lucide-react";
 import {
   useHosts,
   useTranslation,
@@ -6,11 +5,14 @@ import {
   type StandaloneViewProps,
 } from "@/app-api";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
+import { EmptyState } from "@/components/empty-state";
+import { FormRow } from "@/components/form-row";
 import { FullScreenAppWrapper } from "@/components/FullScreenAppWrapper";
-import { Select2 } from "@/components/select2";
-import { TunnelTab } from "./TunnelTab";
+import { ArrowSwitchIcon } from "@/components/icons";
+import { ToolbarSelect } from "@/components/panel-layout";
+import { WidgetTitle } from "@/lib/widget-title";
 import { hostTunnelsEnabled } from "./host-tunnels";
-import { C2STunnelPresetManager } from "./C2STunnelPresetManager";
+import { TunnelsScreen } from "./TunnelsScreen";
 
 /** The `?view=tunnel` full-screen page for one host. */
 export function TunnelStandalone({ hostId }: StandaloneViewProps) {
@@ -42,17 +44,20 @@ export function TunnelStandalone({ hostId }: StandaloneViewProps) {
           ...hostConfig,
           id: String(hostConfig.id),
         } as unknown as PluginHostRecord;
-        return <TunnelTab host={host} />;
+        return <TunnelsScreen host={host} />;
       }}
     </FullScreenAppWrapper>
   );
 }
 
-/** The rail panel for the desktop app's client tunnels. */
+/**
+ * The old desktop "Forwarding" panel. The desktop app's tunnels now sit in
+ * the Tunnels table, so saved layouts that still hold it show that table.
+ */
 export function PortForwardingPanel() {
   return (
-    <div className="flex flex-col flex-1 min-h-0 overflow-y-auto px-2">
-      <C2STunnelPresetManager />
+    <div className="flex min-h-0 flex-1 flex-col">
+      <TunnelsScreen />
     </div>
   );
 }
@@ -61,7 +66,7 @@ interface TunnelWidgetConfig {
   hostId: number;
 }
 
-/** Homepage widget: the tunnel tab for one host. */
+/** Homepage widget: the tunnels of one host. */
 export function TunnelWidget({
   widget,
   config,
@@ -73,10 +78,7 @@ export function TunnelWidget({
   const { hosts, loaded } = useHosts();
 
   const placeholder = (text: string) => (
-    <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-xs text-muted-foreground/60">
-      <Network size={20} />
-      <span>{text}</span>
-    </div>
+    <EmptyState icon={ArrowSwitchIcon} title={text} />
   );
 
   if (!config.hostId) return placeholder(t("common.noHostConfigured"));
@@ -90,26 +92,19 @@ export function TunnelWidget({
   if (!host) return placeholder(t("common.noHostConfigured"));
 
   return (
-    <div className="flex flex-col w-full h-full overflow-hidden">
-      {widget.title && (
-        <div className="flex items-center gap-1.5 px-2 py-1.5 border-b border-border/50 shrink-0">
-          <span className="text-accent-brand shrink-0">
-            <Network size={11} />
-          </span>
-          <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider truncate">
-            {widget.title}
-          </span>
-        </div>
-      )}
+    <div className="flex h-full w-full flex-col overflow-hidden">
+      <WidgetTitle title={widget.title} icon={<ArrowSwitchIcon size={11} />} />
       <div
-        className="flex-1 overflow-hidden"
+        className="flex min-h-0 flex-1 flex-col overflow-hidden"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <TunnelTab host={host} />
+        <TunnelsScreen host={host} />
       </div>
     </div>
   );
 }
+
+const NO_HOST = "0";
 
 /** The widget's edit form: pick a host with tunnels on. */
 export function TunnelWidgetEditForm({
@@ -126,24 +121,19 @@ export function TunnelWidgetEditForm({
   );
 
   return (
-    <div className="flex flex-col gap-1">
-      <label className="text-xs font-medium text-muted-foreground">
-        {t("common.host")}
-      </label>
-      <Select2
-        value={config.hostId || ""}
-        onChange={(e) =>
-          onChange({ ...config, hostId: Number(e.target.value) })
-        }
-        className="h-8 px-2.5 text-xs"
-      >
-        <option value="">{t("common.selectHost")}</option>
-        {options.map((host) => (
-          <option key={host.id} value={host.id}>
-            {host.name || host.ip}
-          </option>
-        ))}
-      </Select2>
-    </div>
+    <FormRow label={t("common.host")}>
+      <ToolbarSelect
+        label={t("common.host")}
+        value={config.hostId ? String(config.hostId) : NO_HOST}
+        onChange={(next) => onChange({ ...config, hostId: Number(next) })}
+        options={[
+          { value: NO_HOST, label: t("common.selectHost") },
+          ...options.map((host) => ({
+            value: String(host.id),
+            label: host.name || host.ip,
+          })),
+        ]}
+      />
+    </FormRow>
   );
 }

@@ -1,32 +1,35 @@
 import { useEffect, useState } from "react";
-import { Play, Square } from "lucide-react";
-import { useToast, useTranslation, type PluginHostRecord } from "@/app-api";
-import { ListRow, ListRowAction, PanelList } from "@/components/list-kit";
+import {
+  useHosts,
+  useToast,
+  useTranslation,
+  type PluginHostRecord,
+} from "@/app-api";
+import { IconButton } from "@/components/button";
+import { PlayIcon, SquareIcon } from "@/components/icons";
+import { ListRow } from "@/components/list-row";
 import { LoadingState } from "@/components/loading-state";
+import { StatusDot } from "@/components/status";
 import {
   connectTunnel,
   disconnectTunnel,
   subscribeTunnelStatuses,
   type TunnelStatusMap,
 } from "./api";
-import { connectRequestFor, tunnelMode } from "./host-tunnels";
+import { connectRequestFor } from "./host-tunnels";
 import { useSavedTunnels } from "./saved-tunnels";
 import {
-  STATUS_TEXT_KEYS,
-  statusLabel,
-  tunnelEntries,
-  type TunnelEntry,
-} from "./TunnelTab";
+  isActive,
+  serverRows,
+  STATE_TEXT_KEYS,
+  STATE_TONES,
+  tunnelEnds,
+  tunnelState,
+  tunnelTitle,
+  type TunnelRow,
+} from "./tunnel-model";
 
-const TONES = {
-  CONNECTED: "brand",
-  CONNECTING: "warning",
-  WAITING: "warning",
-  ERROR: "destructive",
-  DISCONNECTED: "muted",
-} as const;
-
-/** A compact list of tunnels with live status and start or stop. */
+/** A short list of server tunnels with live state and start or stop. */
 export function TunnelList({
   hosts,
   showHost,
@@ -40,6 +43,7 @@ export function TunnelList({
 }) {
   const { t } = useTranslation();
   const toast = useToast();
+  const { hosts: allHosts } = useHosts();
   const saved = useSavedTunnels();
   const [statuses, setStatuses] = useState<TunnelStatusMap>({});
   const [acting, setActing] = useState("");
@@ -49,20 +53,15 @@ export function TunnelList({
     return subscribeTunnelStatuses(setStatuses);
   }, [isVisible]);
 
-  const entries = hosts.flatMap((host) => tunnelEntries(host, saved.byHost));
+  const rows = serverRows(hosts, saved.byHost);
 
-  const toggle = async (entry: TunnelEntry, running: boolean) => {
-    setActing(entry.name);
+  const toggle = async (row: TunnelRow, running: boolean) => {
+    if (!row.host) return;
+    setActing(row.key);
     try {
-      if (running) {
-        await disconnectTunnel(entry.name);
-        toast.info(t("tunnels.tunnelStopped"));
-      } else {
-        await connectTunnel(
-          connectRequestFor(entry.host, entry.index, entry.tunnel),
-        );
-        toast.success(t("tunnels.tunnelStarted"));
-      }
+      if (running) await disconnectTunnel(row.key);
+      else
+        await connectTunnel(connectRequestFor(row.host, row.index, row.tunnel));
     } catch {
       toast.error(t("tunnels.manualControlError"));
     } finally {
@@ -70,61 +69,43 @@ export function TunnelList({
     }
   };
 
-  if (!saved.loaded) {
-    return <LoadingState label={t("common.loading")} />;
-  }
+  if (!saved.loaded) return <LoadingState label={t("common.loading")} />;
+  if (rows.length === 0) return <>{empty}</>;
 
   return (
-    <PanelList empty={empty}>
-      {entries.map((entry, index) => {
-        const label = statusLabel(statuses[entry.name]);
-        const running = label !== "DISCONNECTED" && label !== "ERROR";
-        const mode = tunnelMode(entry.tunnel);
-        const destination =
-          mode === "dynamic"
-            ? t("tunnels.socksProxy")
-            : `${entry.tunnel.endpointHost ?? ""}:${entry.tunnel.endpointPort}`;
+    <div role="listbox" aria-label={t("nav.tunnels")} className="flex flex-col">
+      {rows.map((row) => {
+        const state = tunnelState(statuses[row.key]);
+        const running = isActive(state);
+        const ends = tunnelEnds(row, allHosts);
+        const label = running ? t("tunnels.stop") : t("tunnels.start");
         return (
           <ListRow
-            key={entry.name}
-            stripe={index}
-            tone={TONES[label]}
-            title={
-              <span className="font-mono text-xs">
-                {entry.tunnel.sourcePort} {"->"} {destination}
-              </span>
+            key={row.key}
+            icon={
+              <StatusDot
+                tone={STATE_TONES[state]}
+                title={t(STATE_TEXT_KEYS[state])}
+              />
             }
-            meta={[
-              showHost ? entry.host.name : "",
-              mode,
-              t(STATUS_TEXT_KEYS[label]),
-            ]
-              .filter(Boolean)
-              .join(" | ")}
-            actions={
-              running ? (
-                <ListRowAction
-                  label={t("tunnels.stop")}
-                  tone="destructive"
-                  disabled={acting === entry.name}
-                  onClick={() => void toggle(entry, true)}
-                >
-                  <Square />
-                </ListRowAction>
-              ) : (
-                <ListRowAction
-                  label={t("tunnels.start")}
-                  tone="brand"
-                  disabled={acting === entry.name}
-                  onClick={() => void toggle(entry, false)}
-                >
-                  <Play />
-                </ListRowAction>
-              )
+            title={tunnelTitle(row.tunnel, ends)}
+            detail={showHost ? row.host?.name : t(STATE_TEXT_KEYS[state])}
+            end={
+              <IconButton
+                label={label}
+                disabled={acting === row.key}
+                busy={acting === row.key}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  void toggle(row, running);
+                }}
+              >
+                {running ? <SquareIcon /> : <PlayIcon />}
+              </IconButton>
             }
           />
         );
       })}
-    </PanelList>
+    </div>
   );
 }

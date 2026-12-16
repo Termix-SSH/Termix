@@ -4,7 +4,8 @@ import { getExtension, type TabProps, type TermixApp } from "@/app-api";
 import { TunnelAuthPrompts } from "./TunnelAuthPrompts";
 import { hostTunnelsEnabled } from "./host-tunnels";
 import { TunnelsCard, TunnelsHostTile } from "./TunnelsCard";
-import { TunnelsHome } from "./TunnelsHome";
+import { TunnelsScreen } from "./TunnelsScreen";
+
 import { TunnelViewContainer } from "./TunnelViewContainer";
 import {
   revealTunnelView,
@@ -31,7 +32,7 @@ const GRID_SIZE = 30;
 
 function TunnelTabView({ host, tab }: TabProps) {
   return (
-    <TunnelsHome
+    <TunnelsScreen
       host={host}
       requestedView={
         typeof tab.data?.tunnelView === "string"
@@ -132,16 +133,6 @@ export function activate(app: TermixApp): void {
     titleKey: "nav.tunnels",
     kind: "tab",
     group: "tools",
-    after: "credentials",
-    permission: "use",
-  });
-  app.registerRailItem({
-    id: "port-forwarding",
-    icon: Network,
-    titleKey: "nav.portForwarding",
-    kind: "panel",
-    electronOnly: true,
-    separatorAfter: true,
     after: "credentials",
     permission: "use",
   });

@@ -23,7 +23,7 @@ export function TunnelsHostTile({
       showHost={false}
       isVisible={isVisible}
       empty={
-        <p className="p-3 text-xs text-muted-foreground">
+        <p className="px-3 py-2 text-small text-fg-dim">
           {t("hostTile.empty")}
         </p>
       }
@@ -46,7 +46,7 @@ export function TunnelsCard({ isVisible, shell }: DashboardCardProps) {
         <button
           type="button"
           onClick={() => shell.openSingletonTab("tunnel")}
-          className="p-3 text-left text-xs text-muted-foreground hover:text-foreground"
+          className="px-3 py-2 text-left text-small text-fg-dim hover:text-fg"
         >
           {t("tunnels.noSshTunnels")}
         </button>

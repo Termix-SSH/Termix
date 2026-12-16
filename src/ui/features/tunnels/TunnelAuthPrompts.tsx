@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/dialog";
 import { Input } from "@/components/input";
+import { ErrorLine } from "@/components/form-row";
 
 type Challenge = {
   id: string;
@@ -89,19 +90,19 @@ function AuthDialog({
         <DialogHeader>
           <DialogTitle>{t("tunnels.authTitle")}</DialogTitle>
         </DialogHeader>
-        <p className="text-sm break-all">{challenge.tunnelName}</p>
+        <p className="break-all text-normal">{challenge.tunnelName}</p>
         <form
           onSubmit={(event) => {
             event.preventDefault();
             onAnswer(answer);
           }}
-          className="space-y-3"
+          className="flex flex-col gap-3"
         >
-          <p className="text-sm whitespace-pre-wrap">
+          <p className="whitespace-pre-wrap text-normal">
             {browser ? request.instructions : request.prompt}
           </p>
           {request.kind === "totp" && request.retry && (
-            <p role="alert">{t("tunnels.authRetry")}</p>
+            <ErrorLine>{t("tunnels.authRetry")}</ErrorLine>
           )}
           {browser ? (
             <>
@@ -130,18 +131,10 @@ function AuthDialog({
             />
           )}
           <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onAnswer(null)}
-            >
+            <Button type="button" onClick={() => onAnswer(null)}>
               {t("common.cancel")}
             </Button>
-            <Button
-              variant="outline"
-              type="submit"
-              className="border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
-            >
+            <Button variant="primary" type="submit">
               {t("tunnels.authContinue")}
             </Button>
           </div>

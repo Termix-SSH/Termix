@@ -1,6 +1,6 @@
-import { Network } from "lucide-react";
 import { useTranslation, type HostEditorSectionProps } from "@/app-api";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
+import { ArrowSwitchIcon } from "@/components/icons";
 import { docsUrl } from "./docs";
 
 type PluginSettingsForm = Record<string, Record<string, unknown>>;
@@ -33,7 +33,7 @@ export function HostTunnelsSection({
   return (
     <SectionCard
       title={t("hosts.tunnelSettings")}
-      icon={<Network className="size-3.5" />}
+      icon={<ArrowSwitchIcon className="size-icon" />}
     >
       <div className="flex flex-col gap-4 py-3">
         <SettingRow
@@ -57,9 +57,7 @@ export function HostTunnelsSection({
             onChange={setEnabled}
           />
         </SettingRow>
-        <p className="text-xs text-muted-foreground">
-          {t("hosts.tunnelsMoved")}
-        </p>
+        <p className="text-small text-fg-dim">{t("hosts.tunnelsMoved")}</p>
       </div>
     </SectionCard>
   );

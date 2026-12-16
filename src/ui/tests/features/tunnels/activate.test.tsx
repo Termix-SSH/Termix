@@ -86,10 +86,7 @@ describe(`${manifest.id} activate`, () => {
       "tunnels.open",
     ]);
     const rail = rendered.registered.railItems();
-    expect(rail.map((item) => item.id).sort()).toEqual([
-      "port-forwarding",
-      "tunnel",
-    ]);
+    expect(rail.map((item) => item.id)).toEqual(["tunnel"]);
     for (const item of rail) {
       expect(item).toMatchObject({ permission: "tunnels.use" });
     }
@@ -124,8 +121,7 @@ describe("tunnel tab", () => {
     rendered.renderTab("tunnel", { host: webHost });
     expect(await screen.findByText("db:5432")).toBeTruthy();
 
-    // "tunnels.start" is still a core string, reached through the fallback.
-    fireEvent.click(screen.getByText(/start/i));
+    fireEvent.click(screen.getByRole("button", { name: /^start$/i }));
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith(
         "/connect",

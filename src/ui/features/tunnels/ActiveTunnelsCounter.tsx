@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Network } from "lucide-react";
+import { ArrowSwitchIcon } from "@/components/icons";
+import { RowButton } from "@/components/list-row";
 import { useTranslation } from "@/app-api";
 import { getTunnelStatuses } from "./api";
 
@@ -28,15 +29,10 @@ export function ActiveTunnelsCounter({ onOpen }: { onOpen: () => void }) {
   }, []);
 
   return (
-    <button
-      onClick={onOpen}
-      className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-muted transition-colors cursor-pointer text-left"
-    >
-      <Network className="size-3.5 text-muted-foreground shrink-0" />
-      <span className="text-base font-bold">{count}</span>
-      <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold">
-        {t("tunnels.activeTunnels")}
-      </span>
-    </button>
+    <RowButton onClick={onOpen}>
+      <ArrowSwitchIcon className="size-icon shrink-0 text-fg-dim" />
+      <span className="font-strong">{count}</span>
+      <span className="text-fg-dim">{t("tunnels.activeTunnels")}</span>
+    </RowButton>
   );
 }

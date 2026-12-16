@@ -5,7 +5,7 @@ import {
   type ClientTunnel,
 } from "@/features/tunnels/c2s-tunnel-config-utils";
 
-describe("C2STunnelPresetManager tunnel normalization", () => {
+describe("client tunnel normalization", () => {
   it("preserves explicit local and remote address fields in saved config", () => {
     const tunnel = normalizeClientTunnel({
       scope: "c2s",

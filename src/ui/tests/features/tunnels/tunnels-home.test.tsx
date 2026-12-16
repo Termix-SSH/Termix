@@ -98,13 +98,13 @@ describe("generic Tunnels sections", () => {
   it("renders another provider in its own scope and retains navigation when it is removed", async () => {
     const { tunnels, provider, tunnelApi, providerApi } = await setup();
     tunnels.renderTab("tunnel", { host });
-    fireEvent.click(screen.getByRole("button", { name: "Private VPN" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Private VPN" }));
     expect(await screen.findByText("Provider translated")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Check provider" }));
     expect(providerApi.get).toHaveBeenCalledWith("/check");
     expect(tunnelApi.get).not.toHaveBeenCalledWith("/check");
     await act(() => provider.deactivate());
-    expect(await screen.findByText("No SSH Tunnels")).toBeTruthy();
+    expect(await screen.findByText(locales.screen.empty)).toBeTruthy();
     expect(screen.queryByText("Provider translated")).toBeNull();
   });
   it("reveals the requested section again when a matching open tab is reused", async () => {
@@ -119,7 +119,7 @@ describe("generic Tunnels sections", () => {
       },
     });
     expect(await screen.findByText("Provider translated")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "SSH tunnels" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Tunnels" }));
     expect(screen.queryByText("Provider translated")).toBeNull();
     await act(() =>
       tunnels.app.invokeAction("tunnels.openView", {
@@ -149,7 +149,7 @@ describe("generic Tunnels sections", () => {
   it("ignores a contribution pretending to use another provider's namespace", async () => {
     const { tunnels } = await setup("somebody-else.main");
     tunnels.renderTab("tunnel", { host });
-    expect(screen.queryByRole("button", { name: "Private VPN" })).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Private VPN" })).toBeNull();
     await expect(
       tunnels.app.invokeAction("tunnels.openView", {
         viewId: "somebody-else.main",

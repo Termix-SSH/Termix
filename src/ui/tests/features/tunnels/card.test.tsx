@@ -64,7 +64,8 @@ describe("tunnels cards", () => {
       hosts: [webHost],
     });
     rendered.renderDashboardCard("tunnels");
-    expect(await screen.findByText(/web \| local/)).toBeTruthy();
+    expect(await screen.findByText("127.0.0.1:8080 > db:5432")).toBeTruthy();
+    expect(screen.getByText("web")).toBeTruthy();
   });
 
   it("shows the host's tunnels in the host page tile", async () => {

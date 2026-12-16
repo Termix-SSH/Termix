@@ -65,6 +65,9 @@
 - When Docker can't be used on a host, the message says why (not found, no rights, sudo failed, not running) with Check again and a link to the host's Docker settings
 - Hosts saved with RustDesk or Moonlight no longer list them in the host menu
 - SSH tunnels, desktop forwarding and X11 apps are available on every install. Saved tunnels and presets are kept
+- Tunnels shows every tunnel of every host in one table with kind, from, to, state and start at boot, and Start or Stop on each row. On the desktop app, tunnels from this computer are in the same table with a place column
+- Adding or editing a tunnel shows a plain sentence of what it does, like "localhost:8080 on this computer goes to db:5432 through web1"
+- Saved tunnel sets and X11 apps are under More on the Tunnels page
 - Snippets are available on every install, including saved commands, notes and secrets
 - The Snippets page has folders on the left and the picked snippet on the right, with Runs and Secrets beside them. Drag a snippet to reorder it or move it to a folder
 - Running a snippet on many hosts is one job in the bottom bar, and each host's result and output stay under Runs
