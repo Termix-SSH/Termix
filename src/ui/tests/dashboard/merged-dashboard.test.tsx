@@ -62,15 +62,27 @@ vi.mock("@/api/credentials-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getCredentials: async () => [],
 }));
-vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  useUiPreferencesContext: () => ({
-    loaded: true,
-    resolvePlugin: () => saved.prefs,
-    setPluginOverride: (_id: string, key: string, value: unknown) =>
-      saved.set(key, value),
-  }),
-}));
+// Like the real context, a saved change draws the page again.
+const prefsListeners = vi.hoisted(() => new Set<() => void>());
+vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => {
+  const { useSyncExternalStore } = await import("react");
+  const subscribe = (listener: () => void) => {
+    prefsListeners.add(listener);
+    return () => prefsListeners.delete(listener);
+  };
+  return {
+    ...(await importOriginal<object>()),
+    useUiPreferencesContext: () => {
+      const prefs = useSyncExternalStore(subscribe, () => saved.prefs);
+      return {
+        loaded: true,
+        resolvePlugin: () => prefs,
+        setPluginOverride: (_id: string, key: string, value: unknown) =>
+          saved.set(key, value),
+      };
+    },
+  };
+});
 vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useServerStatus: () => ({ statuses: {}, getStatus: () => undefined }),
@@ -85,6 +97,7 @@ beforeEach(() => {
   saved.set.mockReset();
   saved.set.mockImplementation((key: string, value: unknown) => {
     saved.prefs = { ...saved.prefs, [key]: value };
+    for (const listener of prefsListeners) listener();
   });
   homepageApi.deleteHomepageItem.mockClear();
   homepageApi.saveHomepageLayout.mockClear();
@@ -131,5 +144,24 @@ describe("the one dashboard", () => {
     expect(grid[0].startsWith("fleet_0|fleet|")).toBe(true);
     const keys = grid.map((line) => line.split("|")[0]);
     expect(keys.slice(-2)).toEqual(["hp_11", "hp_12"]);
+  });
+
+  it("never writes a layout cached in this browser over the saved one", async () => {
+    saved.prefs = {
+      dashboardGrid: ["hosts_0|hosts|0|0|12|300||"],
+    };
+    localStorage.setItem(
+      "dashboardTab.grid",
+      JSON.stringify([
+        { key: "old_0", id: "recent_activity", x: 0, y: 0, w: 12, h: 300 },
+      ]),
+    );
+    render(<DashboardTab onOpenSingletonTab={vi.fn()} onOpenTab={vi.fn()} />);
+    await waitFor(() => expect(lastGrid()?.join()).toContain("hp_12"));
+    const written = saved.set.mock.calls
+      .filter(([key]) => key === "dashboardGrid")
+      .flatMap(([, lines]) => (lines as string[] | null) ?? []);
+    expect(written.some((line) => line.startsWith("old_0|"))).toBe(false);
+    expect(lastGrid()[0]).toBe("hosts_0|hosts|0|0|12|300||");
   });
 });

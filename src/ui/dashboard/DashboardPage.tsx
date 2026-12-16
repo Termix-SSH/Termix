@@ -275,8 +275,13 @@ export function DashboardPage({
   const savedGrid = layoutPrefs.values.dashboardGrid;
   const savedLines = layoutPrefs.values.dashboardSlots;
   const savedKey = JSON.stringify([savedGrid ?? null, savedLines ?? null]);
+  // The saved layout the cards were last brought in line with. Until a new
+  // one is taken over, the cards on screen are older than it and saving
+  // them would write the old layout back, so two layouts would swap forever.
+  const [syncedKey, setSyncedKey] = useState<string | null>(null);
   useEffect(() => {
     if (!prefsLoaded) return;
+    setSyncedKey(savedKey);
     const grid = decodeGrid(savedGrid);
     const old = grid ? null : decodeSlots(savedLines);
     const raw = grid ?? (old ? gridFromColumns(old) : null);
@@ -294,7 +299,7 @@ export function DashboardPage({
   }, [savedKey, auto, prefsLoaded]);
 
   useEffect(() => {
-    if (!prefsLoaded) return;
+    if (!prefsLoaded || syncedKey !== savedKey) return;
     const isAuto = !arranged && !merged;
     const lines = isAuto ? null : encodeGrid(shown);
     if (JSON.stringify(lines) !== JSON.stringify(savedGrid ?? null)) {
@@ -305,7 +310,7 @@ export function DashboardPage({
     writeLocal(OLD_KEY, null);
     // layoutPrefs is a new object each render; savedKey covers what it holds.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown, arranged, merged, savedKey, prefsLoaded]);
+  }, [shown, arranged, merged, savedKey, syncedKey, prefsLoaded]);
 
   // The phone app still reads the Homepage's own layout.
   const syncHomepage = homepage.syncLayout;
