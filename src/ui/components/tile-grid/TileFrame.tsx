@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * The look every tile shares with the dashboard: a small uppercase title row
+ * The look every tile shares with the dashboard: a small title row
  * over a body that scrolls when the tile has a fixed height. The grid draws
  * the lines between tiles. `bare` drops the title row.
  */
@@ -33,9 +33,9 @@ export function TileFrame({
       )}
     >
       {!bare && (title || icon || actions) && (
-        <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-1.5">
+        <div className="flex h-row shrink-0 items-center gap-2 line-b px-3 pointer-coarse:h-auto pointer-coarse:min-h-row pointer-coarse:py-1">
           {icon && (
-            <span className="flex shrink-0 text-muted-foreground [&_svg]:size-3">
+            <span className="flex shrink-0 text-fg-dim [&_svg]:size-icon">
               {icon}
             </span>
           )}
@@ -43,12 +43,12 @@ export function TileFrame({
             <button
               type="button"
               onClick={onTitleClick}
-              className="min-w-0 truncate text-left text-[10px] font-semibold uppercase tracking-widest text-muted-foreground hover:text-foreground"
+              className="min-w-0 truncate text-left text-small font-strong text-fg hover:text-link"
             >
               {title}
             </button>
           ) : (
-            <span className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <span className="min-w-0 truncate text-small font-strong text-fg">
               {title}
             </span>
           )}

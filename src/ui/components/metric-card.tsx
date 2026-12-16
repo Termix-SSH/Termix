@@ -30,8 +30,7 @@ export function MetricCard({
   /** Max body height in px for scrollable cards. */
   scrollMax?: number;
 }) {
-  // In an edge to edge tile grid the grid draws the lines, so the card takes
-  // the dashboard tile look: no border or fill, the small title row.
+  // In an edge to edge tile grid the grid draws the lines.
   const tiled = useInSeamlessTile();
   return (
     <div
@@ -41,26 +40,11 @@ export function MetricCard({
         !tiled && "border border-border",
       )}
     >
-      <div
-        className={cn(
-          "flex shrink-0 items-center gap-2 border-b border-border",
-          tiled ? "px-3 py-1.5" : "px-4 py-2.5",
-        )}
-      >
-        <span
-          className={cn(
-            "text-muted-foreground",
-            tiled && "flex [&_svg]:size-3",
-          )}
-        >
+      <div className="flex h-row shrink-0 items-center gap-2 line-b px-3 pointer-coarse:h-auto pointer-coarse:min-h-row pointer-coarse:py-1">
+        <span className="flex shrink-0 text-fg-dim [&_svg]:size-icon">
           {icon}
         </span>
-        <span
-          className={cn(
-            "flex-1 truncate font-semibold uppercase tracking-widest text-muted-foreground",
-            tiled ? "text-[10px]" : "text-xs",
-          )}
-        >
+        <span className="min-w-0 flex-1 truncate text-small font-strong text-fg">
           {title}
         </span>
         {action && <div className="ml-auto shrink-0">{action}</div>}

@@ -9,6 +9,8 @@ export interface TileSlot {
   y: number;
   w: number;
   h?: number | null;
+  /** In one column the tile grows to fit its content, h is only a minimum. */
+  grow?: boolean;
 }
 
 /** A tile with a resolved height, as the grid draws it. */

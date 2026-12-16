@@ -64,8 +64,8 @@ const styles = `
   border: 2px dashed color-mix(in srgb, var(--accent-brand, #60a5fa) 70%, transparent);
 }
 .tg-handle { position: absolute; z-index: 30; display: flex; touch-action: none; align-items: center; justify-content: center; }
-.tg-handle > span { background: var(--border); }
-.tg-handle:hover > span { background: var(--accent-brand, #60a5fa); }
+.tg-handle > span { background: var(--tmx-fg-dim); }
+.tg-handle:hover > span { background: var(--tmx-accent); }
 .tg-edge-left, .tg-edge-right { top: 2rem; bottom: 1rem; width: 0.75rem; cursor: ew-resize; }
 .tg-edge-left { left: 0; }
 .tg-edge-right { right: 0; }
@@ -512,7 +512,8 @@ export function TileGrid({
             .map((box) => {
               // A tile with a set height keeps it, so a part that fills its
               // box (a chart, another plugin's widget) still has one.
-              const h = slots.find((slot) => slot.id === box.id)?.h;
+              const slot = slots.find((entry) => entry.id === box.id);
+              const h = slot?.h;
               return (
                 <div
                   key={box.id}
@@ -520,7 +521,13 @@ export function TileGrid({
                     "flex w-full min-w-0 flex-col",
                     seamless && "border-b border-border",
                   )}
-                  style={h != null ? { height: h * scale } : undefined}
+                  style={
+                    h == null
+                      ? undefined
+                      : slot?.grow
+                        ? { minHeight: h * scale }
+                        : { height: h * scale }
+                  }
                 >
                   {content.get(box.id)}
                 </div>
@@ -722,7 +729,7 @@ function Tile({
   }, [id, fixed, scale, seamless, onHeight]);
 
   const button =
-    "flex size-6 items-center justify-center border border-border bg-card text-muted-foreground hover:text-foreground";
+    "flex size-6 items-center justify-center rounded-control bg-content text-fg-dim hover:bg-hover hover:text-fg";
 
   return (
     <div

@@ -73,3 +73,41 @@ export function ListRow({
     </RowContextMenu>
   );
 }
+
+/**
+ * A row that does one thing when clicked, like opening a host. Holds any
+ * content, so slots with their own controls can sit inside it.
+ */
+export function RowButton({
+  onClick,
+  title,
+  className,
+  children,
+}: {
+  onClick: () => void;
+  title?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      title={title}
+      data-slot="row-button"
+      onClick={onClick}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        onClick();
+      }}
+      className={cn(
+        "flex h-row min-w-0 cursor-default items-center gap-2 px-3 text-left text-normal text-fg outline-none hover:bg-hover focus-visible:bg-hover pointer-coarse:min-h-touch",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}

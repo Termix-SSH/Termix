@@ -105,7 +105,7 @@ export function ActionRow({
       role="toolbar"
       edge={edge}
       className={cn(
-        "flex h-action-row shrink-0 items-center gap-2 overflow-x-auto px-3 scrollbar-none",
+        "flex h-action-row shrink-0 items-center gap-2 overflow-x-auto px-3 scrollbar-none pointer-coarse:h-auto pointer-coarse:min-h-action-row pointer-coarse:py-1",
         className,
       )}
       {...props}

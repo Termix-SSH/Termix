@@ -312,6 +312,22 @@ describe("TileGrid", () => {
     expect(tile.style.height).not.toBe("");
   });
 
+  it("lets a grow tile fit its content when stacked", () => {
+    gridWidth = 500;
+    render(
+      <TileGrid
+        slots={[{ id: "a", x: 0, y: 0, w: 6, h: 20, grow: true }]}
+        renderTile={() => <div data-testid="part" />}
+        tileLabel={(id) => id}
+        editMode={false}
+        onChange={() => {}}
+      />,
+    );
+    const tile = screen.getByTestId("part").parentElement!;
+    expect(tile.style.height).toBe("");
+    expect(tile.style.minHeight).not.toBe("");
+  });
+
   it("goes back to the grid when it gets wide again after stacking", () => {
     gridWidth = 500;
     mount();

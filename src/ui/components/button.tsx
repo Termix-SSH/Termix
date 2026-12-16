@@ -24,7 +24,7 @@ const buttonVariants = cva(
         danger:
           "line-box bg-content text-error hover:border-error hover:bg-error hover:text-content",
         ghost:
-          "text-fg-dim hover:bg-hover hover:text-fg aria-expanded:bg-hover aria-expanded:text-fg",
+          "text-fg-dim hover:bg-hover hover:text-fg aria-expanded:bg-hover aria-expanded:text-fg aria-pressed:bg-selected aria-pressed:text-selected-fg",
         link: "h-auto px-0 text-link hover:underline",
         // Older names.
         default:
