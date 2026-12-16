@@ -137,15 +137,9 @@ const RETIRED: {
   id: RetiredProtocol;
   titleKey: string;
   icon: ComponentType<{ className?: string }>;
-  order: number;
 }[] = [
-  { id: "rustdesk", titleKey: "hosts.tabRustdesk", icon: Radio, order: 117 },
-  {
-    id: "moonlight",
-    titleKey: "hosts.tabMoonlight",
-    icon: Gamepad2,
-    order: 118,
-  },
+  { id: "rustdesk", titleKey: "hosts.tabRustdesk", icon: Radio },
+  { id: "moonlight", titleKey: "hosts.tabMoonlight", icon: Gamepad2 },
 ];
 
 function RetiredProtocolNotice() {
@@ -466,19 +460,6 @@ function registerHostSurfaces(app: TermixApp): void {
   }
 
   // Old hosts still list their dropped protocol and open to a plain message.
-  for (const protocol of RETIRED) {
-    app.registerHostAction({
-      id: protocol.id,
-      titleKey: protocol.titleKey,
-      icon: protocol.icon,
-      kind: "connect",
-      priority: 1,
-      order: protocol.order,
-      tabType: protocol.id,
-      when: (host) => retiredProtocolEnabled(host, protocol.id),
-    });
-  }
-
   app.registerHostEditorSection({
     id: "remote-desktop-display",
     group: "top",

@@ -63,6 +63,7 @@
 - Docker logs follow as they come and can be searched. The stack editor is the same text editor as Files
 - Docker stack actions and container updates show in Jobs
 - When Docker can't be used on a host, the message says why (not found, no rights, sudo failed, not running) with Check again and a link to the host's Docker settings
+- Hosts saved with RustDesk or Moonlight no longer list them in the host menu
 - SSH tunnels, desktop forwarding and X11 apps are available on every install. Saved tunnels and presets are kept
 - Snippets are available on every install, including saved commands, notes and secrets
 - Host stats open directly in the app: live CPU, memory, disk, network and GPU cards, history, health checks and the card grid. Saved layouts and templates are kept

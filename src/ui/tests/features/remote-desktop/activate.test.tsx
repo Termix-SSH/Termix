@@ -119,8 +119,14 @@ describe(`${manifest.id} activate`, () => {
       id: "1",
       pluginSettings: { "remote-desktop": { enableRustdesk: true } },
     };
-    expect(ids(old)).toContain("rustdesk");
-    expect(ids(old)).not.toContain("moonlight");
+    // Cut protocols stay out of the host menus, even on hosts saved with them.
+    expect(ids(old)).not.toContain("rustdesk");
+    expect(
+      ids({
+        id: "3",
+        pluginSettings: { "remote-desktop": { enableMoonlight: true } },
+      }),
+    ).not.toContain("moonlight");
     expect(ids({ id: "2", pluginSettings: {} })).not.toContain("rustdesk");
   });
 
