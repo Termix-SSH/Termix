@@ -2465,6 +2465,11 @@
       "permission": "docker.use",
       "note": "Keyed by a live session looked up with the caller; none exists in the test data"
     },
+    "GET /plugin-api/docker/stats/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
     "POST /plugin-api/docker/ssh/connect": {
       "access": "user",
       "permission": "docker.use"

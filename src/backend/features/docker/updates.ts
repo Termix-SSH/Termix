@@ -3,6 +3,7 @@ import { containerCommand } from "./container-runtime.js";
 import { CONTAINER_ID_RE, sendFailure, type DockerLogger } from "./helpers.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
 import { runCommand, shellQuote } from "./stacks.js";
+import { asDockerJob } from "./jobs.js";
 
 const IMAGE_RE = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,254}$/;
 const PROJECT_RE = /^[a-z0-9][a-z0-9_-]{0,62}$/;
@@ -235,56 +236,70 @@ export function registerUpdates(
         .json({ error: "Updates need a Linux or macOS host" });
     }
     try {
-      const outcome = await sessions.run(session, async () => {
-        const inspected = await runCommand(
+      const outcome = await sessions.run(session, () =>
+        asDockerJob(
           session,
-          `${containerCommand(session.cli, `inspect ${containerId}`)} 2>&1`,
-        );
-        if (inspected.code !== 0) return { missing: true as const };
-        const details = JSON.parse(inspected.output) as Array<{
-          Config?: { Image?: string; Labels?: Record<string, string> };
-        }>;
-        const image = details[0]?.Config?.Image ?? "";
-        const target = composeTargetOf(details[0]?.Config?.Labels);
-        log.info("Docker container update", {
-          hostId: session.hostId,
-          containerId,
-          compose: !!target,
-        });
+          "docker-update",
+          {
+            key: "jobs.title.dockerUpdate",
+            params: { name: containerId.slice(0, 12) },
+          },
+          async () => {
+            const inspected = await runCommand(
+              session,
+              `${containerCommand(session.cli, `inspect ${containerId}`)} 2>&1`,
+            );
+            if (inspected.code !== 0) return { missing: true as const };
+            const details = JSON.parse(inspected.output) as Array<{
+              Config?: { Image?: string; Labels?: Record<string, string> };
+            }>;
+            const image = details[0]?.Config?.Image ?? "";
+            const target = composeTargetOf(details[0]?.Config?.Labels);
+            log.info("Docker container update", {
+              hostId: session.hostId,
+              containerId,
+              compose: !!target,
+            });
 
-        let output = "";
-        if (target) {
-          const files = target.configFiles
-            .map((file) => `-f ${shellQuote(file)}`)
-            .join(" ");
-          const base = `cd ${shellQuote(target.workingDir)} && ${containerCommand(
-            session.cli,
-            `compose -p ${target.project} ${files}`.trim(),
-          )}`;
-          for (const step of [
-            `pull ${target.service}`,
-            `up -d ${target.service}`,
-          ]) {
-            const result = await runCommand(session, `${base} ${step} 2>&1`);
-            output += result.output;
-            if (result.code !== 0) {
-              throw Object.assign(new Error("Update failed"), { output });
+            let output = "";
+            if (target) {
+              const files = target.configFiles
+                .map((file) => `-f ${shellQuote(file)}`)
+                .join(" ");
+              const base = `cd ${shellQuote(target.workingDir)} && ${containerCommand(
+                session.cli,
+                `compose -p ${target.project} ${files}`.trim(),
+              )}`;
+              for (const step of [
+                `pull ${target.service}`,
+                `up -d ${target.service}`,
+              ]) {
+                const result = await runCommand(
+                  session,
+                  `${base} ${step} 2>&1`,
+                );
+                output += result.output;
+                if (result.code !== 0) {
+                  throw Object.assign(new Error("Update failed"), { output });
+                }
+              }
+            } else {
+              if (!IMAGE_RE.test(image))
+                throw new Error("Image cannot be pulled");
+              const result = await runCommand(
+                session,
+                `${containerCommand(session.cli, `pull ${shellQuote(image)}`)} 2>&1`,
+              );
+              output = result.output;
+              if (result.code !== 0) {
+                throw Object.assign(new Error("Update failed"), { output });
+              }
             }
-          }
-        } else {
-          if (!IMAGE_RE.test(image)) throw new Error("Image cannot be pulled");
-          const result = await runCommand(
-            session,
-            `${containerCommand(session.cli, `pull ${shellQuote(image)}`)} 2>&1`,
-          );
-          output = result.output;
-          if (result.code !== 0) {
-            throw Object.assign(new Error("Update failed"), { output });
-          }
-        }
-        cache.delete(`${session.hostId}|${image}`);
-        return { missing: false as const, recreated: !!target, output };
-      });
+            cache.delete(`${session.hostId}|${image}`);
+            return { missing: false as const, recreated: !!target, output };
+          },
+        ),
+      );
       if (outcome.missing) {
         return res
           .status(404)

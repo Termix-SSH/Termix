@@ -9,6 +9,8 @@ import {
   getRuntimeLabel,
   listFormat,
   parseContainerList,
+  allStatsFormat,
+  parseAllContainerStats,
   parseContainerStats,
   parseRuntimeVersion,
   statsFormat,
@@ -1037,6 +1039,55 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
       log.error("Failed to get container stats", error, {
         hostId: session.hostId,
         containerId,
+      });
+      sendFailure(res, error, "Failed to get container stats", {
+        success: false,
+      });
+    }
+  });
+
+  /**
+   * @openapi
+   * /plugin-api/docker/stats/{sessionId}:
+   *   get:
+   *     summary: CPU and memory of every running container
+   *     description: One docker stats call over all running containers, for the container table.
+   *     tags:
+   *       - Docker
+   *     parameters:
+   *       - in: path
+   *         name: sessionId
+   *         required: true
+   *         schema:
+   *           type: string
+   *     responses:
+   *       200:
+   *         description: One entry per running container, keyed by id.
+   *       400:
+   *         description: SSH session not found or not connected.
+   *       422:
+   *         description: The host answered with an error
+   *       500:
+   *         description: Failed to get container stats.
+   */
+  router.get("/stats/:sessionId", async (req, res) => {
+    const session = sessionOf(req, res);
+    if (!session) return;
+    try {
+      const output = await sessions.run(session, () =>
+        sessions.exec(
+          session,
+          containerCommand(
+            session.cli,
+            `stats --no-stream --format ${allStatsFormat(session.isWindows)}`,
+            session.isWindows,
+          ),
+        ),
+      );
+      res.json(parseAllContainerStats(output));
+    } catch (error) {
+      log.error("Failed to get container stats", error, {
+        hostId: session.hostId,
       });
       sendFailure(res, error, "Failed to get container stats", {
         success: false,

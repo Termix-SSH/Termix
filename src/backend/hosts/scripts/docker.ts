@@ -72,6 +72,32 @@ export function statsFormat(isWindows: boolean): string {
   return isWindows ? STATS_FORMAT_WINDOWS : STATS_FORMAT_UNIX;
 }
 
+/** The stats format with the container id first, for one call over all. */
+export function allStatsFormat(isWindows: boolean): string {
+  return isWindows
+    ? STATS_FORMAT_WINDOWS.replace('"{', '"{\\"id\\":\\"{{.ID}}\\",')
+    : STATS_FORMAT_UNIX.replace("'{", `'{"id":"{{.ID}}",`);
+}
+
+/** One line per running container from allStatsFormat; bad lines are skipped. */
+export function parseAllContainerStats(
+  output: string,
+): Array<ContainerStats & { id: string }> {
+  const rows: Array<ContainerStats & { id: string }> = [];
+  for (const line of output.split("\n")) {
+    const text = line.trim();
+    if (!text.startsWith("{")) continue;
+    try {
+      const id = (JSON.parse(text) as { id?: unknown }).id;
+      if (typeof id !== "string" || !id) continue;
+      rows.push({ id, ...parseContainerStats(text) });
+    } catch {
+      // a partial line from a container that just stopped
+    }
+  }
+  return rows;
+}
+
 /** CLI arguments, without the runtime, for each container command. */
 export const dockerArgs = {
   version: () => "--version",

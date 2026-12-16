@@ -1,6 +1,7 @@
 import type { Client, SFTPWrapper } from "ssh2";
 import type { Request, Response, Router } from "express";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
+import { asDockerJob } from "./jobs.js";
 import {
   COMPOSE_FILES,
   STACK_ACTIONS,
@@ -775,35 +776,44 @@ export function registerStacks(
       return res.status(400).json({ error: "Invalid service action" });
     }
     try {
-      const output = await sessions.run(session, async () => {
-        const managed = await isManaged(session, `${root}/${name}`);
-        log.info("Docker stack operation", {
-          hostId: session.hostId,
-          name,
-          action,
-          service,
-        });
-        let out = "";
-        for (const args of composeArgsFor(action, service, {
-          removeVolumes: body.removeVolumes === true,
-        })) {
-          const result = await runCommand(
-            session,
-            stackCommand(session, root, name, managed, args),
-          );
-          out += result.output;
-          if (result.code !== 0) {
-            throw Object.assign(new Error("Action failed"), { output: out });
-          }
-        }
-        if (action === "destroy" && managed && body.removeFiles === true) {
-          await runCommand(
-            session,
-            `rm -rf -- ${shellQuote(`${root}/${name}`)}`,
-          );
-        }
-        return out;
-      });
+      const output = await sessions.run(session, () =>
+        asDockerJob(
+          session,
+          "docker-stack",
+          { key: `jobs.title.stack.${action}`, params: { name } },
+          async () => {
+            const managed = await isManaged(session, `${root}/${name}`);
+            log.info("Docker stack operation", {
+              hostId: session.hostId,
+              name,
+              action,
+              service,
+            });
+            let out = "";
+            for (const args of composeArgsFor(action, service, {
+              removeVolumes: body.removeVolumes === true,
+            })) {
+              const result = await runCommand(
+                session,
+                stackCommand(session, root, name, managed, args),
+              );
+              out += result.output;
+              if (result.code !== 0) {
+                throw Object.assign(new Error("Action failed"), {
+                  output: out,
+                });
+              }
+            }
+            if (action === "destroy" && managed && body.removeFiles === true) {
+              await runCommand(
+                session,
+                `rm -rf -- ${shellQuote(`${root}/${name}`)}`,
+              );
+            }
+            return out;
+          },
+        ),
+      );
       res.json({ success: true, output });
     } catch (error) {
       const output = (error as { output?: string }).output;

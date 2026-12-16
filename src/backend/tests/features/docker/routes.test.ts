@@ -56,6 +56,7 @@ describe("docker routes", () => {
       ["DELETE", "/containers/s1/abc/remove"],
       ["GET", "/containers/s1/abc/logs"],
       ["GET", "/containers/s1/abc/stats"],
+      ["GET", "/stats/s1"],
     ];
     for (const [method, path] of calls) {
       const response = await server.request(method, path, {
@@ -160,6 +161,16 @@ describe("docker routes", () => {
       netInput: "1kB",
       netOutput: "2kB",
     });
+
+    server.client.reply(/ stats --no-stream/, {
+      stdout:
+        '{"id":"abc123","cpu":"2%","memory":"5MiB / 1GiB","memoryPercent":"0.5%","netIO":"0B / 0B","blockIO":"0B / 0B","pids":"1"}\n{"cpu":"bad"}\nnot json\n',
+    });
+    const all = await server.request("GET", "/stats/s1");
+    expect(all.body).toEqual([
+      expect.objectContaining({ id: "abc123", cpu: "2%", memoryUsed: "5MiB" }),
+    ]);
+    expect(server.client.commands.at(-1)).toContain('{"id":"{{.ID}}",');
 
     server.client.reply(/ rm abc123/, {
       code: 1,

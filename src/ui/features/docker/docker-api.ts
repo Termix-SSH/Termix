@@ -165,6 +165,11 @@ function createDockerApi(api: PluginApiClient) {
         api.get(`/containers/${sessionId}/${containerId}/stats`),
       ),
 
+    allStats: (sessionId: string) =>
+      call<Array<DockerStats & { id: string }>>("load container stats", () =>
+        api.get(`/stats/${sessionId}`),
+      ),
+
     checkUpdates: (sessionId: string, refresh = false) =>
       call<{ checkedAt: number; images: Record<string, ImageUpdate> }>(
         "check for updates",

@@ -8715,7 +8715,20 @@
       "downloadingItems_one": "Downloading {{count}} file",
       "downloadingItems_other": "Downloading {{count}} files",
       "action": "{{name}}",
-      "hidden": "A job on a host you no longer have"
+      "hidden": "A job on a host you no longer have",
+      "dockerUpdate": "Updating {{name}}",
+      "stack": {
+        "deploy": "Deploying {{name}}",
+        "redeploy": "Deploying {{name}} again",
+        "pull": "Pulling images for {{name}}",
+        "start": "Starting {{name}}",
+        "stop": "Stopping {{name}}",
+        "restart": "Restarting {{name}}",
+        "pause": "Pausing {{name}}",
+        "unpause": "Resuming {{name}}",
+        "down": "Taking down {{name}}",
+        "destroy": "Removing {{name}}"
+      }
     },
     "detail": {
       "deleteFailed": "Some files could not be removed",
@@ -8732,7 +8745,8 @@
       "bytes": "{{done}} of {{total}}",
       "items": "{{done}} of {{total}}",
       "withSpeed": "{{amount}} | {{speed}}/s",
-      "withLeft": "{{amount}} | {{left}}"
+      "withLeft": "{{amount}} | {{left}}",
+      "dockerFailed": "The Docker command failed"
     },
     "left": {
       "seconds_one": "{{count}} second left",
