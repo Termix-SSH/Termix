@@ -51,7 +51,10 @@
     "close": "Close",
     "failed": "Could not connect",
     "failedRetrying": "Connection failed, trying again",
-    "retryNow": "Retry now"
+    "retryNow": "Retry now",
+    "log": "Log",
+    "logEmpty": "Nothing logged yet",
+    "copyLog": "Copy log"
   },
   "credentials": {
     "folders": "Folders",
@@ -3169,8 +3172,6 @@
         "connectingTo": "Connecting to {{target}}",
         "connectionFailed": "Could not connect",
         "log": "Log",
-        "logEmpty": "Nothing logged yet",
-        "copyLog": "Copy log",
         "pasteLinesTitle": "Paste multiple lines?",
         "pasteLinesHint": "This shell may run each line as soon as it is pasted.",
         "zoomIn": "Increase font size",
@@ -4766,8 +4767,8 @@
         "hostNotFound": "Host not found",
         "noHostSelected": "No host selected",
         "guacdUnavailable": "The external guacd is not answering. Check that it is running, or turn off Use an external guacd in the Remote Desktop settings.",
-        "credentialPromptTitle": "Enter RDP Credentials",
-        "credentialPromptDescription": "This host is set to prompt for credentials on connect. They are used for this session only and are not saved.",
+        "credentialPromptTitle": "Log in to {{host}}",
+        "credentialPromptDescription": "This host asks for a login on every connect. It is used for this session only and is not saved.",
         "connect": "Connect",
         "files": {
           "title": "Drive Files",
@@ -4836,7 +4837,8 @@
             "record": "Record",
             "softKeyboard": "Keyboard",
             "paste": "Paste",
-            "viewOnly": "View only"
+            "viewOnly": "View only",
+            "keys": "Keys"
           },
           "hints": {
             "files": "Shows once the RDP drive is on",
@@ -4845,7 +4847,8 @@
             "logoff": "Signs out of Windows by running logoff from the Run box. The session must be open and showing the desktop.",
             "record": "Starts or stops a recording of this session. Needs the Session Recording plugin and the built-in engine.",
             "softKeyboard": "Shows the on-screen keyboard on a phone or tablet",
-            "viewOnly": "Stops sending your mouse and keyboard, so you can watch without changing anything."
+            "viewOnly": "Stops sending your mouse and keyboard, so you can watch without changing anything.",
+            "keys": "The system key, sticky Ctrl, Alt and Shift, function keys, Esc, Tab, Home, End, Page Up, Page Down and arrows"
           },
           "option": "Option",
           "logoffConfirm": "Sign out of this Windows session? Unsaved work in it is lost.",
@@ -4859,7 +4862,16 @@
           "showKeyboard": "Show keyboard",
           "pasteUnavailable": "Could not read the clipboard. Focus the session and press your paste shortcut.",
           "viewOnlyOn": "View only is on. Click to send input again",
-          "viewOnlyOff": "Turn on view only"
+          "viewOnlyOff": "Turn on view only",
+          "display": "Picture and sound",
+          "quality": "Picture quality",
+          "qualityAuto": "As set for the host",
+          "qualityHigh": "Best picture",
+          "qualityLow": "Faster on a slow link",
+          "sound": "Sound",
+          "choicesReconnect": "Changing these reconnects the session",
+          "fullScreen": "Full screen",
+          "exitFullScreen": "Leave full screen"
         },
         "disabled": "Remote Desktop is turned off. An admin can turn it on in Settings.",
         "viewOnlyStarted": "View only: your mouse and keyboard are not sent",

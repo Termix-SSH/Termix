@@ -1,21 +1,19 @@
 import { useMemo, type ComponentType } from "react";
 import {
-  ArrowUpDown,
-  Eye,
-  FolderOpen,
-  Circle,
-  ClipboardPaste,
-  Keyboard,
-  Lock,
-  LockKeyhole,
-  LogOut,
-  MousePointer,
-  OctagonX,
-  ScanSearch,
-  Search,
-  TextCursorInput,
-  ToggleLeft,
-} from "lucide-react";
+  ArrowUpIcon,
+  CommandPaletteIcon,
+  DeviceMobileIcon,
+  DotFillIcon,
+  EyeIcon,
+  FileDirectoryIcon,
+  LockIcon,
+  PasteIcon,
+  SearchIcon,
+  SignOutIcon,
+  StopIcon,
+  TypographyIcon,
+  ZoomInIcon,
+} from "@/components/icons";
 import { useSlotContributions, type SlotContribution } from "@/app-api";
 
 export const REMOTE_DESKTOP_TOOLBAR_SLOT = "remote-desktop.toolbar";
@@ -116,12 +114,24 @@ const DESKTOP: ToolbarProtocol[] = ["rdp", "vnc", "ard"];
 /** A Mac has its own system shortcuts instead of Ctrl+Alt+Del and Win+L. */
 const NOT_MAC: ToolbarProtocol[] = ["rdp", "vnc"];
 
+/**
+ * Key buttons new hosts keep in the Keys menu instead of on the bar. A host
+ * that saved its own layout keeps what it saved.
+ */
+export const KEY_ITEM_IDS = [
+  "metaKey",
+  "modifiers",
+  "functionKeys",
+  ...NAV_KEYS.map((key) => key.id),
+  "arrows",
+];
+
 /** The toolbar's own buttons, in their default order. */
 const BUILTIN_ITEMS: ToolbarItemInfo[] = [
   {
     id: "viewOnly",
     titleKey: "remoteDesktop.toolbar.items.viewOnly",
-    icon: Eye,
+    icon: EyeIcon,
     hintKey: "remoteDesktop.toolbar.hints.viewOnly",
     protocols: DESKTOP,
     source: { kind: "builtin" },
@@ -129,7 +139,7 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
   {
     id: "files",
     titleKey: "remoteDesktop.toolbar.items.files",
-    icon: FolderOpen,
+    icon: FileDirectoryIcon,
     hintKey: "remoteDesktop.toolbar.hints.files",
     protocols: ["rdp"],
     source: { kind: "builtin" },
@@ -137,21 +147,21 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
   {
     id: "paste",
     titleKey: "remoteDesktop.toolbar.items.paste",
-    icon: ClipboardPaste,
+    icon: PasteIcon,
     protocols: DESKTOP,
     source: { kind: "builtin" },
   },
   {
     id: "touchMode",
     titleKey: "remoteDesktop.toolbar.items.touchMode",
-    icon: MousePointer,
+    icon: DeviceMobileIcon,
     hintKey: "remoteDesktop.toolbar.hints.touchMode",
     source: { kind: "builtin" },
   },
   {
     id: "softKeyboard",
     titleKey: "remoteDesktop.toolbar.items.softKeyboard",
-    icon: TextCursorInput,
+    icon: TypographyIcon,
     hintKey: "remoteDesktop.toolbar.hints.softKeyboard",
     protocols: DESKTOP,
     source: { kind: "builtin" },
@@ -159,28 +169,34 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
   {
     id: "zoom",
     titleKey: "remoteDesktop.toolbar.items.zoom",
-    icon: Search,
+    icon: ZoomInIcon,
     protocols: DESKTOP,
     source: { kind: "builtin" },
   },
   {
     id: "ctrlAltDel",
     titleKey: "remoteDesktop.toolbar.ctrlAltDel",
-    icon: Keyboard,
+    icon: CommandPaletteIcon,
     protocols: NOT_MAC,
+    source: { kind: "builtin" },
+  },
+  {
+    id: "keys",
+    titleKey: "remoteDesktop.toolbar.items.keys",
+    hintKey: "remoteDesktop.toolbar.hints.keys",
     source: { kind: "builtin" },
   },
   {
     id: "lock",
     titleKey: "remoteDesktop.toolbar.items.lock",
-    icon: Lock,
+    icon: LockIcon,
     protocols: NOT_MAC,
     source: { kind: "builtin" },
   },
   {
     id: "logoff",
     titleKey: "remoteDesktop.toolbar.items.logoff",
-    icon: LogOut,
+    icon: SignOutIcon,
     hintKey: "remoteDesktop.toolbar.hints.logoff",
     protocols: ["rdp"],
     source: { kind: "builtin" },
@@ -188,7 +204,7 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
   {
     id: "record",
     titleKey: "remoteDesktop.toolbar.items.record",
-    icon: Circle,
+    icon: DotFillIcon,
     hintKey: "remoteDesktop.toolbar.hints.record",
     protocols: DESKTOP,
     source: { kind: "builtin" },
@@ -196,21 +212,21 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
   {
     id: "forceQuit",
     titleKey: "remoteDesktop.toolbar.items.forceQuit",
-    icon: OctagonX,
+    icon: StopIcon,
     protocols: ["ard"],
     source: { kind: "builtin" },
   },
   {
     id: "macLock",
     titleKey: "remoteDesktop.toolbar.items.macLock",
-    icon: LockKeyhole,
+    icon: LockIcon,
     protocols: ["ard"],
     source: { kind: "builtin" },
   },
   {
     id: "spotlight",
     titleKey: "remoteDesktop.toolbar.items.spotlight",
-    icon: ScanSearch,
+    icon: SearchIcon,
     protocols: ["ard"],
     source: { kind: "builtin" },
   },
@@ -223,7 +239,6 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
   {
     id: "modifiers",
     titleKey: "remoteDesktop.toolbar.items.modifiers",
-    icon: ToggleLeft,
     hintKey: "remoteDesktop.toolbar.hints.modifiers",
     protocols: DESKTOP,
     source: { kind: "builtin" },
@@ -241,7 +256,7 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
   {
     id: "arrows",
     titleKey: "remoteDesktop.toolbar.items.arrows",
-    icon: ArrowUpDown,
+    icon: ArrowUpIcon,
     source: { kind: "builtin" },
   },
 ];

@@ -30,6 +30,7 @@ import {
   REMOTE_PROTOCOLS,
   type RemoteProtocol,
 } from "./host-settings.js";
+import { withSessionChoices } from "./session-choices.js";
 import { errorMessage, type RemoteDesktopLogger } from "./log.js";
 import {
   builtinSessionId,
@@ -576,6 +577,13 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *                 type: string
    *               tabInstanceId:
    *                 type: string
+   *               quality:
+   *                 type: string
+   *                 enum: [auto, high, low]
+   *                 description: Picture quality for this session only.
+   *               sound:
+   *                 type: boolean
+   *                 description: false turns RDP sound off for this session only.
    *     responses:
    *       200:
    *         description: The token and the id to look the session up by.
@@ -629,6 +637,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
             : {}),
           ...settings.guacamoleConfig,
         });
+        guacConfig = withSessionChoices(guacConfig, protocol, body);
         let guacdOverrides = await guacdOverridesFor(
           ctx,
           hostId,

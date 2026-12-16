@@ -184,6 +184,12 @@ export async function getGuacamoleToken(
   }
 }
 
+/** Picked in the session bar for this one connection. */
+export interface SessionChoices {
+  quality: "auto" | "high" | "low";
+  sound: boolean;
+}
+
 export async function getGuacamoleTokenFromHost(
   hostId: number,
   origin: ConnectionOrigin,
@@ -195,6 +201,7 @@ export async function getGuacamoleTokenFromHost(
   },
   syncId?: string | null,
   tabInstanceId?: string,
+  choices?: SessionChoices,
 ): Promise<GuacamoleTokenResponse> {
   try {
     // A locally-originated session is served by the embedded backend, which
@@ -221,6 +228,10 @@ export async function getGuacamoleTokenFromHost(
         ...(promptedCredentials
           ? { promptedDomain: promptedCredentials.domain ?? "" }
           : {}),
+        ...(choices?.quality && choices.quality !== "auto"
+          ? { quality: choices.quality }
+          : {}),
+        ...(choices?.sound === false ? { sound: false } : {}),
       },
     );
     return response.data;

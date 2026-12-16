@@ -1300,9 +1300,6 @@
   "src/ui/features/import-export/index.tsx": {
     "lucide": 1
   },
-  "src/ui/features/remote-desktop/GuacamoleApp.tsx": {
-    "scale": 12
-  },
   "src/ui/features/remote-desktop/GuacamoleDisplay.tsx": {
     "line": 1
   },
@@ -1313,12 +1310,6 @@
     "raw-color": 2,
     "raw-length": 5,
     "arbitrary": 5
-  },
-  "src/ui/features/remote-desktop/GuacamoleToolbar.tsx": {
-    "lucide": 1,
-    "scale": 13,
-    "motion": 1,
-    "line": 10
   },
   "src/ui/features/remote-desktop/GuacdProxyCard.tsx": {
     "lucide": 1,
@@ -1360,9 +1351,6 @@
     "lucide": 1,
     "line": 1,
     "scale": 4
-  },
-  "src/ui/features/remote-desktop/toolbar-items.ts": {
-    "lucide": 1
   },
   "src/ui/features/snippets/AdminUserSnippets.tsx": {
     "lucide": 1,

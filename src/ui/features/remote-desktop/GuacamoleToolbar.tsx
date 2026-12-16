@@ -1,34 +1,34 @@
-import React, {
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  MoreHorizontal,
-  MousePointer,
-  Scan,
-  Touchpad,
-  ZoomIn,
-  ZoomOut,
-} from "lucide-react";
+  ArrowDownIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
+  ChevronDownIcon,
+  DeviceMobileIcon,
+  KebabHorizontalIcon,
+  ScreenFullIcon,
+  ScreenNormalIcon,
+  SlidersIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+} from "@/components/icons";
+import { Button } from "@/components/button";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
-import { cn } from "@/lib/utils";
+import { Pane } from "@/components/pane";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { readFromClipboard } from "@/lib/clipboard";
 import { toast } from "sonner";
@@ -38,6 +38,7 @@ import type {
   GuacamoleDisplayHandle,
   GuacamoleTouchMode,
 } from "./GuacamoleDisplay.tsx";
+import type { SessionChoices } from "./guacamole-api.ts";
 import {
   detectRuntimeMetaKeyFamily,
   metaKeyLabels,
@@ -46,6 +47,7 @@ import {
 import {
   ARROW_KEYS,
   FUNCTION_KEYS,
+  KEY_ITEM_IDS,
   KEYSYM,
   NAV_KEYS,
   useToolbarItems,
@@ -58,6 +60,7 @@ import {
   visibleButtons,
   type ToolbarSettings,
 } from "./toolbar-settings.ts";
+import { useStickyKeys } from "./toolbar-keys.ts";
 
 interface GuacamoleToolbarProps {
   displayRef: React.RefObject<GuacamoleDisplayHandle>;
@@ -73,6 +76,11 @@ interface GuacamoleToolbarProps {
   onToggleViewOnly?: () => void;
   zoom?: number;
   metaKeyFamily?: MetaKeyFamily;
+  /** Quality and sound for this connection. Changing them reconnects. */
+  choices?: SessionChoices;
+  onChoicesChange?: (choices: SessionChoices) => void;
+  fullscreen?: boolean;
+  onToggleFullscreen?: () => void;
   /** Handed to "remote-desktop.toolbar" actions (the share button). */
   slotContext?: RemoteDesktopToolbarContext;
 }
@@ -90,10 +98,35 @@ interface RemoteDesktopToolbarContext {
   openSidePanel?: (id: string, props?: Record<string, unknown>) => void;
 }
 
-const BUTTON =
-  "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 data-[state=open]:bg-muted data-[state=open]:text-foreground";
-const ICON_BUTTON = cn(BUTTON, "w-7 px-0");
-const LATCHED = "bg-selected text-selected-fg hover:bg-selected";
+type IconType = React.ComponentType<{ className?: string }>;
+
+/**
+ * One thing the bar can do. The same entry draws as a bar button and as a
+ * menu item, so the bar and its More menu never disagree.
+ */
+interface Entry {
+  key: string;
+  label: string;
+  /** Tooltip, when it says more than the label. */
+  title?: string;
+  icon?: IconType;
+  /** Short text on the bar instead of the label, like a key cap. */
+  cap?: string;
+  /** Only the icon on the bar, even with labels on. */
+  iconOnly?: boolean;
+  checked?: boolean;
+  children?: Entry[];
+  run?: () => void;
+  /** Runs on pointer down, so the phone keyboard keeps the focus. */
+  onPress?: boolean;
+}
+
+const ARROW_ICONS = {
+  up: ArrowUpIcon,
+  left: ArrowLeftIcon,
+  down: ArrowDownIcon,
+  right: ArrowRightIcon,
+};
 
 const MODIFIERS = [
   { id: "ctrl", key: KEYSYM.ctrl, labelKey: "remoteDesktop.toolbar.ctrl" },
@@ -102,23 +135,7 @@ const MODIFIERS = [
   { id: "meta", key: KEYSYM.meta, labelKey: "" },
 ] as const;
 
-const ARROW_ICONS = {
-  up: ChevronUp,
-  left: ChevronLeft,
-  down: ChevronDown,
-  right: ChevronRight,
-};
-
-interface MenuEntry {
-  key: string;
-  label: string;
-  icon?: React.ComponentType<{ className?: string }>;
-  checked?: boolean;
-  children?: MenuEntry[];
-  run?: () => void;
-}
-
-/** A strip docked to the top or bottom edge of the session. */
+/** The session bar: one thin row at the top or bottom of the picture. */
 export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   displayRef,
   protocol,
@@ -132,6 +149,10 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   onTouchModeChange,
   zoom = 1,
   metaKeyFamily,
+  choices,
+  onChoicesChange,
+  fullscreen = false,
+  onToggleFullscreen,
   slotContext,
 }) => {
   const { t } = useTranslation();
@@ -143,21 +164,24 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   const recording = useSessionRecording(
     slotContext?.origin === "remote" ? null : slotContext?.sessionId,
   );
+  const { latched, sendKey, sendCombo, toggleLatch, releaseLatched } =
+    useStickyKeys(displayRef);
+
+  const fitsSession = (item: ToolbarItemInfo) => {
+    if (item.protocols && !item.protocols.includes(protocol)) return false;
+    if (item.id === "files") return hasFilesystem && !!onToggleFileBrowser;
+    if (item.id === "viewOnly") return !!onToggleViewOnly;
+    if (item.id === "paste") return !viewOnly;
+    if (item.id === "record") return recording.available;
+    if (item.id === "touchMode")
+      return touchMode != null && !!onTouchModeChange;
+    if (item.id === "softKeyboard") return touchMode != null;
+    return true;
+  };
 
   const items = useMemo(
-    () =>
-      visibleButtons(catalog, settings.buttons).filter((item) => {
-        if (item.protocols && !item.protocols.includes(protocol)) return false;
-        if (item.id === "files") return hasFilesystem && !!onToggleFileBrowser;
-        if (item.id === "viewOnly") return !!onToggleViewOnly;
-        if (item.id === "paste") return !viewOnly;
-        if (item.id === "record") return recording.available;
-        if (item.id === "touchMode") {
-          return touchMode != null && !!onTouchModeChange;
-        }
-        if (item.id === "softKeyboard") return touchMode != null;
-        return true;
-      }),
+    () => visibleButtons(catalog, settings.buttons).filter(fitsSession),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       catalog,
       settings.buttons,
@@ -172,43 +196,6 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
     ],
   );
 
-  // Latched modifiers: the ref is what has been sent, the state redraws.
-  const latchedRef = useRef(new Set<number>());
-  const [latched, setLatched] = useState<ReadonlySet<number>>(new Set());
-
-  const sendKey = useCallback(
-    (key: number, pressed: boolean) =>
-      displayRef.current?.sendKey(key, pressed),
-    [displayRef],
-  );
-
-  const releaseLatched = useCallback(() => {
-    for (const key of latchedRef.current) sendKey(key, false);
-    latchedRef.current.clear();
-    setLatched(new Set());
-  }, [sendKey]);
-
-  const sendCombo = useCallback(
-    (...keys: number[]) => {
-      for (const key of keys) sendKey(key, true);
-      for (const key of [...keys].reverse()) sendKey(key, false);
-      releaseLatched();
-    },
-    [sendKey, releaseLatched],
-  );
-
-  const toggleLatch = useCallback(
-    (key: number) => {
-      const set = latchedRef.current;
-      const down = !set.has(key);
-      if (down) set.add(key);
-      else set.delete(key);
-      sendKey(key, down);
-      setLatched(new Set(set));
-    },
-    [sendKey],
-  );
-
   // A Mac calls the Alt key Option.
   const modifierLabel = (labelKey: string) => {
     if (!labelKey) return t(meta.stickyKey);
@@ -217,8 +204,298 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
       : t(labelKey);
   };
 
-  // fit is how many items stay on the strip, null for all of them.
-  const rootRef = useRef<HTMLDivElement>(null);
+  const signOut = async () => {
+    const ok = await confirm({
+      title: t("remoteDesktop.toolbar.logoffConfirm"),
+      confirmLabel: t("remoteDesktop.toolbar.items.logoff"),
+      destructive: true,
+    });
+    if (!ok) return;
+    releaseLatched();
+    await signOutOfWindows(sendKey, KEYSYM.meta);
+  };
+
+  const toggleRecording = async () => {
+    if (recording.forced && recording.recording) {
+      toast.info(t("remoteDesktop.toolbar.recordRequired"));
+      return;
+    }
+    const was = recording.recording;
+    if (!(await recording.toggle())) {
+      toast.error(t("remoteDesktop.toolbar.recordFailed"));
+      return;
+    }
+    if (was) toast.success(t("remoteDesktop.toolbar.recordStopped"));
+  };
+
+  const paste = () => {
+    const display = displayRef.current;
+    if (!display?.isConnected()) return;
+    releaseLatched();
+    void (async () => {
+      try {
+        const text = await readFromClipboard();
+        if (!text) throw new Error();
+        if (displayRef.current === display) display.paste(text);
+      } catch {
+        toast.error(t("remoteDesktop.toolbar.pasteUnavailable"));
+      }
+    })();
+  };
+
+  const combo =
+    (...keys: number[]) =>
+    () =>
+      sendCombo(...keys);
+
+  /** What one bar item does, as entries. */
+  const entriesOf = (item: ToolbarItemInfo): Entry[] => {
+    const label = t(item.titleKey);
+    const one = (entry: Partial<Entry>): Entry[] => [
+      { key: item.id, label, icon: item.icon, ...entry },
+    ];
+    switch (item.id) {
+      case "viewOnly":
+        return one({
+          title: t(
+            viewOnly
+              ? "remoteDesktop.toolbar.viewOnlyOn"
+              : "remoteDesktop.toolbar.viewOnlyOff",
+          ),
+          checked: viewOnly,
+          run: () => onToggleViewOnly?.(),
+        });
+      case "files":
+        return one({
+          checked: fileBrowserOpen,
+          run: () => onToggleFileBrowser?.(),
+        });
+      case "paste":
+        return one({ run: paste });
+      case "logoff":
+        return one({ run: () => void signOut() });
+      case "record":
+        return one({
+          label: t(
+            recording.forced && recording.recording
+              ? "remoteDesktop.toolbar.recordRequiredLabel"
+              : recording.recording
+                ? "remoteDesktop.toolbar.recordStop"
+                : "remoteDesktop.toolbar.recordStart",
+          ),
+          checked: recording.recording,
+          run: () => void toggleRecording(),
+        });
+      case "touchMode": {
+        const touch = touchMode === "touchscreen";
+        return one({
+          label: t(
+            touch
+              ? "remoteDesktop.toolbar.switchToTrackpad"
+              : "remoteDesktop.toolbar.switchToTouch",
+          ),
+          icon: DeviceMobileIcon,
+          iconOnly: true,
+          checked: touch,
+          run: () => onTouchModeChange?.(touch ? "touchpad" : "touchscreen"),
+        });
+      }
+      case "softKeyboard":
+        return one({
+          label: t("remoteDesktop.toolbar.showKeyboard"),
+          iconOnly: true,
+          onPress: true,
+          run: () => displayRef.current?.openSoftKeyboard(),
+        });
+      case "zoom":
+        return [
+          {
+            key: "zoomOut",
+            label: t("remoteDesktop.toolbar.zoomOut"),
+            icon: ZoomOutIcon,
+            iconOnly: true,
+            run: () => displayRef.current?.zoomOut(),
+          },
+          {
+            key: "zoomReset",
+            label: t("remoteDesktop.toolbar.resetZoom"),
+            cap: `${Math.round(zoom * 100)}%`,
+            run: () => displayRef.current?.resetZoom(),
+          },
+          {
+            key: "zoomIn",
+            label: t("remoteDesktop.toolbar.zoomIn"),
+            icon: ZoomInIcon,
+            iconOnly: true,
+            run: () => displayRef.current?.zoomIn(),
+          },
+        ];
+      case "ctrlAltDel":
+        return one({
+          cap: "Ctrl+Alt+Del",
+          run: combo(KEYSYM.ctrl, KEYSYM.alt, KEYSYM.delete),
+        });
+      case "lock":
+        return one({
+          label: t(meta.lockTooltip),
+          cap: meta.lock,
+          run: combo(KEYSYM.meta, KEYSYM.l),
+        });
+      case "forceQuit":
+        return one({ run: combo(KEYSYM.meta, KEYSYM.alt, KEYSYM.escape) });
+      case "macLock":
+        return one({ run: combo(KEYSYM.ctrl, KEYSYM.meta, KEYSYM.q) });
+      case "spotlight":
+        return one({ run: combo(KEYSYM.meta, KEYSYM.space) });
+      case "metaKey":
+        return one({
+          label: t(meta.keyTooltip),
+          cap: meta.short,
+          run: combo(KEYSYM.meta),
+        });
+      case "modifiers":
+        return MODIFIERS.map((modifier) => {
+          const name = modifierLabel(modifier.labelKey);
+          const on = latched.has(modifier.key);
+          return {
+            key: modifier.id,
+            label: name,
+            title: t(
+              on
+                ? "remoteDesktop.toolbar.stickyActive"
+                : "remoteDesktop.toolbar.stickyInactive",
+              { key: name },
+            ),
+            cap: name,
+            checked: on,
+            run: () => toggleLatch(modifier.key),
+          };
+        });
+      case "functionKeys":
+        return one({
+          cap: "Fn",
+          children: FUNCTION_KEYS.map((fn) => ({
+            key: fn.cap,
+            label: fn.cap,
+            run: combo(fn.key),
+          })),
+        });
+      case "arrows":
+        return ARROW_KEYS.map((arrow) => ({
+          key: arrow.dir,
+          label: t(arrow.titleKey),
+          icon: ARROW_ICONS[arrow.dir],
+          iconOnly: true,
+          run: combo(arrow.key),
+        }));
+      case "keys":
+        return one({
+          children: catalog
+            .filter((other) => KEY_ITEM_IDS.includes(other.id))
+            .filter(fitsSession)
+            .flatMap(entriesOf),
+        });
+      default: {
+        const nav = NAV_KEYS.find((key) => key.id === item.id);
+        if (nav) return one({ cap: nav.cap, run: combo(...nav.keys) });
+        return one({
+          run: () => {
+            if (item.source.kind === "action") {
+              void invokeAction(item.source.contribution.actionId, slotContext);
+            }
+          },
+        });
+      }
+    }
+  };
+
+  const menuSide = settings.position === "top" ? "bottom" : "top";
+
+  const menuItem = (entry: Entry): React.ReactNode => {
+    if (entry.children) {
+      return (
+        <DropdownMenuSub key={entry.key}>
+          <DropdownMenuSubTrigger>{entry.label}</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            {entry.children.map(menuItem)}
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+      );
+    }
+    if (entry.checked !== undefined) {
+      return (
+        <DropdownMenuCheckboxItem
+          key={entry.key}
+          checked={entry.checked}
+          onSelect={(event) => {
+            event.preventDefault();
+            entry.run?.();
+          }}
+        >
+          {entry.label}
+        </DropdownMenuCheckboxItem>
+      );
+    }
+    return (
+      <DropdownMenuItem key={entry.key} onSelect={() => entry.run?.()}>
+        {entry.icon && <entry.icon />}
+        {entry.label}
+      </DropdownMenuItem>
+    );
+  };
+
+  /** One entry on the bar. */
+  const barButton = (entry: Entry, labeled: boolean): React.ReactNode => {
+    const Icon = entry.icon;
+    const showIcon = !!Icon && (!labeled || entry.iconOnly || !entry.cap);
+    const text =
+      entry.iconOnly && Icon
+        ? null
+        : labeled || !Icon
+          ? (entry.cap ?? entry.label)
+          : null;
+    const button = (
+      <Button
+        key={entry.key}
+        type="button"
+        variant="ghost"
+        size={text ? "sm" : "icon"}
+        aria-label={entry.title ?? entry.label}
+        title={entry.title ?? entry.label}
+        aria-pressed={entry.children ? undefined : entry.checked}
+        onPointerDown={
+          entry.onPress
+            ? (event) => {
+                event.preventDefault();
+                entry.run?.();
+              }
+            : undefined
+        }
+        onClick={entry.children ? undefined : () => entry.run?.()}
+      >
+        {showIcon && Icon && <Icon />}
+        {text}
+        {entry.children && <ChevronDownIcon />}
+      </Button>
+    );
+    if (!entry.children) return button;
+    return (
+      <DropdownMenu key={entry.key}>
+        <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>
+        <DropdownMenuContent side={menuSide} align="start">
+          {entry.children.map(menuItem)}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  };
+
+  const renderItem = (item: ToolbarItemInfo, labeled: boolean) => (
+    <span key={item.id} className="flex shrink-0 items-center">
+      {entriesOf(item).map((entry) => barButton(entry, labeled))}
+    </span>
+  );
+
+  // How many items stay on the bar (null for all), and whether labels fit.
   const rowRef = useRef<HTMLDivElement>(null);
   const labeledRef = useRef<HTMLDivElement>(null);
   const iconRef = useRef<HTMLDivElement>(null);
@@ -241,14 +518,11 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
         );
       const labeled = widths(labeledRef.current);
       const icons = widths(iconRef.current);
-      // The last measured child is the overflow trigger.
+      // The last measured child is the More button.
       const overflowWidth = icons.pop() ?? 0;
       labeled.pop();
-      const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-      const labeledTotal =
-        labeled.reduce((sum, width) => sum + width, 0) +
-        gap * Math.max(0, labeled.length - 1);
-      const fit = countFittingButtons(icons, available, overflowWidth, gap);
+      const labeledTotal = labeled.reduce((sum, width) => sum + width, 0);
+      const fit = countFittingButtons(icons, available, overflowWidth);
       const next =
         settings.labels === "labeled" && labeledTotal <= available
           ? { labeled: true, fit: null }
@@ -274,542 +548,29 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
     };
   }, [items, settings.labels, t, zoom, latched, meta.short]);
 
-  const menuSide = settings.position === "top" ? "bottom" : "top";
-
-  const iconButton = (
-    key: string,
-    title: string,
-    Icon: React.ComponentType<{ className?: string }>,
-    onClick: () => void,
-    active = false,
-  ) => (
-    <button
-      key={key}
-      type="button"
-      className={cn(ICON_BUTTON, active && LATCHED)}
-      aria-label={title}
-      title={title}
-      onClick={onClick}
-    >
-      <Icon className="size-3.5" />
-    </button>
-  );
-
-  const textButton = (
-    key: string,
-    title: string,
-    label: React.ReactNode,
-    onClick: () => void,
-    options: {
-      icon?: React.ComponentType<{ className?: string }>;
-      active?: boolean;
-      pressed?: boolean;
-      className?: string;
-    } = {},
-  ) => (
-    <button
-      key={key}
-      type="button"
-      className={cn(BUTTON, options.active && LATCHED, options.className)}
-      aria-label={title}
-      aria-pressed={options.pressed}
-      title={title}
-      onClick={onClick}
-    >
-      {options.icon && <options.icon className="size-3.5 shrink-0" />}
-      {label != null && <span>{label}</span>}
-    </button>
-  );
-
-  const signOut = async () => {
-    const ok = await confirm({
-      title: t("remoteDesktop.toolbar.logoffConfirm"),
-      confirmLabel: t("remoteDesktop.toolbar.items.logoff"),
-      destructive: true,
-    });
-    if (!ok) return;
-    releaseLatched();
-    await signOutOfWindows(sendKey, KEYSYM.meta);
-  };
-
-  const toggleRecording = async () => {
-    if (recording.forced && recording.recording) {
-      toast.info(t("remoteDesktop.toolbar.recordRequired"));
-      return;
-    }
-    const was = recording.recording;
-    if (!(await recording.toggle())) {
-      toast.error(t("remoteDesktop.toolbar.recordFailed"));
-      return;
-    }
-    toast.success(
-      t(
-        was
-          ? "remoteDesktop.toolbar.recordStopped"
-          : "remoteDesktop.toolbar.recordStarted",
-      ),
-    );
-  };
-
-  const runAction = (item: ToolbarItemInfo) => {
-    if (item.id === "paste") {
-      const display = displayRef.current;
-      if (!display?.isConnected()) return;
-      releaseLatched();
-      void (async () => {
-        try {
-          const text = await readFromClipboard();
-          if (!text) throw new Error();
-          if (displayRef.current === display) display.paste(text);
-        } catch {
-          toast.error(t("remoteDesktop.toolbar.pasteUnavailable"));
-        }
-      })();
-      return;
-    }
-    if (item.id === "logoff") {
-      void signOut();
-      return;
-    }
-    if (item.id === "record") {
-      void toggleRecording();
-      return;
-    }
-    if (item.source.kind === "action") {
-      void invokeAction(item.source.contribution.actionId, slotContext);
-    }
-  };
-
-  /** One item as it sits on the strip. */
-  const renderItem = (item: ToolbarItemInfo, labeled: boolean) => {
-    const title = t(item.titleKey);
-    switch (item.id) {
-      case "record": {
-        const label = t(
-          recording.forced && recording.recording
-            ? "remoteDesktop.toolbar.recordRequiredLabel"
-            : recording.recording
-              ? "remoteDesktop.toolbar.recordStop"
-              : "remoteDesktop.toolbar.recordStart",
-        );
-        return textButton(
-          item.id,
-          label,
-          labeled ? label : null,
-          () => runAction(item),
-          {
-            icon: item.icon,
-            pressed: recording.recording,
-          },
-        );
-      }
-      case "viewOnly":
-        return textButton(
-          item.id,
-          viewOnly
-            ? t("remoteDesktop.toolbar.viewOnlyOn")
-            : t("remoteDesktop.toolbar.viewOnlyOff"),
-          labeled ? title : null,
-          () => onToggleViewOnly?.(),
-          { icon: item.icon, active: viewOnly, pressed: viewOnly },
-        );
-      case "files":
-        return textButton(
-          item.id,
-          title,
-          labeled ? title : null,
-          () => onToggleFileBrowser?.(),
-          { icon: item.icon, active: fileBrowserOpen },
-        );
-      case "touchMode": {
-        const touch = touchMode === "touchscreen";
-        const label = touch
-          ? t("remoteDesktop.toolbar.switchToTrackpad")
-          : t("remoteDesktop.toolbar.switchToTouch");
-        return iconButton(item.id, label, touch ? MousePointer : Touchpad, () =>
-          onTouchModeChange?.(touch ? "touchpad" : "touchscreen"),
-        );
-      }
-      case "softKeyboard": {
-        const label = t("remoteDesktop.toolbar.showKeyboard");
-        const Icon = item.icon;
-        return (
-          <button
-            key={item.id}
-            type="button"
-            className={ICON_BUTTON}
-            aria-label={label}
-            title={label}
-            onPointerDown={(event) => {
-              event.preventDefault();
-              displayRef.current?.openSoftKeyboard();
-            }}
-            onClick={() => displayRef.current?.openSoftKeyboard()}
-          >
-            {Icon ? <Icon className="size-3.5" /> : labeled ? label : null}
-          </button>
-        );
-      }
-      case "zoom":
-        return (
-          <span key={item.id} className="flex items-center">
-            {iconButton(
-              "out",
-              t("remoteDesktop.toolbar.zoomOut"),
-              ZoomOut,
-              () => displayRef.current?.zoomOut(),
-            )}
-            <button
-              type="button"
-              className={cn(BUTTON, "min-w-12 px-1 tabular-nums")}
-              aria-label={t("remoteDesktop.toolbar.resetZoom")}
-              title={t("remoteDesktop.toolbar.resetZoom")}
-              onClick={() => displayRef.current?.resetZoom()}
-            >
-              {Math.round(zoom * 100)}%
-            </button>
-            {iconButton("in", t("remoteDesktop.toolbar.zoomIn"), ZoomIn, () =>
-              displayRef.current?.zoomIn(),
-            )}
-            {iconButton(
-              "fit",
-              t("remoteDesktop.toolbar.fitToScreen"),
-              Scan,
-              () => displayRef.current?.resetZoom(),
-            )}
-          </span>
-        );
-      case "ctrlAltDel":
-        return textButton(
-          item.id,
-          title,
-          labeled ? "Ctrl+Alt+Del" : null,
-          () => sendCombo(KEYSYM.ctrl, KEYSYM.alt, KEYSYM.delete),
-          { icon: item.icon },
-        );
-      case "lock":
-        return textButton(
-          item.id,
-          t(meta.lockTooltip),
-          labeled ? meta.lock : null,
-          () => sendCombo(KEYSYM.meta, KEYSYM.l),
-          { icon: item.icon },
-        );
-      case "forceQuit":
-        return textButton(
-          item.id,
-          title,
-          labeled ? title : null,
-          () => sendCombo(KEYSYM.meta, KEYSYM.alt, KEYSYM.escape),
-          { icon: item.icon },
-        );
-      case "macLock":
-        return textButton(
-          item.id,
-          title,
-          labeled ? title : null,
-          () => sendCombo(KEYSYM.ctrl, KEYSYM.meta, KEYSYM.q),
-          { icon: item.icon },
-        );
-      case "spotlight":
-        return textButton(
-          item.id,
-          title,
-          labeled ? title : null,
-          () => sendCombo(KEYSYM.meta, KEYSYM.space),
-          { icon: item.icon },
-        );
-      case "metaKey":
-        return textButton(item.id, t(meta.keyTooltip), meta.short, () =>
-          sendCombo(KEYSYM.meta),
-        );
-      case "modifiers":
-        return (
-          <span key={item.id} className="flex items-center">
-            {MODIFIERS.map((modifier) => {
-              const label = modifierLabel(modifier.labelKey);
-              const on = latched.has(modifier.key);
-              return textButton(
-                modifier.id,
-                on
-                  ? t("remoteDesktop.toolbar.stickyActive", { key: label })
-                  : t("remoteDesktop.toolbar.stickyInactive", { key: label }),
-                label,
-                () => toggleLatch(modifier.key),
-                { active: on, pressed: on },
-              );
-            })}
-          </span>
-        );
-      case "functionKeys":
-        return (
-          <DropdownMenu key={item.id}>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className={BUTTON}
-                aria-label={title}
-                title={title}
-              >
-                Fn
-                <ChevronDown className="size-3" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side={menuSide} align="start">
-              {FUNCTION_KEYS.map((fn) => (
-                <DropdownMenuItem
-                  key={fn.cap}
-                  onSelect={() => sendCombo(fn.key)}
-                >
-                  {fn.cap}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        );
-      case "arrows":
-        return (
-          <span key={item.id} className="flex items-center">
-            {ARROW_KEYS.map((arrow) =>
-              iconButton(
-                arrow.dir,
-                t(arrow.titleKey),
-                ARROW_ICONS[arrow.dir],
-                () => sendCombo(arrow.key),
-              ),
-            )}
-          </span>
-        );
-      default: {
-        const nav = NAV_KEYS.find((key) => key.id === item.id);
-        if (nav) {
-          return textButton(item.id, title, nav.cap, () =>
-            sendCombo(...nav.keys),
-          );
-        }
-        return textButton(
-          item.id,
-          title,
-          labeled || !item.icon ? title : null,
-          () => runAction(item),
-          { icon: item.icon },
-        );
-      }
-    }
-  };
-
-  /** The same item as entries of the overflow menu. */
-  const menuEntries = (item: ToolbarItemInfo): MenuEntry[] => {
-    const title = t(item.titleKey);
-    switch (item.id) {
-      case "viewOnly":
-        return [
-          {
-            key: item.id,
-            label: title,
-            icon: item.icon,
-            checked: viewOnly,
-            run: () => onToggleViewOnly?.(),
-          },
-        ];
-      case "files":
-        return [
-          {
-            key: item.id,
-            label: title,
-            icon: item.icon,
-            checked: fileBrowserOpen,
-            run: () => onToggleFileBrowser?.(),
-          },
-        ];
-      case "touchMode": {
-        const touch = touchMode === "touchscreen";
-        return [
-          {
-            key: item.id,
-            label: touch
-              ? t("remoteDesktop.toolbar.switchToTrackpad")
-              : t("remoteDesktop.toolbar.switchToTouch"),
-            icon: touch ? MousePointer : Touchpad,
-            run: () => onTouchModeChange?.(touch ? "touchpad" : "touchscreen"),
-          },
-        ];
-      }
-      case "softKeyboard":
-        return [
-          {
-            key: item.id,
-            label: t("remoteDesktop.toolbar.showKeyboard"),
-            icon: item.icon,
-            run: () => displayRef.current?.openSoftKeyboard(),
-          },
-        ];
-      case "zoom":
-        return [
-          {
-            key: "zoomIn",
-            label: t("remoteDesktop.toolbar.zoomIn"),
-            icon: ZoomIn,
-            run: () => displayRef.current?.zoomIn(),
-          },
-          {
-            key: "zoomOut",
-            label: t("remoteDesktop.toolbar.zoomOut"),
-            icon: ZoomOut,
-            run: () => displayRef.current?.zoomOut(),
-          },
-          {
-            key: "zoomReset",
-            label: `${t("remoteDesktop.toolbar.resetZoom")} | ${Math.round(zoom * 100)}%`,
-            icon: Scan,
-            run: () => displayRef.current?.resetZoom(),
-          },
-        ];
-      case "ctrlAltDel":
-        return [
-          {
-            key: item.id,
-            label: title,
-            icon: item.icon,
-            run: () => sendCombo(KEYSYM.ctrl, KEYSYM.alt, KEYSYM.delete),
-          },
-        ];
-      case "lock":
-        return [
-          {
-            key: item.id,
-            label: t(meta.lockTooltip),
-            icon: item.icon,
-            run: () => sendCombo(KEYSYM.meta, KEYSYM.l),
-          },
-        ];
-      case "forceQuit":
-        return [
-          {
-            key: item.id,
-            label: title,
-            icon: item.icon,
-            run: () => sendCombo(KEYSYM.meta, KEYSYM.alt, KEYSYM.escape),
-          },
-        ];
-      case "macLock":
-        return [
-          {
-            key: item.id,
-            label: title,
-            icon: item.icon,
-            run: () => sendCombo(KEYSYM.ctrl, KEYSYM.meta, KEYSYM.q),
-          },
-        ];
-      case "spotlight":
-        return [
-          {
-            key: item.id,
-            label: title,
-            icon: item.icon,
-            run: () => sendCombo(KEYSYM.meta, KEYSYM.space),
-          },
-        ];
-      case "metaKey":
-        return [
-          {
-            key: item.id,
-            label: t(meta.keyTooltip),
-            run: () => sendCombo(KEYSYM.meta),
-          },
-        ];
-      case "modifiers":
-        return MODIFIERS.map((modifier) => ({
-          key: modifier.id,
-          label: modifierLabel(modifier.labelKey),
-          checked: latched.has(modifier.key),
-          run: () => toggleLatch(modifier.key),
-        }));
-      case "functionKeys":
-        return [
-          {
-            key: item.id,
-            label: title,
-            children: FUNCTION_KEYS.map((fn) => ({
-              key: fn.cap,
-              label: fn.cap,
-              run: () => sendCombo(fn.key),
-            })),
-          },
-        ];
-      case "arrows":
-        return ARROW_KEYS.map((arrow) => ({
-          key: arrow.dir,
-          label: t(arrow.titleKey),
-          icon: ARROW_ICONS[arrow.dir],
-          run: () => sendCombo(arrow.key),
-        }));
-      default: {
-        const nav = NAV_KEYS.find((key) => key.id === item.id);
-        if (nav) {
-          return [
-            { key: item.id, label: title, run: () => sendCombo(...nav.keys) },
-          ];
-        }
-        return [
-          {
-            key: item.id,
-            label: title,
-            icon: item.icon,
-            run: () => runAction(item),
-          },
-        ];
-      }
-    }
-  };
-
-  const renderEntry = (entry: MenuEntry): React.ReactNode => {
-    if (entry.children) {
-      return (
-        <DropdownMenuSub key={entry.key}>
-          <DropdownMenuSubTrigger>{entry.label}</DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
-            {entry.children.map(renderEntry)}
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-      );
-    }
-    if (entry.checked !== undefined) {
-      return (
-        <DropdownMenuCheckboxItem
-          key={entry.key}
-          checked={entry.checked}
-          onSelect={(event) => {
-            event.preventDefault();
-            entry.run?.();
-          }}
-        >
-          {entry.label}
-        </DropdownMenuCheckboxItem>
-      );
-    }
-    return (
-      <DropdownMenuItem key={entry.key} onSelect={() => entry.run?.()}>
-        {entry.icon && <entry.icon className="size-3.5" />}
-        {entry.label}
-      </DropdownMenuItem>
-    );
-  };
-
   const fit = layout.fit ?? items.length;
   const shown = items.slice(0, fit);
   const overflow = items.slice(fit);
-  // The software keyboard has to stay on the visible row: opening it from
-  // the overflow menu loses focus to "More" and iOS/Android hide the OSK.
-  const keyboard = overflow.find((item) => item.id === "softKeyboard");
-  if (keyboard) {
-    overflow.splice(
-      overflow.findIndex((item) => item.id === "softKeyboard"),
-      1,
-    );
+  // The phone keyboard has to stay on the bar: opening it from the More
+  // menu moves focus to the menu and the phone hides its keyboard again.
+  const keyboardAt = overflow.findIndex((item) => item.id === "softKeyboard");
+  if (keyboardAt >= 0) {
+    const [keyboard] = overflow.splice(keyboardAt, 1);
     if (shown.length > 0) overflow.unshift(shown.pop()!);
     shown.push(keyboard);
   }
+
+  const moreButton = (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      aria-label={t("remoteDesktop.toolbar.more")}
+      title={t("remoteDesktop.toolbar.more")}
+    >
+      <KebabHorizontalIcon />
+    </Button>
+  );
 
   const measureRow = (labeled: boolean, ref: React.Ref<HTMLDivElement>) => (
     <div
@@ -820,66 +581,124 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
       inert
       className="pointer-events-none invisible absolute left-0 top-0 flex whitespace-nowrap"
     >
-      {items.map((item) => (
-        <span key={item.id} className="flex items-center">
-          {renderItem(item, labeled)}
-        </span>
-      ))}
-      <span className={ICON_BUTTON}>
-        <MoreHorizontal className="size-3.5" />
-      </span>
+      {items.map((item) => renderItem(item, labeled))}
+      {moreButton}
     </div>
   );
 
+  const quality = choices?.quality ?? "auto";
+  const showChoices = !!onChoicesChange && protocol !== "telnet";
+
   return (
-    <div
-      ref={rootRef}
+    <Pane
       data-remote-toolbar
       data-position={settings.position}
       role="toolbar"
       aria-label={t("remoteDesktop.toolbar.label")}
+      edge={settings.position === "bottom" ? "top" : "none"}
       // Clicks must not move focus off the session's keyboard.
       onMouseDown={(event) => event.preventDefault()}
-      className={cn(
-        "relative z-20 flex h-8 w-full shrink-0 items-center border-border bg-background px-1",
-        settings.position === "top" ? "border-b" : "border-t",
-      )}
+      className="relative z-20 flex h-control w-full shrink-0 items-center gap-1 pointer-coarse:h-touch"
     >
       <div
         ref={rowRef}
         data-toolbar-buttons
-        className="relative flex min-w-0 flex-1 items-center gap-0.5 overflow-hidden"
+        className="relative flex min-w-0 flex-1 items-center overflow-hidden"
       >
         {measureRow(true, labeledRef)}
         {measureRow(false, iconRef)}
-        {shown.map((item) => (
-          <React.Fragment key={item.id}>
-            {renderItem(item, layout.labeled)}
-          </React.Fragment>
-        ))}
+        {shown.map((item) => renderItem(item, layout.labeled))}
         {overflow.length > 0 && (
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className={ICON_BUTTON}
-                aria-label={t("remoteDesktop.toolbar.more")}
-                title={t("remoteDesktop.toolbar.more")}
-              >
-                <MoreHorizontal className="size-3.5" />
-              </button>
-            </DropdownMenuTrigger>
+            <DropdownMenuTrigger asChild>{moreButton}</DropdownMenuTrigger>
             <DropdownMenuContent side={menuSide} align="end">
               {overflow.map((item, index) => (
                 <React.Fragment key={item.id}>
                   {index > 0 && <DropdownMenuSeparator />}
-                  {menuEntries(item).map(renderEntry)}
+                  {entriesOf(item).map(menuItem)}
                 </React.Fragment>
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
       </div>
-    </div>
+      {showChoices && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={t("remoteDesktop.toolbar.display")}
+              title={t("remoteDesktop.toolbar.display")}
+            >
+              <SlidersIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side={menuSide} align="end">
+            <DropdownMenuLabel>
+              {t("remoteDesktop.toolbar.quality")}
+            </DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              value={quality}
+              onValueChange={(value) =>
+                onChoicesChange?.({
+                  quality: value as SessionChoices["quality"],
+                  sound: choices?.sound !== false,
+                })
+              }
+            >
+              <DropdownMenuRadioItem value="auto">
+                {t("remoteDesktop.toolbar.qualityAuto")}
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="high">
+                {t("remoteDesktop.toolbar.qualityHigh")}
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="low">
+                {t("remoteDesktop.toolbar.qualityLow")}
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+            {protocol === "rdp" && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuCheckboxItem
+                  checked={choices?.sound !== false}
+                  onCheckedChange={(on) =>
+                    onChoicesChange?.({ quality, sound: on === true })
+                  }
+                >
+                  {t("remoteDesktop.toolbar.sound")}
+                </DropdownMenuCheckboxItem>
+              </>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="font-normal text-fg-dim">
+              {t("remoteDesktop.toolbar.choicesReconnect")}
+            </DropdownMenuLabel>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      {onToggleFullscreen && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-pressed={fullscreen}
+          aria-label={t(
+            fullscreen
+              ? "remoteDesktop.toolbar.exitFullScreen"
+              : "remoteDesktop.toolbar.fullScreen",
+          )}
+          title={t(
+            fullscreen
+              ? "remoteDesktop.toolbar.exitFullScreen"
+              : "remoteDesktop.toolbar.fullScreen",
+          )}
+          onClick={onToggleFullscreen}
+        >
+          {fullscreen ? <ScreenNormalIcon /> : <ScreenFullIcon />}
+        </Button>
+      )}
+    </Pane>
   );
 };

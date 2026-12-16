@@ -17,6 +17,7 @@ import {
   getGuacamoleTokenFromHost,
   getGuacdStatus,
   remoteByDefault,
+  type SessionChoices,
 } from "./guacamole-api";
 import { readConfiguredDimension } from "./guacamole-display-size.ts";
 import { getGuacamoleToken } from "./guacamole-api";
@@ -27,15 +28,10 @@ import {
   useTabs,
   logActivity,
 } from "@/app-api";
-import { Button } from "@/components/button";
 import {
   ConnectionLogProvider,
   useConnectionLog,
 } from "@/ssh/connection-log/ConnectionLogContext";
-import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
-import { Input } from "@/components/input";
-import { PanePrompt } from "@/components/surface/surface-scope";
-import { PasswordInput } from "@/components/password-input";
 import { isElectron } from "@/lib/electron";
 import { remoteServerUrl as linkedServerUrl } from "@/plugin-host/desktop";
 import {
@@ -63,6 +59,10 @@ import { describeUploadError } from "./guacamole-filesystem.ts";
 import { canUploadToRdpDrive } from "./guacamole-file-drop.ts";
 import { needsRdpCredentialPrompt } from "./rdp-credential-prompt";
 import { MAX_AUTO_RECONNECTS } from "./tunnel-watch";
+import { RemoteStatusLine } from "./RemoteStatusLine.tsx";
+import { Pane } from "@/components/pane";
+import { RemoteLoginPrompt, type PromptedLogin } from "./RemoteLoginPrompt.tsx";
+import { useSessionFullscreen } from "./use-session-fullscreen.ts";
 
 interface GuacamoleAppProps {
   hostId?: string;
@@ -161,22 +161,14 @@ const GuacamoleApp = React.forwardRef<GuacamoleAppHandle, GuacamoleAppProps>(
     }, []);
     const loading = !hostConfig && !!hostId && !waited;
 
-    if (loading) {
+    if (loading || !hostConfig || !hostId) {
       return (
-        <div className="relative w-full h-full">
-          <ConnectionScreen status="connecting" message={t("common.loading")} />
-        </div>
-      );
-    }
-
-    if (!hostConfig || !hostId) {
-      return (
-        <div className="relative w-full h-full">
-          <ConnectionScreen
-            status="error"
-            unavailable={{ title: t("remoteDesktop.hostNotFound") }}
+        <Pane className="relative h-full w-full">
+          <RemoteStatusLine
+            failed={!loading}
+            text={t(loading ? "common.loading" : "remoteDesktop.hostNotFound")}
           />
-        </div>
+        </Pane>
       );
     }
 
@@ -314,15 +306,15 @@ const GuacamoleAppInner = React.forwardRef<
     authOverrides: hostConfig.authOverrides,
   });
 
-  const [promptedCredentials, setPromptedCredentials] = useState<{
-    username: string;
-    password: string;
-    domain: string;
-  } | null>(null);
+  const [promptedCredentials, setPromptedCredentials] =
+    useState<PromptedLogin | null>(null);
   const [promptOpen, setPromptOpen] = useState(needsCredentialPrompt);
-  const [promptUsername, setPromptUsername] = useState("");
-  const [promptPassword, setPromptPassword] = useState("");
-  const [promptDomain, setPromptDomain] = useState(hostConfig.domain ?? "");
+  const [choices, setChoices] = useState<SessionChoices>({
+    quality: "auto",
+    sound: true,
+  });
+  const rootRef = useRef<HTMLElement>(null);
+  const screen = useSessionFullscreen(rootRef);
 
   // Assigned below, once handleReconnect exists; the shell's tab refresh calls it.
   const reconnectRef = useRef<() => void>(() => {});
@@ -425,6 +417,7 @@ const GuacamoleAppInner = React.forwardRef<
             promptedCredentials ?? undefined,
             hostConfig.syncId,
             tabId,
+            choices,
           );
     if (stale()) return false;
     if (result) {
@@ -449,6 +442,7 @@ const GuacamoleAppInner = React.forwardRef<
     resolvedProtocolForConnect,
     hostConfig,
     tabId,
+    choices,
     addLog,
     t,
   ]);
@@ -490,7 +484,7 @@ const GuacamoleAppInner = React.forwardRef<
     tokenRetryRef.current.reset();
     tokenRetryRef.current.retryNow();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hostId, protocol, needsCredentialPrompt, promptedCredentials]);
+  }, [hostId, protocol, needsCredentialPrompt, promptedCredentials, choices]);
 
   const handleReconnect = useCallback(() => {
     setConnectionError(null);
@@ -499,16 +493,13 @@ const GuacamoleAppInner = React.forwardRef<
     setIsDisplayReady(false);
     if (needsCredentialPrompt) {
       setPromptedCredentials(null);
-      setPromptUsername("");
-      setPromptPassword("");
-      setPromptDomain(hostConfig.domain ?? "");
       setPromptOpen(true);
       return;
     }
     clearLogs();
     tokenRetryRef.current.reset();
     tokenRetryRef.current.retryNow();
-  }, [needsCredentialPrompt, hostConfig.domain, clearLogs]);
+  }, [needsCredentialPrompt, clearLogs]);
 
   reconnectRef.current = handleReconnect;
 
@@ -549,121 +540,72 @@ const GuacamoleAppInner = React.forwardRef<
     [],
   );
 
-  const hostDetail = [hostConfig.username, hostConfig.ip]
-    .filter(Boolean)
-    .join("@");
+  const typeLabel = (
+    protocol ||
+    hostConfig.connectionType ||
+    "remote"
+  ).toUpperCase();
+  const target = [hostConfig.username, hostConfig.ip].filter(Boolean).join("@");
+  const connectingText = t("remoteDesktop.connecting", { type: typeLabel });
+  const retryText =
+    tokenRetry.nextRetryInMs !== null
+      ? t("connection.retryingIn", {
+          seconds: Math.ceil(tokenRetry.nextRetryInMs / 1000),
+          attempt: tokenRetry.attempt,
+          max: tokenRetry.maxAttempts,
+        })
+      : null;
 
   if (promptOpen) {
     return (
-      <div className="relative w-full h-full">
-        <PanePrompt
-          open
-          title={t("remoteDesktop.credentialPromptTitle")}
-          description={t("remoteDesktop.credentialPromptDescription")}
+      <Pane className="relative h-full w-full">
+        <RemoteLoginPrompt
+          host={hostName}
+          domain={hostConfig.domain}
+          onSubmit={(login) => {
+            setPromptedCredentials(login);
+            setPromptOpen(false);
+          }}
           onCancel={() => setPromptOpen(false)}
-        >
-          <form
-            className="flex flex-col gap-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setPromptedCredentials({
-                username: promptUsername,
-                password: promptPassword,
-                domain: promptDomain,
-              });
-              setPromptOpen(false);
-            }}
-          >
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold">
-                {t("hosts.guac.username")}
-              </label>
-              <Input
-                autoFocus
-                placeholder="Administrator"
-                value={promptUsername}
-                onChange={(e) => setPromptUsername(e.target.value)}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold">
-                {t("hosts.guac.domain")}
-              </label>
-              <Input
-                placeholder="WORKGROUP"
-                value={promptDomain}
-                onChange={(e) => setPromptDomain(e.target.value)}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold">
-                {t("hosts.guac.password")}
-              </label>
-              <PasswordInput
-                className="h-8 text-xs pr-8"
-                placeholder="••••••••"
-                value={promptPassword}
-                onChange={(e) => setPromptPassword(e.target.value)}
-              />
-            </div>
-            <div className="flex items-center justify-end gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setPromptOpen(false)}
-              >
-                {t("common.cancel")}
-              </Button>
-              <Button type="submit" variant="outline">
-                {t("remoteDesktop.connect")}
-              </Button>
-            </div>
-          </form>
-        </PanePrompt>
-      </div>
+        />
+      </Pane>
     );
   }
 
   if (error || !token) {
+    const stillTrying = !!error && retryText !== null;
     return (
-      <div className="relative w-full h-full">
-        <ConnectionScreen
-          status={error ? tokenRetry.status : "connecting"}
-          message={t("remoteDesktop.connecting", {
-            type: (
-              protocol ||
-              hostConfig.connectionType ||
-              "remote"
-            ).toUpperCase(),
-          })}
-          detail={hostDetail}
-          errorDetail={error}
-          attempt={tokenRetry.attempt}
-          maxAttempts={tokenRetry.maxAttempts}
-          nextRetryInMs={tokenRetry.nextRetryInMs}
-          onManualRetry={() => {
+      <Pane className="relative h-full w-full">
+        <RemoteStatusLine
+          failed={!!error && !stillTrying}
+          text={
+            error
+              ? stillTrying
+                ? `${error} | ${retryText}`
+                : error
+              : connectingText
+          }
+          title={target ? `${connectingText} ${target}` : undefined}
+          onReconnect={() => {
             setAccessTab(null);
             handleReconnect();
           }}
-          extraActions={
-            accessTab ? (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  tabsApi.openSingletonTab(accessTab, { data: { hostId } })
+          action={
+            accessTab
+              ? {
+                  label: t(
+                    accessVerify
+                      ? "remoteDesktop.verifyAccess"
+                      : "remoteDesktop.requestAccess",
+                  ),
+                  run: () =>
+                    tabsApi.openSingletonTab(accessTab, { data: { hostId } }),
                 }
-              >
-                {t(
-                  accessVerify
-                    ? "remoteDesktop.verifyAccess"
-                    : "remoteDesktop.requestAccess",
-                )}
-              </Button>
-            ) : undefined
+              : undefined
           }
+          onClose={tabId ? () => tabsApi.closeTab(tabId) : undefined}
         />
-      </div>
+      </Pane>
     );
   }
 
@@ -693,6 +635,10 @@ const GuacamoleAppInner = React.forwardRef<
           onTouchModeChange={handleTouchModeChange}
           zoom={displayZoom}
           settings={toolbarSettings}
+          choices={choices}
+          onChoicesChange={hostId === 0 ? undefined : setChoices}
+          fullscreen={screen.fullscreen}
+          onToggleFullscreen={screen.toggle}
           slotContext={
             typeof hostId === "number"
               ? {
@@ -714,21 +660,40 @@ const GuacamoleAppInner = React.forwardRef<
     </>
   );
 
+  // In full screen the bar floats over the picture and shows only while the
+  // pointer is at the top edge or on the bar.
+  const floatingBar = screen.fullscreen && showToolbar;
   return (
-    <div className="flex h-full w-full flex-col">
-      {toolbarSettings.position === "top" && toolbar}
+    <Pane ref={rootRef} className="relative flex h-full w-full flex-col">
+      {floatingBar ? (
+        <>
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 z-40 h-2"
+            onPointerEnter={() => screen.setRevealed(true)}
+            onClick={() => screen.setRevealed(true)}
+          />
+          {screen.revealed && (
+            <div
+              className="absolute inset-x-0 top-0 z-50"
+              onPointerLeave={() => screen.setRevealed(false)}
+            >
+              {toolbar}
+            </div>
+          )}
+        </>
+      ) : (
+        toolbarSettings.position === "top" && toolbar
+      )}
       <div className="flex min-h-0 w-full flex-1">
         <div className="relative min-h-0 min-w-0 flex-1">
           {(!isDisplayReady || connectionError) && (
-            <ConnectionScreen
-              status={connectionError ? "disconnected" : "connecting"}
-              message={t("remoteDesktop.connecting", {
-                type: resolvedProtocol.toUpperCase(),
-              })}
-              detail={hostDetail}
-              errorDetail={connectionError}
-              onManualRetry={handleReconnect}
-              className="z-50"
+            <RemoteStatusLine
+              failed={!!connectionError}
+              text={connectionError ?? connectingText}
+              title={target ? `${connectingText} ${target}` : undefined}
+              onReconnect={handleReconnect}
+              onClose={tabId ? () => tabsApi.closeTab(tabId) : undefined}
             />
           )}
           <GuacamoleDisplay
@@ -761,7 +726,8 @@ const GuacamoleAppInner = React.forwardRef<
             }}
             onLost={handleLost}
             onError={(err) => {
-              setConnectionError(err);
+              // The first error says why; a later generic one must not hide it.
+              setConnectionError((shown) => shown ?? err);
               addLog({ type: "error", stage: "error", message: err });
             }}
             onStageChange={(stage) => {
@@ -816,8 +782,8 @@ const GuacamoleAppInner = React.forwardRef<
           />
         )}
       </div>
-      {toolbarSettings.position === "bottom" && toolbar}
-    </div>
+      {!floatingBar && toolbarSettings.position === "bottom" && toolbar}
+    </Pane>
   );
 });
 

@@ -5,6 +5,12 @@ import { GuacamoleToolbar } from "@/features/remote-desktop/GuacamoleToolbar.js"
 import type { GuacamoleDisplayHandle } from "@/features/remote-desktop/GuacamoleDisplay.js";
 import { DEFAULT_TOOLBAR_SETTINGS } from "@/features/remote-desktop/toolbar-settings.js";
 
+// Key buttons sit in the Keys menu unless the host puts them on the bar.
+const KEYS_ON_BAR = {
+  ...DEFAULT_TOOLBAR_SETTINGS,
+  buttons: { order: [], hidden: [] },
+};
+
 vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-i18next")>()),
   useTranslation: () => ({ t: (key: string) => key }),
@@ -61,7 +67,12 @@ describe("GuacamoleToolbar", () => {
     const ref = display();
     const sendKey = ref.current!.sendKey as ReturnType<typeof vi.fn>;
     const { getByRole } = render(
-      <GuacamoleToolbar displayRef={ref} protocol="rdp" metaKeyFamily="win" />,
+      <GuacamoleToolbar
+        displayRef={ref}
+        protocol="rdp"
+        metaKeyFamily="win"
+        settings={KEYS_ON_BAR}
+      />,
     );
 
     fireEvent.click(
@@ -96,7 +107,12 @@ describe("GuacamoleToolbar", () => {
     const ref = display();
     const sendKey = ref.current!.sendKey as ReturnType<typeof vi.fn>;
     const { getAllByRole, getByRole } = render(
-      <GuacamoleToolbar displayRef={ref} protocol="rdp" metaKeyFamily="win" />,
+      <GuacamoleToolbar
+        displayRef={ref}
+        protocol="rdp"
+        metaKeyFamily="win"
+        settings={KEYS_ON_BAR}
+      />,
     );
     const ctrl = getAllByRole("button", {
       name: "remoteDesktop.toolbar.stickyInactive",
@@ -152,7 +168,11 @@ describe("GuacamoleToolbar", () => {
 
   it("leaves desktop keys out of Telnet", () => {
     const { queryByRole, getByRole } = render(
-      <GuacamoleToolbar displayRef={display()} protocol="telnet" />,
+      <GuacamoleToolbar
+        displayRef={display()}
+        protocol="telnet"
+        settings={KEYS_ON_BAR}
+      />,
     );
     expect(
       queryByRole("button", { name: "remoteDesktop.toolbar.ctrlAltDel" }),
@@ -180,7 +200,7 @@ describe("GuacamoleToolbar", () => {
       queryByRole("button", { name: "remoteDesktop.toolbar.zoomIn" }),
     ).toBeNull();
     const names = Array.from(
-      toolbar.querySelectorAll("[data-toolbar-buttons] > button"),
+      toolbar.querySelectorAll("[data-toolbar-buttons] > span > button"),
     ).map((button) => button.getAttribute("aria-label"));
     expect(names.slice(0, 2)).toEqual([
       "remoteDesktop.toolbar.tab",
@@ -212,6 +232,74 @@ describe("GuacamoleToolbar", () => {
       getByRole("button", { name: "remoteDesktop.toolbar.items.files" }),
     );
     expect(onToggle).toHaveBeenCalledOnce();
+  });
+});
+
+describe("GuacamoleToolbar session controls", () => {
+  it("toggles full screen and names the way back", () => {
+    const toggle = vi.fn();
+    const { getByRole, rerender } = render(
+      <GuacamoleToolbar
+        displayRef={display()}
+        protocol="rdp"
+        onToggleFullscreen={toggle}
+      />,
+    );
+    fireEvent.click(
+      getByRole("button", { name: "remoteDesktop.toolbar.fullScreen" }),
+    );
+    expect(toggle).toHaveBeenCalledOnce();
+    rerender(
+      <GuacamoleToolbar
+        displayRef={display()}
+        protocol="rdp"
+        fullscreen
+        onToggleFullscreen={toggle}
+      />,
+    );
+    expect(
+      getByRole("button", { name: "remoteDesktop.toolbar.exitFullScreen" }),
+    ).toBeTruthy();
+  });
+
+  it("offers picture and sound only where they apply", () => {
+    const change = vi.fn();
+    const choices = { quality: "auto", sound: true } as const;
+    const rdp = render(
+      <GuacamoleToolbar
+        displayRef={display()}
+        protocol="rdp"
+        choices={choices}
+        onChoicesChange={change}
+      />,
+    );
+    expect(
+      rdp.queryByRole("button", { name: "remoteDesktop.toolbar.display" }),
+    ).not.toBeNull();
+    rdp.unmount();
+    const telnet = render(
+      <GuacamoleToolbar
+        displayRef={display()}
+        protocol="telnet"
+        choices={choices}
+        onChoicesChange={change}
+      />,
+    );
+    expect(
+      telnet.queryByRole("button", { name: "remoteDesktop.toolbar.display" }),
+    ).toBeNull();
+  });
+
+  it("keeps key buttons in the Keys menu by default", () => {
+    const { getByRole, queryByRole } = render(
+      <GuacamoleToolbar displayRef={display()} protocol="rdp" />,
+    );
+    expect(
+      getByRole("button", { name: "remoteDesktop.toolbar.items.keys" }),
+    ).toBeTruthy();
+    expect(
+      queryByRole("button", { name: "remoteDesktop.toolbar.esc" }),
+    ).toBeNull();
   });
 });
 
@@ -285,7 +373,11 @@ describe("GuacamoleToolbar on a Mac", () => {
 
   it("calls Alt Option on ARD only", () => {
     const ard = render(
-      <GuacamoleToolbar displayRef={display()} protocol="ard" />,
+      <GuacamoleToolbar
+        displayRef={display()}
+        protocol="ard"
+        settings={KEYS_ON_BAR}
+      />,
     );
     expect(
       ard.queryAllByText("remoteDesktop.toolbar.option").length,
@@ -294,7 +386,11 @@ describe("GuacamoleToolbar on a Mac", () => {
     ard.unmount();
 
     const vnc = render(
-      <GuacamoleToolbar displayRef={display()} protocol="vnc" />,
+      <GuacamoleToolbar
+        displayRef={display()}
+        protocol="vnc"
+        settings={KEYS_ON_BAR}
+      />,
     );
     expect(
       vnc.queryAllByText("remoteDesktop.toolbar.alt").length,

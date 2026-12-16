@@ -1,3 +1,5 @@
+import { KEY_ITEM_IDS } from "./toolbar-items.ts";
+
 export type ToolbarPosition = "top" | "bottom";
 export type ToolbarLabels = "labeled" | "icons";
 
@@ -16,7 +18,7 @@ export interface ToolbarSettings {
 export const DEFAULT_TOOLBAR_SETTINGS: ToolbarSettings = {
   position: "top",
   labels: "labeled",
-  buttons: { order: [], hidden: [] },
+  buttons: { order: [], hidden: [...KEY_ITEM_IDS] },
 };
 
 const stringList = (value: unknown): string[] =>
@@ -33,7 +35,9 @@ export function readButtonLayout(value: unknown): ToolbarButtonLayout {
       parsed = null;
     }
   }
-  if (!parsed || typeof parsed !== "object") return { order: [], hidden: [] };
+  if (!parsed || typeof parsed !== "object") {
+    return { order: [], hidden: [...KEY_ITEM_IDS] };
+  }
   const layout = parsed as Partial<Record<keyof ToolbarButtonLayout, unknown>>;
   return { order: stringList(layout.order), hidden: stringList(layout.hidden) };
 }

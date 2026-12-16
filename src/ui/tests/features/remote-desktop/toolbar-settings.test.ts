@@ -6,6 +6,7 @@ import {
   readToolbarValues,
   visibleButtons,
 } from "@/features/remote-desktop/toolbar-settings.js";
+import { KEY_ITEM_IDS } from "@/features/remote-desktop/toolbar-items.js";
 
 const items = ["a", "b", "c", "d"].map((id) => ({ id }));
 
@@ -14,7 +15,7 @@ describe("toolbar settings", () => {
     expect(readToolbarValues({})).toEqual({
       position: "top",
       labels: "labeled",
-      buttons: { order: [], hidden: [] },
+      buttons: { order: [], hidden: KEY_ITEM_IDS },
     });
     expect(
       readToolbarValues({
@@ -27,7 +28,10 @@ describe("toolbar settings", () => {
       labels: "icons",
       buttons: { order: ["b"], hidden: ["c"] },
     });
-    expect(readButtonLayout("not json")).toEqual({ order: [], hidden: [] });
+    expect(readButtonLayout("not json")).toEqual({
+      order: [],
+      hidden: KEY_ITEM_IDS,
+    });
   });
 
   it("orders saved buttons first and keeps new ones at the end", () => {

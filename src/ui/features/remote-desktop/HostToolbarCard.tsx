@@ -10,7 +10,11 @@ import { cn } from "@/lib/utils";
 import { useTranslation } from "@/app-api";
 import type { RemoteDesktopForm, RemoteFormSetField } from "./remote-form";
 import { useToolbarItems } from "./toolbar-items";
-import { arrangeButtons, type ToolbarButtonLayout } from "./toolbar-settings";
+import {
+  arrangeButtons,
+  DEFAULT_TOOLBAR_SETTINGS,
+  type ToolbarButtonLayout,
+} from "./toolbar-settings";
 
 const SELECT =
   "flex h-8 w-40 border border-border bg-(--field) px-2 text-xs outline-none focus:ring-1 focus:ring-ring";
@@ -128,7 +132,12 @@ export function HostToolbarCard({
                   disabled={
                     layout.order.length === 0 && layout.hidden.length === 0
                   }
-                  onClick={() => writeButtons({ order: [], hidden: [] })}
+                  onClick={() =>
+                    writeButtons({
+                      order: [],
+                      hidden: [...DEFAULT_TOOLBAR_SETTINGS.buttons.hidden],
+                    })
+                  }
                 >
                   <RotateCcw className="size-3.5" />
                   {t("settings.host.toolbarButtons.reset")}

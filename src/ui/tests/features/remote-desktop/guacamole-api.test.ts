@@ -120,6 +120,30 @@ describe("guacamole API origin", () => {
     });
   });
 
+  it("sends picture and sound choices only when they differ from the host", async () => {
+    isElectronMock.mockReturnValue(false);
+
+    await getGuacamoleTokenFromHost(9, "local", "rdp", undefined, null, "t1", {
+      quality: "auto",
+      sound: true,
+    });
+    expect(authApiMock.post).toHaveBeenLastCalledWith("/connect-host/9", {
+      protocol: "rdp",
+      tabInstanceId: "t1",
+    });
+
+    await getGuacamoleTokenFromHost(9, "local", "rdp", undefined, null, "t1", {
+      quality: "low",
+      sound: false,
+    });
+    expect(authApiMock.post).toHaveBeenLastCalledWith("/connect-host/9", {
+      protocol: "rdp",
+      tabInstanceId: "t1",
+      quality: "low",
+      sound: false,
+    });
+  });
+
   // A host set to "This Device" is served by the embedded
   // backend, so its token has to come from there too -- and its id must not
   // be remapped onto a remote server that may not even be configured.

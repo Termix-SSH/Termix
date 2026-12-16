@@ -64,15 +64,18 @@ vi.mock(
     }),
   }),
 );
-vi.mock("@/components/connection/ConnectionScreen", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  ConnectionScreen: ({
-    status,
-    onManualRetry,
+vi.mock("@/features/remote-desktop/RemoteStatusLine.tsx", () => ({
+  RemoteStatusLine: ({
+    failed,
+    onReconnect,
   }: {
-    status: string;
-    onManualRetry?: () => void;
-  }) => <button onClick={onManualRetry}>{status}</button>,
+    failed: boolean;
+    onReconnect?: () => void;
+  }) => (
+    <button onClick={onReconnect}>
+      {failed ? "disconnected" : "connecting"}
+    </button>
+  ),
 }));
 vi.mock("@/features/remote-desktop/guacamole-api", () => ({
   getGuacdStatus: async () => ({
