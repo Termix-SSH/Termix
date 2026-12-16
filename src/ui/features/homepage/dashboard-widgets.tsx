@@ -34,6 +34,18 @@ const CATEGORY_LABEL = {
   monitoring: "homepage.categoryMonitoring",
 } as const;
 
+/**
+ * Widget types a dashboard card now covers. Placed ones keep working; they
+ * are only left out of the Add card list.
+ */
+export const MERGED_TYPES = new Map([
+  ["host_status", "hosts"],
+  ["recent_activity", "recent_activity"],
+  ["termix_uptime", "fleet"],
+  ["system_overview", "fleet"],
+  ["notes", "markdown_notes"],
+]);
+
 export function widgetSize(widget: CanvasWidget) {
   return (
     getWidgetType(widget.typeId)?.defaultSize ?? {
@@ -232,7 +244,9 @@ export function useHomepageWidgets() {
   const pickerEntries = (entryId: (typeId: string) => string) =>
     CATEGORIES.flatMap((category) =>
       types
-        .filter((type) => type.category === category)
+        .filter(
+          (type) => type.category === category && !MERGED_TYPES.has(type.id),
+        )
         .map((type): TilePickerEntry => ({
           id: entryId(type.id),
           title: typeLabel(type.id, type.name),

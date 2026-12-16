@@ -1,7 +1,7 @@
 import { LayoutGrid } from "lucide-react";
 import type { StandaloneViewProps, TabProps, TermixApp } from "@/app-api";
 import { shell } from "@/plugin-host/shell-bridge";
-import { DashboardView } from "@/features/classic-layout/tabs";
+import { DashboardView } from "@/dashboard/DashboardView";
 import { ServiceLinksCard } from "./ServiceLinksCard";
 import { setHomepageApi } from "./api";
 import {
@@ -91,6 +91,7 @@ export function activate(app: TermixApp): void {
     titleKey: "dashboard.serviceLinks",
     defaultHeight: 200,
     defaultPanel: "side",
+    frame: "framed",
     component: ServiceLinksCard,
   });
 }
