@@ -10,9 +10,11 @@ function byName(name: string): LucideIcon | undefined {
   if (!hasPluginIcon(name)) return undefined;
   let icon = named.get(name);
   if (!icon) {
-    icon = forwardRef<SVGSVGElement, LucideProps>(function NamedIcon(props) {
-      return createElement(PluginIcon, { name, ...props });
-    }) as LucideIcon;
+    icon = forwardRef<SVGSVGElement, LucideProps>(
+      function NamedIcon(props, ref) {
+        return createElement(PluginIcon, { name, ...props, ref });
+      },
+    ) as LucideIcon;
     named.set(name, icon);
   }
   return icon;
