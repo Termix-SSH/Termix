@@ -280,7 +280,7 @@ export function FacetGroup<T extends string>({
         aria-pressed={active}
         onClick={() => onChange(key)}
         className={cn(
-          "flex w-full items-center gap-2 border-l-2 px-2.5 py-1 text-left text-xs transition-colors",
+          "flex w-full items-center gap-2 border-l-2 px-2.5 py-1 text-left text-small",
           active
             ? "border-accent-brand bg-accent-brand/10 text-accent-brand"
             : "border-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground",
@@ -298,9 +298,7 @@ export function FacetGroup<T extends string>({
   };
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">
-        {title}
-      </span>
+      <span className="px-2.5 pb-1 text-small text-fg-dim">{title}</span>
       {row(null, allLabel)}
       {options.map((o) => row(o.value, o.label, o.count))}
     </div>
@@ -600,7 +598,7 @@ export function CardHead({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span
           className={cn(
-            "truncate text-sm font-semibold transition-colors group-hover/open:text-accent-brand",
+            "truncate text-normal font-semibold group-hover/open:text-accent-brand",
             muted && "text-muted-foreground",
           )}
         >

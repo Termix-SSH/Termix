@@ -428,9 +428,6 @@
     "line": 2,
     "scale": 3
   },
-  "src/ui/features/file-manager/components/ArchiveProgress.tsx": {
-    "scale": 3
-  },
   "src/ui/features/file-manager/components/AudioPreview.tsx": {
     "lucide": 1,
     "scale": 8,
@@ -1174,14 +1171,6 @@
     "scale": 14,
     "line": 1
   },
-  "src/ui/features/ssh-terminal/settings/HostPanelSettings.tsx": {
-    "lucide": 1,
-    "scale": 14,
-    "line": 11,
-    "arbitrary": 2,
-    "raw-color": 2,
-    "raw-length": 1
-  },
   "src/ui/features/ssh-terminal/settings/HostTerminalSettings.tsx": {
     "lucide": 1,
     "scale": 87,
@@ -1376,17 +1365,17 @@
     "raw-color": 2,
     "scale": 3
   },
+  "src/ui/plugin-host/frames/FrameNotResponding.tsx": {
+    "line": 1
+  },
   "src/ui/plugin-host/frames/PluginFrameView.tsx": {
     "line": 1
   },
   "src/ui/plugin-host/frames/frame-theme-tokens.ts": {
-    "line": 4
+    "line": 2
   },
   "src/ui/plugin-host/frames/granted-web-view.tsx": {
     "scale": 1
-  },
-  "src/ui/plugin-host/scope.tsx": {
-    "scale": 2
   },
   "src/ui/plugin-host/testing-frame-views.tsx": {
     "arbitrary": 1
@@ -1396,6 +1385,22 @@
     "scale": 3,
     "raw-length": 3,
     "arbitrary": 3
+  },
+  "src/ui/plugins/BrowseSection.tsx": {
+    "lucide": 1,
+    "raw-length": 9,
+    "arbitrary": 5,
+    "scale": 2,
+    "raw-color": 4,
+    "line": 4
+  },
+  "src/ui/plugins/InstalledSection.tsx": {
+    "lucide": 1,
+    "raw-length": 6,
+    "scale": 9,
+    "arbitrary": 2,
+    "raw-color": 5,
+    "line": 5
   },
   "src/ui/plugins/PluginConsentPrompt.tsx": {
     "lucide": 1,
@@ -1431,13 +1436,8 @@
   },
   "src/ui/plugins/PluginsTab.tsx": {
     "lucide": 1,
-    "scale": 67,
-    "motion": 3,
-    "line": 46,
-    "raw-color": 29,
-    "raw-length": 31,
-    "arbitrary": 23,
-    "uppercase": 1
+    "scale": 2,
+    "motion": 1
   },
   "src/ui/plugins/RegistriesSection.tsx": {
     "lucide": 1,
@@ -1446,6 +1446,14 @@
     "scale": 11,
     "line": 5,
     "raw-color": 3
+  },
+  "src/ui/plugins/UpdatesSection.tsx": {
+    "lucide": 1,
+    "scale": 10,
+    "raw-color": 8,
+    "line": 8,
+    "raw-length": 5,
+    "arbitrary": 5
   },
   "src/ui/plugins/adoption-bits.tsx": {
     "lucide": 1,
@@ -1462,6 +1470,14 @@
     "raw-color": 8,
     "arbitrary": 6,
     "uppercase": 3
+  },
+  "src/ui/plugins/plugin-list.tsx": {
+    "lucide": 1,
+    "line": 29,
+    "raw-color": 11,
+    "scale": 40,
+    "raw-length": 10,
+    "arbitrary": 10
   },
   "src/ui/settings/HostPluginSections.tsx": {
     "scale": 2,
