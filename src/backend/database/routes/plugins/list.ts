@@ -19,6 +19,8 @@ import { getPluginPublicHttpRoutes } from "../../../plugins/http.js";
 import { getPluginPublicWsRoutes } from "../../../plugins/ws.js";
 import { isLinkedDesktop } from "../../../plugins/manage.js";
 import { readInstalledProvenance } from "../../../plugins/registry-index.js";
+import { needsPluginUpdate } from "../../../plugins/update-impact.js";
+import { getLocalVersion } from "../../../utils/app-version.js";
 import {
   pluginDocsUrl,
   pluginEnvVars,
@@ -167,6 +169,12 @@ export function registerListRoutes(router: Router): void {
             videoId,
             repository,
             ...describePluginFrontend(loaded),
+            // Says why it can't run, so its places point to an update.
+            ...((!loaded || loaded.state === "blocked") &&
+            record.source !== "builtin" &&
+            needsPluginUpdate(engine, getLocalVersion(), retired)
+              ? { needsUpdate: true }
+              : {}),
           };
 
           if (!canManage) {

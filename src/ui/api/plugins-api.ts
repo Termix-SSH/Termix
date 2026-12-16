@@ -252,13 +252,12 @@ export interface PluginSummary {
   assetVersion?: string | null;
   /** "en" plus the xx_YY names of shipped translations. */
   locales?: string[];
-  /** Cache key for the theme CSS files; null without themes. */
   /** "frame": the UI runs in sandboxed frames. "page": inside the shell. */
   frontendIsolation?: "frame" | "page";
   /** Built into core: its UI ships with the app, not as a plugin bundle. */
   builtIn?: boolean;
-  /** The app is drawn with this plugin by default; it cannot be uninstalled. */
-
+  /** Can't run here until a new release: made for something core dropped. */
+  needsUpdate?: boolean;
   tier?: string;
   source?: string;
   /** Capabilities this plugin's manifest declares. Admins only. */

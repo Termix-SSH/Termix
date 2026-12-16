@@ -3,6 +3,7 @@
  * version, so admins hear about it before they update.
  */
 import {
+  isApiCompatible,
   isLegacyPluginApi,
   isTermixCompatible,
   type PluginManifest,
@@ -47,4 +48,19 @@ export function pluginsBlockedOn(
     }
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * True when a plugin was made for something this Termix no longer has:
+ * plugin API 1, another engine, or a layout. Only a new release fixes it.
+ */
+export function needsPluginUpdate(
+  engine: { api?: string; termix?: string },
+  version: string | null,
+  retiredLook: boolean,
+): boolean {
+  if (retiredLook) return true;
+  const api = engine.api ?? "";
+  if (api && (isLegacyPluginApi(api) || !isApiCompatible(api))) return true;
+  return !!engine.termix && !isTermixCompatible(engine.termix, version);
 }

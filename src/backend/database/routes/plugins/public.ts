@@ -192,6 +192,8 @@ export function registerPublicRoutes(router: Router): void {
    *       While TERMIX_SAFE_MODE is on, an enabled plugin that safe mode keeps
    *       off reports `state: "safe-mode"`. A layout or theme plugin never
    *       loads, so it reports `state: "retired"` and `enabled: false`.
+   *       `needsUpdate: true` marks a plugin that can't run here until it gets
+   *       a new release (made for plugin API 1, another Termix, or a layout).
    *     tags:
    *       - Plugins
    *     responses:

@@ -1908,7 +1908,12 @@
       "failedHint": "An admin can check the server logs for details.",
       "loading": "Loading {{name}}",
       "crashed": "Something went wrong in {{name}}",
-      "retry": "Try again"
+      "retry": "Reload",
+      "needsUpdate": "{{name}} needs an update",
+      "needsUpdateHint": "It was made for an older Termix. Its page shows if an update is out.",
+      "needsUpdateAskAdmin": "It was made for an older Termix. Ask an admin to update it.",
+      "openPage": "Open its page",
+      "notResponding": "{{name}} is not responding"
     },
     "manager": {
       "tabs": {

@@ -18,6 +18,8 @@ type ViewStatus =
   | "disabled"
   /** Owner's frontend or backend failed, or a hard dependency is missing. */
   | "failed"
+  /** Owner was made for something core no longer has. */
+  | "outdated"
   /** Nobody we know of declares this view. */
   | "missing";
 
@@ -72,6 +74,9 @@ export function unregisteredViewStatus(
   const owner = viewOwner(kind, id);
   if (!owner) {
     return { status: getPluginStoreState().loaded ? "missing" : "loading" };
+  }
+  if (owner.summary.needsUpdate || owner.missingCall) {
+    return { status: "outdated", owner };
   }
   const serverState = owner.summary.state;
   if (!owner.summary.enabled || serverState === "safe-mode") {

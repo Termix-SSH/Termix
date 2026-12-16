@@ -28,7 +28,11 @@ import {
 import { FramePort } from "@/plugin-frame/rpc";
 import { decodeHostIconValue } from "./host-icons";
 import { answersPending } from "./answer-pending";
-import { getPluginStoreState, knownPluginIds } from "../plugin-store";
+import {
+  getPluginStoreState,
+  knownPluginIds,
+  noteMissingCall,
+} from "../plugin-store";
 import { shell, shellHost } from "../shell-bridge";
 import { getTabType } from "@/shell/tab-registry";
 import { toggleCompanion } from "@/shell/terminal-side-list";
@@ -966,6 +970,7 @@ async function handleCall(
       return;
     }
     default:
+      noteMissingCall(pluginId, method);
       throw new Error(`Unknown call ${method}`);
   }
 }

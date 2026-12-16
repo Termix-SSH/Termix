@@ -49,6 +49,7 @@ import {
 } from "@/plugin-host/frames/frame-connection";
 import { dropFrameToken } from "@/plugin-host/frames/frame-token";
 import {
+  getPluginRecord,
   resetPluginStore,
   setPluginSummaries,
 } from "@/plugin-host/plugin-store";
@@ -525,5 +526,7 @@ describe("bridge contract, shell answers", () => {
       ok: false,
       error: "Unknown call shell.eval",
     });
+    // Its missing parts then ask for an update rather than look removed.
+    expect(getPluginRecord("docker")?.missingCall).toBe("shell.eval");
   });
 });

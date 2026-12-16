@@ -33,11 +33,14 @@ import {
 } from "./frame-connection";
 import { useStableProps } from "@/plugin-frame/stable-props";
 import { LoadingState } from "@/components/loading-state";
+import { FrameNotResponding } from "./FrameNotResponding";
 
 /** A full size view still loading after this long shows a spinner. */
 const LOADING_DELAY_MS = 300;
 /** Longest the spinner stays up after the frame started. */
 const SHOWN_GRACE_MS = 2_000;
+/** A full size view that has not started by now is called stuck. */
+export const STUCK_MS = 20_000;
 
 type Size = { width: number; height: number };
 
@@ -410,6 +413,26 @@ ${src}`;
     return () => clearTimeout(timer);
   }, [loads, waiting]);
 
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    if (!loads || ready) {
+      setStuck(false);
+      return;
+    }
+    const timer = setTimeout(() => setStuck(true), STUCK_MS);
+    return () => clearTimeout(timer);
+  }, [loads, ready, stuck]);
+  const reloadFrame = () => {
+    const frame = iframe.current;
+    setStuck(false);
+    if (!frame) return;
+    // The same URL with a hash would only scroll, so load a blank page first.
+    frame.src = "about:blank";
+    setTimeout(() => {
+      if (iframe.current === frame) frame.src = src;
+    }, 0);
+  };
+
   useEffect(() => {
     if (!import.meta.env.DEV || ready) return;
     const timer = setTimeout(() => {
@@ -524,14 +547,19 @@ ${src}`;
             pointerEvents: "none",
           }}
         />
-        {slow && waiting && (
-          <LoadingState
-            className={
-              transparent
-                ? "absolute inset-0"
-                : "absolute inset-0 bg-background"
-            }
-          />
+        {stuck ? (
+          <FrameNotResponding pluginId={pluginId} onReload={reloadFrame} />
+        ) : (
+          slow &&
+          waiting && (
+            <LoadingState
+              className={
+                transparent
+                  ? "absolute inset-0"
+                  : "absolute inset-0 bg-background"
+              }
+            />
+          )
         )}
       </div>
     );

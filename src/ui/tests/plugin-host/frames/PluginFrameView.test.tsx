@@ -501,6 +501,36 @@ describe("PluginFrameView", () => {
     vi.useRealTimers();
   });
 
+  it("says a full size view is not responding and reloads it", () => {
+    vi.useFakeTimers();
+    const { container, getByRole } = render(
+      <PluginFrameView
+        pluginId="docker"
+        frameKey="main"
+        fit="fill"
+        props={{}}
+      />,
+    );
+    const notice = () =>
+      container.querySelector("[data-testid=frame-not-responding]");
+    const frame = container.querySelector("iframe")!;
+    const src = frame.getAttribute("src");
+    act(() => vi.advanceTimersByTime(19_000));
+    expect(notice()).toBeNull();
+    act(() => vi.advanceTimersByTime(1_100));
+    expect(notice()).not.toBeNull();
+    act(() => getByRole("button").click());
+    expect(notice()).toBeNull();
+    expect(frame.getAttribute("src")).toBe("about:blank");
+    act(() => vi.advanceTimersByTime(1));
+    expect(frame.getAttribute("src")).toBe(src);
+    // Stuck again after another wait, unless it starts.
+    act(() => frames.options!.onReady());
+    act(() => vi.advanceTimersByTime(30_000));
+    expect(notice()).toBeNull();
+    vi.useRealTimers();
+  });
+
   it("uncovers a started view that never says it painted", () => {
     vi.useFakeTimers();
     const { container } = render(

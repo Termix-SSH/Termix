@@ -26,6 +26,8 @@
 - Old official plugins show in a No longer maintained group on the Plugins page and still install. A note from the registry, like a known problem, shows on the plugin's page
 - When a community developer takes over an old official plugin, its page says New maintainer with a Switch button. Switching installs their version and keeps the plugin's data, settings and permissions, and Switch back returns to the official copy
 - Browse has a Turn on link for community plugins while they are off
+- A page, card or panel of a plugin made for an older Termix says it needs an update, with a button to its page on the Plugins page
+- A plugin page that never starts says it is not responding, with a Reload button
 - Add host is one short form with the type, address, port, name, user and login. Paste a command like ssh user@host -p 2222 into the address to fill it in, Test the login before saving, or Save and connect. More options opens every setting
 - The Credentials page lists every credential with its kind, user and how many hosts use it. It can make a new Ed25519, RSA or ECDSA key and put a public key on a host
 - The dashboard starts with Fleet numbers (hosts on and off, CPU and memory hot spots, server facts), Pinned and recent hosts, Alerts, Recent activity and Your links. Saved dashboards keep their own cards
@@ -36,6 +38,7 @@
 ### Changed
 
 - Settings opens the plugin list and After the update page in place
+- The installed plugin list shows name, maker, status, memory and actions, with the description on the plugin's page
 
 - Plugin pages follow the colors, font and corner size from Look
 

@@ -1011,6 +1011,52 @@ describe("plugins route", () => {
     }
   });
 
+  it("marks a plugin made for something core dropped as needing an update", async () => {
+    const manifest = (engine: Record<string, string>, extra = {}) =>
+      JSON.stringify({ capabilities: [], engine, ...extra });
+    state.plugins.set(
+      "api-one",
+      makePlugin({
+        id: "api-one",
+        manifestJson: manifest({ api: "^1.0.0", termix: ">=1.0.0" }),
+      }),
+    );
+    state.plugins.set(
+      "api-three",
+      makePlugin({
+        id: "api-three",
+        manifestJson: manifest({ api: "^3.0.0", termix: ">=1.0.0" }),
+      }),
+    );
+    state.plugins.set(
+      "wall-display",
+      makePlugin({
+        id: "wall-display",
+        manifestJson: manifest(
+          { api: "^2.0.0", termix: ">=1.0.0" },
+          { capabilities: ["ui:layout"] },
+        ),
+      }),
+    );
+    state.plugins.set(
+      "current",
+      makePlugin({
+        id: "current",
+        manifestJson: manifest({ api: "^2.0.0", termix: ">=1.0.0" }),
+      }),
+    );
+
+    const body = (await (await fetch(`${baseUrl}/plugins`)).json()) as Array<{
+      id: string;
+      needsUpdate?: boolean;
+    }>;
+    const flag = (id: string) => body.find((p) => p.id === id)?.needsUpdate;
+    expect(flag("api-one")).toBe(true);
+    expect(flag("api-three")).toBe(true);
+    expect(flag("wall-display")).toBe(true);
+    expect(flag("current")).toBeUndefined();
+  });
+
   it("grants a declared capability", async () => {
     state.plugins.set("sample-plugin", makePlugin());
 
