@@ -1304,11 +1304,7 @@
     "scale": 12
   },
   "src/ui/features/remote-desktop/GuacamoleDisplay.tsx": {
-    "lucide": 1,
-    "raw-length": 3,
-    "raw-color": 1,
-    "line": 4,
-    "scale": 3
+    "line": 1
   },
   "src/ui/features/remote-desktop/GuacamoleFileBrowser.tsx": {
     "lucide": 1,
