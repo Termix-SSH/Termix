@@ -9,12 +9,10 @@ import {
 } from "react";
 import Guacamole from "guacamole-common-js";
 import { bindAudioUnlock } from "./guacamole-audio";
-import {
-  displaySocket,
-  type GuacamoleConnectionConfig,
-} from "./guacamole-display-socket.ts";
+import { displaySocket } from "./guacamole-display-socket.ts";
 import { UploadIcon } from "@/components/icons";
 import { DropHint } from "@/components/float-line";
+import { Pane } from "@/components/pane";
 import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { createRemoteClipboard } from "./remote-clipboard";
@@ -23,7 +21,6 @@ import { createRemoteClipboard } from "./remote-clipboard";
 const VIEW_ONLY_OPCODE = "termix-view-only";
 import { watchTunnel, type TunnelWatch } from "./tunnel-watch";
 
-import { type ConnectionStage } from "@/types/connection-log";
 import { errorMessage } from "./host-remote";
 import { guacStateToStage } from "./guacamole-state.ts";
 import {
@@ -60,46 +57,15 @@ import { systemKeyLock, watchRightAlt } from "./guacamole-meta-key.ts";
 import { useKeyboardCapture } from "./guacamole-keyboard-capture.ts";
 import { useFollowContainer } from "./guacamole-follow-container.ts";
 
-export interface GuacamoleDisplayHandle {
-  disconnect: () => void;
-  isConnected: () => boolean;
-  sendKey: (keysym: number, pressed: boolean) => void;
-  sendMouse: (x: number, y: number, buttonMask: number) => void;
-  setClipboard: (data: string) => void;
-  paste: (text: string) => void;
-  getFilesystem: () => Guacamole.Object | null;
-  uploadFile: (file: File) => Promise<void>;
-  zoomIn: () => number;
-  zoomOut: () => number;
-  resetZoom: () => number;
-  /** Focuses the hidden textarea so a phone can show its software keyboard. */
-  openSoftKeyboard: () => void;
-  closeSoftKeyboard: () => void;
-  isSoftKeyboardOpen: () => boolean;
-  /** Asks the server to drop or pass this session's input again. */
-  setViewOnly: (on: boolean) => void;
-}
+import type {
+  GuacamoleDisplayHandle,
+  GuacamoleDisplayProps,
+} from "./guacamole-display-types.ts";
 
-export type GuacamoleTouchMode = "touchscreen" | "touchpad";
-
-interface GuacamoleDisplayProps {
-  connectionConfig: GuacamoleConnectionConfig;
-  isVisible: boolean;
-  touchMode?: GuacamoleTouchMode | null;
-  allowUpload?: boolean;
-  onConnect?: () => void;
-  onDisconnect?: () => void;
-  onError?: (error: string) => void;
-  onFilesystem?: (filesystem: Guacamole.Object | null) => void;
-  /** The server's view only state for this session. */
-  onViewOnlyChange?: (on: boolean) => void;
-  onDropFiles?: (files: File[]) => void;
-  onDropUnavailable?: () => void;
-  onStageChange?: (stage: ConnectionStage) => void;
-  onZoomChange?: (zoom: number) => void;
-  /** The tunnel died after the session was up, or stayed silent after the page came back. */
-  onLost?: () => void;
-}
+export type {
+  GuacamoleDisplayHandle,
+  GuacamoleTouchMode,
+} from "./guacamole-display-types.ts";
 
 export const GuacamoleDisplay = forwardRef<
   GuacamoleDisplayHandle,
@@ -763,9 +729,9 @@ export const GuacamoleDisplay = forwardRef<
   } = useFileDrop(allowUpload, onDropFiles, onDropUnavailable);
 
   return (
-    <div
+    <Pane
       ref={containerRef}
-      className="absolute inset-0 overflow-hidden bg-content"
+      className="absolute inset-0 overflow-hidden"
       onDragEnter={handleDragEnter}
       onDragOver={(event) => {
         if (hasDraggedFiles(event.dataTransfer.types)) event.preventDefault();
@@ -795,6 +761,6 @@ export const GuacamoleDisplay = forwardRef<
           {t("remoteDesktop.files.dropToUpload")}
         </DropHint>
       )}
-    </div>
+    </Pane>
   );
 });

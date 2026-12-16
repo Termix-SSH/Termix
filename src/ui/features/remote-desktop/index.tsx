@@ -7,14 +7,14 @@ import {
   type Ref,
 } from "react";
 import {
-  Gamepad2,
-  MessagesSquare,
-  Monitor,
-  MonitorUp,
-  MousePointerClick,
-  Radio,
-  ScreenShare,
-} from "lucide-react";
+  BroadcastIcon,
+  CommentDiscussionIcon,
+  CursorIcon,
+  DeviceDesktopIcon,
+  LinkExternalIcon,
+  MirrorIcon,
+  PlayIcon,
+} from "@/components/icons";
 import {
   invokeAction,
   useTranslation,
@@ -26,6 +26,7 @@ import {
 } from "@/app-api";
 import { HostFeatureFields } from "@/settings/HostPluginSections";
 import { SectionCard } from "@/components/section-card";
+import { Pane } from "@/components/pane";
 import { isElectron } from "@/lib/electron";
 import { toast } from "sonner";
 import type { GuacamoleAppHandle } from "./GuacamoleApp";
@@ -95,7 +96,7 @@ const PROTOCOLS: {
     titleKey: "hosts.tabRdp",
     descriptionKey: "hosts.remoteDesktop",
     paletteKey: "palette.connectRdp",
-    icon: Monitor,
+    icon: DeviceDesktopIcon,
     priority: 50,
     order: 100,
     quickConnect: { showDomain: true },
@@ -105,7 +106,7 @@ const PROTOCOLS: {
     titleKey: "hosts.tabVnc",
     descriptionKey: "hosts.virtualNetwork",
     paletteKey: "palette.connectVnc",
-    icon: MousePointerClick,
+    icon: CursorIcon,
     priority: 40,
     order: 110,
     quickConnect: {},
@@ -115,7 +116,7 @@ const PROTOCOLS: {
     titleKey: "hosts.tabArd",
     descriptionKey: "hosts.appleScreenSharing",
     paletteKey: "palette.connectArd",
-    icon: ScreenShare,
+    icon: MirrorIcon,
     priority: 35,
     order: 115,
     quickConnect: {},
@@ -125,7 +126,7 @@ const PROTOCOLS: {
     titleKey: "hosts.tabTelnet",
     descriptionKey: "hosts.unencryptedShell",
     paletteKey: "palette.connectTelnet",
-    icon: MessagesSquare,
+    icon: CommentDiscussionIcon,
     priority: 30,
     order: 120,
   },
@@ -137,16 +138,16 @@ const RETIRED: {
   titleKey: string;
   icon: ComponentType<{ className?: string }>;
 }[] = [
-  { id: "rustdesk", titleKey: "hosts.tabRustdesk", icon: Radio },
-  { id: "moonlight", titleKey: "hosts.tabMoonlight", icon: Gamepad2 },
+  { id: "rustdesk", titleKey: "hosts.tabRustdesk", icon: BroadcastIcon },
+  { id: "moonlight", titleKey: "hosts.tabMoonlight", icon: PlayIcon },
 ];
 
 function RetiredProtocolNotice() {
   const { t } = useTranslation();
   return (
-    <div className="flex h-full w-full items-center justify-center bg-background p-6 text-center text-sm text-muted-foreground">
+    <Pane className="flex h-full w-full items-center justify-center p-6 text-center text-normal text-fg-dim">
       {t("remoteDesktop.retiredProtocol")}
-    </div>
+    </Pane>
   );
 }
 
@@ -376,7 +377,7 @@ function registerNativeRdp(app: TermixApp): void {
     app.registerHostAction({
       id: "rdp-native",
       titleKey: "hosts.openNativeRdp",
-      icon: MonitorUp,
+      icon: LinkExternalIcon,
       kind: "open",
       order: 105,
       when: (host) => protocolEnabled(host, "rdp"),
@@ -457,7 +458,7 @@ function registerHostSurfaces(app: TermixApp): void {
     id: "remote-desktop-display",
     group: "top",
     titleKey: "settings.host.displayDefaultsTab",
-    icon: Monitor,
+    icon: DeviceDesktopIcon,
     order: 40,
     defaults: "only",
     component: DisplayDefaultsSection,

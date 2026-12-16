@@ -1,0 +1,45 @@
+/** The public shape of GuacamoleDisplay: its handle and props. */
+import type Guacamole from "guacamole-common-js";
+import type { ConnectionStage } from "@/types/connection-log";
+import type { GuacamoleConnectionConfig } from "./guacamole-display-socket.ts";
+
+export interface GuacamoleDisplayHandle {
+  disconnect: () => void;
+  isConnected: () => boolean;
+  sendKey: (keysym: number, pressed: boolean) => void;
+  sendMouse: (x: number, y: number, buttonMask: number) => void;
+  setClipboard: (data: string) => void;
+  paste: (text: string) => void;
+  getFilesystem: () => Guacamole.Object | null;
+  uploadFile: (file: File) => Promise<void>;
+  zoomIn: () => number;
+  zoomOut: () => number;
+  resetZoom: () => number;
+  /** Focuses the hidden textarea so a phone can show its software keyboard. */
+  openSoftKeyboard: () => void;
+  closeSoftKeyboard: () => void;
+  isSoftKeyboardOpen: () => boolean;
+  /** Asks the server to drop or pass this session's input again. */
+  setViewOnly: (on: boolean) => void;
+}
+
+export type GuacamoleTouchMode = "touchscreen" | "touchpad";
+
+export interface GuacamoleDisplayProps {
+  connectionConfig: GuacamoleConnectionConfig;
+  isVisible: boolean;
+  touchMode?: GuacamoleTouchMode | null;
+  allowUpload?: boolean;
+  onConnect?: () => void;
+  onDisconnect?: () => void;
+  onError?: (error: string) => void;
+  onFilesystem?: (filesystem: Guacamole.Object | null) => void;
+  /** The server's view only state for this session. */
+  onViewOnlyChange?: (on: boolean) => void;
+  onDropFiles?: (files: File[]) => void;
+  onDropUnavailable?: () => void;
+  onStageChange?: (stage: ConnectionStage) => void;
+  onZoomChange?: (zoom: number) => void;
+  /** The tunnel died after the session was up, or stayed silent after the page came back. */
+  onLost?: () => void;
+}

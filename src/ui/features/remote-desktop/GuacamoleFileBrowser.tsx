@@ -15,6 +15,7 @@ import {
 } from "@/components/icons";
 import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane, ToolRow } from "@/components/pane";
+import { ListRow } from "@/components/list-row";
 import {
   downloadFile,
   listDirectory,
@@ -161,7 +162,12 @@ export function GuacamoleFileBrowser({
           <SyncIcon />
         </IconButton>
       </ToolRow>
-      <Pane edge="top" className="min-h-0 flex-1 overflow-y-auto">
+      <Pane
+        edge="top"
+        role="listbox"
+        aria-label={t("remoteDesktop.files.title")}
+        className="min-h-0 flex-1 overflow-y-auto"
+      >
         {loading && <LoadingState label={t("common.loading")} />}
         {!loading && error && (
           <p role="alert" className="px-3 py-2 text-small text-error">
@@ -176,38 +182,27 @@ export function GuacamoleFileBrowser({
         {!loading &&
           !error &&
           entries.map((entry) => (
-            <div
+            <ListRow
               key={entry.path}
-              className="flex h-row items-center gap-2 px-3 hover:bg-hover pointer-coarse:h-touch"
-            >
-              {entry.isDirectory ? (
-                <FileDirectoryIcon className="shrink-0 text-fg-dim" />
-              ) : (
-                <FileIcon className="shrink-0 text-fg-dim" />
-              )}
-              {entry.isDirectory ? (
-                <button
-                  type="button"
-                  className="min-w-0 flex-1 truncate text-left text-normal text-fg"
-                  onClick={() => setPath(entry.path)}
-                >
-                  {entry.name}
-                </button>
-              ) : (
-                <span className="min-w-0 flex-1 truncate text-normal text-fg">
-                  {entry.name}
-                </span>
-              )}
-              {!entry.isDirectory && allowDownload && (
-                <IconButton
-                  label={t("remoteDesktop.files.download")}
-                  disabled={busyName === entry.name}
-                  onClick={() => void download(entry)}
-                >
-                  <DownloadIcon />
-                </IconButton>
-              )}
-            </div>
+              className="px-3"
+              icon={entry.isDirectory ? <FileDirectoryIcon /> : <FileIcon />}
+              title={entry.name}
+              onSelect={
+                entry.isDirectory ? () => setPath(entry.path) : undefined
+              }
+              end={
+                !entry.isDirectory &&
+                allowDownload && (
+                  <IconButton
+                    label={t("remoteDesktop.files.download")}
+                    disabled={busyName === entry.name}
+                    onClick={() => void download(entry)}
+                  >
+                    <DownloadIcon />
+                  </IconButton>
+                )
+              }
+            />
           ))}
       </Pane>
       {allowUpload && (
