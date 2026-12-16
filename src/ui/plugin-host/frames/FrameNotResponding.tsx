@@ -17,6 +17,7 @@ export function FrameNotResponding({
   return (
     <div
       data-testid="frame-not-responding"
+      data-plugin={pluginId}
       className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background text-normal text-fg-dim"
     >
       <span>{t("plugins.runtime.notResponding", { name })}</span>

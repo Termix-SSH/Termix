@@ -66,6 +66,7 @@ export function PluginViewPlaceholder({
     <div
       data-testid="plugin-view-placeholder"
       data-status={status}
+      data-plugin={owner?.summary.id}
       className={`flex h-full w-full flex-col items-center justify-center gap-2 text-center ${compact ? "p-3" : "p-6"}`}
     >
       <CircleSlash className="size-6 text-muted-foreground/40" />

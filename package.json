@@ -31,6 +31,7 @@
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
     "test:authz": "node scripts/authz/run.mjs",
+    "plugin-check": "node scripts/plugin-check/run.mjs",
     "test:hostile": "node scripts/hostile/run.mjs",
     "hostile:ui": "vite build --outDir node_modules/hostile-ui --emptyOutDir && vite build -c packages/plugin-kit/vite.config.ts --outDir ../../node_modules/hostile-ui/frame --emptyOutDir",
     "dev": "node scripts/dev.mjs",
