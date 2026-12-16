@@ -19,8 +19,7 @@ function blockTokens(file: string, selector: string): string[] {
   return [...body.matchAll(/^\s*--([a-z0-9-]+):/gm)].map((match) => match[1]);
 }
 
-const isColor = (name: string) =>
-  !name.startsWith("motion-") && name !== "radius";
+const isThemeToken = (name: string) => !name.startsWith("motion-");
 
 describe("frame theme tokens", () => {
   afterEach(() => document.documentElement.removeAttribute("style"));
@@ -29,31 +28,37 @@ describe("frame theme tokens", () => {
     const kit = "packages/plugin-kit/src/ui/index.css";
     const colors = new Set(
       [...blockTokens(kit, ":root"), ...blockTokens(kit, ".dark")].filter(
-        isColor,
+        isThemeToken,
       ),
     );
+    colors.add("font-ui");
     expect(Object.keys(FRAME_THEME_TOKENS).sort()).toEqual([...colors].sort());
   });
 
   it("maps them to colors core declares", () => {
-    const core = new Set(blockTokens("src/ui/theme/legacy.css", ":root"));
+    const core = new Set(blockTokens("src/ui/theme/tokens.css", ":root"));
     for (const name of Object.values(FRAME_THEME_TOKENS)) {
-      expect(core.has(name), name).toBe(true);
+      expect(core.has(`tmx-${name}`), name).toBe(true);
     }
   });
 
   it("sends each color under the kit's name, then the shell's own style", () => {
-    const values: Record<string, string> = { background: " #111 ", card: "" };
+    const values: Record<string, string> = { "tmx-content": " #111 " };
     const style = frameThemeStyle(
       "--accent-brand: red",
       (name) => values[name] ?? "",
     );
-    expect(style).toBe("--background: #111; --accent-brand: red;");
+    expect(style).toContain("--background: #111;");
+    expect(style.endsWith("--accent-brand: red;")).toBe(true);
   });
 
   it("skips a value that could end the declaration", () => {
     const style = frameThemeStyle("", (name) =>
-      name === "background" ? "red; color: blue" : name === "card" ? "a}" : "",
+      name === "tmx-content"
+        ? "red; color: blue"
+        : name === "tmx-frame"
+          ? "a}"
+          : "",
     );
     expect(style).toBe("");
   });
@@ -62,13 +67,13 @@ describe("frame theme tokens", () => {
     const style = frameThemeStyle("", (name) =>
       name === "tmx-content" ? "#123456" : "",
     );
-    expect(style).toBe("--tmx-content: #123456;");
+    expect(style).toContain("--tmx-content: #123456;");
   });
 
   it("reads the shell's current colors by default", () => {
     document.documentElement.setAttribute(
       "style",
-      "--background: rgb(1, 2, 3)",
+      "--tmx-content: rgb(1, 2, 3)",
     );
     expect(frameThemeStyle("")).toContain("--background: rgb(1, 2, 3);");
   });

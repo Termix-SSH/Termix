@@ -35,6 +35,8 @@
 
 ### Changed
 
+- Plugin pages follow the colors, font and corner size from Look
+
 - The Status bar, Counters bar and Busiest hosts dashboard cards are now one Fleet card, and Host status is the All hosts view of Pinned and recent hosts. Saved dashboards get the new card in the same spot
 - A new Stats page starts with CPU, memory, disk and network charts on top, then processes, then system facts. Saved Stats layouts stay as they are
 - Stats charts place points by their time and show a gap where samples stopped, and new points no longer slide in
