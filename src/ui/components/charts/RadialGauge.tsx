@@ -71,7 +71,6 @@ export function RadialGauge({
           strokeWidth={strokeWidth}
           strokeDasharray={`${valueLen} ${circumference}`}
           strokeLinecap="round"
-          className="transition-[stroke-dasharray] duration-500"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">

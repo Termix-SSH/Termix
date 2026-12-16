@@ -40,10 +40,7 @@ export function BarSeries({
             </div>
             <div className="h-1.5 w-full overflow-hidden bg-muted">
               <div
-                className={cn(
-                  "h-full transition-all duration-500",
-                  colorClassName,
-                )}
+                className={cn("h-full", colorClassName)}
                 style={{ width: `${pct}%` }}
               />
             </div>
