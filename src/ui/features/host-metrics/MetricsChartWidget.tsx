@@ -1,4 +1,3 @@
-import { useSmoothSeries } from "./cards/SmoothCharts";
 import { WidgetTitle } from "@/lib/widget-title";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { LoadingState } from "@/components/loading-state";
@@ -75,9 +74,7 @@ interface SparklineProps {
   color: string;
 }
 
-function Sparkline({ values: target, width, height, color }: SparklineProps) {
-  const [row] = useSmoothSeries([target]);
-  const values = row as number[];
+function Sparkline({ values, width, height, color }: SparklineProps) {
   if (values.length < 2) return null;
   const max = Math.max(...values, 1);
   const min = 0;

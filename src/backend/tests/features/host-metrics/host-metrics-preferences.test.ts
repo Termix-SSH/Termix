@@ -64,7 +64,21 @@ describe("defaultLayoutFromWidgets", () => {
       expect(row.reduce((sum, slot) => sum + slot.w!, 0)).toBe(12);
       expect(new Set(row.map((slot) => slot.height)).size).toBe(1);
     }
-    expect(rows.size).toBe(6);
+    expect(rows.size).toBe(5);
+  });
+
+  it("puts the four charts on top, then processes, then system facts", () => {
+    const layout = defaultLayoutFromWidgets([...METRIC_CARD_IDS]);
+    const at = (id: string) => layout.slots.find((s) => s.id === id)!;
+    expect(["cpu", "memory", "disk", "network"].map((id) => at(id).y)).toEqual([
+      0, 0, 0, 0,
+    ]);
+    expect(["cpu", "memory", "disk", "network"].map((id) => at(id).w)).toEqual([
+      3, 3, 3, 3,
+    ]);
+    expect(at("processes")).toMatchObject({ x: 0, w: 12 });
+    expect(at("processes").y).toBeGreaterThan(0);
+    expect(at("system").y).toBeGreaterThan(at("processes").y!);
   });
 
   it("widens the rest of a row when a card is off", () => {

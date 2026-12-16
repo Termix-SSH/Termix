@@ -15,7 +15,6 @@ import { useTerminalStatusValue } from "./TerminalMetricsStatus";
 import { createHostMetricsApi } from "./host-metrics-api";
 import { registerHostStats } from "@/hosts/host-stats";
 import { createMetricsSummaryStore } from "./summary-store";
-import { createBusiestHostsCard } from "./BusiestHostsCard";
 import { metricsEnabledFor } from "./host-filter";
 import {
   createDashboardBadgeValue,
@@ -141,15 +140,6 @@ export async function activate(app: TermixApp): Promise<void> {
     titleKey: "nav.hostMetrics",
     kind: "data",
     useValue: createDashboardBadgeValue(healthSummaries),
-  });
-
-  app.registerDashboardCard({
-    id: "busiest-hosts",
-    titleKey: "card.title",
-    defaultPanel: "side",
-    defaultHeight: 240,
-    frame: "framed",
-    component: createBusiestHostsCard(metricsApi),
   });
 
   // The numbers in the homepage's host status widget.

@@ -296,13 +296,6 @@ export const manifest: PluginManifest = {
       "homepage.widgets",
       "terminal.toolbarStatus",
     ],
-    dashboardCards: [
-      {
-        id: "busiest-hosts",
-        titleKey: "card.title",
-        icon: "Activity",
-      },
-    ],
     operations: {
       actions: [
         {

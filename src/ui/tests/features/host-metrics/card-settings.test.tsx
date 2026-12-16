@@ -17,6 +17,10 @@ import {
 } from "@/features/host-metrics/card-settings";
 import { CARD_DEFINITIONS } from "@/features/host-metrics/cards";
 import {
+  HistoryRangeProvider,
+  HistoryRangeTabs,
+} from "@/features/host-metrics/cards/history-range";
+import {
   sanitizeCardSettings,
   sanitizeLayout,
   type HostMetricsCardSettings,
@@ -72,6 +76,7 @@ const slot = {
 };
 afterEach(cleanup);
 beforeEach(() => {
+  localStorage.clear();
   api.getMetricsHistory.mockResolvedValue({
     rows: [
       {
@@ -290,17 +295,20 @@ const metrics: ServerMetrics = {
 function card(id: HostMetricsCardId, settings: HostMetricsCardSettings = {}) {
   return (
     <CardSettingsContext.Provider value={settings}>
-      {CARD_DEFINITIONS[id].render({
-        metrics,
-        hostId: 7,
-        histories: {
-          cpu: [3, 5],
-          memory: [20, 21],
-          disk: [2, 2],
-          ts: ["2026-11-04T10:00:00.000Z", "2026-11-04T10:00:02.000Z"],
-          gpu: {},
-        },
-      })}
+      <HistoryRangeProvider hostId={7}>
+        <HistoryRangeTabs />
+        {CARD_DEFINITIONS[id].render({
+          metrics,
+          hostId: 7,
+          histories: {
+            cpu: [3, 5],
+            memory: [20, 21],
+            disk: [2, 2],
+            ts: ["2026-11-04T10:00:00.000Z", "2026-11-04T10:00:02.000Z"],
+            gpu: {},
+          },
+        })}
+      </HistoryRangeProvider>
     </CardSettingsContext.Provider>
   );
 }
@@ -353,7 +361,7 @@ describe("saved presentation options", () => {
       await waitFor(() =>
         expect(screen.getByTestId("linechart")).toHaveAttribute(
           "data-height",
-          id === "cpu" ? "450" : "240",
+          "240",
         ),
       );
     },

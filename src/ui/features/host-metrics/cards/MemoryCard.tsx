@@ -5,11 +5,9 @@ import { MetricCard } from "@/components/metric-card";
 import { type LineChartSeries } from "@/components/charts/LineChart";
 import { LoadingState } from "@/components/loading-state";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { useState, useEffect } from "react";
 import { MemoryStick } from "lucide-react";
 import { useTranslation } from "@/app-api";
-import { type MetricsHistoryRow, useHostMetricsApi } from "../host-metrics-api";
-import { CardTimeTabs, type HistoryTab } from "./CardTimeTabs";
+import { useHistoryRange } from "./history-range";
 import { memParts } from "../live-metrics";
 import { LiveUsage } from "./LiveUsage";
 
@@ -25,32 +23,9 @@ export function MemoryCard({
   timestamps?: string[];
   hostId: number | null;
 }) {
-  const { getMetricsHistory } = useHostMetricsApi();
   const { t } = useTranslation();
   const settings = useCardSettings();
-  const [activeTab, setActiveTab] = useState<HistoryTab>("live");
-  const [rows, setRows] = useState<MetricsHistoryRow[] | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (activeTab === "live" || hostId == null) return;
-    let cancelled = false;
-    setLoading(true);
-    setRows(null);
-    getMetricsHistory(hostId, { range: activeTab })
-      .then((res) => {
-        if (!cancelled) {
-          setRows(res.rows);
-          setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTab, hostId]);
+  const { range: activeTab, rows, loading } = useHistoryRange();
 
   const percent = metrics?.memory?.percent ?? null;
   const usedGiB = metrics?.memory?.usedGiB ?? null;
@@ -81,11 +56,6 @@ export function MemoryCard({
       scroll={activeTab === "live"}
       title={t("hostMetrics.memoryUsage")}
       icon={<MemoryStick className="size-3.5" />}
-      action={
-        hostId != null ? (
-          <CardTimeTabs value={activeTab} onChange={setActiveTab} />
-        ) : undefined
-      }
     >
       <div className="flex flex-col gap-3">
         {activeTab === "live" && (

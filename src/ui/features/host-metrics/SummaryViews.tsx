@@ -27,28 +27,6 @@ const LIVE_METRICS = ["cpu", "memory", "network", "processes"];
 type MetricKey =
   "cpu" | "memory" | "disk" | "uptime" | "system" | "network" | "processes";
 
-export function RowBar({ label, value }: { label: string; value: number }) {
-  const tone =
-    value >= 90
-      ? ["bg-red-500", "text-red-400"]
-      : value >= 70
-        ? ["bg-warning", "text-warning"]
-        : ["bg-accent-brand", "text-accent-brand"];
-  return (
-    <div className="flex flex-col gap-0.5 min-w-16 shrink-0">
-      <div className="flex items-center justify-between gap-1 whitespace-nowrap">
-        <span className="text-[10px] text-muted-foreground">{label}</span>
-        <span className={`text-[10px] font-bold ${tone[1]}`}>
-          {value.toFixed(0)}%
-        </span>
-      </div>
-      <div className="h-0.5 bg-muted w-full">
-        <div className={`h-full ${tone[0]}`} style={{ width: `${value}%` }} />
-      </div>
-    </div>
-  );
-}
-
 /** A percent from the API as a 0..1 share, or null. */
 function share(percent: number | null | undefined): number | null {
   return typeof percent === "number" && Number.isFinite(percent)

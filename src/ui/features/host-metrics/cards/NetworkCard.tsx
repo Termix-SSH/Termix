@@ -5,11 +5,10 @@ import { MetricCard } from "@/components/metric-card";
 import { type LineChartSeries } from "@/components/charts/LineChart";
 import { LoadingState } from "@/components/loading-state";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { useState, useEffect } from "react";
 import { Cable, Container, Network, Wifi, WifiOff } from "lucide-react";
 import { useTranslation } from "@/app-api";
-import { type MetricsHistoryRow, useHostMetricsApi } from "../host-metrics-api";
-import { CardTimeTabs, type HistoryTab } from "./CardTimeTabs";
+import { type MetricsHistoryRow } from "../host-metrics-api";
+import { useHistoryRange } from "./history-range";
 
 function ifaceIcon(name: string) {
   if (/^(wl|wlan|wifi|ath)/.test(name))
@@ -69,32 +68,9 @@ export function NetworkCard({
   metrics: ServerMetrics | null;
   hostId: number | null;
 }) {
-  const { getMetricsHistory } = useHostMetricsApi();
   const { t } = useTranslation();
   const settings = useCardSettings();
-  const [activeTab, setActiveTab] = useState<HistoryTab>("live");
-  const [rows, setRows] = useState<MetricsHistoryRow[] | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (activeTab === "live" || hostId == null) return;
-    let cancelled = false;
-    setLoading(true);
-    setRows(null);
-    getMetricsHistory(hostId, { range: activeTab })
-      .then((res) => {
-        if (!cancelled) {
-          setRows(res.rows);
-          setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTab, hostId]);
+  const { range: activeTab, rows, loading } = useHistoryRange();
 
   const interfaces = (metrics?.network?.interfaces ?? []).filter(
     (i) =>
@@ -131,11 +107,6 @@ export function NetworkCard({
       title={t("hostMetrics.networkInterfaces")}
       icon={<Network className="size-3.5" />}
       scroll={activeTab === "live"}
-      action={
-        hostId != null ? (
-          <CardTimeTabs value={activeTab} onChange={setActiveTab} />
-        ) : undefined
-      }
     >
       {activeTab === "live" &&
         (interfaces.length === 0 ? (

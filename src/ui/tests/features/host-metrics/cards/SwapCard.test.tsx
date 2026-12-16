@@ -11,6 +11,10 @@ import type { ServerMetrics } from "../../../../../types/host-metrics/metrics.js
 import { parseSwapMeminfo } from "../../../../../types/host-metrics/swap.js";
 import { SwapCard } from "@/features/host-metrics/cards/SwapCard";
 import { CardSettingsContext } from "@/features/host-metrics/card-settings";
+import {
+  HistoryRangeProvider,
+  HistoryRangeTabs,
+} from "@/features/host-metrics/cards/history-range";
 
 const getMetricsHistory = vi.hoisted(() => vi.fn());
 const chart = vi.hoisted(() => vi.fn());
@@ -40,15 +44,19 @@ function metrics(swap: ServerMetrics["swap"]): ServerMetrics {
 const configured = () =>
   parseSwapMeminfo("SwapTotal: 1048576 kB\nSwapFree: 786432 kB");
 const card = (swap: ServerMetrics["swap"], hostId = 7) => (
-  <SwapCard
-    metrics={metrics(swap)}
-    history={[0, 25]}
-    timestamps={["a", "b"]}
-    hostId={hostId}
-  />
+  <HistoryRangeProvider hostId={hostId}>
+    <HistoryRangeTabs />
+    <SwapCard
+      metrics={metrics(swap)}
+      history={[0, 25]}
+      timestamps={["a", "b"]}
+      hostId={hostId}
+    />
+  </HistoryRangeProvider>
 );
 
 beforeEach(() => {
+  localStorage.clear();
   chart.mockClear();
   getMetricsHistory.mockReset();
   getMetricsHistory.mockResolvedValue({ rows: [] });

@@ -2,7 +2,8 @@ import { CardSettingsContext } from "./card-settings";
 import { Button } from "@/components/button";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
-import { TileEditBar } from "@/components/tile-grid";
+import { ActionRow } from "@/components/pane";
+import { SyncIcon } from "@/components/icons";
 import { TOTPDialog } from "@/ssh/dialogs/TOTPDialog";
 import { useTabsSafe } from "@/shell/TabContext";
 import {
@@ -33,7 +34,7 @@ import {
   useSettings,
 } from "@/app-api";
 import { toast } from "sonner";
-import { RefreshCw, Server, LayoutDashboard, Undo2, Redo2 } from "lucide-react";
+import { HistoryRangeProvider, HistoryRangeTabs } from "./cards/history-range";
 import { useHostMetricsPreferences } from "./hooks/useHostMetricsPreferences";
 import { HostMetricsGrid } from "./HostMetricsGrid";
 import { emptyHistories, pushLive } from "./live-history";
@@ -91,7 +92,6 @@ interface HostMetricsProps {
 
 function HostMetricsInner({
   hostConfig,
-  title,
   isVisible = true,
   isTopbarOpen = true,
   embedded = false,
@@ -646,159 +646,137 @@ function HostMetricsInner({
         })
       }
     >
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
-          {!totpRequired &&
-            (connectionStatus === "connected" || showOffline) && (
-              <div className="flex h-12.5 shrink-0 items-center justify-between gap-2 border-b border-border px-3">
-                <div className="flex min-w-0 items-center gap-2">
-                  <Server className="size-4 shrink-0 text-accent-brand" />
-                  <h1 className="truncate text-base font-bold tracking-tight">
-                    {title}
-                  </h1>
-                  {currentHostConfig && (
-                    <>
-                      <span
-                        aria-hidden
-                        className="h-4 w-px shrink-0 bg-border"
-                      />
-                      <span className="truncate font-mono text-[10px] text-muted-foreground">
-                        {currentHostConfig.username}@{currentHostConfig.ip}:
-                        {currentHostConfig.port}
+      <HistoryRangeProvider hostId={hostId ?? null}>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
+            {!totpRequired &&
+              (connectionStatus === "connected" || showOffline) && (
+                <ActionRow
+                  end={
+                    editMode ? (
+                      <span className="hidden truncate text-small text-fg-dim lg:inline">
+                        {t("hostMetrics.editModeInstructions")}
                       </span>
+                    ) : (
+                      <>
+                        <ComponentSlot
+                          slotId="host-metrics.toolbar"
+                          props={{
+                            hostId: currentHostConfig?.id,
+                            host: currentHostConfig,
+                          }}
+                        />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={handleRefresh}
+                          busy={isRefreshing}
+                          title={t("hostMetrics.refresh")}
+                          aria-label={t("hostMetrics.refresh")}
+                        >
+                          <SyncIcon />
+                        </Button>
+                      </>
+                    )
+                  }
+                >
+                  {editMode ? (
+                    <>
+                      <Button variant="primary" onClick={finishEditing}>
+                        {t("tileGrid.done")}
+                      </Button>
+                      <Button
+                        aria-keyshortcuts="Control+Z Meta+Z"
+                        disabled={!canUndo}
+                        onClick={undo}
+                      >
+                        {t("hostMetrics.undoLayout")}
+                      </Button>
+                      <Button
+                        aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z"
+                        disabled={!canRedo}
+                        onClick={redo}
+                      >
+                        {t("hostMetrics.redoLayout")}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => setTemplatesOpen(true)}
+                      >
+                        {t("hostMetrics.layoutTemplates.open")}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => setTransferOpen(true)}
+                      >
+                        {t("hostMetrics.transfer.open")}
+                      </Button>
+                      <Button variant="ghost" onClick={discardChanges}>
+                        {t("hostMetrics.discardChanges")}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() =>
+                          setLayout(
+                            defaultLayoutFromWidgets(
+                              statsConfig.enabledWidgets ?? [],
+                            ),
+                          )
+                        }
+                      >
+                        {t("tileGrid.reset")}
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button onClick={beginEditing}>
+                        {t("hostMetrics.customize")}
+                      </Button>
+                      {showCards && <HistoryRangeTabs />}
                     </>
                   )}
-                </div>
-                <div className="flex items-center gap-1">
-                  <ComponentSlot
-                    slotId="host-metrics.toolbar"
-                    props={{
-                      hostId: currentHostConfig?.id,
-                      host: currentHostConfig,
-                    }}
-                  />
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className={editMode ? "text-accent-brand" : ""}
-                    title={t("hostMetrics.customize")}
-                    aria-label={t("hostMetrics.customize")}
-                    aria-pressed={editMode}
-                    onClick={editMode ? finishEditing : beginEditing}
-                  >
-                    <LayoutDashboard className="size-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={handleRefresh}
-                    disabled={isRefreshing}
-                    className="text-accent-brand hover:text-accent-brand"
-                    title={t("hostMetrics.refresh")}
-                    aria-label={t("hostMetrics.refresh")}
-                  >
-                    <RefreshCw
-                      className={`size-4 ${isRefreshing ? "animate-spin" : ""}`}
-                    />
-                  </Button>
-                </div>
+                </ActionRow>
+              )}
+
+            {showCards && (
+              <div>
+                <HostMetricsGrid
+                  key={hostId}
+                  layout={gridLayout}
+                  editMode={editMode && isVisible}
+                  renderCard={renderCard}
+                  cardCatalog={cardCatalog}
+                  cardLabel={cardLabel}
+                  onChange={setLayout}
+                />
               </div>
             )}
+          </div>
 
-          {editMode && (
-            <TileEditBar
-              onReset={() =>
-                setLayout(
-                  defaultLayoutFromWidgets(statsConfig.enabledWidgets ?? []),
-                )
+          {metricsEnabled && !totpRequired && (
+            <ConnectionScreen
+              status={showOffline ? "error" : connectionStatus}
+              message={t("hostMetrics.connecting")}
+              detail={
+                currentHostConfig?.ip
+                  ? `${currentHostConfig.username ? `${currentHostConfig.username}@` : ""}${currentHostConfig.ip}${currentHostConfig.port ? `:${currentHostConfig.port}` : ""}`
+                  : undefined
               }
-              onDone={finishEditing}
-            >
-              <span className="hidden lg:inline">
-                {t("hostMetrics.editModeInstructions")}
-              </span>
-              <span className="flex items-center gap-0.5">
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => setTemplatesOpen(true)}
-                >
-                  {t("hostMetrics.layoutTemplates.open")}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => setTransferOpen(true)}
-                >
-                  {t("hostMetrics.transfer.open")}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  title={t("hostMetrics.undoLayout")}
-                  aria-label={t("hostMetrics.undoLayout")}
-                  aria-keyshortcuts="Control+Z Meta+Z"
-                  disabled={!canUndo}
-                  onClick={undo}
-                >
-                  <Undo2 className="size-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  title={t("hostMetrics.redoLayout")}
-                  aria-label={t("hostMetrics.redoLayout")}
-                  aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z"
-                  disabled={!canRedo}
-                  onClick={redo}
-                >
-                  <Redo2 className="size-4" />
-                </Button>
-                <Button variant="ghost" size="xs" onClick={discardChanges}>
-                  {t("hostMetrics.discardChanges")}
-                </Button>
-              </span>
-            </TileEditBar>
-          )}
-
-          {showCards && (
-            <div>
-              <HostMetricsGrid
-                key={hostId}
-                layout={gridLayout}
-                editMode={editMode && isVisible}
-                renderCard={renderCard}
-                cardCatalog={cardCatalog}
-                cardLabel={cardLabel}
-                onChange={setLayout}
-              />
-            </div>
+              attempt={metricsRetry.attempt}
+              maxAttempts={metricsRetry.maxAttempts}
+              nextRetryInMs={metricsRetry.nextRetryInMs}
+              onManualRetry={metricsRetry.retryNow}
+              logPosition={
+                showOffline ||
+                connectionStatus === "error" ||
+                connectionStatus === "disconnected"
+                  ? "top"
+                  : "bottom"
+              }
+            />
           )}
         </div>
-
-        {metricsEnabled && !totpRequired && (
-          <ConnectionScreen
-            status={showOffline ? "error" : connectionStatus}
-            message={t("hostMetrics.connecting")}
-            detail={
-              currentHostConfig?.ip
-                ? `${currentHostConfig.username ? `${currentHostConfig.username}@` : ""}${currentHostConfig.ip}${currentHostConfig.port ? `:${currentHostConfig.port}` : ""}`
-                : undefined
-            }
-            attempt={metricsRetry.attempt}
-            maxAttempts={metricsRetry.maxAttempts}
-            nextRetryInMs={metricsRetry.nextRetryInMs}
-            onManualRetry={metricsRetry.retryNow}
-            logPosition={
-              showOffline ||
-              connectionStatus === "error" ||
-              connectionStatus === "disconnected"
-                ? "top"
-                : "bottom"
-            }
-          />
-        )}
-      </div>
+      </HistoryRangeProvider>
 
       {transferOpen && <DataTransfer onClose={() => setTransferOpen(false)} />}
 

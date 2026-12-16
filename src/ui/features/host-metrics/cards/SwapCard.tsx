@@ -1,13 +1,11 @@
-import { useEffect, useState } from "react";
 import { ArrowDownUp } from "lucide-react";
 import { MetricCard } from "@/components/metric-card";
 import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { useHostMetricsApi, type MetricsHistoryRow } from "../host-metrics-api";
 import { chartHeight, useCardSettings } from "../card-settings";
 import { SmoothLineChart as LineChart } from "./SmoothCharts";
-import { CardTimeTabs, type HistoryTab } from "./CardTimeTabs";
+import { useHistoryRange } from "./history-range";
 import { LiveUsage } from "./LiveUsage";
 
 function capacity(bytes: number): string {
@@ -21,7 +19,6 @@ export function SwapCard({
   metrics,
   history,
   timestamps = [],
-  hostId,
 }: {
   metrics: ServerMetrics | null;
   history: Array<number | null>;
@@ -29,43 +26,8 @@ export function SwapCard({
   hostId: number | null;
 }) {
   const { t } = useTranslation();
-  const { getMetricsHistory } = useHostMetricsApi();
   const settings = useCardSettings();
-  const [activeTab, setActiveTab] = useState<HistoryTab>("live");
-  const [result, setResult] = useState<{
-    hostId: number;
-    range: HistoryTab;
-    rows: MetricsHistoryRow[] | null;
-    failed: boolean;
-  } | null>(null);
-  const current =
-    result?.hostId === hostId && result?.range === activeTab ? result : null;
-  const rows = current?.rows ?? null;
-  const failed = current?.failed ?? false;
-  const loading = activeTab !== "live" && hostId != null && !current;
-
-  useEffect(() => {
-    if (activeTab === "live" || hostId == null) return;
-    let cancelled = false;
-    setResult(null);
-    getMetricsHistory(hostId, { range: activeTab })
-      .then((response) => {
-        if (!cancelled)
-          setResult({
-            hostId,
-            range: activeTab,
-            rows: response.rows,
-            failed: false,
-          });
-      })
-      .catch(() => {
-        if (!cancelled)
-          setResult({ hostId, range: activeTab, rows: null, failed: true });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [hostId, activeTab, getMetricsHistory]);
+  const { range: activeTab, rows, loading, failed } = useHistoryRange();
 
   const swap = metrics?.swap;
   const hasHistory = rows?.some((row) => row.swap_percent != null);
@@ -74,11 +36,6 @@ export function SwapCard({
       title={t("hostMetrics.swapUsage")}
       icon={<ArrowDownUp className="size-3.5" />}
       scroll={activeTab === "live"}
-      action={
-        hostId != null ? (
-          <CardTimeTabs value={activeTab} onChange={setActiveTab} />
-        ) : undefined
-      }
     >
       {activeTab === "live" ? (
         swap == null ? (

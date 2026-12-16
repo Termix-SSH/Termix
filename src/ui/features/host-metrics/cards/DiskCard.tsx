@@ -10,8 +10,7 @@ import { useState, useEffect, useMemo } from "react";
 import { HardDrive } from "lucide-react";
 import { useTranslation } from "@/app-api";
 import { FilesystemPicker } from "./FilesystemPicker";
-import { type MetricsHistoryRow, useHostMetricsApi } from "../host-metrics-api";
-import { CardTimeTabs, type HistoryTab } from "./CardTimeTabs";
+import { useHistoryRange } from "./history-range";
 
 export function DiskCard({
   metrics,
@@ -25,32 +24,9 @@ export function DiskCard({
   timestamps?: string[];
   hostId: number | null;
 }) {
-  const { getMetricsHistory } = useHostMetricsApi();
   const { t } = useTranslation();
   const settings = useCardSettings();
-  const [activeTab, setActiveTab] = useState<HistoryTab>("live");
-  const [rows, setRows] = useState<MetricsHistoryRow[] | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (activeTab === "live" || hostId == null) return;
-    let cancelled = false;
-    setLoading(true);
-    setRows(null);
-    getMetricsHistory(hostId, { range: activeTab })
-      .then((res) => {
-        if (!cancelled) {
-          setRows(res.rows);
-          setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTab, hostId]);
+  const { range: activeTab, rows, loading } = useHistoryRange();
 
   const filesystems = useMemo(
     () => metrics?.disk?.filesystems ?? [],
@@ -111,9 +87,6 @@ export function DiskCard({
               value={activeMount}
               onChange={setSelectedMount}
             />
-          )}
-          {hostId != null && (
-            <CardTimeTabs value={activeTab} onChange={setActiveTab} />
           )}
         </div>
       }

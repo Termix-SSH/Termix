@@ -134,50 +134,47 @@ const DEFAULT_HEIGHT: Partial<Record<HostMetricsCardId, number | null>> = {};
 /**
  * Rows of the default layout: cards that sit well side by side, their widths
  * out of 12 columns and one height per row, so every row ends on one line.
+ * Four charts on top, then processes, then the system facts. The other
+ * cards follow; swap and GPU only show when a host turns them on.
  */
 const DEFAULT_ROWS: {
   height: number;
   cards: [HostMetricCardId, number][];
 }[] = [
   {
-    height: 400,
+    height: 320,
     cards: [
-      ["cpu", 4],
-      ["memory", 4],
-      ["disk", 4],
+      ["cpu", 3],
+      ["memory", 3],
+      ["disk", 3],
+      ["network", 3],
     ],
   },
   {
-    height: 300,
-    cards: [["swap", 4]],
+    height: 360,
+    cards: [["processes", 12]],
   },
   {
     height: 170,
     cards: [
+      ["system", 6],
       ["uptime", 3],
       ["temperature", 3],
-      ["system", 6],
     ],
   },
   {
     height: 340,
     cards: [
-      ["network", 6],
-      ["login_stats", 6],
-    ],
-  },
-  {
-    height: 340,
-    cards: [
-      ["processes", 6],
-      ["ports", 6],
+      ["login_stats", 4],
+      ["ports", 4],
+      ["firewall", 4],
     ],
   },
   {
     height: 300,
     cards: [
+      ["swap", 6],
       ["gpu", 6],
-      ["firewall", 6],
     ],
   },
 ];

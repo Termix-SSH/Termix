@@ -3,7 +3,7 @@ import { LineChart, type LineChartSeries } from "@/components/charts/LineChart";
 import { Sparkline } from "@/components/charts";
 import { useTranslation } from "@/app-api";
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { useMetricsClock, useSmoothSeries } from "./SmoothCharts";
+import { useMetricsClock } from "./SmoothCharts";
 import { ChartPlaceholder } from "./ChartPlaceholder";
 import { chartHeight, useCardSettings } from "../card-settings";
 
@@ -192,9 +192,7 @@ function HistoryGraph({
 }) {
   const settings = useCardSettings();
   const clock = useMetricsClock();
-  const smooth = useSmoothSeries(
-    keys.map((key) => points.map((p) => p.values[key] ?? null)),
-  );
+  const smooth = keys.map((key) => points.map((p) => p.values[key] ?? null));
   const hasData = points.some((p) => keys.some((k) => p.values[k] != null));
   // Early on, hold the space; later a value the host never reports hides.
   if (!hasData && points.length < 2)

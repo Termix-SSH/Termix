@@ -5,13 +5,11 @@ import { MetricCard } from "@/components/metric-card";
 import { type LineChartSeries } from "@/components/charts/LineChart";
 import { LoadingState } from "@/components/loading-state";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { useState, useEffect } from "react";
 import { Cpu } from "lucide-react";
 import { loadColor } from "../process-view";
 import { LiveUsage } from "./LiveUsage";
 import { useTranslation } from "@/app-api";
-import { type MetricsHistoryRow, useHostMetricsApi } from "../host-metrics-api";
-import { CardTimeTabs, type HistoryTab } from "./CardTimeTabs";
+import { useHistoryRange } from "./history-range";
 
 export function CpuCard({
   metrics,
@@ -25,32 +23,9 @@ export function CpuCard({
   timestamps?: string[];
   hostId: number | null;
 }) {
-  const { getMetricsHistory } = useHostMetricsApi();
   const { t } = useTranslation();
   const settings = useCardSettings();
-  const [activeTab, setActiveTab] = useState<HistoryTab>("live");
-  const [rows, setRows] = useState<MetricsHistoryRow[] | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (activeTab === "live" || hostId == null) return;
-    let cancelled = false;
-    setLoading(true);
-    setRows(null);
-    getMetricsHistory(hostId, { range: activeTab })
-      .then((res) => {
-        if (!cancelled) {
-          setRows(res.rows);
-          setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTab, hostId]);
+  const { range: activeTab, rows, loading } = useHistoryRange();
 
   const percent = metrics?.cpu?.percent ?? null;
   const cores = metrics?.cpu?.cores ?? null;
@@ -71,11 +46,6 @@ export function CpuCard({
       scroll={activeTab === "live"}
       title={t("hostMetrics.cpuUsage")}
       icon={<Cpu className="size-3.5" />}
-      action={
-        hostId != null ? (
-          <CardTimeTabs value={activeTab} onChange={setActiveTab} />
-        ) : undefined
-      }
     >
       <div className="flex flex-col gap-3">
         {activeTab === "live" && (
@@ -145,10 +115,7 @@ export function CpuCard({
                       </span>
                       <div className="h-1.5 flex-1 bg-muted">
                         <div
-                          className={
-                            "h-full transition-[width] duration-700 ease-out motion-reduce:transition-none " +
-                            loadColor(c)
-                          }
+                          className={"h-full " + loadColor(c)}
                           style={{ width: `${c ?? 0}%` }}
                         />
                       </div>
@@ -178,7 +145,7 @@ export function CpuCard({
                 timestamps={timestamps}
                 domain={[0, 100]}
                 yFormatter={(v) => `${v.toFixed(0)}%`}
-                height={chartHeight(settings, 300)}
+                height={chartHeight(settings, 160)}
               />
             )}
           </>

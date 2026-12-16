@@ -87,7 +87,7 @@ export function LiveUsage({
       </div>
       <div className="h-1 w-full bg-muted">
         <div
-          className={`h-full transition-[width] duration-700 ease-out motion-reduce:transition-none ${loadColor(value)}`}
+          className={`h-full ${loadColor(value)}`}
           style={{ width: `${value ?? 0}%` }}
         />
       </div>
