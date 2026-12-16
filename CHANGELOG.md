@@ -24,9 +24,16 @@
 - Browse has a Turn on link for community plugins while they are off
 - Add host is one short form with the type, address, port, name, user and login. Paste a command like ssh user@host -p 2222 into the address to fill it in, Test the login before saving, or Save and connect. More options opens every setting
 - The Credentials page lists every credential with its kind, user and how many hosts use it. It can make a new Ed25519, RSA or ECDSA key and put a public key on a host
+- The dashboard starts with Fleet numbers (hosts on and off, CPU and memory hot spots, server facts), Pinned and recent hosts, Alerts, Recent activity and Your links. Saved dashboards keep their own cards
+- Edit on the dashboard and on Stats turns on dragging, resizing, adding and removing cards, with Undo and Redo, until Done. On a phone the dashboard edits as a list with Up, Down and Remove
+- Your links show each site's icon and whether it answers
+- Stats has one time range for every chart, with Live, 1h, 6h, 24h and 7d next to Edit and Refresh
 
 ### Changed
 
+- The Status bar, Counters bar and Busiest hosts dashboard cards are now one Fleet card, and Host status is the All hosts view of Pinned and recent hosts. Saved dashboards get the new card in the same spot
+- A new Stats page starts with CPU, memory, disk and network charts on top, then processes, then system facts. Saved Stats layouts stay as they are
+- Stats charts place points by their time and show a gap where samples stopped, and new points no longer slide in
 - Files has buttons for New file, New folder and Upload. Use the arrow keys to select files or type a name to jump
 - Files opens documents in tabs and checks for changes on disk before saving. The editor supports UTF-8, UTF-16 and Latin-1
 - The bottom bar shows file counts, free space and transfer progress. SFTP copies between hosts can pause and resume
