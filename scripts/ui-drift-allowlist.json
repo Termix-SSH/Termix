@@ -13,23 +13,12 @@
   "src/ui/components/FullScreenAppWrapper.tsx": {
     "scale": 1
   },
-  "src/ui/components/alert.tsx": {
-    "scale": 7,
-    "raw-color": 2
-  },
   "src/ui/components/card-grid/CardGrid.tsx": {
     "scale": 2,
     "arbitrary": 1
   },
   "src/ui/components/code-editor.tsx": {
     "raw-color": 2
-  },
-  "src/ui/components/command.tsx": {
-    "lucide": 1,
-    "scale": 10,
-    "raw-length": 1,
-    "arbitrary": 1,
-    "motion": 1
   },
   "src/ui/components/connection/ConnectionScreen.tsx": {
     "lucide": 1,
