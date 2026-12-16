@@ -15,6 +15,7 @@ import {
   toggleComment,
 } from "@codemirror/commands";
 import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
+import { useTheme } from "@/components/theme-provider";
 
 export interface CodeEditorHandle {
   openSearchPanel: () => void;
@@ -82,6 +83,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
     ref,
   ) {
     const editorRef = useRef<{ view?: EditorView } | null>(null);
+    const { mode } = useTheme();
 
     const extensions = useMemo(() => {
       const languageExtension = getLanguageExtension(fileName);
@@ -167,7 +169,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
         onFocus={onFocus}
         onBlur={onBlur}
         extensions={extensions}
-        theme={oneDark}
+        theme={mode === "dark" ? oneDark : "light"}
         placeholder={placeholder}
         className="h-full"
         basicSetup={{
