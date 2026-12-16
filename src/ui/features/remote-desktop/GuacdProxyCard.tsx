@@ -8,7 +8,7 @@ import {
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { SectionCard } from "@/components/section-card";
-import { Cpu } from "lucide-react";
+import { FormRow, FormActions } from "@/components/form-row";
 
 interface GuacdHostResponse {
   hostname: string;
@@ -75,54 +75,40 @@ export function GuacdProxyCard({
   };
 
   return (
-    <SectionCard
-      title={t("hosts.guac.guacdProxy")}
-      icon={<Cpu className="size-3.5" />}
-    >
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-3">
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            {t("hosts.guac.guacdHostname")}
-          </label>
+    <SectionCard title={t("hosts.guac.guacdProxy")} icon={null}>
+      <div className="flex flex-col gap-3">
+        <FormRow label={t("hosts.guac.guacdHostname")}>
           <Input
             placeholder={t("hosts.guac.guacdHostnamePlaceholder")}
             value={hostname}
             disabled={!canEdit}
             onChange={(e) => setHostname(e.target.value)}
           />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            {t("hosts.guac.guacdPort")}
-          </label>
+        </FormRow>
+        <FormRow
+          label={t("hosts.guac.guacdPort")}
+          hint={
+            !isAdmin
+              ? t("hosts.guac.guacdAdminOnly")
+              : !hostId
+                ? t("hosts.guac.guacdSaveHostFirst")
+                : t("hosts.guac.guacdProxyDesc")
+          }
+        >
           <Input
             type="number"
             placeholder="4822"
             value={port}
             disabled={!canEdit}
             onChange={(e) => setPort(e.target.value)}
-            className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
           />
-        </div>
-        <p className="col-span-full text-[10px] text-muted-foreground -mt-2">
-          {!isAdmin
-            ? t("hosts.guac.guacdAdminOnly")
-            : !hostId
-              ? t("hosts.guac.guacdSaveHostFirst")
-              : t("hosts.guac.guacdProxyDesc")}
-        </p>
+        </FormRow>
         {canEdit && (
-          <div className="col-span-full flex justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={saving}
-              onClick={() => void save()}
-            >
+          <FormActions>
+            <Button type="button" disabled={saving} onClick={() => void save()}>
               {t("hosts.guac.guacdSave")}
             </Button>
-          </div>
+          </FormActions>
         )}
       </div>
     </SectionCard>

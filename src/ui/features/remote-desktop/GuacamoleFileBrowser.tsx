@@ -2,19 +2,19 @@ import { errorMessage } from "./host-remote";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Guacamole from "guacamole-common-js";
 import { useTranslation } from "@/app-api";
-import {
-  ArrowUp,
-  Download,
-  File as FileIcon,
-  Folder,
-  RefreshCw,
-  Upload,
-  X,
-} from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/button";
+import { Button, IconButton } from "@/components/button";
+import {
+  ArrowUpIcon,
+  DownloadIcon,
+  FileDirectoryIcon,
+  FileIcon,
+  SyncIcon,
+  UploadIcon,
+  XIcon,
+} from "@/components/icons";
 import { LoadingState } from "@/components/loading-state";
-import { ToolbarBand } from "@/components/panel-layout";
+import { ActionRow, Pane, ToolRow } from "@/components/pane";
 import {
   downloadFile,
   listDirectory,
@@ -48,6 +48,8 @@ export function GuacamoleFileBrowser({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busyName, setBusyName] = useState<string | null>(null);
+  // The last finished upload, shown in the panel instead of a toast.
+  const [done, setDone] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const refresh = useCallback(
@@ -76,7 +78,7 @@ export function GuacamoleFileBrowser({
         setBusyName(file.name);
         try {
           await uploadFile(filesystem, path, file);
-          toast.success(t("remoteDesktop.files.uploaded", { name: file.name }));
+          setDone(t("remoteDesktop.files.uploaded", { name: file.name }));
         } catch (err) {
           toast.error(
             describeUploadError(err, (key) =>
@@ -124,54 +126,50 @@ export function GuacamoleFileBrowser({
   );
 
   return (
-    <div className="absolute right-2 top-2 bottom-2 z-30 flex w-80 flex-col rounded-sm border border-border bg-background/95 shadow-lg backdrop-blur-sm">
-      <ToolbarBand>
-        <span className="flex-1 truncate text-xs font-semibold">
+    <Pane
+      as="aside"
+      edge="left"
+      aria-label={t("remoteDesktop.files.title")}
+      className="flex h-full w-side-list max-w-full shrink-0 flex-col"
+    >
+      <ToolRow>
+        <span className="min-w-0 flex-1 truncate text-normal font-strong">
           {t("remoteDesktop.files.title")}
         </span>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-6"
-          onClick={onClose}
-          aria-label={t("common.close")}
-        >
-          <X className="size-3.5" />
-        </Button>
-      </ToolbarBand>
-
-      <ToolbarBand>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-6"
+        <IconButton label={t("common.close")} onClick={onClose}>
+          <XIcon />
+        </IconButton>
+      </ToolRow>
+      <ToolRow edge="top">
+        <IconButton
+          label={t("remoteDesktop.files.parent")}
           disabled={path === "/"}
           onClick={() => setPath(parentPath(path))}
-          aria-label={t("remoteDesktop.files.parent")}
         >
-          <ArrowUp className="size-3.5" />
-        </Button>
-        <span className="flex-1 truncate text-[11px] text-muted-foreground">
+          <ArrowUpIcon />
+        </IconButton>
+        <span
+          className="min-w-0 flex-1 truncate font-mono text-small text-fg-dim"
+          title={path}
+        >
           {path}
         </span>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-6"
+        <IconButton
+          label={t("remoteDesktop.files.refresh")}
           onClick={() => void refresh(path)}
-          aria-label={t("remoteDesktop.files.refresh")}
         >
-          <RefreshCw className="size-3.5" />
-        </Button>
-      </ToolbarBand>
-
-      <div className="flex-1 overflow-y-auto">
+          <SyncIcon />
+        </IconButton>
+      </ToolRow>
+      <Pane edge="top" className="min-h-0 flex-1 overflow-y-auto">
         {loading && <LoadingState label={t("common.loading")} />}
         {!loading && error && (
-          <p className="px-2 py-3 text-[11px] text-red-500">{error}</p>
+          <p role="alert" className="px-3 py-2 text-small text-error">
+            {error}
+          </p>
         )}
         {!loading && !error && entries.length === 0 && (
-          <p className="px-2 py-3 text-[11px] text-muted-foreground">
+          <p className="px-3 py-2 text-small text-fg-dim">
             {t("remoteDesktop.files.empty")}
           </p>
         )}
@@ -180,39 +178,51 @@ export function GuacamoleFileBrowser({
           entries.map((entry) => (
             <div
               key={entry.path}
-              className="flex items-center gap-1.5 px-2 py-1 hover:bg-muted"
+              className="flex h-row items-center gap-2 px-3 hover:bg-hover pointer-coarse:h-touch"
             >
               {entry.isDirectory ? (
-                <Folder className="size-3.5 shrink-0 text-muted-foreground" />
+                <FileDirectoryIcon className="shrink-0 text-fg-dim" />
               ) : (
-                <FileIcon className="size-3.5 shrink-0 text-muted-foreground" />
+                <FileIcon className="shrink-0 text-fg-dim" />
               )}
-              <button
-                type="button"
-                className="flex-1 truncate text-left text-[11px] disabled:opacity-60"
-                disabled={!entry.isDirectory}
-                onClick={() => entry.isDirectory && setPath(entry.path)}
-              >
-                {entry.name}
-              </button>
+              {entry.isDirectory ? (
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 truncate text-left text-normal text-fg"
+                  onClick={() => setPath(entry.path)}
+                >
+                  {entry.name}
+                </button>
+              ) : (
+                <span className="min-w-0 flex-1 truncate text-normal text-fg">
+                  {entry.name}
+                </span>
+              )}
               {!entry.isDirectory && allowDownload && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-5 shrink-0"
+                <IconButton
+                  label={t("remoteDesktop.files.download")}
                   disabled={busyName === entry.name}
                   onClick={() => void download(entry)}
-                  aria-label={t("remoteDesktop.files.download")}
                 >
-                  <Download className="size-3" />
-                </Button>
+                  <DownloadIcon />
+                </IconButton>
               )}
             </div>
           ))}
-      </div>
-
+      </Pane>
       {allowUpload && (
-        <div className="border-t border-border px-2 py-1.5">
+        <ActionRow
+          edge="top"
+          end={
+            <Button
+              disabled={busyName !== null}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <UploadIcon />
+              {t("remoteDesktop.files.upload")}
+            </Button>
+          }
+        >
           <input
             ref={fileInputRef}
             type="file"
@@ -224,20 +234,16 @@ export function GuacamoleFileBrowser({
               if (files.length > 0) void upload(files);
             }}
           />
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7 w-full text-[11px]"
-            disabled={busyName !== null}
-            onClick={() => fileInputRef.current?.click()}
+          <span
+            role="status"
+            className="min-w-0 flex-1 truncate text-small text-fg-dim"
           >
-            <Upload className="mr-1 size-3" />
             {busyName !== null
               ? t("remoteDesktop.files.uploading", { name: busyName })
-              : t("remoteDesktop.files.upload")}
-          </Button>
-        </div>
+              : done}
+          </span>
+        </ActionRow>
       )}
-    </div>
+    </Pane>
   );
 }

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { Monitor } from "lucide-react";
 import {
   useHosts,
   usePermission,
@@ -10,6 +9,7 @@ import {
 } from "@/app-api";
 import { ListBadge, ListRow, PanelList } from "@/components/list-kit";
 import { LoadingState } from "@/components/loading-state";
+import { DeviceDesktopIcon } from "@/components/icons";
 
 interface LiveRow {
   id: string;
@@ -53,9 +53,7 @@ export function RemoteSessionsCard({ isVisible }: DashboardCardProps) {
 
   return (
     <PanelList
-      empty={
-        <p className="p-3 text-xs text-muted-foreground">{t("card.empty")}</p>
-      }
+      empty={<p className="p-3 text-small text-fg-dim">{t("card.empty")}</p>}
     >
       {rows.map((row, index) => {
         const host = hosts.find((h) => Number(h.id) === row.hostId);
@@ -64,7 +62,7 @@ export function RemoteSessionsCard({ isVisible }: DashboardCardProps) {
             key={row.id}
             stripe={index}
             tone="success"
-            icon={<Monitor className="size-3.5" />}
+            icon={<DeviceDesktopIcon />}
             title={host?.name || row.hostName}
             badges={<ListBadge>{row.protocol.toUpperCase()}</ListBadge>}
             meta={new Date(row.openedAt).toLocaleString()}

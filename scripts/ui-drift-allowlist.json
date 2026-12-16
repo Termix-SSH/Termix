@@ -1304,53 +1304,12 @@
     "line": 1
   },
   "src/ui/features/remote-desktop/GuacamoleFileBrowser.tsx": {
-    "lucide": 1,
-    "scale": 14,
-    "line": 7,
-    "raw-color": 2,
-    "raw-length": 5,
-    "arbitrary": 5
-  },
-  "src/ui/features/remote-desktop/GuacdProxyCard.tsx": {
-    "lucide": 1,
-    "scale": 7,
-    "raw-length": 3,
-    "arbitrary": 4,
-    "uppercase": 2
-  },
-  "src/ui/features/remote-desktop/HostEditorGuacamoleTabs.tsx": {
-    "lucide": 1,
-    "raw-length": 67,
-    "arbitrary": 89,
-    "scale": 262,
-    "uppercase": 63,
-    "line": 85,
-    "motion": 3
-  },
-  "src/ui/features/remote-desktop/HostToolbarCard.tsx": {
-    "lucide": 1,
-    "scale": 15,
-    "line": 11,
-    "arbitrary": 3,
-    "raw-color": 2,
-    "raw-length": 2
-  },
-  "src/ui/features/remote-desktop/RemoteSessionsCard.tsx": {
-    "lucide": 1,
-    "scale": 2
-  },
-  "src/ui/features/remote-desktop/RemoteSidePanel.tsx": {
-    "raw-length": 1,
-    "arbitrary": 2,
-    "line": 3
-  },
-  "src/ui/features/remote-desktop/guacamole-clipboard.ts": {
-    "raw-length": 3
+    "line": 1
   },
   "src/ui/features/remote-desktop/index.tsx": {
     "lucide": 1,
     "line": 1,
-    "scale": 4
+    "scale": 1
   },
   "src/ui/features/snippets/AdminUserSnippets.tsx": {
     "lucide": 1,

@@ -685,7 +685,14 @@ const GuacamoleAppInner = React.forwardRef<
       ) : (
         toolbarSettings.position === "top" && toolbar
       )}
-      <div className="flex min-h-0 w-full flex-1">
+      <Pane
+        edge={
+          showToolbar && !floatingBar && toolbarSettings.position === "top"
+            ? "top"
+            : "none"
+        }
+        className="flex min-h-0 w-full flex-1"
+      >
         <div className="relative min-h-0 min-w-0 flex-1">
           {(!isDisplayReady || connectionError) && (
             <RemoteStatusLine
@@ -763,17 +770,17 @@ const GuacamoleAppInner = React.forwardRef<
             onDropFiles={handleDropFiles}
             onDropUnavailable={handleDropUnavailable}
           />
-          {filesystem && fileBrowserOpen && (
-            <GuacamoleFileBrowser
-              filesystem={filesystem}
-              allowUpload={allowUpload}
-              allowDownload={allowDownload}
-              pendingUploads={pendingUploads}
-              onPendingUploadsHandled={() => setPendingUploads([])}
-              onClose={() => setFileBrowserOpen(false)}
-            />
-          )}
         </div>
+        {filesystem && fileBrowserOpen && (
+          <GuacamoleFileBrowser
+            filesystem={filesystem}
+            allowUpload={allowUpload}
+            allowDownload={allowDownload}
+            pendingUploads={pendingUploads}
+            onPendingUploadsHandled={() => setPendingUploads([])}
+            onClose={() => setFileBrowserOpen(false)}
+          />
+        )}
         {sidePanel && (
           <RemoteSidePanel
             panel={sidePanel}
@@ -781,7 +788,7 @@ const GuacamoleAppInner = React.forwardRef<
             onClose={() => setSidePanel(null)}
           />
         )}
-      </div>
+      </Pane>
       {!floatingBar && toolbarSettings.position === "bottom" && toolbar}
     </Pane>
   );

@@ -1,12 +1,12 @@
-import { ArrowDown, ArrowUp, MonitorUp, RotateCcw } from "lucide-react";
-import { Button } from "@/components/button";
+import { Button, IconButton } from "@/components/button";
+import { ArrowDownIcon, ArrowUpIcon, HistoryIcon } from "@/components/icons";
+import { ListRow, PanelList } from "@/components/list-kit";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import {
   HostDefaultBadge,
   DefaultsOnly as HostDefaultField,
 } from "@/lib/host-defaults-context";
 import { Select2 } from "@/components/select2";
-import { cn } from "@/lib/utils";
 import { useTranslation } from "@/app-api";
 import type { RemoteDesktopForm, RemoteFormSetField } from "./remote-form";
 import { useToolbarItems } from "./toolbar-items";
@@ -15,9 +15,6 @@ import {
   DEFAULT_TOOLBAR_SETTINGS,
   type ToolbarButtonLayout,
 } from "./toolbar-settings";
-
-const SELECT =
-  "flex h-8 w-40 border border-border bg-(--field) px-2 text-xs outline-none focus:ring-1 focus:ring-ring";
 
 /** The host editor's toolbar card: whether it shows, where, and which buttons. */
 export function HostToolbarCard({
@@ -51,10 +48,7 @@ export function HostToolbarCard({
     });
 
   return (
-    <SectionCard
-      title={t("hosts.guac.toolbar")}
-      icon={<MonitorUp className="size-3.5" />}
-    >
+    <SectionCard title={t("hosts.guac.toolbar")} icon={null}>
       <SettingRow
         label={t("settings.host.enableToolbar.label")}
         description={t("settings.host.enableToolbar.description")}
@@ -80,7 +74,6 @@ export function HostToolbarCard({
                   event.target.value === "bottom" ? "bottom" : "top",
                 )
               }
-              className={SELECT}
             >
               <option value="top">
                 {t("settings.host.toolbarPosition.top")}
@@ -103,7 +96,6 @@ export function HostToolbarCard({
                   event.target.value === "icons" ? "icons" : "labeled",
                 )
               }
-              className={SELECT}
             >
               <option value="labeled">
                 {t("settings.host.toolbarLabels.labeled")}
@@ -114,14 +106,14 @@ export function HostToolbarCard({
             </Select2>
           </SettingRow>
           <HostDefaultField settingKey="toolbarButtons">
-            <div className="flex flex-col gap-2 py-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="flex items-center gap-1.5 text-sm font-medium">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <span className="flex min-h-control items-center gap-2 text-normal text-fg">
                     {t("settings.host.toolbarButtons.label")}
                     <HostDefaultBadge settingKey="toolbarButtons" />
                   </span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-small text-fg-dim">
                     {t("settings.host.toolbarButtons.description")}
                   </span>
                 </div>
@@ -130,7 +122,9 @@ export function HostToolbarCard({
                   variant="ghost"
                   size="sm"
                   disabled={
-                    layout.order.length === 0 && layout.hidden.length === 0
+                    layout.order.length === 0 &&
+                    layout.hidden.join() ===
+                      DEFAULT_TOOLBAR_SETTINGS.buttons.hidden.join()
                   }
                   onClick={() =>
                     writeButtons({
@@ -139,70 +133,50 @@ export function HostToolbarCard({
                     })
                   }
                 >
-                  <RotateCcw className="size-3.5" />
+                  <HistoryIcon />
                   {t("settings.host.toolbarButtons.reset")}
                 </Button>
               </div>
-              <div className="flex flex-col border border-border">
+              <PanelList>
                 {ordered.map((item, index) => {
                   const Icon = item.icon;
                   const visible = !hidden.has(item.id);
                   return (
-                    <div
+                    <ListRow
                       key={item.id}
-                      className={cn(
-                        "flex items-center gap-2 border-b border-border/40 px-2 py-1.5 last:border-b-0",
-                        index % 2 === 1 && "bg-muted/15",
-                      )}
-                    >
-                      <div className="flex shrink-0 flex-col">
-                        <button
-                          type="button"
-                          className="text-muted-foreground hover:text-foreground disabled:opacity-30"
-                          aria-label={t("settings.host.toolbarButtons.moveUp")}
-                          disabled={index === 0}
-                          onClick={() => move(index, -1)}
-                        >
-                          <ArrowUp className="size-3" />
-                        </button>
-                        <button
-                          type="button"
-                          className="text-muted-foreground hover:text-foreground disabled:opacity-30"
-                          aria-label={t(
-                            "settings.host.toolbarButtons.moveDown",
-                          )}
-                          disabled={index === ordered.length - 1}
-                          onClick={() => move(index, 1)}
-                        >
-                          <ArrowDown className="size-3" />
-                        </button>
-                      </div>
-                      <div
-                        className={cn(
-                          "flex min-w-0 flex-1 flex-col gap-0.5",
-                          !visible && "opacity-60",
-                        )}
-                      >
-                        <span className="flex min-w-0 items-center gap-1.5 text-[13px] font-semibold">
-                          {Icon && (
-                            <Icon className="size-3.5 shrink-0 text-muted-foreground" />
-                          )}
-                          <span className="truncate">{t(item.titleKey)}</span>
+                      stripe={index}
+                      dimmed={!visible}
+                      icon={Icon ? <Icon /> : undefined}
+                      title={t(item.titleKey)}
+                      meta={item.hintKey ? t(item.hintKey) : undefined}
+                      leading={
+                        <span className="flex shrink-0">
+                          <IconButton
+                            label={t("settings.host.toolbarButtons.moveUp")}
+                            disabled={index === 0}
+                            onClick={() => move(index, -1)}
+                          >
+                            <ArrowUpIcon />
+                          </IconButton>
+                          <IconButton
+                            label={t("settings.host.toolbarButtons.moveDown")}
+                            disabled={index === ordered.length - 1}
+                            onClick={() => move(index, 1)}
+                          >
+                            <ArrowDownIcon />
+                          </IconButton>
                         </span>
-                        {item.hintKey && (
-                          <span className="truncate text-[11px] text-muted-foreground">
-                            {t(item.hintKey)}
-                          </span>
-                        )}
-                      </div>
-                      <FakeSwitch
-                        checked={visible}
-                        onChange={(value) => toggle(item.id, value)}
-                      />
-                    </div>
+                      }
+                      trailing={
+                        <FakeSwitch
+                          checked={visible}
+                          onChange={(value) => toggle(item.id, value)}
+                        />
+                      }
+                    />
                   );
                 })}
-              </div>
+              </PanelList>
             </div>
           </HostDefaultField>
         </>

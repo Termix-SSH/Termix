@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { useSlotContributions } from "@/app-api";
+import { Pane } from "@/components/pane";
 import { REMOTE_DESKTOP_SIDE_PANEL_SLOT } from "./toolbar-items";
 
 export interface RemoteSidePanelState {
@@ -29,13 +30,17 @@ export function RemoteSidePanel({
     Record<string, unknown>
   >;
   return (
-    <aside className="flex h-full w-[360px] max-w-[50%] shrink-0 flex-col border-l border-border bg-background">
+    <Pane
+      as="aside"
+      edge="left"
+      className="flex h-full w-side-list max-w-full shrink-0 flex-col"
+    >
       <Panel
         panelProps={panel.props}
         hostId={hostId}
         onClose={onClose}
         placed
       />
-    </aside>
+    </Pane>
   );
 }

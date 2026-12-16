@@ -86,14 +86,9 @@ export function createPasteCatcher(
   const element = document.createElement("textarea");
   element.setAttribute("aria-hidden", "true");
   element.tabIndex = -1;
-  Object.assign(element.style, {
-    position: "fixed",
-    left: "-10000px",
-    top: "0",
-    width: "1px",
-    height: "1px",
-    opacity: "0",
-  });
+  // Off screen, fixed so focusing it never scrolls the page.
+  element.className =
+    "pointer-events-none fixed top-0 -left-full size-icon opacity-0";
 
   const restore = () => {
     element.value = "";

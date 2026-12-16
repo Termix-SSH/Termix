@@ -8,7 +8,6 @@ import {
 } from "react";
 import {
   Gamepad2,
-  Info,
   MessagesSquare,
   Monitor,
   MonitorUp,
@@ -66,17 +65,17 @@ const GuacamoleDisplay = lazy(() =>
   import("./GuacamoleDisplay").then((m) => ({ default: m.GuacamoleDisplay })),
 );
 const HostEditorRdpTab = lazy(() =>
-  import("./HostEditorGuacamoleTabs").then((m) => ({
+  import("./HostEditorRdpTab").then((m) => ({
     default: m.HostEditorRdpTab,
   })),
 );
 const HostEditorVncTab = lazy(() =>
-  import("./HostEditorGuacamoleTabs").then((m) => ({
+  import("./HostEditorVncTab").then((m) => ({
     default: m.HostEditorVncTab,
   })),
 );
 const HostEditorTelnetTab = lazy(() =>
-  import("./HostEditorGuacamoleTabs").then((m) => ({
+  import("./HostEditorTelnetTab").then((m) => ({
     default: m.HostEditorTelnetTab,
   })),
 );
@@ -210,11 +209,8 @@ function RemoteDisplay({
 function SectionNotes() {
   const { t } = useTranslation();
   return (
-    <SectionCard
-      title={t("hosts.remoteDesktopNotes")}
-      icon={<Info className="size-3.5" />}
-    >
-      <div className="flex flex-col gap-2 py-3 text-xs text-muted-foreground">
+    <SectionCard title={t("hosts.remoteDesktopNotes")} icon={null}>
+      <div className="flex flex-col gap-2 text-small text-fg-dim">
         <p>{t("hosts.userDefaultsNote")}</p>
         {isElectron() && <p>{t("hosts.connectionOriginNote")}</p>}
       </div>
@@ -342,10 +338,7 @@ function DisplayDefaultsSection(props: HostEditorSectionProps) {
   const { form, setField } = remoteDesktopForm(props);
   return (
     <>
-      <SectionCard
-        title={t("settings.host.displayGroup")}
-        icon={<Monitor className="size-3.5" />}
-      >
+      <SectionCard title={t("settings.host.displayGroup")} icon={null}>
         <HostFeatureFields form={props.form} updateForm={props.updateForm} />
       </SectionCard>
       <HostToolbarCard form={form} setField={setField} />
