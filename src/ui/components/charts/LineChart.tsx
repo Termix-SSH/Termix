@@ -318,7 +318,7 @@ export function LineChart({
           {series.map((s) => {
             const v = s.data[tooltip.index];
             return (
-              <div key={s.key} className="flex items-center gap-1.5">
+              <div key={s.key} className="flex items-center gap-1">
                 <span
                   className="inline-block size-2 shrink-0 rounded-pill"
                   style={{ background: s.color }}

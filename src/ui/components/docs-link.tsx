@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
-import { BookOpen } from "lucide-react";
+import { BookIcon } from "@/components/icons";
+import { buttonVariants } from "@/components/button";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { pluginDocsPage } from "../../backend/plugins/sdk/docs";
@@ -70,11 +71,11 @@ export function DocsLink({
         title={label}
         aria-label={label}
         className={cn(
-          "flex size-7 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground",
+          buttonVariants({ variant: "ghost", size: "icon" }),
           className,
         )}
       >
-        <BookOpen className="size-3.5" />
+        <BookIcon aria-hidden="true" />
       </a>
     );
   }
@@ -83,10 +84,7 @@ export function DocsLink({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn(
-        "shrink-0 text-[10px] text-accent-brand hover:underline",
-        className,
-      )}
+      className={cn("shrink-0 text-small text-link hover:underline", className)}
     >
       {children ?? label}
     </a>

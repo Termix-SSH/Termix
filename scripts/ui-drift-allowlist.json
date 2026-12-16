@@ -21,29 +21,6 @@
     "scale": 2,
     "arbitrary": 1
   },
-  "src/ui/components/charts/BarSeries.tsx": {
-    "scale": 3,
-    "raw-length": 1,
-    "arbitrary": 1
-  },
-  "src/ui/components/charts/LineChart.tsx": {
-    "scale": 1
-  },
-  "src/ui/components/charts/RadialGauge.tsx": {
-    "scale": 6,
-    "raw-length": 1,
-    "arbitrary": 1,
-    "uppercase": 1
-  },
-  "src/ui/components/charts/Sparkline.tsx": {
-    "raw-color": 2
-  },
-  "src/ui/components/charts/StatRow.tsx": {
-    "scale": 9,
-    "raw-length": 1,
-    "arbitrary": 1,
-    "uppercase": 1
-  },
   "src/ui/components/code-editor.tsx": {
     "raw-color": 2
   },
@@ -76,14 +53,6 @@
     "raw-length": 13,
     "arbitrary": 14,
     "motion": 2
-  },
-  "src/ui/components/docs-link.tsx": {
-    "lucide": 1,
-    "scale": 2,
-    "motion": 1,
-    "raw-color": 1,
-    "raw-length": 1,
-    "arbitrary": 1
   },
   "src/ui/components/folder-style.tsx": {
     "lucide": 1,
