@@ -85,3 +85,42 @@ export function isSmallChange(
     Math.abs(previous.height - next.height) <= slack
   );
 }
+
+const sleep = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * The pane's size for the first connect. A tab restored in the background
+ * can still be display:none and read 0x0, and the window size would then
+ * make the remote too tall, so it polls up to a second for a real size.
+ * Timers, not animation frames, since those stall in hidden windows.
+ * Null when the connect went stale while waiting.
+ */
+export async function measureWhenShown(
+  element: () => HTMLElement | null,
+  stale: () => boolean,
+): Promise<{ width: number; height: number } | null> {
+  const measure = () => {
+    const rect = element()?.getBoundingClientRect();
+    return { width: rect?.width || 0, height: rect?.height || 0 };
+  };
+  await sleep(0);
+  if (stale()) return null;
+  let size = measure();
+  for (
+    let attempt = 0;
+    (size.width < 100 || size.height < 100) && attempt < 40;
+    attempt++
+  ) {
+    await sleep(25);
+    if (stale()) return null;
+    size = measure();
+  }
+  if (size.width < 100 || size.height < 100) {
+    return {
+      width: window.innerWidth || 1280,
+      height: window.innerHeight || 720,
+    };
+  }
+  return size;
+}

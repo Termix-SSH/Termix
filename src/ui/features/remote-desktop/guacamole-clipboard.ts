@@ -153,3 +153,66 @@ export function createClipboardSync() {
     },
   };
 }
+
+/**
+ * Catches Ctrl+V (and Shift+Insert) on the display and sends this computer's
+ * clipboard first. Reading navigator.clipboard outside a user gesture is
+ * often denied, but the paste event carries the text under the browser's
+ * normal rules, so it is used on every browser.
+ */
+export function bindPasteCapture(
+  displayElement: HTMLElement,
+  isCurrent: () => boolean,
+  paste: (text: string, useInsert?: boolean) => void,
+): ReturnType<typeof createPasteCatcher> {
+  const catcher = createPasteCatcher(displayElement, (text, useInsert) => {
+    if (isCurrent()) paste(text, useInsert);
+  });
+  displayElement.addEventListener(
+    "keydown",
+    (event) => {
+      if (isPasteShortcut(event)) {
+        event.stopImmediatePropagation();
+        catcher.capture(event.key === "Insert");
+      }
+    },
+    true,
+  );
+  displayElement.addEventListener(
+    "paste",
+    (event) => {
+      if (!isCurrent()) return;
+      const text = event.clipboardData?.getData("text/plain");
+      if (!text) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      paste(text);
+    },
+    true,
+  );
+  return catcher;
+}
+
+/** Reads text the remote put on its clipboard. Other types are ignored. */
+export function readRemoteText(
+  stream: Guacamole.InputStream,
+  mimetype: string,
+  done: (text: string) => void,
+): void {
+  if (mimetype !== "text/plain") return;
+  const reader = new Guacamole.StringReader(stream);
+  let data = "";
+  reader.ontext = (text: string) => {
+    data += text;
+  };
+  reader.onend = () => done(data);
+}
+
+/** Puts text on the remote's clipboard. */
+export function sendRemoteText(client: Guacamole.Client, text: string): void {
+  const writer = new Guacamole.StringWriter(
+    client.createClipboardStream("text/plain"),
+  );
+  writer.sendText(text);
+  writer.sendEnd();
+}

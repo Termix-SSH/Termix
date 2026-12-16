@@ -64,7 +64,7 @@ export function specialKeysymFromKeyboardEvent(event: {
   }
 }
 
-interface PressedKeyTracker {
+export interface PressedKeyTracker {
   /**
    * Sends a key down. If the keysym is already held (autorepeat), sends a
    * key up then a key down so each repeat is one action on the remote; the

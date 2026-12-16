@@ -229,3 +229,21 @@ export function describeUploadError(
   }
   return message || t("uploadFailed");
 }
+
+/** Saves a file the remote side sends, as a download in this browser. */
+export function saveIncomingFile(
+  stream: Guacamole.InputStream,
+  mimetype: string,
+  filename: string,
+): void {
+  const reader = new Guacamole.BlobReader(stream, mimetype);
+  reader.onend = () => {
+    const url = URL.createObjectURL(reader.getBlob());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  stream.sendAck("OK", Guacamole.Status.Code.SUCCESS);
+}

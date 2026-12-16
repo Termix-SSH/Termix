@@ -1,44 +1,46 @@
-/// <reference types="vite/client" />
-import ts from "typescript";
 import Guacamole from "guacamole-common-js";
+import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import displaySource from "@/features/remote-desktop/GuacamoleDisplay.tsx?raw";
 import {
-  remoteKeysym,
-  isToggleKey,
-  watchRightAlt,
-} from "@/features/remote-desktop/guacamole-meta-key.js";
+  useKeyboardCapture,
+  type KeyboardCaptureRefs,
+} from "@/features/remote-desktop/guacamole-keyboard-capture.js";
+import { watchRightAlt } from "@/features/remote-desktop/guacamole-meta-key.js";
 
-// Exercise the display's actual focus callback with Guacamole's real keyboard.
-const source = ts.createSourceFile(
-  "GuacamoleDisplay.tsx",
-  displaySource,
-  ts.ScriptTarget.Latest,
-  true,
-  ts.ScriptKind.TSX,
-);
-let callback: string | undefined;
-function visit(node: ts.Node) {
-  if (
-    ts.isVariableDeclaration(node) &&
-    node.name.getText(source) === "refreshKeyboardHandlers" &&
-    node.initializer &&
-    ts.isCallExpression(node.initializer)
-  ) {
-    callback = node.initializer.arguments[0].getText(source);
+// Runs the display's real focus check with Guacamole's real keyboard. One
+// hook per test state; the call it makes on mount is not counted. A changed
+// isVisible rerenders it, and its own effect does the check.
+const hooks = new WeakMap<object, { visible: boolean; run: () => void }>();
+function runRefresh(state: Record<string, unknown>): void {
+  const visible = state.isVisible as boolean;
+  const known = hooks.get(state);
+  if (!known) {
+    const refs = {
+      wasConnectedRef: { current: false },
+      tunnelWatchRef: { current: null },
+      ...state,
+    } as unknown as KeyboardCaptureRefs;
+    const { result, rerender } = renderHook(() =>
+      useKeyboardCapture(refs, state.isVisible as boolean),
+    );
+    const entry = {
+      visible,
+      run: () => {
+        if (entry.visible !== state.isVisible) {
+          entry.visible = state.isVisible as boolean;
+          rerender();
+        } else {
+          result.current();
+        }
+      },
+    };
+    hooks.set(state, entry);
+    (
+      state.systemKeysRef as { current: ReturnType<typeof vi.fn> }
+    ).current.mockClear();
   }
-  ts.forEachChild(node, visit);
+  hooks.get(state)!.run();
 }
-visit(source);
-if (!callback) throw new Error("Missing refreshKeyboardHandlers callback");
-const runRefresh = new Function(
-  "state",
-  ts.transpileModule(
-    `const { keyboardRef, clientRef, displayElementRef, isVisible, windowFocusedRef, hasKeyboardFocusRef, sessionProtocolRef, remoteKeysym, isToggleKey, systemKeysRef } = state;
-    (${callback})();`,
-    { compilerOptions: { target: ts.ScriptTarget.ES2022 } },
-  ).outputText,
-) as (state: Record<string, unknown>) => void;
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -69,8 +71,6 @@ describe("remote keyboard focus loss", () => {
         hasKeyboardFocusRef: { current: true },
         sessionProtocolRef: { current: "vnc" },
         systemKeysRef: { current: vi.fn() },
-        remoteKeysym,
-        isToggleKey,
       };
       const refresh = () => runRefresh(state);
       refresh();
@@ -141,8 +141,6 @@ describe("remote keyboard on a Mac", () => {
         hasKeyboardFocusRef: { current: true },
         sessionProtocolRef: { current: protocol },
         systemKeysRef: { current: vi.fn() },
-        remoteKeysym,
-        isToggleKey,
       });
 
       keyboard.press(0xffe7); // the browser's Meta key
@@ -188,8 +186,6 @@ describe("Korean toggle keys with the real keyboard", () => {
         hasKeyboardFocusRef: { current: true },
         sessionProtocolRef: { current: "rdp" },
         systemKeysRef: { current: vi.fn() },
-        remoteKeysym,
-        isToggleKey,
       };
       runRefresh(state);
       const dispatch = (type: string, repeat = false) =>
