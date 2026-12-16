@@ -2695,6 +2695,20 @@
       "access": "user",
       "destructive": true
     },
+    "POST /plugin-api/snippets/runs": {
+      "access": "user",
+      "destructive": true,
+      "note": "Checks edit access on every host before it starts"
+    },
+    "GET /plugin-api/snippets/runs": {
+      "access": "user",
+      "note": "Lists only the caller's own runs"
+    },
+    "GET /plugin-api/snippets/runs/:id": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Runs live in memory per user; any other id answers 404"
+    },
     "GET /plugin-api/snippets/export": {
       "access": "user",
       "permission": "snippets.view"

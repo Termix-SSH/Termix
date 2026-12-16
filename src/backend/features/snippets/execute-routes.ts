@@ -25,6 +25,150 @@ import {
   getAccessibleSnippet,
 } from "./route-helpers.js";
 
+/** The sudo password a host's terminal would fill, or its SSH password. */
+async function hostSudoPassword(
+  ctx: PluginContext,
+  hostId: number,
+): Promise<string | undefined> {
+  const host = await ctx.ssh.resolveHost(hostId).catch(() => null);
+  const value = host?.sudoPassword || host?.password;
+  return typeof value === "string" && value ? value : undefined;
+}
+
+export interface ExecOutcome {
+  status: number;
+  body: Record<string, unknown>;
+}
+
+/**
+ * Runs a resolved snippet on one host the user may edit and says what to
+ * answer: the result, or the error status and body. Never throws.
+ */
+export async function executeOnHost(
+  ctx: PluginContext,
+  userId: string,
+  content: string,
+  targetId: number,
+  inputValues: Record<string, string>,
+  secretValues: Record<string, string>,
+): Promise<ExecOutcome> {
+  let connection: Awaited<ReturnType<typeof ctx.ssh.connect>> | undefined;
+  const mask = (text: string) => maskSecrets(text, secretValues);
+  try {
+    connection = await ctx.ssh.connect(targetId, {
+      purpose: "plugin",
+      timeoutMs: 30000,
+    });
+
+    const resolvedCommand = resolveSnippetCommand(
+      content,
+      {
+        ip: connection.host.ip,
+        username: connection.host.username,
+        port: connection.host.port,
+        name: connection.host.name as string | undefined,
+      },
+      inputValues,
+      secretValues,
+    );
+
+    const client = connection.client as import("ssh2").Client;
+    let output = "";
+    let errorOutput = "";
+
+    // Opt in: answer sudo's prompt with the host's sudo password, as the
+    // terminal does. sudo only prompts on a pty.
+    const sudoPassword =
+      usesSudo(resolvedCommand) &&
+      (await ctx.settings.getUser<boolean>(userId, "fillSudoPassword")) === true
+        ? await hostSudoPassword(ctx, targetId)
+        : undefined;
+    let sudoAnswers = 0;
+
+    const result = await new Promise<
+      ReturnType<typeof createSnippetExecutionResult>
+    >((resolve, reject) => {
+      const timeoutMs = getSnippetExecutionTimeoutMs();
+      let timeout: NodeJS.Timeout | undefined;
+
+      client.on("error", (err) => {
+        clearTimeout(timeout);
+        reject(err);
+      });
+
+      const onExec = (err: Error | undefined, stream: ClientChannel) => {
+        if (err) return reject(err);
+
+        if (timeoutMs) {
+          timeout = setTimeout(() => {
+            stream.close();
+            reject(new CommandTimeoutError(timeoutMs, output, errorOutput));
+          }, timeoutMs);
+        }
+
+        stream.on("close", (exitCode: number | null) => {
+          clearTimeout(timeout);
+          resolve(createSnippetExecutionResult(exitCode, output, errorOutput));
+        });
+        stream.on("data", (data: Buffer) => {
+          output += data.toString();
+          if (
+            sudoPassword &&
+            sudoAnswers < MAX_SUDO_ANSWERS &&
+            endsWithSudoPrompt(output)
+          ) {
+            sudoAnswers++;
+            stream.write(`${sudoPassword}\n`);
+          }
+        });
+        stream.stderr.on("data", (data: Buffer) => {
+          errorOutput += data.toString();
+        });
+      };
+
+      if (sudoPassword) client.exec(resolvedCommand, { pty: true }, onExec);
+      else client.exec(resolvedCommand, onExec);
+    });
+
+    return {
+      status: 200,
+      body: {
+        ...result,
+        output: mask(result.output),
+        ...(result.error ? { error: mask(result.error) } : {}),
+      },
+    };
+  } catch (err) {
+    // The command ran but outlived the limit: not an internal error, and
+    // what it printed so far is still worth returning.
+    if (err instanceof CommandTimeoutError) {
+      return {
+        status: 504,
+        body: {
+          error: `Command timed out after ${err.timeoutMs / 1000}s`,
+          code: "COMMAND_TIMEOUT",
+          output: mask(err.output),
+          errorOutput: mask(err.errorOutput),
+        },
+      };
+    }
+    const host = await ctx.ssh.resolveHost(targetId).catch(() => null);
+    const target = host ? `${host.username}@${host.ip}` : `host ${targetId}`;
+    const failure = classifySshError(err, target);
+    if (failure) {
+      ctx.log.warn(`Snippet execution failed: ${failure.error}`);
+      return {
+        status: failure.status,
+        body: { error: failure.error, code: failure.code },
+      };
+    }
+    logError(ctx, "Failed to execute snippet", err, "snippet_execute_failed");
+    return { status: 500, body: { error: "Failed to execute snippet" } };
+  } finally {
+    connection?.dispose();
+  }
+}
+
 export function registerExecuteRoutes(
   router: Router,
   repo: SnippetRepository,
@@ -91,13 +235,6 @@ export function registerExecuteRoutes(
    *       500:
    *         description: Internal error.
    */
-  /** The sudo password a host's terminal would fill, or its SSH password. */
-  async function hostSudoPassword(hostId: number): Promise<string | undefined> {
-    const host = await ctx.ssh.resolveHost(hostId).catch(() => null);
-    const value = host?.sudoPassword || host?.password;
-    return typeof value === "string" && value ? value : undefined;
-  }
-
   router.post("/execute", async (req: Request, res: Response) => {
     const userId = actor(ctx);
     const { snippetId, hostId, inputValues } = req.body ?? {};
@@ -108,9 +245,7 @@ export function registerExecuteRoutes(
         .json({ error: "Snippet ID and Host ID are required" });
     }
 
-    let connection: Awaited<ReturnType<typeof ctx.ssh.connect>> | undefined;
     let secretValues: Record<string, string> = {};
-    const mask = (text: string) => maskSecrets(text, secretValues);
     try {
       const snippet = await getAccessibleSnippet(
         repo,
@@ -152,115 +287,18 @@ export function registerExecuteRoutes(
         }
       }
 
-      connection = await ctx.ssh.connect(targetId, {
-        purpose: "plugin",
-        timeoutMs: 30000,
-      });
-
-      const resolvedCommand = resolveSnippetCommand(
+      const outcome = await executeOnHost(
+        ctx,
+        userId,
         snippet.content,
-        {
-          ip: connection.host.ip,
-          username: connection.host.username,
-          port: connection.host.port,
-          name: connection.host.name as string | undefined,
-        },
+        targetId,
         stringValues(inputValues),
         secretValues,
       );
-
-      const client = connection.client as import("ssh2").Client;
-      let output = "";
-      let errorOutput = "";
-
-      // Opt in: answer sudo's prompt with the host's sudo password, as the
-      // terminal does. sudo only prompts on a pty.
-      const sudoPassword =
-        usesSudo(resolvedCommand) &&
-        (await ctx.settings.getUser<boolean>(userId, "fillSudoPassword")) ===
-          true
-          ? await hostSudoPassword(targetId)
-          : undefined;
-      let sudoAnswers = 0;
-
-      const result = await new Promise<
-        ReturnType<typeof createSnippetExecutionResult>
-      >((resolve, reject) => {
-        const timeoutMs = getSnippetExecutionTimeoutMs();
-        let timeout: NodeJS.Timeout | undefined;
-
-        client.on("error", (err) => {
-          clearTimeout(timeout);
-          reject(err);
-        });
-
-        const onExec = (err: Error | undefined, stream: ClientChannel) => {
-          if (err) return reject(err);
-
-          if (timeoutMs) {
-            timeout = setTimeout(() => {
-              stream.close();
-              reject(new CommandTimeoutError(timeoutMs, output, errorOutput));
-            }, timeoutMs);
-          }
-
-          stream.on("close", (exitCode: number | null) => {
-            clearTimeout(timeout);
-            resolve(
-              createSnippetExecutionResult(exitCode, output, errorOutput),
-            );
-          });
-          stream.on("data", (data: Buffer) => {
-            output += data.toString();
-            if (
-              sudoPassword &&
-              sudoAnswers < MAX_SUDO_ANSWERS &&
-              endsWithSudoPrompt(output)
-            ) {
-              sudoAnswers++;
-              stream.write(`${sudoPassword}\n`);
-            }
-          });
-          stream.stderr.on("data", (data: Buffer) => {
-            errorOutput += data.toString();
-          });
-        };
-
-        if (sudoPassword) client.exec(resolvedCommand, { pty: true }, onExec);
-        else client.exec(resolvedCommand, onExec);
-      });
-
-      res.json({
-        ...result,
-        output: mask(result.output),
-        ...(result.error ? { error: mask(result.error) } : {}),
-      });
+      res.status(outcome.status).json(outcome.body);
     } catch (err) {
-      // The command ran but outlived the limit: not an internal error, and
-      // what it printed so far is still worth returning.
-      if (err instanceof CommandTimeoutError) {
-        return res.status(504).json({
-          error: `Command timed out after ${err.timeoutMs / 1000}s`,
-          code: "COMMAND_TIMEOUT",
-          output: mask(err.output),
-          errorOutput: mask(err.errorOutput),
-        });
-      }
-      const host = await ctx.ssh
-        .resolveHost(parseInt(hostId, 10))
-        .catch(() => null);
-      const target = host ? `${host.username}@${host.ip}` : `host ${hostId}`;
-      const failure = classifySshError(err, target);
-      if (failure) {
-        ctx.log.warn(`Snippet execution failed: ${failure.error}`);
-        return res
-          .status(failure.status)
-          .json({ error: failure.error, code: failure.code });
-      }
       logError(ctx, "Failed to execute snippet", err, "snippet_execute_failed");
       res.status(500).json({ error: "Failed to execute snippet" });
-    } finally {
-      connection?.dispose();
     }
   });
 }

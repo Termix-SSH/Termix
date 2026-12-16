@@ -8769,7 +8769,9 @@
         "unpause": "Resuming {{name}}",
         "down": "Taking down {{name}}",
         "destroy": "Removing {{name}}"
-      }
+      },
+      "snippetRun_one": "Running {{name}} on {{count}} host",
+      "snippetRun_other": "Running {{name}} on {{count}} hosts"
     },
     "detail": {
       "deleteFailed": "Some files could not be removed",
@@ -8787,7 +8789,8 @@
       "items": "{{done}} of {{total}}",
       "withSpeed": "{{amount}} | {{speed}}/s",
       "withLeft": "{{amount}} | {{left}}",
-      "dockerFailed": "The Docker command failed"
+      "dockerFailed": "The Docker command failed",
+      "snippetRunFailed": "Failed on {{failed}} of {{total}} hosts"
     },
     "left": {
       "seconds_one": "{{count}} second left",
