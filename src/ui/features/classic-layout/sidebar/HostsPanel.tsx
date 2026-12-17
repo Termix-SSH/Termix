@@ -1,3 +1,4 @@
+import { lazyPart } from "@/lib/lazy-part";
 import { RefreshIcon } from "@/components/spinner";
 import {
   enabledHostProtocols,
@@ -60,7 +61,6 @@ import {
 } from "@/components/icons";
 import { toast } from "sonner";
 import { SidebarTree, isFolder } from "./SidebarTree";
-import { HostShareModal } from "./HostShareModal";
 import { useOpenSettingsPage } from "../settings/open-settings";
 import { sortHostTree, type SortKey } from "./host-sort";
 import { withLiveStatus } from "./live-host-status";
@@ -72,6 +72,10 @@ import { slotMenuItems } from "./slot-menu-items";
 import { pluginIcon } from "../plugin-icon";
 
 import { kit } from "@/components/kit-looks";
+
+const HostShareModal = lazyPart(() =>
+  import("./HostShareModal").then((m) => m.HostShareModal),
+);
 type FilterState = HostSidebarFilterState;
 
 const DEFAULT_FILTERS: FilterState = {
@@ -883,11 +887,13 @@ export function HostsPanel({
         </div>
       )}
 
-      <HostShareModal
-        open={shareModalHost !== null}
-        onClose={() => setShareModalHost(null)}
-        host={shareModalHost}
-      />
+      {shareModalHost !== null && (
+        <HostShareModal
+          open
+          onClose={() => setShareModalHost(null)}
+          host={shareModalHost}
+        />
+      )}
 
       {/* Plugins mount their own host-list dialogs here. */}
       <ComponentSlot

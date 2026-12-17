@@ -7,15 +7,19 @@ import { Pane } from "@/components/pane";
 import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
 import { FirstRunLine } from "@/features/telemetry/FirstRunLine";
 import { usePermissions } from "@/hooks/use-permissions";
-import { FirstHostForm } from "@/hosts/editor/AddHostPage";
 import { isElectron } from "@/lib/electron";
 import { isEmbeddedAuthFrame, isInElectronWebView } from "@/lib/embedded-frame";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { clearFirstRun, isFirstRunMarked } from "@/auth/session";
 import { FIRST_RUN_ID, shouldShowFirstRun } from "./first-run-state";
+import { lazyPart } from "@/lib/lazy-part";
 
 const LinkServer = lazy(() => import("./LinkServer"));
+// The host form loads only when the first run shows.
+const FirstHostForm = lazyPart(() =>
+  import("@/hosts/editor/AddHostPage").then((m) => m.FirstHostForm),
+);
 
 type Screen = "host" | "done";
 

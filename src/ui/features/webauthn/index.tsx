@@ -1,7 +1,14 @@
+import { lazyPart } from "@/lib/lazy-part";
 import type { TermixApp } from "@/app-api";
-import { PasskeyEnrollment } from "./PasskeyEnrollment";
-import { SecurityKeyEnrollment } from "./SecurityKeyEnrollment";
 import { setKeySteps, type KeySteps } from "./webauthn-api";
+
+// Screens load when first drawn.
+const PasskeyEnrollment = lazyPart(() =>
+  import("./PasskeyEnrollment").then((m) => m.PasskeyEnrollment),
+);
+const SecurityKeyEnrollment = lazyPart(() =>
+  import("./SecurityKeyEnrollment").then((m) => m.SecurityKeyEnrollment),
+);
 
 // Termix draws the sign in button and the security key step itself and runs
 // the browser prompts; these screens only manage the person's keys.

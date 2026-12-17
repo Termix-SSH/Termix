@@ -1,3 +1,4 @@
+import { lazyPart } from "@/lib/lazy-part";
 import { ServerIcon } from "@/components/icons";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -40,11 +41,16 @@ import { Input } from "@/components/input";
 import { toast } from "sonner";
 import { requestManage } from "@/manage/manage-requests";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { HostShareModal } from "@/features/classic-layout/sidebar/HostShareModal";
 import { canDeleteHost, canShareHost } from "@/hosts/editor/host-permissions";
 import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy";
 import type { Host } from "@/types/ui-types";
 import { cn } from "@/lib/utils";
+
+const HostShareModal = lazyPart(() =>
+  import("@/features/classic-layout/sidebar/HostShareModal").then(
+    (m) => m.HostShareModal,
+  ),
+);
 
 function StatCell({
   host,

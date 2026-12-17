@@ -1,20 +1,38 @@
 import { DashboardIcon, GearIcon } from "@/components/icons";
-import {
-  QuickConnectPage,
-  ConnectionsPage,
-} from "@/shell/frame/ConnectionPages";
-import { CredentialsPage } from "@/credential/CredentialsPage";
-import { HostOverview } from "@/hosts/HostOverview";
 import { HostsPage } from "@/hosts/HostsPage";
-import type { TermixApp } from "@/app-api";
+import type { TabProps, TermixApp } from "@/app-api";
 import { DashboardComponent, HostTreeComponent } from "./components";
-import { RetiredManageTab, SettingsTabType } from "./tabs";
+import { RetiredManageTab } from "./tabs";
 import { DashboardTabType } from "@/dashboard/DashboardView";
-import { AddHostPage } from "@/hosts/editor/AddHostPage";
-import { HostEditPage } from "@/hosts/editor/HostEditPage";
-import { HostDefaultsPage } from "@/hosts/editor/HostDefaultsPage";
+import { lazyPart } from "@/lib/lazy-part";
 import { setReportOpener } from "./report-bug";
 import { carryOverLayoutStorage } from "./retired-layout-storage";
+
+// Pages other than the dashboard and All hosts load when first opened.
+const QuickConnectPage = lazyPart(() =>
+  import("@/shell/frame/ConnectionPages").then((m) => m.QuickConnectPage),
+);
+const ConnectionsPage = lazyPart(() =>
+  import("@/shell/frame/ConnectionPages").then((m) => m.ConnectionsPage),
+);
+const CredentialsPage = lazyPart<TabProps>(() =>
+  import("@/credential/CredentialsPage").then((m) => m.CredentialsPage),
+);
+const HostOverview = lazyPart(() =>
+  import("@/hosts/HostOverview").then((m) => m.HostOverview),
+);
+const AddHostPage = lazyPart(() =>
+  import("@/hosts/editor/AddHostPage").then((m) => m.AddHostPage),
+);
+const HostEditPage = lazyPart(() =>
+  import("@/hosts/editor/HostEditPage").then((m) => m.HostEditPage),
+);
+const HostDefaultsPage = lazyPart(() =>
+  import("@/hosts/editor/HostDefaultsPage").then((m) => m.HostDefaultsPage),
+);
+const SettingsTabType = lazyPart(() =>
+  import("./tabs-settings").then((m) => m.SettingsTabType),
+);
 
 /**
  * The shell's tabs, slots and onboarding steps. This folder is the old Classic

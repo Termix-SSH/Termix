@@ -7,19 +7,6 @@ import type { HostMetricsApi } from "./host-metrics-api";
 import { useMetricsFeed } from "./metrics-feed";
 import { liveIntervalMs } from "./live-metrics";
 
-/** Cards offered as host page tiles, with no history to load first. */
-export const HOST_PAGE_CARDS: HostMetricsCardId[] = [
-  "cpu",
-  "memory",
-  "swap",
-  "disk",
-  "network",
-  "uptime",
-  "system",
-  "processes",
-  "ports",
-];
-
 interface TileProps {
   hostId: number;
   host?: PluginHostRecord;

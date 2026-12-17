@@ -17,6 +17,7 @@ import { FrameSidebar } from "./FrameSidebar";
 import { PhoneHeader } from "./SidebarFooter";
 import { HostTools } from "./HostTools";
 import { frontTab } from "./open-page";
+import { warmLazyParts } from "@/lib/lazy-part";
 
 export function AppFrame() {
   const shell = useShellController();
@@ -25,6 +26,10 @@ export function AppFrame() {
   const layout = isMobile ? defaultLayout() : saved;
   const [phoneTree, setPhoneTree] = useState(true);
   const previous = useRef(tabs.activeId);
+  // Once the frame shows, screens not open yet load in idle time.
+  useEffect(() => {
+    warmLazyParts();
+  }, []);
   useEffect(() => {
     if (previous.current !== tabs.activeId) setPhoneTree(false);
     previous.current = tabs.activeId;

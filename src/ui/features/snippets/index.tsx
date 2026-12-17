@@ -1,5 +1,5 @@
+import { lazyPart } from "@/lib/lazy-part";
 import { useSyncExternalStore } from "react";
-import { SelectedHostSnippets } from "./SelectedHostSnippets";
 import { PasteIcon, PlayIcon } from "@/components/icons";
 import type {
   PaletteItem,
@@ -8,7 +8,6 @@ import type {
   TermixApp,
 } from "@/app-api";
 import type { Snippet } from "./types";
-import { SnippetsScreen } from "./SnippetsScreen";
 import { createSnippetsApi } from "./snippets-api";
 import {
   extractSnippetInputs,
@@ -19,19 +18,14 @@ import {
   readStartupSnippetId,
   snippetHostSettings,
 } from "../../../types/snippets/host-settings.js";
-import { AdminUserSnippets } from "./AdminUserSnippets";
 import {
   SnippetsCompanion,
   useSnippetsCompanionDefaults,
 } from "./SnippetsCompanion";
-import { SnippetsCard } from "./SnippetsCard";
 import { snippetsWidget } from "./SnippetsWidget";
 import { SnippetOverlay } from "./SnippetOverlay";
-import { HostSnippetsSection } from "./HostSnippetsSection";
-import { QuickActionButtons } from "./QuickActionButtons";
 import { resetPrompts } from "./prompt-store";
 import { fetchSnippet, loadSecrets, runInSession } from "./run-flows";
-import { SnippetSecretsSection } from "./SnippetSecretsSection";
 import {
   RUN_SNIPPET_ACTION,
   RunSnippetEditor,
@@ -39,6 +33,29 @@ import {
   runSnippetBinding,
   validateRunSnippet,
 } from "./keybinding";
+
+// Screens load when first drawn.
+const SelectedHostSnippets = lazyPart(() =>
+  import("./SelectedHostSnippets").then((m) => m.SelectedHostSnippets),
+);
+const SnippetsScreen = lazyPart(() =>
+  import("./SnippetsScreen").then((m) => m.SnippetsScreen),
+);
+const AdminUserSnippets = lazyPart(() =>
+  import("./AdminUserSnippets").then((m) => m.AdminUserSnippets),
+);
+const SnippetsCard = lazyPart(() =>
+  import("./SnippetsCard").then((m) => m.SnippetsCard),
+);
+const HostSnippetsSection = lazyPart(() =>
+  import("./HostSnippetsSection").then((m) => m.HostSnippetsSection),
+);
+const QuickActionButtons = lazyPart(() =>
+  import("./QuickActionButtons").then((m) => m.QuickActionButtons),
+);
+const SnippetSecretsSection = lazyPart(() =>
+  import("./SnippetSecretsSection").then((m) => m.SnippetSecretsSection),
+);
 
 function hostContext(host: unknown): SnippetHostContext | null {
   if (!host || typeof host !== "object") return null;

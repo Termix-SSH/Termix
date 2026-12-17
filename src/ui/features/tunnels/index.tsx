@@ -1,10 +1,9 @@
+import { lazyPart } from "@/lib/lazy-part";
 import type { ComponentType } from "react";
 import { LinkIcon } from "@/components/icons";
 import { getExtension, type TabProps, type TermixApp } from "@/app-api";
 import { TunnelAuthPrompts } from "./TunnelAuthPrompts";
 import { hostTunnelsEnabled } from "./host-tunnels";
-import { TunnelsCard, TunnelsHostTile } from "./TunnelsCard";
-import { TunnelsScreen } from "./TunnelsScreen";
 
 import { TunnelViewContainer } from "./TunnelViewContainer";
 import {
@@ -12,13 +11,6 @@ import {
   tunnelViews,
   type TunnelViewRequest,
 } from "./tunnel-views";
-import { HostTunnelsSection } from "./HostTunnelsSection";
-import {
-  PortForwardingPanel,
-  TunnelStandalone,
-  TunnelWidget,
-  TunnelWidgetEditForm,
-} from "./views";
 import { setTunnelsApi } from "./api";
 import {
   localC2SAvailable,
@@ -26,6 +18,32 @@ import {
   startLocalAutoStart,
 } from "./c2s-local-api";
 import { ActiveTunnelsCounter } from "./ActiveTunnelsCounter";
+
+// Screens load when first drawn.
+const TunnelsCard = lazyPart(() =>
+  import("./TunnelsCard").then((m) => m.TunnelsCard),
+);
+const TunnelsHostTile = lazyPart(() =>
+  import("./TunnelsCard").then((m) => m.TunnelsHostTile),
+);
+const TunnelsScreen = lazyPart(() =>
+  import("./TunnelsScreen").then((m) => m.TunnelsScreen),
+);
+const HostTunnelsSection = lazyPart(() =>
+  import("./HostTunnelsSection").then((m) => m.HostTunnelsSection),
+);
+const PortForwardingPanel = lazyPart(() =>
+  import("./views").then((m) => m.PortForwardingPanel),
+);
+const TunnelStandalone = lazyPart(() =>
+  import("./views").then((m) => m.TunnelStandalone),
+);
+const TunnelWidget = lazyPart(() =>
+  import("./views").then((m) => m.TunnelWidget),
+);
+const TunnelWidgetEditForm = lazyPart(() =>
+  import("./views").then((m) => m.TunnelWidgetEditForm),
+);
 
 // Matches the homepage canvas grid.
 const GRID_SIZE = 30;

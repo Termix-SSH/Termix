@@ -1,11 +1,22 @@
+import { lazyPart } from "@/lib/lazy-part";
 import { useEffect, useState, type ComponentType } from "react";
 import { DownloadIcon, UploadIcon } from "@/components/icons";
 import { notifyHostsChanged, type TermixApp } from "@/app-api";
 import { getSSHHosts, type SSHHostWithStatus } from "@/main-axios";
-import { AppImportView } from "./AppImportView";
-import { BackupView } from "./BackupView";
-import { ExportDialog } from "./ExportDialog";
-import { FileImportView } from "./FileImportView";
+
+// Screens load when first drawn.
+const AppImportView = lazyPart(() =>
+  import("./AppImportView").then((m) => m.AppImportView),
+);
+const BackupView = lazyPart(() =>
+  import("./BackupView").then((m) => m.BackupView),
+);
+const ExportDialog = lazyPart(() =>
+  import("./ExportDialog").then((m) => m.ExportDialog),
+);
+const FileImportView = lazyPart(() =>
+  import("./FileImportView").then((m) => m.FileImportView),
+);
 
 type View =
   | { type: "json"; overwrite: boolean }

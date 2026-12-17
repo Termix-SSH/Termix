@@ -8,7 +8,6 @@ import type {
   TermixApp,
 } from "@/app-api";
 import type { HostMetricsTab as HostMetricsTabType } from "./HostMetricsTab";
-import { HostStatsTab } from "./HostEditorStatsTab";
 import { metricsChartWidget } from "./MetricsChartWidget";
 import { useTerminalStatusValue } from "./TerminalMetricsStatus";
 import { createHostMetricsApi } from "./host-metrics-api";
@@ -21,8 +20,8 @@ import {
   createHomepageValue,
 } from "./SummaryViews";
 import { createHealthSummaryStore } from "./health-summary";
-import { CARD_DEFINITIONS } from "./cards";
-import { HOST_PAGE_CARDS, createHostPageTile } from "./HostPageTiles";
+import { HOST_PAGE_CARD_LABELS, HOST_PAGE_CARDS } from "./host-page-cards";
+import { lazyPart } from "@/lib/lazy-part";
 
 // The charts load only when a metrics tab opens.
 const HostMetricsTab = lazy(() =>
@@ -53,6 +52,10 @@ function MetricsStandalone({ hostId }: StandaloneViewProps) {
     </Suspense>
   );
 }
+
+const HostStatsTab = lazyPart(() =>
+  import("./HostEditorStatsTab").then((m) => m.HostStatsTab),
+);
 
 function MetricsHostSection(props: HostEditorSectionProps) {
   return <HostStatsTab {...props} />;
@@ -166,12 +169,13 @@ export async function activate(app: TermixApp): Promise<void> {
   for (const cardId of HOST_PAGE_CARDS) {
     app.registerSlotContribution("host-page.tiles", {
       actionId: `host-metrics.${cardId}`,
-      titleKey: CARD_DEFINITIONS[cardId].labelKey,
+      titleKey: HOST_PAGE_CARD_LABELS[cardId],
       icon: PulseIcon,
       kind: "component",
-      component: createHostPageTile(
-        metricsApi,
-        cardId,
+      component: lazyPart(() =>
+        import("./HostPageTiles").then((m) =>
+          m.createHostPageTile(metricsApi, cardId),
+        ),
       ) as unknown as ComponentType<Record<string, unknown>>,
       when: (context) =>
         allowed &&

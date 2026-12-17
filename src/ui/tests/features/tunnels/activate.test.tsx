@@ -158,7 +158,7 @@ describe("host editor section", () => {
       updateForm,
       protocols: { ssh: true },
     });
-    expect(screen.getByText(locales.hosts.tunnelsMoved)).toBeTruthy();
+    expect(await screen.findByText(locales.hosts.tunnelsMoved)).toBeTruthy();
     expect(screen.queryByText(locales.hosts.addTunnelBtn)).toBeNull();
 
     fireEvent.click(screen.getByRole("switch"));

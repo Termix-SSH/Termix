@@ -98,7 +98,7 @@ describe("generic Tunnels sections", () => {
   it("renders another provider in its own scope and retains navigation when it is removed", async () => {
     const { tunnels, provider, tunnelApi, providerApi } = await setup();
     tunnels.renderTab("tunnel", { host });
-    fireEvent.click(screen.getByRole("tab", { name: "Private VPN" }));
+    fireEvent.click(await screen.findByRole("tab", { name: "Private VPN" }));
     expect(await screen.findByText("Provider translated")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Check provider" }));
     expect(providerApi.get).toHaveBeenCalledWith("/check");

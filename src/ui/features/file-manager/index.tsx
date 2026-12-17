@@ -1,3 +1,4 @@
+import { lazyPart } from "@/lib/lazy-part";
 import { canOpenFiles } from "./host-settings";
 import { lazy, Suspense, type ComponentType } from "react";
 import {
@@ -18,10 +19,23 @@ import {
   type FileManagerWidgetConfig,
   type WidgetDefinition,
 } from "./homepage/homepage.js";
-import { FileManagerWidgetEditForm } from "./homepage/FileManagerWidgetEditForm.tsx";
 import { setFileManagerApp } from "./api/client";
-import { FtpHostSection } from "./FtpHostSection.tsx";
-import { SmbHostSection, WebdavHostSection } from "./RemoteHostSections.tsx";
+
+// Screens load when first drawn.
+const FtpHostSection = lazyPart(() =>
+  import("./FtpHostSection.tsx").then((m) => m.FtpHostSection),
+);
+const SmbHostSection = lazyPart(() =>
+  import("./RemoteHostSections.tsx").then((m) => m.SmbHostSection),
+);
+const WebdavHostSection = lazyPart(() =>
+  import("./RemoteHostSections.tsx").then((m) => m.WebdavHostSection),
+);
+const FileManagerWidgetEditForm = lazyPart(() =>
+  import("./homepage/FileManagerWidgetEditForm.tsx").then(
+    (m) => m.FileManagerWidgetEditForm,
+  ),
+);
 
 // The file manager and its viewers load only when a files tab opens.
 const FileManager = lazy(() =>

@@ -1,3 +1,4 @@
+import { lazyPart } from "@/lib/lazy-part";
 import { ActionSlot } from "@/shell/ActionSlot";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { duplicateHost } from "@/hosts/duplicate-host";
@@ -56,8 +57,6 @@ import {
 import { toast } from "sonner";
 import { planReorder, renumberSiblings } from "../reorder-utils";
 import { canEditHost } from "@/hosts/editor/host-permissions";
-import { FolderMetadataDialog } from "../FolderMetadataDialog";
-import { HostShareModal } from "../HostShareModal";
 import { HostItem } from "./HostItem/HostItem";
 import { sameRowProps } from "./same-row-props";
 
@@ -85,6 +84,13 @@ import { useSidebarDragState } from "./hooks/useSidebarDragState";
 import { useHostPolicy } from "../use-host-policy";
 
 import { kit } from "@/components/kit-looks";
+
+const FolderMetadataDialog = lazyPart(() =>
+  import("../FolderMetadataDialog").then((m) => m.FolderMetadataDialog),
+);
+const HostShareModal = lazyPart(() =>
+  import("../HostShareModal").then((m) => m.HostShareModal),
+);
 export function SidebarTree({
   children,
   onOpenTab: openTab,
@@ -1504,36 +1510,40 @@ export function SidebarTree({
         </div>
       )}
 
-      <FolderMetadataDialog
-        open={folderDialog !== null}
-        mode={folderDialog?.mode ?? "create"}
-        initial={
-          folderDialog?.folder
-            ? {
-                name: folderDialog.folder.name,
-                color: folderDialog.folder.color,
-                icon: folderDialog.folder.icon,
-                credentialId: folderDialog.folder.credentialId,
-                localOnly: folderDialog.folder.localOnly,
-              }
-            : undefined
-        }
-        existingPaths={allFolderPaths}
-        currentPath={
-          folderDialog?.folder
-            ? (folderDialog.folder.path ?? folderDialog.folder.name)
-            : undefined
-        }
-        onOpenChange={(v) => !v && setFolderDialog(null)}
-        onSubmit={handleSaveFolderMetadata}
-      />
+      {folderDialog !== null && (
+        <FolderMetadataDialog
+          open
+          mode={folderDialog?.mode ?? "create"}
+          initial={
+            folderDialog?.folder
+              ? {
+                  name: folderDialog.folder.name,
+                  color: folderDialog.folder.color,
+                  icon: folderDialog.folder.icon,
+                  credentialId: folderDialog.folder.credentialId,
+                  localOnly: folderDialog.folder.localOnly,
+                }
+              : undefined
+          }
+          existingPaths={allFolderPaths}
+          currentPath={
+            folderDialog?.folder
+              ? (folderDialog.folder.path ?? folderDialog.folder.name)
+              : undefined
+          }
+          onOpenChange={(v) => !v && setFolderDialog(null)}
+          onSubmit={handleSaveFolderMetadata}
+        />
+      )}
 
-      <HostShareModal
-        open={shareFolderTarget !== null}
-        onClose={() => setShareFolderTarget(null)}
-        host={null}
-        folder={shareFolderTarget}
-      />
+      {shareFolderTarget !== null && (
+        <HostShareModal
+          open
+          onClose={() => setShareFolderTarget(null)}
+          host={null}
+          folder={shareFolderTarget}
+        />
+      )}
     </div>
   );
 }

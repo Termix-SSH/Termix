@@ -1,11 +1,18 @@
+import { lazyPart } from "@/lib/lazy-part";
 import { lazy, Suspense, type ComponentType } from "react";
 import { ContainerIcon } from "@/components/icons";
 import type { StandaloneViewProps, TabProps, TermixApp } from "@/app-api";
 import { dockerWidget } from "./DockerWidget";
 import { dockerEnabled, toDockerHost, type DockerHostSource } from "./types";
-import { DockerHostsCard } from "./DockerHostsCard";
-import { DockerHostTile } from "./DockerHostTile";
 import { registerTreeChildren } from "./tree-children";
+
+// Screens load when first drawn.
+const DockerHostsCard = lazyPart(() =>
+  import("./DockerHostsCard").then((m) => m.DockerHostsCard),
+);
+const DockerHostTile = lazyPart(() =>
+  import("./DockerHostTile").then((m) => m.DockerHostTile),
+);
 
 // The manager and its screens load only when a Docker tab opens.
 const DockerScreen = lazy(() =>

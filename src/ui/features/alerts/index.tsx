@@ -1,3 +1,4 @@
+import { lazyPart } from "@/lib/lazy-part";
 import { lazy, Suspense, type ComponentType } from "react";
 import { BellIcon } from "@/components/icons";
 import {
@@ -10,7 +11,6 @@ import {
 } from "@/app-api";
 import { AlertToaster } from "./AlertToaster";
 import { createSectionRequests } from "./sections";
-import { BellMenu } from "./BellMenu";
 import { createAlertsStore, useUnreadCount } from "./store";
 import {
   createUserEventsClient,
@@ -24,6 +24,9 @@ import {
   DEFAULT_ALERT_FEED_CONFIG,
   createAlertFeedWidget,
 } from "./AlertFeedWidget";
+
+// Screens load when first drawn.
+const BellMenu = lazyPart(() => import("./BellMenu").then((m) => m.BellMenu));
 
 // The full alerts screen (channels, rules) loads when its tab opens.
 const AlertsView = lazy(() =>

@@ -82,11 +82,11 @@ describe("FirstRun", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("saves a host, then finishes on the done screen", () => {
+  it("saves a host, then finishes on the done screen", async () => {
     markFirstRun();
     render(<FirstRun />);
     expect(screen.getByRole("dialog", { name: "firstRun.label" })).toBeTruthy();
-    expect(screen.getByText("usage stats line")).toBeTruthy();
+    expect(await screen.findByText("usage stats line")).toBeTruthy();
     expect(screen.queryByText("firstRun.linkServer")).toBeNull();
     fireEvent.click(screen.getByText("save"));
     fireEvent.click(screen.getByText("firstRun.open"));

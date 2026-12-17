@@ -1,13 +1,22 @@
+import { lazyPart } from "@/lib/lazy-part";
 import { CloudIcon } from "@/components/icons";
 import type { TermixApp } from "@/app-api";
 import { AccountSwitcher } from "./AccountSwitcher";
-import { SitesCard } from "./SitesCard";
-import { SitesSetting } from "./SitesTab";
 import { setApp } from "./app";
 import { remoteOf, useRemoteStatusValue } from "./RemoteHost";
-import { SyncPanel } from "./sync/SyncPanel";
 import { subscribeSyncStatus } from "./sync/status";
 import { useSyncAttentionCount, useSyncTone } from "./sync/use-sync-status";
+
+// Screens load when first drawn.
+const SitesCard = lazyPart(() =>
+  import("./SitesCard").then((m) => m.SitesCard),
+);
+const SitesSetting = lazyPart(() =>
+  import("./SitesTab").then((m) => m.SitesSetting),
+);
+const SyncPanel = lazyPart(() =>
+  import("./sync/SyncPanel").then((m) => m.SyncPanel),
+);
 
 export const ACCOUNT_SLOT = "shell.accountSwitcher";
 
