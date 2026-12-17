@@ -19,7 +19,8 @@ import { withDriveSettings } from "./drive-settings.js";
 import { resolveJumpTunnelEndpoint } from "./jump-tunnel-endpoint.js";
 import { buildRdpSettings, resolveRdpDomain } from "./rdp-settings.js";
 import { createMacosVncCompatibilityProxy } from "./macos-vnc-proxy.js";
-import { openJumpTunnel } from "./jump-tunnel.js";
+import { openJumpTunnel, refusePeer } from "./jump-tunnel.js";
+import { tunnelPeerCheck } from "./tunnel-peers.js";
 import {
   DEFAULT_PORT,
   ENABLE_KEY,
@@ -694,16 +695,18 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           viaGuacd && (protocol === "vnc" || protocol === "ard") && !username;
 
         // The built-in engine dials from this process, so loopback is enough.
+        const guacdHost = guacdOverrides.guacdHost || deps.guacd().host;
         const endpoint =
           jumpHosts.length > 0 || needsVncProxy
             ? viaGuacd
-              ? resolveJumpTunnelEndpoint(
-                  guacdOverrides.guacdHost || deps.guacd().host,
-                )
+              ? resolveJumpTunnelEndpoint(guacdHost)
               : { bindHost: "127.0.0.1", advertisedHost: "127.0.0.1" }
             : null;
 
         try {
+          const allowPeer = endpoint
+            ? await tunnelPeerCheck(endpoint.bindHost, guacdHost)
+            : null;
           if (jumpHosts.length > 0 && endpoint) {
             const tunnel = await openJumpTunnel(ctx, log, {
               jumpHosts,
@@ -711,6 +714,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
               targetPort: port,
               bindHost: endpoint.bindHost,
               connectId: termixConnectId,
+              allowPeer,
             });
             cleanups.push(tunnel.close);
             hostname = endpoint.advertisedHost;
@@ -722,6 +726,8 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
               targetHost: hostname,
               targetPort: port,
               bindHost: endpoint.bindHost,
+              allowPeer,
+              onRefused: (socket) => refusePeer(log, socket),
             });
             cleanups.push(proxy.close);
             hostname = endpoint.advertisedHost;

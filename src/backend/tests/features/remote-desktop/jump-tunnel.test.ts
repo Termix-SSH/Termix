@@ -1,3 +1,4 @@
+import net from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openJumpTunnel } from "../../../features/remote-desktop/jump-tunnel.js";
 import {
@@ -61,6 +62,34 @@ describe("openJumpTunnel", () => {
     expect(jumpChain).not.toHaveBeenCalled();
     tunnel.close();
     expect(close).toHaveBeenCalled();
+  });
+
+  it("serves an external guacd from its own listener with a peer check", async () => {
+    const forward = vi.fn();
+    setRunningTunnelsAccess(tunnels(forward));
+    const forwardOut = vi.fn();
+    const ctx = {
+      ssh: {
+        jumpChain: vi.fn(async () => ({
+          client: { forwardOut },
+          dispose: vi.fn(async () => undefined),
+        })),
+      },
+    } as unknown as PluginContext;
+    const tunnel = await openJumpTunnel(ctx, log, {
+      ...request,
+      allowPeer: () => false,
+    });
+    expect(forward).not.toHaveBeenCalled();
+    const socket = net.connect(tunnel.port, "127.0.0.1");
+    socket.on("error", () => undefined);
+    await new Promise((resolve) => socket.once("close", resolve));
+    expect(forwardOut).not.toHaveBeenCalled();
+    expect(log.warn).toHaveBeenCalledWith(
+      expect.stringContaining("GUACD_TUNNEL_PEERS"),
+      expect.objectContaining({ operation: "guac_tunnel_peer_refused" }),
+    );
+    tunnel.close();
   });
 
   it("falls back to a jump chain when Tunnels is not running", async () => {

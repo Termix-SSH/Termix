@@ -1,4 +1,5 @@
 import net from "net";
+import type { PeerCheck } from "./tunnel-peers.js";
 
 const RFB_BANNER_LENGTH = 12;
 const VNC_AUTH_SECURITY_TYPE = 2;
@@ -14,13 +15,23 @@ export async function createMacosVncCompatibilityProxy({
   targetHost,
   targetPort,
   bindHost,
+  allowPeer,
+  onRefused,
 }: {
   targetHost: string;
   targetPort: number;
   bindHost: string;
+  /** Set when the listener is not on loopback: who may dial it. */
+  allowPeer?: PeerCheck | null;
+  onRefused?: (socket: net.Socket) => void;
 }): Promise<VncCompatibilityProxy> {
   const sockets = new Set<net.Socket>();
   const server = net.createServer((client) => {
+    if (allowPeer && !allowPeer(client.remoteAddress)) {
+      if (onRefused) onRefused(client);
+      else client.destroy();
+      return;
+    }
     const upstream = net.createConnection(targetPort, targetHost);
     sockets.add(client);
     sockets.add(upstream);

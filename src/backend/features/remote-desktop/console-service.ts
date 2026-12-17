@@ -5,6 +5,7 @@ import type { EngineMode } from "./engine/index.js";
 import { builtinSessionId } from "./engine/index.js";
 import { resolveJumpTunnelEndpoint } from "./jump-tunnel-endpoint.js";
 import { openJumpTunnel } from "./jump-tunnel.js";
+import { tunnelPeerCheck } from "./tunnel-peers.js";
 import type { RemoteDesktopLogger } from "./log.js";
 import type { RemoteSessions } from "./sessions.js";
 import type { GuacamoleTokenService } from "./token-service.js";
@@ -57,6 +58,9 @@ export function createConsoleService(deps: ConsoleDeps) {
         targetPort: port,
         bindHost: endpoint.bindHost,
         connectId: termixConnectId,
+        allowPeer: viaGuacd
+          ? await tunnelPeerCheck(endpoint.bindHost, guacd().host)
+          : null,
       });
       sessions.park(termixConnectId, [tunnel.close]);
       const token = tokens.createVncToken(
