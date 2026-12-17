@@ -10,18 +10,18 @@ export function ImageWidgetEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.imageUrl")}
         </label>
         <Input
           value={config.imageUrl}
           onChange={(e) => onChange({ ...config, imageUrl: e.target.value })}
           placeholder="https://example.com/image.png"
-          className="h-8 text-xs"
+          className="h-control text-small"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.imageLinkUrl")}
         </label>
         <Input
@@ -30,11 +30,11 @@ export function ImageWidgetEditForm({
             onChange({ ...config, linkUrl: e.target.value || undefined })
           }
           placeholder="https://example.com"
-          className="h-8 text-xs"
+          className="h-control text-small"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.imageFit")}
         </label>
         <div className="flex gap-1">
@@ -43,7 +43,7 @@ export function ImageWidgetEditForm({
               key={f}
               type="button"
               onClick={() => onChange({ ...config, fit: f })}
-              className={`px-2 py-0.5 text-[10px] border transition-colors capitalize ${config.fit === f ? "bg-accent-brand border-accent-brand text-white" : "border-border text-muted-foreground"}`}
+              className={`px-2 py-0 text-small border capitalize ${config.fit === f ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
             >
               {f}
             </button>
@@ -51,7 +51,7 @@ export function ImageWidgetEditForm({
         </div>
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.altText")}
         </label>
         <Input
@@ -60,7 +60,7 @@ export function ImageWidgetEditForm({
             onChange({ ...config, alt: e.target.value || undefined })
           }
           placeholder={t("homepage.altTextPlaceholder")}
-          className="h-8 text-xs"
+          className="h-control text-small"
         />
       </div>
     </div>

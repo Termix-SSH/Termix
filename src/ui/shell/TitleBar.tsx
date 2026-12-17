@@ -86,7 +86,7 @@ export function TitleBar() {
   return (
     <div
       data-platform={platform}
-      className="termix-titlebar fixed inset-x-0 top-0 z-[70] flex items-center bg-sidebar border-b border-border"
+      className="termix-titlebar fixed inset-x-0 top-0 z-[70] flex items-center bg-frame border-b border-line"
       style={{ height: TITLE_BAR_HEIGHT }}
     >
       {isMac && (
@@ -117,7 +117,7 @@ function TitleLabel() {
   const { appName } = useBranding();
   return (
     <div className="pointer-events-none absolute inset-x-0 flex items-center justify-center">
-      <span className="truncate px-3 text-sm font-medium text-muted-foreground">
+      <span className="truncate px-3 text-normal font-strong text-fg-dim">
         {appName}
       </span>
     </div>

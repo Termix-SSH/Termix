@@ -11,17 +11,17 @@ function renderMarkdown(src: string): string {
     .split("\n")
     .map((line) => {
       if (/^### /.test(line))
-        return `<h3 class="text-[11px] font-bold mt-2 mb-0.5 text-foreground">${esc(line.slice(4))}</h3>`;
+        return `<h3 class="text-small font-strong mt-2 text-fg">${esc(line.slice(4))}</h3>`;
       if (/^## /.test(line))
-        return `<h2 class="text-xs font-bold mt-2 mb-0.5 text-foreground">${esc(line.slice(3))}</h2>`;
+        return `<h2 class="text-normal font-strong mt-2 text-fg">${esc(line.slice(3))}</h2>`;
       if (/^# /.test(line))
-        return `<h1 class="text-sm font-bold mt-2 mb-0.5 text-foreground">${esc(line.slice(2))}</h1>`;
+        return `<h1 class="text-medium font-strong mt-2 text-fg">${esc(line.slice(2))}</h1>`;
       if (/^- /.test(line))
-        return `<li class="text-[10px] ml-3 list-disc text-foreground">${inlineFormat(line.slice(2))}</li>`;
+        return `<li class="text-small ml-3 list-disc text-fg">${inlineFormat(line.slice(2))}</li>`;
       if (/^\d+\. /.test(line))
-        return `<li class="text-[10px] ml-3 list-decimal text-foreground">${inlineFormat(line.replace(/^\d+\. /, ""))}</li>`;
+        return `<li class="text-small ml-3 list-decimal text-fg">${inlineFormat(line.replace(/^\d+\. /, ""))}</li>`;
       if (line.trim() === "") return "<br/>";
-      return `<p class="text-[10px] text-foreground leading-relaxed">${inlineFormat(line)}</p>`;
+      return `<p class="text-small text-fg">${inlineFormat(line)}</p>`;
     })
     .join("");
 }
@@ -34,10 +34,7 @@ function inlineFormat(s: string): string {
   return esc(s)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/\*(.+?)\*/g, "<em>$1</em>")
-    .replace(
-      /`(.+?)`/g,
-      '<code class="bg-muted px-0.5 font-mono text-[9px]">$1</code>',
-    );
+    .replace(/`(.+?)`/g, '<code class="font-mono text-small">$1</code>');
 }
 
 function MarkdownNotesWidget({
@@ -83,12 +80,12 @@ function MarkdownNotesWidget({
             onChange={(e) => setDraft(e.target.value)}
             onBlur={commitEdit}
             onMouseDown={(e) => e.stopPropagation()}
-            className="w-full h-full bg-transparent text-[10px] text-foreground resize-none outline-none border-none leading-relaxed"
+            className="w-full h-full bg-transparent text-small text-fg resize-none outline-none border-none"
             style={{ minHeight: "100%" }}
           />
         ) : doRender ? (
           <div
-            className="text-[10px] leading-relaxed cursor-text"
+            className="text-small cursor-text"
             onDoubleClick={() => {
               if (!isReadOnly) setEditing(true);
             }}
@@ -96,7 +93,7 @@ function MarkdownNotesWidget({
           />
         ) : (
           <pre
-            className="text-[10px] text-foreground leading-relaxed whitespace-pre-wrap break-words font-sans cursor-text"
+            className="text-small text-fg whitespace-pre-wrap break-words font-ui cursor-text"
             onDoubleClick={() => {
               if (!isReadOnly) setEditing(true);
             }}

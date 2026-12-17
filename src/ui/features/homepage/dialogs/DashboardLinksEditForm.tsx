@@ -11,7 +11,7 @@ export function DashboardLinksEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.columns")}
         </label>
         <div className="flex gap-1">
@@ -20,7 +20,7 @@ export function DashboardLinksEditForm({
               key={c}
               type="button"
               onClick={() => onChange({ ...config, columns: c })}
-              className={`px-3 py-0.5 text-[10px] border transition-colors ${config.columns === c ? "bg-accent-brand border-accent-brand text-white" : "border-border text-muted-foreground"}`}
+              className={`px-3 py-0 text-small border ${config.columns === c ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
             >
               {c}
             </button>
@@ -29,7 +29,7 @@ export function DashboardLinksEditForm({
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.maxItems")}
         </label>
         <Input
@@ -44,11 +44,11 @@ export function DashboardLinksEditForm({
             })
           }
           placeholder={t("homepage.noLimit")}
-          className="h-8 text-xs"
+          className="h-control text-small"
         />
       </div>
 
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox
           checked={config.showIcons}
           onCheckedChange={(checked) =>

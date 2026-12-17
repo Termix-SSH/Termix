@@ -26,7 +26,7 @@ function NodeThumb({ node }: { node: LayoutNode }) {
   }
   return (
     <div
-      className={`flex size-full gap-0.5 ${node.direction === "row" ? "flex-row" : "flex-col"}`}
+      className={`flex size-full gap-1 ${node.direction === "row" ? "flex-row" : "flex-col"}`}
     >
       {node.children.map((child, index) => (
         <div
@@ -72,7 +72,7 @@ export function SplitLayoutMenu({
         <Button
           variant="ghost"
           size="icon"
-          className={`h-full w-12.5 rounded-none ${activeIsSplit ? "text-accent-brand" : "text-muted-foreground hover:text-foreground"}`}
+          className={`h-full w-touch rounded-none ${activeIsSplit ? "text-accent" : "text-fg-dim hover:text-fg"}`}
           title={t("splitScreen.title")}
           aria-label={t("splitScreen.title")}
         >
@@ -82,14 +82,14 @@ export function SplitLayoutMenu({
       <DropdownMenuContent
         align="end"
         sideOffset={1}
-        className="w-64 border-t-0 [clip-path:inset(0px_-4px_-4px_-4px)] p-1"
+        className="w-sidebar border-t-0 [clip-path:inset(0px_-4px_-4px_-4px)] p-1"
       >
         <DropdownMenuItem
           disabled={!canAddPane}
           title={fullTitle}
           onSelect={() => onSplit("right")}
         >
-          <Columns2 className="size-3.5" />
+          <Columns2 className="size-icon" />
           {t("splitScreen.splitRight")}
           <DropdownMenuShortcut>Ctrl+Shift+\</DropdownMenuShortcut>
         </DropdownMenuItem>
@@ -98,12 +98,12 @@ export function SplitLayoutMenu({
           title={fullTitle}
           onSelect={() => onSplit("bottom")}
         >
-          <Rows2 className="size-3.5" />
+          <Rows2 className="size-icon" />
           {t("splitScreen.splitDown")}
           <DropdownMenuShortcut>Ctrl+Shift+-</DropdownMenuShortcut>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <DropdownMenuLabel className="text-small font-strong text-fg-dim">
           {activeIsSplit
             ? t("splitScreen.applyLayout")
             : t("splitScreen.layouts")}
@@ -112,29 +112,29 @@ export function SplitLayoutMenu({
           {SPLIT_PRESETS.map((preset) => (
             <DropdownMenuItem
               key={preset.id}
-              className="flex h-12 items-center justify-center p-1.5 text-muted-foreground focus:text-accent-brand"
+              className="flex h-touch items-center justify-center p-1 text-fg-dim focus:text-accent"
               title={t(preset.titleKey)}
               aria-label={t(preset.titleKey)}
               onSelect={() => onPreset(preset.id)}
             >
-              <div className="h-8 w-11">
+              <div className="h-control w-touch">
                 <PresetThumb id={preset.id} />
               </div>
             </DropdownMenuItem>
           ))}
         </div>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <DropdownMenuLabel className="text-small font-strong text-fg-dim">
           {t("splitScreen.shortcuts")}
         </DropdownMenuLabel>
-        <div className="flex flex-col gap-1 px-2 pb-1.5 text-xs text-muted-foreground">
+        <div className="flex flex-col gap-1 px-2 pb-1 text-small text-fg-dim">
           <div className="flex items-center justify-between gap-2">
             <span>{t("splitScreen.shortcutNavigate")}</span>
-            <kbd className="font-mono text-[10px]">{paneNavHotkeyLabel()}</kbd>
+            <kbd className="font-mono text-small">{paneNavHotkeyLabel()}</kbd>
           </div>
           <div className="flex items-center justify-between gap-2">
             <span>{t("splitScreen.zoom")}</span>
-            <kbd className="font-mono text-[10px]">Ctrl+Shift+Enter</kbd>
+            <kbd className="font-mono text-small">Ctrl+Shift+Enter</kbd>
           </div>
         </div>
       </DropdownMenuContent>

@@ -45,7 +45,7 @@ const MobileTerminalKeyboard = lazy(() =>
 
 function TabChunkFallback() {
   return (
-    <div className="flex h-full w-full bg-background">
+    <div className="flex h-full w-full bg-content">
       <LoadingState />
     </div>
   );
@@ -90,8 +90,8 @@ export function TerminalTabContent({
   if (!host) {
     return (
       <div className="flex flex-col items-center justify-center flex-1 gap-3 p-6 text-center">
-        <TerminalSquare className="size-5 text-muted-foreground/30" />
-        <span className="text-sm font-semibold text-muted-foreground/60">
+        <TerminalSquare className="size-icon text-fg-dim" />
+        <span className="text-normal font-strong text-fg-dim">
           {t("terminal.noHostSelected")}
         </span>
       </div>

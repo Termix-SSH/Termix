@@ -138,7 +138,7 @@ function ConnectionRow({
             }}
             onClick={(e) => e.stopPropagation()}
             onPointerDown={stop}
-            className="w-full min-w-0 border-b border-accent-brand bg-transparent text-[13px] font-semibold text-foreground outline-none"
+            className="w-full min-w-0 border-b border-accent bg-transparent text-normal font-strong text-fg outline-none"
             autoFocus
           />
         ) : (
@@ -206,7 +206,7 @@ function SectionHeader({ label, count }: { label: string; count: number }) {
     <GroupHeading
       title={label}
       count={count}
-      className="border-b border-border/40 px-3 pb-1.5 pt-2.5"
+      className="border-b border-line px-3 pb-1 pt-2"
     />
   );
 }
@@ -449,7 +449,7 @@ export function ConnectionsPanel({
                   didDragRef.current = false;
                   setDragTabId(tab.id);
                 }}
-                className={`relative ${isDropTarget ? "before:absolute before:inset-x-0 before:-top-px before:z-20 before:h-0.5 before:bg-accent-brand" : ""}`}
+                className={`relative ${isDropTarget ? "before:absolute before:inset-x-0 before:-top-px before:z-20 before:h-1 before:bg-accent" : ""}`}
                 style={{
                   cursor: dragTabId
                     ? isDraggingThis
@@ -496,8 +496,8 @@ export function ConnectionsPanel({
             label={t("connections.sectionBackground")}
             count={filteredBackgroundTabs.length}
           />
-          <div className="px-3 py-1.5 border-b border-border/40">
-            <span className="text-[10px] text-muted-foreground/50">
+          <div className="px-3 py-1 border-b border-line">
+            <span className="text-small text-fg-dim">
               {t("connections.backgroundDesc", {
                 minutes: persistMinutes,
               })}

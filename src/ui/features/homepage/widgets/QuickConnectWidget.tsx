@@ -22,7 +22,7 @@ import { LoadingState } from "@/components/loading-state";
 
 function HostDot({ hostId }: { hostId: number }) {
   const status = useHostStatus(hostId);
-  return <StatusDot state={status?.status} className="size-1.5" />;
+  return <StatusDot state={status?.status} className="size-2" />;
 }
 
 function QuickConnectWidget({
@@ -53,9 +53,9 @@ function QuickConnectWidget({
 
   if (hosts.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-muted-foreground/60">
+      <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-fg-dim">
         <Zap size={18} />
-        <span className="text-xs">{t("homepage.noHosts")}</span>
+        <span className="text-small">{t("homepage.noHosts")}</span>
       </div>
     );
   }
@@ -73,11 +73,11 @@ function QuickConnectWidget({
           return (
             <div
               key={String(host.id)}
-              className={`flex items-center gap-2 py-1.5 border-b border-border/20 last:border-0 ${config.layout === "grid" ? "flex-col items-start" : ""}`}
+              className={`flex items-center gap-2 py-1 border-b border-line last:border-0 ${config.layout === "grid" ? "flex-col items-start" : ""}`}
             >
-              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+              <div className="flex items-center gap-1 flex-1 min-w-0">
                 {config.showStatus && <HostDot hostId={Number(host.id)} />}
-                <span className="text-xs font-medium text-foreground truncate">
+                <span className="text-small font-strong text-fg truncate">
                   {host.name || host.ip}
                 </span>
               </div>
@@ -91,7 +91,7 @@ function QuickConnectWidget({
                       e.stopPropagation();
                       tabs.connectHost(host, target.type);
                     }}
-                    className="p-1.5 text-muted-foreground hover:text-accent-brand hover:bg-accent-brand/10 transition-colors border border-transparent hover:border-accent-brand/20"
+                    className="p-1 text-fg-dim hover:text-accent hover:bg-selected border border-transparent hover:border-accent"
                   >
                     <target.icon size={12} />
                   </button>

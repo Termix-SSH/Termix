@@ -7,7 +7,7 @@ export function rowActionProps(always: boolean, actions: ReactNode) {
         children: (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex flex-wrap items-center gap-[1.75px] border-t border-border/30 pt-[3.5px]"
+            className="flex flex-wrap items-center gap-[1.75px] border-t border-line pt-[3.5px]"
           >
             {actions}
           </div>

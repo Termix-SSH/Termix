@@ -9,7 +9,7 @@ export function TermixUptimeEditForm({
   const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-2">
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox
           checked={config.showDetailed}
           onCheckedChange={(checked) =>

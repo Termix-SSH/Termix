@@ -942,15 +942,15 @@ export function SidebarTree({
   if (loading) {
     return (
       <div className="relative flex flex-col flex-1 min-h-0">
-        <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2 space-y-1.5">
+        <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2 space-y-1">
           {[28, 20, 24, 20, 28, 20].map((w, i) => (
             <div
               key={i}
               className={`flex items-center gap-2 px-3 py-2 ${i % 2 === 1 ? "ml-4" : ""}`}
             >
-              <div className="size-3 rounded-sm bg-muted/50 animate-pulse shrink-0" />
+              <div className="size-3 rounded-control bg-hover shrink-0" />
               <div
-                className="h-3 rounded bg-muted/50 animate-pulse"
+                className="h-3 rounded-control bg-hover"
                 style={{ width: `${w * 3}px` }}
               />
             </div>
@@ -988,7 +988,7 @@ export function SidebarTree({
       }}
     >
       {speedSearch.open && (
-        <div className="flex items-center gap-2 border-b border-border bg-popover px-3 py-2">
+        <div className="flex items-center gap-2 border-b border-line bg-frame px-3 py-2">
           <input
             ref={speedSearch.inputRef}
             type="search"
@@ -996,9 +996,9 @@ export function SidebarTree({
             placeholder={t("hosts.speedSearch")}
             value={speedSearch.text}
             onChange={(event) => speedSearch.change(event.target.value)}
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+            className="min-w-0 flex-1 bg-transparent text-normal outline-none"
           />
-          <span role="status" className="text-xs text-muted-foreground">
+          <span role="status" className="text-small text-fg-dim">
             {matchingRows.length
               ? Math.min(speedSearch.index + 1, matchingRows.length)
               : 0}{" "}
@@ -1010,7 +1010,7 @@ export function SidebarTree({
         ref={parentRef}
         tabIndex={0}
         aria-label={t("hosts.speedSearchList")}
-        className={`flex-1 min-h-0 overflow-y-auto ${rootDragOver ? "ring-1 ring-inset ring-accent-brand/50" : ""}`}
+        className={`flex-1 min-h-0 overflow-y-auto ${rootDragOver ? "ring-1 ring-inset ring-focus" : ""}`}
         // Only the container's own empty space is a root drop target. Without
         // the target check this fired for every child row the pointer crossed
         // (dragover bubbles), and dragleave never cleared it because leaving a
@@ -1036,7 +1036,7 @@ export function SidebarTree({
       >
         {visibleRows.length === 0 ? (
           <EmptyState
-            className="py-12"
+            className="py-6"
             icon={Server}
             title={
               query ? t("hosts.noHostsMatchSearch") : t("hosts.noHostsYet")
@@ -1047,7 +1047,7 @@ export function SidebarTree({
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-7 text-[11px] border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand"
+                  className="h-control text-small border-accent text-accent hover:bg-selected hover:text-accent"
                   onClick={() =>
                     window.dispatchEvent(
                       new CustomEvent("host-manager:add-host"),
@@ -1081,7 +1081,7 @@ export function SidebarTree({
                     (speedSearch.open && activeMatch?.index === vItem.index) ||
                     undefined
                   }
-                  className={`absolute top-0 left-0 w-full ${speedSearch.open && activeMatch?.index === vItem.index ? "ring-1 ring-inset ring-accent-brand bg-hover/30" : ""}`}
+                  className={`absolute top-0 left-0 w-full ${speedSearch.open && activeMatch?.index === vItem.index ? "ring-1 ring-inset ring-focus bg-hover" : ""}`}
                   style={{
                     transform: `translateY(${vItem.start}px)`,
                   }}
@@ -1268,13 +1268,13 @@ export function SidebarTree({
       {/* Floating selection bar */}
       {selectionMode && (
         <div className="absolute bottom-4 inset-x-3 z-50">
-          <div className="bg-popover border border-border shadow-xl px-2.5 py-2 flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-semibold tabular-nums shrink-0">
+          <div className="bg-frame border border-line shadow-dialog px-2 py-2 flex items-center gap-1 flex-wrap">
+            <span className="text-small font-strong tabular-nums shrink-0">
               {t("hosts.nSelected", { count: selectedHostIds.size })}
             </span>
-            <div className="w-px h-4 bg-border mx-0.5" />
+            <div className="w-px h-4 bg-line mx-0" />
             <button
-              className="text-[10px] text-muted-foreground hover:text-foreground px-1.5 py-1 hover:bg-muted rounded transition-colors"
+              className="text-small text-fg-dim hover:text-fg px-1 py-1 hover:bg-hover rounded-control"
               onClick={() => {
                 if (selectedHostIds.size === allHosts.length)
                   setSelectedHostIds(new Set());
@@ -1288,13 +1288,13 @@ export function SidebarTree({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className="text-[10px] text-muted-foreground hover:text-foreground px-1.5 py-1 hover:bg-muted rounded transition-colors flex items-center gap-1 disabled:opacity-40"
+                  className="text-small text-fg-dim hover:text-fg px-1 py-1 hover:bg-hover rounded-control flex items-center gap-1 disabled:opacity-40"
                   disabled={selectedHostIds.size === 0}
                 >
-                  {t("hosts.featuresMenu")} <ChevronDown className="size-2.5" />
+                  {t("hosts.featuresMenu")} <ChevronDown className="size-3" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="text-xs">
+              <DropdownMenuContent align="start" className="text-small">
                 {hostSwitchPlugins.flatMap((plugin) =>
                   [true, false].map((value) => (
                     <DropdownMenuItem
@@ -1318,7 +1318,7 @@ export function SidebarTree({
                     >
                       <PluginIcon
                         name={plugin.icon}
-                        className="size-3.5 mr-2"
+                        className="size-icon mr-2"
                       />
                       {t(
                         value
@@ -1334,14 +1334,14 @@ export function SidebarTree({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className="text-[10px] text-muted-foreground hover:text-foreground px-1.5 py-1 hover:bg-muted rounded transition-colors flex items-center gap-1 disabled:opacity-40"
+                  className="text-small text-fg-dim hover:text-fg px-1 py-1 hover:bg-hover rounded-control flex items-center gap-1 disabled:opacity-40"
                   disabled={selectedHostIds.size === 0}
                 >
                   {t("hostDefaults.resetMenu")}{" "}
-                  <ChevronDown className="size-2.5" />
+                  <ChevronDown className="size-3" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="text-xs">
+              <DropdownMenuContent align="start" className="text-small">
                 {[
                   { id: "all", label: t("hostDefaults.resetAll") },
                   { id: "core", label: t("hostDefaults.resetCore") },
@@ -1372,7 +1372,7 @@ export function SidebarTree({
                       }
                     }}
                   >
-                    <RotateCcw className="size-3.5 mr-2" />
+                    <RotateCcw className="size-icon mr-2" />
                     {option.label}
                   </DropdownMenuItem>
                 ))}
@@ -1381,19 +1381,19 @@ export function SidebarTree({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className="text-[10px] text-muted-foreground hover:text-foreground px-1.5 py-1 hover:bg-muted rounded transition-colors flex items-center gap-1 disabled:opacity-40"
+                  className="text-small text-fg-dim hover:text-fg px-1 py-1 hover:bg-hover rounded-control flex items-center gap-1 disabled:opacity-40"
                   disabled={selectedHostIds.size === 0}
                 >
-                  {t("hosts.moveMenu")} <ChevronDown className="size-2.5" />
+                  {t("hosts.moveMenu")} <ChevronDown className="size-3" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="text-xs">
+              <DropdownMenuContent align="start" className="text-small">
                 <DropdownMenuItem
                   onClick={() =>
                     handleMoveHostsToFolder(Array.from(selectedHostIds), "")
                   }
                 >
-                  <FolderOpen className="size-3.5 mr-2" />
+                  <FolderOpen className="size-icon mr-2" />
                   {t("hosts.noFolderOption")}
                 </DropdownMenuItem>
                 {allFolderPaths.map((f) => (
@@ -1403,7 +1403,7 @@ export function SidebarTree({
                       handleMoveHostsToFolder(Array.from(selectedHostIds), f)
                     }
                   >
-                    <FolderOpen className="size-3.5 mr-2" />
+                    <FolderOpen className="size-icon mr-2" />
                     {f}
                   </DropdownMenuItem>
                 ))}
@@ -1414,7 +1414,7 @@ export function SidebarTree({
               context={() => [Array.from(selectedHostIds)]}
               renderItem={(contribution, invoke) => (
                 <button
-                  className="text-[10px] text-muted-foreground hover:text-foreground px-1.5 py-1 hover:bg-muted rounded transition-colors flex items-center gap-1 disabled:opacity-40"
+                  className="text-small text-fg-dim hover:text-fg px-1 py-1 hover:bg-hover rounded-control flex items-center gap-1 disabled:opacity-40"
                   disabled={selectedHostIds.size === 0}
                   onClick={() => {
                     invoke();
@@ -1428,7 +1428,7 @@ export function SidebarTree({
               )}
             />
             <button
-              className="text-[10px] text-muted-foreground hover:text-foreground px-1.5 py-1 hover:bg-muted rounded transition-colors flex items-center gap-1 disabled:opacity-40"
+              className="text-small text-fg-dim hover:text-fg px-1 py-1 hover:bg-hover rounded-control flex items-center gap-1 disabled:opacity-40"
               disabled={selectedHostIds.size === 0}
               onClick={() => {
                 const selectedHosts = allHosts.filter((h) =>
@@ -1446,7 +1446,7 @@ export function SidebarTree({
               {t("hosts.connectSelected")}
             </button>
             <button
-              className="text-[10px] text-destructive hover:text-destructive px-1.5 py-1 hover:bg-destructive/10 rounded transition-colors disabled:opacity-40"
+              className="text-small text-error hover:text-error px-1 py-1 rounded-control disabled:opacity-40"
               disabled={selectedHostIds.size === 0}
               onClick={() => {
                 setConfirmDialog({
@@ -1484,7 +1484,7 @@ export function SidebarTree({
             </button>
             <div className="flex-1" />
             <button
-              className="text-[10px] text-muted-foreground hover:text-foreground px-1.5 py-1 hover:bg-muted rounded transition-colors"
+              className="text-small text-fg-dim hover:text-fg px-1 py-1 hover:bg-hover rounded-control"
               onClick={() => {
                 onToggleSelectionMode();
                 setSelectedHostIds(new Set());

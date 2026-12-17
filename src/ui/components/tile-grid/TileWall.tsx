@@ -37,7 +37,7 @@ export function TileWall({
           {tiles.map((tile, index) => (
             <div
               key={keyOf(tile, index)}
-              className="flex min-w-0 flex-col border-b border-r border-border *:flex-1"
+              className="flex min-w-0 flex-col border-b border-r border-line *:flex-1"
             >
               {tile}
             </div>

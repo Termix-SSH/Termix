@@ -167,20 +167,20 @@ export function FolderAuthOverrideModal({
           />
         }
       >
-        <p className="text-xs text-muted-foreground">
+        <p className="text-small text-fg-dim">
           {t("sharing.folderLogin.description", { folder })}
         </p>
         {loading ? (
           <LoadingState label={t("common.loading")} />
         ) : loadError ? (
-          <p className="border border-destructive/30 bg-destructive/5 p-3 text-destructive">
+          <p className="border border-error p-3 text-error">
             {t("hosts.sharing.authOverrideLoadError")}
           </p>
         ) : (
           <div className="flex flex-col gap-2">
             <label
               htmlFor={`folder-login-${folder}`}
-              className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground"
+              className="text-small font-strong text-fg-dim"
             >
               {t("hosts.sharing.authOverrideCredentialLabel")}
             </label>
@@ -188,7 +188,7 @@ export function FolderAuthOverrideModal({
               id={`folder-login-${folder}`}
               value={selectedId}
               onChange={(event) => setSelectedId(event.target.value)}
-              className="flex h-8 w-full border border-border bg-(--field) px-3 py-1 text-xs outline-none focus:ring-1 focus:ring-ring"
+              className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
             >
               <option value="">{t("sharing.folderLogin.none")}</option>
               {credentials.map((credential) => (
@@ -200,11 +200,11 @@ export function FolderAuthOverrideModal({
               ))}
             </Select2>
             {credentials.length === 0 && (
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-small text-fg-dim">
                 {t("hosts.sharing.authOverrideNoCredentials")}
               </p>
             )}
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-small text-fg-dim">
               {t("sharing.folderLogin.hint")}
             </p>
           </div>

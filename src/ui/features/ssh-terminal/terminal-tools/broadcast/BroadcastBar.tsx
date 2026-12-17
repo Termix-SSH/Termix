@@ -30,7 +30,7 @@ import { BroadcastCompose } from "./BroadcastCompose";
 import { BroadcastTargets } from "./BroadcastTargets";
 
 const BAR_BUTTON =
-  "inline-flex h-6 shrink-0 items-center gap-1 px-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:bg-muted data-[state=open]:text-foreground";
+  "inline-flex h-6 shrink-0 items-center gap-1 px-1 text-small text-fg-dim hover:bg-hover hover:text-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus data-[state=open]:bg-hover data-[state=open]:text-fg";
 
 /** Sits on top of every terminal in the group while a broadcast runs. */
 export function BroadcastBar({
@@ -68,13 +68,13 @@ export function BroadcastBar({
       data-broadcast-bar
       className="absolute inset-x-0 top-0 z-[110] bg-content"
     >
-      <div className="flex flex-wrap items-center gap-0.5 px-1 py-0.5">
+      <div className="flex flex-wrap items-center gap-1 px-1 py-0">
         <span
           role="status"
-          className="inline-flex items-center gap-1.5 px-1.5 text-xs font-medium"
-          style={{ color: "var(--warning)" }}
+          className="inline-flex items-center gap-1 px-1 text-small font-strong"
+          style={{ color: "var(--tmx-warn)" }}
         >
-          <Radio className="size-3.5 shrink-0" />
+          <Radio className="size-icon shrink-0" />
           {status} |{" "}
           {sessions
             .filter((s) => members.includes(s.id))
@@ -84,7 +84,7 @@ export function BroadcastBar({
         <Popover open={targetsOpen} onOpenChange={setTargetsOpen}>
           <PopoverTrigger asChild>
             <button type="button" className={BAR_BUTTON}>
-              <Users className="size-3.5" />
+              <Users className="size-icon" />
               {t("terminalTools.broadcast.members", { count: members.length })}
             </button>
           </PopoverTrigger>
@@ -93,7 +93,7 @@ export function BroadcastBar({
           </PopoverContent>
         </Popover>
         {offline > 0 && (
-          <span className="px-1 text-[11px] text-muted-foreground">
+          <span className="px-1 text-small text-fg-dim">
             {t("terminalTools.broadcast.offlineCount", { count: offline })}
           </span>
         )}
@@ -103,7 +103,7 @@ export function BroadcastBar({
           aria-pressed={composing}
           onClick={() => setComposing((value) => !value)}
         >
-          <PencilLine className="size-3.5" />
+          <PencilLine className="size-icon" />
           {t("terminalTools.broadcast.compose")}
         </button>
         <button
@@ -111,13 +111,13 @@ export function BroadcastBar({
           className={BAR_BUTTON}
           onClick={() => void fillPasswordsWithToast(t, members)}
         >
-          <KeyRound className="size-3.5" />
+          <KeyRound className="size-icon" />
           {t("terminalTools.fill.label")}
         </button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button type="button" className={BAR_BUTTON}>
-              <Keyboard className="size-3.5" />
+              <Keyboard className="size-icon" />
               {t("terminalTools.keys.title")}
             </button>
           </DropdownMenuTrigger>
@@ -139,16 +139,16 @@ export function BroadcastBar({
           onClick={() => setBroadcastPaused(!paused)}
         >
           {paused ? (
-            <Play className="size-3.5" />
+            <Play className="size-icon" />
           ) : (
-            <Pause className="size-3.5" />
+            <Pause className="size-icon" />
           )}
           {paused
             ? t("terminalTools.broadcast.resume")
             : t("terminalTools.broadcast.pause")}
         </button>
         <button type="button" className={BAR_BUTTON} onClick={stopBroadcast}>
-          <X className="size-3.5" />
+          <X className="size-icon" />
           {t("terminalTools.broadcast.stopShort")}
         </button>
       </div>

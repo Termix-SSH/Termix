@@ -162,7 +162,7 @@ export function LayoutTemplates({
                   count: template.layout.slots.length,
                 })}
               </p>
-              <ul className="max-h-40 overflow-auto text-xs">
+              <ul className="max-h-form-label overflow-auto text-small">
                 {hosts
                   .filter((host) => selected.includes(host.id))
                   .map((host) => (
@@ -223,7 +223,7 @@ export function LayoutTemplates({
       }
     >
       {error && (
-        <div role="alert" className="text-xs text-destructive">
+        <div role="alert" className="text-small text-error">
           {error}
           {loading ? null : (
             <Button variant="ghost" size="xs" disabled={busy} onClick={load}>
@@ -233,12 +233,12 @@ export function LayoutTemplates({
         </div>
       )}
       {loading ? (
-        <p role="status" className="text-xs text-muted-foreground">
+        <p role="status" className="text-small text-fg-dim">
           {text("loading")}
         </p>
       ) : (
         <>
-          <section className="flex flex-col gap-2 border-b border-border pb-3">
+          <section className="flex flex-col gap-2 border-b border-line pb-3">
             <Field
               label={text("name")}
               htmlFor={`${fieldId}-name`}
@@ -294,7 +294,7 @@ export function LayoutTemplates({
               aria-label={text("deleteTitle")}
               onClick={remove}
             >
-              <Trash2 className="size-3.5 text-accent-brand" />
+              <Trash2 className="size-icon text-accent" />
             </Button>
           </div>
           {!templates.length && (
@@ -303,9 +303,9 @@ export function LayoutTemplates({
           {template && (
             <section
               aria-label={text("preview")}
-              className="border border-border"
+              className="border border-line"
             >
-              <p className="px-3 py-2 text-xs text-muted-foreground">
+              <p className="px-3 py-2 text-small text-fg-dim">
                 {text("previewHint", {
                   count: template.layout.slots.length,
                 })}
@@ -388,7 +388,7 @@ export function LayoutTemplates({
             </Button>
           </div>
           <PanelList
-            className="max-h-64 overflow-auto border border-border"
+            className="max-h-sidebar overflow-auto border border-line"
             empty={<EmptyState title={text("noHosts")} />}
           >
             {shown.map((host) => (
@@ -418,10 +418,10 @@ export function LayoutTemplates({
               />
             ))}
           </PanelList>
-          <p className="text-xs text-muted-foreground">{text("behavior")}</p>
+          <p className="text-small text-fg-dim">{text("behavior")}</p>
           {results && (
             <section aria-label={text("results")}>
-              <p role="status" className="text-xs">
+              <p role="status" className="text-small">
                 {text("summary", {
                   success: results.filter((result) => !result.error).length,
                   failed: results.filter((result) => result.error).length,

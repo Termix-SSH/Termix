@@ -16,7 +16,7 @@ export function ClockEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.timezone")}
         </label>
         <Input
@@ -27,17 +27,19 @@ export function ClockEditForm({
           placeholder={t("homepage.timezonePlaceholder")}
           aria-invalid={invalidTimezone}
           className={
-            invalidTimezone ? "h-8 text-sm border-destructive" : "h-8 text-sm"
+            invalidTimezone
+              ? "h-control text-normal border-error"
+              : "h-control text-normal"
           }
         />
         {invalidTimezone && (
-          <p className="text-[10px] text-destructive">
+          <p className="text-small text-error">
             {t("homepage.invalidTimezone")}
           </p>
         )}
       </div>
       <div className="flex items-center justify-between">
-        <label className="text-xs font-medium text-foreground">
+        <label className="text-small font-strong text-fg">
           {t("homepage.showSeconds")}
         </label>
         <Switch
@@ -46,7 +48,7 @@ export function ClockEditForm({
         />
       </div>
       <div className="flex items-center justify-between">
-        <label className="text-xs font-medium text-foreground">
+        <label className="text-small font-strong text-fg">
           {t("homepage.format12h")}
         </label>
         <Switch

@@ -395,16 +395,16 @@ export function HostsPanel({
         <Pane
           area="frame"
           edge="top"
-          className="flex items-center px-2 py-1.5 shrink-0 gap-1.5"
+          className="flex items-center px-2 py-1 shrink-0 gap-1"
         >
           {query === undefined && (
-            <div className="flex flex-1 min-w-0 items-center gap-2 px-2.5 h-7 bg-muted/60 border border-border/60 rounded-none">
-              <Search className="size-3 text-muted-foreground/60 shrink-0" />
+            <div className="flex flex-1 min-w-0 items-center gap-2 px-2 h-control bg-hover border border-line rounded-none">
+              <Search className="size-3 text-fg-dim shrink-0" />
               <input
                 value={hostSearch}
                 onChange={(e) => setHostSearch(e.target.value)}
                 placeholder={t("hosts.searchHosts")}
-                className="flex-1 text-xs bg-transparent outline-none placeholder:text-muted-foreground/50 text-foreground min-w-0"
+                className="flex-1 text-small bg-transparent outline-none placeholder:text-fg-dim text-fg min-w-0"
               />
               {hostSearch && (
                 <button
@@ -412,7 +412,7 @@ export function HostsPanel({
                   title={t("panel.clearSearch")}
                   aria-label={t("panel.clearSearch")}
                   onClick={() => setHostSearch("")}
-                  className="text-muted-foreground/60 hover:text-muted-foreground transition-colors"
+                  className="text-fg-dim hover:text-fg-dim"
                 >
                   <X className="size-3" />
                 </button>
@@ -420,7 +420,7 @@ export function HostsPanel({
             </div>
           )}
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             <div className="flex items-center shrink-0">
               {/* Selection starts from the menu; this is the way back out. */}
               {selectionMode && (
@@ -428,44 +428,44 @@ export function HostsPanel({
                   title={t("hosts.exitSelectionTitle")}
                   aria-label={t("hosts.exitSelectionTitle")}
                   onClick={toggleSelectionMode}
-                  className="flex items-center justify-center size-7 shrink-0 text-accent-brand bg-accent-brand/15 transition-colors"
+                  className="flex items-center justify-center size-control shrink-0 text-accent bg-selected"
                 >
-                  <ListChecks className="size-3.5" />
+                  <ListChecks className="size-icon" />
                 </button>
               )}
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className={`size-7 ${arrangeLocked ? "text-muted-foreground" : "text-accent-brand"}`}
+                className={`size-control ${arrangeLocked ? "text-fg-dim" : "text-accent"}`}
                 title={t("hosts.arrangeUnlocked")}
                 aria-label={t("hosts.arrangeUnlocked")}
                 aria-pressed={!arrangeLocked}
                 onClick={handleArrangeLockToggle}
               >
-                <GripVertical className="size-3.5" />
+                <GripVertical className="size-icon" />
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className={`size-7 ${sortKey !== "default" || pinnedFirst || !arrangeLocked ? "text-accent-brand" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`size-control ${sortKey !== "default" || pinnedFirst || !arrangeLocked ? "text-accent" : "text-fg-dim hover:text-fg"}`}
                     title={t("hosts.sortHosts")}
                   >
-                    <ArrowUpDown className="size-3.5" />
+                    <ArrowUpDown className="size-icon" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="start"
-                  className="text-xs min-w-[160px]"
+                  className="text-small min-w-[160px]"
                 >
                   <DropdownMenuItem
                     onClick={() => handleSortChange("default")}
-                    className="flex items-center gap-1.5"
+                    className="flex items-center gap-1"
                   >
                     {sortKey === "default" ? (
-                      <Check className="size-3 shrink-0 text-accent-brand" />
+                      <Check className="size-3 shrink-0 text-accent" />
                     ) : (
                       <span className="size-3 shrink-0 inline-block" />
                     )}
@@ -476,10 +476,10 @@ export function HostsPanel({
                     <DropdownMenuItem
                       key={key}
                       onClick={() => handleSortChange(key)}
-                      className="flex items-center gap-1.5"
+                      className="flex items-center gap-1"
                     >
                       {sortKey === key ? (
-                        <Check className="size-3 shrink-0 text-accent-brand" />
+                        <Check className="size-3 shrink-0 text-accent" />
                       ) : (
                         <span className="size-3 shrink-0 inline-block" />
                       )}
@@ -493,10 +493,10 @@ export function HostsPanel({
                     <DropdownMenuItem
                       key={key}
                       onClick={() => handleSortChange(key)}
-                      className="flex items-center gap-1.5"
+                      className="flex items-center gap-1"
                     >
                       {sortKey === key ? (
-                        <Check className="size-3 shrink-0 text-accent-brand" />
+                        <Check className="size-3 shrink-0 text-accent" />
                       ) : (
                         <span className="size-3 shrink-0 inline-block" />
                       )}
@@ -508,10 +508,10 @@ export function HostsPanel({
                     <DropdownMenuItem
                       key={key}
                       onClick={() => handleSortChange(key)}
-                      className="flex items-center gap-1.5"
+                      className="flex items-center gap-1"
                     >
                       {sortKey === key ? (
-                        <Check className="size-3 shrink-0 text-accent-brand" />
+                        <Check className="size-3 shrink-0 text-accent" />
                       ) : (
                         <span className="size-3 shrink-0 inline-block" />
                       )}
@@ -525,12 +525,12 @@ export function HostsPanel({
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={() => handleSortChange("manual")}
-                    className="flex items-center gap-1.5"
+                    className="flex items-center gap-1"
                   >
                     {sortKey === "manual" ? (
-                      <Check className="size-3 shrink-0 text-accent-brand" />
+                      <Check className="size-3 shrink-0 text-accent" />
                     ) : (
-                      <GripVertical className="size-3 shrink-0 text-muted-foreground/40" />
+                      <GripVertical className="size-3 shrink-0 text-fg-dim" />
                     )}
                     {t("hosts.sortManual")}
                   </DropdownMenuItem>
@@ -549,21 +549,21 @@ export function HostsPanel({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className={`size-7 ${filterActive ? "text-accent-brand" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`size-control ${filterActive ? "text-accent" : "text-fg-dim hover:text-fg"}`}
                     title={t("hosts.filterHosts")}
                   >
-                    <Filter className="size-3.5" />
+                    <Filter className="size-icon" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="start"
-                  className="text-xs min-w-[180px]"
+                  className="text-small min-w-[180px]"
                 >
                   {filterActive && (
                     <>
                       <DropdownMenuItem
                         onClick={handleFilterClear}
-                        className="flex items-center gap-1.5 text-accent-brand"
+                        className="flex items-center gap-1 text-accent"
                       >
                         <X className="size-3 shrink-0" />
                         {t("hosts.filterClearAll")}
@@ -667,29 +667,29 @@ export function HostsPanel({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className={`size-7 ${groupKey !== "folder" || selectionMode ? "text-accent-brand" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`size-control ${groupKey !== "folder" || selectionMode ? "text-accent" : "text-fg-dim hover:text-fg"}`}
                     title={t("hosts.moreActions")}
                   >
-                    <MoreHorizontal className="size-3.5" />
+                    <MoreHorizontal className="size-icon" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="start"
-                  className="text-xs min-w-[180px]"
+                  className="text-small min-w-[180px]"
                 >
                   <DropdownMenuSub>
                     <DropdownMenuSubTrigger className="flex items-center gap-2">
-                      <Group className="size-3.5 shrink-0" />
+                      <Group className="size-icon shrink-0" />
                       {t("hosts.groupBy")}
                       {groupKey !== "folder" && (
-                        <span className="ml-auto text-accent-brand">
+                        <span className="ml-auto text-accent">
                           {t(
                             `hosts.GroupBy${groupKey.charAt(0).toUpperCase() + groupKey.slice(1)}`,
                           )}
                         </span>
                       )}
                     </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent className="text-xs min-w-[150px]">
+                    <DropdownMenuSubContent className="text-small min-w-[150px]">
                       {(
                         [
                           ["folder", "GroupByFolder"],
@@ -702,10 +702,10 @@ export function HostsPanel({
                         <DropdownMenuItem
                           key={key}
                           onClick={() => handleGroupChange(key)}
-                          className="flex items-center gap-1.5"
+                          className="flex items-center gap-1"
                         >
                           {groupKey === key ? (
-                            <Check className="size-3 shrink-0 text-accent-brand" />
+                            <Check className="size-3 shrink-0 text-accent" />
                           ) : (
                             <span className="size-3 shrink-0 inline-block" />
                           )}
@@ -722,7 +722,7 @@ export function HostsPanel({
                       )
                     }
                   >
-                    <FolderPlus className="size-3.5 mr-2" />
+                    <FolderPlus className="size-icon mr-2" />
                     {t("hosts.newFolder")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -730,7 +730,7 @@ export function HostsPanel({
                       window.dispatchEvent(new CustomEvent("hosts:expand-all"))
                     }
                   >
-                    <ChevronsUpDown className="size-3.5 mr-2" />
+                    <ChevronsUpDown className="size-icon mr-2" />
                     {t("hosts.expandAll")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -740,15 +740,15 @@ export function HostsPanel({
                       )
                     }
                   >
-                    <ChevronsDownUp className="size-3.5 mr-2" />
+                    <ChevronsDownUp className="size-icon mr-2" />
                     {t("hosts.collapseAll")}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={toggleSelectionMode}
-                    className={selectionMode ? "text-accent-brand" : ""}
+                    className={selectionMode ? "text-accent" : ""}
                   >
-                    <ListChecks className="size-3.5 mr-2" />
+                    <ListChecks className="size-icon mr-2" />
                     {selectionMode
                       ? t("hosts.exitSelectionTitle")
                       : t("hosts.selectHosts")}
@@ -762,13 +762,13 @@ export function HostsPanel({
                       )
                     }
                   >
-                    <Settings2 className="size-3.5 mr-2" />
+                    <Settings2 className="size-icon mr-2" />
                     {t("hostDefaults.menuMyDefaults")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => openSettingsPage("host-list")}
                   >
-                    <SlidersHorizontal className="size-3.5 mr-2" />
+                    <SlidersHorizontal className="size-icon mr-2" />
                     {t("settings.openHostList")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -776,17 +776,17 @@ export function HostsPanel({
                     disabled={refreshing}
                   >
                     <RefreshCw
-                      className={`size-3.5 mr-2 ${refreshing ? "animate-spin" : ""}`}
+                      className={`size-icon mr-2 ${refreshing ? "animate-spin" : ""}`}
                     />
                     {t("hosts.refreshBtn2")}
                   </DropdownMenuItem>
                   {hasImportMenu && (
                     <DropdownMenuSub>
                       <DropdownMenuSubTrigger className="flex items-center gap-2">
-                        <Upload className="size-3.5 shrink-0" />
+                        <Upload className="size-icon shrink-0" />
                         {t("hosts.importExportBtn")}
                       </DropdownMenuSubTrigger>
-                      <DropdownMenuSubContent className="text-xs min-w-[170px]">
+                      <DropdownMenuSubContent className="text-small min-w-[170px]">
                         {importMenuItems.map((item) => {
                           const Icon = item.icon
                             ? pluginIcon(item.icon)
@@ -804,7 +804,7 @@ export function HostsPanel({
                                 )
                               }
                             >
-                              {Icon && <Icon className="size-3.5 mr-2" />}
+                              {Icon && <Icon className="size-icon mr-2" />}
                               {t(item.titleKey)}
                             </DropdownMenuItem>
                           );
@@ -821,7 +821,7 @@ export function HostsPanel({
             </div>
             {query === undefined && (
               <div
-                className={`flex items-center border border-accent-brand/30 shrink-0 ${hostPolicy.manualCreate ? "" : "hidden"}`}
+                className={`flex items-center border border-accent shrink-0 ${hostPolicy.manualCreate ? "" : "hidden"}`}
               >
                 <button
                   onClick={() =>
@@ -831,9 +831,9 @@ export function HostsPanel({
                   }
                   title={t("hosts.addHost")}
                   aria-label={t("hosts.addHost")}
-                  className="flex items-center justify-center h-7 w-7 text-accent-brand hover:bg-accent-brand/10 transition-colors"
+                  className="flex items-center justify-center h-control w-control text-accent hover:bg-selected"
                 >
-                  <Plus className="size-3.5 shrink-0" />
+                  <Plus className="size-icon shrink-0" />
                 </button>
               </div>
             )}

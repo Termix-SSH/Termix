@@ -57,7 +57,7 @@ export function BroadcastCompose() {
   }
 
   return (
-    <div className="flex items-start gap-2 border-t border-border p-1.5">
+    <div className="flex items-start gap-2 border-t border-line p-1">
       <Textarea
         value={text}
         rows={2}
@@ -65,16 +65,16 @@ export function BroadcastCompose() {
         spellCheck={false}
         placeholder={t("terminalTools.broadcast.composeHint")}
         aria-label={t("terminalTools.broadcast.compose")}
-        className="min-h-0 flex-1 resize-y font-mono text-xs"
+        className="min-h-0 flex-1 resize-y font-mono text-small"
         onChange={(e) => setText(e.target.value)}
         onKeyDown={handleKeyDown}
       />
-      <div className="flex shrink-0 flex-col gap-1.5">
+      <div className="flex shrink-0 flex-col gap-1">
         <Button size="xs" disabled={!text.trim()} onClick={() => void send()}>
           <Send className="size-3" />
           {t("terminalTools.broadcast.send")}
         </Button>
-        <Label className="flex items-center gap-1.5 text-[11px] font-normal">
+        <Label className="flex items-center gap-1 text-small font-normal">
           <Checkbox
             checked={run}
             onCheckedChange={(next) => setRun(next === true)}

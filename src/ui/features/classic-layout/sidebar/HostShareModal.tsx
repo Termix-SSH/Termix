@@ -312,29 +312,29 @@ export function HostShareModal({
       bare
     >
       {sharingLoadError && (
-        <div className="flex items-start gap-2 px-3 py-2 shrink-0 border-b border-destructive/30 bg-destructive/5 text-xs text-destructive">
-          <Shield className="size-3.5 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2 px-3 py-2 shrink-0 border-b border-error text-small text-error">
+          <Shield className="size-icon shrink-0 mt-0" />
           <div>{t("hosts.sharing.loadError")}</div>
         </div>
       )}
 
       {/* Share form: fixed, non-scrolling */}
-      <div className="flex flex-col gap-2 p-3 shrink-0 border-b border-border">
+      <div className="flex flex-col gap-2 p-3 shrink-0 border-b border-line">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            <Users className="size-3.5" />
+          <div className="flex items-center gap-1 text-small font-strong text-fg-dim">
+            <Users className="size-icon" />
             {t("hosts.sharing.shareWithSection")}
           </div>
           <DocsLink core="sharing">{t("hosts.docsLink")}</DocsLink>
         </div>
 
         <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground/50" />
+          <Search className="absolute left-2 top-1/2 -translate-y-1/2 size-icon text-fg-dim" />
           <Input
             placeholder={t("hosts.sharing.searchPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-8"
+            className="pl-6"
           />
         </div>
 
@@ -400,7 +400,7 @@ export function HostShareModal({
 
         <div className="flex items-end gap-2">
           <div className="flex flex-col gap-1 flex-1 min-w-0">
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <span className="text-small font-strong text-fg-dim">
               {t("hosts.sharing.permissionLevelLabel")}
             </span>
             <Select2
@@ -408,7 +408,7 @@ export function HostShareModal({
               onChange={(e) =>
                 setPermissionLevel(e.target.value as SharePermissionLevel)
               }
-              className="h-8 w-full px-2.5 text-xs border border-border bg-(--field) hover:bg-muted/40 transition-colors"
+              className="h-control w-full px-2 text-small border border-line bg-content hover:bg-hover"
             >
               {PERMISSION_LEVELS.map((level) => (
                 <option key={level} value={level}>
@@ -421,24 +421,24 @@ export function HostShareModal({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className="flex flex-col gap-1 shrink-0">
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground text-left">
+                <span className="text-small font-strong text-fg-dim text-left">
                   {t("hosts.sharing.expiryLabel")}
                 </span>
-                <span className="h-8 flex items-center justify-center px-2.5 text-xs border border-border hover:bg-muted/40 transition-colors whitespace-nowrap">
+                <span className="h-control flex items-center justify-center px-2 text-small border border-line hover:bg-hover whitespace-nowrap">
                   {t(`hosts.sharing.expiry.${expiryPreset}`)}
                 </span>
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="text-xs">
+            <DropdownMenuContent align="end" className="text-small">
               {EXPIRY_PRESETS.map((preset) => (
                 <DropdownMenuItem
                   key={preset.key}
                   onClick={() => setExpiryPreset(preset.key)}
                 >
                   {expiryPreset === preset.key ? (
-                    <Check className="size-3 mr-1.5" />
+                    <Check className="size-3 mr-1" />
                   ) : (
-                    <span className="size-3 mr-1.5" />
+                    <span className="size-3 mr-1" />
                   )}
                   {t(`hosts.sharing.expiry.${preset.key}`)}
                 </DropdownMenuItem>
@@ -448,7 +448,7 @@ export function HostShareModal({
 
           <Button
             variant="outline"
-            className="h-8 shrink-0 border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand"
+            className="h-control shrink-0 border-accent text-accent hover:bg-selected hover:text-accent"
             disabled={
               selectedCount === 0 ||
               submitting ||
@@ -456,14 +456,14 @@ export function HostShareModal({
             }
             onClick={handleShare}
           >
-            <Share2 className="size-3.5 mr-1.5" />
+            <Share2 className="size-icon mr-1" />
             {selectedCount > 0
               ? t("hosts.sharing.shareWithCount", { count: selectedCount })
               : t("hosts.sharing.shareButton")}
           </Button>
         </div>
 
-        <p className="text-[11px] text-muted-foreground leading-snug">
+        <p className="text-small text-fg-dim">
           {t(`hosts.sharing.levels.${permissionLevel}.description`)}
         </p>
 
@@ -481,8 +481,8 @@ export function HostShareModal({
 
       {/* Folder share summary */}
       {isFolderShare && folderShareSummary && (
-        <div className="flex items-center gap-1.5 px-3 py-2 shrink-0 text-xs text-muted-foreground">
-          <ListChecks className="size-3.5 shrink-0" />
+        <div className="flex items-center gap-1 px-3 py-2 shrink-0 text-small text-fg-dim">
+          <ListChecks className="size-icon shrink-0" />
           {t("hosts.sharing.folderShareSummary", {
             shared: folderShareSummary.hostsShared,
             total: folderShareSummary.hostsTotal,
@@ -492,30 +492,30 @@ export function HostShareModal({
 
       {isFolderShare && folderRules.length > 0 && (
         <div className="flex flex-col gap-1 px-3 pb-2 shrink-0">
-          <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
+          <span className="text-small font-strong text-fg-dim">
             {t("hosts.sharing.folderRulesTitle")}
           </span>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-small text-fg-dim">
             {t("hosts.sharing.folderRulesHint")}
           </span>
           {folderRules.map((rule) => (
             <div
               key={rule.id}
-              className="flex items-center gap-2 text-xs px-1 py-0.5"
+              className="flex items-center gap-2 text-small px-1 py-0"
             >
               <span className="flex-1 truncate">
                 {rule.targetType === "role"
                   ? roleLabel(t, rule.roleDisplayName) || rule.roleName
                   : rule.username}
               </span>
-              <span className="text-[10px] uppercase text-muted-foreground">
+              <span className="text-small text-fg-dim">
                 {t(`hosts.sharing.levels.${rule.permissionLevel}.label`, {
                   defaultValue: rule.permissionLevel,
                 })}
               </span>
               <button
                 type="button"
-                className="text-[10px] text-muted-foreground hover:text-destructive"
+                className="text-small text-fg-dim hover:text-error"
                 title={t("hosts.sharing.folderRuleRemove")}
                 aria-label={t("hosts.sharing.folderRuleRemove")}
                 onClick={async () => {
@@ -529,7 +529,7 @@ export function HostShareModal({
                         "",
                     }),
                     description: (
-                      <label className="flex items-center gap-2 text-xs">
+                      <label className="flex items-center gap-2 text-small">
                         <input
                           type="checkbox"
                           onChange={(event) => {
@@ -554,7 +554,7 @@ export function HostShareModal({
                       );
                 }}
               >
-                <X className="size-3.5" />
+                <X className="size-icon" />
               </button>
             </div>
           ))}
@@ -564,18 +564,16 @@ export function HostShareModal({
       {/* Current access: takes remaining space, scrolls independently */}
       {!isFolderShare && !bulk && (
         <div className="flex flex-col flex-1 min-h-0">
-          <div className="flex items-center gap-1.5 px-3 py-2 shrink-0 border-b border-border text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            <ListChecks className="size-3.5" />
+          <div className="flex items-center gap-1 px-3 py-2 shrink-0 border-b border-line text-small font-strong text-fg-dim">
+            <ListChecks className="size-icon" />
             {t("hosts.sharing.currentAccess")}
             {accessList.length > 0 && (
-              <span className="text-muted-foreground/40">
-                ({accessList.length})
-              </span>
+              <span className="text-fg-dim">({accessList.length})</span>
             )}
           </div>
           <div className="flex-1 min-h-0 overflow-y-auto">
             {accessList.length === 0 && (
-              <div className="px-3 py-6 text-xs text-muted-foreground/50 text-center">
+              <div className="px-3 py-6 text-small text-fg-dim text-center">
                 {t("hosts.sharing.noAccessEntries")}
               </div>
             )}
@@ -585,16 +583,16 @@ export function HostShareModal({
               return (
                 <div
                   key={record.id}
-                  className="flex flex-col gap-1 px-3 py-2 border-b border-border/60 last:border-0 text-xs"
+                  className="flex flex-col gap-1 px-3 py-2 border-b border-line last:border-0 text-small"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0">
+                    <div className="flex items-center gap-1 min-w-0">
                       {record.targetType === "user" ? (
-                        <User className="size-3 text-muted-foreground shrink-0" />
+                        <User className="size-3 text-fg-dim shrink-0" />
                       ) : (
-                        <Shield className="size-3 text-muted-foreground shrink-0" />
+                        <Shield className="size-3 text-fg-dim shrink-0" />
                       )}
-                      <span className="font-semibold truncate">
+                      <span className="font-strong truncate">
                         {record.username ??
                           roleLabel(t, record.roleDisplayName) ??
                           record.roleName ??
@@ -605,22 +603,22 @@ export function HostShareModal({
                     <div className="flex items-center gap-1 shrink-0">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <button className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest border border-accent-brand/30 bg-accent-brand/10 text-accent-brand transition-colors hover:bg-accent-brand/20">
+                          <button className="px-1 py-0 text-small font-strong border border-accent bg-selected text-accent hover:bg-selected">
                             {t(
                               `hosts.sharing.levels.${record.permissionLevel ?? "connect"}.label`,
                             )}
                           </button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="text-xs">
+                        <DropdownMenuContent align="end" className="text-small">
                           {PERMISSION_LEVELS.map((level) => (
                             <DropdownMenuItem
                               key={level}
                               onClick={() => handleLevelChange(record, level)}
                             >
                               {record.permissionLevel === level ? (
-                                <Check className="size-3 mr-1.5" />
+                                <Check className="size-3 mr-1" />
                               ) : (
-                                <span className="size-3 mr-1.5" />
+                                <span className="size-3 mr-1" />
                               )}
                               {t(`hosts.sharing.levels.${level}.label`)}
                             </DropdownMenuItem>
@@ -630,7 +628,7 @@ export function HostShareModal({
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-6 text-[10px] px-2 text-destructive hover:bg-destructive/10"
+                        className="h-6 text-small px-2 text-error"
                         onClick={async () => {
                           const ok = await confirm({
                             title: t("sharing.revokeConfirm", {
@@ -662,26 +660,26 @@ export function HostShareModal({
                       </Button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 text-[10px] text-muted-foreground pl-4">
+                  <div className="flex items-center gap-3 text-small text-fg-dim pl-4">
                     <span>
                       {t("hosts.sharing.grantedBy")}:{" "}
-                      <span className="text-foreground/70">
+                      <span className="text-fg">
                         {record.grantedByUsername ?? "?"}
                       </span>
                     </span>
-                    <span className={expired ? "text-destructive" : ""}>
+                    <span className={expired ? "text-error" : ""}>
                       {t("hosts.sharing.expires")}:{" "}
                       {expired ? (
-                        <span className="inline-flex items-center gap-0.5 text-destructive">
+                        <span className="inline-flex items-center gap-1 text-error">
                           <X className="size-3" />
                           {t("hosts.sharing.expired")}
                         </span>
                       ) : record.expiresAt ? (
-                        <span className="text-foreground/70">
+                        <span className="text-fg">
                           {new Date(record.expiresAt).toLocaleString()}
                         </span>
                       ) : (
-                        <span className="text-foreground/70">
+                        <span className="text-fg">
                           {t("hosts.sharing.never")}
                         </span>
                       )}

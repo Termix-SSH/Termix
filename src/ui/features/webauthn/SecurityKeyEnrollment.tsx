@@ -50,11 +50,11 @@ export function SecurityKeyEnrollment() {
   if (!status) return null;
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[10px] text-muted-foreground">
+      <span className="text-small text-fg-dim">
         {t("securityKey.description")}
       </span>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs">
+        <span className="text-small">
           {status.enabled ? t("securityKey.on") : t("securityKey.off")}
         </span>
         <Button

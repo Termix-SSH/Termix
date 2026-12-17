@@ -62,7 +62,7 @@ export function HostCloudflareTunnelSettings({
   return (
     <SectionCard
       title={t("terminal.cloudflareTunnelTitle")}
-      icon={<Cloud className="size-3.5" />}
+      icon={<Cloud className="size-icon" />}
     >
       <SettingRow
         label={t("terminal.enableCloudflareTunnel")}
@@ -91,7 +91,7 @@ export function HostCloudflareTunnelSettings({
                 })
               }
               placeholder="443"
-              className="max-w-xs"
+              className="max-w-side-list"
             />
           </SettingRow>
 
@@ -105,7 +105,7 @@ export function HostCloudflareTunnelSettings({
                 write({ cloudflareTunnelClientId: e.target.value })
               }
               placeholder="xxxxxxxx.access"
-              className="max-w-xs"
+              className="max-w-side-list"
             />
           </SettingRow>
 
@@ -115,14 +115,14 @@ export function HostCloudflareTunnelSettings({
           >
             {isSecretConfigured && !isEditingSecret ? (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-muted-foreground font-mono bg-muted px-2 py-1">
+                <span className="text-small text-fg-dim font-mono bg-hover px-2 py-1">
                   •••••••• ({t("terminal.secretSaved")})
                 </span>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-8 text-xs"
+                  className="h-control text-small"
                   onClick={() => {
                     setIsEditingSecret(true);
                     write({ cloudflareTunnelClientSecret: "" });
@@ -134,7 +134,7 @@ export function HostCloudflareTunnelSettings({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-8 text-xs text-muted-foreground hover:text-destructive"
+                  className="h-control text-small text-fg-dim hover:text-error"
                   onClick={() => {
                     setIsEditingSecret(false);
                     write({ cloudflareTunnelClientSecret: "" });
@@ -144,7 +144,7 @@ export function HostCloudflareTunnelSettings({
                 </Button>
               </div>
             ) : (
-              <div className="flex max-w-xs items-center gap-2 w-full">
+              <div className="flex max-w-side-list items-center gap-2 w-full">
                 <div className="relative flex-1">
                   <Input
                     type={showSecret ? "text" : "password"}
@@ -159,7 +159,7 @@ export function HostCloudflareTunnelSettings({
                           )
                         : t("terminal.cloudflareTunnelClientSecretPlaceholder")
                     }
-                    className="pr-10"
+                    className="pr-6"
                     autoFocus={isSecretConfigured && isEditingSecret}
                   />
                   <Button
@@ -167,7 +167,7 @@ export function HostCloudflareTunnelSettings({
                     variant="ghost"
                     size="icon"
                     onClick={() => setShowSecret((prev) => !prev)}
-                    className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-muted-foreground hover:text-foreground"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 h-control w-control text-fg-dim hover:text-fg"
                     aria-label={
                       showSecret
                         ? t("terminal.hideSecret")
@@ -186,7 +186,7 @@ export function HostCloudflareTunnelSettings({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="h-8 text-xs"
+                    className="h-control text-small"
                     onClick={() => {
                       setIsEditingSecret(false);
                       write({ cloudflareTunnelClientSecret: { set: true } });

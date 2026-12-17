@@ -32,13 +32,13 @@ export function QuickConnectEditForm({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground">
+      <div className="flex flex-col gap-1">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.selectHosts")}
         </label>
-        <div className="flex flex-col gap-1 max-h-36 overflow-y-auto border border-border/30 p-2">
+        <div className="flex flex-col gap-1 max-h-form-label overflow-y-auto border border-line p-2">
           {hosts.length === 0 && (
-            <span className="text-xs text-muted-foreground/60">
+            <span className="text-small text-fg-dim">
               {t("homepage.noHosts")}
             </span>
           )}
@@ -47,7 +47,7 @@ export function QuickConnectEditForm({
             return (
               <label
                 key={h.id}
-                className="flex items-center gap-2 text-xs cursor-pointer"
+                className="flex items-center gap-2 text-small cursor-pointer"
               >
                 <Checkbox
                   checked={config.hostIds.includes(id)}
@@ -58,20 +58,20 @@ export function QuickConnectEditForm({
             );
           })}
         </div>
-        <p className="text-[10px] text-muted-foreground/60">
+        <p className="text-small text-fg-dim">
           {t("homepage.hostGridAllHint")}
         </p>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground">
+      <div className="flex flex-col gap-1">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.connectionTypes")}
         </label>
         <div className="grid grid-cols-2 gap-1">
           {targets.map(({ type, labelKey }) => (
             <label
               key={type}
-              className="flex items-center gap-2 text-xs cursor-pointer"
+              className="flex items-center gap-2 text-small cursor-pointer"
             >
               <Checkbox
                 checked={config.connectionTypes.includes(type)}
@@ -83,15 +83,15 @@ export function QuickConnectEditForm({
         </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground">
+      <div className="flex flex-col gap-1">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.layout")}
         </label>
         <div className="flex gap-3">
           {(["list", "grid"] as const).map((l) => (
             <label
               key={l}
-              className="flex items-center gap-1.5 text-xs cursor-pointer"
+              className="flex items-center gap-1 text-small cursor-pointer"
             >
               <input
                 type="radio"
@@ -99,7 +99,7 @@ export function QuickConnectEditForm({
                 value={l}
                 checked={config.layout === l}
                 onChange={() => onChange({ ...config, layout: l })}
-                className="accent-accent-brand"
+                className="accent-accent"
               />
               {l === "list"
                 ? t("homepage.listLayout")
@@ -109,7 +109,7 @@ export function QuickConnectEditForm({
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox
           checked={config.showStatus}
           onCheckedChange={(checked) =>

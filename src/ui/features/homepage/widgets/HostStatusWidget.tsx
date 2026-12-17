@@ -43,7 +43,7 @@ export function HostStatusWidget({
 
   if (!hostId) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground">
+      <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
         {t("homepage.noHostSelected")}
       </div>
     );
@@ -68,20 +68,20 @@ export function HostStatusWidget({
     <div className="flex flex-col w-full h-full overflow-hidden">
       <WidgetTitle title={widget.title} icon={<Server size={11} />} />
       <div
-        className={`flex flex-col gap-2.5 p-3 flex-1 overflow-auto ${!needsMetrics ? "justify-center" : ""}`}
+        className={`flex flex-col gap-2 p-3 flex-1 overflow-auto ${!needsMetrics ? "justify-center" : ""}`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <Server size={14} className="text-muted-foreground shrink-0" />
-          <span className="text-xs font-semibold text-foreground truncate flex-1">
+          <Server size={14} className="text-fg-dim shrink-0" />
+          <span className="text-small font-strong text-fg truncate flex-1">
             {host?.name ?? `Host #${hostId}`}
           </span>
           <span className="flex items-center gap-1 shrink-0">
             <span
-              className="w-1.5 h-1.5 shrink-0 rounded-full"
+              className="w-2 h-2 shrink-0 rounded-pill"
               style={{ background: onlineColor }}
             />
             <span
-              className="text-[10px] font-medium"
+              className="text-small font-strong"
               style={{ color: onlineColor }}
             >
               {onlineLabel}

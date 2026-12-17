@@ -60,7 +60,7 @@ export function DiagnosticsHost() {
   return (
     <div
       data-diagnostics-view=""
-      className="fixed inset-x-0 bottom-0 z-[1000] flex flex-col bg-background"
+      className="fixed inset-x-0 bottom-0 z-[1000] flex flex-col bg-content"
       // Stays under the desktop title bar: its drag region would eat clicks.
       style={{ top: TITLE_BAR_OFFSET }}
     >

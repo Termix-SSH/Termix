@@ -76,16 +76,16 @@ export function TabStrip({
         data-slot="tab-strip-tab"
         data-state={active ? "active" : "inactive"}
         onClick={() => onTabChange(tab.id)}
-        className={`flex items-center gap-1.5 px-3 ${
-          variant === "secondary" ? "py-1.5 text-[11px]" : "py-2 text-xs"
-        } font-medium whitespace-nowrap shrink-0 ${
+        className={`flex items-center gap-1 px-3 ${
+          variant === "secondary" ? "py-1 text-small" : "py-2 text-small"
+        } font-strong whitespace-nowrap shrink-0 ${
           active ? "bg-selected text-selected-fg" : "text-fg-dim hover:text-fg"
         }`}
       >
         {tab.icon}
         {tab.label}
         {tab.count !== undefined && (
-          <span className="text-[10px] tabular-nums opacity-60">
+          <span className="text-small tabular-nums opacity-60">
             {tab.count}
           </span>
         )}
@@ -99,7 +99,7 @@ export function TabStrip({
       data-slot="tab-strip"
       className={cn(
         "flex min-w-0 items-center",
-        variant === "secondary" && "border-t border-border",
+        variant === "secondary" && "border-t border-line",
         className,
       )}
     >

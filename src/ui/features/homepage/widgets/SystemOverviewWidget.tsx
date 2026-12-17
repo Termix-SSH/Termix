@@ -18,10 +18,10 @@ interface InfoRowProps {
 function InfoRow({ label, value, valueColor }: InfoRowProps) {
   if (!value) return null;
   return (
-    <div className="flex justify-between text-[10px] gap-2">
-      <span className="text-muted-foreground shrink-0">{label}</span>
+    <div className="flex justify-between text-small gap-2">
+      <span className="text-fg-dim shrink-0">{label}</span>
       <span
-        className="text-foreground truncate text-right font-medium"
+        className="text-fg truncate text-right font-strong"
         style={valueColor ? { color: valueColor } : undefined}
       >
         {value}
@@ -85,7 +85,7 @@ function SystemOverviewWidget({
         icon={<Server size={11} />}
         fallback="Termix"
       />
-      <div className="flex flex-col gap-1.5 p-3 flex-1 overflow-auto">
+      <div className="flex flex-col gap-1 p-3 flex-1 overflow-auto">
         {showVersion && (
           <InfoRow
             label={t("homepage.overviewVersion")}

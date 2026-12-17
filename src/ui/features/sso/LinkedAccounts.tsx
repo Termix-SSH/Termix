@@ -83,12 +83,14 @@ export function LinkedAccounts() {
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs text-muted-foreground">
+      <p className="text-small text-fg-dim">
         {t(allowed ? "links.description" : "links.turnedOff")}
       </p>
       {links.map((entry) => (
         <div key={entry.id} className="flex items-center gap-2">
-          <span className="min-w-0 flex-1 truncate text-xs">{entry.label}</span>
+          <span className="min-w-0 flex-1 truncate text-small">
+            {entry.label}
+          </span>
           {entry.linked && <ListBadge>{t("links.linkedBadge")}</ListBadge>}
           {entry.linked ? (
             <Button

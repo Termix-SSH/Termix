@@ -36,7 +36,7 @@ function LinkTile({
   const faviconSrc = useRemoteImage(faviconUrl, "/plugins/homepage/image");
 
   const content = (
-    <div className="group flex items-center gap-2 px-2 py-1.5 hover:bg-muted/40 transition-colors overflow-hidden border-b border-border/30">
+    <div className="group flex items-center gap-2 px-2 py-1 hover:bg-hover overflow-hidden border-b border-line">
       {showIcons &&
         (faviconSrc && !imgFailed ? (
           <img
@@ -46,9 +46,9 @@ function LinkTile({
             onError={() => setImgFailed(true)}
           />
         ) : (
-          <ExternalLink size={12} className="shrink-0 text-muted-foreground" />
+          <ExternalLink size={12} className="shrink-0 text-fg-dim" />
         ))}
-      <span className="text-[10px] font-medium text-foreground truncate flex-1">
+      <span className="text-small font-strong text-fg truncate flex-1">
         {link.label}
       </span>
     </div>
@@ -105,7 +105,7 @@ function DashboardLinksWidget({
   if (loading) return <LoadingState compact label={t("common.loading")} />;
   if (links.length === 0)
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground">
+      <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
         {t("homepage.noDashboardLinks")}
       </div>
     );

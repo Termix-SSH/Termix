@@ -52,7 +52,7 @@ interface HistoryRow {
 }
 
 const inputClass =
-  "h-7 border border-border bg-(--field) px-1.5 text-xs outline-none focus:ring-1 focus:ring-ring";
+  "h-control border border-line bg-content px-1 text-small outline-none focus:ring-1 focus:ring-focus";
 
 function optionalNumber(value: string): number | null {
   if (value.trim() === "") return null;
@@ -182,7 +182,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
   return (
     <ManagerCardShell
       title={t("hostMetrics.managers.healthCheck")}
-      icon={<HeartPulse className="size-3.5" />}
+      icon={<HeartPulse className="size-icon" />}
       loading={loading}
       error={error}
       onRefresh={refresh}
@@ -229,7 +229,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
     >
       {editing ? (
         <div className="flex flex-col gap-2">
-          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+          <label className="flex items-center gap-2 text-small text-fg-dim">
             {t("hostMetrics.managers.healthInterval")}
             <input
               type="number"
@@ -237,20 +237,20 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
               max={1440}
               value={intervalMinutes}
               onChange={(e) => setIntervalMinutes(Number(e.target.value))}
-              className="h-7 w-16 border border-border bg-(--field) px-1.5 text-xs outline-none focus:ring-1 focus:ring-ring"
+              className="h-control w-16 border border-line bg-content px-1 text-small outline-none focus:ring-1 focus:ring-focus"
             />
           </label>
           {draft.map((c) => (
             <div
               key={c.id}
-              className="flex flex-col gap-1.5 border border-border bg-muted/20 p-2"
+              className="flex flex-col gap-1 border border-line bg-hover p-2"
             >
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <input
                   value={c.name}
                   onChange={(e) => updateDraft(c.id, { name: e.target.value })}
                   placeholder={t("hostMetrics.managers.healthName")}
-                  className="h-7 flex-1 border border-border bg-(--field) px-2 text-xs outline-none focus:ring-1 focus:ring-ring"
+                  className="h-control flex-1 border border-line bg-content px-2 text-small outline-none focus:ring-1 focus:ring-focus"
                 />
                 <Select2
                   value={c.type}
@@ -263,7 +263,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                         : { type },
                     );
                   }}
-                  className="h-7 border border-border bg-background px-1 text-xs"
+                  className="h-control border border-line bg-content px-1 text-small"
                 >
                   <option value="tcp">TCP</option>
                   <option value="http">HTTP</option>
@@ -275,13 +275,13 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                   onClick={() =>
                     setDraft((d) => d.filter((x) => x.id !== c.id))
                   }
-                  className="flex size-7 items-center justify-center text-muted-foreground hover:text-destructive"
+                  className="flex size-control items-center justify-center text-fg-dim hover:text-error"
                 >
-                  <Trash2 className="size-3.5" />
+                  <Trash2 className="size-icon" />
                 </button>
               </div>
               {c.type === "script" ? (
-                <div className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-1">
                   <textarea
                     value={c.command ?? ""}
                     onChange={(e) =>
@@ -289,9 +289,9 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                     }
                     placeholder={t("hostMetrics.managers.healthCommand")}
                     rows={2}
-                    className="min-h-14 resize-y border border-border bg-(--field) px-2 py-1 font-mono text-xs outline-none focus:ring-1 focus:ring-ring"
+                    className="min-h-14 resize-y border border-line bg-content px-2 py-1 font-mono text-small outline-none focus:ring-1 focus:ring-focus"
                   />
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1">
                     <Select2
                       value={c.kind ?? "status"}
                       onChange={(e) =>
@@ -299,7 +299,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                           kind: e.target.value as ScriptKind,
                         })
                       }
-                      className="h-7 border border-border bg-background px-1 text-xs"
+                      className="h-control border border-line bg-content px-1 text-small"
                     >
                       <option value="status">
                         {t("hostMetrics.managers.healthKindStatus")}
@@ -343,7 +343,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                           placeholder={t("hostMetrics.managers.healthCrit")}
                           className={`${inputClass} w-20`}
                         />
-                        <label className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                        <label className="flex items-center gap-1 text-small text-fg-dim">
                           <input
                             type="checkbox"
                             checked={c.below === true}
@@ -356,21 +356,21 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                       </>
                     )}
                   </div>
-                  <span className="text-[10px] text-muted-foreground/70">
+                  <span className="text-small text-fg-dim">
                     {t(
                       `hostMetrics.managers.healthKindHint.${c.kind ?? "status"}`,
                     )}
                   </span>
                 </div>
               ) : (
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1">
                   <input
                     value={c.target}
                     onChange={(e) =>
                       updateDraft(c.id, { target: e.target.value })
                     }
                     placeholder={t("hostMetrics.managers.healthTarget")}
-                    className="h-7 flex-1 border border-border bg-(--field) px-2 font-mono text-xs outline-none focus:ring-1 focus:ring-ring"
+                    className="h-control flex-1 border border-line bg-content px-2 font-mono text-small outline-none focus:ring-1 focus:ring-focus"
                   />
                   {c.type === "tcp" ? (
                     <input
@@ -380,7 +380,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                         updateDraft(c.id, { port: Number(e.target.value) })
                       }
                       placeholder={t("hostMetrics.ports.port")}
-                      className="h-7 w-16 border border-border bg-(--field) px-1.5 text-xs outline-none focus:ring-1 focus:ring-ring"
+                      className="h-control w-16 border border-line bg-content px-1 text-small outline-none focus:ring-1 focus:ring-focus"
                     />
                   ) : (
                     <input
@@ -389,12 +389,12 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                         updateDraft(c.id, { path: e.target.value })
                       }
                       placeholder="/health"
-                      className="h-7 w-24 border border-border bg-(--field) px-1.5 font-mono text-xs outline-none focus:ring-1 focus:ring-ring"
+                      className="h-control w-24 border border-line bg-content px-1 font-mono text-small outline-none focus:ring-1 focus:ring-focus"
                     />
                   )}
                 </div>
               )}
-              <label className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+              <label className="flex items-center gap-1 text-small text-fg-dim">
                 <input
                   type="checkbox"
                   checked={c.dashboard === true}
@@ -418,7 +418,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
         </div>
       ) : (data?.checks?.length ?? 0) === 0 ? (
         <div className="flex flex-col items-center gap-2 py-6 text-center">
-          <span className="text-xs text-muted-foreground/60">
+          <span className="text-small text-fg-dim">
             {t("hostMetrics.managers.noHealthChecks")}
           </span>
           <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
@@ -443,29 +443,29 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
             return (
               <div
                 key={check.id}
-                className="flex flex-col gap-1 border border-border bg-muted/20 p-2"
+                className="flex flex-col gap-1 border border-line bg-hover p-2"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     {level === "ok" ? (
-                      <CheckCircle2 className="size-3.5 text-accent-brand" />
+                      <CheckCircle2 className="size-icon text-accent" />
                     ) : level === "warn" ? (
-                      <AlertTriangle className="size-3.5 text-warning" />
+                      <AlertTriangle className="size-icon text-warn" />
                     ) : (
-                      <XCircle className="size-3.5 text-destructive" />
+                      <XCircle className="size-icon text-error" />
                     )}
-                    <span className="text-xs font-semibold">{check.name}</span>
-                    <span className="max-w-48 truncate font-mono text-[10px] text-muted-foreground/60">
+                    <span className="text-small font-strong">{check.name}</span>
+                    <span className="max-w-menu truncate font-mono text-small text-fg-dim">
                       {checkSummary(check)}
                     </span>
                   </div>
-                  <span className="flex gap-2 font-mono text-[10px] text-muted-foreground">
+                  <span className="flex gap-2 font-mono text-small text-fg-dim">
                     <span
                       className={
                         level === "warn"
-                          ? "text-warning"
+                          ? "text-warn"
                           : level === "crit" && check.type === "script"
-                            ? "text-destructive"
+                            ? "text-error"
                             : undefined
                       }
                     >

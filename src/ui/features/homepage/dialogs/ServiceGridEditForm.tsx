@@ -30,24 +30,24 @@ export function ServiceGridEditForm({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-1">
+      <div className="flex flex-col gap-1 max-h-menu overflow-y-auto pr-1">
         {services.map((s, i) => (
-          <div key={i} className="flex items-center gap-1.5">
+          <div key={i} className="flex items-center gap-1">
             <Input
               value={s.label}
               onChange={(e) => updateItem(i, { label: e.target.value })}
               placeholder={t("homepage.linkLabel")}
-              className="h-7 text-xs flex-1"
+              className="h-control text-small flex-1"
             />
             <Input
               value={s.url}
               onChange={(e) => updateItem(i, { url: e.target.value })}
               placeholder="https://..."
-              className="h-7 text-xs flex-1"
+              className="h-control text-small flex-1"
             />
             <button
               onClick={() => removeItem(i)}
-              className="p-1 hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
+              className="p-1 text-fg-dim hover:text-error"
             >
               <Trash2 size={12} />
             </button>
@@ -57,7 +57,7 @@ export function ServiceGridEditForm({
           variant="outline"
           size="sm"
           onClick={addItem}
-          className="mt-1 h-7 text-xs gap-1"
+          className="mt-1 h-control text-small gap-1"
         >
           <Plus size={11} /> {t("homepage.addService")}
         </Button>
@@ -65,7 +65,7 @@ export function ServiceGridEditForm({
 
       <div className="flex gap-3">
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-muted-foreground">
+          <label className="text-small font-strong text-fg-dim">
             {t("homepage.columns")}
           </label>
           <div className="flex gap-1">
@@ -74,7 +74,7 @@ export function ServiceGridEditForm({
                 key={c}
                 type="button"
                 onClick={() => onChange({ ...config, columns: c })}
-                className={`px-3 py-0.5 text-[10px] border transition-colors ${columns === c ? "bg-accent-brand border-accent-brand text-white" : "border-border text-muted-foreground"}`}
+                className={`px-3 py-0 text-small border ${columns === c ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
               >
                 {c}
               </button>
@@ -82,7 +82,7 @@ export function ServiceGridEditForm({
           </div>
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-muted-foreground">
+          <label className="text-small font-strong text-fg-dim">
             {t("homepage.iconSize")}
           </label>
           <div className="flex gap-1">
@@ -91,7 +91,7 @@ export function ServiceGridEditForm({
                 key={s}
                 type="button"
                 onClick={() => onChange({ ...config, iconSize: s })}
-                className={`px-2 py-0.5 text-[10px] border transition-colors uppercase ${iconSize === s ? "bg-accent-brand border-accent-brand text-white" : "border-border text-muted-foreground"}`}
+                className={`px-2 py-0 text-small border ${iconSize === s ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
               >
                 {s}
               </button>
@@ -100,7 +100,7 @@ export function ServiceGridEditForm({
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox
           checked={showLabels}
           onCheckedChange={(checked) =>

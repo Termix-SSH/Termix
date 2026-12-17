@@ -34,7 +34,7 @@ export function TerminalPreview({
   const fontFallback = resolveTerminalFontFamily(fontFamily);
 
   return (
-    <div className="border border-border overflow-hidden">
+    <div className="border border-line overflow-hidden">
       <div
         className="p-3"
         style={{
@@ -42,8 +42,8 @@ export function TerminalPreview({
           fontFamily: fontFallback,
           letterSpacing: `${letterSpacing}px`,
           lineHeight,
-          background: colors?.background || "var(--bg-base)",
-          color: colors?.foreground || "var(--foreground)",
+          background: colors?.background || "var(--tmx-content)",
+          color: colors?.foreground || "var(--tmx-fg)",
         }}
       >
         <div>
@@ -86,7 +86,7 @@ export function TerminalPreview({
           </span>
           <span style={{ color: colors?.green }}>deploy.sh</span>
         </div>
-        <div className="flex items-center gap-0.5 mt-0.5">
+        <div className="flex items-center gap-1 mt-0">
           <span style={{ color: colors?.green }}>deploy@web-01</span>
           <span style={{ color: colors?.brightBlack }}>:</span>
           <span style={{ color: colors?.blue }}>~</span>

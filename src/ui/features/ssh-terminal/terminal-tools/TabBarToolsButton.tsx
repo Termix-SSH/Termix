@@ -73,7 +73,7 @@ export function TabBarToolsButton({
       </DropdownMenuTrigger>
       {session && (
         <DropdownMenuContent align="end" className="min-w-menu">
-          <DropdownMenuLabel className="truncate text-xs text-muted-foreground">
+          <DropdownMenuLabel className="truncate text-small text-fg-dim">
             {sessionLabel(session)}
           </DropdownMenuLabel>
           <DropdownMenuItem

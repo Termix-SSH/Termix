@@ -110,14 +110,14 @@ export function TerminalWindow({
         titleActions={
           onPromoteToTab ? (
             <button
-              className="size-6 flex items-center justify-center rounded-none hover:bg-accent-brand/10 hover:text-accent-brand text-muted-foreground transition-colors"
+              className="size-6 flex items-center justify-center rounded-none hover:bg-selected hover:text-accent text-fg-dim"
               onClick={(e) => {
                 e.stopPropagation();
                 handlePromoteToTab();
               }}
               title={t("common.openInNewTab")}
             >
-              <ExternalLink className="size-3.5" />
+              <ExternalLink className="size-icon" />
             </button>
           ) : null
         }

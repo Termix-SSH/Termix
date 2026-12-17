@@ -173,11 +173,11 @@ export function PermissionsDialog({
         />
       }
     >
-      <p className="text-xs text-muted-foreground">{file.path}</p>
+      <p className="text-small text-fg-dim">{file.path}</p>
       <div className="py-3 flex flex-col gap-4">
-        <div className="border border-border overflow-hidden">
-          <div className="grid grid-cols-[1fr_64px_64px_64px] bg-muted/50 border-b border-border">
-            <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground" />
+        <div className="border border-line overflow-hidden">
+          <div className="grid grid-cols-[1fr_64px_64px_64px] bg-hover border-b border-line">
+            <div className="px-3 py-2 text-small font-strong text-fg-dim" />
             {[
               t("fileManager.read"),
               t("fileManager.write"),
@@ -185,7 +185,7 @@ export function PermissionsDialog({
             ].map((h) => (
               <div
                 key={h}
-                className="py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground text-center border-l border-border"
+                className="py-2 text-small font-strong text-fg-dim text-center border-l border-line"
               >
                 {h}
               </div>
@@ -194,9 +194,11 @@ export function PermissionsDialog({
           {rows.map((row, i) => (
             <div
               key={i}
-              className={`grid grid-cols-[1fr_64px_64px_64px] ${i < rows.length - 1 ? "border-b border-border" : ""}`}
+              className={`grid grid-cols-[1fr_64px_64px_64px] ${i < rows.length - 1 ? "border-b border-line" : ""}`}
             >
-              <div className="px-3 py-3 text-xs font-semibold">{row.label}</div>
+              <div className="px-3 py-3 text-small font-strong">
+                {row.label}
+              </div>
               {[
                 { val: row.read, set: row.setRead },
                 { val: row.write, set: row.setWrite },
@@ -204,7 +206,7 @@ export function PermissionsDialog({
               ].map((perm, j) => (
                 <div
                   key={j}
-                  className="flex items-center justify-center border-l border-border py-3"
+                  className="flex items-center justify-center border-l border-line py-3"
                 >
                   <Checkbox
                     checked={perm.val}
@@ -217,15 +219,15 @@ export function PermissionsDialog({
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground shrink-0">
+          <span className="text-small font-strong text-fg-dim shrink-0">
             {t("fileManager.octal")}
           </span>
           <Input
             value={octal}
             readOnly
-            className="w-20 rounded-none bg-muted/50 border-border text-xs font-mono text-center h-8"
+            className="w-20 rounded-none bg-hover border-line text-small font-mono text-center h-control"
           />
-          <span className="text-[10px] text-muted-foreground font-mono">
+          <span className="text-small text-fg-dim font-mono">
             {t("fileManager.currentPermissions")}: {file.permissions || "-"}
           </span>
         </div>

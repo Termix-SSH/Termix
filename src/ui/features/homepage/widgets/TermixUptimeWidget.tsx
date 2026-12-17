@@ -52,7 +52,7 @@ function TermixUptimeWidget({
 
   if (error) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground">
+      <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
         {t("homepage.uptimeUnavailable")}
       </div>
     );
@@ -72,50 +72,42 @@ function TermixUptimeWidget({
     <div className="flex flex-col w-full h-full overflow-hidden">
       <WidgetTitle title={widget.title} icon={<Clock4 size={11} />} />
       <div className="flex flex-col items-center justify-center flex-1 gap-1 p-2">
-        <Clock4 size={14} className="text-muted-foreground" />
+        <Clock4 size={14} className="text-fg-dim" />
         <div className="flex items-baseline gap-1 flex-wrap justify-center">
           {days > 0 && (
             <span
-              className="text-xl font-bold tabular-nums"
+              className="text-title font-strong tabular-nums"
               style={{ color: accent }}
             >
               {days}
-              <span className="text-xs font-normal text-muted-foreground ml-0.5">
-                d
-              </span>
+              <span className="text-small font-normal text-fg-dim ml-0">d</span>
             </span>
           )}
           <span
-            className="text-xl font-bold tabular-nums"
+            className="text-title font-strong tabular-nums"
             style={{ color: accent }}
           >
             {String(hours).padStart(2, "0")}
-            <span className="text-xs font-normal text-muted-foreground ml-0.5">
-              h
-            </span>
+            <span className="text-small font-normal text-fg-dim ml-0">h</span>
           </span>
           <span
-            className="text-xl font-bold tabular-nums"
+            className="text-title font-strong tabular-nums"
             style={{ color: accent }}
           >
             {String(minutes).padStart(2, "0")}
-            <span className="text-xs font-normal text-muted-foreground ml-0.5">
-              m
-            </span>
+            <span className="text-small font-normal text-fg-dim ml-0">m</span>
           </span>
           {showDetailed && (
             <span
-              className="text-xl font-bold tabular-nums"
+              className="text-title font-strong tabular-nums"
               style={{ color: accent }}
             >
               {String(secs).padStart(2, "0")}
-              <span className="text-xs font-normal text-muted-foreground ml-0.5">
-                s
-              </span>
+              <span className="text-small font-normal text-fg-dim ml-0">s</span>
             </span>
           )}
         </div>
-        <span className="text-[10px] text-muted-foreground">
+        <span className="text-small text-fg-dim">
           {t("homepage.uptimeLabel")}
         </span>
       </div>

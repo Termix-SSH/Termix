@@ -44,9 +44,9 @@ function IframeWidget({
 
   if (!url || failed) {
     return (
-      <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-muted-foreground/50">
+      <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-fg-dim">
         <Globe size={24} />
-        <span className="text-xs">
+        <span className="text-small">
           {t(failed ? "homepage.embedFailed" : "homepage.configureUrl")}
         </span>
       </div>

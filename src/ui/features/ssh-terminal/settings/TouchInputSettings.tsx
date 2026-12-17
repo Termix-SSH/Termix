@@ -100,11 +100,11 @@ export function TouchInputSettings({
 
       <button
         type="button"
-        className="flex items-center gap-2 py-3 text-left text-xs font-semibold text-foreground"
+        className="flex items-center gap-2 py-3 text-left text-small font-strong text-fg"
         onClick={() => setAdvancedOpen((value) => !value)}
       >
         <ChevronDown
-          className={`size-3.5 transition-transform ${advancedOpen ? "rotate-180" : ""}`}
+          className={`size-icon ${advancedOpen ? "rotate-180" : ""}`}
         />
         {t("touchInput.advanced")}
       </button>
@@ -113,8 +113,8 @@ export function TouchInputSettings({
           {fields.map(({ key, label, unit }) => {
             const bounds = TOUCH_INPUT_NUMERIC_BOUNDS[key];
             return (
-              <label key={key} className="flex flex-col gap-1 text-xs">
-                <span className="font-medium text-foreground">
+              <label key={key} className="flex flex-col gap-1 text-small">
+                <span className="font-strong text-fg">
                   {t(`touchInput.${label}`)}
                 </span>
                 <div className="flex items-center gap-2">
@@ -131,10 +131,10 @@ export function TouchInputSettings({
                         [key]: Number(event.target.value),
                       })
                     }
-                    className="h-8 text-xs"
+                    className="h-control text-small"
                   />
                   {unit && (
-                    <span className="w-10 text-muted-foreground">{unit}</span>
+                    <span className="w-action-row text-fg-dim">{unit}</span>
                   )}
                 </div>
               </label>
@@ -142,7 +142,7 @@ export function TouchInputSettings({
           })}
         </div>
       )}
-      <div className="flex gap-2 border-t border-border pt-3">
+      <div className="flex gap-2 border-t border-line pt-3">
         <Button
           size="sm"
           variant="outline"

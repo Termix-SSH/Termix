@@ -19,9 +19,9 @@ function NotesWidget({ widget, config }: WidgetComponentProps<NotesConfig>) {
     >
       <WidgetTitle title={widget.title} icon={<StickyNote size={11} />} />
       <div className="flex-1 overflow-auto p-3">
-        <pre className="text-xs text-foreground whitespace-pre-wrap break-words font-sans leading-relaxed select-text w-full">
+        <pre className="text-small text-fg whitespace-pre-wrap break-words font-ui select-text w-full">
           {content || (
-            <span className="text-muted-foreground italic">
+            <span className="text-fg-dim italic">
               {t("homepage.emptyNote")}
             </span>
           )}

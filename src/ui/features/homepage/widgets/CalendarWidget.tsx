@@ -91,19 +91,11 @@ function CalendarWidget({
       <WidgetTitle title={widget.title} icon={<CalendarDays size={11} />} />
       <div className="flex flex-col flex-1 p-2 gap-1 overflow-hidden">
         <div className="flex items-center justify-between shrink-0">
-          <button
-            onClick={prevMonth}
-            className="p-0.5 text-muted-foreground hover:text-foreground transition-colors"
-          >
+          <button onClick={prevMonth} className="p-0 text-fg-dim hover:text-fg">
             <ChevronLeft size={12} />
           </button>
-          <span className="text-[10px] font-semibold text-foreground">
-            {monthLabel}
-          </span>
-          <button
-            onClick={nextMonth}
-            className="p-0.5 text-muted-foreground hover:text-foreground transition-colors"
-          >
+          <span className="text-small font-strong text-fg">{monthLabel}</span>
+          <button onClick={nextMonth} className="p-0 text-fg-dim hover:text-fg">
             <ChevronRight size={12} />
           </button>
         </div>
@@ -112,7 +104,7 @@ function CalendarWidget({
           {dayNames.map((d) => (
             <div
               key={d}
-              className="text-center text-[8px] font-semibold text-muted-foreground/70 uppercase py-0.5"
+              className="text-center text-small font-strong text-fg-dim py-0"
             >
               {d}
             </div>
@@ -129,7 +121,7 @@ function CalendarWidget({
                 className="flex items-center justify-center aspect-square"
               >
                 <span
-                  className="text-[9px] font-medium w-5 h-5 flex items-center justify-center rounded-full"
+                  className="text-small font-strong w-icon h-icon flex items-center justify-center rounded-pill"
                   style={
                     isToday
                       ? { background: accent, color: "#fff" }

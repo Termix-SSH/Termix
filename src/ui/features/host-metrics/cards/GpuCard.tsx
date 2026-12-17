@@ -61,10 +61,7 @@ function TrendSparkline({
 
   return (
     <figure aria-labelledby={captionId} className="flex min-w-0 flex-col gap-1">
-      <figcaption
-        id={captionId}
-        className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground"
-      >
+      <figcaption id={captionId} className="text-small font-strong text-fg-dim">
         {caption}
       </figcaption>
       <Sparkline
@@ -89,9 +86,9 @@ function GpuDeviceRow({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex min-w-0 items-baseline gap-1.5 text-xs">
-        <span className="font-mono text-muted-foreground">#{gpu.index}</span>
-        <span className="truncate font-semibold">{gpu.name}</span>
+      <div className="flex min-w-0 items-baseline gap-1 text-small">
+        <span className="font-mono text-fg-dim">#{gpu.index}</span>
+        <span className="truncate font-strong">{gpu.name}</span>
       </div>
       <div className="flex items-center gap-4">
         <RadialGauge
@@ -128,7 +125,7 @@ function GpuDeviceRow({
             <TrendSparkline
               caption={t("hostMetrics.gpu.memory")}
               data={[...history.memory, gpu.memoryPercent ?? 0]}
-              colorClassName="text-muted-foreground"
+              colorClassName="text-fg-dim"
             />
           </div>
         </div>
@@ -153,10 +150,10 @@ export function GpuCard({
   return (
     <MetricCard
       title={t("hostMetrics.gpu.title")}
-      icon={<Gpu className="size-3.5" />}
+      icon={<Gpu className="size-icon" />}
       action={
         driverVersion ? (
-          <span className="font-mono text-[10px] text-muted-foreground">
+          <span className="font-mono text-small text-fg-dim">
             {t("hostMetrics.gpu.driver", { version: driverVersion })}
           </span>
         ) : undefined
@@ -165,7 +162,7 @@ export function GpuCard({
       scrollMax={520}
     >
       {gpus.length === 0 ? (
-        <span className="text-xs text-muted-foreground">
+        <span className="text-small text-fg-dim">
           {t("hostMetrics.gpu.noDevice")}
         </span>
       ) : (
@@ -180,27 +177,24 @@ export function GpuCard({
 
           {settings.showProcesses !== false && (
             <div className="flex flex-col">
-              <span className="mb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+              <span className="mb-1 text-small font-strong text-fg-dim">
                 {t("hostMetrics.gpu.processes")}
               </span>
               {processes.length === 0 ? (
-                <span className="text-xs text-muted-foreground">
+                <span className="text-small text-fg-dim">
                   {t("hostMetrics.gpu.noProcesses")}
                 </span>
               ) : (
-                <div className="flex flex-col divide-y divide-border">
+                <div className="flex flex-col divide-y divide-line">
                   {processes.map((process) => (
                     <StatRow
                       key={`${process.gpuIndex}-${process.pid}`}
                       label={
-                        <span className="flex items-baseline gap-1.5">
-                          <span
-                            title={process.name}
-                            className="text-foreground"
-                          >
+                        <span className="flex items-baseline gap-1">
+                          <span title={process.name} className="text-fg">
                             {executableName(process.name)}
                           </span>
-                          <span className="font-mono text-[10px]">
+                          <span className="font-mono text-small">
                             {process.pid}
                           </span>
                         </span>

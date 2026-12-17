@@ -13,16 +13,16 @@ export function MarkdownNotesEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.content")}
         </label>
         <Textarea
           value={config.content}
           onChange={(e) => onChange({ ...config, content: e.target.value })}
-          className="text-sm min-h-[120px] resize-none rounded-none font-mono"
+          className="text-normal min-h-[120px] resize-none rounded-none font-mono"
         />
       </div>
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox
           checked={config.renderMarkdown}
           onCheckedChange={(checked) =>
@@ -32,7 +32,7 @@ export function MarkdownNotesEditForm({
         {t("homepage.renderMarkdown")}
       </label>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.backgroundColor")}
         </label>
         <div className="flex items-center gap-2">
@@ -42,7 +42,7 @@ export function MarkdownNotesEditForm({
             onChange={(e) =>
               onChange({ ...config, backgroundColor: e.target.value })
             }
-            className="w-8 h-8 border border-border cursor-pointer"
+            className="w-control h-control border border-line cursor-pointer"
           />
           <Input
             value={config.backgroundColor ?? ""}
@@ -53,7 +53,7 @@ export function MarkdownNotesEditForm({
               })
             }
             placeholder="#1e1e2e"
-            className="h-8 text-sm flex-1"
+            className="h-control text-normal flex-1"
           />
           {config.backgroundColor && (
             <button
@@ -61,7 +61,7 @@ export function MarkdownNotesEditForm({
               onClick={() =>
                 onChange({ ...config, backgroundColor: undefined })
               }
-              className="text-[10px] text-muted-foreground hover:text-foreground shrink-0"
+              className="text-small text-fg-dim hover:text-fg shrink-0"
             >
               {t("homepage.clearColor")}
             </button>

@@ -21,7 +21,7 @@ export function ShellLayout() {
   const look = useLookState();
   const store = usePluginStore();
   useLookTheme();
-  const blank = <div className="h-dvh w-screen bg-background" />;
+  const blank = <div className="h-dvh w-screen bg-content" />;
   if (!look.loaded || !store.settled) return blank;
   return (
     <Suspense fallback={blank}>

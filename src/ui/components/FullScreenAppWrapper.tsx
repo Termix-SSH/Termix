@@ -173,7 +173,7 @@ export const FullScreenAppWrapper: React.FC<FullScreenAppWrapperProps> = ({
         <>
           <div
             className="w-full h-screen overflow-hidden flex items-center justify-center"
-            style={{ backgroundColor: "var(--bg-base)" }}
+            style={{ backgroundColor: "var(--tmx-content)" }}
           >
             <LoginPage onLogin={handleAuthSuccess} />
             <Toaster
@@ -200,7 +200,7 @@ export const FullScreenAppWrapper: React.FC<FullScreenAppWrapperProps> = ({
       <>
         <div
           className="w-full h-screen overflow-hidden"
-          style={{ backgroundColor: "var(--bg-base)" }}
+          style={{ backgroundColor: "var(--tmx-content)" }}
         >
           {children(hostConfig, phase)}
         </div>

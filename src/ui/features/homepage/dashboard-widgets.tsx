@@ -75,7 +75,7 @@ const WidgetTile = withPluginContext(
     return (
       <TileFrame
         bare
-        bodyClassName={editing ? "overflow-hidden pt-8" : "overflow-hidden"}
+        bodyClassName={editing ? "overflow-hidden pt-6" : "overflow-hidden"}
       >
         {editing && (
           <button
@@ -83,9 +83,9 @@ const WidgetTile = withPluginContext(
             onClick={onSettings}
             title={t("homepage.editWidget")}
             aria-label={t("homepage.editWidget")}
-            className="absolute left-1 top-1 z-10 p-1 text-muted-foreground hover:text-foreground"
+            className="absolute left-1 top-1 z-10 p-1 text-fg-dim hover:text-fg"
           >
-            <Settings2 className="size-3.5" />
+            <Settings2 className="size-icon" />
           </button>
         )}
         {Widget ? (

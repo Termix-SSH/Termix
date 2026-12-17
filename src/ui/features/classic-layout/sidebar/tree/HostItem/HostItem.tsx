@@ -193,13 +193,13 @@ export function formatHostAddress(
 const HOST_ITEM_DENSITY_TOKENS = {
   comfortable: {
     rowPadding: "pl-[8.75px] pr-[7px] py-[7px]",
-    nameTextSize: "text-[13px]",
+    nameTextSize: "text-normal",
     showAddressRow: true,
     showResourceRow: true,
   },
   compact: {
     rowPadding: "pl-[7px] pr-[5.25px] py-[5px]",
-    nameTextSize: "text-[12px]",
+    nameTextSize: "text-small",
     showAddressRow: false,
     showResourceRow: false,
   },
@@ -454,7 +454,7 @@ export function HostItem({
   const depthStyle =
     depth > 0 ? ({ paddingLeft: rem(depth * 12) } as const) : undefined;
 
-  const trayButtonClass = `flex items-center justify-center ${isCompact ? "size-[19px]" : "size-[22.75px]"} text-muted-foreground/60 hover:text-foreground hover:bg-muted transition-colors`;
+  const trayButtonClass = `flex items-center justify-center ${isCompact ? "size-[19px]" : "size-[22.75px]"} text-fg-dim hover:text-fg hover:bg-hover`;
 
   const availableActions: TabType[] = pluginActions.flatMap((action) =>
     action.tabType ? [action.tabType] : [],
@@ -606,7 +606,7 @@ export function HostItem({
           entry.order >= 100 ? (
             <div
               key={`${entry.key}-separator`}
-              className="w-px h-3.5 bg-border/60 mx-0.5 shrink-0"
+              className="w-px h-icon bg-hover mx-0 shrink-0"
             />
           ) : null;
         const button = entry.items ? (
@@ -617,7 +617,7 @@ export function HostItem({
                 onClick={(e) => e.stopPropagation()}
                 className={trayButtonClass}
               >
-                <Icon className="size-3.5" />
+                <Icon className="size-icon" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
@@ -629,7 +629,7 @@ export function HostItem({
                     item.run();
                   }}
                 >
-                  <Icon className="size-3.5 mr-2" />
+                  <Icon className="size-icon mr-2" />
                   {item.label}
                 </DropdownMenuItem>
               ))}
@@ -649,7 +649,7 @@ export function HostItem({
             }}
             className={trayButtonClass}
           >
-            <Icon className="size-3.5" />
+            <Icon className="size-icon" />
           </button>
         );
         return separator ? [separator, button] : button;
@@ -685,7 +685,7 @@ export function HostItem({
                 top: position.y,
               }}
             >
-              <MoreHorizontal className="size-3.5" />
+              <MoreHorizontal className="size-icon" />
             </button>
           </DropdownMenuTrigger>,
           document.body,
@@ -700,20 +700,20 @@ export function HostItem({
             }}
             className={trayButtonClass}
           >
-            <MoreHorizontal className="size-3.5" />
+            <MoreHorizontal className="size-icon" />
           </button>
         </DropdownMenuTrigger>
       )}
       <DropdownMenuContent
         align="start"
-        className="text-xs w-auto min-w-44 max-w-72 whitespace-nowrap"
+        className="text-small w-auto min-w-form-label max-w-side-list whitespace-nowrap"
       >
         {menuTopEntries.map((entry) => {
           const Icon = pluginIcon(entry.icon);
           return entry.items ? (
             <DropdownMenuSub key={entry.key}>
               <DropdownMenuSubTrigger>
-                <Icon className="size-3.5 mr-2" />
+                <Icon className="size-icon mr-2" />
                 {entry.label}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
@@ -725,7 +725,7 @@ export function HostItem({
                       item.run();
                     }}
                   >
-                    <Icon className="size-3.5 mr-2" />
+                    <Icon className="size-icon mr-2" />
                     {item.label}
                   </DropdownMenuItem>
                 ))}
@@ -739,7 +739,7 @@ export function HostItem({
                 entry.run();
               }}
             >
-              <Icon className="size-3.5 mr-2" />
+              <Icon className="size-icon mr-2" />
               {entry.label}
             </DropdownMenuItem>
           );
@@ -747,7 +747,7 @@ export function HostItem({
         {menuRestEntries.length > 0 && (
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              <Terminal className="size-3.5 mr-2" />
+              <Terminal className="size-icon mr-2" />
               {t("hostTools.moreTools")}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
@@ -756,7 +756,7 @@ export function HostItem({
                 return entry.items ? (
                   <DropdownMenuSub key={entry.key}>
                     <DropdownMenuSubTrigger>
-                      <Icon className="size-3.5 mr-2" />
+                      <Icon className="size-icon mr-2" />
                       {entry.label}
                     </DropdownMenuSubTrigger>
                     <DropdownMenuSubContent>
@@ -768,7 +768,7 @@ export function HostItem({
                             item.run();
                           }}
                         >
-                          <Icon className="size-3.5 mr-2" />
+                          <Icon className="size-icon mr-2" />
                           {item.label}
                         </DropdownMenuItem>
                       ))}
@@ -782,7 +782,7 @@ export function HostItem({
                       entry.run();
                     }}
                   >
-                    <Icon className="size-3.5 mr-2" />
+                    <Icon className="size-icon mr-2" />
                     {entry.label}
                   </DropdownMenuItem>
                 );
@@ -802,7 +802,7 @@ export function HostItem({
               openDefault({ forceNewTab: true });
             }}
           >
-            <SquarePlus className="size-3.5 mr-2" />
+            <SquarePlus className="size-icon mr-2" />
             {t("hosts.openInNewTab")}
           </DropdownMenuItem>
         )}
@@ -810,10 +810,10 @@ export function HostItem({
           (splitTargets.canStartSplit || splitTargets.splits.length > 0) && (
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
-                <LayoutPanelLeft className="size-3.5 mr-2" />
+                <LayoutPanelLeft className="size-icon mr-2" />
                 {t("splitScreen.openInSplit")}
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="max-w-72">
+              <DropdownMenuSubContent className="max-w-side-list">
                 {(() => {
                   const openAt = (target: SplitOpenTarget) =>
                     openInSplit(target, () =>
@@ -834,7 +834,7 @@ export function HostItem({
                       {splitTargets.splits.map((split) => (
                         <div key={split.id}>
                           <DropdownMenuSeparator />
-                          <DropdownMenuLabel className="truncate text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          <DropdownMenuLabel className="truncate text-small font-strong text-fg-dim">
                             {split.label}
                           </DropdownMenuLabel>
                           {split.panes.map((pane) => (
@@ -896,7 +896,7 @@ export function HostItem({
               onEditHost();
             }}
           >
-            <Pencil className="size-3.5 mr-2" />
+            <Pencil className="size-icon mr-2" />
             {t("hosts.editHostAction")}
           </DropdownMenuItem>
         )}
@@ -907,7 +907,7 @@ export function HostItem({
               onShareHost();
             }}
           >
-            <Share2 className="size-3.5 mr-2" />
+            <Share2 className="size-icon mr-2" />
             {t("hosts.shareHost")}
           </DropdownMenuItem>
         )}
@@ -923,15 +923,15 @@ export function HostItem({
             );
           }}
         >
-          <Copy className="size-3.5 mr-2" />
+          <Copy className="size-icon mr-2" />
           {t("hosts.copyAddress")}
         </DropdownMenuItem>
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
-            <MoreHorizontal className="size-3.5 mr-2" />
+            <MoreHorizontal className="size-icon mr-2" />
             {t("hostTools.more")}
           </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className="text-xs w-auto min-w-44 max-w-72 whitespace-nowrap">
+          <DropdownMenuSubContent className="text-small w-auto min-w-form-label max-w-side-list whitespace-nowrap">
             {pluginMenuItems.map((item) => {
               const Icon = item.icon ? pluginIcon(item.icon) : undefined;
               return (
@@ -942,7 +942,7 @@ export function HostItem({
                     item.run(host, rowShell);
                   }}
                 >
-                  {Icon && <Icon className="size-3.5 mr-2" />}
+                  {Icon && <Icon className="size-icon mr-2" />}
                   {t(item.titleKey)}
                 </DropdownMenuItem>
               );
@@ -955,7 +955,7 @@ export function HostItem({
                   setAuthOverrideProtocol(protocol);
                 }}
               >
-                <KeyRound className="size-3.5 mr-2" />
+                <KeyRound className="size-icon mr-2" />
                 {t("hosts.sharing.authOverrideActionProtocol", {
                   protocol: authProtocolLabel(protocol, t),
                 })}
@@ -965,7 +965,7 @@ export function HostItem({
               <DropdownMenuItem
                 onClick={(e) => handleCopyPassword(e, "password")}
               >
-                <Key className="size-3.5 mr-2" />
+                <Key className="size-icon mr-2" />
                 {t("nav.copyPassword")}
               </DropdownMenuItem>
             )}
@@ -973,14 +973,14 @@ export function HostItem({
               <DropdownMenuItem
                 onClick={(e) => handleCopyPassword(e, "sudoPassword")}
               >
-                <KeyRound className="size-3.5 mr-2" />
+                <KeyRound className="size-icon mr-2" />
                 {t("nav.copySudoPassword")}
               </DropdownMenuItem>
             )}
             {copyLinkActions.length > 0 && (
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <Link className="size-3.5 mr-2" />
+                  <Link className="size-icon mr-2" />
                   {t("hosts.copyLink")}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
@@ -996,7 +996,7 @@ export function HostItem({
                           );
                         }}
                       >
-                        <Icon className="size-3.5 mr-2" />
+                        <Icon className="size-icon mr-2" />
                         {t("hosts.copyViewUrlAction", {
                           name: t(action.titleKey),
                         })}
@@ -1011,7 +1011,7 @@ export function HostItem({
             {!pageOnly && canChangeHostRows() && clickable.length > 1 && (
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <MousePointerClick className="size-3.5 mr-2" />
+                  <MousePointerClick className="size-icon mr-2" />
                   {t("hostTools.clickOpens")}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
@@ -1040,7 +1040,7 @@ export function HostItem({
                           value={entry.key}
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <Icon className="size-3.5 mr-2" />
+                          <Icon className="size-icon mr-2" />
                           {entry.label}
                         </DropdownMenuRadioItem>
                       );
@@ -1052,7 +1052,7 @@ export function HostItem({
             {!pageOnly && canChangeHostRows() && rowEntries.length > 0 && (
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <PanelTop className="size-3.5 mr-2" />
+                  <PanelTop className="size-icon mr-2" />
                   {t("hostTools.rowButtons")}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
@@ -1073,7 +1073,7 @@ export function HostItem({
                           })
                         }
                       >
-                        <Icon className="size-3.5 mr-2" />
+                        <Icon className="size-icon mr-2" />
                         {entry.label}
                       </DropdownMenuCheckboxItem>
                     );
@@ -1102,18 +1102,18 @@ export function HostItem({
                 onDuplicate();
               }}
             >
-              <CopyPlus className="size-3.5 mr-2" />
+              <CopyPlus className="size-icon mr-2" />
               {t("hosts.cloneHostAction")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              className="text-destructive focus:text-destructive"
+              className="text-error focus:text-error"
               onClick={(e) => {
                 e.stopPropagation();
                 onDelete();
               }}
             >
-              <Trash2 className="size-3.5 mr-2" />
+              <Trash2 className="size-icon mr-2" />
               {t("common.delete")}
             </DropdownMenuItem>
           </>
@@ -1146,7 +1146,7 @@ export function HostItem({
           onClick={(e) => handleCopyPassword(e, "password")}
           className={trayButtonClass}
         >
-          <Key className="size-3.5" />
+          <Key className="size-icon" />
         </button>
       )}
       {!essentialActions && showSudoPasswordCopy && (
@@ -1155,7 +1155,7 @@ export function HostItem({
           onClick={(e) => handleCopyPassword(e, "sudoPassword")}
           className={trayButtonClass}
         >
-          <KeyRound className="size-3.5" />
+          <KeyRound className="size-icon" />
         </button>
       )}
       {onEditHost && (
@@ -1167,7 +1167,7 @@ export function HostItem({
           }}
           className={trayButtonClass}
         >
-          <Pencil className="size-3.5" />
+          <Pencil className="size-icon" />
         </button>
       )}
       {onShareHost && (
@@ -1179,7 +1179,7 @@ export function HostItem({
           }}
           className={trayButtonClass}
         >
-          <Share2 className="size-3.5" />
+          <Share2 className="size-icon" />
         </button>
       )}
       {rowMenu}
@@ -1204,9 +1204,9 @@ export function HostItem({
   const trayCollapsedClass = "max-h-0 opacity-0 -mt-[3.5px]";
   const trayVisibilityClass =
     alwaysShowTray || actionsOnly
-      ? `overflow-hidden transition-[max-height,opacity,margin] duration-150 ease-out ${trayOpenState || alwaysShowTray ? "max-h-[130px] opacity-100" : trayCollapsedClass}`
+      ? `overflow-hidden ${trayOpenState || alwaysShowTray ? "max-h-[130px] opacity-100" : trayCollapsedClass}`
       : shouldUseClickTray
-        ? `overflow-hidden transition-[max-height,opacity,margin] duration-150 ease-out ${trayOpenState ? "max-h-[130px] opacity-100" : trayCollapsedClass}`
+        ? `overflow-hidden ${trayOpenState ? "max-h-[130px] opacity-100" : trayCollapsedClass}`
         : // No transition in hover mode: the row's height is set by the
           // virtualizer and snaps in a single frame, so animating the tray
           // against it leaves the open tray overflowing its shortened row for
@@ -1230,8 +1230,8 @@ export function HostItem({
         <TooltipProvider delayDuration={300}>
           <Tooltip>
             <TooltipTrigger asChild>
-              <span className="flex items-center gap-0.5 text-[9px] px-1 py-px border border-accent-brand/30 bg-accent-brand/10 text-accent-brand shrink-0 leading-none uppercase tracking-wider">
-                <Users className="size-2.5" />
+              <span className="flex items-center gap-1 text-small px-1 py-px border border-accent bg-selected text-accent shrink-0">
+                <Users className="size-3" />
                 {t("hosts.sharing.sharedBadge")}
               </span>
             </TooltipTrigger>
@@ -1258,10 +1258,10 @@ export function HostItem({
         e.stopPropagation();
         onTrayOpenChange?.(!isTrayOpen);
       }}
-      className="ml-auto flex items-center justify-center size-[17.5px] rounded text-muted-foreground/30 hover:text-muted-foreground hover:bg-muted-foreground/10 transition-colors shrink-0"
+      className="ml-auto flex items-center justify-center size-[17.5px] rounded-control text-fg-dim hover:text-fg-dim hover:bg-hover shrink-0"
     >
       <ChevronRight
-        className={`size-[10.5px] transition-transform duration-150 ${isTrayOpen ? "rotate-90" : ""}`}
+        className={`size-[10.5px] ${isTrayOpen ? "rotate-90" : ""}`}
       />
     </button>
   );
@@ -1394,15 +1394,11 @@ export function HostItem({
         onMenuOpenChange?.(true);
       }}
       data-host-id={host.id}
-      className={`group relative flex items-stretch select-none transition-colors hover:bg-muted/50 ${
+      className={`group relative flex items-stretch select-none hover:bg-hover ${
         canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
       } ${
-        selected
-          ? "bg-accent-brand/[0.07]"
-          : stripeIndex % 2 === 1
-            ? "bg-muted/15"
-            : ""
-      } ${frame?.searchHostId === host.id ? "bg-selected text-selected-fg" : ""} ${isMenuOpen ? "bg-muted/50" : ""} ${parentDragOver ? "ring-1 ring-inset ring-accent-brand bg-accent-brand/10" : ""} ${isDragging ? "opacity-40" : ""}`}
+        selected ? "bg-selected" : stripeIndex % 2 === 1 ? "bg-hover" : ""
+      } ${frame?.searchHostId === host.id ? "bg-selected text-selected-fg" : ""} ${isMenuOpen ? "bg-hover" : ""} ${parentDragOver ? "ring-1 ring-inset ring-focus bg-selected" : ""} ${isDragging ? "opacity-40" : ""}`}
       onMouseDown={(e) => {
         // Middle-click always opens a new tab, matching browser tab behavior.
         if (e.button === 1 && !selectionMode && !isTouchOnly) {
@@ -1465,13 +1461,13 @@ export function HostItem({
       {showStatusStripes && (
         <div
           data-locking={statusLocking}
-          className={`host-status-stripe w-[3px] shrink-0 transition-colors ${getStatusClasses(availability, statusScheme, "stripe", statusLoading)}`}
+          className={`host-status-stripe w-[3px] shrink-0 ${getStatusClasses(availability, statusScheme, "stripe", statusLoading)}`}
         />
       )}
 
       {canDrag && (
         <div
-          className="flex items-center justify-center w-4 shrink-0 text-muted-foreground/35 group-hover:text-muted-foreground/70 transition-colors"
+          className="flex items-center justify-center w-4 shrink-0 text-fg-dim group-hover:text-fg-dim"
           title={t("hosts.dragToRearrange")}
         >
           <GripVertical className="size-3" />
@@ -1491,7 +1487,7 @@ export function HostItem({
         {/* Name row */}
         <div
           data-drag-label
-          className={`flex items-center gap-1.5 min-w-0 ${isCompact ? "min-h-[19px]" : ""}`}
+          className={`flex items-center gap-1 min-w-0 ${isCompact ? "min-h-[19px]" : ""}`}
         >
           {onToggleExpand && (
             <button
@@ -1505,18 +1501,18 @@ export function HostItem({
                 e.stopPropagation();
                 onToggleExpand();
               }}
-              className="flex items-center justify-center size-3.5 shrink-0 text-muted-foreground/60 hover:text-foreground"
+              className="flex items-center justify-center size-icon shrink-0 text-fg-dim hover:text-fg"
             >
               <ChevronRight
-                className={`size-3.5 transition-transform ${isExpanded ? "rotate-90" : ""}`}
+                className={`size-icon ${isExpanded ? "rotate-90" : ""}`}
               />
             </button>
           )}
           {selectionMode && (
             <div
-              className={`size-3.5 border-2 flex items-center justify-center shrink-0 transition-colors ${selected ? "border-accent-brand bg-accent-brand" : "border-border bg-background"}`}
+              className={`size-icon border-2 flex items-center justify-center shrink-0 ${selected ? "border-accent bg-accent" : "border-line bg-content"}`}
             >
-              {selected && <Check className="size-2 text-background" />}
+              {selected && <Check className="size-2 text-accent-fg" />}
             </div>
           )}
           {isCompact && showOsLogo && (
@@ -1529,7 +1525,7 @@ export function HostItem({
                 <span
                   data-open={markOpen || undefined}
                   data-offline={dimmed || undefined}
-                  className={`${tokens.nameTextSize} font-semibold truncate ${markOpen ? "text-accent-brand" : dimmed ? "text-muted-foreground" : "text-foreground"} leading-none tracking-tight`}
+                  className={`${tokens.nameTextSize} font-strong truncate ${markOpen ? "text-accent" : dimmed ? "text-fg-dim" : "text-fg"} `}
                 >
                   {host.name}
                 </span>
@@ -1537,7 +1533,9 @@ export function HostItem({
               <TooltipContent
                 side="right"
                 className={
-                  isCompact ? "max-w-72 whitespace-pre-line break-words" : ""
+                  isCompact
+                    ? "max-w-side-list whitespace-pre-line break-words"
+                    : ""
                 }
               >
                 {isCompact
@@ -1557,14 +1555,14 @@ export function HostItem({
             </Tooltip>
           </TooltipProvider>
           {rowFields.showPinIcon && host.pin && (
-            <Pin className="size-2.5 text-accent-brand/50 shrink-0" />
+            <Pin className="size-3 text-accent shrink-0" />
           )}
           {host.lock && (
             <TooltipProvider delayDuration={300}>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <span data-testid="host-managed-marker" className="shrink-0">
-                    <Lock className="size-2.5 text-muted-foreground/70" />
+                    <Lock className="size-3 text-fg-dim" />
                   </span>
                 </TooltipTrigger>
                 <TooltipContent side="right">
@@ -1624,7 +1622,7 @@ export function HostItem({
               {hostBadges}
               {rowFields.showAddress && (
                 <span
-                  className="text-[11px] text-muted-foreground/70 font-mono min-w-0 truncate leading-none"
+                  className="text-small text-fg-dim font-mono min-w-0 truncate"
                   title={host.ip}
                 >
                   {formatHostAddress(host, {
@@ -1639,7 +1637,7 @@ export function HostItem({
                     <span
                       key={tag}
                       data-testid="host-inline-tag"
-                      className="text-[9px] px-1 py-px bg-muted/60 text-muted-foreground/70 lowercase leading-none truncate max-w-[5rem] min-w-0 shrink-0"
+                      className="text-small px-1 py-px bg-hover text-fg-dim lowercase truncate max-w-[5rem] min-w-0 shrink-0"
                     >
                       {tag}
                     </span>
@@ -1652,7 +1650,7 @@ export function HostItem({
         )}
 
         {tokens.showAddressRow && (
-          <span className="text-[11px] text-muted-foreground/60 truncate leading-none font-mono">
+          <span className="text-small text-fg-dim truncate font-mono">
             {formatHostAddress(host, rowFields)}
           </span>
         )}
@@ -1663,13 +1661,13 @@ export function HostItem({
             {host.tags.slice(0, 4).map((tag) => (
               <span
                 key={tag}
-                className="text-[9px] px-1.5 py-[1px] bg-muted/60 text-muted-foreground/70 lowercase shrink-0 leading-[1.4]"
+                className="text-small px-1 py-[1px] bg-hover text-fg-dim lowercase shrink-0 leading-[1.4]"
               >
                 {tag}
               </span>
             ))}
             {host.tags.length > 4 && (
-              <span className="text-[9px] text-muted-foreground/40 shrink-0">
+              <span className="text-small text-fg-dim shrink-0">
                 +{host.tags.length - 4}
               </span>
             )}
@@ -1697,29 +1695,29 @@ export function HostItem({
                 (host.ram != null && host.ram > 0)) && (
                 <div className="flex items-center gap-[10.5px] pt-[5.25px]">
                   {host.cpu != null && host.cpu > 0 && (
-                    <div className="flex items-center gap-1.5">
-                      <Cpu className="size-2.5 shrink-0 text-muted-foreground/40" />
-                      <div className="w-9 h-1 bg-muted-foreground/15 rounded-full overflow-hidden">
+                    <div className="flex items-center gap-1">
+                      <Cpu className="size-3 shrink-0 text-fg-dim" />
+                      <div className="w-control h-1 bg-hover rounded-pill overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${host.cpu > 80 ? "bg-red-400" : host.cpu > 50 ? "bg-warning" : "bg-accent-brand"}`}
+                          className={`h-full rounded-pill ${host.cpu > 80 ? "bg-error" : host.cpu > 50 ? "bg-warn" : "bg-accent"}`}
                           style={{ width: `${host.cpu}%` }}
                         />
                       </div>
-                      <span className="text-[9px] tabular-nums text-muted-foreground/50">
+                      <span className="text-small tabular-nums text-fg-dim">
                         {host.cpu}%
                       </span>
                     </div>
                   )}
                   {host.ram != null && host.ram > 0 && (
-                    <div className="flex items-center gap-1.5">
-                      <MemoryStick className="size-2.5 shrink-0 text-muted-foreground/40" />
-                      <div className="w-9 h-1 bg-muted-foreground/15 rounded-full overflow-hidden">
+                    <div className="flex items-center gap-1">
+                      <MemoryStick className="size-3 shrink-0 text-fg-dim" />
+                      <div className="w-control h-1 bg-hover rounded-pill overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${host.ram > 80 ? "bg-red-400" : host.ram > 60 ? "bg-warning" : "bg-accent-brand/60"}`}
+                          className={`h-full rounded-pill ${host.ram > 80 ? "bg-error" : host.ram > 60 ? "bg-warn" : "bg-accent"}`}
                           style={{ width: `${host.ram}%` }}
                         />
                       </div>
-                      <span className="text-[9px] tabular-nums text-muted-foreground/50">
+                      <span className="text-small tabular-nums text-fg-dim">
                         {host.ram}%
                       </span>
                     </div>
@@ -1728,7 +1726,7 @@ export function HostItem({
               )}
 
             <div
-              className={`flex flex-col gap-0.5 ${alwaysShowTray || actionsOnly || shouldUseClickTray ? "" : "pt-1.5"}`}
+              className={`flex flex-col gap-1 ${alwaysShowTray || actionsOnly || shouldUseClickTray ? "" : "pt-1"}`}
             >
               {/* Connection buttons, only shown here when not already shown above */}
               {!alwaysShowTray &&
@@ -1742,7 +1740,7 @@ export function HostItem({
 
               {/* Management buttons row */}
               <div
-                className={`flex items-center gap-[1.75px] border-t border-border/30 ${alwaysShowTray || actionsOnly || shouldUseClickTray ? "pt-[5.25px]" : "pt-[3.5px] mt-[1.75px]"}`}
+                className={`flex items-center gap-[1.75px] border-t border-line ${alwaysShowTray || actionsOnly || shouldUseClickTray ? "pt-[5.25px]" : "pt-[3.5px] mt-[1.75px]"}`}
               >
                 {managementButtons}
               </div>

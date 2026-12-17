@@ -57,27 +57,24 @@ export function LinkTreeEditForm({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2 max-h-64 overflow-y-auto pr-1">
+      <div className="flex flex-col gap-2 max-h-sidebar overflow-y-auto pr-1">
         {sections.map((section, si) => (
-          <div
-            key={si}
-            className="flex flex-col gap-1 border border-border/40 p-2"
-          >
-            <div className="flex items-center gap-1.5">
+          <div key={si} className="flex flex-col gap-1 border border-line p-2">
+            <div className="flex items-center gap-1">
               <Input
                 value={section.heading}
                 onChange={(e) => updateSection(si, { heading: e.target.value })}
                 placeholder={t("homepage.sectionHeading")}
-                className="h-6 text-xs flex-1 font-semibold"
+                className="h-6 text-small flex-1 font-strong"
               />
               <button
                 onClick={() => removeSection(si)}
-                className="p-1 hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
+                className="p-1 text-fg-dim hover:text-error"
               >
                 <Trash2 size={12} />
               </button>
             </div>
-            <div className="flex flex-col gap-0.5 pl-2">
+            <div className="flex flex-col gap-1 pl-2">
               {section.links.map((link, li) => (
                 <div key={li} className="flex items-center gap-1">
                   <Input
@@ -86,7 +83,7 @@ export function LinkTreeEditForm({
                       updateLink(si, li, { label: e.target.value })
                     }
                     placeholder={t("homepage.linkLabel")}
-                    className="h-6 text-[10px] flex-1"
+                    className="h-6 text-small flex-1"
                   />
                   <Input
                     value={link.url}
@@ -94,11 +91,11 @@ export function LinkTreeEditForm({
                       updateLink(si, li, { url: e.target.value })
                     }
                     placeholder="https://..."
-                    className="h-6 text-[10px] flex-1"
+                    className="h-6 text-small flex-1"
                   />
                   <button
                     onClick={() => removeLink(si, li)}
-                    className="p-0.5 hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
+                    className="p-0 text-fg-dim hover:text-error"
                   >
                     <Trash2 size={10} />
                   </button>
@@ -106,7 +103,7 @@ export function LinkTreeEditForm({
               ))}
               <button
                 onClick={() => addLink(si)}
-                className="flex items-center gap-0.5 text-[9px] text-accent-brand hover:opacity-80 mt-0.5 self-start"
+                className="flex items-center gap-1 text-small text-accent hover:opacity-80 mt-0 self-start"
               >
                 <Plus size={9} /> {t("homepage.addLink")}
               </button>
@@ -117,12 +114,12 @@ export function LinkTreeEditForm({
           variant="outline"
           size="sm"
           onClick={addSection}
-          className="mt-1 h-7 text-xs gap-1"
+          className="mt-1 h-control text-small gap-1"
         >
           <Plus size={11} /> {t("homepage.addSection")}
         </Button>
       </div>
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox
           checked={compact}
           onCheckedChange={(checked) =>

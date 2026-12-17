@@ -20,10 +20,10 @@ describe("ListRow", () => {
   it("tints odd rows and marks the selected one", () => {
     const { container, rerender } = render(<ListRow title="a" stripe={1} />);
     const row = container.firstElementChild as HTMLElement;
-    expect(row.className).toContain("bg-muted/15");
+    expect(row.className).toContain("bg-hover");
 
     rerender(<ListRow title="a" stripe={1} selected />);
-    expect(row.className).toContain("bg-accent-brand/10");
+    expect(row.className).toContain("bg-selected");
     expect(row.getAttribute("data-selected")).toBe("true");
   });
 

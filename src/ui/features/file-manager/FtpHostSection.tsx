@@ -23,10 +23,9 @@ const EMPTY: HostProtocolAuthForm = {
   fields: {},
 };
 
-const LABEL =
-  "text-[10px] font-bold uppercase tracking-widest text-muted-foreground";
+const LABEL = "text-small font-strong text-fg-dim";
 const SELECT =
-  "flex h-8 w-full border border-border bg-(--field) px-3 py-1 text-xs outline-none focus:ring-1 focus:ring-ring";
+  "flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus";
 
 export function FtpHostSection(props: HostEditorSectionProps) {
   const { t } = useTranslation();
@@ -66,10 +65,10 @@ export function FtpHostSection(props: HostEditorSectionProps) {
     <>
       <SectionCard
         title={t("ftp.connection")}
-        icon={<Globe className="size-3.5" />}
+        icon={<Globe className="size-icon" />}
       >
         <div className="flex flex-col gap-4 py-3">
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1">
             <label className={LABEL}>{t("ftp.port")}</label>
             <Input
               type="number"
@@ -78,7 +77,7 @@ export function FtpHostSection(props: HostEditorSectionProps) {
               onChange={(e) => setSetting("ftpPort", Number(e.target.value))}
             />
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1">
             <label className={LABEL}>{t("ftp.security")}</label>
             <Select2
               value={secure}
@@ -105,7 +104,7 @@ export function FtpHostSection(props: HostEditorSectionProps) {
       </SectionCard>
       <SectionCard
         title={t("ftp.login")}
-        icon={<Shield className="size-3.5" />}
+        icon={<Shield className="size-icon" />}
       >
         <div className="flex flex-col gap-4 py-3">
           <div className="flex gap-2">
@@ -115,10 +114,10 @@ export function FtpHostSection(props: HostEditorSectionProps) {
                 type="button"
                 aria-pressed={login.authType === m}
                 onClick={() => setLogin({ authType: m })}
-                className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest border transition-colors ${
+                className={`px-3 py-1 text-small font-strong border ${
                   login.authType === m
-                    ? "border-accent-brand/40 bg-accent-brand/10 text-accent-brand"
-                    : "border-border text-muted-foreground hover:text-foreground"
+                    ? "border-accent bg-selected text-accent"
+                    : "border-line text-fg-dim hover:text-fg"
                 }`}
               >
                 {t(`ftp.auth.${m}`)}
@@ -139,12 +138,10 @@ export function FtpHostSection(props: HostEditorSectionProps) {
               ))}
             </Select2>
           ) : login.authType === "none" ? (
-            <p className="text-xs text-muted-foreground">
-              {t("ftp.anonymousNote")}
-            </p>
+            <p className="text-small text-fg-dim">{t("ftp.anonymousNote")}</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1">
                 <label className={LABEL}>{t("ftp.username")}</label>
                 <Input
                   placeholder="anonymous"
@@ -152,10 +149,10 @@ export function FtpHostSection(props: HostEditorSectionProps) {
                   onChange={(e) => setLogin({ username: e.target.value })}
                 />
               </div>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1">
                 <label className={LABEL}>{t("ftp.password")}</label>
                 <PasswordInput
-                  className="h-8 text-xs pr-8"
+                  className="h-control text-small pr-6"
                   placeholder={
                     login.password === HOST_PROTOCOL_SECRET_KEPT
                       ? t("ftp.passwordSaved")

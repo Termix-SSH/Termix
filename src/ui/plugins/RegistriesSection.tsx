@@ -137,7 +137,7 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
   const errorLine = (id: string) => {
     const error = statusOf(id)?.error;
     return error ? (
-      <span className="text-[11px] leading-snug text-destructive">
+      <span className="text-small text-error">
         {t("plugins.manager.registries.unreachable", { error })}
       </span>
     ) : null;
@@ -146,9 +146,9 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
   return (
     <div className={`flex flex-col ${PANEL.gap} ${PANEL.body}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <p className="min-w-0 flex-1 text-[11px] leading-snug text-muted-foreground">
+        <p className="min-w-0 flex-1 text-small text-fg-dim">
           {t("plugins.manager.registries.intro")}{" "}
-          <DocsLink core="hostRegistry" className="text-[11px]">
+          <DocsLink core="hostRegistry" className="text-small">
             {t("plugins.manager.registries.hostYourOwn")}
           </DocsLink>
         </p>
@@ -161,7 +161,7 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
       </div>
 
       {state && (
-        <div className="flex flex-col border-t border-border/40">
+        <div className="flex flex-col border-t border-line">
           <ListRow
             stripe={0}
             icon={<Library />}
@@ -191,9 +191,9 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
               />
             }
           >
-            <span className="text-[11px] leading-snug text-muted-foreground">
+            <span className="text-small text-fg-dim">
               {t("plugins.manager.registries.communityHint")}{" "}
-              <DocsLink core="communityRegistry" className="text-[11px]">
+              <DocsLink core="communityRegistry" className="text-small">
                 {t("plugins.manager.communitySubmit")}
               </DocsLink>
             </span>
@@ -335,7 +335,7 @@ function AddRegistryView({
       }
     >
       <div className="flex flex-col gap-3 p-3">
-        <p className="text-[11px] leading-snug text-muted-foreground">
+        <p className="text-small text-fg-dim">
           {t("plugins.manager.registries.addHint")}
         </p>
         <Input
@@ -352,27 +352,25 @@ function AddRegistryView({
             }
           }}
           placeholder="https://example.com/termix/index.json"
-          className="h-8 text-xs"
+          className="h-control text-small"
           aria-label={t("plugins.manager.registries.urlLabel")}
           autoFocus
         />
-        {error && (
-          <p className="text-[11px] leading-snug text-destructive">{error}</p>
-        )}
+        {error && <p className="text-small text-error">{error}</p>}
         {preview && (
-          <div className="flex flex-col gap-1.5 border border-warning/40 bg-warning/5 p-3">
-            <span className="text-sm font-semibold">{preview.name}</span>
-            <span className="text-[11px] text-muted-foreground">
+          <div className="flex flex-col gap-1 border border-line p-3">
+            <span className="text-normal font-strong">{preview.name}</span>
+            <span className="text-small text-fg-dim">
               {t("plugins.manager.registries.pluginCount", {
                 count: preview.plugins,
               })}
             </span>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-small text-fg-dim">
               {t("plugins.manager.registries.keyFingerprint", {
                 keyId: preview.keyId,
               })}
             </span>
-            <p className="text-[11px] leading-snug text-muted-foreground">
+            <p className="text-small text-fg-dim">
               {t("plugins.manager.registries.customWarning")}
             </p>
           </div>

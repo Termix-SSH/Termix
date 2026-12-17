@@ -10,13 +10,11 @@ export function WidgetTitle({ title, icon, fallback }: WidgetTitleProps) {
   const label = title || fallback;
   if (!label) return null;
   return (
-    <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-1.5">
+    <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-1">
       {icon && (
-        <span className="flex shrink-0 text-muted-foreground [&_svg]:size-3">
-          {icon}
-        </span>
+        <span className="flex shrink-0 text-fg-dim [&_svg]:size-3">{icon}</span>
       )}
-      <span className="truncate text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+      <span className="truncate text-small font-strong text-fg-dim">
         {label}
       </span>
     </div>

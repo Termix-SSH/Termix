@@ -24,11 +24,11 @@ export function LoginStatsCard({ metrics }: { metrics: ServerMetrics | null }) {
   return (
     <MetricCard
       title={t("hostMetrics.loginStats")}
-      icon={<UserCheck className="size-3.5" />}
+      icon={<UserCheck className="size-icon" />}
       scroll
     >
       {allLogins.length === 0 ? (
-        <span className="py-2 text-xs italic text-muted-foreground">
+        <span className="py-2 text-small italic text-fg-dim">
           {t("hostMetrics.noRecentLoginData")}
         </span>
       ) : (
@@ -36,26 +36,26 @@ export function LoginStatsCard({ metrics }: { metrics: ServerMetrics | null }) {
           {allLogins.map((login, i) => (
             <div
               key={i}
-              className={`flex items-center justify-between border p-2 ${login.status === "success" ? "border-border bg-muted/30" : "border-destructive/30 bg-destructive/5"}`}
+              className={`flex items-center justify-between border p-2 ${login.status === "success" ? "border-line bg-hover" : "border-error"}`}
             >
               <div className="flex min-w-0 flex-col">
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1">
                   {login.status === "failed" ? (
-                    <UserX className="size-3 shrink-0 text-destructive" />
+                    <UserX className="size-3 shrink-0 text-error" />
                   ) : (
-                    <UserCheck className="size-3 shrink-0 text-accent-brand" />
+                    <UserCheck className="size-3 shrink-0 text-accent" />
                   )}
                   <span
-                    className={`truncate text-xs font-bold ${login.status === "failed" ? "text-destructive" : ""}`}
+                    className={`truncate text-small font-strong ${login.status === "failed" ? "text-error" : ""}`}
                   >
                     {login.user}
                   </span>
                 </div>
-                <span className="truncate font-mono text-[10px] text-muted-foreground">
+                <span className="truncate font-mono text-small text-fg-dim">
                   {login.ip}
                 </span>
               </div>
-              <span className="shrink-0 text-[10px] text-muted-foreground">
+              <span className="shrink-0 text-small text-fg-dim">
                 {new Date(login.time).toLocaleTimeString(timeLocale, {
                   hour: "2-digit",
                   minute: "2-digit",

@@ -29,7 +29,7 @@ function relativeTime(ts: string): string {
 
 function ActivityIcon({ type }: { type: string }) {
   const Icon = activityTarget(type)?.icon ?? Activity;
-  return <Icon className="size-2.5 shrink-0 text-accent-brand" />;
+  return <Icon className="size-3 shrink-0 text-accent" />;
 }
 
 function RecentActivityWidget({
@@ -69,7 +69,7 @@ function RecentActivityWidget({
 
   if (items.length === 0) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground">
+      <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
         {t("homepage.noActivity")}
       </div>
     );
@@ -85,19 +85,19 @@ function RecentActivityWidget({
         {items.map((item) => (
           <div
             key={item.id}
-            className="flex items-center gap-2 px-2 py-1.5 border-b border-border/30"
+            className="flex items-center gap-2 px-2 py-1 border-b border-line"
           >
             <ActivityIcon type={item.type} />
             <div className="flex flex-col min-w-0 flex-1">
-              <span className="text-[10px] font-medium text-foreground truncate">
+              <span className="text-small font-strong text-fg truncate">
                 {item.hostName}
               </span>
-              <span className="text-[9px] text-muted-foreground capitalize">
+              <span className="text-small text-fg-dim capitalize">
                 {item.type.replace("_", " ")}
               </span>
             </div>
             {showTimestamp && (
-              <span className="text-[9px] text-muted-foreground shrink-0">
+              <span className="text-small text-fg-dim shrink-0">
                 {relativeTime(item.timestamp)}
               </span>
             )}

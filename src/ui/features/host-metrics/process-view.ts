@@ -59,16 +59,12 @@ export function viewProcesses(
 
 /** Bar colour by load, like htop's meters. */
 export const loadColor = (pct: number | null) =>
-  pct == null || pct < 50
-    ? "bg-accent-brand"
-    : pct < 80
-      ? "bg-amber-500"
-      : "bg-red-500";
+  pct == null || pct < 50 ? "bg-accent" : pct < 80 ? "bg-warn" : "bg-error";
 
 /** Same thresholds as loadColor, as a text colour for the gauge arc. */
 export const loadTextColor = (pct: number | null) =>
   pct == null || pct < 50
-    ? "text-accent-brand"
+    ? "text-accent"
     : pct < 80
-      ? "text-amber-500"
-      : "text-red-500";
+      ? "text-warn"
+      : "text-error";

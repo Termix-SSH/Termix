@@ -73,7 +73,7 @@ export function SplitDropOverlay({
     <div className="pointer-events-none fixed inset-0 z-[9998]">
       {hover && (
         <div
-          className="absolute flex items-center justify-center border-2 border-dashed border-accent-brand bg-accent-brand/15 transition-[left,top,width,height] duration-100"
+          className="absolute flex items-center justify-center border-2 border-dashed border-accent bg-selected"
           style={{
             left: hover.rect.left,
             top: hover.rect.top,
@@ -81,7 +81,7 @@ export function SplitDropOverlay({
             height: hover.rect.height,
           }}
         >
-          <span className="bg-background/90 px-2 py-1 text-xs font-medium text-accent-brand">
+          <span className="bg-hover px-2 py-1 text-small font-strong text-accent">
             {hover.target === "center"
               ? t("splitScreen.dropHere")
               : t("splitScreen.dropSplit")}
@@ -89,7 +89,7 @@ export function SplitDropOverlay({
         </div>
       )}
       <div
-        className="absolute max-w-48 truncate border border-border bg-popover px-2 py-1 text-xs text-foreground shadow-lg"
+        className="absolute max-w-menu truncate border border-line bg-frame px-2 py-1 text-small text-fg shadow-menu"
         style={{ left: drag.x + 12, top: drag.y + 12 }}
       >
         {drag.source.label}

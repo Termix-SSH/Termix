@@ -38,14 +38,14 @@ export function CommunityOffLine({ manager }: { manager: PluginsManager }) {
     }
   };
   return (
-    <div className="flex items-center gap-2 border-b border-border px-3 py-1.5 text-[11px] text-muted-foreground">
+    <div className="flex items-center gap-2 border-b border-line px-3 py-1 text-small text-fg-dim">
       <span className="min-w-0 truncate">
         {t("plugins.manager.communityOff")}
       </span>
       <Button
         variant="link"
         size="xs"
-        className="h-auto p-0 text-[11px] text-accent-brand"
+        className="h-auto p-0 text-small text-accent"
         disabled={busy}
         onClick={() => void turnOn()}
       >
@@ -72,11 +72,11 @@ export function AdoptionLine({
   const offerSwitch = adoption.active || adoption.version !== null;
   return (
     <div
-      className={cn("flex min-w-0 items-center gap-2 text-[11px]", className)}
+      className={cn("flex min-w-0 items-center gap-2 text-small", className)}
       onClick={(event) => event.stopPropagation()}
     >
       <span
-        className="min-w-0 flex-1 truncate text-muted-foreground"
+        className="min-w-0 flex-1 truncate text-fg-dim"
         title={adoption.repository}
       >
         {t("plugins.manager.unmaintained.newMaintainer", {
@@ -117,15 +117,15 @@ export function MaintenanceNotice({
   const { t } = useTranslation();
   if (plugin.maintained && !plugin.notice && !plugin.adoption) return null;
   return (
-    <div className="flex flex-col gap-2 bg-muted/30 px-3 py-2.5">
+    <div className="flex flex-col gap-2 bg-hover px-3 py-2">
       {!plugin.maintained && (
         <div className="flex items-start gap-2">
-          <Info className="mt-px size-3.5 shrink-0 text-muted-foreground" />
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-xs font-medium">
+          <Info className="mt-px size-icon shrink-0 text-fg-dim" />
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="text-small font-strong">
               {t("plugins.manager.unmaintained.label")}
             </span>
-            <span className="text-[11px] leading-snug text-muted-foreground">
+            <span className="text-small text-fg-dim">
               {t("plugins.manager.consent.unmaintained")}
             </span>
           </div>
@@ -133,13 +133,11 @@ export function MaintenanceNotice({
       )}
       {plugin.notice && (
         <div className="flex items-start gap-2">
-          <TriangleAlert className="mt-px size-3.5 shrink-0 text-warning" />
-          <span className="text-[11px] leading-snug text-foreground">
-            {plugin.notice}
-          </span>
+          <TriangleAlert className="mt-px size-icon shrink-0 text-warn" />
+          <span className="text-small text-fg">{plugin.notice}</span>
         </div>
       )}
-      <AdoptionLine plugin={plugin} manager={manager} className="pl-5.5" />
+      <AdoptionLine plugin={plugin} manager={manager} className="pl-6" />
     </div>
   );
 }

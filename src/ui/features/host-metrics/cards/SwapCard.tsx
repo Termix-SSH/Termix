@@ -34,16 +34,16 @@ export function SwapCard({
   return (
     <MetricCard
       title={t("hostMetrics.swapUsage")}
-      icon={<ArrowDownUp className="size-3.5" />}
+      icon={<ArrowDownUp className="size-icon" />}
       scroll={activeTab === "live"}
     >
       {activeTab === "live" ? (
         swap == null ? (
-          <p role="status" className="text-xs text-muted-foreground">
+          <p role="status" className="text-small text-fg-dim">
             {t("hostMetrics.swapUnavailable")}
           </p>
         ) : swap.totalBytes === 0 ? (
-          <p role="status" className="text-xs text-muted-foreground">
+          <p role="status" className="text-small text-fg-dim">
             {t("hostMetrics.swapNone")}
           </p>
         ) : (
@@ -68,7 +68,7 @@ export function SwapCard({
                     },
                   ]
             }
-            color="var(--chart-4)"
+            color="var(--tmx-error)"
             points={history}
             timestamps={timestamps}
             chartHeight={chartHeight(settings, 110)}
@@ -78,12 +78,12 @@ export function SwapCard({
         <div className="flex flex-col gap-3">
           {loading && <LoadingState compact label={t("common.loading")} />}
           {failed && (
-            <p role="alert" className="text-xs text-destructive">
+            <p role="alert" className="text-small text-error">
               {t("hostMetrics.swapHistoryFailed")}
             </p>
           )}
           {!loading && !failed && rows !== null && !hasHistory && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-small text-fg-dim">
               {t("metricsHistory.noData")}
             </p>
           )}
@@ -93,7 +93,7 @@ export function SwapCard({
                 {
                   key: "swap",
                   label: t("hostMetrics.swapUsage"),
-                  color: "var(--chart-4)",
+                  color: "var(--tmx-error)",
                   data: rows?.map((row) => row.swap_percent ?? null) ?? [],
                 },
               ]}

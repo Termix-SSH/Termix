@@ -50,12 +50,12 @@ export function ImagePreview({
   return (
     <div className="p-6 flex items-center justify-center h-full relative">
       {imageLoadError ? (
-        <div className="text-center text-muted-foreground">
-          <AlertCircle className="w-16 h-16 mx-auto mb-4 text-muted-foreground/50" />
-          <h3 className="text-lg font-medium mb-2">
+        <div className="text-center text-fg-dim">
+          <AlertCircle className="w-16 h-16 mx-auto mb-4 text-fg-dim" />
+          <h3 className="text-large font-strong mb-2">
             {t("fileManager.imageLoadError")}
           </h3>
-          <p className="text-sm mb-4">{fileName}</p>
+          <p className="text-normal mb-4">{fileName}</p>
           {onDownload && (
             <Button
               variant="outline"
@@ -101,7 +101,7 @@ export function ImagePreview({
       )}
 
       {imageLoading && !imageLoadError && (
-        <div className="absolute inset-0 flex items-center justify-center bg-background/80">
+        <div className="absolute inset-0 flex items-center justify-center bg-hover">
           <LoadingState label={t("fileManager.loadingImage")} />
         </div>
       )}

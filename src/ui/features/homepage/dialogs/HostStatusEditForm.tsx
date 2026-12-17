@@ -40,12 +40,12 @@ export function HostStatusEditForm({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground">
+      <div className="flex flex-col gap-1">
+        <label className="text-small font-strong text-fg-dim">
           {t("common.host")}
         </label>
         <Select2
-          className="h-8 border border-border bg-background text-sm px-2"
+          className="h-control border border-line bg-content text-normal px-2"
           value={config.hostId || ""}
           onChange={(e) =>
             onChange({ ...config, hostId: parseInt(e.target.value) || 0 })
@@ -60,8 +60,8 @@ export function HostStatusEditForm({
         </Select2>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground">
+      <div className="flex flex-col gap-1">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.displayedMetrics")}
         </label>
         <div className="flex flex-col gap-1">
@@ -74,7 +74,7 @@ export function HostStatusEditForm({
                 checked={shownMetrics.includes(key)}
                 onCheckedChange={() => toggleMetric(key)}
               />
-              <span className="text-xs text-foreground">{t(labelKey)}</span>
+              <span className="text-small text-fg">{t(labelKey)}</span>
             </label>
           ))}
         </div>

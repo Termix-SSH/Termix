@@ -19,12 +19,12 @@ export function HostGridEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.hostGridHosts")}
         </label>
-        <div className="flex flex-col gap-0.5 max-h-40 overflow-y-auto border border-border/40 p-1">
+        <div className="flex flex-col gap-1 max-h-form-label overflow-y-auto border border-line p-1">
           {hosts.length === 0 && (
-            <span className="text-[10px] text-muted-foreground p-1">
+            <span className="text-small text-fg-dim p-1">
               {t("homepage.noHosts")}
             </span>
           )}
@@ -33,7 +33,7 @@ export function HostGridEditForm({
             return (
               <label
                 key={h.id}
-                className="flex items-center gap-2 text-[10px] cursor-pointer px-1 py-0.5 hover:bg-muted/40"
+                className="flex items-center gap-2 text-small cursor-pointer px-1 py-0 hover:bg-hover"
               >
                 <Checkbox
                   checked={config.hostIds.includes(id)}
@@ -44,13 +44,13 @@ export function HostGridEditForm({
             );
           })}
         </div>
-        <span className="text-[9px] text-muted-foreground">
+        <span className="text-small text-fg-dim">
           {t("homepage.hostGridAllHint")}
         </span>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.columns")}
         </label>
         <div className="flex gap-1">
@@ -59,7 +59,7 @@ export function HostGridEditForm({
               key={c}
               type="button"
               onClick={() => onChange({ ...config, columns: c })}
-              className={`px-3 py-0.5 text-[10px] font-medium border transition-colors ${config.columns === c ? "bg-accent-brand border-accent-brand text-white" : "border-border text-muted-foreground"}`}
+              className={`px-3 py-0 text-small font-strong border ${config.columns === c ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
             >
               {c}
             </button>
@@ -67,7 +67,7 @@ export function HostGridEditForm({
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox
           checked={config.showIp}
           onCheckedChange={(checked) =>

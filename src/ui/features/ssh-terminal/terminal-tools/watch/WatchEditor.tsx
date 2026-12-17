@@ -119,7 +119,7 @@ export function WatchEditor({
       }}
     >
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium">
+        <span className="text-small font-strong">
           {t("terminalTools.watch.title")}
         </span>
         <Button
@@ -131,16 +131,14 @@ export function WatchEditor({
           <X />
         </Button>
       </div>
-      <p className="text-[11px] text-muted-foreground">
-        {t("terminalTools.watch.note")}
-      </p>
+      <p className="text-small text-fg-dim">{t("terminalTools.watch.note")}</p>
 
       {rules.length > 0 && (
-        <div className="flex flex-col border border-border">
+        <div className="flex flex-col border border-line">
           {rules.map((rule) => (
             <div
               key={rule.id}
-              className="flex items-center gap-2 border-b border-border/60 px-2 py-1.5 last:border-0"
+              className="flex items-center gap-2 border-b border-line px-2 py-1 last:border-0"
             >
               <Switch
                 aria-label={rule.name}
@@ -148,8 +146,8 @@ export function WatchEditor({
                 onCheckedChange={(on) => setWatchRule(tabId, rule, on)}
               />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-xs">{rule.name}</span>
-                <span className="truncate text-[11px] text-muted-foreground">
+                <span className="truncate text-small">{rule.name}</span>
+                <span className="truncate text-small text-fg-dim">
                   {describe(rule)}
                 </span>
               </span>
@@ -169,17 +167,17 @@ export function WatchEditor({
         </div>
       )}
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1">
         <Input
           value={name}
-          className="h-7"
+          className="h-control"
           placeholder={t("terminalTools.watch.name")}
           aria-label={t("terminalTools.watch.name")}
           onChange={(e) => setName(e.target.value)}
         />
         <Select value={kind} onValueChange={(v) => setKind(v as WatchKind)}>
           <SelectTrigger
-            className="h-7 w-full"
+            className="h-control w-full"
             aria-label={t("terminalTools.watch.when")}
           >
             <SelectValue />
@@ -200,13 +198,13 @@ export function WatchEditor({
           <>
             <Input
               value={pattern}
-              className="h-7 font-mono"
+              className="h-control font-mono"
               spellCheck={false}
               placeholder={t("terminalTools.watch.pattern")}
               aria-label={t("terminalTools.watch.pattern")}
               onChange={(e) => setPattern(e.target.value)}
             />
-            <Label className="flex items-center gap-1.5 text-[11px] font-normal">
+            <Label className="flex items-center gap-1 text-small font-normal">
               <Checkbox
                 checked={regex}
                 onCheckedChange={(next) => setRegex(next === true)}
@@ -220,13 +218,13 @@ export function WatchEditor({
             value={seconds}
             type="number"
             min={1}
-            className="h-7"
+            className="h-control"
             aria-label={t("terminalTools.watch.seconds")}
             placeholder={t("terminalTools.watch.seconds")}
             onChange={(e) => setSeconds(e.target.value)}
           />
         )}
-        {error && <p className="text-[11px] text-destructive">{t(error)}</p>}
+        {error && <p className="text-small text-error">{t(error)}</p>}
         <Button size="xs" variant="outline" onClick={addRule}>
           {t("terminalTools.watch.add")}
         </Button>

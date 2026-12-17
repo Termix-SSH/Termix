@@ -181,7 +181,7 @@ function FileRow({
       >
         <Icon
           className={`size-icon shrink-0 ${
-            entry.type === "directory" ? "text-accent" : "text-muted-foreground"
+            entry.type === "directory" ? "text-accent" : "text-fg-dim"
           }`}
         />
         <span className="truncate font-strong" title={entry.path}>
@@ -189,16 +189,16 @@ function FileRow({
         </span>
       </button>
       <div
-        className="px-3 py-2 text-small tabular-nums text-muted-foreground"
+        className="px-3 py-2 text-small tabular-nums text-fg-dim"
         title={entry.modified || undefined}
       >
         {formatModified(entry)}
       </div>
-      <div className="flex items-center justify-end gap-2 px-3 py-2 text-small text-muted-foreground">
+      <div className="flex items-center justify-end gap-2 px-3 py-2 text-small text-fg-dim">
         {entry.type === "directory" && onOpen ? (
           <button
             type="button"
-            className="font-strong hover:text-accent-brand"
+            className="font-strong hover:text-accent"
             onClick={onOpen}
           >
             {t("sftpTransfer.open")}
@@ -378,7 +378,7 @@ export function RemotePane({
     >
       <ToolRow className="justify-between">
         <div className="flex min-w-0 items-center gap-2">
-          <Server className="size-4 text-accent-brand" />
+          <Server className="size-4 text-accent" />
           <span className="truncate text-small font-strong">{title}</span>
         </div>
         <Button
@@ -448,7 +448,7 @@ export function RemotePane({
               ? "text-success"
               : pane.connectionState === "error"
                 ? "text-error"
-                : "text-muted-foreground"
+                : "text-fg-dim"
           }`}
         >
           {selectedHost
@@ -462,13 +462,13 @@ export function RemotePane({
         className="min-h-0 flex-1 overflow-y-auto"
         onContextMenu={onPaneContextMenu}
       >
-        <div className="grid grid-cols-[minmax(0,2fr)_1fr_1fr] px-3 py-1 text-small font-strong text-muted-foreground">
+        <div className="grid grid-cols-[minmax(0,2fr)_1fr_1fr] px-3 py-1 text-small font-strong text-fg-dim">
           <span>{t("sftpTransfer.name")}</span>
           <span>{t("sftpTransfer.modified")}</span>
           <span className="text-right">{t("sftpTransfer.size")}</span>
         </div>
         {pane.entries.length === 0 && !pane.loading ? (
-          <div className="p-3 text-small text-muted-foreground">
+          <div className="p-3 text-small text-fg-dim">
             {t("sftpTransfer.noFiles")}
           </div>
         ) : (

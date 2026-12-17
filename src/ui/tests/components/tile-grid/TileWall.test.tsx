@@ -137,7 +137,7 @@ describe("cards outside a tile layout", () => {
     );
     const card = cardOf("Shell");
     expect(card).toHaveClass("border");
-    expect(card).not.toHaveClass("bg-card");
+    expect(card).not.toHaveClass("bg-content");
   });
 
   it("drop the border inside a TileColumn", () => {

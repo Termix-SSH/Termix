@@ -40,9 +40,9 @@ function ImageWidget({
             onError={() => setFailed(true)}
           />
         ) : (
-          <div className="flex flex-col items-center gap-1 text-muted-foreground/40">
+          <div className="flex flex-col items-center gap-1 text-fg-dim">
             <ImageIcon size={24} />
-            <span className="text-[10px]">{t("homepage.noImage")}</span>
+            <span className="text-small">{t("homepage.noImage")}</span>
           </div>
         )}
       </div>

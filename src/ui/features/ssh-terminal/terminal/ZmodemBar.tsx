@@ -36,11 +36,11 @@ export function ZmodemBar({
       : null;
 
   return (
-    <div className="absolute inset-x-0 bottom-0 z-[120] flex items-center gap-2 border-t border-border bg-background/95 px-3 py-2 text-xs">
+    <div className="absolute inset-x-0 bottom-0 z-[120] flex items-center gap-2 border-t border-line bg-hover px-3 py-2 text-small">
       {state.phase === "receiving" ? (
-        <Download className="size-3.5 shrink-0 text-accent-brand" />
+        <Download className="size-icon shrink-0 text-accent" />
       ) : (
-        <Upload className="size-3.5 shrink-0 text-accent-brand" />
+        <Upload className="size-icon shrink-0 text-accent" />
       )}
       {state.phase === "choose" ? (
         <>
@@ -68,7 +68,7 @@ export function ZmodemBar({
               { name: state.name },
             )}
           </span>
-          <span className="font-mono text-muted-foreground">
+          <span className="font-mono text-fg-dim">
             {formatBytes(state.done)}
             {state.total > 0 ? ` / ${formatBytes(state.total)}` : ""}
             {percent !== null ? ` | ${percent}%` : ""}
@@ -78,12 +78,12 @@ export function ZmodemBar({
       <Button
         size="icon"
         variant="ghost"
-        className="size-7"
+        className="size-control"
         aria-label={t("zmodem.cancel")}
         title={t("zmodem.cancel")}
         onClick={onCancel}
       >
-        <X className="size-3.5" />
+        <X className="size-icon" />
       </Button>
     </div>
   );

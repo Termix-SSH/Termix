@@ -61,31 +61,27 @@ export function LiveUsage({
   const enough = shown.filter((point) => point != null).length >= 2;
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
         <div className="flex min-w-16 flex-col">
           <span
-            className={`font-mono text-3xl leading-none font-semibold tabular-nums ${loadTextColor(value)}`}
+            className={`font-mono text-title font-strong tabular-nums ${loadTextColor(value)}`}
           >
             {value == null ? "-" : `${value.toFixed(0)}%`}
           </span>
           {caption && (
-            <span className="mt-1 text-[10px] tracking-widest text-muted-foreground uppercase">
-              {caption}
-            </span>
+            <span className="mt-1 text-small text-fg-dim">{caption}</span>
           )}
         </div>
         {stats.map((stat) => (
           <div key={stat.caption} className="flex min-w-0 flex-col">
-            <span className="text-[10px] tracking-widest text-muted-foreground uppercase">
-              {stat.caption}
-            </span>
-            <span className="truncate font-mono text-xs font-semibold tabular-nums">
+            <span className="text-small text-fg-dim">{stat.caption}</span>
+            <span className="truncate font-mono text-small font-strong tabular-nums">
               {stat.value}
             </span>
           </div>
         ))}
       </div>
-      <div className="h-1 w-full bg-muted">
+      <div className="h-1 w-full bg-hover">
         <div
           className={`h-full ${loadColor(value)}`}
           style={{ width: `${value ?? 0}%` }}

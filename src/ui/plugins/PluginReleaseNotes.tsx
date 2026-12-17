@@ -30,7 +30,7 @@ function InlineText({ text }: { text: string }) {
         part.length > 2 && part.startsWith("`") && part.endsWith("`") ? (
           <code
             key={i}
-            className="bg-muted px-1 py-px font-mono text-[10px] text-foreground"
+            className="bg-hover px-1 py-px font-mono text-small text-fg"
           >
             {part.slice(1, -1)}
           </code>
@@ -65,34 +65,34 @@ function Release({
   return (
     <div className="flex flex-col gap-2 px-3 py-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold">{row.version}</span>
+        <span className="text-small font-strong">{row.version}</span>
         {row.version === installedVersion && (
-          <span className="border border-accent-brand/40 bg-accent-brand/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent-brand">
+          <span className="border border-accent bg-selected px-1 py-0 text-small font-strong text-accent">
             {t("plugins.manager.installedBadge")}
           </span>
         )}
         {!row.compatible && (
-          <span className="border border-warning/40 bg-warning/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-warning">
+          <span className="border border-line px-1 py-0 text-small font-strong text-warn">
             {t("plugins.manager.incompatible")}
           </span>
         )}
-        <span className="ml-auto text-[10px] text-muted-foreground">
+        <span className="ml-auto text-small text-fg-dim">
           {formatDate(row.date)}
         </span>
       </div>
       {row.summary && (
         <p
-          className={`whitespace-pre-line text-[11px] leading-relaxed text-muted-foreground ${full ? "" : "line-clamp-4"}`}
+          className={`whitespace-pre-line text-small text-fg-dim ${full ? "" : "line-clamp-4"}`}
         >
           <InlineText text={row.summary} />
         </p>
       )}
       {groups.map((group) => (
         <div key={group.type} className="flex flex-col gap-1">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+          <span className="text-small font-strong text-fg-dim">
             {t(`plugins.manager.changeTypes.${group.type}`)}
           </span>
-          <ul className="flex list-disc flex-col gap-0.5 pl-4 text-[11px] leading-snug">
+          <ul className="flex list-disc flex-col gap-1 pl-4 text-small">
             {group.items.map((item, i) => (
               <li key={i} className="whitespace-pre-line">
                 <InlineText text={item} />
@@ -105,13 +105,13 @@ function Release({
         <button
           type="button"
           onClick={() => setFull(true)}
-          className="w-fit text-[11px] text-muted-foreground hover:text-accent-brand"
+          className="w-fit text-small text-fg-dim hover:text-accent"
         >
           {t("plugins.manager.showMoreChanges", { count: hidden })}
         </button>
       )}
       {groups.length === 0 && !row.summary && (
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-small text-fg-dim">
           {t("plugins.manager.noReleaseNotes")}
         </span>
       )}
@@ -123,7 +123,7 @@ function Release({
             href={releaseNotesHref}
             target="_blank"
             rel="noreferrer"
-            className="w-fit text-[11px] text-muted-foreground hover:text-accent-brand"
+            className="w-fit text-small text-fg-dim hover:text-accent"
           >
             {t("plugins.manager.viewRelease")}
           </a>
@@ -173,7 +173,7 @@ export function PluginReleaseNotes({ plugin }: { plugin: PluginEntry }) {
           <Button
             variant="ghost"
             size="xs"
-            className="text-muted-foreground"
+            className="text-fg-dim"
             onClick={() => setShowOlder((v) => !v)}
           >
             {showOlder
@@ -188,7 +188,7 @@ export function PluginReleaseNotes({ plugin }: { plugin: PluginEntry }) {
       <div className="-mx-3 -my-1">
         <Release row={latest} installedVersion={plugin.version} />
         {showOlder && older.length > 0 && (
-          <div className="max-h-96 divide-y divide-border overflow-y-auto border-t border-border">
+          <div className="max-h-form-width divide-y divide-line overflow-y-auto border-t border-line">
             {older.map((row) => (
               <Release
                 key={row.version}
@@ -216,7 +216,7 @@ export function PluginVideo({
   if (!src) return null;
 
   return (
-    <div className="aspect-video w-full bg-black">
+    <div className="aspect-video w-full bg-overlay">
       <iframe
         src={src}
         title={t("plugins.manager.videoTitle", { name })}

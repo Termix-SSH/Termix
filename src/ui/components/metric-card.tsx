@@ -37,7 +37,7 @@ export function MetricCard({
       data-tile-card=""
       className={cn(
         "flex min-h-0 flex-col overflow-hidden",
-        !tiled && "border border-border",
+        !tiled && "border border-line",
       )}
     >
       <div className="flex h-row shrink-0 items-center gap-2 line-b px-3 pointer-coarse:h-auto pointer-coarse:min-h-row pointer-coarse:py-1">

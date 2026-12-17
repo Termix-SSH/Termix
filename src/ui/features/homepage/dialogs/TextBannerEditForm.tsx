@@ -50,7 +50,7 @@ export function TextBannerEditForm({
           key={o.id}
           type="button"
           onClick={() => onSelect(o.id)}
-          className={`px-2 py-0.5 text-[10px] border transition-colors ${value === o.id ? "bg-accent-brand border-accent-brand text-white" : "border-border text-muted-foreground"}`}
+          className={`px-2 py-0 text-small border ${value === o.id ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
         >
           {o.label}
         </button>
@@ -61,18 +61,18 @@ export function TextBannerEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.content")}
         </label>
         <Textarea
           value={config.text}
           onChange={(e) => onChange({ ...config, text: e.target.value })}
           rows={2}
-          className="text-sm min-h-[60px] resize-none rounded-none"
+          className="text-normal min-h-[60px] resize-none rounded-none"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.fontSize")}
         </label>
         <ButtonGroup
@@ -82,7 +82,7 @@ export function TextBannerEditForm({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.textAlign")}
         </label>
         <ButtonGroup
@@ -92,7 +92,7 @@ export function TextBannerEditForm({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.fontWeight")}
         </label>
         <ButtonGroup
@@ -102,7 +102,7 @@ export function TextBannerEditForm({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.backgroundColor")}
         </label>
         <div className="flex items-center gap-2">
@@ -112,7 +112,7 @@ export function TextBannerEditForm({
             onChange={(e) =>
               onChange({ ...config, backgroundColor: e.target.value })
             }
-            className="w-8 h-8 border border-border cursor-pointer"
+            className="w-control h-control border border-line cursor-pointer"
           />
           <Input
             value={config.backgroundColor ?? ""}
@@ -123,7 +123,7 @@ export function TextBannerEditForm({
               })
             }
             placeholder="#1e1e2e"
-            className="h-8 text-sm flex-1"
+            className="h-control text-normal flex-1"
           />
           {config.backgroundColor && (
             <button
@@ -131,7 +131,7 @@ export function TextBannerEditForm({
               onClick={() =>
                 onChange({ ...config, backgroundColor: undefined })
               }
-              className="text-[10px] text-muted-foreground hover:text-foreground shrink-0"
+              className="text-small text-fg-dim hover:text-fg shrink-0"
             >
               {t("homepage.clearColor")}
             </button>

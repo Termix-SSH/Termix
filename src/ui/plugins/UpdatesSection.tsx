@@ -46,8 +46,8 @@ export function UpdatesSection({
   return (
     <TileStack>
       {plain.length > 0 && (
-        <div className="flex items-center gap-3 px-3 py-2.5">
-          <span className="flex-1 text-xs text-muted-foreground">
+        <div className="flex items-center gap-3 px-3 py-2">
+          <span className="flex-1 text-small text-fg-dim">
             {t("plugins.manager.updatesReady", { count: plain.length })}
             {gated.length > 0 &&
               ` ${t("plugins.manager.updatesNeedReview", { count: gated.length })}`}
@@ -55,11 +55,11 @@ export function UpdatesSection({
           <Button
             variant="outline"
             size="sm"
-            className="gap-1.5 border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
+            className="gap-1 border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
             disabled={manager.busy.size > 0 || manager.managedByServer}
             onClick={() => void manager.updateAll()}
           >
-            <Download className="size-3.5" />
+            <Download className="size-icon" />
             {t("plugins.manager.updateAll")}
           </Button>
         </div>
@@ -95,15 +95,15 @@ export function UpdateRow({
       <div className="flex flex-wrap items-start gap-3 p-3">
         <PluginIconBox name={plugin.icon} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1">
             <button
               type="button"
               onClick={onOpen}
-              className="truncate text-sm font-semibold hover:text-accent-brand"
+              className="truncate text-normal font-strong hover:text-accent"
             >
               {plugin.name}
             </button>
-            <span className="shrink-0 text-[11px] text-muted-foreground">
+            <span className="shrink-0 text-small text-fg-dim">
               {t("plugins.manager.versionChange", {
                 from: plugin.version,
                 to: plugin.latestVersion,
@@ -111,11 +111,11 @@ export function UpdateRow({
             </span>
           </div>
           {plugin.pinnedVersion ? (
-            <span className="text-[11px] leading-snug text-muted-foreground">
+            <span className="text-small text-fg-dim">
               {t("plugins.manager.pinnedTo", { version: plugin.pinnedVersion })}
             </span>
           ) : gated ? (
-            <span className="text-[11px] leading-snug text-muted-foreground">
+            <span className="text-small text-fg-dim">
               {t("plugins.manager.updateAsksMore")}
             </span>
           ) : null}
@@ -124,15 +124,15 @@ export function UpdateRow({
               href={notes.releaseNotesUrl}
               target="_blank"
               rel="noreferrer"
-              className="w-fit text-[11px] text-muted-foreground hover:text-accent-brand"
+              className="w-fit text-small text-fg-dim hover:text-accent"
             >
               {t("plugins.manager.releaseNotes")}
             </a>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-3">
-          <label className="flex items-center gap-1.5">
-            <span className="text-[10px] text-muted-foreground">
+          <label className="flex items-center gap-1">
+            <span className="text-small text-fg-dim">
               {t("plugins.manager.auto")}
             </span>
             <FakeSwitch
@@ -151,7 +151,7 @@ export function UpdateRow({
               size="xs"
               disabled={busy || manager.managedByServer}
               onClick={() => void manager.requestUpdate(plugin)}
-              className="border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
+              className="border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
             >
               {gated
                 ? t("plugins.manager.review")

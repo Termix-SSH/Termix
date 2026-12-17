@@ -61,7 +61,7 @@ export function AskUsernamePrompt({
         <Input
           autoFocus
           value={name}
-          className="h-8 font-mono"
+          className="h-control font-mono"
           aria-label={t("fileManager.askUsername.title")}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => {

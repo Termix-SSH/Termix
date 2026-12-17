@@ -61,7 +61,7 @@ function SearchToggle({
           aria-pressed={active}
           onClick={onClick}
           className={cn(
-            "font-mono text-small leading-none text-muted-foreground",
+            "font-mono text-small text-fg-dim",
             active && "bg-selected text-selected-fg",
             className,
           )}
@@ -154,7 +154,7 @@ export function TerminalSearchBar({
               className={cn(
                 "h-control w-menu pr-6 font-mono",
                 noResults &&
-                  "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
+                  "border-error focus-visible:border-error focus-visible:ring-error",
               )}
               autoComplete="off"
               autoCorrect="off"
@@ -164,14 +164,14 @@ export function TerminalSearchBar({
             <span
               className={cn(
                 "pointer-events-none absolute right-2 font-mono text-small tabular-nums select-none",
-                noResults ? "text-destructive" : "text-muted-foreground",
+                noResults ? "text-error" : "text-fg-dim",
               )}
             >
               {resultLabel}
             </span>
           </div>
 
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-1">
             <SearchToggle
               label={t("terminal.searchCaseSensitive")}
               active={caseSensitive}
@@ -205,7 +205,7 @@ export function TerminalSearchBar({
             )}
           </div>
 
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-1">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button

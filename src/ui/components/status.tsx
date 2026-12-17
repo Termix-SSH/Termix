@@ -6,11 +6,11 @@ import { ListBadge } from "@/components/list-kit";
 export type StatusTone = "ok" | "warn" | "bad" | "info" | "idle";
 
 const DOT: Record<StatusTone, string> = {
-  ok: "bg-green-500",
-  warn: "bg-warning",
-  bad: "bg-destructive",
-  info: "bg-accent-brand",
-  idle: "bg-muted-foreground/50",
+  ok: "bg-ok",
+  warn: "bg-warn",
+  bad: "bg-error",
+  info: "bg-accent",
+  idle: "bg-hover",
 };
 
 const BADGE = {
@@ -95,9 +95,9 @@ export function StatusDot({
       title={title}
       aria-hidden={title ? undefined : true}
       className={cn(
-        "inline-block size-2 shrink-0 rounded-full",
+        "inline-block size-2 shrink-0 rounded-pill",
         DOT[resolved],
-        pulse && "animate-pulse",
+        pulse && "",
         className,
       )}
     />

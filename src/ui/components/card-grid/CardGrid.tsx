@@ -79,7 +79,7 @@ export function CardGrid({
           <button
             type="button"
             onClick={() => setPickerOpen(true)}
-            className="mt-3 border border-dashed border-border px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
+            className="mt-3 border border-dashed border-line px-2 py-1 text-small text-fg-dim hover:text-fg"
           >
             {addLabel ?? t("tileGrid.addTiles")}
           </button>

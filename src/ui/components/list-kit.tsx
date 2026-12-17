@@ -10,21 +10,21 @@ export type ListRowTone =
   "brand" | "muted" | "success" | "warning" | "destructive" | "none";
 
 const STRIPE: Record<ListRowTone, string> = {
-  brand: "bg-accent-brand/60",
-  muted: "bg-muted-foreground/30",
-  success: "bg-green-500/70",
-  warning: "bg-warning/70",
-  destructive: "bg-destructive/70",
+  brand: "bg-accent",
+  muted: "bg-hover",
+  success: "bg-ok",
+  warning: "bg-warn",
+  destructive: "bg-error",
   none: "bg-transparent",
 };
 
 // Accent scheme, like the host list: good is the accent, anything else is dim.
 const ACCENT_STRIPE: Record<ListRowTone, string> = {
-  brand: "bg-accent-brand/60",
-  muted: "bg-muted-foreground/30",
-  success: "bg-accent-brand/60",
-  warning: "bg-muted-foreground/30",
-  destructive: "bg-muted-foreground/30",
+  brand: "bg-accent",
+  muted: "bg-hover",
+  success: "bg-accent",
+  warning: "bg-hover",
+  destructive: "bg-hover",
   none: "bg-transparent",
 };
 
@@ -125,13 +125,13 @@ export function ListRow({
       }}
       data-selected={selected || undefined}
       className={cn(
-        "group/row relative flex items-stretch select-none border-b border-border/40 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
+        "group/row relative flex items-stretch select-none border-b border-line hover:bg-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-focus",
         onClick && "cursor-pointer",
         selected
-          ? "bg-accent-brand/10 hover:bg-accent-brand/15"
+          ? "bg-selected hover:bg-selected"
           : active
-            ? "bg-muted/50"
-            : stripe % 2 === 1 && "bg-muted/15",
+            ? "bg-hover"
+            : stripe % 2 === 1 && "bg-hover",
         dimmed && "opacity-60",
         className,
       )}
@@ -139,34 +139,32 @@ export function ListRow({
       <div
         className={cn(
           "w-[3px] shrink-0",
-          selected ? "bg-accent-brand" : !color && stripes[tone],
+          selected ? "bg-accent" : !color && stripes[tone],
         )}
         style={color && !selected ? { backgroundColor: color } : undefined}
       />
       {leading}
       <div className="flex min-w-0 flex-1 flex-col gap-[3.5px] py-[7px] pl-[8.75px] pr-[7px]">
-        <div className="flex min-w-0 items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-1">
           {icon && (
-            <span className="flex shrink-0 text-muted-foreground/60 [&_svg]:size-3">
+            <span className="flex shrink-0 text-fg-dim [&_svg]:size-3">
               {icon}
             </span>
           )}
-          <span className="truncate text-[13px] font-semibold leading-none tracking-tight text-foreground">
+          <span className="truncate text-normal font-strong text-fg">
             {title}
           </span>
           {badges}
         </div>
         {meta && (
-          <div className="min-w-0 truncate text-[11px] leading-tight text-muted-foreground/80">
-            {meta}
-          </div>
+          <div className="min-w-0 truncate text-small text-fg-dim">{meta}</div>
         )}
         {children}
         {actions && (
           <div
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              "flex-wrap items-center gap-[1.75px] border-t border-border/30 pt-[3.5px]",
+              "flex-wrap items-center gap-[1.75px] border-t border-line pt-[3.5px]",
               active
                 ? "flex"
                 : "hidden group-hover/row:flex group-focus-within/row:flex pointer-coarse:flex",
@@ -205,12 +203,12 @@ export function ListRowAction({
       aria-label={label}
       {...rest}
       className={cn(
-        "flex size-[22.75px] items-center justify-center transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3.5",
+        "flex size-[22.75px] items-center justify-center hover:bg-hover disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-icon",
         tone === "brand"
-          ? "text-accent-brand/80 hover:text-accent-brand"
+          ? "text-accent hover:text-accent"
           : tone === "destructive"
-            ? "text-muted-foreground/60 hover:bg-destructive/10 hover:text-destructive"
-            : "text-muted-foreground/60 hover:text-foreground",
+            ? "text-fg-dim hover:text-error"
+            : "text-fg-dim hover:text-fg",
         className,
       )}
     >
@@ -232,15 +230,12 @@ export function ListBadge({
   return (
     <span
       className={cn(
-        "inline-flex w-fit shrink-0 items-center gap-0.5 border px-1 py-px text-[9px] uppercase leading-none tracking-wider [&_svg]:size-2.5",
-        tone === "brand" &&
-          "border-accent-brand/30 bg-accent-brand/10 text-accent-brand",
-        tone === "warning" && "border-warning/30 bg-warning/10 text-warning",
-        tone === "destructive" &&
-          "border-destructive/30 bg-destructive/10 text-destructive",
-        tone === "success" &&
-          "border-green-500/30 bg-green-500/10 text-green-500",
-        tone === "muted" && "border-border bg-muted/40 text-muted-foreground",
+        "inline-flex w-fit shrink-0 items-center gap-1 border px-1 py-px text-small [&_svg]:size-3",
+        tone === "brand" && "border-accent bg-selected text-accent",
+        tone === "warning" && "border-line text-warn",
+        tone === "destructive" && "border-error text-error",
+        tone === "success" && "border-line text-ok",
+        tone === "muted" && "border-line bg-hover text-fg-dim",
         className,
       )}
     >
@@ -282,7 +277,7 @@ export function ListRowFolder({
   const [dragOver, setDragOver] = useState(false);
   const empty = count === 0;
   return (
-    <div className={cn("border-b border-border/40", className)}>
+    <div className={cn("border-b border-line", className)}>
       <div
         role="button"
         tabIndex={0}
@@ -310,53 +305,46 @@ export function ListRowFolder({
           onDropItem?.();
         }}
         className={cn(
-          "group/folder flex w-full cursor-pointer select-none items-center gap-2 py-1.5 pl-2.5 pr-2 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring",
-          open ? "bg-muted/40" : "hover:bg-muted/30",
-          stripe % 2 === 1 && !open && "bg-muted/[0.08]",
-          dragOver &&
-            dropActive &&
-            "bg-accent-brand/10 ring-1 ring-inset ring-accent-brand",
+          "group/folder flex w-full cursor-pointer select-none items-center gap-2 py-1 pl-2 pr-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-focus",
+          open ? "bg-hover" : "hover:bg-hover",
+          stripe % 2 === 1 && !open && "bg-hover",
+          dragOver && dropActive && "bg-selected ring-1 ring-inset ring-focus",
         )}
       >
         <ChevronRight
-          className={cn(
-            "size-3.5 shrink-0 text-muted-foreground/60 transition-transform",
-            open && "rotate-90",
-          )}
+          className={cn("size-icon shrink-0 text-fg-dim", open && "rotate-90")}
         />
         {icon && (
           <span
             className={cn(
               "flex shrink-0 [&_svg]:size-4",
-              open ? "text-accent-brand" : "text-muted-foreground/70",
+              open ? "text-accent" : "text-fg-dim",
             )}
           >
             {icon}
           </span>
         )}
-        <span className="min-w-0 flex-1 truncate text-[13px] font-bold tracking-tight text-foreground">
+        <span className="min-w-0 flex-1 truncate text-normal font-strong text-fg">
           {name}
         </span>
         {count !== undefined && (
-          <span className="shrink-0 bg-muted/70 px-1.5 py-[1px] text-[10px] tabular-nums text-muted-foreground/70">
+          <span className="shrink-0 bg-hover px-1 py-[1px] text-small tabular-nums text-fg-dim">
             {count}
           </span>
         )}
         {actions && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover/folder:opacity-100 pointer-coarse:opacity-100 has-[[data-state=open]]:opacity-100"
+            className="flex shrink-0 items-center opacity-0 focus-within:opacity-100 group-hover/folder:opacity-100 pointer-coarse:opacity-100 has-[[data-state=open]]:opacity-100"
           >
             {actions}
           </div>
         )}
       </div>
       {open && (
-        <div className="ml-[27px] border-l border-t border-border/50 border-t-border/40 [&>*:last-child]:border-b-0">
+        <div className="ml-[27px] border-l border-t border-line border-t-line [&>*:last-child]:border-b-0">
           {empty && emptyText ? (
-            <div className="px-3 py-2 text-[11px] text-muted-foreground/60">
-              {emptyText}
-            </div>
+            <div className="px-3 py-2 text-small text-fg-dim">{emptyText}</div>
           ) : (
             children
           )}
@@ -391,7 +379,7 @@ export function AddButton({
       aria-label={text}
       {...rest}
       className={cn(
-        "shrink-0 border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10",
+        "shrink-0 border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected",
         className,
       )}
     >
@@ -444,16 +432,16 @@ export function FormFooter({
           variant="ghost"
           onClick={onDelete}
           disabled={saving}
-          className="text-destructive hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/10"
+          className="text-error hover:text-error"
         >
           <Trash2 />
           {deleteLabel ?? t("common.delete")}
         </Button>
       )}
-      <div className="min-w-0 flex-1 truncate text-[11px]">
+      <div className="min-w-0 flex-1 truncate text-small">
         {status ??
           (dirty && (
-            <span className="text-warning">{t("common.unsavedChanges")}</span>
+            <span className="text-warn">{t("common.unsavedChanges")}</span>
           ))}
       </div>
       {onCancel && (
@@ -469,7 +457,7 @@ export function FormFooter({
           variant="outline"
           onClick={onSave}
           disabled={disabled || saving}
-          className="border-accent-brand/40 px-6 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
+          className="border-accent px-6 text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
         >
           {saving ? t("common.saving") : (saveLabel ?? t("common.save"))}
         </Button>

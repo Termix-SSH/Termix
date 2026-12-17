@@ -19,7 +19,7 @@ export function FolderEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.color")}
         </label>
         <div className="flex items-center gap-2">
@@ -27,7 +27,7 @@ export function FolderEditForm({
             type="color"
             value={config.color || accent}
             onChange={(e) => onChange({ ...config, color: e.target.value })}
-            className="w-8 h-8 border border-border cursor-pointer"
+            className="w-control h-control border border-line cursor-pointer"
           />
           <Input
             value={config.color ?? ""}
@@ -35,7 +35,7 @@ export function FolderEditForm({
               onChange({ ...config, color: e.target.value || undefined })
             }
             placeholder={accent}
-            className="h-8 text-sm flex-1"
+            className="h-control text-normal flex-1"
           />
         </div>
       </div>

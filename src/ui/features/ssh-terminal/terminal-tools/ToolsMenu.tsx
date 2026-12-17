@@ -12,7 +12,7 @@ import type { ToolEntry } from "./tool-entries";
 function Item({ entry }: { entry: ToolEntry }) {
   return (
     <DropdownMenuItem onSelect={entry.run}>
-      {entry.icon && <entry.icon className="size-3.5" />}
+      {entry.icon && <entry.icon className="size-icon" />}
       {entry.label}
     </DropdownMenuItem>
   );
@@ -45,7 +45,7 @@ export function ToolsMenuItems({
           <DropdownMenuSeparator />
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              <Keyboard className="size-3.5" />
+              <Keyboard className="size-icon" />
               {sendKeyLabel}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>

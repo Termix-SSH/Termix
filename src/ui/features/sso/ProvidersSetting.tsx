@@ -136,15 +136,13 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1.5 min-w-0">
-      <label className="text-xs font-semibold">
+    <div className="flex flex-col gap-1 min-w-0">
+      <label className="text-small font-strong">
         {label}
-        {required && <span className="text-accent-brand ml-1">*</span>}
+        {required && <span className="text-accent ml-1">*</span>}
       </label>
       {children}
-      {hint && (
-        <p className="text-[10px] text-muted-foreground leading-snug">{hint}</p>
-      )}
+      {hint && <p className="text-small text-fg-dim">{hint}</p>}
     </div>
   );
 }
@@ -152,9 +150,7 @@ function Field({
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-3">
-      <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">
-        {title}
-      </span>
+      <span className="text-small font-strong text-fg-dim">{title}</span>
       {children}
     </div>
   );
@@ -163,14 +159,14 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function RedirectUri({ uri }: { uri: string }) {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center gap-1 min-w-0 border border-border bg-muted/30">
-      <code className="flex-1 min-w-0 truncate text-[11px] font-mono text-muted-foreground px-2 py-1.5">
+    <div className="flex items-center gap-1 min-w-0 border border-line bg-hover">
+      <code className="flex-1 min-w-0 truncate text-small font-mono text-fg-dim px-2 py-1">
         {uri}
       </code>
       <Button
         variant="ghost"
         size="sm"
-        className="h-7 w-7 p-0 shrink-0 text-muted-foreground hover:text-foreground"
+        className="h-control w-control p-0 shrink-0 text-fg-dim hover:text-fg"
         title={t("providers.copy")}
         onClick={async () => {
           await copyToClipboard(uri);
@@ -386,19 +382,19 @@ function ProviderDialog({
             }
           />
         </Field>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-semibold">
+        <div className="flex flex-col gap-1">
+          <span className="text-small font-strong">
             {t("providers.metadataUrl")}
           </span>
           {provider?.samlMetadataUrl ? (
             <>
               <RedirectUri uri={provider.samlMetadataUrl} />
-              <p className="text-[10px] text-muted-foreground leading-snug">
+              <p className="text-small text-fg-dim">
                 {t("providers.metadataUrlDesc")}
               </p>
             </>
           ) : (
-            <p className="text-[10px] text-muted-foreground leading-snug">
+            <p className="text-small text-fg-dim">
               {t("providers.metadataAfterSave")}
             </p>
           )}
@@ -409,7 +405,7 @@ function ProviderDialog({
           "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress",
           { hint: t("fields.samlNameIdFormatDesc") },
         )}
-        <div className="border border-border px-3">
+        <div className="border border-line px-3">
           <SettingRow
             label={t("fields.samlWantResponseSigned")}
             description={t("fields.samlWantResponseSignedDesc")}
@@ -473,7 +469,7 @@ function ProviderDialog({
       onOpenChange={onOpenChange}
       title={isEdit ? t("providers.edit") : t("providers.add")}
     >
-      <p className="text-xs text-muted-foreground">
+      <p className="text-small text-fg-dim">
         {t("providers.dialogDesc")}{" "}
         <a
           href={
@@ -483,7 +479,7 @@ function ProviderDialog({
           }
           target="_blank"
           rel="noreferrer"
-          className="text-accent-brand hover:underline"
+          className="text-accent hover:underline"
         >
           {t("providers.docsLink")}
         </a>
@@ -515,7 +511,7 @@ function ProviderDialog({
               </Select2>
             </Field>
           </div>
-          <div className="border border-border px-3">
+          <div className="border border-line px-3">
             <SettingRow
               label={t("providers.enabled")}
               description={t("providers.enabledDesc")}
@@ -528,16 +524,16 @@ function ProviderDialog({
         <Section
           title={isSaml ? t("providers.acsUrl") : t("providers.redirectUri")}
         >
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1">
             <RedirectUri uri={redirectUri} />
-            <p className="text-[10px] text-muted-foreground leading-snug">
+            <p className="text-small text-fg-dim">
               {isSaml
                 ? t("providers.acsUrlDesc")
                 : t("providers.redirectUriDesc")}
             </p>
           </div>
           {isEdit && !isSaml && provider.legacyCallback && (
-            <div className="border border-border px-3">
+            <div className="border border-line px-3">
               <SettingRow
                 label={t("providers.legacyCallback")}
                 description={t("providers.legacyCallbackDesc", {
@@ -567,7 +563,7 @@ function ProviderDialog({
                 hint={secretHint}
               >
                 <PasswordInput
-                  className="h-8 pr-8 text-xs"
+                  className="h-control pr-6 text-small"
                   value={fields.client_secret}
                   onChange={(e) => set("client_secret")(e.target.value)}
                   placeholder="your-client-secret"
@@ -575,7 +571,7 @@ function ProviderDialog({
               </Field>
             </div>
             {simplified ? (
-              <p className="text-[10px] text-muted-foreground break-all">
+              <p className="text-small text-fg-dim break-all">
                 {t("providers.authorizationUrl", {
                   url: AUTHORIZATION_URLS[type as "github" | "google"],
                 })}
@@ -633,7 +629,7 @@ function ProviderDialog({
 
         {!simplified && (
           <Section title={t("providers.sectionSignOut")}>
-            <div className="border border-border px-3">
+            <div className="border border-line px-3">
               <SettingRow
                 label={t("fields.signOutAtProvider")}
                 description={t("fields.signOutAtProviderDesc")}
@@ -675,13 +671,13 @@ function ProviderDialog({
         </Section>
       </div>
 
-      <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-border shrink-0">
+      <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-line shrink-0">
         <Button variant="ghost" onClick={() => onOpenChange(false)}>
           {t("providers.cancel")}
         </Button>
         <Button
           variant="outline"
-          className="border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand"
+          className="border-accent text-accent hover:bg-selected hover:text-accent"
           onClick={save}
           disabled={saving}
         >
@@ -749,34 +745,32 @@ export function ProvidersSetting() {
   if (providers === null) return null;
 
   return (
-    <div className="flex flex-col gap-3 py-3 border-b border-border last:border-0">
-      <span className="text-[10px] text-muted-foreground">
+    <div className="flex flex-col gap-3 py-3 border-b border-line last:border-0">
+      <span className="text-small text-fg-dim">
         <a
           href={docsUrl()}
           target="_blank"
           rel="noreferrer"
-          className="text-accent-brand hover:underline"
+          className="text-accent hover:underline"
         >
           {t("providers.docsLink")}
         </a>
       </span>
       {providers.length === 0 ? (
-        <span className="text-xs text-muted-foreground">
-          {t("providers.none")}
-        </span>
+        <span className="text-small text-fg-dim">{t("providers.none")}</span>
       ) : (
         <div className="flex flex-col gap-2">
           {providers.map((provider) => (
             <div
               key={provider.id}
-              className="flex flex-col gap-2 p-3 border border-border bg-background"
+              className="flex flex-col gap-2 p-3 border border-line bg-content"
             >
               <div className="flex items-center gap-2">
-                <div className="flex-1 min-w-0 flex items-center gap-1.5">
-                  <span className="text-sm font-medium truncate">
+                <div className="flex-1 min-w-0 flex items-center gap-1">
+                  <span className="text-normal font-strong truncate">
                     {provider.name}
                   </span>
-                  <span className="text-[9px] px-1 py-0.5 bg-muted text-muted-foreground font-mono uppercase shrink-0">
+                  <span className="text-small px-1 py-0 bg-hover text-fg-dim font-mono shrink-0">
                     {TYPE_LABELS[provider.type] ?? provider.type}
                   </span>
                 </div>
@@ -799,7 +793,7 @@ export function ProvidersSetting() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
+                  className="h-control w-control p-0 text-fg-dim hover:text-fg"
                   onClick={() => {
                     setEditing(provider);
                     setDialogOpen(true);
@@ -811,7 +805,7 @@ export function ProvidersSetting() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+                  className="h-control w-control p-0 text-fg-dim hover:text-error"
                   onClick={() => void remove(provider)}
                   title={t("providers.delete")}
                 >
@@ -826,7 +820,7 @@ export function ProvidersSetting() {
       <Button
         variant="outline"
         size="sm"
-        className="self-start text-xs border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand"
+        className="self-start text-small border-accent text-accent hover:bg-selected hover:text-accent"
         onClick={() => {
           setEditing(null);
           setDialogOpen(true);

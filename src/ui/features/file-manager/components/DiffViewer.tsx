@@ -169,7 +169,7 @@ export function DiffViewer({
 
   if (isLoading) {
     return (
-      <div className="h-full flex items-center justify-center bg-background">
+      <div className="h-full flex items-center justify-center bg-content">
         <LoadingState label={t("fileManager.loadingFileComparison")} />
       </div>
     );
@@ -177,10 +177,10 @@ export function DiffViewer({
 
   if (error) {
     return (
-      <div className="h-full flex items-center justify-center bg-background">
-        <div className="text-center max-w-md">
-          <FileText className="w-16 h-16 mx-auto mb-4 text-red-500 opacity-50" />
-          <p className="text-red-500 mb-4">{error}</p>
+      <div className="h-full flex items-center justify-center bg-content">
+        <div className="text-center max-w-dialog">
+          <FileText className="w-16 h-16 mx-auto mb-4 text-error opacity-50" />
+          <p className="text-error mb-4">{error}</p>
           <Button onClick={loadFileContents} variant="outline">
             <RefreshCw className="w-4 h-4 mr-2" />
             {t("fileManager.reload")}
@@ -191,19 +191,15 @@ export function DiffViewer({
   }
 
   return (
-    <div className="h-full flex flex-col bg-background">
-      <div className="flex-shrink-0 border-b border-border p-3">
+    <div className="h-full flex flex-col bg-content">
+      <div className="flex-shrink-0 border-b border-line p-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="text-sm">
-              <span className="text-muted-foreground">
-                {t("fileManager.compare")}:
-              </span>
-              <span className="font-medium text-green-400 mx-2">
-                {file1.name}
-              </span>
+            <div className="text-normal">
+              <span className="text-fg-dim">{t("fileManager.compare")}:</span>
+              <span className="font-strong text-ok mx-2">{file1.name}</span>
               <ArrowLeftRight className="w-4 h-4 inline mx-1" />
-              <span className="font-medium text-blue-400">{file2.name}</span>
+              <span className="font-strong text-link">{file2.name}</span>
             </div>
           </div>
 

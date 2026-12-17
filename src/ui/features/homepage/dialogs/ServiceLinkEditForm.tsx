@@ -23,29 +23,29 @@ export function ServiceLinkEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.url")}
         </label>
         <Input
           value={config.url}
           onChange={(e) => onChange({ ...config, url: e.target.value })}
           placeholder="https://example.com"
-          className="h-8 text-sm"
+          className="h-control text-normal"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.description")}
         </label>
         <Input
           value={config.description ?? ""}
           onChange={(e) => onChange({ ...config, description: e.target.value })}
           placeholder={t("homepage.serviceNamePlaceholder")}
-          className="h-8 text-sm"
+          className="h-control text-normal"
         />
       </div>
       <div className="flex items-center justify-between">
-        <label className="text-xs font-medium text-foreground">
+        <label className="text-small font-strong text-fg">
           {t("homepage.showImage")}
         </label>
         <Switch
@@ -55,7 +55,7 @@ export function ServiceLinkEditForm({
       </div>
       {showImage && (
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-muted-foreground">
+          <label className="text-small font-strong text-fg-dim">
             {t("homepage.imageUrl")}
           </label>
           <Input
@@ -64,15 +64,15 @@ export function ServiceLinkEditForm({
               onChange({ ...config, imageUrl: e.target.value || undefined })
             }
             placeholder="https://example.com/logo.png"
-            className="h-8 text-sm"
+            className="h-control text-normal"
           />
-          <span className="text-[10px] text-muted-foreground/60">
+          <span className="text-small text-fg-dim">
             {t("homepage.imageUrlHint")}
           </span>
         </div>
       )}
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.color")}
         </label>
         <div className="flex items-center gap-2">
@@ -82,7 +82,7 @@ export function ServiceLinkEditForm({
             onChange={(e) =>
               onChange({ ...config, accentColor: e.target.value })
             }
-            className="w-8 h-8 border border-border cursor-pointer"
+            className="w-control h-control border border-line cursor-pointer"
           />
           <Input
             value={config.accentColor ?? ""}
@@ -90,7 +90,7 @@ export function ServiceLinkEditForm({
               onChange({ ...config, accentColor: e.target.value || undefined })
             }
             placeholder={accent}
-            className="h-8 text-sm flex-1"
+            className="h-control text-normal flex-1"
           />
         </div>
       </div>

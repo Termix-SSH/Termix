@@ -67,9 +67,9 @@ function RssFeedWidget({
 
   if (!feedUrl) {
     return (
-      <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-muted-foreground/50">
+      <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-fg-dim">
         <Rss size={24} />
-        <span className="text-xs">{t("homepage.rssNoFeedUrl")}</span>
+        <span className="text-small">{t("homepage.rssNoFeedUrl")}</span>
       </div>
     );
   }
@@ -80,7 +80,7 @@ function RssFeedWidget({
 
   if (error) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-destructive/70 p-3 text-center">
+      <div className="flex items-center justify-center w-full h-full text-small text-error p-3 text-center">
         {t("homepage.rssLoadError")}
       </div>
     );
@@ -96,34 +96,34 @@ function RssFeedWidget({
       {/* Items */}
       <div className="flex-1 overflow-y-auto">
         {items.length === 0 ? (
-          <div className="flex items-center justify-center h-full text-xs text-muted-foreground/50">
+          <div className="flex items-center justify-center h-full text-small text-fg-dim">
             {t("homepage.rssNoItems")}
           </div>
         ) : (
           items.map((item, i) => (
-            <div key={i} className="border-b border-border/60 last:border-0">
+            <div key={i} className="border-b border-line last:border-0">
               <a
                 href={item.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`flex flex-col px-3 py-2 gap-0.5 hover:bg-muted/40 transition-colors no-underline ${isReadOnly ? "pointer-events-none" : ""}`}
+                className={`flex flex-col px-3 py-2 gap-1 hover:bg-hover no-underline ${isReadOnly ? "pointer-events-none" : ""}`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-medium text-foreground line-clamp-2 leading-snug flex-1">
+                  <span className="text-small font-strong text-fg line-clamp-2 flex-1">
                     {item.title}
                   </span>
                   <ExternalLink
                     size={9}
-                    className="text-muted-foreground/40 shrink-0 mt-0.5"
+                    className="text-fg-dim shrink-0 mt-0"
                   />
                 </div>
                 {showDescription && item.description && (
-                  <span className="text-[10px] text-muted-foreground/70 line-clamp-2">
+                  <span className="text-small text-fg-dim line-clamp-2">
                     {item.description.replace(/<[^>]+>/g, "")}
                   </span>
                 )}
                 {item.pubDate && (
-                  <span className="text-[9px] text-muted-foreground/50">
+                  <span className="text-small text-fg-dim">
                     {formatDate(item.pubDate)}
                   </span>
                 )}

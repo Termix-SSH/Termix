@@ -149,7 +149,7 @@ export function LocalFileContextMenu({
   if (isEntryContext) {
     if (single) {
       menuItems.push({
-        icon: <ExternalLink className="size-3.5" />,
+        icon: <ExternalLink className="size-icon" />,
         label:
           single.type === "directory"
             ? t("fileManager.localOpenFolder")
@@ -160,7 +160,7 @@ export function LocalFileContextMenu({
     }
 
     menuItems.push({
-      icon: <Upload className="size-3.5" />,
+      icon: <Upload className="size-icon" />,
       label: isSingle
         ? t("fileManager.localUploadToRemote")
         : t("fileManager.localUploadToRemoteMany", { count: entries.length }),
@@ -169,7 +169,7 @@ export function LocalFileContextMenu({
     });
 
     menuItems.push({
-      icon: <FolderOpen className="size-3.5" />,
+      icon: <FolderOpen className="size-icon" />,
       label: t("fileManager.localRevealInFileManager"),
       action: () => onReveal(entries[0]),
     });
@@ -178,7 +178,7 @@ export function LocalFileContextMenu({
 
     if (single) {
       menuItems.push({
-        icon: <Edit3 className="size-3.5" />,
+        icon: <Edit3 className="size-icon" />,
         label: t("fileManager.rename"),
         action: () => onRename(single),
         shortcut: "F2",
@@ -186,7 +186,7 @@ export function LocalFileContextMenu({
     }
 
     menuItems.push({
-      icon: <Clipboard className="size-3.5" />,
+      icon: <Clipboard className="size-icon" />,
       label: isSingle ? t("fileManager.copyPath") : t("fileManager.copyPaths"),
       action: () => onCopyPath(entries),
     });
@@ -194,7 +194,7 @@ export function LocalFileContextMenu({
     menuItems.push({ separator: true });
 
     menuItems.push({
-      icon: <Trash2 className="size-3.5" />,
+      icon: <Trash2 className="size-icon" />,
       label: isSingle
         ? t("fileManager.localMoveToTrash")
         : t("fileManager.localMoveToTrashMany", { count: entries.length }),
@@ -204,26 +204,26 @@ export function LocalFileContextMenu({
     });
   } else {
     menuItems.push({
-      icon: <FolderPlus className="size-3.5" />,
+      icon: <FolderPlus className="size-icon" />,
       label: t("fileManager.newFolder"),
       action: onNewFolder,
     });
     menuItems.push({
-      icon: <FilePlus className="size-3.5" />,
+      icon: <FilePlus className="size-icon" />,
       label: t("fileManager.newFile"),
       action: onNewFile,
     });
     menuItems.push({ separator: true });
     menuItems.push({
-      icon: <FolderOpen className="size-3.5" />,
+      icon: <FolderOpen className="size-icon" />,
       label: t("fileManager.localRevealInFileManager"),
       action: () => onReveal(),
     });
     menuItems.push({
       icon: showHidden ? (
-        <EyeOff className="size-3.5" />
+        <EyeOff className="size-icon" />
       ) : (
-        <Eye className="size-3.5" />
+        <Eye className="size-icon" />
       ),
       label: showHidden
         ? t("fileManager.localHideHidden")
@@ -231,7 +231,7 @@ export function LocalFileContextMenu({
       action: onToggleHidden,
     });
     menuItems.push({
-      icon: <RefreshCw className="size-3.5" />,
+      icon: <RefreshCw className="size-icon" />,
       label: t("fileManager.refresh"),
       action: onRefresh,
       shortcut: "F5",
@@ -258,16 +258,13 @@ export function LocalFileContextMenu({
   return (
     <>
       <div
-        className={cn(
-          "fixed inset-0 z-[99990] transition-opacity duration-150",
-          !isMounted && "opacity-0",
-        )}
+        className={cn("fixed inset-0 z-[99990]", !isMounted && "opacity-0")}
       />
       <div
         ref={menuRef}
         data-context-menu
         data-testid="local-file-context-menu"
-        className="fixed bg-card border border-border rounded-none shadow-md min-w-[220px] max-w-[300px] z-[99995] overflow-x-hidden overflow-y-auto py-1"
+        className="fixed bg-content border border-line rounded-none shadow-menu min-w-[220px] max-w-[300px] z-[99995] overflow-x-hidden overflow-y-auto py-1"
         style={{
           left: menuPosition.x,
           top: menuPosition.y,
@@ -279,7 +276,7 @@ export function LocalFileContextMenu({
             return (
               <div
                 key={`separator-${index}`}
-                className="my-1 border-t border-border"
+                className="my-1 border-t border-line"
               />
             );
           }
@@ -288,12 +285,11 @@ export function LocalFileContextMenu({
               key={`${item.label}-${index}`}
               type="button"
               className={cn(
-                "w-full px-3 min-h-8 py-1.5 text-left text-xs font-semibold flex items-center justify-between gap-3 rounded-none transition-colors cursor-pointer",
-                "hover:bg-accent-brand/10 hover:text-accent-brand",
+                "w-full px-3 min-h-control py-1 text-left text-small font-strong flex items-center justify-between gap-3 rounded-none cursor-pointer",
+                "hover:bg-selected hover:text-accent",
                 item.disabled &&
                   "opacity-40 cursor-not-allowed hover:bg-transparent hover:text-current",
-                item.danger &&
-                  "text-destructive hover:bg-destructive/10 hover:text-destructive",
+                item.danger && "text-error hover:text-error",
               )}
               onClick={() => {
                 if (item.disabled) return;
@@ -303,10 +299,8 @@ export function LocalFileContextMenu({
               disabled={item.disabled}
             >
               <div className="flex items-center gap-2 flex-1 min-w-0">
-                <div className="flex-shrink-0 text-muted-foreground">
-                  {item.icon}
-                </div>
-                <span className="flex-1 leading-tight">{item.label}</span>
+                <div className="flex-shrink-0 text-fg-dim">{item.icon}</div>
+                <span className="flex-1">{item.label}</span>
               </div>
               {item.shortcut && (
                 <div className="ml-auto flex-shrink-0 opacity-50">

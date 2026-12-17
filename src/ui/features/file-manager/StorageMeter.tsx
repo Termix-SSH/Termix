@@ -29,10 +29,10 @@ export function StorageMeter({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2 text-small text-muted-foreground">
+      <div className="flex items-center justify-between gap-2 text-small text-fg-dim">
         {hasPicker ? (
           <DropdownMenu>
-            <DropdownMenuTrigger className="flex min-w-0 items-center gap-1 hover:text-foreground">
+            <DropdownMenuTrigger className="flex min-w-0 items-center gap-1 hover:text-fg">
               <span className="truncate">
                 {selectedMount ?? t("fileManager.disk")}
               </span>
@@ -57,7 +57,7 @@ export function StorageMeter({
                   <span className="min-w-0 flex-1 truncate font-strong">
                     {fs.mount}
                   </span>
-                  <span className="ml-auto flex shrink-0 gap-2 whitespace-nowrap text-small tabular-nums text-muted-foreground">
+                  <span className="ml-auto flex shrink-0 gap-2 whitespace-nowrap text-small tabular-nums text-fg-dim">
                     <span>
                       {fs.usedHuman && fs.totalHuman
                         ? `${fs.usedHuman}/${fs.totalHuman}`
@@ -74,7 +74,7 @@ export function StorageMeter({
             {selectedMount ?? t("fileManager.disk")}
           </span>
         )}
-        <span className="shrink-0 text-accent-brand">
+        <span className="shrink-0 text-accent">
           {storage.percent}% {t("fileManager.used")}
         </span>
       </div>

@@ -20,7 +20,7 @@ export const PasswordInput = React.forwardRef<
       <Input
         ref={ref}
         type={showPassword ? "text" : "password"}
-        className={cn("h-8 pr-8", className)}
+        className={cn("h-control pr-6", className)}
         // These hold secrets for other systems, so the browser must not fill
         // in the saved Termix login.
         autoComplete="new-password"

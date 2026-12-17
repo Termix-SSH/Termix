@@ -68,7 +68,7 @@ export function DiskCard({
     {
       key: "disk",
       label: t("hostMetrics.diskUsage"),
-      color: "var(--chart-4)",
+      color: "var(--tmx-error)",
       data: rows?.map((r) => r.disk_percent) ?? [],
     },
   ];
@@ -78,9 +78,9 @@ export function DiskCard({
     <MetricCard
       scroll={activeTab === "live"}
       title={t("hostMetrics.diskUsage")}
-      icon={<HardDrive className="size-3.5" />}
+      icon={<HardDrive className="size-icon" />}
       action={
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           {activeTab === "live" && (
             <FilesystemPicker
               filesystems={filesystems}
@@ -119,7 +119,7 @@ export function DiskCard({
                 : []
             }
             label={t("hostMetrics.diskUsage")}
-            color="var(--chart-4)"
+            color="var(--tmx-error)"
             points={isCustomMount ? [] : history}
             timestamps={isCustomMount ? [] : liveTimes}
             chartHeight={chartHeight(settings, 80)}
@@ -132,7 +132,7 @@ export function DiskCard({
           <>
             {loading && <LoadingState compact label={t("common.loading")} />}
             {!loading && rows !== null && rows.length === 0 && (
-              <div className="flex h-36 items-center justify-center text-xs text-muted-foreground">
+              <div className="flex h-form-label items-center justify-center text-small text-fg-dim">
                 {t("metricsHistory.noData")}
               </div>
             )}

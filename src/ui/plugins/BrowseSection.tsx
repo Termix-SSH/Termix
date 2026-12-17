@@ -148,9 +148,7 @@ export function BrowseSection({
       header: t("plugins.manager.table.category"),
       width: "120px",
       hideBelow: "lg",
-      cell: (p) => (
-        <span className="text-muted-foreground">{p.category ?? ""}</span>
-      ),
+      cell: (p) => <span className="text-fg-dim">{p.category ?? ""}</span>,
     },
     {
       key: "downloads",
@@ -158,7 +156,7 @@ export function BrowseSection({
       width: "110px",
       hideBelow: "lg",
       cell: (p) => (
-        <span className="text-muted-foreground">
+        <span className="text-fg-dim">
           <DownloadCount count={p.downloads} />
         </span>
       ),
@@ -168,7 +166,7 @@ export function BrowseSection({
       header: t("plugins.manager.table.version"),
       width: "80px",
       cell: (p) => (
-        <span className="tabular-nums text-muted-foreground">
+        <span className="tabular-nums text-fg-dim">
           {p.latestVersion ? `v${p.latestVersion}` : ""}
         </span>
       ),
@@ -279,9 +277,9 @@ export function BrowseSection({
             }}
           />
 
-          <p className="px-3 py-2 text-[11px] text-muted-foreground">
+          <p className="px-3 py-2 text-small text-fg-dim">
             {t("plugins.manager.registries.browseHint")}{" "}
-            <DocsLink core="communityRegistry" className="text-[11px]">
+            <DocsLink core="communityRegistry" className="text-small">
               {t("plugins.manager.communitySubmit")}
             </DocsLink>
           </p>
@@ -325,8 +323,8 @@ export function BrowseCard({
         }
       />
       <AdoptionLine plugin={plugin} manager={manager} className="px-3 pb-2" />
-      <div className="flex items-center gap-2 px-3 pb-2.5">
-        <span className="min-w-0 flex-1 truncate text-[10px] text-muted-foreground">
+      <div className="flex items-center gap-2 px-3 pb-2">
+        <span className="min-w-0 flex-1 truncate text-small text-fg-dim">
           {plugin.unsupported && !plugin.installed
             ? ""
             : severe.length > 0
@@ -358,13 +356,13 @@ export function BrowseAction({
     >
       <DocsLink href={plugin.docs} variant="icon" className="size-6" />
       {plugin.installed ? (
-        <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-accent-brand">
+        <span className="flex shrink-0 items-center gap-1 text-small font-strong text-accent">
           <Check className="size-3" />
           {t("plugins.manager.installedBadge")}
         </span>
       ) : plugin.unsupported ? (
         <span
-          className="shrink-0 text-[11px] text-muted-foreground"
+          className="shrink-0 text-small text-fg-dim"
           title={t("plugins.manager.unsupportedHint")}
         >
           {plugin.needsTermix
@@ -377,7 +375,7 @@ export function BrowseAction({
           size="xs"
           disabled={busy || manager.managedByServer || !plugin.latestVersion}
           onClick={() => manager.requestInstall(plugin)}
-          className="border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
+          className="border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
         >
           {t("plugins.manager.install")}
         </Button>

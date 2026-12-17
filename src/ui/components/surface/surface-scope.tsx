@@ -176,7 +176,7 @@ export function SurfaceScope({
         <div
           ref={setOverlay}
           className={cn(
-            "absolute inset-0 z-40 flex flex-col bg-background",
+            "absolute inset-0 z-40 flex flex-col bg-content",
             views.length === 0 && "hidden",
           )}
         />
@@ -558,7 +558,7 @@ export function InlineView({
   if (scope?.overlay) return createPortal(view, scope.overlay);
   if (scope) return null;
   return createPortal(
-    <ForeignOccluder className="fixed inset-0 z-50 bg-background">
+    <ForeignOccluder className="fixed inset-0 z-50 bg-content">
       {view}
     </ForeignOccluder>,
     document.body,

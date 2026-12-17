@@ -35,7 +35,7 @@ export function CpuCard({
     {
       key: "cpu",
       label: t("hostMetrics.cpuUsage"),
-      color: "var(--accent-brand)",
+      color: "var(--tmx-accent)",
       data: rows?.map((r) => r.cpu_percent) ?? [],
     },
   ];
@@ -45,7 +45,7 @@ export function CpuCard({
     <MetricCard
       scroll={activeTab === "live"}
       title={t("hostMetrics.cpuUsage")}
-      icon={<Cpu className="size-3.5" />}
+      icon={<Cpu className="size-icon" />}
     >
       <div className="flex flex-col gap-3">
         {activeTab === "live" && (
@@ -66,32 +66,32 @@ export function CpuCard({
                 : []
             }
             label={t("hostMetrics.cpuUsage")}
-            color="var(--accent-brand)"
+            color="var(--tmx-accent)"
             points={history}
             timestamps={liveTimes}
             chartHeight={chartHeight(settings, 110)}
           >
             {settings.showBreakdown !== false && metrics?.cpu?.mix && (
-              <div className="flex flex-col gap-0.5">
-                <div className="flex h-1.5 w-full bg-muted">
+              <div className="flex flex-col gap-1">
+                <div className="flex h-2 w-full bg-hover">
                   <div
-                    className="bg-accent-brand"
+                    className="bg-accent"
                     style={{ width: `${metrics.cpu.mix.user}%` }}
                   />
                   <div
-                    className="bg-accent-brand/70"
+                    className="bg-accent"
                     style={{ width: `${metrics.cpu.mix.system}%` }}
                   />
                   <div
-                    className="bg-accent-brand/45"
+                    className="bg-accent"
                     style={{ width: `${metrics.cpu.mix.iowait}%` }}
                   />
                   <div
-                    className="bg-accent-brand/25"
+                    className="bg-selected"
                     style={{ width: `${metrics.cpu.mix.steal}%` }}
                   />
                 </div>
-                <div className="font-mono text-[10px] text-muted-foreground">
+                <div className="font-mono text-small text-fg-dim">
                   {t("hostMetrics.cpuMix", {
                     user: metrics.cpu.mix.user.toFixed(0),
                     system: metrics.cpu.mix.system.toFixed(0),
@@ -104,22 +104,22 @@ export function CpuCard({
             {settings.showCores !== false &&
               metrics?.cpu?.perCore &&
               metrics.cpu.perCore.length > 0 && (
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-4 gap-y-0.5">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-4 gap-y-1">
                   {metrics.cpu.perCore.map((c, i) => (
                     <div
                       key={i}
-                      className="flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground"
+                      className="flex items-center gap-1 font-mono text-small text-fg-dim"
                     >
-                      <span className="w-5 shrink-0">
+                      <span className="w-icon shrink-0">
                         #{metrics.cpu.coreIds?.[i] ?? i}
                       </span>
-                      <div className="h-1.5 flex-1 bg-muted">
+                      <div className="h-2 flex-1 bg-hover">
                         <div
                           className={"h-full " + loadColor(c)}
                           style={{ width: `${c ?? 0}%` }}
                         />
                       </div>
-                      <span className="w-7 shrink-0 text-right">
+                      <span className="w-control shrink-0 text-right">
                         {c == null ? "-" : `${c.toFixed(0)}%`}
                       </span>
                     </div>
@@ -135,7 +135,7 @@ export function CpuCard({
           <>
             {loading && <LoadingState compact label={t("common.loading")} />}
             {!loading && rows !== null && rows.length === 0 && (
-              <div className="flex h-36 items-center justify-center text-xs text-muted-foreground">
+              <div className="flex h-form-label items-center justify-center text-small text-fg-dim">
                 {t("metricsHistory.noData")}
               </div>
             )}

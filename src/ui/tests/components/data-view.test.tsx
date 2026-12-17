@@ -184,8 +184,8 @@ describe("list grid", () => {
     const { rows } = renderList("compact");
 
     for (const row of rows) {
-      expect(row.classList.contains("min-h-7")).toBe(true);
-      expect(row.classList.contains("h-7")).toBe(false);
+      expect(row.classList.contains("min-h-control")).toBe(true);
+      expect(row.classList.contains("h-control")).toBe(false);
     }
   });
 
@@ -193,7 +193,7 @@ describe("list grid", () => {
     const { rows } = renderList();
 
     for (const row of rows) {
-      expect(row.classList.contains("min-h-9")).toBe(true);
+      expect(row.classList.contains("min-h-control")).toBe(true);
     }
   });
 

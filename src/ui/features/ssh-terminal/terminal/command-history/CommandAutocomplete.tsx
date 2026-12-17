@@ -29,7 +29,7 @@ export function CommandAutosuggestion({
 
   return (
     <div
-      className="pointer-events-none fixed z-[9998] whitespace-pre text-muted-foreground/45"
+      className="pointer-events-none fixed z-[9998] whitespace-pre text-fg-dim"
       style={{
         top: `${position.top}px`,
         left: `${position.left}px`,
@@ -37,7 +37,7 @@ export function CommandAutosuggestion({
         fontFeatureSettings: '"liga" 0, "calt" 0',
         textRendering: "optimizeLegibility",
         WebkitFontSmoothing: "antialiased",
-        transition: "opacity 80ms ease-out",
+        transition: "opacity 80ms",
         willChange: "contents",
         ...style,
       }}
@@ -77,7 +77,7 @@ export function CommandAutocomplete({
   return (
     <div
       ref={containerRef}
-      className="fixed z-[9999] bg-popover border border-border shadow-lg min-w-[200px] max-w-[600px] flex flex-col"
+      className="fixed z-[9999] bg-frame border border-line shadow-menu min-w-[200px] max-w-[600px] flex flex-col"
       style={{
         top: `${position.top}px`,
         left: `${position.left}px`,
@@ -93,9 +93,9 @@ export function CommandAutocomplete({
             key={index}
             ref={index === selectedIndex ? selectedRef : null}
             className={cn(
-              "px-3 py-1.5 text-sm font-mono cursor-pointer transition-colors text-foreground",
-              "hover:bg-muted",
-              index === selectedIndex && "bg-hover text-accent-foreground",
+              "px-3 py-1 text-normal font-mono cursor-pointer text-fg",
+              "hover:bg-hover",
+              index === selectedIndex && "bg-hover text-fg",
             )}
             onClick={() => onSelect(suggestion)}
             onMouseEnter={() => {}}
@@ -104,7 +104,7 @@ export function CommandAutocomplete({
           </div>
         ))}
       </div>
-      <div className="px-3 py-1 text-xs text-muted-foreground border-t border-border bg-muted/50 shrink-0">
+      <div className="px-3 py-1 text-small text-fg-dim border-t border-line bg-hover shrink-0">
         <span className="flex flex-wrap gap-x-3">
           <span>{t("terminal.autocompleteHintComplete")}</span>
           <span>{t("terminal.autocompleteHintNavigate")}</span>

@@ -38,7 +38,7 @@ export function BroadcastTargets({
   }
 
   return (
-    <div className="flex w-64 flex-col gap-2">
+    <div className="flex w-sidebar flex-col gap-2">
       <div className="flex flex-wrap gap-1">
         <Button
           variant="outline"
@@ -70,11 +70,11 @@ export function BroadcastTargets({
           </Button>
         )}
       </div>
-      <div className="flex max-h-60 flex-col overflow-y-auto border border-border">
+      <div className="flex max-h-sidebar flex-col overflow-y-auto border border-line">
         {sessions.map((session) => (
           <label
             key={session.id}
-            className="flex cursor-pointer items-center gap-2 border-b border-border/60 px-2 py-1.5 text-left text-xs last:border-0 hover:bg-muted/40 has-[:disabled]:cursor-default"
+            className="flex cursor-pointer items-center gap-2 border-b border-line px-2 py-1 text-left text-small last:border-0 hover:bg-hover has-[:disabled]:cursor-default"
           >
             <Checkbox
               checked={members.includes(session.id)}
@@ -85,7 +85,7 @@ export function BroadcastTargets({
               {sessionLabel(session)}
             </span>
             {session.connected === false && (
-              <span className="shrink-0 text-muted-foreground">
+              <span className="shrink-0 text-fg-dim">
                 {t("terminalTools.broadcast.offline")}
               </span>
             )}
@@ -93,7 +93,7 @@ export function BroadcastTargets({
         ))}
       </div>
       {sessions.length < 2 && (
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-small text-fg-dim">
           {t("terminalTools.broadcast.openMore")}
         </span>
       )}

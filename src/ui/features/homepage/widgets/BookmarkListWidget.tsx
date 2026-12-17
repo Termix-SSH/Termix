@@ -15,16 +15,16 @@ function BookmarkListWidget({
   return (
     <div className="w-full h-full flex flex-col overflow-hidden">
       {widget.title && (
-        <div className="flex items-center gap-2 px-3 py-1.5 border-b border-border shrink-0">
-          <Bookmark size={11} className="text-accent-brand shrink-0" />
-          <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest truncate">
+        <div className="flex items-center gap-2 px-3 py-1 border-b border-line shrink-0">
+          <Bookmark size={11} className="text-accent shrink-0" />
+          <span className="text-small font-strong text-fg-dim truncate">
             {widget.title}
           </span>
         </div>
       )}
       <div className="flex-1 overflow-auto p-3 gap-1 flex flex-col">
         {links.length === 0 && (
-          <span className="text-xs text-muted-foreground italic">
+          <span className="text-small text-fg-dim italic">
             {t("homepage.noBookmarks")}
           </span>
         )}
@@ -32,9 +32,9 @@ function BookmarkListWidget({
           isReadOnly ? (
             <div
               key={i}
-              className="flex items-center gap-2 text-xs text-foreground py-1"
+              className="flex items-center gap-2 text-small text-fg py-1"
             >
-              <Bookmark size={10} className="text-muted-foreground shrink-0" />
+              <Bookmark size={10} className="text-fg-dim shrink-0" />
               <span className="truncate">{link.label || link.url}</span>
             </div>
           ) : (
@@ -43,13 +43,13 @@ function BookmarkListWidget({
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 text-xs text-foreground hover:text-link py-1 no-underline group"
+              className="flex items-center gap-2 text-small text-fg hover:text-link py-1 no-underline group"
             >
-              <Bookmark size={10} className="text-muted-foreground shrink-0" />
+              <Bookmark size={10} className="text-fg-dim shrink-0" />
               <span className="truncate flex-1">{link.label || link.url}</span>
               <ExternalLink
                 size={8}
-                className="text-muted-foreground/0 group-hover:text-muted-foreground/60 shrink-0"
+                className="text-fg-dim group-hover:text-fg-dim shrink-0"
               />
             </a>
           ),

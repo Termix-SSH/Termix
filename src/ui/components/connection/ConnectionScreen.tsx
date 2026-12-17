@@ -97,13 +97,13 @@ export function ConnectionScreen({
       aria-live="polite"
       data-status={unavailable ? "unavailable" : status}
       className={cn("absolute inset-0 z-[100] flex flex-col", className)}
-      style={{ backgroundColor: backgroundColor || "var(--bg-base)" }}
+      style={{ backgroundColor: backgroundColor || "var(--tmx-content)" }}
     >
       <div className="flex min-h-0 flex-1 items-center justify-center p-6">
         {emptyState ? (
           emptyState
         ) : (
-          <div className="flex max-w-md flex-col items-center gap-3.5 text-center">
+          <div className="flex max-w-dialog flex-col items-center gap-3 text-center">
             <ConnectionMark
               state={
                 unavailable
@@ -114,29 +114,21 @@ export function ConnectionScreen({
               }
             />
 
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               {headline && (
-                <p className="text-sm font-semibold tracking-tight text-foreground">
-                  {headline}
-                </p>
+                <p className="text-normal font-strong text-fg">{headline}</p>
               )}
               {detail && (
-                <p className="font-mono text-xs text-muted-foreground">
-                  {detail}
-                </p>
+                <p className="font-mono text-small text-fg-dim">{detail}</p>
               )}
               {unavailable?.hint && (
-                <p className="text-xs leading-snug text-muted-foreground">
-                  {unavailable.hint}
-                </p>
+                <p className="text-small text-fg-dim">{unavailable.hint}</p>
               )}
               {failed && !unavailable && reason && (
-                <p className="line-clamp-3 text-xs leading-snug text-destructive/80">
-                  {reason}
-                </p>
+                <p className="line-clamp-3 text-small text-error">{reason}</p>
               )}
               {showCountdown && (
-                <p className="text-xs tabular-nums text-muted-foreground">
+                <p className="text-small tabular-nums text-fg-dim">
                   {nextRetryInMs && nextRetryInMs > 0
                     ? t("connection.retryingIn", {
                         seconds: Math.ceil(nextRetryInMs / 1000),
@@ -155,15 +147,15 @@ export function ConnectionScreen({
               showClose ||
               (stopped && extraActions) ||
               unavailable?.action) && (
-              <div className="flex flex-wrap justify-center gap-2 pt-0.5">
+              <div className="flex flex-wrap justify-center gap-2 pt-0">
                 {showRetryButton && (
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={onManualRetry}
-                    className="gap-2 font-semibold"
+                    className="gap-2 font-strong"
                   >
-                    <RefreshCw className="size-3.5" />
+                    <RefreshCw className="size-icon" />
                     {retrying
                       ? t("connection.retryNow")
                       : t("connection.reconnect")}
@@ -176,9 +168,9 @@ export function ConnectionScreen({
                     variant="outline"
                     size="sm"
                     onClick={close}
-                    className="gap-2 font-semibold"
+                    className="gap-2 font-strong"
                   >
-                    <X className="size-3.5" />
+                    <X className="size-icon" />
                     {t("connection.close")}
                   </Button>
                 )}
@@ -207,7 +199,7 @@ function ConnectionMark({
   state: "busy" | "failed" | "unavailable";
 }) {
   return (
-    <div className="relative size-9" aria-hidden="true">
+    <div className="relative size-control" aria-hidden="true">
       <svg viewBox="0 0 36 36" className="size-full">
         <circle
           cx="18"
@@ -215,7 +207,7 @@ function ConnectionMark({
           r="15"
           fill="none"
           strokeWidth="2"
-          className="stroke-border"
+          className="stroke-line"
         />
         {state === "busy" && (
           <circle
@@ -226,15 +218,15 @@ function ConnectionMark({
             strokeWidth="2"
             strokeLinecap="round"
             strokeDasharray="26 68"
-            className="origin-center animate-spin stroke-accent-brand [animation-duration:900ms]"
+            className="origin-center animate-spin stroke-accent [animation-duration:900ms]"
           />
         )}
       </svg>
       {state !== "busy" && (
         <span
           className={cn(
-            "absolute inset-0 m-auto size-1.5 rounded-full",
-            state === "failed" ? "bg-destructive" : "bg-muted-foreground",
+            "absolute inset-0 m-auto size-2 rounded-pill",
+            state === "failed" ? "bg-error" : "bg-fg-dim",
           )}
         />
       )}

@@ -79,19 +79,19 @@ export function DataTransfer({ onClose }: { onClose: () => void }) {
       icon={<Download className="size-4" />}
     >
       {error && (
-        <div role="alert" className="text-xs text-destructive">
+        <div role="alert" className="text-small text-error">
           {error}
         </div>
       )}
       {message && (
-        <p role="status" className="text-xs text-muted-foreground">
+        <p role="status" className="text-small text-fg-dim">
           {message}
         </p>
       )}
-      <section className="flex flex-col gap-2 border-b border-border pb-3">
-        <h3 className="text-sm font-medium">{text("exportTitle")}</h3>
-        <p className="text-xs text-muted-foreground">{text("exportHint")}</p>
-        <label className="flex items-center gap-2 text-xs">
+      <section className="flex flex-col gap-2 border-b border-line pb-3">
+        <h3 className="text-normal font-strong">{text("exportTitle")}</h3>
+        <p className="text-small text-fg-dim">{text("exportHint")}</p>
+        <label className="flex items-center gap-2 text-small">
           <Checkbox
             checked={history}
             onCheckedChange={(value) => setHistory(value === true)}
@@ -109,9 +109,9 @@ export function DataTransfer({ onClose }: { onClose: () => void }) {
         </Button>
       </section>
       <section className="flex flex-col gap-2 pt-3">
-        <h3 className="text-sm font-medium">{text("importTitle")}</h3>
-        <p className="text-xs text-muted-foreground">{text("importHint")}</p>
-        <label className="flex items-center gap-2 text-xs">
+        <h3 className="text-normal font-strong">{text("importTitle")}</h3>
+        <p className="text-small text-fg-dim">{text("importHint")}</p>
+        <label className="flex items-center gap-2 text-small">
           <Checkbox
             checked={overwrite}
             onCheckedChange={(value) => setOverwrite(value === true)}

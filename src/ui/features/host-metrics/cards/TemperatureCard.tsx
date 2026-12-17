@@ -52,27 +52,25 @@ export function TemperatureCard({
   return (
     <MetricCard
       title={t("hostMetrics.temperature")}
-      icon={<Thermometer className="size-3.5" />}
+      icon={<Thermometer className="size-icon" />}
       scroll={sensors.length > 4}
       scrollMax={220}
     >
       <div className="flex flex-col gap-3">
         <div>
-          <div className="text-3xl font-semibold tabular-nums">
+          <div className="text-title font-strong tabular-nums">
             {formatTemperature(displayedTemperature, unit)}
           </div>
-          <div className="mt-1 text-xs text-muted-foreground">
-            {displayedLabel}
-          </div>
+          <div className="mt-1 text-small text-fg-dim">{displayedLabel}</div>
         </div>
 
         {sensors.length > 1 && (
-          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+          <label className="flex flex-col gap-1 text-small text-fg-dim">
             <span>{t("hostMetrics.primaryTemperatureSensor")}</span>
             <Select2
               value={preferredSensor?.label ?? ""}
               onChange={(event) => chooseSensor(event.target.value)}
-              className="h-8 border border-border bg-(--field) px-2 text-xs text-foreground outline-none focus:ring-1 focus:ring-ring"
+              className="h-control border border-line bg-content px-2 text-small text-fg outline-none focus:ring-1 focus:ring-focus"
             >
               <option value="">{t("hostMetrics.highestTemperature")}</option>
               {sensors.map((sensor) => (
@@ -86,7 +84,7 @@ export function TemperatureCard({
 
         {settings.showSensors !== false &&
           (sensors.length === 0 ? null : (
-            <div className="flex flex-col divide-y divide-border">
+            <div className="flex flex-col divide-y divide-line">
               {sensors.map((sensor) => (
                 <StatRow
                   key={`${sensor.label}-${sensor.celsius}`}

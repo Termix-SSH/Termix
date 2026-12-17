@@ -45,7 +45,7 @@ export function MemoryCard({
     {
       key: "mem",
       label: t("hostMetrics.memoryUsage"),
-      color: "var(--chart-3)",
+      color: "var(--tmx-warn)",
       data: rows?.map((r) => r.mem_percent) ?? [],
     },
   ];
@@ -55,7 +55,7 @@ export function MemoryCard({
     <MetricCard
       scroll={activeTab === "live"}
       title={t("hostMetrics.memoryUsage")}
-      icon={<MemoryStick className="size-3.5" />}
+      icon={<MemoryStick className="size-icon" />}
     >
       <div className="flex flex-col gap-3">
         {activeTab === "live" && (
@@ -84,7 +84,7 @@ export function MemoryCard({
                 : []
             }
             label={t("hostMetrics.memoryUsage")}
-            color="var(--chart-3)"
+            color="var(--tmx-warn)"
             points={history}
             timestamps={liveTimes}
             chartHeight={chartHeight(settings, 110)}
@@ -92,18 +92,18 @@ export function MemoryCard({
             {settings.showBreakdown !== false &&
               parts &&
               metrics?.memory?.cachedGiB != null && (
-                <div className="flex flex-col gap-0.5">
-                  <div className="flex h-1.5 w-full bg-muted">
+                <div className="flex flex-col gap-1">
+                  <div className="flex h-2 w-full bg-hover">
                     <div
-                      className="bg-accent-brand"
+                      className="bg-accent"
                       style={{ width: `${parts.used}%` }}
                     />
                     <div
-                      className="bg-accent-brand/40"
+                      className="bg-accent"
                       style={{ width: `${parts.cache}%` }}
                     />
                   </div>
-                  <div className="font-mono text-[10px] text-muted-foreground">
+                  <div className="font-mono text-small text-fg-dim">
                     {t("hostMetrics.memoryMix", {
                       cache: metrics.memory.cachedGiB.toFixed(1),
                     })}
@@ -117,7 +117,7 @@ export function MemoryCard({
           <>
             {loading && <LoadingState compact label={t("common.loading")} />}
             {!loading && rows !== null && rows.length === 0 && (
-              <div className="flex h-36 items-center justify-center text-xs text-muted-foreground">
+              <div className="flex h-form-label items-center justify-center text-small text-fg-dim">
                 {t("metricsHistory.noData")}
               </div>
             )}

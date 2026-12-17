@@ -85,15 +85,15 @@ export function HostParentPicker({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-1.5 h-8 w-full min-w-0 rounded-none border border-border bg-(--field) px-2.5 text-xs transition-colors hover:border-ring/60 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 outline-none"
+          className="flex items-center gap-1 h-control w-full min-w-0 rounded-none border border-line bg-content px-2 text-small hover:border-focus focus-visible:border-focus focus-visible:ring-1 focus-visible:ring-focus outline-none"
         >
           {selected ? (
-            <span className="flex items-center gap-1.5 min-w-0 flex-1">
-              <Server className="size-3.5 shrink-0 text-muted-foreground/70" />
+            <span className="flex items-center gap-1 min-w-0 flex-1">
+              <Server className="size-icon shrink-0 text-fg-dim" />
               <span className="truncate">{selected.name || selected.ip}</span>
             </span>
           ) : (
-            <span className="flex-1 text-left text-muted-foreground">
+            <span className="flex-1 text-left text-fg-dim">
               {t("hosts.parentHostPickerPlaceholder")}
             </span>
           )}
@@ -113,22 +113,22 @@ export function HostParentPicker({
                 e.stopPropagation();
                 onChange("");
               }}
-              className="shrink-0 text-muted-foreground/50 hover:text-foreground"
+              className="shrink-0 text-fg-dim hover:text-fg"
             >
               <X className="size-3" />
             </span>
           )}
-          <ChevronsUpDown className="size-3 shrink-0 text-muted-foreground/50" />
+          <ChevronsUpDown className="size-3 shrink-0 text-fg-dim" />
         </button>
       </PopoverTrigger>
       <PopoverContent
         align="start"
         sideOffset={4}
         collisionPadding={8}
-        className="w-max min-w-(--radix-popover-trigger-width) max-w-96 max-h-(--radix-popover-content-available-height) p-0 rounded-none shadow-md flex flex-col overflow-hidden"
+        className="w-max min-w-(--radix-popover-trigger-width) max-w-form-width max-h-(--radix-popover-content-available-height) p-0 rounded-none shadow-menu flex flex-col overflow-hidden"
       >
-        <div className="flex items-center gap-2 border-b border-border px-2.5 h-8 shrink-0">
-          <Search className="size-3 shrink-0 text-muted-foreground/60" />
+        <div className="flex items-center gap-2 border-b border-line px-2 h-control shrink-0">
+          <Search className="size-3 shrink-0 text-fg-dim" />
           <input
             autoFocus
             value={search}
@@ -140,7 +140,7 @@ export function HostParentPicker({
               }
             }}
             placeholder={t("hosts.parentHostPickerSearch")}
-            className="flex-1 text-xs bg-transparent outline-none placeholder:text-muted-foreground/50 text-foreground min-w-0"
+            className="flex-1 text-small bg-transparent outline-none placeholder:text-fg-dim text-fg min-w-0"
           />
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto py-1">
@@ -148,9 +148,9 @@ export function HostParentPicker({
             <button
               type="button"
               onClick={() => commit("")}
-              className="flex items-center gap-2 w-full px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-hover hover:text-accent-foreground transition-colors"
+              className="flex items-center gap-2 w-full px-2 py-1 text-small text-fg-dim hover:bg-hover hover:text-fg"
             >
-              <X className="size-3.5 shrink-0" />
+              <X className="size-icon shrink-0" />
               {t("hosts.parentHostPickerNone")}
             </button>
           )}
@@ -159,21 +159,19 @@ export function HostParentPicker({
               key={h.id}
               type="button"
               onClick={() => commit(h.id)}
-              className={`flex items-center gap-2 w-full px-2.5 py-1.5 text-xs hover:bg-hover hover:text-accent-foreground transition-colors ${
-                h.id === value
-                  ? "bg-hover/60 text-foreground"
-                  : "text-foreground/80"
+              className={`flex items-center gap-2 w-full px-2 py-1 text-small hover:bg-hover hover:text-fg ${
+                h.id === value ? "bg-hover text-fg" : "text-fg"
               }`}
             >
-              <Server className="size-3.5 shrink-0 text-muted-foreground/70" />
+              <Server className="size-icon shrink-0 text-fg-dim" />
               <span className="truncate flex-1 min-w-0">{h.name || h.ip}</span>
-              <span className="text-[10px] text-muted-foreground/50 truncate shrink-0">
+              <span className="text-small text-fg-dim truncate shrink-0">
                 {h.ip}
               </span>
             </button>
           ))}
           {filtered.length === 0 && (
-            <div className="py-4 text-center text-xs text-muted-foreground">
+            <div className="py-4 text-center text-small text-fg-dim">
               {t("hosts.parentHostPickerEmpty")}
             </div>
           )}

@@ -37,7 +37,7 @@ export function TabBarActions({ children }: { children: ReactNode }) {
     <div
       ref={ref}
       data-tabbar-actions=""
-      className="flex h-full shrink-0 [&>[data-bar-shown]]:border-r [&>[data-bar-shown]]:border-r-border"
+      className="flex h-full shrink-0 [&>[data-bar-shown]]:border-r [&>[data-bar-shown]]:border-r-line"
     >
       {children}
     </div>

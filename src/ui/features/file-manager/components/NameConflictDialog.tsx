@@ -77,7 +77,7 @@ export function NameConflictDialog({
           </>
         }
       >
-        <p className="text-xs text-muted-foreground">
+        <p className="text-small text-fg-dim">
           {t("fileManager.nameConflictHint")}
         </p>
         {conflict.remaining > 1 && (
@@ -87,7 +87,7 @@ export function NameConflictDialog({
               checked={applyToAll}
               onCheckedChange={(checked) => setApplyToAll(checked === true)}
             />
-            <Label htmlFor={id} className="text-xs">
+            <Label htmlFor={id} className="text-small">
               {t("fileManager.conflictApplyToAll")}
             </Label>
           </div>

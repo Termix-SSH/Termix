@@ -71,7 +71,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
     <>
       <SectionCard
         title={t("hosts.metricsCollectionLabel")}
-        icon={<Server className="size-3.5" />}
+        icon={<Server className="size-icon" />}
       >
         <div className="flex flex-col gap-0 py-1">
           <SettingRow
@@ -107,7 +107,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                 onChange={(e) =>
                   patch({ metricsInterval: Number(e.target.value) })
                 }
-                className="w-20 h-7 text-xs text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-20 h-control text-small text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
             </SettingRow>
           )}
@@ -121,7 +121,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                 value={(bag?.defaultMount as string | undefined) ?? ""}
                 placeholder={t("hosts.defaultMountPlaceholder")}
                 onChange={(e) => patch({ defaultMount: e.target.value })}
-                className="w-56 h-7 text-xs font-mono"
+                className="w-list h-control text-small font-mono"
               />
             </SettingRow>
           )}
@@ -129,16 +129,16 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
       </SectionCard>
       <SectionCard
         title={t("hosts.monitoredMountsLabel")}
-        icon={<HardDrive className="size-3.5" />}
+        icon={<HardDrive className="size-icon" />}
       >
         <div className="flex flex-col gap-3 py-3">
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <p className="flex items-center gap-1 text-small text-fg-dim">
             {t("hosts.monitoredMountsDesc")}
             <HostDefaultBadge settingKey="monitoredMounts" />
           </p>
           <div className="grid grid-cols-[1fr_0.7fr_auto] gap-2">
             <Input
-              className="h-7 text-xs"
+              className="h-control text-small"
               placeholder={t("hosts.monitoredMountPathPlaceholder")}
               value={newMonitoredPath}
               onChange={(e) => setNewMonitoredPath(e.target.value)}
@@ -150,7 +150,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
               }}
             />
             <Input
-              className="h-7 text-xs"
+              className="h-control text-small"
               placeholder={t("hosts.monitoredMountLabelPlaceholder")}
               value={newMonitoredLabel}
               onChange={(e) => setNewMonitoredLabel(e.target.value)}
@@ -164,7 +164,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
             <Button
               variant="outline"
               size="sm"
-              className="h-7 px-2 text-[10px]"
+              className="h-control px-2 text-small"
               onClick={addMonitoredMount}
             >
               <Plus className="mr-1 size-3" /> {t("hosts.addMonitoredMount")}
@@ -173,18 +173,18 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
           {monitoredMounts.map((entry) => (
             <div
               key={entry.path}
-              className="flex items-center gap-2 border border-border bg-muted/20 p-2 group"
+              className="flex items-center gap-2 border border-line bg-hover p-2 group"
             >
-              <span className="min-w-0 flex-1 truncate font-mono text-xs">
+              <span className="min-w-0 flex-1 truncate font-mono text-small">
                 {entry.path}
               </span>
               {entry.label && (
-                <span className="truncate text-xs text-muted-foreground">
+                <span className="truncate text-small text-fg-dim">
                   {entry.label}
                 </span>
               )}
               <button
-                className="text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
+                className="text-fg-dim opacity-0 hover:text-error group-hover:opacity-100"
                 onClick={() =>
                   patch({
                     monitoredMounts: monitoredMounts.filter(
@@ -193,7 +193,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                   })
                 }
               >
-                <Trash2 className="size-3.5" />
+                <Trash2 className="size-icon" />
               </button>
             </div>
           ))}
@@ -201,16 +201,16 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
       </SectionCard>
       <SectionCard
         title={t("hosts.excludedMountsLabel")}
-        icon={<HardDrive className="size-3.5" />}
+        icon={<HardDrive className="size-icon" />}
       >
         <div className="flex flex-col gap-3 py-3">
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <p className="flex items-center gap-1 text-small text-fg-dim">
             {t("hosts.excludedMountsDesc")}
             <HostDefaultBadge settingKey="excludedMounts" />
           </p>
           <div className="flex items-center gap-2">
             <Input
-              className="h-7 text-xs flex-1"
+              className="h-control text-small flex-1"
               placeholder={t("hosts.excludedMountsPlaceholder")}
               value={newMount}
               onChange={(e) => setNewMount(e.target.value)}
@@ -224,26 +224,30 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
             <Button
               variant="outline"
               size="sm"
-              className="h-7 text-[10px] px-2 border-accent-brand/40 text-accent-brand"
+              className="h-control text-small px-2 border-accent text-accent"
               onClick={addExcludedMount}
             >
               <Plus className="size-3 mr-1" /> {t("hosts.addExcludedMount")}
             </Button>
           </div>
           {excludedMounts.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-4 text-muted-foreground/40 gap-1.5">
+            <div className="flex flex-col items-center justify-center py-4 text-fg-dim gap-1">
               <HardDrive className="size-6" />
-              <span className="text-xs">{t("hosts.excludedMountsEmpty")}</span>
+              <span className="text-small">
+                {t("hosts.excludedMountsEmpty")}
+              </span>
             </div>
           )}
           {excludedMounts.map((mount, i) => (
             <div
               key={`${mount}-${i}`}
-              className="flex items-center gap-2 p-2 bg-muted/20 border border-border group"
+              className="flex items-center gap-2 p-2 bg-hover border border-line group"
             >
-              <span className="text-xs flex-1 font-mono truncate">{mount}</span>
+              <span className="text-small flex-1 font-mono truncate">
+                {mount}
+              </span>
               <button
-                className="text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+                className="text-fg-dim hover:text-error opacity-0 group-hover:opacity-100"
                 onClick={() =>
                   patch({
                     excludedMounts: excludedMounts.filter(
@@ -252,7 +256,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                   })
                 }
               >
-                <Trash2 className="size-3.5" />
+                <Trash2 className="size-icon" />
               </button>
             </div>
           ))}
@@ -261,10 +265,10 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
       {!defaultsEditor && (
         <SectionCard
           title={t("hosts.visibleWidgets")}
-          icon={<LayoutDashboard className="size-3.5" />}
+          icon={<LayoutDashboard className="size-icon" />}
         >
           <div className="flex flex-col gap-2 py-3">
-            <p className="text-xs text-muted-foreground">
+            <p className="text-small text-fg-dim">
               {t("hosts.widgetsMovedToHostMetrics")}
             </p>
           </div>

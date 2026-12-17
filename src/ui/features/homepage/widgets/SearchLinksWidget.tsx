@@ -44,7 +44,7 @@ function SearchLinksWidget({
 
   if (shortcuts.length === 0) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground">
+      <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
         {t("homepage.noSearchShortcuts")}
       </div>
     );
@@ -53,8 +53,8 @@ function SearchLinksWidget({
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
       <WidgetTitle title={widget.title} icon={<SearchCode size={11} />} />
-      <div className="flex flex-col flex-1 p-2 gap-1.5 overflow-auto">
-        <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-col flex-1 p-2 gap-1 overflow-auto">
+        <div className="flex flex-wrap gap-1">
           {shortcuts.map((s, i) => {
             const accent =
               s.accentColor ||
@@ -67,7 +67,7 @@ function SearchLinksWidget({
               <button
                 key={i}
                 onClick={() => handleButtonClick(i)}
-                className="flex items-center gap-1 px-2 py-1 text-[10px] font-medium border transition-colors"
+                className="flex items-center gap-1 px-2 py-1 text-small font-strong border"
                 style={
                   isActive
                     ? { background: accent, borderColor: accent, color: "#fff" }
@@ -77,7 +77,7 @@ function SearchLinksWidget({
                       }
                 }
               >
-                {s.icon && <span className="text-xs">{s.icon}</span>}
+                {s.icon && <span className="text-small">{s.icon}</span>}
                 {s.label}
               </button>
             );
@@ -90,7 +90,7 @@ function SearchLinksWidget({
               e.preventDefault();
               handleOpen(shortcuts[activeIdx]);
             }}
-            className="flex items-center gap-1.5 border border-border/60 px-2 py-1"
+            className="flex items-center gap-1 border border-line px-2 py-1"
             onMouseDown={(e) => e.stopPropagation()}
           >
             <input
@@ -99,11 +99,11 @@ function SearchLinksWidget({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("homepage.searchQueryPlaceholder")}
-              className="flex-1 bg-transparent text-[10px] text-foreground placeholder:text-muted-foreground/60 outline-none border-none"
+              className="flex-1 bg-transparent text-small text-fg placeholder:text-fg-dim outline-none border-none"
             />
             <button
               type="submit"
-              className="text-[9px] font-medium text-accent-brand hover:opacity-80"
+              className="text-small font-strong text-accent hover:opacity-80"
             >
               {t("homepage.searchGo")}
             </button>

@@ -11,7 +11,7 @@ export function CalendarEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.timezone")}
         </label>
         <Input
@@ -20,10 +20,10 @@ export function CalendarEditForm({
             onChange({ ...config, timezone: e.target.value || undefined })
           }
           placeholder="UTC"
-          className="h-8 text-xs"
+          className="h-control text-small"
         />
       </div>
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox
           checked={config.startOnMonday}
           onCheckedChange={(checked) =>

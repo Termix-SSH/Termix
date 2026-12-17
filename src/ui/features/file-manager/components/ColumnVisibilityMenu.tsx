@@ -66,10 +66,10 @@ export function ColumnVisibilityMenu({
       ref={menuRef}
       data-context-menu
       data-testid="column-visibility-menu"
-      className="fixed bg-card border border-border rounded-none shadow-md min-w-[200px] z-[99995] py-1"
+      className="fixed bg-content border border-line rounded-none shadow-menu min-w-[200px] z-[99995] py-1"
       style={{ left: position.x, top: position.y }}
     >
-      <div className="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+      <div className="px-3 pt-1 pb-1 text-small font-strong text-fg-dim">
         {t("fileManager.columns")}
       </div>
       {columns.columns.map((column) => {
@@ -84,8 +84,8 @@ export function ColumnVisibilityMenu({
             aria-checked={visible}
             disabled={disabled}
             className={cn(
-              "w-full px-3 min-h-8 py-1.5 text-left text-xs font-semibold flex items-center gap-2 rounded-none transition-colors cursor-pointer",
-              "hover:bg-accent-brand/10 hover:text-accent-brand",
+              "w-full px-3 min-h-control py-1 text-left text-small font-strong flex items-center gap-2 rounded-none cursor-pointer",
+              "hover:bg-selected hover:text-accent",
               disabled &&
                 "opacity-40 cursor-not-allowed hover:bg-transparent hover:text-current",
             )}
@@ -93,10 +93,10 @@ export function ColumnVisibilityMenu({
               if (!disabled) columns.toggleColumn(column.key);
             }}
           >
-            <span className="size-3.5 flex items-center justify-center text-accent-brand">
-              {visible && <Check className="size-3.5" />}
+            <span className="size-icon flex items-center justify-center text-accent">
+              {visible && <Check className="size-icon" />}
             </span>
-            <span className="flex-1 leading-tight">{t(column.labelKey)}</span>
+            <span className="flex-1">{t(column.labelKey)}</span>
           </button>
         );
       })}

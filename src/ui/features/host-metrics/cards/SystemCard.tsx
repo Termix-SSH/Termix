@@ -22,11 +22,11 @@ export function SystemCard({ metrics }: { metrics: ServerMetrics | null }) {
   return (
     <MetricCard
       title={t("hostMetrics.systemInfo")}
-      icon={<Server className="size-3.5" />}
+      icon={<Server className="size-icon" />}
       scroll
     >
       {rows.length === 0 ? null : (
-        <div className="flex flex-col divide-y divide-border">
+        <div className="flex flex-col divide-y divide-line">
           {rows.map(({ label, value }) => (
             <StatRow key={label} label={label} value={value} mono />
           ))}

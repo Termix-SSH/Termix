@@ -12,18 +12,18 @@ export function IframeEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.url")}
         </label>
         <Input
           value={config.url}
           onChange={(e) => onChange({ ...config, url: e.target.value })}
           placeholder="https://example.com"
-          className="h-8 text-sm"
+          className="h-control text-normal"
         />
       </div>
       <div className="flex items-center justify-between">
-        <label className="text-xs font-medium text-foreground">
+        <label className="text-small font-strong text-fg">
           {t("homepage.scrolling")}
         </label>
         <Switch

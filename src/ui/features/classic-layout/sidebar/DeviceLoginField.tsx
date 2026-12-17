@@ -55,17 +55,14 @@ export function DeviceLoginField({
   if (!login.enabled) return null;
   return (
     <div className="flex flex-col gap-2 pt-3">
-      <label
-        htmlFor={id}
-        className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground"
-      >
+      <label htmlFor={id} className="text-small font-strong text-fg-dim">
         {t("sharing.deviceLogin.label")}
       </label>
       <Select2
         id={id}
         value={login.value}
         onChange={(event) => login.setValue(event.target.value)}
-        className="flex h-8 w-full border border-border bg-(--field) px-3 py-1 text-xs outline-none focus:ring-1 focus:ring-ring"
+        className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
       >
         <option value="">{t("sharing.deviceLogin.none")}</option>
         {login.credentials.map((credential) => (
@@ -76,7 +73,7 @@ export function DeviceLoginField({
           </option>
         ))}
       </Select2>
-      <p className="text-[10px] text-muted-foreground">
+      <p className="text-small text-fg-dim">
         {t(
           login.credentials.length === 0
             ? "sharing.deviceLogin.noCredentials"

@@ -34,30 +34,27 @@ export function SearchLinksEditForm({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2 max-h-56 overflow-y-auto pr-1">
+      <div className="flex flex-col gap-2 max-h-list overflow-y-auto pr-1">
         {shortcuts.map((s, i) => (
-          <div
-            key={i}
-            className="flex flex-col gap-1 border border-border/40 p-2"
-          >
-            <div className="flex items-center gap-1.5">
+          <div key={i} className="flex flex-col gap-1 border border-line p-2">
+            <div className="flex items-center gap-1">
               <Input
                 value={s.icon ?? ""}
                 onChange={(e) =>
                   update(i, { icon: e.target.value || undefined })
                 }
                 placeholder="🔍"
-                className="h-6 text-xs w-10 text-center"
+                className="h-6 text-small w-action-row text-center"
               />
               <Input
                 value={s.label}
                 onChange={(e) => update(i, { label: e.target.value })}
                 placeholder={t("homepage.linkLabel")}
-                className="h-6 text-xs flex-1"
+                className="h-6 text-small flex-1"
               />
               <button
                 onClick={() => remove(i)}
-                className="p-1 hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
+                className="p-1 text-fg-dim hover:text-error"
               >
                 <Trash2 size={12} />
               </button>
@@ -66,7 +63,7 @@ export function SearchLinksEditForm({
               value={s.queryTemplate}
               onChange={(e) => update(i, { queryTemplate: e.target.value })}
               placeholder="https://example.com/search?q={q}"
-              className="h-6 text-xs"
+              className="h-6 text-small"
             />
           </div>
         ))}
@@ -74,7 +71,7 @@ export function SearchLinksEditForm({
           variant="outline"
           size="sm"
           onClick={add}
-          className="mt-1 h-7 text-xs gap-1"
+          className="mt-1 h-control text-small gap-1"
         >
           <Plus size={11} /> {t("homepage.addSearchShortcut")}
         </Button>

@@ -50,11 +50,11 @@ export function StatusSetting({ running }: SettingsComponentProps) {
   } else if (status?.enabled) {
     summary = t("status.on");
   }
-  const muted = "text-[10px] text-muted-foreground";
+  const muted = "text-small text-fg-dim";
 
   return (
-    <div className="flex flex-col gap-2 border border-border bg-background/50 p-2">
-      <span className="text-xs font-medium">{t("status.title")}</span>
+    <div className="flex flex-col gap-2 border border-line bg-hover p-2">
+      <span className="text-small font-strong">{t("status.title")}</span>
       {status && (
         <>
           <span className={muted}>{summary}</span>
@@ -66,7 +66,7 @@ export function StatusSetting({ running }: SettingsComponentProps) {
               : t("status.neverSent")}
           </span>
           {status.lastError && (
-            <span className="text-[10px] text-destructive">
+            <span className="text-small text-error">
               {t("status.lastError", { error: status.lastError })}
             </span>
           )}
@@ -86,7 +86,7 @@ export function StatusSetting({ running }: SettingsComponentProps) {
       {preview !== null && (
         <>
           <span className={muted}>{t("status.previewDescription")}</span>
-          <pre className="max-h-[60vh] overflow-auto border border-border bg-muted/40 p-2 text-[11px]">
+          <pre className="max-h-[60vh] overflow-auto border border-line bg-hover p-2 text-small">
             {JSON.stringify(preview, null, 2)}
           </pre>
         </>

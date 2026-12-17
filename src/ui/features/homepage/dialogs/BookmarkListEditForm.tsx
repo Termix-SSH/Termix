@@ -30,24 +30,24 @@ export function BookmarkListEditForm({
   };
 
   return (
-    <div className="flex flex-col gap-2 max-h-60 overflow-y-auto pr-1">
+    <div className="flex flex-col gap-2 max-h-sidebar overflow-y-auto pr-1">
       {links.map((link, i) => (
-        <div key={i} className="flex items-center gap-1.5">
+        <div key={i} className="flex items-center gap-1">
           <Input
             value={link.label}
             onChange={(e) => updateLink(i, { label: e.target.value })}
             placeholder={t("homepage.linkLabel")}
-            className="h-7 text-xs flex-1"
+            className="h-control text-small flex-1"
           />
           <Input
             value={link.url}
             onChange={(e) => updateLink(i, { url: e.target.value })}
             placeholder="https://..."
-            className="h-7 text-xs flex-1"
+            className="h-control text-small flex-1"
           />
           <button
             onClick={() => removeLink(i)}
-            className="p-1 hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
+            className="p-1 text-fg-dim hover:text-error"
           >
             <Trash2 size={12} />
           </button>
@@ -57,7 +57,7 @@ export function BookmarkListEditForm({
         variant="outline"
         size="sm"
         onClick={addLink}
-        className="mt-1 h-7 text-xs gap-1"
+        className="mt-1 h-control text-small gap-1"
       >
         <Plus size={11} /> {t("homepage.addLink")}
       </Button>

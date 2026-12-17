@@ -5,7 +5,7 @@ import { Checkbox } from "@/components/checkbox";
 export function PasteNote() {
   const { t } = useTranslation();
   return (
-    <span className="text-xs text-muted-foreground">
+    <span className="text-small text-fg-dim">
       {t("keybindings.clipboardPermissionNote")}
     </span>
   );
@@ -19,8 +19,8 @@ export function SendControlCodeEditor({
   const value =
     typeof action.controlCode === "string" ? action.controlCode : "";
   return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-semibold">
+    <div className="flex flex-col gap-1">
+      <label className="text-small font-strong">
         {t("keybindings.controlCodeLabel")}
       </label>
       <Input
@@ -48,8 +48,8 @@ export function SendTextEditor({
   const text = typeof action.text === "string" ? action.text : "";
   const appendEnter = action.appendEnter === true;
   return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-semibold">
+    <div className="flex flex-col gap-1">
+      <label className="text-small font-strong">
         {t("keybindings.textLabel")}
       </label>
       <textarea
@@ -58,9 +58,9 @@ export function SendTextEditor({
         onChange={(e) =>
           onChange({ type: action.type, text: e.target.value, appendEnter })
         }
-        className="w-full h-24 px-3 py-2 text-xs bg-(--field) border border-border text-foreground placeholder:text-muted-foreground resize-none outline-none focus:ring-1 focus:ring-ring font-mono"
+        className="w-full h-24 px-3 py-2 text-small bg-content border border-line text-fg placeholder:text-fg-dim resize-none outline-none focus:ring-1 focus:ring-focus font-mono"
       />
-      <label className="flex items-center gap-2 text-xs text-muted-foreground">
+      <label className="flex items-center gap-2 text-small text-fg-dim">
         <Checkbox
           checked={appendEnter}
           onCheckedChange={(checked) =>

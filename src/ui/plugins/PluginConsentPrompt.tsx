@@ -68,7 +68,7 @@ export function PluginConsentPrompt({
   return (
     <PanePrompt
       open
-      className="max-w-md"
+      className="max-w-dialog"
       onCancel={busy ? undefined : onCancel}
       icon={<PluginIconBox name={plugin.icon} size="sm" />}
       title={title}
@@ -107,7 +107,7 @@ export function PluginConsentPrompt({
             variant="outline"
             onClick={onConfirm}
             disabled={busy}
-            className="border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
+            className="border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
           >
             {switching
               ? t("plugins.manager.consent.agreeSwitch")
@@ -122,20 +122,20 @@ export function PluginConsentPrompt({
     >
       <div className="flex flex-col gap-3">
         {mode === "upload" && (
-          <div className="flex items-start gap-2 border border-warning/40 bg-warning/10 px-3 py-2">
-            <TriangleAlert className="mt-px size-3.5 shrink-0 text-warning" />
-            <span className="text-[11px] leading-snug text-foreground">
+          <div className="flex items-start gap-2 border border-line px-3 py-2">
+            <TriangleAlert className="mt-px size-icon shrink-0 text-warn" />
+            <span className="text-small text-fg">
               {t("plugins.manager.consent.uploadWarning")}
             </span>
           </div>
         )}
         {mode === "update" && (
-          <p className="text-xs leading-relaxed text-foreground">
+          <p className="text-small text-fg">
             {t("plugins.manager.consent.updateExplain")}
           </p>
         )}
         {switching && (
-          <p className="text-xs leading-relaxed text-foreground">
+          <p className="text-small text-fg">
             {switchTo.back
               ? t("plugins.manager.consent.switchBackExplain")
               : t("plugins.manager.consent.switchExplain", {
@@ -144,41 +144,41 @@ export function PluginConsentPrompt({
           </p>
         )}
         {switching && !switchTo.back && (
-          <p className="break-all text-[11px] text-muted-foreground">
+          <p className="break-all text-small text-fg-dim">
             {switchTo.repository}
           </p>
         )}
         {switching && switchTo.turnsOnCommunity && (
-          <p className="text-xs leading-relaxed text-muted-foreground">
+          <p className="text-small text-fg-dim">
             {t("plugins.manager.consent.switchCommunity")}
           </p>
         )}
         {mode === "install" && !plugin.maintained && (
-          <p className="text-xs leading-relaxed text-muted-foreground">
+          <p className="text-small text-fg-dim">
             {t("plugins.manager.consent.unmaintained")}
           </p>
         )}
         <div className="flex flex-col">
-          <span className="pb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <span className="pb-2 text-small font-strong text-fg-dim">
             {mode === "update" || (switching && plugin.installed)
               ? t("plugins.manager.consent.newInVersion")
               : t("plugins.manager.whatItCanDo")}
           </span>
-          <div className="divide-y divide-border border-y border-border">
+          <div className="divide-y divide-line border-y border-line">
             {notable.map((capability) => (
               <CapabilityRow
                 key={capability}
                 capability={capability}
-                className="py-2.5"
+                className="py-2"
               />
             ))}
             {minor.length > 0 && (
-              <div className="py-2.5 text-[11px] leading-snug text-muted-foreground">
+              <div className="py-2 text-small text-fg-dim">
                 {t("plugins.manager.consent.minor")}
               </div>
             )}
             {ordered.length === 0 && (
-              <div className="py-2.5 text-[11px] leading-snug text-muted-foreground">
+              <div className="py-2 text-small text-fg-dim">
                 {t("plugins.manager.consent.none")}
               </div>
             )}

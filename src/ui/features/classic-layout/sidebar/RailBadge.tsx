@@ -15,14 +15,12 @@ export function RailBadge({
   if (!count || count <= 0) return null;
   if (variant === "dot") {
     return (
-      <span
-        className={`absolute size-1.5 rounded-full bg-accent-brand ${className}`}
-      />
+      <span className={`absolute size-2 rounded-pill bg-accent ${className}`} />
     );
   }
   return (
     <span
-      className={`absolute min-w-[14px] h-[14px] px-[3px] rounded-full bg-accent-brand text-[9px] font-bold leading-[14px] text-center text-white tabular-nums ${className}`}
+      className={`absolute min-w-[14px] h-[14px] px-[3px] rounded-pill bg-accent text-small font-strong leading-[14px] text-center text-accent-fg tabular-nums ${className}`}
     >
       {count > 99 ? "99+" : count}
     </span>
@@ -32,9 +30,9 @@ export function RailBadge({
 export type RailStatusTone = "ok" | "warning" | "error";
 
 const TONES: Record<RailStatusTone, string> = {
-  ok: "bg-green-500",
-  warning: "bg-warning",
-  error: "bg-destructive",
+  ok: "bg-ok",
+  warning: "bg-warn",
+  error: "bg-error",
 };
 
 /** A small colored dot for a rail item that reports a state, like sync. */
@@ -50,7 +48,7 @@ export function RailStatus({
   return (
     <span
       data-tone={tone}
-      className={`absolute size-1.5 rounded-full ${TONES[tone]} ${className}`}
+      className={`absolute size-2 rounded-pill ${TONES[tone]} ${className}`}
     />
   );
 }

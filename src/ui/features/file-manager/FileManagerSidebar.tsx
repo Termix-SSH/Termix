@@ -530,7 +530,7 @@ export function FileManagerSidebar({
       key={item.id}
       id={item.id}
       label={item.name}
-      className={density === "compact" ? "py-0.5" : undefined}
+      className={density === "compact" ? "py-0" : undefined}
     >
       <FolderTree.Content>
         {item.children?.map((child) => renderFolderTreeItem(child))}

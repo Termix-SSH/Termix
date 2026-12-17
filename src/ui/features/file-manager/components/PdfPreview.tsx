@@ -29,8 +29,8 @@ export function PdfPreview({
   const [pdfError, setPdfError] = useState(false);
 
   return (
-    <div className="h-full flex flex-col bg-background">
-      <div className="flex-shrink-0 bg-muted/30 border-b border-border p-4">
+    <div className="h-full flex flex-col bg-content">
+      <div className="flex-shrink-0 bg-hover border-b border-line p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
@@ -42,7 +42,7 @@ export function PdfPreview({
               >
                 {t("fileManager.previous")}
               </Button>
-              <span className="text-sm text-foreground px-3 py-1 bg-background border border-border">
+              <span className="text-normal text-fg px-3 py-1 bg-content border border-line">
                 {t("fileManager.pageXOfY", {
                   current: pageNumber,
                   total: numPages || 0,
@@ -67,7 +67,7 @@ export function PdfPreview({
               >
                 {t("fileManager.zoomOut")}
               </Button>
-              <span className="text-sm text-foreground px-3 py-1 bg-background border border-border min-w-[80px] text-center">
+              <span className="text-normal text-fg px-3 py-1 bg-content border border-line min-w-[80px] text-center">
                 {Math.round(pdfScale * 100)}%
               </span>
               <Button
@@ -82,15 +82,17 @@ export function PdfPreview({
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto thin-scrollbar p-6 bg-surface">
+      <div className="flex-1 overflow-auto thin-scrollbar p-6 bg-content">
         <div className="flex justify-center">
           {pdfError ? (
-            <div className="text-center text-muted-foreground p-8">
-              <AlertCircle className="w-16 h-16 mx-auto mb-4 text-muted-foreground/50" />
-              <h3 className="text-lg font-medium mb-2">
+            <div className="text-center text-fg-dim p-6">
+              <AlertCircle className="w-16 h-16 mx-auto mb-4 text-fg-dim" />
+              <h3 className="text-large font-strong mb-2">
                 {t("fileManager.cannotLoadPdf")}
               </h3>
-              <p className="text-sm mb-4">{t("fileManager.pdfLoadError")}</p>
+              <p className="text-normal mb-4">
+                {t("fileManager.pdfLoadError")}
+              </p>
               {onDownload && (
                 <Button
                   variant="outline"
@@ -118,7 +120,7 @@ export function PdfPreview({
                 setPdfError(true);
               }}
               loading={
-                <div className="p-8">
+                <div className="p-6">
                   <LoadingState label={t("fileManager.loadingPdf")} />
                 </div>
               }
@@ -126,7 +128,7 @@ export function PdfPreview({
               <Page
                 pageNumber={pageNumber}
                 scale={pdfScale}
-                className="shadow-lg"
+                className="shadow-menu"
                 loading={
                   <div className="p-4">
                     <LoadingState label={t("fileManager.loadingPage")} />

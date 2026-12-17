@@ -18,16 +18,16 @@ export function FileManagerWidget({
 
   if (!config.hostId) {
     return (
-      <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-muted-foreground/60">
+      <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-fg-dim">
         <FolderSearch size={20} />
-        <span className="text-xs">{t("common.noHostConfigured")}</span>
+        <span className="text-small">{t("common.noHostConfigured")}</span>
       </div>
     );
   }
 
   if (!host) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground/60">
+      <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
         {t("common.noHostConfigured")}
       </div>
     );

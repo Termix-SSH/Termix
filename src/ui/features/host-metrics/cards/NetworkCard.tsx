@@ -12,12 +12,12 @@ import { useHistoryRange } from "./history-range";
 
 function ifaceIcon(name: string) {
   if (/^(wl|wlan|wifi|ath)/.test(name))
-    return <Wifi className="size-3 text-muted-foreground/60" />;
+    return <Wifi className="size-3 text-fg-dim" />;
   if (/^(eth|en|enp|eno|ens)/.test(name))
-    return <Cable className="size-3 text-muted-foreground/60" />;
+    return <Cable className="size-3 text-fg-dim" />;
   if (/^(docker|br-|veth|virbr|vlan|bond|tun|tap|wg|lo)/.test(name))
-    return <Container className="size-3 text-muted-foreground/60" />;
-  return <Network className="size-3 text-muted-foreground/60" />;
+    return <Container className="size-3 text-fg-dim" />;
+  return <Network className="size-3 text-fg-dim" />;
 }
 
 function computeNetRates(rows: MetricsHistoryRow[]): {
@@ -92,32 +92,32 @@ export function NetworkCard({
   const rxSeries: LineChartSeries = {
     key: "rx",
     label: t("metricsHistory.download"),
-    color: "var(--chart-2)",
+    color: "var(--tmx-ok)",
     data: rxRates,
   };
   const txSeries: LineChartSeries = {
     key: "tx",
     label: t("metricsHistory.upload"),
-    color: "var(--chart-5)",
+    color: "var(--tmx-link)",
     data: txRates,
   };
 
   return (
     <MetricCard
       title={t("hostMetrics.networkInterfaces")}
-      icon={<Network className="size-3.5" />}
+      icon={<Network className="size-icon" />}
       scroll={activeTab === "live"}
     >
       {activeTab === "live" &&
         (interfaces.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-6 text-muted-foreground">
+          <div className="flex flex-col items-center justify-center gap-2 py-6 text-fg-dim">
             <WifiOff className="size-6 opacity-40" />
-            <span className="text-xs">
+            <span className="text-small">
               {t("hostMetrics.noInterfacesFound")}
             </span>
           </div>
         ) : (
-          <div className="flex flex-col divide-y divide-border">
+          <div className="flex flex-col divide-y divide-line">
             {interfaces.map((iface, i) => (
               <div
                 key={`${iface.name}-${i}`}
@@ -127,17 +127,17 @@ export function NetworkCard({
                   <div className="flex items-center gap-2">
                     {ifaceIcon(iface.name)}
                     <span
-                      className={`size-1.5 rounded-full ${iface.state === "UP" ? "bg-accent-brand" : "bg-muted-foreground/50"}`}
+                      className={`size-2 rounded-pill ${iface.state === "UP" ? "bg-accent" : "bg-hover"}`}
                     />
-                    <span className="font-mono text-sm font-bold">
+                    <span className="font-mono text-normal font-strong">
                       {iface.name}
                     </span>
                   </div>
-                  <span className="border border-border px-1.5 py-px text-[10px] font-semibold uppercase text-muted-foreground">
+                  <span className="border border-line px-1 py-px text-small font-strong text-fg-dim">
                     {iface.state}
                   </span>
                 </div>
-                <div className="flex justify-between font-mono text-[10px] text-muted-foreground">
+                <div className="flex justify-between font-mono text-small text-fg-dim">
                   {settings.showDetails !== false && (
                     <span className="truncate">{iface.ip}</span>
                   )}
@@ -165,7 +165,7 @@ export function NetworkCard({
         <>
           {loading && <LoadingState compact label={t("common.loading")} />}
           {!loading && rows !== null && !hasNetData && (
-            <div className="flex h-36 items-center justify-center text-xs text-muted-foreground">
+            <div className="flex h-form-label items-center justify-center text-small text-fg-dim">
               {t("metricsHistory.noData")}
             </div>
           )}

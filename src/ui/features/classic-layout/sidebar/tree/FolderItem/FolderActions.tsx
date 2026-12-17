@@ -29,9 +29,9 @@ export function FolderActions({
 }) {
   const { t } = useTranslation();
   const actionButtonClass =
-    "flex items-center justify-center size-6 text-muted-foreground/60 hover:text-foreground hover:bg-background/80 transition-colors";
+    "flex items-center justify-center size-6 text-fg-dim hover:text-fg hover:bg-hover";
   return (
-    <span className="hidden items-center gap-0.5 ml-0.5 group-hover/folder:flex group-focus-within/folder:flex [@media(hover:none)]:flex">
+    <span className="hidden items-center gap-1 ml-0 group-hover/folder:flex group-focus-within/folder:flex [@media(hover:none)]:flex">
       <button
         type="button"
         title={t("hosts.openAllSessions")}
@@ -105,7 +105,7 @@ export function FolderActions({
         <button
           type="button"
           title={t("hosts.deleteFolder")}
-          className={`${actionButtonClass} hover:text-destructive`}
+          className={`${actionButtonClass} hover:text-error`}
           onClick={(e) => {
             e.stopPropagation();
             onDeleteFolder(folder);

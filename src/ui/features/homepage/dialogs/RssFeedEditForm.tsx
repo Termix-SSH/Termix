@@ -12,18 +12,18 @@ export function RssFeedEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.feedUrl")}
         </label>
         <Input
           value={config.feedUrl}
           onChange={(e) => onChange({ ...config, feedUrl: e.target.value })}
           placeholder="https://example.com/feed.xml"
-          className="h-8 text-sm"
+          className="h-control text-normal"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.maxItems")}
         </label>
         <Input
@@ -37,11 +37,11 @@ export function RssFeedEditForm({
               maxItems: Math.max(1, Math.min(50, Number(e.target.value))),
             })
           }
-          className="h-8 text-sm"
+          className="h-control text-normal"
         />
       </div>
       <div className="flex items-center justify-between">
-        <label className="text-xs font-medium text-foreground">
+        <label className="text-small font-strong text-fg">
           {t("homepage.showDescription")}
         </label>
         <Switch

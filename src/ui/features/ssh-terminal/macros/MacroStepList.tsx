@@ -86,10 +86,10 @@ function SecondsInput({
 }) {
   const { t } = useTranslation();
   return (
-    <label className="flex items-center gap-2 text-xs">
-      <span className="text-muted-foreground">{label}</span>
+    <label className="flex items-center gap-2 text-small">
+      <span className="text-fg-dim">{label}</span>
       <Input
-        className="h-7 w-20 rounded-none text-xs"
+        className="h-control w-20 rounded-none text-small"
         type="number"
         min={minMs / 1000}
         max={300}
@@ -104,7 +104,7 @@ function SecondsInput({
           );
         }}
       />
-      <span className="text-muted-foreground">{t("macros.seconds")}</span>
+      <span className="text-fg-dim">{t("macros.seconds")}</span>
     </label>
   );
 }
@@ -127,22 +127,22 @@ function MatchField({
   const badRegex = isRegex && pattern.length > 0 && !isValidRegex(pattern);
 
   return (
-    <div className="space-y-1.5">
-      <div className="text-xs text-muted-foreground">{label}</div>
+    <div className="space-y-1">
+      <div className="text-small text-fg-dim">{label}</div>
       <Input
-        className={`h-8 rounded-none font-mono text-xs ${
-          badRegex ? "border-destructive" : ""
+        className={`h-control rounded-none font-mono text-small ${
+          badRegex ? "border-error" : ""
         }`}
         placeholder={placeholder}
         value={pattern}
         onChange={(event) => onChange({ pattern: event.target.value })}
       />
       {badRegex && (
-        <div className="text-[11px] text-destructive">
+        <div className="text-small text-error">
           {t("macros.match.invalidRegex")}
         </div>
       )}
-      <label className="flex items-center gap-2 text-[11px] text-muted-foreground">
+      <label className="flex items-center gap-2 text-small text-fg-dim">
         <Checkbox
           checked={isRegex}
           onCheckedChange={(checked) => onChange({ isRegex: checked === true })}
@@ -167,27 +167,27 @@ function AddStepMenu({
         <Button
           size="sm"
           variant="outline"
-          className={`rounded-none ${compact ? "h-7 text-[11px]" : "h-8 w-full text-xs"}`}
+          className={`rounded-none ${compact ? "h-control text-small" : "h-control w-full text-small"}`}
         >
           <Plus className="mr-1 size-3" />
           {t("macros.addStep")}
           <ChevronDown className="ml-1 size-3" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-72 rounded-none">
+      <DropdownMenuContent align="start" className="w-side-list rounded-none">
         {STEP_TYPES.map((type) => {
           const Icon = STEP_ICONS[type];
           return (
             <DropdownMenuItem
               key={type}
-              className="flex-col items-start gap-0.5 rounded-none"
+              className="flex-col items-start gap-1 rounded-none"
               onSelect={() => onAdd(type)}
             >
-              <span className="flex items-center gap-2 text-xs font-medium">
-                <Icon className="size-3.5" />
+              <span className="flex items-center gap-2 text-small font-strong">
+                <Icon className="size-icon" />
                 {t(`macros.stepTypes.${type}.label`)}
               </span>
-              <span className="pl-5 text-[11px] leading-snug text-muted-foreground">
+              <span className="pl-4 text-small text-fg-dim">
                 {t(`macros.stepTypes.${type}.help`)}
               </span>
             </DropdownMenuItem>
@@ -220,10 +220,10 @@ export function StepList({
       {steps.map((step, index) => {
         const Icon = STEP_ICONS[step.type];
         return (
-          <div key={step.id} className="border border-border bg-muted/20">
-            <ToolbarBand className="border-border/60">
-              <Icon className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className="text-xs font-medium">
+          <div key={step.id} className="border border-line bg-hover">
+            <ToolbarBand className="border-line">
+              <Icon className="size-icon shrink-0 text-fg-dim" />
+              <span className="text-small font-strong">
                 {t(`macros.stepTypes.${step.type}.label`)}
               </span>
               <Button
@@ -241,14 +241,14 @@ export function StepList({
               {step.type === "send" && (
                 <div className="space-y-2">
                   <Textarea
-                    className="min-h-16 rounded-none font-mono text-xs"
+                    className="min-h-16 rounded-none font-mono text-small"
                     placeholder={t("macros.send.textPlaceholder")}
                     value={step.text}
                     onChange={(event) =>
                       update(index, { ...step, text: event.target.value })
                     }
                   />
-                  <label className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                  <label className="flex items-center gap-2 text-small text-fg-dim">
                     <Checkbox
                       checked={step.pressEnter}
                       onCheckedChange={(checked) =>
@@ -289,7 +289,7 @@ export function StepList({
                     }
                   />
                   <div className="space-y-1">
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-small text-fg-dim">
                       {t("macros.wait.onTimeout")}
                     </div>
                     <div className="flex gap-1">
@@ -300,7 +300,7 @@ export function StepList({
                           variant={
                             step.onTimeout === mode ? "default" : "outline"
                           }
-                          className="h-7 flex-1 rounded-none text-[11px]"
+                          className="h-control flex-1 rounded-none text-small"
                           onClick={() =>
                             update(index, { ...step, onTimeout: mode })
                           }
@@ -322,8 +322,8 @@ export function StepList({
                     placeholder={t("macros.ifStep.patternPlaceholder")}
                     onChange={(next) => update(index, { ...step, ...next })}
                   />
-                  <div className="border-l-2 border-emerald-500/40 pl-2">
-                    <div className="mb-1 text-[11px] font-medium text-emerald-500">
+                  <div className="border-l-2 border-line pl-2">
+                    <div className="mb-1 text-small font-strong text-ok">
                       {t("macros.ifStep.then")}
                     </div>
                     <StepList
@@ -332,8 +332,8 @@ export function StepList({
                       onChange={(then) => update(index, { ...step, then })}
                     />
                   </div>
-                  <div className="border-l-2 border-warning/40 pl-2">
-                    <div className="mb-1 text-[11px] font-medium text-warning">
+                  <div className="border-l-2 border-line pl-2">
+                    <div className="mb-1 text-small font-strong text-warn">
                       {t("macros.ifStep.else")}
                     </div>
                     <StepList
@@ -349,12 +349,12 @@ export function StepList({
 
               {step.type === "repeat" && (
                 <div className="space-y-2">
-                  <label className="flex items-center gap-2 text-xs">
-                    <span className="text-muted-foreground">
+                  <label className="flex items-center gap-2 text-small">
+                    <span className="text-fg-dim">
                       {t("macros.repeat.count")}
                     </span>
                     <Input
-                      className="h-7 w-20 rounded-none text-xs"
+                      className="h-control w-20 rounded-none text-small"
                       type="number"
                       min={1}
                       max={100}
@@ -369,11 +369,11 @@ export function StepList({
                         })
                       }
                     />
-                    <span className="text-muted-foreground">
+                    <span className="text-fg-dim">
                       {t("macros.repeat.times")}
                     </span>
                   </label>
-                  <div className="border-l-2 border-border pl-2">
+                  <div className="border-l-2 border-line pl-2">
                     <StepList
                       steps={step.steps}
                       depth={depth + 1}

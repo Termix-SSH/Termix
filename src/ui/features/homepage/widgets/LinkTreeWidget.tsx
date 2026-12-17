@@ -23,18 +23,18 @@ function TreeLink({
 
   const content = (
     <div
-      className={`group flex items-center gap-1.5 ${compact ? "py-0.5" : "py-1"} pl-2 pr-1 hover:bg-muted/40 transition-colors overflow-hidden`}
+      className={`group flex items-center gap-1 ${compact ? "py-0" : "py-1"} pl-2 pr-1 hover:bg-hover overflow-hidden`}
     >
       <ExternalLink
         size={9}
-        className="shrink-0 text-muted-foreground group-hover:text-accent-brand transition-colors"
+        className="shrink-0 text-fg-dim group-hover:text-accent"
       />
       <div className="flex flex-col min-w-0">
-        <span className="text-[10px] font-medium text-foreground truncate">
+        <span className="text-small font-strong text-fg truncate">
           {link.label}
         </span>
         {!compact && link.description && (
-          <span className="text-[9px] text-muted-foreground truncate">
+          <span className="text-small text-fg-dim truncate">
             {link.description}
           </span>
         )}
@@ -78,7 +78,7 @@ function LinkTreeWidget({
 
   if (sections.length === 0) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground">
+      <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
         {t("homepage.noSections")}
       </div>
     );
@@ -91,8 +91,8 @@ function LinkTreeWidget({
         {sections.map((section, si) => (
           <div key={si}>
             {section.heading && (
-              <div className="flex items-center gap-1.5 px-2 pt-2 pb-0.5 border-b border-border/30">
-                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest truncate">
+              <div className="flex items-center gap-1 px-2 pt-2 pb-0 border-b border-line">
+                <span className="text-small font-strong text-fg-dim truncate">
                   {section.heading}
                 </span>
               </div>

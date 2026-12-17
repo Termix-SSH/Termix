@@ -149,7 +149,7 @@ export function FileManagerContextMenu({
         : files[0].path.substring(0, files[0].path.lastIndexOf("/"));
 
       menuItems.push({
-        icon: <Terminal className="size-3.5" />,
+        icon: <Terminal className="size-icon" />,
         label:
           files[0].type === "directory"
             ? t("fileManager.openTerminalInFolder")
@@ -161,7 +161,7 @@ export function FileManagerContextMenu({
 
     if (isSingleFile && hasExecutableFiles && onRunExecutable) {
       menuItems.push({
-        icon: <Play className="size-3.5" />,
+        icon: <Play className="size-icon" />,
         label: t("fileManager.run"),
         action: () => onRunExecutable(files[0]),
         shortcut: "Enter",
@@ -177,7 +177,7 @@ export function FileManagerContextMenu({
 
     if (hasFiles && onPreview) {
       menuItems.push({
-        icon: <Eye className="size-3.5" />,
+        icon: <Eye className="size-icon" />,
         label: t("fileManager.preview"),
         action: () => onPreview(files[0]),
         disabled: !isSingleFile || files[0].type !== "file",
@@ -186,7 +186,7 @@ export function FileManagerContextMenu({
 
     if (hasFiles && onOpenExternally) {
       menuItems.push({
-        icon: <ExternalLink className="size-3.5" />,
+        icon: <ExternalLink className="size-icon" />,
         label: t("fileManager.openExternalEditor"),
         action: () => onOpenExternally(files[0]),
         disabled: !isSingleFile || files[0].type !== "file",
@@ -198,7 +198,7 @@ export function FileManagerContextMenu({
         (canDownloadFolders && files.some((file) => file.type === "directory")))
     ) {
       menuItems.push({
-        icon: <Download className="size-3.5" />,
+        icon: <Download className="size-icon" />,
         label:
           canDownloadFolders && files.some((file) => file.type === "directory")
             ? downloadFoldersToLocalPane
@@ -216,7 +216,7 @@ export function FileManagerContextMenu({
       const isOnlyDirectories =
         files.length > 0 && files.every((f) => f.type === "directory");
       menuItems.push({
-        icon: <ArrowRightLeft className="size-3.5" />,
+        icon: <ArrowRightLeft className="size-icon" />,
         label: isMultipleFiles
           ? t("transfer.copyItemsToHost", { count: files.length })
           : isOnlyDirectories && isSingleFile
@@ -225,7 +225,7 @@ export function FileManagerContextMenu({
         action: () => onTransferToHost(files, false),
       });
       menuItems.push({
-        icon: <ArrowRightLeft className="size-3.5" />,
+        icon: <ArrowRightLeft className="size-icon" />,
         label: isMultipleFiles
           ? t("transfer.moveItemsToHost", { count: files.length })
           : isOnlyDirectories && isSingleFile
@@ -253,7 +253,7 @@ export function FileManagerContextMenu({
 
       if (isArchive) {
         menuItems.push({
-          icon: <FileArchive className="size-3.5" />,
+          icon: <FileArchive className="size-icon" />,
           label: t("fileManager.extractArchive"),
           action: () => onExtractArchive(files[0]),
           shortcut: "Ctrl+E",
@@ -263,7 +263,7 @@ export function FileManagerContextMenu({
 
     if (isFileContext && onCompress) {
       menuItems.push({
-        icon: <FileArchive className="size-3.5" />,
+        icon: <FileArchive className="size-icon" />,
         label: isMultipleFiles
           ? t("fileManager.compressFiles")
           : t("fileManager.compressFile"),
@@ -277,9 +277,7 @@ export function FileManagerContextMenu({
 
       if (isCurrentlyPinned && onUnpinFile) {
         menuItems.push({
-          icon: (
-            <Star className="size-3.5 fill-accent-brand text-accent-brand" />
-          ),
+          icon: <Star className="size-icon fill-accent text-accent" />,
           label: t(
             files[0].type === "directory"
               ? "fileManager.unpinFolder"
@@ -289,7 +287,7 @@ export function FileManagerContextMenu({
         });
       } else if (!isCurrentlyPinned && onPinFile) {
         menuItems.push({
-          icon: <Star className="size-3.5" />,
+          icon: <Star className="size-icon" />,
           label: t(
             files[0].type === "directory"
               ? "fileManager.pinFolder"
@@ -302,7 +300,7 @@ export function FileManagerContextMenu({
 
     if (isSingleFile && files[0].type === "directory" && onAddShortcut) {
       menuItems.push({
-        icon: <Bookmark className="size-3.5" />,
+        icon: <Bookmark className="size-icon" />,
         label: t("fileManager.addToShortcuts"),
         action: () => onAddShortcut(files[0].path),
       });
@@ -310,7 +308,7 @@ export function FileManagerContextMenu({
 
     if (isSingleFile && files[0].type === "directory" && onCopyFolderLink) {
       menuItems.push({
-        icon: <Link className="size-3.5" />,
+        icon: <Link className="size-icon" />,
         label: t("fileManager.copyFolderLink"),
         action: () => onCopyFolderLink(files[0].path),
       });
@@ -330,7 +328,7 @@ export function FileManagerContextMenu({
 
     if (isSingleFile && onRename) {
       menuItems.push({
-        icon: <Edit3 className="size-3.5" />,
+        icon: <Edit3 className="size-icon" />,
         label: t("fileManager.rename"),
         action: () => onRename(files[0]),
         shortcut: "F2",
@@ -339,7 +337,7 @@ export function FileManagerContextMenu({
 
     if (onCopy) {
       menuItems.push({
-        icon: <Copy className="size-3.5" />,
+        icon: <Copy className="size-icon" />,
         label: isMultipleFiles
           ? t("fileManager.copyFiles", { count: files.length })
           : t("fileManager.copy"),
@@ -350,7 +348,7 @@ export function FileManagerContextMenu({
 
     if (onCut) {
       menuItems.push({
-        icon: <Scissors className="size-3.5" />,
+        icon: <Scissors className="size-icon" />,
         label: isMultipleFiles
           ? t("fileManager.cutFiles", { count: files.length })
           : t("fileManager.cut"),
@@ -361,7 +359,7 @@ export function FileManagerContextMenu({
 
     if (onCopyPath) {
       menuItems.push({
-        icon: <Clipboard className="size-3.5" />,
+        icon: <Clipboard className="size-icon" />,
         label: isMultipleFiles
           ? t("fileManager.copyPaths")
           : t("fileManager.copyPath"),
@@ -376,7 +374,7 @@ export function FileManagerContextMenu({
 
     if (isSingleFile && onProperties) {
       menuItems.push({
-        icon: <Info className="size-3.5" />,
+        icon: <Info className="size-icon" />,
         label: t("fileManager.properties"),
         action: () => onProperties(files[0]),
       });
@@ -388,7 +386,7 @@ export function FileManagerContextMenu({
 
     if (onDelete) {
       menuItems.push({
-        icon: <Trash2 className="size-3.5" />,
+        icon: <Trash2 className="size-icon" />,
         label: isMultipleFiles
           ? t("fileManager.deleteFiles", { count: files.length })
           : t("fileManager.delete"),
@@ -400,7 +398,7 @@ export function FileManagerContextMenu({
   } else {
     if (onOpenTerminal && currentPath) {
       menuItems.push({
-        icon: <Terminal className="size-3.5" />,
+        icon: <Terminal className="size-icon" />,
         label: t("fileManager.openTerminalHere"),
         action: () => onOpenTerminal(currentPath),
         shortcut: "Ctrl+Shift+T",
@@ -409,7 +407,7 @@ export function FileManagerContextMenu({
 
     if (onUpload) {
       menuItems.push({
-        icon: <Upload className="size-3.5" />,
+        icon: <Upload className="size-icon" />,
         label: t("fileManager.uploadFile"),
         action: onUpload,
         shortcut: "Ctrl+U",
@@ -422,7 +420,7 @@ export function FileManagerContextMenu({
 
     if (onNewFolder) {
       menuItems.push({
-        icon: <FolderPlus className="size-3.5" />,
+        icon: <FolderPlus className="size-icon" />,
         label: t("fileManager.newFolder"),
         action: onNewFolder,
         shortcut: "Ctrl+Shift+N",
@@ -431,7 +429,7 @@ export function FileManagerContextMenu({
 
     if (onNewFile) {
       menuItems.push({
-        icon: <FilePlus className="size-3.5" />,
+        icon: <FilePlus className="size-icon" />,
         label: t("fileManager.newFile"),
         action: onNewFile,
         shortcut: "Ctrl+N",
@@ -444,7 +442,7 @@ export function FileManagerContextMenu({
 
     if (onRefresh) {
       menuItems.push({
-        icon: <RefreshCw className="size-3.5" />,
+        icon: <RefreshCw className="size-icon" />,
         label: t("fileManager.refresh"),
         action: onRefresh,
         shortcut: "Ctrl+Y",
@@ -453,7 +451,7 @@ export function FileManagerContextMenu({
 
     if (hasClipboard && onPaste) {
       menuItems.push({
-        icon: <Clipboard className="size-3.5" />,
+        icon: <Clipboard className="size-icon" />,
         label: t("fileManager.paste"),
         action: onPaste,
         shortcut: "Ctrl+V",
@@ -463,7 +461,7 @@ export function FileManagerContextMenu({
     if (onCopyFolderLink && currentPath) {
       menuItems.push({ separator: true } as MenuItem);
       menuItems.push({
-        icon: <Link className="size-3.5" />,
+        icon: <Link className="size-icon" />,
         label: t("fileManager.copyCurrentFolderLink"),
         action: () => onCopyFolderLink(currentPath),
       });

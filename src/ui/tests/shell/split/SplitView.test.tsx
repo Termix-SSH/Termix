@@ -144,7 +144,7 @@ describe("SplitView", () => {
     const { container, panes } = setup();
     const outlined = Array.from(
       container.querySelectorAll("[data-split-pane-id]"),
-    ).filter((el) => el.querySelector(".border-accent-brand\\/70"));
+    ).filter((el) => el.querySelector(".z-30.border-accent"));
     expect(outlined.map((el) => el.getAttribute("data-split-pane-id"))).toEqual(
       [panes[0].id],
     );
@@ -207,7 +207,7 @@ describe("SplitView", () => {
     expect(dividers).toHaveLength(2);
     const line = dividers[0].parentElement!;
     expect(line.className).toContain("line-");
-    expect(line.className).not.toContain("bg-border");
+    expect(line.className).not.toContain("bg-line");
     fireEvent.doubleClick(dividers[0]);
     expect(act.equalize).toHaveBeenCalled();
     expect(act.resizeEnd).toHaveBeenCalled();

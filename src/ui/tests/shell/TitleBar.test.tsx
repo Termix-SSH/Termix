@@ -148,7 +148,7 @@ describe("useTitleBarOverlayColors", () => {
     const probeCalls = appendSpy.mock.calls.filter(
       ([node]) =>
         node instanceof HTMLElement &&
-        node.style.backgroundColor === "var(--sidebar)",
+        node.style.backgroundColor === "var(--tmx-frame)",
     );
     expect(probeCalls).toHaveLength(0);
     appendSpy.mockRestore();

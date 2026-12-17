@@ -970,7 +970,7 @@ describe("HostItem open mark", () => {
     renderOpen({});
     const name = screen.getByText("web-01");
     expect(name.getAttribute("data-open")).toBe("true");
-    expect(name.className).toContain("text-accent-brand");
+    expect(name.className).toContain("text-accent");
     expect(screen.queryByTestId("host-open-mark")).toBeNull();
   });
 
@@ -1029,7 +1029,7 @@ describe("HostItem open mark", () => {
     cleanup();
     renderOpen({ openCount: () => 0 });
     const name = screen.getByText("web-01");
-    expect(name.className).toContain("text-foreground");
+    expect(name.className).toContain("text-fg");
     expect(name.getAttribute("data-offline")).toBeNull();
   });
 
@@ -1038,7 +1038,7 @@ describe("HostItem open mark", () => {
     renderOpen({ openCount: () => 0 });
     const name = screen.getByText("web-01");
     expect(name.getAttribute("data-offline")).toBe("true");
-    expect(name.className).toContain("text-muted-foreground");
+    expect(name.className).toContain("text-fg-dim");
     expect(screen.queryByTestId("host-dot")).toBeNull();
   });
 

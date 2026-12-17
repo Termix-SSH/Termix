@@ -98,7 +98,7 @@ const KEY_BASE =
   "flex items-center justify-center rounded-control select-none touch-none shrink-0";
 const KEY_NORMAL = "bg-content text-fg hover:bg-hover";
 const KEY_ACTIVE = "bg-hover text-focus";
-const KEY_MD = "h-touch px-3 min-w-touch text-small font-medium";
+const KEY_MD = "h-touch px-3 min-w-touch text-small font-strong";
 const KEY_SM = "h-touch w-touch";
 
 // --- QuickKeysSheet ---
@@ -147,9 +147,9 @@ function QuickKeysSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="max-h-[70vh] flex flex-col border-border"
+        className="max-h-[70vh] flex flex-col border-line"
       >
-        <SheetHeader className="flex-row items-start justify-between pr-8">
+        <SheetHeader className="flex-row items-start justify-between pr-6">
           <div>
             <SheetTitle>{t("mobileKeyboard.quickKeysTitle")}</SheetTitle>
             <SheetDescription>
@@ -159,7 +159,7 @@ function QuickKeysSheet({
           <Button
             variant="ghost"
             size="sm"
-            className="text-xs"
+            className="text-small"
             onClick={resetDefaults}
           >
             <RotateCcw className="size-3 mr-1" />
@@ -172,11 +172,11 @@ function QuickKeysSheet({
             {quickKeys.map((sym, i) => (
               <div
                 key={i}
-                className="flex items-center gap-1 h-8 pl-3 pr-1 rounded border border-border bg-muted/50 text-xs font-medium text-foreground"
+                className="flex items-center gap-1 h-control pl-3 pr-1 rounded-control border border-line bg-hover text-small font-strong text-fg"
               >
                 <span className="font-mono">{sym}</span>
                 <button
-                  className="size-5 flex items-center justify-center rounded hover:bg-destructive hover:text-destructive-foreground transition-colors"
+                  className="size-icon flex items-center justify-center rounded-control hover:text-error"
                   onClick={() => removeKey(i)}
                   title={t("mobileKeyboard.removeQuickKey")}
                 >
@@ -187,7 +187,7 @@ function QuickKeysSheet({
           </div>
         </div>
 
-        <div className="flex gap-2 px-4 py-2 border-t border-border">
+        <div className="flex gap-2 px-4 py-2 border-t border-line">
           <Input
             ref={inputRef}
             value={newSymbol}
@@ -197,16 +197,16 @@ function QuickKeysSheet({
             }}
             maxLength={8}
             placeholder={t("mobileKeyboard.quickKeyPlaceholder")}
-            className="h-9 text-xs font-mono"
+            className="h-control text-small font-mono"
           />
           <Button
             variant="outline"
             size="lg"
-            className="h-9 shrink-0"
+            className="h-control shrink-0"
             onClick={addKey}
             disabled={!newSymbol.trim() || quickKeys.includes(newSymbol.trim())}
           >
-            <Plus className="size-3.5 mr-1" />
+            <Plus className="size-icon mr-1" />
             {t("mobileKeyboard.addQuickKey")}
           </Button>
         </div>
@@ -214,7 +214,7 @@ function QuickKeysSheet({
         <SheetFooter className="pt-0">
           <Button
             variant="outline"
-            className="w-full border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
+            className="w-full border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
             onClick={() => onOpenChange(false)}
           >
             {t("mobileKeyboard.done")}
@@ -235,7 +235,7 @@ function CtrlPanel({ onSend }: CtrlPanelProps) {
   const CTRL_KEYS = ["c", "d", "l", "u", "z", "a", "r", "w", "k"];
 
   return (
-    <div className="flex items-center gap-1 px-2 py-1 bg-muted/30 border-t border-border overflow-x-auto">
+    <div className="flex items-center gap-1 px-2 py-1 bg-hover border-t border-line overflow-x-auto">
       {CTRL_KEYS.map((k) => (
         <button
           key={k}
@@ -340,7 +340,7 @@ export function MobileTerminalKeyboard({
               title={t("terminalToolbar.tools")}
               aria-label={t("terminalToolbar.tools")}
             >
-              <Wrench className="size-3.5" />
+              <Wrench className="size-icon" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start">
@@ -373,7 +373,7 @@ export function MobileTerminalKeyboard({
             KEY_BASE,
             KEY_NORMAL,
             KEY_MD,
-            shiftActive && "ring-1 ring-accent-brand/50",
+            shiftActive && "ring-1 ring-focus",
           )}
           onPointerDown={(e) => {
             e.preventDefault();
@@ -555,7 +555,7 @@ export function MobileTerminalKeyboard({
       {ctrlActive && <CtrlPanel onSend={handleCtrlKey} />}
 
       {/* Row 2: quick keys */}
-      <div className="flex items-center gap-1 px-2 pb-1.5 overflow-x-auto">
+      <div className="flex items-center gap-1 px-2 pb-1 overflow-x-auto">
         {quickKeys.map((sym, i) => (
           <button
             key={i}
@@ -579,7 +579,7 @@ export function MobileTerminalKeyboard({
             }}
             title={t("mobileKeyboard.editQuickKeys")}
           >
-            <Pencil className="size-3.5" />
+            <Pencil className="size-icon" />
           </button>
         </div>
       </div>

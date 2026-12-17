@@ -20,19 +20,19 @@ export function CustomApiEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.url")}
         </label>
         <Input
           value={config.url}
           onChange={(e) => onChange({ ...config, url: e.target.value })}
           placeholder="https://api.example.com/data"
-          className="h-8 text-xs"
+          className="h-control text-small"
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.displayMode")}
         </label>
         <div className="flex gap-1">
@@ -41,7 +41,7 @@ export function CustomApiEditForm({
               key={m.id}
               type="button"
               onClick={() => onChange({ ...config, displayMode: m.id })}
-              className={`px-2 py-0.5 text-[10px] border transition-colors ${config.displayMode === m.id ? "bg-accent-brand border-accent-brand text-white" : "border-border text-muted-foreground"}`}
+              className={`px-2 py-0 text-small border ${config.displayMode === m.id ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
             >
               {m.label}
             </button>
@@ -52,7 +52,7 @@ export function CustomApiEditForm({
       {config.displayMode === "value" && (
         <>
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-muted-foreground">
+            <label className="text-small font-strong text-fg-dim">
               {t("homepage.displayField")}
             </label>
             <Input
@@ -64,12 +64,12 @@ export function CustomApiEditForm({
                 })
               }
               placeholder="data.temperature"
-              className="h-8 text-xs"
+              className="h-control text-small"
             />
           </div>
           <div className="flex gap-2">
             <div className="flex flex-col gap-1 flex-1">
-              <label className="text-xs font-medium text-muted-foreground">
+              <label className="text-small font-strong text-fg-dim">
                 {t("homepage.customApiLabel")}
               </label>
               <Input
@@ -78,11 +78,11 @@ export function CustomApiEditForm({
                   onChange({ ...config, label: e.target.value || undefined })
                 }
                 placeholder={t("homepage.customApiLabelPlaceholder")}
-                className="h-8 text-xs"
+                className="h-control text-small"
               />
             </div>
             <div className="flex flex-col gap-1 w-20">
-              <label className="text-xs font-medium text-muted-foreground">
+              <label className="text-small font-strong text-fg-dim">
                 {t("homepage.customApiUnit")}
               </label>
               <Input
@@ -91,7 +91,7 @@ export function CustomApiEditForm({
                   onChange({ ...config, unit: e.target.value || undefined })
                 }
                 placeholder="°C"
-                className="h-8 text-xs"
+                className="h-control text-small"
               />
             </div>
           </div>
@@ -100,7 +100,7 @@ export function CustomApiEditForm({
 
       {config.displayMode === "table" && (
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-muted-foreground">
+          <label className="text-small font-strong text-fg-dim">
             {t("homepage.jsonPath")}
           </label>
           <Input
@@ -109,13 +109,13 @@ export function CustomApiEditForm({
               onChange({ ...config, jsonPath: e.target.value || undefined })
             }
             placeholder="data.items"
-            className="h-8 text-xs"
+            className="h-control text-small"
           />
         </div>
       )}
 
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.refreshInterval")} ({t("homepage.seconds")})
         </label>
         <Input
@@ -129,7 +129,7 @@ export function CustomApiEditForm({
               refreshInterval: Math.max(10, Number(e.target.value)),
             })
           }
-          className="h-8 text-xs"
+          className="h-control text-small"
         />
       </div>
     </div>

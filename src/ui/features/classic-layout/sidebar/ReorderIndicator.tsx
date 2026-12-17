@@ -12,11 +12,11 @@ export function ReorderIndicator({ top }: { top: number }) {
   return (
     <div
       aria-hidden
-      className="absolute inset-x-0 h-0.5 bg-accent-brand pointer-events-none z-30"
+      className="absolute inset-x-0 h-1 bg-accent pointer-events-none z-30"
       style={{ top: top - 1 }}
     >
-      <span className="absolute -left-px -top-[3px] size-2 bg-accent-brand" />
-      <span className="absolute -right-px -top-[3px] size-2 bg-accent-brand" />
+      <span className="absolute -left-px -top-[3px] size-2 bg-accent" />
+      <span className="absolute -right-px -top-[3px] size-2 bg-accent" />
     </div>
   );
 }

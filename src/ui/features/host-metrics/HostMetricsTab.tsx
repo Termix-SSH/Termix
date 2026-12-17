@@ -800,7 +800,7 @@ function HostMetricsInner({
           username: currentHostConfig?.username ?? "",
           name: currentHostConfig?.name,
         }}
-        backgroundColor="var(--bg-canvas)"
+        backgroundColor="var(--tmx-content)"
       />
 
       <TOTPDialog
@@ -808,7 +808,7 @@ function HostMetricsInner({
         prompt={totpPrompt}
         onSubmit={handleTOTPSubmit}
         onCancel={handleTOTPCancel}
-        backgroundColor="var(--bg-canvas)"
+        backgroundColor="var(--tmx-content)"
       />
     </div>
   );

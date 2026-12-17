@@ -6,7 +6,7 @@ export function ChartPlaceholder({ height }: { height: number }) {
   const { t } = useTranslation();
   return (
     <div
-      className="relative flex items-center justify-center text-[11px] text-muted-foreground"
+      className="relative flex items-center justify-center text-small text-fg-dim"
       style={{ height }}
     >
       <Skeleton className="absolute inset-0 opacity-40" />

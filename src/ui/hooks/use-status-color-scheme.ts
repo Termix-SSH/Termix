@@ -53,32 +53,27 @@ export function getStatusClasses(
   const online = status === true || status === "online";
   if (loading || status === "unknown") {
     if (scheme === "status") {
-      if (variant === "dot") return "bg-warning animate-pulse";
-      if (variant === "stripe") return "bg-warning/40 animate-pulse";
-      return "border-warning/40 text-warning bg-warning/10 animate-pulse";
+      if (variant === "dot") return "bg-warn";
+      if (variant === "stripe") return "bg-warn";
+      return "border-line text-warn";
     }
-    if (variant === "dot") return "bg-muted-foreground/40 animate-pulse";
-    if (variant === "stripe") return "bg-muted-foreground/20 animate-pulse";
-    return "border-border/50 text-muted-foreground/50 bg-muted/20 animate-pulse";
+    if (variant === "dot") return "bg-fg-dim";
+    if (variant === "stripe") return "bg-fg-dim";
+    return "border-line text-fg-dim bg-hover";
   }
   if (scheme === "status") {
-    if (variant === "dot") return online ? "bg-emerald-500" : "bg-red-500";
-    if (variant === "stripe")
-      return online ? "bg-emerald-500" : "bg-red-500/40";
+    if (variant === "dot") return online ? "bg-ok" : "bg-error";
+    if (variant === "stripe") return online ? "bg-ok" : "bg-error";
     // badge
-    return online
-      ? "border-emerald-500/40 text-emerald-500 bg-emerald-500/10"
-      : "border-red-500/40 text-red-500 bg-red-500/10";
+    return online ? "border-line text-ok" : "border-error text-error";
   }
   // accent scheme
-  if (variant === "dot")
-    return online ? "bg-accent-brand" : "bg-muted-foreground/25";
+  if (variant === "dot") return online ? "bg-accent" : "bg-fg-dim";
   // Offline keeps a faint neutral line rather than nothing, so the stripe
   // column stays visible instead of blending into the background.
-  if (variant === "stripe")
-    return online ? "bg-accent-brand" : "bg-muted-foreground/20";
+  if (variant === "stripe") return online ? "bg-accent" : "bg-fg-dim";
   // badge
   return online
-    ? "border-accent-brand/40 text-accent-brand bg-accent-brand/10"
-    : "border-border/50 text-muted-foreground/60 bg-muted/30";
+    ? "border-accent text-accent bg-selected"
+    : "border-line text-fg-dim bg-hover";
 }

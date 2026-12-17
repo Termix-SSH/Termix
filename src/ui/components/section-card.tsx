@@ -53,15 +53,13 @@ export function SectionCard({
       data-setting-row={rowId}
       className={cn(
         "flex flex-col overflow-hidden",
-        !tiled && "border border-border",
+        !tiled && "border border-line",
         className,
       )}
     >
-      <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-1.5">
-        <span className="flex text-muted-foreground [&_svg]:size-3">
-          {icon}
-        </span>
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground flex-1">
+      <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-1">
+        <span className="flex text-fg-dim [&_svg]:size-3">{icon}</span>
+        <span className="text-small font-strong text-fg-dim flex-1">
           {title}
         </span>
         {action && <div className="ml-auto">{action}</div>}
@@ -106,9 +104,7 @@ export function SettingRow({
               <span id={labelId} className="text-normal text-fg">
                 {label}
               </span>
-              {badge && (
-                <span className="text-small text-warning">{badge}</span>
-              )}
+              {badge && <span className="text-small text-warn">{badge}</span>}
               {defaultKey && <HostDefaultBadge settingKey={defaultKey} />}
             </div>
             {description && (
@@ -131,24 +127,22 @@ export function SettingRow({
       <div
         data-field-label={label}
         data-setting-row={rowId ?? ""}
-        className="flex items-center justify-between gap-3 py-3 border-b border-border last:border-0 [.gap-4>&]:py-0 [.gap-4>&]:border-0"
+        className="flex items-center justify-between gap-3 py-3 border-b border-line last:border-0 [.gap-4>&]:py-0 [.gap-4>&]:border-0"
       >
-        <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span id={labelId} className="text-sm font-medium leading-snug">
+        <div className="flex flex-col gap-1 min-w-0 flex-1">
+          <div className="flex items-center gap-1 flex-wrap">
+            <span id={labelId} className="text-normal font-strong">
               {label}
             </span>
             {badge && (
-              <span className="text-[10px] font-bold text-warning border border-warning/40 px-1 shrink-0">
+              <span className="text-small font-strong text-warn border border-line px-1 shrink-0">
                 {badge}
               </span>
             )}
             {defaultKey && <HostDefaultBadge settingKey={defaultKey} />}
           </div>
           {description && (
-            <span className="text-xs text-muted-foreground leading-snug">
-              {description}
-            </span>
+            <span className="text-small text-fg-dim">{description}</span>
           )}
         </div>
         <div className="shrink-0">

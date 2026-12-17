@@ -156,14 +156,13 @@ export function FolderMetadataDialog({
         </>
       }
     >
-      <p className="text-xs text-muted-foreground">
+      <p className="text-small text-fg-dim">
         {t("hosts.folderDialogDescription")}
       </p>
       <div className="flex flex-col gap-4 mt-1">
-        <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold">
-            {t("hosts.folderNameLabel")}{" "}
-            <span className="text-accent-brand">*</span>
+        <div className="flex flex-col gap-1">
+          <label className="text-small font-strong">
+            {t("hosts.folderNameLabel")} <span className="text-accent">*</span>
           </label>
           <Input
             ref={nameRef}
@@ -178,10 +177,10 @@ export function FolderMetadataDialog({
               if (e.key === "Enter" && !isDuplicate) handleSubmit();
             }}
             aria-invalid={isDuplicate}
-            className={isDuplicate ? "border-destructive" : undefined}
+            className={isDuplicate ? "border-error" : undefined}
           />
           {suggestions.length > 0 && (
-            <div className="flex flex-col border border-border bg-(--field) py-1">
+            <div className="flex flex-col border border-line bg-content py-1">
               {suggestions.map((path) => (
                 <button
                   key={path}
@@ -190,44 +189,44 @@ export function FolderMetadataDialog({
                     setName(`${path} / `);
                     nameRef.current?.focus();
                   }}
-                  className="flex items-center gap-2 px-2.5 py-1 text-left text-xs text-foreground/80 hover:bg-hover hover:text-accent-foreground transition-colors"
+                  className="flex items-center gap-2 px-2 py-1 text-left text-small text-fg hover:bg-hover hover:text-fg"
                 >
-                  <CornerDownRight className="size-3 shrink-0 text-muted-foreground/60" />
+                  <CornerDownRight className="size-3 shrink-0 text-fg-dim" />
                   <span className="truncate">{path}</span>
                 </button>
               ))}
             </div>
           )}
           {isDuplicate ? (
-            <p className="text-[10px] text-destructive">
+            <p className="text-small text-error">
               {t("hosts.folderNameDuplicate")}
             </p>
           ) : (
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-small text-fg-dim">
               {t("hosts.folderNestingHint")}
             </p>
           )}
         </div>
         <div className="flex flex-col gap-2">
-          <label className="text-xs font-semibold">
+          <label className="text-small font-strong">
             {t("hosts.folderColor")}
           </label>
           <HexColorPicker value={color} onChange={setColor} />
         </div>
         <div className="flex flex-col gap-2">
-          <label className="text-xs font-semibold">
+          <label className="text-small font-strong">
             {t("hosts.folderIcon")}
           </label>
           <IconPicker value={icon} color={color} onChange={setIcon} />
         </div>
-        <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold">
+        <div className="flex flex-col gap-1">
+          <label className="text-small font-strong">
             {t("hosts.folderCredential")}
           </label>
           <Select2
             value={credentialId}
             onChange={(e) => setCredentialId(e.target.value)}
-            className="flex h-8 w-full border border-border bg-(--field) px-3 py-1 text-xs outline-none focus:ring-1 focus:ring-ring"
+            className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
           >
             <option value="">{t("hosts.folderCredentialNone")}</option>
             {credentials.map((c) => (
@@ -236,7 +235,7 @@ export function FolderMetadataDialog({
               </option>
             ))}
           </Select2>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-small text-fg-dim">
             {t("hosts.folderCredentialHint")}
           </p>
         </div>
@@ -248,22 +247,22 @@ export function FolderMetadataDialog({
             <FakeSwitch checked={localOnly} onChange={setLocalOnly} />
           </SettingRow>
         )}
-        <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold">
+        <div className="flex flex-col gap-1">
+          <label className="text-small font-strong">
             {t("hosts.folderPreview")}
           </label>
-          <div className="flex items-center gap-2 px-3 py-3 border border-border bg-muted/20">
+          <div className="flex items-center gap-2 px-3 py-3 border border-line bg-hover">
             <FolderIconEl
               icon={icon}
               className="size-4 shrink-0"
               style={{ color }}
             />
-            <span className="flex items-center gap-0.5 text-sm font-semibold flex-wrap">
+            <span className="flex items-center gap-1 text-normal font-strong flex-wrap">
               {name
                 ? splitPath(name).map((seg, i) => (
-                    <span key={i} className="flex items-center gap-0.5">
+                    <span key={i} className="flex items-center gap-1">
                       {i > 0 && (
-                        <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/50" />
+                        <ChevronRight className="size-icon shrink-0 text-fg-dim" />
                       )}
                       {seg}
                     </span>
@@ -279,7 +278,7 @@ export function FolderMetadataDialog({
         </Button>
         <Button
           variant="outline"
-          className="border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand"
+          className="border-accent text-accent hover:bg-selected hover:text-accent"
           onClick={handleSubmit}
           disabled={!name.trim() || isDuplicate}
         >

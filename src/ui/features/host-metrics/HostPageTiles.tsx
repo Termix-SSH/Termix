@@ -50,7 +50,7 @@ export function createHostPageTile(
     const def = CARD_DEFINITIONS[cardId];
     if (!enabled || state === "totp" || (state === "failed" && !metrics)) {
       return (
-        <div className="flex h-full flex-col p-3 text-xs text-muted-foreground">
+        <div className="flex h-full flex-col p-3 text-small text-fg-dim">
           {!enabled
             ? t("hostMetrics.companion.off")
             : state === "totp"

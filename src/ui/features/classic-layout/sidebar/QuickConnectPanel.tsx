@@ -32,10 +32,9 @@ import { PluginIcon } from "../plugin-icon";
 // Core types Quick Connect draws its own fields for.
 const INLINE_AUTH_TYPES = new Set(["password", "key", "credential"]);
 
-const LABEL_CLASS =
-  "text-[10px] font-semibold uppercase tracking-widest text-muted-foreground";
+const LABEL_CLASS = "text-small font-strong text-fg-dim";
 const SELECT_CLASS =
-  "flex h-8 w-full border border-border bg-(--field) px-2.5 py-1 text-xs outline-none focus:ring-1 focus:ring-ring";
+  "flex h-control w-full border border-line bg-content px-2 py-1 text-small outline-none focus:ring-1 focus:ring-focus";
 
 interface QuickConnectPanelProps {
   onConnect: (host: Host, type: string) => void;
@@ -216,7 +215,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
               value={port}
               onChange={(e) => setPort(e.target.value)}
               onKeyDown={onEnter}
-              className="h-8 text-xs"
+              className="h-control text-small"
             />
           </Field>
         </div>
@@ -226,7 +225,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
             value={host}
             onChange={(e) => setHost(e.target.value)}
             onKeyDown={onEnter}
-            className="h-8 text-xs"
+            className="h-control text-small"
           />
         </Field>
         <GroupHeading
@@ -245,7 +244,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
             }}
             onChange={(e) => setUsername(e.target.value)}
             onKeyDown={onEnter}
-            className="h-8 text-xs"
+            className="h-control text-small"
           />
         </Field>
         {!isDesktop && authOptions.length > 0 && (
@@ -273,7 +272,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onKeyDown={onEnter}
-              className="h-8 pr-8 text-xs"
+              className="h-control pr-6 text-small"
             />
           </Field>
         )}
@@ -284,7 +283,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
               value={domain}
               onChange={(e) => setDomain(e.target.value)}
               onKeyDown={onEnter}
-              className="h-8 text-xs"
+              className="h-control text-small"
             />
           </Field>
         )}
@@ -296,7 +295,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
               )}
               value={privateKey}
               onChange={(e) => setPrivateKey(e.target.value)}
-              className="h-24 resize-none font-mono text-xs"
+              className="h-24 resize-none font-mono text-small"
             />
           </Field>
         )}
@@ -334,14 +333,14 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
             }}
           />
         )}
-        <div className="flex flex-col gap-1.5 pt-2">
+        <div className="flex flex-col gap-1 pt-2">
           {targetsLoading ? (
             <LoadingState
               compact
               label={t("newUi.sidebar.quickConnect.loadingTargets")}
             />
           ) : targets.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-small text-fg-dim">
               {t("newUi.sidebar.quickConnect.noTarget")}
             </p>
           ) : (
@@ -351,13 +350,13 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
                 type="button"
                 disabled={!host.trim()}
                 onClick={() => connect(action)}
-                className={`flex h-8 w-full items-center justify-center gap-1.5 border text-xs font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 ${
+                className={`flex h-control w-full items-center justify-center gap-1 border text-small font-strong disabled:pointer-events-none disabled:opacity-50 ${
                   index === 0
-                    ? "border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10"
-                    : "border-border text-foreground hover:bg-muted"
+                    ? "border-accent text-accent hover:bg-selected"
+                    : "border-line text-fg hover:bg-hover"
                 }`}
               >
-                <PluginIcon icon={action.icon} className="size-3.5" />
+                <PluginIcon icon={action.icon} className="size-icon" />
                 {t("newUi.sidebar.quickConnect.connectToAction", {
                   name: t(action.titleKey),
                 })}

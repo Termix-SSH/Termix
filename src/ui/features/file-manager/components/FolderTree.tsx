@@ -356,7 +356,7 @@ const Root: React.FC<RootProps> = ({
             <div
               ref={treeRef}
               className={cn(
-                "bg-canvas border border-edge overflow-hidden",
+                "bg-content border border-edge overflow-hidden",
                 className,
               )}
               role="tree"
@@ -366,7 +366,7 @@ const Root: React.FC<RootProps> = ({
               onFocus={handleTreeFocus}
               onBlur={handleTreeBlur}
             >
-              <div className="w-full overflow-y-auto bg-canvas text-sm">
+              <div className="w-full overflow-y-auto bg-content text-normal">
                 {children}
               </div>
             </div>
@@ -467,7 +467,7 @@ const Item: React.FC<ItemProps> = ({
     return (
       <span
         className={cn(
-          "ml-auto text-xs px-2 py-0.5 rounded-full",
+          "ml-auto text-small px-2 py-0 rounded-pill",
           badgeData.className,
         )}
         aria-label={badgeData.ariaLabel || `Custom badge: ${badgeData.content}`}
@@ -492,7 +492,7 @@ const Item: React.FC<ItemProps> = ({
                 ? "bg-selected text-selected-fg"
                 : "text-fg hover:bg-hover",
               keyboardMode && isFocused
-                ? "focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-inset"
+                ? "focus:outline-hidden focus:ring-2 focus:ring-focus focus:ring-inset"
                 : "focus:outline-hidden",
             )}
             onClick={(e: React.MouseEvent) => {
@@ -544,7 +544,7 @@ const Item: React.FC<ItemProps> = ({
             <span className="min-w-0 flex-1 truncate">{label}</span>
             {badge && (
               <span
-                className="ml-auto text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full"
+                className="ml-auto text-small bg-hover text-fg-dim px-2 py-0 rounded-pill"
                 aria-label={`Badge: ${badge}`}
               >
                 {badge}
@@ -553,12 +553,12 @@ const Item: React.FC<ItemProps> = ({
             {renderBadge(
               modified,
               "M",
-              "ml-auto text-xs bg-warning/15 text-warning px-2 py-0.5 rounded-full",
+              "ml-auto text-small text-warn px-2 py-0 rounded-pill",
             )}
             {renderBadge(
               untracked,
               "U",
-              "ml-auto text-xs bg-green-200 dark:bg-green-700 text-green-800 dark:text-green-200 px-2 py-0.5 rounded-full",
+              "ml-auto text-small bg-ok dark:bg-ok text-ok dark:text-ok px-2 py-0 rounded-pill",
             )}
           </div>
           {children}

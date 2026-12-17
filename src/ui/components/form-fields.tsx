@@ -31,12 +31,12 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <div data-setting-row="" className={cn("flex flex-col gap-1.5", className)}>
+    <div data-setting-row="" className={cn("flex flex-col gap-1", className)}>
       {(label || aside) && (
         <div className="flex items-center gap-2">
           <label
             htmlFor={htmlFor}
-            className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground"
+            className="text-small font-strong text-fg-dim"
           >
             {label}
           </label>
@@ -45,9 +45,9 @@ export function Field({
       )}
       {children}
       {error ? (
-        <span className="text-[10px] text-destructive">{error}</span>
+        <span className="text-small text-error">{error}</span>
       ) : hint ? (
-        <span className="text-[10px] text-muted-foreground">{hint}</span>
+        <span className="text-small text-fg-dim">{hint}</span>
       ) : null}
     </div>
   );
@@ -220,7 +220,10 @@ export function SelectField<T extends string>({
         disabled={disabled}
         onValueChange={(next) => onChange((next === EMPTY ? "" : next) as T)}
       >
-        <SelectTrigger aria-invalid={!!error} className="h-8 w-full text-xs">
+        <SelectTrigger
+          aria-invalid={!!error}
+          className="h-control w-full text-small"
+        >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
@@ -228,7 +231,7 @@ export function SelectField<T extends string>({
             <SelectItem
               key={option.value}
               value={option.value === "" ? EMPTY : option.value}
-              className="text-xs"
+              className="text-small"
             >
               {option.label}
             </SelectItem>
@@ -282,9 +285,9 @@ export function TextAreaField({
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         className={cn(
-          "w-full resize-none border border-border bg-(--field) px-3 py-2 text-xs text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
-          mono && "font-mono text-[10px]",
-          fill && "min-h-40 flex-1",
+          "w-full resize-none border border-line bg-content px-3 py-2 text-small text-fg placeholder:text-fg-dim focus-visible:border-focus focus-visible:ring-1 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50",
+          mono && "font-mono text-small",
+          fill && "min-h-form-label flex-1",
         )}
       />
     </Field>

@@ -283,7 +283,7 @@ export function MacrosPanel({
         onAdd={createMacro}
         addLabel={t("macros.create")}
         below={
-          <div className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+          <div className="flex min-w-0 items-center gap-1 text-small text-fg-dim">
             <TerminalIcon className="size-3 shrink-0" />
             <span className="truncate">
               {t("macros.target")}: {targetLabel}
@@ -298,7 +298,7 @@ export function MacrosPanel({
           title={t("macros.settingsTitle")}
           aria-label={t("macros.settingsTitle")}
         >
-          <SlidersHorizontal className="size-3.5" />
+          <SlidersHorizontal className="size-icon" />
         </Button>
         <Button variant="outline" size="icon" asChild>
           <a
@@ -308,7 +308,7 @@ export function MacrosPanel({
             title={t("hosts.docsLink")}
             aria-label={t("hosts.docsLink")}
           >
-            <ExternalLink className="size-3.5" />
+            <ExternalLink className="size-icon" />
           </a>
         </Button>
       </Toolbar>
@@ -430,7 +430,7 @@ export function MacrosPanel({
               onChange={(description) => updateDraft({ ...draft, description })}
             />
             {draft.steps.length === 0 && (
-              <div className="border border-dashed border-border px-3 py-4 text-center text-[11px] text-muted-foreground">
+              <div className="border border-dashed border-line px-3 py-4 text-center text-small text-fg-dim">
                 {t("macros.noSteps")}
               </div>
             )}

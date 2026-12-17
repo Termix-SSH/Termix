@@ -86,8 +86,8 @@ export function CardSettingsView({
         />
       }
     >
-      <div className="flex max-w-md flex-col gap-4">
-        <p className="text-xs text-muted-foreground">{text("sizeHint")}</p>
+      <div className="flex max-w-dialog flex-col gap-4">
+        <p className="text-small text-fg-dim">{text("sizeHint")}</p>
         <Field label={text("widthColumns")}>
           <div className="flex items-center gap-2">
             <Button
@@ -198,10 +198,10 @@ export function CardSettingsView({
           ) : (
             <label
               key={key}
-              className="flex cursor-pointer items-center gap-2 text-sm"
+              className="flex cursor-pointer items-center gap-2 text-normal"
             >
               <Checkbox
-                className="border-border bg-background data-[state=checked]:border-accent-brand data-[state=checked]:bg-accent-brand/20 data-[state=checked]:text-foreground dark:bg-background dark:data-[state=checked]:bg-accent-brand/20"
+                className="border-line bg-content data-[state=checked]:border-accent data-[state=checked]:bg-selected data-[state=checked]:text-fg dark:bg-content dark:data-[state=checked]:bg-selected"
                 checked={
                   key === "showCoreGraphs"
                     ? draft[key] === true

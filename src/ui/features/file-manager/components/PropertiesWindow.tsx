@@ -114,18 +114,16 @@ export function PropertiesWindow({
       isMaximized={currentWindow.isMaximized}
       zIndex={currentWindow.zIndex}
     >
-      <div className="flex h-full flex-col gap-3 overflow-auto p-4 text-xs">
+      <div className="flex h-full flex-col gap-3 overflow-auto p-4 text-small">
         {error ? (
-          <p className="text-destructive">{error}</p>
+          <p className="text-error">{error}</p>
         ) : !props ? (
-          <p className="text-muted-foreground">
-            {t("fileManager.calculating")}
-          </p>
+          <p className="text-fg-dim">{t("fileManager.calculating")}</p>
         ) : (
           <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-2">
             {rows.map(([label, value]) => (
               <div key={label} className="contents">
-                <dt className="font-bold uppercase tracking-widest text-[10px] text-muted-foreground pt-0.5">
+                <dt className="font-strong text-small text-fg-dim pt-0">
                   {label}
                 </dt>
                 <dd className="break-all select-text">{value}</dd>

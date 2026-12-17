@@ -73,13 +73,13 @@ export function CompressDialog({
         />
       }
     >
-      <p className="text-xs text-muted-foreground">
+      <p className="text-small text-fg-dim">
         {t("fileManager.compressFilesDesc", { count: fileNames.length })}
       </p>
       <div className="py-4 flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1">
           <Label
-            className="text-xs font-bold uppercase tracking-widest text-muted-foreground"
+            className="text-small font-strong text-fg-dim"
             htmlFor="archiveName"
           >
             {t("fileManager.archiveName")}
@@ -89,7 +89,7 @@ export function CompressDialog({
             value={archiveName}
             onChange={(e) => setArchiveName(e.target.value)}
             placeholder={t("fileManager.enterArchiveName")}
-            className="rounded-none bg-muted/50 border-border text-xs"
+            className="rounded-none bg-hover border-line text-small"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
@@ -99,8 +99,8 @@ export function CompressDialog({
           />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+        <div className="flex flex-col gap-1">
+          <Label className="text-small font-strong text-fg-dim">
             {t("fileManager.compressionFormat")}
           </Label>
           <div className="grid grid-cols-3 gap-1">
@@ -108,10 +108,10 @@ export function CompressDialog({
               <button
                 key={f}
                 onClick={() => setFormat(f)}
-                className={`py-2 text-xs font-bold uppercase tracking-widest border transition-colors ${
+                className={`py-2 text-small font-strong border ${
                   format === f
-                    ? "border-accent-brand/40 bg-accent-brand/10 text-accent-brand"
-                    : "border-border text-muted-foreground hover:text-foreground hover:bg-muted"
+                    ? "border-accent bg-selected text-accent"
+                    : "border-line text-fg-dim hover:text-fg hover:bg-hover"
                 }`}
               >
                 .{f}
@@ -120,18 +120,18 @@ export function CompressDialog({
           </div>
         </div>
 
-        <div className="rounded-none bg-muted/10 border border-border p-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
+        <div className="rounded-none bg-hover border border-line p-3">
+          <p className="text-small font-strong text-fg-dim mb-2">
             {t("fileManager.selectedFiles")}:
           </p>
-          <ul className="text-xs space-y-1">
+          <ul className="text-small space-y-1">
             {fileNames.slice(0, 5).map((name, index) => (
-              <li key={index} className="truncate text-foreground font-medium">
+              <li key={index} className="truncate text-fg font-strong">
                 {name}
               </li>
             ))}
             {fileNames.length > 5 && (
-              <li className="text-muted-foreground">
+              <li className="text-fg-dim">
                 {t("fileManager.andMoreFiles", {
                   count: fileNames.length - 5,
                 })}

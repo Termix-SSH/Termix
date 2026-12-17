@@ -480,7 +480,7 @@ export function SftpTransferTab() {
       }
       actions={
         <>
-          <Label className="flex items-center gap-2 border border-border px-3 py-1.5 text-xs">
+          <Label className="flex items-center gap-2 border border-line px-3 py-1 text-small">
             <Checkbox
               checked={move}
               onCheckedChange={(checked) => setMove(checked === true)}
@@ -489,7 +489,7 @@ export function SftpTransferTab() {
           </Label>
           <Button
             variant="outline"
-            className="h-8 rounded-none border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
+            className="h-control rounded-none border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
             disabled={!canTransfer}
             onClick={() => void transferSelection()}
           >
@@ -500,11 +500,11 @@ export function SftpTransferTab() {
       }
       scroll={false}
     >
-      <p className="shrink-0 border-b border-border px-3 py-2 text-xs text-muted-foreground">
+      <p className="shrink-0 border-b border-line px-3 py-2 text-small text-fg-dim">
         {t("sftpTransfer.description")}
       </p>
 
-      <main className="grid min-h-0 flex-1 grid-cols-1 divide-y divide-border lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+      <main className="grid min-h-0 flex-1 grid-cols-1 divide-y divide-line lg:grid-cols-2 lg:divide-x lg:divide-y-0">
         <RemotePane
           title={t("sftpTransfer.sourceServer")}
           hosts={hosts}
@@ -538,7 +538,7 @@ export function SftpTransferTab() {
 
       {contextMenu && (
         <div
-          className="fixed z-50 min-w-48 border border-border bg-popover py-1 text-popover-foreground shadow-lg"
+          className="fixed z-50 min-w-menu border border-line bg-frame py-1 text-fg shadow-menu"
           style={{ left: contextMenu.x, top: contextMenu.y }}
           onContextMenu={(event) => event.preventDefault()}
         >
@@ -635,7 +635,7 @@ export function SftpTransferTab() {
             <Button
               variant="outline"
               size="sm"
-              className="border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10"
+              className="border-accent text-accent hover:bg-selected"
               onClick={() => void handleNameDialogSubmit()}
             >
               {t("sftpTransfer.save")}
@@ -654,7 +654,7 @@ export function SftpTransferTab() {
           onKeyDown={(event) => {
             if (event.key === "Enter") void handleNameDialogSubmit();
           }}
-          className="h-8 text-xs"
+          className="h-control text-small"
         />
       </PanePrompt>
 

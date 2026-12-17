@@ -145,9 +145,7 @@ function StepUpCard() {
     body = <LoadingState />;
   } else if (!factor) {
     body = (
-      <p className="text-xs text-muted-foreground">
-        {t("auth.stepUp.noFactor")}
-      </p>
+      <p className="text-small text-fg-dim">{t("auth.stepUp.noFactor")}</p>
     );
   } else {
     const Challenge = factor.ui?.component;

@@ -17,18 +17,23 @@ export function PluginIconBox({
   size?: "sm" | "md" | "lg";
   muted?: boolean;
 }) {
-  const box = size === "lg" ? "size-10" : size === "sm" ? "size-7" : "size-9";
+  const box =
+    size === "lg"
+      ? "size-action-row"
+      : size === "sm"
+        ? "size-control"
+        : "size-control";
   const glyph =
-    size === "lg" ? "size-5" : size === "sm" ? "size-3.5" : "size-4";
+    size === "lg" ? "size-icon" : size === "sm" ? "size-icon" : "size-4";
   return (
     <div
       className={cn(
         box,
-        "flex shrink-0 items-center justify-center border border-border bg-muted",
+        "flex shrink-0 items-center justify-center border border-line bg-hover",
         muted && "opacity-40",
       )}
     >
-      <PluginIcon name={name} className={cn(glyph, "text-accent-brand")} />
+      <PluginIcon name={name} className={cn(glyph, "text-accent")} />
     </div>
   );
 }
@@ -46,25 +51,25 @@ export function CapabilityRow({
   const { t } = useTranslation();
   const severe = isSevere(capability);
   return (
-    <div className={cn("flex items-start gap-2.5", className)}>
-      <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
+    <div className={cn("flex items-start gap-2", className)}>
+      <span className="mt-0 flex size-4 shrink-0 items-center justify-center">
         {severe && (
           <span
-            className="flex size-4 items-center justify-center border border-destructive/50 bg-destructive/10 text-[10px] font-bold text-destructive"
+            className="flex size-4 items-center justify-center border border-error text-small font-strong text-error"
             title={t(`plugins.manager.risk.${capabilityRisk(capability)}`)}
           >
             !
           </span>
         )}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-xs font-medium leading-snug">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="text-small font-strong">
           {t(`plugins.capabilities.${capability}.title`, {
             defaultValue: capability,
             nsSeparator: false,
           })}
         </span>
-        <span className="text-[11px] leading-snug text-muted-foreground">
+        <span className="text-small text-fg-dim">
           {t(`plugins.capabilities.${capability}.consequence`, {
             defaultValue: "",
             nsSeparator: false,
@@ -72,9 +77,7 @@ export function CapabilityRow({
         </span>
       </div>
       {showId && (
-        <span className="shrink-0 text-[10px] text-muted-foreground/50">
-          {capability}
-        </span>
+        <span className="shrink-0 text-small text-fg-dim">{capability}</span>
       )}
     </div>
   );
@@ -85,7 +88,7 @@ export function UnverifiedBadge() {
   const { t } = useTranslation();
   return (
     <span
-      className="inline-block shrink-0 border border-warning/40 bg-warning/10 px-1.5 py-0.5 leading-none text-[10px] font-bold uppercase tracking-wider text-warning"
+      className="inline-block shrink-0 border border-line px-1 py-0 text-small font-strong text-warn"
       title={t("plugins.manager.unverifiedHint")}
     >
       {t("plugins.manager.unverified")}
@@ -109,7 +112,7 @@ export function SourceBadge({
       : (registryName ?? t("plugins.manager.registries.customBadge"));
   return (
     <span
-      className="inline-block max-w-32 shrink-0 truncate border border-border bg-muted/40 px-1.5 py-0.5 leading-none align-middle text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+      className="inline-block max-w-32 shrink-0 truncate border border-line bg-hover px-1 py-0 align-middle text-small font-strong text-fg-dim"
       title={t(`plugins.manager.registries.${source}BadgeHint`, {
         name: label,
       })}
@@ -123,7 +126,7 @@ export function BetaBadge() {
   const { t } = useTranslation();
   return (
     <span
-      className="inline-block shrink-0 border border-accent-brand/40 bg-accent-brand/10 px-1.5 py-0.5 leading-none text-[10px] font-bold uppercase tracking-wider text-accent-brand"
+      className="inline-block shrink-0 border border-accent bg-selected px-1 py-0 text-small font-strong text-accent"
       title={t("plugins.manager.beta.badgeHint")}
     >
       {t("plugins.manager.beta.badge")}

@@ -59,19 +59,19 @@ export function AudioPreview({
           <div className="flex justify-center">
             <div
               className={cn(
-                "w-32 h-32 bg-muted flex items-center justify-center",
+                "w-32 h-32 bg-hover flex items-center justify-center",
                 color,
               )}
             >
-              <Music className="w-16 h-16 text-muted-foreground" />
+              <Music className="w-16 h-16 text-fg-dim" />
             </div>
           </div>
 
           <div className="text-center">
-            <h3 className="font-semibold text-foreground text-lg mb-1">
+            <h3 className="font-strong text-fg text-large mb-1">
               {file.name.replace(/\.[^/.]+$/, "")}
             </h3>
-            <p className="flex justify-center gap-3 text-sm text-muted-foreground">
+            <p className="flex justify-center gap-3 text-normal text-fg-dim">
               <span>{ext.toUpperCase()}</span>
               <span>{formatPreviewSize(file.size, t)}</span>
             </p>

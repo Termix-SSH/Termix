@@ -51,11 +51,11 @@ export function ImageStorageTest(_props: SettingsComponentProps) {
 
   return (
     <div className="flex flex-col gap-2 py-3">
-      <div className="flex flex-col gap-0.5">
-        <span className="text-sm font-medium leading-snug">
+      <div className="flex flex-col gap-1">
+        <span className="text-normal font-strong">
           {t("imageStorage.instanceId")}
         </span>
-        <span className="text-xs text-muted-foreground leading-snug">
+        <span className="text-small text-fg-dim">
           {t("imageStorage.instanceIdDesc")}
         </span>
       </div>
@@ -63,10 +63,10 @@ export function ImageStorageTest(_props: SettingsComponentProps) {
         aria-label={t("imageStorage.instanceId")}
         value={instanceId}
         onChange={(event) => setInstanceId(event.target.value)}
-        className="h-8 w-full @md:w-64 text-xs"
+        className="h-control w-full @md:w-sidebar text-small"
       />
       {result && (
-        <div className="text-xs text-muted-foreground">
+        <div className="text-small text-fg-dim">
           <div>
             {result.connected
               ? t("imageStorage.testConnected")

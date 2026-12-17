@@ -151,7 +151,7 @@ export function DataView<T>({
   }
 
   const templates = listColumnTemplates(listColumns);
-  const rowHeight = density === "compact" ? "min-h-7" : "min-h-9";
+  const rowHeight = density === "compact" ? "min-h-control" : "min-h-control";
 
   return (
     <BottomEdge>
@@ -169,7 +169,7 @@ export function DataView<T>({
         <div
           className={cn(
             LIST_GRID_CLASS,
-            "sticky top-0 z-10 items-center border-b border-border bg-background text-[10px] font-semibold uppercase tracking-widest text-muted-foreground",
+            "sticky top-0 z-10 items-center border-b border-line bg-content text-small font-strong text-fg-dim",
           )}
         >
           {listColumns.map((column) => (
@@ -195,10 +195,10 @@ export function DataView<T>({
                 onClick={onRowClick ? () => onRowClick(item) : undefined}
                 className={cn(
                   LIST_GRID_CLASS,
-                  "items-center border-b border-border/50 text-xs transition-colors last:border-border",
+                  "items-center border-b border-line text-small last:border-line",
                   rowHeight,
                   onRowClick && "cursor-pointer",
-                  active ? "bg-accent-brand/10" : "hover:bg-muted/40",
+                  active ? "bg-selected" : "hover:bg-hover",
                 )}
               >
                 {listColumns.map((column) => (

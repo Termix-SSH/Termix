@@ -5,16 +5,16 @@ import type { TextBannerConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
 
 const FONT_SIZE_MAP = {
-  sm: "text-xs",
-  md: "text-sm",
-  lg: "text-base",
-  xl: "text-xl",
+  sm: "text-small",
+  md: "text-normal",
+  lg: "text-medium",
+  xl: "text-title",
 };
 
 const FONT_WEIGHT_MAP = {
   normal: "font-normal",
-  semibold: "font-semibold",
-  bold: "font-bold",
+  semibold: "font-strong",
+  bold: "font-strong",
 };
 
 const TEXT_ALIGN_MAP = {
@@ -32,7 +32,7 @@ function TextBannerWidget({ config }: WidgetComponentProps<TextBannerConfig>) {
       className={`flex items-center w-full h-full px-3 py-2 overflow-hidden ${FONT_SIZE_MAP[fontSize]} ${FONT_WEIGHT_MAP[fontWeight]} ${TEXT_ALIGN_MAP[textAlign]}`}
       style={backgroundColor ? { background: backgroundColor } : undefined}
     >
-      <span className="whitespace-pre-wrap break-words w-full text-foreground leading-tight">
+      <span className="whitespace-pre-wrap break-words w-full text-fg">
         {text || t("homepage.bannerTextPlaceholder")}
       </span>
     </div>

@@ -600,7 +600,7 @@ describe("PluginFrameView", () => {
     expect(src).toContain("on=sidebar");
     act(() => vi.advanceTimersByTime(400));
     const spinner = container.querySelector("[data-slot=loading-state]")!;
-    expect(spinner.className).not.toContain("bg-background");
+    expect(spinner.className).not.toContain("bg-content");
     vi.useRealTimers();
   });
 

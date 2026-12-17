@@ -14,7 +14,7 @@ import { StatusDot } from "@/components/status";
 import { LoadingState } from "@/components/loading-state";
 
 function HostDot({ status }: { status: string }) {
-  return <StatusDot state={status} className="size-1.5" />;
+  return <StatusDot state={status} className="size-2" />;
 }
 
 function HostGridRow({
@@ -26,16 +26,14 @@ function HostGridRow({
 }) {
   const status = useHostStatus(Number(host.id));
   return (
-    <div className="flex items-center gap-1.5 p-1.5 bg-muted/30 border border-border/40 overflow-hidden">
+    <div className="flex items-center gap-1 p-1 bg-hover border border-line overflow-hidden">
       <HostDot status={status?.status ?? "unknown"} />
       <div className="flex flex-col min-w-0">
-        <span className="text-[10px] font-medium text-foreground truncate">
+        <span className="text-small font-strong text-fg truncate">
           {host.name}
         </span>
         {showIp && (
-          <span className="text-[9px] text-muted-foreground truncate">
-            {host.ip}
-          </span>
+          <span className="text-small text-fg-dim truncate">{host.ip}</span>
         )}
       </div>
     </div>
@@ -60,7 +58,7 @@ function HostGridWidget({
 
   if (hosts.length === 0) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground">
+      <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
         {t("homepage.noHosts")}
       </div>
     );
@@ -77,7 +75,7 @@ function HostGridWidget({
     <div className="flex flex-col w-full h-full overflow-hidden">
       <WidgetTitle title={widget.title} icon={<LayoutGrid size={11} />} />
       <div
-        className={`grid ${gridCols} gap-1.5 p-2 flex-1 content-start overflow-auto`}
+        className={`grid ${gridCols} gap-1 p-2 flex-1 content-start overflow-auto`}
       >
         {hosts.map((host) => (
           <HostGridRow key={String(host.id)} host={host} showIp={showIp} />

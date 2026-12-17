@@ -170,7 +170,7 @@ export function AfterUpdateSection({
 
   return (
     <div className="flex flex-col">
-      <p className={`${PANEL.body} text-xs text-muted-foreground`}>
+      <p className={`${PANEL.body} text-small text-fg-dim`}>
         {view.fromVersion
           ? t("plugins.manager.afterUpdate.intro", {
               version: view.fromVersion,
@@ -189,7 +189,7 @@ export function AfterUpdateSection({
               count={entries.length}
             />
             {group.hint && (
-              <p className="px-3 pb-2 text-[11px] text-muted-foreground">
+              <p className="px-3 pb-2 text-small text-fg-dim">
                 {t(`plugins.manager.afterUpdate.${group.hint}`)}
               </p>
             )}
@@ -224,7 +224,7 @@ export function AfterUpdateSection({
             title={t("plugins.manager.afterUpdate.builtIn")}
             count={view.builtIn.length}
           />
-          <p className="px-3 pb-2 text-[11px] text-muted-foreground">
+          <p className="px-3 pb-2 text-small text-fg-dim">
             {t("plugins.manager.afterUpdate.builtInHint")}
           </p>
           {view.builtIn.map((feature) => (
@@ -239,7 +239,7 @@ export function AfterUpdateSection({
           title={t("plugins.manager.afterUpdate.fileTitle")}
         />
         <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
-          <p className="min-w-0 flex-1 text-[11px] text-muted-foreground">
+          <p className="min-w-0 flex-1 text-small text-fg-dim">
             {view.offlineFile
               ? t("plugins.manager.afterUpdate.fileUsing", {
                   name: view.offlineFile,
@@ -263,11 +263,11 @@ export function AfterUpdateSection({
               <Button
                 variant="outline"
                 size="sm"
-                className="gap-1.5"
+                className="gap-1"
                 disabled={busy !== null}
                 onClick={() => fileInput.current?.click()}
               >
-                <Upload className="size-3.5" />
+                <Upload className="size-icon" />
                 {busy === "file"
                   ? t("plugins.manager.afterUpdate.working")
                   : t("plugins.manager.afterUpdate.pickFile")}

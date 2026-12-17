@@ -101,19 +101,19 @@ export function FileManagerTrashDialog({
       onOpenChange={onOpenChange}
       title={t("fileManager.trash")}
     >
-      <p className="text-xs text-muted-foreground">
+      <p className="text-small text-fg-dim">
         {t("fileManager.trashDescription", { days: retentionDays })}{" "}
         <a
           href={docsUrl("", "trash")}
           target="_blank"
           rel="noreferrer"
-          className="text-accent-brand hover:underline"
+          className="text-accent hover:underline"
         >
           {t("hosts.docsLink")}
         </a>
       </p>
       {canManageRetention && (
-        <div className="flex shrink-0 items-center gap-2 border border-border p-2 text-xs">
+        <div className="flex shrink-0 items-center gap-2 border border-line p-2 text-small">
           <span className="flex-1">{t("fileManager.trashRetention")}</span>
           <input
             type="number"
@@ -121,7 +121,7 @@ export function FileManagerTrashDialog({
             max={3650}
             value={retentionDays}
             onChange={(event) => setRetentionDays(Number(event.target.value))}
-            className="h-8 w-20 border border-border bg-(--field) px-2"
+            className="h-control w-20 border border-line bg-content px-2"
           />
           <Button
             size="sm"
@@ -142,31 +142,34 @@ export function FileManagerTrashDialog({
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto border border-border">
+      <div className="min-h-0 flex-1 overflow-y-auto border border-line">
         {loading ? (
           <LoadingState label={t("common.loading")} />
         ) : items.length === 0 ? (
-          <div className="p-6 text-center text-sm text-muted-foreground">
+          <div className="p-6 text-center text-normal text-fg-dim">
             {t("fileManager.trashEmpty")}
           </div>
         ) : (
           items.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col gap-2 border-b border-border p-3 last:border-b-0 sm:flex-row sm:items-center sm:gap-3"
+              className="flex flex-col gap-2 border-b border-line p-3 last:border-b-0 sm:flex-row sm:items-center sm:gap-3"
             >
-              <Trash2 className="size-4 shrink-0 text-muted-foreground" />
+              <Trash2 className="size-4 shrink-0 text-fg-dim" />
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-medium" title={item.name}>
+                <div
+                  className="truncate text-normal font-strong"
+                  title={item.name}
+                >
                   {item.name}
                 </div>
                 <div
-                  className="truncate text-xs text-muted-foreground"
+                  className="truncate text-small text-fg-dim"
                   title={item.originalPath}
                 >
                   {item.originalPath}
                 </div>
-                <div className="text-xs text-muted-foreground">
+                <div className="text-small text-fg-dim">
                   {new Date(item.deletedAt).toLocaleString()}
                 </div>
               </div>
@@ -176,7 +179,7 @@ export function FileManagerTrashDialog({
                   variant="outline"
                   onClick={() => void restore(item)}
                 >
-                  <RotateCcw className="mr-1 size-3.5" />
+                  <RotateCcw className="mr-1 size-icon" />
                   {t("fileManager.trashRestore")}
                 </Button>
                 <Button

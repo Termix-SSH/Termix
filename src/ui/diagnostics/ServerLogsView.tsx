@@ -20,11 +20,11 @@ const ALL = "__all__";
 type LevelFilter = "all" | "warn" | "error";
 
 const LEVEL_CLASS: Record<ServerLogLine["level"], string> = {
-  debug: "text-muted-foreground",
+  debug: "text-fg-dim",
   info: "",
   success: "",
-  warn: "text-warning",
-  error: "text-destructive",
+  warn: "text-warn",
+  error: "text-error",
 };
 
 export function ServerLogsView() {
@@ -139,7 +139,7 @@ export function ServerLogsView() {
           ]}
         />
         <div className="ml-auto flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">
+          <span className="text-small text-fg-dim">
             {failed
               ? t("diagnostics.logsFailed")
               : t("diagnostics.logsCount", { count: shown.length })}
@@ -173,12 +173,10 @@ export function ServerLogsView() {
             stick.current =
               el.scrollTop + el.clientHeight >= el.scrollHeight - 20;
           }}
-          className="min-h-0 flex-1 overflow-auto bg-background px-3 py-2 font-mono text-xs leading-relaxed thin-scrollbar"
+          className="min-h-0 flex-1 overflow-auto bg-content px-3 py-2 font-mono text-small thin-scrollbar"
         >
           {shown.length === 0 ? (
-            <p className="text-muted-foreground">
-              {t("diagnostics.logsEmpty")}
-            </p>
+            <p className="text-fg-dim">{t("diagnostics.logsEmpty")}</p>
           ) : (
             shown.map((line) => (
               <div

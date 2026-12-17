@@ -22,7 +22,7 @@ export function SearchBarEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.searchEngine")}
         </label>
         <div className="flex flex-wrap gap-1">
@@ -31,7 +31,7 @@ export function SearchBarEditForm({
               key={e.id}
               type="button"
               onClick={() => onChange({ ...config, engine: e.id })}
-              className={`px-2 py-0.5 text-[10px] border transition-colors ${config.engine === e.id ? "bg-accent-brand border-accent-brand text-white" : "border-border text-muted-foreground"}`}
+              className={`px-2 py-0 text-small border ${config.engine === e.id ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
             >
               {e.label}
             </button>
@@ -41,20 +41,20 @@ export function SearchBarEditForm({
 
       {config.engine === "custom" && (
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-muted-foreground">
+          <label className="text-small font-strong text-fg-dim">
             {t("homepage.customSearchUrl")}
           </label>
           <Input
             value={config.customUrl ?? ""}
             onChange={(e) => onChange({ ...config, customUrl: e.target.value })}
             placeholder="https://example.com/search?q={q}"
-            className="h-8 text-xs"
+            className="h-control text-small"
           />
         </div>
       )}
 
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.searchPlaceholderLabel")}
         </label>
         <Input
@@ -63,11 +63,11 @@ export function SearchBarEditForm({
             onChange({ ...config, placeholder: e.target.value || undefined })
           }
           placeholder={t("homepage.searchPlaceholderHint")}
-          className="h-8 text-xs"
+          className="h-control text-small"
         />
       </div>
 
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox
           checked={config.openInNewTab}
           onCheckedChange={(checked) =>

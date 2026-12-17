@@ -169,7 +169,7 @@ function MetricsChartWidget({
 
   if (!hostId) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground">
+      <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
         {t("homeWidgets.noHostSelected")}
       </div>
     );
@@ -181,17 +181,17 @@ function MetricsChartWidget({
       <div className="flex flex-col flex-1 p-2 gap-1 overflow-hidden">
         <div className="flex items-center justify-between gap-1 shrink-0">
           <div className="flex flex-col min-w-0">
-            <span className="text-[10px] font-semibold text-foreground truncate">
+            <span className="text-small font-strong text-fg truncate">
               {hostName ?? `Host #${hostId}`}
             </span>
-            <span className="flex gap-2 text-[9px] text-muted-foreground">
+            <span className="flex gap-2 text-small text-fg-dim">
               <span className="truncate">{label}</span>
               <span className="shrink-0">{range}</span>
             </span>
           </div>
           {showCurrentValue && current != null && (
             <span
-              className="text-sm font-bold tabular-nums shrink-0"
+              className="text-normal font-strong tabular-nums shrink-0"
               style={{ color: accent }}
             >
               {metric === "net_rx" || metric === "net_tx"
@@ -206,7 +206,7 @@ function MetricsChartWidget({
           {loading ? (
             <LoadingState compact label={t("homeWidgets.loading")} />
           ) : values.length < 2 ? (
-            <div className="absolute inset-0 flex items-center justify-center text-[10px] text-muted-foreground/60">
+            <div className="absolute inset-0 flex items-center justify-center text-small text-fg-dim">
               {t("homeWidgets.noData")}
             </div>
           ) : (

@@ -73,16 +73,14 @@ export function PasskeyEnrollment() {
 
   return (
     <div className="flex flex-col gap-3">
-      <span className="text-[10px] text-muted-foreground">
-        {t("description")}
-      </span>
+      <span className="text-small text-fg-dim">{t("description")}</span>
 
       <div className="grid grid-cols-[1fr_auto] gap-2">
         <Input
           placeholder={t("namePlaceholder")}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="h-8 text-xs"
+          className="h-control text-small"
           disabled={loading}
         />
         <Select2
@@ -90,7 +88,7 @@ export function PasskeyEnrollment() {
           onChange={(e) =>
             setUserVerification(e.target.value as WebAuthnUserVerification)
           }
-          className="h-8 w-28 text-xs border border-border bg-(--field) px-2 outline-none focus:ring-1 focus:ring-ring"
+          className="h-control w-28 text-small border border-line bg-content px-2 outline-none focus:ring-1 focus:ring-focus"
           disabled={loading}
         >
           <option value="preferred">{t("uv.preferred")}</option>
@@ -101,7 +99,7 @@ export function PasskeyEnrollment() {
       <Button
         variant="outline"
         size="sm"
-        className="h-7 text-[10px] border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand"
+        className="h-control text-small border-accent text-accent hover:bg-selected hover:text-accent"
         onClick={add}
         disabled={loading}
       >
@@ -109,9 +107,9 @@ export function PasskeyEnrollment() {
         {t("add")}
       </Button>
 
-      <div className="flex flex-col divide-y divide-border border border-border">
+      <div className="flex flex-col divide-y divide-line border border-line">
         {passkeys.length === 0 ? (
-          <div className="py-4 text-center text-[10px] text-muted-foreground">
+          <div className="py-4 text-center text-small text-fg-dim">
             {t("none")}
           </div>
         ) : (
@@ -121,10 +119,10 @@ export function PasskeyEnrollment() {
               className="flex items-center justify-between gap-2 px-2 py-2"
             >
               <div className="min-w-0 flex flex-col">
-                <span className="text-xs font-medium truncate">
+                <span className="text-small font-strong truncate">
                   {passkey.name}
                 </span>
-                <span className="text-[10px] text-muted-foreground truncate">
+                <span className="text-small text-fg-dim truncate">
                   {passkey.backedUp
                     ? t("synced")
                     : passkey.deviceType === "singleDevice"
@@ -137,7 +135,7 @@ export function PasskeyEnrollment() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-6 text-muted-foreground hover:text-destructive"
+                className="size-6 text-fg-dim hover:text-error"
                 onClick={() => remove(passkey.id)}
                 disabled={loading}
                 aria-label={t("delete")}

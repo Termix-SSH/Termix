@@ -12,30 +12,30 @@ export function WeatherEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.location")}
         </label>
         <Input
           value={config.location}
           onChange={(e) => onChange({ ...config, location: e.target.value })}
           placeholder={t("homepage.locationPlaceholder")}
-          className="h-8 text-sm"
+          className="h-control text-normal"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.temperatureUnit")}
         </label>
-        <div className="flex gap-0 border border-border">
+        <div className="flex gap-0 border border-line">
           {(["C", "F"] as const).map((u) => (
             <button
               key={u}
               type="button"
               onClick={() => onChange({ ...config, unit: u })}
-              className={`flex-1 h-8 text-xs transition-colors ${
+              className={`flex-1 h-control text-small ${
                 config.unit === u
-                  ? "bg-accent-brand/10 text-accent-brand"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                  ? "bg-selected text-accent"
+                  : "text-fg-dim hover:text-fg hover:bg-hover"
               }`}
             >
               °{u}
@@ -44,7 +44,7 @@ export function WeatherEditForm({
         </div>
       </div>
       <div className="flex items-center justify-between">
-        <label className="text-xs font-medium text-foreground">
+        <label className="text-small font-strong text-fg">
           {t("homepage.showForecast")}
         </label>
         <Switch

@@ -32,13 +32,13 @@ export const PANEL = {
   section: "flex flex-col gap-3 py-3",
   gap: "gap-2",
   band: "px-3 py-2",
-  cardHead: "px-3 py-2.5",
-  header: "h-12.5",
+  cardHead: "px-3 py-2",
+  header: "h-touch",
 } as const;
 
 /** Makes every control in a toolbar row the same 32px height. */
 export const TOOLBAR_FIT =
-  "[&_[data-slot=button][data-size=sm]]:h-8 [&_[data-slot=button][data-size=xs]]:h-8 [&_[data-slot=button][data-size=icon-sm]]:size-8 [&_[data-slot=button][data-size=icon-xs]]:size-8 [&_[data-slot=input]]:h-8 [&_[data-slot=select-trigger]]:h-8";
+  "[&_[data-slot=button][data-size=sm]]:h-control [&_[data-slot=button][data-size=xs]]:h-control [&_[data-slot=button][data-size=icon-sm]]:size-control [&_[data-slot=button][data-size=icon-xs]]:size-control [&_[data-slot=input]]:h-control [&_[data-slot=select-trigger]]:h-control";
 
 /** A small unlabelled select for toolbar rows, as tall as the other controls. */
 export function ToolbarSelect<T extends string>({
@@ -68,7 +68,7 @@ export function ToolbarSelect<T extends string>({
     >
       <SelectTrigger
         aria-label={label}
-        className={cn("h-8 w-auto shrink-0 text-xs", className)}
+        className={cn("h-control w-auto shrink-0 text-small", className)}
       >
         <SelectValue />
       </SelectTrigger>
@@ -95,7 +95,7 @@ export function ToolbarBand({
     <div
       data-slot="toolbar-band"
       className={cn(
-        "flex shrink-0 flex-wrap items-center gap-2 border-b border-border",
+        "flex shrink-0 flex-wrap items-center gap-2 border-b border-line",
         PANEL.band,
         TOOLBAR_FIT,
         className,
@@ -192,13 +192,13 @@ export function PanelShell({
   const bands = (
     <>
       {tabs && (
-        <div className={`shrink-0 border-b border-border px-1 ${TOOLBAR_FIT}`}>
+        <div className={`shrink-0 border-b border-line px-1 ${TOOLBAR_FIT}`}>
           {tabs}
         </div>
       )}
       {toolbar && (
         <div
-          className={`flex shrink-0 items-center gap-2 border-b border-border ${PANEL.band} ${TOOLBAR_FIT}`}
+          className={`flex shrink-0 items-center gap-2 border-b border-line ${PANEL.band} ${TOOLBAR_FIT}`}
         >
           {toolbar}
         </div>
@@ -208,7 +208,7 @@ export function PanelShell({
 
   const foot = footer && (
     <div
-      className={`flex shrink-0 items-center gap-2 border-t border-border px-3 py-2 ${TOOLBAR_FIT}`}
+      className={`flex shrink-0 items-center gap-2 border-t border-line px-3 py-2 ${TOOLBAR_FIT}`}
     >
       {footer}
     </div>
@@ -225,18 +225,18 @@ export function PanelShell({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background">
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-content">
       <header
-        className={`flex ${PANEL.header} shrink-0 flex-row items-center border-b border-border`}
+        className={`flex ${PANEL.header} shrink-0 flex-row items-center border-b border-line`}
       >
         {leading && (
-          <div className="flex h-full shrink-0 border-r border-border">
+          <div className="flex h-full shrink-0 border-r border-line">
             {leading}
           </div>
         )}
         <div className="flex min-w-0 flex-1 items-center gap-2 px-3">
-          {icon && <span className="shrink-0 text-accent-brand">{icon}</span>}
-          <span className="peer/title truncate text-base font-bold tracking-tight has-[>[data-slot=segmented]]:overflow-x-auto">
+          {icon && <span className="shrink-0 text-accent">{icon}</span>}
+          <span className="peer/title truncate text-medium font-strong has-[>[data-slot=segmented]]:overflow-x-auto">
             {title}
           </span>
           {status && (
@@ -245,7 +245,7 @@ export function PanelShell({
                 orientation="vertical"
                 className="h-4 data-[orientation=vertical]:self-center"
               />
-              <span className="truncate text-[10px] font-semibold uppercase tracking-widest text-muted-foreground peer-has-[>[data-slot=segmented]]/title:flex-1">
+              <span className="truncate text-small font-strong text-fg-dim peer-has-[>[data-slot=segmented]]/title:flex-1">
                 {status}
               </span>
             </>
@@ -284,7 +284,7 @@ export function BackButton({
       title={text}
       aria-label={text}
       className={cn(
-        "flex h-full w-12.5 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring",
+        "flex h-full w-touch shrink-0 items-center justify-center text-fg-dim hover:bg-hover hover:text-fg focus-visible:ring-1 focus-visible:ring-focus",
         className,
       )}
     >
@@ -318,7 +318,7 @@ export function RefreshButton({
       title={text}
       aria-label={text}
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center text-accent-brand transition-colors hover:bg-muted/40 disabled:opacity-60",
+        "flex size-control shrink-0 items-center justify-center text-accent hover:bg-hover disabled:opacity-60",
         className,
       )}
     >
@@ -357,12 +357,12 @@ export function PanelToolbar({
     <div
       data-panel-toolbar=""
       className={cn(
-        "flex shrink-0 flex-col gap-2 border-b border-border px-3 py-2",
+        "flex shrink-0 flex-col gap-2 border-b border-line px-3 py-2",
         TOOLBAR_FIT,
         className,
       )}
     >
-      <div className="flex min-w-0 items-center gap-1.5">
+      <div className="flex min-w-0 items-center gap-1">
         <PanelSearch
           value={search}
           onChange={onSearchChange}
@@ -409,11 +409,11 @@ export function PanelSearch({
     <div
       className={cn(
         "relative",
-        fill ? "w-full min-w-0 flex-1" : "w-40 md:w-56",
+        fill ? "w-full min-w-0 flex-1" : "w-form-label md:w-list",
         className,
       )}
     >
-      <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+      <Search className="pointer-events-none absolute left-2 top-1/2 size-icon -translate-y-1/2 text-fg-dim" />
       <input
         ref={(el) => {
           localRef.current = el;
@@ -441,7 +441,7 @@ export function PanelSearch({
             onEnter();
           }
         }}
-        className="h-8 w-full min-w-0 border border-border bg-(--field) pl-8 pr-7 text-xs outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+        className="h-control w-full min-w-0 border border-line bg-content pl-6 pr-6 text-small outline-none placeholder:text-fg-dim focus-visible:border-focus focus-visible:ring-1 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
       />
       {value && (
         <button
@@ -452,7 +452,7 @@ export function PanelSearch({
             onChange("");
             localRef.current?.focus();
           }}
-          className="absolute right-1.5 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground"
+          className="absolute right-1 top-1/2 flex size-icon -translate-y-1/2 items-center justify-center text-fg-dim hover:text-fg"
         >
           <X className="size-3" />
         </button>
@@ -484,7 +484,7 @@ export function Segmented<T extends string>({
       role="radiogroup"
       data-slot="segmented"
       className={cn(
-        "flex h-8 w-fit shrink-0 items-center border border-border bg-popover",
+        "flex h-control w-fit shrink-0 items-center border border-line bg-frame",
         className,
       )}
     >
@@ -499,17 +499,15 @@ export function Segmented<T extends string>({
             title={option.title ?? option.label}
             onClick={() => onChange(option.value)}
             className={cn(
-              "flex h-full items-center justify-center gap-1.5 px-2.5 text-[11px] font-medium transition-colors focus-visible:relative focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-ring",
-              i > 0 && "border-l border-border",
-              active
-                ? "bg-accent-brand/10 text-accent-brand"
-                : "text-muted-foreground hover:text-foreground",
+              "flex h-full items-center justify-center gap-1 px-2 text-small font-strong focus-visible:relative focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-focus",
+              i > 0 && "border-l border-line",
+              active ? "bg-selected text-accent" : "text-fg-dim hover:text-fg",
             )}
           >
             {option.icon}
             {option.label}
             {option.count !== undefined && (
-              <span className="text-[10px] tabular-nums opacity-60">
+              <span className="text-small tabular-nums opacity-60">
                 {option.count}
               </span>
             )}
@@ -541,7 +539,7 @@ export function ViewToggle({
   const toggle = (
     <div
       data-slot="view-toggle"
-      className="flex h-8 items-center border border-border bg-popover"
+      className="flex h-control items-center border border-line bg-frame"
     >
       <ToggleButton
         active={view === "grid"}
@@ -584,16 +582,16 @@ export function ViewToggle({
       <Select value={columns} onValueChange={(v) => onColumns(v as GridSize)}>
         <SelectTrigger
           size="sm"
-          className="w-auto gap-1.5 text-xs"
+          className="w-auto gap-1 text-small"
           title={t("panel.columns.title")}
           aria-label={t("panel.columns.title")}
         >
-          <Columns3 className="size-3.5 text-muted-foreground" />
+          <Columns3 className="size-icon text-fg-dim" />
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           {GRID_SIZES.map((size) => (
-            <SelectItem key={size} value={size} className="text-xs">
+            <SelectItem key={size} value={size} className="text-small">
               {size === "auto"
                 ? t("panel.columns.auto")
                 : t("panel.columns.count", { count: Number(size) })}
@@ -627,11 +625,9 @@ function ToggleButton({
       aria-label={title}
       aria-pressed={active}
       className={cn(
-        "flex aspect-square h-full items-center justify-center transition-colors focus-visible:relative focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-ring",
-        bordered && "border-l border-border",
-        active
-          ? "bg-accent-brand/10 text-accent-brand"
-          : "text-muted-foreground hover:text-foreground",
+        "flex aspect-square h-full items-center justify-center focus-visible:relative focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-focus",
+        bordered && "border-l border-line",
+        active ? "bg-selected text-accent" : "text-fg-dim hover:text-fg",
       )}
     >
       {children}
@@ -698,13 +694,9 @@ export function GroupHeading({
   const noRule = plain ?? tiled;
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-        {title}
-      </span>
+      <span className="text-small font-strong text-fg-dim">{title}</span>
       {count !== undefined && (
-        <span className="text-[10px] tabular-nums text-muted-foreground/60">
-          {count}
-        </span>
+        <span className="text-small tabular-nums text-fg-dim">{count}</span>
       )}
       {noRule ? <div className="flex-1" /> : <div className="line-t flex-1" />}
       {action}

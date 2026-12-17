@@ -59,10 +59,10 @@ function SearchBarWidget({
       <WidgetTitle title={widget.title} icon={<Search size={11} />} />
       <form
         onSubmit={handleSubmit}
-        className="flex items-center gap-1.5 flex-1 px-2"
+        className="flex items-center gap-1 flex-1 px-2"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <Search size={12} className="text-muted-foreground shrink-0" />
+        <Search size={12} className="text-fg-dim shrink-0" />
         <input
           ref={inputRef}
           type="search"
@@ -73,12 +73,12 @@ function SearchBarWidget({
             `${t("homepage.searchPlaceholder")} ${ENGINE_LABELS[engine]}...`
           }
           disabled={isReadOnly}
-          className="flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/60 outline-none border-none min-w-0"
+          className="flex-1 bg-transparent text-small text-fg placeholder:text-fg-dim outline-none border-none min-w-0"
         />
         {query.trim() && (
           <button
             type="submit"
-            className="shrink-0 text-[10px] font-medium text-accent-brand hover:opacity-80 transition-opacity"
+            className="shrink-0 text-small font-strong text-accent hover:opacity-80"
           >
             {t("homepage.searchGo")}
           </button>

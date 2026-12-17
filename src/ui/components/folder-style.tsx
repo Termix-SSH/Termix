@@ -165,25 +165,25 @@ export function HexColorPicker({
           type="color"
           value={safe}
           onChange={(e) => onChange(e.target.value)}
-          className="h-8 w-10 shrink-0 cursor-pointer rounded-none border border-border bg-transparent p-0.5"
+          className="h-control w-action-row shrink-0 cursor-pointer rounded-none border border-line bg-transparent p-0"
         />
         <Input
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="#6b7280"
-          className="font-mono uppercase"
+          className="font-mono"
           maxLength={7}
         />
       </div>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-1">
         {SUGGESTED_FOLDER_COLORS.map((c) => (
           <button
             key={c}
             type="button"
             onClick={() => onChange(c)}
-            className={`size-6 rounded-none border transition-all ${
+            className={`size-6 rounded-none border ${
               value.toLowerCase() === c.toLowerCase()
-                ? "ring-2 ring-offset-1 ring-offset-background ring-white/60"
+                ? "ring-2 ring-offset-1 ring-offset-background ring-focus"
                 : "opacity-80 hover:opacity-100"
             }`}
             style={{ backgroundColor: c }}
@@ -213,26 +213,26 @@ export function IconPicker({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-2 px-2.5 h-8 bg-(--field) border border-border rounded-none">
-        <Search className="size-3 text-muted-foreground/60 shrink-0" />
+      <div className="flex items-center gap-2 px-2 h-control bg-content border border-line rounded-none">
+        <Search className="size-3 text-fg-dim shrink-0" />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("hosts.iconSearchPlaceholder")}
-          className="flex-1 text-xs bg-transparent outline-none placeholder:text-muted-foreground/50 text-foreground min-w-0"
+          className="flex-1 text-small bg-transparent outline-none placeholder:text-fg-dim text-fg min-w-0"
         />
       </div>
-      <div className="grid grid-cols-8 gap-1.5 max-h-40 overflow-y-auto pr-1">
+      <div className="grid grid-cols-8 gap-1 max-h-form-label overflow-y-auto pr-1">
         {filtered.map((id) => (
           <button
             key={id}
             type="button"
             onClick={() => onChange(id)}
             title={id}
-            className={`flex items-center justify-center h-9 border transition-colors ${
+            className={`flex items-center justify-center h-control border ${
               value === id
-                ? "border-accent-brand/50 bg-accent-brand/10"
-                : "border-border text-muted-foreground hover:text-foreground hover:border-muted-foreground"
+                ? "border-accent bg-selected"
+                : "border-line text-fg-dim hover:text-fg hover:border-line"
             }`}
           >
             <FolderIconEl

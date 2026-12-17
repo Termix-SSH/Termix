@@ -49,15 +49,11 @@ function ClockWidget({ widget, config }: WidgetComponentProps<ClockConfig>) {
     <div className="flex flex-col w-full h-full overflow-hidden select-none">
       <WidgetTitle title={widget.title} icon={<Clock size={11} />} />
       <div className="flex flex-col items-center justify-center flex-1 gap-1 p-3 overflow-auto">
-        <span className="text-2xl font-bold tabular-nums text-accent-brand">
+        <span className="text-title font-strong tabular-nums text-accent">
           {timeStr}
         </span>
-        <span className="text-xs text-muted-foreground">{dateStr}</span>
-        {timezone && (
-          <span className="text-[10px] text-muted-foreground/60">
-            {timezone}
-          </span>
-        )}
+        <span className="text-small text-fg-dim">{dateStr}</span>
+        {timezone && <span className="text-small text-fg-dim">{timezone}</span>}
       </div>
     </div>
   );

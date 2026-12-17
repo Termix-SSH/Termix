@@ -76,7 +76,7 @@ function CustomApiWidget({
 
   if (!url) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground">
+      <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
         {t("homepage.customApiNoUrl")}
       </div>
     );
@@ -86,7 +86,7 @@ function CustomApiWidget({
   }
   if (error) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-red-400">
+      <div className="flex items-center justify-center w-full h-full text-small text-error">
         {t("homepage.customApiError")}
       </div>
     );
@@ -104,20 +104,14 @@ function CustomApiWidget({
       <div className="flex flex-col w-full h-full overflow-hidden">
         {titleBar}
         <div className="flex flex-col items-center justify-center flex-1 gap-1 p-2">
-          {label && (
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              {label}
-            </span>
-          )}
+          {label && <span className="text-small text-fg-dim">{label}</span>}
           <span
-            className="text-2xl font-bold tabular-nums"
+            className="text-title font-strong tabular-nums"
             style={{ color: accent }}
           >
             {display}
           </span>
-          {unit && (
-            <span className="text-[10px] text-muted-foreground">{unit}</span>
-          )}
+          {unit && <span className="text-small text-fg-dim">{unit}</span>}
         </div>
       </div>
     );
@@ -127,7 +121,7 @@ function CustomApiWidget({
     const arr = resolveArray(data, jsonPath);
     if (!arr) {
       return (
-        <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground">
+        <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
           {t("homepage.customApiNotArray")}
         </div>
       );
@@ -136,28 +130,24 @@ function CustomApiWidget({
       <div className="flex flex-col w-full h-full overflow-hidden">
         {titleBar}
         <div className="flex-1 overflow-auto p-2">
-          <table className="w-full text-[9px]">
+          <table className="w-full text-small">
             <tbody>
               {arr.slice(0, 50).map((row, i) => {
                 if (typeof row !== "object" || row === null) {
                   return (
                     <tr key={i}>
-                      <td className="py-0.5 pr-2 text-foreground">
-                        {String(row)}
-                      </td>
+                      <td className="py-0 pr-2 text-fg">{String(row)}</td>
                     </tr>
                   );
                 }
                 return (
-                  <tr key={i} className="border-b border-border/30">
+                  <tr key={i} className="border-b border-line">
                     {Object.entries(row as Record<string, unknown>)
                       .slice(0, 4)
                       .map(([k, v]) => (
-                        <td key={k} className="py-0.5 pr-2">
-                          <span className="text-muted-foreground">{k}: </span>
-                          <span className="text-foreground">
-                            {String(v ?? "")}
-                          </span>
+                        <td key={k} className="py-0 pr-2">
+                          <span className="text-fg-dim">{k}: </span>
+                          <span className="text-fg">{String(v ?? "")}</span>
                         </td>
                       ))}
                   </tr>
@@ -175,7 +165,7 @@ function CustomApiWidget({
     <div className="flex flex-col w-full h-full overflow-hidden">
       {titleBar}
       <div className="flex-1 overflow-auto p-2">
-        <pre className="text-[9px] text-foreground whitespace-pre-wrap break-all leading-relaxed font-mono">
+        <pre className="text-small text-fg whitespace-pre-wrap break-all font-mono">
           {JSON.stringify(data, null, 2)}
         </pre>
       </div>

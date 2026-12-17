@@ -145,7 +145,7 @@ function PaneHeader({
   }
 
   const buttonClass =
-    "flex size-6 shrink-0 items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40";
+    "flex size-6 shrink-0 items-center justify-center text-fg-dim hover:bg-hover hover:text-fg disabled:pointer-events-none disabled:opacity-40";
 
   return (
     <div
@@ -155,17 +155,13 @@ function PaneHeader({
       onPointerUp={() => finishDrag(true)}
       onPointerCancel={() => finishDrag(false)}
       onLostPointerCapture={() => finishDrag(false)}
-      className={`flex h-7 shrink-0 items-center gap-1 border-b pl-1 pr-0.5 text-xs select-none ${
-        focused
-          ? "border-accent-brand/40 bg-accent-brand/10"
-          : "border-border bg-sidebar"
+      className={`flex h-control shrink-0 items-center gap-1 border-b pl-1 pr-0 text-small select-none ${
+        focused ? "border-accent bg-selected" : "border-line bg-frame"
       } ${tab && !ctx.isMobile ? "cursor-grab active:cursor-grabbing" : ""}`}
     >
       <span
-        className={`flex h-4 min-w-4 shrink-0 items-center justify-center px-1 font-mono text-[10px] ${
-          focused
-            ? "bg-accent-brand text-background"
-            : "bg-muted text-muted-foreground"
+        className={`flex h-4 min-w-4 shrink-0 items-center justify-center px-1 font-mono text-small ${
+          focused ? "bg-accent text-accent-fg" : "bg-hover text-fg-dim"
         }`}
       >
         {index}
@@ -175,26 +171,24 @@ function PaneHeader({
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className={`flex min-w-0 items-center gap-1.5 px-1 py-0.5 hover:bg-muted ${
-              focused ? "text-accent-brand" : "text-foreground"
+            className={`flex min-w-0 items-center gap-1 px-1 py-0 hover:bg-hover ${
+              focused ? "text-accent" : "text-fg"
             }`}
             title={t("splitScreen.showHere")}
           >
             {tab && (
-              <span className={focused ? "" : "text-muted-foreground"}>
+              <span className={focused ? "" : "text-fg-dim"}>
                 {tabIcon(tab.type)}
               </span>
             )}
-            <span
-              className={`truncate ${tab ? "font-medium" : "text-muted-foreground"}`}
-            >
+            <span className={`truncate ${tab ? "font-strong" : "text-fg-dim"}`}>
               {label}
             </span>
             <ChevronDown className="size-3 shrink-0 opacity-60" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-60">
-          <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <DropdownMenuContent align="start" className="w-sidebar">
+          <DropdownMenuLabel className="text-small font-strong text-fg-dim">
             {t("splitScreen.showHere")}
           </DropdownMenuLabel>
           {ctx.freeTabs.length === 0 && (
@@ -235,7 +229,7 @@ function PaneHeader({
               aria-label={t("splitScreen.splitRight")}
               onClick={() => actions.splitPane(pane.id, "right")}
             >
-              <Columns2 className="size-3.5" />
+              <Columns2 className="size-icon" />
             </button>
             <button
               type="button"
@@ -245,12 +239,12 @@ function PaneHeader({
               aria-label={t("splitScreen.splitDown")}
               onClick={() => actions.splitPane(pane.id, "bottom")}
             >
-              <Rows2 className="size-3.5" />
+              <Rows2 className="size-icon" />
             </button>
             {panes.length > 1 && (
               <button
                 type="button"
-                className={`${buttonClass} ${zoomed ? "text-accent-brand" : ""}`}
+                className={`${buttonClass} ${zoomed ? "text-accent" : ""}`}
                 title={zoomed ? t("splitScreen.unzoom") : t("splitScreen.zoom")}
                 aria-label={
                   zoomed ? t("splitScreen.unzoom") : t("splitScreen.zoom")
@@ -259,9 +253,9 @@ function PaneHeader({
                 onClick={() => actions.toggleZoom(pane.id)}
               >
                 {zoomed ? (
-                  <Minimize2 className="size-3.5" />
+                  <Minimize2 className="size-icon" />
                 ) : (
-                  <Maximize2 className="size-3.5" />
+                  <Maximize2 className="size-icon" />
                 )}
               </button>
             )}
@@ -275,10 +269,10 @@ function PaneHeader({
               title={t("splitScreen.paneActions")}
               aria-label={t("splitScreen.paneActions")}
             >
-              <MoreHorizontal className="size-3.5" />
+              <MoreHorizontal className="size-icon" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-52">
+          <DropdownMenuContent align="end" className="w-menu">
             {tab && (
               <>
                 <DropdownMenuItem onSelect={() => actions.moveToTab(pane.id)}>
@@ -294,7 +288,7 @@ function PaneHeader({
                 <DropdownMenuSubTrigger>
                   {t("splitScreen.swapWith")}
                 </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="w-56">
+                <DropdownMenuSubContent className="w-list">
                   {otherPanes.map((other) => {
                     const otherTab = other.tabId
                       ? tabsById.get(other.tabId)
@@ -373,7 +367,7 @@ const PaneView = memo(function PaneView({
       ref={paneRef}
       data-split-pane-id={pane.id}
       data-split-focused={focused}
-      className="relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden bg-background"
+      className="relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden bg-content"
     >
       <PaneHeader pane={pane} tab={tab} focused={focused} ctx={ctx} />
       <div className="relative min-h-0 flex-1 overflow-hidden">
@@ -386,7 +380,7 @@ const PaneView = memo(function PaneView({
       </div>
       {/* Drawn over the content, which would otherwise cover an inset ring. */}
       {focused && ctx.paneCount > 1 && (
-        <div className="pointer-events-none absolute inset-0 z-30 border border-accent-brand/70" />
+        <div className="pointer-events-none absolute inset-0 z-30 border border-accent" />
       )}
     </div>
   );
@@ -459,13 +453,13 @@ function Divider({
         }}
         className={`group absolute flex touch-none items-center justify-center ${
           row
-            ? "inset-y-0 -left-1.5 -right-1.5 cursor-col-resize"
-            : "inset-x-0 -top-1.5 -bottom-1.5 cursor-row-resize"
+            ? "inset-y-0 -left-1 -right-1 cursor-col-resize"
+            : "inset-x-0 -top-1 -bottom-1 cursor-row-resize"
         }`}
       >
         <div
-          className={`pointer-events-none bg-transparent transition-colors group-hover:bg-accent-brand/60 ${
-            row ? "h-full w-0.5" : "h-0.5 w-full"
+          className={`pointer-events-none bg-transparent group-hover:bg-accent ${
+            row ? "h-full w-1" : "h-1 w-full"
           }`}
         />
       </div>
@@ -501,7 +495,7 @@ function MobilePaneStrip({ ctx }: { ctx: PaneContext }) {
   const { t } = useTranslation();
   const panes = listPanes(ctx.splitTab.split.root);
   return (
-    <div className="flex h-9 shrink-0 items-stretch overflow-x-auto border-b border-border bg-sidebar">
+    <div className="flex h-control shrink-0 items-stretch overflow-x-auto border-b border-line bg-frame">
       {panes.map((pane) => {
         const tab = pane.tabId ? ctx.tabsById.get(pane.tabId) : undefined;
         const active = ctx.splitTab.split.focusedPaneId === pane.id;
@@ -511,13 +505,11 @@ function MobilePaneStrip({ ctx }: { ctx: PaneContext }) {
             key={pane.id}
             type="button"
             onClick={() => ctx.actions.focusPane(pane.id)}
-            className={`flex min-w-0 max-w-40 shrink-0 items-center gap-1.5 border-r border-border px-3 text-xs ${
-              active
-                ? "bg-accent-brand/10 text-accent-brand"
-                : "text-muted-foreground"
+            className={`flex min-w-0 max-w-form-label shrink-0 items-center gap-1 border-r border-line px-3 text-small ${
+              active ? "bg-selected text-accent" : "text-fg-dim"
             }`}
           >
-            <span className="font-mono text-[10px]">{index}</span>
+            <span className="font-mono text-small">{index}</span>
             <span className="truncate">
               {tab ? tabLabel(tab) : t("splitScreen.emptyTitle")}
             </span>

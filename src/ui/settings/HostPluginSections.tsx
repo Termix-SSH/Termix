@@ -143,11 +143,11 @@ function HostPluginSection({
   return (
     <SectionCard
       title={pluginName(t, plugin)}
-      icon={<PluginIcon name={plugin.icon} className="size-3.5" />}
+      icon={<PluginIcon name={plugin.icon} className="size-icon" />}
       action={<DocsLink href={plugin.docs} />}
     >
       {!running && (
-        <div className="my-3 border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
+        <div className="my-3 border border-line px-3 py-2 text-small text-warn">
           {t("settings.featureUnavailable", {
             name: pluginName(t, plugin),
           })}

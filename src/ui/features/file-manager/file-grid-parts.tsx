@@ -128,14 +128,14 @@ export interface FileManagerGridProps {
 }
 export const getFileTypeColor = (file: FileItem): string => {
   if (file.type === "directory") {
-    return "text-accent-brand";
+    return "text-accent";
   }
 
   if (file.type === "link") {
     return "text-accent";
   }
 
-  return "text-muted-foreground";
+  return "text-fg-dim";
 };
 export const getFileIcon = (
   file: FileItem,
@@ -280,9 +280,9 @@ export function CreateIntentGridItem({
     >
       <div className="mb-2">
         {intent.type === "directory" ? (
-          <Folder className="size-control text-accent-brand" />
+          <Folder className="size-control text-accent" />
         ) : (
-          <File className="size-control text-accent-brand" />
+          <File className="size-control text-accent" />
         )}
       </div>
       <Input
@@ -368,9 +368,9 @@ export function CreateIntentListItem({
       <div className="flex items-center gap-3">
         <div className="shrink-0">
           {intent.type === "directory" ? (
-            <Folder className="size-4 text-accent-brand" />
+            <Folder className="size-4 text-accent" />
           ) : (
-            <File className="size-4 text-accent-brand" />
+            <File className="size-4 text-accent" />
           )}
         </div>
         <Input

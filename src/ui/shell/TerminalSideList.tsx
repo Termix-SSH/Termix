@@ -291,7 +291,7 @@ function CompanionLayout({
                       : side === "left"
                         ? "inset-y-0 -right-1 w-2 cursor-col-resize"
                         : "inset-y-0 -left-1 w-2 cursor-col-resize",
-                    dragging && "bg-primary/30",
+                    dragging && "bg-hover",
                   )}
                 />
               )}
@@ -321,20 +321,20 @@ function CompanionLayout({
                 {!isMobile && (
                   <button
                     type="button"
-                    className="p-1 text-muted-foreground hover:text-foreground"
+                    className="p-1 text-fg-dim hover:text-fg"
                     title={t("companion.moveSide")}
                     onClick={() => setSide(side === "right" ? "left" : "right")}
                   >
-                    <SideIcon className="size-3.5" />
+                    <SideIcon className="size-icon" />
                   </button>
                 )}
                 <button
                   type="button"
-                  className="p-1 text-muted-foreground hover:text-foreground"
+                  className="p-1 text-fg-dim hover:text-fg"
                   title={t("companion.close")}
                   onClick={close}
                 >
-                  <X className="size-3.5" />
+                  <X className="size-icon" />
                 </button>
               </div>
               <Pane edge="top" className="flex-1 overflow-hidden">

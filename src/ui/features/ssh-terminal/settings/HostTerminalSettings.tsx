@@ -157,12 +157,12 @@ export function HostTerminalSettings({
     <>
       <SectionCard
         title={t("hosts.terminalAppearance")}
-        icon={<Palette className="size-3.5" />}
+        icon={<Palette className="size-icon" />}
       >
         <div className="flex flex-col gap-4 py-3">
           <>
             <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+              <label className="text-small font-strong text-fg-dim">
                 {t("hosts.themePreview")}
               </label>
               <TerminalPreview
@@ -177,8 +177,8 @@ export function HostTerminalSettings({
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex flex-col gap-1.5">
-                <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+              <div className="flex flex-col gap-1">
+                <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
                   {t("hosts.colorTheme")}
                   <HostDefaultBadge settingKey="theme" />
                 </label>
@@ -194,7 +194,7 @@ export function HostTerminalSettings({
                       });
                     }
                   }}
-                  className="flex h-8 w-full border border-border bg-(--field) px-3 py-1 text-xs outline-none focus:ring-1 focus:ring-ring"
+                  className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
                 >
                   {Object.entries(TERMINAL_THEMES)
                     .filter(
@@ -207,16 +207,16 @@ export function HostTerminalSettings({
                     ))}
                 </Select2>
               </div>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-1">
-                  <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
                     {t("hosts.fontFamilyLabel")}
                     <HostDefaultBadge settingKey="fontFamily" />
                   </label>
                   <TooltipProvider delayDuration={200}>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Info className="size-3 text-muted-foreground" />
+                        <Info className="size-3 text-fg-dim" />
                       </TooltipTrigger>
                       <TooltipContent side="top">
                         {t("hosts.fontFamilyCustomHint")}
@@ -235,7 +235,7 @@ export function HostTerminalSettings({
                       setField("fontFamily", e.target.value);
                     }
                   }}
-                  className="flex h-8 w-full border border-border bg-(--field) px-3 py-1 text-xs outline-none focus:ring-1 focus:ring-ring font-mono"
+                  className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus font-mono"
                 >
                   {TERMINAL_FONTS.map((f) => (
                     <option key={f.value} value={f.value}>
@@ -251,17 +251,17 @@ export function HostTerminalSettings({
                     value={form.fontFamily}
                     onChange={(e) => setField("fontFamily", e.target.value)}
                     placeholder={t("hosts.fontFamilyCustomPlaceholder")}
-                    className="h-9 text-xs font-mono"
+                    className="h-control text-small font-mono"
                   />
                 )}
               </div>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1">
                 <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
                     {t("hosts.fontSizeLabel")}
                     <HostDefaultBadge settingKey="fontSize" />
                   </label>
-                  <span className="text-[10px] text-muted-foreground tabular-nums">
+                  <span className="text-small text-fg-dim tabular-nums">
                     {form.fontSize}px
                   </span>
                 </div>
@@ -275,8 +275,8 @@ export function HostTerminalSettings({
               </div>
               {advanced && (
                 <>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  <div className="flex flex-col gap-1">
+                    <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
                       {t("hosts.cursorStyleLabel")}
                       <HostDefaultBadge settingKey="cursorStyle" />
                     </label>
@@ -285,7 +285,7 @@ export function HostTerminalSettings({
                       onChange={(e) =>
                         setField("cursorStyle", e.target.value as CursorStyle)
                       }
-                      className="flex h-8 w-full border border-border bg-(--field) px-3 py-1 text-xs outline-none focus:ring-1 focus:ring-ring"
+                      className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
                     >
                       {CURSOR_STYLES.map((s) => (
                         <option key={s.value} value={s.value}>
@@ -294,13 +294,13 @@ export function HostTerminalSettings({
                       ))}
                     </Select2>
                   </div>
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-1">
                     <div className="flex items-center justify-between">
-                      <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                      <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
                         {t("hosts.letterSpacingPx")}
                         <HostDefaultBadge settingKey="letterSpacing" />
                       </label>
-                      <span className="text-[10px] text-muted-foreground tabular-nums">
+                      <span className="text-small text-fg-dim tabular-nums">
                         {form.letterSpacing}px
                       </span>
                     </div>
@@ -312,13 +312,13 @@ export function HostTerminalSettings({
                       onValueChange={([v]) => setField("letterSpacing", v)}
                     />
                   </div>
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-1">
                     <div className="flex items-center justify-between">
-                      <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                      <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
                         {t("hosts.paddingPx")}
                         <HostDefaultBadge settingKey="padding" />
                       </label>
-                      <span className="text-[10px] text-muted-foreground tabular-nums">
+                      <span className="text-small text-fg-dim tabular-nums">
                         {form.padding}px
                       </span>
                     </div>
@@ -330,13 +330,13 @@ export function HostTerminalSettings({
                       onValueChange={([v]) => setField("padding", v)}
                     />
                   </div>
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-1">
                     <div className="flex items-center justify-between">
-                      <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                      <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
                         {t("hosts.lineHeightLabel")}
                         <HostDefaultBadge settingKey="lineHeight" />
                       </label>
-                      <span className="text-[10px] text-muted-foreground tabular-nums">
+                      <span className="text-small text-fg-dim tabular-nums">
                         {form.lineHeight.toFixed(1)}
                       </span>
                     </div>
@@ -348,8 +348,8 @@ export function HostTerminalSettings({
                       onValueChange={([v]) => setField("lineHeight", v)}
                     />
                   </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  <div className="flex flex-col gap-1">
+                    <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
                       {t("hosts.bellStyleLabel")}
                       <HostDefaultBadge settingKey="bellStyle" />
                     </label>
@@ -358,7 +358,7 @@ export function HostTerminalSettings({
                       onChange={(e) =>
                         setField("bellStyle", e.target.value as BellStyle)
                       }
-                      className="flex h-8 w-full border border-border bg-(--field) px-3 py-1 text-xs outline-none focus:ring-1 focus:ring-ring"
+                      className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
                     >
                       {BELL_STYLES.map((b) => (
                         <option key={b.value} value={b.value}>
@@ -367,8 +367,8 @@ export function HostTerminalSettings({
                       ))}
                     </Select2>
                   </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  <div className="flex flex-col gap-1">
+                    <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
                       {t("hosts.backspaceModeLabel")}
                       <HostDefaultBadge settingKey="backspaceMode" />
                     </label>
@@ -380,7 +380,7 @@ export function HostTerminalSettings({
                           e.target.value as BackspaceMode,
                         )
                       }
-                      className="flex h-8 w-full border border-border bg-(--field) px-3 py-1 text-xs outline-none focus:ring-1 focus:ring-ring"
+                      className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
                     >
                       <option value="normal">
                         {t("hosts.backspaceModeNormal")}
@@ -396,9 +396,9 @@ export function HostTerminalSettings({
           </>
           {form.theme === "custom" && (
             <div className="flex flex-col gap-3">
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
-                  <label className="shrink-0 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  <label className="shrink-0 text-small font-strong text-fg-dim">
                     {t("hosts.savedThemesLabel")}
                   </label>
                   <Input
@@ -412,13 +412,13 @@ export function HostTerminalSettings({
                     }}
                     placeholder={t("hosts.saveGlobalThemeNamePrompt")}
                     disabled={!form.customThemeColors}
-                    className="h-7 min-w-0 flex-1 text-xs"
+                    className="h-control min-w-0 flex-1 text-small"
                   />
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-7 text-[10px]"
+                    className="h-control text-small"
                     disabled={
                       savingTheme ||
                       !form.customThemeColors ||
@@ -430,7 +430,7 @@ export function HostTerminalSettings({
                   </Button>
                 </div>
                 {savedThemes.length === 0 ? (
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-small text-fg-dim">
                     {t("hosts.noSavedThemes")}
                   </p>
                 ) : (
@@ -438,16 +438,16 @@ export function HostTerminalSettings({
                     {savedThemes.map((theme) => (
                       <div
                         key={theme.id}
-                        className="flex items-center justify-between gap-2 border border-border px-2 py-1"
+                        className="flex items-center justify-between gap-2 border border-line px-2 py-1"
                       >
                         <button
                           type="button"
                           title={t("hosts.applyGlobalThemeTooltip")}
                           onClick={() => handleApplyGlobalTheme(theme.id)}
-                          className="flex items-center gap-2 text-xs text-left flex-1 min-w-0 hover:text-foreground transition-colors"
+                          className="flex items-center gap-2 text-small text-left flex-1 min-w-0 hover:text-fg"
                         >
                           <span
-                            className="size-3.5 shrink-0 border border-border"
+                            className="size-icon shrink-0 border border-line"
                             style={{
                               background: theme.colors.background,
                             }}
@@ -458,9 +458,9 @@ export function HostTerminalSettings({
                           type="button"
                           title={t("hosts.deleteGlobalThemeTooltip")}
                           onClick={() => handleDeleteGlobalTheme(theme.id)}
-                          className="text-muted-foreground hover:text-destructive transition-colors shrink-0"
+                          className="text-fg-dim hover:text-error shrink-0"
                         >
-                          <X className="size-3.5" />
+                          <X className="size-icon" />
                         </button>
                       </div>
                     ))}
@@ -468,7 +468,7 @@ export function HostTerminalSettings({
                 )}
               </div>
               <div className="flex items-center justify-between">
-                <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
                   {t("hosts.customThemeColors")}
                   <HostDefaultBadge settingKey="customThemeColors" />
                 </label>
@@ -480,7 +480,7 @@ export function HostTerminalSettings({
                       ...TERMINAL_THEMES.termixDark.colors,
                     })
                   }
-                  className="text-[10px] text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-small text-fg-dim hover:text-fg"
                 >
                   {t("hosts.customThemeResetTooltip")}
                 </button>
@@ -498,10 +498,10 @@ export function HostTerminalSettings({
                   key={key}
                   className="flex items-center justify-between gap-2"
                 >
-                  <label className="text-xs text-muted-foreground min-w-0 flex-1">
+                  <label className="text-small text-fg-dim min-w-0 flex-1">
                     {t(`hosts.${labelKey}`)}
                   </label>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1">
                     <input
                       type="color"
                       value={
@@ -515,16 +515,16 @@ export function HostTerminalSettings({
                           [key]: e.target.value,
                         })
                       }
-                      className="h-7 w-10 cursor-pointer border border-border bg-background p-0.5"
+                      className="h-control w-action-row cursor-pointer border border-line bg-content p-0"
                     />
-                    <span className="text-[10px] font-mono text-muted-foreground w-16 tabular-nums">
+                    <span className="text-small font-mono text-fg-dim w-16 tabular-nums">
                       {form.customThemeColors?.[key] ??
                         TERMINAL_THEMES.termixDark.colors[key]}
                     </span>
                   </div>
                 </div>
               ))}
-              <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mt-1">
+              <label className="text-small font-strong text-fg-dim mt-1">
                 {t("hosts.customThemeAnsiColors")}
               </label>
               <div className="grid grid-cols-2 gap-x-4 gap-y-2">
@@ -552,10 +552,10 @@ export function HostTerminalSettings({
                     key={key}
                     className="flex items-center justify-between gap-2"
                   >
-                    <label className="text-xs text-muted-foreground min-w-0 flex-1 truncate">
+                    <label className="text-small text-fg-dim min-w-0 flex-1 truncate">
                       {t(`hosts.${labelKey}`)}
                     </label>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1">
                       <input
                         type="color"
                         value={
@@ -569,9 +569,9 @@ export function HostTerminalSettings({
                             [key]: e.target.value,
                           })
                         }
-                        className="h-7 w-10 cursor-pointer border border-border bg-background p-0.5"
+                        className="h-control w-action-row cursor-pointer border border-line bg-content p-0"
                       />
-                      <span className="text-[10px] font-mono text-muted-foreground w-16 tabular-nums">
+                      <span className="text-small font-mono text-fg-dim w-16 tabular-nums">
                         {form.customThemeColors?.[key] ??
                           TERMINAL_THEMES.termixDark.colors[key]}
                       </span>
@@ -684,12 +684,12 @@ export function HostTerminalSettings({
                   ))}
                 </div>
               )}
-              <div className="flex flex-col gap-1.5">
-                <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+              <div className="flex flex-col gap-1">
+                <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
                   {t("hosts.backgroundImageLabel")}
                   <HostDefaultBadge settingKey="backgroundImage" />
                 </label>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-small text-fg-dim">
                   {t("hosts.backgroundImageDesc")}
                 </p>
                 <input
@@ -697,17 +697,17 @@ export function HostTerminalSettings({
                   value={form.backgroundImage}
                   onChange={(e) => setField("backgroundImage", e.target.value)}
                   placeholder="https://example.com/image.jpg"
-                  className="flex h-9 w-full border border-border bg-(--field) px-3 py-1 text-xs outline-none focus:ring-1 focus:ring-ring font-mono"
+                  className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus font-mono"
                 />
               </div>
               {form.backgroundImage && (
-                <div className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-1">
                   <div className="flex items-center justify-between">
-                    <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
                       {t("hosts.backgroundImageOpacityLabel")}
                       <HostDefaultBadge settingKey="backgroundImageOpacity" />
                     </label>
-                    <span className="text-[10px] text-muted-foreground tabular-nums">
+                    <span className="text-small text-fg-dim tabular-nums">
                       {Math.round(form.backgroundImageOpacity * 100)}%
                     </span>
                   </div>

@@ -266,19 +266,19 @@ export function FolderItem({
             }
           }}
           onClick={() => !query && onToggleFolder(folderPath)}
-          className={`group/folder flex items-center gap-2 w-full pl-2.5 pr-2 py-1.5 transition-colors text-left ${
+          className={`group/folder flex items-center gap-2 w-full pl-2 pr-2 py-1 text-left ${
             canDragFolder
               ? "cursor-grab active:cursor-grabbing"
               : "cursor-pointer"
           } ${
-            isOpen ? "bg-muted/40" : "hover:bg-muted/30"
-          } ${stripeIndex % 2 === 1 && !isOpen ? "bg-muted/[0.08]" : ""} ${dragOver ? "ring-1 ring-inset ring-accent-brand bg-accent-brand/10" : ""} ${isDragging ? "opacity-40" : ""}`}
+            isOpen ? "bg-hover" : "hover:bg-hover"
+          } ${stripeIndex % 2 === 1 && !isOpen ? "bg-hover" : ""} ${dragOver ? "ring-1 ring-inset ring-focus bg-selected" : ""} ${isDragging ? "opacity-40" : ""}`}
         >
           {canDragFolder && (
-            <GripVertical className="size-3 shrink-0 text-muted-foreground/35 group-hover/folder:text-muted-foreground/70 transition-colors" />
+            <GripVertical className="size-3 shrink-0 text-fg-dim group-hover/folder:text-fg-dim" />
           )}
           <ChevronRight
-            className={`size-3.5 shrink-0 text-muted-foreground/60 transition-transform ${isOpen ? "rotate-90" : ""}`}
+            className={`size-icon shrink-0 text-fg-dim ${isOpen ? "rotate-90" : ""}`}
           />
           {selectionMode && !isGroup && folderHosts.length > 0 && (
             <div
@@ -293,25 +293,25 @@ export function FolderItem({
                 e.stopPropagation();
                 onToggleSelectFolder(folder);
               }}
-              className={`size-3.5 border-2 flex items-center justify-center shrink-0 transition-colors ${folderSelected ? "border-accent-brand bg-accent-brand" : "border-border bg-background"}`}
+              className={`size-icon border-2 flex items-center justify-center shrink-0 ${folderSelected ? "border-accent bg-accent" : "border-line bg-content"}`}
             >
-              {folderSelected && <Check className="size-2 text-background" />}
+              {folderSelected && <Check className="size-2 text-accent-fg" />}
             </div>
           )}
           <FolderIconEl
             icon={folder.icon ?? "folder"}
-            className={`size-4 shrink-0 ${folder.color ? "" : isOpen ? "text-accent-brand" : "text-muted-foreground/70"}`}
+            className={`size-4 shrink-0 ${folder.color ? "" : isOpen ? "text-accent" : "text-fg-dim"}`}
             style={folder.color ? { color: folder.color } : undefined}
           />
           {
             <>
               <span className="min-w-0 flex-1 truncate">
                 {breadcrumb && (
-                  <span className="text-[10px] text-muted-foreground/40 truncate mr-1">
+                  <span className="text-small text-fg-dim truncate mr-1">
                     {breadcrumb} /
                   </span>
                 )}
-                <span className="text-[13px] font-bold text-foreground tracking-tight">
+                <span className="text-normal font-strong text-fg">
                   {folder.name}
                 </span>
               </span>
@@ -323,7 +323,7 @@ export function FolderItem({
                         data-testid="folder-managed-marker"
                         className="shrink-0"
                       >
-                        <Lock className="size-2.5 text-muted-foreground/70" />
+                        <Lock className="size-3 text-fg-dim" />
                       </span>
                     </TooltipTrigger>
                     <TooltipContent side="right">
@@ -332,13 +332,11 @@ export function FolderItem({
                   </Tooltip>
                 </TooltipProvider>
               )}
-              <span className="flex items-center gap-1 text-[10px] tabular-nums shrink-0 ml-1 px-1.5 py-[1px] bg-muted/70">
+              <span className="flex items-center gap-1 text-small tabular-nums shrink-0 ml-1 px-1 py-[1px] bg-hover">
                 {online > 0 && (
-                  <span className="text-accent-brand font-semibold">
-                    {online}
-                  </span>
+                  <span className="text-accent font-strong">{online}</span>
                 )}
-                <span className="text-muted-foreground/50">/{total}</span>
+                <span className="text-fg-dim">/{total}</span>
               </span>
               {!isGroup && (
                 <FolderActions
@@ -366,7 +364,7 @@ export function FolderItem({
         </div>
       </div>
       {!flat && isOpen && (
-        <div className="border-l border-border/50 ml-[27px]">
+        <div className="border-l border-line ml-[27px]">
           {folder.children.map((child, i) =>
             isFolder(child) ? (
               <FolderItem

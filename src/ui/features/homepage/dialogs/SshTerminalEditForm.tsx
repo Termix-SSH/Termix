@@ -15,7 +15,7 @@ export function SshTerminalEditForm({
         onChange={(hostId) => onChange({ ...config, hostId })}
         filter={(h) => !!h.enableSsh}
       />
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox
           checked={config.autoConnect}
           onCheckedChange={(checked) =>

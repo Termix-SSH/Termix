@@ -90,7 +90,7 @@ export function SnippetsCard({ isVisible, shell }: DashboardCardProps) {
             <button
               type="button"
               onClick={() => shell.openRailView("snippets")}
-              className="p-3 text-left text-small text-fg-dim hover:text-foreground"
+              className="p-3 text-left text-small text-fg-dim hover:text-fg"
             >
               {t("emptyTitle")}
             </button>

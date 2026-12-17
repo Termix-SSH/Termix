@@ -125,7 +125,7 @@ function DetailGrid({
       </Section>
     );
   return (
-    <dl className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-2 text-xs">
+    <dl className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-2 text-small">
       {shown.map((key) => {
         const value = (data as Record<string, unknown> | undefined)?.[key];
         const label =
@@ -147,7 +147,7 @@ function DetailGrid({
               : formatPerformanceValue(key, value, unavailable);
         return (
           <div key={key} className="min-w-0">
-            <dt className="text-muted-foreground">
+            <dt className="text-fg-dim">
               {t(`hostMetrics.performance.${label}`)}
             </dt>
             <dd className="break-words font-mono [overflow-wrap:anywhere]">
@@ -167,10 +167,8 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex min-w-0 flex-col gap-2 border-t border-border pt-2">
-      <h5 className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-        {title}
-      </h5>
+    <section className="flex min-w-0 flex-col gap-2 border-t border-line pt-2">
+      <h5 className="text-small font-strong text-fg-dim">{title}</h5>
       {children}
     </section>
   );
@@ -211,7 +209,7 @@ function HistoryGraph({
   const series: LineChartSeries[] = keys.map((key, i) => ({
     key,
     label: labels[i],
-    color: i % 2 ? "var(--chart-5)" : "var(--accent-brand)",
+    color: i % 2 ? "var(--tmx-link)" : "var(--tmx-accent)",
     data: smooth[i] as Array<number | null>,
   }));
   const max = percent
@@ -284,7 +282,7 @@ export function CpuPerformance({
           <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-2">
             {Object.keys(values).map((key) => (
               <div key={key} className="min-w-0">
-                <div className="text-xs text-muted-foreground">
+                <div className="text-small text-fg-dim">
                   {t("hostMetrics.performance.logicalProcessor", { id: key })}
                 </div>
                 <HistoryGraph
@@ -342,22 +340,22 @@ export function MemoryPerformance({
                   "",
                 ),
               })}
-              className="flex h-3 w-full overflow-hidden bg-muted"
+              className="flex h-3 w-full overflow-hidden bg-hover"
             >
               <div
-                className="bg-accent-brand"
+                className="bg-accent"
                 style={{
                   width: `${((used - (compressed ?? 0)) / total) * 100}%`,
                 }}
               />
               {compressed != null && (
                 <div
-                  className="bg-chart-3"
+                  className="bg-warn"
                   style={{ width: `${(compressed / total) * 100}%` }}
                 />
               )}
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-small text-fg-dim">
               {t("hostMetrics.performance.compositionHint")}
             </p>
           </div>
@@ -426,18 +424,18 @@ export function DiskPerformance({
       aria-label={t("hostMetrics.performance.physicalDisks")}
       className="flex min-w-0 flex-col gap-3"
     >
-      <h4 className="text-xs font-semibold">
+      <h4 className="text-small font-strong">
         {t("hostMetrics.performance.physicalDisks")}
       </h4>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-small text-fg-dim">
         {t("hostMetrics.performance.diskDistinction")}
       </p>
       {disks.map((d) => (
         <div
           key={d.id}
-          className="flex min-w-0 flex-col gap-2 border-t border-border pt-2"
+          className="flex min-w-0 flex-col gap-2 border-t border-line pt-2"
         >
-          <h5 className="break-words font-mono text-xs">{d.id}</h5>
+          <h5 className="break-words font-mono text-small">{d.id}</h5>
           {settings.showHardware !== false && (
             <DetailGrid
               data={d}
@@ -509,7 +507,7 @@ export function NetworkPerformance({
           aria-label={`${i.name} ${t("hostMetrics.performance.adapterDetails")}`}
           className="flex min-w-0 flex-col gap-2"
         >
-          <h4 className="break-words font-mono text-xs">{i.name}</h4>
+          <h4 className="break-words font-mono text-small">{i.name}</h4>
           {settings.showLink !== false && (
             <DetailGrid
               data={i.details}

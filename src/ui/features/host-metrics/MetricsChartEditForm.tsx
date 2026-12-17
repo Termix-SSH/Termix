@@ -38,7 +38,7 @@ export function MetricsChartEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homeWidgets.host")}
         </label>
         <Select2
@@ -46,7 +46,7 @@ export function MetricsChartEditForm({
           onChange={(e) =>
             onChange({ ...config, hostId: Number(e.target.value) })
           }
-          className="h-8 text-xs bg-background border border-border px-2 text-foreground"
+          className="h-control text-small bg-content border border-line px-2 text-fg"
         >
           <option value={0}>{t("homeWidgets.selectHost")}</option>
           {hosts.map((h) => (
@@ -58,7 +58,7 @@ export function MetricsChartEditForm({
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homeWidgets.chartMetric")}
         </label>
         <div className="flex flex-wrap gap-1">
@@ -67,7 +67,7 @@ export function MetricsChartEditForm({
               key={m.id}
               type="button"
               onClick={() => onChange({ ...config, metric: m.id })}
-              className={`px-2 py-0.5 text-[10px] font-medium border transition-colors ${config.metric === m.id ? "bg-accent-brand border-accent-brand text-white" : "border-border text-muted-foreground hover:border-accent-brand/50"}`}
+              className={`px-2 py-0 text-small font-strong border ${config.metric === m.id ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim hover:border-accent"}`}
             >
               {m.label}
             </button>
@@ -76,7 +76,7 @@ export function MetricsChartEditForm({
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homeWidgets.metricRange")}
         </label>
         <div className="flex gap-1">
@@ -85,7 +85,7 @@ export function MetricsChartEditForm({
               key={r.id}
               type="button"
               onClick={() => onChange({ ...config, range: r.id })}
-              className={`px-2 py-0.5 text-[10px] font-medium border transition-colors ${config.range === r.id ? "bg-accent-brand border-accent-brand text-white" : "border-border text-muted-foreground hover:border-accent-brand/50"}`}
+              className={`px-2 py-0 text-small font-strong border ${config.range === r.id ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim hover:border-accent"}`}
             >
               {r.label}
             </button>
@@ -93,7 +93,7 @@ export function MetricsChartEditForm({
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox
           checked={config.showCurrentValue}
           onCheckedChange={(checked) =>

@@ -48,7 +48,7 @@ export function createTabStageStore(): TabStageStore {
       el.style.position = "absolute";
       el.style.inset = "0";
       el.style.overflow = "hidden";
-      if (!ownBackground) el.classList.add("bg-background");
+      if (!ownBackground) el.classList.add("bg-content");
       nodes.set(tabId, el);
     }
     return el;

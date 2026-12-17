@@ -41,8 +41,8 @@ describe("viewProcesses", () => {
 });
 describe("loadColor", () => {
   it("goes green, amber, red", () => {
-    expect(loadColor(10)).toContain("accent-brand");
-    expect(loadColor(60)).toContain("amber");
-    expect(loadColor(95)).toContain("red");
+    expect(loadColor(10)).toContain("bg-accent");
+    expect(loadColor(60)).toContain("bg-warn");
+    expect(loadColor(95)).toContain("bg-error");
   });
 });

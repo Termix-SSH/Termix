@@ -48,17 +48,17 @@ function HostActionButton({
       type="button"
       title={title}
       aria-label={`${host.name}: ${title}`}
-      className="flex size-6 shrink-0 items-center justify-center text-muted-foreground hover:bg-accent-brand/10 hover:text-accent-brand"
+      className="flex size-6 shrink-0 items-center justify-center text-fg-dim hover:bg-selected hover:text-accent"
       onClick={items.length > 1 ? undefined : () => onPick({ action })}
     >
-      <Icon className="size-3.5" />
+      <Icon className="size-icon" />
     </button>
   );
   if (items.length <= 1) return button;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
+      <DropdownMenuContent align="end" className="w-menu">
         {items.map((item) => (
           <DropdownMenuItem
             key={item.id}
@@ -115,40 +115,40 @@ export function EmptyPanePicker({
 
   return (
     <div
-      className="flex size-full justify-center overflow-y-auto bg-background p-4"
+      className="flex size-full justify-center overflow-y-auto bg-content p-4"
       data-split-empty-pane
     >
-      <div className="flex w-full max-w-md flex-col gap-4 self-start">
+      <div className="flex w-full max-w-dialog flex-col gap-4 self-start">
         <div className="flex flex-col gap-1">
-          <span className="text-sm font-semibold text-foreground">
+          <span className="text-normal font-strong text-fg">
             {t("splitScreen.emptyTitle")}
-            <span className="ml-2 text-xs font-normal text-muted-foreground">
+            <span className="ml-2 text-small font-normal text-fg-dim">
               {t("splitScreen.paneNumber", { index: paneIndex })}
             </span>
           </span>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-small text-fg-dim">
             {t("splitScreen.emptyHint")}
           </span>
         </div>
 
-        <section className="flex flex-col gap-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <section className="flex flex-col gap-1">
+          <span className="text-small font-strong text-fg-dim">
             {t("splitScreen.openTabs")}
           </span>
           {freeTabs.length === 0 ? (
-            <span className="text-xs text-muted-foreground/70">
+            <span className="text-small text-fg-dim">
               {t("splitScreen.noOpenTabs")}
             </span>
           ) : (
-            <div className="flex flex-col border border-border">
+            <div className="flex flex-col border border-line">
               {freeTabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
-                  className="flex items-center gap-2 border-b border-border px-2.5 py-1.5 text-left text-xs last:border-b-0 hover:bg-accent-brand/10 hover:text-accent-brand"
+                  className="flex items-center gap-2 border-b border-line px-2 py-1 text-left text-small last:border-b-0 hover:bg-selected hover:text-accent"
                   onClick={() => onPickTab(tab.id)}
                 >
-                  <span className="shrink-0 text-muted-foreground">
+                  <span className="shrink-0 text-fg-dim">
                     {tabIcon(tab.type)}
                   </span>
                   <span className="truncate">{tab.label}</span>
@@ -159,21 +159,21 @@ export function EmptyPanePicker({
         </section>
 
         {newTabOptions.length > 0 && (
-          <section className="flex flex-col gap-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <section className="flex flex-col gap-1">
+            <span className="text-small font-strong text-fg-dim">
               {t("splitScreen.newSession")}
             </span>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1">
               {newTabOptions.map((option) => {
                 const Icon = option.icon;
                 return (
                   <button
                     key={option.type}
                     type="button"
-                    className="flex items-center gap-1.5 border border-border px-2.5 py-1.5 text-xs hover:border-accent-brand/40 hover:bg-accent-brand/10 hover:text-accent-brand"
+                    className="flex items-center gap-1 border border-line px-2 py-1 text-small hover:border-accent hover:bg-selected hover:text-accent"
                     onClick={() => onOpenType(option.type)}
                   >
-                    {Icon && <Icon className="size-3.5" />}
+                    {Icon && <Icon className="size-icon" />}
                     {option.label}
                   </button>
                 );
@@ -182,26 +182,26 @@ export function EmptyPanePicker({
           </section>
         )}
 
-        <section className="flex flex-col gap-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <section className="flex flex-col gap-1">
+          <span className="text-small font-strong text-fg-dim">
             {t("splitScreen.hosts")}
           </span>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-2 top-1/2 size-icon -translate-y-1/2 text-fg-dim" />
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t("splitScreen.searchHosts")}
               aria-label={t("splitScreen.searchHosts")}
-              className="h-8 rounded-none pl-7 text-xs"
+              className="h-control rounded-none pl-6 text-small"
             />
           </div>
           {shownHosts.length === 0 ? (
-            <span className="text-xs text-muted-foreground/70">
+            <span className="text-small text-fg-dim">
               {t("splitScreen.noHosts")}
             </span>
           ) : (
-            <div className="flex flex-col border border-border">
+            <div className="flex flex-col border border-line">
               {shownHosts.map((host) => {
                 const actions = hostActionsFor(allActions, host);
                 const connect = actions
@@ -212,20 +212,20 @@ export function EmptyPanePicker({
                 return (
                   <div
                     key={host.id}
-                    className="flex items-center gap-2 border-b border-border px-2.5 py-1 last:border-b-0"
+                    className="flex items-center gap-2 border-b border-line px-2 py-1 last:border-b-0"
                   >
                     <button
                       type="button"
                       disabled={!primary}
-                      className="flex min-w-0 flex-1 flex-col items-start text-left text-xs enabled:hover:text-accent-brand disabled:opacity-60"
+                      className="flex min-w-0 flex-1 flex-col items-start text-left text-small enabled:hover:text-accent disabled:opacity-60"
                       onClick={() =>
                         primary && onPickHost(host, { action: primary })
                       }
                     >
-                      <span className="w-full truncate font-medium">
+                      <span className="w-full truncate font-strong">
                         {host.name}
                       </span>
-                      <span className="w-full truncate text-[10px] text-muted-foreground">
+                      <span className="w-full truncate text-small text-fg-dim">
                         {host.username ? `${host.username}@` : ""}
                         {host.ip}
                       </span>
@@ -250,7 +250,7 @@ export function EmptyPanePicker({
         <Button
           variant="ghost"
           size="sm"
-          className="self-start rounded-none text-xs text-muted-foreground"
+          className="self-start rounded-none text-small text-fg-dim"
           onClick={onClosePane}
         >
           <X className="size-3" />

@@ -9,7 +9,7 @@ import { BottomEdge, EdgeOwned } from "./edge";
  */
 /** The line under each card in a column, drawn by the column. */
 const TILE_CARD_LINES =
-  "[&_[data-tile-card]]:border-x-0 [&_[data-tile-card]]:border-t-0 [&_[data-tile-card]]:border-b [&_[data-tile-card]]:border-border [&_[data-tile-card]_[data-tile-card]]:border-b-0";
+  "[&_[data-tile-card]]:border-x-0 [&_[data-tile-card]]:border-t-0 [&_[data-tile-card]]:border-b [&_[data-tile-card]]:border-line [&_[data-tile-card]_[data-tile-card]]:border-b-0";
 
 export function TileColumn({
   className,

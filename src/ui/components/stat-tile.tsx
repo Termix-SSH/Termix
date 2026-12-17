@@ -5,9 +5,9 @@ import { TileFrame } from "@/components/tile-grid/TileFrame";
 
 const VALUE_TONE = {
   default: "",
-  ok: "text-green-500",
-  warn: "text-warning",
-  bad: "text-destructive",
+  ok: "text-ok",
+  warn: "text-warn",
+  bad: "text-error",
 } as const;
 
 /**
@@ -42,24 +42,20 @@ export function StatTile({
   className?: string;
 }) {
   const body = (
-    <div className="flex flex-col gap-1.5 px-3 py-2.5">
+    <div className="flex flex-col gap-1 px-3 py-2">
       <div className="flex items-baseline gap-1">
         <span
           className={cn(
-            "truncate text-2xl font-bold tabular-nums leading-none",
+            "truncate text-title font-strong tabular-nums",
             VALUE_TONE[tone],
           )}
         >
           {value}
         </span>
-        {unit && <span className="text-xs text-muted-foreground">{unit}</span>}
+        {unit && <span className="text-small text-fg-dim">{unit}</span>}
       </div>
       {percent !== undefined && <Meter percent={percent} />}
-      {hint && (
-        <span className="truncate text-[11px] text-muted-foreground">
-          {hint}
-        </span>
-      )}
+      {hint && <span className="truncate text-small text-fg-dim">{hint}</span>}
       {children}
     </div>
   );
@@ -75,7 +71,7 @@ export function StatTile({
         <button
           type="button"
           onClick={onClick}
-          className="text-left transition-colors hover:bg-muted/40"
+          className="text-left hover:bg-hover"
         >
           {body}
         </button>

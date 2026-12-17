@@ -32,10 +32,10 @@ export function ColumnResizeHandle({
     >
       <div
         className={cn(
-          "absolute left-1/2 top-0.5 bottom-0.5 w-px -translate-x-1/2 transition-colors",
+          "absolute left-1/2 top-0 bottom-0 w-px -translate-x-1/2",
           resizing
-            ? "bg-accent-brand"
-            : "bg-transparent group-hover/handle:bg-accent-brand/60",
+            ? "bg-accent"
+            : "bg-transparent group-hover/handle:bg-accent",
         )}
       />
     </div>

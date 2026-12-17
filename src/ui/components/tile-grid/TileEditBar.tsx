@@ -26,12 +26,12 @@ export function TileEditBar({
   return (
     <div
       className={cn(
-        "flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-1.5 text-xs",
+        "flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-1 text-small",
         className,
       )}
     >
       {children && (
-        <div className="flex min-w-0 flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+        <div className="flex min-w-0 flex-wrap items-center gap-3 text-small text-fg-dim">
           {children}
         </div>
       )}

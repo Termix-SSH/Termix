@@ -69,9 +69,7 @@ export function SshAuthProviderFields({
 
   if (!hostId) {
     return (
-      <p className="text-[10px] text-muted-foreground">
-        {t("hosts.authFieldsAfterSave")}
-      </p>
+      <p className="text-small text-fg-dim">{t("hosts.authFieldsAfterSave")}</p>
     );
   }
 
@@ -84,7 +82,7 @@ export function SshAuthProviderFields({
   };
 
   return (
-    <div className="flex flex-col gap-3 border-t border-border pt-3">
+    <div className="flex flex-col gap-3 border-t border-line pt-3">
       {fields.map((field) => (
         <SettingsFieldRow
           key={field.key}

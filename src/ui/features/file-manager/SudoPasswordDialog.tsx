@@ -68,7 +68,7 @@ export function SudoPasswordDialog({
             size="sm"
             disabled={!password.trim() || loading}
             variant="outline"
-            className="border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10"
+            className="border-accent text-accent hover:bg-selected"
             onClick={() => void handleSubmit()}
           >
             {loading ? t("common.loading") : t("common.confirm")}
@@ -78,7 +78,7 @@ export function SudoPasswordDialog({
     >
       <form onSubmit={handleSubmit}>
         <PasswordInput
-          className="h-8 pr-8 text-xs"
+          className="h-control pr-6 text-small"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder={t("fileManager.sudoPassword")}

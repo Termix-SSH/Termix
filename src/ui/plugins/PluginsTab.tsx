@@ -152,10 +152,10 @@ function PluginsTabBody() {
             aria-label={t("plugins.manager.checkRegistry")}
             disabled={manager.refreshing}
             onClick={() => void manager.refresh()}
-            className="text-muted-foreground"
+            className="text-fg-dim"
           >
             <RefreshCw
-              className={cn("size-3.5", manager.refreshing && "animate-spin")}
+              className={cn("size-icon", manager.refreshing && "animate-spin")}
             />
           </Button>
         }
@@ -186,7 +186,7 @@ function PluginsTabBody() {
                   {" "}
                   <button
                     type="button"
-                    className="font-medium text-foreground underline underline-offset-2"
+                    className="font-strong text-fg underline underline-offset-2"
                     onClick={() =>
                       manager.updateMany(outdatedFixable.map((p) => p.id))
                     }

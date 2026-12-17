@@ -40,13 +40,13 @@ interface WttrResponse {
 
 function weatherIcon(code: string, size = 20) {
   const n = Number(code);
-  if (n === 113) return <Sun size={size} className="text-warning" />;
-  if (n <= 119) return <Cloud size={size} className="text-gray-400" />;
-  if (n <= 143) return <Cloud size={size} className="text-gray-400" />;
-  if (n <= 266) return <CloudRain size={size} className="text-blue-400" />;
-  if (n <= 335) return <CloudSnow size={size} className="text-blue-200" />;
-  if (n <= 389) return <CloudRain size={size} className="text-blue-500" />;
-  return <Wind size={size} className="text-muted-foreground" />;
+  if (n === 113) return <Sun size={size} className="text-warn" />;
+  if (n <= 119) return <Cloud size={size} className="text-fg-dim" />;
+  if (n <= 143) return <Cloud size={size} className="text-fg-dim" />;
+  if (n <= 266) return <CloudRain size={size} className="text-link" />;
+  if (n <= 335) return <CloudSnow size={size} className="text-link" />;
+  if (n <= 389) return <CloudRain size={size} className="text-link" />;
+  return <Wind size={size} className="text-fg-dim" />;
 }
 
 function celsiusToF(c: number) {
@@ -96,7 +96,7 @@ export function WeatherWidget({
 
   if (!location) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground/60 p-3 text-center">
+      <div className="flex items-center justify-center w-full h-full text-small text-fg-dim p-3 text-center">
         {t("homepage.configureLocation")}
       </div>
     );
@@ -104,7 +104,7 @@ export function WeatherWidget({
 
   if (error) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-destructive/70 p-3 text-center">
+      <div className="flex items-center justify-center w-full h-full text-small text-error p-3 text-center">
         {t("homepage.weatherLoadFailed", { location })}
       </div>
     );
@@ -132,30 +132,25 @@ export function WeatherWidget({
         <div className="flex items-center gap-3 flex-1 min-h-0">
           <div className="shrink-0">{weatherIcon(code, 32)}</div>
           <div className="flex flex-col min-w-0">
-            <span className="text-2xl font-bold text-foreground leading-none">
+            <span className="text-title font-strong text-fg">
               {displayTemp}
             </span>
-            <span className="text-[10px] text-muted-foreground truncate">
-              {desc}
-            </span>
-            <span className="text-[10px] text-muted-foreground/70">
+            <span className="text-small text-fg-dim truncate">{desc}</span>
+            <span className="text-small text-fg-dim">
               {t("homepage.feelsLike", { temperature: displayFeels })}
             </span>
           </div>
         </div>
         <div className="flex items-center gap-1">
-          <Thermometer
-            size={10}
-            className="text-muted-foreground/60 shrink-0"
-          />
-          <span className="text-[11px] font-semibold text-foreground truncate">
+          <Thermometer size={10} className="text-fg-dim shrink-0" />
+          <span className="text-small font-strong text-fg truncate">
             {cityName}
           </span>
         </div>
 
         {/* 3-day forecast */}
         {showForecast && data.weather.length >= 3 && (
-          <div className="flex gap-1 border-t border-border pt-2 mt-auto shrink-0">
+          <div className="flex gap-1 border-t border-line pt-2 mt-auto shrink-0">
             {data.weather.slice(0, 3).map((day, i) => {
               const hourly = day.hourly[4] ?? day.hourly[0];
               const minC = Number(day.mintempC);
@@ -166,16 +161,12 @@ export function WeatherWidget({
               return (
                 <div
                   key={i}
-                  className="flex-1 flex flex-col items-center gap-0.5"
+                  className="flex-1 flex flex-col items-center gap-1"
                 >
-                  <span className="text-[9px] text-muted-foreground/70">
-                    {dayLabel}
-                  </span>
+                  <span className="text-small text-fg-dim">{dayLabel}</span>
                   {weatherIcon(hourly?.weatherCode ?? "113", 12)}
-                  <span className="text-[9px] text-foreground">{hi}</span>
-                  <span className="text-[9px] text-muted-foreground/60">
-                    {lo}
-                  </span>
+                  <span className="text-small text-fg">{hi}</span>
+                  <span className="text-small text-fg-dim">{lo}</span>
                 </div>
               );
             })}

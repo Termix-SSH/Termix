@@ -125,8 +125,8 @@ describe("focused card settings", () => {
       name: "Show per-core history graphs",
     });
     expect(graphs).not.toBeChecked();
-    expect(graphs).toHaveClass("data-[state=checked]:bg-accent-brand/20");
-    expect(graphs).toHaveClass("dark:data-[state=checked]:bg-accent-brand/20");
+    expect(graphs).toHaveClass("data-[state=checked]:bg-selected");
+    expect(graphs).toHaveClass("dark:data-[state=checked]:bg-selected");
     fireEvent.click(graphs);
     expect(graphs).toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: "Save" }));

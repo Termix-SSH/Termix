@@ -53,35 +53,35 @@ function ServiceLinkWidget({
 
   const content = (
     <div
-      className="group flex flex-col items-center justify-center gap-1.5 w-full h-full p-2 select-none border-t-2 relative overflow-hidden"
+      className="group flex flex-col items-center justify-center gap-1 w-full h-full p-2 select-none border-t-2 relative overflow-hidden"
       style={{ borderTopColor: `${accentBorder}80` }}
     >
       {imageSrc && !imgFailed ? (
         <img
           src={imageSrc}
           alt=""
-          className="shrink-0 transition-transform duration-150 group-hover:scale-110 object-contain"
+          className="shrink-0 group-hover:scale-110 object-contain"
           style={{ width: imgSize, height: imgSize }}
           onError={() => setImgFailed(true)}
         />
       ) : showImage ? (
         <ExternalLink
-          className="shrink-0 text-accent-brand transition-transform duration-150 group-hover:scale-110"
+          className="shrink-0 text-accent group-hover:scale-110"
           style={{ width: imgSize * 0.75, height: imgSize * 0.75 }}
         />
       ) : null}
-      <span className="text-xs font-semibold text-foreground text-center leading-tight w-full truncate px-1">
+      <span className="text-small font-strong text-fg text-center w-full truncate px-1">
         {displayLabel}
       </span>
       {description && (
-        <span className="text-[10px] text-muted-foreground text-center w-full truncate px-1">
+        <span className="text-small text-fg-dim text-center w-full truncate px-1">
           {description}
         </span>
       )}
       {!isReadOnly && url && (
         <ExternalLink
           size={10}
-          className="absolute top-1.5 right-1.5 text-muted-foreground/0 group-hover:text-muted-foreground/60 transition-colors duration-150"
+          className="absolute top-1 right-1 text-fg-dim group-hover:text-fg-dim"
         />
       )}
     </div>

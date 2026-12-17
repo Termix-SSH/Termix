@@ -24,7 +24,7 @@ export function RecentActivityEditForm({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.maxItems")}
         </label>
         <Input
@@ -38,12 +38,12 @@ export function RecentActivityEditForm({
               maxItems: Math.max(1, Number(e.target.value)),
             })
           }
-          className="h-8 text-xs"
+          className="h-control text-small"
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-xs font-medium text-muted-foreground">
+        <label className="text-small font-strong text-fg-dim">
           {t("homepage.filterActivityTypes")}
         </label>
         <div className="flex flex-wrap gap-1">
@@ -52,23 +52,23 @@ export function RecentActivityEditForm({
               key={type}
               type="button"
               onClick={() => toggleType(type)}
-              className={`px-2 py-0.5 text-[10px] border transition-colors ${
+              className={`px-2 py-0 text-small border ${
                 config.filterTypes.includes(type) ||
                 config.filterTypes.length === 0
-                  ? "bg-accent-brand border-accent-brand text-white"
-                  : "border-border text-muted-foreground"
+                  ? "bg-accent border-accent text-accent-fg"
+                  : "border-line text-fg-dim"
               }`}
             >
               {type.replace("_", " ")}
             </button>
           ))}
         </div>
-        <span className="text-[9px] text-muted-foreground">
+        <span className="text-small text-fg-dim">
           {t("homepage.filterTypesHint")}
         </span>
       </div>
 
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox
           checked={config.showTimestamp}
           onCheckedChange={(checked) =>

@@ -18,13 +18,13 @@ export function SingleHostEditForm({
 
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs font-medium text-muted-foreground">
+      <label className="text-small font-strong text-fg-dim">
         {t("common.host")}
       </label>
       <Select2
         value={hostId || ""}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-8 text-xs border border-border bg-background px-2"
+        className="h-control text-small border border-line bg-content px-2"
       >
         <option value="">{t("common.selectHost")}</option>
         {hosts.map((h) => (

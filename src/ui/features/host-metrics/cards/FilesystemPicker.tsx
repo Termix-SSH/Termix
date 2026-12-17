@@ -32,7 +32,7 @@ export function FilesystemPicker({
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "flex max-w-[160px] items-center gap-1 border border-border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground",
+          "flex max-w-[160px] items-center gap-1 border border-line px-2 py-0 text-small font-strong text-fg-dim hover:text-fg",
           className,
         )}
         title={t("hostMetrics.selectFilesystem")}
@@ -58,15 +58,15 @@ export function FilesystemPicker({
                 fs.mount === value ? "opacity-100" : "opacity-0",
               )}
             />
-            <span className="min-w-0 flex-1 truncate font-medium">
+            <span className="min-w-0 flex-1 truncate font-strong">
               {fs.label || fs.mount}
             </span>
             {fs.label && (
-              <span className="max-w-24 truncate font-mono text-[10px] text-muted-foreground">
+              <span className="max-w-24 truncate font-mono text-small text-fg-dim">
                 {fs.mount}
               </span>
             )}
-            <span className="ml-auto flex shrink-0 gap-2 whitespace-nowrap text-[10px] tabular-nums text-muted-foreground">
+            <span className="ml-auto flex shrink-0 gap-2 whitespace-nowrap text-small tabular-nums text-fg-dim">
               <span>
                 {fs.usedHuman && fs.totalHuman
                   ? `${fs.usedHuman}/${fs.totalHuman}`

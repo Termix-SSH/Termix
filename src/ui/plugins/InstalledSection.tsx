@@ -93,7 +93,7 @@ export function InstalledSection({
       header: t("plugins.manager.table.version"),
       width: "80px",
       cell: (p) => (
-        <span className="tabular-nums text-muted-foreground">v{p.version}</span>
+        <span className="tabular-nums text-fg-dim">v{p.version}</span>
       ),
     },
     {
@@ -161,7 +161,7 @@ export function InstalledSection({
               )}
               <Button
                 variant="outline"
-                className="gap-1.5"
+                className="gap-1"
                 disabled={
                   pending.length === 0 ||
                   manager.busy.size > 0 ||
@@ -169,7 +169,7 @@ export function InstalledSection({
                 }
                 onClick={() => void manager.updateAll()}
               >
-                <Download className="size-3.5" />
+                <Download className="size-icon" />
                 {t("plugins.manager.updateAll")}
               </Button>
             </div>
@@ -250,11 +250,11 @@ export function UploadButton({ manager }: { manager: PluginsManager }) {
       />
       <Button
         variant="outline"
-        className="gap-1.5"
+        className="gap-1"
         disabled={manager.busy.size > 0 || manager.managedByServer}
         onClick={() => input.current?.click()}
       >
-        <Upload className="size-3.5" />
+        <Upload className="size-icon" />
         {t("plugins.manager.developer.installFromFile")}
       </Button>
     </>
@@ -303,10 +303,10 @@ export function InstalledCard({
       />
       <AdoptionLine plugin={plugin} manager={manager} className="px-3 pb-2" />
 
-      <div className="flex items-center gap-1.5 px-3 pb-2.5">
+      <div className="flex items-center gap-1 px-3 pb-2">
         {failed ? (
           <span
-            className="flex min-w-0 items-center gap-1.5 text-[11px] text-destructive"
+            className="flex min-w-0 items-center gap-1 text-small text-error"
             title={plugin.lastError ?? undefined}
           >
             <TriangleAlert className="size-3 shrink-0" />
@@ -317,8 +317,8 @@ export function InstalledCard({
             </span>
           </span>
         ) : (
-          <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
-            <StatusDot tone={running ? "ok" : "idle"} className="size-1.5" />
+          <span className="flex min-w-0 items-center gap-1 text-small text-fg-dim">
+            <StatusDot tone={running ? "ok" : "idle"} className="size-2" />
             <span className="truncate">
               <PluginStatusLabel plugin={plugin} />
             </span>
@@ -329,7 +329,7 @@ export function InstalledCard({
           <Button
             variant="outline"
             size="xs"
-            className="gap-1 border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand dark:border-accent-brand/40 dark:bg-transparent dark:hover:bg-accent-brand/10"
+            className="gap-1 border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
             disabled={busy || locked}
             onClick={() => void manager.requestUpdate(plugin)}
           >
@@ -371,7 +371,7 @@ export function InstalledCard({
           disabled={busy || locked}
           title={t("plugins.manager.uninstall")}
           aria-label={t("plugins.manager.uninstall")}
-          className="text-muted-foreground hover:text-destructive"
+          className="text-fg-dim hover:text-error"
           onClick={() => void manager.uninstall(plugin)}
         >
           <Trash2 className="size-3" />
@@ -405,7 +405,7 @@ export function InstalledRowActions({
           size="icon-xs"
           title={updateLabel}
           aria-label={updateLabel}
-          className="text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand"
+          className="text-accent hover:bg-selected hover:text-accent"
           disabled={busy || locked}
           onClick={() => void manager.requestUpdate(plugin)}
         >
@@ -458,7 +458,7 @@ export function InstalledRowActions({
         disabled={busy || locked}
         title={t("plugins.manager.uninstall")}
         aria-label={t("plugins.manager.uninstall")}
-        className="text-muted-foreground hover:text-destructive"
+        className="text-fg-dim hover:text-error"
         onClick={() => void manager.uninstall(plugin)}
       >
         <Trash2 className="size-3" />

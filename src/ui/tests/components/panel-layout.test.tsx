@@ -228,10 +228,10 @@ describe("toolbar sizing", () => {
     );
     const band = screen.getByText("band");
     expect(band.className).toContain(
-      "[&_[data-slot=button][data-size=sm]]:h-8",
+      "[&_[data-slot=button][data-size=sm]]:h-control",
     );
     expect(screen.getByText("tools").parentElement!.className).toContain(
-      "[&_[data-slot=input]]:h-8",
+      "[&_[data-slot=input]]:h-control",
     );
   });
 

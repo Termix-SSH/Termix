@@ -161,7 +161,7 @@ export function HostAuthOverrideModal({
           />
         }
       >
-        <p className="text-xs text-muted-foreground">
+        <p className="text-small text-fg-dim">
           {t(
             ownerAuthShared
               ? "hosts.sharing.authOverrideDescriptionShared"
@@ -172,14 +172,14 @@ export function HostAuthOverrideModal({
         {loading ? (
           <LoadingState label={t("common.loading")} />
         ) : loadError ? (
-          <p className="border border-destructive/30 bg-destructive/5 p-3 text-destructive">
+          <p className="border border-error p-3 text-error">
             {t("hosts.sharing.authOverrideLoadError")}
           </p>
         ) : (
           <div className="flex flex-col gap-2">
             <label
               htmlFor={`auth-override-${host.id}`}
-              className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground"
+              className="text-small font-strong text-fg-dim"
             >
               {t("hosts.sharing.authOverrideCredentialLabel")}
             </label>
@@ -187,7 +187,7 @@ export function HostAuthOverrideModal({
               id={`auth-override-${host.id}`}
               value={selectedId}
               onChange={(event) => setSelectedId(event.target.value)}
-              className="flex h-8 w-full border border-border bg-(--field) px-3 py-1 text-xs outline-none focus:ring-1 focus:ring-ring"
+              className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
             >
               <option value="">
                 {t(
@@ -205,21 +205,21 @@ export function HostAuthOverrideModal({
               ))}
             </Select2>
             {credentials.length === 0 && (
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-small text-fg-dim">
                 {t("hosts.sharing.authOverrideNoCredentials")}
               </p>
             )}
             {overrideState?.required && selectedId === "" && (
-              <p className="border border-warning/30 bg-warning/5 p-2 text-[10px] text-warning">
+              <p className="border border-line p-2 text-small text-warn">
                 {t("hosts.sharing.authOverrideRequired")}
               </p>
             )}
             {inheritedFolder && selectedId === "" && (
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-small text-fg-dim">
                 {t("sharing.folderLogin.inUse", { folder: inheritedFolder })}
               </p>
             )}
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-small text-fg-dim">
               {t("hosts.sharing.authOverridePrivateHint")}
             </p>
           </div>

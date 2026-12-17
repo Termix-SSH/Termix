@@ -95,7 +95,7 @@ export function FileManagerDialogs({
         prompt={totpPrompt}
         onSubmit={handleTotpSubmit}
         onCancel={handleTotpCancel}
-        backgroundColor="var(--bg-canvas)"
+        backgroundColor="var(--tmx-content)"
       />
 
       <BrowserSignInDialog
@@ -106,7 +106,7 @@ export function FileManagerDialogs({
         onContinue={handleBrowserSignInContinue}
         onCancel={handleBrowserSignInCancel}
         onOpenUrl={handleBrowserSignInOpenUrl}
-        backgroundColor="var(--bg-canvas)"
+        backgroundColor="var(--tmx-content)"
       />
 
       {currentHost && (
@@ -121,7 +121,7 @@ export function FileManagerDialogs({
             username: currentHost.username,
             name: currentHost.name,
           }}
-          backgroundColor="var(--bg-canvas)"
+          backgroundColor="var(--tmx-content)"
         />
       )}
 

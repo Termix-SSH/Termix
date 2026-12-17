@@ -137,18 +137,17 @@ export function FileManagerGrid(props: FileManagerGridProps) {
         title={t("fileManager.goToParentFolder")}
         style={{ gridTemplateColumns: listColumns.gridTemplateColumns }}
         className={cn(
-          "grid gap-2 items-center cursor-pointer border-l-2 border-transparent hover:bg-muted/50 rounded-none select-none transition-colors text-xs",
+          "grid gap-2 items-center cursor-pointer border-l-2 border-transparent hover:bg-hover rounded-none select-none text-small",
           compact ? "px-3 py-1" : "px-3 py-2",
-          isParentTarget &&
-            "bg-accent-brand/20 border-accent-brand border-dashed",
+          isParentTarget && "bg-selected border-accent border-dashed",
         )}
         {...parentEntryHandlers}
       >
         <div className="flex items-center gap-3 overflow-hidden pointer-events-none">
           <div className="shrink-0">
-            <CornerLeftUp className="size-4 text-muted-foreground" />
+            <CornerLeftUp className="size-4 text-fg-dim" />
           </div>
-          <span className="font-medium text-muted-foreground">..</span>
+          <span className="font-strong text-fg-dim">..</span>
         </div>
       </div>
     ) : null;
@@ -159,17 +158,14 @@ export function FileManagerGrid(props: FileManagerGridProps) {
         data-parent-entry
         title={t("fileManager.goToParentFolder")}
         className={cn(
-          "flex items-center gap-2 rounded-none border border-transparent transition-colors cursor-pointer hover:bg-muted/50 select-none text-xs",
-          compact ? "-mx-2 -mt-2 px-2 py-1" : "-mx-3 -mt-3 px-3 py-1.5",
-          isParentTarget &&
-            "bg-accent-brand/20 border-accent-brand border-dashed",
+          "flex items-center gap-2 rounded-none border border-transparent cursor-pointer hover:bg-hover select-none text-small",
+          compact ? "-mx-2 -mt-2 px-2 py-1" : "-mx-3 -mt-3 px-3 py-1",
+          isParentTarget && "bg-selected border-accent border-dashed",
         )}
         {...parentEntryHandlers}
       >
-        <CornerLeftUp className="size-3.5 text-muted-foreground pointer-events-none" />
-        <span className="font-medium text-muted-foreground pointer-events-none">
-          ..
-        </span>
+        <CornerLeftUp className="size-icon text-fg-dim pointer-events-none" />
+        <span className="font-strong text-fg-dim pointer-events-none">..</span>
       </div>
     ) : null;
 
@@ -190,7 +186,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
     </>
   );
   return (
-    <div className="h-full flex flex-col bg-background overflow-hidden relative">
+    <div className="h-full flex flex-col bg-content overflow-hidden relative">
       <div className="flex-1 relative overflow-hidden">
         <div
           {...selection.touchSelection}
@@ -199,7 +195,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
             "absolute inset-0 overflow-y-auto thin-scrollbar",
             compact ? "p-2" : "p-3",
             (dragState.type === "external" || dragState.type === "local") &&
-              "bg-muted/20 border-2 border-dashed border-accent",
+              "bg-hover border-2 border-dashed border-accent",
           )}
           onClick={handleGridClick}
           onMouseDown={handleMouseDown}
@@ -224,26 +220,26 @@ export function FileManagerGrid(props: FileManagerGridProps) {
           {files.length === 0 && !createIntent ? (
             <div className="h-full flex flex-col">
               {viewMode === "grid" ? parentGridStrip : parentListRow}
-              <div className="flex-1 flex flex-col items-center justify-center gap-2 text-muted-foreground select-none pointer-events-none">
+              <div className="flex-1 flex flex-col items-center justify-center gap-2 text-fg-dim select-none pointer-events-none">
                 {isLoading ? (
                   <LoadingState label={t("common.loading")} />
                 ) : listError && !searchQuery ? (
                   <div
                     role="alert"
-                    className="flex max-w-md flex-col items-center gap-1 px-4 text-center"
+                    className="flex max-w-dialog flex-col items-center gap-1 px-4 text-center"
                   >
-                    <Folder className="size-8 text-destructive/60" />
-                    <span className="text-xs font-medium text-foreground">
+                    <Folder className="size-control text-error" />
+                    <span className="text-small font-strong text-fg">
                       {t("fileManager.failedToLoadDirectory")}
                     </span>
-                    <span className="text-xs break-words select-text">
+                    <span className="text-small break-words select-text">
                       {listError}
                     </span>
                   </div>
                 ) : (
                   <>
-                    <Folder className="size-8 text-muted-foreground/30" />
-                    <span className="text-xs">
+                    <Folder className="size-control text-fg-dim" />
+                    <span className="text-small">
                       {searchQuery
                         ? t("fileManager.noSearchResults", {
                             query: searchQuery,
@@ -306,12 +302,12 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                               // A row being renamed can't drag, so the mouse selects text.
                               draggable={editingFile?.path !== file.path}
                               className={cn(
-                                "group flex flex-col items-center overflow-hidden rounded-none border border-border/40 bg-card/30 transition-colors cursor-pointer hover:bg-muted/50 hover:border-border select-none",
-                                compact ? "p-1.5" : "p-2",
+                                "group flex flex-col items-center overflow-hidden rounded-none border border-line bg-hover cursor-pointer hover:bg-hover hover:border-line select-none",
+                                compact ? "p-1" : "p-2",
                                 isSelected &&
-                                  "bg-accent-brand/10 hover:bg-accent-brand/10 border-accent-brand/30",
+                                  "bg-selected hover:bg-selected border-accent",
                                 dragState.target?.path === file.path &&
-                                  "bg-accent-brand/20 border-accent-brand border-dashed",
+                                  "bg-selected border-accent border-dashed",
                                 dragPaths.has(file.path) && "opacity-50",
                                 deletingPaths?.has(file.path) &&
                                   "opacity-40 pointer-events-none",
@@ -358,13 +354,13 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                                     }
                                     onKeyDown={handleEditKeyDown}
                                     onBlur={handleEditConfirm}
-                                    className="max-w-[120px] min-w-[60px] w-fit border border-accent-brand/60 bg-card px-2 py-1 text-xs rounded-none outline-none focus:ring-1 focus:ring-accent-brand/50 text-center pointer-events-auto select-text"
+                                    className="max-w-[120px] min-w-[60px] w-fit border border-accent bg-content px-2 py-1 text-small rounded-none outline-none focus:ring-1 focus:ring-focus text-center pointer-events-auto select-text"
                                     onClick={(e) => e.stopPropagation()}
                                     onMouseDown={(e) => e.stopPropagation()}
                                   />
                                 ) : (
                                   <p
-                                    className="font-medium text-center truncate w-full px-1 text-[11px]"
+                                    className="font-strong text-center truncate w-full px-1 text-small"
                                     title={file.name}
                                   >
                                     {file.name}
@@ -373,19 +369,19 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                                 {file.type === "file" &&
                                   file.size !== undefined &&
                                   file.size !== null && (
-                                    <p className="text-[10px] font-medium text-muted-foreground/60 mt-0.5">
+                                    <p className="text-small font-strong text-fg-dim mt-0">
                                       {formatFileSize(file.size)}
                                     </p>
                                   )}
                                 {file.type === "directory" &&
                                   typeof dirSizes?.[file.path] === "number" && (
-                                    <p className="text-[10px] font-medium text-muted-foreground/60 mt-0.5">
+                                    <p className="text-small font-strong text-fg-dim mt-0">
                                       {formatFileSize(dirSizes[file.path]!)}
                                     </p>
                                   )}
                                 {file.type === "link" && file.linkTarget && (
                                   <p
-                                    className="text-[10px] text-accent-brand mt-0.5 truncate w-full text-center"
+                                    className="text-small text-accent mt-0 truncate w-full text-center"
                                     title={file.linkTarget}
                                   >
                                     → {file.linkTarget}
@@ -511,20 +507,20 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                               onKeyDown={handleEditKeyDown}
                               onBlur={handleEditConfirm}
                               className={cn(
-                                "flex-1 min-w-0 border border-accent-brand/60 bg-card px-2 py-0 text-xs rounded-none outline-none focus:ring-1 focus:ring-accent-brand/50 pointer-events-auto select-text",
-                                compact ? "h-5" : "h-6",
+                                "flex-1 min-w-0 border border-accent bg-content px-2 py-0 text-small rounded-none outline-none focus:ring-1 focus:ring-focus pointer-events-auto select-text",
+                                compact ? "h-icon" : "h-6",
                               )}
                               onClick={(e) => e.stopPropagation()}
                               onMouseDown={(e) => e.stopPropagation()}
                             />
                           ) : (
                             <span
-                              className="font-medium truncate"
+                              className="font-strong truncate"
                               title={file.name}
                             >
                               {file.name}
                               {file.type === "link" && file.linkTarget && (
-                                <span className="text-accent-brand ml-1 normal-case font-normal">
+                                <span className="text-accent ml-1 normal-case font-normal">
                                   → {file.linkTarget}
                                 </span>
                               )}
@@ -594,7 +590,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
 
           {isSelecting && selectionRect && (
             <div
-              className="absolute border border-accent-brand bg-accent-brand/10 pointer-events-none z-50"
+              className="absolute border border-accent bg-selected pointer-events-none z-50"
               style={{
                 left: selectionRect.x,
                 top: selectionRect.y,
@@ -611,10 +607,10 @@ export function FileManagerGrid(props: FileManagerGridProps) {
             list is scrolled down. */}
         {(dragState.type === "external" ||
           (dragState.type === "local" && !dragState.target)) && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/50 z-10 pointer-events-none">
-            <div className="text-center p-8 bg-card/95 border border-accent-brand/40 flex flex-col items-center gap-4">
-              <Upload className="size-12 text-accent-brand" />
-              <p className="text-[10px] font-bold uppercase tracking-widest text-accent-brand">
+          <div className="absolute inset-0 flex items-center justify-center bg-hover z-10 pointer-events-none">
+            <div className="text-center p-6 bg-hover border border-accent flex flex-col items-center gap-4">
+              <Upload className="size-touch text-accent" />
+              <p className="text-small font-strong text-accent">
                 {dragState.type === "local"
                   ? t("fileManager.dropToUploadHere")
                   : t("fileManager.dragFilesToUpload")}
@@ -655,7 +651,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
               zIndex: 999999,
             }}
           >
-            <div className="bg-card border border-border rounded-none shadow-md px-3 py-2 flex items-center gap-2">
+            <div className="bg-content border border-line rounded-none shadow-menu px-3 py-2 flex items-center gap-2">
               {(() => {
                 const files =
                   dragState.files.length > 0
@@ -664,8 +660,8 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                 return dragState.target ? (
                   dragState.target.type === "directory" ? (
                     <>
-                      <Move className="size-3.5 text-accent-brand" />
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-foreground">
+                      <Move className="size-icon text-accent" />
+                      <span className="text-small font-strong text-fg">
                         {t("fileManager.moveTo", {
                           name: dragState.target.name,
                         })}
@@ -673,8 +669,8 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                     </>
                   ) : (
                     <>
-                      <GitCompare className="size-3.5 text-accent-brand" />
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-foreground">
+                      <GitCompare className="size-icon text-accent" />
+                      <span className="text-small font-strong text-fg">
                         {t("fileManager.diffCompareWith", {
                           name: dragState.target.name,
                         })}
@@ -683,8 +679,8 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                   )
                 ) : (
                   <>
-                    <Download className="size-3.5 text-accent-brand" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-foreground">
+                    <Download className="size-icon text-accent" />
+                    <span className="text-small font-strong text-fg">
                       {t("fileManager.dragOutsideToDownload", {
                         count: files.length,
                       })}

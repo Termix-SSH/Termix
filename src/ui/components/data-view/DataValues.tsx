@@ -11,27 +11,27 @@ import type { DataBar, DataStat, DataTone, DataValue } from "./data-value";
 export type DataLayout = "row" | "stack" | "inline";
 
 const TEXT: Record<DataTone, string> = {
-  default: "text-foreground",
-  good: "text-green-500",
-  warn: "text-warning",
-  bad: "text-destructive",
-  muted: "text-muted-foreground",
+  default: "text-fg",
+  good: "text-ok",
+  warn: "text-warn",
+  bad: "text-error",
+  muted: "text-fg-dim",
 };
 
 const FILL: Record<DataTone, string> = {
-  default: "bg-accent-brand",
-  good: "bg-green-500",
-  warn: "bg-warning",
-  bad: "bg-destructive",
-  muted: "bg-muted-foreground/40",
+  default: "bg-accent",
+  good: "bg-ok",
+  warn: "bg-warn",
+  bad: "bg-error",
+  muted: "bg-hover",
 };
 
 const BADGE: Record<DataTone, string> = {
-  default: "border-border text-foreground",
-  good: "border-green-500/40 text-green-500 bg-green-500/10",
-  warn: "border-warning/40 text-warning bg-warning/10",
-  bad: "border-destructive/40 text-destructive bg-destructive/10",
-  muted: "border-border text-muted-foreground",
+  default: "border-line text-fg",
+  good: "border-line text-ok",
+  warn: "border-line text-warn",
+  bad: "border-error text-error",
+  muted: "border-line text-fg-dim",
 };
 
 /** A plugin's color, mixed with the theme so it reads on light and dark. */
@@ -42,12 +42,12 @@ function colorStyle(
   if (!color) return undefined;
   if (variant === "filled") {
     return {
-      backgroundColor: `color-mix(in oklab, ${color} 85%, var(--foreground))`,
+      backgroundColor: `color-mix(in oklab, ${color} 85%, var(--tmx-fg))`,
       borderColor: "transparent",
-      color: "var(--background)",
+      color: "var(--tmx-content)",
     };
   }
-  const text = `color-mix(in oklab, ${color} 75%, var(--foreground))`;
+  const text = `color-mix(in oklab, ${color} 75%, var(--tmx-fg))`;
   if (variant === "text" || variant === "icon") return { color: text };
   return {
     color: text,
@@ -88,8 +88,8 @@ export function IconGlyph({
     <span
       className={cn(
         "relative inline-flex shrink-0 items-center justify-center",
-        large ? "size-7" : "size-4",
-        !value.color && !value.image && "text-muted-foreground",
+        large ? "size-control" : "size-4",
+        !value.color && !value.image && "text-fg-dim",
         className,
       )}
       style={value.image ? undefined : colorStyle(value.color, "icon")}
@@ -106,15 +106,12 @@ export function IconGlyph({
       ) : iconName ? (
         <PluginIcon
           name={iconName}
-          className={large ? "size-5" : "size-3.5"}
+          className={large ? "size-icon" : "size-icon"}
           aria-hidden
         />
       ) : (
         <span
-          className={cn(
-            "font-bold uppercase leading-none",
-            large ? "text-[11px]" : "text-[8px]",
-          )}
+          className={cn("font-strong", large ? "text-small" : "text-small")}
         >
           {value.text}
         </span>
@@ -122,7 +119,7 @@ export function IconGlyph({
       {corner && (
         <span
           className={cn(
-            "absolute -bottom-0.5 -right-0.5 inline-flex items-center justify-center rounded-full bg-background",
+            "absolute inline-flex items-center justify-center rounded-pill bg-content",
             large ? "size-3" : "size-2",
             !corner.color && TEXT[corner.tone ?? "default"],
           )}
@@ -134,7 +131,7 @@ export function IconGlyph({
           ) : (
             <span
               className={cn(
-                "size-[70%] rounded-full",
+                "size-[70%] rounded-pill",
                 corner.color ? "bg-current" : FILL[corner.tone ?? "default"],
               )}
             />
@@ -162,24 +159,21 @@ function percent(value: number | null): string {
 function Bar({ item, layout }: { item: DataBar; layout: DataLayout }) {
   const tone = barTone(item);
   const width = `${Math.round((item.value ?? 0) * 100)}%`;
-  const valueText = tone === "default" ? "text-accent-brand" : TEXT[tone];
+  const valueText = tone === "default" ? "text-accent" : TEXT[tone];
   if (layout === "inline") {
     return (
-      <div className="flex items-center gap-1 px-1.5" data-data-bar>
-        <span className="shrink-0 whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="flex items-center gap-1 px-1" data-data-bar>
+        <span className="shrink-0 whitespace-nowrap text-small font-strong text-fg-dim">
           {item.label}
         </span>
-        <div className="h-1.5 w-12 shrink-0 overflow-hidden bg-muted">
+        <div className="h-2 w-touch shrink-0 overflow-hidden bg-hover">
           {item.value !== null && (
-            <div
-              className={cn("h-full transition-all", FILL[tone])}
-              style={{ width }}
-            />
+            <div className={cn("h-full", FILL[tone])} style={{ width }} />
           )}
         </div>
         {/* Left aligned so the value stays by its own bar, not the next label. */}
         <span
-          className="w-8 shrink-0 text-left text-[10px] tabular-nums text-muted-foreground"
+          className="w-control shrink-0 text-left text-small tabular-nums text-fg-dim"
           data-data-bar-value
         >
           {item.value === null ? "--" : percent(item.value)}
@@ -189,8 +183,8 @@ function Bar({ item, layout }: { item: DataBar; layout: DataLayout }) {
   }
   if (layout === "stack") {
     return (
-      <div className="flex flex-col gap-0.5" data-data-bar>
-        <div className="flex justify-between gap-2 text-[10px] text-muted-foreground">
+      <div className="flex flex-col gap-1" data-data-bar>
+        <div className="flex justify-between gap-2 text-small text-fg-dim">
           <span className="truncate">{item.label}</span>
           <span className="shrink-0 text-right">
             {item.value === null ? "N/A" : percent(item.value)}
@@ -199,28 +193,25 @@ function Bar({ item, layout }: { item: DataBar; layout: DataLayout }) {
             )}
           </span>
         </div>
-        <div className="h-1 overflow-hidden bg-muted">
-          <div
-            className={cn("h-full transition-all", FILL[tone])}
-            style={{ width }}
-          />
+        <div className="h-1 overflow-hidden bg-hover">
+          <div className={cn("h-full", FILL[tone])} style={{ width }} />
         </div>
       </div>
     );
   }
   return (
     <div
-      className="flex min-w-16 shrink-0 flex-col gap-0.5"
+      className="flex min-w-16 shrink-0 flex-col gap-1"
       title={item.detail}
       data-data-bar
     >
       <div className="flex items-center justify-between gap-1 whitespace-nowrap">
-        <span className="text-[10px] text-muted-foreground">{item.label}</span>
-        <span className={cn("text-[10px] font-bold", valueText)}>
+        <span className="text-small text-fg-dim">{item.label}</span>
+        <span className={cn("text-small font-strong", valueText)}>
           {percent(item.value)}
         </span>
       </div>
-      <div className="h-0.5 w-full bg-muted">
+      <div className="h-1 w-full bg-hover">
         <div className={cn("h-full", FILL[tone])} style={{ width }} />
       </div>
     </div>
@@ -237,11 +228,11 @@ function Stat({ item, layout }: { item: DataStat; layout: DataLayout }) {
   if (layout === "stack") {
     return (
       <div
-        className="flex justify-between gap-2 text-[10px]"
+        className="flex justify-between gap-2 text-small"
         title={item.tooltip}
         data-data-stat
       >
-        <span className="shrink-0 text-muted-foreground">{item.label}</span>
+        <span className="shrink-0 text-fg-dim">{item.label}</span>
         <span className={cn("truncate text-right", tone)}>
           {statText(item)}
         </span>
@@ -251,25 +242,23 @@ function Stat({ item, layout }: { item: DataStat; layout: DataLayout }) {
   if (layout === "inline") {
     return (
       <span
-        className="flex items-center gap-1 px-1.5 text-[10px]"
+        className="flex items-center gap-1 px-1 text-small"
         title={item.tooltip}
         data-data-stat
       >
-        <span className="text-muted-foreground">{item.label}</span>
+        <span className="text-fg-dim">{item.label}</span>
         <span className={cn("tabular-nums", tone)}>{statText(item)}</span>
       </span>
     );
   }
   return (
     <div
-      className="flex min-w-16 max-w-28 shrink-0 flex-col gap-0.5"
+      className="flex min-w-16 max-w-28 shrink-0 flex-col gap-1"
       title={item.tooltip}
       data-data-stat
     >
-      <span className="truncate text-[10px] text-muted-foreground">
-        {item.label}
-      </span>
-      <span className={cn("truncate text-[10px] font-bold", tone)}>
+      <span className="truncate text-small text-fg-dim">{item.label}</span>
+      <span className={cn("truncate text-small font-strong", tone)}>
         {statText(item)}
       </span>
     </div>
@@ -350,8 +339,8 @@ function Part({
           title={value.tooltip ?? (iconOnly ? value.label : undefined)}
           style={colorStyle(value.color, iconOnly ? "icon" : variant)}
           className={cn(
-            "inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold",
-            iconOnly ? "px-0.5" : "border px-1.5 py-0.5",
+            "inline-flex shrink-0 items-center gap-1 text-small font-strong",
+            iconOnly ? "px-0" : "border px-1 py-0",
             !value.color &&
               (iconOnly
                 ? TEXT[value.tone ?? "default"]
@@ -373,7 +362,7 @@ function Part({
       return (
         <span
           className={cn(
-            "inline-block size-2 shrink-0 rounded-full",
+            "inline-block size-2 shrink-0 rounded-pill",
             FILL[value.tone],
           )}
           title={value.label || undefined}
@@ -389,7 +378,7 @@ function Part({
           title={value.tooltip}
           style={colorStyle(value.color, "text")}
           className={cn(
-            "inline-flex min-w-0 items-center gap-1 truncate text-[10px]",
+            "inline-flex min-w-0 items-center gap-1 truncate text-small",
             !value.color && TEXT[value.tone ?? "muted"],
           )}
         >

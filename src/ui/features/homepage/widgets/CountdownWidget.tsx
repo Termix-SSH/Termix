@@ -31,16 +31,14 @@ function decompose(ms: number): {
 function UnitBlock({ value, label }: { value: number; label: string }) {
   const accent = getAccentColor();
   return (
-    <div className="flex flex-col items-center gap-0.5">
+    <div className="flex flex-col items-center gap-1">
       <span
-        className="text-2xl font-bold tabular-nums leading-none"
+        className="text-title font-strong tabular-nums"
         style={{ color: accent }}
       >
         {String(value).padStart(2, "0")}
       </span>
-      <span className="text-[9px] text-muted-foreground uppercase tracking-wider">
-        {label}
-      </span>
+      <span className="text-small text-fg-dim">{label}</span>
     </div>
   );
 }
@@ -102,7 +100,7 @@ function CountdownWidget({
     return (
       <div className="flex flex-col w-full h-full overflow-hidden">
         {titleBar}
-        <div className="flex items-center justify-center flex-1 text-xs text-muted-foreground">
+        <div className="flex items-center justify-center flex-1 text-small text-fg-dim">
           {t("homepage.countdownNoDate")}
         </div>
       </div>
@@ -114,15 +112,11 @@ function CountdownWidget({
       <div className="flex flex-col w-full h-full overflow-hidden">
         {titleBar}
         <div className="flex flex-col items-center justify-center flex-1 gap-1">
-          <Timer size={16} className="text-muted-foreground" />
-          <span className="text-xs text-muted-foreground">
+          <Timer size={16} className="text-fg-dim" />
+          <span className="text-small text-fg-dim">
             {t("homepage.countdownPast")}
           </span>
-          {label && (
-            <span className="text-[10px] text-muted-foreground/60">
-              {label}
-            </span>
-          )}
+          {label && <span className="text-small text-fg-dim">{label}</span>}
         </div>
       </div>
     );
@@ -135,9 +129,7 @@ function CountdownWidget({
       {titleBar}
       <div className="flex flex-col items-center justify-center flex-1 gap-2 p-2">
         {label && (
-          <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-            {label}
-          </span>
+          <span className="text-small font-strong text-fg-dim">{label}</span>
         )}
         <div className="flex items-center gap-3 flex-wrap justify-center">
           {showDays && (

@@ -264,9 +264,9 @@ export function DraggableWindow({
     <div
       ref={windowRef}
       className={cn(
-        "absolute bg-background rounded-none shadow-2xl",
+        "absolute bg-content rounded-none shadow-dialog",
         "select-none overflow-hidden flex flex-col",
-        isMaximized ? "inset-0" : "border border-border",
+        isMaximized ? "inset-0" : "border border-line",
       )}
       style={{
         left: isMaximized ? 0 : position.x,
@@ -279,26 +279,26 @@ export function DraggableWindow({
     >
       <div
         ref={titleBarRef}
-        className="flex items-center justify-between px-4 py-2 bg-muted/30 border-b border-border shrink-0 cursor-grab active:cursor-grabbing"
+        className="flex items-center justify-between px-4 py-2 bg-hover border-b border-line shrink-0 cursor-grab active:cursor-grabbing"
         onMouseDown={handleMouseDown}
         onDoubleClick={handleTitleDoubleClick}
       >
         <div className="flex items-center gap-3 flex-1 overflow-hidden">
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent-brand shrink-0">
+          <span className="text-small font-strong text-accent shrink-0">
             {label ?? t("fileManager.editor")}
           </span>
-          <div className="h-4 w-px bg-border/50 shrink-0" />
-          <span className="text-[10px] font-bold tracking-tight text-muted-foreground truncate">
+          <div className="h-4 w-px bg-hover shrink-0" />
+          <span className="text-small font-strong text-fg-dim truncate">
             {title}
           </span>
         </div>
 
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-1">
           {titleActions}
 
           {onMinimize && (
             <button
-              className="size-6 flex items-center justify-center rounded-none hover:bg-accent-brand/10 hover:text-accent-brand text-muted-foreground transition-colors"
+              className="size-6 flex items-center justify-center rounded-none hover:bg-selected hover:text-accent text-fg-dim"
               onClick={(e) => {
                 e.stopPropagation();
                 onMinimize();
@@ -306,13 +306,13 @@ export function DraggableWindow({
               title={t("common.minimize")}
               aria-label={t("common.minimize")}
             >
-              <Minus className="size-3.5" />
+              <Minus className="size-icon" />
             </button>
           )}
 
           {onMaximize && (
             <button
-              className="size-6 flex items-center justify-center rounded-none hover:bg-accent-brand/10 hover:text-accent-brand text-muted-foreground transition-colors"
+              className="size-6 flex items-center justify-center rounded-none hover:bg-selected hover:text-accent text-fg-dim"
               onClick={(e) => {
                 e.stopPropagation();
                 onMaximize();
@@ -323,15 +323,15 @@ export function DraggableWindow({
               }
             >
               {isMaximized ? (
-                <Minimize2 className="size-3.5" />
+                <Minimize2 className="size-icon" />
               ) : (
-                <Maximize2 className="size-3.5" />
+                <Maximize2 className="size-icon" />
               )}
             </button>
           )}
 
           <button
-            className="size-6 flex items-center justify-center rounded-none hover:bg-accent-brand/10 hover:text-accent-brand text-muted-foreground transition-colors"
+            className="size-6 flex items-center justify-center rounded-none hover:bg-selected hover:text-accent text-fg-dim"
             onClick={(e) => {
               e.stopPropagation();
               onClose();
@@ -339,7 +339,7 @@ export function DraggableWindow({
             title={t("common.close")}
             aria-label={t("common.close")}
           >
-            <X className="size-3.5" />
+            <X className="size-icon" />
           </button>
         </div>
       </div>

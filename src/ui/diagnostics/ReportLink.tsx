@@ -31,7 +31,7 @@ export function ReportLink({
       onClick={() => openDiagnostics()}
       className={
         className ??
-        "text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        "text-small text-fg-dim underline-offset-4 hover:text-fg hover:underline"
       }
       title={t("diagnostics.makeReport")}
     >

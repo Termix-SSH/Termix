@@ -256,7 +256,7 @@ function FileManagerContent(props: FileManagerProps) {
     return (
       <div className="h-full flex items-center justify-center">
         <div className="text-center">
-          <p className="text-title text-muted-foreground mb-4">
+          <p className="text-title text-fg-dim mb-4">
             {t("fileManager.selectHostToStart")}
           </p>
         </div>
@@ -636,7 +636,7 @@ function FileManagerContent(props: FileManagerProps) {
             username: currentHost.username,
             name: currentHost.name,
           }}
-          backgroundColor="var(--bg-canvas)"
+          backgroundColor="var(--tmx-content)"
         />
       )}
 

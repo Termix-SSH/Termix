@@ -17,12 +17,10 @@ interface SetupResponse {
 }
 
 const accentButton =
-  "text-xs border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand";
-const destructiveButton =
-  "text-xs border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive";
-const box = "border border-border bg-muted/20 p-3 flex flex-col gap-3";
-const boxTitle =
-  "text-[10px] font-semibold uppercase tracking-widest text-muted-foreground";
+  "text-small border-accent text-accent hover:bg-selected hover:text-accent";
+const destructiveButton = "text-small border-error text-error hover:text-error";
+const box = "border border-line bg-hover p-3 flex flex-col gap-3";
+const boxTitle = "text-small font-strong text-fg-dim";
 
 /** Settings > Security: turn TOTP on and off, add devices, backup codes. */
 export function TotpEnrollment() {
@@ -139,19 +137,21 @@ export function TotpEnrollment() {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium">{t("enrollment.title")}</span>
+            <span className="text-small font-strong">
+              {t("enrollment.title")}
+            </span>
             <a
               href={docsUrl()}
               target="_blank"
               rel="noreferrer"
-              className="text-[10px] text-accent-brand hover:underline"
+              className="text-small text-accent hover:underline"
             >
               {t("enrollment.docs")}
             </a>
           </div>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-small text-fg-dim">
             {enabled ? t("enrollment.on") : t("enrollment.off")}
           </span>
         </div>
@@ -160,7 +160,7 @@ export function TotpEnrollment() {
             <Button
               variant="outline"
               size="sm"
-              className={`h-7 ${accentButton}`}
+              className={`h-control ${accentButton}`}
               onClick={() => setShowAdd((open) => !open)}
               disabled={loading || step !== "idle"}
             >
@@ -169,7 +169,7 @@ export function TotpEnrollment() {
             <Button
               variant="outline"
               size="sm"
-              className={`h-7 ${destructiveButton}`}
+              className={`h-control ${destructiveButton}`}
               onClick={() => setShowDisable((open) => !open)}
             >
               {t("enrollment.disable")}
@@ -179,7 +179,7 @@ export function TotpEnrollment() {
           <Button
             variant="outline"
             size="sm"
-            className={`shrink-0 ml-3 h-7 ${accentButton}`}
+            className={`shrink-0 ml-3 h-control ${accentButton}`}
             onClick={startSetup}
             disabled={loading || step !== "idle"}
           >
@@ -191,7 +191,7 @@ export function TotpEnrollment() {
       {enabled && showAdd && (
         <div className={box}>
           <span className={boxTitle}>{t("enrollment.addTitle")}</span>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-small text-fg-dim">
             {t("enrollment.addDescription")}
           </span>
           <Input
@@ -199,13 +199,13 @@ export function TotpEnrollment() {
             value={addInput}
             onChange={(e) => setAddInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addAuthenticator()}
-            className="text-sm"
+            className="text-normal"
           />
           <div className="flex gap-2">
             <Button
               variant="ghost"
               size="sm"
-              className="flex-1 text-xs"
+              className="flex-1 text-small"
               onClick={() => {
                 setShowAdd(false);
                 setAddInput("");
@@ -233,13 +233,13 @@ export function TotpEnrollment() {
             placeholder={t("enrollment.codePlaceholder")}
             value={disableInput}
             onChange={(e) => setDisableInput(e.target.value)}
-            className="text-sm"
+            className="text-normal"
           />
           <div className="flex gap-2">
             <Button
               variant="ghost"
               size="sm"
-              className="flex-1 text-xs"
+              className="flex-1 text-small"
               onClick={() => {
                 setShowDisable(false);
                 setDisableInput("");
@@ -269,12 +269,12 @@ export function TotpEnrollment() {
                 setStep("idle");
                 setAdding(false);
               }}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-fg-dim hover:text-fg"
             >
-              <X className="size-3.5" />
+              <X className="size-icon" />
             </button>
           </div>
-          <div className="flex items-center justify-center p-3 bg-background border border-border">
+          <div className="flex items-center justify-center p-3 bg-content border border-line">
             {qrCode ? (
               <img
                 src={qrCode}
@@ -282,13 +282,13 @@ export function TotpEnrollment() {
                 className="size-32"
               />
             ) : (
-              <div className="size-24 bg-muted flex items-center justify-center text-[10px] text-muted-foreground">
+              <div className="size-24 bg-hover flex items-center justify-center text-small text-fg-dim">
                 {t("enrollment.qrCode")}
               </div>
             )}
           </div>
-          <div className="flex items-center gap-2 bg-muted/30 border border-border px-2 py-1.5">
-            <span className="text-[10px] font-mono flex-1 tracking-widest select-all truncate">
+          <div className="flex items-center gap-2 bg-hover border border-line px-2 py-1">
+            <span className="text-small font-mono flex-1 select-all truncate">
               {secret}
             </span>
             <button
@@ -296,12 +296,12 @@ export function TotpEnrollment() {
                 copyToClipboard(secret);
                 toast.info(t("enrollment.secretCopied"));
               }}
-              className="text-muted-foreground hover:text-accent-brand shrink-0"
+              className="text-fg-dim hover:text-accent shrink-0"
             >
-              <Copy className="size-3.5" />
+              <Copy className="size-icon" />
             </button>
           </div>
-          <span className="text-[10px] text-muted-foreground text-center">
+          <span className="text-small text-fg-dim text-center">
             {t(
               adding
                 ? "enrollment.addScanInstructions"
@@ -333,9 +333,9 @@ export function TotpEnrollment() {
             <span className={boxTitle}>{t("enrollment.verifyTitle")}</span>
             <button
               onClick={() => setStep("setup")}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-fg-dim hover:text-fg"
             >
-              <X className="size-3.5" />
+              <X className="size-icon" />
             </button>
           </div>
           <Input
@@ -345,14 +345,14 @@ export function TotpEnrollment() {
               setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
             }
             onKeyDown={(e) => e.key === "Enter" && verify()}
-            className="text-center font-mono tracking-widest text-lg h-10"
+            className="text-center font-mono text-large h-action-row"
             maxLength={6}
           />
           <div className="flex gap-2">
             <Button
               variant="ghost"
               size="sm"
-              className="flex-1 text-xs"
+              className="flex-1 text-small"
               onClick={() => setStep("setup")}
             >
               {t("common.cancel")}
@@ -364,7 +364,7 @@ export function TotpEnrollment() {
               onClick={verify}
               disabled={loading || code.length !== 6}
             >
-              <CheckCircle2 className="size-3.5" />
+              <CheckCircle2 className="size-icon" />
               {t("enrollment.verify")}
             </Button>
           </div>
@@ -378,7 +378,7 @@ export function TotpEnrollment() {
             {backupCodes.map((backupCode) => (
               <span
                 key={backupCode}
-                className="text-[10px] font-mono bg-muted border border-border px-2 py-1 text-center"
+                className="text-small font-mono bg-hover border border-line px-2 py-1 text-center"
               >
                 {backupCode}
               </span>
@@ -395,7 +395,7 @@ export function TotpEnrollment() {
           <Button
             variant="ghost"
             size="sm"
-            className="text-xs"
+            className="text-small"
             onClick={() => setStep("idle")}
           >
             {t("enrollment.done")}

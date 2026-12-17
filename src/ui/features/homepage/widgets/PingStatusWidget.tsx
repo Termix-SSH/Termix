@@ -65,7 +65,7 @@ function PingStatusWidget({
 
   if (urls.length === 0) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground">
+      <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
         {t("homepage.noPingUrls")}
       </div>
     );
@@ -84,21 +84,21 @@ function PingStatusWidget({
           return (
             <div
               key={u.url}
-              className="flex items-center gap-2 px-2 py-1.5 border-b border-border/30"
+              className="flex items-center gap-2 px-2 py-1 border-b border-line"
             >
               <PingDot ok={r?.ok ?? null} pending={isPending} />
               <div className="flex flex-col min-w-0 flex-1">
-                <span className="text-[10px] font-medium text-foreground truncate">
+                <span className="text-small font-strong text-fg truncate">
                   {u.label || u.url}
                 </span>
                 {r && (
-                  <span className="text-[9px] text-muted-foreground">
+                  <span className="text-small text-fg-dim">
                     {r.statusCode ?? (r.ok ? "OK" : "ERR")}
                   </span>
                 )}
               </div>
               {showLatency && r && r.latencyMs > 0 && (
-                <span className="text-[9px] text-muted-foreground shrink-0 tabular-nums">
+                <span className="text-small text-fg-dim shrink-0 tabular-nums">
                   {r.latencyMs}ms
                 </span>
               )}

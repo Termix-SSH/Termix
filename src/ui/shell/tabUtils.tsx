@@ -45,10 +45,10 @@ function EmptyState({
   const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center justify-center flex-1 gap-3 p-6 text-center">
-      <div className="size-10 rounded-full bg-muted/40 flex items-center justify-center">
-        <Icon className="size-5 text-muted-foreground/30" />
+      <div className="size-action-row rounded-pill bg-hover flex items-center justify-center">
+        <Icon className="size-icon text-fg-dim" />
       </div>
-      <span className="text-sm font-semibold text-muted-foreground/60">
+      <span className="text-normal font-strong text-fg-dim">
         {t(messageKey)}
       </span>
     </div>
@@ -56,7 +56,7 @@ function EmptyState({
 }
 
 function TabChunkFallback() {
-  return <LoadingState className="h-full w-full bg-background" />;
+  return <LoadingState className="h-full w-full bg-content" />;
 }
 
 function withTabSuspense(node: React.ReactNode) {
@@ -70,7 +70,7 @@ function withTabSuspense(node: React.ReactNode) {
  */
 function PanelTabFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-full w-full justify-center overflow-y-auto bg-background">
+    <div className="flex h-full w-full justify-center overflow-y-auto bg-content">
       <div className="flex flex-col flex-1 min-h-0 w-full">{children}</div>
     </div>
   );
@@ -80,14 +80,14 @@ export function tabIcon(type: TabType) {
   switch (type) {
     case "user-profile":
     case "admin-settings":
-      return <Settings className="size-3.5" />;
+      return <Settings className="size-icon" />;
     case "split-screen":
-      return <LayoutPanelLeft className="size-3.5" />;
+      return <LayoutPanelLeft className="size-icon" />;
     case "plugins":
-      return <Puzzle className="size-3.5" />;
+      return <Puzzle className="size-icon" />;
     default: {
       const Icon = getTabType(type)?.icon;
-      return Icon ? <Icon className="size-3.5" /> : null;
+      return Icon ? <Icon className="size-icon" /> : null;
     }
   }
 }

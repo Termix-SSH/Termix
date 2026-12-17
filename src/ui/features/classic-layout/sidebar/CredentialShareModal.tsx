@@ -262,31 +262,31 @@ export function CredentialShareModal({
       bare
     >
       {loadError && (
-        <div className="flex items-start gap-2 px-3 py-2 shrink-0 border-b border-destructive/30 bg-destructive/5 text-xs text-destructive">
-          <Shield className="size-3.5 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2 px-3 py-2 shrink-0 border-b border-error text-small text-error">
+          <Shield className="size-icon shrink-0 mt-0" />
           <div>{t("hosts.sharing.loadError")}</div>
         </div>
       )}
 
-      <div className="flex flex-col gap-2 p-3 shrink-0 border-b border-border">
+      <div className="flex flex-col gap-2 p-3 shrink-0 border-b border-line">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            <Users className="size-3.5" />
+          <div className="flex items-center gap-1 text-small font-strong text-fg-dim">
+            <Users className="size-icon" />
             {t("hosts.sharing.shareWithSection")}
           </div>
           <DocsLink core="sharing">{t("hosts.docsLink")}</DocsLink>
         </div>
 
-        <p className="text-[11px] text-muted-foreground leading-snug">
+        <p className="text-small text-fg-dim">
           {t("credentials.share.description")}
         </p>
 
-        <div className="flex gap-1.5">
+        <div className="flex gap-1">
           {(["user", "role"] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setTargetTab(tab)}
-              className={`flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest border transition-colors ${targetTab === tab ? "border-accent-brand/40 bg-accent-brand/10 text-accent-brand" : "border-border text-muted-foreground hover:text-foreground"}`}
+              className={`flex-1 flex items-center justify-center gap-1 px-2 py-1 text-small font-strong border ${targetTab === tab ? "border-accent bg-selected text-accent" : "border-line text-fg-dim hover:text-fg"}`}
             >
               {tab === "user" ? (
                 <User className="size-3 shrink-0" />
@@ -307,19 +307,19 @@ export function CredentialShareModal({
         </div>
 
         <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground/50" />
+          <Search className="absolute left-2 top-1/2 -translate-y-1/2 size-icon text-fg-dim" />
           <Input
             placeholder={t("hosts.sharing.searchPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-8"
+            className="pl-6"
           />
         </div>
 
-        <div className="flex flex-col border border-border h-28 overflow-y-auto">
+        <div className="flex flex-col border border-line h-28 overflow-y-auto">
           {targetTab === "user" &&
             (filteredUsers.length === 0 ? (
-              <div className="px-3 py-4 text-xs text-muted-foreground/50 text-center">
+              <div className="px-3 py-4 text-small text-fg-dim text-center">
                 {t("hosts.sharing.noMatches")}
               </div>
             ) : (
@@ -336,16 +336,16 @@ export function CredentialShareModal({
                         return next;
                       })
                     }
-                    className={`flex items-center gap-2 px-2.5 py-1.5 text-xs text-left border-b border-border/50 last:border-0 transition-colors shrink-0 ${isSelected ? "bg-accent-brand/10 text-accent-brand" : "hover:bg-muted/40"}`}
+                    className={`flex items-center gap-2 px-2 py-1 text-small text-left border-b border-line last:border-0 shrink-0 ${isSelected ? "bg-selected text-accent" : "hover:bg-hover"}`}
                   >
                     <div
-                      className={`size-3.5 border flex items-center justify-center shrink-0 transition-colors ${isSelected ? "border-accent-brand bg-accent-brand" : "border-border bg-background"}`}
+                      className={`size-icon border flex items-center justify-center shrink-0 ${isSelected ? "border-accent bg-accent" : "border-line bg-content"}`}
                     >
                       {isSelected && (
-                        <Check className="size-2.5 text-background" />
+                        <Check className="size-3 text-accent-fg" />
                       )}
                     </div>
-                    <User className="size-3 text-muted-foreground shrink-0" />
+                    <User className="size-3 text-fg-dim shrink-0" />
                     <span className="truncate">{user.username}</span>
                   </button>
                 );
@@ -353,7 +353,7 @@ export function CredentialShareModal({
             ))}
           {targetTab === "role" &&
             (filteredRoles.length === 0 ? (
-              <div className="px-3 py-4 text-xs text-muted-foreground/50 text-center">
+              <div className="px-3 py-4 text-small text-fg-dim text-center">
                 {t("hosts.sharing.noMatches")}
               </div>
             ) : (
@@ -370,16 +370,16 @@ export function CredentialShareModal({
                         return next;
                       })
                     }
-                    className={`flex items-center gap-2 px-2.5 py-1.5 text-xs text-left border-b border-border/50 last:border-0 transition-colors shrink-0 ${isSelected ? "bg-accent-brand/10 text-accent-brand" : "hover:bg-muted/40"}`}
+                    className={`flex items-center gap-2 px-2 py-1 text-small text-left border-b border-line last:border-0 shrink-0 ${isSelected ? "bg-selected text-accent" : "hover:bg-hover"}`}
                   >
                     <div
-                      className={`size-3.5 border flex items-center justify-center shrink-0 transition-colors ${isSelected ? "border-accent-brand bg-accent-brand" : "border-border bg-background"}`}
+                      className={`size-icon border flex items-center justify-center shrink-0 ${isSelected ? "border-accent bg-accent" : "border-line bg-content"}`}
                     >
                       {isSelected && (
-                        <Check className="size-2.5 text-background" />
+                        <Check className="size-3 text-accent-fg" />
                       )}
                     </div>
-                    <Shield className="size-3 text-muted-foreground shrink-0" />
+                    <Shield className="size-3 text-fg-dim shrink-0" />
                     <span className="truncate">
                       {roleLabel(t, role.displayName || role.name)}
                     </span>
@@ -391,7 +391,7 @@ export function CredentialShareModal({
 
         <div className="flex items-end gap-2">
           <div className="flex flex-col gap-1 flex-1 min-w-0">
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <span className="text-small font-strong text-fg-dim">
               {t("hosts.sharing.permissionLevelLabel")}
             </span>
             <Select2
@@ -399,7 +399,7 @@ export function CredentialShareModal({
               onChange={(e) =>
                 setPermissionLevel(e.target.value as CredentialPermissionLevel)
               }
-              className="h-8 w-full px-2.5 text-xs border border-border bg-(--field) hover:bg-muted/40 transition-colors"
+              className="h-control w-full px-2 text-small border border-line bg-content hover:bg-hover"
             >
               {PERMISSION_LEVELS.map((level) => (
                 <option key={level} value={level}>
@@ -412,24 +412,24 @@ export function CredentialShareModal({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className="flex flex-col gap-1 shrink-0">
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground text-left">
+                <span className="text-small font-strong text-fg-dim text-left">
                   {t("hosts.sharing.expiryLabel")}
                 </span>
-                <span className="h-8 flex items-center justify-center px-2.5 text-xs border border-border hover:bg-muted/40 transition-colors whitespace-nowrap">
+                <span className="h-control flex items-center justify-center px-2 text-small border border-line hover:bg-hover whitespace-nowrap">
                   {t(`hosts.sharing.expiry.${expiryPreset}`)}
                 </span>
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="text-xs">
+            <DropdownMenuContent align="end" className="text-small">
               {EXPIRY_PRESETS.map((preset) => (
                 <DropdownMenuItem
                   key={preset.key}
                   onClick={() => setExpiryPreset(preset.key)}
                 >
                   {expiryPreset === preset.key ? (
-                    <Check className="size-3 mr-1.5" />
+                    <Check className="size-3 mr-1" />
                   ) : (
-                    <span className="size-3 mr-1.5" />
+                    <span className="size-3 mr-1" />
                   )}
                   {t(`hosts.sharing.expiry.${preset.key}`)}
                 </DropdownMenuItem>
@@ -439,7 +439,7 @@ export function CredentialShareModal({
 
           <Button
             variant="outline"
-            className="h-8 shrink-0 border-accent-brand/40 text-accent-brand hover:bg-accent-brand/10 hover:text-accent-brand"
+            className="h-control shrink-0 border-accent text-accent hover:bg-selected hover:text-accent"
             disabled={
               selectedCount === 0 ||
               submitting ||
@@ -447,14 +447,14 @@ export function CredentialShareModal({
             }
             onClick={handleShare}
           >
-            <Share2 className="size-3.5 mr-1.5" />
+            <Share2 className="size-icon mr-1" />
             {selectedCount > 0
               ? t("hosts.sharing.shareWithCount", { count: selectedCount })
               : t("hosts.sharing.shareButton")}
           </Button>
         </div>
 
-        <p className="text-[11px] text-muted-foreground leading-snug">
+        <p className="text-small text-fg-dim">
           {t(LEVEL_KEYS[permissionLevel].description)}
         </p>
 
@@ -471,18 +471,16 @@ export function CredentialShareModal({
       </div>
 
       <div className="flex flex-col flex-1 min-h-0">
-        <div className="flex items-center gap-1.5 px-3 py-2 shrink-0 border-b border-border text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-          <ListChecks className="size-3.5" />
+        <div className="flex items-center gap-1 px-3 py-2 shrink-0 border-b border-line text-small font-strong text-fg-dim">
+          <ListChecks className="size-icon" />
           {t("hosts.sharing.currentAccess")}
           {accessList.length > 0 && (
-            <span className="text-muted-foreground/40">
-              ({accessList.length})
-            </span>
+            <span className="text-fg-dim">({accessList.length})</span>
           )}
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto">
           {accessList.length === 0 && (
-            <div className="px-3 py-6 text-xs text-muted-foreground/50 text-center">
+            <div className="px-3 py-6 text-small text-fg-dim text-center">
               {t("credentials.share.noAccessEntries")}
             </div>
           )}
@@ -493,16 +491,16 @@ export function CredentialShareModal({
             return (
               <div
                 key={record.id}
-                className="flex flex-col gap-1 px-3 py-2 border-b border-border/60 last:border-0 text-xs"
+                className="flex flex-col gap-1 px-3 py-2 border-b border-line last:border-0 text-small"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="flex items-center gap-1 min-w-0">
                     {record.targetType === "user" ? (
-                      <User className="size-3 text-muted-foreground shrink-0" />
+                      <User className="size-3 text-fg-dim shrink-0" />
                     ) : (
-                      <Shield className="size-3 text-muted-foreground shrink-0" />
+                      <Shield className="size-3 text-fg-dim shrink-0" />
                     )}
-                    <span className="font-semibold truncate">
+                    <span className="font-strong truncate">
                       {record.username ??
                         roleLabel(t, record.roleDisplayName) ??
                         record.roleName ??
@@ -513,20 +511,20 @@ export function CredentialShareModal({
                   <div className="flex items-center gap-1 shrink-0">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <button className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest border border-accent-brand/30 bg-accent-brand/10 text-accent-brand transition-colors hover:bg-accent-brand/20">
+                        <button className="px-1 py-0 text-small font-strong border border-accent bg-selected text-accent hover:bg-selected">
                           {t(LEVEL_KEYS[recordLevel].label)}
                         </button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="text-xs">
+                      <DropdownMenuContent align="end" className="text-small">
                         {PERMISSION_LEVELS.map((level) => (
                           <DropdownMenuItem
                             key={level}
                             onClick={() => handleLevelChange(record, level)}
                           >
                             {recordLevel === level ? (
-                              <Check className="size-3 mr-1.5" />
+                              <Check className="size-3 mr-1" />
                             ) : (
-                              <span className="size-3 mr-1.5" />
+                              <span className="size-3 mr-1" />
                             )}
                             {t(LEVEL_KEYS[level].label)}
                           </DropdownMenuItem>
@@ -536,33 +534,33 @@ export function CredentialShareModal({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-6 text-[10px] px-2 text-destructive hover:bg-destructive/10"
+                      className="h-6 text-small px-2 text-error"
                       onClick={() => void handleRevoke(record)}
                     >
                       {t("hosts.sharing.revoke")}
                     </Button>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 text-[10px] text-muted-foreground pl-4">
+                <div className="flex items-center gap-3 text-small text-fg-dim pl-4">
                   <span>
                     {t("hosts.sharing.grantedBy")}:{" "}
-                    <span className="text-foreground/70">
+                    <span className="text-fg">
                       {record.grantedByUsername ?? "?"}
                     </span>
                   </span>
-                  <span className={expired ? "text-destructive" : ""}>
+                  <span className={expired ? "text-error" : ""}>
                     {t("hosts.sharing.expires")}:{" "}
                     {expired ? (
-                      <span className="inline-flex items-center gap-0.5 text-destructive">
+                      <span className="inline-flex items-center gap-1 text-error">
                         <X className="size-3" />
                         {t("hosts.sharing.expired")}
                       </span>
                     ) : record.expiresAt ? (
-                      <span className="text-foreground/70">
+                      <span className="text-fg">
                         {new Date(record.expiresAt).toLocaleString()}
                       </span>
                     ) : (
-                      <span className="text-foreground/70">
+                      <span className="text-fg">
                         {t("hosts.sharing.never")}
                       </span>
                     )}

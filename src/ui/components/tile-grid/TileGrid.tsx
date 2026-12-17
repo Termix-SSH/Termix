@@ -71,7 +71,7 @@ const styles = `
 .tg-edge-right { right: 0; }
 .tg-edge-bottom { bottom: 0; left: 1rem; right: 1rem; height: 0.75rem; cursor: ns-resize; }
 .tg-edge-corner { bottom: 0; right: 0; width: 1rem; height: 1rem; cursor: nwse-resize; }
-.tg-edge-corner::after { content: ""; width: 0.5rem; height: 0.5rem; border-right: 2px solid var(--border); border-bottom: 2px solid var(--border); }
+.tg-edge-corner::after { content: ""; width: 0.5rem; height: 0.5rem; border-right: 2px solid var(--tmx-line); border-bottom: 2px solid var(--tmx-line); }
 .tg-handle:focus-visible { outline: 2px solid var(--accent-brand, #60a5fa); }
 .tg-card[data-fixed-height="true"] { height: 100%; }
 .tg-card[data-fixed-height="true"] > .tg-content { overflow: hidden; }
@@ -519,7 +519,7 @@ export function TileGrid({
                   key={box.id}
                   className={cn(
                     "flex w-full min-w-0 flex-col",
-                    seamless && "border-b border-border",
+                    seamless && "border-b border-line",
                   )}
                   style={
                     h == null
@@ -586,7 +586,7 @@ export function TileGrid({
                 // A real border, so it is as thin as every other line at any
                 // display scaling; a 1 px fill rounds up to two screen px.
                 className={cn(
-                  "pointer-events-none absolute z-[25] border-border",
+                  "pointer-events-none absolute z-[25] border-line",
                   line.w === 1 ? "border-l" : "border-t",
                 )}
                 style={{
@@ -652,7 +652,7 @@ export function TileGrid({
             })}
           </div>
           {editing && slots.length === 0 && (
-            <div className="flex items-center justify-center border border-dashed border-border py-10 text-xs text-muted-foreground">
+            <div className="flex items-center justify-center border border-dashed border-line py-6 text-small text-fg-dim">
               {empty ?? t("tileGrid.empty")}
             </div>
           )}
@@ -763,7 +763,7 @@ function Tile({
         </div>
         {editMode && (
           <>
-            <div className="pointer-events-none absolute inset-0 z-10 border-2 border-dashed border-accent-brand/30" />
+            <div className="pointer-events-none absolute inset-0 z-10 border-2 border-dashed border-accent" />
             <div className="absolute top-1 right-1 z-20 flex items-center gap-1">
               <button
                 type="button"
@@ -789,10 +789,7 @@ function Tile({
               <button
                 type="button"
                 onClick={onRemove}
-                className={cn(
-                  button,
-                  "hover:border-destructive/40 hover:text-destructive",
-                )}
+                className={cn(button, "hover:border-error hover:text-error")}
                 title={t("tileGrid.remove", { tile: label })}
                 aria-label={t("tileGrid.remove", { tile: label })}
               >
@@ -828,8 +825,8 @@ function Tile({
                 <span
                   className={
                     axis === "width"
-                      ? "h-12 w-0.5 rounded-full"
-                      : "h-0.5 w-12 rounded-full"
+                      ? "h-touch w-1 rounded-pill"
+                      : "h-1 w-touch rounded-pill"
                   }
                 />
               </div>

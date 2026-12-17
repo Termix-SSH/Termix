@@ -19,9 +19,9 @@ function FolderWidget({ widget, config }: WidgetComponentProps<FolderConfig>) {
         borderTop: `2px solid ${accentColor}60`,
       }}
     >
-      <div className="flex items-center gap-1.5 px-2 py-1.5 select-none">
+      <div className="flex items-center gap-1 px-2 py-1 select-none">
         <Folder size={11} style={{ color: accentColor }} className="shrink-0" />
-        <span className="text-xs font-semibold text-foreground truncate">
+        <span className="text-small font-strong text-fg truncate">
           {widget.title || "Folder"}
         </span>
       </div>

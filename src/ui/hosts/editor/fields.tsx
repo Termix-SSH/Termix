@@ -140,7 +140,7 @@ export function SwitchField({
           onCheckedChange={onChange}
           disabled={disabled}
         />
-        {warning && <span className="text-small text-warning">{warning}</span>}
+        {warning && <span className="text-small text-warn">{warning}</span>}
       </span>
     </Field>
   );

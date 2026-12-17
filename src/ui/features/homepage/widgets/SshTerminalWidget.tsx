@@ -54,16 +54,16 @@ function SshTerminalWidget({
 
   if (!config.hostId) {
     return (
-      <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-muted-foreground/60">
+      <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-fg-dim">
         <TerminalIcon size={20} />
-        <span className="text-xs">{t("homepage.sshTerminalNoHost")}</span>
+        <span className="text-small">{t("homepage.sshTerminalNoHost")}</span>
       </div>
     );
   }
 
   if (!host) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground/60">
+      <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
         {t("homepage.sshTerminalNoHost")}
       </div>
     );
@@ -84,16 +84,16 @@ function SshTerminalWidget({
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col items-center gap-1">
-          <TerminalIcon size={16} className="text-muted-foreground/60" />
-          <span className="text-xs font-medium text-foreground">
+          <TerminalIcon size={16} className="text-fg-dim" />
+          <span className="text-small font-strong text-fg">
             {host.name || host.ip}
           </span>
-          <span className="text-[10px] text-muted-foreground/50">
+          <span className="text-small text-fg-dim">
             {host.username}@{host.ip}
           </span>
         </div>
         <button
-          className="flex h-8 items-center gap-1.5 border border-accent-brand/40 px-3 text-xs font-medium text-accent-brand transition-colors hover:bg-accent-brand/10"
+          className="flex h-control items-center gap-1 border border-accent px-3 text-small font-strong text-accent hover:bg-selected"
           onClick={() => setStarted(true)}
         >
           <Play size={11} />

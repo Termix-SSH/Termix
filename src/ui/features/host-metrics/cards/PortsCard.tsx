@@ -18,19 +18,17 @@ function PortRow({ port }: { port: ListeningPort }) {
   const settings = useCardSettings();
   return (
     <div
-      className={`grid ${settings.showDetails === false ? "grid-cols-[3.5rem_3rem_1fr]" : "grid-cols-[3.5rem_3rem_1fr_4rem]"} gap-2 overflow-hidden border-b border-border/50 py-1 font-mono text-xs last:border-0`}
+      className={`grid ${settings.showDetails === false ? "grid-cols-[3.5rem_3rem_1fr]" : "grid-cols-[3.5rem_3rem_1fr_4rem]"} gap-2 overflow-hidden border-b border-line py-1 font-mono text-small last:border-0`}
     >
-      <span className="truncate font-bold text-accent-brand">
-        {port.localPort}
-      </span>
-      <span className="truncate text-muted-foreground">
+      <span className="truncate font-strong text-accent">{port.localPort}</span>
+      <span className="truncate text-fg-dim">
         {port.protocol.toUpperCase()}
       </span>
-      <span className="truncate font-semibold">
+      <span className="truncate font-strong">
         {port.process ?? (port.pid ? `PID:${port.pid}` : "-")}
       </span>
       {settings.showDetails !== false && (
-        <span className="truncate text-right text-muted-foreground">
+        <span className="truncate text-right text-fg-dim">
           {formatAddress(port.localAddress)}
         </span>
       )}
@@ -62,10 +60,10 @@ export function PortsCard({ metrics }: { metrics: ServerMetrics | null }) {
   return (
     <MetricCard
       title={t("hostMetrics.ports.title")}
-      icon={<Unplug className="size-3.5" />}
+      icon={<Unplug className="size-icon" />}
       scroll
     >
-      <div className="mb-2 flex items-center gap-1.5">
+      <div className="mb-2 flex items-center gap-1">
         <PanelSearch
           value={query}
           onChange={setQuery}
@@ -75,19 +73,19 @@ export function PortsCard({ metrics }: { metrics: ServerMetrics | null }) {
         <Select2
           value={proto}
           onChange={(e) => setProto(e.target.value as "all" | "tcp" | "udp")}
-          className="h-8 w-24 shrink-0 border border-border bg-background px-2 text-xs"
+          className="h-control w-24 shrink-0 border border-line bg-content px-2 text-small"
         >
           <option value="all">{t("hostMetrics.ports.allProtocols")}</option>
           <option value="tcp">TCP</option>
           <option value="udp">UDP</option>
         </Select2>
-        <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">
+        <span className="shrink-0 text-small tabular-nums text-fg-dim">
           {filtered.length}
         </span>
       </div>
       <div className="flex flex-col">
         <div
-          className={`grid ${settings.showDetails === false ? "grid-cols-[3.5rem_3rem_1fr]" : "grid-cols-[3.5rem_3rem_1fr_4rem]"} gap-2 border-b border-border pb-1 text-[10px] font-bold uppercase text-muted-foreground`}
+          className={`grid ${settings.showDetails === false ? "grid-cols-[3.5rem_3rem_1fr]" : "grid-cols-[3.5rem_3rem_1fr_4rem]"} gap-2 border-b border-line pb-1 text-small font-strong text-fg-dim`}
         >
           <span>{t("hostMetrics.ports.port")}</span>
           <span>{t("hostMetrics.ports.protocol")}</span>
@@ -97,7 +95,7 @@ export function PortsCard({ metrics }: { metrics: ServerMetrics | null }) {
           )}
         </div>
         {filtered.length === 0 ? (
-          <span className="py-2 text-xs italic text-muted-foreground">
+          <span className="py-2 text-small italic text-fg-dim">
             {t("hostMetrics.ports.noData")}
           </span>
         ) : (

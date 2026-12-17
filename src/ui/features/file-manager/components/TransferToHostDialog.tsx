@@ -99,31 +99,31 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
         />
       }
     >
-      <p className="text-xs text-muted-foreground">{sourceLabel}</p>
+      <p className="text-small text-fg-dim">{sourceLabel}</p>
       <div className="flex flex-col gap-4 py-2 max-h-[min(60vh,28rem)] overflow-y-auto overflow-x-hidden">
         {loadingHosts ? (
           <LoadingState compact label={t("fileManager.connecting")} />
         ) : availableHosts.length === 0 ? (
-          <div className="border border-border bg-muted/10 p-3">
-            <p className="text-xs font-semibold">
+          <div className="border border-line bg-hover p-3">
+            <p className="text-small font-strong">
               {t("transfer.noHostsConnected")}
             </p>
-            <p className="mt-1 text-[10px] text-muted-foreground">
+            <p className="mt-1 text-small text-fg-dim">
               {t("transfer.noHostsConnectedHint")}
             </p>
           </div>
         ) : (
           <>
             {/* Destination host */}
-            <div className="flex flex-col gap-1.5">
-              <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+            <div className="flex flex-col gap-1">
+              <Label className="text-small font-strong text-fg-dim">
                 {t("transfer.selectDestinationHost")}
               </Label>
               <div className="relative">
                 <Select2
                   value={selectedHostId}
                   onChange={(e) => handleHostChange(e.target.value)}
-                  className="w-full appearance-none px-2.5 py-1.5 text-xs bg-(--field) border border-border text-foreground outline-none focus:ring-1 focus:ring-ring pr-7"
+                  className="w-full appearance-none px-2 py-1 text-small bg-content border border-line text-fg outline-none focus:ring-1 focus:ring-focus pr-6"
                 >
                   <option value="" disabled>
                     {t("transfer.selectDestinationHost")}
@@ -137,12 +137,12 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
               </div>
               {selectedHost && (
                 <p
-                  className={`text-[10px] font-bold uppercase tracking-widest ${
+                  className={`text-small font-strong ${
                     isHostReady
-                      ? "text-green-500"
+                      ? "text-ok"
                       : selectedConnectionState === "error"
-                        ? "text-red-400"
-                        : "text-muted-foreground"
+                        ? "text-error"
+                        : "text-fg-dim"
                   }`}
                 >
                   {connectionLabel(selectedConnectionState, t)}
@@ -155,29 +155,29 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
 
             {/* Shortcuts */}
             {selectedHost && shortcuts.length > 0 && (
-              <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+              <div className="flex flex-col gap-1">
+                <Label className="text-small font-strong text-fg-dim flex items-center gap-1">
                   <Bookmark className="size-3" />
                   {t("fileManager.folderShortcuts")}
                 </Label>
-                <div className="border border-border">
+                <div className="border border-line">
                   {shortcuts.map((entry, i) => (
                     <div
                       key={entry.id}
-                      className={`flex min-w-0 items-stretch ${i < shortcuts.length - 1 ? "border-b border-border" : ""}`}
+                      className={`flex min-w-0 items-stretch ${i < shortcuts.length - 1 ? "border-b border-line" : ""}`}
                     >
                       <button
                         type="button"
-                        className="min-w-0 flex-1 text-left px-3 py-2 hover:bg-accent-brand/10 hover:text-accent-brand transition-colors"
+                        className="min-w-0 flex-1 text-left px-3 py-2 hover:bg-selected hover:text-accent"
                         onClick={() =>
                           handleSelectDestination(selectedHost.id, entry.path)
                         }
                       >
-                        <span className="block truncate text-xs font-semibold">
+                        <span className="block truncate text-small font-strong">
                           {entry.name}
                         </span>
                         <span
-                          className="block truncate text-[10px] text-muted-foreground font-mono"
+                          className="block truncate text-small text-fg-dim font-mono"
                           title={entry.path}
                         >
                           {formatTruncatedDestination(
@@ -188,12 +188,12 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                       </button>
                       <button
                         type="button"
-                        className="shrink-0 px-3 text-muted-foreground hover:text-red-400 border-l border-border transition-colors"
+                        className="shrink-0 px-3 text-fg-dim hover:text-error border-l border-line"
                         title={t("fileManager.removeShortcut")}
                         aria-label={t("fileManager.removeShortcut")}
                         onClick={() => void handleRemoveShortcut(entry.path)}
                       >
-                        <Trash2 className="size-3.5" />
+                        <Trash2 className="size-icon" />
                       </button>
                     </div>
                   ))}
@@ -206,7 +206,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
               <div className="flex flex-col gap-1">
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                  className="flex items-center gap-1 text-small font-strong text-fg-dim hover:text-fg"
                   onClick={() => setRecentsCollapsed((prev) => !prev)}
                   aria-expanded={!recentsCollapsed}
                 >
@@ -217,17 +217,17 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                   )}
                   <Clock className="size-3 shrink-0" />
                   {t("transfer.recentDestinations")}
-                  <span className="font-normal normal-case tracking-normal">
+                  <span className="font-normal normal-case">
                     ({recents.length})
                   </span>
                 </button>
                 {!recentsCollapsed && (
-                  <div className="border border-border">
+                  <div className="border border-line">
                     {recents.map((recent, i) => (
                       <button
                         key={recent.id}
                         type="button"
-                        className={`w-full min-w-0 text-left px-3 py-2 hover:bg-accent-brand/10 hover:text-accent-brand transition-colors ${i < recents.length - 1 ? "border-b border-border" : ""}`}
+                        className={`w-full min-w-0 text-left px-3 py-2 hover:bg-selected hover:text-accent ${i < recents.length - 1 ? "border-b border-line" : ""}`}
                         title={`${hostName(recent.destHostId)}:${recent.destPathLabel || recent.destPath}`}
                         onClick={() =>
                           handleSelectDestination(
@@ -236,7 +236,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                           )
                         }
                       >
-                        <span className="block truncate text-xs font-semibold">
+                        <span className="block truncate text-small font-strong">
                           {formatTruncatedDestination(
                             hostName(recent.destHostId),
                             recent.destPathLabel || recent.destPath,
@@ -251,29 +251,29 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
 
             {/* Folder browser */}
             {selectedHost && isHostReady && (
-              <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+              <div className="flex flex-col gap-1">
+                <Label className="text-small font-strong text-fg-dim">
                   {t("transfer.browseFolders")}
                 </Label>
-                <div className="border border-border">
-                  <div className="flex min-w-0 items-center gap-2 border-b border-border px-2 py-1.5">
+                <div className="border border-line">
+                  <div className="flex min-w-0 items-center gap-2 border-b border-line px-2 py-1">
                     <button
                       type="button"
-                      className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors shrink-0"
+                      className="flex items-center gap-1 text-small font-strong text-fg-dim hover:text-fg disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
                       disabled={browsePath === "/"}
                       onClick={handleBrowseUp}
                     >
-                      <ChevronUp className="size-3.5" />
+                      <ChevronUp className="size-icon" />
                       {t("transfer.goUp")}
                     </button>
                     <span
-                      className="min-w-0 flex-1 truncate text-[10px] font-mono text-muted-foreground"
+                      className="min-w-0 flex-1 truncate text-small font-mono text-fg-dim"
                       title={browsePath}
                     >
                       {formatBrowsePathLabel(browsePath)}
                     </span>
                   </div>
-                  <div className="max-h-36 overflow-y-auto overflow-x-hidden">
+                  <div className="max-h-form-label overflow-y-auto overflow-x-hidden">
                     {browseLoading ? (
                       <LoadingState
                         compact
@@ -281,15 +281,15 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                         className="px-3 py-2"
                       />
                     ) : browseStatus === "not_found" ? (
-                      <p className="text-[10px] text-muted-foreground px-3 py-2">
+                      <p className="text-small text-fg-dim px-3 py-2">
                         {t("transfer.browsePathWillBeCreated")}
                       </p>
                     ) : browseStatus === "error" ? (
-                      <p className="text-[10px] text-warning px-3 py-2">
+                      <p className="text-small text-warn px-3 py-2">
                         {t("transfer.browsePathError")}
                       </p>
                     ) : browseEntries.length === 0 ? (
-                      <p className="text-[10px] text-muted-foreground px-3 py-2">
+                      <p className="text-small text-fg-dim px-3 py-2">
                         {t("fileManager.emptyFolder")}
                       </p>
                     ) : (
@@ -297,10 +297,10 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                         <button
                           key={entry.path}
                           type="button"
-                          className={`flex w-full items-center gap-2 px-3 py-2 text-xs hover:bg-accent-brand/10 hover:text-accent-brand transition-colors ${i < browseEntries.length - 1 ? "border-b border-border" : ""}`}
+                          className={`flex w-full items-center gap-2 px-3 py-2 text-small hover:bg-selected hover:text-accent ${i < browseEntries.length - 1 ? "border-b border-line" : ""}`}
                           onClick={() => handleBrowseInto(entry.path)}
                         >
-                          <Folder className="size-3.5 shrink-0 text-yellow-500" />
+                          <Folder className="size-icon shrink-0 text-warn" />
                           <span className="truncate">{entry.name}</span>
                         </button>
                       ))
@@ -311,8 +311,8 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
             )}
 
             {/* Destination path input */}
-            <div className="flex flex-col gap-1.5">
-              <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+            <div className="flex flex-col gap-1">
+              <Label className="text-small font-strong text-fg-dim">
                 {t("transfer.destinationPath")}
               </Label>
               <Input
@@ -322,10 +322,10 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                 onKeyDown={handleDestPathKeyDown}
                 placeholder="/home/user"
                 disabled={!selectedHost}
-                className="rounded-none bg-muted/50 border-border font-mono text-xs"
+                className="rounded-none bg-hover border-line font-mono text-small"
               />
               {isArchiveTransfer && (
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-small text-fg-dim">
                   {t("transfer.destMustBeDirectory")}
                 </p>
               )}
@@ -335,7 +335,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
             {selectedHost && destPath.trim() && (
               <button
                 type="button"
-                className="flex items-center gap-1.5 self-start text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-accent-brand transition-colors border border-border px-2.5 py-1.5 hover:border-accent-brand/40 hover:bg-accent-brand/10"
+                className="flex items-center gap-1 self-start text-small font-strong text-fg-dim hover:text-accent border border-line px-2 py-1 hover:border-accent hover:bg-selected"
                 onClick={() => void handleAddShortcut()}
               >
                 <Bookmark className="size-3" />
@@ -346,8 +346,8 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
             {/* Transfer method + parallel lanes (archive transfers only) */}
             {isArchiveTransfer && (
               <>
-                <div className="flex flex-col gap-1.5">
-                  <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                <div className="flex flex-col gap-1">
+                  <Label className="text-small font-strong text-fg-dim">
                     {t("transfer.methodLabel")}
                   </Label>
                   <div className="relative">
@@ -358,7 +358,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                           e.target.value as TransferMethodPreference,
                         )
                       }
-                      className="w-full appearance-none px-2.5 py-1.5 text-xs bg-(--field) border border-border text-foreground outline-none focus:ring-1 focus:ring-ring pr-7"
+                      className="w-full appearance-none px-2 py-1 text-small bg-content border border-line text-fg outline-none focus:ring-1 focus:ring-focus pr-6"
                     >
                       <option value="auto">{t("transfer.methodAuto")}</option>
                       <option value="tar">{t("transfer.methodTar")}</option>
@@ -367,7 +367,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                       </option>
                     </Select2>
                   </div>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-small text-fg-dim">
                     {methodPreference === "auto"
                       ? t("transfer.methodAutoHint")
                       : methodPreference === "tar"
@@ -376,15 +376,15 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                   </p>
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                <div className="flex flex-col gap-1">
+                  <Label className="text-small font-strong text-fg-dim">
                     {t("transfer.parallelSegmentsLabel")}
                   </Label>
                   <div className="relative">
                     <Select2
                       value={parallelSegmentCount}
                       onChange={(e) => setParallelSegmentCount(e.target.value)}
-                      className="w-full appearance-none px-2.5 py-1.5 text-xs bg-(--field) border border-border text-foreground outline-none focus:ring-1 focus:ring-ring pr-7"
+                      className="w-full appearance-none px-2 py-1 text-small bg-content border border-line text-fg outline-none focus:ring-1 focus:ring-focus pr-6"
                     >
                       <option value="auto">{t("transfer.methodAuto")}</option>
                       {[1, 2, 3, 4].map((n) => (
@@ -394,7 +394,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                       ))}
                     </Select2>
                   </div>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-small text-fg-dim">
                     {t("transfer.parallelSegmentsHint")}
                   </p>
                 </div>
@@ -403,18 +403,18 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                   <LoadingState label={t("transfer.methodPreviewLoading")} />
                 )}
                 {methodPreviewError && (
-                  <p className="text-[10px] text-warning">
+                  <p className="text-small text-warn">
                     {t("transfer.methodPreviewError")}
                   </p>
                 )}
                 {methodPreview && !methodPreviewLoading && (
-                  <div className="border border-border bg-muted/10 px-3 py-2 flex flex-col gap-1">
-                    <p className="text-[10px] font-bold uppercase tracking-widest">
+                  <div className="border border-line bg-hover px-3 py-2 flex flex-col gap-1">
+                    <p className="text-small font-strong">
                       {methodPreview.resolvedMethod === "tar"
                         ? t("transfer.methodPreviewWillUseTar")
                         : t("transfer.methodPreviewWillUseItemSftp")}
                     </p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-small text-fg-dim">
                       {t(`transfer.methodReason.${methodPreview.reasonKey}`, {
                         fileCount: methodPreview.summary.fileCount,
                         totalSize: formatFileSize(
@@ -425,7 +425,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                         ),
                       })}
                     </p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-small text-fg-dim">
                       {t("transfer.methodPreviewScanSummary", {
                         fileCount: methodPreview.summary.fileCount,
                         totalSize: formatFileSize(
@@ -434,7 +434,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                       })}
                     </p>
                     {methodPreview.resolvedMethod === "item_sftp" && (
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-small text-fg-dim">
                         {t("transfer.methodItemSftpLimitation")}
                       </p>
                     )}
@@ -443,7 +443,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
               </>
             )}
 
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-small text-fg-dim">
               {t("transfer.jumpHostLimitation")}
             </p>
           </>

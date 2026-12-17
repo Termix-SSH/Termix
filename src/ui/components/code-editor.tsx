@@ -112,23 +112,23 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
         // One Dark's own #282c34 would clash with the app around it.
         Prec.highest(
           EditorView.theme({
-            "&": { backgroundColor: "var(--background)" },
+            "&": { backgroundColor: "var(--tmx-content)" },
             ".cm-gutters": {
-              backgroundColor: "var(--background)",
+              backgroundColor: "var(--tmx-content)",
               borderRight: "var(--tmx-line-width) solid var(--color-line)",
             },
             // See-through, so a selection on the current line still shows.
             ".cm-activeLine": {
               backgroundColor:
-                "color-mix(in oklab, var(--muted) 45%, transparent)",
+                "color-mix(in oklab, var(--tmx-hover) 45%, transparent)",
             },
             "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
               {
                 backgroundColor:
-                  "color-mix(in oklab, var(--accent-brand) 35%, transparent)",
+                  "color-mix(in oklab, var(--tmx-accent) 35%, transparent)",
               },
-            ".cm-activeLineGutter": { backgroundColor: "var(--muted)" },
-            ".cm-panels": { backgroundColor: "var(--background)" },
+            ".cm-activeLineGutter": { backgroundColor: "var(--tmx-hover)" },
+            ".cm-panels": { backgroundColor: "var(--tmx-content)" },
           }),
         ),
         EditorView.theme({
@@ -139,7 +139,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
           ".cm-scroller": {
             overflow: "auto",
             scrollbarWidth: "thin",
-            scrollbarColor: "var(--scrollbar-thumb) var(--scrollbar-track)",
+            scrollbarColor: "var(--tmx-scrollbar) transparent",
           },
           ".cm-editor": {
             height: "100%",

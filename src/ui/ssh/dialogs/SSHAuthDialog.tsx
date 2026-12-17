@@ -135,7 +135,7 @@ export function SSHAuthDialog({
         <div className="flex flex-col gap-3">
           <div className="flex items-start gap-3">
             <AlertIcon
-              className={`size-icon shrink-0 mt-1 ${reason === "auth_failed" ? "text-error" : "text-accent-brand"}`}
+              className={`size-icon shrink-0 mt-1 ${reason === "auth_failed" ? "text-error" : "text-accent"}`}
             />
             <div>
               <p

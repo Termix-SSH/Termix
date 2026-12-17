@@ -26,16 +26,16 @@ export function TerminalBehaviorSettings({
   return (
     <SectionCard
       title={t("hosts.behaviorAndAdvanced")}
-      icon={<Zap className="size-3.5" />}
+      icon={<Zap className="size-icon" />}
     >
       <div className="flex flex-col gap-4 py-3">
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
-            <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
               {t("hosts.scrollbackBufferLabel")}
               <HostDefaultBadge settingKey="scrollback" />
             </label>
-            <span className="text-[10px] text-muted-foreground tabular-nums">
+            <span className="text-small text-fg-dim tabular-nums">
               {form.scrollback.toLocaleString()} {t("hosts.scrollbackMaxLines")}
             </span>
           </div>
@@ -57,7 +57,7 @@ export function TerminalBehaviorSettings({
                 href={docsUrl("", "sessions-that-survive")}
                 target="_blank"
                 rel="noreferrer"
-                className="text-accent-brand hover:underline"
+                className="text-accent hover:underline"
               >
                 {t("hosts.docsLink")}
               </a>
@@ -151,8 +151,8 @@ export function TerminalBehaviorSettings({
             onChange={(v) => setField("suPasswordAutoFill", v)}
           />
         </SettingRow>
-        <div className="flex flex-col gap-1.5">
-          <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+        <div className="flex flex-col gap-1">
+          <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
             {t("hosts.localEchoLabel")}
             <HostDefaultBadge settingKey="localEcho" />
           </label>
@@ -161,26 +161,26 @@ export function TerminalBehaviorSettings({
             onChange={(e) =>
               setField("localEcho", e.target.value as "off" | "auto" | "on")
             }
-            className="flex h-8 w-full border border-border bg-(--field) px-3 py-1 text-xs outline-none focus:ring-1 focus:ring-ring"
+            className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
           >
             <option value="off">{t("hosts.localEchoOff")}</option>
             <option value="auto">{t("hosts.localEchoAuto")}</option>
             <option value="on">{t("hosts.localEchoOn")}</option>
           </Select2>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-small text-fg-dim">
             {t("hosts.localEchoDesc")}{" "}
             <a
               href={docsUrl("appearance")}
               target="_blank"
               rel="noreferrer"
-              className="text-accent-brand hover:underline"
+              className="text-accent hover:underline"
             >
               {t("hosts.docsLink")}
             </a>
           </p>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+        <div className="flex flex-col gap-1">
+          <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
             {t("hosts.linkClickBehaviorLabel")}
             <HostDefaultBadge settingKey="linkClickBehavior" />
           </label>
@@ -192,7 +192,7 @@ export function TerminalBehaviorSettings({
                 e.target.value as "confirm" | "direct" | "modifier",
               )
             }
-            className="flex h-8 w-full border border-border bg-(--field) px-3 py-1 text-xs outline-none focus:ring-1 focus:ring-ring"
+            className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
           >
             <option value="confirm">
               {t("hosts.linkClickBehaviorConfirm")}
@@ -202,13 +202,13 @@ export function TerminalBehaviorSettings({
               {t("hosts.linkClickBehaviorModifier")}
             </option>
           </Select2>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-small text-fg-dim">
             {t("hosts.linkClickBehaviorDesc")}
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-border pt-4">
-          <div className="flex flex-col gap-1.5">
-            <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-line pt-4">
+          <div className="flex flex-col gap-1">
+            <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
               {t("hosts.fastScrollModifierLabel")}
               <HostDefaultBadge settingKey="fastScrollModifier" />
             </label>
@@ -220,7 +220,7 @@ export function TerminalBehaviorSettings({
                   e.target.value as FastScrollModifier,
                 )
               }
-              className="flex h-8 w-full border border-border bg-(--field) px-3 py-1 text-xs outline-none focus:ring-1 focus:ring-ring"
+              className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
             >
               {FAST_SCROLL_MODIFIERS.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -229,13 +229,13 @@ export function TerminalBehaviorSettings({
               ))}
             </Select2>
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+              <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
                 {t("hosts.fastScrollSensitivityLabel")}
                 <HostDefaultBadge settingKey="fastScrollSensitivity" />
               </label>
-              <span className="text-[10px] text-muted-foreground tabular-nums">
+              <span className="text-small text-fg-dim tabular-nums">
                 {form.fastScrollSensitivity}
               </span>
             </div>
@@ -249,8 +249,8 @@ export function TerminalBehaviorSettings({
           </div>
         </div>
         {form.autoMosh && (
-          <div className="flex flex-col gap-1.5">
-            <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+          <div className="flex flex-col gap-1">
+            <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
               {t("hosts.moshCommandLabel")}
               <HostDefaultBadge settingKey="moshCommand" />
             </label>

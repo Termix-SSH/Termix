@@ -54,8 +54,11 @@ function ServiceTile({
 
   const content = (
     <div
-      className="group flex flex-col items-center justify-center gap-1 p-1.5 w-full h-full border border-border/40 border-t-2 hover:bg-muted/40 transition-colors overflow-hidden"
-      style={{ borderTopColor: `${accent}60`, background: "var(--color-card)" }}
+      className="group flex flex-col items-center justify-center gap-1 p-1 w-full h-full border border-line border-t-2 hover:bg-hover overflow-hidden"
+      style={{
+        borderTopColor: `${accent}60`,
+        background: "var(--tmx-content)",
+      }}
     >
       {imageSrc && !imgFailed ? (
         <img
@@ -66,13 +69,10 @@ function ServiceTile({
           onError={() => setImgFailed(true)}
         />
       ) : (
-        <ExternalLink
-          size={iconSize * 0.6}
-          className="text-accent-brand shrink-0"
-        />
+        <ExternalLink size={iconSize * 0.6} className="text-accent shrink-0" />
       )}
       {showLabels && (
-        <span className="text-[9px] font-medium text-foreground text-center truncate w-full leading-tight">
+        <span className="text-small font-strong text-fg text-center truncate w-full">
           {item.label || item.url}
         </span>
       )}
@@ -115,7 +115,7 @@ function ServiceGridWidget({
 
   if (services.length === 0) {
     return (
-      <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground">
+      <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
         {t("homepage.noServices")}
       </div>
     );
@@ -133,7 +133,7 @@ function ServiceGridWidget({
     <div className="flex flex-col w-full h-full overflow-hidden">
       <WidgetTitle title={widget.title} icon={<Grid3x3 size={11} />} />
       <div
-        className={`grid ${gridCols} gap-1.5 p-1.5 flex-1 overflow-auto content-start`}
+        className={`grid ${gridCols} gap-1 p-1 flex-1 overflow-auto content-start`}
       >
         {services.map((s, i) => (
           <ServiceTile

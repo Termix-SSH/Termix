@@ -57,26 +57,26 @@ export function TerminalContextMenu({
           disabled={!actions.hasSelection}
           onSelect={actions.onCopy}
         >
-          <Copy className="size-3.5" />
+          <Copy className="size-icon" />
           {t("terminalTools.menu.copy")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={actions.onPaste}>
-          <ClipboardPaste className="size-3.5" />
+          <ClipboardPaste className="size-icon" />
           {t("terminalTools.menu.paste")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={actions.onSelectAll}>
-          <TextSelect className="size-3.5" />
+          <TextSelect className="size-icon" />
           {t("terminalTools.menu.selectAll")}
         </DropdownMenuItem>
         {actions.onFind && (
           <DropdownMenuItem onSelect={actions.onFind}>
-            <Search className="size-3.5" />
+            <Search className="size-icon" />
             {t("terminalTools.menu.find")}
           </DropdownMenuItem>
         )}
         {actions.onClear && (
           <DropdownMenuItem onSelect={actions.onClear}>
-            <Eraser className="size-3.5" />
+            <Eraser className="size-icon" />
             {t("terminalTools.menu.clear")}
           </DropdownMenuItem>
         )}
@@ -85,7 +85,7 @@ export function TerminalContextMenu({
             <DropdownMenuSeparator />
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
-                <Wrench className="size-3.5" />
+                <Wrench className="size-icon" />
                 {t("terminalToolbar.tools")}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>

@@ -284,9 +284,9 @@ describe("TileGrid", () => {
           )}
         />,
       ).container.querySelector(".tg-content > div")!.className;
-    expect(card()).not.toContain("bg-card");
+    expect(card()).not.toContain("bg-content");
     cleanup();
-    expect(card(12)).toContain("border border-border");
+    expect(card(12)).toContain("border border-line");
   });
 
   it("stacks cards with no edit controls on narrow screens", () => {

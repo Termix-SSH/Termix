@@ -28,9 +28,7 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
       <button
         type="button"
         onClick={() => setSort(s)}
-        className={
-          "font-bold uppercase " + (sort === s ? "text-accent-brand" : "")
-        }
+        className={"font-strong " + (sort === s ? "text-accent" : "")}
       >
         {text}
       </button>
@@ -40,45 +38,43 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
   return (
     <MetricCard
       title={t("hostMetrics.processes")}
-      icon={<Cpu className="size-3.5" />}
+      icon={<Cpu className="size-icon" />}
       scroll
     >
       {settings.showDetails !== false && (
-        <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+        <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-small">
           {procs?.total != null && (
             <span>
-              <span className="font-bold text-foreground">{procs.total}</span>{" "}
-              <span className="text-muted-foreground">
+              <span className="font-strong text-fg">{procs.total}</span>{" "}
+              <span className="text-fg-dim">
                 {t("hostMetrics.processesTotal")}
               </span>
             </span>
           )}
           {procs?.running != null && (
             <span>
-              <span className="font-bold text-accent-brand">
-                {procs.running}
-              </span>{" "}
-              <span className="text-muted-foreground">
+              <span className="font-strong text-accent">{procs.running}</span>{" "}
+              <span className="text-fg-dim">
                 {t("hostMetrics.processesRunning")}
               </span>
             </span>
           )}
           {metrics?.cpu?.load && (
-            <span className="text-muted-foreground">
+            <span className="text-fg-dim">
               {t("hostMetrics.processesLoad")}{" "}
-              <span className="font-mono text-foreground">
+              <span className="font-mono text-fg">
                 {metrics.cpu.load.map((l) => l.toFixed(2)).join(" ")}
               </span>
             </span>
           )}
           {metrics?.uptime?.formatted && (
-            <span className="font-mono text-muted-foreground">
+            <span className="font-mono text-fg-dim">
               {metrics.uptime.formatted}
             </span>
           )}
         </div>
       )}
-      <div className="mb-2 flex items-center gap-1.5">
+      <div className="mb-2 flex items-center gap-1">
         <PanelSearch
           value={query}
           onChange={setQuery}
@@ -90,24 +86,24 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
           aria-pressed={tree}
           onClick={() => setTree((v) => !v)}
           className={
-            "h-8 shrink-0 border border-border px-2 text-[10px] font-bold uppercase " +
-            (tree ? "text-accent-brand" : "text-muted-foreground")
+            "h-control shrink-0 border border-line px-2 text-small font-strong " +
+            (tree ? "text-accent" : "text-fg-dim")
           }
         >
           {t("hostMetrics.processesTree")}
         </button>
       </div>
       {!top || top.length === 0 ? (
-        <span className="text-xs text-muted-foreground">
+        <span className="text-small text-fg-dim">
           {t("hostMetrics.noProcessesFound")}
         </span>
       ) : rows.length === 0 ? (
-        <span className="text-xs text-muted-foreground">
+        <span className="text-small text-fg-dim">
           {t("hostMetrics.processesNoMatch")}
         </span>
       ) : (
-        <table className="w-full table-fixed font-mono text-[11px]">
-          <thead className="border-b border-border text-[10px] text-muted-foreground">
+        <table className="w-full table-fixed font-mono text-small">
+          <thead className="border-b border-line text-small text-fg-dim">
             <tr>
               {head("pid", "PID")}
               <th scope="col" className="w-6 text-left">
@@ -115,10 +111,7 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
               </th>
               {head("cpu", "CPU%", true)}
               {head("mem", "MEM%", true)}
-              <th
-                scope="col"
-                className="w-1/2 pl-2 text-left font-bold uppercase"
-              >
+              <th scope="col" className="w-1/2 pl-2 text-left font-strong">
                 {t("hostMetrics.processesCommand")}
               </th>
             </tr>
@@ -126,14 +119,8 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
           <tbody>
             {rows.map(({ proc: p, depth }) => (
               <tr key={p.pid}>
-                <td className="text-muted-foreground">{p.pid}</td>
-                <td
-                  className={
-                    p.state === "R"
-                      ? "text-accent-brand"
-                      : "text-muted-foreground"
-                  }
-                >
+                <td className="text-fg-dim">{p.pid}</td>
+                <td className={p.state === "R" ? "text-accent" : "text-fg-dim"}>
                   {p.state ?? ""}
                 </td>
                 <td className="text-right">{p.cpu}</td>

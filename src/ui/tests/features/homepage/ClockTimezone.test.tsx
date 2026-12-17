@@ -73,9 +73,9 @@ describe("ClockWidget timezone handling", () => {
 
   it("shows no timezone label when none is configured", () => {
     const { container } = renderClock();
-    expect(
-      container.querySelector('[class*="text-muted-foreground/60"]'),
-    ).toBeNull();
+    expect(container.querySelectorAll(".justify-center > span")).toHaveLength(
+      2,
+    );
   });
 
   it("formats in the configured timezone, not the host timezone", () => {
@@ -142,7 +142,7 @@ describe("ClockEditForm", () => {
   it("flags an unusable zone the same way FolderMetadataDialog flags a duplicate name", () => {
     const { input } = renderForm({ timezone: "Not/AZone" });
     expect(input.getAttribute("aria-invalid")).toBe("true");
-    expect(input.className).toContain("border-destructive");
+    expect(input.className).toContain("border-error");
     expect(screen.getByText("homepage.invalidTimezone")).toBeTruthy();
   });
 

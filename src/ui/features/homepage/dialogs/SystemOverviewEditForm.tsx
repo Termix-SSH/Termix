@@ -9,7 +9,7 @@ export function SystemOverviewEditForm({
   const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-2">
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox
           checked={config.showVersion}
           onCheckedChange={(checked) =>
@@ -18,7 +18,7 @@ export function SystemOverviewEditForm({
         />
         {t("homepage.overviewVersion")}
       </label>
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox
           checked={config.showDbHealth}
           onCheckedChange={(checked) =>
@@ -27,7 +27,7 @@ export function SystemOverviewEditForm({
         />
         {t("homepage.overviewDatabase")}
       </label>
-      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox
           checked={config.showUptime}
           onCheckedChange={(checked) =>

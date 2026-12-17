@@ -324,14 +324,14 @@ export function WidgetEditDialog({
     >
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-muted-foreground">
+          <label className="text-small font-strong text-fg-dim">
             {t("homepage.title_label")}
           </label>
           <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t("homepage.widgetTitlePlaceholder")}
-            className="h-8 text-sm"
+            className="h-control text-normal"
           />
         </div>
         {renderForm()}

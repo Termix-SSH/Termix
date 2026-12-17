@@ -53,11 +53,9 @@ import {
 
 export function Notice({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-2 border-b border-warning/30 bg-warning/5 px-3 py-2">
-      <TriangleAlert className="mt-px size-3.5 shrink-0 text-warning" />
-      <span className="text-[11px] leading-snug text-muted-foreground">
-        {children}
-      </span>
+    <div className="flex items-start gap-2 border-b border-line px-3 py-2">
+      <TriangleAlert className="mt-px size-icon shrink-0 text-warn" />
+      <span className="text-small text-fg-dim">{children}</span>
     </div>
   );
 }
@@ -75,17 +73,17 @@ export function SortSelect({
     <Select value={value} onValueChange={(v) => onChange(v as SortKey)}>
       <SelectTrigger
         size="sm"
-        className="w-auto gap-1.5 text-xs"
+        className="w-auto gap-1 text-small"
         aria-label={t("plugins.manager.sortLabel", {
           value: t(`plugins.manager.sort.${value}`),
         })}
       >
-        <ArrowDownWideNarrow className="size-3.5 text-muted-foreground" />
+        <ArrowDownWideNarrow className="size-icon text-fg-dim" />
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {keys.map((key) => (
-          <SelectItem key={key} value={key} className="text-xs">
+          <SelectItem key={key} value={key} className="text-small">
             {t(`plugins.manager.sort.${key}`)}
           </SelectItem>
         ))}
@@ -106,14 +104,14 @@ export function Toolbar({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
-      <div className="relative min-w-40 max-w-md flex-1">
-        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+    <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
+      <div className="relative min-w-form-label max-w-dialog flex-1">
+        <Search className="pointer-events-none absolute left-2 top-1/2 size-icon -translate-y-1/2 text-fg-dim" />
         <Input
           value={query}
           onChange={(e) => onQuery(e.target.value)}
           placeholder={placeholder}
-          className="h-8 pl-8 text-xs"
+          className="h-control pl-6 text-small"
         />
       </div>
       {children}
@@ -138,10 +136,10 @@ export function Group({
         plain
         title={title}
         count={count}
-        className="border-b border-border px-3 py-1.5"
+        className="border-b border-line px-3 py-1"
       />
       {hint && (
-        <p className="border-b border-border px-3 py-1.5 text-[11px] leading-snug text-muted-foreground">
+        <p className="border-b border-line px-3 py-1 text-small text-fg-dim">
           {hint}
         </p>
       )}
@@ -224,12 +222,7 @@ export function NameCell({
     <>
       <div className="flex min-w-0 items-center gap-2">
         <PluginIconBox name={plugin.icon} size="sm" muted={muted} />
-        <span
-          className={cn(
-            "truncate font-semibold",
-            muted && "text-muted-foreground",
-          )}
-        >
+        <span className={cn("truncate font-strong", muted && "text-fg-dim")}>
           {plugin.name}
           {plugin.author && (
             <span className="block truncate text-small font-normal text-fg-dim">
@@ -251,7 +244,7 @@ export function NameCell({
 
 export function DescriptionCell({ plugin }: { plugin: PluginEntry }) {
   return (
-    <span className="text-muted-foreground" title={plugin.description}>
+    <span className="text-fg-dim" title={plugin.description}>
       {plugin.description}
     </span>
   );
@@ -280,16 +273,16 @@ export function FacetGroup<T extends string>({
         aria-pressed={active}
         onClick={() => onChange(key)}
         className={cn(
-          "flex w-full items-center gap-2 border-l-2 px-2.5 py-1 text-left text-small",
+          "flex w-full items-center gap-2 border-l-2 px-2 py-1 text-left text-small",
           active
-            ? "border-accent-brand bg-accent-brand/10 text-accent-brand"
-            : "border-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+            ? "border-accent bg-selected text-accent"
+            : "border-transparent text-fg-dim hover:bg-hover hover:text-fg",
           count === 0 && !active && "opacity-50",
         )}
       >
         <span className="min-w-0 flex-1 truncate">{label}</span>
         {count !== undefined && (
-          <span className="shrink-0 text-[10px] tabular-nums opacity-70">
+          <span className="shrink-0 text-small tabular-nums opacity-70">
             {count}
           </span>
         )}
@@ -297,8 +290,8 @@ export function FacetGroup<T extends string>({
     );
   };
   return (
-    <div className="flex flex-col gap-0.5">
-      <span className="px-2.5 pb-1 text-small text-fg-dim">{title}</span>
+    <div className="flex flex-col gap-1">
+      <span className="px-2 pb-1 text-small text-fg-dim">{title}</span>
       {row(null, allLabel)}
       {options.map((o) => row(o.value, o.label, o.count))}
     </div>
@@ -366,7 +359,7 @@ export function FilterRail({
         onChange={(registry) => onFacets({ ...facets, registry })}
       />
       {children && (
-        <div className="flex flex-col gap-2.5 border-t border-border px-2.5 pt-3">
+        <div className="flex flex-col gap-2 border-t border-line px-2 pt-3">
           {children}
         </div>
       )}
@@ -387,7 +380,7 @@ export function RailToggle({
 }) {
   return (
     <label className="flex items-center justify-between gap-2" title={hint}>
-      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-small text-fg-dim">{label}</span>
       <FakeSwitch checked={checked} onChange={onChange} />
     </label>
   );
@@ -423,8 +416,8 @@ export function ActiveFilters({
     });
   }
   return (
-    <div className="flex min-h-6 flex-wrap items-center gap-1.5 border-b border-border px-3 py-1.5">
-      <span className="text-[11px] text-muted-foreground">
+    <div className="flex min-h-6 flex-wrap items-center gap-1 border-b border-line px-3 py-1">
+      <span className="text-small text-fg-dim">
         {t("plugins.manager.filters.results", { count: shown })}
       </span>
       {chips.map((chip) => (
@@ -432,7 +425,7 @@ export function ActiveFilters({
           key={chip.key}
           type="button"
           onClick={() => onFacets({ ...facets, [chip.key]: null })}
-          className="flex items-center gap-1 border border-accent-brand/40 bg-accent-brand/10 px-1.5 py-0.5 text-[11px] text-accent-brand hover:bg-accent-brand/20"
+          className="flex items-center gap-1 border border-accent bg-selected px-1 py-0 text-small text-accent hover:bg-selected"
           aria-label={t("plugins.manager.filters.remove", {
             name: chip.label,
           })}
@@ -445,7 +438,7 @@ export function ActiveFilters({
         <button
           type="button"
           onClick={() => onFacets(NO_FACETS)}
-          className="text-[11px] text-muted-foreground hover:text-foreground"
+          className="text-small text-fg-dim hover:text-fg"
         >
           {t("plugins.manager.filters.clear")}
         </button>
@@ -474,25 +467,25 @@ export function Pager({
   if (total <= Number(PAGE_SIZES[0])) return null;
   return (
     <div className="flex flex-wrap items-center gap-2 px-3 py-2">
-      <span className="text-[11px] tabular-nums text-muted-foreground">
+      <span className="text-small tabular-nums text-fg-dim">
         {t("plugins.manager.pager.range", {
           from: (page - 1) * per + 1,
           to: Math.min(page * per, total),
           total,
         })}
       </span>
-      <div className="ml-auto flex items-center gap-1.5">
+      <div className="ml-auto flex items-center gap-1">
         <Select value={size} onValueChange={(v) => onSize(v as PageSize)}>
           <SelectTrigger
             size="sm"
-            className="w-auto text-xs"
+            className="w-auto text-small"
             aria-label={t("plugins.manager.pager.perPageLabel")}
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {PAGE_SIZES.map((n) => (
-              <SelectItem key={n} value={n} className="text-xs">
+              <SelectItem key={n} value={n} className="text-small">
                 {t("plugins.manager.pager.perPage", { count: Number(n) })}
               </SelectItem>
             ))}
@@ -506,9 +499,9 @@ export function Pager({
           title={t("plugins.manager.pager.previous")}
           aria-label={t("plugins.manager.pager.previous")}
         >
-          <ChevronLeft className="size-3.5" />
+          <ChevronLeft className="size-icon" />
         </Button>
-        <span className="px-1 text-[11px] tabular-nums text-muted-foreground">
+        <span className="px-1 text-small tabular-nums text-fg-dim">
           {t("plugins.manager.pager.page", { page, pages })}
         </span>
         <Button
@@ -519,7 +512,7 @@ export function Pager({
           title={t("plugins.manager.pager.next")}
           aria-label={t("plugins.manager.pager.next")}
         >
-          <ChevronRight className="size-3.5" />
+          <ChevronRight className="size-icon" />
         </Button>
       </div>
     </div>
@@ -547,13 +540,13 @@ export function FilteredLayout({
     <Button
       variant="outline"
       className={cn(
-        "gap-1.5 @3xl:hidden",
-        activeCount > 0 && "border-accent-brand/40 text-accent-brand",
+        "gap-1 @3xl:hidden",
+        activeCount > 0 && "border-accent text-accent",
       )}
       aria-expanded={open}
       onClick={() => setOpen((v) => !v)}
     >
-      <ListFilter className="size-3.5" />
+      <ListFilter className="size-icon" />
       {activeCount > 0
         ? t("plugins.manager.filters.buttonCount", { count: activeCount })
         : t("plugins.manager.filters.button")}
@@ -561,16 +554,14 @@ export function FilteredLayout({
   );
   return (
     <div className="@container flex min-h-0 flex-1">
-      <aside className="hidden w-52 shrink-0 overflow-y-auto border-r border-border thin-scrollbar @3xl:block">
+      <aside className="hidden w-menu shrink-0 overflow-y-auto border-r border-line thin-scrollbar @3xl:block">
         {rail}
       </aside>
       <div
         ref={scrollRef}
         className="min-h-0 flex-1 overflow-y-auto thin-scrollbar"
       >
-        {open && (
-          <div className="border-b border-border @3xl:hidden">{rail}</div>
-        )}
+        {open && <div className="border-b border-line @3xl:hidden">{rail}</div>}
         {children(button)}
       </div>
     </div>
@@ -598,16 +589,16 @@ export function CardHead({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span
           className={cn(
-            "truncate text-normal font-semibold group-hover/open:text-accent-brand",
-            muted && "text-muted-foreground",
+            "truncate text-normal font-strong group-hover/open:text-accent",
+            muted && "text-fg-dim",
           )}
         >
           {plugin.name}
         </span>
-        <span className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">
+        <span className="line-clamp-2 text-small text-fg-dim">
           {plugin.description}
         </span>
-        <Facts className="text-[10px] text-muted-foreground/70">{facts}</Facts>
+        <Facts className="text-small text-fg-dim">{facts}</Facts>
       </div>
     </button>
   );
@@ -627,17 +618,14 @@ export function StatusCell({ plugin }: { plugin: PluginEntry }) {
   const failed = plugin.status === "failed" || plugin.status === "blocked";
   return (
     <span
-      className="flex min-w-0 items-center gap-1.5 text-muted-foreground"
+      className="flex min-w-0 items-center gap-1 text-fg-dim"
       title={failed ? (plugin.lastError ?? undefined) : undefined}
     >
       {failed ? (
-        <TriangleAlert className="size-3 shrink-0 text-destructive" />
+        <TriangleAlert className="size-3 shrink-0 text-error" />
       ) : (
         <span
-          className={cn(
-            "size-1.5 shrink-0",
-            running ? "bg-green-500" : "bg-muted-foreground/40",
-          )}
+          className={cn("size-2 shrink-0", running ? "bg-ok" : "bg-hover")}
         />
       )}
       <span className="truncate">

@@ -42,7 +42,7 @@ export function ManagerCardShell({
           {headerExtra}
           <button
             onClick={onRefresh}
-            className="flex size-6 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+            className="flex size-6 items-center justify-center text-fg-dim hover:text-fg"
             title={t("managerCard.refresh")}
             aria-label={t("managerCard.refresh")}
           >
@@ -53,10 +53,10 @@ export function ManagerCardShell({
     >
       {error ? (
         <div className="flex flex-col items-center gap-2 py-6 text-center">
-          <AlertTriangle className="size-6 text-warning" />
-          <span className="text-xs text-muted-foreground">{error.message}</span>
+          <AlertTriangle className="size-6 text-warn" />
+          <span className="text-small text-fg-dim">{error.message}</span>
           {error.code === "SUDO_REQUIRED" && (
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-small text-fg-dim">
               {t("managerCard.sudoHint")}
             </span>
           )}
@@ -70,7 +70,7 @@ export function ManagerCardShell({
           </Button>
         </div>
       ) : empty ? (
-        <div className="flex items-center justify-center py-8 text-xs text-muted-foreground/50">
+        <div className="flex items-center justify-center py-6 text-small text-fg-dim">
           {emptyMessage ?? t("managerCard.noData")}
         </div>
       ) : (
@@ -96,18 +96,18 @@ export function ManagerSearch({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="mb-2 flex items-center gap-1.5">
+    <div className="mb-2 flex items-center gap-1">
       <div className="relative flex-1">
-        <Search className="pointer-events-none absolute left-2 top-1/2 size-3 -translate-y-1/2 text-muted-foreground/60" />
+        <Search className="pointer-events-none absolute left-2 top-1/2 size-3 -translate-y-1/2 text-fg-dim" />
         <input
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder ?? t("managerCard.filter")}
-          className="h-8 w-full border border-border bg-popover pl-7 pr-2 text-xs outline-none focus:ring-1 focus:ring-ring"
+          className="h-control w-full border border-line bg-frame pl-6 pr-2 text-small outline-none focus:ring-1 focus:ring-focus"
         />
       </div>
       {count != null && (
-        <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">
+        <span className="shrink-0 text-small tabular-nums text-fg-dim">
           {count}
         </span>
       )}

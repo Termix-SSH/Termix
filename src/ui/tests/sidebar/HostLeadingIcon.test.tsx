@@ -64,7 +64,7 @@ describe("HostLeadingIcon (#2047)", () => {
     icon("b", { shape: "icon", icon: "Server", color: "#f00" }, 2);
     const { container } = render(<HostLeadingIcon host={host} size="large" />);
     const glyph = container.querySelector("[data-data-icon]");
-    expect(glyph?.className).toContain("size-7");
+    expect(glyph?.className).toContain("size-control");
     expect(glyph?.querySelector("svg")).not.toBeNull();
   });
 

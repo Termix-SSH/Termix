@@ -81,10 +81,10 @@ export function SettingsFieldRow({
   const description = field.descriptionKey ? (
     <>
       {label(field.descriptionKey)}
-      {error && <span className="block text-destructive mt-0.5">{error}</span>}
+      {error && <span className="block text-error mt-0">{error}</span>}
     </>
   ) : error ? (
-    <span className="text-destructive">{error}</span>
+    <span className="text-error">{error}</span>
   ) : undefined;
 
   const control = (
@@ -114,26 +114,24 @@ export function SettingsFieldRow({
 
   return (
     <DefaultsOnly settingKey={defaultKey ?? ""}>
-      <div className="flex flex-col gap-1.5 py-3 border-b border-border last:border-0 min-w-0">
-        <div className="flex items-center gap-1.5 flex-wrap">
+      <div className="flex flex-col gap-1 py-3 border-b border-line last:border-0 min-w-0">
+        <div className="flex items-center gap-1 flex-wrap">
           <span
             id={labelId}
             data-field-label={label(field.labelKey)}
-            className="text-sm font-medium leading-snug"
+            className="text-normal font-strong"
           >
             {label(field.labelKey)}
           </span>
           {error && (
-            <span className="text-[10px] font-bold text-warning border border-warning/40 px-1 shrink-0">
+            <span className="text-small font-strong text-warn border border-line px-1 shrink-0">
               {t("common.error")}
             </span>
           )}
           {defaultKey && <HostDefaultBadge settingKey={defaultKey} />}
         </div>
         {description && (
-          <span className="text-xs text-muted-foreground leading-snug">
-            {description}
-          </span>
+          <span className="text-small text-fg-dim">{description}</span>
         )}
         <div className="min-w-0">
           <RowLabelContext.Provider value={labelId}>
@@ -178,7 +176,7 @@ export function FieldControl({
       return (
         <Input
           type="number"
-          className="h-8 w-full max-w-40 text-sm"
+          className="h-control w-full max-w-form-label text-normal"
           disabled={readOnly}
           min={field.min}
           max={field.max}
@@ -200,7 +198,7 @@ export function FieldControl({
           value={typeof value === "string" ? value : ""}
           onValueChange={(next) => setValue(field.key, next)}
         >
-          <SelectTrigger className="h-8 w-full min-w-0 text-sm">
+          <SelectTrigger className="h-control w-full min-w-0 text-normal">
             <SelectValue placeholder={placeholder} />
           </SelectTrigger>
           <SelectContent>
@@ -216,11 +214,11 @@ export function FieldControl({
     case "multiselect": {
       const selected = Array.isArray(value) ? (value as string[]) : [];
       return (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1">
           {(field.options ?? []).map((option) => (
             <label
               key={option.value}
-              className="flex items-center gap-2 text-xs text-muted-foreground"
+              className="flex items-center gap-2 text-small text-fg-dim"
             >
               <Checkbox
                 disabled={readOnly}
@@ -256,7 +254,7 @@ export function FieldControl({
     case "json":
       return (
         <Textarea
-          className="w-full text-sm font-mono min-h-16"
+          className="w-full text-normal font-mono min-h-16"
           disabled={readOnly}
           placeholder={placeholder}
           value={
@@ -273,7 +271,7 @@ export function FieldControl({
     default:
       return (
         <Input
-          className="h-8 w-full text-sm"
+          className="h-control w-full text-normal"
           disabled={readOnly}
           placeholder={placeholder}
           value={typeof value === "string" ? value : ""}
@@ -308,12 +306,12 @@ function SecretControl({
   if (redacted) {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-muted-foreground">
+        <span className="text-small text-fg-dim">
           {stored ? t("settings.secretSet") : t("settings.secretNotSet")}
         </span>
         <Button
           variant="outline"
-          className="text-xs"
+          className="text-small"
           disabled={readOnly}
           onClick={() => setValue(field.key, "")}
         >
@@ -327,7 +325,7 @@ function SecretControl({
     <div className="flex items-center gap-2 min-w-0">
       <div className="min-w-0 flex-1">
         <PasswordInput
-          className="h-8 w-full text-sm"
+          className="h-control w-full text-normal"
           disabled={readOnly}
           placeholder={placeholder}
           value={typeof value === "string" ? value : ""}
@@ -336,7 +334,7 @@ function SecretControl({
       </div>
       <Button
         variant="ghost"
-        className="text-xs"
+        className="text-small"
         disabled={readOnly}
         onClick={() => setValue(field.key, { set: stored })}
       >

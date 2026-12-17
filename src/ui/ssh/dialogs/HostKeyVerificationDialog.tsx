@@ -160,7 +160,7 @@ export function HostKeyVerificationDialog({
         ) : (
           <>
             <div className="flex items-start gap-3">
-              <ShieldCheckIcon className="size-icon text-accent-brand shrink-0 mt-1" />
+              <ShieldCheckIcon className="size-icon text-accent shrink-0 mt-1" />
               <div>
                 <p className="text-normal font-strong">
                   {t("hostKey.firstConnectionTitle")}
