@@ -165,7 +165,7 @@ export function PageList({
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          className="max-h-dialog overflow-y-auto p-1"
+          className="max-h-(--radix-popover-content-available-height) overflow-y-auto p-1"
         >
           {onlyMenu && all}
           {pages.filter((p) => p.group === "core").map((p) => row(p, true))}

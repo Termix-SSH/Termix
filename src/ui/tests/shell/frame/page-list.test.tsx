@@ -160,6 +160,16 @@ describe("PageList", () => {
     expect(screen.getAllByText("Snippets").length).toBeGreaterThan(0);
   });
 
+  it("keeps More pages inside the window so the last page can be reached", async () => {
+    render(<PageList />);
+    fireEvent.click(screen.getByText("frame.morePages"));
+    const group = await screen.findByText("frame.pluginPages");
+    const menu = group.closest("[data-area=float]") ?? group.parentElement!;
+    expect(menu.className).toContain(
+      "max-h-(--radix-popover-content-available-height)",
+    );
+  });
+
   it("hides pin buttons when the admin locked the pages", async () => {
     m.template = { pins: ["notes"], locked: true };
     render(<PageList />);
