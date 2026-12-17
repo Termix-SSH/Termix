@@ -164,8 +164,8 @@ async function timeToUsable(target, since) {
   return Date.now() - since;
 }
 // A warm start past this fails the run; the goal is under 4 s. Hosted Mac
-// runners take 8 to 10 s for a start that is quick elsewhere.
-const WARM_START_LIMIT_MS = process.platform === "darwin" ? 15000 : 8000;
+// runners take 7 to 14 s for a start that is quick elsewhere.
+const WARM_START_LIMIT_MS = process.platform === "darwin" ? 20000 : 8000;
 const startTimes = {};
 
 const findKey = process.platform === "darwin" ? "Meta+k" : "Control+k";
