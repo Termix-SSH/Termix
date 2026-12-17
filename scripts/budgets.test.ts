@@ -84,8 +84,8 @@ describe("budget scripts", () => {
       inUseRssMb: 315,
       idleWorkingSetMb: 210,
       inUseWorkingSetMb: 315,
-      imageMb: 500,
-      freshStartMs: 4100,
+      imageMb: 400,
+      freshStartMs: 3500,
       startMs: 3500,
     };
     expect(overBudget({}, limits)).toHaveLength(7);

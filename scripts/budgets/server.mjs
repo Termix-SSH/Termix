@@ -29,10 +29,21 @@ export async function measureStart(container, url) {
   throw new Error("Server did not answer /health");
 }
 
+// The files in the image. Docker's image Size depends on its store: the
+// containerd store also counts the compressed download kept next to them.
 export function imageMb(image) {
-  return Math.ceil(
-    Number(docker("image", "inspect", "-f", "{{.Size}}", image)) / 1048576,
-  );
+  const bytes = docker(
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--entrypoint",
+    "du",
+    image,
+    "-sxb",
+    "/",
+  ).split(/\s/)[0];
+  return Math.ceil(Number(bytes) / 1048576);
 }
 
 export async function medianMemory(container, samples = 12) {
