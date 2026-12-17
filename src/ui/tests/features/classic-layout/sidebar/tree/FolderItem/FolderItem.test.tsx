@@ -136,3 +136,12 @@ it("counts sub-hosts in the folder total", () => {
   renderFolder(vi.fn(), nested);
   expect(document.body.textContent).toContain("3/3");
 });
+
+it("puts the folder actions in one menu button for touch screens", () => {
+  renderFolder();
+  const menu = [...document.querySelectorAll("button")].filter((b) =>
+    b.closest("span")?.className.includes("[@media(hover:none)]:flex"),
+  );
+  expect(menu).toHaveLength(1);
+  expect(menu[0].getAttribute("aria-label")).toBeTruthy();
+});

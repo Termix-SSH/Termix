@@ -8,8 +8,15 @@ import {
   SlidersIcon,
   TrashIcon,
 } from "@/components/icons";
+import { RowMenuButton, type RowAction } from "@/components/row-actions";
 
 import { kit } from "@/components/kit-looks";
+
+/**
+ * Folder row buttons. With a mouse they show as icons on hover; on touch
+ * screens, where nothing hovers, they sit in one menu button so the row
+ * stays readable.
+ */
 export function FolderActions({
   folder,
   managed,
@@ -29,91 +36,79 @@ export function FolderActions({
   onDeleteFolder: (folder: HostFolder) => void;
 }) {
   const { t } = useTranslation();
-  const actionButtonClass = `flex items-center justify-center size-6 text-fg-dim hover:text-fg ${kit.hover}`;
+  const actions: RowAction[] = [
+    {
+      id: "open-all",
+      label: t("hosts.openAllSessions"),
+      icon: <FileDirectoryOpenFillIcon />,
+      onSelect: () => onOpenAllSessions(folder),
+    },
+  ];
+  if (onShareFolder)
+    actions.push({
+      id: "share",
+      label: t("hosts.shareFolder"),
+      icon: <ShareAndroidIcon />,
+      onSelect: () => onShareFolder(folder),
+    });
+  if (onPersonalLogin)
+    actions.push({
+      id: "login",
+      label: t("sharing.folderLogin.action"),
+      icon: <KeyIcon />,
+      onSelect: onPersonalLogin,
+    });
+  actions.push({
+    id: "defaults",
+    label: t("hostDefaults.folderDefaultsAction"),
+    icon: <SlidersIcon />,
+    onSelect: () =>
+      window.dispatchEvent(
+        new CustomEvent("host-manager:edit-defaults", {
+          detail: { level: "folder", folderName: folder.path ?? folder.name },
+        }),
+      ),
+  });
+  if (!managed)
+    actions.push(
+      {
+        id: "edit",
+        label: t("hosts.editFolder"),
+        icon: <PencilIcon />,
+        onSelect: () => onManageFolder(folder),
+      },
+      {
+        id: "delete",
+        label: t("hosts.deleteFolder"),
+        icon: <TrashIcon />,
+        danger: true,
+        onSelect: () => onDeleteFolder(folder),
+      },
+    );
+
+  const buttonClass = `flex items-center justify-center size-6 text-fg-dim hover:text-fg ${kit.hover}`;
   return (
-    <span className="hidden items-center gap-1 ml-0 group-hover/folder:flex group-focus-within/folder:flex [@media(hover:none)]:flex">
-      <button
-        type="button"
-        title={t("hosts.openAllSessions")}
-        className={actionButtonClass}
-        onClick={(e) => {
-          e.stopPropagation();
-          onOpenAllSessions(folder);
-        }}
-      >
-        <FileDirectoryOpenFillIcon className="size-3" />
-      </button>
-      {onShareFolder && (
-        <button
-          type="button"
-          title={t("hosts.shareFolder")}
-          className={actionButtonClass}
-          onClick={(e) => {
-            e.stopPropagation();
-            onShareFolder(folder);
-          }}
-        >
-          <ShareAndroidIcon className="size-3" />
-        </button>
-      )}
-      {onPersonalLogin && (
-        <button
-          type="button"
-          title={t("sharing.folderLogin.action")}
-          aria-label={t("sharing.folderLogin.action")}
-          className={actionButtonClass}
-          onClick={(e) => {
-            e.stopPropagation();
-            onPersonalLogin();
-          }}
-        >
-          <KeyIcon className="size-3" />
-        </button>
-      )}
-      <button
-        type="button"
-        title={t("hostDefaults.folderDefaultsAction")}
-        className={actionButtonClass}
-        onClick={(e) => {
-          e.stopPropagation();
-          window.dispatchEvent(
-            new CustomEvent("host-manager:edit-defaults", {
-              detail: {
-                level: "folder",
-                folderName: folder.path ?? folder.name,
-              },
-            }),
-          );
-        }}
-      >
-        <SlidersIcon className="size-3" />
-      </button>
-      {!managed && (
-        <button
-          type="button"
-          title={t("hosts.editFolder")}
-          className={actionButtonClass}
-          onClick={(e) => {
-            e.stopPropagation();
-            onManageFolder(folder);
-          }}
-        >
-          <PencilIcon className="size-3" />
-        </button>
-      )}
-      {!managed && (
-        <button
-          type="button"
-          title={t("hosts.deleteFolder")}
-          className={`${actionButtonClass} hover:text-error`}
-          onClick={(e) => {
-            e.stopPropagation();
-            onDeleteFolder(folder);
-          }}
-        >
-          <TrashIcon className="size-3" />
-        </button>
-      )}
-    </span>
+    <>
+      <span className="hidden items-center gap-1 group-hover/folder:flex group-focus-within/folder:flex [@media(hover:none)]:hidden">
+        {actions.map((action) => (
+          <button
+            key={action.id}
+            type="button"
+            title={action.label}
+            aria-label={action.label}
+            className={`${buttonClass} [&_svg]:size-3 ${action.danger ? "hover:text-error" : ""}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              action.onSelect();
+            }}
+          >
+            {action.icon}
+          </button>
+        ))}
+      </span>
+      <span className="hidden [@media(hover:none)]:flex">
+        <RowMenuButton actions={actions} />
+      </span>
+    </>
   );
 }
