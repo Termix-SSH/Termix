@@ -1,0 +1,337 @@
+#!/usr/bin/env node
+/**
+ * Walks every screen of a running Termix in each look and size, saves a
+ * picture of each and runs the border checker (scripts/lib/borders-core.mjs)
+ * on it. Used for the whole app walk and by the Lab.
+ *
+ *   TERMIX_API_KEY=... node scripts/ui-walk.mjs --url http://localhost:5173 \
+ *     --api http://localhost:30001 --out /tmp/walk [--looks dark,light,stress] \
+ *     [--sizes 1440x900,1024x700,390x844] [--only dashboard,settings] \
+ *     [--host Testing] [--user test --pass test123] [--plugins]
+ *
+ * The API key must belong to the walking user: the walk sets that user's
+ * theme for each look and puts the old one back at the end. --plugins adds
+ * every page under More pages > Plugin pages. Writes report.json and
+ * report.md to --out. Exit 1 when any screen has a fault or a page error.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import { analyzeBoxes, extractBoxes } from "./lib/borders-core.mjs";
+import { SCREENS } from "./ui-walk/screens.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+function arg(name, fallback) {
+  const i = process.argv.indexOf(name);
+  return i >= 0 ? process.argv[i + 1] : fallback;
+}
+const flag = (name) => process.argv.includes(name);
+
+const BASE = arg("--url", "http://localhost:5173").replace(/\/$/, "");
+const API = arg("--api", "http://localhost:30001").replace(/\/$/, "");
+const OUT = path.resolve(arg("--out", "ui-walk-out"));
+const LOOKS = arg("--looks", "dark,light,stress").split(",");
+const SIZES = arg("--sizes", "1440x900,1024x700,390x844").split(",");
+const ONLY = arg("--only", "");
+const HOST = arg("--host", "Testing");
+const USER = arg("--user", "test");
+const PASS = arg("--pass", "test123");
+const KEY = process.env.TERMIX_API_KEY;
+
+async function api(method, route, body) {
+  const res = await fetch(`${API}${route}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`${method} ${route}: ${res.status}`);
+  return res.status === 204 ? null : res.json().catch(() => null);
+}
+
+async function setLook(look) {
+  if (look === "stress") {
+    const file = JSON.parse(
+      fs.readFileSync(
+        path.join(here, "../src/ui/theme/test-themes/stress.json"),
+        "utf8",
+      ),
+    );
+    await api("PUT", "/user-preferences/look/own", { theme: file });
+    await api("PUT", "/user-preferences", { themeId: "own" });
+  } else {
+    await api("PUT", "/user-preferences", { themeId: look });
+  }
+}
+
+async function settle(page, ms = 300) {
+  await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+  await page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      ),
+  );
+  if (ms) await page.waitForTimeout(ms);
+}
+
+async function login(browser, size) {
+  const context = await browser.newContext({ viewport: size });
+  const page = await context.newPage();
+  await page.goto(BASE, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("aside, input[type=password]", {
+    timeout: 120_000,
+  });
+  if (await page.locator("input[type=password]").count()) {
+    await page.locator("input:not([type=password])").first().fill(USER);
+    await page.locator("input[type=password]").fill(PASS);
+    await page.locator("input[type=password]").press("Enter");
+    await page.waitForSelector("aside", { timeout: 120_000 });
+  }
+  const state = await context.storageState();
+  await context.close();
+  return state;
+}
+
+function parseSize(text) {
+  const [width, height] = text.split("x").map(Number);
+  return { width, height };
+}
+
+/** Helpers the screen steps use. */
+function helpers(page, phone) {
+  const h = {
+    phone,
+    host: HOST,
+    page,
+    async home() {
+      await page.goto(BASE, { waitUntil: "domcontentloaded" });
+      await page.waitForSelector("aside, [data-area=frame]", {
+        timeout: 60_000,
+      });
+      await settle(page, 800);
+    },
+    /** Opens the phone menu when the sidebar is hidden. */
+    async sidebar() {
+      if (!phone) return;
+      const menu = page.getByRole("button", { name: /^(Menu|Open menu)$/ });
+      if (await menu.count()) await menu.first().click();
+      await settle(page, 200);
+    },
+    async find(query, option) {
+      await h.sidebar();
+      const box = page.getByPlaceholder("Find anything").first();
+      await box.click();
+      await box.fill(query);
+      await settle(page, 300);
+      const want = page
+        .locator("[role=option]")
+        .filter({ hasText: option ?? query })
+        .first();
+      await want.click();
+      await settle(page, 600);
+    },
+    async morePage(name) {
+      await h.sidebar();
+      await page.getByText("More pages").first().click();
+      await settle(page, 200);
+      await page
+        .locator("[data-area=float]")
+        .getByText(name, { exact: true })
+        .first()
+        .click();
+      await settle(page, 800);
+    },
+    async openHost(name = HOST) {
+      await h.sidebar();
+      const box = page.getByPlaceholder("Find anything").first();
+      await box.click();
+      await box.fill(name);
+      await settle(page, 400);
+      await page
+        .locator("aside")
+        .getByText(name, { exact: true })
+        .first()
+        .click();
+      await settle(page, 1500);
+    },
+    async tool(name) {
+      const tab = page.getByRole("tab", { name, exact: true });
+      if (await tab.count()) await tab.first().click();
+      else {
+        await page.getByRole("button", { name: "More tools" }).first().click();
+        await settle(page, 200);
+        await page.getByRole("menuitem", { name }).first().click();
+      }
+      await settle(page, 1500);
+    },
+    async click(text, opts = {}) {
+      await page
+        .getByText(text, { exact: opts.exact ?? true })
+        .first()
+        .click();
+      await settle(page, opts.wait ?? 400);
+    },
+    async button(name) {
+      await page.getByRole("button", { name }).first().click();
+      await settle(page, 400);
+    },
+    async settings(place) {
+      await h.find(place, place);
+    },
+  };
+  return h;
+}
+
+async function walkOne(browser, state, look, sizeText, screen) {
+  const size = parseSize(sizeText);
+  const phone = size.width < 600;
+  const context = await browser.newContext({
+    storageState: state,
+    viewport: size,
+    hasTouch: phone,
+    isMobile: phone,
+    colorScheme: look === "light" ? "light" : "dark",
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message.slice(0, 300)));
+  const h = helpers(page, phone);
+  let stepError = null;
+  try {
+    await h.home();
+    if (screen.run) await screen.run(h);
+    await settle(page, screen.wait ?? 300);
+  } catch (e) {
+    stepError = String(e.message || e)
+      .split("\n")[0]
+      .slice(0, 300);
+  }
+  const shot = path.join(OUT, `${look}-${sizeText}-${screen.id}.png`);
+  await page.screenshot({ path: shot });
+  let faults = [];
+  try {
+    faults = analyzeBoxes(await page.evaluate(extractBoxes));
+  } catch (e) {
+    faults = [{ kind: "checker", message: String(e.message || e) }];
+  }
+  const seen = new Set();
+  faults = faults.filter((f) => {
+    const k = `${f.kind}|${f.message}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  await context.close();
+  return {
+    look,
+    size: sizeText,
+    id: screen.id,
+    shot,
+    faults,
+    errors,
+    stepError,
+  };
+}
+
+async function pluginScreens(browser, state) {
+  const context = await browser.newContext({
+    storageState: state,
+    viewport: { width: 1440, height: 900 },
+  });
+  const page = await context.newPage();
+  const h = helpers(page, false);
+  await h.home();
+  await page.getByText("More pages").first().click();
+  await settle(page, 300);
+  const names = await page.evaluate(() => {
+    const float = document.querySelector("[data-area=float]");
+    if (!float) return [];
+    const text = float.innerText.split("\n").map((s) => s.trim());
+    const at = text.indexOf("Plugin pages");
+    return at < 0 ? [] : text.slice(at + 1).filter(Boolean);
+  });
+  await context.close();
+  return names.map((name) => ({
+    id: `plugin-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    plugin: true,
+    run: (x) => x.morePage(name),
+    wait: 2000,
+  }));
+}
+
+async function main() {
+  if (!KEY) throw new Error("set TERMIX_API_KEY to the walking user's key");
+  fs.mkdirSync(OUT, { recursive: true });
+  const before = await api("GET", "/user-preferences/look");
+  const browser = await chromium.launch();
+  const state = await login(browser, parseSize("1440x900"));
+  let screens = SCREENS;
+  if (flag("--plugins"))
+    screens = screens.concat(await pluginScreens(browser, state));
+  if (ONLY) {
+    const want = ONLY.split(",");
+    screens = screens.filter((s) => want.some((w) => s.id.startsWith(w)));
+  }
+  const results = [];
+  try {
+    for (const look of LOOKS) {
+      await setLook(look);
+      for (const size of SIZES) {
+        for (const screen of screens) {
+          if (screen.sizes && !screen.sizes.includes(size)) continue;
+          const r = await walkOne(browser, state, look, size, screen);
+          results.push(r);
+          const bad = r.faults.length + r.errors.length + (r.stepError ? 1 : 0);
+          console.log(
+            `${bad ? "FAIL" : "ok  "}  ${look} ${size} ${screen.id}${
+              r.stepError ? `  step: ${r.stepError}` : ""
+            }${r.faults.length ? `  ${r.faults.length} faults` : ""}${
+              r.errors.length ? `  ${r.errors.length} page errors` : ""
+            }`,
+          );
+        }
+      }
+    }
+  } finally {
+    await browser.close();
+    if (before?.own)
+      await api("PUT", "/user-preferences/look/own", { theme: before.own });
+    else
+      await api("PUT", "/user-preferences/look/own", { theme: null }).catch(
+        () => {},
+      );
+    await api("PUT", "/user-preferences", { themeId: before?.themeId ?? null });
+  }
+  fs.writeFileSync(
+    path.join(OUT, "report.json"),
+    JSON.stringify(results, null, 2),
+  );
+  const lines = ["# UI walk", ""];
+  for (const r of results) {
+    const bad = r.faults.length || r.errors.length || r.stepError;
+    if (!bad) continue;
+    lines.push(`## ${r.look} ${r.size} ${r.id}`, "");
+    if (r.stepError) lines.push(`- step: ${r.stepError}`);
+    for (const e of r.errors) lines.push(`- page error: ${e}`);
+    for (const f of r.faults.slice(0, 30))
+      lines.push(`- ${f.kind}: ${f.message}`);
+    lines.push("");
+  }
+  const failed = results.filter(
+    (r) => r.faults.length || r.errors.length || r.stepError,
+  ).length;
+  lines.push(`${results.length} pictures, ${failed} with problems.`);
+  fs.writeFileSync(path.join(OUT, "report.md"), lines.join("\n") + "\n");
+  console.log(`${results.length} pictures, ${failed} with problems. ${OUT}`);
+  if (failed) process.exitCode = 1;
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 2;
+});
