@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import type { PluginSsh, PluginSshHost } from "../../plugins/sdk/backend.js";
 
 /** A host as ctx.ssh.resolveHost returns it, with the fields polling reads. */
@@ -59,5 +60,5 @@ export function connectionLog(
 }
 
 export function newSessionId(prefix: string): string {
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+  return `${prefix}-${Date.now()}-${randomBytes(9).toString("hex")}`;
 }

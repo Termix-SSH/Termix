@@ -23,7 +23,11 @@ type Credentials = {
 };
 
 function newSessionId(): string {
-  return `docker-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+  const bytes = crypto.getRandomValues(new Uint8Array(9));
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
+    "",
+  );
+  return `docker-${Date.now()}-${hex}`;
 }
 
 /**
