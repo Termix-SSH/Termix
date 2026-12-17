@@ -20,17 +20,16 @@ export function BellButton({ item }: { item: RailItemDef }) {
   const label = t("features.alerts.nav.alerts");
 
   const button = (
-    <span className="relative">
-      <IconButton
-        label={label}
-        onClick={panel ? undefined : () => callbacks.openRailView(item.id)}
-      >
-        <BellIcon />
-      </IconButton>
+    <IconButton
+      className="relative"
+      label={label}
+      onClick={panel ? undefined : () => callbacks.openRailView(item.id)}
+    >
+      <BellIcon />
       {item.useBadge && (
         <RailBadge useBadge={item.useBadge} className="top-0 right-0" />
       )}
-    </span>
+    </IconButton>
   );
   if (!panel) return button;
   const Panel = panel.component;

@@ -344,7 +344,7 @@ export function FolderItem({
                 className={`flex items-center gap-1 text-small tabular-nums shrink-0 ml-1 px-1 py-0 ${kit.hoverFill}`}
               >
                 {online > 0 && (
-                  <span className="text-accent font-strong">{online}</span>
+                  <span className="text-fg font-strong">{online}</span>
                 )}
                 <span className="text-fg-dim">/{total}</span>
               </span>

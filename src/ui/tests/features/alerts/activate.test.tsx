@@ -224,6 +224,9 @@ describe("the bell menu", () => {
     rendered = await renderWithApp(plugin, { manifest, locales, api });
     const panel = rendered.renderPanel("alerts", { active: true });
     const title = await within(panel).findByText("Plugins are here");
+    const openButton = title.closest("button");
+    expect(openButton).toBeTruthy();
+    expect(openButton?.querySelector("button")).toBeNull();
     await pickRowAction(
       title.closest("[data-slot=list-row]") as HTMLElement,
       locales.inbox.markRead,

@@ -1,7 +1,7 @@
 import { useTabs, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { BellIcon, CheckIcon } from "@/components/icons";
-import { ListRow } from "@/components/list-row";
+import { RowContextMenu, RowMenuButton } from "@/components/row-actions";
 import { LoadingState } from "@/components/loading-state";
 import { EmptyState } from "@/components/empty-state";
 import { Pane } from "@/components/pane";
@@ -63,32 +63,45 @@ export function BellMenu({
         ) : items.length === 0 ? (
           <EmptyState icon={BellIcon} title={t("inbox.empty")} />
         ) : (
-          <div role="listbox" aria-label={t("nav.alerts")}>
-            {items.map((item) => (
-              <div key={item.id} data-menu-close>
-                <ListRow
-                  icon={<SeverityIcon severity={item.severity} />}
-                  title={
-                    <span className={item.readAt ? undefined : "font-strong"}>
-                      {item.title}
-                    </span>
-                  }
-                  detail={timeAgo(item.createdAt, language)}
-                  onSelect={() => open(item)}
-                  actions={[
-                    {
-                      id: "read",
-                      label: item.readAt
-                        ? t("inbox.markUnread")
-                        : t("inbox.markRead"),
-                      onSelect: () =>
-                        void setRead([item.id], !item.readAt).catch(() => {}),
-                    },
-                  ]}
-                />
-              </div>
-            ))}
-          </div>
+          <ul aria-label={t("nav.alerts")}>
+            {items.map((item) => {
+              const actions = [
+                {
+                  id: "read",
+                  label: t(item.readAt ? "inbox.markUnread" : "inbox.markRead"),
+                  onSelect: () =>
+                    void setRead([item.id], !item.readAt).catch(() => {}),
+                },
+              ];
+              return (
+                <RowContextMenu key={item.id} actions={actions}>
+                  <li data-slot="list-row" className="flex items-center px-2">
+                    <button
+                      type="button"
+                      data-menu-close
+                      onClick={() => open(item)}
+                      className="flex h-row min-w-0 flex-1 items-center gap-2 text-left pointer-coarse:min-h-touch"
+                    >
+                      <SeverityIcon severity={item.severity} />
+                      <span
+                        className={
+                          item.readAt
+                            ? "flex-1 truncate"
+                            : "flex-1 truncate font-strong"
+                        }
+                      >
+                        {item.title}
+                      </span>
+                      <span className="shrink-0 text-small text-fg-dim">
+                        {timeAgo(item.createdAt, language)}
+                      </span>
+                    </button>
+                    <RowMenuButton actions={actions} />
+                  </li>
+                </RowContextMenu>
+              );
+            })}
+          </ul>
         )}
       </Pane>
       <Pane

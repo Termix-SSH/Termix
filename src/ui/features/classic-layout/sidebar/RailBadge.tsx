@@ -23,7 +23,7 @@ export function RailBadge({
   }
   return (
     <span
-      className={`absolute min-w-icon h-4 px-1 rounded-pill text-small font-strong text-center text-accent-fg tabular-nums ${kit.accentFill} ${className}`}
+      className={`absolute min-w-icon h-4 px-1 rounded-pill text-small font-strong text-center text-selected-fg tabular-nums ${kit.selected} ${className}`}
     >
       {count > 99 ? "99+" : count}
     </span>
