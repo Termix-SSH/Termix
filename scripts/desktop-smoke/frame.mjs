@@ -93,7 +93,8 @@ export async function typeInTerminal(target, keyboard, marker) {
     await keyboard.press("Enter");
     let retried = false;
     const start = Date.now();
-    const end = start + 30000;
+    // PowerShell on a cold ARM runner can take most of a minute to answer.
+    const end = start + 90000;
     do {
       if (hasMarker(output, marker)) return;
       if (!retried && Date.now() - start > 10000) {
