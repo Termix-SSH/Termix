@@ -166,6 +166,17 @@ function isPluginPath(urlPath: string): boolean {
   return PLUGIN_PREFIXES.some((prefix) => urlPath.startsWith(prefix));
 }
 
+/** The plugin id a /plugin-api path routes to, decoded like the router does. */
+function pluginApiId(urlPath: string): string | null {
+  if (!urlPath.startsWith("/plugin-api/")) return null;
+  const segment = urlPath.slice("/plugin-api/".length).split("/")[0];
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
+}
+
 /** A request that arrived over TLS, directly or through the local proxy. */
 export function isSecureRequest(req: Request): boolean {
   if (req.secure) return true;
@@ -189,9 +200,12 @@ export function importMapHashFromHtml(html: string): ScriptHash | null {
 
 /**
  * Sets the common headers and a CSP chosen by path. Responses that send the
- * app shell call setAppShellHeaders to swap in the app policy.
+ * app shell call setAppShellHeaders to swap in the app policy. Built-in
+ * features never serve pages, so their routes get the core API policy.
  */
-export function securityHeadersMiddleware() {
+export function securityHeadersMiddleware(
+  isBuiltIn: (id: string) => boolean = () => false,
+) {
   return (req: Request, res: Response, next: NextFunction): void => {
     res.removeHeader("X-Powered-By");
     for (const [name, value] of Object.entries(COMMON_HEADERS)) {
@@ -200,7 +214,8 @@ export function securityHeadersMiddleware() {
     if (isSecureRequest(req)) {
       res.setHeader("Strict-Transport-Security", HSTS_VALUE);
     }
-    if (isPluginPath(req.path)) {
+    const apiId = pluginApiId(req.path);
+    if (isPluginPath(req.path) && !(apiId !== null && isBuiltIn(apiId))) {
       res.setHeader("Content-Security-Policy", PLUGIN_CSP);
     } else {
       res.setHeader("Content-Security-Policy", API_CSP);

@@ -75,6 +75,22 @@ describe("security headers", () => {
     expect(own.headers["content-security-policy"]).toBe("default-src 'self'");
   });
 
+  it("gives built-in feature routes the core API policy", async () => {
+    const server = express();
+    server.use(securityHeadersMiddleware((id) => id === "file-manager"));
+    server.get("/plugin-api/:id/x", (_req, res) => res.send("<script>"));
+    for (const path of [
+      "/plugin-api/file-manager/x",
+      "/plugin-api/file%2Dmanager/x",
+    ]) {
+      const res = await request(server).get(path);
+      expect(res.headers["content-security-policy"], path).toBe(API_CSP);
+      expect(res.headers["x-frame-options"], path).toBe("DENY");
+    }
+    const other = await request(server).get("/plugin-api/demo/x");
+    expect(other.headers["content-security-policy"]).toBe(PLUGIN_CSP);
+  });
+
   it("sends HSTS only over HTTPS", async () => {
     const plain = await request(app()).get("/users/me");
     expect(plain.headers["strict-transport-security"]).toBeUndefined();
