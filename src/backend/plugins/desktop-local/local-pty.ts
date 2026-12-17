@@ -125,6 +125,26 @@ function loadNodePty(): NodePty {
   }
 }
 
+/**
+ * On Windows node-pty lists a closing shell's console processes by forking a
+ * Node helper. The desktop app's backend runs with runAsNode off, so that
+ * fork throws on every close. There the shell's own id is used instead.
+ */
+export function skipConsoleListFork(
+  child: unknown,
+  inElectron = !!process.versions.electron,
+): void {
+  if (!inElectron) return;
+  const agent = (
+    child as {
+      _agent?: { _innerPid?: number; _getConsoleProcessList?: unknown };
+    }
+  )?._agent;
+  if (!agent || typeof agent._getConsoleProcessList !== "function") return;
+  agent._getConsoleProcessList = () =>
+    Promise.resolve(agent._innerPid ? [agent._innerPid] : []);
+}
+
 const MAX_PTY_COLS = 500;
 const MAX_PTY_ROWS = 300;
 
@@ -166,6 +186,7 @@ export function spawnLocalPty(options?: {
     }
     child = start();
   }
+  skipConsoleListFork(child);
 
   return {
     pid: child.pid,
