@@ -9,13 +9,13 @@ import crypto from "crypto";
 import type { NextFunction, Request, Response } from "express";
 
 export const HSTS_VALUE = "max-age=31536000";
+export const COOP_VALUE = "same-origin";
 
 export const COMMON_HEADERS: Readonly<Record<string, string>> = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy":
     "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
-  "Cross-Origin-Opener-Policy": "same-origin",
 };
 
 /** Hash token for a frame page's inline import map, like 'sha256-...'. */
@@ -199,6 +199,7 @@ export function securityHeadersMiddleware() {
     }
     if (isSecureRequest(req)) {
       res.setHeader("Strict-Transport-Security", HSTS_VALUE);
+      res.setHeader("Cross-Origin-Opener-Policy", COOP_VALUE);
     }
     if (isPluginPath(req.path)) {
       res.setHeader("Content-Security-Policy", PLUGIN_CSP);

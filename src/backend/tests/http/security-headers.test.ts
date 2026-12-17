@@ -85,6 +85,16 @@ describe("security headers", () => {
     expect(proxied.headers["strict-transport-security"]).toBe(HSTS_VALUE);
   });
 
+  it("sends Cross-Origin-Opener-Policy only over HTTPS", async () => {
+    const plain = await request(app()).get("/users/me");
+    expect(plain.headers["cross-origin-opener-policy"]).toBeUndefined();
+
+    const proxied = await request(app())
+      .get("/users/me")
+      .set("X-Forwarded-Proto", "https");
+    expect(proxied.headers["cross-origin-opener-policy"]).toBe("same-origin");
+  });
+
   it("hashes the inline import map the way the browser does", () => {
     const map = '{"imports":{"react":"./shared/react.js"}}';
     const html = `<head><script type="importmap">${map}</script></head>`;
