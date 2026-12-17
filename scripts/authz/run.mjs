@@ -17,7 +17,13 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { createWorkspace, startServer } from "./lib/server.mjs";
 import { startFakeSsh } from "./lib/fake-ssh.mjs";
-import { PASSWORD, seedFirstBoot, seedGuest, seedWorld } from "./lib/seed.mjs";
+import {
+  PASSWORD,
+  assertRefused,
+  seedFirstBoot,
+  seedGuest,
+  seedWorld,
+} from "./lib/seed.mjs";
 import { openSocket } from "./lib/client.mjs";
 import { coverage, loadTable, runMatrix, runSeed } from "./lib/matrix.mjs";
 import { scanCore } from "./lib/inventory.mjs";
@@ -248,6 +254,8 @@ async function main() {
       log(`waiting ${Math.ceil(wait / 1000)}s for the idle session to expire`);
       await new Promise((resolve) => setTimeout(resolve, wait));
     }
+    if (!flag("--seed-only"))
+      await assertRefused(server.base, world.ids.expired, "expired");
 
     if (!flag("--seed-only"))
       failures = await runMatrix(server.base, tables, world, { only, log });
