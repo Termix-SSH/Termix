@@ -7,7 +7,7 @@ import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 import { WebSocketServer } from "ws";
 import { mergeSettings } from "./defaults.js";
-import { encode, Status } from "./protocol.js";
+import { DISPLAY_MAX_PAYLOAD, encode, Status } from "./protocol.js";
 import type { EngineConfig, EngineProtocol } from "./messages.js";
 import {
   EngineSession,
@@ -129,7 +129,10 @@ export class BuiltinEngine {
   private readonly live = new Map<string, EngineSession>();
   private readonly info = new Map<string, SessionInfo>();
   private readonly recordings = new Map<string, ActiveRecording>();
-  private readonly wss = new WebSocketServer({ noServer: true });
+  private readonly wss = new WebSocketServer({
+    noServer: true,
+    maxPayload: DISPLAY_MAX_PAYLOAD,
+  });
 
   constructor(private readonly deps: BuiltinEngineDeps) {}
 
@@ -144,6 +147,8 @@ export class BuiltinEngine {
     token: GuacamoleToken,
   ): void {
     this.wss.handleUpgrade(request, socket, head, (ws) => {
+      // ws closes the socket itself after a bad or oversized frame.
+      ws.on("error", () => {});
       const query = new URL(request.url ?? "/", "http://localhost")
         .searchParams;
       this.open(token, query, ws as unknown as UserSocket).catch((error) => {

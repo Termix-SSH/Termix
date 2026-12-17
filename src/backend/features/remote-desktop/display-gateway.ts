@@ -4,6 +4,12 @@ import type { GuacamoleToken, GuacamoleTokenService } from "./token-service.js";
 import type { EngineMode } from "./engine/index.js";
 
 type Upgrade = (request: IncomingMessage, socket: Duplex, head: Buffer) => void;
+type TokenUpgrade = (
+  request: IncomingMessage,
+  socket: Duplex,
+  head: Buffer,
+  token: GuacamoleToken,
+) => void;
 
 /**
  * Whether a display token goes to the built-in engine. A join goes wherever
@@ -33,14 +39,9 @@ export function createDisplayGateway(deps: {
   mode: () => EngineMode;
   builtin: {
     has: (id: string) => boolean;
-    handleUpgrade: (
-      request: IncomingMessage,
-      socket: Duplex,
-      head: Buffer,
-      token: GuacamoleToken,
-    ) => void;
+    handleUpgrade: TokenUpgrade;
   };
-  guacd: { handleUpgrade: Upgrade };
+  guacd: { handleUpgrade: TokenUpgrade };
 }): Upgrade {
   return (request, socket, head) => {
     const raw = new URL(
@@ -60,7 +61,7 @@ export function createDisplayGateway(deps: {
     if (usesBuiltinEngine(token, deps.mode(), (id) => deps.builtin.has(id))) {
       deps.builtin.handleUpgrade(request, socket, head, token);
     } else {
-      deps.guacd.handleUpgrade(request, socket, head);
+      deps.guacd.handleUpgrade(request, socket, head, token);
     }
   };
 }
