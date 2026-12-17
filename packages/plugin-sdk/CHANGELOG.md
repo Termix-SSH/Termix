@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.14.0
+
+Plugin API 2.9.0. Needs Termix 26.11.2.
+
+### Added
+
+- `app.requestSettingsChange({ plugin, scope, values, reason })` asks the person to change a plugin's admin or user settings, another plugin's included, in a prompt the shell draws with each field's value now and the new value. On Apply the shell saves them as the person through the settings routes and resolves `{ ok, values, errors, error, cancelled }` (`SettingsChangeRequest`, `SettingsChangeResult`). A frame can call it only right after the person used it. Termix 26.12.2; check it exists on older cores
+
 ## 2.13.1
 
 Plugin API 2.9.0. Needs Termix 26.11.2.

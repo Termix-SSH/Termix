@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.12.2
+
+### Added
+
+- A plugin can ask you to change a plugin's settings, also another plugin's. Termix shows each value now and the new one, and saves them as you only after you press Apply
+
 ## 26.12.1
 
 ### Added

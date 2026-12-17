@@ -13,6 +13,7 @@ import type { ComponentType } from "react";
 import type {
   Disposer,
   PluginManifest,
+  SettingsChangeResult,
   TermixApp,
 } from "@termix-ssh/plugin-sdk/frontend";
 import { pluginDocsPage, pluginDocsUrl } from "@termix-ssh/plugin-sdk/docs";
@@ -719,6 +720,9 @@ export function createFrameApp(host: FrameAppHost): {
     confirm: (options) => host.call("confirm", options) as Promise<boolean>,
 
     stepUp: () => host.call("stepUp") as Promise<boolean>,
+
+    requestSettingsChange: (request) =>
+      host.call("settings.request", request) as Promise<SettingsChangeResult>,
 
     openDiagnostics: (options) => {
       void host.call("diagnostics.open", options ?? {}).catch(() => {});
