@@ -74,7 +74,7 @@ const XL_COLS: Record<number, string> = {
 };
 
 const LIST_GRID_CLASS =
-  "grid grid-cols-[var(--data-view-cols)] @min-[48rem]:grid-cols-[var(--data-view-cols-md)] @min-[64rem]:grid-cols-[var(--data-view-cols-lg)] gap-x-2 px-3";
+  "grid grid-cols-[var(--data-view-cols)] @3xl:grid-cols-[var(--data-view-cols-md)] @5xl:grid-cols-[var(--data-view-cols-lg)] gap-x-2 px-3";
 
 function gridClass(columns: GridColumns): string {
   return cn(
@@ -86,8 +86,8 @@ function gridClass(columns: GridColumns): string {
 }
 
 function columnVisibility(hideBelow?: "md" | "lg"): string {
-  if (hideBelow === "md") return "hidden @min-[48rem]:block";
-  if (hideBelow === "lg") return "hidden @min-[64rem]:block";
+  if (hideBelow === "md") return "hidden @3xl:block";
+  if (hideBelow === "lg") return "hidden @5xl:block";
   return "";
 }
 

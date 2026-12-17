@@ -1,35 +1,8 @@
 {
-  "src/ui/components/data-view.tsx": {
-    "raw-length": 4
-  },
-  "src/ui/components/data-view/DataValues.tsx": {
-    "raw-color": 4
-  },
-  "src/ui/index.css": {
-    "raw-length": 74,
-    "line": 5
-  },
-  "src/ui/plugin-host/PluginViewPlaceholder.tsx": {
-    "raw-color": 2,
-    "scale": 3
-  },
-  "src/ui/plugin-host/frames/FrameNotResponding.tsx": {
-    "line": 1
-  },
-  "src/ui/plugin-host/frames/PluginFrameView.tsx": {
-    "line": 1
-  },
   "src/ui/plugin-host/frames/frame-theme-tokens.ts": {
     "line": 2
   },
-  "src/ui/plugin-host/frames/granted-web-view.tsx": {
-    "scale": 1
-  },
   "src/ui/plugin-host/testing-frame-views.tsx": {
     "arbitrary": 1
-  },
-  "src/ui/shell/TitleBar.tsx": {
-    "raw-length": 1,
-    "raw-color": 1
   }
 }

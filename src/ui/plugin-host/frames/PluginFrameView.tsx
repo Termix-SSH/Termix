@@ -1,3 +1,4 @@
+import { kit } from "@/components/kit-looks";
 /**
  * One plugin view in a sandboxed frame. The frame gets an opaque origin
  * (sandbox="allow-scripts" only), loads from the plugin's own asset folder
@@ -556,7 +557,7 @@ ${src}`;
               className={
                 transparent
                   ? "absolute inset-0"
-                  : "absolute inset-0 bg-background"
+                  : `absolute inset-0 ${kit.content}`
               }
             />
           )

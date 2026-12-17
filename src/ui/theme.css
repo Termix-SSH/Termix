@@ -2,7 +2,6 @@
  * Tailwind's scales, mapped only to the theme tokens (theme/tokens.css,
  * made from theme/tokens.ts). Tailwind's own default scales are turned off,
  * so p-3 or rounded-control mean a token value and nothing else exists.
- * theme/legacy.css adds the old names back for screens not rebuilt yet.
  */
 
 @custom-variant dark (&:is(.dark *));
@@ -19,6 +18,8 @@
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
   --container-*: initial;
+  --container-3xl: 48rem;
+  --container-5xl: 64rem;
 
   --color-content: var(--tmx-content);
   --color-frame: var(--tmx-frame);
@@ -157,4 +158,66 @@
 }
 @utility max-h-form-pane {
   max-height: min(60vh, var(--tmx-form-width));
+}
+
+/* Font size scale applied to html element */
+html.fs-xs {
+  font-size: 12px;
+}
+html.fs-sm {
+  font-size: 13px;
+}
+html.fs-md {
+  font-size: 14px;
+}
+html.fs-lg {
+  font-size: 17px;
+}
+html.fs-xl {
+  font-size: 20px;
+}
+
+@layer base {
+  * {
+    border-color: var(--tmx-line);
+    outline: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--tmx-scrollbar) transparent;
+  }
+  :focus-visible {
+    outline: calc(var(--tmx-line-width) * 2) solid var(--tmx-focus);
+    outline-offset: calc(var(--tmx-line-width) * -1);
+  }
+}
+
+/* A settings search result, marked briefly after the page opens. */
+.settings-search-hit {
+  outline: var(--tmx-line-width) solid var(--tmx-accent);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  html.light {
+    color-scheme: light;
+  }
+  html,
+  body,
+  #root {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  body {
+    background: var(--tmx-content);
+    color: var(--tmx-fg);
+    font-family: var(--tmx-font-ui);
+    font-size: var(--tmx-font-normal);
+    line-height: var(--tmx-line-height);
+  }
+}
+
+::highlight(settings-search) {
+  background-color: var(--tmx-selected);
+  color: inherit;
 }

@@ -4,7 +4,6 @@
 @import "tailwindcss";
 @import "./theme/tokens.css";
 @import "./theme.css";
-@import "./theme/legacy.css";
 @import "./theme/motion.css";
 @import "@fontsource-variable/jetbrains-mono";
 @import "@fontsource/jetbrains-mono/400.css";
@@ -50,164 +49,6 @@
   font-display: swap;
 }
 
-@layer base {
-  * {
-    border-color: var(--tmx-line);
-    outline: none;
-    scrollbar-width: thin;
-    scrollbar-color: var(--tmx-scrollbar) transparent;
-  }
-  :focus-visible {
-    outline: calc(var(--tmx-line-width) * 2) solid var(--tmx-focus);
-    outline-offset: calc(var(--tmx-line-width) * -1);
-  }
-  html {
-    color-scheme: dark;
-  }
-  html.light {
-    color-scheme: light;
-  }
-  html,
-  body,
-  #root {
-    height: 100dvh;
-    overflow: hidden;
-  }
-  body {
-    background: var(--tmx-content);
-    color: var(--tmx-fg);
-    font-family: var(--tmx-font-ui);
-    font-size: var(--tmx-font-normal);
-    line-height: var(--tmx-line-height);
-  }
-}
-
-/* Icons sized with the size prop carry width/height attributes in px, which
-   the interface size setting cannot reach. These restate them in CSS, where
-   they become rem like every other length. A size class on the icon wins. */
-@layer base {
-  svg.lucide[width="8"] {
-    width: 8px;
-    height: 8px;
-  }
-  svg.lucide[width="9"] {
-    width: 9px;
-    height: 9px;
-  }
-  svg.lucide[width="10"] {
-    width: 10px;
-    height: 10px;
-  }
-  svg.lucide[width="11"] {
-    width: 11px;
-    height: 11px;
-  }
-  svg.lucide[width="12"] {
-    width: 12px;
-    height: 12px;
-  }
-  svg.lucide[width="13"] {
-    width: 13px;
-    height: 13px;
-  }
-  svg.lucide[width="14"] {
-    width: 14px;
-    height: 14px;
-  }
-  svg.lucide[width="15"] {
-    width: 15px;
-    height: 15px;
-  }
-  svg.lucide[width="16"] {
-    width: 16px;
-    height: 16px;
-  }
-  svg.lucide[width="17"] {
-    width: 17px;
-    height: 17px;
-  }
-  svg.lucide[width="18"] {
-    width: 18px;
-    height: 18px;
-  }
-  svg.lucide[width="19"] {
-    width: 19px;
-    height: 19px;
-  }
-  svg.lucide[width="20"] {
-    width: 20px;
-    height: 20px;
-  }
-  svg.lucide[width="21"] {
-    width: 21px;
-    height: 21px;
-  }
-  svg.lucide[width="22"] {
-    width: 22px;
-    height: 22px;
-  }
-  svg.lucide[width="23"] {
-    width: 23px;
-    height: 23px;
-  }
-  svg.lucide[width="24"] {
-    width: 24px;
-    height: 24px;
-  }
-  svg.lucide[width="25"] {
-    width: 25px;
-    height: 25px;
-  }
-  svg.lucide[width="26"] {
-    width: 26px;
-    height: 26px;
-  }
-  svg.lucide[width="27"] {
-    width: 27px;
-    height: 27px;
-  }
-  svg.lucide[width="28"] {
-    width: 28px;
-    height: 28px;
-  }
-  svg.lucide[width="29"] {
-    width: 29px;
-    height: 29px;
-  }
-  svg.lucide[width="30"] {
-    width: 30px;
-    height: 30px;
-  }
-  svg.lucide[width="31"] {
-    width: 31px;
-    height: 31px;
-  }
-  svg.lucide[width="32"] {
-    width: 32px;
-    height: 32px;
-  }
-  svg.lucide[width="36"] {
-    width: 36px;
-    height: 36px;
-  }
-  svg.lucide[width="40"] {
-    width: 40px;
-    height: 40px;
-  }
-  svg.lucide[width="48"] {
-    width: 48px;
-    height: 48px;
-  }
-  svg.lucide[width="64"] {
-    width: 64px;
-    height: 64px;
-  }
-  svg.lucide[width="96"] {
-    width: 96px;
-    height: 96px;
-  }
-}
-
 /* Chromium clears a title tooltip whenever the element under the pointer
    changes, even when the text stays the same, and on macOS (the desktop app
    and Chrome) that hides it and starts its delay again. Over an icon button
@@ -221,52 +62,15 @@
   }
 }
 
-/* Font size scale applied to html element */
-html.fs-xs {
-  font-size: 12px;
-}
-html.fs-sm {
-  font-size: 13px;
-}
-html.fs-md {
-  font-size: 14px;
-}
-html.fs-lg {
-  font-size: 17px;
-}
-html.fs-xl {
-  font-size: 20px;
-}
-
-/* Small icons in buttons snap to even pixels so they sit centered and sharp at every font size. */
-:is(button, [role="button"]) svg:is(.size-3, .size-3\.5) {
-  width: round(nearest, 0.875rem, 2px);
-  height: round(nearest, 0.875rem, 2px);
-}
-:is(button, [role="button"]) svg.size-3 {
-  width: round(nearest, 0.75rem, 2px);
-  height: round(nearest, 0.75rem, 2px);
-}
-
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
 
-/* A settings search result, marked briefly after the page opens. */
-.settings-search-hit {
-  outline: var(--tmx-line-width) solid var(--tmx-accent);
-}
-
 /* Cards and rows the settings page search filtered out. */
 [data-search-hidden] {
   display: none !important;
-}
-
-::highlight(settings-search) {
-  background-color: var(--tmx-selected);
-  color: inherit;
 }
 
 /*
@@ -305,7 +109,7 @@ body:has(.termix-titlebar[data-platform="darwin"]) [data-mac-sidebar] {
  * title bar the usable height is shorter, so trim it while the bar shows.
  */
 .h-dvh {
-  height: calc(100dvh - var(--termix-titlebar-height, 0px));
+  height: calc(100dvh - var(--termix-titlebar-height, 0%));
 }
 
 /* Plugin frames let a drag that started in the shell pass over them. */

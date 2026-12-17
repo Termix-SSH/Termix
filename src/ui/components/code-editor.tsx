@@ -115,17 +115,15 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
             "&": { backgroundColor: "var(--tmx-content)" },
             ".cm-gutters": {
               backgroundColor: "var(--tmx-content)",
-              borderRight: "var(--tmx-line-width) solid var(--color-line)",
+              borderRight: "var(--tmx-line-width) solid var(--tmx-line)",
             },
             // See-through, so a selection on the current line still shows.
             ".cm-activeLine": {
-              backgroundColor:
-                "var(--tmx-hover)",
+              backgroundColor: "var(--tmx-hover)",
             },
             "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
               {
-                backgroundColor:
-                  "var(--tmx-selected)",
+                backgroundColor: "var(--tmx-selected)",
               },
             ".cm-activeLineGutter": { backgroundColor: "var(--tmx-hover)" },
             ".cm-panels": { backgroundColor: "var(--tmx-content)" },

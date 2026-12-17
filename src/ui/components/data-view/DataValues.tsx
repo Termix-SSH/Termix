@@ -1,3 +1,4 @@
+import { pluginColorStyle } from "@/theme/plugin-color";
 import type { CSSProperties, ReactNode } from "react";
 import { hasPluginIcon, PluginIcon } from "@/plugin-frame/frame-plugin-icon";
 import { cn } from "@/lib/utils";
@@ -33,28 +34,6 @@ const BADGE: Record<DataTone, string> = {
   bad: "border-error text-error",
   muted: "border-line text-fg-dim",
 };
-
-/** A plugin's color, mixed with the theme so it reads on light and dark. */
-function colorStyle(
-  color: string | undefined,
-  variant: "outline" | "filled" | "icon" | "text" = "outline",
-): CSSProperties | undefined {
-  if (!color) return undefined;
-  if (variant === "filled") {
-    return {
-      backgroundColor: `color-mix(in oklab, ${color} 85%, var(--tmx-fg))`,
-      borderColor: "transparent",
-      color: "var(--tmx-content)",
-    };
-  }
-  const text = `color-mix(in oklab, ${color} 75%, var(--tmx-fg))`;
-  if (variant === "text" || variant === "icon") return { color: text };
-  return {
-    color: text,
-    borderColor: `color-mix(in oklab, ${color} 45%, transparent)`,
-    backgroundColor: `color-mix(in oklab, ${color} 12%, transparent)`,
-  };
-}
 
 function ValueIcon({ name }: { name?: string }) {
   return name && hasPluginIcon(name) ? (
@@ -92,7 +71,7 @@ export function IconGlyph({
         !value.color && !value.image && "text-fg-dim",
         className,
       )}
-      style={value.image ? undefined : colorStyle(value.color, "icon")}
+      style={value.image ? undefined : pluginColorStyle(value.color, "icon")}
       title={value.tooltip}
       data-data-icon
     >
@@ -123,7 +102,7 @@ export function IconGlyph({
             large ? "size-3" : "size-2",
             !corner.color && TEXT[corner.tone ?? "default"],
           )}
-          style={colorStyle(corner.color, "icon")}
+          style={pluginColorStyle(corner.color, "icon")}
           aria-hidden
         >
           {cornerName ? (
@@ -337,7 +316,7 @@ function Part({
           actionId={value.actionId}
           onAction={onAction}
           title={value.tooltip ?? (iconOnly ? value.label : undefined)}
-          style={colorStyle(value.color, iconOnly ? "icon" : variant)}
+          style={pluginColorStyle(value.color, iconOnly ? "icon" : variant)}
           className={cn(
             "inline-flex shrink-0 items-center gap-1 text-small font-strong",
             iconOnly ? "px-0" : "border px-1 py-0",
@@ -376,7 +355,7 @@ function Part({
           actionId={value.actionId}
           onAction={onAction}
           title={value.tooltip}
-          style={colorStyle(value.color, "text")}
+          style={pluginColorStyle(value.color, "text")}
           className={cn(
             "inline-flex min-w-0 items-center gap-1 truncate text-small",
             !value.color && TEXT[value.tone ?? "muted"],

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { isElectron } from "@/lib/electron";
 import { useBranding } from "@/contexts/BrandingContext";
 
+import { cleanColor } from "@/theme/theme-file";
 import { tokenColor } from "@/theme/token-color";
 import { kit } from "@/components/kit-looks";
 /**
@@ -17,7 +18,7 @@ const TITLE_BAR_HEIGHT = 28;
  * variable only while it shows, so it is 0 on the web, in full screen and in
  * windows that keep the native title bar.
  */
-export const TITLE_BAR_OFFSET = "var(--termix-titlebar-height, 0px)";
+export const TITLE_BAR_OFFSET = "var(--termix-titlebar-height, 0%)";
 
 /** Room the macOS traffic lights take on the left. */
 const MAC_TRAFFIC_LIGHTS_WIDTH = 78;
@@ -170,14 +171,16 @@ function sidebarColor(): string {
 }
 
 /** Browsers keep oklch() and similar as written, so let a canvas convert. */
-function canvasRgb(color: string): string {
+function canvasHex(color: string): string {
   const context = document.createElement("canvas").getContext?.("2d");
   if (!context) return "";
   context.clearRect(0, 0, 1, 1);
   context.fillStyle = color;
   context.fillRect(0, 0, 1, 1);
   const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
-  return a === 0 ? "" : `rgb(${r}, ${g}, ${b})`;
+  return a === 0
+    ? ""
+    : `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
 /** Turns a CSS or computed color into a hex string. */
@@ -185,32 +188,7 @@ function toHexColor(color: string): string {
   const trimmed = color.trim();
   if (!trimmed || trimmed === "transparent") return "";
 
-  const hex = trimmed.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
-  if (hex) {
-    const digits = hex[1].toLowerCase();
-    if (digits.length === 3) {
-      return `#${digits[0]}${digits[0]}${digits[1]}${digits[1]}${digits[2]}${digits[2]}`;
-    }
-    if (digits.length === 4) {
-      if (digits[3] === "0") return "";
-      return `#${digits[0]}${digits[0]}${digits[1]}${digits[1]}${digits[2]}${digits[2]}`;
-    }
-    if (digits.length === 8) {
-      if (digits.slice(6) === "00") return "";
-      return `#${digits.slice(0, 6)}`;
-    }
-    return `#${digits}`;
-  }
-
-  let normalized = trimmed;
-  if (!/^rgba?\(/i.test(normalized)) {
-    normalized = canvasRgb(normalized);
-  }
-  const match = normalized.match(
-    /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/,
-  );
-  // A fully transparent color has nothing to show; keep the last one.
-  if (!match || match[4] === "0") return "";
-  const [, r, g, b] = match;
-  return `#${[r, g, b].map((part) => Number(part).toString(16).padStart(2, "0")).join("")}`;
+  const hex = cleanColor(trimmed);
+  if (!hex) return canvasHex(trimmed);
+  return hex.slice(7) === "00" ? "" : hex.slice(0, 7);
 }

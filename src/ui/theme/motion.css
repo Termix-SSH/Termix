@@ -5,21 +5,9 @@
  * screens too. A part that may move marks itself with data-motion.
  */
 @layer base {
-  *:not([data-motion], [data-motion] *, .animate-spin, .xterm, .xterm *),
-  *:not(
-      [data-motion],
-      [data-motion] *,
-      .animate-spin,
-      .xterm,
-      .xterm *
-    )::before,
-  *:not(
-      [data-motion],
-      [data-motion] *,
-      .animate-spin,
-      .xterm,
-      .xterm *
-    )::after {
+  *:not([data-motion], [data-motion] *, .xterm, .xterm *),
+  *:not([data-motion], [data-motion] *, .xterm, .xterm *)::before,
+  *:not([data-motion], [data-motion] *, .xterm, .xterm *)::after {
     transition: none !important;
     animation: none !important;
   }
@@ -81,8 +69,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-motion],
-  [data-motion] *,
-  .animate-spin {
+  [data-motion] * {
     animation: none !important;
     transition: none !important;
   }

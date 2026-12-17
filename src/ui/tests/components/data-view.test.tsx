@@ -142,8 +142,8 @@ describe("list grid", () => {
     const expectedGridClasses = [
       "grid",
       "grid-cols-[var(--data-view-cols)]",
-      "@min-[48rem]:grid-cols-[var(--data-view-cols-md)]",
-      "@min-[64rem]:grid-cols-[var(--data-view-cols-lg)]",
+      "@3xl:grid-cols-[var(--data-view-cols-md)]",
+      "@5xl:grid-cols-[var(--data-view-cols-lg)]",
       "gap-x-2",
     ].sort();
 
@@ -166,14 +166,10 @@ describe("list grid", () => {
     for (const row of [header, ...rows]) {
       for (const index of [1, 4]) {
         expect(row.children[index].classList.contains("hidden")).toBe(true);
-        expect(
-          row.children[index].classList.contains("@min-[48rem]:block"),
-        ).toBe(true);
+        expect(row.children[index].classList.contains("@3xl:block")).toBe(true);
       }
       expect(row.children[3].classList.contains("hidden")).toBe(true);
-      expect(row.children[3].classList.contains("@min-[64rem]:block")).toBe(
-        true,
-      );
+      expect(row.children[3].classList.contains("@5xl:block")).toBe(true);
       for (const index of [0, 2]) {
         expect(row.children[index].classList.contains("hidden")).toBe(false);
       }

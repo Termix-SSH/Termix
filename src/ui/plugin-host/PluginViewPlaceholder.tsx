@@ -71,11 +71,9 @@ export function PluginViewPlaceholder({
       data-plugin={owner?.summary.id}
       className={`flex h-full w-full flex-col items-center justify-center gap-2 text-center ${compact ? "p-3" : "p-6"}`}
     >
-      <CircleSlash className="size-6 text-muted-foreground/40" />
-      <span className="text-sm font-semibold text-muted-foreground">
-        {title}
-      </span>
-      <span className="text-xs text-muted-foreground/70">{hint}</span>
+      <CircleSlash className="size-6 text-fg-dim" />
+      <span className="text-normal font-strong text-fg-dim">{title}</span>
+      <span className="text-small text-fg-dim">{hint}</span>
       {showPage ? (
         <Button
           variant="outline"
