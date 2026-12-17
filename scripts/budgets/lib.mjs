@@ -60,6 +60,13 @@ export function backendRssMb(processes) {
 export const SETUP_BUTTONS = [/^(Skip setup|Not now|Done)$/, /^Next$/];
 
 export const BUDGET_FIELDS = [
+  "idleRssMb",
+  "inUseRssMb",
+  "idleWorkingSetMb",
+  "inUseWorkingSetMb",
+  "imageMb",
+  "freshStartMs",
+  "startMs",
   "framesAfterLogin",
   "jsHeapMb",
   "backendRssMb",

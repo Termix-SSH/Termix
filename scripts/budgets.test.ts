@@ -78,6 +78,23 @@ describe("budget scripts", () => {
     ).toEqual([]);
   });
 
+  it("requires every configured server measurement", () => {
+    const limits = {
+      idleRssMb: 210,
+      inUseRssMb: 315,
+      idleWorkingSetMb: 210,
+      inUseWorkingSetMb: 315,
+      imageMb: 500,
+      freshStartMs: 4100,
+      startMs: 3500,
+    };
+    expect(overBudget({}, limits)).toHaveLength(7);
+    expect(overBudget(limits, limits)).toEqual([]);
+    expect(overBudget({ ...limits, startMs: 3501 }, limits)).toEqual([
+      { field: "startMs", value: 3501, limit: 3500 },
+    ]);
+  });
+
   it("picks the newest dev branch", () => {
     expect(
       newestDevBranch([

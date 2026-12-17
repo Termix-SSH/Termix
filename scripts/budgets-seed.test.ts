@@ -4,30 +4,12 @@ import { once } from "node:events";
 import { promisify } from "node:util";
 import { expect, it } from "vitest";
 
-it("leaves built-in features and retired plugins alone", async () => {
+it("adds 100 hosts without changing plugin state", async () => {
   const requests: string[] = [];
   const server = createServer((req, res) => {
     requests.push(req.method + " " + req.url);
-    if (req.url === "/plugin-api/telemetry/status") {
-      res.end(JSON.stringify({ enabled: true }));
-      return;
-    }
     if (req.url === "/users/login") res.setHeader("set-cookie", "session=test");
-    res.end(
-      JSON.stringify(
-        req.url === "/plugins"
-          ? [
-              {
-                id: "telemetry",
-                source: "builtin",
-                enabled: true,
-                state: "active",
-              },
-              { id: "old-look", enabled: false, state: "retired" },
-            ]
-          : {},
-      ),
-    );
+    res.end("{}");
   });
   server.listen(0, "127.0.0.1");
   try {
@@ -41,13 +23,11 @@ it("leaves built-in features and retired plugins alone", async () => {
       "--timeout",
       "1000",
     ]);
-    expect(requests.lastIndexOf("GET /plugins")).toBeLessThan(
-      requests.indexOf("GET /plugin-api/telemetry/status"),
+    expect(requests.filter((r) => r === "POST /host/db/host")).toHaveLength(
+      100,
     );
-    expect(requests).toContain("PUT /plugins/telemetry/settings/admin");
-    expect(requests).not.toContain("PATCH /plugins/telemetry/state");
-    expect(requests).not.toContain("PATCH /plugins/old-look/state");
-    expect(stdout).toContain('"plugins":2');
+    expect(requests.some((r) => r.includes("/plugins"))).toBe(false);
+    expect(stdout).toContain('"hosts":100');
   } finally {
     server.close();
   }

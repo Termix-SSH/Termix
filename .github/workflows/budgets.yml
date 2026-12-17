@@ -1,10 +1,5 @@
 name: Budgets
 
-# Runs the Docker image with every official plugin built from its newest dev
-# branch, logs in with Chromium and fails when frames after login, JS heap,
-# backend memory or time to the dashboard go over scripts/budgets/budgets.json.
-# Plugins are built from source: CI never downloads a .tmxplug.
-
 on:
   workflow_dispatch:
   push:
@@ -13,6 +8,7 @@ on:
       - "src/**"
       - "packages/**"
       - "docker/**"
+      - "package*.json"
       - "vite*.ts"
       - "scripts/budgets/**"
       - ".github/workflows/budgets.yml"
@@ -52,37 +48,8 @@ jobs:
       - name: Install dependencies
         run: npm run ci:install
 
-      - name: Build plugin SDK
-        run: npm run build:sdk
-
-      - name: Clone every plugin
-        run: node scripts/budgets/stage-plugins.mjs "$RUNNER_TEMP/plugins" --jobs 6
-
-      - name: Build every plugin
-        run: node scripts/build-plugins.cjs --local "$RUNNER_TEMP/plugins"
-
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-      # The plugins' dev branches need the coming release, so the server
-      # reports that version, the way the dev runner does.
-      - name: Coming version
-        id: version
-        env:
-          REF: ${{ github.base_ref || github.ref_name }}
-        run: |
-          case "$REF" in
-            dev-*) version="${REF#dev-}" ;;
-            *) version="$(git ls-remote --heads https://github.com/Termix-SSH/Termix 'refs/heads/dev-*' \
-                 | sed 's#.*refs/heads/dev-##' | sort -V | tail -1)" ;;
-          esac
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      # The image reads its version from package.json; only this runner's copy changes.
-      - name: Set the coming version
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: npm pkg set version="$VERSION"
 
       - name: Build image
         run: |
@@ -93,33 +60,33 @@ jobs:
             -t termix-budget \
             -f docker/Dockerfile .
 
-      - name: Start Termix
+      - name: Start Termix and an SSH target
         run: |
-          docker run -d --name termix -p 8080:8080 \
-            -e ENABLE_TELEMETRY=false \
-            -e TERMIX_PLUGIN_IDLE_MINUTES=2 \
-            -v "$PWD/dist/plugins:/app/dist/plugins:ro" \
-            termix-budget
+          docker network create budget
+          docker run -d --name target --network budget \
+            debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 \
+            sh -ec 'apt-get update && apt-get install -y --no-install-recommends openssh-server && useradd -m -s /bin/sh bench && echo bench:fixture-pass | chpasswd && mkdir -p /run/sshd && exec /usr/sbin/sshd -D -e -o PerSourcePenalties=no -o MaxStartups=128'
+          timeout 120 sh -c 'until docker exec target test -s /run/sshd.pid; do sleep 1; done'
+          docker create --name termix --network budget -p 127.0.0.1:8080:8080 \
+            -e ENABLE_TELEMETRY=false termix-budget
+          node --input-type=module -e '
+            import { measureStart } from "./scripts/budgets/server.mjs";
+            console.log(await measureStart("termix", "http://localhost:8080"));
+          ' > fresh-start-ms
 
-      - name: Make a user and turn every plugin on
-        run: node scripts/budgets/seed.mjs --url http://localhost:8080
+      - name: Add 100 hosts
+        run: node scripts/budgets/seed.mjs --target "$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' target)"
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-
-      # Plugins stop after 2 idle minutes. The measure then keeps the lowest
-      # memory read over 3 minutes, so a tick loop waking up is not counted.
-      - name: Let idle plugins stop
-        run: sleep 150
 
       - name: Measure
         run: >
           node scripts/budgets/measure.mjs
           --url http://localhost:8080
           --user budget --pass budget-pass-123
-          --container termix
-          --idle-window 180000
-          --out budget-result.json
+          --container termix --image termix-budget
+          --server-budget --fresh-start-ms "$(cat fresh-start-ms)" --out budget-result.json
 
       - name: Check budgets
         run: node scripts/budgets/check.mjs budget-result.json

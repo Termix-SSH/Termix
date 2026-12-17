@@ -10,6 +10,13 @@
 
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
+import {
+  measureStart,
+  medianMemory,
+  imageMb,
+  openTerminals,
+  checkTerminals,
+} from "./server.mjs";
 import { chromium } from "playwright";
 import {
   SETUP_BUTTONS,
@@ -155,6 +162,17 @@ async function finishSetup(page) {
 }
 
 async function main() {
+  const server = {};
+  if (args["server-budget"]) {
+    if (args["fresh-start-ms"])
+      server.freshStartMs = Number(args["fresh-start-ms"]);
+    server.imageMb = imageMb(String(args.image));
+    server.startMs = await measureStart(String(args.container), url);
+    await sleep(300_000);
+    const idle = await medianMemory(String(args.container));
+    server.idleWorkingSetMb = idle.workingSet;
+    server.idleRssMb = idle.rss;
+  }
   const browser = await chromium.launch({
     args: ["--enable-precise-memory-info"],
   });
@@ -227,7 +245,20 @@ async function main() {
     ? containerRssMb(String(args.container))
     : null;
   const routeRss = backendRssMb(processes);
+  if (args["server-budget"]) {
+    await page
+      .getByRole("button", { name: "All hosts", exact: true })
+      .first()
+      .click();
+    await page.getByText("bench-001", { exact: true }).first().waitFor();
+    const sessions = await openTerminals(page);
+    const inUse = await medianMemory(String(args.container));
+    server.inUseWorkingSetMb = inUse.workingSet;
+    server.inUseRssMb = inUse.rss;
+    await checkTerminals(sessions);
+  }
   const result = {
+    ...server,
     url,
     at: new Date().toISOString(),
     framesAfterLogin: frames.total,
