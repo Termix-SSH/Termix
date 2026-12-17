@@ -53,7 +53,9 @@ function renderedIds(): Set<string> {
   const ids = new Set<string>();
   for (const file of sources(settingsDir)) {
     const text = fs.readFileSync(file, "utf8");
-    for (const match of text.matchAll(/\bid(?:=|: )"([a-z]+\.[a-zA-Z]+)"/g))
+    for (const match of text.matchAll(
+      /\b(?:id|data-setting)(?:=|: )"([a-z]+\.[a-zA-Z]+)"/g,
+    ))
       ids.add(match[1]);
     for (const match of text.matchAll(/toggle\(\s*"([a-z]+\.[a-zA-Z]+)"/g))
       ids.add(match[1]);

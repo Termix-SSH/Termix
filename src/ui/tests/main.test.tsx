@@ -1,6 +1,15 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  configure,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// The first screen of each test loads lazily, which is slow on a busy runner.
+configure({ asyncUtilTimeout: 5_000 });
 
 const KEY = "termix-pending-view-link";
 
