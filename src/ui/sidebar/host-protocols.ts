@@ -85,6 +85,21 @@ export function enabledHostProtocols(
   );
 }
 
+/** With SSH off, the first switched on protocol that has a saved password. */
+export function passwordCopyProtocol(
+  host: {
+    enableSsh?: boolean;
+    pluginSettings?: PluginSettingsBag;
+    protocolAuth?: Record<string, { hasPassword?: boolean } | null>;
+  },
+  list: HostProtocolDef[] = listHostProtocols(),
+): string | undefined {
+  if (host.enableSsh !== false) return undefined;
+  return enabledHostProtocols(host, list).find(
+    (protocol) => host.protocolAuth?.[protocol.id]?.hasPassword,
+  )?.id;
+}
+
 /** Writes the editor's protocol switches into each owner's host settings. */
 export function withProtocolSettings(
   pluginSettings: Record<string, Record<string, unknown>>,

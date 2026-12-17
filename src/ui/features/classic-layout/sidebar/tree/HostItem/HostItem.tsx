@@ -15,7 +15,10 @@ import {
   type HostActionDef,
 } from "@/sidebar/host-contributions";
 import { rem } from "@/lib/rem";
-import { enabledHostProtocols } from "@/sidebar/host-protocols";
+import {
+  enabledHostProtocols,
+  passwordCopyProtocol,
+} from "@/sidebar/host-protocols";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -154,6 +157,7 @@ async function writeClipboardText(value: string): Promise<void> {
 }
 
 function canCopyHostPassword(host: Host): boolean {
+  if (host.enableSsh === false) return !!passwordCopyProtocol(host);
   return (
     host.authType === "password" ||
     host.authType === "credential" ||
@@ -427,7 +431,11 @@ export function HostItem({
   ) {
     e.stopPropagation();
     try {
-      const password = await getHostPassword(Number(host.id), field);
+      const password = await getHostPassword(
+        Number(host.id),
+        field,
+        field === "password" ? passwordCopyProtocol(host) : undefined,
+      );
       if (!password) {
         toast.error(t("nav.failedToCopyPassword"));
         return;

@@ -84,10 +84,14 @@ export async function deleteCredential(
 export async function getHostPassword(
   hostId: number,
   field: "password" | "sudoPassword" | "key" | "keyPassword" = "password",
+  protocol?: string,
 ): Promise<string | null> {
   try {
+    const query = protocol
+      ? `protocol=${encodeURIComponent(protocol)}`
+      : `field=${field}`;
     const response = await sshHostApi.get(
-      `/db/host/${hostId}/password?field=${field}`,
+      `/db/host/${hostId}/password?${query}`,
     );
     return response.data?.value || null;
   } catch {
