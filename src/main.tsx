@@ -42,6 +42,7 @@ import { DiagnosticsHost } from "@/diagnostics/DiagnosticsHost";
 import { enableShellEventStream } from "@/lib/user-events";
 
 import { kit } from "@/components/kit-looks";
+import { lazyPart } from "@/lib/lazy-part";
 enableShellEventStream();
 
 // Dev only: every part of the kit in each state (/?gallery).
@@ -51,7 +52,10 @@ const Gallery = import.meta.env.DEV
 
 // The login page loads none of these; each comes when it is needed.
 const LoginPage = lazy(() => import("@/auth/LoginPage"));
-const SignedInApp = lazy(() => import("@/boot/SignedInApp"));
+// Loaded while the app loads, so it draws at once with no second suspend.
+const SignedInApp = lazyPart(() =>
+  import("@/boot/SignedInApp").then((m) => m.default),
+);
 const ViewRouter = lazy(() => import("@/boot/ViewRouter"));
 const BootProgress = lazy(() =>
   import("@/shell/BootProgress").then((m) => ({ default: m.BootProgress })),
@@ -157,7 +161,11 @@ function App() {
     setPhase("loading");
     const session = await loadSession();
     try {
-      setPreferences(await session.loadApp());
+      const [preferences] = await Promise.all([
+        session.loadApp(),
+        SignedInApp.preload(),
+      ]);
+      setPreferences(preferences);
     } catch (error) {
       // The login page shows why the local server stopped.
       if (error instanceof session.EmbeddedServerGone) {
