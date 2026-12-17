@@ -305,6 +305,37 @@ async function shellPathsMatch(session: SSHSession): Promise<boolean> {
   return check;
 }
 
+const MARKER_PREFIX = ".termix-path-check-";
+const STALE_MARKER = /^\.termix-path-check-[0-9a-f-]{36}$/;
+const STALE_MARKER_AGE_S = 600;
+
+/** A marker stays behind when the link drops mid check; clear old ones. */
+export async function removeStaleMarkers(
+  sftp: SFTPWrapper,
+  home: string,
+  nowS = Date.now() / 1000,
+): Promise<void> {
+  const dir = home.replace(/\/$/, "");
+  try {
+    const entries = await new Promise<
+      Array<{ filename: string; attrs: { mtime: number } }>
+    >((resolve, reject) =>
+      sftp.readdir(dir || "/", (error, list) =>
+        error ? reject(error) : resolve(list),
+      ),
+    );
+    for (const entry of entries) {
+      if (!STALE_MARKER.test(entry.filename)) continue;
+      if (nowS - entry.attrs.mtime < STALE_MARKER_AGE_S) continue;
+      await promisifySftpUnlink(sftp, `${dir}/${entry.filename}`).catch(
+        () => {},
+      );
+    }
+  } catch {
+    // Best effort; a home folder we cannot list has no markers to clear.
+  }
+}
+
 async function checkLoginDirectories(
   session: SSHSession,
   sftp: SFTPWrapper,
@@ -327,9 +358,10 @@ async function checkLoginDirectories(
   if (windows ? normalizeWindows(pwd) !== normalizeWindows(home) : pwd !== home)
     return false;
 
+  void removeStaleMarkers(sftp, home);
   // Identical directory names alone do not prove that a virtual tree points
   // at the same directory. Check a fresh marker without touching existing files.
-  const markerName = `.termix-path-check-${randomUUID()}`;
+  const markerName = `${MARKER_PREFIX}${randomUUID()}`;
   const markerPath = `${home.replace(/\/$/, "")}/${markerName}`;
   const handle = await promisifySftpOpen(
     sftp,

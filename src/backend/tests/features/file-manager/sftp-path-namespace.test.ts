@@ -10,6 +10,7 @@ import {
   ChannelOpenSerializer,
   SHELL_PATH_MISMATCH,
   execBuffer,
+  removeStaleMarkers,
   type SSHSession,
 } from "../../../features/file-manager/session.js";
 
@@ -197,5 +198,50 @@ describe("SFTP path namespace", () => {
       "cat /home/file",
     ]);
     expect([...sftpFiles.keys()]).toEqual(["/home/file"]);
+  });
+
+  it("clears check markers left by a dropped link, but not fresh ones", async () => {
+    const id = "0f1e2d3c-4b5a-6978-8091-a2b3c4d5e6f7";
+    const now = 1_000_000;
+    const unlink = vi.fn((_path: string, done: () => void) => done());
+    const sftp = {
+      readdir: (dir: string, done: (err: null, list: unknown[]) => void) => {
+        expect(dir).toBe("/home/luke");
+        done(null, [
+          {
+            filename: `.termix-path-check-${id}`,
+            attrs: { mtime: now - 3600 },
+          },
+          {
+            filename: `.termix-path-check-${id.replace("0", "1")}`,
+            attrs: { mtime: now - 5 },
+          },
+          { filename: ".termix-path-check-notes", attrs: { mtime: 0 } },
+          { filename: "file", attrs: { mtime: 0 } },
+        ]);
+      },
+      unlink,
+    };
+    await removeStaleMarkers(
+      sftp as unknown as Parameters<typeof removeStaleMarkers>[0],
+      "/home/luke/",
+      now,
+    );
+    expect(unlink.mock.calls.map((call) => call[0])).toEqual([
+      `/home/luke/.termix-path-check-${id}`,
+    ]);
+  });
+
+  it("ignores a home folder it cannot list", async () => {
+    const sftp = {
+      readdir: (_dir: string, done: (err: Error) => void) =>
+        done(new Error("denied")),
+    };
+    await expect(
+      removeStaleMarkers(
+        sftp as unknown as Parameters<typeof removeStaleMarkers>[0],
+        "/home/luke",
+      ),
+    ).resolves.toBeUndefined();
   });
 });
