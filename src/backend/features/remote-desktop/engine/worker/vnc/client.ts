@@ -5,6 +5,7 @@ import { Status } from "../../protocol.js";
 import type { Surface } from "../../wasm/engine.js";
 import type { PixelSource } from "../display.js";
 import type { RemoteClient, RemoteHost } from "../remote.js";
+import { screenTooLarge } from "../limits.js";
 import { surfaceView } from "../wasm.js";
 import { ByteReader } from "./reader.js";
 import { vncAuthResponse } from "./des.js";
@@ -60,6 +61,42 @@ class VncError extends Error {
   ) {
     super(message);
   }
+}
+
+/** What a VNC server may ask this client to hold. */
+export const VNC_LIMITS = {
+  name: 1024 * 1024,
+  cursor: 1024,
+  clipboard: 16 * 1024 * 1024,
+  tightCodes: 256,
+} as const;
+
+/** Encodings that draw pixels, so their rect must sit inside the screen. */
+const PIXEL_ENCODINGS = new Set<number>([
+  ENC.RAW,
+  ENC.COPYRECT,
+  ENC.RRE,
+  ENC.HEXTILE,
+  ENC.ZRLE,
+  ENC.TIGHT,
+]);
+
+function tooLarge(what: string): VncError {
+  return new VncError(
+    `The VNC server sent a ${what} that is too large`,
+    Status.UPSTREAM_ERROR,
+  );
+}
+
+function checkScreen(width: number, height: number): void {
+  if (screenTooLarge(width, height)) throw tooLarge("screen size");
+}
+
+/** The text with trailing NULs dropped, in one pass. */
+function withoutTrailingNuls(text: string): string {
+  let end = text.length;
+  while (end > 0 && text.charCodeAt(end - 1) === 0) end--;
+  return text.slice(0, end);
 }
 
 /**
@@ -360,7 +397,9 @@ export class VncClient implements RemoteClient, Framebuffer {
     const height = await this.reader.u16();
     await this.reader.bytes(16);
     const nameLength = await this.reader.u32();
+    if (nameLength > VNC_LIMITS.name) throw tooLarge("desktop name");
     await this.reader.bytes(nameLength);
+    checkScreen(width, height);
 
     this.connected = true;
     socket.setTimeout(0);
@@ -477,11 +516,13 @@ export class VncClient implements RemoteClient, Framebuffer {
 
   private async tightSecurity(minor: number, password: string) {
     const tunnels = await this.reader.u32();
+    if (tunnels > VNC_LIMITS.tightCodes) throw tooLarge("tunnel list");
     if (tunnels > 0) {
       await this.reader.bytes(tunnels * 16);
       this.write(u32(0));
     }
     const auths = await this.reader.u32();
+    if (auths > VNC_LIMITS.tightCodes) throw tooLarge("login list");
     if (auths === 0) {
       if (minor === 8) await this.result(minor);
       return;
@@ -611,6 +652,7 @@ export class VncClient implements RemoteClient, Framebuffer {
   }
 
   private setSize(width: number, height: number): void {
+    checkScreen(width, height);
     if (!this.surface) this.surface = new this.host.wasm.Surface(width, height);
     else this.surface.resize(width, height);
     this.width = width;
@@ -697,6 +739,16 @@ export class VncClient implements RemoteClient, Framebuffer {
         h: await r.u16(),
       };
       const encoding = await r.s32();
+      if (
+        PIXEL_ENCODINGS.has(encoding) &&
+        (rect.x + rect.w > this.width || rect.y + rect.h > this.height)
+      )
+        throw tooLarge("rectangle");
+      if (
+        encoding === ENC.CURSOR &&
+        (rect.w > VNC_LIMITS.cursor || rect.h > VNC_LIMITS.cursor)
+      )
+        throw tooLarge("cursor");
       switch (encoding) {
         case ENC.RAW:
           await decodeRaw(r, this, rect, this.format);
@@ -777,14 +829,23 @@ export class VncClient implements RemoteClient, Framebuffer {
     await r.bytes(3);
     const length = await r.s32();
     if (length >= 0) {
-      const text = decodeText(
-        await r.bytes(Math.min(length, 16 * 1024 * 1024)),
-        this.host.settings.get("clipboard-encoding", "ISO8859-1"),
+      const kept = Math.min(length, VNC_LIMITS.clipboard);
+      const data = await r.bytes(kept);
+      await r.skip(length - kept);
+      this.host.clipboard(
+        decodeText(
+          data,
+          this.host.settings.get("clipboard-encoding", "ISO8859-1"),
+        ),
       );
-      this.host.clipboard(text);
       return;
     }
-    const payload = await r.bytes(-length);
+    const size = -length;
+    if (size < 4 || size > VNC_LIMITS.clipboard) {
+      await r.skip(size);
+      return;
+    }
+    const payload = await r.bytes(size);
     const flags = payload.readUInt32BE(0);
     if (flags & CLIP_CAPS) {
       this.extendedClipboard = true;
@@ -816,12 +877,13 @@ export class VncClient implements RemoteClient, Framebuffer {
     }
     if (flags & CLIP_PROVIDE && flags & CLIP_TEXT) {
       try {
-        const data = zlib.inflateSync(payload.subarray(4));
-        const size = data.readUInt32BE(0);
-        const text = data
-          .subarray(4, 4 + size)
-          .toString("utf8")
-          .replace(/\0+$/, "");
+        const data = zlib.inflateSync(payload.subarray(4), {
+          maxOutputLength: VNC_LIMITS.clipboard + 4,
+        });
+        const textSize = data.readUInt32BE(0);
+        const text = withoutTrailingNuls(
+          data.subarray(4, 4 + textSize).toString("utf8"),
+        );
         this.host.clipboard(text.replace(/\r\n/g, "\n"));
       } catch {
         // A bad payload only loses this one copy.

@@ -1,4 +1,5 @@
 import net, { type AddressInfo } from "node:net";
+import zlib from "node:zlib";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { wasmBytes } from "../../wasm-bytes.js";
 import {
@@ -268,5 +269,134 @@ describe("VncClient", () => {
       "Could not reach the VNC server",
       0x207,
     );
+  });
+});
+
+/** RFB 3.3 with no login, then a ServerInit of the given size. */
+async function serveInit(
+  width: number,
+  height: number,
+  then: (socket: net.Socket, r: ByteReader) => Promise<void> = async () => {},
+  nameLength = 0,
+) {
+  const server = await fakeServer(async (socket, r) => {
+    socket.write("RFB 003.003\n");
+    await r.bytes(12);
+    socket.write(Buffer.from([0, 0, 0, 1]));
+    await r.u8();
+    const init = Buffer.alloc(24);
+    init.writeUInt16BE(width, 0);
+    init.writeUInt16BE(height, 2);
+    init.writeUInt32BE(nameLength, 20);
+    socket.write(init);
+    await then(socket, r);
+  });
+  servers.push(server);
+  const made = host((server.address() as AddressInfo).port, { password: "" });
+  const client = new VncClient(made.h);
+  clients.push(client);
+  client.start();
+  return made;
+}
+
+const failed = async (raw: { fail: unknown }) => {
+  const fail = raw.fail as ReturnType<typeof vi.fn>;
+  await until(() => fail.mock.calls.length > 0);
+  return String(fail.mock.calls[0]?.[0] ?? "");
+};
+
+function rectHeader(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  encoding: number,
+) {
+  const b = Buffer.alloc(4 + 12);
+  b.writeUInt16BE(1, 2);
+  b.writeUInt16BE(x, 4);
+  b.writeUInt16BE(y, 6);
+  b.writeUInt16BE(w, 8);
+  b.writeUInt16BE(h, 10);
+  b.writeInt32BE(encoding, 12);
+  return b;
+}
+
+function cutText(text: Buffer) {
+  const b = Buffer.alloc(8);
+  b[0] = 3;
+  b.writeInt32BE(text.length, 4);
+  return Buffer.concat([b, text]);
+}
+
+describe("VncClient with a hostile server", () => {
+  it("refuses a screen too large to hold", async () => {
+    const { raw } = await serveInit(16385, 1);
+    expect(await failed(raw)).toMatch(/screen size that is too large/);
+  });
+
+  it("refuses a huge desktop name before reading it", async () => {
+    const { raw } = await serveInit(
+      4,
+      2,
+      () => new Promise(() => {}),
+      0xffffffff,
+    );
+    expect(await failed(raw)).toMatch(/desktop name that is too large/);
+  });
+
+  it("refuses a rectangle outside the screen", async () => {
+    const { raw, ready } = await serveInit(4, 2, async (socket) => {
+      socket.write(
+        Buffer.concat([rectHeader(3, 0, 2, 1, 0), Buffer.alloc(2 * 4)]),
+      );
+      await new Promise(() => {});
+    });
+    await ready;
+    expect(await failed(raw)).toMatch(/rectangle that is too large/);
+  });
+
+  it("refuses a huge cursor", async () => {
+    const { raw, ready } = await serveInit(4, 2, async (socket) => {
+      socket.write(rectHeader(0, 0, 1025, 1, -239));
+      await new Promise(() => {});
+    });
+    await ready;
+    expect(await failed(raw)).toMatch(/cursor that is too large/);
+  });
+
+  it("skips clipboard text over the cap and stays in step", async () => {
+    const big = Buffer.alloc(16 * 1024 * 1024 + 3, 0x61);
+    const { raw, ready } = await serveInit(4, 2, async (socket) => {
+      socket.write(cutText(big));
+      socket.write(cutText(Buffer.from("hi")));
+      await new Promise(() => {});
+    });
+    await ready;
+    const clipboard = raw.clipboard as ReturnType<typeof vi.fn>;
+    await until(() => clipboard.mock.calls.length >= 2);
+    expect(clipboard.mock.calls[0][0]).toHaveLength(16 * 1024 * 1024);
+    expect(clipboard.mock.calls[1][0]).toBe("hi");
+    expect(raw.fail).not.toHaveBeenCalled();
+  });
+
+  it("drops trailing NULs from extended clipboard text", async () => {
+    const text = Buffer.from("a\0b\0\0\0");
+    const inner = Buffer.alloc(4);
+    inner.writeUInt32BE(text.length, 0);
+    const data = zlib.deflateSync(Buffer.concat([inner, text]));
+    const flags = Buffer.alloc(4);
+    flags.writeUInt32BE((1 << 28) | 1, 0);
+    const head = Buffer.alloc(8);
+    head[0] = 3;
+    head.writeInt32BE(-(4 + data.length), 4);
+    const { raw, ready } = await serveInit(4, 2, async (socket) => {
+      socket.write(Buffer.concat([head, flags, data]));
+      await new Promise(() => {});
+    });
+    await ready;
+    const clipboard = raw.clipboard as ReturnType<typeof vi.fn>;
+    await until(() => clipboard.mock.calls.length > 0);
+    expect(clipboard).toHaveBeenCalledWith("a\0b");
   });
 });

@@ -194,6 +194,7 @@ export async function decodeRre(
 ) {
   const bpp = fmt.bytes;
   const count = await reader.u32();
+  if (count > r.w * r.h) throw new Error("Too many RRE subrects");
   fillRect(fb, r, await reader.bytes(bpp), 0, fmt, bpp);
   const data = await reader.bytes(count * (bpp + 8));
   for (let i = 0; i < count; i++) {
@@ -294,6 +295,8 @@ export async function decodeZrle(
 ) {
   const CPP = fmt.compact;
   const length = await reader.u32();
+  if (length > r.w * r.h * (CPP + 2) + 1024 * 1024)
+    throw new Error("ZRLE data too large");
   const compressed = await reader.bytes(length);
   const c = new Cursor(stream.inflate(compressed, r.w * r.h * CPP));
   const data = c.data;

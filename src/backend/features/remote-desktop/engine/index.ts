@@ -75,9 +75,13 @@ function engineModule(): Promise<WebAssembly.Module> {
   return compiled;
 }
 
-function spawnWorker(wasm: WebAssembly.Module): EngineWorker {
+/** A hostile server can only grow one session's heap this far. */
+export const WORKER_LIMITS = { maxOldGenerationSizeMb: 512 } as const;
+
+export function spawnWorker(wasm: WebAssembly.Module): EngineWorker {
   return new Worker(new URL("./worker.js", import.meta.url), {
     workerData: { wasm },
+    resourceLimits: WORKER_LIMITS,
   }) as unknown as EngineWorker;
 }
 

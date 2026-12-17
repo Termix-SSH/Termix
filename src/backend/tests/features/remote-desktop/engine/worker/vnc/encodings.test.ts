@@ -6,7 +6,10 @@ import {
   loadWasm,
   type Wasm,
 } from "../../../../../../features/remote-desktop/engine/worker/wasm.js";
-import { ByteReader } from "../../../../../../features/remote-desktop/engine/worker/vnc/reader.js";
+import {
+  ByteReader,
+  MAX_READ,
+} from "../../../../../../features/remote-desktop/engine/worker/vnc/reader.js";
 import {
   decodeCursor,
   decodeHextile,
@@ -175,6 +178,42 @@ describe("VNC encodings", () => {
       h: 1,
     });
     expect([...rgba]).toEqual([255, 0, 0, 255, 0, 0, 255, 0]);
+  });
+});
+
+describe("hostile VNC sizes", () => {
+  const closed = (bytes: number[] | Buffer) => {
+    const r = reader(bytes);
+    r.close(new Error("closed"));
+    return r;
+  };
+
+  it("refuses a read over the cap and skips in steps", async () => {
+    await expect(closed([1]).bytes(MAX_READ + 1)).rejects.toThrow(
+      "Read too large",
+    );
+    const r = reader(Buffer.alloc(3 * 1024 * 1024 + 5, 1));
+    r.push(Buffer.from([9]));
+    await r.skip(3 * 1024 * 1024 + 5);
+    expect(await r.u8()).toBe(9);
+  });
+
+  it("refuses more RRE subrects than the rect has pixels", async () => {
+    const count = Buffer.alloc(4);
+    count.writeUInt32BE(17, 0);
+    const fb = new TestFb(4, 4);
+    await expect(
+      decodeRre(closed([...count, ...RED]), fb, { x: 0, y: 0, w: 4, h: 4 }),
+    ).rejects.toThrow("Too many RRE subrects");
+  });
+
+  it("refuses ZRLE data far larger than the rect", async () => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(0xffffffff, 0);
+    const fb = new TestFb(4, 4);
+    await expect(
+      decodeZrle(closed(length), fb, { x: 0, y: 0, w: 4, h: 4 }, inflater()),
+    ).rejects.toThrow("ZRLE data too large");
   });
 });
 

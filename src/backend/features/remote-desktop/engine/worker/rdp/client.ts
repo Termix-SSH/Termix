@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import { Status } from "../../protocol.js";
 import type { RdpClient as WasmRdpClient } from "../../wasm/engine.js";
 import type { PixelSource } from "../display.js";
+import { screenTooLarge } from "../limits.js";
 import type { RemoteClient, RemoteHost, Settings } from "../remote.js";
 import { Keyboard, type Locks } from "./keyboard.js";
 import { DEFAULT_LAYOUT } from "./layouts.js";
@@ -601,6 +602,15 @@ export class RdpClient implements RemoteClient, PixelSource {
     }
   }
 
+  private refuseScreen(width: number, height: number): boolean {
+    if (!screenTooLarge(width, height)) return false;
+    this.host.fail(
+      "The RDP server sent a screen size that is too large",
+      Status.UPSTREAM_ERROR,
+    );
+    return true;
+  }
+
   private handle(event: RdpEvent): void {
     const display = this.host.display;
     switch (event.k) {
@@ -614,6 +624,7 @@ export class RdpClient implements RemoteClient, PixelSource {
         this.follow(event);
         break;
       case "connected":
+        if (this.refuseScreen(event.w, event.h)) break;
         this.connected = true;
         this.reconnecting = false;
         this.width = event.w;
@@ -624,6 +635,7 @@ export class RdpClient implements RemoteClient, PixelSource {
         this.host.ready();
         break;
       case "resize":
+        if (this.refuseScreen(event.w, event.h)) break;
         this.width = event.w;
         this.height = event.h;
         display.resize(event.w, event.h);
