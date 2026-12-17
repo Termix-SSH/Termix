@@ -18,6 +18,7 @@
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
   --container-*: initial;
+  --container-sm: 22rem;
   --container-3xl: 48rem;
   --container-5xl: 64rem;
 

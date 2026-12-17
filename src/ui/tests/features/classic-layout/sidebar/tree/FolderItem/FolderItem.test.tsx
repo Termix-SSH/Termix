@@ -152,11 +152,9 @@ it("keeps the folder name readable on hover in a narrow sidebar", () => {
   expect(row.className).toContain("@container/frow");
   const icons = document.querySelector('[data-folder-actions="icons"]')!;
   const menu = document.querySelector('[data-folder-actions="narrow-menu"]')!;
-  expect(icons.className).toContain(
-    "@min-[22rem]/frow:group-hover/folder:flex",
-  );
+  expect(icons.className).toContain("@sm/frow:group-hover/folder:flex");
   expect(icons.className).not.toMatch(/(^| )group-hover\/folder:flex/);
-  expect(menu.className).toContain("@min-[22rem]/frow:hidden!");
+  expect(menu.className).toContain("@sm/frow:hidden!");
   expect(menu.className).toContain("has-[[data-state=open]]:flex");
   expect(menu.querySelector("button")).not.toBeNull();
 });

@@ -91,7 +91,7 @@ export function FolderActions({
     <>
       <span
         data-folder-actions="icons"
-        className="hidden items-center gap-1 @min-[22rem]/frow:group-hover/folder:flex @min-[22rem]/frow:group-focus-within/folder:flex [@media(hover:none)]:hidden!"
+        className="hidden items-center gap-1 @sm/frow:group-hover/folder:flex @sm/frow:group-focus-within/folder:flex [@media(hover:none)]:hidden!"
       >
         {actions.map((action) => (
           <button
@@ -111,7 +111,7 @@ export function FolderActions({
       </span>
       <span
         data-folder-actions="narrow-menu"
-        className="hidden group-hover/folder:flex group-focus-within/folder:flex has-[[data-state=open]]:flex @min-[22rem]/frow:hidden! [@media(hover:none)]:hidden!"
+        className="hidden group-hover/folder:flex group-focus-within/folder:flex has-[[data-state=open]]:flex @sm/frow:hidden! [@media(hover:none)]:hidden!"
       >
         <RowMenuButton actions={actions} />
       </span>
