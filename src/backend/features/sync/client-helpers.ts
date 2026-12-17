@@ -111,6 +111,8 @@ export function createClientHelpers(
       if (!names.has(plugin.id)) names.set(plugin.id, plugin.name);
     }
     const serverTypes = engine.state.serverTypes;
+    // Empty until the first pass since start, so nothing is flagged yet.
+    const typesKnown = serverTypes.length > 0;
     const seen = new Set<string>();
     const entries = [
       ...host.entities.list().map((entity) => ({
@@ -135,7 +137,9 @@ export function createClientHelpers(
             ? null
             : (names.get(entry.owner) ?? entry.owner),
         readOnly: entry.readOnly,
-        onServer: serverTypes.some((server) => server.type === entry.type),
+        onServer:
+          !typesKnown ||
+          serverTypes.some((server) => server.type === entry.type),
         onDevice: !!host.entities.get(entry.type),
         enabled: !link?.disabledTypes.includes(entry.type),
       }));

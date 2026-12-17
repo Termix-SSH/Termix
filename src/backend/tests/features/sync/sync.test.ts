@@ -418,6 +418,19 @@ describe("desktop routes", () => {
     expect(desktop.link).toBeNull();
   });
 
+  it("does not say the server lacks a kind of data before it has asked", async () => {
+    await link();
+    const fresh = await (await fetch(`${clientUrl}/sync/link/status`)).json();
+    expect(fresh.entities.length).toBeGreaterThan(0);
+    expect(fresh.entities.every((e: { onServer: boolean }) => e.onServer)).toBe(
+      true,
+    );
+    await post("sync");
+    const after = await (await fetch(`${clientUrl}/sync/link/status`)).json();
+    for (const entity of after.entities)
+      expect(entity.onServer).toBe(entity.type === server.type);
+  });
+
   it("deletes the synced data when unlinking without keeping it", async () => {
     desktop.put(DESKTOP_USER, "mine", "local row");
     await post("complete", { serverUrl, token: "login-token" });
