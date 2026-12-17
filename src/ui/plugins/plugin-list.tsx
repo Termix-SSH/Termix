@@ -276,9 +276,9 @@ export function FacetGroup<T extends string>({
         aria-pressed={active}
         onClick={() => onChange(key)}
         className={cn(
-          `flex w-full items-center gap-2 px-2 py-1 text-left text-small ${kit.lineLeft}`,
+          "flex w-full items-center gap-2 px-2 py-1 text-left text-small",
           active
-            ? `text-accent ${kit.selected} ${kit.pickedColor}`
+            ? `text-accent ${kit.selected}`
             : `text-fg-dim hover:text-fg ${kit.hover}`,
           count === 0 && !active && "opacity-50",
         )}
