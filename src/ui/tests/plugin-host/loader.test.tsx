@@ -324,6 +324,29 @@ describe("plugin loader", () => {
       vi.useRealTimers();
     }
   });
+  it("looks again within a moment while the server starts a plugin", async () => {
+    vi.useFakeTimers();
+    try {
+      let reads = 0;
+      modules.quick = railPlugin("quick");
+      configurePluginLoader({
+        fetchPlugins: async () => {
+          reads += 1;
+          return plugins;
+        },
+        importFrontend: async (entry) => modules[entry.id],
+        loadLocale: async () => null,
+      });
+      plugins = [summary("quick", { state: "activating" })];
+      await syncPlugins();
+      plugins = [summary("quick")];
+      await vi.advanceTimersByTimeAsync(300);
+      expect(reads).toBe(2);
+      expect(railIds()).toContain("quick-panel");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("loads plugin strings on guest pages", async () => {
     modules.guest = railPlugin("guest");
     plugins = [summary("guest", { locales: ["en"] })];

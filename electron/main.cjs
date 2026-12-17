@@ -2335,8 +2335,10 @@ app.whenReady().then(async () => {
 
   if (!isDev) {
     backendPort = await findBackendPort();
-    const result = await startBackendServer();
-    logToFile("startBackendServer result:", result);
+    // The window loads while the backend starts; the page waits for it.
+    void startBackendServer().then((result) =>
+      logToFile("startBackendServer result:", result),
+    );
   } else {
     logToFile(
       "Skipping embedded backend (isDev=true) - expecting the dev runner's backend",
@@ -2377,9 +2379,9 @@ app.whenReady().then(async () => {
     }
   }
 
-  createTray();
   canOpenWindow = true;
   createWindow();
+  createTray();
   startAppUpdater();
   desktopSettings.removeOldSyncFiles();
   tempFileManager.cleanupExpired();

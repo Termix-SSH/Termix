@@ -388,15 +388,27 @@ function isStarting(summary: PluginSummary): boolean {
   return summary.state === "loaded" || summary.state === "activating";
 }
 
+// A freshly started server lists its plugins a second or two before they
+// run, so look often at first and the shell opens as soon as they do.
+const STARTING_RETRY_FAST_MS = 250;
+const STARTING_RETRY_FAST_TRIES = 20;
 const STARTING_RETRY_MS = 3_000;
 let startingRetry: ReturnType<typeof setTimeout> | null = null;
+let startingTries = 0;
 
 function scheduleStartingRetry(needed: boolean): void {
+  if (!needed) startingTries = 0;
   if (!needed || startingRetry || guestMode) return;
-  startingRetry = setTimeout(() => {
-    startingRetry = null;
-    void syncPlugins();
-  }, STARTING_RETRY_MS);
+  startingTries += 1;
+  startingRetry = setTimeout(
+    () => {
+      startingRetry = null;
+      void syncPlugins();
+    },
+    startingTries <= STARTING_RETRY_FAST_TRIES
+      ? STARTING_RETRY_FAST_MS
+      : STARTING_RETRY_MS,
+  );
 }
 
 /**
@@ -631,6 +643,7 @@ export function stopPluginRuntime(): Promise<void> {
   resetCurrentUserCache();
   if (startingRetry) clearTimeout(startingRetry);
   startingRetry = null;
+  startingTries = 0;
   if (started && typeof window !== "undefined") {
     started = false;
     window.removeEventListener(PLUGINS_CHANGED_EVENT, onPluginsChanged);
