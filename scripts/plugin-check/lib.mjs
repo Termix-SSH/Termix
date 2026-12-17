@@ -139,6 +139,9 @@ export function grade(result) {
     if (s.outcome === "crashed" || s.outcome === "not-responding") {
       broken = true;
       reasons.push(`${where}: ${s.outcome}`);
+    } else if (s.outcome === "placeholder" && s.status === "missing") {
+      // Running, but this view is off inside the plugin (a switch, a role).
+      reasons.push(`${where}: not offered right now`);
     } else if (s.outcome === "placeholder") {
       broken = true;
       reasons.push(`${where}: ${s.detail || "placeholder"}`);

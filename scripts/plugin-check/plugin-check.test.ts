@@ -162,6 +162,22 @@ describe("grade", () => {
     }
   });
 
+  it("does not call a view the running plugin turned off broken", () => {
+    const r = grade({
+      state: "active",
+      surfaces: [
+        {
+          kind: "cards",
+          label: "C",
+          outcome: "placeholder",
+          status: "missing",
+        },
+      ],
+    });
+    expect(r.verdict).toBe("small flaws");
+    expect(r.reasons).toEqual(["cards C: not offered right now"]);
+  });
+
   it("records a skipped surface as incomplete", () => {
     expect(
       grade({

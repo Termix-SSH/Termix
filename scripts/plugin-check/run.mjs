@@ -123,9 +123,7 @@ async function settle(page, id, wait) {
     }, id);
     if (seen.outcome === "drew" || seen.outcome === "crashed") return seen;
     // A placeholder while the plugin starts turns into the view.
-    if (seen.outcome === "placeholder" && seen.status !== "starting")
-      last = seen;
-    else last = seen;
+    last = seen;
     await sleep(500);
   }
   return last;
@@ -505,10 +503,14 @@ async function main() {
                 .getByRole("menuitem", { name: label, exact: true })
                 .hover({ timeout: 5000 });
             }
-            await page
-              .getByRole("menuitem", { name: labels.at(-1), exact: true })
-              .first()
-              .click({ timeout: 5000 });
+            const item = page.getByRole("menuitem", {
+              name: labels.at(-1),
+              exact: true,
+            });
+            await sleep(500);
+            if (!(await item.count()))
+              throw new Error("not in the host menu for this host");
+            await item.first().click({ timeout: 5000 });
           });
         }
       }
