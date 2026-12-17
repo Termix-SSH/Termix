@@ -112,7 +112,10 @@ export function scanCore(coreDir) {
           /Router|Express|Application/.test(type) &&
           ts.isIdentifier(first.name)
         ) {
-          regFns.set(node.name.text, { file, param: first.name.text });
+          regFns.set(`${file}|${node.name.text}`, {
+            file,
+            param: first.name.text,
+          });
         }
       }
       if (ts.isCallExpression(node)) {
@@ -203,7 +206,14 @@ export function scanCore(coreDir) {
       prefix.set(to, [...set]);
     }
     for (const reg of regCalls) {
-      const target = regFns.get(reg.fn);
+      // Two files may export register functions with the same name, so the
+      // call is followed through its import.
+      const imported = importsOf.get(reg.file)?.get(reg.fn);
+      const target = regFns.get(
+        imported
+          ? `${imported.file}|${imported.name}`
+          : `${reg.file}|${reg.fn}`,
+      );
       if (!target) continue;
       const from = prefix.get(`${reg.file}|${reg.arg}`);
       if (!from) continue;
