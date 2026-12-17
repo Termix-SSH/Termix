@@ -584,11 +584,14 @@ export function HostItem({
 
   // The menu leads with three ways to open the host: the row's own buttons
   // first, then the rest in order. Everything else is under More tools.
+  const menuEntries = pageOnly
+    ? rowEntries.filter((entry) => !entry.tabType)
+    : rowEntries;
   const menuTopEntries = [
-    ...rowEntries.filter((entry) => entry.tray),
-    ...rowEntries.filter((entry) => !entry.tray),
+    ...menuEntries.filter((entry) => entry.tray),
+    ...menuEntries.filter((entry) => !entry.tray),
   ].slice(0, 3);
-  const menuRestEntries = rowEntries.filter(
+  const menuRestEntries = menuEntries.filter(
     (entry) => !menuTopEntries.includes(entry),
   );
 
@@ -705,44 +708,43 @@ export function HostItem({
         align="start"
         className="text-xs w-auto min-w-44 max-w-72 whitespace-nowrap"
       >
-        {!pageOnly &&
-          menuTopEntries.map((entry) => {
-            const Icon = pluginIcon(entry.icon);
-            return entry.items ? (
-              <DropdownMenuSub key={entry.key}>
-                <DropdownMenuSubTrigger>
-                  <Icon className="size-3.5 mr-2" />
-                  {entry.label}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  {entry.items.map((item) => (
-                    <DropdownMenuItem
-                      key={item.id}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        item.run();
-                      }}
-                    >
-                      <Icon className="size-3.5 mr-2" />
-                      {item.label}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            ) : (
-              <DropdownMenuItem
-                key={entry.key}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  entry.run();
-                }}
-              >
+        {menuTopEntries.map((entry) => {
+          const Icon = pluginIcon(entry.icon);
+          return entry.items ? (
+            <DropdownMenuSub key={entry.key}>
+              <DropdownMenuSubTrigger>
                 <Icon className="size-3.5 mr-2" />
                 {entry.label}
-              </DropdownMenuItem>
-            );
-          })}
-        {!pageOnly && menuRestEntries.length > 0 && (
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                {entry.items.map((item) => (
+                  <DropdownMenuItem
+                    key={item.id}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      item.run();
+                    }}
+                  >
+                    <Icon className="size-3.5 mr-2" />
+                    {item.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          ) : (
+            <DropdownMenuItem
+              key={entry.key}
+              onClick={(e) => {
+                e.stopPropagation();
+                entry.run();
+              }}
+            >
+              <Icon className="size-3.5 mr-2" />
+              {entry.label}
+            </DropdownMenuItem>
+          );
+        })}
+        {menuRestEntries.length > 0 && (
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
               <Terminal className="size-3.5 mr-2" />

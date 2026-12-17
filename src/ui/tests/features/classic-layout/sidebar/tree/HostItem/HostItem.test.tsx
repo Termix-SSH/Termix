@@ -229,6 +229,39 @@ describe("HostItem density parity", () => {
     },
   );
 
+  it("keeps actions without a tab in the host page only menu", () => {
+    uiPrefsMock.mockReturnValue({ hostTools: "only" });
+    const icon = (() => null) as never;
+    const removePage = registerHostAction({
+      id: "fixture.page",
+      when: () => true,
+      titleKey: "fixture.page",
+      icon,
+      kind: "open",
+      tabType: "host",
+    });
+    const removeWake = registerHostAction({
+      id: "fixture.wake",
+      when: () => true,
+      titleKey: "fixture.wake",
+      icon,
+      kind: "open",
+      run: noop,
+    });
+    try {
+      renderHostItem("comfortable", { menuOpen: true });
+      expect(
+        within(screen.getByRole("menu")).getByText("fixture.wake"),
+      ).toBeTruthy();
+      expect(
+        within(screen.getByRole("menu")).queryByText("fixture.page"),
+      ).toBeNull();
+    } finally {
+      removePage();
+      removeWake();
+    }
+  });
+
   it("puts three ways to open the host on top and the rest under More tools", () => {
     const Icon = (() => null) as never;
     const disposers = ["one", "two", "three", "four", "five"].map((id, i) =>
