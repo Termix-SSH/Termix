@@ -1,17 +1,11 @@
 import type { Request, Response, Router } from "express";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
+import { parseFeed, type FeedItem } from "./feed-parse.js";
 
 const FETCH_TIMEOUT_MS = 8000;
 const MAX_FAVICON_BYTES = 512 * 1024;
 const MAX_RESPONSE_BYTES = 5 * 1024 * 1024;
 const MAX_CACHE_TTL_SECONDS = 24 * 60 * 60;
-
-interface RssItem {
-  title: string;
-  link: string;
-  pubDate: string | null;
-  description: string | null;
-}
 
 async function readBufferLimited(
   response: globalThis.Response,
@@ -47,58 +41,6 @@ async function readTextLimited(
   return buffer.toString("utf8");
 }
 
-function parseRss(xml: string): RssItem[] {
-  const items: RssItem[] = [];
-  const itemRegex = /<item[\s>]([\s\S]*?)<\/item>/gi;
-  let match: RegExpExecArray | null;
-
-  const getText = (tag: string, src: string): string | null => {
-    const m = new RegExp(
-      `<${tag}[^>]*><!\\[CDATA\\[([\\s\\S]*?)\\]\\]><\\/${tag}>|<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`,
-      "i",
-    ).exec(src);
-    if (!m) return null;
-    return (m[1] ?? m[2]).trim();
-  };
-
-  const getLink = (src: string): string => {
-    // Self-closing <link rel="alternate" href="..." /> (BBC style)
-    const selfClose = /<link[^>]+href="([^"]+)"[^>]*\/?>/i.exec(src);
-    if (selfClose) return selfClose[1];
-    // Plain text <link>url</link>
-    return getText("link", src) ?? "";
-  };
-
-  while ((match = itemRegex.exec(xml)) !== null) {
-    const src = match[1];
-    items.push({
-      title: getText("title", src) ?? "(no title)",
-      link: getLink(src),
-      pubDate: getText("pubDate", src) ?? getText("updated", src),
-      description: getText("description", src) ?? getText("summary", src),
-    });
-    if (items.length >= 50) break;
-  }
-
-  // Atom feed fallback
-  if (items.length === 0) {
-    const entryRegex = /<entry[\s>]([\s\S]*?)<\/entry>/gi;
-    while ((match = entryRegex.exec(xml)) !== null) {
-      const src = match[1];
-      const linkMatch = /<link[^>]+href="([^"]+)"/.exec(src);
-      items.push({
-        title: getText("title", src) ?? "(no title)",
-        link: linkMatch?.[1] ?? "",
-        pubDate: getText("published", src) ?? getText("updated", src),
-        description: getText("summary", src) ?? getText("content", src),
-      });
-      if (items.length >= 50) break;
-    }
-  }
-
-  return items;
-}
-
 /**
  * The favicon, RSS, ping and proxy routes all make outbound requests. Every
  * one goes through ctx.fetch, which keeps the existing safe-outbound rules
@@ -116,7 +58,7 @@ export function registerOutboundRoutes(
   const FAVICON_CACHE_SIZE = 100;
   const FAVICON_CACHE_TTL_MS = 1000 * 60 * 60 * 24;
 
-  const rssCache = new Map<string, { data: RssItem[]; expires: number }>();
+  const rssCache = new Map<string, { data: FeedItem[]; expires: number }>();
   const RSS_CACHE_SIZE = 50;
   const RSS_CACHE_TTL_MS = 1000 * 60 * 15;
 
@@ -281,7 +223,7 @@ export function registerOutboundRoutes(
       });
       if (!response.ok) throw new Error(`RSS fetch failed: ${response.status}`);
       const xml = await readTextLimited(response, MAX_RESPONSE_BYTES);
-      const items = parseRss(xml);
+      const items = parseFeed(xml);
 
       if (rssCache.size >= RSS_CACHE_SIZE) {
         const oldest = rssCache.keys().next().value;
