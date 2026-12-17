@@ -67,9 +67,7 @@ function errorText(error: unknown, fallback: string): string {
 }
 
 /** The request as plain data, or why it is not one. */
-function readRequest(
-  request: unknown,
-):
+function readRequest(request: unknown):
   | {
       plugin: string;
       scope: Scope;
