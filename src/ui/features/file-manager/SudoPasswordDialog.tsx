@@ -5,6 +5,7 @@ import { PasswordInput } from "@/components/password-input";
 import { ShieldIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 
+import { kit } from "@/components/kit-looks";
 interface SudoPasswordDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -68,7 +69,7 @@ export function SudoPasswordDialog({
             size="sm"
             disabled={!password.trim() || loading}
             variant="outline"
-            className="border-accent text-accent hover:bg-selected"
+            className={`text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
             onClick={() => void handleSubmit()}
           >
             {loading ? t("common.loading") : t("common.confirm")}

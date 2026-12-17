@@ -64,7 +64,7 @@ describe("bottom line", () => {
         <span>alone</span>
       </TileWall>,
     );
-    expect(edgeOf("alone")).not.toHaveClass("-mb-px");
+    expect(edgeOf("alone")).not.toHaveClass("overlap-b");
   });
 
   it("is left to the section inside a stack", () => {
@@ -75,7 +75,7 @@ describe("bottom line", () => {
         </TileWall>
       </TileStack>,
     );
-    expect(edgeOf("nested")).toHaveClass("-mb-px");
+    expect(edgeOf("nested")).toHaveClass("overlap-b");
   });
 
   it("is cut off once the tiles reach the bottom of the scroll area", () => {
@@ -96,7 +96,7 @@ describe("bottom line", () => {
         </TileWall>
       </div>,
     );
-    expect(edgeOf("full")).toHaveClass("-mb-px");
+    expect(edgeOf("full")).toHaveClass("overlap-b");
     rect.mockRestore();
     vi.unstubAllGlobals();
   });

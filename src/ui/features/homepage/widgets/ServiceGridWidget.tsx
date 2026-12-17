@@ -11,6 +11,7 @@ import { GRID_SIZE } from "../types.js";
 import { WidgetTitle } from "@/lib/widget-title";
 import { useRemoteImage } from "@/lib/remote-image";
 
+import { kit } from "@/components/kit-looks";
 function getAccentColor(): string {
   return (
     getComputedStyle(document.documentElement)
@@ -54,7 +55,7 @@ function ServiceTile({
 
   const content = (
     <div
-      className="group flex flex-col items-center justify-center gap-1 p-1 w-full h-full border border-line border-t-2 hover:bg-hover overflow-hidden"
+      className={`group flex flex-col items-center justify-center gap-1 p-1 w-full h-full overflow-hidden ${kit.lineBox} ${kit.hover}`}
       style={{
         borderTopColor: `${accent}60`,
         background: "var(--tmx-content)",

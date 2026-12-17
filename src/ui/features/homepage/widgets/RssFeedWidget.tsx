@@ -7,6 +7,7 @@ import { GRID_SIZE } from "../types.js";
 import { WidgetTitle } from "@/lib/widget-title";
 import { LoadingState } from "@/components/loading-state";
 
+import { kit } from "@/components/kit-looks";
 interface RssItem {
   title: string;
   link: string;
@@ -101,12 +102,12 @@ function RssFeedWidget({
           </div>
         ) : (
           items.map((item, i) => (
-            <div key={i} className="border-b border-line last:border-0">
+            <div key={i} className={`last:border-0 ${kit.lineBottom}`}>
               <a
                 href={item.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`flex flex-col px-3 py-2 gap-1 hover:bg-hover no-underline ${isReadOnly ? "pointer-events-none" : ""}`}
+                className={`flex flex-col px-3 py-2 gap-1 no-underline ${kit.hover} ${isReadOnly ? "pointer-events-none" : ""}`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <span className="text-small font-strong text-fg line-clamp-2 flex-1">

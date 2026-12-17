@@ -5,6 +5,7 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark as syntaxTheme } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { shortcutKey } from "../lib/shortcut-key";
 
+import { kit } from "@/components/kit-looks";
 interface MarkdownRendererProps {
   content: string;
   compact?: boolean;
@@ -15,11 +16,11 @@ export function MarkdownRenderer({
   compact = false,
 }: MarkdownRendererProps) {
   const h1Class = compact
-    ? "text-title font-strong mb-4 mt-6 text-fg border-b border-line pb-2"
-    : "text-title font-strong mb-6 mt-6 text-fg border-b border-line pb-2";
+    ? `text-title font-strong mb-4 mt-6 text-fg pb-2 ${kit.lineBottom}`
+    : `text-title font-strong mb-6 mt-6 text-fg pb-2 ${kit.lineBottom}`;
   const h2Class = compact
-    ? "text-title font-strong mb-3 mt-4 text-fg border-b border-line pb-1"
-    : "text-title font-strong mb-4 mt-6 text-fg border-b border-line pb-1";
+    ? `text-title font-strong mb-3 mt-4 text-fg pb-1 ${kit.lineBottom}`
+    : `text-title font-strong mb-4 mt-6 text-fg pb-1 ${kit.lineBottom}`;
   const h3Class = compact
     ? "text-large font-strong mb-2 mt-4 text-fg"
     : "text-title font-strong mb-3 mt-4 text-fg";
@@ -29,14 +30,14 @@ export function MarkdownRenderer({
   const pClass = compact ? "mb-3 text-fg" : "mb-4 text-fg";
   const listClass = compact ? "mb-3 ml-4 text-fg" : "mb-4 ml-6 text-fg";
   const quoteClass = compact
-    ? "border-l-4 border-line pl-3 mb-3 italic text-fg-dim bg-hover py-1"
-    : "border-l-4 border-line pl-4 mb-4 italic text-fg-dim bg-hover py-2";
+    ? `pl-3 mb-3 italic text-fg-dim py-1 ${kit.hoverFill} ${kit.lineLeft}`
+    : `pl-4 mb-4 italic text-fg-dim py-2 ${kit.hoverFill} ${kit.lineLeft}`;
   const tableWrapClass = compact
     ? "mb-3 overflow-x-auto thin-scrollbar"
     : "mb-4 overflow-x-auto thin-scrollbar";
   const tableClass = compact
-    ? "min-w-full border border-line text-normal"
-    : "min-w-full border border-line";
+    ? `min-w-full text-normal ${kit.lineBox}`
+    : `min-w-full ${kit.lineBox}`;
   const thClass = compact
     ? "px-3 py-2 text-left font-strong text-fg"
     : "px-4 py-2 text-left font-strong text-fg";
@@ -74,7 +75,7 @@ export function MarkdownRenderer({
               </SyntaxHighlighter>
             ) : (
               <code
-                className="bg-hover px-1 py-0 rounded-control text-normal font-mono"
+                className={`px-1 py-0 rounded-control text-normal font-mono ${kit.hoverFill}`}
                 {...props}
               >
                 {children}
@@ -102,12 +103,10 @@ export function MarkdownRenderer({
             </div>
           ),
           thead: ({ children }) => (
-            <thead className="bg-hover">{children}</thead>
+            <thead className={kit.hoverFill}>{children}</thead>
           ),
           tbody: ({ children }) => <tbody>{children}</tbody>,
-          tr: ({ children }) => (
-            <tr className="border-b border-line">{children}</tr>
-          ),
+          tr: ({ children }) => <tr className={kit.lineBottom}>{children}</tr>,
           th: ({ children }) => <th className={thClass}>{children}</th>,
           td: ({ children }) => <td className={tdClass}>{children}</td>,
           a: ({ href, children }) => (

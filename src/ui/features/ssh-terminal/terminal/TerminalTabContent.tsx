@@ -11,6 +11,7 @@ import { tmuxAttachCommand } from "./tmux-attach-command";
 import { assignRef } from "../lib/assign-ref";
 import { readHostTerminalSettings } from "../../../../types/ssh-terminal/terminal-settings";
 
+import { kit } from "@/components/kit-looks";
 /** The session fields the shell keeps on a terminal tab. */
 interface TerminalTabRecord {
   id: string;
@@ -45,7 +46,7 @@ const MobileTerminalKeyboard = lazy(() =>
 
 function TabChunkFallback() {
   return (
-    <div className="flex h-full w-full bg-content">
+    <div className={`flex h-full w-full ${kit.content}`}>
       <LoadingState />
     </div>
   );

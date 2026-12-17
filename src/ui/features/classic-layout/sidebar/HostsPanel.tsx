@@ -71,6 +71,7 @@ import { stripedRows } from "./striped-rows";
 import { slotMenuItems } from "./slot-menu-items";
 import { pluginIcon } from "../plugin-icon";
 
+import { kit } from "@/components/kit-looks";
 type FilterState = HostSidebarFilterState;
 
 const DEFAULT_FILTERS: FilterState = {
@@ -397,7 +398,9 @@ export function HostsPanel({
           className="flex items-center px-2 py-1 shrink-0 gap-1"
         >
           {query === undefined && (
-            <div className="flex flex-1 min-w-0 items-center gap-2 px-2 h-control bg-hover border border-line rounded-none">
+            <div
+              className={`flex flex-1 min-w-0 items-center gap-2 px-2 h-control rounded-none ${kit.hoverFill} ${kit.lineBox}`}
+            >
               <SearchIcon className="size-3 text-fg-dim shrink-0" />
               <input
                 value={hostSearch}
@@ -427,7 +430,7 @@ export function HostsPanel({
                   title={t("hosts.exitSelectionTitle")}
                   aria-label={t("hosts.exitSelectionTitle")}
                   onClick={toggleSelectionMode}
-                  className="flex items-center justify-center size-control shrink-0 text-accent bg-selected"
+                  className={`flex items-center justify-center size-control shrink-0 text-accent ${kit.selected}`}
                 >
                   <ChecklistIcon className="size-icon" />
                 </button>
@@ -457,7 +460,7 @@ export function HostsPanel({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="start"
-                  className="text-small min-w-[160px]"
+                  className="text-small min-w-form-label"
                 >
                   <DropdownMenuItem
                     onClick={() => handleSortChange("default")}
@@ -556,7 +559,7 @@ export function HostsPanel({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="start"
-                  className="text-small min-w-[180px]"
+                  className="text-small min-w-menu"
                 >
                   {filterActive && (
                     <>
@@ -674,7 +677,7 @@ export function HostsPanel({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="start"
-                  className="text-small min-w-[180px]"
+                  className="text-small min-w-menu"
                 >
                   <DropdownMenuSub>
                     <DropdownMenuSubTrigger className="flex items-center gap-2">
@@ -688,7 +691,7 @@ export function HostsPanel({
                         </span>
                       )}
                     </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent className="text-small min-w-[150px]">
+                    <DropdownMenuSubContent className="text-small min-w-form-label">
                       {(
                         [
                           ["folder", "GroupByFolder"],
@@ -785,7 +788,7 @@ export function HostsPanel({
                         <UploadIcon className="size-icon shrink-0" />
                         {t("hosts.importExportBtn")}
                       </DropdownMenuSubTrigger>
-                      <DropdownMenuSubContent className="text-small min-w-[170px]">
+                      <DropdownMenuSubContent className="text-small min-w-form-label">
                         {importMenuItems.map((item) => {
                           const Icon = item.icon
                             ? pluginIcon(item.icon)
@@ -820,7 +823,7 @@ export function HostsPanel({
             </div>
             {query === undefined && (
               <div
-                className={`flex items-center border border-accent shrink-0 ${hostPolicy.manualCreate ? "" : "hidden"}`}
+                className={`flex items-center shrink-0 ${kit.pickedBox} ${hostPolicy.manualCreate ? "" : "hidden"}`}
               >
                 <button
                   onClick={() =>
@@ -830,7 +833,7 @@ export function HostsPanel({
                   }
                   title={t("hosts.addHost")}
                   aria-label={t("hosts.addHost")}
-                  className="flex items-center justify-center h-control w-control text-accent hover:bg-selected"
+                  className={`flex items-center justify-center h-control w-control text-accent ${kit.hoverSelected}`}
                 >
                   <PlusIcon className="size-icon shrink-0" />
                 </button>

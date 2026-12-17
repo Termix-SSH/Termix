@@ -2,6 +2,7 @@ import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import type { ImageWidgetConfig, WidgetEditFormProps } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 export function ImageWidgetEditForm({
   config,
   onChange,
@@ -43,7 +44,7 @@ export function ImageWidgetEditForm({
               key={f}
               type="button"
               onClick={() => onChange({ ...config, fit: f })}
-              className={`px-2 py-0 text-small border capitalize ${config.fit === f ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
+              className={`px-2 py-0 text-small capitalize ${kit.lineBox} ${config.fit === f ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
             >
               {f}
             </button>

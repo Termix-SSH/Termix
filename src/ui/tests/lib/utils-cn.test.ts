@@ -13,4 +13,10 @@ describe("cn", () => {
     expect(cn("shadow-menu shadow-dialog")).toBe("shadow-dialog");
     expect(cn("font-normal font-strong")).toBe("font-strong");
   });
+
+  it("lets border-0 undo the one line utilities", () => {
+    expect(cn("line-box bg-content", "border-0")).toBe("bg-content border-0");
+    expect(cn("line-t", "border-t-0")).toBe("border-t-0");
+    expect(cn("line-box line-t")).toBe("line-box line-t");
+  });
 });

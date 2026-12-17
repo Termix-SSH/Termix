@@ -124,6 +124,7 @@ import { useStatusChecksOff } from "../../../status-checks-off";
 import { pluginIcon } from "../../../plugin-icon";
 import { useHostRowFrame } from "@/shell/frame/host-row-frame";
 
+import { kit } from "@/components/kit-looks";
 export function statusCheckEnabled(host: Host): boolean {
   return host.statusCheckEnabled !== false;
 }
@@ -195,13 +196,13 @@ export function formatHostAddress(
 /** Per-density spacing and optional detail rows. */
 const HOST_ITEM_DENSITY_TOKENS = {
   comfortable: {
-    rowPadding: "pl-[8.75px] pr-[7px] py-[7px]",
+    rowPadding: "pl-2 pr-2 py-2",
     nameTextSize: "text-normal",
     showAddressRow: true,
     showResourceRow: true,
   },
   compact: {
-    rowPadding: "pl-[7px] pr-[5.25px] py-[5px]",
+    rowPadding: "pl-2 pr-1 py-1",
     nameTextSize: "text-small",
     showAddressRow: false,
     showResourceRow: false,
@@ -461,7 +462,7 @@ export function HostItem({
   const depthStyle =
     depth > 0 ? ({ paddingLeft: rem(depth * 12) } as const) : undefined;
 
-  const trayButtonClass = `flex items-center justify-center ${isCompact ? "size-[19px]" : "size-[22.75px]"} text-fg-dim hover:text-fg hover:bg-hover`;
+  const trayButtonClass = `flex items-center justify-center ${isCompact ? "size-4" : "size-6"} text-fg-dim hover:text-fg ${kit.hover}`;
 
   const availableActions: TabType[] = pluginActions.flatMap((action) =>
     action.tabType ? [action.tabType] : [],
@@ -613,7 +614,7 @@ export function HostItem({
           entry.order >= 100 ? (
             <div
               key={`${entry.key}-separator`}
-              className="w-px h-icon bg-hover mx-0 shrink-0"
+              className={`w-1 h-icon mx-0 shrink-0 ${kit.hoverFill}`}
             />
           ) : null;
         const button = entry.items ? (
@@ -686,7 +687,7 @@ export function HostItem({
                 e.stopPropagation();
                 setContextMenuPosition(null);
               }}
-              className="fixed z-50 size-px opacity-0 pointer-events-none"
+              className="fixed z-50 size-1 opacity-0 pointer-events-none"
               style={{
                 left: position.x,
                 top: position.y,
@@ -1208,17 +1209,17 @@ export function HostItem({
   // than its slot and the virtualizer spread the rows apart to match. The
   // negative margin cancels the gap while keeping the element in flow, so the
   // modes that animate open still have something to transition.
-  const trayCollapsedClass = "max-h-0 opacity-0 -mt-[3.5px]";
+  const trayCollapsedClass = "max-h-0 opacity-0 -mt-1";
   const trayVisibilityClass =
     alwaysShowTray || actionsOnly
-      ? `overflow-hidden ${trayOpenState || alwaysShowTray ? "max-h-[130px] opacity-100" : trayCollapsedClass}`
+      ? `overflow-hidden ${trayOpenState || alwaysShowTray ? "max-h-form-label opacity-100" : trayCollapsedClass}`
       : shouldUseClickTray
-        ? `overflow-hidden ${trayOpenState ? "max-h-[130px] opacity-100" : trayCollapsedClass}`
+        ? `overflow-hidden ${trayOpenState ? "max-h-form-label opacity-100" : trayCollapsedClass}`
         : // No transition in hover mode: the row's height is set by the
           // virtualizer and snaps in a single frame, so animating the tray
           // against it leaves the open tray overflowing its shortened row for
           // the length of the animation. Both change together instead.
-          `overflow-hidden ${hoverTrayOpen ? "max-h-[130px] opacity-100" : trayCollapsedClass}`;
+          `overflow-hidden ${hoverTrayOpen ? "max-h-form-label opacity-100" : trayCollapsedClass}`;
 
   const hostBadges = (
     <>
@@ -1237,7 +1238,9 @@ export function HostItem({
         <TooltipProvider delayDuration={300}>
           <Tooltip>
             <TooltipTrigger asChild>
-              <span className="flex items-center gap-1 text-small px-1 py-px border border-accent bg-selected text-accent shrink-0">
+              <span
+                className={`flex items-center gap-1 text-small px-1 py-0 text-accent shrink-0 ${kit.selected} ${kit.pickedBox}`}
+              >
                 <PeopleIcon className="size-3" />
                 {t("hosts.sharing.sharedBadge")}
               </span>
@@ -1265,11 +1268,9 @@ export function HostItem({
         e.stopPropagation();
         onTrayOpenChange?.(!isTrayOpen);
       }}
-      className="ml-auto flex items-center justify-center size-[17.5px] rounded-control text-fg-dim hover:text-fg-dim hover:bg-hover shrink-0"
+      className={`ml-auto flex items-center justify-center size-4 rounded-control text-fg-dim hover:text-fg-dim shrink-0 ${kit.hover}`}
     >
-      <ChevronRightIcon
-        className={`size-[10.5px] ${isTrayOpen ? "rotate-90" : ""}`}
-      />
+      <ChevronRightIcon className={`size-3 ${isTrayOpen ? "rotate-90" : ""}`} />
     </button>
   );
 
@@ -1286,13 +1287,13 @@ export function HostItem({
     <div className="flex items-center min-w-0 max-w-full shrink-0 ml-auto">
       <div
         data-testid="host-inline-actions"
-        className={`flex items-center gap-[2px] min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 ${alwaysShowTray || actionsOnly || trayOpenState || hoverTrayOpen ? "" : "hidden"}`}
+        className={`flex items-center gap-1 min-w-0 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 ${alwaysShowTray || actionsOnly || trayOpenState || hoverTrayOpen ? "" : "hidden"}`}
       >
         {connectionButtons}
         <div
           className={
             alwaysShowTray || trayOpenState || hoverTrayOpen
-              ? "flex items-center gap-[2px]"
+              ? "flex items-center gap-1"
               : "hidden"
           }
         >
@@ -1401,11 +1402,11 @@ export function HostItem({
         onMenuOpenChange?.(true);
       }}
       data-host-id={host.id}
-      className={`group relative flex items-stretch select-none hover:bg-hover ${
+      className={`group relative flex items-stretch select-none ${kit.hover} ${
         canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
       } ${
-        selected ? "bg-selected" : stripeIndex % 2 === 1 ? "bg-hover" : ""
-      } ${frame?.searchHostId === host.id ? "bg-selected text-selected-fg" : ""} ${isMenuOpen ? "bg-hover" : ""} ${parentDragOver ? "ring-1 ring-inset ring-focus bg-selected" : ""} ${isDragging ? "opacity-40" : ""}`}
+        selected ? kit.selected : stripeIndex % 2 === 1 ? kit.hoverFill : ""
+      } ${frame?.searchHostId === host.id ? `text-selected-fg ${kit.selected}` : ""} ${isMenuOpen ? kit.hoverFill : ""} ${parentDragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
       onMouseDown={(e) => {
         // Middle-click always opens a new tab, matching browser tab behavior.
         if (e.button === 1 && !selectionMode && !isTouchOnly) {
@@ -1468,7 +1469,7 @@ export function HostItem({
       {showStatusStripes && (
         <div
           data-locking={statusLocking}
-          className={`host-status-stripe w-[3px] shrink-0 ${getStatusClasses(availability, statusScheme, "stripe", statusLoading)}`}
+          className={`host-status-stripe w-1 shrink-0 ${getStatusClasses(availability, statusScheme, "stripe", statusLoading)}`}
         />
       )}
 
@@ -1489,12 +1490,12 @@ export function HostItem({
         />
       )}
       <div
-        className={`flex flex-col flex-1 min-w-0 ${tokens.rowPadding} ${isCompact ? "" : "gap-[3.5px]"}`}
+        className={`flex flex-col flex-1 min-w-0 ${tokens.rowPadding} ${isCompact ? "" : "gap-1"}`}
       >
         {/* Name row */}
         <div
           data-drag-label
-          className={`flex items-center gap-1 min-w-0 ${isCompact ? "min-h-[19px]" : ""}`}
+          className={`flex items-center gap-1 min-w-0 ${isCompact ? "min-h-icon" : ""}`}
         >
           {onToggleExpand && (
             <button
@@ -1517,7 +1518,7 @@ export function HostItem({
           )}
           {selectionMode && (
             <div
-              className={`size-icon border-2 flex items-center justify-center shrink-0 ${selected ? "border-accent bg-accent" : "border-line bg-content"}`}
+              className={`size-icon flex items-center justify-center shrink-0 ${kit.lineBox} ${selected ? `${kit.accentFill} ${kit.pickedColor}` : `${kit.content} ${kit.lineColor}`}`}
             >
               {selected && <CheckIcon className="size-2 text-accent-fg" />}
             </div>
@@ -1622,7 +1623,7 @@ export function HostItem({
         {isCompact && !compactOneLine && (
           <div
             data-testid="host-details-row"
-            className="flex items-center min-w-0 min-h-[19px]"
+            className="flex items-center min-w-0 min-h-icon"
           >
             {compactDetails}
             <div className="flex items-center gap-1 flex-1 min-w-0 overflow-hidden">
@@ -1639,12 +1640,12 @@ export function HostItem({
                 </span>
               )}
               {showTags && !!host.tags?.length && (
-                <div className="flex flex-1 basis-0 min-w-0 flex-wrap h-[11px] overflow-hidden gap-x-1">
+                <div className="flex flex-1 basis-0 min-w-0 flex-wrap h-3 overflow-hidden gap-x-1">
                   {host.tags.map((tag) => (
                     <span
                       key={tag}
                       data-testid="host-inline-tag"
-                      className="text-small px-1 py-px bg-hover text-fg-dim lowercase truncate max-w-[5rem] min-w-0 shrink-0"
+                      className={`text-small px-1 py-0 text-fg-dim lowercase truncate max-w-[5rem] min-w-0 shrink-0 ${kit.hoverFill}`}
                     >
                       {tag}
                     </span>
@@ -1668,7 +1669,7 @@ export function HostItem({
             {host.tags.slice(0, 4).map((tag) => (
               <span
                 key={tag}
-                className="text-small px-1 py-[1px] bg-hover text-fg-dim lowercase shrink-0 leading-[1.4]"
+                className={`text-small px-1 py-0 text-fg-dim lowercase shrink-0 ${kit.hoverFill}`}
               >
                 {tag}
               </span>
@@ -1688,7 +1689,7 @@ export function HostItem({
             actionsOnly ||
             (shouldUseClickTray && isTrayOpen)) &&
           trayEntries.length > 0 && (
-            <div className="flex items-center flex-wrap gap-[3.5px]">
+            <div className="flex items-center flex-wrap gap-1">
               {connectionButtons}
             </div>
           )}
@@ -1700,13 +1701,15 @@ export function HostItem({
               isOnline &&
               ((host.cpu != null && host.cpu > 0) ||
                 (host.ram != null && host.ram > 0)) && (
-                <div className="flex items-center gap-[10.5px] pt-[5.25px]">
+                <div className="flex items-center gap-3 pt-1">
                   {host.cpu != null && host.cpu > 0 && (
                     <div className="flex items-center gap-1">
                       <CpuIcon className="size-3 shrink-0 text-fg-dim" />
-                      <div className="w-control h-1 bg-hover rounded-pill overflow-hidden">
+                      <div
+                        className={`w-control h-1 rounded-pill overflow-hidden ${kit.hoverFill}`}
+                      >
                         <div
-                          className={`h-full rounded-pill ${host.cpu > 80 ? "bg-error" : host.cpu > 50 ? "bg-warn" : "bg-accent"}`}
+                          className={`h-full rounded-pill ${host.cpu > 80 ? kit.errorFill : host.cpu > 50 ? kit.warnFill : kit.accentFill}`}
                           style={{ width: `${host.cpu}%` }}
                         />
                       </div>
@@ -1718,9 +1721,11 @@ export function HostItem({
                   {host.ram != null && host.ram > 0 && (
                     <div className="flex items-center gap-1">
                       <CpuIcon className="size-3 shrink-0 text-fg-dim" />
-                      <div className="w-control h-1 bg-hover rounded-pill overflow-hidden">
+                      <div
+                        className={`w-control h-1 rounded-pill overflow-hidden ${kit.hoverFill}`}
+                      >
                         <div
-                          className={`h-full rounded-pill ${host.ram > 80 ? "bg-error" : host.ram > 60 ? "bg-warn" : "bg-accent"}`}
+                          className={`h-full rounded-pill ${host.ram > 80 ? kit.errorFill : host.ram > 60 ? kit.warnFill : kit.accentFill}`}
                           style={{ width: `${host.ram}%` }}
                         />
                       </div>
@@ -1740,14 +1745,14 @@ export function HostItem({
                 !actionsOnly &&
                 !shouldUseClickTray &&
                 trayEntries.length > 0 && (
-                  <div className="flex items-center flex-wrap gap-[1.75px]">
+                  <div className="flex items-center flex-wrap gap-0">
                     {connectionButtons}
                   </div>
                 )}
 
               {/* Management buttons row */}
               <div
-                className={`flex items-center gap-[1.75px] border-t border-line ${alwaysShowTray || actionsOnly || shouldUseClickTray ? "pt-[5.25px]" : "pt-[3.5px] mt-[1.75px]"}`}
+                className={`flex items-center gap-0 ${kit.lineTop} ${alwaysShowTray || actionsOnly || shouldUseClickTray ? "pt-1" : "pt-1 mt-0"}`}
               >
                 {managementButtons}
               </div>

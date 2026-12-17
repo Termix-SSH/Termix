@@ -22,6 +22,7 @@ import {
   useWatchCount,
 } from "./watch-store";
 
+import { kit } from "@/components/kit-looks";
 function readRules(value: unknown): WatchRule[] {
   let parsed = value;
   if (typeof parsed === "string") {
@@ -111,7 +112,7 @@ export function WatchEditor({
   return (
     <div
       data-area="float"
-      className="absolute inset-y-0 right-0 z-50 flex h-fit max-h-full w-side-list max-w-full flex-col gap-2 overflow-y-auto rounded-card line-box bg-frame p-2 shadow-menu"
+      className={`absolute inset-y-0 right-0 z-50 flex h-fit max-h-full w-side-list max-w-full flex-col gap-2 overflow-y-auto rounded-card p-2 ${kit.float}`}
       onMouseDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
         e.stopPropagation();
@@ -134,11 +135,11 @@ export function WatchEditor({
       <p className="text-small text-fg-dim">{t("terminalTools.watch.note")}</p>
 
       {rules.length > 0 && (
-        <div className="flex flex-col border border-line">
+        <div className={`flex flex-col ${kit.lineBox}`}>
           {rules.map((rule) => (
             <div
               key={rule.id}
-              className="flex items-center gap-2 border-b border-line px-2 py-1 last:border-0"
+              className={`flex items-center gap-2 px-2 py-1 last:border-0 ${kit.lineBottom}`}
             >
               <Switch
                 aria-label={rule.name}

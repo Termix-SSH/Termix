@@ -7,6 +7,7 @@ import type {
   WidgetEditFormProps,
 } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 const ENGINES: { id: SearchEngine; label: string }[] = [
   { id: "google", label: "Google" },
   { id: "duckduckgo", label: "DuckDuckGo" },
@@ -31,7 +32,7 @@ export function SearchBarEditForm({
               key={e.id}
               type="button"
               onClick={() => onChange({ ...config, engine: e.id })}
-              className={`px-2 py-0 text-small border ${config.engine === e.id ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
+              className={`px-2 py-0 text-small ${kit.lineBox} ${config.engine === e.id ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
             >
               {e.label}
             </button>

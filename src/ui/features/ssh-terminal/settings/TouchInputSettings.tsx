@@ -14,6 +14,7 @@ import { Switch } from "@/components/switch";
 import { useTranslation, type SettingsComponentProps } from "@/app-api";
 import { cacheTouchInputSettings } from "../terminal/touch-input-settings-store";
 
+import { kit } from "@/components/kit-looks";
 const fields: Array<{
   key: TouchInputNumericKey;
   label: string;
@@ -142,7 +143,7 @@ export function TouchInputSettings({
           })}
         </div>
       )}
-      <div className="flex gap-2 border-t border-line pt-3">
+      <div className={`flex gap-2 pt-3 ${kit.lineTop}`}>
         <Button
           size="sm"
           variant="outline"

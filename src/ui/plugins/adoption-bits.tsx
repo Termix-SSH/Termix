@@ -9,6 +9,7 @@ import type { PluginEntry } from "./plugin-model";
 import type { PluginsManager } from "./use-plugins-manager";
 import { useCommunityConsent } from "./use-plugin-switch";
 
+import { kit } from "@/components/kit-looks";
 /** Shown in Browse while the community registry is off. */
 export function CommunityOffLine({ manager }: { manager: PluginsManager }) {
   const { t } = useTranslation();
@@ -38,7 +39,9 @@ export function CommunityOffLine({ manager }: { manager: PluginsManager }) {
     }
   };
   return (
-    <div className="flex items-center gap-2 border-b border-line px-3 py-1 text-small text-fg-dim">
+    <div
+      className={`flex items-center gap-2 px-3 py-1 text-small text-fg-dim ${kit.lineBottom}`}
+    >
       <span className="min-w-0 truncate">
         {t("plugins.manager.communityOff")}
       </span>
@@ -117,10 +120,10 @@ export function MaintenanceNotice({
   const { t } = useTranslation();
   if (plugin.maintained && !plugin.notice && !plugin.adoption) return null;
   return (
-    <div className="flex flex-col gap-2 bg-hover px-3 py-2">
+    <div className={`flex flex-col gap-2 px-3 py-2 ${kit.hoverFill}`}>
       {!plugin.maintained && (
         <div className="flex items-start gap-2">
-          <InfoIcon className="mt-px size-icon shrink-0 text-fg-dim" />
+          <InfoIcon className="mt-0 size-icon shrink-0 text-fg-dim" />
           <div className="flex min-w-0 flex-col gap-1">
             <span className="text-small font-strong">
               {t("plugins.manager.unmaintained.label")}
@@ -133,7 +136,7 @@ export function MaintenanceNotice({
       )}
       {plugin.notice && (
         <div className="flex items-start gap-2">
-          <AlertIcon className="mt-px size-icon shrink-0 text-warn" />
+          <AlertIcon className="mt-0 size-icon shrink-0 text-warn" />
           <span className="text-small text-fg">{plugin.notice}</span>
         </div>
       )}

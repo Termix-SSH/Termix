@@ -29,8 +29,8 @@ import {
 import { BroadcastCompose } from "./BroadcastCompose";
 import { BroadcastTargets } from "./BroadcastTargets";
 
-const BAR_BUTTON =
-  "inline-flex h-6 shrink-0 items-center gap-1 px-1 text-small text-fg-dim hover:bg-hover hover:text-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus data-[state=open]:bg-hover data-[state=open]:text-fg";
+import { kit } from "@/components/kit-looks";
+const BAR_BUTTON = `inline-flex h-6 shrink-0 items-center gap-1 px-1 text-small text-fg-dim hover:text-fg focus-visible:outline-none data-[state=open]:text-fg ${kit.hover} ${kit.focusRing} ${kit.openHover}`;
 
 /** Sits on top of every terminal in the group while a broadcast runs. */
 export function BroadcastBar({
@@ -66,7 +66,7 @@ export function BroadcastBar({
   return (
     <div
       data-broadcast-bar
-      className="absolute inset-x-0 top-0 z-[110] bg-content"
+      className={`absolute inset-x-0 top-0 z-[110] ${kit.content}`}
     >
       <div className="flex flex-wrap items-center gap-1 px-1 py-0">
         <span

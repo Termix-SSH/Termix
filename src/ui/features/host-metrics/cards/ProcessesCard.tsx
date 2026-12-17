@@ -7,6 +7,7 @@ import { CpuIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { type ProcSort, viewProcesses } from "../process-view";
 
+import { kit } from "@/components/kit-looks";
 export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
   const { t } = useTranslation();
   const settings = useCardSettings();
@@ -86,7 +87,7 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
           aria-pressed={tree}
           onClick={() => setTree((v) => !v)}
           className={
-            "h-control shrink-0 border border-line px-2 text-small font-strong " +
+            `h-control shrink-0 px-2 text-small font-strong ${kit.lineBox} ` +
             (tree ? "text-accent" : "text-fg-dim")
           }
         >
@@ -103,7 +104,7 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
         </span>
       ) : (
         <table className="w-full table-fixed font-mono text-small">
-          <thead className="border-b border-line text-small text-fg-dim">
+          <thead className={`text-small text-fg-dim ${kit.lineBottom}`}>
             <tr>
               {head("pid", "PID")}
               <th scope="col" className="w-6 text-left">

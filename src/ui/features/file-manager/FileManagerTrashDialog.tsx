@@ -15,6 +15,7 @@ import {
 } from "./api/ssh-file-operations-api";
 import { docsUrl } from "./docs";
 
+import { kit } from "@/components/kit-looks";
 export function FileManagerTrashDialog({
   open,
   onOpenChange,
@@ -113,7 +114,9 @@ export function FileManagerTrashDialog({
         </a>
       </p>
       {canManageRetention && (
-        <div className="flex shrink-0 items-center gap-2 border border-line p-2 text-small">
+        <div
+          className={`flex shrink-0 items-center gap-2 p-2 text-small ${kit.lineBox}`}
+        >
           <span className="flex-1">{t("fileManager.trashRetention")}</span>
           <input
             type="number"
@@ -121,7 +124,7 @@ export function FileManagerTrashDialog({
             max={3650}
             value={retentionDays}
             onChange={(event) => setRetentionDays(Number(event.target.value))}
-            className="h-control w-20 border border-line bg-content px-2"
+            className={`h-control w-20 px-2 ${kit.content} ${kit.lineBox}`}
           />
           <Button
             size="sm"
@@ -142,7 +145,7 @@ export function FileManagerTrashDialog({
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto border border-line">
+      <div className={`min-h-0 flex-1 overflow-y-auto ${kit.lineBox}`}>
         {loading ? (
           <LoadingState label={t("common.loading")} />
         ) : items.length === 0 ? (
@@ -153,7 +156,7 @@ export function FileManagerTrashDialog({
           items.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col gap-2 border-b border-line p-3 last:border-b-0 sm:flex-row sm:items-center sm:gap-3"
+              className={`flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:gap-3 ${kit.lineBottom} ${kit.noLineLast}`}
             >
               <TrashIcon className="size-4 shrink-0 text-fg-dim" />
               <div className="min-w-0 flex-1">

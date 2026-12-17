@@ -4,6 +4,7 @@ import { registerWidget } from "./WidgetRegistry";
 import type { BookmarkListConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 function BookmarkListWidget({
   config,
   widget,
@@ -15,7 +16,9 @@ function BookmarkListWidget({
   return (
     <div className="w-full h-full flex flex-col overflow-hidden">
       {widget.title && (
-        <div className="flex items-center gap-2 px-3 py-1 border-b border-line shrink-0">
+        <div
+          className={`flex items-center gap-2 px-3 py-1 shrink-0 ${kit.lineBottom}`}
+        >
           <BookmarkIcon size={12} className="text-accent shrink-0" />
           <span className="text-small font-strong text-fg-dim truncate">
             {widget.title}

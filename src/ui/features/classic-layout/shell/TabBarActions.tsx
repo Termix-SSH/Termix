@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { kit } from "@/components/kit-looks";
 
 /**
  * Holds plugin buttons in the tab bar. A framed button sits at zero width
@@ -37,7 +38,7 @@ export function TabBarActions({ children }: { children: ReactNode }) {
     <div
       ref={ref}
       data-tabbar-actions=""
-      className="flex h-full shrink-0 [&>[data-bar-shown]]:border-r [&>[data-bar-shown]]:border-r-line"
+      className={`flex h-full shrink-0 ${kit.shownBarLineRight}`}
     >
       {children}
     </div>

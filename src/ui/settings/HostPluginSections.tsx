@@ -22,6 +22,7 @@ import { usePluginScope } from "@/plugin-host/scope";
 import { SettingsFieldRow } from "./SettingsFields";
 import { hasVisibleFields, isFieldShown } from "./settings-fields-util";
 
+import { kit } from "@/components/kit-looks";
 /** Values for every plugin on one host: { [pluginId]: { [key]: value } }. */
 export type HostPluginSettings = Record<string, Record<string, unknown>>;
 
@@ -147,7 +148,7 @@ function HostPluginSection({
       action={<DocsLink href={plugin.docs} />}
     >
       {!running && (
-        <div className="my-3 border border-line px-3 py-2 text-small text-warn">
+        <div className={`my-3 px-3 py-2 text-small text-warn ${kit.lineBox}`}>
           {t("settings.featureUnavailable", {
             name: pluginName(t, plugin),
           })}

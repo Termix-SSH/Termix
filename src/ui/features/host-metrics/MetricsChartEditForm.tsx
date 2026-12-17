@@ -8,6 +8,7 @@ import type {
   WidgetEditFormProps,
 } from "../../../types/host-metrics/homepage.js";
 
+import { kit } from "@/components/kit-looks";
 const METRICS: { id: MetricsChartMetric; label: string }[] = [
   { id: "cpu", label: "CPU" },
   { id: "memory", label: "Memory" },
@@ -46,7 +47,7 @@ export function MetricsChartEditForm({
           onChange={(e) =>
             onChange({ ...config, hostId: Number(e.target.value) })
           }
-          className="h-control text-small bg-content border border-line px-2 text-fg"
+          className={`h-control text-small px-2 text-fg ${kit.content} ${kit.lineBox}`}
         >
           <option value={0}>{t("homeWidgets.selectHost")}</option>
           {hosts.map((h) => (
@@ -67,7 +68,7 @@ export function MetricsChartEditForm({
               key={m.id}
               type="button"
               onClick={() => onChange({ ...config, metric: m.id })}
-              className={`px-2 py-0 text-small font-strong border ${config.metric === m.id ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim hover:border-accent"}`}
+              className={`px-2 py-0 text-small font-strong ${kit.lineBox} ${config.metric === m.id ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor} ${kit.hoverPicked}`}`}
             >
               {m.label}
             </button>
@@ -85,7 +86,7 @@ export function MetricsChartEditForm({
               key={r.id}
               type="button"
               onClick={() => onChange({ ...config, range: r.id })}
-              className={`px-2 py-0 text-small font-strong border ${config.range === r.id ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim hover:border-accent"}`}
+              className={`px-2 py-0 text-small font-strong ${kit.lineBox} ${config.range === r.id ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor} ${kit.hoverPicked}`}`}
             >
               {r.label}
             </button>

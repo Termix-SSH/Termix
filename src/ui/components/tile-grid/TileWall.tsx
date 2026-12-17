@@ -29,7 +29,7 @@ export function TileWall({
       {/* The grid sits a pixel wider so the right edge line is cut off. */}
       <BottomEdge className={className}>
         <div
-          className={cn("-mr-px grid", gridClassName)}
+          className={cn("overlap-r grid", gridClassName)}
           style={
             gridClassName ? undefined : gridSizeStyle(size, minWidth, "0px")
           }

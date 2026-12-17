@@ -27,6 +27,7 @@ import {
 import type { PluginsManager } from "./use-plugins-manager";
 import { useCommunityConsent } from "./use-plugin-switch";
 
+import { kit } from "@/components/kit-looks";
 function errorOf(error: unknown): {
   message: string;
   code?: string;
@@ -161,7 +162,7 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
       </div>
 
       {state && (
-        <div className="flex flex-col border-t border-line">
+        <div className={`flex flex-col ${kit.lineTop}`}>
           <ListRow
             stripe={0}
             icon={<LibraryIcon />}
@@ -358,7 +359,7 @@ function AddRegistryView({
         />
         {error && <p className="text-small text-error">{error}</p>}
         {preview && (
-          <div className="flex flex-col gap-1 border border-line p-3">
+          <div className={`flex flex-col gap-1 p-3 ${kit.lineBox}`}>
             <span className="text-normal font-strong">{preview.name}</span>
             <span className="text-small text-fg-dim">
               {t("plugins.manager.registries.pluginCount", {

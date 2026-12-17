@@ -7,6 +7,7 @@ import { useTranslation } from "@/app-api";
 import type { SSHHost } from "../host-types";
 import { LinkExternalIcon } from "@/components/icons";
 
+import { kit } from "@/components/kit-looks";
 interface TerminalWindowProps {
   windowId: string;
   hostConfig: SSHHost;
@@ -110,7 +111,7 @@ export function TerminalWindow({
         titleActions={
           onPromoteToTab ? (
             <button
-              className="size-6 flex items-center justify-center rounded-none hover:bg-selected hover:text-accent text-fg-dim"
+              className={`size-6 flex items-center justify-center rounded-none hover:text-accent text-fg-dim ${kit.hoverSelected}`}
               onClick={(e) => {
                 e.stopPropagation();
                 handlePromoteToTab();

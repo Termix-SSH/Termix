@@ -41,6 +41,7 @@ import { diagnosticsRequested } from "@/diagnostics/open-diagnostics";
 import { DiagnosticsHost } from "@/diagnostics/DiagnosticsHost";
 import { enableShellEventStream } from "@/lib/user-events";
 
+import { kit } from "@/components/kit-looks";
 enableShellEventStream();
 
 // Dev only: every part of the kit in each state (/?gallery).
@@ -93,7 +94,7 @@ function LoadingScreen({ booting }: { booting: boolean }) {
   const { t } = useTranslation();
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center bg-content"
+      className={`fixed inset-0 flex items-center justify-center ${kit.content}`}
       style={{ paddingTop: TITLE_BAR_OFFSET }}
     >
       <TitleBar />

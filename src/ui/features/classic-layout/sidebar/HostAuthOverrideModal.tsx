@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { authProtocolLabel } from "@/hosts/editor/host-permissions";
 import { DeviceLoginField, useDeviceLogin } from "./DeviceLoginField";
 
+import { kit } from "@/components/kit-looks";
 export function HostAuthOverrideModal({
   open,
   onOpenChange,
@@ -172,7 +173,7 @@ export function HostAuthOverrideModal({
         {loading ? (
           <LoadingState label={t("common.loading")} />
         ) : loadError ? (
-          <p className="border border-error p-3 text-error">
+          <p className={`p-3 text-error ${kit.errorBox}`}>
             {t("hosts.sharing.authOverrideLoadError")}
           </p>
         ) : (
@@ -187,7 +188,7 @@ export function HostAuthOverrideModal({
               id={`auth-override-${host.id}`}
               value={selectedId}
               onChange={(event) => setSelectedId(event.target.value)}
-              className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
+              className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
             >
               <option value="">
                 {t(
@@ -210,7 +211,7 @@ export function HostAuthOverrideModal({
               </p>
             )}
             {overrideState?.required && selectedId === "" && (
-              <p className="border border-line p-2 text-small text-warn">
+              <p className={`p-2 text-small text-warn ${kit.lineBox}`}>
                 {t("hosts.sharing.authOverrideRequired")}
               </p>
             )}

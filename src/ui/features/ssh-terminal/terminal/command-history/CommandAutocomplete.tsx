@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/app-api";
 
+import { kit } from "@/components/kit-looks";
 interface CommandAutocompleteProps {
   suggestions: string[];
   selectedIndex: number;
@@ -77,7 +78,7 @@ export function CommandAutocomplete({
   return (
     <div
       ref={containerRef}
-      className="fixed z-[9999] bg-frame border border-line shadow-menu min-w-[200px] max-w-[600px] flex flex-col"
+      className={`fixed z-[9999] min-w-menu max-w-dialog flex flex-col ${kit.float}`}
       style={{
         top: `${position.top}px`,
         left: `${position.left}px`,
@@ -94,8 +95,8 @@ export function CommandAutocomplete({
             ref={index === selectedIndex ? selectedRef : null}
             className={cn(
               "px-3 py-1 text-normal font-mono cursor-pointer text-fg",
-              "hover:bg-hover",
-              index === selectedIndex && "bg-hover text-fg",
+              kit.hover,
+              index === selectedIndex && `text-fg ${kit.hoverFill}`,
             )}
             onClick={() => onSelect(suggestion)}
             onMouseEnter={() => {}}
@@ -104,7 +105,9 @@ export function CommandAutocomplete({
           </div>
         ))}
       </div>
-      <div className="px-3 py-1 text-small text-fg-dim border-t border-line bg-hover shrink-0">
+      <div
+        className={`px-3 py-1 text-small text-fg-dim shrink-0 ${kit.hoverFill} ${kit.lineTop}`}
+      >
         <span className="flex flex-wrap gap-x-3">
           <span>{t("terminal.autocompleteHintComplete")}</span>
           <span>{t("terminal.autocompleteHintNavigate")}</span>

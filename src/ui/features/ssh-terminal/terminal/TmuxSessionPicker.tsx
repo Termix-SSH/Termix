@@ -7,6 +7,7 @@ import {
 import { Button } from "@/components/button";
 import { useTranslation } from "@/app-api";
 
+import { kit } from "@/components/kit-looks";
 interface TmuxSessionInfo {
   name: string;
   created: number;
@@ -88,7 +89,7 @@ export function TmuxSessionPicker({
           <button
             key={session.name}
             onClick={() => onSelect(session.name)}
-            className="w-full text-left px-3 py-2 hover:bg-hover"
+            className={`w-full text-left px-3 py-2 ${kit.hover}`}
           >
             <div className="font-mono text-small font-strong">
               {session.name}

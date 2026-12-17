@@ -18,6 +18,7 @@ import { useHostMetricsApi } from "../../host-metrics-api";
 import { useManagerData, extractError } from "./useManagerData";
 import { ManagerCardShell } from "@/components/manager-card";
 
+import { kit } from "@/components/kit-looks";
 type ScriptKind = "status" | "number" | "text";
 
 interface HealthCheck {
@@ -51,8 +52,7 @@ interface HistoryRow {
   detail?: string | null;
 }
 
-const inputClass =
-  "h-control border border-line bg-content px-1 text-small outline-none focus:ring-1 focus:ring-focus";
+const inputClass = `h-control px-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`;
 
 function optionalNumber(value: string): number | null {
   if (value.trim() === "") return null;
@@ -237,20 +237,20 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
               max={1440}
               value={intervalMinutes}
               onChange={(e) => setIntervalMinutes(Number(e.target.value))}
-              className="h-control w-16 border border-line bg-content px-1 text-small outline-none focus:ring-1 focus:ring-focus"
+              className={`h-control w-16 px-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
             />
           </label>
           {draft.map((c) => (
             <div
               key={c.id}
-              className="flex flex-col gap-1 border border-line bg-hover p-2"
+              className={`flex flex-col gap-1 p-2 ${kit.hoverFill} ${kit.lineBox}`}
             >
               <div className="flex items-center gap-1">
                 <input
                   value={c.name}
                   onChange={(e) => updateDraft(c.id, { name: e.target.value })}
                   placeholder={t("hostMetrics.managers.healthName")}
-                  className="h-control flex-1 border border-line bg-content px-2 text-small outline-none focus:ring-1 focus:ring-focus"
+                  className={`h-control flex-1 px-2 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                 />
                 <Select2
                   value={c.type}
@@ -263,7 +263,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                         : { type },
                     );
                   }}
-                  className="h-control border border-line bg-content px-1 text-small"
+                  className={`h-control px-1 text-small ${kit.content} ${kit.lineBox}`}
                 >
                   <option value="tcp">TCP</option>
                   <option value="http">HTTP</option>
@@ -289,7 +289,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                     }
                     placeholder={t("hostMetrics.managers.healthCommand")}
                     rows={2}
-                    className="min-h-14 resize-y border border-line bg-content px-2 py-1 font-mono text-small outline-none focus:ring-1 focus:ring-focus"
+                    className={`min-h-touch resize-y px-2 py-1 font-mono text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                   />
                   <div className="flex flex-wrap items-center gap-1">
                     <Select2
@@ -299,7 +299,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                           kind: e.target.value as ScriptKind,
                         })
                       }
-                      className="h-control border border-line bg-content px-1 text-small"
+                      className={`h-control px-1 text-small ${kit.content} ${kit.lineBox}`}
                     >
                       <option value="status">
                         {t("hostMetrics.managers.healthKindStatus")}
@@ -319,7 +319,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                             updateDraft(c.id, { unit: e.target.value })
                           }
                           placeholder={t("hostMetrics.managers.healthUnit")}
-                          className={`${inputClass} w-14`}
+                          className={`${inputClass} w-touch`}
                         />
                         <input
                           type="number"
@@ -370,7 +370,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                       updateDraft(c.id, { target: e.target.value })
                     }
                     placeholder={t("hostMetrics.managers.healthTarget")}
-                    className="h-control flex-1 border border-line bg-content px-2 font-mono text-small outline-none focus:ring-1 focus:ring-focus"
+                    className={`h-control flex-1 px-2 font-mono text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                   />
                   {c.type === "tcp" ? (
                     <input
@@ -380,7 +380,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                         updateDraft(c.id, { port: Number(e.target.value) })
                       }
                       placeholder={t("hostMetrics.ports.port")}
-                      className="h-control w-16 border border-line bg-content px-1 text-small outline-none focus:ring-1 focus:ring-focus"
+                      className={`h-control w-16 px-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                     />
                   ) : (
                     <input
@@ -389,7 +389,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                         updateDraft(c.id, { path: e.target.value })
                       }
                       placeholder="/health"
-                      className="h-control w-24 border border-line bg-content px-1 font-mono text-small outline-none focus:ring-1 focus:ring-focus"
+                      className={`h-control w-24 px-1 font-mono text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                     />
                   )}
                 </div>
@@ -443,7 +443,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
             return (
               <div
                 key={check.id}
-                className="flex flex-col gap-1 border border-line bg-hover p-2"
+                className={`flex flex-col gap-1 p-2 ${kit.hoverFill} ${kit.lineBox}`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">

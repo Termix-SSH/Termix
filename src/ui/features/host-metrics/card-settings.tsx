@@ -18,6 +18,7 @@ import {
   type HostMetricsLayout,
 } from "../../../types/host-metrics/host-metrics.js";
 
+import { kit } from "@/components/kit-looks";
 export const CardSettingsContext = createContext<HostMetricsCardSettings>({});
 export const useCardSettings = () => useContext(CardSettingsContext);
 export function chartHeight(
@@ -201,7 +202,7 @@ export function CardSettingsView({
               className="flex cursor-pointer items-center gap-2 text-normal"
             >
               <Checkbox
-                className="border-line bg-content data-[state=checked]:border-accent data-[state=checked]:bg-selected data-[state=checked]:text-fg dark:bg-content dark:data-[state=checked]:bg-selected"
+                className={`data-[state=checked]:text-fg ${kit.content} ${kit.lineColor} ${kit.checkedSelected}`}
                 checked={
                   key === "showCoreGraphs"
                     ? draft[key] === true

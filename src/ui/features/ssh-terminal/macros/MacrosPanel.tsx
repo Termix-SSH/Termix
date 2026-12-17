@@ -47,6 +47,7 @@ import {
 import { docsUrl } from "../docs";
 import { useOpenSettingsPage, rowActionProps } from "../panel-settings";
 
+import { kit } from "@/components/kit-looks";
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "";
 }
@@ -430,7 +431,9 @@ export function MacrosPanel({
               onChange={(description) => updateDraft({ ...draft, description })}
             />
             {draft.steps.length === 0 && (
-              <div className="border border-dashed border-line px-3 py-4 text-center text-small text-fg-dim">
+              <div
+                className={`px-3 py-4 text-center text-small text-fg-dim ${kit.dropBox}`}
+              >
                 {t("macros.noSteps")}
               </div>
             )}

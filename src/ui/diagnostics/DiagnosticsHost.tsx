@@ -8,6 +8,7 @@ import {
   type OpenDiagnosticsOptions,
 } from "./open-diagnostics";
 
+import { kit } from "@/components/kit-looks";
 const DiagnosticsView = lazy(() =>
   import("./DiagnosticsView").then((m) => ({ default: m.DiagnosticsView })),
 );
@@ -60,7 +61,7 @@ export function DiagnosticsHost() {
   return (
     <div
       data-diagnostics-view=""
-      className="fixed inset-x-0 bottom-0 z-[1000] flex flex-col bg-content"
+      className={`fixed inset-x-0 bottom-0 z-[1000] flex flex-col ${kit.content}`}
       // Stays under the desktop title bar: its drag region would eat clicks.
       style={{ top: TITLE_BAR_OFFSET }}
     >

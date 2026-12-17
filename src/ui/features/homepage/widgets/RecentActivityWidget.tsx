@@ -17,6 +17,7 @@ import type {
 } from "../types.js";
 import { GRID_SIZE } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 function relativeTime(ts: string): string {
   const diff = Date.now() - new Date(ts).getTime();
   const m = Math.floor(diff / 60_000);
@@ -85,7 +86,7 @@ function RecentActivityWidget({
         {items.map((item) => (
           <div
             key={item.id}
-            className="flex items-center gap-2 px-2 py-1 border-b border-line"
+            className={`flex items-center gap-2 px-2 py-1 ${kit.lineBottom}`}
           >
             <ActivityIcon type={item.type} />
             <div className="flex flex-col min-w-0 flex-1">

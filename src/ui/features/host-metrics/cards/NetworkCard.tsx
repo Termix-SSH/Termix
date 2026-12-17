@@ -16,6 +16,7 @@ import { useTranslation } from "@/app-api";
 import { type MetricsHistoryRow } from "../host-metrics-api";
 import { useHistoryRange } from "./history-range";
 
+import { kit } from "@/components/kit-looks";
 function ifaceIcon(name: string) {
   if (/^(wl|wlan|wifi|ath)/.test(name))
     return <BroadcastIcon className="size-3 text-fg-dim" />;
@@ -123,7 +124,7 @@ export function NetworkCard({
             </span>
           </div>
         ) : (
-          <div className="flex flex-col divide-y divide-line">
+          <div className={`flex flex-col ${kit.linesBetween}`}>
             {interfaces.map((iface, i) => (
               <div
                 key={`${iface.name}-${i}`}
@@ -133,13 +134,15 @@ export function NetworkCard({
                   <div className="flex items-center gap-2">
                     {ifaceIcon(iface.name)}
                     <span
-                      className={`size-2 rounded-pill ${iface.state === "UP" ? "bg-accent" : "bg-hover"}`}
+                      className={`size-2 rounded-pill ${iface.state === "UP" ? kit.accentFill : kit.hoverFill}`}
                     />
                     <span className="font-mono text-normal font-strong">
                       {iface.name}
                     </span>
                   </div>
-                  <span className="border border-line px-1 py-px text-small font-strong text-fg-dim">
+                  <span
+                    className={`px-1 py-0 text-small font-strong text-fg-dim ${kit.lineBox}`}
+                  >
                     {iface.state}
                   </span>
                 </div>

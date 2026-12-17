@@ -40,6 +40,7 @@ function LocalEntryIcon({ entry }: { entry: LocalFileEntry }) {
 }
 
 import { useLocalFilePane, type LocalFilePaneProps } from "./useLocalFilePane";
+import { kit } from "@/components/kit-looks";
 export function LocalFilePane(props: LocalFilePaneProps) {
   const {
     t,
@@ -109,7 +110,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
   } = useLocalFilePane(props);
   return (
     <div
-      className="h-full flex flex-col bg-content overflow-hidden relative"
+      className={`h-full flex flex-col overflow-hidden relative ${kit.content}`}
       data-testid="local-file-pane"
       onDragEnter={handlePaneDragEnter}
       onDragOver={handlePaneDragOver}
@@ -121,7 +122,9 @@ export function LocalFilePane(props: LocalFilePaneProps) {
         <span className="hidden lg:inline text-small font-strong text-fg-dim px-1">
           {t("fileManager.localFiles")}
         </span>
-        <div className="flex items-center border border-line rounded-none overflow-hidden">
+        <div
+          className={`flex items-center rounded-none overflow-hidden ${kit.lineBox}`}
+        >
           <Button
             variant="ghost"
             size="icon"
@@ -135,7 +138,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-control rounded-none border-l border-line"
+            className={`size-control rounded-none ${kit.lineLeft}`}
             onClick={goForward}
             disabled={!nav.canForward}
             title={t("fileManager.forward")}
@@ -145,7 +148,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-control rounded-none border-l border-line"
+            className={`size-control rounded-none ${kit.lineLeft}`}
             onClick={goUp}
             disabled={!parentPath}
             title={t("fileManager.up")}
@@ -155,7 +158,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-control rounded-none border-l border-line"
+            className={`size-control rounded-none ${kit.lineLeft}`}
             onClick={goHome}
             disabled={!homePath}
             title={t("fileManager.localHome")}
@@ -173,11 +176,13 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           }}
           onBlur={() => currentPath && setPathInput(currentPath)}
           spellCheck={false}
-          className="h-control flex-1 min-w-0 text-small font-mono bg-hover border-line rounded-none focus:ring-1 focus:ring-focus"
+          className={`h-control flex-1 min-w-0 text-small font-mono rounded-none ${kit.hoverFill} ${kit.lineColor} ${kit.focusRing}`}
           placeholder={t("fileManager.localPathPlaceholder")}
         />
 
-        <div className="flex items-center border border-line rounded-none overflow-hidden">
+        <div
+          className={`flex items-center rounded-none overflow-hidden ${kit.lineBox}`}
+        >
           <Button
             variant="ghost"
             size="icon"
@@ -191,7 +196,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-control rounded-none border-l border-line"
+            className={`size-control rounded-none ${kit.lineLeft}`}
             onClick={() => setCreating("folder")}
             disabled={!currentPath}
             title={t("fileManager.newFolder")}
@@ -201,7 +206,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-control rounded-none border-l border-line"
+            className={`size-control rounded-none ${kit.lineLeft}`}
             onClick={() => setShowHidden((prev) => !prev)}
             title={
               showHidden
@@ -218,7 +223,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-control rounded-none border-l border-line"
+            className={`size-control rounded-none ${kit.lineLeft}`}
             onClick={() => currentPath && void revealLocalPath(currentPath)}
             disabled={!currentPath}
             title={t("fileManager.localRevealInFileManager")}
@@ -242,7 +247,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
 
       {/* Column headers */}
       <div
-        className="grid gap-2 px-3 py-1 text-small font-strong text-fg-dim border-b border-line bg-content select-none"
+        className={`grid gap-2 px-3 py-1 text-small font-strong text-fg-dim select-none ${kit.content} ${kit.lineBottom}`}
         style={rowStyle}
         title={t("fileManager.columnsHint")}
         onContextMenu={(e) => {
@@ -313,7 +318,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
         ref={scrollRef}
         className={cn(
           "flex-1 min-h-0 overflow-y-auto thin-scrollbar relative",
-          showPaneOverlay && "bg-hover",
+          showPaneOverlay && kit.hoverFill,
         )}
         tabIndex={0}
         onKeyDown={handleKeyDown}
@@ -329,9 +334,8 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             title={t("fileManager.goToParentFolder")}
             style={rowStyle}
             className={cn(
-              "grid gap-2 px-3 items-center text-small cursor-default border-b border-line hover:bg-hover rounded-none select-none h-[34px]",
-              isParentDropTarget &&
-                "bg-selected outline outline-1 outline-dashed outline-focus",
+              `grid gap-2 px-3 items-center text-small cursor-default rounded-none select-none h-tool-row ${kit.lineBottom} ${kit.hover}`,
+              isParentDropTarget && `${kit.selected} ${kit.ringFocus}`,
             )}
             onClick={(e) => {
               e.stopPropagation();
@@ -356,7 +360,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
 
         {creating && (
           <div
-            className="grid gap-2 px-3 items-center text-small border-b border-line h-[34px]"
+            className={`grid gap-2 px-3 items-center text-small h-tool-row ${kit.lineBottom}`}
             style={rowStyle}
           >
             <div className="flex items-center gap-2">
@@ -383,7 +387,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                     ? t("fileManager.newFolder")
                     : t("fileManager.newFile")
                 }
-                className="flex-1 min-w-0 border border-accent bg-content px-2 py-0 text-small rounded-none outline-none focus:ring-1 focus:ring-focus"
+                className={`flex-1 min-w-0 px-2 py-0 text-small rounded-none outline-none ${kit.content} ${kit.pickedBox} ${kit.focusRing}`}
               />
             </div>
           </div>
@@ -405,7 +409,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             </Button>
           </div>
         ) : visibleEntries.length === 0 && !loading ? (
-          <div className="flex-1 min-h-[200px] flex flex-col items-center justify-center gap-2 text-fg-dim select-none pointer-events-none">
+          <div className="flex-1 min-h-menu flex flex-col items-center justify-center gap-2 text-fg-dim select-none pointer-events-none">
             <FileDirectoryIcon className="size-control text-fg-dim" />
             <span className="text-small">{t("fileManager.emptyFolder")}</span>
           </div>
@@ -433,10 +437,9 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                     draggable
                     style={rowStyle}
                     className={cn(
-                      "grid gap-2 px-3 items-center text-small cursor-default border-b border-line hover:bg-hover rounded-none select-none h-[34px]",
-                      isSelected && "bg-selected hover:bg-selected",
-                      isFolderTarget &&
-                        "bg-selected outline outline-1 outline-dashed outline-focus",
+                      `grid gap-2 px-3 items-center text-small cursor-default rounded-none select-none h-tool-row ${kit.lineBottom} ${kit.hover}`,
+                      isSelected && `${kit.selected} ${kit.hoverSelected}`,
+                      isFolderTarget && `${kit.selected} ${kit.ringFocus}`,
                       entry.hidden && "opacity-60",
                     )}
                     onClick={(e) => handleRowClick(entry, e)}
@@ -471,7 +474,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                           onMouseDown={(e) => e.stopPropagation()}
                           draggable={false}
                           onDragStart={(e) => e.preventDefault()}
-                          className="flex-1 min-w-0 border border-accent bg-content px-2 py-0 text-small rounded-none outline-none focus:ring-1 focus:ring-focus pointer-events-auto"
+                          className={`flex-1 min-w-0 px-2 py-0 text-small rounded-none outline-none pointer-events-auto ${kit.content} ${kit.pickedBox} ${kit.focusRing}`}
                         />
                       ) : (
                         <span className="font-strong truncate">
@@ -513,8 +516,12 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           scroll container scrolls away with the content, so the hint would
           land above the viewport whenever the list is scrolled down. */}
       {showPaneOverlay && (
-        <div className="absolute inset-0 flex items-center justify-center bg-hover border-2 border-dashed border-accent z-10 pointer-events-none">
-          <div className="text-center p-6 bg-hover border border-accent flex flex-col items-center gap-3">
+        <div
+          className={`absolute inset-0 flex items-center justify-center z-10 pointer-events-none ${kit.hoverFill} ${kit.dropBox} ${kit.pickedColor}`}
+        >
+          <div
+            className={`text-center p-6 flex flex-col items-center gap-3 ${kit.hoverFill} ${kit.pickedBox}`}
+          >
             <DownloadIcon className="size-action-row text-accent" />
             <p className="text-small font-strong text-accent">
               {t("fileManager.dropToDownloadHere")}
@@ -549,7 +556,9 @@ export function LocalFilePane(props: LocalFilePaneProps) {
       />
 
       {/* Footer */}
-      <div className="flex items-center justify-between px-3 py-1 border-t border-line text-small text-fg-dim">
+      <div
+        className={`flex items-center justify-between px-3 py-1 text-small text-fg-dim ${kit.lineTop}`}
+      >
         <span>
           {t("fileManager.localItemCount", { count: visibleEntries.length })}
         </span>

@@ -134,6 +134,9 @@ const OTHER_SCALE = [
 // Arbitrary values that are layout, not a visual value.
 const ARBITRARY_OK =
   /^-?(?:grid-cols|grid-rows|col-span|row-span|col-start|row-start|z|order|content|aspect|columns|flex|origin|object|cursor|will-change|line-clamp|rotate|scale|translate-x|translate-y|list|items|justify|self|place)-[[(]/;
+// Sizes tied to the window, the container or a menu library variable.
+const ARBITRARY_FLUID =
+  /^-?(?:w|h|size|min-w|min-h|max-w|max-h)-(?:\[\d+(?:\.\d+)?(?:vh|vw|dvh|svh|lvh|%|cqw)\]|\(--[\w-]+\))$/;
 
 const LINE_CLASS = [
   /^border(?:-.+)?$/,
@@ -264,7 +267,12 @@ function classFaults(token) {
     }
   }
   if (OTHER_SCALE.some((re) => re.test(cls))) faults.push("scale");
-  if (/-[[(]/.test(cls) && !ARBITRARY_OK.test(cls)) faults.push("arbitrary");
+  if (
+    /-[[(]/.test(cls) &&
+    !ARBITRARY_OK.test(cls) &&
+    !ARBITRARY_FLUID.test(cls)
+  )
+    faults.push("arbitrary");
   else if (/^\[[a-z-]+:/.test(cls)) faults.push("arbitrary");
   if (cls === "uppercase") faults.push("uppercase");
   if (LINE_CLASS.some((re) => re.test(cls)) && !LINE_OK.has(cls)) {

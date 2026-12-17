@@ -29,12 +29,12 @@ import {
 } from "./host-defaults/quick-connect-defaults";
 import { PluginIcon } from "../plugin-icon";
 
+import { kit } from "@/components/kit-looks";
 // Core types Quick Connect draws its own fields for.
 const INLINE_AUTH_TYPES = new Set(["password", "key", "credential"]);
 
 const LABEL_CLASS = "text-small font-strong text-fg-dim";
-const SELECT_CLASS =
-  "flex h-control w-full border border-line bg-content px-2 py-1 text-small outline-none focus:ring-1 focus:ring-focus";
+const SELECT_CLASS = `flex h-control w-full px-2 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`;
 
 interface QuickConnectPanelProps {
   onConnect: (host: Host, type: string) => void;
@@ -350,10 +350,10 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
                 type="button"
                 disabled={!host.trim()}
                 onClick={() => connect(action)}
-                className={`flex h-control w-full items-center justify-center gap-1 border text-small font-strong disabled:pointer-events-none disabled:opacity-50 ${
+                className={`flex h-control w-full items-center justify-center gap-1 text-small font-strong disabled:pointer-events-none disabled:opacity-50 ${kit.lineBox} ${
                   index === 0
-                    ? "border-accent text-accent hover:bg-selected"
-                    : "border-line text-fg hover:bg-hover"
+                    ? `text-accent ${kit.pickedColor} ${kit.hoverSelected}`
+                    : `text-fg ${kit.lineColor} ${kit.hover}`
                 }`}
               >
                 <PluginIcon icon={action.icon} className="size-icon" />

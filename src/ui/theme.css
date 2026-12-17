@@ -106,6 +106,14 @@
   border: var(--tmx-line-width) solid var(--tmx-line);
 }
 
+/* Pulls the next part one line over, so two lines meet as one. */
+@utility overlap-b {
+  margin-bottom: calc(-1 * var(--tmx-line-width));
+}
+@utility overlap-r {
+  margin-right: calc(-1 * var(--tmx-line-width));
+}
+
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar {

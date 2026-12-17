@@ -17,6 +17,7 @@ import {
 } from "@/sidebar/host-contributions";
 import type { Host, Tab } from "@/types/ui-types";
 
+import { kit } from "@/components/kit-looks";
 /** Hosts listed before a search narrows them down. */
 const HOST_LIMIT = 60;
 
@@ -48,7 +49,7 @@ function HostActionButton({
       type="button"
       title={title}
       aria-label={`${host.name}: ${title}`}
-      className="flex size-6 shrink-0 items-center justify-center text-fg-dim hover:bg-selected hover:text-accent"
+      className={`flex size-6 shrink-0 items-center justify-center text-fg-dim hover:text-accent ${kit.hoverSelected}`}
       onClick={items.length > 1 ? undefined : () => onPick({ action })}
     >
       <Icon className="size-icon" />
@@ -115,7 +116,7 @@ export function EmptyPanePicker({
 
   return (
     <div
-      className="flex size-full justify-center overflow-y-auto bg-content p-4"
+      className={`flex size-full justify-center overflow-y-auto p-4 ${kit.content}`}
       data-split-empty-pane
     >
       <div className="flex w-full max-w-dialog flex-col gap-4 self-start">
@@ -140,12 +141,12 @@ export function EmptyPanePicker({
               {t("splitScreen.noOpenTabs")}
             </span>
           ) : (
-            <div className="flex flex-col border border-line">
+            <div className={`flex flex-col ${kit.lineBox}`}>
               {freeTabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
-                  className="flex items-center gap-2 border-b border-line px-2 py-1 text-left text-small last:border-b-0 hover:bg-selected hover:text-accent"
+                  className={`flex items-center gap-2 px-2 py-1 text-left text-small hover:text-accent ${kit.lineBottom} ${kit.noLineLast} ${kit.hoverSelected}`}
                   onClick={() => onPickTab(tab.id)}
                 >
                   <span className="shrink-0 text-fg-dim">
@@ -170,7 +171,7 @@ export function EmptyPanePicker({
                   <button
                     key={option.type}
                     type="button"
-                    className="flex items-center gap-1 border border-line px-2 py-1 text-small hover:border-accent hover:bg-selected hover:text-accent"
+                    className={`flex items-center gap-1 px-2 py-1 text-small hover:text-accent ${kit.lineBox} ${kit.hoverSelected} ${kit.hoverPicked}`}
                     onClick={() => onOpenType(option.type)}
                   >
                     {Icon && <Icon className="size-icon" />}
@@ -201,7 +202,7 @@ export function EmptyPanePicker({
               {t("splitScreen.noHosts")}
             </span>
           ) : (
-            <div className="flex flex-col border border-line">
+            <div className={`flex flex-col ${kit.lineBox}`}>
               {shownHosts.map((host) => {
                 const actions = hostActionsFor(allActions, host);
                 const connect = actions
@@ -212,7 +213,7 @@ export function EmptyPanePicker({
                 return (
                   <div
                     key={host.id}
-                    className="flex items-center gap-2 border-b border-line px-2 py-1 last:border-b-0"
+                    className={`flex items-center gap-2 px-2 py-1 ${kit.lineBottom} ${kit.noLineLast}`}
                   >
                     <button
                       type="button"

@@ -3,6 +3,7 @@ import { useTheme as useAppTheme } from "@/components/theme-provider";
 import { resolveTerminalFontFamily } from "./terminal-themes";
 import type { TerminalThemeColors } from "../../../../types/ssh-terminal/terminal-settings";
 
+import { kit } from "@/components/kit-looks";
 /**
  * A few lines of sample output in a terminal look. Also registered as the
  * "terminal.preview" component for other plugins' pickers.
@@ -34,7 +35,7 @@ export function TerminalPreview({
   const fontFallback = resolveTerminalFontFamily(fontFamily);
 
   return (
-    <div className="border border-line overflow-hidden">
+    <div className={`overflow-hidden ${kit.lineBox}`}>
       <div
         className="p-3"
         style={{

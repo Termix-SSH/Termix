@@ -4,6 +4,7 @@ import { type Host } from "@/types/ui-types";
 import { useTranslation } from "@/app-api";
 import { SearchIcon, ServerIcon, UnfoldIcon, XIcon } from "@/components/icons";
 
+import { kit } from "@/components/kit-looks";
 /**
  * Walks parentHostId to collect every descendant id of `hostId`, so a host
  * can never be assigned under its own descendant (which would form a cycle).
@@ -85,7 +86,7 @@ export function HostParentPicker({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-1 h-control w-full min-w-0 rounded-none border border-line bg-content px-2 text-small hover:border-focus focus-visible:border-focus focus-visible:ring-1 focus-visible:ring-focus outline-none"
+          className={`flex items-center gap-1 h-control w-full min-w-0 rounded-none px-2 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.hoverFocusLine} ${kit.focusRing} ${kit.focusLine}`}
         >
           {selected ? (
             <span className="flex items-center gap-1 min-w-0 flex-1">
@@ -125,9 +126,11 @@ export function HostParentPicker({
         align="start"
         sideOffset={4}
         collisionPadding={8}
-        className="w-max min-w-(--radix-popover-trigger-width) max-w-form-width max-h-(--radix-popover-content-available-height) p-0 rounded-none shadow-menu flex flex-col overflow-hidden"
+        className={`w-max min-w-(--radix-popover-trigger-width) max-w-form-width max-h-(--radix-popover-content-available-height) p-0 rounded-none flex flex-col overflow-hidden ${kit.floatShadow}`}
       >
-        <div className="flex items-center gap-2 border-b border-line px-2 h-control shrink-0">
+        <div
+          className={`flex items-center gap-2 px-2 h-control shrink-0 ${kit.lineBottom}`}
+        >
           <SearchIcon className="size-3 shrink-0 text-fg-dim" />
           <input
             autoFocus
@@ -148,7 +151,7 @@ export function HostParentPicker({
             <button
               type="button"
               onClick={() => commit("")}
-              className="flex items-center gap-2 w-full px-2 py-1 text-small text-fg-dim hover:bg-hover hover:text-fg"
+              className={`flex items-center gap-2 w-full px-2 py-1 text-small text-fg-dim hover:text-fg ${kit.hover}`}
             >
               <XIcon className="size-icon shrink-0" />
               {t("hosts.parentHostPickerNone")}
@@ -159,8 +162,8 @@ export function HostParentPicker({
               key={h.id}
               type="button"
               onClick={() => commit(h.id)}
-              className={`flex items-center gap-2 w-full px-2 py-1 text-small hover:bg-hover hover:text-fg ${
-                h.id === value ? "bg-hover text-fg" : "text-fg"
+              className={`flex items-center gap-2 w-full px-2 py-1 text-small hover:text-fg ${kit.hover} ${
+                h.id === value ? `text-fg ${kit.hoverFill}` : "text-fg"
               }`}
             >
               <ServerIcon className="size-icon shrink-0 text-fg-dim" />

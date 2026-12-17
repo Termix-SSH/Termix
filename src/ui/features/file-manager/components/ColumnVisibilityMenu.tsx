@@ -4,6 +4,7 @@ import { useTranslation } from "@/app-api";
 import { cn } from "@/lib/utils";
 import type { ResizableColumns } from "../hooks/useResizableColumns.ts";
 
+import { kit } from "@/components/kit-looks";
 interface ColumnVisibilityMenuProps {
   x: number;
   y: number;
@@ -66,7 +67,7 @@ export function ColumnVisibilityMenu({
       ref={menuRef}
       data-context-menu
       data-testid="column-visibility-menu"
-      className="fixed bg-content border border-line rounded-none shadow-menu min-w-[200px] z-[99995] py-1"
+      className={`fixed rounded-none min-w-menu z-[99995] py-1 ${kit.content} ${kit.floatShadow} ${kit.lineBox}`}
       style={{ left: position.x, top: position.y }}
     >
       <div className="px-3 pt-1 pb-1 text-small font-strong text-fg-dim">
@@ -85,7 +86,7 @@ export function ColumnVisibilityMenu({
             disabled={disabled}
             className={cn(
               "w-full px-3 min-h-control py-1 text-left text-small font-strong flex items-center gap-2 rounded-none cursor-pointer",
-              "hover:bg-selected hover:text-accent",
+              `hover:text-accent ${kit.hoverSelected}`,
               disabled &&
                 "opacity-40 cursor-not-allowed hover:bg-transparent hover:text-current",
             )}

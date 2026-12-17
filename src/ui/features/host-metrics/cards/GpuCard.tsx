@@ -12,6 +12,7 @@ import { CpuIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import type { GpuHistories, GpuHistory } from "./gpu-history";
 
+import { kit } from "@/components/kit-looks";
 const NA = "N/A";
 const EMPTY_HISTORY: GpuHistory = { utilization: [], memory: [] };
 
@@ -185,7 +186,7 @@ export function GpuCard({
                   {t("hostMetrics.gpu.noProcesses")}
                 </span>
               ) : (
-                <div className="flex flex-col divide-y divide-line">
+                <div className={`flex flex-col ${kit.linesBetween}`}>
                   {processes.map((process) => (
                     <StatRow
                       key={`${process.gpuIndex}-${process.pid}`}

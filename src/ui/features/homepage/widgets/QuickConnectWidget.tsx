@@ -20,6 +20,7 @@ import { WidgetTitle } from "@/lib/widget-title";
 import { StatusDot } from "@/components/status";
 import { LoadingState } from "@/components/loading-state";
 
+import { kit } from "@/components/kit-looks";
 function HostDot({ hostId }: { hostId: number }) {
   const status = useHostStatus(hostId);
   return <StatusDot state={status?.status} className="size-2" />;
@@ -73,7 +74,7 @@ function QuickConnectWidget({
           return (
             <div
               key={String(host.id)}
-              className={`flex items-center gap-2 py-1 border-b border-line last:border-0 ${config.layout === "grid" ? "flex-col items-start" : ""}`}
+              className={`flex items-center gap-2 py-1 last:border-0 ${kit.lineBottom} ${config.layout === "grid" ? "flex-col items-start" : ""}`}
             >
               <div className="flex items-center gap-1 flex-1 min-w-0">
                 {config.showStatus && <HostDot hostId={Number(host.id)} />}
@@ -91,7 +92,7 @@ function QuickConnectWidget({
                       e.stopPropagation();
                       tabs.connectHost(host, target.type);
                     }}
-                    className="p-1 text-fg-dim hover:text-accent hover:bg-selected border border-transparent hover:border-accent"
+                    className={`p-1 text-fg-dim hover:text-accent ${kit.hoverSelected} ${kit.hoverPicked}`}
                   >
                     <target.icon size={12} />
                   </button>

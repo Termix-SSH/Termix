@@ -8,6 +8,7 @@ import { usePluginApi, useTranslation } from "@/app-api";
 import { apiErrorMessage } from "./totp-input";
 import { docsUrl } from "./docs";
 
+import { kit } from "@/components/kit-looks";
 type Step = "idle" | "setup" | "verify" | "backup";
 
 interface SetupResponse {
@@ -16,10 +17,9 @@ interface SetupResponse {
   additional?: boolean;
 }
 
-const accentButton =
-  "text-small border-accent text-accent hover:bg-selected hover:text-accent";
-const destructiveButton = "text-small border-error text-error hover:text-error";
-const box = "border border-line bg-hover p-3 flex flex-col gap-3";
+const accentButton = `text-small text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`;
+const destructiveButton = `text-small text-error hover:text-error ${kit.errorColor}`;
+const box = `p-3 flex flex-col gap-3 ${kit.hoverFill} ${kit.lineBox}`;
 const boxTitle = "text-small font-strong text-fg-dim";
 
 /** Settings > Security: turn TOTP on and off, add devices, backup codes. */
@@ -274,20 +274,26 @@ export function TotpEnrollment() {
               <XIcon className="size-icon" />
             </button>
           </div>
-          <div className="flex items-center justify-center p-3 bg-content border border-line">
+          <div
+            className={`flex items-center justify-center p-3 ${kit.content} ${kit.lineBox}`}
+          >
             {qrCode ? (
               <img
                 src={qrCode}
                 alt={t("enrollment.qrCode")}
-                className="size-32"
+                className="size-form-label"
               />
             ) : (
-              <div className="size-24 bg-hover flex items-center justify-center text-small text-fg-dim">
+              <div
+                className={`size-24 flex items-center justify-center text-small text-fg-dim ${kit.hoverFill}`}
+              >
                 {t("enrollment.qrCode")}
               </div>
             )}
           </div>
-          <div className="flex items-center gap-2 bg-hover border border-line px-2 py-1">
+          <div
+            className={`flex items-center gap-2 px-2 py-1 ${kit.hoverFill} ${kit.lineBox}`}
+          >
             <span className="text-small font-mono flex-1 select-all truncate">
               {secret}
             </span>
@@ -378,7 +384,7 @@ export function TotpEnrollment() {
             {backupCodes.map((backupCode) => (
               <span
                 key={backupCode}
-                className="text-small font-mono bg-hover border border-line px-2 py-1 text-center"
+                className={`text-small font-mono px-2 py-1 text-center ${kit.hoverFill} ${kit.lineBox}`}
               >
                 {backupCode}
               </span>

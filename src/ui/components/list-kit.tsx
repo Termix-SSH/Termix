@@ -138,13 +138,13 @@ export function ListRow({
     >
       <div
         className={cn(
-          "w-[3px] shrink-0",
+          "w-1 shrink-0",
           selected ? "bg-accent" : !color && stripes[tone],
         )}
         style={color && !selected ? { backgroundColor: color } : undefined}
       />
       {leading}
-      <div className="flex min-w-0 flex-1 flex-col gap-[3.5px] py-[7px] pl-[8.75px] pr-[7px]">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 py-2 pl-2 pr-2">
         <div className="flex min-w-0 items-center gap-1">
           {icon && (
             <span className="flex shrink-0 text-fg-dim [&_svg]:size-3">
@@ -164,7 +164,7 @@ export function ListRow({
           <div
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              "flex-wrap items-center gap-[1.75px] border-t border-line pt-[3.5px]",
+              "flex-wrap items-center gap-0 border-t border-line pt-1",
               active
                 ? "flex"
                 : "hidden group-hover/row:flex group-focus-within/row:flex pointer-coarse:flex",
@@ -203,7 +203,7 @@ export function ListRowAction({
       aria-label={label}
       {...rest}
       className={cn(
-        "flex size-[22.75px] items-center justify-center hover:bg-hover disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-icon",
+        "flex size-6 items-center justify-center hover:bg-hover disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-icon",
         tone === "brand"
           ? "text-accent hover:text-accent"
           : tone === "destructive"
@@ -230,7 +230,7 @@ export function ListBadge({
   return (
     <span
       className={cn(
-        "inline-flex w-fit shrink-0 items-center gap-1 border px-1 py-px text-small [&_svg]:size-3",
+        "inline-flex w-fit shrink-0 items-center gap-1 border px-1 py-0 text-small [&_svg]:size-3",
         tone === "brand" && "border-accent bg-selected text-accent",
         tone === "warning" && "border-line text-warn",
         tone === "destructive" && "border-error text-error",
@@ -328,7 +328,7 @@ export function ListRowFolder({
           {name}
         </span>
         {count !== undefined && (
-          <span className="shrink-0 bg-hover px-1 py-[1px] text-small tabular-nums text-fg-dim">
+          <span className="shrink-0 bg-hover px-1 py-0 text-small tabular-nums text-fg-dim">
             {count}
           </span>
         )}
@@ -342,7 +342,7 @@ export function ListRowFolder({
         )}
       </div>
       {open && (
-        <div className="ml-[27px] border-l border-t border-line border-t-line [&>*:last-child]:border-b-0">
+        <div className="ml-6 border-l border-t border-line border-t-line [&>*:last-child]:border-b-0">
           {empty && emptyText ? (
             <div className="px-3 py-2 text-small text-fg-dim">{emptyText}</div>
           ) : (
@@ -384,7 +384,7 @@ export function AddButton({
       )}
     >
       {/* Whole pixels so the plus sits centered; the root font is 14px. */}
-      <PlusIcon className="size-[12px]" />
+      <PlusIcon className="size-3" />
       {!compact && <span>{text}</span>}
     </Button>
   );

@@ -34,6 +34,7 @@ import {
   type CompanionSide,
 } from "./terminal-side-list";
 
+import { kit } from "@/components/kit-looks";
 const DEFAULT_BOTTOM_SIZE = 280;
 const MIN_SIZE = 200;
 
@@ -291,7 +292,7 @@ function CompanionLayout({
                       : side === "left"
                         ? "inset-y-0 -right-1 w-2 cursor-col-resize"
                         : "inset-y-0 -left-1 w-2 cursor-col-resize",
-                    dragging && "bg-hover",
+                    dragging && kit.hoverFill,
                   )}
                 />
               )}
@@ -306,7 +307,7 @@ function CompanionLayout({
                       role="tab"
                       key={item.id}
                       aria-selected={def.id === item.id}
-                      className="px-1 text-small aria-selected:bg-hover"
+                      className={`px-1 text-small ${kit.ariaSelectedHover}`}
                       onClick={() =>
                         patchCompanionState(key, {
                           openId: item.id,

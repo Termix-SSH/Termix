@@ -7,6 +7,7 @@ import type {
 import { Select2 } from "@/components/select2";
 import { Checkbox } from "@/components/checkbox";
 
+import { kit } from "@/components/kit-looks";
 const METRIC_OPTIONS: { key: HostMetricKey; labelKey: string }[] = [
   { key: "cpu", labelKey: "homepage.metricCpu" },
   { key: "memory", labelKey: "homepage.metricMemory" },
@@ -45,7 +46,7 @@ export function HostStatusEditForm({
           {t("common.host")}
         </label>
         <Select2
-          className="h-control border border-line bg-content text-normal px-2"
+          className={`h-control text-normal px-2 ${kit.content} ${kit.lineBox}`}
           value={config.hostId || ""}
           onChange={(e) =>
             onChange({ ...config, hostId: parseInt(e.target.value) || 0 })

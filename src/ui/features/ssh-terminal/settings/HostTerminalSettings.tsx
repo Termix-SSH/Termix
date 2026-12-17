@@ -44,6 +44,7 @@ import {
 import { invalidateTerminalClientSettings } from "../terminal-settings";
 import { MAX_TERMINAL_PADDING } from "../terminal/terminal-padding";
 
+import { kit } from "@/components/kit-looks";
 const PLUGIN_ID = "ssh-terminal";
 const CUSTOM_FONT_OPTION = "__custom__";
 
@@ -194,7 +195,7 @@ export function HostTerminalSettings({
                       });
                     }
                   }}
-                  className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
+                  className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                 >
                   {Object.entries(TERMINAL_THEMES)
                     .filter(
@@ -235,7 +236,7 @@ export function HostTerminalSettings({
                       setField("fontFamily", e.target.value);
                     }
                   }}
-                  className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus font-mono"
+                  className={`flex h-control w-full px-3 py-1 text-small outline-none font-mono ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                 >
                   {TERMINAL_FONTS.map((f) => (
                     <option key={f.value} value={f.value}>
@@ -285,7 +286,7 @@ export function HostTerminalSettings({
                       onChange={(e) =>
                         setField("cursorStyle", e.target.value as CursorStyle)
                       }
-                      className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
+                      className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                     >
                       {CURSOR_STYLES.map((s) => (
                         <option key={s.value} value={s.value}>
@@ -358,7 +359,7 @@ export function HostTerminalSettings({
                       onChange={(e) =>
                         setField("bellStyle", e.target.value as BellStyle)
                       }
-                      className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
+                      className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                     >
                       {BELL_STYLES.map((b) => (
                         <option key={b.value} value={b.value}>
@@ -380,7 +381,7 @@ export function HostTerminalSettings({
                           e.target.value as BackspaceMode,
                         )
                       }
-                      className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
+                      className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                     >
                       <option value="normal">
                         {t("hosts.backspaceModeNormal")}
@@ -438,7 +439,7 @@ export function HostTerminalSettings({
                     {savedThemes.map((theme) => (
                       <div
                         key={theme.id}
-                        className="flex items-center justify-between gap-2 border border-line px-2 py-1"
+                        className={`flex items-center justify-between gap-2 px-2 py-1 ${kit.lineBox}`}
                       >
                         <button
                           type="button"
@@ -447,7 +448,7 @@ export function HostTerminalSettings({
                           className="flex items-center gap-2 text-small text-left flex-1 min-w-0 hover:text-fg"
                         >
                           <span
-                            className="size-icon shrink-0 border border-line"
+                            className={`size-icon shrink-0 ${kit.lineBox}`}
                             style={{
                               background: theme.colors.background,
                             }}
@@ -515,7 +516,7 @@ export function HostTerminalSettings({
                           [key]: e.target.value,
                         })
                       }
-                      className="h-control w-action-row cursor-pointer border border-line bg-content p-0"
+                      className={`h-control w-action-row cursor-pointer p-0 ${kit.content} ${kit.lineBox}`}
                     />
                     <span className="text-small font-mono text-fg-dim w-16 tabular-nums">
                       {form.customThemeColors?.[key] ??
@@ -569,7 +570,7 @@ export function HostTerminalSettings({
                             [key]: e.target.value,
                           })
                         }
-                        className="h-control w-action-row cursor-pointer border border-line bg-content p-0"
+                        className={`h-control w-action-row cursor-pointer p-0 ${kit.content} ${kit.lineBox}`}
                       />
                       <span className="text-small font-mono text-fg-dim w-16 tabular-nums">
                         {form.customThemeColors?.[key] ??
@@ -697,7 +698,7 @@ export function HostTerminalSettings({
                   value={form.backgroundImage}
                   onChange={(e) => setField("backgroundImage", e.target.value)}
                   placeholder="https://example.com/image.jpg"
-                  className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus font-mono"
+                  className={`flex h-control w-full px-3 py-1 text-small outline-none font-mono ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                 />
               </div>
               {form.backgroundImage && (

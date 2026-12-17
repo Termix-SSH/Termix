@@ -3,6 +3,7 @@ import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { ChartPlaceholder } from "./ChartPlaceholder";
 import { loadColor, loadTextColor } from "../process-view";
 
+import { kit } from "@/components/kit-looks";
 interface LiveStat {
   caption: string;
   value: string;
@@ -81,7 +82,7 @@ export function LiveUsage({
           </div>
         ))}
       </div>
-      <div className="h-1 w-full bg-hover">
+      <div className={`h-1 w-full ${kit.hoverFill}`}>
         <div
           className={`h-full ${loadColor(value)}`}
           style={{ width: `${value ?? 0}%` }}

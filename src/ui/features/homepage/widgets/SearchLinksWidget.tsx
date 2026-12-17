@@ -10,6 +10,7 @@ import type {
 import { GRID_SIZE } from "../types.js";
 import { WidgetTitle } from "@/lib/widget-title";
 
+import { kit } from "@/components/kit-looks";
 function SearchLinksWidget({
   widget,
   config,
@@ -67,7 +68,7 @@ function SearchLinksWidget({
               <button
                 key={i}
                 onClick={() => handleButtonClick(i)}
-                className="flex items-center gap-1 px-2 py-1 text-small font-strong border"
+                className={`flex items-center gap-1 px-2 py-1 text-small font-strong ${kit.lineBox}`}
                 style={
                   isActive
                     ? { background: accent, borderColor: accent, color: "#fff" }
@@ -90,7 +91,7 @@ function SearchLinksWidget({
               e.preventDefault();
               handleOpen(shortcuts[activeIdx]);
             }}
-            className="flex items-center gap-1 border border-line px-2 py-1"
+            className={`flex items-center gap-1 px-2 py-1 ${kit.lineBox}`}
             onMouseDown={(e) => e.stopPropagation()}
           >
             <input

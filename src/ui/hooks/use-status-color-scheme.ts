@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import type { StatusColorScheme } from "@/types/host-sidebar-preferences";
+import { kit } from "@/components/kit-looks";
 const PREFS_KEY = "hostSidebarPreferences";
 const PREFS_EVENT = "hostSidebarPreferencesChanged";
 
@@ -53,27 +54,27 @@ export function getStatusClasses(
   const online = status === true || status === "online";
   if (loading || status === "unknown") {
     if (scheme === "status") {
-      if (variant === "dot") return "bg-warn";
-      if (variant === "stripe") return "bg-warn";
-      return "border-line text-warn";
+      if (variant === "dot") return kit.warnFill;
+      if (variant === "stripe") return kit.warnFill;
+      return `text-warn ${kit.lineColor}`;
     }
-    if (variant === "dot") return "bg-fg-dim";
-    if (variant === "stripe") return "bg-fg-dim";
-    return "border-line text-fg-dim bg-hover";
+    if (variant === "dot") return kit.dimFill;
+    if (variant === "stripe") return kit.dimFill;
+    return `text-fg-dim ${kit.hoverFill} ${kit.lineColor}`;
   }
   if (scheme === "status") {
-    if (variant === "dot") return online ? "bg-ok" : "bg-error";
-    if (variant === "stripe") return online ? "bg-ok" : "bg-error";
+    if (variant === "dot") return online ? kit.okFill : kit.errorFill;
+    if (variant === "stripe") return online ? kit.okFill : kit.errorFill;
     // badge
-    return online ? "border-line text-ok" : "border-error text-error";
+    return online ? `text-ok ${kit.lineColor}` : `text-error ${kit.errorColor}`;
   }
   // accent scheme
-  if (variant === "dot") return online ? "bg-accent" : "bg-fg-dim";
+  if (variant === "dot") return online ? kit.accentFill : kit.dimFill;
   // Offline keeps a faint neutral line rather than nothing, so the stripe
   // column stays visible instead of blending into the background.
-  if (variant === "stripe") return online ? "bg-accent" : "bg-fg-dim";
+  if (variant === "stripe") return online ? kit.accentFill : kit.dimFill;
   // badge
   return online
-    ? "border-accent text-accent bg-selected"
-    : "border-line text-fg-dim bg-hover";
+    ? `text-accent ${kit.selected} ${kit.pickedColor}`
+    : `text-fg-dim ${kit.hoverFill} ${kit.lineColor}`;
 }

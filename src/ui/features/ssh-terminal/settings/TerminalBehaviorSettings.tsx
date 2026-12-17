@@ -12,6 +12,7 @@ import {
 } from "../../../../types/ssh-terminal/terminal-settings";
 import { docsUrl } from "../docs";
 
+import { kit } from "@/components/kit-looks";
 export function TerminalBehaviorSettings({
   form,
   setField,
@@ -161,7 +162,7 @@ export function TerminalBehaviorSettings({
             onChange={(e) =>
               setField("localEcho", e.target.value as "off" | "auto" | "on")
             }
-            className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
+            className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
           >
             <option value="off">{t("hosts.localEchoOff")}</option>
             <option value="auto">{t("hosts.localEchoAuto")}</option>
@@ -192,7 +193,7 @@ export function TerminalBehaviorSettings({
                 e.target.value as "confirm" | "direct" | "modifier",
               )
             }
-            className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
+            className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
           >
             <option value="confirm">
               {t("hosts.linkClickBehaviorConfirm")}
@@ -206,7 +207,9 @@ export function TerminalBehaviorSettings({
             {t("hosts.linkClickBehaviorDesc")}
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-line pt-4">
+        <div
+          className={`grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 ${kit.lineTop}`}
+        >
           <div className="flex flex-col gap-1">
             <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
               {t("hosts.fastScrollModifierLabel")}
@@ -220,7 +223,7 @@ export function TerminalBehaviorSettings({
                   e.target.value as FastScrollModifier,
                 )
               }
-              className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
+              className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
             >
               {FAST_SCROLL_MODIFIERS.map((m) => (
                 <option key={m.value} value={m.value}>

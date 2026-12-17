@@ -13,6 +13,7 @@ import { WidgetTitle } from "@/lib/widget-title";
 import { StatusDot } from "@/components/status";
 import { LoadingState } from "@/components/loading-state";
 
+import { kit } from "@/components/kit-looks";
 function HostDot({ status }: { status: string }) {
   return <StatusDot state={status} className="size-2" />;
 }
@@ -26,7 +27,9 @@ function HostGridRow({
 }) {
   const status = useHostStatus(Number(host.id));
   return (
-    <div className="flex items-center gap-1 p-1 bg-hover border border-line overflow-hidden">
+    <div
+      className={`flex items-center gap-1 p-1 overflow-hidden ${kit.hoverFill} ${kit.lineBox}`}
+    >
       <HostDot status={status?.status ?? "unknown"} />
       <div className="flex flex-col min-w-0">
         <span className="text-small font-strong text-fg truncate">

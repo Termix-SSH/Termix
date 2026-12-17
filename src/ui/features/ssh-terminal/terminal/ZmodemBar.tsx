@@ -4,6 +4,7 @@ import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import type { ZmodemState } from "./zmodem-transfer";
 
+import { kit } from "@/components/kit-looks";
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   const units = ["KiB", "MiB", "GiB"];
@@ -36,7 +37,9 @@ export function ZmodemBar({
       : null;
 
   return (
-    <div className="absolute inset-x-0 bottom-0 z-[120] flex items-center gap-2 border-t border-line bg-hover px-3 py-2 text-small">
+    <div
+      className={`absolute inset-x-0 bottom-0 z-[120] flex items-center gap-2 px-3 py-2 text-small ${kit.hoverFill} ${kit.lineTop}`}
+    >
       {state.phase === "receiving" ? (
         <DownloadIcon className="size-icon shrink-0 text-accent" />
       ) : (

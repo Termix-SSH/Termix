@@ -58,6 +58,7 @@ import {
 import { PluginIcon } from "../plugin-icon";
 import { tabTitleMaxPx, useTabTitleWidth } from "./tab-title-width";
 
+import { kit } from "@/components/kit-looks";
 /** How far below the bar a dragged tab has to go before it drags into the view. */
 const DRAG_OUT_DISTANCE = 16;
 
@@ -360,16 +361,16 @@ export function TabBar({
   return (
     <div className="flex flex-col shrink-0 min-w-0">
       <div
-        className={`flex items-end bg-frame min-w-0 ${open ? "h-touch border-b border-line" : "h-0 overflow-hidden"}`}
+        className={`flex items-end min-w-0 ${kit.frame} ${open ? `h-touch ${kit.lineBottom}` : "h-0 overflow-hidden"}`}
       >
         <div
           ref={tabBarRef}
-          className="@container relative flex h-full flex-1 min-w-0 overflow-x-auto scrollbar-none pl-px"
+          className="@container relative flex h-full flex-1 min-w-0 overflow-x-auto scrollbar-none pl-0"
         >
           {indicatorRect && !dragTabId && (
             <span
               data-tab-indicator={activeTabId}
-              className="pointer-events-none absolute bottom-0 h-1 bg-accent z-10"
+              className={`pointer-events-none absolute bottom-0 h-1 z-10 ${kit.accentFill}`}
               style={{
                 left: indicatorRect.left,
                 width: indicatorRect.width,
@@ -464,12 +465,11 @@ export function TabBar({
                         : "grab",
                   userSelect: "none",
                 }}
-                className={`group/tab relative flex items-center gap-2 shrink-0 border-r border-line text-normal
-                ${index === 0 && tab.type !== "dashboard" ? "border-l border-line" : ""}
+                className={`group/tab relative flex items-center gap-2 shrink-0 text-normal ${kit.lineRight} ${index === 0 && tab.type !== "dashboard" ? kit.lineLeft : ""}
                 ${
                   tab.type === "dashboard"
-                    ? `px-2 md:px-3 ${active ? "bg-content text-fg" : "text-fg-dim hover:text-fg hover:bg-content"}`
-                    : `${TAB_MAX_WIDTH} px-2 md:px-4 font-strong ${active ? "bg-content text-fg" : "text-fg-dim hover:text-fg hover:bg-content"}`
+                    ? `px-2 md:px-3 ${active ? `text-fg ${kit.content}` : `text-fg-dim hover:text-fg ${kit.hoverContent}`}`
+                    : `${TAB_MAX_WIDTH} px-2 md:px-4 font-strong ${active ? `text-fg ${kit.content}` : `text-fg-dim hover:text-fg ${kit.hoverContent}`}`
                 }`}
               >
                 {showTabNumbers && tab.type !== "dashboard" && (
@@ -491,7 +491,7 @@ export function TabBar({
                     }}
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={(e) => e.stopPropagation()}
-                    className="bg-transparent border-b border-accent outline-none text-normal w-28 min-w-0"
+                    className={`bg-transparent outline-none text-normal w-28 min-w-0 ${kit.pickedBottom}`}
                     style={{ fontWeight: "inherit" }}
                   />
                 ) : (
@@ -520,7 +520,7 @@ export function TabBar({
                         type="button"
                         title={t("nav.refreshTab")}
                         aria-label={t("nav.refreshTab")}
-                        className="flex items-center justify-center size-icon md:size-4 rounded-control text-fg-dim hover:text-fg hover:bg-hover"
+                        className={`flex items-center justify-center size-icon md:size-4 rounded-control text-fg-dim hover:text-fg ${kit.hover}`}
                       >
                         <SyncIcon className="size-3" />
                       </button>
@@ -540,7 +540,7 @@ export function TabBar({
                           type="button"
                           title={t(contribution.titleKey)}
                           aria-label={t(contribution.titleKey)}
-                          className="flex items-center justify-center size-icon md:size-4 rounded-control text-fg-dim hover:text-fg hover:bg-hover"
+                          className={`flex items-center justify-center size-icon md:size-4 rounded-control text-fg-dim hover:text-fg ${kit.hover}`}
                         >
                           {contribution.icon && (
                             <PluginIcon
@@ -562,7 +562,7 @@ export function TabBar({
                       aria-label={t("nav.close")}
                       // A small mark with a bigger hover box, and a click area
                       // that reaches into the tab's padding.
-                      className="relative flex items-center justify-center size-icon rounded-control text-fg-dim hover:text-fg hover:bg-hover before:absolute before:-inset-y-2 before:-right-3 before:content-['']"
+                      className={`relative flex items-center justify-center size-icon rounded-control text-fg-dim hover:text-fg before:absolute before:-inset-y-2 before:-right-3 before:content-[''] ${kit.hover}`}
                     >
                       <XIcon className="size-3" />
                     </button>
@@ -596,12 +596,11 @@ export function TabBar({
                     zIndex: 9999,
                     opacity: 0.85,
                   }}
-                  className={`flex items-center gap-2 shrink-0 border-x border-b border-line text-normal shadow-menu
-                ${
-                  tab.type === "dashboard"
-                    ? `px-3 ${active ? "border-b-2 border-b-accent bg-content text-fg" : "bg-frame text-fg-dim"}`
-                    : `px-4 font-strong ${active ? "border-b-2 border-b-accent bg-content text-fg" : "bg-frame text-fg-dim"}`
-                }`}
+                  className={`flex items-center gap-2 shrink-0 text-normal ${kit.floatShadow} ${kit.lineLeft} ${kit.lineRight} ${kit.lineBottom} ${
+                    tab.type === "dashboard"
+                      ? `px-3 ${active ? `text-fg ${kit.content} ${kit.pickedBottom}` : `text-fg-dim ${kit.frame}`}`
+                      : `px-4 font-strong ${active ? `text-fg ${kit.content} ${kit.pickedBottom}` : `text-fg-dim ${kit.frame}`}`
+                  }`}
                 >
                   {tabIcon(tab.type)}
                   {tab.type !== "dashboard" && (
@@ -633,13 +632,13 @@ export function TabBar({
             <DropdownMenuContent
               align="end"
               sideOffset={1}
-              className="w-list border-t-0 [clip-path:inset(0px_-4px_-4px_-4px)] p-0"
+              className={`w-list [clip-path:inset(0px_-4px_-4px_-4px)] p-0 ${kit.noLineTop}`}
             >
               {tabs.map((tab, index) => (
                 <div
                   key={tab.id}
                   onClick={() => onSetActiveTab(tab.id)}
-                  className={`flex items-center justify-between px-2 py-2 text-small cursor-default hover:bg-hover hover:text-fg ${tab.id === activeTabId ? "text-fg" : "text-fg-dim"}`}
+                  className={`flex items-center justify-between px-2 py-2 text-small cursor-default hover:text-fg ${kit.hover} ${tab.id === activeTabId ? "text-fg" : "text-fg-dim"}`}
                 >
                   <div className="flex items-center gap-2 flex-1 min-w-0">
                     {showTabNumbers && tab.type !== "dashboard" && (
@@ -736,7 +735,7 @@ export function TabBar({
           onClick={() => setOpen(true)}
           title={t("nav.showTabBar")}
           aria-label={t("nav.showTabBar")}
-          className="flex items-center justify-center w-full h-6 bg-frame border-b border-line text-fg-dim hover:text-accent hover:bg-selected shrink-0"
+          className={`flex items-center justify-center w-full h-6 text-fg-dim hover:text-accent shrink-0 ${kit.frame} ${kit.lineBottom} ${kit.hoverSelected}`}
         >
           <ChevronDownIcon className="size-icon" />
         </button>
@@ -752,8 +751,7 @@ export function TabBar({
           const savedHost = hosts?.find((h) => h.id === ctxTab.host?.id);
           const editableHost =
             savedHost && canOpenHostEditor(savedHost) ? savedHost : undefined;
-          const itemClass =
-            "flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:bg-hover hover:text-fg disabled:opacity-50 disabled:pointer-events-none";
+          const itemClass = `flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg disabled:opacity-50 disabled:pointer-events-none ${kit.hover}`;
           const runSplit = (action: TabSplitAction) => {
             onSplitAction(action);
             setContextTabId(null);
@@ -775,15 +773,15 @@ export function TabBar({
                 maxHeight: window.innerHeight - Math.max(4, menuTop) - 8,
                 zIndex: 10000,
               }}
-              className="bg-frame border border-line shadow-menu py-1 min-w-[200px] max-w-[260px] overflow-y-auto"
+              className={`py-1 min-w-menu max-w-sidebar overflow-y-auto ${kit.float}`}
             >
-              <div className="px-2 py-1 text-small font-strong text-fg-dim truncate max-w-[200px]">
+              <div className="px-2 py-1 text-small font-strong text-fg-dim truncate max-w-menu">
                 {ctxTab.label}
               </div>
-              <div className="h-px bg-line my-1" />
+              <div className={`h-1 my-1 ${kit.lineFill}`} />
               {isConnectionTab(ctxTab.type) && (
                 <button
-                  className="flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:bg-hover hover:text-fg"
+                  className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg ${kit.hover}`}
                   onClick={() => {
                     onRefreshTab(contextTabId);
                     setContextTabId(null);
@@ -795,7 +793,7 @@ export function TabBar({
               )}
               {onReconnectDisconnected && (
                 <button
-                  className="flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:bg-hover hover:text-fg"
+                  className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg ${kit.hover}`}
                   onClick={() => {
                     onReconnectDisconnected();
                     setContextTabId(null);
@@ -807,7 +805,7 @@ export function TabBar({
               )}
               {editableHost && onEditHost && (
                 <button
-                  className="flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:bg-hover hover:text-fg"
+                  className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg ${kit.hover}`}
                   onClick={() => {
                     onEditHost(editableHost);
                     setContextTabId(null);
@@ -824,7 +822,7 @@ export function TabBar({
                 context={() => [ctxTab.terminalRef?.current, ctxTab]}
                 renderItem={(contribution, invoke) => (
                   <button
-                    className="flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:bg-hover hover:text-fg"
+                    className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg ${kit.hover}`}
                     onClick={() => {
                       invoke();
                       setContextTabId(null);
@@ -838,7 +836,7 @@ export function TabBar({
                 )}
               />
               <button
-                className="flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:bg-hover hover:text-fg"
+                className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg ${kit.hover}`}
                 onClick={() => {
                   setRenameValue(ctxTab.label);
                   setRenamingTabId(contextTabId);
@@ -851,7 +849,7 @@ export function TabBar({
               </button>
               {isSplitTab(ctxTab) && (
                 <>
-                  <div className="h-px bg-line my-1" />
+                  <div className={`h-1 my-1 ${kit.lineFill}`} />
                   <button
                     className={itemClass}
                     onClick={() =>
@@ -865,7 +863,7 @@ export function TabBar({
               )}
               {joinable && (
                 <>
-                  <div className="h-px bg-line my-1" />
+                  <div className={`h-1 my-1 ${kit.lineFill}`} />
                   <button
                     className={itemClass}
                     onClick={() =>
@@ -894,7 +892,7 @@ export function TabBar({
                   </button>
                   {splits.map((split) => (
                     <div key={split.id} className="flex flex-col">
-                      <div className="h-px bg-line my-1" />
+                      <div className={`h-1 my-1 ${kit.lineFill}`} />
                       <div className="px-2 py-0 text-small font-strong text-fg-dim truncate">
                         {t("splitScreen.addToSplit", { split: split.label })}
                       </div>
@@ -954,9 +952,9 @@ export function TabBar({
                   ))}
                 </>
               )}
-              <div className="h-px bg-line my-1" />
+              <div className={`h-1 my-1 ${kit.lineFill}`} />
               <button
-                className="flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:bg-hover hover:text-fg text-error"
+                className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg text-error ${kit.hover}`}
                 onClick={() => {
                   onCloseTab(contextTabId);
                   setContextTabId(null);

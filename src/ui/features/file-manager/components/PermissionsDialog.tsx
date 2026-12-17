@@ -6,6 +6,7 @@ import { FormFooter } from "@/components/list-kit";
 import { useTranslation } from "@/app-api";
 import { LockIcon } from "@/components/icons";
 
+import { kit } from "@/components/kit-looks";
 interface FileItem {
   name: string;
   type: "file" | "directory" | "link";
@@ -175,8 +176,10 @@ export function PermissionsDialog({
     >
       <p className="text-small text-fg-dim">{file.path}</p>
       <div className="py-3 flex flex-col gap-4">
-        <div className="border border-line overflow-hidden">
-          <div className="grid grid-cols-[1fr_64px_64px_64px] bg-hover border-b border-line">
+        <div className={`overflow-hidden ${kit.lineBox}`}>
+          <div
+            className={`grid grid-cols-[1fr_64px_64px_64px] ${kit.hoverFill} ${kit.lineBottom}`}
+          >
             <div className="px-3 py-2 text-small font-strong text-fg-dim" />
             {[
               t("fileManager.read"),
@@ -185,7 +188,7 @@ export function PermissionsDialog({
             ].map((h) => (
               <div
                 key={h}
-                className="py-2 text-small font-strong text-fg-dim text-center border-l border-line"
+                className={`py-2 text-small font-strong text-fg-dim text-center ${kit.lineLeft}`}
               >
                 {h}
               </div>
@@ -194,7 +197,7 @@ export function PermissionsDialog({
           {rows.map((row, i) => (
             <div
               key={i}
-              className={`grid grid-cols-[1fr_64px_64px_64px] ${i < rows.length - 1 ? "border-b border-line" : ""}`}
+              className={`grid grid-cols-[1fr_64px_64px_64px] ${i < rows.length - 1 ? kit.lineBottom : ""}`}
             >
               <div className="px-3 py-3 text-small font-strong">
                 {row.label}
@@ -206,7 +209,7 @@ export function PermissionsDialog({
               ].map((perm, j) => (
                 <div
                   key={j}
-                  className="flex items-center justify-center border-l border-line py-3"
+                  className={`flex items-center justify-center py-3 ${kit.lineLeft}`}
                 >
                   <Checkbox
                     checked={perm.val}
@@ -225,7 +228,7 @@ export function PermissionsDialog({
           <Input
             value={octal}
             readOnly
-            className="w-20 rounded-none bg-hover border-line text-small font-mono text-center h-control"
+            className={`w-20 rounded-none text-small font-mono text-center h-control ${kit.hoverFill} ${kit.lineColor}`}
           />
           <span className="text-small text-fg-dim font-mono">
             {t("fileManager.currentPermissions")}: {file.permissions || "-"}

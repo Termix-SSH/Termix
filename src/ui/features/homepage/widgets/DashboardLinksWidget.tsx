@@ -12,6 +12,7 @@ import { WidgetTitle } from "@/lib/widget-title";
 import { LoadingState } from "@/components/loading-state";
 import { useRemoteImage } from "@/lib/remote-image";
 
+import { kit } from "@/components/kit-looks";
 function getFaviconUrl(url: string): string {
   try {
     const domain = new URL(url).hostname;
@@ -36,7 +37,9 @@ function LinkTile({
   const faviconSrc = useRemoteImage(faviconUrl, "/plugins/homepage/image");
 
   const content = (
-    <div className="group flex items-center gap-2 px-2 py-1 hover:bg-hover overflow-hidden border-b border-line">
+    <div
+      className={`group flex items-center gap-2 px-2 py-1 overflow-hidden ${kit.hover} ${kit.lineBottom}`}
+    >
       {showIcons &&
         (faviconSrc && !imgFailed ? (
           <img

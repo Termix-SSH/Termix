@@ -44,6 +44,7 @@ import { applyTerminalPadding } from "../terminal/terminal-padding";
 import { loadRendererAddons } from "../terminal/terminal-renderers";
 import { peekTerminalClientSettings } from "../terminal-settings";
 
+import { kit } from "@/components/kit-looks";
 export function LocalTerminal({
   instanceId,
   isVisible,
@@ -407,7 +408,7 @@ export function LocalTerminal({
   }, [focusWhenReady, isVisible]);
 
   return (
-    <div className="flex h-full w-full flex-col bg-content">
+    <div className={`flex h-full w-full flex-col ${kit.content}`}>
       {isWindows && (
         <div className="flex h-tool-row items-center justify-end px-2">
           <ToolbarSelect

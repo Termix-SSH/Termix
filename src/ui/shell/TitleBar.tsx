@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { isElectron } from "@/lib/electron";
 import { useBranding } from "@/contexts/BrandingContext";
 
+import { kit } from "@/components/kit-looks";
 /**
  * The height of the bar the desktop app draws on top of its window. The
  * Electron main process uses the same number for the window controls the
@@ -86,7 +87,7 @@ export function TitleBar() {
   return (
     <div
       data-platform={platform}
-      className="termix-titlebar fixed inset-x-0 top-0 z-[70] flex items-center bg-frame border-b border-line"
+      className={`termix-titlebar fixed inset-x-0 top-0 z-[70] flex items-center ${kit.frame} ${kit.lineBottom}`}
       style={{ height: TITLE_BAR_HEIGHT }}
     >
       {isMac && (

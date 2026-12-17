@@ -1,6 +1,7 @@
 import { useTranslation, useHosts, type PluginHostRecord } from "@/app-api";
 import { Select2 } from "@/components/select2";
 
+import { kit } from "@/components/kit-looks";
 interface SingleHostEditFormProps {
   hostId: number;
   onChange: (hostId: number) => void;
@@ -24,7 +25,7 @@ export function SingleHostEditForm({
       <Select2
         value={hostId || ""}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-control text-small border border-line bg-content px-2"
+        className={`h-control text-small px-2 ${kit.content} ${kit.lineBox}`}
       >
         <option value="">{t("common.selectHost")}</option>
         {hosts.map((h) => (

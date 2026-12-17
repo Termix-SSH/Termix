@@ -3,6 +3,7 @@ import { type DeviceLogin } from "@/main-axios";
 import { useTranslation } from "@/app-api";
 import { useEffect, useState } from "react";
 
+import { kit } from "@/components/kit-looks";
 /** A shared host's or folder's login kept on this desktop. */
 export function useDeviceLogin(
   enabled: boolean,
@@ -62,7 +63,7 @@ export function DeviceLoginField({
         id={id}
         value={login.value}
         onChange={(event) => login.setValue(event.target.value)}
-        className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
+        className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
       >
         <option value="">{t("sharing.deviceLogin.none")}</option>
         {login.credentials.map((credential) => (

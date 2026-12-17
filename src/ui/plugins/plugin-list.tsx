@@ -51,10 +51,11 @@ import {
   type PageSize,
 } from "./plugin-list-state";
 
+import { kit } from "@/components/kit-looks";
 export function Notice({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-2 border-b border-line px-3 py-2">
-      <AlertIcon className="mt-px size-icon shrink-0 text-warn" />
+    <div className={`flex items-start gap-2 px-3 py-2 ${kit.lineBottom}`}>
+      <AlertIcon className="mt-0 size-icon shrink-0 text-warn" />
       <span className="text-small text-fg-dim">{children}</span>
     </div>
   );
@@ -104,7 +105,9 @@ export function Toolbar({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
+    <div
+      className={`flex flex-wrap items-center gap-2 px-3 py-2 ${kit.lineBottom}`}
+    >
       <div className="relative min-w-form-label max-w-dialog flex-1">
         <SearchIcon className="pointer-events-none absolute left-2 top-1/2 size-icon -translate-y-1/2 text-fg-dim" />
         <Input
@@ -136,10 +139,10 @@ export function Group({
         plain
         title={title}
         count={count}
-        className="border-b border-line px-3 py-1"
+        className={`px-3 py-1 ${kit.lineBottom}`}
       />
       {hint && (
-        <p className="border-b border-line px-3 py-1 text-small text-fg-dim">
+        <p className={`px-3 py-1 text-small text-fg-dim ${kit.lineBottom}`}>
           {hint}
         </p>
       )}
@@ -273,10 +276,10 @@ export function FacetGroup<T extends string>({
         aria-pressed={active}
         onClick={() => onChange(key)}
         className={cn(
-          "flex w-full items-center gap-2 border-l-2 px-2 py-1 text-left text-small",
+          `flex w-full items-center gap-2 px-2 py-1 text-left text-small ${kit.lineLeft}`,
           active
-            ? "border-accent bg-selected text-accent"
-            : "border-transparent text-fg-dim hover:bg-hover hover:text-fg",
+            ? `text-accent ${kit.selected} ${kit.pickedColor}`
+            : `text-fg-dim hover:text-fg ${kit.hover}`,
           count === 0 && !active && "opacity-50",
         )}
       >
@@ -359,7 +362,7 @@ export function FilterRail({
         onChange={(registry) => onFacets({ ...facets, registry })}
       />
       {children && (
-        <div className="flex flex-col gap-2 border-t border-line px-2 pt-3">
+        <div className={`flex flex-col gap-2 px-2 pt-3 ${kit.lineTop}`}>
           {children}
         </div>
       )}
@@ -416,7 +419,9 @@ export function ActiveFilters({
     });
   }
   return (
-    <div className="flex min-h-6 flex-wrap items-center gap-1 border-b border-line px-3 py-1">
+    <div
+      className={`flex min-h-6 flex-wrap items-center gap-1 px-3 py-1 ${kit.lineBottom}`}
+    >
       <span className="text-small text-fg-dim">
         {t("plugins.manager.filters.results", { count: shown })}
       </span>
@@ -425,7 +430,7 @@ export function ActiveFilters({
           key={chip.key}
           type="button"
           onClick={() => onFacets({ ...facets, [chip.key]: null })}
-          className="flex items-center gap-1 border border-accent bg-selected px-1 py-0 text-small text-accent hover:bg-selected"
+          className={`flex items-center gap-1 px-1 py-0 text-small text-accent ${kit.selected} ${kit.pickedBox} ${kit.hoverSelected}`}
           aria-label={t("plugins.manager.filters.remove", {
             name: chip.label,
           })}
@@ -541,7 +546,7 @@ export function FilteredLayout({
       variant="outline"
       className={cn(
         "gap-1 @3xl:hidden",
-        activeCount > 0 && "border-accent text-accent",
+        activeCount > 0 && `text-accent ${kit.pickedColor}`,
       )}
       aria-expanded={open}
       onClick={() => setOpen((v) => !v)}
@@ -554,14 +559,16 @@ export function FilteredLayout({
   );
   return (
     <div className="@container flex min-h-0 flex-1">
-      <aside className="hidden w-menu shrink-0 overflow-y-auto border-r border-line thin-scrollbar @3xl:block">
+      <aside
+        className={`hidden w-menu shrink-0 overflow-y-auto thin-scrollbar @3xl:block ${kit.lineRight}`}
+      >
         {rail}
       </aside>
       <div
         ref={scrollRef}
         className="min-h-0 flex-1 overflow-y-auto thin-scrollbar"
       >
-        {open && <div className="border-b border-line @3xl:hidden">{rail}</div>}
+        {open && <div className={`@3xl:hidden ${kit.lineBottom}`}>{rail}</div>}
         {children(button)}
       </div>
     </div>
@@ -625,7 +632,10 @@ export function StatusCell({ plugin }: { plugin: PluginEntry }) {
         <AlertIcon className="size-3 shrink-0 text-error" />
       ) : (
         <span
-          className={cn("size-2 shrink-0", running ? "bg-ok" : "bg-hover")}
+          className={cn(
+            "size-2 shrink-0",
+            running ? kit.okFill : kit.hoverFill,
+          )}
         />
       )}
       <span className="truncate">

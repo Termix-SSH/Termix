@@ -2,6 +2,7 @@ import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import type { FolderConfig, WidgetEditFormProps } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 function getAccentColor(): string {
   return (
     getComputedStyle(document.documentElement)
@@ -27,7 +28,7 @@ export function FolderEditForm({
             type="color"
             value={config.color || accent}
             onChange={(e) => onChange({ ...config, color: e.target.value })}
-            className="w-control h-control border border-line cursor-pointer"
+            className={`w-control h-control cursor-pointer ${kit.lineBox}`}
           />
           <Input
             value={config.color ?? ""}

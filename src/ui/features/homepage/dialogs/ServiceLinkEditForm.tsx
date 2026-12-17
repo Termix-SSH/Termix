@@ -4,6 +4,7 @@ import { Switch } from "@/components/switch";
 
 import type { ServiceLinkConfig, WidgetEditFormProps } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 function getAccentColor(): string {
   return (
     getComputedStyle(document.documentElement)
@@ -82,7 +83,7 @@ export function ServiceLinkEditForm({
             onChange={(e) =>
               onChange({ ...config, accentColor: e.target.value })
             }
-            className="w-control h-control border border-line cursor-pointer"
+            className={`w-control h-control cursor-pointer ${kit.lineBox}`}
           />
           <Input
             value={config.accentColor ?? ""}

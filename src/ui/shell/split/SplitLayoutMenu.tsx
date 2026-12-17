@@ -20,9 +20,10 @@ import {
 import { MAX_PANES, type PaneEdge } from "./split-tree";
 import { paneNavHotkeyLabel } from "@/lib/pane-nav-hotkey";
 
+import { kit } from "@/components/kit-looks";
 function NodeThumb({ node }: { node: LayoutNode }) {
   if (node.kind === "pane") {
-    return <div className="size-full border border-current" />;
+    return <div className={`size-full ${kit.thumbBox}`} />;
   }
   return (
     <div
@@ -82,7 +83,7 @@ export function SplitLayoutMenu({
       <DropdownMenuContent
         align="end"
         sideOffset={1}
-        className="w-sidebar border-t-0 [clip-path:inset(0px_-4px_-4px_-4px)] p-1"
+        className={`w-sidebar [clip-path:inset(0px_-4px_-4px_-4px)] p-1 ${kit.noLineTop}`}
       >
         <DropdownMenuItem
           disabled={!canAddPane}

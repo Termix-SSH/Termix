@@ -41,6 +41,7 @@ const AudioPreview = lazy(loadAudioPreview);
 import type { FileViewerProps } from "./file-viewer-types";
 import { getFileType } from "./file-kind";
 
+import { kit } from "@/components/kit-looks";
 function PreviewFallback({ label }: { label: string }) {
   return (
     <div className="h-full flex items-center justify-center">
@@ -188,11 +189,11 @@ export function FileViewer({
   }
 
   return (
-    <div className="h-full flex flex-col bg-content">
-      <div className="flex-shrink-0 border-b border-line px-3 py-2">
+    <div className={`h-full flex flex-col ${kit.content}`}>
+      <div className={`flex-shrink-0 px-3 py-2 ${kit.lineBottom}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className={cn("p-2 bg-hover", fileTypeInfo.color)}>
+            <div className={cn(`p-2 ${kit.hoverFill}`, fileTypeInfo.color)}>
               {fileTypeInfo.icon}
             </div>
             <div>
@@ -208,7 +209,7 @@ export function FileViewer({
                   className={cn(
                     "px-2 py-1 rounded-pill text-small",
                     fileTypeInfo.color,
-                    "bg-hover",
+                    kit.hoverFill,
                   )}
                 >
                   {fileTypeInfo.type.toUpperCase()}
@@ -289,7 +290,7 @@ export function FileViewer({
                   size="sm"
                   onClick={handleSave}
                   disabled={isSaving}
-                  className="flex items-center gap-2 border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
+                  className={`flex items-center gap-2 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
                 >
                   <CheckIcon className="w-4 h-4" />
                   {t("common.save")}
@@ -337,7 +338,7 @@ export function FileViewer({
       </div>
 
       {showKeyboardShortcuts && isEditable && (
-        <div className="flex-shrink-0 bg-hover border-b border-line p-4">
+        <div className={`flex-shrink-0 p-4 ${kit.hoverFill} ${kit.lineBottom}`}>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-normal font-strong">
               {t("fileManager.keyboardShortcuts")}
@@ -361,32 +362,48 @@ export function FileViewer({
               <div className="space-y-1">
                 <div className="flex justify-between">
                   <span>{t("fileManager.search")}</span>
-                  <Kbd className="px-2 py-1 bg-content rounded-control text-small">
-                    <KbdKey className="px-2 py-1 bg-content rounded-control text-small">
+                  <Kbd
+                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                  >
+                    <KbdKey
+                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                    >
                       Ctrl+F
                     </KbdKey>
                   </Kbd>
                 </div>
                 <div className="flex justify-between">
                   <span>{t("fileManager.replace")}</span>
-                  <Kbd className="px-2 py-1 bg-content rounded-control text-small">
-                    <KbdKey className="px-2 py-1 bg-content rounded-control text-small">
+                  <Kbd
+                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                  >
+                    <KbdKey
+                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                    >
                       Ctrl+H
                     </KbdKey>
                   </Kbd>
                 </div>
                 <div className="flex justify-between">
                   <span>{t("fileManager.findNext")}</span>
-                  <Kbd className="px-2 py-1 bg-content rounded-control text-small">
-                    <KbdKey className="px-2 py-1 bg-content rounded-control text-small">
+                  <Kbd
+                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                  >
+                    <KbdKey
+                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                    >
                       F3
                     </KbdKey>
                   </Kbd>
                 </div>
                 <div className="flex justify-between">
                   <span>{t("fileManager.findPrevious")}</span>
-                  <Kbd className="px-2 py-1 bg-content rounded-control text-small">
-                    <KbdKey className="px-2 py-1 bg-content rounded-control text-small">
+                  <Kbd
+                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                  >
+                    <KbdKey
+                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                    >
                       Shift+F3
                     </KbdKey>
                   </Kbd>
@@ -400,64 +417,96 @@ export function FileViewer({
               <div className="space-y-1">
                 <div className="flex justify-between">
                   <span>{t("fileManager.save")}</span>
-                  <Kbd className="px-2 py-1 bg-content rounded-control text-small">
-                    <KbdKey className="px-2 py-1 bg-content rounded-control text-small">
+                  <Kbd
+                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                  >
+                    <KbdKey
+                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                    >
                       Ctrl+S
                     </KbdKey>
                   </Kbd>
                 </div>
                 <div className="flex justify-between">
                   <span>{t("fileManager.selectAll")}</span>
-                  <Kbd className="px-2 py-1 bg-content rounded-control text-small">
-                    <KbdKey className="px-2 py-1 bg-content rounded-control text-small">
+                  <Kbd
+                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                  >
+                    <KbdKey
+                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                    >
                       Ctrl+A
                     </KbdKey>
                   </Kbd>
                 </div>
                 <div className="flex justify-between">
                   <span>{t("fileManager.undo")}</span>
-                  <Kbd className="px-2 py-1 bg-content rounded-control text-small">
-                    <KbdKey className="px-2 py-1 bg-content rounded-control text-small">
+                  <Kbd
+                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                  >
+                    <KbdKey
+                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                    >
                       Ctrl+Z
                     </KbdKey>
                   </Kbd>
                 </div>
                 <div className="flex justify-between">
                   <span>{t("fileManager.redo")}</span>
-                  <Kbd className="px-2 py-1 bg-content rounded-control text-small">
-                    <KbdKey className="px-2 py-1 bg-content rounded-control text-small">
+                  <Kbd
+                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                  >
+                    <KbdKey
+                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                    >
                       Ctrl+Y
                     </KbdKey>
                   </Kbd>
                 </div>
                 <div className="flex justify-between">
                   <span>{t("fileManager.toggleComment")}</span>
-                  <Kbd className="px-2 py-1 bg-content rounded-control text-small">
-                    <KbdKey className="px-2 py-1 bg-content rounded-control text-small">
+                  <Kbd
+                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                  >
+                    <KbdKey
+                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                    >
                       Ctrl+/
                     </KbdKey>
                   </Kbd>
                 </div>
                 <div className="flex justify-between">
                   <span>{t("fileManager.autoComplete")}</span>
-                  <Kbd className="px-2 py-1 bg-content rounded-control text-small">
-                    <KbdKey className="px-2 py-1 bg-content rounded-control text-small">
+                  <Kbd
+                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                  >
+                    <KbdKey
+                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                    >
                       Ctrl+Space
                     </KbdKey>
                   </Kbd>
                 </div>
                 <div className="flex justify-between">
                   <span>{t("fileManager.moveLineUp")}</span>
-                  <Kbd className="px-2 py-1 bg-content rounded-control text-small">
-                    <KbdKey className="px-2 py-1 bg-content rounded-control text-small">
+                  <Kbd
+                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                  >
+                    <KbdKey
+                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                    >
                       Alt+↑
                     </KbdKey>
                   </Kbd>
                 </div>
                 <div className="flex justify-between">
                   <span>{t("fileManager.moveLineDown")}</span>
-                  <Kbd className="px-2 py-1 bg-content rounded-control text-small">
-                    <KbdKey className="px-2 py-1 bg-content rounded-control text-small">
+                  <Kbd
+                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                  >
+                    <KbdKey
+                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
+                    >
                       Alt+↓
                     </KbdKey>
                   </Kbd>
@@ -470,8 +519,12 @@ export function FileViewer({
 
       <div className="flex-1 overflow-hidden">
         {showLargeFileWarning && (
-          <div className="h-full flex items-center justify-center bg-content">
-            <div className="bg-content border border-error p-6 max-w-dialog mx-4">
+          <div
+            className={`h-full flex items-center justify-center ${kit.content}`}
+          >
+            <div
+              className={`p-6 max-w-dialog mx-4 ${kit.content} ${kit.errorBox}`}
+            >
               <div className="flex items-start gap-3 mb-4">
                 <AlertIcon className="w-6 h-6 text-error flex-shrink-0 mt-0" />
                 <div>
@@ -484,7 +537,7 @@ export function FileViewer({
                     })}
                   </p>
                   {isTooLarge ? (
-                    <div className="border border-error p-3 mb-4">
+                    <div className={`p-3 mb-4 ${kit.errorBox}`}>
                       <p className="text-normal text-error font-strong">
                         {t("fileManager.fileTooLarge")}
                       </p>
@@ -503,7 +556,7 @@ export function FileViewer({
                     variant="outline"
                     size="sm"
                     onClick={handleConfirmOpenAsText}
-                    className="flex items-center gap-2 border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
+                    className={`flex items-center gap-2 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
                   >
                     <FileIcon className="w-4 h-4" />
                     {t("fileManager.openAsText")}
@@ -569,7 +622,9 @@ export function FileViewer({
                 />
               </Suspense>
             ) : (
-              <div className="h-full p-4 font-mono text-normal whitespace-pre-wrap overflow-auto thin-scrollbar bg-content text-fg">
+              <div
+                className={`h-full p-4 font-mono text-normal whitespace-pre-wrap overflow-auto thin-scrollbar text-fg ${kit.content}`}
+              >
                 {editedContent || content || t("fileManager.fileIsEmpty")}
               </div>
             )}
@@ -653,7 +708,9 @@ export function FileViewer({
 
         {fileTypeInfo.type === "markdown" && !showLargeFileWarning && (
           <div className="h-full flex flex-col">
-            <div className="flex-shrink-0 bg-content border-b border-line p-2">
+            <div
+              className={`flex-shrink-0 p-2 ${kit.content} ${kit.lineBottom}`}
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Button
@@ -680,8 +737,8 @@ export function FileViewer({
             <div className="flex-1 flex overflow-hidden">
               {markdownEditMode ? (
                 <>
-                  <div className="flex-1 border-r border-line">
-                    <div className="h-full p-4 bg-content">
+                  <div className={`flex-1 ${kit.lineRight}`}>
+                    <div className={`h-full p-4 ${kit.content}`}>
                       <textarea
                         value={editedContent}
                         onChange={(e) => handleContentChange(e.target.value)}
@@ -693,7 +750,9 @@ export function FileViewer({
                     </div>
                   </div>
 
-                  <div className="flex-1 overflow-auto thin-scrollbar bg-hover">
+                  <div
+                    className={`flex-1 overflow-auto thin-scrollbar ${kit.hoverFill}`}
+                  >
                     <div className="p-4">
                       <Suspense
                         fallback={
@@ -783,7 +842,9 @@ export function FileViewer({
           )}
       </div>
 
-      <div className="flex-shrink-0 bg-hover border-t border-line px-4 py-2 text-small text-fg-dim">
+      <div
+        className={`flex-shrink-0 px-4 py-2 text-small text-fg-dim ${kit.hoverFill} ${kit.lineTop}`}
+      >
         <div className="flex justify-between items-center">
           <span>{file.path}</span>
           {hasChanges && (

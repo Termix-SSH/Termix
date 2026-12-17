@@ -60,6 +60,7 @@ import {
 } from "./build-report";
 import { ServerLogsView } from "./ServerLogsView";
 
+import { kit } from "@/components/kit-looks";
 const PREVIEW_CHARS = 200_000;
 // Radix selects refuse an empty value.
 const ALL_PLUGINS = "__all__";
@@ -411,7 +412,9 @@ export function DiagnosticsView({
               {report.cut && (
                 <p className="text-small text-fg-dim">{t("diagnostics.cut")}</p>
               )}
-              <pre className="max-h-[50vh] overflow-auto border border-line bg-hover p-3 font-mono text-small whitespace-pre-wrap break-all thin-scrollbar">
+              <pre
+                className={`max-h-[50vh] overflow-auto p-3 font-mono text-small whitespace-pre-wrap break-all thin-scrollbar ${kit.hoverFill} ${kit.lineBox}`}
+              >
                 {report.text.length > PREVIEW_CHARS
                   ? `${report.text.slice(0, PREVIEW_CHARS)}\n\n${t("diagnostics.previewCut")}`
                   : report.text}

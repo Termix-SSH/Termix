@@ -6,6 +6,7 @@ import type {
   WidgetEditFormProps,
 } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 const MODES: { id: CustomApiDisplayMode; label: string }[] = [
   { id: "value", label: "Value" },
   { id: "json", label: "JSON" },
@@ -41,7 +42,7 @@ export function CustomApiEditForm({
               key={m.id}
               type="button"
               onClick={() => onChange({ ...config, displayMode: m.id })}
-              className={`px-2 py-0 text-small border ${config.displayMode === m.id ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
+              className={`px-2 py-0 text-small ${kit.lineBox} ${config.displayMode === m.id ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
             >
               {m.label}
             </button>

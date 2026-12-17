@@ -17,6 +17,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/app-api";
 
+import { kit } from "@/components/kit-looks";
 interface TerminalSearchBarProps {
   visible: boolean;
   query: string;
@@ -67,7 +68,7 @@ function SearchToggle({
           onClick={onClick}
           className={cn(
             "font-mono text-small text-fg-dim",
-            active && "bg-selected text-selected-fg",
+            active && `text-selected-fg ${kit.selected}`,
             className,
           )}
         >
@@ -144,7 +145,7 @@ export function TerminalSearchBar({
     <TooltipProvider delayDuration={500}>
       <div
         data-area="float"
-        className="absolute top-0 right-0 z-50 flex max-w-full flex-col gap-1 rounded-card line-box bg-frame p-1 shadow-menu"
+        className={`absolute top-0 right-0 z-50 flex max-w-full flex-col gap-1 rounded-card p-1 ${kit.float}`}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex flex-wrap items-center gap-1">
@@ -158,8 +159,7 @@ export function TerminalSearchBar({
               aria-label={t("terminal.searchPlaceholder")}
               className={cn(
                 "h-control w-menu pr-6 font-mono",
-                noResults &&
-                  "border-error focus-visible:border-error focus-visible:ring-error",
+                noResults && kit.errorFocus,
               )}
               autoComplete="off"
               autoCorrect="off"

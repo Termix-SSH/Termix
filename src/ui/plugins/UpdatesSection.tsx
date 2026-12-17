@@ -10,6 +10,7 @@ import { PluginIconBox } from "./plugin-bits";
 import { type PluginEntry } from "./plugin-model";
 import { type PluginsManager } from "./use-plugins-manager";
 
+import { kit } from "@/components/kit-looks";
 export function UpdatesSection({
   plugins,
   manager,
@@ -55,7 +56,7 @@ export function UpdatesSection({
           <Button
             variant="outline"
             size="sm"
-            className="gap-1 border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
+            className={`gap-1 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
             disabled={manager.busy.size > 0 || manager.managedByServer}
             onClick={() => void manager.updateAll()}
           >
@@ -151,7 +152,7 @@ export function UpdateRow({
               size="xs"
               disabled={busy || manager.managedByServer}
               onClick={() => void manager.requestUpdate(plugin)}
-              className="border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
+              className={`text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
             >
               {gated
                 ? t("plugins.manager.review")

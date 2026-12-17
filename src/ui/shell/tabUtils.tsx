@@ -25,6 +25,7 @@ import {
   runAdaptiveBackgroundTask,
 } from "@/lib/adaptive-resource-budget";
 
+import { kit } from "@/components/kit-looks";
 // Heavy tab surfaces, kept out of the AppShell critical path.
 const PluginsTab = lazy(() =>
   import("@/plugins/PluginsTab").then((m) => ({ default: m.PluginsTab })),
@@ -50,7 +51,9 @@ function EmptyState({
   const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center justify-center flex-1 gap-3 p-6 text-center">
-      <div className="size-action-row rounded-pill bg-hover flex items-center justify-center">
+      <div
+        className={`size-action-row rounded-pill flex items-center justify-center ${kit.hoverFill}`}
+      >
         <Icon className="size-icon text-fg-dim" />
       </div>
       <span className="text-normal font-strong text-fg-dim">
@@ -61,7 +64,7 @@ function EmptyState({
 }
 
 function TabChunkFallback() {
-  return <LoadingState className="h-full w-full bg-content" />;
+  return <LoadingState className={`h-full w-full ${kit.content}`} />;
 }
 
 function withTabSuspense(node: React.ReactNode) {
@@ -75,7 +78,9 @@ function withTabSuspense(node: React.ReactNode) {
  */
 function PanelTabFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-full w-full justify-center overflow-y-auto bg-content">
+    <div
+      className={`flex h-full w-full justify-center overflow-y-auto ${kit.content}`}
+    >
       <div className="flex flex-col flex-1 min-h-0 w-full">{children}</div>
     </div>
   );

@@ -46,6 +46,7 @@ import {
   usePage,
 } from "./plugin-list-state";
 
+import { kit } from "@/components/kit-looks";
 export function BrowseSection({
   plugins,
   manager,
@@ -375,7 +376,7 @@ export function BrowseAction({
           size="xs"
           disabled={busy || manager.managedByServer || !plugin.latestVersion}
           onClick={() => manager.requestInstall(plugin)}
-          className="border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
+          className={`text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
         >
           {t("plugins.manager.install")}
         </Button>

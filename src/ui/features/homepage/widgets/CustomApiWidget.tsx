@@ -8,6 +8,7 @@ import { WidgetTitle } from "@/lib/widget-title";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { LoadingState } from "@/components/loading-state";
 
+import { kit } from "@/components/kit-looks";
 function resolvePath(obj: unknown, path: string): unknown {
   return path.split(".").reduce((acc: unknown, key) => {
     if (acc && typeof acc === "object")
@@ -141,7 +142,7 @@ function CustomApiWidget({
                   );
                 }
                 return (
-                  <tr key={i} className="border-b border-line">
+                  <tr key={i} className={kit.lineBottom}>
                     {Object.entries(row as Record<string, unknown>)
                       .slice(0, 4)
                       .map(([k, v]) => (

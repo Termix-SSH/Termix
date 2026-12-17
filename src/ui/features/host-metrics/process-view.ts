@@ -1,5 +1,6 @@
 import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
 
+import { kit } from "@/components/kit-looks";
 type Proc = NonNullable<NonNullable<ServerMetrics["processes"]>["top"]>[number];
 export type ProcSort = "cpu" | "mem" | "pid";
 interface ProcRow {
@@ -59,7 +60,11 @@ export function viewProcesses(
 
 /** Bar colour by load, like htop's meters. */
 export const loadColor = (pct: number | null) =>
-  pct == null || pct < 50 ? "bg-accent" : pct < 80 ? "bg-warn" : "bg-error";
+  pct == null || pct < 50
+    ? kit.accentFill
+    : pct < 80
+      ? kit.warnFill
+      : kit.errorFill;
 
 /** Same thresholds as loadColor, as a text colour for the gauge arc. */
 export const loadTextColor = (pct: number | null) =>

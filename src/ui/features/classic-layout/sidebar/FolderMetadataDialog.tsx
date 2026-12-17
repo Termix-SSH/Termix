@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowDownRightIcon, ChevronRightIcon } from "@/components/icons";
 import { normalizePath, splitPath } from "./FolderPathPicker";
 
+import { kit } from "@/components/kit-looks";
 type FolderMetadataValue = {
   name: string;
   color: string;
@@ -177,10 +178,10 @@ export function FolderMetadataDialog({
               if (e.key === "Enter" && !isDuplicate) handleSubmit();
             }}
             aria-invalid={isDuplicate}
-            className={isDuplicate ? "border-error" : undefined}
+            className={isDuplicate ? kit.errorColor : undefined}
           />
           {suggestions.length > 0 && (
-            <div className="flex flex-col border border-line bg-content py-1">
+            <div className={`flex flex-col py-1 ${kit.content} ${kit.lineBox}`}>
               {suggestions.map((path) => (
                 <button
                   key={path}
@@ -189,7 +190,7 @@ export function FolderMetadataDialog({
                     setName(`${path} / `);
                     nameRef.current?.focus();
                   }}
-                  className="flex items-center gap-2 px-2 py-1 text-left text-small text-fg hover:bg-hover hover:text-fg"
+                  className={`flex items-center gap-2 px-2 py-1 text-left text-small text-fg hover:text-fg ${kit.hover}`}
                 >
                   <ArrowDownRightIcon className="size-3 shrink-0 text-fg-dim" />
                   <span className="truncate">{path}</span>
@@ -226,7 +227,7 @@ export function FolderMetadataDialog({
           <Select2
             value={credentialId}
             onChange={(e) => setCredentialId(e.target.value)}
-            className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
+            className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
           >
             <option value="">{t("hosts.folderCredentialNone")}</option>
             {credentials.map((c) => (
@@ -251,7 +252,9 @@ export function FolderMetadataDialog({
           <label className="text-small font-strong">
             {t("hosts.folderPreview")}
           </label>
-          <div className="flex items-center gap-2 px-3 py-3 border border-line bg-hover">
+          <div
+            className={`flex items-center gap-2 px-3 py-3 ${kit.hoverFill} ${kit.lineBox}`}
+          >
             <FolderIconEl
               icon={icon}
               className="size-4 shrink-0"
@@ -278,7 +281,7 @@ export function FolderMetadataDialog({
         </Button>
         <Button
           variant="outline"
-          className="border-accent text-accent hover:bg-selected hover:text-accent"
+          className={`text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
           onClick={handleSubmit}
           disabled={!name.trim() || isDuplicate}
         >

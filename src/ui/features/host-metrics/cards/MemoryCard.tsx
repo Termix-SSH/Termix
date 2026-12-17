@@ -11,6 +11,7 @@ import { useHistoryRange } from "./history-range";
 import { memParts } from "../live-metrics";
 import { LiveUsage } from "./LiveUsage";
 
+import { kit } from "@/components/kit-looks";
 export function MemoryCard({
   metrics,
   history,
@@ -93,13 +94,13 @@ export function MemoryCard({
               parts &&
               metrics?.memory?.cachedGiB != null && (
                 <div className="flex flex-col gap-1">
-                  <div className="flex h-2 w-full bg-hover">
+                  <div className={`flex h-2 w-full ${kit.hoverFill}`}>
                     <div
-                      className="bg-accent"
+                      className={kit.accentFill}
                       style={{ width: `${parts.used}%` }}
                     />
                     <div
-                      className="bg-accent"
+                      className={kit.accentFill}
                       style={{ width: `${parts.cache}%` }}
                     />
                   </div>

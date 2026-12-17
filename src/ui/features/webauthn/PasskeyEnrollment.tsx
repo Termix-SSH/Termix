@@ -12,6 +12,7 @@ import {
   type WebAuthnUserVerification,
 } from "./webauthn-api";
 
+import { kit } from "@/components/kit-looks";
 function apiErrorMessage(error: unknown, fallback: string): string {
   const data = (error as { response?: { data?: { error?: unknown } } })
     ?.response?.data;
@@ -88,7 +89,7 @@ export function PasskeyEnrollment() {
           onChange={(e) =>
             setUserVerification(e.target.value as WebAuthnUserVerification)
           }
-          className="h-control w-28 text-small border border-line bg-content px-2 outline-none focus:ring-1 focus:ring-focus"
+          className={`h-control w-28 text-small px-2 outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
           disabled={loading}
         >
           <option value="preferred">{t("uv.preferred")}</option>
@@ -99,7 +100,7 @@ export function PasskeyEnrollment() {
       <Button
         variant="outline"
         size="sm"
-        className="h-control text-small border-accent text-accent hover:bg-selected hover:text-accent"
+        className={`h-control text-small text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
         onClick={add}
         disabled={loading}
       >
@@ -107,7 +108,7 @@ export function PasskeyEnrollment() {
         {t("add")}
       </Button>
 
-      <div className="flex flex-col divide-y divide-line border border-line">
+      <div className={`flex flex-col ${kit.lineBox} ${kit.linesBetween}`}>
         {passkeys.length === 0 ? (
           <div className="py-4 text-center text-small text-fg-dim">
             {t("none")}

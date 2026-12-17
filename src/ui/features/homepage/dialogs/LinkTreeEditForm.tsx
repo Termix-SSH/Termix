@@ -11,6 +11,7 @@ import type {
   WidgetEditFormProps,
 } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 export function LinkTreeEditForm({
   config,
   onChange,
@@ -59,7 +60,7 @@ export function LinkTreeEditForm({
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2 max-h-sidebar overflow-y-auto pr-1">
         {sections.map((section, si) => (
-          <div key={si} className="flex flex-col gap-1 border border-line p-2">
+          <div key={si} className={`flex flex-col gap-1 p-2 ${kit.lineBox}`}>
             <div className="flex items-center gap-1">
               <Input
                 value={section.heading}

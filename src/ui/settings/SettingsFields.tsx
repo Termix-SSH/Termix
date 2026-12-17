@@ -30,6 +30,7 @@ import {
   useSettingsComponents,
 } from "./settings-components";
 
+import { kit } from "@/components/kit-looks";
 interface SettingsFieldProps {
   pluginId: string;
   field: PluginSettingsField;
@@ -114,7 +115,9 @@ export function SettingsFieldRow({
 
   return (
     <DefaultsOnly settingKey={defaultKey ?? ""}>
-      <div className="flex flex-col gap-1 py-3 border-b border-line last:border-0 min-w-0">
+      <div
+        className={`flex flex-col gap-1 py-3 last:border-0 min-w-0 ${kit.lineBottom}`}
+      >
         <div className="flex items-center gap-1 flex-wrap">
           <span
             id={labelId}
@@ -124,7 +127,9 @@ export function SettingsFieldRow({
             {label(field.labelKey)}
           </span>
           {error && (
-            <span className="text-small font-strong text-warn border border-line px-1 shrink-0">
+            <span
+              className={`text-small font-strong text-warn px-1 shrink-0 ${kit.lineBox}`}
+            >
               {t("common.error")}
             </span>
           )}

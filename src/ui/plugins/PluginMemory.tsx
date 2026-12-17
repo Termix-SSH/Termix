@@ -4,6 +4,7 @@ import { NoticePanel } from "@/components/notice-panel";
 import type { PluginProcessReport } from "@/api/plugins-api";
 import { formatMb } from "./plugin-memory";
 
+import { kit } from "@/components/kit-looks";
 /** One line with the total, and a warning when the box is too small. */
 export function PluginMemorySummary({
   report,
@@ -21,7 +22,7 @@ export function PluginMemorySummary({
   return (
     <>
       <div
-        className="flex items-center gap-2 border-b border-line px-3 py-1 text-small text-fg-dim"
+        className={`flex items-center gap-2 px-3 py-1 text-small text-fg-dim ${kit.lineBottom}`}
         data-testid="plugin-memory"
       >
         <CpuIcon className="size-icon" />
@@ -41,7 +42,7 @@ export function PluginMemorySummary({
           icon={CpuIcon}
           tone="warning"
           title={t("plugins.manager.memory.lowTitle")}
-          className="border-b border-line"
+          className={kit.lineBottom}
         >
           {t("plugins.manager.memory.lowBody", values)}
         </NoticePanel>

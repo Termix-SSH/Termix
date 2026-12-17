@@ -4,6 +4,7 @@ import { Checkbox } from "@/components/checkbox";
 import { useShell, useTranslation } from "@/app-api";
 import { setBroadcastMembers, useBroadcastSessions } from "./broadcast-store";
 
+import { kit } from "@/components/kit-looks";
 /** Who a broadcast reaches: quick picks and one row per open terminal. */
 export function BroadcastTargets({
   tabId,
@@ -70,11 +71,13 @@ export function BroadcastTargets({
           </Button>
         )}
       </div>
-      <div className="flex max-h-sidebar flex-col overflow-y-auto border border-line">
+      <div
+        className={`flex max-h-sidebar flex-col overflow-y-auto ${kit.lineBox}`}
+      >
         {sessions.map((session) => (
           <label
             key={session.id}
-            className="flex cursor-pointer items-center gap-2 border-b border-line px-2 py-1 text-left text-small last:border-0 hover:bg-hover has-[:disabled]:cursor-default"
+            className={`flex cursor-pointer items-center gap-2 px-2 py-1 text-left text-small last:border-0 has-[:disabled]:cursor-default ${kit.lineBottom} ${kit.hover}`}
           >
             <Checkbox
               checked={members.includes(session.id)}

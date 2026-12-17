@@ -10,6 +10,7 @@ import type {
   WidgetEditFormProps,
 } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 const SIZES: { id: TextBannerFontSize; label: string }[] = [
   { id: "sm", label: "SM" },
   { id: "md", label: "MD" },
@@ -50,7 +51,7 @@ export function TextBannerEditForm({
           key={o.id}
           type="button"
           onClick={() => onSelect(o.id)}
-          className={`px-2 py-0 text-small border ${value === o.id ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
+          className={`px-2 py-0 text-small ${kit.lineBox} ${value === o.id ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
         >
           {o.label}
         </button>
@@ -68,7 +69,7 @@ export function TextBannerEditForm({
           value={config.text}
           onChange={(e) => onChange({ ...config, text: e.target.value })}
           rows={2}
-          className="text-normal min-h-[60px] resize-none rounded-none"
+          className="text-normal min-h-touch resize-none rounded-none"
         />
       </div>
       <div className="flex flex-col gap-1">
@@ -112,7 +113,7 @@ export function TextBannerEditForm({
             onChange={(e) =>
               onChange({ ...config, backgroundColor: e.target.value })
             }
-            className="w-control h-control border border-line cursor-pointer"
+            className={`w-control h-control cursor-pointer ${kit.lineBox}`}
           />
           <Input
             value={config.backgroundColor ?? ""}

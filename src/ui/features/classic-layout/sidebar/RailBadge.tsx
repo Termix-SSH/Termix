@@ -1,3 +1,4 @@
+import { kit } from "@/components/kit-looks";
 /**
  * The count a rail item shows on its icon. Each badge is its own component so
  * the item's useBadge hook runs once per render of a stable element.
@@ -15,12 +16,14 @@ export function RailBadge({
   if (!count || count <= 0) return null;
   if (variant === "dot") {
     return (
-      <span className={`absolute size-2 rounded-pill bg-accent ${className}`} />
+      <span
+        className={`absolute size-2 rounded-pill ${kit.accentFill} ${className}`}
+      />
     );
   }
   return (
     <span
-      className={`absolute min-w-[14px] h-[14px] px-[3px] rounded-pill bg-accent text-small font-strong leading-[14px] text-center text-accent-fg tabular-nums ${className}`}
+      className={`absolute min-w-icon h-4 px-1 rounded-pill text-small font-strong text-center text-accent-fg tabular-nums ${kit.accentFill} ${className}`}
     >
       {count > 99 ? "99+" : count}
     </span>
@@ -30,9 +33,9 @@ export function RailBadge({
 export type RailStatusTone = "ok" | "warning" | "error";
 
 const TONES: Record<RailStatusTone, string> = {
-  ok: "bg-ok",
-  warning: "bg-warn",
-  error: "bg-error",
+  ok: kit.okFill,
+  warning: kit.warnFill,
+  error: kit.errorFill,
 };
 
 /** A small colored dot for a rail item that reports a state, like sync. */

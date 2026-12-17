@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DeviceLoginField, useDeviceLogin } from "./DeviceLoginField";
 
+import { kit } from "@/components/kit-looks";
 type FolderAuthApi = {
   getFolderAuthOverride: (
     folder: string,
@@ -173,7 +174,7 @@ export function FolderAuthOverrideModal({
         {loading ? (
           <LoadingState label={t("common.loading")} />
         ) : loadError ? (
-          <p className="border border-error p-3 text-error">
+          <p className={`p-3 text-error ${kit.errorBox}`}>
             {t("hosts.sharing.authOverrideLoadError")}
           </p>
         ) : (
@@ -188,7 +189,7 @@ export function FolderAuthOverrideModal({
               id={`folder-login-${folder}`}
               value={selectedId}
               onChange={(event) => setSelectedId(event.target.value)}
-              className="flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus"
+              className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
             >
               <option value="">{t("sharing.folderLogin.none")}</option>
               {credentials.map((credential) => (

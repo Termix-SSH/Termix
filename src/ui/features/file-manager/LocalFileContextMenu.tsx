@@ -17,6 +17,7 @@ import { useTranslation } from "@/app-api";
 import { Kbd, KbdKey, KbdSeparator } from "@/components/kbd";
 import type { LocalFileEntry } from "./local-types";
 
+import { kit } from "@/components/kit-looks";
 const VIEWPORT_PADDING = 16;
 
 interface LocalFileContextMenuProps {
@@ -264,7 +265,7 @@ export function LocalFileContextMenu({
         ref={menuRef}
         data-context-menu
         data-testid="local-file-context-menu"
-        className="fixed bg-content border border-line rounded-none shadow-menu min-w-[220px] max-w-[300px] z-[99995] overflow-x-hidden overflow-y-auto py-1"
+        className={`fixed rounded-none min-w-list max-w-side-list z-[99995] overflow-x-hidden overflow-y-auto py-1 ${kit.content} ${kit.floatShadow} ${kit.lineBox}`}
         style={{
           left: menuPosition.x,
           top: menuPosition.y,
@@ -276,7 +277,7 @@ export function LocalFileContextMenu({
             return (
               <div
                 key={`separator-${index}`}
-                className="my-1 border-t border-line"
+                className={`my-1 ${kit.lineTop}`}
               />
             );
           }
@@ -286,7 +287,7 @@ export function LocalFileContextMenu({
               type="button"
               className={cn(
                 "w-full px-3 min-h-control py-1 text-left text-small font-strong flex items-center justify-between gap-3 rounded-none cursor-pointer",
-                "hover:bg-selected hover:text-accent",
+                `hover:text-accent ${kit.hoverSelected}`,
                 item.disabled &&
                   "opacity-40 cursor-not-allowed hover:bg-transparent hover:text-current",
                 item.danger && "text-error hover:text-error",

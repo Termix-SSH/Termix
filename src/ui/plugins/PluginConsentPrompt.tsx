@@ -6,6 +6,7 @@ import { PanePrompt } from "@/components/surface/surface-scope";
 import { CapabilityRow, PluginIconBox } from "./plugin-bits";
 import { capabilityRisk, orderByRisk, type PluginEntry } from "./plugin-model";
 
+import { kit } from "@/components/kit-looks";
 export interface ConsentRequest {
   plugin: PluginEntry;
   mode: "install" | "update" | "upload" | "enable" | "switch";
@@ -107,7 +108,7 @@ export function PluginConsentPrompt({
             variant="outline"
             onClick={onConfirm}
             disabled={busy}
-            className="border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
+            className={`text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
           >
             {switching
               ? t("plugins.manager.consent.agreeSwitch")
@@ -122,8 +123,8 @@ export function PluginConsentPrompt({
     >
       <div className="flex flex-col gap-3">
         {mode === "upload" && (
-          <div className="flex items-start gap-2 border border-line px-3 py-2">
-            <AlertIcon className="mt-px size-icon shrink-0 text-warn" />
+          <div className={`flex items-start gap-2 px-3 py-2 ${kit.lineBox}`}>
+            <AlertIcon className="mt-0 size-icon shrink-0 text-warn" />
             <span className="text-small text-fg">
               {t("plugins.manager.consent.uploadWarning")}
             </span>
@@ -164,7 +165,9 @@ export function PluginConsentPrompt({
               ? t("plugins.manager.consent.newInVersion")
               : t("plugins.manager.whatItCanDo")}
           </span>
-          <div className="divide-y divide-line border-y border-line">
+          <div
+            className={`${kit.lineTop} ${kit.lineBottom} ${kit.linesBetween}`}
+          >
             {notable.map((capability) => (
               <CapabilityRow
                 key={capability}

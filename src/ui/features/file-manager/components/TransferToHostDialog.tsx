@@ -23,6 +23,7 @@ import {
   useTransferDestination,
   type TransferToHostDialogProps,
 } from "./useTransferDestination";
+import { kit } from "@/components/kit-looks";
 export function TransferToHostDialog(props: TransferToHostDialogProps) {
   const {
     t,
@@ -104,7 +105,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
         {loadingHosts ? (
           <LoadingState compact label={t("fileManager.connecting")} />
         ) : availableHosts.length === 0 ? (
-          <div className="border border-line bg-hover p-3">
+          <div className={`p-3 ${kit.hoverFill} ${kit.lineBox}`}>
             <p className="text-small font-strong">
               {t("transfer.noHostsConnected")}
             </p>
@@ -123,7 +124,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                 <Select2
                   value={selectedHostId}
                   onChange={(e) => handleHostChange(e.target.value)}
-                  className="w-full appearance-none px-2 py-1 text-small bg-content border border-line text-fg outline-none focus:ring-1 focus:ring-focus pr-6"
+                  className={`w-full appearance-none px-2 py-1 text-small text-fg outline-none pr-6 ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                 >
                   <option value="" disabled>
                     {t("transfer.selectDestinationHost")}
@@ -160,15 +161,15 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                   <BookmarkIcon className="size-3" />
                   {t("fileManager.folderShortcuts")}
                 </Label>
-                <div className="border border-line">
+                <div className={kit.lineBox}>
                   {shortcuts.map((entry, i) => (
                     <div
                       key={entry.id}
-                      className={`flex min-w-0 items-stretch ${i < shortcuts.length - 1 ? "border-b border-line" : ""}`}
+                      className={`flex min-w-0 items-stretch ${i < shortcuts.length - 1 ? kit.lineBottom : ""}`}
                     >
                       <button
                         type="button"
-                        className="min-w-0 flex-1 text-left px-3 py-2 hover:bg-selected hover:text-accent"
+                        className={`min-w-0 flex-1 text-left px-3 py-2 hover:text-accent ${kit.hoverSelected}`}
                         onClick={() =>
                           handleSelectDestination(selectedHost.id, entry.path)
                         }
@@ -188,7 +189,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                       </button>
                       <button
                         type="button"
-                        className="shrink-0 px-3 text-fg-dim hover:text-error border-l border-line"
+                        className={`shrink-0 px-3 text-fg-dim hover:text-error ${kit.lineLeft}`}
                         title={t("fileManager.removeShortcut")}
                         aria-label={t("fileManager.removeShortcut")}
                         onClick={() => void handleRemoveShortcut(entry.path)}
@@ -222,12 +223,12 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                   </span>
                 </button>
                 {!recentsCollapsed && (
-                  <div className="border border-line">
+                  <div className={kit.lineBox}>
                     {recents.map((recent, i) => (
                       <button
                         key={recent.id}
                         type="button"
-                        className={`w-full min-w-0 text-left px-3 py-2 hover:bg-selected hover:text-accent ${i < recents.length - 1 ? "border-b border-line" : ""}`}
+                        className={`w-full min-w-0 text-left px-3 py-2 hover:text-accent ${kit.hoverSelected} ${i < recents.length - 1 ? kit.lineBottom : ""}`}
                         title={`${hostName(recent.destHostId)}:${recent.destPathLabel || recent.destPath}`}
                         onClick={() =>
                           handleSelectDestination(
@@ -255,8 +256,10 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                 <Label className="text-small font-strong text-fg-dim">
                   {t("transfer.browseFolders")}
                 </Label>
-                <div className="border border-line">
-                  <div className="flex min-w-0 items-center gap-2 border-b border-line px-2 py-1">
+                <div className={kit.lineBox}>
+                  <div
+                    className={`flex min-w-0 items-center gap-2 px-2 py-1 ${kit.lineBottom}`}
+                  >
                     <button
                       type="button"
                       className="flex items-center gap-1 text-small font-strong text-fg-dim hover:text-fg disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
@@ -297,7 +300,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                         <button
                           key={entry.path}
                           type="button"
-                          className={`flex w-full items-center gap-2 px-3 py-2 text-small hover:bg-selected hover:text-accent ${i < browseEntries.length - 1 ? "border-b border-line" : ""}`}
+                          className={`flex w-full items-center gap-2 px-3 py-2 text-small hover:text-accent ${kit.hoverSelected} ${i < browseEntries.length - 1 ? kit.lineBottom : ""}`}
                           onClick={() => handleBrowseInto(entry.path)}
                         >
                           <FileDirectoryIcon className="size-icon shrink-0 text-warn" />
@@ -322,7 +325,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                 onKeyDown={handleDestPathKeyDown}
                 placeholder="/home/user"
                 disabled={!selectedHost}
-                className="rounded-none bg-hover border-line font-mono text-small"
+                className={`rounded-none font-mono text-small ${kit.hoverFill} ${kit.lineColor}`}
               />
               {isArchiveTransfer && (
                 <p className="text-small text-fg-dim">
@@ -335,7 +338,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
             {selectedHost && destPath.trim() && (
               <button
                 type="button"
-                className="flex items-center gap-1 self-start text-small font-strong text-fg-dim hover:text-accent border border-line px-2 py-1 hover:border-accent hover:bg-selected"
+                className={`flex items-center gap-1 self-start text-small font-strong text-fg-dim hover:text-accent px-2 py-1 ${kit.lineBox} ${kit.hoverSelected} ${kit.hoverPicked}`}
                 onClick={() => void handleAddShortcut()}
               >
                 <BookmarkIcon className="size-3" />
@@ -358,7 +361,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                           e.target.value as TransferMethodPreference,
                         )
                       }
-                      className="w-full appearance-none px-2 py-1 text-small bg-content border border-line text-fg outline-none focus:ring-1 focus:ring-focus pr-6"
+                      className={`w-full appearance-none px-2 py-1 text-small text-fg outline-none pr-6 ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                     >
                       <option value="auto">{t("transfer.methodAuto")}</option>
                       <option value="tar">{t("transfer.methodTar")}</option>
@@ -384,7 +387,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                     <Select2
                       value={parallelSegmentCount}
                       onChange={(e) => setParallelSegmentCount(e.target.value)}
-                      className="w-full appearance-none px-2 py-1 text-small bg-content border border-line text-fg outline-none focus:ring-1 focus:ring-focus pr-6"
+                      className={`w-full appearance-none px-2 py-1 text-small text-fg outline-none pr-6 ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                     >
                       <option value="auto">{t("transfer.methodAuto")}</option>
                       {[1, 2, 3, 4].map((n) => (
@@ -408,7 +411,9 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                   </p>
                 )}
                 {methodPreview && !methodPreviewLoading && (
-                  <div className="border border-line bg-hover px-3 py-2 flex flex-col gap-1">
+                  <div
+                    className={`px-3 py-2 flex flex-col gap-1 ${kit.hoverFill} ${kit.lineBox}`}
+                  >
                     <p className="text-small font-strong">
                       {methodPreview.resolvedMethod === "tar"
                         ? t("transfer.methodPreviewWillUseTar")

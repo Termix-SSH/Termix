@@ -7,6 +7,7 @@ import {
 } from "@/app-api";
 import { Button } from "@/components/button";
 
+import { kit } from "@/components/kit-looks";
 export interface TelemetryStatus {
   enabled: boolean;
   locked: boolean;
@@ -53,7 +54,7 @@ export function StatusSetting({ running }: SettingsComponentProps) {
   const muted = "text-small text-fg-dim";
 
   return (
-    <div className="flex flex-col gap-2 border border-line bg-hover p-2">
+    <div className={`flex flex-col gap-2 p-2 ${kit.hoverFill} ${kit.lineBox}`}>
       <span className="text-small font-strong">{t("status.title")}</span>
       {status && (
         <>
@@ -86,7 +87,9 @@ export function StatusSetting({ running }: SettingsComponentProps) {
       {preview !== null && (
         <>
           <span className={muted}>{t("status.previewDescription")}</span>
-          <pre className="max-h-[60vh] overflow-auto border border-line bg-hover p-2 text-small">
+          <pre
+            className={`max-h-[60vh] overflow-auto p-2 text-small ${kit.hoverFill} ${kit.lineBox}`}
+          >
             {JSON.stringify(preview, null, 2)}
           </pre>
         </>

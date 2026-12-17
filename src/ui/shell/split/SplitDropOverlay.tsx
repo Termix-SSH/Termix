@@ -8,6 +8,7 @@ import {
   useSplitDrag,
 } from "./split-drag";
 
+import { kit } from "@/components/kit-looks";
 /**
  * Drop zones over the main area while a tab or pane is dragged. Over a
  * split, each pane offers its four edges (split there) and its center (show
@@ -73,7 +74,7 @@ export function SplitDropOverlay({
     <div className="pointer-events-none fixed inset-0 z-[9998]">
       {hover && (
         <div
-          className="absolute flex items-center justify-center border-2 border-dashed border-accent bg-selected"
+          className={`absolute flex items-center justify-center ${kit.selected} ${kit.dropBox} ${kit.pickedColor}`}
           style={{
             left: hover.rect.left,
             top: hover.rect.top,
@@ -81,7 +82,9 @@ export function SplitDropOverlay({
             height: hover.rect.height,
           }}
         >
-          <span className="bg-hover px-2 py-1 text-small font-strong text-accent">
+          <span
+            className={`px-2 py-1 text-small font-strong text-accent ${kit.hoverFill}`}
+          >
             {hover.target === "center"
               ? t("splitScreen.dropHere")
               : t("splitScreen.dropSplit")}
@@ -89,7 +92,7 @@ export function SplitDropOverlay({
         </div>
       )}
       <div
-        className="absolute max-w-menu truncate border border-line bg-frame px-2 py-1 text-small text-fg shadow-menu"
+        className={`absolute max-w-menu truncate px-2 py-1 text-small text-fg ${kit.float}`}
         style={{ left: drag.x + 12, top: drag.y + 12 }}
       >
         {drag.source.label}

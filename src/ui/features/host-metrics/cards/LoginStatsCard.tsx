@@ -5,6 +5,7 @@ import { PersonIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { useMetricsClock } from "./SmoothCharts";
 
+import { kit } from "@/components/kit-looks";
 export function LoginStatsCard({ metrics }: { metrics: ServerMetrics | null }) {
   const { t } = useTranslation();
   const { timeLocale, hourCycle } = useMetricsClock();
@@ -36,7 +37,7 @@ export function LoginStatsCard({ metrics }: { metrics: ServerMetrics | null }) {
           {allLogins.map((login, i) => (
             <div
               key={i}
-              className={`flex items-center justify-between border p-2 ${login.status === "success" ? "border-line bg-hover" : "border-error"}`}
+              className={`flex items-center justify-between p-2 ${kit.lineBox} ${login.status === "success" ? `${kit.hoverFill} ${kit.lineColor}` : kit.errorColor}`}
             >
               <div className="flex min-w-0 flex-col">
                 <div className="flex items-center gap-1">

@@ -5,6 +5,7 @@ import type { ServiceLinkConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
 import { useRemoteImage } from "@/lib/remote-image";
 
+import { kit } from "@/components/kit-looks";
 function getAccentColor(): string {
   return (
     getComputedStyle(document.documentElement)
@@ -53,7 +54,7 @@ function ServiceLinkWidget({
 
   const content = (
     <div
-      className="group flex flex-col items-center justify-center gap-1 w-full h-full p-2 select-none border-t-2 relative overflow-hidden"
+      className={`group flex flex-col items-center justify-center gap-1 w-full h-full p-2 select-none relative overflow-hidden ${kit.lineTop}`}
       style={{ borderTopColor: `${accentBorder}80` }}
     >
       {imageSrc && !imgFailed ? (

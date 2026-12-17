@@ -22,6 +22,7 @@ import { ToolsMenuItems } from "./ToolsMenu";
 import { buildToolEntries } from "./tool-entries";
 import { useWatchCount } from "./watch/watch-store";
 
+import { kit } from "@/components/kit-looks";
 /**
  * The terminal tools, in the tab bar beside split view. They act on the
  * terminal the user worked in last, named at the top of the menu.
@@ -64,7 +65,7 @@ export function TabBarToolsButton({
           {watchCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute right-0 top-0 rounded-pill bg-accent px-1 text-small text-accent-fg"
+              className={`absolute right-0 top-0 rounded-pill px-1 text-small text-accent-fg ${kit.accentFill}`}
             >
               {watchCount}
             </span>

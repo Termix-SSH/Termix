@@ -6,6 +6,7 @@ import type {
   WidgetEditFormProps,
 } from "./homepage.js";
 
+import { kit } from "@/components/kit-looks";
 export function FileManagerWidgetEditForm({
   config,
   onChange,
@@ -24,7 +25,7 @@ export function FileManagerWidgetEditForm({
         onChange={(e) =>
           onChange({ ...config, hostId: Number(e.target.value) })
         }
-        className="h-control text-small border border-line bg-content px-2"
+        className={`h-control text-small px-2 ${kit.content} ${kit.lineBox}`}
       >
         <option value="">{t("common.selectHost")}</option>
         {options.map((host) => (

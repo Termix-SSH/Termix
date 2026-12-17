@@ -17,6 +17,7 @@ import {
 
 import { readHostMetricsSettings } from "../../../types/host-metrics/stats-widgets.js";
 
+import { kit } from "@/components/kit-looks";
 const PLUGIN_ID = "host-metrics";
 
 type PluginSettingsBag = Record<string, Record<string, unknown>>;
@@ -113,7 +114,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                 onChange={(e) =>
                   patch({ metricsInterval: Number(e.target.value) })
                 }
-                className="w-20 h-control text-small text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-20 h-control text-small text-right number-plain [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
             </SettingRow>
           )}
@@ -180,7 +181,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
           {monitoredMounts.map((entry) => (
             <div
               key={entry.path}
-              className="flex items-center gap-2 border border-line bg-hover p-2 group"
+              className={`flex items-center gap-2 p-2 group ${kit.hoverFill} ${kit.lineBox}`}
             >
               <span className="min-w-0 flex-1 truncate font-mono text-small">
                 {entry.path}
@@ -231,7 +232,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
             <Button
               variant="outline"
               size="sm"
-              className="h-control text-small px-2 border-accent text-accent"
+              className={`h-control text-small px-2 text-accent ${kit.pickedColor}`}
               onClick={addExcludedMount}
             >
               <PlusIcon className="size-3 mr-1" /> {t("hosts.addExcludedMount")}
@@ -248,7 +249,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
           {excludedMounts.map((mount, i) => (
             <div
               key={`${mount}-${i}`}
-              className="flex items-center gap-2 p-2 bg-hover border border-line group"
+              className={`flex items-center gap-2 p-2 group ${kit.hoverFill} ${kit.lineBox}`}
             >
               <span className="text-small flex-1 font-mono truncate">
                 {mount}

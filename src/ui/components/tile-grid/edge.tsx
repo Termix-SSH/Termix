@@ -101,7 +101,10 @@ export function BottomEdge({
     // flow-root keeps the -1px margin inside, overflow clip alone lets it escape.
     <div ref={ref} className={cn("flow-root min-w-0 overflow-clip", className)}>
       <div
-        className={cn((owned || closed || reaches) && "-mb-px", innerClassName)}
+        className={cn(
+          (owned || closed || reaches) && "overlap-b",
+          innerClassName,
+        )}
       >
         {children}
       </div>

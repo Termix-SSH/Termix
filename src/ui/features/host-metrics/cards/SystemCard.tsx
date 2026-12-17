@@ -5,6 +5,7 @@ import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { ServerIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 
+import { kit } from "@/components/kit-looks";
 export function SystemCard({ metrics }: { metrics: ServerMetrics | null }) {
   const { t } = useTranslation();
   const settings = useCardSettings();
@@ -26,7 +27,7 @@ export function SystemCard({ metrics }: { metrics: ServerMetrics | null }) {
       scroll
     >
       {rows.length === 0 ? null : (
-        <div className="flex flex-col divide-y divide-line">
+        <div className={`flex flex-col ${kit.linesBetween}`}>
           {rows.map(({ label, value }) => (
             <StatRow key={label} label={label} value={value} mono />
           ))}

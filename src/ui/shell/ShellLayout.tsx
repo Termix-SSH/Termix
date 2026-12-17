@@ -4,6 +4,7 @@ import { withPluginContext } from "@/plugin-host/scope";
 import { useLookState } from "@/look/theme-choice";
 import { useLookTheme } from "@/look/use-look-theme";
 
+import { kit } from "@/components/kit-looks";
 /** The shell's own strings and settings still live under this feature id. */
 const SHELL_FEATURE_ID = "classic-layout";
 
@@ -21,7 +22,7 @@ export function ShellLayout() {
   const look = useLookState();
   const store = usePluginStore();
   useLookTheme();
-  const blank = <div className="h-dvh w-screen bg-content" />;
+  const blank = <div className={`h-dvh w-screen ${kit.content}`} />;
   if (!look.loaded || !store.settled) return blank;
   return (
     <Suspense fallback={blank}>

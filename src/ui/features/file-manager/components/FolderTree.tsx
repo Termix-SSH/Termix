@@ -16,6 +16,7 @@ import {
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
+import { kit } from "@/components/kit-looks";
 interface ExpansionContextType {
   expandedIds: Set<string>;
   toggleExpanded: (id: string) => void;
@@ -356,7 +357,7 @@ const Root: React.FC<RootProps> = ({
             <div
               ref={treeRef}
               className={cn(
-                "bg-content border border-edge overflow-hidden",
+                `overflow-hidden ${kit.content} ${kit.lineBox}`,
                 className,
               )}
               role="tree"
@@ -366,7 +367,9 @@ const Root: React.FC<RootProps> = ({
               onFocus={handleTreeFocus}
               onBlur={handleTreeBlur}
             >
-              <div className="w-full overflow-y-auto bg-content text-normal">
+              <div
+                className={`w-full overflow-y-auto text-normal ${kit.content}`}
+              >
                 {children}
               </div>
             </div>
@@ -489,10 +492,10 @@ const Item: React.FC<ItemProps> = ({
               "flex h-row cursor-default select-none items-center gap-1 pr-2 text-normal pointer-coarse:min-h-touch",
               className,
               isSelected
-                ? "bg-selected text-selected-fg"
-                : "text-fg hover:bg-hover",
+                ? `text-selected-fg ${kit.selected}`
+                : `text-fg ${kit.hover}`,
               keyboardMode && isFocused
-                ? "focus:outline-hidden focus:ring-2 focus:ring-focus focus:ring-inset"
+                ? `focus:outline-hidden ${kit.focusRing}`
                 : "focus:outline-hidden",
             )}
             onClick={(e: React.MouseEvent) => {
@@ -544,7 +547,7 @@ const Item: React.FC<ItemProps> = ({
             <span className="min-w-0 flex-1 truncate">{label}</span>
             {badge && (
               <span
-                className="ml-auto text-small bg-hover text-fg-dim px-2 py-0 rounded-pill"
+                className={`ml-auto text-small text-fg-dim px-2 py-0 rounded-pill ${kit.hoverFill}`}
                 aria-label={`Badge: ${badge}`}
               >
                 {badge}
@@ -558,7 +561,7 @@ const Item: React.FC<ItemProps> = ({
             {renderBadge(
               untracked,
               "U",
-              "ml-auto text-small bg-ok dark:bg-ok text-ok dark:text-ok px-2 py-0 rounded-pill",
+              `ml-auto text-small text-ok dark:text-ok px-2 py-0 rounded-pill ${kit.okFill}`,
             )}
           </div>
           {children}

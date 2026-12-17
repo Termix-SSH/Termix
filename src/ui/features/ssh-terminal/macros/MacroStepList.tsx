@@ -23,6 +23,7 @@ import {
 } from "@/components/dropdown-menu";
 import { type MacroStep } from "./terminal-macros";
 
+import { kit } from "@/components/kit-looks";
 const STEP_TYPES = ["send", "wait", "delay", "if", "repeat"] as const;
 
 const STEP_ICONS = {
@@ -131,7 +132,7 @@ function MatchField({
       <div className="text-small text-fg-dim">{label}</div>
       <Input
         className={`h-control rounded-none font-mono text-small ${
-          badRegex ? "border-error" : ""
+          badRegex ? kit.errorColor : ""
         }`}
         placeholder={placeholder}
         value={pattern}
@@ -220,8 +221,8 @@ export function StepList({
       {steps.map((step, index) => {
         const Icon = STEP_ICONS[step.type];
         return (
-          <div key={step.id} className="border border-line bg-hover">
-            <ToolbarBand className="border-line">
+          <div key={step.id} className={`${kit.hoverFill} ${kit.lineBox}`}>
+            <ToolbarBand className={kit.lineColor}>
               <Icon className="size-icon shrink-0 text-fg-dim" />
               <span className="text-small font-strong">
                 {t(`macros.stepTypes.${step.type}.label`)}
@@ -322,7 +323,7 @@ export function StepList({
                     placeholder={t("macros.ifStep.patternPlaceholder")}
                     onChange={(next) => update(index, { ...step, ...next })}
                   />
-                  <div className="border-l-2 border-line pl-2">
+                  <div className={`pl-2 ${kit.lineLeft}`}>
                     <div className="mb-1 text-small font-strong text-ok">
                       {t("macros.ifStep.then")}
                     </div>
@@ -332,7 +333,7 @@ export function StepList({
                       onChange={(then) => update(index, { ...step, then })}
                     />
                   </div>
-                  <div className="border-l-2 border-line pl-2">
+                  <div className={`pl-2 ${kit.lineLeft}`}>
                     <div className="mb-1 text-small font-strong text-warn">
                       {t("macros.ifStep.else")}
                     </div>
@@ -373,7 +374,7 @@ export function StepList({
                       {t("macros.repeat.times")}
                     </span>
                   </label>
-                  <div className="border-l-2 border-line pl-2">
+                  <div className={`pl-2 ${kit.lineLeft}`}>
                     <StepList
                       steps={step.steps}
                       depth={depth + 1}

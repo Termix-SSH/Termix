@@ -12,6 +12,7 @@ import { DIAGNOSTICS_MENU_CLASS } from "./open-diagnostics";
 import { cn } from "@/lib/utils";
 import { getServerLogs, type ServerLogLine } from "./diagnostics-api";
 
+import { kit } from "@/components/kit-looks";
 const POLL_MS = 2000;
 const KEEP_LINES = 5000;
 // Radix selects refuse an empty value.
@@ -173,7 +174,7 @@ export function ServerLogsView() {
             stick.current =
               el.scrollTop + el.clientHeight >= el.scrollHeight - 20;
           }}
-          className="min-h-0 flex-1 overflow-auto bg-content px-3 py-2 font-mono text-small thin-scrollbar"
+          className={`min-h-0 flex-1 overflow-auto px-3 py-2 font-mono text-small thin-scrollbar ${kit.content}`}
         >
           {shown.length === 0 ? (
             <p className="text-fg-dim">{t("diagnostics.logsEmpty")}</p>

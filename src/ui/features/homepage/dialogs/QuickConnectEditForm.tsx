@@ -7,6 +7,7 @@ import type {
 } from "../types.js";
 import { quickConnectTargets } from "../quick-connect-targets.js";
 
+import { kit } from "@/components/kit-looks";
 export function QuickConnectEditForm({
   config,
   onChange,
@@ -36,7 +37,9 @@ export function QuickConnectEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.selectHosts")}
         </label>
-        <div className="flex flex-col gap-1 max-h-form-label overflow-y-auto border border-line p-2">
+        <div
+          className={`flex flex-col gap-1 max-h-form-label overflow-y-auto p-2 ${kit.lineBox}`}
+        >
           {hosts.length === 0 && (
             <span className="text-small text-fg-dim">
               {t("homepage.noHosts")}

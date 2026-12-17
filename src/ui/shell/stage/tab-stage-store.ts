@@ -1,5 +1,6 @@
 import type { Tab } from "@/types/ui-types";
 
+import { kit } from "@/components/kit-looks";
 /**
  * Where tab content lives in the DOM.
  *
@@ -48,7 +49,7 @@ export function createTabStageStore(): TabStageStore {
       el.style.position = "absolute";
       el.style.inset = "0";
       el.style.overflow = "hidden";
-      if (!ownBackground) el.classList.add("bg-content");
+      if (!ownBackground) el.classList.add(kit.content);
       nodes.set(tabId, el);
     }
     return el;

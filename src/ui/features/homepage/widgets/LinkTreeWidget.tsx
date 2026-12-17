@@ -10,6 +10,7 @@ import type {
 import { GRID_SIZE } from "../types.js";
 import { WidgetTitle } from "@/lib/widget-title";
 
+import { kit } from "@/components/kit-looks";
 function TreeLink({
   link,
   compact,
@@ -23,7 +24,7 @@ function TreeLink({
 
   const content = (
     <div
-      className={`group flex items-center gap-1 ${compact ? "py-0" : "py-1"} pl-2 pr-1 hover:bg-hover overflow-hidden`}
+      className={`group flex items-center gap-1 ${compact ? "py-0" : "py-1"} pl-2 pr-1 overflow-hidden ${kit.hover}`}
     >
       <LinkExternalIcon
         size={12}
@@ -94,7 +95,9 @@ function LinkTreeWidget({
         {sections.map((section, si) => (
           <div key={si}>
             {section.heading && (
-              <div className="flex items-center gap-1 px-2 pt-2 pb-0 border-b border-line">
+              <div
+                className={`flex items-center gap-1 px-2 pt-2 pb-0 ${kit.lineBottom}`}
+              >
                 <span className="text-small font-strong text-fg-dim truncate">
                   {section.heading}
                 </span>

@@ -4,6 +4,7 @@ import { Switch } from "@/components/switch";
 
 import type { WeatherConfig, WidgetEditFormProps } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 export function WeatherEditForm({
   config,
   onChange,
@@ -26,7 +27,7 @@ export function WeatherEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.temperatureUnit")}
         </label>
-        <div className="flex gap-0 border border-line">
+        <div className={`flex gap-0 ${kit.lineBox}`}>
           {(["C", "F"] as const).map((u) => (
             <button
               key={u}
@@ -34,8 +35,8 @@ export function WeatherEditForm({
               onClick={() => onChange({ ...config, unit: u })}
               className={`flex-1 h-control text-small ${
                 config.unit === u
-                  ? "bg-selected text-accent"
-                  : "text-fg-dim hover:text-fg hover:bg-hover"
+                  ? `text-accent ${kit.selected}`
+                  : `text-fg-dim hover:text-fg ${kit.hover}`
               }`}
             >
               °{u}

@@ -10,6 +10,7 @@ import type {
   WidgetEditFormProps,
 } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 export function ServiceGridEditForm({
   config,
   onChange,
@@ -74,7 +75,7 @@ export function ServiceGridEditForm({
                 key={c}
                 type="button"
                 onClick={() => onChange({ ...config, columns: c })}
-                className={`px-3 py-0 text-small border ${columns === c ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
+                className={`px-3 py-0 text-small ${kit.lineBox} ${columns === c ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
               >
                 {c}
               </button>
@@ -91,7 +92,7 @@ export function ServiceGridEditForm({
                 key={s}
                 type="button"
                 onClick={() => onChange({ ...config, iconSize: s })}
-                className={`px-2 py-0 text-small border ${iconSize === s ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
+                className={`px-2 py-0 text-small ${kit.lineBox} ${iconSize === s ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
               >
                 {s}
               </button>

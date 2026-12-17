@@ -34,6 +34,7 @@ import {
 } from "@/components/sheet";
 import { useTranslation } from "@/app-api";
 
+import { kit } from "@/components/kit-looks";
 interface MobileTerminalKeyboardProps {
   terminalRef: React.RefObject<TerminalHandle | null>;
   /** Tab id, for the tools that work across terminals. */
@@ -96,8 +97,8 @@ function saveQuickKeys(keys: string[]) {
 // Shared button styles
 const KEY_BASE =
   "flex items-center justify-center rounded-control select-none touch-none shrink-0";
-const KEY_NORMAL = "bg-content text-fg hover:bg-hover";
-const KEY_ACTIVE = "bg-hover text-focus";
+const KEY_NORMAL = `text-fg ${kit.content} ${kit.hover}`;
+const KEY_ACTIVE = `text-focus ${kit.hoverFill}`;
 const KEY_MD = "h-touch px-3 min-w-touch text-small font-strong";
 const KEY_SM = "h-touch w-touch";
 
@@ -147,7 +148,7 @@ function QuickKeysSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="max-h-[70vh] flex flex-col border-line"
+        className={`max-h-[70vh] flex flex-col ${kit.lineColor}`}
       >
         <SheetHeader className="flex-row items-start justify-between pr-6">
           <div>
@@ -172,7 +173,7 @@ function QuickKeysSheet({
             {quickKeys.map((sym, i) => (
               <div
                 key={i}
-                className="flex items-center gap-1 h-control pl-3 pr-1 rounded-control border border-line bg-hover text-small font-strong text-fg"
+                className={`flex items-center gap-1 h-control pl-3 pr-1 rounded-control text-small font-strong text-fg ${kit.hoverFill} ${kit.lineBox}`}
               >
                 <span className="font-mono">{sym}</span>
                 <button
@@ -187,7 +188,7 @@ function QuickKeysSheet({
           </div>
         </div>
 
-        <div className="flex gap-2 px-4 py-2 border-t border-line">
+        <div className={`flex gap-2 px-4 py-2 ${kit.lineTop}`}>
           <Input
             ref={inputRef}
             value={newSymbol}
@@ -214,7 +215,7 @@ function QuickKeysSheet({
         <SheetFooter className="pt-0">
           <Button
             variant="outline"
-            className="w-full border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
+            className={`w-full text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
             onClick={() => onOpenChange(false)}
           >
             {t("mobileKeyboard.done")}
@@ -235,7 +236,9 @@ function CtrlPanel({ onSend }: CtrlPanelProps) {
   const CTRL_KEYS = ["c", "d", "l", "u", "z", "a", "r", "w", "k"];
 
   return (
-    <div className="flex items-center gap-1 px-2 py-1 bg-hover border-t border-line overflow-x-auto">
+    <div
+      className={`flex items-center gap-1 px-2 py-1 overflow-x-auto ${kit.hoverFill} ${kit.lineTop}`}
+    >
       {CTRL_KEYS.map((k) => (
         <button
           key={k}
@@ -373,7 +376,7 @@ export function MobileTerminalKeyboard({
             KEY_BASE,
             KEY_NORMAL,
             KEY_MD,
-            shiftActive && "ring-1 ring-focus",
+            shiftActive && kit.ringFocus,
           )}
           onPointerDown={(e) => {
             e.preventDefault();

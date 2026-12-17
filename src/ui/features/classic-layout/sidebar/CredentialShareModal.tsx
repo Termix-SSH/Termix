@@ -35,6 +35,7 @@ import {
   XIcon,
 } from "@/components/icons";
 
+import { kit } from "@/components/kit-looks";
 const PERMISSION_LEVELS: CredentialPermissionLevel[] = ["use", "manage"];
 
 const LEVEL_KEYS: Record<
@@ -262,13 +263,15 @@ export function CredentialShareModal({
       bare
     >
       {loadError && (
-        <div className="flex items-start gap-2 px-3 py-2 shrink-0 border-b border-error text-small text-error">
+        <div
+          className={`flex items-start gap-2 px-3 py-2 shrink-0 text-small text-error ${kit.errorBottom}`}
+        >
           <ShieldIcon className="size-icon shrink-0 mt-0" />
           <div>{t("hosts.sharing.loadError")}</div>
         </div>
       )}
 
-      <div className="flex flex-col gap-2 p-3 shrink-0 border-b border-line">
+      <div className={`flex flex-col gap-2 p-3 shrink-0 ${kit.lineBottom}`}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1 text-small font-strong text-fg-dim">
             <PeopleIcon className="size-icon" />
@@ -286,7 +289,7 @@ export function CredentialShareModal({
             <button
               key={tab}
               onClick={() => setTargetTab(tab)}
-              className={`flex-1 flex items-center justify-center gap-1 px-2 py-1 text-small font-strong border ${targetTab === tab ? "border-accent bg-selected text-accent" : "border-line text-fg-dim hover:text-fg"}`}
+              className={`flex-1 flex items-center justify-center gap-1 px-2 py-1 text-small font-strong ${kit.lineBox} ${targetTab === tab ? `text-accent ${kit.selected} ${kit.pickedColor}` : `text-fg-dim hover:text-fg ${kit.lineColor}`}`}
             >
               {tab === "user" ? (
                 <PersonIcon className="size-3 shrink-0" />
@@ -316,7 +319,7 @@ export function CredentialShareModal({
           />
         </div>
 
-        <div className="flex flex-col border border-line h-28 overflow-y-auto">
+        <div className={`flex flex-col h-28 overflow-y-auto ${kit.lineBox}`}>
           {targetTab === "user" &&
             (filteredUsers.length === 0 ? (
               <div className="px-3 py-4 text-small text-fg-dim text-center">
@@ -336,10 +339,10 @@ export function CredentialShareModal({
                         return next;
                       })
                     }
-                    className={`flex items-center gap-2 px-2 py-1 text-small text-left border-b border-line last:border-0 shrink-0 ${isSelected ? "bg-selected text-accent" : "hover:bg-hover"}`}
+                    className={`flex items-center gap-2 px-2 py-1 text-small text-left last:border-0 shrink-0 ${kit.lineBottom} ${isSelected ? `text-accent ${kit.selected}` : kit.hover}`}
                   >
                     <div
-                      className={`size-icon border flex items-center justify-center shrink-0 ${isSelected ? "border-accent bg-accent" : "border-line bg-content"}`}
+                      className={`size-icon flex items-center justify-center shrink-0 ${kit.lineBox} ${isSelected ? `${kit.accentFill} ${kit.pickedColor}` : `${kit.content} ${kit.lineColor}`}`}
                     >
                       {isSelected && (
                         <CheckIcon className="size-3 text-accent-fg" />
@@ -370,10 +373,10 @@ export function CredentialShareModal({
                         return next;
                       })
                     }
-                    className={`flex items-center gap-2 px-2 py-1 text-small text-left border-b border-line last:border-0 shrink-0 ${isSelected ? "bg-selected text-accent" : "hover:bg-hover"}`}
+                    className={`flex items-center gap-2 px-2 py-1 text-small text-left last:border-0 shrink-0 ${kit.lineBottom} ${isSelected ? `text-accent ${kit.selected}` : kit.hover}`}
                   >
                     <div
-                      className={`size-icon border flex items-center justify-center shrink-0 ${isSelected ? "border-accent bg-accent" : "border-line bg-content"}`}
+                      className={`size-icon flex items-center justify-center shrink-0 ${kit.lineBox} ${isSelected ? `${kit.accentFill} ${kit.pickedColor}` : `${kit.content} ${kit.lineColor}`}`}
                     >
                       {isSelected && (
                         <CheckIcon className="size-3 text-accent-fg" />
@@ -399,7 +402,7 @@ export function CredentialShareModal({
               onChange={(e) =>
                 setPermissionLevel(e.target.value as CredentialPermissionLevel)
               }
-              className="h-control w-full px-2 text-small border border-line bg-content hover:bg-hover"
+              className={`h-control w-full px-2 text-small ${kit.content} ${kit.lineBox} ${kit.hover}`}
             >
               {PERMISSION_LEVELS.map((level) => (
                 <option key={level} value={level}>
@@ -415,7 +418,9 @@ export function CredentialShareModal({
                 <span className="text-small font-strong text-fg-dim text-left">
                   {t("hosts.sharing.expiryLabel")}
                 </span>
-                <span className="h-control flex items-center justify-center px-2 text-small border border-line hover:bg-hover whitespace-nowrap">
+                <span
+                  className={`h-control flex items-center justify-center px-2 text-small whitespace-nowrap ${kit.lineBox} ${kit.hover}`}
+                >
                   {t(`hosts.sharing.expiry.${expiryPreset}`)}
                 </span>
               </button>
@@ -439,7 +444,7 @@ export function CredentialShareModal({
 
           <Button
             variant="outline"
-            className="h-control shrink-0 border-accent text-accent hover:bg-selected hover:text-accent"
+            className={`h-control shrink-0 text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
             disabled={
               selectedCount === 0 ||
               submitting ||
@@ -465,13 +470,15 @@ export function CredentialShareModal({
             placeholder={t("hosts.sharing.customHoursPlaceholder")}
             value={customHours}
             onChange={(e) => setCustomHours(e.target.value)}
-            className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            className="number-plain [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
           />
         )}
       </div>
 
       <div className="flex flex-col flex-1 min-h-0">
-        <div className="flex items-center gap-1 px-3 py-2 shrink-0 border-b border-line text-small font-strong text-fg-dim">
+        <div
+          className={`flex items-center gap-1 px-3 py-2 shrink-0 text-small font-strong text-fg-dim ${kit.lineBottom}`}
+        >
           <ChecklistIcon className="size-icon" />
           {t("hosts.sharing.currentAccess")}
           {accessList.length > 0 && (
@@ -491,7 +498,7 @@ export function CredentialShareModal({
             return (
               <div
                 key={record.id}
-                className="flex flex-col gap-1 px-3 py-2 border-b border-line last:border-0 text-small"
+                className={`flex flex-col gap-1 px-3 py-2 last:border-0 text-small ${kit.lineBottom}`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1 min-w-0">
@@ -511,7 +518,9 @@ export function CredentialShareModal({
                   <div className="flex items-center gap-1 shrink-0">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <button className="px-1 py-0 text-small font-strong border border-accent bg-selected text-accent hover:bg-selected">
+                        <button
+                          className={`px-1 py-0 text-small font-strong text-accent ${kit.selected} ${kit.pickedBox} ${kit.hoverSelected}`}
+                        >
                           {t(LEVEL_KEYS[recordLevel].label)}
                         </button>
                       </DropdownMenuTrigger>

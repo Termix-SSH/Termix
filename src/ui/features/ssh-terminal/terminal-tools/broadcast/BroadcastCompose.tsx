@@ -8,6 +8,7 @@ import { Textarea } from "@/components/textarea";
 import { useTranslation } from "@/app-api";
 import { sendToBroadcastGroup } from "./broadcast-store";
 
+import { kit } from "@/components/kit-looks";
 const MAX_HISTORY = 50;
 const history: string[] = [];
 
@@ -57,7 +58,7 @@ export function BroadcastCompose() {
   }
 
   return (
-    <div className="flex items-start gap-2 border-t border-line p-1">
+    <div className={`flex items-start gap-2 p-1 ${kit.lineTop}`}>
       <Textarea
         value={text}
         rows={2}

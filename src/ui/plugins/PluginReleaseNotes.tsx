@@ -13,6 +13,7 @@ import {
   type ReleaseRow,
 } from "./plugin-model";
 
+import { kit } from "@/components/kit-looks";
 /** A long release shows this many changes until it is opened up. */
 const MAX_CHANGES = 8;
 
@@ -30,7 +31,7 @@ function InlineText({ text }: { text: string }) {
         part.length > 2 && part.startsWith("`") && part.endsWith("`") ? (
           <code
             key={i}
-            className="bg-hover px-1 py-px font-mono text-small text-fg"
+            className={`px-1 py-0 font-mono text-small text-fg ${kit.hoverFill}`}
           >
             {part.slice(1, -1)}
           </code>
@@ -67,12 +68,16 @@ function Release({
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-small font-strong">{row.version}</span>
         {row.version === installedVersion && (
-          <span className="border border-accent bg-selected px-1 py-0 text-small font-strong text-accent">
+          <span
+            className={`px-1 py-0 text-small font-strong text-accent ${kit.selected} ${kit.pickedBox}`}
+          >
             {t("plugins.manager.installedBadge")}
           </span>
         )}
         {!row.compatible && (
-          <span className="border border-line px-1 py-0 text-small font-strong text-warn">
+          <span
+            className={`px-1 py-0 text-small font-strong text-warn ${kit.lineBox}`}
+          >
             {t("plugins.manager.incompatible")}
           </span>
         )}
@@ -188,7 +193,9 @@ export function PluginReleaseNotes({ plugin }: { plugin: PluginEntry }) {
       <div className="-mx-3 -my-1">
         <Release row={latest} installedVersion={plugin.version} />
         {showOlder && older.length > 0 && (
-          <div className="max-h-form-width divide-y divide-line overflow-y-auto border-t border-line">
+          <div
+            className={`max-h-form-width overflow-y-auto ${kit.lineTop} ${kit.linesBetween}`}
+          >
             {older.map((row) => (
               <Release
                 key={row.version}
@@ -216,7 +223,7 @@ export function PluginVideo({
   if (!src) return null;
 
   return (
-    <div className="aspect-video w-full bg-overlay">
+    <div className={`aspect-video w-full ${kit.overlay}`}>
       <iframe
         src={src}
         title={t("plugins.manager.videoTitle", { name })}

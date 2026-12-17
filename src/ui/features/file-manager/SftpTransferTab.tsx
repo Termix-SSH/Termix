@@ -48,6 +48,7 @@ import {
   type PermissionsTarget,
   type RemotePaneState,
 } from "./TransferBrowserPane";
+import { kit } from "@/components/kit-looks";
 export function SftpTransferTab() {
   const confirmBeforeTrash =
     useSettings("user").values.confirmBeforeTrash !== false;
@@ -480,7 +481,9 @@ export function SftpTransferTab() {
       }
       actions={
         <>
-          <Label className="flex items-center gap-2 border border-line px-3 py-1 text-small">
+          <Label
+            className={`flex items-center gap-2 px-3 py-1 text-small ${kit.lineBox}`}
+          >
             <Checkbox
               checked={move}
               onCheckedChange={(checked) => setMove(checked === true)}
@@ -489,7 +492,7 @@ export function SftpTransferTab() {
           </Label>
           <Button
             variant="outline"
-            className="h-control rounded-none border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
+            className={`h-control rounded-none text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
             disabled={!canTransfer}
             onClick={() => void transferSelection()}
           >
@@ -500,11 +503,15 @@ export function SftpTransferTab() {
       }
       scroll={false}
     >
-      <p className="shrink-0 border-b border-line px-3 py-2 text-small text-fg-dim">
+      <p
+        className={`shrink-0 px-3 py-2 text-small text-fg-dim ${kit.lineBottom}`}
+      >
         {t("sftpTransfer.description")}
       </p>
 
-      <main className="grid min-h-0 flex-1 grid-cols-1 divide-y divide-line lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+      <main
+        className={`grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-2 ${kit.linesBetweenWide}`}
+      >
         <RemotePane
           title={t("sftpTransfer.sourceServer")}
           hosts={hosts}
@@ -538,7 +545,7 @@ export function SftpTransferTab() {
 
       {contextMenu && (
         <div
-          className="fixed z-50 min-w-menu border border-line bg-frame py-1 text-fg shadow-menu"
+          className={`fixed z-50 min-w-menu py-1 text-fg ${kit.float}`}
           style={{ left: contextMenu.x, top: contextMenu.y }}
           onContextMenu={(event) => event.preventDefault()}
         >
@@ -635,7 +642,7 @@ export function SftpTransferTab() {
             <Button
               variant="outline"
               size="sm"
-              className="border-accent text-accent hover:bg-selected"
+              className={`text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
               onClick={() => void handleNameDialogSubmit()}
             >
               {t("sftpTransfer.save")}

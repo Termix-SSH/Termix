@@ -21,6 +21,7 @@ import {
 } from "../api/ssh-file-operations-api";
 import type { FileItem, SSHHost } from "../host-types";
 
+import { kit } from "@/components/kit-looks";
 const CodeDiff = lazy(() =>
   import("./CodeDiff.tsx").then((module) => ({ default: module.CodeDiff })),
 );
@@ -169,7 +170,7 @@ export function DiffViewer({
 
   if (isLoading) {
     return (
-      <div className="h-full flex items-center justify-center bg-content">
+      <div className={`h-full flex items-center justify-center ${kit.content}`}>
         <LoadingState label={t("fileManager.loadingFileComparison")} />
       </div>
     );
@@ -177,7 +178,7 @@ export function DiffViewer({
 
   if (error) {
     return (
-      <div className="h-full flex items-center justify-center bg-content">
+      <div className={`h-full flex items-center justify-center ${kit.content}`}>
         <div className="text-center max-w-dialog">
           <FileIcon className="w-16 h-16 mx-auto mb-4 text-error opacity-50" />
           <p className="text-error mb-4">{error}</p>
@@ -191,8 +192,8 @@ export function DiffViewer({
   }
 
   return (
-    <div className="h-full flex flex-col bg-content">
-      <div className="flex-shrink-0 border-b border-line p-3">
+    <div className={`h-full flex flex-col ${kit.content}`}>
+      <div className={`flex-shrink-0 p-3 ${kit.lineBottom}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="text-normal">

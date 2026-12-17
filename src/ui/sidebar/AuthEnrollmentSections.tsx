@@ -7,6 +7,7 @@ import {
 import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
 import { ForeignSlot } from "@/components/foreign/ForeignSlot";
 
+import { kit } from "@/components/kit-looks";
 const titleClass = "text-small font-strong text-fg-dim";
 
 /**
@@ -24,7 +25,7 @@ function FramedEnrollmentSections({ factorsOnly }: { factorsOnly: boolean }) {
     );
   if (sections.length === 0) return null;
   return (
-    <div className="flex flex-col divide-y divide-line">
+    <div className={`flex flex-col ${kit.linesBetween}`}>
       {sections.map((entry) => (
         <div
           key={entry.actionId}
@@ -63,7 +64,7 @@ function PageEnrollmentSections({ factorsOnly }: { factorsOnly: boolean }) {
   );
   if (sections.length === 0) return null;
   return (
-    <div className="flex flex-col divide-y divide-line">
+    <div className={`flex flex-col ${kit.linesBetween}`}>
       {sections.map((entry) => {
         const Enrollment = entry.enrollment!;
         return (

@@ -6,6 +6,7 @@ import { FormFooter } from "@/components/list-kit";
 import { PackageIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 
+import { kit } from "@/components/kit-looks";
 interface CompressDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -89,7 +90,7 @@ export function CompressDialog({
             value={archiveName}
             onChange={(e) => setArchiveName(e.target.value)}
             placeholder={t("fileManager.enterArchiveName")}
-            className="rounded-none bg-hover border-line text-small"
+            className={`rounded-none text-small ${kit.hoverFill} ${kit.lineColor}`}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
@@ -108,10 +109,10 @@ export function CompressDialog({
               <button
                 key={f}
                 onClick={() => setFormat(f)}
-                className={`py-2 text-small font-strong border ${
+                className={`py-2 text-small font-strong ${kit.lineBox} ${
                   format === f
-                    ? "border-accent bg-selected text-accent"
-                    : "border-line text-fg-dim hover:text-fg hover:bg-hover"
+                    ? `text-accent ${kit.selected} ${kit.pickedColor}`
+                    : `text-fg-dim hover:text-fg ${kit.lineColor} ${kit.hover}`
                 }`}
               >
                 .{f}
@@ -120,7 +121,7 @@ export function CompressDialog({
           </div>
         </div>
 
-        <div className="rounded-none bg-hover border border-line p-3">
+        <div className={`rounded-none p-3 ${kit.hoverFill} ${kit.lineBox}`}>
           <p className="text-small font-strong text-fg-dim mb-2">
             {t("fileManager.selectedFiles")}:
           </p>

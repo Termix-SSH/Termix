@@ -126,7 +126,6 @@ describe("focused card settings", () => {
     });
     expect(graphs).not.toBeChecked();
     expect(graphs).toHaveClass("data-[state=checked]:bg-selected");
-    expect(graphs).toHaveClass("dark:data-[state=checked]:bg-selected");
     fireEvent.click(graphs);
     expect(graphs).toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: "Save" }));

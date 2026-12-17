@@ -5,6 +5,7 @@ import { Checkbox } from "@/components/checkbox";
 
 import type { MarkdownNotesConfig, WidgetEditFormProps } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 export function MarkdownNotesEditForm({
   config,
   onChange,
@@ -42,7 +43,7 @@ export function MarkdownNotesEditForm({
             onChange={(e) =>
               onChange({ ...config, backgroundColor: e.target.value })
             }
-            className="w-control h-control border border-line cursor-pointer"
+            className={`w-control h-control cursor-pointer ${kit.lineBox}`}
           />
           <Input
             value={config.backgroundColor ?? ""}

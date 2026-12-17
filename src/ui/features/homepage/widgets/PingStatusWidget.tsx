@@ -8,6 +8,7 @@ import { WidgetTitle } from "@/lib/widget-title";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { StatusDot } from "@/components/status";
 
+import { kit } from "@/components/kit-looks";
 interface PingResult {
   ok: boolean;
   statusCode: number | null;
@@ -84,7 +85,7 @@ function PingStatusWidget({
           return (
             <div
               key={u.url}
-              className="flex items-center gap-2 px-2 py-1 border-b border-line"
+              className={`flex items-center gap-2 px-2 py-1 ${kit.lineBottom}`}
             >
               <PingDot ok={r?.ok ?? null} pending={isPending} />
               <div className="flex flex-col min-w-0 flex-1">

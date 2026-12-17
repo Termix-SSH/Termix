@@ -5,6 +5,7 @@ import { Switch } from "@/components/switch";
 import type { ClockConfig, WidgetEditFormProps } from "../types.js";
 import { validateClockTimezone } from "../clock-timezone";
 
+import { kit } from "@/components/kit-looks";
 export function ClockEditForm({
   config,
   onChange,
@@ -28,7 +29,7 @@ export function ClockEditForm({
           aria-invalid={invalidTimezone}
           className={
             invalidTimezone
-              ? "h-control text-normal border-error"
+              ? `h-control text-normal ${kit.errorColor}`
               : "h-control text-normal"
           }
         />

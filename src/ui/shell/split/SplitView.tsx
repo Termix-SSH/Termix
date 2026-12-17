@@ -32,6 +32,7 @@ import {
 } from "./split-tree";
 import { beginSplitDrag, endSplitDrag, moveSplitDrag } from "./split-drag";
 
+import { kit } from "@/components/kit-looks";
 export interface SplitViewActions {
   focusPane: (paneId: string) => void;
   resize: (nodeId: string, sizes: number[]) => void;
@@ -144,8 +145,7 @@ function PaneHeader({
     if (started) endSplitDrag(commit);
   }
 
-  const buttonClass =
-    "flex size-6 shrink-0 items-center justify-center text-fg-dim hover:bg-hover hover:text-fg disabled:pointer-events-none disabled:opacity-40";
+  const buttonClass = `flex size-6 shrink-0 items-center justify-center text-fg-dim hover:text-fg disabled:pointer-events-none disabled:opacity-40 ${kit.hover}`;
 
   return (
     <div
@@ -155,13 +155,17 @@ function PaneHeader({
       onPointerUp={() => finishDrag(true)}
       onPointerCancel={() => finishDrag(false)}
       onLostPointerCapture={() => finishDrag(false)}
-      className={`flex h-control shrink-0 items-center gap-1 border-b pl-1 pr-0 text-small select-none ${
-        focused ? "border-accent bg-selected" : "border-line bg-frame"
+      className={`flex h-control shrink-0 items-center gap-1 pl-1 pr-0 text-small select-none ${kit.lineBottom} ${
+        focused
+          ? `${kit.selected} ${kit.pickedColor}`
+          : `${kit.frame} ${kit.lineColor}`
       } ${tab && !ctx.isMobile ? "cursor-grab active:cursor-grabbing" : ""}`}
     >
       <span
         className={`flex h-4 min-w-4 shrink-0 items-center justify-center px-1 font-mono text-small ${
-          focused ? "bg-accent text-accent-fg" : "bg-hover text-fg-dim"
+          focused
+            ? `text-accent-fg ${kit.accentFill}`
+            : `text-fg-dim ${kit.hoverFill}`
         }`}
       >
         {index}
@@ -171,7 +175,7 @@ function PaneHeader({
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className={`flex min-w-0 items-center gap-1 px-1 py-0 hover:bg-hover ${
+            className={`flex min-w-0 items-center gap-1 px-1 py-0 ${kit.hover} ${
               focused ? "text-accent" : "text-fg"
             }`}
             title={t("splitScreen.showHere")}
@@ -367,7 +371,7 @@ const PaneView = memo(function PaneView({
       ref={paneRef}
       data-split-pane-id={pane.id}
       data-split-focused={focused}
-      className="relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden bg-content"
+      className={`relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden ${kit.content}`}
     >
       <PaneHeader pane={pane} tab={tab} focused={focused} ctx={ctx} />
       <div className="relative min-h-0 flex-1 overflow-hidden">
@@ -380,7 +384,9 @@ const PaneView = memo(function PaneView({
       </div>
       {/* Drawn over the content, which would otherwise cover an inset ring. */}
       {focused && ctx.paneCount > 1 && (
-        <div className="pointer-events-none absolute inset-0 z-30 border border-accent" />
+        <div
+          className={`pointer-events-none absolute inset-0 z-30 ${kit.pickedBox}`}
+        />
       )}
     </div>
   );
@@ -458,7 +464,7 @@ function Divider({
         }`}
       >
         <div
-          className={`pointer-events-none bg-transparent group-hover:bg-accent ${
+          className={`pointer-events-none bg-transparent ${kit.groupHoverAccent} ${
             row ? "h-full w-1" : "h-1 w-full"
           }`}
         />
@@ -495,7 +501,9 @@ function MobilePaneStrip({ ctx }: { ctx: PaneContext }) {
   const { t } = useTranslation();
   const panes = listPanes(ctx.splitTab.split.root);
   return (
-    <div className="flex h-control shrink-0 items-stretch overflow-x-auto border-b border-line bg-frame">
+    <div
+      className={`flex h-control shrink-0 items-stretch overflow-x-auto ${kit.frame} ${kit.lineBottom}`}
+    >
       {panes.map((pane) => {
         const tab = pane.tabId ? ctx.tabsById.get(pane.tabId) : undefined;
         const active = ctx.splitTab.split.focusedPaneId === pane.id;
@@ -505,8 +513,8 @@ function MobilePaneStrip({ ctx }: { ctx: PaneContext }) {
             key={pane.id}
             type="button"
             onClick={() => ctx.actions.focusPane(pane.id)}
-            className={`flex min-w-0 max-w-form-label shrink-0 items-center gap-1 border-r border-line px-3 text-small ${
-              active ? "bg-selected text-accent" : "text-fg-dim"
+            className={`flex min-w-0 max-w-form-label shrink-0 items-center gap-1 px-3 text-small ${kit.lineRight} ${
+              active ? `text-accent ${kit.selected}` : "text-fg-dim"
             }`}
           >
             <span className="font-mono text-small">{index}</span>

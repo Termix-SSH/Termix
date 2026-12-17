@@ -1,3 +1,4 @@
+import { kit } from "@/components/kit-looks";
 /**
  * Drop indicator for sidebar drag-to-reorder.
  *
@@ -12,11 +13,11 @@ export function ReorderIndicator({ top }: { top: number }) {
   return (
     <div
       aria-hidden
-      className="absolute inset-x-0 h-1 bg-accent pointer-events-none z-30"
+      className={`absolute inset-x-0 h-1 pointer-events-none z-30 ${kit.accentFill}`}
       style={{ top: top - 1 }}
     >
-      <span className="absolute -left-px -top-[3px] size-2 bg-accent" />
-      <span className="absolute -right-px -top-[3px] size-2 bg-accent" />
+      <span className={`absolute left-0 -top-1 size-2 ${kit.accentFill}`} />
+      <span className={`absolute right-0 -top-1 size-2 ${kit.accentFill}`} />
     </div>
   );
 }

@@ -13,6 +13,7 @@ import {
   temperatureUnitOf,
 } from "../temperature-preference";
 
+import { kit } from "@/components/kit-looks";
 export function TemperatureCard({
   metrics,
   hostId,
@@ -70,7 +71,7 @@ export function TemperatureCard({
             <Select2
               value={preferredSensor?.label ?? ""}
               onChange={(event) => chooseSensor(event.target.value)}
-              className="h-control border border-line bg-content px-2 text-small text-fg outline-none focus:ring-1 focus:ring-focus"
+              className={`h-control px-2 text-small text-fg outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
             >
               <option value="">{t("hostMetrics.highestTemperature")}</option>
               {sensors.map((sensor) => (
@@ -84,7 +85,7 @@ export function TemperatureCard({
 
         {settings.showSensors !== false &&
           (sensors.length === 0 ? null : (
-            <div className="flex flex-col divide-y divide-line">
+            <div className={`flex flex-col ${kit.linesBetween}`}>
               {sensors.map((sensor) => (
                 <StatRow
                   key={`${sensor.label}-${sensor.celsius}`}

@@ -9,6 +9,7 @@ import {
   TrashIcon,
 } from "@/components/icons";
 
+import { kit } from "@/components/kit-looks";
 export function FolderActions({
   folder,
   managed,
@@ -28,8 +29,7 @@ export function FolderActions({
   onDeleteFolder: (folder: HostFolder) => void;
 }) {
   const { t } = useTranslation();
-  const actionButtonClass =
-    "flex items-center justify-center size-6 text-fg-dim hover:text-fg hover:bg-hover";
+  const actionButtonClass = `flex items-center justify-center size-6 text-fg-dim hover:text-fg ${kit.hover}`;
   return (
     <span className="hidden items-center gap-1 ml-0 group-hover/folder:flex group-focus-within/folder:flex [@media(hover:none)]:flex">
       <button

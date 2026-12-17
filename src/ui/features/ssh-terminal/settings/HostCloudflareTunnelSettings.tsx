@@ -5,6 +5,7 @@ import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { Input } from "@/components/input";
 import { useTranslation, type HostEditorSectionProps } from "@/app-api";
 
+import { kit } from "@/components/kit-looks";
 const PLUGIN_ID = "ssh-terminal";
 
 type HostPluginSettings = Record<string, Record<string, unknown>>;
@@ -115,7 +116,9 @@ export function HostCloudflareTunnelSettings({
           >
             {isSecretConfigured && !isEditingSecret ? (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-small text-fg-dim font-mono bg-hover px-2 py-1">
+                <span
+                  className={`text-small text-fg-dim font-mono px-2 py-1 ${kit.hoverFill}`}
+                >
                   •••••••• ({t("terminal.secretSaved")})
                 </span>
                 <Button

@@ -30,6 +30,7 @@ import {
   XIcon,
 } from "@/components/icons";
 
+import { kit } from "@/components/kit-looks";
 /** Saved connection tabs: the ones reopened after login. */
 function isConnectionTabType(type: TabType): boolean {
   return isPersistentTabType(type);
@@ -144,7 +145,7 @@ function ConnectionRow({
             }}
             onClick={(e) => e.stopPropagation()}
             onPointerDown={stop}
-            className="w-full min-w-0 border-b border-accent bg-transparent text-normal font-strong text-fg outline-none"
+            className={`w-full min-w-0 bg-transparent text-normal font-strong text-fg outline-none ${kit.pickedBottom}`}
             autoFocus
           />
         ) : (
@@ -212,7 +213,7 @@ function SectionHeader({ label, count }: { label: string; count: number }) {
     <GroupHeading
       title={label}
       count={count}
-      className="border-b border-line px-3 pb-1 pt-2"
+      className={`px-3 pb-1 pt-2 ${kit.lineBottom}`}
     />
   );
 }
@@ -455,7 +456,7 @@ export function ConnectionsPanel({
                   didDragRef.current = false;
                   setDragTabId(tab.id);
                 }}
-                className={`relative ${isDropTarget ? "before:absolute before:inset-x-0 before:-top-px before:z-20 before:h-1 before:bg-accent" : ""}`}
+                className={`relative ${isDropTarget ? "before:absolute before:inset-x-0 before:top-0 before:z-20 before:h-1 before:bg-accent" : ""}`}
                 style={{
                   cursor: dragTabId
                     ? isDraggingThis
@@ -502,7 +503,7 @@ export function ConnectionsPanel({
             label={t("connections.sectionBackground")}
             count={filteredBackgroundTabs.length}
           />
-          <div className="px-3 py-1 border-b border-line">
+          <div className={`px-3 py-1 ${kit.lineBottom}`}>
             <span className="text-small text-fg-dim">
               {t("connections.backgroundDesc", {
                 minutes: persistMinutes,

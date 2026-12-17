@@ -9,6 +9,7 @@ import type {
   WidgetEditFormProps,
 } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 export function SearchLinksEditForm({
   config,
   onChange,
@@ -36,7 +37,7 @@ export function SearchLinksEditForm({
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2 max-h-list overflow-y-auto pr-1">
         {shortcuts.map((s, i) => (
-          <div key={i} className="flex flex-col gap-1 border border-line p-2">
+          <div key={i} className={`flex flex-col gap-1 p-2 ${kit.lineBox}`}>
             <div className="flex items-center gap-1">
               <Input
                 value={s.icon ?? ""}

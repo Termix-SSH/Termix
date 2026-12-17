@@ -7,6 +7,7 @@ import { useMetricsClock } from "./SmoothCharts";
 import { ChartPlaceholder } from "./ChartPlaceholder";
 import { chartHeight, useCardSettings } from "../card-settings";
 
+import { kit } from "@/components/kit-looks";
 type HistoryPoint = {
   ts: string;
   values: Record<string, number | null>;
@@ -150,9 +151,7 @@ function DetailGrid({
             <dt className="text-fg-dim">
               {t(`hostMetrics.performance.${label}`)}
             </dt>
-            <dd className="break-words font-mono [overflow-wrap:anywhere]">
-              {text}
-            </dd>
+            <dd className="break-words font-mono wrap-anywhere">{text}</dd>
           </div>
         );
       })}
@@ -167,7 +166,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex min-w-0 flex-col gap-2 border-t border-line pt-2">
+    <section className={`flex min-w-0 flex-col gap-2 pt-2 ${kit.lineTop}`}>
       <h5 className="text-small font-strong text-fg-dim">{title}</h5>
       {children}
     </section>
@@ -340,17 +339,17 @@ export function MemoryPerformance({
                   "",
                 ),
               })}
-              className="flex h-3 w-full overflow-hidden bg-hover"
+              className={`flex h-3 w-full overflow-hidden ${kit.hoverFill}`}
             >
               <div
-                className="bg-accent"
+                className={kit.accentFill}
                 style={{
                   width: `${((used - (compressed ?? 0)) / total) * 100}%`,
                 }}
               />
               {compressed != null && (
                 <div
-                  className="bg-warn"
+                  className={kit.warnFill}
                   style={{ width: `${(compressed / total) * 100}%` }}
                 />
               )}
@@ -433,7 +432,7 @@ export function DiskPerformance({
       {disks.map((d) => (
         <div
           key={d.id}
-          className="flex min-w-0 flex-col gap-2 border-t border-line pt-2"
+          className={`flex min-w-0 flex-col gap-2 pt-2 ${kit.lineTop}`}
         >
           <h5 className="break-words font-mono text-small">{d.id}</h5>
           {settings.showHardware !== false && (

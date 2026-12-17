@@ -30,6 +30,7 @@ import {
   folderAuthApi,
 } from "../../FolderAuthOverrideModal";
 
+import { kit } from "@/components/kit-looks";
 // Counts sub-hosts too, so it matches the online count.
 export function folderHostCount(folder: HostFolder): number {
   return collectAllHosts(folder.children).length;
@@ -276,8 +277,8 @@ export function FolderItem({
               ? "cursor-grab active:cursor-grabbing"
               : "cursor-pointer"
           } ${
-            isOpen ? "bg-hover" : "hover:bg-hover"
-          } ${stripeIndex % 2 === 1 && !isOpen ? "bg-hover" : ""} ${dragOver ? "ring-1 ring-inset ring-focus bg-selected" : ""} ${isDragging ? "opacity-40" : ""}`}
+            isOpen ? kit.hoverFill : kit.hover
+          } ${stripeIndex % 2 === 1 && !isOpen ? kit.hoverFill : ""} ${dragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
         >
           {canDragFolder && (
             <GrabberIcon className="size-3 shrink-0 text-fg-dim group-hover/folder:text-fg-dim" />
@@ -298,7 +299,7 @@ export function FolderItem({
                 e.stopPropagation();
                 onToggleSelectFolder(folder);
               }}
-              className={`size-icon border-2 flex items-center justify-center shrink-0 ${folderSelected ? "border-accent bg-accent" : "border-line bg-content"}`}
+              className={`size-icon flex items-center justify-center shrink-0 ${kit.lineBox} ${folderSelected ? `${kit.accentFill} ${kit.pickedColor}` : `${kit.content} ${kit.lineColor}`}`}
             >
               {folderSelected && (
                 <CheckIcon className="size-2 text-accent-fg" />
@@ -339,7 +340,9 @@ export function FolderItem({
                   </Tooltip>
                 </TooltipProvider>
               )}
-              <span className="flex items-center gap-1 text-small tabular-nums shrink-0 ml-1 px-1 py-[1px] bg-hover">
+              <span
+                className={`flex items-center gap-1 text-small tabular-nums shrink-0 ml-1 px-1 py-0 ${kit.hoverFill}`}
+              >
                 {online > 0 && (
                   <span className="text-accent font-strong">{online}</span>
                 )}
@@ -371,7 +374,7 @@ export function FolderItem({
         </div>
       </div>
       {!flat && isOpen && (
-        <div className="border-l border-line ml-[27px]">
+        <div className={`ml-6 ${kit.lineLeft}`}>
           {folder.children.map((child, i) =>
             isFolder(child) ? (
               <FolderItem

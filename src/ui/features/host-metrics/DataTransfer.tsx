@@ -6,6 +6,7 @@ import { useTranslation } from "@/app-api";
 import { DownloadIcon } from "@/components/icons";
 import { useHostMetricsApi } from "./host-metrics-api";
 
+import { kit } from "@/components/kit-looks";
 /** Export and import of the user's layouts, checks, templates and history. */
 export function DataTransfer({ onClose }: { onClose: () => void }) {
   const api = useHostMetricsApi();
@@ -88,7 +89,7 @@ export function DataTransfer({ onClose }: { onClose: () => void }) {
           {message}
         </p>
       )}
-      <section className="flex flex-col gap-2 border-b border-line pb-3">
+      <section className={`flex flex-col gap-2 pb-3 ${kit.lineBottom}`}>
         <h3 className="text-normal font-strong">{text("exportTitle")}</h3>
         <p className="text-small text-fg-dim">{text("exportHint")}</p>
         <label className="flex items-center gap-2 text-small">

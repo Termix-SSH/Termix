@@ -18,6 +18,7 @@ import {
 } from "./sso-api";
 import { docsUrl } from "./docs";
 
+import { kit } from "@/components/kit-looks";
 const TYPE_LABELS: Record<SsoProviderType, string> = {
   oidc: "OIDC",
   github: "GitHub",
@@ -159,7 +160,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function RedirectUri({ uri }: { uri: string }) {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center gap-1 min-w-0 border border-line bg-hover">
+    <div
+      className={`flex items-center gap-1 min-w-0 ${kit.hoverFill} ${kit.lineBox}`}
+    >
       <code className="flex-1 min-w-0 truncate text-small font-mono text-fg-dim px-2 py-1">
         {uri}
       </code>
@@ -405,7 +408,7 @@ function ProviderDialog({
           "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress",
           { hint: t("fields.samlNameIdFormatDesc") },
         )}
-        <div className="border border-line px-3">
+        <div className={`px-3 ${kit.lineBox}`}>
           <SettingRow
             label={t("fields.samlWantResponseSigned")}
             description={t("fields.samlWantResponseSignedDesc")}
@@ -511,7 +514,7 @@ function ProviderDialog({
               </Select2>
             </Field>
           </div>
-          <div className="border border-line px-3">
+          <div className={`px-3 ${kit.lineBox}`}>
             <SettingRow
               label={t("providers.enabled")}
               description={t("providers.enabledDesc")}
@@ -533,7 +536,7 @@ function ProviderDialog({
             </p>
           </div>
           {isEdit && !isSaml && provider.legacyCallback && (
-            <div className="border border-line px-3">
+            <div className={`px-3 ${kit.lineBox}`}>
               <SettingRow
                 label={t("providers.legacyCallback")}
                 description={t("providers.legacyCallbackDesc", {
@@ -629,7 +632,7 @@ function ProviderDialog({
 
         {!simplified && (
           <Section title={t("providers.sectionSignOut")}>
-            <div className="border border-line px-3">
+            <div className={`px-3 ${kit.lineBox}`}>
               <SettingRow
                 label={t("fields.signOutAtProvider")}
                 description={t("fields.signOutAtProviderDesc")}
@@ -671,13 +674,15 @@ function ProviderDialog({
         </Section>
       </div>
 
-      <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-line shrink-0">
+      <div
+        className={`flex items-center justify-end gap-2 px-4 py-3 shrink-0 ${kit.lineTop}`}
+      >
         <Button variant="ghost" onClick={() => onOpenChange(false)}>
           {t("providers.cancel")}
         </Button>
         <Button
           variant="outline"
-          className="border-accent text-accent hover:bg-selected hover:text-accent"
+          className={`text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
           onClick={save}
           disabled={saving}
         >
@@ -745,7 +750,7 @@ export function ProvidersSetting() {
   if (providers === null) return null;
 
   return (
-    <div className="flex flex-col gap-3 py-3 border-b border-line last:border-0">
+    <div className={`flex flex-col gap-3 py-3 last:border-0 ${kit.lineBottom}`}>
       <span className="text-small text-fg-dim">
         <a
           href={docsUrl()}
@@ -763,14 +768,16 @@ export function ProvidersSetting() {
           {providers.map((provider) => (
             <div
               key={provider.id}
-              className="flex flex-col gap-2 p-3 border border-line bg-content"
+              className={`flex flex-col gap-2 p-3 ${kit.content} ${kit.lineBox}`}
             >
               <div className="flex items-center gap-2">
                 <div className="flex-1 min-w-0 flex items-center gap-1">
                   <span className="text-normal font-strong truncate">
                     {provider.name}
                   </span>
-                  <span className="text-small px-1 py-0 bg-hover text-fg-dim font-mono shrink-0">
+                  <span
+                    className={`text-small px-1 py-0 text-fg-dim font-mono shrink-0 ${kit.hoverFill}`}
+                  >
                     {TYPE_LABELS[provider.type] ?? provider.type}
                   </span>
                 </div>
@@ -820,7 +827,7 @@ export function ProvidersSetting() {
       <Button
         variant="outline"
         size="sm"
-        className="self-start text-small border-accent text-accent hover:bg-selected hover:text-accent"
+        className={`self-start text-small text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
         onClick={() => {
           setEditing(null);
           setDialogOpen(true);

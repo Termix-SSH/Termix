@@ -9,6 +9,7 @@ import { type DiskFilesystem } from "../../../../types/host-metrics/metrics.js";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 
+import { kit } from "@/components/kit-looks";
 export function FilesystemPicker({
   filesystems,
   value,
@@ -32,7 +33,7 @@ export function FilesystemPicker({
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "flex max-w-[160px] items-center gap-1 border border-line px-2 py-0 text-small font-strong text-fg-dim hover:text-fg",
+          `flex max-w-form-label items-center gap-1 px-2 py-0 text-small font-strong text-fg-dim hover:text-fg ${kit.lineBox}`,
           className,
         )}
         title={t("hostMetrics.selectFilesystem")}
@@ -44,7 +45,7 @@ export function FilesystemPicker({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align={align}
-        className="w-auto min-w-[220px] max-w-[min(360px,calc(100vw-2rem))]"
+        className="w-auto min-w-list max-w-[min(360px,calc(100vw-2rem))]"
       >
         {filesystems.map((fs) => (
           <DropdownMenuItem

@@ -763,7 +763,7 @@ function Tile({
         </div>
         {editMode && (
           <>
-            <div className="pointer-events-none absolute inset-0 z-10 border-2 border-dashed border-accent" />
+            <div className="pointer-events-none absolute inset-0 z-10 outline-1 outline-dashed outline-accent -outline-offset-1" />
             <div className="absolute top-1 right-1 z-20 flex items-center gap-1">
               <button
                 type="button"

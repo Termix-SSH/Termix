@@ -11,6 +11,7 @@ import { PasswordInput } from "@/components/password-input";
 import { Select2 } from "@/components/select2";
 import { GlobeIcon, ShieldIcon } from "@/components/icons";
 
+import { kit } from "@/components/kit-looks";
 const PLUGIN_ID = "file-manager";
 
 type Bag = Record<string, Record<string, unknown>>;
@@ -25,8 +26,7 @@ const EMPTY: HostProtocolAuthForm = {
 };
 
 const LABEL = "text-small font-strong text-fg-dim";
-const SELECT =
-  "flex h-control w-full border border-line bg-content px-3 py-1 text-small outline-none focus:ring-1 focus:ring-focus";
+const SELECT = `flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`;
 
 /** This plugin's settings on the host form, and a setter for one key. */
 function useHostSettings(props: HostEditorSectionProps) {
@@ -91,10 +91,10 @@ function ProtocolLogin({
               type="button"
               aria-pressed={login.authType === m}
               onClick={() => setLogin({ authType: m })}
-              className={`px-3 py-1 text-small font-strong border ${
+              className={`px-3 py-1 text-small font-strong ${kit.lineBox} ${
                 login.authType === m
-                  ? "border-accent bg-selected text-accent"
-                  : "border-line text-fg-dim hover:text-fg"
+                  ? `text-accent ${kit.selected} ${kit.pickedColor}`
+                  : `text-fg-dim hover:text-fg ${kit.lineColor}`
               }`}
             >
               {t(`ftp.auth.${m}`)}

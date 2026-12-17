@@ -11,6 +11,7 @@ import { LiveUsage } from "./LiveUsage";
 import { useTranslation } from "@/app-api";
 import { useHistoryRange } from "./history-range";
 
+import { kit } from "@/components/kit-looks";
 export function CpuCard({
   metrics,
   history,
@@ -73,21 +74,21 @@ export function CpuCard({
           >
             {settings.showBreakdown !== false && metrics?.cpu?.mix && (
               <div className="flex flex-col gap-1">
-                <div className="flex h-2 w-full bg-hover">
+                <div className={`flex h-2 w-full ${kit.hoverFill}`}>
                   <div
-                    className="bg-accent"
+                    className={kit.accentFill}
                     style={{ width: `${metrics.cpu.mix.user}%` }}
                   />
                   <div
-                    className="bg-accent"
+                    className={kit.accentFill}
                     style={{ width: `${metrics.cpu.mix.system}%` }}
                   />
                   <div
-                    className="bg-accent"
+                    className={kit.accentFill}
                     style={{ width: `${metrics.cpu.mix.iowait}%` }}
                   />
                   <div
-                    className="bg-selected"
+                    className={kit.selected}
                     style={{ width: `${metrics.cpu.mix.steal}%` }}
                   />
                 </div>
@@ -113,7 +114,7 @@ export function CpuCard({
                       <span className="w-icon shrink-0">
                         #{metrics.cpu.coreIds?.[i] ?? i}
                       </span>
-                      <div className="h-2 flex-1 bg-hover">
+                      <div className={`h-2 flex-1 ${kit.hoverFill}`}>
                         <div
                           className={"h-full " + loadColor(c)}
                           style={{ width: `${c ?? 0}%` }}

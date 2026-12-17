@@ -6,6 +6,7 @@ import { Button } from "@/components/button";
 import { AuthEnrollmentSections } from "@/sidebar/AuthEnrollmentSections";
 import { needsSecondFactorSetup } from "./second-factor-setup";
 
+import { kit } from "@/components/kit-looks";
 const POLL_MS = 5_000;
 
 /**
@@ -41,7 +42,7 @@ export function SecondFactorSetup({
   return (
     <main
       aria-labelledby="second-factor-setup-title"
-      className="fixed inset-0 z-30 flex bg-content text-fg"
+      className={`fixed inset-0 z-30 flex text-fg ${kit.content}`}
     >
       <ShortFormLayout
         header={

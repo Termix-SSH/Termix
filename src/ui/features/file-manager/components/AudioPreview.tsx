@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useTranslation } from "@/app-api";
 import { formatPreviewSize } from "../file-manager-utils";
 
+import { kit } from "@/components/kit-looks";
 interface FileItem {
   name: string;
   size?: number;
@@ -54,12 +55,12 @@ export function AudioPreview({
 
   return (
     <div className="p-6 flex items-center justify-center h-full">
-      <div className="w-full max-w-2xl">
+      <div className="w-full max-w-dialog">
         <div className="space-y-4">
           <div className="flex justify-center">
             <div
               className={cn(
-                "w-32 h-32 bg-hover flex items-center justify-center",
+                `w-form-label h-form-label flex items-center justify-center ${kit.hoverFill}`,
                 color,
               )}
             >

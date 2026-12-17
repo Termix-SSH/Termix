@@ -8,6 +8,7 @@ import {
   isSevere,
 } from "./plugin-model";
 
+import { kit } from "@/components/kit-looks";
 export function PluginIconBox({
   name,
   size = "md",
@@ -29,7 +30,7 @@ export function PluginIconBox({
     <div
       className={cn(
         box,
-        "flex shrink-0 items-center justify-center border border-line bg-hover",
+        `flex shrink-0 items-center justify-center ${kit.hoverFill} ${kit.lineBox}`,
         muted && "opacity-40",
       )}
     >
@@ -55,7 +56,7 @@ export function CapabilityRow({
       <span className="mt-0 flex size-4 shrink-0 items-center justify-center">
         {severe && (
           <span
-            className="flex size-4 items-center justify-center border border-error text-small font-strong text-error"
+            className={`flex size-4 items-center justify-center text-small font-strong text-error ${kit.errorBox}`}
             title={t(`plugins.manager.risk.${capabilityRisk(capability)}`)}
           >
             !
@@ -88,7 +89,7 @@ export function UnverifiedBadge() {
   const { t } = useTranslation();
   return (
     <span
-      className="inline-block shrink-0 border border-line px-1 py-0 text-small font-strong text-warn"
+      className={`inline-block shrink-0 px-1 py-0 text-small font-strong text-warn ${kit.lineBox}`}
       title={t("plugins.manager.unverifiedHint")}
     >
       {t("plugins.manager.unverified")}
@@ -112,7 +113,7 @@ export function SourceBadge({
       : (registryName ?? t("plugins.manager.registries.customBadge"));
   return (
     <span
-      className="inline-block max-w-32 shrink-0 truncate border border-line bg-hover px-1 py-0 align-middle text-small font-strong text-fg-dim"
+      className={`inline-block max-w-form-label shrink-0 truncate px-1 py-0 align-middle text-small font-strong text-fg-dim ${kit.hoverFill} ${kit.lineBox}`}
       title={t(`plugins.manager.registries.${source}BadgeHint`, {
         name: label,
       })}
@@ -126,7 +127,7 @@ export function BetaBadge() {
   const { t } = useTranslation();
   return (
     <span
-      className="inline-block shrink-0 border border-accent bg-selected px-1 py-0 text-small font-strong text-accent"
+      className={`inline-block shrink-0 px-1 py-0 text-small font-strong text-accent ${kit.selected} ${kit.pickedBox}`}
       title={t("plugins.manager.beta.badgeHint")}
     >
       {t("plugins.manager.beta.badge")}

@@ -6,6 +6,7 @@ import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
 
+import { kit } from "@/components/kit-looks";
 interface ImagePreviewProps {
   content: string;
   fileName: string;
@@ -101,7 +102,9 @@ export function ImagePreview({
       )}
 
       {imageLoading && !imageLoadError && (
-        <div className="absolute inset-0 flex items-center justify-center bg-hover">
+        <div
+          className={`absolute inset-0 flex items-center justify-center ${kit.hoverFill}`}
+        >
           <LoadingState label={t("fileManager.loadingImage")} />
         </div>
       )}

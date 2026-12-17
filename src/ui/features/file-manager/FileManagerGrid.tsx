@@ -27,6 +27,7 @@ import { useGridKeyboard } from "./useGridKeyboard";
 import { useGridLayout } from "./useGridLayout";
 import { useGridRename } from "./useGridRename";
 import { useGridSelection } from "./useGridSelection";
+import { kit } from "@/components/kit-looks";
 export function FileManagerGrid(props: FileManagerGridProps) {
   const layout = useGridLayout(props);
   const rename = useGridRename(props, layout);
@@ -137,9 +138,9 @@ export function FileManagerGrid(props: FileManagerGridProps) {
         title={t("fileManager.goToParentFolder")}
         style={{ gridTemplateColumns: listColumns.gridTemplateColumns }}
         className={cn(
-          "grid gap-2 items-center cursor-pointer border-l-2 border-transparent hover:bg-hover rounded-none select-none text-small",
+          `grid gap-2 items-center cursor-pointer rounded-none select-none text-small ${kit.hover}`,
           compact ? "px-3 py-1" : "px-3 py-2",
-          isParentTarget && "bg-selected border-accent border-dashed",
+          isParentTarget && `${kit.selected} ${kit.dropBox} ${kit.pickedColor}`,
         )}
         {...parentEntryHandlers}
       >
@@ -158,9 +159,9 @@ export function FileManagerGrid(props: FileManagerGridProps) {
         data-parent-entry
         title={t("fileManager.goToParentFolder")}
         className={cn(
-          "flex items-center gap-2 rounded-none border border-transparent cursor-pointer hover:bg-hover select-none text-small",
+          `flex items-center gap-2 rounded-none cursor-pointer select-none text-small ${kit.hover}`,
           compact ? "-mx-2 -mt-2 px-2 py-1" : "-mx-3 -mt-3 px-3 py-1",
-          isParentTarget && "bg-selected border-accent border-dashed",
+          isParentTarget && `${kit.selected} ${kit.dropBox} ${kit.pickedColor}`,
         )}
         {...parentEntryHandlers}
       >
@@ -186,7 +187,9 @@ export function FileManagerGrid(props: FileManagerGridProps) {
     </>
   );
   return (
-    <div className="h-full flex flex-col bg-content overflow-hidden relative">
+    <div
+      className={`h-full flex flex-col overflow-hidden relative ${kit.content}`}
+    >
       <div className="flex-1 relative overflow-hidden">
         <div
           {...selection.touchSelection}
@@ -195,7 +198,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
             "absolute inset-0 overflow-y-auto thin-scrollbar",
             compact ? "p-2" : "p-3",
             (dragState.type === "external" || dragState.type === "local") &&
-              "bg-hover border-2 border-dashed border-accent",
+              `${kit.hoverFill} ${kit.dropBox} ${kit.pickedColor}`,
           )}
           onClick={handleGridClick}
           onMouseDown={handleMouseDown}
@@ -302,12 +305,12 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                               // A row being renamed can't drag, so the mouse selects text.
                               draggable={editingFile?.path !== file.path}
                               className={cn(
-                                "group flex flex-col items-center overflow-hidden rounded-none border border-line bg-hover cursor-pointer hover:bg-hover hover:border-line select-none",
+                                `group flex flex-col items-center overflow-hidden rounded-none cursor-pointer select-none ${kit.hoverFill} ${kit.lineBox} ${kit.hover}`,
                                 compact ? "p-1" : "p-2",
                                 isSelected &&
-                                  "bg-selected hover:bg-selected border-accent",
+                                  `${kit.selected} ${kit.pickedColor} ${kit.hoverSelected}`,
                                 dragState.target?.path === file.path &&
-                                  "bg-selected border-accent border-dashed",
+                                  `${kit.selected} ${kit.dropBox} ${kit.pickedColor}`,
                                 dragPaths.has(file.path) && "opacity-50",
                                 deletingPaths?.has(file.path) &&
                                   "opacity-40 pointer-events-none",
@@ -354,7 +357,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                                     }
                                     onKeyDown={handleEditKeyDown}
                                     onBlur={handleEditConfirm}
-                                    className="max-w-[120px] min-w-[60px] w-fit border border-accent bg-content px-2 py-1 text-small rounded-none outline-none focus:ring-1 focus:ring-focus text-center pointer-events-auto select-text"
+                                    className={`max-w-[120px] min-w-touch w-fit px-2 py-1 text-small rounded-none outline-none text-center pointer-events-auto select-text ${kit.content} ${kit.pickedBox} ${kit.focusRing}`}
                                     onClick={(e) => e.stopPropagation()}
                                     onMouseDown={(e) => e.stopPropagation()}
                                   />
@@ -404,7 +407,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                 aria-label={t("nav.files")}
                 aria-rowcount={files.length + 1}
               >
-                <thead className="block sticky top-0 z-10 bg-content">
+                <thead className={`block sticky top-0 z-10 ${kit.content}`}>
                   <FileListHeadRow
                     t={t}
                     columns={listColumns}
@@ -461,8 +464,8 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                         }}
                         className={cn(
                           "grid h-row gap-2 px-3 items-center cursor-pointer select-none text-normal",
-                          isSelected ? "bg-selected" : "hover:bg-hover",
-                          dragState.target?.path === file.path && "bg-selected",
+                          isSelected ? kit.selected : kit.hover,
+                          dragState.target?.path === file.path && kit.selected,
                           (dragPaths.has(file.path) ||
                             deletingPaths?.has(file.path)) &&
                             "opacity-50",
@@ -507,7 +510,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                               onKeyDown={handleEditKeyDown}
                               onBlur={handleEditConfirm}
                               className={cn(
-                                "flex-1 min-w-0 border border-accent bg-content px-2 py-0 text-small rounded-none outline-none focus:ring-1 focus:ring-focus pointer-events-auto select-text",
+                                `flex-1 min-w-0 px-2 py-0 text-small rounded-none outline-none pointer-events-auto select-text ${kit.content} ${kit.pickedBox} ${kit.focusRing}`,
                                 compact ? "h-icon" : "h-6",
                               )}
                               onClick={(e) => e.stopPropagation()}
@@ -590,7 +593,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
 
           {isSelecting && selectionRect && (
             <div
-              className="absolute border border-accent bg-selected pointer-events-none z-50"
+              className={`absolute pointer-events-none z-50 ${kit.selected} ${kit.pickedBox}`}
               style={{
                 left: selectionRect.x,
                 top: selectionRect.y,
@@ -607,8 +610,12 @@ export function FileManagerGrid(props: FileManagerGridProps) {
             list is scrolled down. */}
         {(dragState.type === "external" ||
           (dragState.type === "local" && !dragState.target)) && (
-          <div className="absolute inset-0 flex items-center justify-center bg-hover z-10 pointer-events-none">
-            <div className="text-center p-6 bg-hover border border-accent flex flex-col items-center gap-4">
+          <div
+            className={`absolute inset-0 flex items-center justify-center z-10 pointer-events-none ${kit.hoverFill}`}
+          >
+            <div
+              className={`text-center p-6 flex flex-col items-center gap-4 ${kit.hoverFill} ${kit.pickedBox}`}
+            >
               <UploadIcon className="size-touch text-accent" />
               <p className="text-small font-strong text-accent">
                 {dragState.type === "local"
@@ -651,7 +658,9 @@ export function FileManagerGrid(props: FileManagerGridProps) {
               zIndex: 999999,
             }}
           >
-            <div className="bg-content border border-line rounded-none shadow-menu px-3 py-2 flex items-center gap-2">
+            <div
+              className={`rounded-none px-3 py-2 flex items-center gap-2 ${kit.content} ${kit.floatShadow} ${kit.lineBox}`}
+            >
               {(() => {
                 const files =
                   dragState.files.length > 0

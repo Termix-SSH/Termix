@@ -257,7 +257,7 @@ describe("toolbar sizing", () => {
         </TileColumn>
       </PanelShell>,
     );
-    expect(container.querySelector(".-mb-px")).toBeTruthy();
+    expect(container.querySelector(".overlap-b")).toBeTruthy();
   });
 });
 

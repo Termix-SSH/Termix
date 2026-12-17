@@ -18,6 +18,7 @@ import {
   type LayoutTemplateApplyResult,
 } from "../../../types/host-metrics/layout-templates.js";
 
+import { kit } from "@/components/kit-looks";
 export function LayoutTemplates({
   layout,
   cardLabel,
@@ -238,7 +239,7 @@ export function LayoutTemplates({
         </p>
       ) : (
         <>
-          <section className="flex flex-col gap-2 border-b border-line pb-3">
+          <section className={`flex flex-col gap-2 pb-3 ${kit.lineBottom}`}>
             <Field
               label={text("name")}
               htmlFor={`${fieldId}-name`}
@@ -301,10 +302,7 @@ export function LayoutTemplates({
             <EmptyState title={text("empty")} hint={text("emptyHint")} />
           )}
           {template && (
-            <section
-              aria-label={text("preview")}
-              className="border border-line"
-            >
+            <section aria-label={text("preview")} className={kit.lineBox}>
               <p className="px-3 py-2 text-small text-fg-dim">
                 {text("previewHint", {
                   count: template.layout.slots.length,
@@ -388,7 +386,7 @@ export function LayoutTemplates({
             </Button>
           </div>
           <PanelList
-            className="max-h-sidebar overflow-auto border border-line"
+            className={`max-h-sidebar overflow-auto ${kit.lineBox}`}
             empty={<EmptyState title={text("noHosts")} />}
           >
             {shown.map((host) => (

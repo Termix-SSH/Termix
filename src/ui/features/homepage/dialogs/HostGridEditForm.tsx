@@ -2,6 +2,7 @@ import { Checkbox } from "@/components/checkbox";
 import { useHosts, useTranslation } from "@/app-api";
 import type { HostGridConfig, WidgetEditFormProps } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 export function HostGridEditForm({
   config,
   onChange,
@@ -22,7 +23,9 @@ export function HostGridEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.hostGridHosts")}
         </label>
-        <div className="flex flex-col gap-1 max-h-form-label overflow-y-auto border border-line p-1">
+        <div
+          className={`flex flex-col gap-1 max-h-form-label overflow-y-auto p-1 ${kit.lineBox}`}
+        >
           {hosts.length === 0 && (
             <span className="text-small text-fg-dim p-1">
               {t("homepage.noHosts")}
@@ -33,7 +36,7 @@ export function HostGridEditForm({
             return (
               <label
                 key={h.id}
-                className="flex items-center gap-2 text-small cursor-pointer px-1 py-0 hover:bg-hover"
+                className={`flex items-center gap-2 text-small cursor-pointer px-1 py-0 ${kit.hover}`}
               >
                 <Checkbox
                   checked={config.hostIds.includes(id)}
@@ -59,7 +62,7 @@ export function HostGridEditForm({
               key={c}
               type="button"
               onClick={() => onChange({ ...config, columns: c })}
-              className={`px-3 py-0 text-small font-strong border ${config.columns === c ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
+              className={`px-3 py-0 text-small font-strong ${kit.lineBox} ${config.columns === c ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
             >
               {c}
             </button>

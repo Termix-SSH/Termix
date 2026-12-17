@@ -61,8 +61,8 @@ import { hasSettingsPage } from "@/settings/settings-fields-util";
 import { PluginReleaseNotes, PluginVideo } from "./PluginReleaseNotes";
 import type { PluginsManager } from "./use-plugins-manager";
 
-const LINK_ROW =
-  "flex w-full items-center gap-2 px-3 py-2 text-left text-small text-fg-dim hover:bg-hover hover:text-fg";
+import { kit } from "@/components/kit-looks";
+const LINK_ROW = `flex w-full items-center gap-2 px-3 py-2 text-left text-small text-fg-dim hover:text-fg ${kit.hover}`;
 
 export function PluginDetail({
   plugin,
@@ -154,7 +154,7 @@ export function PluginDetail({
               <Button
                 variant="outline"
                 size="sm"
-                className="gap-1 border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
+                className={`gap-1 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
                 disabled={busy || locked}
                 onClick={() => void manager.requestUpdate(plugin)}
               >
@@ -242,7 +242,7 @@ export function PluginDetail({
             <Button
               variant="outline"
               size="sm"
-              className="gap-1 border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
+              className={`gap-1 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
               disabled={busy || locked || !plugin.latestVersion}
               onClick={() => manager.requestInstall(plugin)}
             >
@@ -255,7 +255,7 @@ export function PluginDetail({
 
       {plugin.installed && failed && plugin.lastError && (
         <div className="flex items-start gap-2 px-3 py-2">
-          <AlertIcon className="mt-px size-icon shrink-0 text-error" />
+          <AlertIcon className="mt-0 size-icon shrink-0 text-error" />
           <div className="flex min-w-0 flex-col gap-1">
             <span className="text-small font-strong">
               {plugin.status === "blocked"
@@ -272,8 +272,8 @@ export function PluginDetail({
       <MaintenanceNotice plugin={plugin} manager={manager} />
 
       {plugin.status === "server" && (
-        <div className="flex items-start gap-2 bg-hover px-3 py-2">
-          <ServerIcon className="mt-px size-icon shrink-0 text-fg-dim" />
+        <div className={`flex items-start gap-2 px-3 py-2 ${kit.hoverFill}`}>
+          <ServerIcon className="mt-0 size-icon shrink-0 text-fg-dim" />
           <span className="text-small text-fg-dim">
             {t("plugins.manager.runsOnServerHint")}
           </span>
@@ -281,7 +281,7 @@ export function PluginDetail({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3">
-        <TileStack className="-mb-px border-line lg:col-span-2 lg:border-r">
+        <TileStack className={`overlap-b lg:col-span-2 ${kit.lineRightWide}`}>
           <PluginVideo videoId={plugin.videoId} name={plugin.name} />
 
           {plugin.features.length > 0 && (
@@ -292,7 +292,7 @@ export function PluginDetail({
                     key={feature}
                     className="flex items-start gap-2 text-small"
                   >
-                    <CheckIcon className="mt-px size-icon shrink-0 text-accent" />
+                    <CheckIcon className="mt-0 size-icon shrink-0 text-accent" />
                     <span>{feature}</span>
                   </li>
                 ))}
@@ -301,7 +301,7 @@ export function PluginDetail({
           )}
 
           <SectionCard title={t("plugins.manager.whatItCanDo")} icon={null}>
-            <div className="divide-y divide-line">
+            <div className={kit.linesBetween}>
               {orderByRisk(plugin.capabilities).map((capability) => (
                 <CapabilityRow
                   key={capability}
@@ -320,7 +320,7 @@ export function PluginDetail({
 
           {plugin.env.length > 0 && (
             <SectionCard title={t("plugins.manager.envVars")} icon={null}>
-              <div className="divide-y divide-line">
+              <div className={kit.linesBetween}>
                 {plugin.env.map((v) => (
                   <div key={v.name} className="flex flex-col gap-1 py-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -360,7 +360,7 @@ export function PluginDetail({
           )}
         </TileStack>
 
-        <TileStack className="-mb-px">
+        <TileStack className="overlap-b">
           {contributions.length > 0 && (
             <SectionCard title={t("plugins.manager.addsToTermix")} icon={null}>
               <div className="flex flex-col gap-2 py-3">
@@ -368,7 +368,7 @@ export function PluginDetail({
                   {contributions.map((c) => (
                     <span
                       key={c.kind}
-                      className="border border-line px-1 py-0 text-small text-fg-dim"
+                      className={`px-1 py-0 text-small text-fg-dim ${kit.lineBox}`}
                     >
                       {t(`plugins.manager.contributes.${c.kind}`, {
                         count: c.count,
@@ -440,7 +440,7 @@ export function PluginDetail({
 
           {plugin.installed && (
             <SectionCard title={t("plugins.manager.updates")} icon={null}>
-              <div className="divide-y divide-line">
+              <div className={kit.linesBetween}>
                 <div className="flex items-center justify-between gap-3 py-3">
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="text-small font-strong">
@@ -695,7 +695,7 @@ function DataCard({
             />
           </TileWall>
           {data.tables.length > 0 && (
-            <div className="divide-y divide-line border-t border-line">
+            <div className={`${kit.lineTop} ${kit.linesBetween}`}>
               {data.tables.map((table) => (
                 <div
                   key={table.name}
@@ -713,7 +713,9 @@ function DataCard({
               ))}
             </div>
           )}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-3 py-2 text-small text-fg-dim">
+          <div
+            className={`flex flex-wrap gap-x-4 gap-y-1 px-3 py-2 text-small text-fg-dim ${kit.lineTop}`}
+          >
             <span>
               {t("plugins.manager.data.migrations", {
                 count: data.migrations.length,

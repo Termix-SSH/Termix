@@ -1,6 +1,7 @@
 import type React from "react";
 import { cn } from "@/lib/utils";
 
+import { kit } from "@/components/kit-looks";
 interface ColumnResizeHandleProps {
   onMouseDown: (event: React.MouseEvent) => void;
   onDoubleClick: (event: React.MouseEvent) => void;
@@ -32,10 +33,8 @@ export function ColumnResizeHandle({
     >
       <div
         className={cn(
-          "absolute left-1/2 top-0 bottom-0 w-px -translate-x-1/2",
-          resizing
-            ? "bg-accent"
-            : "bg-transparent group-hover/handle:bg-accent",
+          "absolute left-1/2 top-0 bottom-0 w-1 -translate-x-1/2",
+          resizing ? kit.accentFill : `bg-transparent ${kit.handleHoverAccent}`,
         )}
       />
     </div>

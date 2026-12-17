@@ -6,6 +6,7 @@ import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
 import pdfjsWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
+import { kit } from "@/components/kit-looks";
 pdfjs.GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
 
 interface PdfPreviewProps {
@@ -29,8 +30,8 @@ export function PdfPreview({
   const [pdfError, setPdfError] = useState(false);
 
   return (
-    <div className="h-full flex flex-col bg-content">
-      <div className="flex-shrink-0 bg-hover border-b border-line p-4">
+    <div className={`h-full flex flex-col ${kit.content}`}>
+      <div className={`flex-shrink-0 p-4 ${kit.hoverFill} ${kit.lineBottom}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
@@ -42,7 +43,9 @@ export function PdfPreview({
               >
                 {t("fileManager.previous")}
               </Button>
-              <span className="text-normal text-fg px-3 py-1 bg-content border border-line">
+              <span
+                className={`text-normal text-fg px-3 py-1 ${kit.content} ${kit.lineBox}`}
+              >
                 {t("fileManager.pageXOfY", {
                   current: pageNumber,
                   total: numPages || 0,
@@ -67,7 +70,9 @@ export function PdfPreview({
               >
                 {t("fileManager.zoomOut")}
               </Button>
-              <span className="text-normal text-fg px-3 py-1 bg-content border border-line min-w-[80px] text-center">
+              <span
+                className={`text-normal text-fg px-3 py-1 min-w-[80px] text-center ${kit.content} ${kit.lineBox}`}
+              >
                 {Math.round(pdfScale * 100)}%
               </span>
               <Button
@@ -82,7 +87,7 @@ export function PdfPreview({
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto thin-scrollbar p-6 bg-content">
+      <div className={`flex-1 overflow-auto thin-scrollbar p-6 ${kit.content}`}>
         <div className="flex justify-center">
           {pdfError ? (
             <div className="text-center text-fg-dim p-6">
@@ -128,7 +133,7 @@ export function PdfPreview({
               <Page
                 pageNumber={pageNumber}
                 scale={pdfScale}
-                className="shadow-menu"
+                className={kit.floatShadow}
                 loading={
                   <div className="p-4">
                     <LoadingState label={t("fileManager.loadingPage")} />

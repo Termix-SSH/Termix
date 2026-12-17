@@ -9,6 +9,7 @@ import { WidgetTitle } from "@/lib/widget-title";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { LoadingState } from "@/components/loading-state";
 
+import { kit } from "@/components/kit-looks";
 interface WttrCurrent {
   temp_C: string;
   FeelsLikeC: string;
@@ -143,7 +144,7 @@ export function WeatherWidget({
 
         {/* 3-day forecast */}
         {showForecast && data.weather.length >= 3 && (
-          <div className="flex gap-1 border-t border-line pt-2 mt-auto shrink-0">
+          <div className={`flex gap-1 pt-2 mt-auto shrink-0 ${kit.lineTop}`}>
             {data.weather.slice(0, 3).map((day, i) => {
               const hourly = day.hourly[4] ?? day.hourly[0];
               const minC = Number(day.mintempC);

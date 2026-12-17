@@ -1,6 +1,7 @@
 import type React from "react";
 import { cn } from "@/lib/utils";
 
+import { kit } from "@/components/kit-looks";
 interface PaneResizeHandleProps {
   label: string;
   onMouseDown: (event: React.MouseEvent) => void;
@@ -32,7 +33,7 @@ export function PaneResizeHandle({
         onDoubleClick={onDoubleClick}
         className={cn(
           "absolute inset-y-0 -left-1 z-10 w-2 cursor-col-resize",
-          active && "bg-focus",
+          active && kit.focusFill,
         )}
       />
     </div>

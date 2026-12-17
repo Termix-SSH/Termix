@@ -10,6 +10,7 @@ import { useMemo, useState } from "react";
 import { PlugIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 
+import { kit } from "@/components/kit-looks";
 function formatAddress(addr: string) {
   return addr === "0.0.0.0" || addr === "*" || addr === "::" ? "*" : addr;
 }
@@ -18,7 +19,7 @@ function PortRow({ port }: { port: ListeningPort }) {
   const settings = useCardSettings();
   return (
     <div
-      className={`grid ${settings.showDetails === false ? "grid-cols-[3.5rem_3rem_1fr]" : "grid-cols-[3.5rem_3rem_1fr_4rem]"} gap-2 overflow-hidden border-b border-line py-1 font-mono text-small last:border-0`}
+      className={`grid ${settings.showDetails === false ? "grid-cols-[3.5rem_3rem_1fr]" : "grid-cols-[3.5rem_3rem_1fr_4rem]"} gap-2 overflow-hidden py-1 font-mono text-small last:border-0 ${kit.lineBottom}`}
     >
       <span className="truncate font-strong text-accent">{port.localPort}</span>
       <span className="truncate text-fg-dim">
@@ -73,7 +74,7 @@ export function PortsCard({ metrics }: { metrics: ServerMetrics | null }) {
         <Select2
           value={proto}
           onChange={(e) => setProto(e.target.value as "all" | "tcp" | "udp")}
-          className="h-control w-24 shrink-0 border border-line bg-content px-2 text-small"
+          className={`h-control w-24 shrink-0 px-2 text-small ${kit.content} ${kit.lineBox}`}
         >
           <option value="all">{t("hostMetrics.ports.allProtocols")}</option>
           <option value="tcp">TCP</option>
@@ -85,7 +86,7 @@ export function PortsCard({ metrics }: { metrics: ServerMetrics | null }) {
       </div>
       <div className="flex flex-col">
         <div
-          className={`grid ${settings.showDetails === false ? "grid-cols-[3.5rem_3rem_1fr]" : "grid-cols-[3.5rem_3rem_1fr_4rem]"} gap-2 border-b border-line pb-1 text-small font-strong text-fg-dim`}
+          className={`grid ${settings.showDetails === false ? "grid-cols-[3.5rem_3rem_1fr]" : "grid-cols-[3.5rem_3rem_1fr_4rem]"} gap-2 pb-1 text-small font-strong text-fg-dim ${kit.lineBottom}`}
         >
           <span>{t("hostMetrics.ports.port")}</span>
           <span>{t("hostMetrics.ports.protocol")}</span>

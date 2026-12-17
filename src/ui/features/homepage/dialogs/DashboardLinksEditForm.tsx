@@ -3,6 +3,7 @@ import { Input } from "@/components/input";
 import { Checkbox } from "@/components/checkbox";
 import type { DashboardLinksConfig, WidgetEditFormProps } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 export function DashboardLinksEditForm({
   config,
   onChange,
@@ -20,7 +21,7 @@ export function DashboardLinksEditForm({
               key={c}
               type="button"
               onClick={() => onChange({ ...config, columns: c })}
-              className={`px-3 py-0 text-small border ${config.columns === c ? "bg-accent border-accent text-accent-fg" : "border-line text-fg-dim"}`}
+              className={`px-3 py-0 text-small ${kit.lineBox} ${config.columns === c ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
             >
               {c}
             </button>

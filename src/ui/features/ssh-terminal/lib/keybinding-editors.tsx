@@ -2,6 +2,7 @@ import { useTranslation, type KeybindingActionEditorProps } from "@/app-api";
 import { Input } from "@/components/input";
 import { Checkbox } from "@/components/checkbox";
 
+import { kit } from "@/components/kit-looks";
 export function PasteNote() {
   const { t } = useTranslation();
   return (
@@ -58,7 +59,7 @@ export function SendTextEditor({
         onChange={(e) =>
           onChange({ type: action.type, text: e.target.value, appendEnter })
         }
-        className="w-full h-24 px-3 py-2 text-small bg-content border border-line text-fg placeholder:text-fg-dim resize-none outline-none focus:ring-1 focus:ring-focus font-mono"
+        className={`w-full h-24 px-3 py-2 text-small text-fg placeholder:text-fg-dim resize-none outline-none font-mono ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
       />
       <label className="flex items-center gap-2 text-small text-fg-dim">
         <Checkbox

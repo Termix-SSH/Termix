@@ -7,6 +7,7 @@ import type {
   WidgetEditFormProps,
 } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 export function RecentActivityEditForm({
   config,
   onChange,
@@ -52,11 +53,11 @@ export function RecentActivityEditForm({
               key={type}
               type="button"
               onClick={() => toggleType(type)}
-              className={`px-2 py-0 text-small border ${
+              className={`px-2 py-0 text-small ${kit.lineBox} ${
                 config.filterTypes.includes(type) ||
                 config.filterTypes.length === 0
-                  ? "bg-accent border-accent text-accent-fg"
-                  : "border-line text-fg-dim"
+                  ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}`
+                  : `text-fg-dim ${kit.lineColor}`
               }`}
             >
               {type.replace("_", " ")}

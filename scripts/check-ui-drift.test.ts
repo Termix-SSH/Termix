@@ -97,7 +97,7 @@ describe("check-ui-drift", () => {
   it("passes token classes, layout values and the shared parts", () => {
     const found = rulesIn({
       "src/ui/x/A.tsx": screen(
-        "flex h-row w-sidebar gap-2 p-3 px-6 text-small font-strong rounded-control inset-x-0 grid-cols-[auto_1fr] w-1/2 text-fg-dim",
+        "flex h-row w-sidebar gap-2 p-3 px-6 text-small font-strong rounded-control inset-x-0 grid-cols-[auto_1fr] w-1/2 text-fg-dim max-h-[60vh] min-w-(--radix-popover-trigger-width)",
       ),
       "src/ui/components/pane.tsx": screen("line-t bg-content border-0"),
       "src/ui/plugin-host/icons.ts": `import { icons } from "lucide-react";\n`,

@@ -42,6 +42,7 @@ import {
 } from "@/components/icons";
 import { toast } from "sonner";
 
+import { kit } from "@/components/kit-looks";
 const PERMISSION_LEVELS: SharePermissionLevel[] = [
   "connect",
   "view",
@@ -312,14 +313,16 @@ export function HostShareModal({
       bare
     >
       {sharingLoadError && (
-        <div className="flex items-start gap-2 px-3 py-2 shrink-0 border-b border-error text-small text-error">
+        <div
+          className={`flex items-start gap-2 px-3 py-2 shrink-0 text-small text-error ${kit.errorBottom}`}
+        >
           <ShieldIcon className="size-icon shrink-0 mt-0" />
           <div>{t("hosts.sharing.loadError")}</div>
         </div>
       )}
 
       {/* Share form: fixed, non-scrolling */}
-      <div className="flex flex-col gap-2 p-3 shrink-0 border-b border-line">
+      <div className={`flex flex-col gap-2 p-3 shrink-0 ${kit.lineBottom}`}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1 text-small font-strong text-fg-dim">
             <PeopleIcon className="size-icon" />
@@ -368,7 +371,7 @@ export function HostShareModal({
               <button
                 key={target.kind + target.id}
                 aria-pressed={selected}
-                className="flex h-row shrink-0 items-center gap-2 px-2 hover:bg-hover aria-pressed:bg-selected aria-pressed:text-selected-fg"
+                className={`flex h-row shrink-0 items-center gap-2 px-2 aria-pressed:text-selected-fg ${kit.hover} ${kit.pressedSelected}`}
                 onClick={() => {
                   if (target.kind === "user")
                     setSelectedUserIds((previous) =>
@@ -408,7 +411,7 @@ export function HostShareModal({
               onChange={(e) =>
                 setPermissionLevel(e.target.value as SharePermissionLevel)
               }
-              className="h-control w-full px-2 text-small border border-line bg-content hover:bg-hover"
+              className={`h-control w-full px-2 text-small ${kit.content} ${kit.lineBox} ${kit.hover}`}
             >
               {PERMISSION_LEVELS.map((level) => (
                 <option key={level} value={level}>
@@ -424,7 +427,9 @@ export function HostShareModal({
                 <span className="text-small font-strong text-fg-dim text-left">
                   {t("hosts.sharing.expiryLabel")}
                 </span>
-                <span className="h-control flex items-center justify-center px-2 text-small border border-line hover:bg-hover whitespace-nowrap">
+                <span
+                  className={`h-control flex items-center justify-center px-2 text-small whitespace-nowrap ${kit.lineBox} ${kit.hover}`}
+                >
                   {t(`hosts.sharing.expiry.${expiryPreset}`)}
                 </span>
               </button>
@@ -448,7 +453,7 @@ export function HostShareModal({
 
           <Button
             variant="outline"
-            className="h-control shrink-0 border-accent text-accent hover:bg-selected hover:text-accent"
+            className={`h-control shrink-0 text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
             disabled={
               selectedCount === 0 ||
               submitting ||
@@ -474,7 +479,7 @@ export function HostShareModal({
             placeholder={t("hosts.sharing.customHoursPlaceholder")}
             value={customHours}
             onChange={(e) => setCustomHours(e.target.value)}
-            className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            className="number-plain [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
           />
         )}
       </div>
@@ -564,7 +569,9 @@ export function HostShareModal({
       {/* Current access: takes remaining space, scrolls independently */}
       {!isFolderShare && !bulk && (
         <div className="flex flex-col flex-1 min-h-0">
-          <div className="flex items-center gap-1 px-3 py-2 shrink-0 border-b border-line text-small font-strong text-fg-dim">
+          <div
+            className={`flex items-center gap-1 px-3 py-2 shrink-0 text-small font-strong text-fg-dim ${kit.lineBottom}`}
+          >
             <ChecklistIcon className="size-icon" />
             {t("hosts.sharing.currentAccess")}
             {accessList.length > 0 && (
@@ -583,7 +590,7 @@ export function HostShareModal({
               return (
                 <div
                   key={record.id}
-                  className="flex flex-col gap-1 px-3 py-2 border-b border-line last:border-0 text-small"
+                  className={`flex flex-col gap-1 px-3 py-2 last:border-0 text-small ${kit.lineBottom}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1 min-w-0">
@@ -603,7 +610,9 @@ export function HostShareModal({
                     <div className="flex items-center gap-1 shrink-0">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <button className="px-1 py-0 text-small font-strong border border-accent bg-selected text-accent hover:bg-selected">
+                          <button
+                            className={`px-1 py-0 text-small font-strong text-accent ${kit.selected} ${kit.pickedBox} ${kit.hoverSelected}`}
+                          >
                             {t(
                               `hosts.sharing.levels.${record.permissionLevel ?? "connect"}.label`,
                             )}

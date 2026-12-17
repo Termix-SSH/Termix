@@ -49,6 +49,7 @@ import {
   activeFacets,
 } from "./plugin-list-state";
 
+import { kit } from "@/components/kit-looks";
 export function InstalledSection({
   plugins,
   manager,
@@ -329,7 +330,7 @@ export function InstalledCard({
           <Button
             variant="outline"
             size="xs"
-            className="gap-1 border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
+            className={`gap-1 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
             disabled={busy || locked}
             onClick={() => void manager.requestUpdate(plugin)}
           >
@@ -405,7 +406,7 @@ export function InstalledRowActions({
           size="icon-xs"
           title={updateLabel}
           aria-label={updateLabel}
-          className="text-accent hover:bg-selected hover:text-accent"
+          className={`text-accent hover:text-accent ${kit.hoverSelected}`}
           disabled={busy || locked}
           onClick={() => void manager.requestUpdate(plugin)}
         >

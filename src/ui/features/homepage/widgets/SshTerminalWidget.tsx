@@ -12,6 +12,7 @@ import { registerWidget } from "./WidgetRegistry";
 import type { SshTerminalConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
 
+import { kit } from "@/components/kit-looks";
 function SshTerminalWidget({
   widget,
   config,
@@ -93,7 +94,7 @@ function SshTerminalWidget({
           </span>
         </div>
         <button
-          className="flex h-control items-center gap-1 border border-accent px-3 text-small font-strong text-accent hover:bg-selected"
+          className={`flex h-control items-center gap-1 px-3 text-small font-strong text-accent ${kit.pickedBox} ${kit.hoverSelected}`}
           onClick={() => setStarted(true)}
         >
           <PlayIcon size={12} />

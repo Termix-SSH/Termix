@@ -8,6 +8,7 @@ import {
 import { useTranslation } from "@/app-api";
 import type { PluginSettingsField } from "../../../../backend/plugins/sdk/manifest";
 
+import { kit } from "@/components/kit-looks";
 /**
  * Fields an SSH auth type declares, for a plugin that did not register its
  * own editor. They are the plugin's host settings (so the plugin reads them
@@ -82,7 +83,7 @@ export function SshAuthProviderFields({
   };
 
   return (
-    <div className="flex flex-col gap-3 border-t border-line pt-3">
+    <div className={`flex flex-col gap-3 pt-3 ${kit.lineTop}`}>
       {fields.map((field) => (
         <SettingsFieldRow
           key={field.key}
