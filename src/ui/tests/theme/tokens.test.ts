@@ -81,4 +81,12 @@ describe("tokens", () => {
     expect(tokenCss(TOKENS_BY_NAME.get("radius-pane")!, 0)).toBe("0px");
     expect(tokenCss(TOKENS_BY_NAME.get("shadow-menu")!, "none")).toBe("none");
   });
+
+  it("draw plain border classes at the theme line width", () => {
+    const css = fs.readFileSync(
+      path.join(process.cwd(), "src/ui/theme.css"),
+      "utf8",
+    );
+    expect(css).toContain("--default-border-width: var(--tmx-line-width);");
+  });
 });
