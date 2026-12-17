@@ -43,6 +43,7 @@
 - Edit on the dashboard and on Stats turns on dragging, resizing, adding and removing cards, with Undo and Redo, until Done. On a phone the dashboard edits as a list with Up, Down and Remove
 - Your links show each site's icon and whether it answers
 - Stats has one time range for every chart, with Live, 1h, 6h, 24h and 7d next to Edit and Refresh
+- The desktop app opens where you last closed it, at the same size and on the same screen
 
 ### Changed
 

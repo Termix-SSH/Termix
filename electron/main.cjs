@@ -15,6 +15,7 @@ const {
   clipboard,
   nativeImage,
   Notification,
+  screen,
 } = require("electron");
 const path = require("path");
 const { getUnpackedAppRoot } = require("./backend-paths.cjs");
@@ -69,6 +70,12 @@ const { hardwareAccelerationOff, watchGpuCrashes } = require("./gpu.cjs");
 const autoUpdates = require("./auto-updater.cjs");
 const { windowsLinuxMenuTemplate } = require("./keyboard-shortcuts.cjs");
 const { quitApp, closeAction, showTrayNotice } = require("./app-quit.cjs");
+const {
+  restorePlace,
+  placeOf,
+  MIN_WIDTH,
+  MIN_HEIGHT,
+} = require("./window-place.cjs");
 const { selectLinuxPasswordStore } = require("./linux-password-store.cjs");
 const { forcedScaleFactor } = require("./linux-scale.cjs");
 const { createTempFileManager } = require("./temp-files.cjs");
@@ -1545,11 +1552,22 @@ function createWindow() {
 
   const isMac = process.platform === "darwin";
 
+  let place = null;
+  try {
+    place = restorePlace(
+      desktopSettings.getDesktopSettings().windowPlace,
+      screen.getAllDisplays().map((display) => display.workArea),
+    );
+  } catch (error) {
+    logToFile("Could not read the saved window place:", String(error));
+  }
+
   mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    minWidth: 800,
-    minHeight: 600,
+    width: place?.width ?? 1200,
+    height: place?.height ?? 800,
+    ...(place ? { x: place.x, y: place.y } : {}),
+    minWidth: MIN_WIDTH,
+    minHeight: MIN_HEIGHT,
     title: "Termix",
     // The app draws its own title bar so it follows the active theme. macOS
     // keeps the traffic lights on top of it, Windows and Linux get the
@@ -1583,6 +1601,7 @@ function createWindow() {
     },
     show: true,
   });
+  if (place?.maximized) mainWindow.maximize();
 
   const ses = mainWindow.webContents.session;
   ses.setPermissionRequestHandler((_contents, permission, callback) => {
@@ -1749,6 +1768,11 @@ function createWindow() {
   });
 
   mainWindow.on("close", (event) => {
+    try {
+      desktopSettings.saveDesktopSettings({ windowPlace: placeOf(mainWindow) });
+    } catch (error) {
+      logToFile("Could not save the window place:", String(error));
+    }
     const action = closeAction({
       isQuitting,
       hasTray: !!tray && !tray.isDestroyed(),

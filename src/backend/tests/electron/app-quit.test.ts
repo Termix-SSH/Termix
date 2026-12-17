@@ -7,6 +7,9 @@ import { describe, expect, it, vi } from "vitest";
 const { closeAction, showTrayNotice } = createRequire(import.meta.url)(
   "../../../../electron/app-quit.cjs",
 );
+const { placeOf } = createRequire(import.meta.url)(
+  "../../../../electron/window-place.cjs",
+);
 
 const main = fs.readFileSync(
   new URL("../../../../electron/main.cjs", import.meta.url),
@@ -31,7 +34,10 @@ function harness(
     webContents: new EventEmitter(),
     hide: vi.fn(),
     minimize: vi.fn(),
+    getNormalBounds: () => ({ x: 1, y: 2, width: 900, height: 700 }),
+    isMaximized: () => false,
   });
+  const saveDesktopSettings = vi.fn();
   const context = vm.createContext({
     isQuitting: false,
     app,
@@ -41,7 +47,12 @@ function harness(
     tray: hasTray ? { isDestroyed: () => false } : null,
     hasActiveConnection: () => active,
     closeAction,
-    desktopSettings: { getDesktopSettings: () => settings },
+    desktopSettings: {
+      getDesktopSettings: () => settings,
+      saveDesktopSettings,
+    },
+    placeOf,
+    logToFile: vi.fn(),
     showTrayNoticeOnce: vi.fn(),
   });
   // Run the production registrations together, sharing the actual quit flag.
@@ -83,7 +94,14 @@ function harness(
     window.webContents.emit("will-prevent-unload", prevented);
     return prevented.preventDefault.mock.calls.length > 0;
   }
-  return { app, window, rendererUnload, attemptQuit, context };
+  return {
+    app,
+    window,
+    rendererUnload,
+    attemptQuit,
+    context,
+    saveDesktopSettings,
+  };
 }
 
 describe("desktop quit with active connections", () => {
@@ -108,6 +126,13 @@ describe("desktop quit with active connections", () => {
     app.window.emit("close", event);
     expect(event.preventDefault).toHaveBeenCalledOnce();
     expect(app.window.hide).toHaveBeenCalledOnce();
+  });
+  it("saves the window place when the window closes", () => {
+    const app = harness();
+    app.window.emit("close", { preventDefault: vi.fn() });
+    expect(app.saveDesktopSettings).toHaveBeenCalledWith({
+      windowPlace: { x: 1, y: 2, width: 900, height: 700, maximized: false },
+    });
   });
   it("quits on close on GNOME, which has no tray to come back from", () => {
     const app = harness(true, true, {
