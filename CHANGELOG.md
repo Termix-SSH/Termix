@@ -46,6 +46,7 @@
 ### Changed
 
 - Docker starts with less memory and ships smaller web assets
+- A new Docker container answers in a few seconds on its first start instead of about 15
 - Busy terminals and simultaneous SFTP downloads use less memory
 - Settings opens the plugin list and After the update page in place
 - The installed plugin list shows name, maker, status, memory and actions, with the description on the plugin's page
