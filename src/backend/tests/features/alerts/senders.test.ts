@@ -196,6 +196,14 @@ describe("validateChannelConfig", () => {
     );
     expect(validateChannelConfig("email", { to: "" })).toMatch(/address/);
   });
+
+  it("refuses a huge address quickly", () => {
+    const start = performance.now();
+    expect(
+      validateChannelConfig("email", { to: `a@${".".repeat(200_000)}@` }),
+    ).toMatch(/invalid address/);
+    expect(performance.now() - start).toBeLessThan(500);
+  });
 });
 
 describe("helpers", () => {

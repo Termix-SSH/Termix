@@ -97,6 +97,8 @@ const TEAMS_STYLE: Record<Severity, string> = {
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Longest address a mail server takes, checked before the pattern. */
+const MAX_EMAIL_LENGTH = 254;
 
 const TELEGRAM_TOKEN = /^\d+:[A-Za-z0-9_-]+$/;
 const TELEGRAM_CHAT = /^(?:-?\d+|@[A-Za-z0-9_]{4,})$/;
@@ -248,7 +250,9 @@ export function validateChannelConfig(
     case "email": {
       const to = parseRecipients(config.to);
       if (to.length === 0) return "email config requires at least one address";
-      return to.every((address) => EMAIL.test(address))
+      return to.every(
+        (address) => address.length <= MAX_EMAIL_LENGTH && EMAIL.test(address),
+      )
         ? null
         : "email config has an invalid address";
     }
