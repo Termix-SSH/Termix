@@ -27,7 +27,7 @@ import { hasFeatureFrontend } from "@/features";
 import { usePluginUiPreferences, useTranslation } from "@/app-api";
 import { useInterfaceDefaults } from "@/features/classic-layout/interface-defaults";
 import { usePinnedPages, usePinnedPagesSet } from "@/shell/layout/use-layout";
-import { DEFAULT_PINNED_PAGES } from "@/shell/layout/layout-settings";
+import { ALWAYS_PINNED_BEFORE } from "@/shell/layout/layout-settings";
 
 /**
  * A place in the app that is not a host: Dashboard, Snippets, Tunnels and
@@ -183,7 +183,7 @@ interface OldRailPins extends Record<string, unknown> {
 }
 
 function withDashboard(ids: string[]): string[] {
-  return [...new Set([...DEFAULT_PINNED_PAGES, ...ids])];
+  return [...new Set([...ALWAYS_PINNED_BEFORE, ...ids])];
 }
 
 /**

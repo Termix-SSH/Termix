@@ -20,6 +20,7 @@
 - Host Overview shows container state, activity, sharing details and editable notes
 - Share several hosts with the same people or roles in one form
 - Pin pages to the sidebar and drag them into the order you want. Settings under Layout control where the sidebar, tabs and host tools appear
+- The sidebar starts with the pages the old rail showed: Dashboard, Snippets, Credentials, Connections, Quick Connect and Plugins. Pages you pinned to the rail stay pinned
 - Find anything searches hosts, settings, snippets and plugin commands from the sidebar or the keyboard
 - A menu button at the end of each host row opens the same menu as right click. Layout settings can hide it
 - The bottom bar shows the host in front with its delay, file transfers, jobs, tunnels, open connections and when an update is ready

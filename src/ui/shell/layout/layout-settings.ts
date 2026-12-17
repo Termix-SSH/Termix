@@ -136,8 +136,28 @@ export function resolveLayout(
   return { ...defaultLayout(), ...(sanitizeLayout(stored) ?? {}) };
 }
 
-/** Page ids pinned under All hosts. New users start with the dashboard. */
-export const DEFAULT_PINNED_PAGES = ["dashboard"];
+/** Pages the 26.12 rail always showed; old rail pins keep them. */
+export const ALWAYS_PINNED_BEFORE = [
+  "dashboard",
+  "credentials",
+  "connections",
+  "quick-connect",
+  "plugins",
+];
+
+/**
+ * Page ids pinned under All hosts until the user picks their own: what the
+ * 26.12 rail showed by default, so each stays one click away.
+ */
+export const DEFAULT_PINNED_PAGES = [
+  "dashboard",
+  "snippets",
+  "credentials",
+  "connections",
+  "quick-connect",
+  "plugins",
+  "local-terminal",
+];
 const MAX_PINNED = 40;
 
 export function sanitizePinnedPages(input: unknown): string[] | undefined {

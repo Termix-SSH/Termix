@@ -43,14 +43,24 @@ afterEach(() => {
 });
 
 describe("layout store", () => {
-  it("starts as layout A with only the dashboard pinned", async () => {
+  it("starts as layout A with the pages the 26.12 rail showed pinned", async () => {
     loadLayout("ada");
     const { result } = renderHook(() => ({
       layout: useLayout(),
       pinned: usePinnedPages(),
       set: usePinnedPagesSet(),
     }));
-    await waitFor(() => expect(result.current.pinned).toEqual(["dashboard"]));
+    await waitFor(() =>
+      expect(result.current.pinned).toEqual([
+        "dashboard",
+        "snippets",
+        "credentials",
+        "connections",
+        "quick-connect",
+        "plugins",
+        "local-terminal",
+      ]),
+    );
     expect(result.current.layout.tabBar).toBe(false);
     expect(result.current.set).toBe(false);
   });
@@ -102,6 +112,7 @@ describe("layout store", () => {
 
   it("pins, unpins and reorders pages", async () => {
     loadLayout("ada");
+    act(() => setPinnedPages(["dashboard"]));
     act(() => togglePinnedPage("snippets"));
     const { result } = renderHook(() => usePinnedPages());
     expect(result.current).toEqual(["dashboard", "snippets"]);

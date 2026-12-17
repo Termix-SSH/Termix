@@ -76,6 +76,7 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
 
 import { PageList } from "@/shell/frame/PageList";
 import { usePagePins, usePages } from "@/shell/frame/pages";
+import { ALWAYS_PINNED_BEFORE } from "@/shell/layout/layout-settings";
 import {
   loadLayout,
   resetLayoutStore,
@@ -109,16 +110,27 @@ describe("usePages", () => {
 });
 
 describe("usePagePins", () => {
-  it("pins only the dashboard by default", () => {
+  it("pins what the 26.12 rail showed by default", () => {
     const { result } = renderHook(() => usePagePins());
-    expect(result.current).toEqual({ pinned: ["dashboard"], locked: false });
+    expect(result.current).toEqual({
+      pinned: [
+        "dashboard",
+        "snippets",
+        "credentials",
+        "connections",
+        "quick-connect",
+        "plugins",
+        "local-terminal",
+      ],
+      locked: false,
+    });
   });
 
   it("carries over old rail pins until the user pins something", () => {
     m.railPinsSet = true;
     m.railPins = ["notes"];
     const { result, rerender } = renderHook(() => usePagePins());
-    expect(result.current.pinned).toEqual(["dashboard", "notes"]);
+    expect(result.current.pinned).toEqual([...ALWAYS_PINNED_BEFORE, "notes"]);
     act(() => setPinnedPages(["snippets"]));
     rerender();
     expect(result.current.pinned).toEqual(["snippets"]);
@@ -128,14 +140,14 @@ describe("usePagePins", () => {
     m.template = { pins: ["wiki"] };
     const { result, rerender } = renderHook(() => usePagePins());
     expect(result.current).toEqual({
-      pinned: ["dashboard", "wiki"],
+      pinned: [...ALWAYS_PINNED_BEFORE, "wiki"],
       locked: false,
     });
     act(() => setPinnedPages(["snippets"]));
     m.template = { pins: ["wiki"], locked: true };
     rerender();
     expect(result.current).toEqual({
-      pinned: ["dashboard", "wiki"],
+      pinned: [...ALWAYS_PINNED_BEFORE, "wiki"],
       locked: true,
     });
   });
