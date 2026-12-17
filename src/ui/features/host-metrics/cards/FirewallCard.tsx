@@ -1,7 +1,7 @@
 import { useCardSettings } from "../card-settings";
 import { MetricCard } from "@/components/metric-card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheckIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 
 export function FirewallCard({ metrics }: { metrics: ServerMetrics | null }) {
@@ -15,7 +15,7 @@ export function FirewallCard({ metrics }: { metrics: ServerMetrics | null }) {
   return (
     <MetricCard
       title={t("hostMetrics.firewall.title")}
-      icon={<ShieldCheck className="size-icon" />}
+      icon={<ShieldCheckIcon className="size-icon" />}
     >
       {!fw || fw.type === "none" ? (
         <span className="text-small text-fg-dim">

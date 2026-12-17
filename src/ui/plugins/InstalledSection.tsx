@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Download,
-  Puzzle,
-  RotateCcw,
-  Trash2,
-  TriangleAlert,
-  Upload,
-} from "lucide-react";
+  AlertIcon,
+  DownloadIcon,
+  PlugIcon,
+  TrashIcon,
+  UndoIcon,
+  UploadIcon,
+} from "@/components/icons";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
@@ -169,7 +169,7 @@ export function InstalledSection({
                 }
                 onClick={() => void manager.updateAll()}
               >
-                <Download className="size-icon" />
+                <DownloadIcon className="size-icon" />
                 {t("plugins.manager.updateAll")}
               </Button>
             </div>
@@ -187,7 +187,7 @@ export function InstalledSection({
 
           {rows.length === 0 ? (
             <EmptyState
-              icon={Puzzle}
+              icon={PlugIcon}
               title={
                 plugins.length === 0
                   ? t("plugins.manager.noneInstalled")
@@ -254,7 +254,7 @@ export function UploadButton({ manager }: { manager: PluginsManager }) {
         disabled={manager.busy.size > 0 || manager.managedByServer}
         onClick={() => input.current?.click()}
       >
-        <Upload className="size-icon" />
+        <UploadIcon className="size-icon" />
         {t("plugins.manager.developer.installFromFile")}
       </Button>
     </>
@@ -309,7 +309,7 @@ export function InstalledCard({
             className="flex min-w-0 items-center gap-1 text-small text-error"
             title={plugin.lastError ?? undefined}
           >
-            <TriangleAlert className="size-3 shrink-0" />
+            <AlertIcon className="size-3 shrink-0" />
             <span className="truncate">
               {plugin.status === "blocked"
                 ? t("plugins.manager.status.blocked")
@@ -333,7 +333,7 @@ export function InstalledCard({
             disabled={busy || locked}
             onClick={() => void manager.requestUpdate(plugin)}
           >
-            <Download className="size-3" />
+            <DownloadIcon className="size-3" />
             {plugin.addedCapabilities.length > 0
               ? t("plugins.manager.reviewUpdate")
               : t("plugins.manager.updateTo", {
@@ -349,7 +349,7 @@ export function InstalledCard({
             disabled={busy || locked}
             onClick={() => void manager.retry(plugin)}
           >
-            <RotateCcw className="size-3" />
+            <UndoIcon className="size-3" />
             {t("plugins.manager.restart")}
           </Button>
         ) : (
@@ -374,7 +374,7 @@ export function InstalledCard({
           className="text-fg-dim hover:text-error"
           onClick={() => void manager.uninstall(plugin)}
         >
-          <Trash2 className="size-3" />
+          <TrashIcon className="size-3" />
         </Button>
       </div>
     </Card>
@@ -409,7 +409,7 @@ export function InstalledRowActions({
           disabled={busy || locked}
           onClick={() => void manager.requestUpdate(plugin)}
         >
-          <Download className="size-3" />
+          <DownloadIcon className="size-3" />
         </Button>
       )}
       {plugin.adoption &&
@@ -436,7 +436,7 @@ export function InstalledRowActions({
           disabled={busy || locked}
           onClick={() => void manager.retry(plugin)}
         >
-          <RotateCcw className="size-3" />
+          <UndoIcon className="size-3" />
           {t("plugins.manager.restart")}
         </Button>
       ) : (
@@ -461,7 +461,7 @@ export function InstalledRowActions({
         className="text-fg-dim hover:text-error"
         onClick={() => void manager.uninstall(plugin)}
       >
-        <Trash2 className="size-3" />
+        <TrashIcon className="size-3" />
       </Button>
     </div>
   );

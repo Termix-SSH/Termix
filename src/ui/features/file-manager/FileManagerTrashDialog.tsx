@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { RotateCcw, Trash2 } from "lucide-react";
+import { TrashIcon, UndoIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
@@ -155,7 +155,7 @@ export function FileManagerTrashDialog({
               key={item.id}
               className="flex flex-col gap-2 border-b border-line p-3 last:border-b-0 sm:flex-row sm:items-center sm:gap-3"
             >
-              <Trash2 className="size-4 shrink-0 text-fg-dim" />
+              <TrashIcon className="size-4 shrink-0 text-fg-dim" />
               <div className="min-w-0 flex-1">
                 <div
                   className="truncate text-normal font-strong"
@@ -179,7 +179,7 @@ export function FileManagerTrashDialog({
                   variant="outline"
                   onClick={() => void restore(item)}
                 >
-                  <RotateCcw className="mr-1 size-icon" />
+                  <UndoIcon className="mr-1 size-icon" />
                   {t("fileManager.trashRestore")}
                 </Button>
                 <Button

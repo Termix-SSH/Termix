@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Library, Trash2 } from "lucide-react";
+import { LibraryIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { FakeSwitch } from "@/components/section-card";
 import { PANEL } from "@/components/panel-layout";
@@ -164,7 +164,7 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
         <div className="flex flex-col border-t border-line">
           <ListRow
             stripe={0}
-            icon={<Library />}
+            icon={<LibraryIcon />}
             title={t("plugins.manager.registries.officialName")}
             badges={
               <ListBadge tone="brand">
@@ -178,7 +178,7 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
 
           <ListRow
             stripe={1}
-            icon={<Library />}
+            icon={<LibraryIcon />}
             tone={state.community.enabled ? "brand" : "muted"}
             dimmed={!state.community.enabled}
             title={t("plugins.manager.registries.communityName")}
@@ -204,7 +204,7 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
             <ListRow
               key={entry.id}
               stripe={index}
-              icon={<Library />}
+              icon={<LibraryIcon />}
               tone={entry.enabled ? "warning" : "muted"}
               dimmed={!entry.enabled}
               title={entry.name}
@@ -235,7 +235,7 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
                     disabled={busy === entry.id}
                     onClick={() => void remove(entry.id, entry.name)}
                   >
-                    <Trash2 />
+                    <TrashIcon />
                   </ListRowAction>
                 )
               }
@@ -319,7 +319,7 @@ function AddRegistryView({
       open={open}
       onOpenChange={onOpenChange}
       title={t("plugins.manager.registries.addTitle")}
-      icon={<Library className="size-4" />}
+      icon={<LibraryIcon className="size-4" />}
       footer={
         <FormFooter
           onCancel={() => onOpenChange(false)}

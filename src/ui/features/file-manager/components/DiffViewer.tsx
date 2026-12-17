@@ -6,13 +6,13 @@ import { toast } from "sonner";
 import { runDownloadJob } from "../lib/file-jobs";
 import { useTranslation } from "@/app-api";
 import {
-  Download,
-  RefreshCw,
-  Eye,
-  EyeOff,
-  ArrowLeftRight,
-  FileText,
-} from "lucide-react";
+  ArrowSwitchIcon,
+  DownloadIcon,
+  EyeClosedIcon,
+  EyeIcon,
+  FileIcon,
+  SyncIcon,
+} from "@/components/icons";
 import {
   readSSHFile,
   downloadSSHFileStream,
@@ -179,10 +179,10 @@ export function DiffViewer({
     return (
       <div className="h-full flex items-center justify-center bg-content">
         <div className="text-center max-w-dialog">
-          <FileText className="w-16 h-16 mx-auto mb-4 text-error opacity-50" />
+          <FileIcon className="w-16 h-16 mx-auto mb-4 text-error opacity-50" />
           <p className="text-error mb-4">{error}</p>
           <Button onClick={loadFileContents} variant="outline">
-            <RefreshCw className="w-4 h-4 mr-2" />
+            <SyncIcon className="w-4 h-4 mr-2" />
             {t("fileManager.reload")}
           </Button>
         </div>
@@ -198,7 +198,7 @@ export function DiffViewer({
             <div className="text-normal">
               <span className="text-fg-dim">{t("fileManager.compare")}:</span>
               <span className="font-strong text-ok mx-2">{file1.name}</span>
-              <ArrowLeftRight className="w-4 h-4 inline mx-1" />
+              <ArrowSwitchIcon className="w-4 h-4 inline mx-1" />
               <span className="font-strong text-link">{file2.name}</span>
             </div>
           </div>
@@ -227,9 +227,9 @@ export function DiffViewer({
               aria-pressed={showLineNumbers}
             >
               {showLineNumbers ? (
-                <Eye className="w-4 h-4" />
+                <EyeIcon className="w-4 h-4" />
               ) : (
-                <EyeOff className="w-4 h-4" />
+                <EyeClosedIcon className="w-4 h-4" />
               )}
             </Button>
 
@@ -239,7 +239,7 @@ export function DiffViewer({
               onClick={() => handleDownloadFile(file1)}
               title={t("fileManager.downloadFile", { name: file1.name })}
             >
-              <Download className="w-4 h-4 mr-1" />
+              <DownloadIcon className="w-4 h-4 mr-1" />
               {file1.name}
             </Button>
 
@@ -249,7 +249,7 @@ export function DiffViewer({
               onClick={() => handleDownloadFile(file2)}
               title={t("fileManager.downloadFile", { name: file2.name })}
             >
-              <Download className="w-4 h-4 mr-1" />
+              <DownloadIcon className="w-4 h-4 mr-1" />
               {file2.name}
             </Button>
 
@@ -260,7 +260,7 @@ export function DiffViewer({
               title={t("fileManager.refresh")}
               aria-label={t("fileManager.refresh")}
             >
-              <RefreshCw className="w-4 h-4" />
+              <SyncIcon className="w-4 h-4" />
             </Button>
           </div>
         </div>

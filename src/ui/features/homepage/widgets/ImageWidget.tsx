@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { ImageIcon } from "lucide-react";
+import { ImageIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { ImageWidgetConfig, WidgetComponentProps } from "../types.js";
@@ -25,7 +25,7 @@ function ImageWidget({
   const mouseDownRef = useRef<{ x: number; y: number } | null>(null);
 
   const titleBar = widget.title ? (
-    <WidgetTitle title={widget.title} icon={<ImageIcon size={11} />} />
+    <WidgetTitle title={widget.title} icon={<ImageIcon size={12} />} />
   ) : null;
 
   const content = (
@@ -80,7 +80,7 @@ registerWidget<ImageWidgetConfig>({
   name: "Image",
   description: "Display any image from a URL",
   category: "info",
-  icon: <ImageIcon size={14} />,
+  icon: <ImageIcon size={16} />,
   defaultConfig: { imageUrl: "", fit: "contain" },
   defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 8 },
   minSize: { w: GRID_SIZE * 2, h: GRID_SIZE * 2 },

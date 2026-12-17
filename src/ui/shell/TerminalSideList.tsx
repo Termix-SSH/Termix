@@ -9,11 +9,11 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ArrowDownToLine,
-  ArrowLeftToLine,
-  ArrowRightToLine,
-  X,
-} from "lucide-react";
+  MoveToBottomIcon,
+  MoveToEndIcon,
+  MoveToStartIcon,
+  XIcon,
+} from "@/components/icons";
 import { Pane } from "@/components/pane";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { cn } from "@/lib/utils";
@@ -53,9 +53,9 @@ function DefaultsReader({
 }
 
 function sideIcon(side: CompanionSide) {
-  if (side === "left") return ArrowLeftToLine;
-  if (side === "bottom") return ArrowDownToLine;
-  return ArrowRightToLine;
+  if (side === "left") return MoveToStartIcon;
+  if (side === "bottom") return MoveToBottomIcon;
+  return MoveToEndIcon;
 }
 
 /**
@@ -334,7 +334,7 @@ function CompanionLayout({
                   title={t("companion.close")}
                   onClick={close}
                 >
-                  <X className="size-icon" />
+                  <XIcon className="size-icon" />
                 </button>
               </div>
               <Pane edge="top" className="flex-1 overflow-hidden">

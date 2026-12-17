@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { Clock4 } from "lucide-react";
+import { ClockIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { TermixUptimeConfig, WidgetComponentProps } from "../types.js";
@@ -70,9 +70,9 @@ function TermixUptimeWidget({
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<Clock4 size={11} />} />
+      <WidgetTitle title={widget.title} icon={<ClockIcon size={12} />} />
       <div className="flex flex-col items-center justify-center flex-1 gap-1 p-2">
-        <Clock4 size={14} className="text-fg-dim" />
+        <ClockIcon size={16} className="text-fg-dim" />
         <div className="flex items-baseline gap-1 flex-wrap justify-center">
           {days > 0 && (
             <span
@@ -120,7 +120,7 @@ registerWidget<TermixUptimeConfig>({
   name: "Termix Uptime",
   description: "Shows how long the Termix server has been running",
   category: "system",
-  icon: <Clock4 size={14} />,
+  icon: <ClockIcon size={16} />,
   defaultConfig: { showDetailed: false },
   defaultSize: { w: GRID_SIZE * 8, h: GRID_SIZE * 4 },
   minSize: { w: GRID_SIZE * 3, h: GRID_SIZE * 2 },

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { TriangleAlert } from "lucide-react";
+import { AlertIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { Facts } from "@/components/panel-layout";
 import { PanePrompt } from "@/components/surface/surface-scope";
@@ -123,7 +123,7 @@ export function PluginConsentPrompt({
       <div className="flex flex-col gap-3">
         {mode === "upload" && (
           <div className="flex items-start gap-2 border border-line px-3 py-2">
-            <TriangleAlert className="mt-px size-icon shrink-0 text-warn" />
+            <AlertIcon className="mt-px size-icon shrink-0 text-warn" />
             <span className="text-small text-fg">
               {t("plugins.manager.consent.uploadWarning")}
             </span>

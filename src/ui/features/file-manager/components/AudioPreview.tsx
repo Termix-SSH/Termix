@@ -1,7 +1,7 @@
 import React from "react";
 import AudioPlayer from "react-h5-audio-player";
 import "react-h5-audio-player/lib/styles.css";
-import { Music } from "lucide-react";
+import { UnmuteIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/app-api";
 import { formatPreviewSize } from "../file-manager-utils";
@@ -63,7 +63,7 @@ export function AudioPreview({
                 color,
               )}
             >
-              <Music className="w-16 h-16 text-fg-dim" />
+              <UnmuteIcon className="w-16 h-16 text-fg-dim" />
             </div>
           </div>
 

@@ -1,7 +1,7 @@
 import { TerminalBehaviorSettings } from "./TerminalBehaviorSettings";
 import { useMemo, useState, useEffect } from "react";
 import { setThemePreview } from "../look/theme-preview";
-import { Info, Palette, X } from "lucide-react";
+import { InfoIcon, PaintbrushIcon, XIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
@@ -157,7 +157,7 @@ export function HostTerminalSettings({
     <>
       <SectionCard
         title={t("hosts.terminalAppearance")}
-        icon={<Palette className="size-icon" />}
+        icon={<PaintbrushIcon className="size-icon" />}
       >
         <div className="flex flex-col gap-4 py-3">
           <>
@@ -216,7 +216,7 @@ export function HostTerminalSettings({
                   <TooltipProvider delayDuration={200}>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Info className="size-3 text-fg-dim" />
+                        <InfoIcon className="size-3 text-fg-dim" />
                       </TooltipTrigger>
                       <TooltipContent side="top">
                         {t("hosts.fontFamilyCustomHint")}
@@ -460,7 +460,7 @@ export function HostTerminalSettings({
                           onClick={() => handleDeleteGlobalTheme(theme.id)}
                           className="text-fg-dim hover:text-error shrink-0"
                         >
-                          <X className="size-icon" />
+                          <XIcon className="size-icon" />
                         </button>
                       </div>
                     ))}

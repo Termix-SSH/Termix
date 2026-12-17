@@ -1,4 +1,4 @@
-import { Zap } from "lucide-react";
+import { ZapIcon } from "@/components/icons";
 import {
   useTranslation,
   useHostActions,
@@ -54,7 +54,7 @@ function QuickConnectWidget({
   if (hosts.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-fg-dim">
-        <Zap size={18} />
+        <ZapIcon size={16} />
         <span className="text-small">{t("homepage.noHosts")}</span>
       </div>
     );
@@ -62,7 +62,7 @@ function QuickConnectWidget({
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<Zap size={11} />} />
+      <WidgetTitle title={widget.title} icon={<ZapIcon size={12} />} />
       <div className="flex-1 overflow-y-auto p-2 flex flex-col gap-1">
         {hosts.map((host) => {
           const availableTypes = types.flatMap((type) => {
@@ -111,7 +111,7 @@ registerWidget<QuickConnectConfig>({
   description:
     "Launch terminal, files, docker, tunnels, and more for your hosts",
   category: "system",
-  icon: <Zap size={14} />,
+  icon: <ZapIcon size={16} />,
   defaultConfig: {
     hostIds: [],
     connectionTypes: [],

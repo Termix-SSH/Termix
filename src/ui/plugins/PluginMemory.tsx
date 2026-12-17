@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { MemoryStick } from "lucide-react";
+import { CpuIcon } from "@/components/icons";
 import { NoticePanel } from "@/components/notice-panel";
 import type { PluginProcessReport } from "@/api/plugins-api";
 import { formatMb } from "./plugin-memory";
@@ -24,7 +24,7 @@ export function PluginMemorySummary({
         className="flex items-center gap-2 border-b border-line px-3 py-1 text-small text-fg-dim"
         data-testid="plugin-memory"
       >
-        <MemoryStick className="size-icon" />
+        <CpuIcon className="size-icon" />
         <span className="tabular-nums">
           {/* A container's total is its cgroup's use, so the plugin RSS sum
               (shared pages counted in each) is labeled as separate. */}
@@ -38,7 +38,7 @@ export function PluginMemorySummary({
       </div>
       {report.low && (
         <NoticePanel
-          icon={MemoryStick}
+          icon={CpuIcon}
           tone="warning"
           title={t("plugins.manager.memory.lowTitle")}
           className="border-b border-line"

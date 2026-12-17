@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Rss, ExternalLink } from "lucide-react";
+import { LinkExternalIcon, RssIcon } from "@/components/icons";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { RssFeedConfig, WidgetComponentProps } from "../types.js";
@@ -68,7 +68,7 @@ function RssFeedWidget({
   if (!feedUrl) {
     return (
       <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-fg-dim">
-        <Rss size={24} />
+        <RssIcon size={24} />
         <span className="text-small">{t("homepage.rssNoFeedUrl")}</span>
       </div>
     );
@@ -90,7 +90,7 @@ function RssFeedWidget({
     <div className="flex flex-col w-full h-full overflow-hidden">
       <WidgetTitle
         title={widget.title || t("homepage.widgetRssName")}
-        icon={<Rss size={11} />}
+        icon={<RssIcon size={12} />}
       />
 
       {/* Items */}
@@ -112,8 +112,8 @@ function RssFeedWidget({
                   <span className="text-small font-strong text-fg line-clamp-2 flex-1">
                     {item.title}
                   </span>
-                  <ExternalLink
-                    size={9}
+                  <LinkExternalIcon
+                    size={12}
                     className="text-fg-dim shrink-0 mt-0"
                   />
                 </div>
@@ -141,7 +141,7 @@ registerWidget<RssFeedConfig>({
   name: "RSS Feed",
   description: "Display items from an RSS or Atom feed",
   category: "links",
-  icon: <Rss size={14} />,
+  icon: <RssIcon size={16} />,
   defaultConfig: { feedUrl: "", maxItems: 10, showDescription: false },
   defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 10 },
   minSize: { w: GRID_SIZE * 2, h: GRID_SIZE * 2 },

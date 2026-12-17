@@ -2,13 +2,13 @@ import { LoadingState } from "@/components/loading-state";
 import { cn } from "@/lib/utils";
 import { ToolStatus } from "@/shell/frame/ToolStatus";
 import {
-  CornerLeftUp,
-  Download,
-  Folder,
-  GitCompare,
-  Move,
-  Upload,
-} from "lucide-react";
+  ArrowSwitchIcon,
+  ArrowUpLeftIcon,
+  DownloadIcon,
+  FileDirectoryIcon,
+  GitCompareIcon,
+  UploadIcon,
+} from "@/components/icons";
 import React from "react";
 import { createPortal } from "react-dom";
 import { FileListHeadRow } from "./file-list-head.tsx";
@@ -145,7 +145,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
       >
         <div className="flex items-center gap-3 overflow-hidden pointer-events-none">
           <div className="shrink-0">
-            <CornerLeftUp className="size-4 text-fg-dim" />
+            <ArrowUpLeftIcon className="size-4 text-fg-dim" />
           </div>
           <span className="font-strong text-fg-dim">..</span>
         </div>
@@ -164,7 +164,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
         )}
         {...parentEntryHandlers}
       >
-        <CornerLeftUp className="size-icon text-fg-dim pointer-events-none" />
+        <ArrowUpLeftIcon className="size-icon text-fg-dim pointer-events-none" />
         <span className="font-strong text-fg-dim pointer-events-none">..</span>
       </div>
     ) : null;
@@ -228,7 +228,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                     role="alert"
                     className="flex max-w-dialog flex-col items-center gap-1 px-4 text-center"
                   >
-                    <Folder className="size-control text-error" />
+                    <FileDirectoryIcon className="size-control text-error" />
                     <span className="text-small font-strong text-fg">
                       {t("fileManager.failedToLoadDirectory")}
                     </span>
@@ -238,7 +238,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                   </div>
                 ) : (
                   <>
-                    <Folder className="size-control text-fg-dim" />
+                    <FileDirectoryIcon className="size-control text-fg-dim" />
                     <span className="text-small">
                       {searchQuery
                         ? t("fileManager.noSearchResults", {
@@ -609,7 +609,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
           (dragState.type === "local" && !dragState.target)) && (
           <div className="absolute inset-0 flex items-center justify-center bg-hover z-10 pointer-events-none">
             <div className="text-center p-6 bg-hover border border-accent flex flex-col items-center gap-4">
-              <Upload className="size-touch text-accent" />
+              <UploadIcon className="size-touch text-accent" />
               <p className="text-small font-strong text-accent">
                 {dragState.type === "local"
                   ? t("fileManager.dropToUploadHere")
@@ -660,7 +660,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                 return dragState.target ? (
                   dragState.target.type === "directory" ? (
                     <>
-                      <Move className="size-icon text-accent" />
+                      <ArrowSwitchIcon className="size-icon text-accent" />
                       <span className="text-small font-strong text-fg">
                         {t("fileManager.moveTo", {
                           name: dragState.target.name,
@@ -669,7 +669,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                     </>
                   ) : (
                     <>
-                      <GitCompare className="size-icon text-accent" />
+                      <GitCompareIcon className="size-icon text-accent" />
                       <span className="text-small font-strong text-fg">
                         {t("fileManager.diffCompareWith", {
                           name: dragState.target.name,
@@ -679,7 +679,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                   )
                 ) : (
                   <>
-                    <Download className="size-icon text-accent" />
+                    <DownloadIcon className="size-icon text-accent" />
                     <span className="text-small font-strong text-fg">
                       {t("fileManager.dragOutsideToDownload", {
                         count: files.length,

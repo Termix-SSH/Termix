@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Upload } from "lucide-react";
+import { UploadIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { GroupHeading, PANEL } from "@/components/panel-layout";
 import { ListBadge, ListRow } from "@/components/list-kit";
@@ -267,7 +267,7 @@ export function AfterUpdateSection({
                 disabled={busy !== null}
                 onClick={() => fileInput.current?.click()}
               >
-                <Upload className="size-icon" />
+                <UploadIcon className="size-icon" />
                 {busy === "file"
                   ? t("plugins.manager.afterUpdate.working")
                   : t("plugins.manager.afterUpdate.pickFile")}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-import { Bell, Puzzle } from "lucide-react";
+import { Bell } from "lucide-react";
+import { PlugIcon } from "@/components/icons";
 import { PluginIcon, pluginIcon } from "@/features/classic-layout/plugin-icon";
 
 describe("pluginIcon", () => {
@@ -13,10 +14,10 @@ describe("pluginIcon", () => {
   });
 
   it("gives the plugin glyph for a missing or unusable icon", () => {
-    expect(pluginIcon(undefined)).toBe(Puzzle);
-    expect(pluginIcon(null)).toBe(Puzzle);
-    expect(pluginIcon("Power")).toBe(Puzzle);
-    expect(pluginIcon({ $icon: "Power" })).toBe(Puzzle);
+    expect(pluginIcon(undefined)).toBe(PlugIcon);
+    expect(pluginIcon(null)).toBe(PlugIcon);
+    expect(pluginIcon("Power")).toBe(PlugIcon);
+    expect(pluginIcon({ $icon: "Power" })).toBe(PlugIcon);
   });
 
   it("draws an element icon as it is, with a stable component", () => {
@@ -34,6 +35,6 @@ describe("pluginIcon", () => {
       </div>,
     );
     expect(container.querySelectorAll("svg")).toHaveLength(2);
-    expect(container.querySelector(".lucide-puzzle")).toBeTruthy();
+    expect(container.querySelector(".octicon-plug")).toBeTruthy();
   });
 });

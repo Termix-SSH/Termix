@@ -1,5 +1,5 @@
 import { useTranslation } from "@/app-api";
-import { Trash2, Plus } from "lucide-react";
+import { PlusIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
@@ -49,7 +49,7 @@ export function ServiceGridEditForm({
               onClick={() => removeItem(i)}
               className="p-1 text-fg-dim hover:text-error"
             >
-              <Trash2 size={12} />
+              <TrashIcon size={12} />
             </button>
           </div>
         ))}
@@ -59,7 +59,7 @@ export function ServiceGridEditForm({
           onClick={addItem}
           className="mt-1 h-control text-small gap-1"
         >
-          <Plus size={11} /> {t("homepage.addService")}
+          <PlusIcon size={12} /> {t("homepage.addService")}
         </Button>
       </div>
 

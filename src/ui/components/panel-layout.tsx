@@ -2,15 +2,15 @@
 import { Children, Fragment, isValidElement, useRef } from "react";
 import type React from "react";
 import {
-  ArrowLeft,
-  Columns3,
-  Grid3X3,
-  List,
-  RefreshCw,
-  Rows3,
-  Search,
-  X,
-} from "lucide-react";
+  AppsIcon,
+  ArrowLeftIcon,
+  ColumnsIcon,
+  ListUnorderedIcon,
+  RowsIcon,
+  SearchIcon,
+  SyncIcon,
+  XIcon,
+} from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/separator";
@@ -288,7 +288,7 @@ export function BackButton({
         className,
       )}
     >
-      <ArrowLeft className="size-4" />
+      <ArrowLeftIcon className="size-4" />
     </button>
   );
 }
@@ -322,7 +322,7 @@ export function RefreshButton({
         className,
       )}
     >
-      <RefreshCw className={cn("size-4", loading && "animate-spin")} />
+      <SyncIcon className={cn("size-4", loading && "animate-spin")} />
     </button>
   );
 }
@@ -413,7 +413,7 @@ export function PanelSearch({
         className,
       )}
     >
-      <Search className="pointer-events-none absolute left-2 top-1/2 size-icon -translate-y-1/2 text-fg-dim" />
+      <SearchIcon className="pointer-events-none absolute left-2 top-1/2 size-icon -translate-y-1/2 text-fg-dim" />
       <input
         ref={(el) => {
           localRef.current = el;
@@ -454,7 +454,7 @@ export function PanelSearch({
           }}
           className="absolute right-1 top-1/2 flex size-icon -translate-y-1/2 items-center justify-center text-fg-dim hover:text-fg"
         >
-          <X className="size-3" />
+          <XIcon className="size-3" />
         </button>
       )}
     </div>
@@ -546,7 +546,7 @@ export function ViewToggle({
         onClick={() => onView("grid")}
         title={t("panel.gridView")}
       >
-        <Grid3X3 className="size-4" />
+        <AppsIcon className="size-4" />
       </ToggleButton>
       <ToggleButton
         active={view === "list"}
@@ -554,7 +554,7 @@ export function ViewToggle({
         title={t("panel.listView")}
         bordered
       >
-        <List className="size-4" />
+        <ListUnorderedIcon className="size-4" />
       </ToggleButton>
       {density && onDensity && (
         <ToggleButton
@@ -569,7 +569,7 @@ export function ViewToggle({
           }
           bordered
         >
-          <Rows3 className="size-4" />
+          <RowsIcon className="size-4" />
         </ToggleButton>
       )}
     </div>
@@ -586,7 +586,7 @@ export function ViewToggle({
           title={t("panel.columns.title")}
           aria-label={t("panel.columns.title")}
         >
-          <Columns3 className="size-icon text-fg-dim" />
+          <ColumnsIcon className="size-icon text-fg-dim" />
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

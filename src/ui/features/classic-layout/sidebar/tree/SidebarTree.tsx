@@ -45,14 +45,14 @@ import {
 } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
-  ChevronDown,
-  Download,
-  FolderOpen,
-  Plus,
-  RotateCcw,
-  Server,
-  Terminal,
-} from "lucide-react";
+  ChevronDownIcon,
+  DownloadIcon,
+  FileDirectoryOpenFillIcon,
+  PlusIcon,
+  ServerIcon,
+  TerminalIcon,
+  UndoIcon,
+} from "@/components/icons";
 import { toast } from "sonner";
 import { planReorder, renumberSiblings } from "../reorder-utils";
 import { canEditHost } from "@/hosts/editor/host-permissions";
@@ -1037,7 +1037,7 @@ export function SidebarTree({
         {visibleRows.length === 0 ? (
           <EmptyState
             className="py-6"
-            icon={Server}
+            icon={ServerIcon}
             title={
               query ? t("hosts.noHostsMatchSearch") : t("hosts.noHostsYet")
             }
@@ -1054,7 +1054,7 @@ export function SidebarTree({
                     )
                   }
                 >
-                  <Plus className="size-3" />
+                  <PlusIcon className="size-3" />
                   {t("hosts.addHost")}
                 </Button>
               )
@@ -1291,7 +1291,8 @@ export function SidebarTree({
                   className="text-small text-fg-dim hover:text-fg px-1 py-1 hover:bg-hover rounded-control flex items-center gap-1 disabled:opacity-40"
                   disabled={selectedHostIds.size === 0}
                 >
-                  {t("hosts.featuresMenu")} <ChevronDown className="size-3" />
+                  {t("hosts.featuresMenu")}{" "}
+                  <ChevronDownIcon className="size-3" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="text-small">
@@ -1338,7 +1339,7 @@ export function SidebarTree({
                   disabled={selectedHostIds.size === 0}
                 >
                   {t("hostDefaults.resetMenu")}{" "}
-                  <ChevronDown className="size-3" />
+                  <ChevronDownIcon className="size-3" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="text-small">
@@ -1372,7 +1373,7 @@ export function SidebarTree({
                       }
                     }}
                   >
-                    <RotateCcw className="size-icon mr-2" />
+                    <UndoIcon className="size-icon mr-2" />
                     {option.label}
                   </DropdownMenuItem>
                 ))}
@@ -1384,7 +1385,7 @@ export function SidebarTree({
                   className="text-small text-fg-dim hover:text-fg px-1 py-1 hover:bg-hover rounded-control flex items-center gap-1 disabled:opacity-40"
                   disabled={selectedHostIds.size === 0}
                 >
-                  {t("hosts.moveMenu")} <ChevronDown className="size-3" />
+                  {t("hosts.moveMenu")} <ChevronDownIcon className="size-3" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="text-small">
@@ -1393,7 +1394,7 @@ export function SidebarTree({
                     handleMoveHostsToFolder(Array.from(selectedHostIds), "")
                   }
                 >
-                  <FolderOpen className="size-icon mr-2" />
+                  <FileDirectoryOpenFillIcon className="size-icon mr-2" />
                   {t("hosts.noFolderOption")}
                 </DropdownMenuItem>
                 {allFolderPaths.map((f) => (
@@ -1403,7 +1404,7 @@ export function SidebarTree({
                       handleMoveHostsToFolder(Array.from(selectedHostIds), f)
                     }
                   >
-                    <FolderOpen className="size-icon mr-2" />
+                    <FileDirectoryOpenFillIcon className="size-icon mr-2" />
                     {f}
                   </DropdownMenuItem>
                 ))}
@@ -1422,7 +1423,7 @@ export function SidebarTree({
                     onToggleSelectionMode();
                   }}
                 >
-                  <Download className="size-3" />
+                  <DownloadIcon className="size-3" />
                   {t(contribution.titleKey)}
                 </button>
               )}
@@ -1442,7 +1443,7 @@ export function SidebarTree({
                 onToggleSelectionMode();
               }}
             >
-              <Terminal className="size-3" />
+              <TerminalIcon className="size-3" />
               {t("hosts.connectSelected")}
             </button>
             <button

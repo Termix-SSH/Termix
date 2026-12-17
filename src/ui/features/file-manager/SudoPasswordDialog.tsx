@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/components/button";
 import { PanePrompt } from "@/components/surface/surface-scope";
 import { PasswordInput } from "@/components/password-input";
-import { Shield } from "lucide-react";
+import { ShieldIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 
 interface SudoPasswordDialogProps {
@@ -48,7 +48,7 @@ export function SudoPasswordDialog({
   return (
     <PanePrompt
       open={open}
-      icon={<Shield className="size-4" />}
+      icon={<ShieldIcon className="size-4" />}
       title={t("fileManager.sudoPasswordRequired")}
       description={t("fileManager.enterSudoPassword")}
       onCancel={() => onOpenChange(false)}

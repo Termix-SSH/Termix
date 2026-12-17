@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Terminal as TerminalIcon, Play } from "lucide-react";
+import { PlayIcon, TerminalIcon } from "@/components/icons";
 import {
   useTranslation,
   useHost,
@@ -55,7 +55,7 @@ function SshTerminalWidget({
   if (!config.hostId) {
     return (
       <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-fg-dim">
-        <TerminalIcon size={20} />
+        <TerminalIcon size={16} />
         <span className="text-small">{t("homepage.sshTerminalNoHost")}</span>
       </div>
     );
@@ -96,7 +96,7 @@ function SshTerminalWidget({
           className="flex h-control items-center gap-1 border border-accent px-3 text-small font-strong text-accent hover:bg-selected"
           onClick={() => setStarted(true)}
         >
-          <Play size={11} />
+          <PlayIcon size={12} />
           {t("homepage.sshTerminalConnect")}
         </button>
       </div>
@@ -109,7 +109,7 @@ function SshTerminalWidget({
       className="flex flex-col w-full h-full overflow-hidden"
       onMouseDown={(e) => e.stopPropagation()}
     >
-      <WidgetTitle title={widget.title} icon={<TerminalIcon size={11} />} />
+      <WidgetTitle title={widget.title} icon={<TerminalIcon size={12} />} />
       <div className="flex-1 overflow-hidden">
         <PluginComponent
           id="terminal.view"
@@ -131,7 +131,7 @@ registerWidget<SshTerminalConfig>({
   name: "SSH Terminal",
   description: "An inline SSH terminal connected to a configured host",
   category: "system",
-  icon: <TerminalIcon size={14} />,
+  icon: <TerminalIcon size={16} />,
   defaultConfig: {
     hostId: 0,
     autoConnect: false,

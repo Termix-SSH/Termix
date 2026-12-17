@@ -1,6 +1,11 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import { cn } from "@/lib/utils";
-import { Minus, X, Maximize2, Minimize2 } from "lucide-react";
+import {
+  DashIcon,
+  ScreenFullIcon,
+  ScreenNormalIcon,
+  XIcon,
+} from "@/components/icons";
 import { useTranslation } from "@/app-api";
 
 interface DraggableWindowProps {
@@ -306,7 +311,7 @@ export function DraggableWindow({
               title={t("common.minimize")}
               aria-label={t("common.minimize")}
             >
-              <Minus className="size-icon" />
+              <DashIcon className="size-icon" />
             </button>
           )}
 
@@ -323,9 +328,9 @@ export function DraggableWindow({
               }
             >
               {isMaximized ? (
-                <Minimize2 className="size-icon" />
+                <ScreenNormalIcon className="size-icon" />
               ) : (
-                <Maximize2 className="size-icon" />
+                <ScreenFullIcon className="size-icon" />
               )}
             </button>
           )}
@@ -339,7 +344,7 @@ export function DraggableWindow({
             title={t("common.close")}
             aria-label={t("common.close")}
           >
-            <X className="size-icon" />
+            <XIcon className="size-icon" />
           </button>
         </div>
       </div>

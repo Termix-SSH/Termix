@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { useTranslation } from "@/app-api";
-import { Globe } from "lucide-react";
+import { GlobeIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import type { IframeConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
@@ -45,7 +45,7 @@ function IframeWidget({
   if (!url || failed) {
     return (
       <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-fg-dim">
-        <Globe size={24} />
+        <GlobeIcon size={24} />
         <span className="text-small">
           {t(failed ? "homepage.embedFailed" : "homepage.configureUrl")}
         </span>
@@ -55,7 +55,7 @@ function IframeWidget({
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<Globe size={11} />} />
+      <WidgetTitle title={widget.title} icon={<GlobeIcon size={12} />} />
       <div className="relative flex-1">
         {grant && (
           <GrantedView key={grant} grant={grant} className="w-full h-full" />
@@ -72,7 +72,7 @@ registerWidget<IframeConfig>({
   name: "iFrame Embed",
   description: "Embed any URL in an iframe",
   category: "info",
-  icon: <Globe size={14} />,
+  icon: <GlobeIcon size={16} />,
   defaultConfig: { url: "", scrolling: true },
   defaultSize: { w: GRID_SIZE * 14, h: GRID_SIZE * 12 },
   minSize: { w: GRID_SIZE * 2, h: GRID_SIZE * 2 },

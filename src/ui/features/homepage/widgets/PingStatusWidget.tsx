@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Wifi } from "lucide-react";
+import { BroadcastIcon } from "@/components/icons";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { PingStatusConfig, WidgetComponentProps } from "../types.js";
@@ -75,7 +75,7 @@ function PingStatusWidget({
     <div className="flex flex-col w-full h-full overflow-hidden">
       <WidgetTitle
         title={widget.title || t("homepage.widgetPingStatusName")}
-        icon={<Wifi size={11} />}
+        icon={<BroadcastIcon size={12} />}
       />
       <div className="flex-1 overflow-auto">
         {urls.map((u) => {
@@ -115,7 +115,7 @@ registerWidget<PingStatusConfig>({
   name: "Ping Status",
   description: "Check if URLs or services are reachable",
   category: "monitoring",
-  icon: <Wifi size={14} />,
+  icon: <BroadcastIcon size={16} />,
   defaultConfig: { urls: [], refreshInterval: 30, showLatency: true },
   defaultSize: { w: GRID_SIZE * 9, h: GRID_SIZE * 7 },
   minSize: { w: GRID_SIZE * 3, h: GRID_SIZE * 2 },

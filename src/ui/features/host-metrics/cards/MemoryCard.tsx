@@ -5,7 +5,7 @@ import { MetricCard } from "@/components/metric-card";
 import { type LineChartSeries } from "@/components/charts/LineChart";
 import { LoadingState } from "@/components/loading-state";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { MemoryStick } from "lucide-react";
+import { CpuIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { useHistoryRange } from "./history-range";
 import { memParts } from "../live-metrics";
@@ -55,7 +55,7 @@ export function MemoryCard({
     <MetricCard
       scroll={activeTab === "live"}
       title={t("hostMetrics.memoryUsage")}
-      icon={<MemoryStick className="size-icon" />}
+      icon={<CpuIcon className="size-icon" />}
     >
       <div className="flex flex-col gap-3">
         {activeTab === "live" && (

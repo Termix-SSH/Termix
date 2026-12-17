@@ -5,7 +5,7 @@ import { Input } from "@/components/input";
 import { Label } from "@/components/label";
 import { PanelShell } from "@/components/panel-layout";
 import { PanePrompt, useConfirm } from "@/components/surface/surface-scope";
-import { ArrowLeftRight } from "lucide-react";
+import { ArrowSwitchIcon } from "@/components/icons";
 import {
   useCallback,
   useEffect,
@@ -471,7 +471,7 @@ export function SftpTransferTab() {
 
   return (
     <PanelShell
-      icon={<ArrowLeftRight className="size-4" />}
+      icon={<ArrowSwitchIcon className="size-4" />}
       title={t("sftpTransfer.title")}
       status={
         hostsLoading
@@ -493,7 +493,7 @@ export function SftpTransferTab() {
             disabled={!canTransfer}
             onClick={() => void transferSelection()}
           >
-            <ArrowLeftRight className="size-4" />
+            <ArrowSwitchIcon className="size-4" />
             {move ? t("sftpTransfer.move") : t("sftpTransfer.copy")}
           </Button>
         </>

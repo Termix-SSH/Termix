@@ -1,13 +1,13 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Plus,
-  Search,
-  X,
-} from "lucide-react";
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  PlusIcon,
+  SearchIcon,
+  XIcon,
+} from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 export type TileKind =
@@ -111,7 +111,7 @@ export function TilePicker({
       )}
     >
       <div className="flex h-control shrink-0 items-center gap-2 border-b border-line px-3">
-        <Plus className="size-3 text-accent" />
+        <PlusIcon className="size-3 text-accent" />
         <span className="text-small font-strong text-fg-dim">
           {t("tileGrid.addTiles")}
         </span>
@@ -123,13 +123,13 @@ export function TilePicker({
             title={t("tileGrid.closePicker")}
             aria-label={t("tileGrid.closePicker")}
           >
-            <X className="size-icon" />
+            <XIcon className="size-icon" />
           </button>
         )}
       </div>
       <div className="flex shrink-0 flex-col gap-2 border-b border-line p-2">
         <label className="flex h-control items-center gap-1 border border-line bg-content px-2">
-          <Search className="size-3 shrink-0 text-fg-dim" />
+          <SearchIcon className="size-3 shrink-0 text-fg-dim" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -177,9 +177,9 @@ export function TilePicker({
                 className="flex h-control w-full items-center gap-1 px-2 text-left hover:bg-hover"
               >
                 {open ? (
-                  <ChevronDown className="size-3 text-fg-dim" />
+                  <ChevronDownIcon className="size-3 text-fg-dim" />
                 ) : (
-                  <ChevronRight className="size-3 text-fg-dim" />
+                  <ChevronRightIcon className="size-3 text-fg-dim" />
                 )}
                 <span className="min-w-0 flex-1 truncate text-small font-strong text-fg-dim">
                   {group}
@@ -211,9 +211,9 @@ export function TilePicker({
                           )}
                         </span>
                         {entry.placed ? (
-                          <Check className="size-3 shrink-0 text-accent" />
+                          <CheckIcon className="size-3 shrink-0 text-accent" />
                         ) : (
-                          <Plus className="size-3 shrink-0 text-fg-dim" />
+                          <PlusIcon className="size-3 shrink-0 text-fg-dim" />
                         )}
                       </button>
                     </li>

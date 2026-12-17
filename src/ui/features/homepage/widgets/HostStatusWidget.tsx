@@ -1,4 +1,4 @@
-import { Server } from "lucide-react";
+import { ServerIcon } from "@/components/icons";
 import { useTranslation, useHost, useHostStatus } from "@/app-api";
 
 import { DataSlot } from "@/components/data-view/DataSlot";
@@ -66,12 +66,12 @@ export function HostStatusWidget({
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<Server size={11} />} />
+      <WidgetTitle title={widget.title} icon={<ServerIcon size={12} />} />
       <div
         className={`flex flex-col gap-2 p-3 flex-1 overflow-auto ${!needsMetrics ? "justify-center" : ""}`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <Server size={14} className="text-fg-dim shrink-0" />
+          <ServerIcon size={16} className="text-fg-dim shrink-0" />
           <span className="text-small font-strong text-fg truncate flex-1">
             {host?.name ?? `Host #${hostId}`}
           </span>
@@ -108,7 +108,7 @@ registerWidget<HostStatusConfig>({
   name: "Host Status",
   description: "Shows live status and metrics for an SSH host",
   category: "system",
-  icon: <Server size={14} />,
+  icon: <ServerIcon size={16} />,
   defaultConfig: { hostId: 0, shownMetrics: DEFAULT_METRICS },
   defaultSize: { w: GRID_SIZE * 9, h: GRID_SIZE * 6 },
   minSize: { w: GRID_SIZE * 2, h: GRID_SIZE * 2 },

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Timer } from "lucide-react";
+import { StopwatchIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { CountdownConfig, WidgetComponentProps } from "../types.js";
@@ -93,7 +93,7 @@ function CountdownWidget({
   }, [targetDate]);
 
   const titleBar = (
-    <WidgetTitle title={widget.title} icon={<Timer size={11} />} />
+    <WidgetTitle title={widget.title} icon={<StopwatchIcon size={12} />} />
   );
 
   if (!targetDate) {
@@ -112,7 +112,7 @@ function CountdownWidget({
       <div className="flex flex-col w-full h-full overflow-hidden">
         {titleBar}
         <div className="flex flex-col items-center justify-center flex-1 gap-1">
-          <Timer size={16} className="text-fg-dim" />
+          <StopwatchIcon size={16} className="text-fg-dim" />
           <span className="text-small text-fg-dim">
             {t("homepage.countdownPast")}
           </span>
@@ -151,7 +151,7 @@ registerWidget<CountdownConfig>({
   name: "Countdown",
   description: "Counts down to a target date and time",
   category: "info",
-  icon: <Timer size={14} />,
+  icon: <StopwatchIcon size={16} />,
   defaultConfig: { targetDate: "", label: "", showDays: true, showHours: true },
   defaultSize: { w: GRID_SIZE * 8, h: GRID_SIZE * 5 },
   minSize: { w: GRID_SIZE * 4, h: GRID_SIZE * 3 },

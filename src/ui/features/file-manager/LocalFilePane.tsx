@@ -3,22 +3,21 @@ import { Input } from "@/components/input";
 import { ToolbarBand } from "@/components/panel-layout";
 import { cn } from "@/lib/utils";
 import {
-  ArrowUp,
-  ChevronLeft,
-  ChevronRight,
-  CornerLeftUp,
-  Download,
-  Eye,
-  EyeOff,
-  File,
-  Folder,
-  FolderOpen,
-  FolderPlus,
-  Home,
-  Link2,
-  RefreshCw,
-  X,
-} from "lucide-react";
+  ArrowUpIcon,
+  ArrowUpLeftIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  DownloadIcon,
+  EyeClosedIcon,
+  EyeIcon,
+  FileDirectoryIcon,
+  FileDirectoryOpenFillIcon,
+  FileIcon,
+  HomeIcon,
+  LinkIcon,
+  SyncIcon,
+  XIcon,
+} from "@/components/icons";
 import { LocalFileContextMenu } from "./LocalFileContextMenu.tsx";
 import { ColumnResizeHandle } from "./components/ColumnResizeHandle.tsx";
 import { ColumnVisibilityMenu } from "./components/ColumnVisibilityMenu.tsx";
@@ -32,12 +31,12 @@ import type { LocalFileEntry } from "./local-types";
 
 function LocalEntryIcon({ entry }: { entry: LocalFileEntry }) {
   if (entry.type === "directory") {
-    return <Folder className="size-4 text-accent fill-accent" />;
+    return <FileDirectoryIcon className="size-4 text-accent fill-accent" />;
   }
   if (entry.type === "link") {
-    return <Link2 className="size-4 text-fg-dim" />;
+    return <LinkIcon className="size-4 text-fg-dim" />;
   }
-  return <File className="size-4 text-fg-dim" />;
+  return <FileIcon className="size-4 text-fg-dim" />;
 }
 
 import { useLocalFilePane, type LocalFilePaneProps } from "./useLocalFilePane";
@@ -131,7 +130,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             disabled={!nav.canBack}
             title={t("fileManager.back")}
           >
-            <ChevronLeft className="size-4" />
+            <ChevronLeftIcon className="size-4" />
           </Button>
           <Button
             variant="ghost"
@@ -141,7 +140,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             disabled={!nav.canForward}
             title={t("fileManager.forward")}
           >
-            <ChevronRight className="size-4" />
+            <ChevronRightIcon className="size-4" />
           </Button>
           <Button
             variant="ghost"
@@ -151,7 +150,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             disabled={!parentPath}
             title={t("fileManager.up")}
           >
-            <ArrowUp className="size-4" />
+            <ArrowUpIcon className="size-4" />
           </Button>
           <Button
             variant="ghost"
@@ -161,7 +160,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             disabled={!homePath}
             title={t("fileManager.localHome")}
           >
-            <Home className="size-4" />
+            <HomeIcon className="size-4" />
           </Button>
         </div>
 
@@ -187,7 +186,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             disabled={!currentPath || loading}
             title={t("fileManager.refresh")}
           >
-            <RefreshCw className={cn("size-4", loading && "animate-spin")} />
+            <SyncIcon className={cn("size-4", loading && "animate-spin")} />
           </Button>
           <Button
             variant="ghost"
@@ -197,7 +196,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             disabled={!currentPath}
             title={t("fileManager.newFolder")}
           >
-            <FolderPlus className="size-4" />
+            <FileDirectoryIcon className="size-4" />
           </Button>
           <Button
             variant="ghost"
@@ -211,9 +210,9 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             }
           >
             {showHidden ? (
-              <Eye className="size-4" />
+              <EyeIcon className="size-4" />
             ) : (
-              <EyeOff className="size-4" />
+              <EyeClosedIcon className="size-4" />
             )}
           </Button>
           <Button
@@ -224,7 +223,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             disabled={!currentPath}
             title={t("fileManager.localRevealInFileManager")}
           >
-            <FolderOpen className="size-4" />
+            <FileDirectoryOpenFillIcon className="size-4" />
           </Button>
         </div>
 
@@ -236,7 +235,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             onClick={onClose}
             title={t("fileManager.hideLocalFiles")}
           >
-            <X className="size-4" />
+            <XIcon className="size-4" />
           </Button>
         )}
       </ToolbarBand>
@@ -348,7 +347,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           >
             <div className="flex items-center gap-2 overflow-hidden pointer-events-none">
               <span className="shrink-0">
-                <CornerLeftUp className="size-4 text-fg-dim" />
+                <ArrowUpLeftIcon className="size-4 text-fg-dim" />
               </span>
               <span className="font-strong text-fg-dim">..</span>
             </div>
@@ -362,9 +361,9 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           >
             <div className="flex items-center gap-2">
               {creating === "folder" ? (
-                <Folder className="size-4 text-accent shrink-0" />
+                <FileDirectoryIcon className="size-4 text-accent shrink-0" />
               ) : (
-                <File className="size-4 text-fg-dim shrink-0" />
+                <FileIcon className="size-4 text-fg-dim shrink-0" />
               )}
               <input
                 ref={newEntryInputRef}
@@ -407,7 +406,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           </div>
         ) : visibleEntries.length === 0 && !loading ? (
           <div className="flex-1 min-h-[200px] flex flex-col items-center justify-center gap-2 text-fg-dim select-none pointer-events-none">
-            <Folder className="size-control text-fg-dim" />
+            <FileDirectoryIcon className="size-control text-fg-dim" />
             <span className="text-small">{t("fileManager.emptyFolder")}</span>
           </div>
         ) : (
@@ -516,7 +515,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
       {showPaneOverlay && (
         <div className="absolute inset-0 flex items-center justify-center bg-hover border-2 border-dashed border-accent z-10 pointer-events-none">
           <div className="text-center p-6 bg-hover border border-accent flex flex-col items-center gap-3">
-            <Download className="size-action-row text-accent" />
+            <DownloadIcon className="size-action-row text-accent" />
             <p className="text-small font-strong text-accent">
               {t("fileManager.dropToDownloadHere")}
             </p>

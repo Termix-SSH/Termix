@@ -1,5 +1,5 @@
 import { useTranslation } from "@/app-api";
-import { Type } from "lucide-react";
+import { TypographyIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import type { TextBannerConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
@@ -44,7 +44,7 @@ registerWidget<TextBannerConfig>({
   name: "Text Banner",
   description: "A styled text label for sections and headings",
   category: "info",
-  icon: <Type size={14} />,
+  icon: <TypographyIcon size={16} />,
   defaultConfig: {
     text: "",
     fontSize: "lg",

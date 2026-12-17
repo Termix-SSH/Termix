@@ -1,5 +1,5 @@
 import { useTranslation } from "@/app-api";
-import { Bookmark, ExternalLink } from "lucide-react";
+import { BookmarkIcon, LinkExternalIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import type { BookmarkListConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
@@ -16,7 +16,7 @@ function BookmarkListWidget({
     <div className="w-full h-full flex flex-col overflow-hidden">
       {widget.title && (
         <div className="flex items-center gap-2 px-3 py-1 border-b border-line shrink-0">
-          <Bookmark size={11} className="text-accent shrink-0" />
+          <BookmarkIcon size={12} className="text-accent shrink-0" />
           <span className="text-small font-strong text-fg-dim truncate">
             {widget.title}
           </span>
@@ -34,7 +34,7 @@ function BookmarkListWidget({
               key={i}
               className="flex items-center gap-2 text-small text-fg py-1"
             >
-              <Bookmark size={10} className="text-fg-dim shrink-0" />
+              <BookmarkIcon size={12} className="text-fg-dim shrink-0" />
               <span className="truncate">{link.label || link.url}</span>
             </div>
           ) : (
@@ -45,10 +45,10 @@ function BookmarkListWidget({
               rel="noopener noreferrer"
               className="flex items-center gap-2 text-small text-fg hover:text-link py-1 no-underline group"
             >
-              <Bookmark size={10} className="text-fg-dim shrink-0" />
+              <BookmarkIcon size={12} className="text-fg-dim shrink-0" />
               <span className="truncate flex-1">{link.label || link.url}</span>
-              <ExternalLink
-                size={8}
+              <LinkExternalIcon
+                size={12}
                 className="text-fg-dim group-hover:text-fg-dim shrink-0"
               />
             </a>
@@ -64,7 +64,7 @@ registerWidget<BookmarkListConfig>({
   name: "Bookmarks",
   description: "A list of quick links",
   category: "links",
-  icon: <Bookmark size={14} />,
+  icon: <BookmarkIcon size={16} />,
   defaultConfig: { links: [] },
   defaultSize: { w: GRID_SIZE * 9, h: GRID_SIZE * 10 },
   minSize: { w: GRID_SIZE * 2, h: GRID_SIZE * 2 },

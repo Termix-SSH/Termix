@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { KeyRound, Trash2 } from "lucide-react";
+import { KeyIcon, TrashIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
@@ -103,7 +103,7 @@ export function PasskeyEnrollment() {
         onClick={add}
         disabled={loading}
       >
-        <KeyRound className="size-3" />
+        <KeyIcon className="size-3" />
         {t("add")}
       </Button>
 
@@ -140,7 +140,7 @@ export function PasskeyEnrollment() {
                 disabled={loading}
                 aria-label={t("delete")}
               >
-                <Trash2 className="size-3" />
+                <TrashIcon className="size-3" />
               </Button>
             </div>
           ))

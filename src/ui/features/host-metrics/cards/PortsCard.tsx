@@ -7,7 +7,7 @@ import {
   type ListeningPort,
 } from "../../../../types/host-metrics/metrics.js";
 import { useMemo, useState } from "react";
-import { Unplug } from "lucide-react";
+import { PlugIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 
 function formatAddress(addr: string) {
@@ -60,7 +60,7 @@ export function PortsCard({ metrics }: { metrics: ServerMetrics | null }) {
   return (
     <MetricCard
       title={t("hostMetrics.ports.title")}
-      icon={<Unplug className="size-icon" />}
+      icon={<PlugIcon className="size-icon" />}
       scroll
     >
       <div className="mb-2 flex items-center gap-1">

@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { Link, ExternalLink } from "lucide-react";
+import { LinkExternalIcon, LinkIcon } from "@/components/icons";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type {
@@ -46,7 +46,7 @@ function LinkTile({
             onError={() => setImgFailed(true)}
           />
         ) : (
-          <ExternalLink size={12} className="shrink-0 text-fg-dim" />
+          <LinkExternalIcon size={12} className="shrink-0 text-fg-dim" />
         ))}
       <span className="text-small font-strong text-fg truncate flex-1">
         {link.label}
@@ -119,7 +119,7 @@ function DashboardLinksWidget({
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<Link size={11} />} />
+      <WidgetTitle title={widget.title} icon={<LinkIcon size={12} />} />
       <div className={`grid ${colClass} flex-1 overflow-auto content-start`}>
         {links.map((link) => (
           <LinkTile
@@ -139,7 +139,7 @@ registerWidget<DashboardLinksConfig>({
   name: "Dashboard Links",
   description: "Shows your saved dashboard service links",
   category: "links",
-  icon: <Link size={14} />,
+  icon: <LinkIcon size={16} />,
   defaultConfig: { showIcons: true, columns: 1 },
   defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 8 },
   minSize: { w: GRID_SIZE * 4, h: GRID_SIZE * 3 },

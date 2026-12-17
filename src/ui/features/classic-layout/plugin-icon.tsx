@@ -1,5 +1,5 @@
 import { isValidElement, type ComponentType } from "react";
-import { Puzzle } from "lucide-react";
+import { PlugIcon } from "@/components/icons";
 
 type IconProps = { className?: string; size?: number | string };
 
@@ -27,7 +27,7 @@ export function pluginIcon(icon: unknown): ComponentType<IconProps> {
       return icon as ComponentType<IconProps>;
     }
   }
-  return Puzzle;
+  return PlugIcon;
 }
 
 /** Draws a plugin's icon through pluginIcon. */

@@ -1,6 +1,6 @@
 import { useTranslation } from "@/app-api";
 import { useRef, useState, useEffect } from "react";
-import { Grid3x3, ExternalLink } from "lucide-react";
+import { AppsIcon, LinkExternalIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import type {
   ServiceGridConfig,
@@ -69,7 +69,10 @@ function ServiceTile({
           onError={() => setImgFailed(true)}
         />
       ) : (
-        <ExternalLink size={iconSize * 0.6} className="text-accent shrink-0" />
+        <LinkExternalIcon
+          size={iconSize * 0.6}
+          className="text-accent shrink-0"
+        />
       )}
       {showLabels && (
         <span className="text-small font-strong text-fg text-center truncate w-full">
@@ -131,7 +134,7 @@ function ServiceGridWidget({
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<Grid3x3 size={11} />} />
+      <WidgetTitle title={widget.title} icon={<AppsIcon size={12} />} />
       <div
         className={`grid ${gridCols} gap-1 p-1 flex-1 overflow-auto content-start`}
       >
@@ -154,7 +157,7 @@ registerWidget<ServiceGridConfig>({
   name: "Service Grid",
   description: "A grid of service tiles with icons and links",
   category: "links",
-  icon: <Grid3x3 size={14} />,
+  icon: <AppsIcon size={16} />,
   defaultConfig: { services: [], columns: 3, showLabels: true, iconSize: "md" },
   defaultSize: { w: GRID_SIZE * 14, h: GRID_SIZE * 10 },
   minSize: { w: GRID_SIZE * 4, h: GRID_SIZE * 4 },

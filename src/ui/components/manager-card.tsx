@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshCw, AlertTriangle, Search } from "lucide-react";
+import { AlertIcon, SearchIcon, SyncIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { MetricCard } from "@/components/metric-card";
 
@@ -46,14 +46,14 @@ export function ManagerCardShell({
             title={t("managerCard.refresh")}
             aria-label={t("managerCard.refresh")}
           >
-            <RefreshCw className={`size-3 ${loading ? "animate-spin" : ""}`} />
+            <SyncIcon className={`size-3 ${loading ? "animate-spin" : ""}`} />
           </button>
         </div>
       }
     >
       {error ? (
         <div className="flex flex-col items-center gap-2 py-6 text-center">
-          <AlertTriangle className="size-6 text-warn" />
+          <AlertIcon className="size-6 text-warn" />
           <span className="text-small text-fg-dim">{error.message}</span>
           {error.code === "SUDO_REQUIRED" && (
             <span className="text-small text-fg-dim">
@@ -98,7 +98,7 @@ export function ManagerSearch({
   return (
     <div className="mb-2 flex items-center gap-1">
       <div className="relative flex-1">
-        <Search className="pointer-events-none absolute left-2 top-1/2 size-3 -translate-y-1/2 text-fg-dim" />
+        <SearchIcon className="pointer-events-none absolute left-2 top-1/2 size-3 -translate-y-1/2 text-fg-dim" />
         <input
           value={value}
           onChange={(e) => onChange(e.target.value)}

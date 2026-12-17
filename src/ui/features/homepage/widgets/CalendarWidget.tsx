@@ -1,5 +1,9 @@
 import { useState, useEffect } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  CalendarIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { CalendarConfig, WidgetComponentProps } from "../types.js";
@@ -88,15 +92,15 @@ function CalendarWidget({
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden select-none">
-      <WidgetTitle title={widget.title} icon={<CalendarDays size={11} />} />
+      <WidgetTitle title={widget.title} icon={<CalendarIcon size={12} />} />
       <div className="flex flex-col flex-1 p-2 gap-1 overflow-hidden">
         <div className="flex items-center justify-between shrink-0">
           <button onClick={prevMonth} className="p-0 text-fg-dim hover:text-fg">
-            <ChevronLeft size={12} />
+            <ChevronLeftIcon size={12} />
           </button>
           <span className="text-small font-strong text-fg">{monthLabel}</span>
           <button onClick={nextMonth} className="p-0 text-fg-dim hover:text-fg">
-            <ChevronRight size={12} />
+            <ChevronRightIcon size={12} />
           </button>
         </div>
 
@@ -144,7 +148,7 @@ registerWidget<CalendarConfig>({
   name: "Calendar",
   description: "A month calendar with today highlighted",
   category: "info",
-  icon: <CalendarDays size={14} />,
+  icon: <CalendarIcon size={16} />,
   defaultConfig: { startOnMonday: true },
   defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 9 },
   minSize: { w: GRID_SIZE * 7, h: GRID_SIZE * 7 },

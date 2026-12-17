@@ -3,7 +3,7 @@ import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { InlineView } from "@/components/surface/surface-scope";
 import { useTranslation } from "@/app-api";
-import { Download } from "lucide-react";
+import { DownloadIcon } from "@/components/icons";
 import { useHostMetricsApi } from "./host-metrics-api";
 
 /** Export and import of the user's layouts, checks, templates and history. */
@@ -76,7 +76,7 @@ export function DataTransfer({ onClose }: { onClose: () => void }) {
         if (!open && !busy) onClose();
       }}
       title={text("title")}
-      icon={<Download className="size-4" />}
+      icon={<DownloadIcon className="size-4" />}
     >
       {error && (
         <div role="alert" className="text-small text-error">

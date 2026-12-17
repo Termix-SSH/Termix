@@ -22,7 +22,13 @@ import { usePageVisibleInterval } from "@/hooks/use-page-visible-interval";
 import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useTranslation } from "@/app-api";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { ExternalLink, Plug, X, Pencil, Check } from "lucide-react";
+import {
+  CheckIcon,
+  LinkExternalIcon,
+  PencilIcon,
+  PlugIcon,
+  XIcon,
+} from "@/components/icons";
 
 /** Saved connection tabs: the ones reopened after login. */
 function isConnectionTabType(type: TabType): boolean {
@@ -160,7 +166,7 @@ function ConnectionRow({
             onPointerDown={stop}
             onClick={commitEdit}
           >
-            <Check />
+            <CheckIcon />
           </ListRowAction>
         ) : (
           <>
@@ -173,7 +179,7 @@ function ConnectionRow({
                   setEditing(true);
                 }}
               >
-                <Pencil />
+                <PencilIcon />
               </ListRowAction>
             )}
             {switchTitle && onSwitch && (
@@ -183,7 +189,7 @@ function ConnectionRow({
                 onPointerDown={stop}
                 onClick={onSwitch}
               >
-                <ExternalLink />
+                <LinkExternalIcon />
               </ListRowAction>
             )}
             <ListRowAction
@@ -192,7 +198,7 @@ function ConnectionRow({
               onPointerDown={stop}
               onClick={onClose}
             >
-              <X />
+              <XIcon />
             </ListRowAction>
           </>
         )
@@ -390,7 +396,7 @@ export function ConnectionsPanel({
       <div className="flex flex-col flex-1">
         {pluginSections}
         <EmptyState
-          icon={Plug}
+          icon={PlugIcon}
           title={t("connections.noConnections")}
           hint={t("connections.noConnectionsDesc")}
           className="flex-1"

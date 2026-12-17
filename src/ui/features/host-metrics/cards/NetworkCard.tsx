@@ -5,19 +5,25 @@ import { MetricCard } from "@/components/metric-card";
 import { type LineChartSeries } from "@/components/charts/LineChart";
 import { LoadingState } from "@/components/loading-state";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { Cable, Container, Network, Wifi, WifiOff } from "lucide-react";
+import {
+  BroadcastIcon,
+  CloudOfflineIcon,
+  ContainerIcon,
+  GlobeIcon,
+  PlugIcon,
+} from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { type MetricsHistoryRow } from "../host-metrics-api";
 import { useHistoryRange } from "./history-range";
 
 function ifaceIcon(name: string) {
   if (/^(wl|wlan|wifi|ath)/.test(name))
-    return <Wifi className="size-3 text-fg-dim" />;
+    return <BroadcastIcon className="size-3 text-fg-dim" />;
   if (/^(eth|en|enp|eno|ens)/.test(name))
-    return <Cable className="size-3 text-fg-dim" />;
+    return <PlugIcon className="size-3 text-fg-dim" />;
   if (/^(docker|br-|veth|virbr|vlan|bond|tun|tap|wg|lo)/.test(name))
-    return <Container className="size-3 text-fg-dim" />;
-  return <Network className="size-3 text-fg-dim" />;
+    return <ContainerIcon className="size-3 text-fg-dim" />;
+  return <GlobeIcon className="size-3 text-fg-dim" />;
 }
 
 function computeNetRates(rows: MetricsHistoryRow[]): {
@@ -105,13 +111,13 @@ export function NetworkCard({
   return (
     <MetricCard
       title={t("hostMetrics.networkInterfaces")}
-      icon={<Network className="size-icon" />}
+      icon={<GlobeIcon className="size-icon" />}
       scroll={activeTab === "live"}
     >
       {activeTab === "live" &&
         (interfaces.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 py-6 text-fg-dim">
-            <WifiOff className="size-6 opacity-40" />
+            <CloudOfflineIcon className="size-6 opacity-40" />
             <span className="text-small">
               {t("hostMetrics.noInterfacesFound")}
             </span>

@@ -31,15 +31,15 @@ import { DocsLink } from "@/components/docs-link";
 import { roleLabel } from "@/lib/role-label";
 import { useTranslation } from "@/app-api";
 import {
-  Check,
-  ListChecks,
-  Search,
-  Share2,
-  Shield,
-  User,
-  Users,
-  X,
-} from "lucide-react";
+  CheckIcon,
+  ChecklistIcon,
+  PeopleIcon,
+  PersonIcon,
+  SearchIcon,
+  ShareAndroidIcon,
+  ShieldIcon,
+  XIcon,
+} from "@/components/icons";
 import { toast } from "sonner";
 
 const PERMISSION_LEVELS: SharePermissionLevel[] = [
@@ -301,7 +301,7 @@ export function HostShareModal({
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      icon={<Share2 className="size-4" />}
+      icon={<ShareAndroidIcon className="size-4" />}
       title={
         isFolderShare
           ? t("hosts.shareFolderTitle", { name: folder ?? "" })
@@ -313,7 +313,7 @@ export function HostShareModal({
     >
       {sharingLoadError && (
         <div className="flex items-start gap-2 px-3 py-2 shrink-0 border-b border-error text-small text-error">
-          <Shield className="size-icon shrink-0 mt-0" />
+          <ShieldIcon className="size-icon shrink-0 mt-0" />
           <div>{t("hosts.sharing.loadError")}</div>
         </div>
       )}
@@ -322,14 +322,14 @@ export function HostShareModal({
       <div className="flex flex-col gap-2 p-3 shrink-0 border-b border-line">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1 text-small font-strong text-fg-dim">
-            <Users className="size-icon" />
+            <PeopleIcon className="size-icon" />
             {t("hosts.sharing.shareWithSection")}
           </div>
           <DocsLink core="sharing">{t("hosts.docsLink")}</DocsLink>
         </div>
 
         <div className="relative">
-          <Search className="absolute left-2 top-1/2 -translate-y-1/2 size-icon text-fg-dim" />
+          <SearchIcon className="absolute left-2 top-1/2 -translate-y-1/2 size-icon text-fg-dim" />
           <Input
             placeholder={t("hosts.sharing.searchPlaceholder")}
             value={search}
@@ -381,18 +381,18 @@ export function HostShareModal({
                 }}
               >
                 {target.kind === "user" ? (
-                  <User
+                  <PersonIcon
                     aria-label={t("hosts.sharing.usersTab")}
                     className="size-icon"
                   />
                 ) : (
-                  <Shield
+                  <ShieldIcon
                     aria-label={t("hosts.sharing.rolesTab")}
                     className="size-icon"
                   />
                 )}
                 {target.label}
-                {selected && <Check className="size-icon" />}
+                {selected && <CheckIcon className="size-icon" />}
               </button>
             );
           })}
@@ -436,7 +436,7 @@ export function HostShareModal({
                   onClick={() => setExpiryPreset(preset.key)}
                 >
                   {expiryPreset === preset.key ? (
-                    <Check className="size-3 mr-1" />
+                    <CheckIcon className="size-3 mr-1" />
                   ) : (
                     <span className="size-3 mr-1" />
                   )}
@@ -456,7 +456,7 @@ export function HostShareModal({
             }
             onClick={handleShare}
           >
-            <Share2 className="size-icon mr-1" />
+            <ShareAndroidIcon className="size-icon mr-1" />
             {selectedCount > 0
               ? t("hosts.sharing.shareWithCount", { count: selectedCount })
               : t("hosts.sharing.shareButton")}
@@ -482,7 +482,7 @@ export function HostShareModal({
       {/* Folder share summary */}
       {isFolderShare && folderShareSummary && (
         <div className="flex items-center gap-1 px-3 py-2 shrink-0 text-small text-fg-dim">
-          <ListChecks className="size-icon shrink-0" />
+          <ChecklistIcon className="size-icon shrink-0" />
           {t("hosts.sharing.folderShareSummary", {
             shared: folderShareSummary.hostsShared,
             total: folderShareSummary.hostsTotal,
@@ -554,7 +554,7 @@ export function HostShareModal({
                       );
                 }}
               >
-                <X className="size-icon" />
+                <XIcon className="size-icon" />
               </button>
             </div>
           ))}
@@ -565,7 +565,7 @@ export function HostShareModal({
       {!isFolderShare && !bulk && (
         <div className="flex flex-col flex-1 min-h-0">
           <div className="flex items-center gap-1 px-3 py-2 shrink-0 border-b border-line text-small font-strong text-fg-dim">
-            <ListChecks className="size-icon" />
+            <ChecklistIcon className="size-icon" />
             {t("hosts.sharing.currentAccess")}
             {accessList.length > 0 && (
               <span className="text-fg-dim">({accessList.length})</span>
@@ -588,9 +588,9 @@ export function HostShareModal({
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1 min-w-0">
                       {record.targetType === "user" ? (
-                        <User className="size-3 text-fg-dim shrink-0" />
+                        <PersonIcon className="size-3 text-fg-dim shrink-0" />
                       ) : (
-                        <Shield className="size-3 text-fg-dim shrink-0" />
+                        <ShieldIcon className="size-3 text-fg-dim shrink-0" />
                       )}
                       <span className="font-strong truncate">
                         {record.username ??
@@ -616,7 +616,7 @@ export function HostShareModal({
                               onClick={() => handleLevelChange(record, level)}
                             >
                               {record.permissionLevel === level ? (
-                                <Check className="size-3 mr-1" />
+                                <CheckIcon className="size-3 mr-1" />
                               ) : (
                                 <span className="size-3 mr-1" />
                               )}
@@ -671,7 +671,7 @@ export function HostShareModal({
                       {t("hosts.sharing.expires")}:{" "}
                       {expired ? (
                         <span className="inline-flex items-center gap-1 text-error">
-                          <X className="size-3" />
+                          <XIcon className="size-3" />
                           {t("hosts.sharing.expired")}
                         </span>
                       ) : record.expiresAt ? (

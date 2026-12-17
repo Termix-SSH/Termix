@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Keyboard } from "lucide-react";
+import { TypographyIcon } from "@/components/icons";
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -45,7 +45,7 @@ export function ToolsMenuItems({
           <DropdownMenuSeparator />
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              <Keyboard className="size-icon" />
+              <TypographyIcon className="size-icon" />
               {sendKeyLabel}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>

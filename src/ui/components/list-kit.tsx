@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type React from "react";
-import { ChevronRight, Plus, Trash2 } from "lucide-react";
+import { ChevronRightIcon, PlusIcon, TrashIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
@@ -311,7 +311,7 @@ export function ListRowFolder({
           dragOver && dropActive && "bg-selected ring-1 ring-inset ring-focus",
         )}
       >
-        <ChevronRight
+        <ChevronRightIcon
           className={cn("size-icon shrink-0 text-fg-dim", open && "rotate-90")}
         />
         {icon && (
@@ -384,7 +384,7 @@ export function AddButton({
       )}
     >
       {/* Whole pixels so the plus sits centered; the root font is 14px. */}
-      <Plus className="size-[12px]" />
+      <PlusIcon className="size-[12px]" />
       {!compact && <span>{text}</span>}
     </Button>
   );
@@ -434,7 +434,7 @@ export function FormFooter({
           disabled={saving}
           className="text-error hover:text-error"
         >
-          <Trash2 />
+          <TrashIcon />
           {deleteLabel ?? t("common.delete")}
         </Button>
       )}

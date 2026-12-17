@@ -1,15 +1,15 @@
 import { id } from "./macro-id";
 import { useTranslation } from "@/app-api";
 import {
-  ChevronDown,
-  Clock,
-  CornerDownRight,
-  GitBranch,
-  Plus,
-  Repeat,
-  Terminal as TerminalIcon,
-  Trash2,
-} from "lucide-react";
+  ArrowDownRightIcon,
+  ChevronDownIcon,
+  ClockIcon,
+  GitBranchIcon,
+  PlusIcon,
+  SyncIcon,
+  TerminalIcon,
+  TrashIcon,
+} from "@/components/icons";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { Textarea } from "@/components/textarea";
@@ -27,10 +27,10 @@ const STEP_TYPES = ["send", "wait", "delay", "if", "repeat"] as const;
 
 const STEP_ICONS = {
   send: TerminalIcon,
-  wait: CornerDownRight,
-  delay: Clock,
-  if: GitBranch,
-  repeat: Repeat,
+  wait: ArrowDownRightIcon,
+  delay: ClockIcon,
+  if: GitBranchIcon,
+  repeat: SyncIcon,
 } as const;
 
 function createStep(type: MacroStep["type"]): MacroStep {
@@ -169,9 +169,9 @@ function AddStepMenu({
           variant="outline"
           className={`rounded-none ${compact ? "h-control text-small" : "h-control w-full text-small"}`}
         >
-          <Plus className="mr-1 size-3" />
+          <PlusIcon className="mr-1 size-3" />
           {t("macros.addStep")}
-          <ChevronDown className="ml-1 size-3" />
+          <ChevronDownIcon className="ml-1 size-3" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-side-list rounded-none">
@@ -233,7 +233,7 @@ export function StepList({
                 aria-label={t("macros.removeStep")}
                 onClick={() => onChange(steps.filter((_, i) => i !== index))}
               >
-                <Trash2 className="size-3" />
+                <TrashIcon className="size-3" />
               </Button>
             </ToolbarBand>
 

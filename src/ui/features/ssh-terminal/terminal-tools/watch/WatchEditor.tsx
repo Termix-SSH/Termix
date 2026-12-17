@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { Trash2, X } from "lucide-react";
+import { TrashIcon, XIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { Input } from "@/components/input";
@@ -128,7 +128,7 @@ export function WatchEditor({
           aria-label={t("terminal.searchClose")}
           onClick={onClose}
         >
-          <X />
+          <XIcon />
         </Button>
       </div>
       <p className="text-small text-fg-dim">{t("terminalTools.watch.note")}</p>
@@ -160,7 +160,7 @@ export function WatchEditor({
                   void saveRules(rules.filter((item) => item.id !== rule.id));
                 }}
               >
-                <Trash2 />
+                <TrashIcon />
               </Button>
             </div>
           ))}

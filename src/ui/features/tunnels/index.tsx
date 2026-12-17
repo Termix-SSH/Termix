@@ -143,7 +143,7 @@ export function activate(app: TermixApp): void {
     name: "Tunnel Manager",
     description: "Embedded SSH tunnel manager for a configured host",
     category: "system",
-    icon: <LinkIcon size={14} />,
+    icon: <LinkIcon size={16} />,
     defaultConfig: { hostId: 0 },
     defaultSize: { w: GRID_SIZE * 16, h: GRID_SIZE * 10 },
     minSize: { w: GRID_SIZE * 8, h: GRID_SIZE * 6 },

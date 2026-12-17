@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Search } from "lucide-react";
+import { SearchIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type {
@@ -56,13 +56,13 @@ function SearchBarWidget({
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<Search size={11} />} />
+      <WidgetTitle title={widget.title} icon={<SearchIcon size={12} />} />
       <form
         onSubmit={handleSubmit}
         className="flex items-center gap-1 flex-1 px-2"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <Search size={12} className="text-fg-dim shrink-0" />
+        <SearchIcon size={12} className="text-fg-dim shrink-0" />
         <input
           ref={inputRef}
           type="search"
@@ -93,7 +93,7 @@ registerWidget<SearchBarConfig>({
   name: "Search Bar",
   description: "Quick search with Google, DuckDuckGo, Bing, or a custom engine",
   category: "info",
-  icon: <Search size={14} />,
+  icon: <SearchIcon size={16} />,
   defaultConfig: { engine: "google", openInNewTab: true },
   defaultSize: { w: GRID_SIZE * 12, h: GRID_SIZE * 3 },
   minSize: { w: GRID_SIZE * 6, h: GRID_SIZE * 2 },

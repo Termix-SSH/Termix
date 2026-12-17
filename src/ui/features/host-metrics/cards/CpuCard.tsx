@@ -5,7 +5,7 @@ import { MetricCard } from "@/components/metric-card";
 import { type LineChartSeries } from "@/components/charts/LineChart";
 import { LoadingState } from "@/components/loading-state";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { Cpu } from "lucide-react";
+import { CpuIcon } from "@/components/icons";
 import { loadColor } from "../process-view";
 import { LiveUsage } from "./LiveUsage";
 import { useTranslation } from "@/app-api";
@@ -45,7 +45,7 @@ export function CpuCard({
     <MetricCard
       scroll={activeTab === "live"}
       title={t("hostMetrics.cpuUsage")}
-      icon={<Cpu className="size-icon" />}
+      icon={<CpuIcon className="size-icon" />}
     >
       <div className="flex flex-col gap-3">
         {activeTab === "live" && (

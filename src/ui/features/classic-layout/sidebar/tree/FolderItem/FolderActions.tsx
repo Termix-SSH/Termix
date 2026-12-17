@@ -1,13 +1,13 @@
 import { type HostFolder } from "@/types/ui-types";
 import { useTranslation } from "@/app-api";
 import {
-  FolderOpen,
-  KeyRound,
-  Pencil,
-  Settings2,
-  Share2,
-  Trash2,
-} from "lucide-react";
+  FileDirectoryOpenFillIcon,
+  KeyIcon,
+  PencilIcon,
+  ShareAndroidIcon,
+  SlidersIcon,
+  TrashIcon,
+} from "@/components/icons";
 
 export function FolderActions({
   folder,
@@ -41,7 +41,7 @@ export function FolderActions({
           onOpenAllSessions(folder);
         }}
       >
-        <FolderOpen className="size-3" />
+        <FileDirectoryOpenFillIcon className="size-3" />
       </button>
       {onShareFolder && (
         <button
@@ -53,7 +53,7 @@ export function FolderActions({
             onShareFolder(folder);
           }}
         >
-          <Share2 className="size-3" />
+          <ShareAndroidIcon className="size-3" />
         </button>
       )}
       {onPersonalLogin && (
@@ -67,7 +67,7 @@ export function FolderActions({
             onPersonalLogin();
           }}
         >
-          <KeyRound className="size-3" />
+          <KeyIcon className="size-3" />
         </button>
       )}
       <button
@@ -86,7 +86,7 @@ export function FolderActions({
           );
         }}
       >
-        <Settings2 className="size-3" />
+        <SlidersIcon className="size-3" />
       </button>
       {!managed && (
         <button
@@ -98,7 +98,7 @@ export function FolderActions({
             onManageFolder(folder);
           }}
         >
-          <Pencil className="size-3" />
+          <PencilIcon className="size-3" />
         </button>
       )}
       {!managed && (
@@ -111,7 +111,7 @@ export function FolderActions({
             onDeleteFolder(folder);
           }}
         >
-          <Trash2 className="size-3" />
+          <TrashIcon className="size-3" />
         </button>
       )}
     </span>

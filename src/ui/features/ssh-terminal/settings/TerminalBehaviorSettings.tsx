@@ -1,4 +1,4 @@
-import { Zap } from "lucide-react";
+import { ZapIcon } from "@/components/icons";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { HostDefaultBadge } from "@/lib/host-defaults-context";
 import { Input } from "@/components/input";
@@ -26,7 +26,7 @@ export function TerminalBehaviorSettings({
   return (
     <SectionCard
       title={t("hosts.behaviorAndAdvanced")}
-      icon={<Zap className="size-icon" />}
+      icon={<ZapIcon className="size-icon" />}
     >
       <div className="flex flex-col gap-4 py-3">
         <div className="flex flex-col gap-1">

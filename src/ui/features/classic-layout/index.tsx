@@ -1,4 +1,4 @@
-import { LayoutDashboard, Settings } from "lucide-react";
+import { DashboardIcon, GearIcon } from "@/components/icons";
 import {
   QuickConnectPage,
   ConnectionsPage,
@@ -84,7 +84,7 @@ export function activate(app: TermixApp): void {
     persistent: true,
   });
   app.registerTab("dashboard", DashboardTabType, {
-    icon: LayoutDashboard,
+    icon: DashboardIcon,
     titleKey: "tab.dashboard",
     singleton: true,
     hostless: true,
@@ -110,7 +110,7 @@ export function activate(app: TermixApp): void {
     hostless: true,
   });
   app.registerTab("settings", SettingsTabType, {
-    icon: Settings,
+    icon: GearIcon,
     titleKey: "tab.settings",
     singleton: true,
   });

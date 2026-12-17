@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Columns2, LayoutPanelLeft, Rows2 } from "lucide-react";
+import { ColumnsIcon, RowsIcon, SidebarExpandIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import {
   DropdownMenu,
@@ -76,7 +76,7 @@ export function SplitLayoutMenu({
           title={t("splitScreen.title")}
           aria-label={t("splitScreen.title")}
         >
-          <LayoutPanelLeft className="size-4" />
+          <SidebarExpandIcon className="size-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -89,7 +89,7 @@ export function SplitLayoutMenu({
           title={fullTitle}
           onSelect={() => onSplit("right")}
         >
-          <Columns2 className="size-icon" />
+          <ColumnsIcon className="size-icon" />
           {t("splitScreen.splitRight")}
           <DropdownMenuShortcut>Ctrl+Shift+\</DropdownMenuShortcut>
         </DropdownMenuItem>
@@ -98,7 +98,7 @@ export function SplitLayoutMenu({
           title={fullTitle}
           onSelect={() => onSplit("bottom")}
         >
-          <Rows2 className="size-icon" />
+          <RowsIcon className="size-icon" />
           {t("splitScreen.splitDown")}
           <DropdownMenuShortcut>Ctrl+Shift+-</DropdownMenuShortcut>
         </DropdownMenuItem>

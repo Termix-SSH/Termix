@@ -41,21 +41,20 @@ import { TabBarActions } from "./TabBarActions";
 const TAB_BAR_ACTIONS_SLOT = "tabbar.actions";
 const TAB_BAR_BUTTON = "h-full w-touch rounded-none";
 import {
-  ChevronDown,
-  ChevronUp,
-  RefreshCw,
-  X,
-  Plus,
-  Pencil,
-  SquarePen,
-  Columns2,
-  Rows2,
-  Ungroup,
-  Maximize2,
-  Minimize2,
-  PanelRight,
-  MoreHorizontal,
-} from "lucide-react";
+  ChevronDownIcon,
+  ChevronUpIcon,
+  ColumnsIcon,
+  KebabHorizontalIcon,
+  PencilIcon,
+  PlusIcon,
+  RowsIcon,
+  ScreenFullIcon,
+  ScreenNormalIcon,
+  SidebarCollapseIcon,
+  SyncIcon,
+  UnfoldIcon,
+  XIcon,
+} from "@/components/icons";
 import { PluginIcon } from "../plugin-icon";
 import { tabTitleMaxPx, useTabTitleWidth } from "./tab-title-width";
 
@@ -523,7 +522,7 @@ export function TabBar({
                         aria-label={t("nav.refreshTab")}
                         className="flex items-center justify-center size-icon md:size-4 rounded-control text-fg-dim hover:text-fg hover:bg-hover"
                       >
-                        <RefreshCw className="size-3" />
+                        <SyncIcon className="size-3" />
                       </button>
                     )}
                     {/* Plugins add small buttons here, invoked with the tab's surface handle. */}
@@ -565,7 +564,7 @@ export function TabBar({
                       // that reaches into the tab's padding.
                       className="relative flex items-center justify-center size-icon rounded-control text-fg-dim hover:text-fg hover:bg-hover before:absolute before:-inset-y-2 before:-right-3 before:content-['']"
                     >
-                      <X className="size-3" />
+                      <XIcon className="size-3" />
                     </button>
                   </div>
                 )}
@@ -628,7 +627,7 @@ export function TabBar({
                 title={t("nav.allTabs")}
                 aria-label={t("nav.allTabs")}
               >
-                <ChevronDown className="size-4" />
+                <ChevronDownIcon className="size-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -671,7 +670,7 @@ export function TabBar({
                       aria-label={t("nav.close")}
                       className="shrink-0 ml-2 text-fg-dim hover:text-fg"
                     >
-                      <X className="size-3" />
+                      <XIcon className="size-3" />
                     </button>
                   )}
                 </div>
@@ -701,22 +700,22 @@ export function TabBar({
                 title={t("nav.viewMenu")}
                 aria-label={t("nav.viewMenu")}
               >
-                <MoreHorizontal className="size-4" />
+                <KebabHorizontalIcon className="size-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="text-small min-w-menu">
               {onToggleRightDock && (
                 <DropdownMenuItem onClick={onToggleRightDock}>
-                  <PanelRight className="size-icon mr-2" />
+                  <SidebarCollapseIcon className="size-icon mr-2" />
                   {t("nav.toggleRightDock")}
                 </DropdownMenuItem>
               )}
               {!isElectron() && (
                 <DropdownMenuItem onClick={onToggleAppFullscreen}>
                   {isAppFullscreen ? (
-                    <Minimize2 className="size-icon mr-2" />
+                    <ScreenNormalIcon className="size-icon mr-2" />
                   ) : (
-                    <Maximize2 className="size-icon mr-2" />
+                    <ScreenFullIcon className="size-icon mr-2" />
                   )}
                   {isAppFullscreen
                     ? t("nav.exitFullscreen")
@@ -724,7 +723,7 @@ export function TabBar({
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onClick={() => setOpen((o) => !o)}>
-                <ChevronUp className="size-icon mr-2" />
+                <ChevronUpIcon className="size-icon mr-2" />
                 {t("nav.hideTabBar")}
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -739,7 +738,7 @@ export function TabBar({
           aria-label={t("nav.showTabBar")}
           className="flex items-center justify-center w-full h-6 bg-frame border-b border-line text-fg-dim hover:text-accent hover:bg-selected shrink-0"
         >
-          <ChevronDown className="size-icon" />
+          <ChevronDownIcon className="size-icon" />
         </button>
       )}
 
@@ -790,7 +789,7 @@ export function TabBar({
                     setContextTabId(null);
                   }}
                 >
-                  <RefreshCw className="size-3" />
+                  <SyncIcon className="size-3" />
                   {t("nav.refreshTab")}
                 </button>
               )}
@@ -802,7 +801,7 @@ export function TabBar({
                     setContextTabId(null);
                   }}
                 >
-                  <RefreshCw className="size-3" />
+                  <SyncIcon className="size-3" />
                   {t("nav.reconnectDisconnectedTerminals")}
                 </button>
               )}
@@ -814,7 +813,7 @@ export function TabBar({
                     setContextTabId(null);
                   }}
                 >
-                  <SquarePen className="size-3" />
+                  <PencilIcon className="size-3" />
                   {t("hosts.editHostAction")}
                 </button>
               )}
@@ -847,7 +846,7 @@ export function TabBar({
                   setContextPos(null);
                 }}
               >
-                <Pencil className="size-3" />
+                <PencilIcon className="size-3" />
                 {t("nav.renameTab")}
               </button>
               {isSplitTab(ctxTab) && (
@@ -859,7 +858,7 @@ export function TabBar({
                       runSplit({ kind: "unsplit", splitTabId: ctxTab.id })
                     }
                   >
-                    <Ungroup className="size-3" />
+                    <UnfoldIcon className="size-3" />
                     {t("splitScreen.unsplit")}
                   </button>
                 </>
@@ -877,7 +876,7 @@ export function TabBar({
                       })
                     }
                   >
-                    <Columns2 className="size-3" />
+                    <ColumnsIcon className="size-3" />
                     {t("splitScreen.splitRight")}
                   </button>
                   <button
@@ -890,7 +889,7 @@ export function TabBar({
                       })
                     }
                   >
-                    <Rows2 className="size-3" />
+                    <RowsIcon className="size-3" />
                     {t("splitScreen.splitDown")}
                   </button>
                   {splits.map((split) => (
@@ -945,7 +944,7 @@ export function TabBar({
                             })
                           }
                         >
-                          <Plus className="size-3" />
+                          <PlusIcon className="size-3" />
                           {edge === "right"
                             ? t("splitScreen.newPaneRight")
                             : t("splitScreen.newPaneBelow")}
@@ -963,7 +962,7 @@ export function TabBar({
                   setContextTabId(null);
                 }}
               >
-                <X className="size-3" />
+                <XIcon className="size-3" />
                 {t("nav.close")}
               </button>
             </div>

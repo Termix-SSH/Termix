@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Puzzle } from "lucide-react";
+import { CheckIcon, PlugIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
@@ -235,13 +235,13 @@ export function BrowseSection({
           {rows.length === 0 ? (
             allInstalledHidden ? (
               <EmptyState
-                icon={Puzzle}
+                icon={PlugIcon}
                 title={t("plugins.manager.allInstalled")}
                 hint={t("plugins.manager.allInstalledHint")}
               />
             ) : (
               <EmptyState
-                icon={Puzzle}
+                icon={PlugIcon}
                 title={t("plugins.manager.nothingHere")}
                 hint={
                   plugins.length === 0
@@ -357,7 +357,7 @@ export function BrowseAction({
       <DocsLink href={plugin.docs} variant="icon" className="size-6" />
       {plugin.installed ? (
         <span className="flex shrink-0 items-center gap-1 text-small font-strong text-accent">
-          <Check className="size-3" />
+          <CheckIcon className="size-3" />
           {t("plugins.manager.installedBadge")}
         </span>
       ) : plugin.unsupported ? (

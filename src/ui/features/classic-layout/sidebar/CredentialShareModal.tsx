@@ -25,15 +25,15 @@ import { roleLabel } from "@/lib/role-label";
 import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import {
-  Check,
-  ListChecks,
-  Search,
-  Share2,
-  Shield,
-  User,
-  Users,
-  X,
-} from "lucide-react";
+  CheckIcon,
+  ChecklistIcon,
+  PeopleIcon,
+  PersonIcon,
+  SearchIcon,
+  ShareAndroidIcon,
+  ShieldIcon,
+  XIcon,
+} from "@/components/icons";
 
 const PERMISSION_LEVELS: CredentialPermissionLevel[] = ["use", "manage"];
 
@@ -257,13 +257,13 @@ export function CredentialShareModal({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      icon={<Share2 className="size-4" />}
+      icon={<ShareAndroidIcon className="size-4" />}
       title={t("credentials.share.title", { name: credential?.name ?? "" })}
       bare
     >
       {loadError && (
         <div className="flex items-start gap-2 px-3 py-2 shrink-0 border-b border-error text-small text-error">
-          <Shield className="size-icon shrink-0 mt-0" />
+          <ShieldIcon className="size-icon shrink-0 mt-0" />
           <div>{t("hosts.sharing.loadError")}</div>
         </div>
       )}
@@ -271,7 +271,7 @@ export function CredentialShareModal({
       <div className="flex flex-col gap-2 p-3 shrink-0 border-b border-line">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1 text-small font-strong text-fg-dim">
-            <Users className="size-icon" />
+            <PeopleIcon className="size-icon" />
             {t("hosts.sharing.shareWithSection")}
           </div>
           <DocsLink core="sharing">{t("hosts.docsLink")}</DocsLink>
@@ -289,9 +289,9 @@ export function CredentialShareModal({
               className={`flex-1 flex items-center justify-center gap-1 px-2 py-1 text-small font-strong border ${targetTab === tab ? "border-accent bg-selected text-accent" : "border-line text-fg-dim hover:text-fg"}`}
             >
               {tab === "user" ? (
-                <User className="size-3 shrink-0" />
+                <PersonIcon className="size-3 shrink-0" />
               ) : (
-                <Shield className="size-3 shrink-0" />
+                <ShieldIcon className="size-3 shrink-0" />
               )}
               {tab === "user"
                 ? t("hosts.sharing.usersTab")
@@ -307,7 +307,7 @@ export function CredentialShareModal({
         </div>
 
         <div className="relative">
-          <Search className="absolute left-2 top-1/2 -translate-y-1/2 size-icon text-fg-dim" />
+          <SearchIcon className="absolute left-2 top-1/2 -translate-y-1/2 size-icon text-fg-dim" />
           <Input
             placeholder={t("hosts.sharing.searchPlaceholder")}
             value={search}
@@ -342,10 +342,10 @@ export function CredentialShareModal({
                       className={`size-icon border flex items-center justify-center shrink-0 ${isSelected ? "border-accent bg-accent" : "border-line bg-content"}`}
                     >
                       {isSelected && (
-                        <Check className="size-3 text-accent-fg" />
+                        <CheckIcon className="size-3 text-accent-fg" />
                       )}
                     </div>
-                    <User className="size-3 text-fg-dim shrink-0" />
+                    <PersonIcon className="size-3 text-fg-dim shrink-0" />
                     <span className="truncate">{user.username}</span>
                   </button>
                 );
@@ -376,10 +376,10 @@ export function CredentialShareModal({
                       className={`size-icon border flex items-center justify-center shrink-0 ${isSelected ? "border-accent bg-accent" : "border-line bg-content"}`}
                     >
                       {isSelected && (
-                        <Check className="size-3 text-accent-fg" />
+                        <CheckIcon className="size-3 text-accent-fg" />
                       )}
                     </div>
-                    <Shield className="size-3 text-fg-dim shrink-0" />
+                    <ShieldIcon className="size-3 text-fg-dim shrink-0" />
                     <span className="truncate">
                       {roleLabel(t, role.displayName || role.name)}
                     </span>
@@ -427,7 +427,7 @@ export function CredentialShareModal({
                   onClick={() => setExpiryPreset(preset.key)}
                 >
                   {expiryPreset === preset.key ? (
-                    <Check className="size-3 mr-1" />
+                    <CheckIcon className="size-3 mr-1" />
                   ) : (
                     <span className="size-3 mr-1" />
                   )}
@@ -447,7 +447,7 @@ export function CredentialShareModal({
             }
             onClick={handleShare}
           >
-            <Share2 className="size-icon mr-1" />
+            <ShareAndroidIcon className="size-icon mr-1" />
             {selectedCount > 0
               ? t("hosts.sharing.shareWithCount", { count: selectedCount })
               : t("hosts.sharing.shareButton")}
@@ -472,7 +472,7 @@ export function CredentialShareModal({
 
       <div className="flex flex-col flex-1 min-h-0">
         <div className="flex items-center gap-1 px-3 py-2 shrink-0 border-b border-line text-small font-strong text-fg-dim">
-          <ListChecks className="size-icon" />
+          <ChecklistIcon className="size-icon" />
           {t("hosts.sharing.currentAccess")}
           {accessList.length > 0 && (
             <span className="text-fg-dim">({accessList.length})</span>
@@ -496,9 +496,9 @@ export function CredentialShareModal({
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1 min-w-0">
                     {record.targetType === "user" ? (
-                      <User className="size-3 text-fg-dim shrink-0" />
+                      <PersonIcon className="size-3 text-fg-dim shrink-0" />
                     ) : (
-                      <Shield className="size-3 text-fg-dim shrink-0" />
+                      <ShieldIcon className="size-3 text-fg-dim shrink-0" />
                     )}
                     <span className="font-strong truncate">
                       {record.username ??
@@ -522,7 +522,7 @@ export function CredentialShareModal({
                             onClick={() => handleLevelChange(record, level)}
                           >
                             {recordLevel === level ? (
-                              <Check className="size-3 mr-1" />
+                              <CheckIcon className="size-3 mr-1" />
                             ) : (
                               <span className="size-3 mr-1" />
                             )}
@@ -552,7 +552,7 @@ export function CredentialShareModal({
                     {t("hosts.sharing.expires")}:{" "}
                     {expired ? (
                       <span className="inline-flex items-center gap-1 text-error">
-                        <X className="size-3" />
+                        <XIcon className="size-3" />
                         {t("hosts.sharing.expired")}
                       </span>
                     ) : record.expiresAt ? (

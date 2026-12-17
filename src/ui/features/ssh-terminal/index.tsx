@@ -1,13 +1,12 @@
 import { type ComponentType } from "react";
 import { toast } from "sonner";
 import {
-  Braces,
-  Copy,
-  History,
-  Laptop,
-  SquareTerminal,
-  Terminal,
-} from "lucide-react";
+  CodeIcon,
+  CopyIcon,
+  DeviceDesktopIcon,
+  HistoryIcon,
+  TerminalIcon,
+} from "@/components/icons";
 import type {
   PanelProps,
   PluginHostRecord,
@@ -115,7 +114,7 @@ export function activate(app: TermixApp): void {
     "terminal",
     TerminalTabWithRegistry as unknown as ComponentType<TabProps>,
     {
-      icon: Terminal,
+      icon: TerminalIcon,
       titleKey: "nav.terminal",
       persistent: true,
       session: true,
@@ -139,7 +138,7 @@ export function activate(app: TermixApp): void {
   app.registerSlotContribution("tab.menu", {
     actionId: "terminal.duplicateTab",
     titleKey: "terminal.duplicateTab",
-    icon: Copy,
+    icon: CopyIcon,
     kind: "button",
     when: ({ tab }) => {
       const target = tab as PluginTabRecord | undefined;
@@ -200,7 +199,7 @@ export function activate(app: TermixApp): void {
   app.registerHostAction({
     id: "terminal",
     titleKey: "nav.terminal",
-    icon: Terminal,
+    icon: TerminalIcon,
     kind: "connect",
     priority: 100,
     order: 10,
@@ -215,7 +214,7 @@ export function activate(app: TermixApp): void {
     ({ tab, isVisible }) => <MacrosPanel targetTab={tab} active={isVisible} />,
     {
       titleKey: "nav.macros",
-      icon: Braces,
+      icon: CodeIcon,
       tabTypes: ["terminal", "local-terminal"],
     },
   );
@@ -224,7 +223,7 @@ export function activate(app: TermixApp): void {
     ({ tab }) => <HistoryPanel targetTab={tab} />,
     {
       titleKey: "nav.history",
-      icon: History,
+      icon: HistoryIcon,
       tabTypes: ["terminal"],
     },
   );
@@ -242,7 +241,7 @@ export function activate(app: TermixApp): void {
     id: "terminal",
     group: "ssh",
     titleKey: "hosts.tabTerminal",
-    icon: SquareTerminal,
+    icon: TerminalIcon,
     order: 10,
     defaults: true,
     // Shown in the simple host editor (SDK 2.10.0).
@@ -252,7 +251,7 @@ export function activate(app: TermixApp): void {
 
   if (isElectron()) {
     app.registerTab("local-terminal", LocalTerminalTab, {
-      icon: Laptop,
+      icon: DeviceDesktopIcon,
       titleKey: "nav.localTerminal",
       hostless: true,
       session: true,
@@ -270,7 +269,7 @@ export function activate(app: TermixApp): void {
     app.registerPaletteEntry({
       id: "local-terminal",
       titleKey: "palette.localTerminal",
-      icon: Laptop,
+      icon: DeviceDesktopIcon,
       keywords: ["local", "shell", "terminal"],
       scope: "global",
       run: (shell) => shell.openSingletonTab("local-terminal"),
@@ -283,7 +282,7 @@ export function activate(app: TermixApp): void {
   );
   app.registerRailItem({
     id: "history",
-    icon: History,
+    icon: HistoryIcon,
     titleKey: "nav.history",
     hideable: true,
     promotable: true,
@@ -297,7 +296,7 @@ export function activate(app: TermixApp): void {
   );
   app.registerRailItem({
     id: "macros",
-    icon: Braces,
+    icon: CodeIcon,
     titleKey: "nav.macros",
     after: "quick-connect",
     hideable: true,

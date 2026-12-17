@@ -3,15 +3,15 @@ import { Button } from "@/components/button";
 import { Select2 } from "@/components/select2";
 import { useEffect, useMemo, useState } from "react";
 import {
-  HeartPulse,
-  CheckCircle2,
-  AlertTriangle,
-  XCircle,
-  Plus,
-  Trash2,
-  Play,
-  Pencil,
-} from "lucide-react";
+  AlertIcon,
+  CheckCircleIcon,
+  PencilIcon,
+  PlayIcon,
+  PlusIcon,
+  PulseIcon,
+  TrashIcon,
+  XCircleIcon,
+} from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { useHostMetricsApi } from "../../host-metrics-api";
@@ -182,7 +182,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
   return (
     <ManagerCardShell
       title={t("hostMetrics.managers.healthCheck")}
-      icon={<HeartPulse className="size-icon" />}
+      icon={<PulseIcon className="size-icon" />}
       loading={loading}
       error={error}
       onRefresh={refresh}
@@ -216,11 +216,11 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
               disabled={running || (data?.checks?.length ?? 0) === 0}
               onClick={runNow}
             >
-              <Play className="size-3" />
+              <PlayIcon className="size-3" />
               {t("hostMetrics.managers.healthRun")}
             </Button>
             <Button variant="ghost" size="xs" onClick={() => setEditing(true)}>
-              <Pencil className="size-3" />
+              <PencilIcon className="size-3" />
               {t("common.edit")}
             </Button>
           </>
@@ -277,7 +277,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                   }
                   className="flex size-control items-center justify-center text-fg-dim hover:text-error"
                 >
-                  <Trash2 className="size-icon" />
+                  <TrashIcon className="size-icon" />
                 </button>
               </div>
               {c.type === "script" ? (
@@ -412,7 +412,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
             className="self-start"
             onClick={() => setDraft((d) => [...d, newCheck()])}
           >
-            <Plus className="size-3" />
+            <PlusIcon className="size-3" />
             {t("hostMetrics.managers.healthAddCheck")}
           </Button>
         </div>
@@ -422,7 +422,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
             {t("hostMetrics.managers.noHealthChecks")}
           </span>
           <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
-            <Plus className="size-3" />
+            <PlusIcon className="size-3" />
             {t("hostMetrics.managers.healthAddCheck")}
           </Button>
         </div>
@@ -448,11 +448,11 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     {level === "ok" ? (
-                      <CheckCircle2 className="size-icon text-accent" />
+                      <CheckCircleIcon className="size-icon text-accent" />
                     ) : level === "warn" ? (
-                      <AlertTriangle className="size-icon text-warn" />
+                      <AlertIcon className="size-icon text-warn" />
                     ) : (
-                      <XCircle className="size-icon text-error" />
+                      <XCircleIcon className="size-icon text-error" />
                     )}
                     <span className="text-small font-strong">{check.name}</span>
                     <span className="max-w-menu truncate font-mono text-small text-fg-dim">

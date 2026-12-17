@@ -1,4 +1,4 @@
-import { FolderSearch } from "lucide-react";
+import { SearchIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { useHost } from "@/app-api";
 import { WidgetTitle } from "@/lib/widget-title";
@@ -19,7 +19,7 @@ export function FileManagerWidget({
   if (!config.hostId) {
     return (
       <div className="flex flex-col items-center justify-center w-full h-full gap-2 text-fg-dim">
-        <FolderSearch size={20} />
+        <SearchIcon size={16} />
         <span className="text-small">{t("common.noHostConfigured")}</span>
       </div>
     );
@@ -35,7 +35,7 @@ export function FileManagerWidget({
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<FolderSearch size={11} />} />
+      <WidgetTitle title={widget.title} icon={<SearchIcon size={12} />} />
       <div
         className="flex-1 overflow-hidden"
         onMouseDown={(e) => e.stopPropagation()}

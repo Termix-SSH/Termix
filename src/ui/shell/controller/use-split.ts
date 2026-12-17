@@ -2,7 +2,13 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { Columns2, Maximize2, RotateCcw, Rows2, X } from "lucide-react";
+import {
+  ColumnsIcon,
+  RowsIcon,
+  ScreenFullIcon,
+  UndoIcon,
+  XIcon,
+} from "@/components/icons";
 import type { TabHandle } from "@/app-api";
 import type { Host } from "@/types/ui-types";
 import { createId } from "@/lib/create-id";
@@ -396,7 +402,7 @@ export function useSplit({
       registerPaletteEntry({
         id: "core.reconnectDisconnected",
         titleKey: "nav.reconnectDisconnectedTerminals",
-        icon: RotateCcw,
+        icon: UndoIcon,
         keywords: ["reconnect", "disconnected", "ssh", "all", "network"],
         scope: "global",
         run: () => tabsState.reconnectAllRef.current(),
@@ -404,7 +410,7 @@ export function useSplit({
       registerPaletteEntry({
         id: "core.split.right",
         titleKey: "splitScreen.splitRight",
-        icon: Columns2,
+        icon: ColumnsIcon,
         keywords: ["split", "pane"],
         scope: "global",
         run: () => splitActionsRef.current?.splitActive("right"),
@@ -412,7 +418,7 @@ export function useSplit({
       registerPaletteEntry({
         id: "core.split.down",
         titleKey: "splitScreen.splitDown",
-        icon: Rows2,
+        icon: RowsIcon,
         keywords: ["split", "pane"],
         scope: "global",
         run: () => splitActionsRef.current?.splitActive("bottom"),
@@ -420,7 +426,7 @@ export function useSplit({
       registerPaletteEntry({
         id: "core.split.zoom",
         titleKey: "splitScreen.zoom",
-        icon: Maximize2,
+        icon: ScreenFullIcon,
         keywords: ["split", "pane"],
         scope: "global",
         when: activeIsSplit,
@@ -429,7 +435,7 @@ export function useSplit({
       registerPaletteEntry({
         id: "core.split.closePane",
         titleKey: "splitScreen.closePane",
-        icon: X,
+        icon: XIcon,
         keywords: ["split", "pane"],
         scope: "global",
         when: activeIsSplit,

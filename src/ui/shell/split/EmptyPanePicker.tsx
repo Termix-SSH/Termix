@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Search, X } from "lucide-react";
+import { SearchIcon, XIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Button } from "@/components/button";
 import {
@@ -187,7 +187,7 @@ export function EmptyPanePicker({
             {t("splitScreen.hosts")}
           </span>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2 top-1/2 size-icon -translate-y-1/2 text-fg-dim" />
+            <SearchIcon className="pointer-events-none absolute left-2 top-1/2 size-icon -translate-y-1/2 text-fg-dim" />
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -253,7 +253,7 @@ export function EmptyPanePicker({
           className="self-start rounded-none text-small text-fg-dim"
           onClick={onClosePane}
         >
-          <X className="size-3" />
+          <XIcon className="size-3" />
           {t("splitScreen.closePane")}
         </Button>
       </div>

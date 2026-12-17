@@ -82,29 +82,29 @@ import {
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import {
-  Check,
-  ChevronRight,
-  Copy,
-  CopyPlus,
-  PanelTop,
-  Cpu,
-  GripVertical,
-  Key,
-  KeyRound,
-  LayoutPanelLeft,
-  Link,
-  Lock,
-  MemoryStick,
-  MoreHorizontal,
-  MousePointerClick,
-  Pencil,
-  Pin,
-  Share2,
-  SquarePlus,
-  Terminal,
-  Trash2,
-  Users,
-} from "lucide-react";
+  BrowserIcon,
+  CheckIcon,
+  ChevronRightIcon,
+  CopyIcon,
+  CpuIcon,
+  CursorIcon,
+  DuplicateIcon,
+  GrabberIcon,
+  KebabHorizontalIcon,
+  KeyIcon,
+  LinkIcon,
+  LockIcon,
+  PencilIcon,
+  PeopleIcon,
+  PinIcon,
+  PlusCircleIcon,
+  ShareAndroidIcon,
+  SidebarExpandIcon,
+  TerminalIcon,
+  ThreeBarsIcon,
+  TrashIcon,
+  XIcon,
+} from "@/components/icons";
 import { toast } from "sonner";
 import {
   canArrangeHost,
@@ -120,7 +120,6 @@ import { hostMatchesQuery } from "../visible-rows";
 import { useStatusChecksOff } from "../../../status-checks-off";
 import { pluginIcon } from "../../../plugin-icon";
 import { useHostRowFrame } from "@/shell/frame/host-row-frame";
-import { ThreeBarsIcon, XIcon } from "@/components/icons";
 
 export function statusCheckEnabled(host: Host): boolean {
   return host.statusCheckEnabled !== false;
@@ -520,7 +519,7 @@ export function HostItem({
       return {
         key: action.id,
         order: actionOrder(action),
-        icon: action.icon as typeof Terminal,
+        icon: action.icon as typeof TerminalIcon,
         label: action.label?.(host) ?? t(action.titleKey),
         tabType: action.tabType,
         tray: showsInBar(barActions, action, rowPrefs?.bar),
@@ -685,7 +684,7 @@ export function HostItem({
                 top: position.y,
               }}
             >
-              <MoreHorizontal className="size-icon" />
+              <KebabHorizontalIcon className="size-icon" />
             </button>
           </DropdownMenuTrigger>,
           document.body,
@@ -700,7 +699,7 @@ export function HostItem({
             }}
             className={trayButtonClass}
           >
-            <MoreHorizontal className="size-icon" />
+            <KebabHorizontalIcon className="size-icon" />
           </button>
         </DropdownMenuTrigger>
       )}
@@ -747,7 +746,7 @@ export function HostItem({
         {menuRestEntries.length > 0 && (
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              <Terminal className="size-icon mr-2" />
+              <TerminalIcon className="size-icon mr-2" />
               {t("hostTools.moreTools")}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
@@ -802,7 +801,7 @@ export function HostItem({
               openDefault({ forceNewTab: true });
             }}
           >
-            <SquarePlus className="size-icon mr-2" />
+            <PlusCircleIcon className="size-icon mr-2" />
             {t("hosts.openInNewTab")}
           </DropdownMenuItem>
         )}
@@ -810,7 +809,7 @@ export function HostItem({
           (splitTargets.canStartSplit || splitTargets.splits.length > 0) && (
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
-                <LayoutPanelLeft className="size-icon mr-2" />
+                <SidebarExpandIcon className="size-icon mr-2" />
                 {t("splitScreen.openInSplit")}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="max-w-side-list">
@@ -896,7 +895,7 @@ export function HostItem({
               onEditHost();
             }}
           >
-            <Pencil className="size-icon mr-2" />
+            <PencilIcon className="size-icon mr-2" />
             {t("hosts.editHostAction")}
           </DropdownMenuItem>
         )}
@@ -907,7 +906,7 @@ export function HostItem({
               onShareHost();
             }}
           >
-            <Share2 className="size-icon mr-2" />
+            <ShareAndroidIcon className="size-icon mr-2" />
             {t("hosts.shareHost")}
           </DropdownMenuItem>
         )}
@@ -923,12 +922,12 @@ export function HostItem({
             );
           }}
         >
-          <Copy className="size-icon mr-2" />
+          <CopyIcon className="size-icon mr-2" />
           {t("hosts.copyAddress")}
         </DropdownMenuItem>
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
-            <MoreHorizontal className="size-icon mr-2" />
+            <KebabHorizontalIcon className="size-icon mr-2" />
             {t("hostTools.more")}
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="text-small w-auto min-w-form-label max-w-side-list whitespace-nowrap">
@@ -955,7 +954,7 @@ export function HostItem({
                   setAuthOverrideProtocol(protocol);
                 }}
               >
-                <KeyRound className="size-icon mr-2" />
+                <KeyIcon className="size-icon mr-2" />
                 {t("hosts.sharing.authOverrideActionProtocol", {
                   protocol: authProtocolLabel(protocol, t),
                 })}
@@ -965,7 +964,7 @@ export function HostItem({
               <DropdownMenuItem
                 onClick={(e) => handleCopyPassword(e, "password")}
               >
-                <Key className="size-icon mr-2" />
+                <KeyIcon className="size-icon mr-2" />
                 {t("nav.copyPassword")}
               </DropdownMenuItem>
             )}
@@ -973,14 +972,14 @@ export function HostItem({
               <DropdownMenuItem
                 onClick={(e) => handleCopyPassword(e, "sudoPassword")}
               >
-                <KeyRound className="size-icon mr-2" />
+                <KeyIcon className="size-icon mr-2" />
                 {t("nav.copySudoPassword")}
               </DropdownMenuItem>
             )}
             {copyLinkActions.length > 0 && (
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <Link className="size-icon mr-2" />
+                  <LinkIcon className="size-icon mr-2" />
                   {t("hosts.copyLink")}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
@@ -1011,7 +1010,7 @@ export function HostItem({
             {!pageOnly && canChangeHostRows() && clickable.length > 1 && (
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <MousePointerClick className="size-icon mr-2" />
+                  <CursorIcon className="size-icon mr-2" />
                   {t("hostTools.clickOpens")}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
@@ -1052,7 +1051,7 @@ export function HostItem({
             {!pageOnly && canChangeHostRows() && rowEntries.length > 0 && (
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <PanelTop className="size-icon mr-2" />
+                  <BrowserIcon className="size-icon mr-2" />
                   {t("hostTools.rowButtons")}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
@@ -1102,7 +1101,7 @@ export function HostItem({
                 onDuplicate();
               }}
             >
-              <CopyPlus className="size-icon mr-2" />
+              <DuplicateIcon className="size-icon mr-2" />
               {t("hosts.cloneHostAction")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -1113,7 +1112,7 @@ export function HostItem({
                 onDelete();
               }}
             >
-              <Trash2 className="size-icon mr-2" />
+              <TrashIcon className="size-icon mr-2" />
               {t("common.delete")}
             </DropdownMenuItem>
           </>
@@ -1146,7 +1145,7 @@ export function HostItem({
           onClick={(e) => handleCopyPassword(e, "password")}
           className={trayButtonClass}
         >
-          <Key className="size-icon" />
+          <KeyIcon className="size-icon" />
         </button>
       )}
       {!essentialActions && showSudoPasswordCopy && (
@@ -1155,7 +1154,7 @@ export function HostItem({
           onClick={(e) => handleCopyPassword(e, "sudoPassword")}
           className={trayButtonClass}
         >
-          <KeyRound className="size-icon" />
+          <KeyIcon className="size-icon" />
         </button>
       )}
       {onEditHost && (
@@ -1167,7 +1166,7 @@ export function HostItem({
           }}
           className={trayButtonClass}
         >
-          <Pencil className="size-icon" />
+          <PencilIcon className="size-icon" />
         </button>
       )}
       {onShareHost && (
@@ -1179,7 +1178,7 @@ export function HostItem({
           }}
           className={trayButtonClass}
         >
-          <Share2 className="size-icon" />
+          <ShareAndroidIcon className="size-icon" />
         </button>
       )}
       {rowMenu}
@@ -1231,7 +1230,7 @@ export function HostItem({
           <Tooltip>
             <TooltipTrigger asChild>
               <span className="flex items-center gap-1 text-small px-1 py-px border border-accent bg-selected text-accent shrink-0">
-                <Users className="size-3" />
+                <PeopleIcon className="size-3" />
                 {t("hosts.sharing.sharedBadge")}
               </span>
             </TooltipTrigger>
@@ -1260,7 +1259,7 @@ export function HostItem({
       }}
       className="ml-auto flex items-center justify-center size-[17.5px] rounded-control text-fg-dim hover:text-fg-dim hover:bg-hover shrink-0"
     >
-      <ChevronRight
+      <ChevronRightIcon
         className={`size-[10.5px] ${isTrayOpen ? "rotate-90" : ""}`}
       />
     </button>
@@ -1470,7 +1469,7 @@ export function HostItem({
           className="flex items-center justify-center w-4 shrink-0 text-fg-dim group-hover:text-fg-dim"
           title={t("hosts.dragToRearrange")}
         >
-          <GripVertical className="size-3" />
+          <GrabberIcon className="size-3" />
         </div>
       )}
 
@@ -1503,7 +1502,7 @@ export function HostItem({
               }}
               className="flex items-center justify-center size-icon shrink-0 text-fg-dim hover:text-fg"
             >
-              <ChevronRight
+              <ChevronRightIcon
                 className={`size-icon ${isExpanded ? "rotate-90" : ""}`}
               />
             </button>
@@ -1512,7 +1511,7 @@ export function HostItem({
             <div
               className={`size-icon border-2 flex items-center justify-center shrink-0 ${selected ? "border-accent bg-accent" : "border-line bg-content"}`}
             >
-              {selected && <Check className="size-2 text-accent-fg" />}
+              {selected && <CheckIcon className="size-2 text-accent-fg" />}
             </div>
           )}
           {isCompact && showOsLogo && (
@@ -1555,14 +1554,14 @@ export function HostItem({
             </Tooltip>
           </TooltipProvider>
           {rowFields.showPinIcon && host.pin && (
-            <Pin className="size-3 text-accent shrink-0" />
+            <PinIcon className="size-3 text-accent shrink-0" />
           )}
           {host.lock && (
             <TooltipProvider delayDuration={300}>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <span data-testid="host-managed-marker" className="shrink-0">
-                    <Lock className="size-3 text-fg-dim" />
+                    <LockIcon className="size-3 text-fg-dim" />
                   </span>
                 </TooltipTrigger>
                 <TooltipContent side="right">
@@ -1696,7 +1695,7 @@ export function HostItem({
                 <div className="flex items-center gap-[10.5px] pt-[5.25px]">
                   {host.cpu != null && host.cpu > 0 && (
                     <div className="flex items-center gap-1">
-                      <Cpu className="size-3 shrink-0 text-fg-dim" />
+                      <CpuIcon className="size-3 shrink-0 text-fg-dim" />
                       <div className="w-control h-1 bg-hover rounded-pill overflow-hidden">
                         <div
                           className={`h-full rounded-pill ${host.cpu > 80 ? "bg-error" : host.cpu > 50 ? "bg-warn" : "bg-accent"}`}
@@ -1710,7 +1709,7 @@ export function HostItem({
                   )}
                   {host.ram != null && host.ram > 0 && (
                     <div className="flex items-center gap-1">
-                      <MemoryStick className="size-3 shrink-0 text-fg-dim" />
+                      <CpuIcon className="size-3 shrink-0 text-fg-dim" />
                       <div className="w-control h-1 bg-hover rounded-pill overflow-hidden">
                         <div
                           className={`h-full rounded-pill ${host.ram > 80 ? "bg-error" : host.ram > 60 ? "bg-warn" : "bg-accent"}`}

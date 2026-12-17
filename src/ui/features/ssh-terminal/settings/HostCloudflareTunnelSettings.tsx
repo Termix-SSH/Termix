@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Cloud, Eye, EyeOff } from "lucide-react";
+import { CloudIcon, EyeClosedIcon, EyeIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { Input } from "@/components/input";
@@ -62,7 +62,7 @@ export function HostCloudflareTunnelSettings({
   return (
     <SectionCard
       title={t("terminal.cloudflareTunnelTitle")}
-      icon={<Cloud className="size-icon" />}
+      icon={<CloudIcon className="size-icon" />}
     >
       <SettingRow
         label={t("terminal.enableCloudflareTunnel")}
@@ -175,9 +175,9 @@ export function HostCloudflareTunnelSettings({
                     }
                   >
                     {showSecret ? (
-                      <EyeOff className="h-4 w-4" />
+                      <EyeClosedIcon className="h-4 w-4" />
                     ) : (
-                      <Eye className="h-4 w-4" />
+                      <EyeIcon className="h-4 w-4" />
                     )}
                   </Button>
                 </div>

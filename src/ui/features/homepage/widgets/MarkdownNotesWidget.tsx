@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { FileText } from "lucide-react";
+import { FileIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import type { MarkdownNotesConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
@@ -71,7 +71,7 @@ function MarkdownNotesWidget({
       className="flex flex-col w-full h-full overflow-hidden"
       style={backgroundColor ? { background: backgroundColor } : undefined}
     >
-      <WidgetTitle title={widget.title} icon={<FileText size={11} />} />
+      <WidgetTitle title={widget.title} icon={<FileIcon size={12} />} />
       <div className="flex-1 overflow-auto p-2 relative">
         {editing ? (
           <textarea
@@ -111,7 +111,7 @@ registerWidget<MarkdownNotesConfig>({
   name: "Markdown Notes",
   description: "Notes with optional Markdown rendering and inline editing",
   category: "info",
-  icon: <FileText size={14} />,
+  icon: <FileIcon size={16} />,
   defaultConfig: { content: "", renderMarkdown: true },
   defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 8 },
   minSize: { w: GRID_SIZE * 3, h: GRID_SIZE * 3 },

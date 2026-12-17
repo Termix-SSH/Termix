@@ -1,4 +1,4 @@
-import { ArrowDownUp } from "lucide-react";
+import { ArrowSwitchIcon } from "@/components/icons";
 import { MetricCard } from "@/components/metric-card";
 import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
@@ -34,7 +34,7 @@ export function SwapCard({
   return (
     <MetricCard
       title={t("hostMetrics.swapUsage")}
-      icon={<ArrowDownUp className="size-icon" />}
+      icon={<ArrowSwitchIcon className="size-icon" />}
       scroll={activeTab === "live"}
     >
       {activeTab === "live" ? (

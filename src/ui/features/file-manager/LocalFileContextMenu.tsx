@@ -1,18 +1,18 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import {
-  Clipboard,
-  Edit3,
-  Eye,
-  EyeOff,
-  ExternalLink,
-  FilePlus,
-  FolderOpen,
-  FolderPlus,
-  RefreshCw,
-  Trash2,
-  Upload,
-} from "lucide-react";
+  EyeClosedIcon,
+  EyeIcon,
+  FileAddedIcon,
+  FileDirectoryIcon,
+  FileDirectoryOpenFillIcon,
+  LinkExternalIcon,
+  PasteIcon,
+  PencilIcon,
+  SyncIcon,
+  TrashIcon,
+  UploadIcon,
+} from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { Kbd, KbdKey, KbdSeparator } from "@/components/kbd";
 import type { LocalFileEntry } from "./local-types";
@@ -149,7 +149,7 @@ export function LocalFileContextMenu({
   if (isEntryContext) {
     if (single) {
       menuItems.push({
-        icon: <ExternalLink className="size-icon" />,
+        icon: <LinkExternalIcon className="size-icon" />,
         label:
           single.type === "directory"
             ? t("fileManager.localOpenFolder")
@@ -160,7 +160,7 @@ export function LocalFileContextMenu({
     }
 
     menuItems.push({
-      icon: <Upload className="size-icon" />,
+      icon: <UploadIcon className="size-icon" />,
       label: isSingle
         ? t("fileManager.localUploadToRemote")
         : t("fileManager.localUploadToRemoteMany", { count: entries.length }),
@@ -169,7 +169,7 @@ export function LocalFileContextMenu({
     });
 
     menuItems.push({
-      icon: <FolderOpen className="size-icon" />,
+      icon: <FileDirectoryOpenFillIcon className="size-icon" />,
       label: t("fileManager.localRevealInFileManager"),
       action: () => onReveal(entries[0]),
     });
@@ -178,7 +178,7 @@ export function LocalFileContextMenu({
 
     if (single) {
       menuItems.push({
-        icon: <Edit3 className="size-icon" />,
+        icon: <PencilIcon className="size-icon" />,
         label: t("fileManager.rename"),
         action: () => onRename(single),
         shortcut: "F2",
@@ -186,7 +186,7 @@ export function LocalFileContextMenu({
     }
 
     menuItems.push({
-      icon: <Clipboard className="size-icon" />,
+      icon: <PasteIcon className="size-icon" />,
       label: isSingle ? t("fileManager.copyPath") : t("fileManager.copyPaths"),
       action: () => onCopyPath(entries),
     });
@@ -194,7 +194,7 @@ export function LocalFileContextMenu({
     menuItems.push({ separator: true });
 
     menuItems.push({
-      icon: <Trash2 className="size-icon" />,
+      icon: <TrashIcon className="size-icon" />,
       label: isSingle
         ? t("fileManager.localMoveToTrash")
         : t("fileManager.localMoveToTrashMany", { count: entries.length }),
@@ -204,26 +204,26 @@ export function LocalFileContextMenu({
     });
   } else {
     menuItems.push({
-      icon: <FolderPlus className="size-icon" />,
+      icon: <FileDirectoryIcon className="size-icon" />,
       label: t("fileManager.newFolder"),
       action: onNewFolder,
     });
     menuItems.push({
-      icon: <FilePlus className="size-icon" />,
+      icon: <FileAddedIcon className="size-icon" />,
       label: t("fileManager.newFile"),
       action: onNewFile,
     });
     menuItems.push({ separator: true });
     menuItems.push({
-      icon: <FolderOpen className="size-icon" />,
+      icon: <FileDirectoryOpenFillIcon className="size-icon" />,
       label: t("fileManager.localRevealInFileManager"),
       action: () => onReveal(),
     });
     menuItems.push({
       icon: showHidden ? (
-        <EyeOff className="size-icon" />
+        <EyeClosedIcon className="size-icon" />
       ) : (
-        <Eye className="size-icon" />
+        <EyeIcon className="size-icon" />
       ),
       label: showHidden
         ? t("fileManager.localHideHidden")
@@ -231,7 +231,7 @@ export function LocalFileContextMenu({
       action: onToggleHidden,
     });
     menuItems.push({
-      icon: <RefreshCw className="size-icon" />,
+      icon: <SyncIcon className="size-icon" />,
       label: t("fileManager.refresh"),
       action: onRefresh,
       shortcut: "F5",

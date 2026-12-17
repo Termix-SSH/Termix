@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Settings2 } from "lucide-react";
+import { SlidersIcon } from "@/components/icons";
 import { TileFrame } from "@/components/tile-grid/TileFrame";
 import type { TilePickerEntry } from "@/components/tile-grid/TilePicker";
 import { PluginViewPlaceholder } from "@/plugin-host/PluginViewPlaceholder";
@@ -85,7 +85,7 @@ const WidgetTile = withPluginContext(
             aria-label={t("homepage.editWidget")}
             className="absolute left-1 top-1 z-10 p-1 text-fg-dim hover:text-fg"
           >
-            <Settings2 className="size-icon" />
+            <SlidersIcon className="size-icon" />
           </button>
         )}
         {Widget ? (

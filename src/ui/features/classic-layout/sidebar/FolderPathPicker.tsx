@@ -3,12 +3,12 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { FolderIconEl } from "@/components/folder-style";
 import { useTranslation } from "@/app-api";
 import {
-  ChevronRight,
-  ChevronsUpDown,
-  FolderPlus,
-  Search,
-  X,
-} from "lucide-react";
+  ChevronRightIcon,
+  FileDirectoryIcon,
+  SearchIcon,
+  UnfoldIcon,
+  XIcon,
+} from "@/components/icons";
 
 const SEP = " / ";
 
@@ -89,7 +89,7 @@ export function FolderPathPicker({
                 {segments.map((seg, i) => (
                   <span key={i} className="flex items-center min-w-0">
                     {i > 0 && (
-                      <ChevronRight className="size-3 shrink-0 text-fg-dim" />
+                      <ChevronRightIcon className="size-3 shrink-0 text-fg-dim" />
                     )}
                     <span className="truncate">{seg}</span>
                   </span>
@@ -119,10 +119,10 @@ export function FolderPathPicker({
               }}
               className="shrink-0 text-fg-dim hover:text-fg"
             >
-              <X className="size-3" />
+              <XIcon className="size-3" />
             </span>
           )}
-          <ChevronsUpDown className="size-3 shrink-0 text-fg-dim" />
+          <UnfoldIcon className="size-3 shrink-0 text-fg-dim" />
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -132,7 +132,7 @@ export function FolderPathPicker({
         className="w-max min-w-(--radix-popover-trigger-width) max-w-form-width max-h-(--radix-popover-content-available-height) p-0 rounded-none shadow-menu flex flex-col overflow-hidden"
       >
         <div className="flex items-center gap-2 border-b border-line px-2 h-control shrink-0">
-          <Search className="size-3 shrink-0 text-fg-dim" />
+          <SearchIcon className="size-3 shrink-0 text-fg-dim" />
           <input
             autoFocus
             value={search}
@@ -155,7 +155,7 @@ export function FolderPathPicker({
               onClick={() => commit("")}
               className="flex items-center gap-2 w-full px-2 py-1 text-small text-fg-dim hover:bg-hover hover:text-fg"
             >
-              <X className="size-icon shrink-0" />
+              <XIcon className="size-icon shrink-0" />
               {t("hosts.folderPickerNone")}
             </button>
           )}
@@ -165,7 +165,7 @@ export function FolderPathPicker({
               onClick={() => commit(normalizedQuery)}
               className="flex items-center gap-2 w-full px-2 py-1 text-small text-accent hover:bg-hover"
             >
-              <FolderPlus className="size-icon shrink-0" />
+              <FileDirectoryIcon className="size-icon shrink-0" />
               <span className="truncate">
                 {t("hosts.folderPickerCreate", { path: normalizedQuery })}
               </span>
@@ -192,7 +192,7 @@ export function FolderPathPicker({
                   {parts.map((seg, i) => (
                     <span key={i} className="flex items-center min-w-0">
                       {i > 0 && (
-                        <ChevronRight className="size-3 shrink-0 text-fg-dim" />
+                        <ChevronRightIcon className="size-3 shrink-0 text-fg-dim" />
                       )}
                       <span className="truncate">{seg}</span>
                     </span>

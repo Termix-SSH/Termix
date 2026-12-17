@@ -7,7 +7,13 @@ import { Input } from "@/components/input";
 import { SectionCard, SettingRow, FakeSwitch } from "@/components/section-card";
 import { useState } from "react";
 import { useTranslation, type HostEditorSectionProps } from "@/app-api";
-import { HardDrive, LayoutDashboard, Plus, Server, Trash2 } from "lucide-react";
+import {
+  DashboardIcon,
+  DatabaseIcon,
+  PlusIcon,
+  ServerIcon,
+  TrashIcon,
+} from "@/components/icons";
 
 import { readHostMetricsSettings } from "../../../types/host-metrics/stats-widgets.js";
 
@@ -71,7 +77,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
     <>
       <SectionCard
         title={t("hosts.metricsCollectionLabel")}
-        icon={<Server className="size-icon" />}
+        icon={<ServerIcon className="size-icon" />}
       >
         <div className="flex flex-col gap-0 py-1">
           <SettingRow
@@ -129,7 +135,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
       </SectionCard>
       <SectionCard
         title={t("hosts.monitoredMountsLabel")}
-        icon={<HardDrive className="size-icon" />}
+        icon={<DatabaseIcon className="size-icon" />}
       >
         <div className="flex flex-col gap-3 py-3">
           <p className="flex items-center gap-1 text-small text-fg-dim">
@@ -167,7 +173,8 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
               className="h-control px-2 text-small"
               onClick={addMonitoredMount}
             >
-              <Plus className="mr-1 size-3" /> {t("hosts.addMonitoredMount")}
+              <PlusIcon className="mr-1 size-3" />{" "}
+              {t("hosts.addMonitoredMount")}
             </Button>
           </div>
           {monitoredMounts.map((entry) => (
@@ -193,7 +200,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                   })
                 }
               >
-                <Trash2 className="size-icon" />
+                <TrashIcon className="size-icon" />
               </button>
             </div>
           ))}
@@ -201,7 +208,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
       </SectionCard>
       <SectionCard
         title={t("hosts.excludedMountsLabel")}
-        icon={<HardDrive className="size-icon" />}
+        icon={<DatabaseIcon className="size-icon" />}
       >
         <div className="flex flex-col gap-3 py-3">
           <p className="flex items-center gap-1 text-small text-fg-dim">
@@ -227,12 +234,12 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
               className="h-control text-small px-2 border-accent text-accent"
               onClick={addExcludedMount}
             >
-              <Plus className="size-3 mr-1" /> {t("hosts.addExcludedMount")}
+              <PlusIcon className="size-3 mr-1" /> {t("hosts.addExcludedMount")}
             </Button>
           </div>
           {excludedMounts.length === 0 && (
             <div className="flex flex-col items-center justify-center py-4 text-fg-dim gap-1">
-              <HardDrive className="size-6" />
+              <DatabaseIcon className="size-6" />
               <span className="text-small">
                 {t("hosts.excludedMountsEmpty")}
               </span>
@@ -256,7 +263,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                   })
                 }
               >
-                <Trash2 className="size-icon" />
+                <TrashIcon className="size-icon" />
               </button>
             </div>
           ))}
@@ -265,7 +272,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
       {!defaultsEditor && (
         <SectionCard
           title={t("hosts.visibleWidgets")}
-          icon={<LayoutDashboard className="size-icon" />}
+          icon={<DashboardIcon className="size-icon" />}
         >
           <div className="flex flex-col gap-2 py-3">
             <p className="text-small text-fg-dim">

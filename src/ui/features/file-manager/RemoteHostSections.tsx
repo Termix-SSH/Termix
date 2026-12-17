@@ -9,7 +9,7 @@ import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
 import { Select2 } from "@/components/select2";
-import { Globe, Shield } from "lucide-react";
+import { GlobeIcon, ShieldIcon } from "@/components/icons";
 
 const PLUGIN_ID = "file-manager";
 
@@ -79,7 +79,10 @@ function ProtocolLogin({
     });
 
   return (
-    <SectionCard title={t("ftp.login")} icon={<Shield className="size-icon" />}>
+    <SectionCard
+      title={t("ftp.login")}
+      icon={<ShieldIcon className="size-icon" />}
+    >
       <div className="flex flex-col gap-4 py-3">
         <div className="flex gap-2">
           {(["direct", "credential", "none"] as const).map((m) => (
@@ -164,7 +167,7 @@ export function WebdavHostSection(props: HostEditorSectionProps) {
     <>
       <SectionCard
         title={t("ftp.connection")}
-        icon={<Globe className="size-icon" />}
+        icon={<GlobeIcon className="size-icon" />}
       >
         <div className="flex flex-col gap-4 py-3">
           <SettingRow
@@ -223,7 +226,7 @@ export function SmbHostSection(props: HostEditorSectionProps) {
     <>
       <SectionCard
         title={t("ftp.connection")}
-        icon={<Globe className="size-icon" />}
+        icon={<GlobeIcon className="size-icon" />}
       >
         <div className="flex flex-col gap-4 py-3">
           <Field label={t("smb.share")}>

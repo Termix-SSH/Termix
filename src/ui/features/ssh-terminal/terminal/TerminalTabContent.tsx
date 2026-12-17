@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useRef } from "react";
 import { useThemePreview } from "../look/theme-preview";
-import { TerminalSquare } from "lucide-react";
+import { TerminalIcon } from "@/components/icons";
 import type { TerminalHandle, TerminalHostConfig } from "./Terminal";
 import { LoadingState } from "@/components/loading-state";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -90,7 +90,7 @@ export function TerminalTabContent({
   if (!host) {
     return (
       <div className="flex flex-col items-center justify-center flex-1 gap-3 p-6 text-center">
-        <TerminalSquare className="size-icon text-fg-dim" />
+        <TerminalIcon className="size-icon text-fg-dim" />
         <span className="text-normal font-strong text-fg-dim">
           {t("terminal.noHostSelected")}
         </span>

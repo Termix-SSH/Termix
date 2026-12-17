@@ -2,7 +2,7 @@ import { useCardSettings } from "../card-settings";
 import { StatRow } from "@/components/charts";
 import { MetricCard } from "@/components/metric-card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { Server } from "lucide-react";
+import { ServerIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 
 export function SystemCard({ metrics }: { metrics: ServerMetrics | null }) {
@@ -22,7 +22,7 @@ export function SystemCard({ metrics }: { metrics: ServerMetrics | null }) {
   return (
     <MetricCard
       title={t("hostMetrics.systemInfo")}
-      icon={<Server className="size-icon" />}
+      icon={<ServerIcon className="size-icon" />}
       scroll
     >
       {rows.length === 0 ? null : (

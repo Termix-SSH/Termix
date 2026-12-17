@@ -1,5 +1,5 @@
 import { useTranslation } from "@/app-api";
-import { Trash2, Plus } from "lucide-react";
+import { PlusIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Button } from "@/components/button";
 
@@ -56,7 +56,7 @@ export function SearchLinksEditForm({
                 onClick={() => remove(i)}
                 className="p-1 text-fg-dim hover:text-error"
               >
-                <Trash2 size={12} />
+                <TrashIcon size={12} />
               </button>
             </div>
             <Input
@@ -73,7 +73,7 @@ export function SearchLinksEditForm({
           onClick={add}
           className="mt-1 h-control text-small gap-1"
         >
-          <Plus size={11} /> {t("homepage.addSearchShortcut")}
+          <PlusIcon size={12} /> {t("homepage.addSearchShortcut")}
         </Button>
       </div>
     </div>

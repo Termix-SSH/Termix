@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Activity, Server } from "lucide-react";
+import { PulseIcon, ServerIcon } from "@/components/icons";
 import type {
   HostEditorSectionProps,
   PluginHostRecord,
@@ -66,7 +66,7 @@ export async function activate(app: TermixApp): Promise<void> {
   );
 
   app.registerTab("host-metrics", MetricsTab, {
-    icon: Server,
+    icon: ServerIcon,
     titleKey: "nav.hostMetrics",
     requiresHost: true,
     noHostMessageKey: "hostMetrics.noHostSelected",
@@ -81,7 +81,7 @@ export async function activate(app: TermixApp): Promise<void> {
   app.registerHostAction({
     id: "host-metrics",
     titleKey: "nav.hostMetrics",
-    icon: Server,
+    icon: ServerIcon,
     kind: "open",
     order: 50,
     tabType: "host-metrics",
@@ -94,7 +94,7 @@ export async function activate(app: TermixApp): Promise<void> {
   app.registerPaletteEntry({
     id: "host-metrics.open",
     titleKey: "nav.hostMetrics",
-    icon: Server,
+    icon: ServerIcon,
     keywords: ["metrics", "cpu", "memory", "disk", "stats", "monitor"],
     scope: "host",
     when: (host) => allowed && !!host?.enableSsh && metricsEnabledFor(host),
@@ -107,7 +107,7 @@ export async function activate(app: TermixApp): Promise<void> {
     id: "host-metrics",
     group: "ssh",
     titleKey: "hosts.tabHostMetrics",
-    icon: Activity,
+    icon: PulseIcon,
     order: 70,
     defaults: true,
     component: MetricsHostSection,
@@ -156,7 +156,7 @@ export async function activate(app: TermixApp): Promise<void> {
     app.registerSlotContribution("host-page.tiles", {
       actionId: `host-metrics.${cardId}`,
       titleKey: CARD_DEFINITIONS[cardId].labelKey,
-      icon: Activity,
+      icon: PulseIcon,
       kind: "component",
       component: createHostPageTile(
         metricsApi,

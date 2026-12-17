@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { RotateCcw } from "lucide-react";
+import { UndoIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { cn } from "@/lib/utils";
@@ -38,7 +38,7 @@ export function TileEditBar({
       <div className="ml-auto flex items-center gap-1">
         {onReset && (
           <Button size="xs" variant="ghost" className="gap-1" onClick={onReset}>
-            <RotateCcw className="size-3" />
+            <UndoIcon className="size-3" />
             {t("tileGrid.reset")}
           </Button>
         )}

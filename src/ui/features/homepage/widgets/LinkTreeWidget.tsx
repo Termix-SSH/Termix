@@ -1,6 +1,6 @@
 import { useTranslation } from "@/app-api";
 import { useRef } from "react";
-import { List, ExternalLink } from "lucide-react";
+import { LinkExternalIcon, ListUnorderedIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import type {
   LinkTreeConfig,
@@ -25,8 +25,8 @@ function TreeLink({
     <div
       className={`group flex items-center gap-1 ${compact ? "py-0" : "py-1"} pl-2 pr-1 hover:bg-hover overflow-hidden`}
     >
-      <ExternalLink
-        size={9}
+      <LinkExternalIcon
+        size={12}
         className="shrink-0 text-fg-dim group-hover:text-accent"
       />
       <div className="flex flex-col min-w-0">
@@ -86,7 +86,10 @@ function LinkTreeWidget({
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<List size={11} />} />
+      <WidgetTitle
+        title={widget.title}
+        icon={<ListUnorderedIcon size={12} />}
+      />
       <div className="flex-1 overflow-auto">
         {sections.map((section, si) => (
           <div key={si}>
@@ -117,7 +120,7 @@ registerWidget<LinkTreeConfig>({
   name: "Link Tree",
   description: "Grouped links organized into labeled sections",
   category: "links",
-  icon: <List size={14} />,
+  icon: <ListUnorderedIcon size={16} />,
   defaultConfig: { sections: [], compact: false },
   defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 12 },
   minSize: { w: GRID_SIZE * 4, h: GRID_SIZE * 4 },

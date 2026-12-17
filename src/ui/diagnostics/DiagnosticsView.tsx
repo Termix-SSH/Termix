@@ -6,7 +6,12 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Copy, Download, ExternalLink, Stethoscope } from "lucide-react";
+import {
+  CopyIcon,
+  DownloadIcon,
+  LinkExternalIcon,
+  PulseIcon,
+} from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
@@ -200,7 +205,7 @@ export function DiagnosticsView({
 
   return (
     <PanelShell
-      icon={<Stethoscope className="size-4" />}
+      icon={<PulseIcon className="size-4" />}
       title={t("diagnostics.title")}
       status={report ? formatSize(report.bytes) : undefined}
       leading={onClose ? <BackButton onClick={onClose} /> : undefined}
@@ -235,7 +240,7 @@ export function DiagnosticsView({
               onClick={() => void copy()}
               disabled={!report}
             >
-              <Copy />
+              <CopyIcon />
               {t("diagnostics.copy")}
             </Button>
             <Button
@@ -244,11 +249,11 @@ export function DiagnosticsView({
               onClick={openIssue}
               disabled={!report}
             >
-              <ExternalLink />
+              <LinkExternalIcon />
               {t("diagnostics.openIssue")}
             </Button>
             <Button size="sm" onClick={download} disabled={!report}>
-              <Download />
+              <DownloadIcon />
               {t("diagnostics.download")}
             </Button>
           </div>

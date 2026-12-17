@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ArrowDownWideNarrow,
-  ChevronLeft,
-  ChevronRight,
-  ListFilter,
-  Search,
-  TriangleAlert,
-  X,
-} from "lucide-react";
+  AlertIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  FilterIcon,
+  SearchIcon,
+  SortDescIcon,
+  XIcon,
+} from "@/components/icons";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import {
@@ -54,7 +54,7 @@ import {
 export function Notice({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-2 border-b border-line px-3 py-2">
-      <TriangleAlert className="mt-px size-icon shrink-0 text-warn" />
+      <AlertIcon className="mt-px size-icon shrink-0 text-warn" />
       <span className="text-small text-fg-dim">{children}</span>
     </div>
   );
@@ -78,7 +78,7 @@ export function SortSelect({
           value: t(`plugins.manager.sort.${value}`),
         })}
       >
-        <ArrowDownWideNarrow className="size-icon text-fg-dim" />
+        <SortDescIcon className="size-icon text-fg-dim" />
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -106,7 +106,7 @@ export function Toolbar({
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
       <div className="relative min-w-form-label max-w-dialog flex-1">
-        <Search className="pointer-events-none absolute left-2 top-1/2 size-icon -translate-y-1/2 text-fg-dim" />
+        <SearchIcon className="pointer-events-none absolute left-2 top-1/2 size-icon -translate-y-1/2 text-fg-dim" />
         <Input
           value={query}
           onChange={(e) => onQuery(e.target.value)}
@@ -431,7 +431,7 @@ export function ActiveFilters({
           })}
         >
           {chip.label}
-          <X className="size-3" />
+          <XIcon className="size-3" />
         </button>
       ))}
       {chips.length > 1 && (
@@ -499,7 +499,7 @@ export function Pager({
           title={t("plugins.manager.pager.previous")}
           aria-label={t("plugins.manager.pager.previous")}
         >
-          <ChevronLeft className="size-icon" />
+          <ChevronLeftIcon className="size-icon" />
         </Button>
         <span className="px-1 text-small tabular-nums text-fg-dim">
           {t("plugins.manager.pager.page", { page, pages })}
@@ -512,7 +512,7 @@ export function Pager({
           title={t("plugins.manager.pager.next")}
           aria-label={t("plugins.manager.pager.next")}
         >
-          <ChevronRight className="size-icon" />
+          <ChevronRightIcon className="size-icon" />
         </Button>
       </div>
     </div>
@@ -546,7 +546,7 @@ export function FilteredLayout({
       aria-expanded={open}
       onClick={() => setOpen((v) => !v)}
     >
-      <ListFilter className="size-icon" />
+      <FilterIcon className="size-icon" />
       {activeCount > 0
         ? t("plugins.manager.filters.buttonCount", { count: activeCount })
         : t("plugins.manager.filters.button")}
@@ -622,7 +622,7 @@ export function StatusCell({ plugin }: { plugin: PluginEntry }) {
       title={failed ? (plugin.lastError ?? undefined) : undefined}
     >
       {failed ? (
-        <TriangleAlert className="size-3 shrink-0 text-error" />
+        <AlertIcon className="size-3 shrink-0 text-error" />
       ) : (
         <span
           className={cn("size-2 shrink-0", running ? "bg-ok" : "bg-hover")}

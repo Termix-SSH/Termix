@@ -4,7 +4,7 @@ import { InlineView } from "@/components/surface/surface-scope";
 import { Checkbox } from "@/components/checkbox";
 import { FormFooter } from "@/components/list-kit";
 import { useTranslation } from "@/app-api";
-import { Lock } from "lucide-react";
+import { LockIcon } from "@/components/icons";
 
 interface FileItem {
   name: string;
@@ -163,7 +163,7 @@ export function PermissionsDialog({
     <InlineView
       open={open}
       onOpenChange={onOpenChange}
-      icon={<Lock className="size-4" />}
+      icon={<LockIcon className="size-4" />}
       title={t("fileManager.changePermissions")}
       footer={
         <FormFooter

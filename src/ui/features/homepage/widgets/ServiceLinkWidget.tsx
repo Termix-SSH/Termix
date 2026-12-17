@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from "react";
-import { ExternalLink } from "lucide-react";
+import { LinkExternalIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import type { ServiceLinkConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
@@ -65,9 +65,9 @@ function ServiceLinkWidget({
           onError={() => setImgFailed(true)}
         />
       ) : showImage ? (
-        <ExternalLink
-          className="shrink-0 text-accent group-hover:scale-110"
-          style={{ width: imgSize * 0.75, height: imgSize * 0.75 }}
+        <LinkExternalIcon
+          className="shrink-0 text-accent"
+          size={Math.round(imgSize * 0.75)}
         />
       ) : null}
       <span className="text-small font-strong text-fg text-center w-full truncate px-1">
@@ -79,8 +79,8 @@ function ServiceLinkWidget({
         </span>
       )}
       {!isReadOnly && url && (
-        <ExternalLink
-          size={10}
+        <LinkExternalIcon
+          size={12}
           className="absolute top-1 right-1 text-fg-dim group-hover:text-fg-dim"
         />
       )}
@@ -120,7 +120,7 @@ registerWidget<ServiceLinkConfig>({
   name: "Service Link",
   description: "A clickable tile linking to a service URL",
   category: "links",
-  icon: <ExternalLink size={14} />,
+  icon: <LinkExternalIcon size={16} />,
   defaultConfig: { url: "", description: "", showImage: true },
   defaultSize: { w: GRID_SIZE * 8, h: GRID_SIZE * 6 },
   minSize: { w: GRID_SIZE * 2, h: GRID_SIZE * 2 },

@@ -14,7 +14,7 @@ import { useDesktopLinked } from "@/lib/linked-server";
 import { FakeSwitch, SettingRow } from "@/components/section-card";
 import { useTranslation } from "@/app-api";
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, CornerDownRight } from "lucide-react";
+import { ArrowDownRightIcon, ChevronRightIcon } from "@/components/icons";
 import { normalizePath, splitPath } from "./FolderPathPicker";
 
 type FolderMetadataValue = {
@@ -191,7 +191,7 @@ export function FolderMetadataDialog({
                   }}
                   className="flex items-center gap-2 px-2 py-1 text-left text-small text-fg hover:bg-hover hover:text-fg"
                 >
-                  <CornerDownRight className="size-3 shrink-0 text-fg-dim" />
+                  <ArrowDownRightIcon className="size-3 shrink-0 text-fg-dim" />
                   <span className="truncate">{path}</span>
                 </button>
               ))}
@@ -262,7 +262,7 @@ export function FolderMetadataDialog({
                 ? splitPath(name).map((seg, i) => (
                     <span key={i} className="flex items-center gap-1">
                       {i > 0 && (
-                        <ChevronRight className="size-icon shrink-0 text-fg-dim" />
+                        <ChevronRightIcon className="size-icon shrink-0 text-fg-dim" />
                       )}
                       {seg}
                     </span>

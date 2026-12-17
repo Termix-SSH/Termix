@@ -1,6 +1,6 @@
 import { BarSeries } from "@/components/charts";
 import { useMemo, useState } from "react";
-import { MemoryStick, HardDrive } from "lucide-react";
+import { CpuIcon, DatabaseIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { useManagerData } from "./useManagerData";
 import { ManagerCardShell } from "@/components/manager-card";
@@ -46,7 +46,7 @@ export function TopMemoryCard({ hostId }: { hostId: number | null }) {
   return (
     <ManagerCardShell
       title={t("hostMetrics.managers.topMemory")}
-      icon={<MemoryStick className="size-icon" />}
+      icon={<CpuIcon className="size-icon" />}
       loading={loading}
       error={error}
       onRefresh={refresh}
@@ -87,7 +87,7 @@ export function DiskBreakdownCard({ hostId }: { hostId: number | null }) {
   return (
     <ManagerCardShell
       title={t("hostMetrics.managers.diskBreakdown")}
-      icon={<HardDrive className="size-icon" />}
+      icon={<DatabaseIcon className="size-icon" />}
       loading={loading}
       error={error}
       onRefresh={refresh}

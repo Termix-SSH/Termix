@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { type Host } from "@/types/ui-types";
 import { useTranslation } from "@/app-api";
-import { ChevronsUpDown, Search, Server, X } from "lucide-react";
+import { SearchIcon, ServerIcon, UnfoldIcon, XIcon } from "@/components/icons";
 
 /**
  * Walks parentHostId to collect every descendant id of `hostId`, so a host
@@ -89,7 +89,7 @@ export function HostParentPicker({
         >
           {selected ? (
             <span className="flex items-center gap-1 min-w-0 flex-1">
-              <Server className="size-icon shrink-0 text-fg-dim" />
+              <ServerIcon className="size-icon shrink-0 text-fg-dim" />
               <span className="truncate">{selected.name || selected.ip}</span>
             </span>
           ) : (
@@ -115,10 +115,10 @@ export function HostParentPicker({
               }}
               className="shrink-0 text-fg-dim hover:text-fg"
             >
-              <X className="size-3" />
+              <XIcon className="size-3" />
             </span>
           )}
-          <ChevronsUpDown className="size-3 shrink-0 text-fg-dim" />
+          <UnfoldIcon className="size-3 shrink-0 text-fg-dim" />
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -128,7 +128,7 @@ export function HostParentPicker({
         className="w-max min-w-(--radix-popover-trigger-width) max-w-form-width max-h-(--radix-popover-content-available-height) p-0 rounded-none shadow-menu flex flex-col overflow-hidden"
       >
         <div className="flex items-center gap-2 border-b border-line px-2 h-control shrink-0">
-          <Search className="size-3 shrink-0 text-fg-dim" />
+          <SearchIcon className="size-3 shrink-0 text-fg-dim" />
           <input
             autoFocus
             value={search}
@@ -150,7 +150,7 @@ export function HostParentPicker({
               onClick={() => commit("")}
               className="flex items-center gap-2 w-full px-2 py-1 text-small text-fg-dim hover:bg-hover hover:text-fg"
             >
-              <X className="size-icon shrink-0" />
+              <XIcon className="size-icon shrink-0" />
               {t("hosts.parentHostPickerNone")}
             </button>
           )}
@@ -163,7 +163,7 @@ export function HostParentPicker({
                 h.id === value ? "bg-hover text-fg" : "text-fg"
               }`}
             >
-              <Server className="size-icon shrink-0 text-fg-dim" />
+              <ServerIcon className="size-icon shrink-0 text-fg-dim" />
               <span className="truncate flex-1 min-w-0">{h.name || h.ip}</span>
               <span className="text-small text-fg-dim truncate shrink-0">
                 {h.ip}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Clock } from "lucide-react";
+import { ClockIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import {
   GRID_SIZE,
@@ -47,7 +47,7 @@ function ClockWidget({ widget, config }: WidgetComponentProps<ClockConfig>) {
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden select-none">
-      <WidgetTitle title={widget.title} icon={<Clock size={11} />} />
+      <WidgetTitle title={widget.title} icon={<ClockIcon size={12} />} />
       <div className="flex flex-col items-center justify-center flex-1 gap-1 p-3 overflow-auto">
         <span className="text-title font-strong tabular-nums text-accent">
           {timeStr}
@@ -64,7 +64,7 @@ registerWidget<ClockConfig>({
   name: "Clock",
   description: "A live clock with configurable timezone",
   category: "info",
-  icon: <Clock size={14} />,
+  icon: <ClockIcon size={16} />,
   defaultConfig: { showSeconds: true, format: "24h" },
   defaultSize: { w: GRID_SIZE * 8, h: GRID_SIZE * 5 },
   minSize: { w: GRID_SIZE * 2, h: GRID_SIZE * 2 },

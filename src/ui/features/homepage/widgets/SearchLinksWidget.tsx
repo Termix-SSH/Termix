@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SearchCode } from "lucide-react";
+import { SearchIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type {
@@ -52,7 +52,7 @@ function SearchLinksWidget({
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<SearchCode size={11} />} />
+      <WidgetTitle title={widget.title} icon={<SearchIcon size={12} />} />
       <div className="flex flex-col flex-1 p-2 gap-1 overflow-auto">
         <div className="flex flex-wrap gap-1">
           {shortcuts.map((s, i) => {
@@ -119,7 +119,7 @@ registerWidget<SearchLinksConfig>({
   name: "Search Shortcuts",
   description: "Quick buttons to search different engines",
   category: "links",
-  icon: <SearchCode size={14} />,
+  icon: <SearchIcon size={16} />,
   defaultConfig: { shortcuts: [] },
   defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 7 },
   minSize: { w: GRID_SIZE * 4, h: GRID_SIZE * 3 },

@@ -5,15 +5,15 @@ import { LoadingState } from "@/components/loading-state";
 import { Select2 } from "@/components/select2";
 import { InlineView } from "@/components/surface/surface-scope";
 import {
-  ArrowRightLeft,
-  Bookmark,
-  ChevronDown,
-  ChevronRight,
-  ChevronUp,
-  Clock,
-  Folder,
-  Trash2,
-} from "lucide-react";
+  ArrowSwitchIcon,
+  BookmarkIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  ChevronUpIcon,
+  ClockIcon,
+  FileDirectoryIcon,
+  TrashIcon,
+} from "@/components/icons";
 import { type TransferMethodPreference } from "../api/transfer-api";
 import { formatFileSize } from "../file-manager-utils";
 
@@ -72,7 +72,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
     <InlineView
       open={open}
       onOpenChange={onOpenChange}
-      icon={<ArrowRightLeft className="size-4" />}
+      icon={<ArrowSwitchIcon className="size-4" />}
       title={
         move
           ? files.length > 1
@@ -157,7 +157,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
             {selectedHost && shortcuts.length > 0 && (
               <div className="flex flex-col gap-1">
                 <Label className="text-small font-strong text-fg-dim flex items-center gap-1">
-                  <Bookmark className="size-3" />
+                  <BookmarkIcon className="size-3" />
                   {t("fileManager.folderShortcuts")}
                 </Label>
                 <div className="border border-line">
@@ -193,7 +193,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                         aria-label={t("fileManager.removeShortcut")}
                         onClick={() => void handleRemoveShortcut(entry.path)}
                       >
-                        <Trash2 className="size-icon" />
+                        <TrashIcon className="size-icon" />
                       </button>
                     </div>
                   ))}
@@ -211,11 +211,11 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                   aria-expanded={!recentsCollapsed}
                 >
                   {recentsCollapsed ? (
-                    <ChevronRight className="size-3 shrink-0" />
+                    <ChevronRightIcon className="size-3 shrink-0" />
                   ) : (
-                    <ChevronDown className="size-3 shrink-0" />
+                    <ChevronDownIcon className="size-3 shrink-0" />
                   )}
-                  <Clock className="size-3 shrink-0" />
+                  <ClockIcon className="size-3 shrink-0" />
                   {t("transfer.recentDestinations")}
                   <span className="font-normal normal-case">
                     ({recents.length})
@@ -263,7 +263,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                       disabled={browsePath === "/"}
                       onClick={handleBrowseUp}
                     >
-                      <ChevronUp className="size-icon" />
+                      <ChevronUpIcon className="size-icon" />
                       {t("transfer.goUp")}
                     </button>
                     <span
@@ -300,7 +300,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                           className={`flex w-full items-center gap-2 px-3 py-2 text-small hover:bg-selected hover:text-accent ${i < browseEntries.length - 1 ? "border-b border-line" : ""}`}
                           onClick={() => handleBrowseInto(entry.path)}
                         >
-                          <Folder className="size-icon shrink-0 text-warn" />
+                          <FileDirectoryIcon className="size-icon shrink-0 text-warn" />
                           <span className="truncate">{entry.name}</span>
                         </button>
                       ))
@@ -338,7 +338,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                 className="flex items-center gap-1 self-start text-small font-strong text-fg-dim hover:text-accent border border-line px-2 py-1 hover:border-accent hover:bg-selected"
                 onClick={() => void handleAddShortcut()}
               >
-                <Bookmark className="size-3" />
+                <BookmarkIcon className="size-3" />
                 {t("fileManager.addToShortcuts")}
               </button>
             )}

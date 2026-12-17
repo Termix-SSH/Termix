@@ -1,22 +1,22 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  BookOpen,
-  Bug,
-  Stethoscope,
-  Check,
-  Database,
-  Download,
-  ExternalLink,
-  FlaskConical,
-  Lightbulb,
-  Pin,
-  RotateCcw,
-  Server,
-  Settings,
-  Trash2,
-  TriangleAlert,
-} from "lucide-react";
+  AlertIcon,
+  BeakerIcon,
+  BookIcon,
+  BugIcon,
+  CheckIcon,
+  DatabaseIcon,
+  DownloadIcon,
+  GearIcon,
+  LightBulbIcon,
+  LinkExternalIcon,
+  PinIcon,
+  PulseIcon,
+  ServerIcon,
+  TrashIcon,
+  UndoIcon,
+} from "@/components/icons";
 import { Button } from "@/components/button";
 import { Facts } from "@/components/panel-layout";
 import { TileStack } from "@/components/tile-grid/TileStack";
@@ -158,7 +158,7 @@ export function PluginDetail({
                 disabled={busy || locked}
                 onClick={() => void manager.requestUpdate(plugin)}
               >
-                <Download className="size-icon" />
+                <DownloadIcon className="size-icon" />
                 {t("plugins.manager.updateTo", {
                   version: plugin.latestVersion,
                 })}
@@ -172,7 +172,7 @@ export function PluginDetail({
               disabled={busy || locked}
               onClick={() => void manager.tryBeta(plugin)}
             >
-              <FlaskConical className="size-icon" />
+              <BeakerIcon className="size-icon" />
               {t("plugins.manager.beta.try", { version: tryableBeta })}
             </Button>
           )}
@@ -186,7 +186,7 @@ export function PluginDetail({
                   disabled={busy || locked}
                   onClick={() => void manager.retry(plugin)}
                 >
-                  <RotateCcw className="size-icon" />
+                  <UndoIcon className="size-icon" />
                   {t("plugins.manager.restart")}
                 </Button>
               ) : null}
@@ -223,7 +223,7 @@ export function PluginDetail({
                   if (await manager.uninstall(plugin)) onUninstalled();
                 }}
               >
-                <Trash2 className="size-icon" />
+                <TrashIcon className="size-icon" />
                 {t("plugins.manager.uninstall")}
               </Button>
             </>
@@ -246,7 +246,7 @@ export function PluginDetail({
               disabled={busy || locked || !plugin.latestVersion}
               onClick={() => manager.requestInstall(plugin)}
             >
-              <Download className="size-icon" />
+              <DownloadIcon className="size-icon" />
               {t("plugins.manager.install")}
             </Button>
           )}
@@ -255,7 +255,7 @@ export function PluginDetail({
 
       {plugin.installed && failed && plugin.lastError && (
         <div className="flex items-start gap-2 px-3 py-2">
-          <TriangleAlert className="mt-px size-icon shrink-0 text-error" />
+          <AlertIcon className="mt-px size-icon shrink-0 text-error" />
           <div className="flex min-w-0 flex-col gap-1">
             <span className="text-small font-strong">
               {plugin.status === "blocked"
@@ -273,7 +273,7 @@ export function PluginDetail({
 
       {plugin.status === "server" && (
         <div className="flex items-start gap-2 bg-hover px-3 py-2">
-          <Server className="mt-px size-icon shrink-0 text-fg-dim" />
+          <ServerIcon className="mt-px size-icon shrink-0 text-fg-dim" />
           <span className="text-small text-fg-dim">
             {t("plugins.manager.runsOnServerHint")}
           </span>
@@ -292,7 +292,7 @@ export function PluginDetail({
                     key={feature}
                     className="flex items-start gap-2 text-small"
                   >
-                    <Check className="mt-px size-icon shrink-0 text-accent" />
+                    <CheckIcon className="mt-px size-icon shrink-0 text-accent" />
                     <span>{feature}</span>
                   </li>
                 ))}
@@ -461,7 +461,7 @@ export function PluginDetail({
                 <div className="flex items-center justify-between gap-3 py-3">
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="flex items-center gap-1 text-small font-strong">
-                      <FlaskConical className="size-3 text-fg-dim" />
+                      <BeakerIcon className="size-3 text-fg-dim" />
                       {t("plugins.manager.beta.channel")}
                     </span>
                     <span className="text-small text-fg-dim">
@@ -485,7 +485,7 @@ export function PluginDetail({
                 <div className="flex items-center justify-between gap-3 py-3">
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="flex items-center gap-1 text-small font-strong">
-                      <Pin className="size-3 text-fg-dim" />
+                      <PinIcon className="size-3 text-fg-dim" />
                       {t("plugins.manager.pin")}
                     </span>
                     <span className="text-small text-fg-dim">
@@ -513,7 +513,7 @@ export function PluginDetail({
               rel="noreferrer"
               className={LINK_ROW}
             >
-              <BookOpen className="size-icon shrink-0" />
+              <BookIcon className="size-icon shrink-0" />
               <span className="truncate">
                 {t("plugins.manager.documentation")}
               </span>
@@ -526,7 +526,7 @@ export function PluginDetail({
               onClick={() => openPluginSettings(plugin.id)}
               className={LINK_ROW}
             >
-              <Settings className="size-icon shrink-0" />
+              <GearIcon className="size-icon shrink-0" />
               <span className="truncate">
                 {t("plugins.manager.openSettings")}
               </span>
@@ -539,7 +539,7 @@ export function PluginDetail({
               onClick={() => openDiagnostics({ pluginId: plugin.id })}
               className={LINK_ROW}
             >
-              <Stethoscope className="size-icon shrink-0" />
+              <PulseIcon className="size-icon shrink-0" />
               <span className="truncate">{t("diagnostics.makeReport")}</span>
             </button>
           )}
@@ -551,7 +551,7 @@ export function PluginDetail({
               rel="noreferrer"
               className={LINK_ROW}
             >
-              <Bug className="size-icon shrink-0" />
+              <BugIcon className="size-icon shrink-0" />
               <span className="truncate">
                 {plugin.source === "official" ||
                 plugin.source === "bundled" ||
@@ -569,7 +569,7 @@ export function PluginDetail({
               rel="noreferrer"
               className={LINK_ROW}
             >
-              <FlaskConical className="size-icon shrink-0" />
+              <BeakerIcon className="size-icon shrink-0" />
               <span className="truncate">
                 {t("plugins.manager.beta.sendFeedback")}
               </span>
@@ -583,7 +583,7 @@ export function PluginDetail({
               rel="noreferrer"
               className={LINK_ROW}
             >
-              <Lightbulb className="size-icon shrink-0" />
+              <LightBulbIcon className="size-icon shrink-0" />
               <span className="truncate">
                 {t("plugins.manager.requestFeature")}
               </span>
@@ -597,7 +597,7 @@ export function PluginDetail({
               rel="noreferrer"
               className={LINK_ROW}
             >
-              <ExternalLink className="size-icon shrink-0" />
+              <LinkExternalIcon className="size-icon shrink-0" />
               <span className="truncate">
                 {repositoryUrl.replace(/^https?:\/\//, "")}
               </span>
@@ -646,7 +646,7 @@ function DataCard({
   return (
     <SectionCard
       title={t("plugins.manager.data.title")}
-      icon={<Database className="size-icon" />}
+      icon={<DatabaseIcon className="size-icon" />}
       action={
         <Button
           variant="ghost"
@@ -657,7 +657,7 @@ function DataCard({
             if (await onDelete()) setVersion((v) => v + 1);
           }}
         >
-          <Trash2 className="size-3" />
+          <TrashIcon className="size-3" />
           {t("plugins.manager.data.delete")}
         </Button>
       }

@@ -1,5 +1,5 @@
 import { useTranslation } from "@/app-api";
-import { Trash2, Plus } from "lucide-react";
+import { PlusIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
@@ -71,7 +71,7 @@ export function LinkTreeEditForm({
                 onClick={() => removeSection(si)}
                 className="p-1 text-fg-dim hover:text-error"
               >
-                <Trash2 size={12} />
+                <TrashIcon size={12} />
               </button>
             </div>
             <div className="flex flex-col gap-1 pl-2">
@@ -97,7 +97,7 @@ export function LinkTreeEditForm({
                     onClick={() => removeLink(si, li)}
                     className="p-0 text-fg-dim hover:text-error"
                   >
-                    <Trash2 size={10} />
+                    <TrashIcon size={12} />
                   </button>
                 </div>
               ))}
@@ -105,7 +105,7 @@ export function LinkTreeEditForm({
                 onClick={() => addLink(si)}
                 className="flex items-center gap-1 text-small text-accent hover:opacity-80 mt-0 self-start"
               >
-                <Plus size={9} /> {t("homepage.addLink")}
+                <PlusIcon size={12} /> {t("homepage.addLink")}
               </button>
             </div>
           </div>
@@ -116,7 +116,7 @@ export function LinkTreeEditForm({
           onClick={addSection}
           className="mt-1 h-control text-small gap-1"
         >
-          <Plus size={11} /> {t("homepage.addSection")}
+          <PlusIcon size={12} /> {t("homepage.addSection")}
         </Button>
       </div>
       <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">

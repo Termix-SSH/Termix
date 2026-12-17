@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheckIcon } from "@/components/icons";
 import {
   challengeStepUp,
   listStepUpFactors,
@@ -195,7 +195,7 @@ function StepUpCard() {
         title={t("auth.stepUp.title")}
         titleId={titleId}
         description={t("auth.stepUp.description")}
-        icon={<ShieldCheck className="size-4" />}
+        icon={<ShieldCheckIcon className="size-4" />}
         onCancel={() => settle(false)}
         actions={
           <button

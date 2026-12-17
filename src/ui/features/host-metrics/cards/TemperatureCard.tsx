@@ -3,7 +3,7 @@ import { StatRow } from "@/components/charts";
 import { MetricCard } from "@/components/metric-card";
 import { Select2 } from "@/components/select2";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { Thermometer } from "lucide-react";
+import { FlameIcon } from "@/components/icons";
 import { useSettings, useTranslation } from "@/app-api";
 import { useEffect, useState } from "react";
 import {
@@ -52,7 +52,7 @@ export function TemperatureCard({
   return (
     <MetricCard
       title={t("hostMetrics.temperature")}
-      icon={<Thermometer className="size-icon" />}
+      icon={<FlameIcon className="size-icon" />}
       scroll={sensors.length > 4}
       scrollMax={220}
     >

@@ -16,7 +16,12 @@ import {
 } from "@/components/tooltip";
 import { useTranslation } from "@/app-api";
 import { useState } from "react";
-import { ChevronRight, Check, GripVertical, Lock } from "lucide-react";
+import {
+  CheckIcon,
+  ChevronRightIcon,
+  GrabberIcon,
+  LockIcon,
+} from "@/components/icons";
 import { HostItem, statusCheckEnabled } from "../HostItem/HostItem";
 import { isFolder, folderHasMatch, collectAllHosts } from "../visible-rows";
 import { FolderActions } from "./FolderActions";
@@ -275,9 +280,9 @@ export function FolderItem({
           } ${stripeIndex % 2 === 1 && !isOpen ? "bg-hover" : ""} ${dragOver ? "ring-1 ring-inset ring-focus bg-selected" : ""} ${isDragging ? "opacity-40" : ""}`}
         >
           {canDragFolder && (
-            <GripVertical className="size-3 shrink-0 text-fg-dim group-hover/folder:text-fg-dim" />
+            <GrabberIcon className="size-3 shrink-0 text-fg-dim group-hover/folder:text-fg-dim" />
           )}
-          <ChevronRight
+          <ChevronRightIcon
             className={`size-icon shrink-0 text-fg-dim ${isOpen ? "rotate-90" : ""}`}
           />
           {selectionMode && !isGroup && folderHosts.length > 0 && (
@@ -295,7 +300,9 @@ export function FolderItem({
               }}
               className={`size-icon border-2 flex items-center justify-center shrink-0 ${folderSelected ? "border-accent bg-accent" : "border-line bg-content"}`}
             >
-              {folderSelected && <Check className="size-2 text-accent-fg" />}
+              {folderSelected && (
+                <CheckIcon className="size-2 text-accent-fg" />
+              )}
             </div>
           )}
           <FolderIconEl
@@ -323,7 +330,7 @@ export function FolderItem({
                         data-testid="folder-managed-marker"
                         className="shrink-0"
                       >
-                        <Lock className="size-3 text-fg-dim" />
+                        <LockIcon className="size-3 text-fg-dim" />
                       </span>
                     </TooltipTrigger>
                     <TooltipContent side="right">

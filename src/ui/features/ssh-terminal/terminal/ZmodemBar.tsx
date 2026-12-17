@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Download, Upload, X } from "lucide-react";
+import { DownloadIcon, UploadIcon, XIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import type { ZmodemState } from "./zmodem-transfer";
@@ -38,9 +38,9 @@ export function ZmodemBar({
   return (
     <div className="absolute inset-x-0 bottom-0 z-[120] flex items-center gap-2 border-t border-line bg-hover px-3 py-2 text-small">
       {state.phase === "receiving" ? (
-        <Download className="size-icon shrink-0 text-accent" />
+        <DownloadIcon className="size-icon shrink-0 text-accent" />
       ) : (
-        <Upload className="size-icon shrink-0 text-accent" />
+        <UploadIcon className="size-icon shrink-0 text-accent" />
       )}
       {state.phase === "choose" ? (
         <>
@@ -83,7 +83,7 @@ export function ZmodemBar({
         title={t("zmodem.cancel")}
         onClick={onCancel}
       >
-        <X className="size-icon" />
+        <XIcon className="size-icon" />
       </Button>
     </div>
   );

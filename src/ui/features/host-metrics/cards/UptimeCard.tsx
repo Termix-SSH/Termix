@@ -1,7 +1,7 @@
 import { useCardSettings } from "../card-settings";
 import { MetricCard } from "@/components/metric-card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { Clock } from "lucide-react";
+import { ClockIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 
 export function UptimeCard({ metrics }: { metrics: ServerMetrics | null }) {
@@ -12,7 +12,7 @@ export function UptimeCard({ metrics }: { metrics: ServerMetrics | null }) {
   return (
     <MetricCard
       title={t("hostMetrics.uptime")}
-      icon={<Clock className="size-icon" />}
+      icon={<ClockIcon className="size-icon" />}
     >
       <div className="flex h-full flex-col justify-center gap-2">
         <span className="text-title font-strong text-accent md:text-title">

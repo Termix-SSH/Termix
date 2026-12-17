@@ -7,7 +7,7 @@ import { InlineView } from "@/components/surface/surface-scope";
 import { Input } from "@/components/input";
 import { Select2 } from "@/components/select2";
 import { useTranslation } from "@/app-api";
-import { Settings2 } from "lucide-react";
+import { SlidersIcon } from "@/components/icons";
 import {
   CARD_SETTINGS,
   GRID_COLUMNS,
@@ -68,7 +68,7 @@ export function CardSettingsView({
         if (!open) onClose();
       }}
       title={t("hostMetrics.cardSettings.title", { card: label })}
-      icon={<Settings2 className="size-4" />}
+      icon={<SlidersIcon className="size-4" />}
       footer={
         <FormFooter
           onCancel={onClose}

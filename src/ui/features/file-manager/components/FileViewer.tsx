@@ -5,20 +5,20 @@ import { Kbd, KbdKey } from "@/components/kbd";
 import { LoadingState } from "@/components/loading-state";
 import { cn } from "@/lib/utils";
 import {
-  AlertCircle,
-  Download,
-  Edit,
-  ExternalLink,
-  Eye,
-  FileText,
-  Keyboard,
-  RotateCcw,
-  Save,
-  Search,
-  Settings,
-  ZoomIn,
-  ZoomOut,
-} from "lucide-react";
+  AlertIcon,
+  CheckIcon,
+  DownloadIcon,
+  EyeIcon,
+  FileIcon,
+  GearIcon,
+  LinkExternalIcon,
+  PencilIcon,
+  SearchIcon,
+  TypographyIcon,
+  UndoIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+} from "@/components/icons";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { formatPreviewSize } from "../file-manager-utils";
 import {
@@ -228,7 +228,7 @@ export function FileViewer({
                 title={t("fileManager.searchInFile")}
                 aria-label={t("fileManager.searchInFile")}
               >
-                <Search className="w-4 h-4" />
+                <SearchIcon className="w-4 h-4" />
               </Button>
             )}
             {isEditable && (
@@ -242,7 +242,7 @@ export function FileViewer({
                   aria-label={t("fileManager.decreaseFontSize")}
                   className="w-control h-control p-0"
                 >
-                  <ZoomOut className="w-4 h-4" />
+                  <ZoomOutIcon className="w-4 h-4" />
                 </Button>
                 <span className="text-small text-fg-dim w-control text-center select-none">
                   {editorFontSize}px
@@ -256,7 +256,7 @@ export function FileViewer({
                   aria-label={t("fileManager.increaseFontSize")}
                   className="w-control h-control p-0"
                 >
-                  <ZoomIn className="w-4 h-4" />
+                  <ZoomInIcon className="w-4 h-4" />
                 </Button>
               </div>
             )}
@@ -269,7 +269,7 @@ export function FileViewer({
                 title={t("fileManager.showKeyboardShortcuts")}
                 aria-label={t("fileManager.showKeyboardShortcuts")}
               >
-                <Keyboard className="w-4 h-4" />
+                <TypographyIcon className="w-4 h-4" />
               </Button>
             )}
             {hasChanges && (
@@ -281,7 +281,7 @@ export function FileViewer({
                   disabled={isSaving}
                   className="flex items-center gap-2"
                 >
-                  <RotateCcw className="w-4 h-4" />
+                  <UndoIcon className="w-4 h-4" />
                   {t("fileManager.revert")}
                 </Button>
                 <Button
@@ -291,7 +291,7 @@ export function FileViewer({
                   disabled={isSaving}
                   className="flex items-center gap-2 border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
                 >
-                  <Save className="w-4 h-4" />
+                  <CheckIcon className="w-4 h-4" />
                   {t("common.save")}
                 </Button>
               </>
@@ -303,7 +303,7 @@ export function FileViewer({
                 onClick={onDownload}
                 className="flex items-center gap-2"
               >
-                <Download className="w-4 h-4" />
+                <DownloadIcon className="w-4 h-4" />
                 {t("fileManager.download")}
               </Button>
             )}
@@ -315,7 +315,7 @@ export function FileViewer({
                   onClick={onOpenExternal}
                   className="flex items-center gap-2"
                 >
-                  <ExternalLink className="w-4 h-4" />
+                  <LinkExternalIcon className="w-4 h-4" />
                   {t("fileManager.openExternalEditor")}
                 </Button>
                 {onChooseExternalEditor && (
@@ -327,7 +327,7 @@ export function FileViewer({
                     title={t("fileManager.chooseExternalEditor")}
                     aria-label={t("fileManager.chooseExternalEditor")}
                   >
-                    <Settings className="w-4 h-4" />
+                    <GearIcon className="w-4 h-4" />
                   </Button>
                 )}
               </div>
@@ -473,7 +473,7 @@ export function FileViewer({
           <div className="h-full flex items-center justify-center bg-content">
             <div className="bg-content border border-error p-6 max-w-dialog mx-4">
               <div className="flex items-start gap-3 mb-4">
-                <AlertCircle className="w-6 h-6 text-error flex-shrink-0 mt-0" />
+                <AlertIcon className="w-6 h-6 text-error flex-shrink-0 mt-0" />
                 <div>
                   <h3 className="font-strong text-fg mb-2">
                     {t("fileManager.largeFileWarning")}
@@ -505,7 +505,7 @@ export function FileViewer({
                     onClick={handleConfirmOpenAsText}
                     className="flex items-center gap-2 border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
                   >
-                    <FileText className="w-4 h-4" />
+                    <FileIcon className="w-4 h-4" />
                     {t("fileManager.openAsText")}
                   </Button>
                 )}
@@ -515,7 +515,7 @@ export function FileViewer({
                   onClick={onDownload}
                   className="flex items-center gap-2"
                 >
-                  <Download className="w-4 h-4" />
+                  <DownloadIcon className="w-4 h-4" />
                   {t("fileManager.downloadInstead")}
                 </Button>
                 <Button
@@ -630,7 +630,7 @@ export function FileViewer({
                     >
                       <source src={videoUrl} type={mimeType} />
                       <div className="text-center text-fg-dim p-4">
-                        <AlertCircle className="w-control h-control mx-auto mb-2" />
+                        <AlertIcon className="w-control h-control mx-auto mb-2" />
                         <p>{t("fileManager.videoUnsupported")}</p>
                         {onDownload && (
                           <Button
@@ -638,7 +638,7 @@ export function FileViewer({
                             onClick={onDownload}
                             className="mt-2 flex items-center gap-2 mx-auto"
                           >
-                            <Download className="w-4 h-4" />
+                            <DownloadIcon className="w-4 h-4" />
                             {t("fileManager.downloadToPlay")}
                           </Button>
                         )}
@@ -661,7 +661,7 @@ export function FileViewer({
                     size="sm"
                     onClick={() => setMarkdownEditMode(true)}
                   >
-                    <Edit className="w-4 h-4 mr-1" />
+                    <PencilIcon className="w-4 h-4 mr-1" />
                     {t("fileManager.edit")}
                   </Button>
                   <Button
@@ -669,7 +669,7 @@ export function FileViewer({
                     size="sm"
                     onClick={() => setMarkdownEditMode(false)}
                   >
-                    <Eye className="w-4 h-4 mr-1" />
+                    <EyeIcon className="w-4 h-4 mr-1" />
                     {t("fileManager.preview")}
                   </Button>
                 </div>
@@ -761,7 +761,7 @@ export function FileViewer({
           !showLargeFileWarning && (
             <div className="h-full flex items-center justify-center">
               <div className="text-center text-fg-dim">
-                <AlertCircle className="w-16 h-16 mx-auto mb-4 text-fg-dim" />
+                <AlertIcon className="w-16 h-16 mx-auto mb-4 text-fg-dim" />
                 <h3 className="text-large font-strong mb-2">
                   {t("fileManager.cannotPreviewType")}
                 </h3>
@@ -774,7 +774,7 @@ export function FileViewer({
                     onClick={onDownload}
                     className="flex items-center gap-2 mx-auto"
                   >
-                    <Download className="w-4 h-4" />
+                    <DownloadIcon className="w-4 h-4" />
                     {t("fileManager.downloadFile")}
                   </Button>
                 )}

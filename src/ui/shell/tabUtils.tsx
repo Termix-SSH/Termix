@@ -1,5 +1,10 @@
 /* eslint-disable react-refresh/only-export-components */
-import { LayoutPanelLeft, Puzzle, Server, Settings } from "lucide-react";
+import {
+  GearIcon,
+  PlugIcon,
+  ServerIcon,
+  SidebarExpandIcon,
+} from "@/components/icons";
 import { lazy, memo, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import type { Tab, TabType } from "@/types/ui-types";
@@ -80,11 +85,11 @@ export function tabIcon(type: TabType) {
   switch (type) {
     case "user-profile":
     case "admin-settings":
-      return <Settings className="size-icon" />;
+      return <GearIcon className="size-icon" />;
     case "split-screen":
-      return <LayoutPanelLeft className="size-icon" />;
+      return <SidebarExpandIcon className="size-icon" />;
     case "plugins":
-      return <Puzzle className="size-icon" />;
+      return <PlugIcon className="size-icon" />;
     default: {
       const Icon = getTabType(type)?.icon;
       return Icon ? <Icon className="size-icon" /> : null;
@@ -115,7 +120,7 @@ const RegisteredTab = memo(function RegisteredTab({
   if (def.requiresHost && !host) {
     return (
       <EmptyState
-        icon={Server}
+        icon={ServerIcon}
         messageKey={def.noHostMessageKey ?? "hosts.noHostSelected"}
       />
     );

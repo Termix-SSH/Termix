@@ -1,8 +1,8 @@
-import type { LucideIcon } from "lucide-react";
+import { type Icon } from "@/components/icons";
 
 interface WidgetTitleProps {
   title: string | null | undefined;
-  icon?: React.ReactElement<LucideIcon>;
+  icon?: React.ReactElement<Icon>;
   fallback?: string;
 }
 

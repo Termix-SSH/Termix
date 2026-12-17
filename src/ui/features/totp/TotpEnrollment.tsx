@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Copy, X } from "lucide-react";
+import { CheckCircleIcon, CopyIcon, XIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
@@ -271,7 +271,7 @@ export function TotpEnrollment() {
               }}
               className="text-fg-dim hover:text-fg"
             >
-              <X className="size-icon" />
+              <XIcon className="size-icon" />
             </button>
           </div>
           <div className="flex items-center justify-center p-3 bg-content border border-line">
@@ -298,7 +298,7 @@ export function TotpEnrollment() {
               }}
               className="text-fg-dim hover:text-accent shrink-0"
             >
-              <Copy className="size-icon" />
+              <CopyIcon className="size-icon" />
             </button>
           </div>
           <span className="text-small text-fg-dim text-center">
@@ -335,7 +335,7 @@ export function TotpEnrollment() {
               onClick={() => setStep("setup")}
               className="text-fg-dim hover:text-fg"
             >
-              <X className="size-icon" />
+              <XIcon className="size-icon" />
             </button>
           </div>
           <Input
@@ -364,7 +364,7 @@ export function TotpEnrollment() {
               onClick={verify}
               disabled={loading || code.length !== 6}
             >
-              <CheckCircle2 className="size-icon" />
+              <CheckCircleIcon className="size-icon" />
               {t("enrollment.verify")}
             </Button>
           </div>

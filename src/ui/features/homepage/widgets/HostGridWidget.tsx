@@ -1,4 +1,4 @@
-import { LayoutGrid } from "lucide-react";
+import { AppsIcon } from "@/components/icons";
 import {
   useTranslation,
   useHostStatus,
@@ -73,7 +73,7 @@ function HostGridWidget({
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<LayoutGrid size={11} />} />
+      <WidgetTitle title={widget.title} icon={<AppsIcon size={12} />} />
       <div
         className={`grid ${gridCols} gap-1 p-2 flex-1 content-start overflow-auto`}
       >
@@ -90,7 +90,7 @@ registerWidget<HostGridConfig>({
   name: "Host Grid",
   description: "Live status overview grid for all your SSH hosts",
   category: "monitoring",
-  icon: <LayoutGrid size={14} />,
+  icon: <AppsIcon size={16} />,
   defaultConfig: { hostIds: [], showIp: false, columns: 3 },
   defaultSize: { w: GRID_SIZE * 12, h: GRID_SIZE * 8 },
   minSize: { w: GRID_SIZE * 4, h: GRID_SIZE * 3 },

@@ -3,7 +3,7 @@ import { Input } from "@/components/input";
 import { Label } from "@/components/label";
 import { InlineView } from "@/components/surface/surface-scope";
 import { FormFooter } from "@/components/list-kit";
-import { Package } from "lucide-react";
+import { PackageIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 
 interface CompressDialogProps {
@@ -62,7 +62,7 @@ export function CompressDialog({
     <InlineView
       open={open}
       onOpenChange={onOpenChange}
-      icon={<Package className="size-4" />}
+      icon={<PackageIcon className="size-4" />}
       title={t("fileManager.compressFiles")}
       footer={
         <FormFooter

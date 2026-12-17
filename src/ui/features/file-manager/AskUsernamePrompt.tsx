@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { UserRound } from "lucide-react";
+import { PersonIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { PanePrompt } from "@/components/surface/surface-scope";
@@ -35,7 +35,7 @@ export function AskUsernamePrompt({
   return (
     <PanePrompt
       open={open}
-      icon={<UserRound className="size-4" />}
+      icon={<PersonIcon className="size-4" />}
       title={t("fileManager.askUsername.title")}
       description={t("fileManager.askUsername.description", {
         host: hostName,

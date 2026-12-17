@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Download, Pause, Play } from "lucide-react";
+import { DownloadIcon, PauseIcon, PlayIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import {
   PanelSearch,
@@ -149,7 +149,7 @@ export function ServerLogsView() {
             size="sm"
             onClick={() => setPaused((p) => !p)}
           >
-            {paused ? <Play /> : <Pause />}
+            {paused ? <PlayIcon /> : <PauseIcon />}
             {paused ? t("diagnostics.logsResume") : t("diagnostics.logsPause")}
           </Button>
           <Button
@@ -158,7 +158,7 @@ export function ServerLogsView() {
             onClick={download}
             disabled={!shown.length}
           >
-            <Download />
+            <DownloadIcon />
             {t("diagnostics.download")}
           </Button>
         </div>

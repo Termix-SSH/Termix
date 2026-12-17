@@ -1,14 +1,14 @@
 import { useState } from "react";
 import {
-  Keyboard,
-  KeyRound,
-  Pause,
-  PencilLine,
-  Play,
-  Radio,
-  Users,
-  X,
-} from "lucide-react";
+  BroadcastIcon,
+  KeyIcon,
+  PauseIcon,
+  PencilIcon,
+  PeopleIcon,
+  PlayIcon,
+  TypographyIcon,
+  XIcon,
+} from "@/components/icons";
 import { toast } from "sonner";
 import {
   DropdownMenu,
@@ -74,7 +74,7 @@ export function BroadcastBar({
           className="inline-flex items-center gap-1 px-1 text-small font-strong"
           style={{ color: "var(--tmx-warn)" }}
         >
-          <Radio className="size-icon shrink-0" />
+          <BroadcastIcon className="size-icon shrink-0" />
           {status} |{" "}
           {sessions
             .filter((s) => members.includes(s.id))
@@ -84,7 +84,7 @@ export function BroadcastBar({
         <Popover open={targetsOpen} onOpenChange={setTargetsOpen}>
           <PopoverTrigger asChild>
             <button type="button" className={BAR_BUTTON}>
-              <Users className="size-icon" />
+              <PeopleIcon className="size-icon" />
               {t("terminalTools.broadcast.members", { count: members.length })}
             </button>
           </PopoverTrigger>
@@ -103,7 +103,7 @@ export function BroadcastBar({
           aria-pressed={composing}
           onClick={() => setComposing((value) => !value)}
         >
-          <PencilLine className="size-icon" />
+          <PencilIcon className="size-icon" />
           {t("terminalTools.broadcast.compose")}
         </button>
         <button
@@ -111,13 +111,13 @@ export function BroadcastBar({
           className={BAR_BUTTON}
           onClick={() => void fillPasswordsWithToast(t, members)}
         >
-          <KeyRound className="size-icon" />
+          <KeyIcon className="size-icon" />
           {t("terminalTools.fill.label")}
         </button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button type="button" className={BAR_BUTTON}>
-              <Keyboard className="size-icon" />
+              <TypographyIcon className="size-icon" />
               {t("terminalTools.keys.title")}
             </button>
           </DropdownMenuTrigger>
@@ -139,16 +139,16 @@ export function BroadcastBar({
           onClick={() => setBroadcastPaused(!paused)}
         >
           {paused ? (
-            <Play className="size-icon" />
+            <PlayIcon className="size-icon" />
           ) : (
-            <Pause className="size-icon" />
+            <PauseIcon className="size-icon" />
           )}
           {paused
             ? t("terminalTools.broadcast.resume")
             : t("terminalTools.broadcast.pause")}
         </button>
         <button type="button" className={BAR_BUTTON} onClick={stopBroadcast}>
-          <X className="size-icon" />
+          <XIcon className="size-icon" />
           {t("terminalTools.broadcast.stopShort")}
         </button>
       </div>

@@ -93,7 +93,7 @@ export function TunnelWidget({
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<ArrowSwitchIcon size={11} />} />
+      <WidgetTitle title={widget.title} icon={<ArrowSwitchIcon size={12} />} />
       <div
         className="flex min-h-0 flex-1 flex-col overflow-hidden"
         onMouseDown={(e) => e.stopPropagation()}

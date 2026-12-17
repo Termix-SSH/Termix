@@ -1,13 +1,6 @@
 import { usePluginApi, useTranslation } from "@/app-api";
 import { useEffect, useState } from "react";
-import {
-  Cloud,
-  CloudRain,
-  Sun,
-  CloudSnow,
-  Wind,
-  Thermometer,
-} from "lucide-react";
+import { CloudIcon, FlameIcon, SunIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import type { WeatherConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
@@ -40,13 +33,13 @@ interface WttrResponse {
 
 function weatherIcon(code: string, size = 20) {
   const n = Number(code);
-  if (n === 113) return <Sun size={size} className="text-warn" />;
-  if (n <= 119) return <Cloud size={size} className="text-fg-dim" />;
-  if (n <= 143) return <Cloud size={size} className="text-fg-dim" />;
-  if (n <= 266) return <CloudRain size={size} className="text-link" />;
-  if (n <= 335) return <CloudSnow size={size} className="text-link" />;
-  if (n <= 389) return <CloudRain size={size} className="text-link" />;
-  return <Wind size={size} className="text-fg-dim" />;
+  if (n === 113) return <SunIcon size={size} className="text-warn" />;
+  if (n <= 119) return <CloudIcon size={size} className="text-fg-dim" />;
+  if (n <= 143) return <CloudIcon size={size} className="text-fg-dim" />;
+  if (n <= 266) return <CloudIcon size={size} className="text-link" />;
+  if (n <= 335) return <CloudIcon size={size} className="text-link" />;
+  if (n <= 389) return <CloudIcon size={size} className="text-link" />;
+  return <CloudIcon size={size} className="text-fg-dim" />;
 }
 
 function celsiusToF(c: number) {
@@ -126,7 +119,7 @@ export function WeatherWidget({
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<Sun size={11} />} />
+      <WidgetTitle title={widget.title} icon={<SunIcon size={12} />} />
       <div className="flex flex-col flex-1 p-3 gap-2 overflow-auto">
         {/* Current conditions */}
         <div className="flex items-center gap-3 flex-1 min-h-0">
@@ -142,7 +135,7 @@ export function WeatherWidget({
           </div>
         </div>
         <div className="flex items-center gap-1">
-          <Thermometer size={10} className="text-fg-dim shrink-0" />
+          <FlameIcon size={12} className="text-fg-dim shrink-0" />
           <span className="text-small font-strong text-fg truncate">
             {cityName}
           </span>
@@ -182,7 +175,7 @@ registerWidget<WeatherConfig>({
   name: "Weather",
   description: "Live weather for any location",
   category: "info",
-  icon: <Sun size={14} />,
+  icon: <SunIcon size={16} />,
   defaultConfig: { location: "", unit: "C", showForecast: true },
   defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 7 },
   minSize: { w: GRID_SIZE * 2, h: GRID_SIZE * 2 },

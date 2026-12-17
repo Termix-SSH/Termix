@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
-import { AlertCircle, Download } from "lucide-react";
+import { AlertIcon, DownloadIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
@@ -86,7 +86,7 @@ export function PdfPreview({
         <div className="flex justify-center">
           {pdfError ? (
             <div className="text-center text-fg-dim p-6">
-              <AlertCircle className="w-16 h-16 mx-auto mb-4 text-fg-dim" />
+              <AlertIcon className="w-16 h-16 mx-auto mb-4 text-fg-dim" />
               <h3 className="text-large font-strong mb-2">
                 {t("fileManager.cannotLoadPdf")}
               </h3>
@@ -99,7 +99,7 @@ export function PdfPreview({
                   onClick={onDownload}
                   className="flex items-center gap-2 mx-auto"
                 >
-                  <Download className="w-4 h-4" />
+                  <DownloadIcon className="w-4 h-4" />
                   {t("fileManager.download")}
                 </Button>
               )}

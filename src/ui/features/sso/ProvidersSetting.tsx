@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Copy, Pencil, Plus, Trash2 } from "lucide-react";
+import { CopyIcon, PencilIcon, PlusIcon, TrashIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { FakeSwitch, SettingRow } from "@/components/section-card";
@@ -173,7 +173,7 @@ function RedirectUri({ uri }: { uri: string }) {
           toast.success(t("providers.copied"));
         }}
       >
-        <Copy className="size-3" />
+        <CopyIcon className="size-3" />
       </Button>
     </div>
   );
@@ -800,7 +800,7 @@ export function ProvidersSetting() {
                   }}
                   title={t("providers.edit")}
                 >
-                  <Pencil className="size-3" />
+                  <PencilIcon className="size-3" />
                 </Button>
                 <Button
                   variant="ghost"
@@ -809,7 +809,7 @@ export function ProvidersSetting() {
                   onClick={() => void remove(provider)}
                   title={t("providers.delete")}
                 >
-                  <Trash2 className="size-3" />
+                  <TrashIcon className="size-3" />
                 </Button>
               </div>
               <RedirectUri uri={provider.redirectUri} />
@@ -826,7 +826,7 @@ export function ProvidersSetting() {
           setDialogOpen(true);
         }}
       >
-        <Plus className="size-3" />
+        <PlusIcon className="size-3" />
         {t("providers.add")}
       </Button>
       <ProviderDialog

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Server } from "lucide-react";
+import { ServerIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { SystemOverviewConfig, WidgetComponentProps } from "../types.js";
@@ -82,7 +82,7 @@ function SystemOverviewWidget({
     <div className="flex flex-col w-full h-full overflow-hidden">
       <WidgetTitle
         title={widget.title}
-        icon={<Server size={11} />}
+        icon={<ServerIcon size={12} />}
         fallback="Termix"
       />
       <div className="flex flex-col gap-1 p-3 flex-1 overflow-auto">
@@ -129,7 +129,7 @@ registerWidget<SystemOverviewConfig>({
   name: "System Overview",
   description: "Termix version, database health, and uptime at a glance",
   category: "system",
-  icon: <Server size={14} />,
+  icon: <ServerIcon size={16} />,
   defaultConfig: { showVersion: true, showDbHealth: true, showUptime: true },
   defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 6 },
   minSize: { w: GRID_SIZE * 4, h: GRID_SIZE * 3 },

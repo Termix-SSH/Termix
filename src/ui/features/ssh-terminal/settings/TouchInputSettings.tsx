@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDownIcon } from "@/components/icons";
 import {
   normalizeTouchInputSettings,
   TOUCH_INPUT_DEFAULTS,
@@ -103,7 +103,7 @@ export function TouchInputSettings({
         className="flex items-center gap-2 py-3 text-left text-small font-strong text-fg"
         onClick={() => setAdvancedOpen((value) => !value)}
       >
-        <ChevronDown
+        <ChevronDownIcon
           className={`size-icon ${advancedOpen ? "rotate-180" : ""}`}
         />
         {t("touchInput.advanced")}

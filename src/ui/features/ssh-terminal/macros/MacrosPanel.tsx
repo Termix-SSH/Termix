@@ -10,14 +10,14 @@ import {
 } from "react";
 import { useSettings, useTranslation, type PanelProps } from "@/app-api";
 import {
-  Braces,
-  ExternalLink,
-  SlidersHorizontal,
-  Square,
-  Terminal as TerminalIcon,
-  Trash2,
-  Play,
-} from "lucide-react";
+  CodeIcon,
+  LinkExternalIcon,
+  PlayIcon,
+  SlidersIcon,
+  SquareIcon,
+  TerminalIcon,
+  TrashIcon,
+} from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -298,7 +298,7 @@ export function MacrosPanel({
           title={t("macros.settingsTitle")}
           aria-label={t("macros.settingsTitle")}
         >
-          <SlidersHorizontal className="size-icon" />
+          <SlidersIcon className="size-icon" />
         </Button>
         <Button variant="outline" size="icon" asChild>
           <a
@@ -308,7 +308,7 @@ export function MacrosPanel({
             title={t("hosts.docsLink")}
             aria-label={t("hosts.docsLink")}
           >
-            <ExternalLink className="size-icon" />
+            <LinkExternalIcon className="size-icon" />
           </a>
         </Button>
       </Toolbar>
@@ -316,7 +316,7 @@ export function MacrosPanel({
       <PanelList
         empty={
           <EmptyState
-            icon={Braces}
+            icon={CodeIcon}
             title={t(macros.length === 0 ? "macros.empty" : "macros.noMatches")}
             hint={macros.length === 0 ? t("macros.emptyHint") : undefined}
           />
@@ -329,7 +329,7 @@ export function MacrosPanel({
               key={macro.id}
               stripe={index}
               tone={isRunning ? "success" : "brand"}
-              icon={<Braces />}
+              icon={<CodeIcon />}
               title={macro.name}
               meta={
                 <Facts>
@@ -358,14 +358,14 @@ export function MacrosPanel({
                       isRunning ? abortRef.current?.abort() : requestRun(macro)
                     }
                   >
-                    {isRunning ? <Square /> : <Play />}
+                    {isRunning ? <SquareIcon /> : <PlayIcon />}
                   </ListRowAction>
                   <ListRowAction
                     label={t("macros.delete")}
                     tone="destructive"
                     onClick={() => setPendingDelete(macro)}
                   >
-                    <Trash2 />
+                    <TrashIcon />
                   </ListRowAction>
                 </>,
               )}
@@ -377,7 +377,7 @@ export function MacrosPanel({
       <InlineView
         open={!!draft}
         onOpenChange={(open) => !open && closeDraft()}
-        icon={<Braces className="size-4" />}
+        icon={<CodeIcon className="size-4" />}
         title={draft?.name || t("macros.title")}
         status={targetLabel}
         footer={
@@ -400,12 +400,12 @@ export function MacrosPanel({
                 >
                   {runningId === draft.id ? (
                     <>
-                      <Square className="size-3" />
+                      <SquareIcon className="size-3" />
                       {t("macros.stop")}
                     </>
                   ) : (
                     <>
-                      <Play className="size-3" />
+                      <PlayIcon className="size-3" />
                       {t("macros.run")}
                     </>
                   )}

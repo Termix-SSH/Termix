@@ -6,7 +6,7 @@ import {
   DropdownMenuItem,
 } from "@/components/dropdown-menu";
 import { type DiskFilesystem } from "../../../../types/host-metrics/metrics.js";
-import { ChevronDown, Check } from "lucide-react";
+import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 
 export function FilesystemPicker({
@@ -40,7 +40,7 @@ export function FilesystemPicker({
         <span className="truncate">
           {selected?.label || selected?.mount || value || "-"}
         </span>
-        <ChevronDown className="size-3 shrink-0" />
+        <ChevronDownIcon className="size-3 shrink-0" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align={align}
@@ -52,7 +52,7 @@ export function FilesystemPicker({
             onSelect={() => onChange(fs.mount)}
             className="gap-3"
           >
-            <Check
+            <CheckIcon
               className={cn(
                 "size-3 shrink-0",
                 fs.mount === value ? "opacity-100" : "opacity-0",

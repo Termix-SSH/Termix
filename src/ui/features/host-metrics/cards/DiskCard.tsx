@@ -7,7 +7,7 @@ import { LoadingState } from "@/components/loading-state";
 import { LiveUsage } from "./LiveUsage";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { useState, useEffect, useMemo } from "react";
-import { HardDrive } from "lucide-react";
+import { DatabaseIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { FilesystemPicker } from "./FilesystemPicker";
 import { useHistoryRange } from "./history-range";
@@ -78,7 +78,7 @@ export function DiskCard({
     <MetricCard
       scroll={activeTab === "live"}
       title={t("hostMetrics.diskUsage")}
-      icon={<HardDrive className="size-icon" />}
+      icon={<DatabaseIcon className="size-icon" />}
       action={
         <div className="flex items-center gap-1">
           {activeTab === "live" && (

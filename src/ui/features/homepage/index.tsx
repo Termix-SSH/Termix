@@ -1,4 +1,4 @@
-import { LayoutGrid } from "lucide-react";
+import { AppsIcon } from "@/components/icons";
 import type { StandaloneViewProps, TabProps, TermixApp } from "@/app-api";
 import { shell } from "@/plugin-host/shell-bridge";
 import { DashboardView } from "@/dashboard/DashboardView";
@@ -69,7 +69,7 @@ export function activate(app: TermixApp): void {
 
   // The phone app still lists this view from the manifest.
   app.registerTab("homepage", HomepageTab, {
-    icon: LayoutGrid,
+    icon: AppsIcon,
     titleKey: "nav.homepage",
     singleton: true,
     hostless: true,
@@ -80,7 +80,7 @@ export function activate(app: TermixApp): void {
   app.registerPaletteEntry({
     id: "homepage.open",
     titleKey: "nav.homepage",
-    icon: LayoutGrid,
+    icon: AppsIcon,
     keywords: ["homepage", "widgets"],
     scope: "global",
     run: (shell) => shell.openSingletonTab("dashboard"),

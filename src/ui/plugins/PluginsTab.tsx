@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Download,
-  Globe,
-  History,
-  Library,
-  Puzzle,
-  RefreshCw,
-} from "lucide-react";
+  DownloadIcon,
+  GlobeIcon,
+  HistoryIcon,
+  LibraryIcon,
+  PlugIcon,
+  SyncIcon,
+} from "@/components/icons";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { TabStrip } from "@/components/tab-strip";
@@ -100,31 +100,31 @@ function PluginsTabBody() {
     {
       id: "installed",
       label: t("plugins.manager.tabs.installed"),
-      icon: <Puzzle className="size-3" />,
+      icon: <PlugIcon className="size-3" />,
       count: installed.length,
     },
     {
       id: "browse",
       label: t("plugins.manager.tabs.browse"),
-      icon: <Globe className="size-3" />,
+      icon: <GlobeIcon className="size-3" />,
     },
     {
       id: "updates",
       label: t("plugins.manager.tabs.updates"),
-      icon: <Download className="size-3" />,
+      icon: <DownloadIcon className="size-3" />,
       count: updates.filter((p) => !p.pinnedVersion).length || undefined,
     },
     {
       id: "registries",
       label: t("plugins.manager.tabs.registries"),
-      icon: <Library className="size-3" />,
+      icon: <LibraryIcon className="size-3" />,
     },
     ...(afterUpdate.view
       ? [
           {
             id: "afterUpdate",
             label: t("plugins.manager.tabs.afterUpdate"),
-            icon: <History className="size-3" />,
+            icon: <HistoryIcon className="size-3" />,
             count:
               afterUpdate.view.plugins.filter((p) => p.status === "failed")
                 .length || undefined,
@@ -136,7 +136,7 @@ function PluginsTabBody() {
   return (
     <>
       <PanelShell
-        icon={<Puzzle className="size-4" />}
+        icon={<PlugIcon className="size-4" />}
         title={t("nav.plugins")}
         docs={docsUrl("plugins")}
         status={t("plugins.manager.status.summary", {
@@ -154,7 +154,7 @@ function PluginsTabBody() {
             onClick={() => void manager.refresh()}
             className="text-fg-dim"
           >
-            <RefreshCw
+            <SyncIcon
               className={cn("size-icon", manager.refreshing && "animate-spin")}
             />
           </Button>
@@ -224,7 +224,10 @@ function PluginsTabBody() {
           )}
           {manager.loading ? (
             <div className={PANEL.body}>
-              <EmptyState icon={Puzzle} title={t("plugins.manager.loading")} />
+              <EmptyState
+                icon={PlugIcon}
+                title={t("plugins.manager.loading")}
+              />
             </div>
           ) : section === "installed" ? (
             <InstalledSection
@@ -274,7 +277,7 @@ function PluginsTabBody() {
         open={!!detail}
         onOpenChange={(open) => !open && setDetailId(null)}
         title={detail?.name ?? ""}
-        icon={<Puzzle className="size-4" />}
+        icon={<PlugIcon className="size-4" />}
         width="wide"
         bare
       >

@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { GripVertical, Settings2, X } from "lucide-react";
+import { GrabberIcon, SlidersIcon, XIcon } from "@/components/icons";
 import { remScale } from "@/lib/rem";
 import { cn } from "@/lib/utils";
 import {
@@ -773,7 +773,7 @@ function Tile({
                 onKeyDown={onMoveKey}
                 data-tg-grip
               >
-                <GripVertical className="size-3" />
+                <GrabberIcon className="size-3" />
               </button>
               {onSettings && (
                 <button
@@ -783,7 +783,7 @@ function Tile({
                   aria-label={t("tileGrid.settings", { tile: label })}
                   onClick={onSettings}
                 >
-                  <Settings2 className="size-3" />
+                  <SlidersIcon className="size-3" />
                 </button>
               )}
               <button
@@ -793,7 +793,7 @@ function Tile({
                 title={t("tileGrid.remove", { tile: label })}
                 aria-label={t("tileGrid.remove", { tile: label })}
               >
-                <X className="size-3" />
+                <XIcon className="size-3" />
               </button>
             </div>
             <div

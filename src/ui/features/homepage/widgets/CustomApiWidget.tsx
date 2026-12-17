@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Braces } from "lucide-react";
+import { CodeIcon } from "@/components/icons";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type { CustomApiConfig, WidgetComponentProps } from "../types.js";
@@ -93,7 +93,7 @@ function CustomApiWidget({
   }
 
   const titleBar = (
-    <WidgetTitle title={widget.title} icon={<Braces size={11} />} />
+    <WidgetTitle title={widget.title} icon={<CodeIcon size={12} />} />
   );
 
   if (displayMode === "value") {
@@ -178,7 +178,7 @@ registerWidget<CustomApiConfig>({
   name: "Custom API",
   description: "Fetch and display data from any JSON API",
   category: "info",
-  icon: <Braces size={14} />,
+  icon: <CodeIcon size={16} />,
   defaultConfig: { url: "", refreshInterval: 60, displayMode: "value" },
   defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 7 },
   minSize: { w: GRID_SIZE * 4, h: GRID_SIZE * 3 },

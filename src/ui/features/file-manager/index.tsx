@@ -1,11 +1,11 @@
 import { canOpenFiles } from "./host-settings";
 import { lazy, Suspense, type ComponentType } from "react";
 import {
-  FolderOpen,
-  FolderSearch,
-  FolderInput,
-  ArrowLeftRight,
-} from "lucide-react";
+  ArrowSwitchIcon,
+  FileDirectoryIcon,
+  FileDirectoryOpenFillIcon,
+  SearchIcon,
+} from "@/components/icons";
 import {
   invokeAction,
   type PluginHostRecord,
@@ -119,7 +119,7 @@ export function activate(app: TermixApp): void {
   setFileManagerApp(app);
   app.onDispose(() => setFileManagerApp(null));
   app.registerTab("files", FilesTab as unknown as ComponentType<TabProps>, {
-    icon: FolderSearch,
+    icon: SearchIcon,
     titleKey: "nav.files",
     requiresHost: true,
     noHostMessageKey: "fileManager.noHostSelected",
@@ -140,7 +140,7 @@ export function activate(app: TermixApp): void {
       </Suspense>
     ),
     {
-      icon: FolderSearch,
+      icon: SearchIcon,
       titleKey: "fileManager.editor",
       requiresHost: true,
       inLayouts: false,
@@ -149,7 +149,7 @@ export function activate(app: TermixApp): void {
   );
 
   app.registerTab("sftp", SftpTab as unknown as ComponentType<TabProps>, {
-    icon: ArrowLeftRight,
+    icon: ArrowSwitchIcon,
     titleKey: "nav.sftp",
     hostless: true,
     inLayouts: false,
@@ -157,7 +157,7 @@ export function activate(app: TermixApp): void {
 
   app.registerRailItem({
     id: "sftp",
-    icon: ArrowLeftRight,
+    icon: ArrowSwitchIcon,
     titleKey: "nav.sftp",
     kind: "tab",
     after: "quick-connect",
@@ -167,7 +167,7 @@ export function activate(app: TermixApp): void {
   app.registerHostAction({
     id: "files",
     titleKey: "nav.files",
-    icon: FolderSearch,
+    icon: SearchIcon,
     kind: "open",
     order: 20,
     tabType: "files",
@@ -179,7 +179,7 @@ export function activate(app: TermixApp): void {
   app.registerPaletteEntry({
     id: "files.open",
     titleKey: "nav.openFileManager",
-    icon: FolderSearch,
+    icon: SearchIcon,
     keywords: ["files", "sftp", "browse", "upload", "download"],
     scope: "host",
     when: (host) => canOpenFiles(host),
@@ -196,7 +196,7 @@ export function activate(app: TermixApp): void {
     titleKey: "ftp.title",
     descriptionKey: "ftp.description",
     connectionOriginNoteKey: "ftp.originNote",
-    icon: FolderInput,
+    icon: FileDirectoryIcon,
     order: 70,
   });
 
@@ -204,7 +204,7 @@ export function activate(app: TermixApp): void {
     id: "ftp",
     group: "top",
     titleKey: "ftp.title",
-    icon: FolderInput,
+    icon: FileDirectoryIcon,
     order: 14,
     visible: (protocols) => !!protocols.enableFtp,
     // Shown in the simple host editor (SDK 2.10.0).
@@ -220,7 +220,7 @@ export function activate(app: TermixApp): void {
     titleKey: "webdav.title",
     descriptionKey: "webdav.description",
     connectionOriginNoteKey: "webdav.originNote",
-    icon: FolderInput,
+    icon: FileDirectoryIcon,
     order: 71,
   });
 
@@ -228,7 +228,7 @@ export function activate(app: TermixApp): void {
     id: "webdav",
     group: "top",
     titleKey: "webdav.title",
-    icon: FolderInput,
+    icon: FileDirectoryIcon,
     order: 15,
     visible: (protocols) => !!protocols.enableWebdav,
     ...{ simple: true },
@@ -243,7 +243,7 @@ export function activate(app: TermixApp): void {
     titleKey: "smb.title",
     descriptionKey: "smb.description",
     connectionOriginNoteKey: "smb.originNote",
-    icon: FolderInput,
+    icon: FileDirectoryIcon,
     order: 72,
   });
 
@@ -251,7 +251,7 @@ export function activate(app: TermixApp): void {
     id: "smb",
     group: "top",
     titleKey: "smb.title",
-    icon: FolderInput,
+    icon: FileDirectoryIcon,
     order: 16,
     visible: (protocols) => !!protocols.enableSmb,
     ...{ simple: true },
@@ -265,7 +265,7 @@ export function activate(app: TermixApp): void {
     name: "File Manager",
     description: "Embedded SFTP file manager for a configured host",
     category: "system",
-    icon: <FolderSearch size={14} />,
+    icon: <SearchIcon size={16} />,
     defaultConfig: { hostId: 0 },
     defaultSize: { w: GRID_SIZE * 20, h: GRID_SIZE * 14 },
     minSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 8 },
@@ -287,7 +287,7 @@ export function activate(app: TermixApp): void {
   app.registerSlotContribution("tab.menu", {
     actionId: "file-manager.openFromTab",
     titleKey: "nav.openFileManager",
-    icon: FolderOpen,
+    icon: FileDirectoryOpenFillIcon,
     kind: "button",
     when: (context) =>
       typeof (context.handle as { openFileManager?: unknown } | null)

@@ -47,7 +47,7 @@ function SnippetsWidget({
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<ZapIcon size={11} />} />
+      <WidgetTitle title={widget.title} icon={<ZapIcon size={12} />} />
       {!snippets ? (
         <LoadingState compact label={t("widget.loading")} />
       ) : (
@@ -106,7 +106,7 @@ export const snippetsWidget: WidgetDefinition<SnippetsWidgetConfig> = {
   name: "Snippets",
   description: "Your saved snippets, one click to copy",
   category: "system",
-  icon: <ZapIcon size={14} />,
+  icon: <ZapIcon size={16} />,
   defaultConfig: { maxItems: DEFAULT_MAX },
   defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 8 },
   minSize: { w: GRID_SIZE * 6, h: GRID_SIZE * 5 },

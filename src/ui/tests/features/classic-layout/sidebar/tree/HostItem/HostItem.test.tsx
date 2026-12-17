@@ -176,7 +176,7 @@ describe("HostItem density parity", () => {
     "exposes the pin indicator in %s density",
     (density) => {
       renderHostItem(density);
-      expect(document.querySelector(".lucide-pin")).toBeTruthy();
+      expect(document.querySelector(".octicon-pin")).toBeTruthy();
     },
   );
 
@@ -442,12 +442,12 @@ describe("HostItem compact rows", () => {
         .closest("[data-drag-label]")!;
       const details = screen.getByTestId("host-details-row");
       expect(nameRow.textContent).toBe(baseHost.name);
-      expect(nameRow.querySelector(".lucide-pin")).toBeTruthy();
-      expect(nameRow.querySelector(".lucide-lock")).toBeTruthy();
+      expect(nameRow.querySelector(".octicon-pin")).toBeTruthy();
+      expect(nameRow.querySelector(".octicon-lock")).toBeTruthy();
       expect(nameRow.contains(screen.getByTitle("hosts.expandSubHosts"))).toBe(
         true,
       );
-      expect(!!nameRow.querySelector(".lucide-check")).toBe(selectionMode);
+      expect(!!nameRow.querySelector(".octicon-check")).toBe(selectionMode);
       for (const text of [
         baseHost.ip,
         "prod",
@@ -749,7 +749,7 @@ describe("HostItem row fields", () => {
 
   it("hides the pin icon when turned off", () => {
     renderWith({ showPinIcon: false });
-    expect(document.querySelector(".lucide-pin")).toBeNull();
+    expect(document.querySelector(".octicon-pin")).toBeNull();
   });
 
   it("formats the address from the chosen parts", () => {

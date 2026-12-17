@@ -1,5 +1,5 @@
 import { useTranslation } from "@/app-api";
-import { StickyNote } from "lucide-react";
+import { NoteIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import {
   GRID_SIZE,
@@ -17,7 +17,7 @@ function NotesWidget({ widget, config }: WidgetComponentProps<NotesConfig>) {
       className="flex flex-col w-full h-full overflow-hidden"
       style={{ background: backgroundColor || undefined }}
     >
-      <WidgetTitle title={widget.title} icon={<StickyNote size={11} />} />
+      <WidgetTitle title={widget.title} icon={<NoteIcon size={12} />} />
       <div className="flex-1 overflow-auto p-3">
         <pre className="text-small text-fg whitespace-pre-wrap break-words font-ui select-text w-full">
           {content || (
@@ -36,7 +36,7 @@ registerWidget<NotesConfig>({
   name: "Notes",
   description: "A text notes widget",
   category: "info",
-  icon: <StickyNote size={14} />,
+  icon: <NoteIcon size={16} />,
   defaultConfig: { content: "" },
   defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 8 },
   minSize: { w: GRID_SIZE * 2, h: GRID_SIZE * 2 },

@@ -1,17 +1,16 @@
 import { type ComponentType } from "react";
 import {
-  ClipboardCopy,
-  Bell,
-  Eraser,
-  FileDown,
-  Keyboard,
-  KeyRound,
-  Radio,
-  RotateCcw,
-  SearchCode,
-  TerminalSquare,
-  TextSelect,
-} from "lucide-react";
+  BellIcon,
+  BroadcastIcon,
+  CopyIcon,
+  DownloadIcon,
+  KeyIcon,
+  SearchIcon,
+  TerminalIcon,
+  TrashIcon,
+  TypographyIcon,
+  UndoIcon,
+} from "@/components/icons";
 import { toast } from "sonner";
 import { copyToClipboard } from "@/lib/clipboard";
 import type { TerminalHandle } from "../terminal/terminal-types";
@@ -105,7 +104,7 @@ export function buildToolEntries(t: Translate, ctx: ToolContext): ToolEntry[] {
         {
           key: "broadcast",
           group: "session",
-          icon: Radio,
+          icon: BroadcastIcon,
           label: getBroadcastState().members.includes(sessionId)
             ? t("terminalTools.broadcast.stop")
             : t("terminalTools.broadcast.start"),
@@ -114,7 +113,7 @@ export function buildToolEntries(t: Translate, ctx: ToolContext): ToolEntry[] {
         {
           key: "fillPassword",
           group: "session",
-          icon: KeyRound,
+          icon: KeyIcon,
           label: t("terminalTools.fill.label"),
           run: () => {
             const { members } = getBroadcastState();
@@ -127,14 +126,14 @@ export function buildToolEntries(t: Translate, ctx: ToolContext): ToolEntry[] {
         {
           key: "findAll",
           group: "find",
-          icon: SearchCode,
+          icon: SearchIcon,
           label: t("terminalTools.find.all"),
           run: withHandle((handle) => handle.openTool("findAll")),
         },
         {
           key: "watch",
           group: "find",
-          icon: Bell,
+          icon: BellIcon,
           label: t("terminalTools.watch.title"),
           run: withHandle((handle) => handle.openTool("watch")),
         },
@@ -147,42 +146,42 @@ export function buildToolEntries(t: Translate, ctx: ToolContext): ToolEntry[] {
     {
       key: "saveOutput",
       group: "output",
-      icon: FileDown,
+      icon: DownloadIcon,
       label: t("terminalTools.output.save"),
       run: withHandle((handle) => saveAs(currentText(handle))),
     },
     {
       key: "copyOutput",
       group: "output",
-      icon: ClipboardCopy,
+      icon: CopyIcon,
       label: t("terminalTools.output.copy"),
       run: withHandle((handle) => copy(currentText(handle))),
     },
     {
       key: "saveSelection",
       group: "output",
-      icon: TextSelect,
+      icon: TypographyIcon,
       label: t("terminalTools.output.saveSelection"),
       run: withHandle((handle) => saveAs(handle.getSelection())),
     },
     {
       key: "resetDisplay",
       group: "fix",
-      icon: RotateCcw,
+      icon: UndoIcon,
       label: t("terminalTools.fix.resetDisplay"),
       run: thenFocus((handle) => handle.resetDisplay()),
     },
     {
       key: "clearScrollback",
       group: "fix",
-      icon: Eraser,
+      icon: TrashIcon,
       label: t("terminalTools.fix.clearScrollback"),
       run: thenFocus((handle) => handle.clearScrollback()),
     },
     {
       key: "resetShell",
       group: "fix",
-      icon: TerminalSquare,
+      icon: TerminalIcon,
       label: t("terminalTools.fix.resetShell"),
       run: withHandle((handle) => handle.openTool("resetShell")),
     },
@@ -195,7 +194,7 @@ export function buildToolEntries(t: Translate, ctx: ToolContext): ToolEntry[] {
     {
       key: "sendCustomKey",
       group: "keys",
-      icon: Keyboard,
+      icon: TypographyIcon,
       label: t("terminalTools.keys.custom"),
       run: withHandle((handle) => handle.openTool("sendKey")),
     },

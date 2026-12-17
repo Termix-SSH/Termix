@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils.ts";
 import { Button } from "@/components/button.tsx";
-import { RefreshCw, X } from "lucide-react";
+import { SyncIcon, XIcon } from "@/components/icons";
 import { ConnectionLogPanel } from "@/components/connection/ConnectionLogPanel.tsx";
 import { useOptionalConnectionLog } from "@/ssh/connection-log/ConnectionLogContext.tsx";
 import { useSurfaceClose } from "@/components/surface/surface-scope.tsx";
@@ -155,7 +155,7 @@ export function ConnectionScreen({
                     onClick={onManualRetry}
                     className="gap-2 font-strong"
                   >
-                    <RefreshCw className="size-icon" />
+                    <SyncIcon className="size-icon" />
                     {retrying
                       ? t("connection.retryNow")
                       : t("connection.reconnect")}
@@ -170,7 +170,7 @@ export function ConnectionScreen({
                     onClick={close}
                     className="gap-2 font-strong"
                   >
-                    <X className="size-icon" />
+                    <XIcon className="size-icon" />
                     {t("connection.close")}
                   </Button>
                 )}

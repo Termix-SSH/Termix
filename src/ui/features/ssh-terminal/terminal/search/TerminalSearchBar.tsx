@@ -1,5 +1,10 @@
 import React from "react";
-import { ChevronDown, ChevronUp, Layers, X } from "lucide-react";
+import {
+  ChevronDownIcon,
+  ChevronUpIcon,
+  StackIcon,
+  XIcon,
+} from "@/components/icons";
 import { Input } from "@/components/input";
 import { Button } from "@/components/button";
 
@@ -200,7 +205,7 @@ export function TerminalSearchBar({
                 active={allTerminals}
                 onClick={onToggleAllTerminals}
               >
-                <Layers />
+                <StackIcon />
               </SearchToggle>
             )}
           </div>
@@ -216,7 +221,7 @@ export function TerminalSearchBar({
                   disabled={!hasQuery || resultCount === 0}
                   onClick={onFindPrevious}
                 >
-                  <ChevronUp />
+                  <ChevronUpIcon />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" sideOffset={6}>
@@ -233,7 +238,7 @@ export function TerminalSearchBar({
                   disabled={!hasQuery || resultCount === 0}
                   onClick={onFindNext}
                 >
-                  <ChevronDown />
+                  <ChevronDownIcon />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" sideOffset={6}>
@@ -249,7 +254,7 @@ export function TerminalSearchBar({
                   aria-label={t("terminal.searchClose")}
                   onClick={onClose}
                 >
-                  <X />
+                  <XIcon />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" sideOffset={6}>

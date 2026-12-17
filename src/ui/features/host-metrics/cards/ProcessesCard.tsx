@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { MetricCard } from "@/components/metric-card";
 import { PanelSearch } from "@/components/panel-layout";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { Cpu } from "lucide-react";
+import { CpuIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { type ProcSort, viewProcesses } from "../process-view";
 
@@ -38,7 +38,7 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
   return (
     <MetricCard
       title={t("hostMetrics.processes")}
-      icon={<Cpu className="size-icon" />}
+      icon={<CpuIcon className="size-icon" />}
       scroll
     >
       {settings.showDetails !== false && (

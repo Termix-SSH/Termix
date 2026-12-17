@@ -1,9 +1,9 @@
-import { Laptop } from "lucide-react";
+import { DeviceDesktopIcon } from "@/components/icons";
 import type { RailItemContribution } from "@/app-api";
 
 export const localTerminalRailItem: RailItemContribution = {
   id: "local-terminal",
-  icon: Laptop,
+  icon: DeviceDesktopIcon,
   titleKey: "nav.localTerminal",
   kind: "tab",
   electronOnly: true,

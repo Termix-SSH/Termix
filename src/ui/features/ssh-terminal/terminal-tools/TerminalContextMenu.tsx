@@ -1,11 +1,11 @@
 import {
-  ClipboardPaste,
-  Copy,
-  Eraser,
-  Search,
-  TextSelect,
-  Wrench,
-} from "lucide-react";
+  CopyIcon,
+  PasteIcon,
+  SearchIcon,
+  ToolsIcon,
+  TrashIcon,
+  TypographyIcon,
+} from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -57,26 +57,26 @@ export function TerminalContextMenu({
           disabled={!actions.hasSelection}
           onSelect={actions.onCopy}
         >
-          <Copy className="size-icon" />
+          <CopyIcon className="size-icon" />
           {t("terminalTools.menu.copy")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={actions.onPaste}>
-          <ClipboardPaste className="size-icon" />
+          <PasteIcon className="size-icon" />
           {t("terminalTools.menu.paste")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={actions.onSelectAll}>
-          <TextSelect className="size-icon" />
+          <TypographyIcon className="size-icon" />
           {t("terminalTools.menu.selectAll")}
         </DropdownMenuItem>
         {actions.onFind && (
           <DropdownMenuItem onSelect={actions.onFind}>
-            <Search className="size-icon" />
+            <SearchIcon className="size-icon" />
             {t("terminalTools.menu.find")}
           </DropdownMenuItem>
         )}
         {actions.onClear && (
           <DropdownMenuItem onSelect={actions.onClear}>
-            <Eraser className="size-icon" />
+            <TrashIcon className="size-icon" />
             {t("terminalTools.menu.clear")}
           </DropdownMenuItem>
         )}
@@ -85,7 +85,7 @@ export function TerminalContextMenu({
             <DropdownMenuSeparator />
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
-                <Wrench className="size-icon" />
+                <ToolsIcon className="size-icon" />
                 {t("terminalToolbar.tools")}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>

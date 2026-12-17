@@ -2,7 +2,7 @@ import { WidgetTitle } from "@/lib/widget-title";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { LoadingState } from "@/components/loading-state";
 import { useEffect, useState, useRef } from "react";
-import { TrendingUp } from "lucide-react";
+import { GraphIcon } from "@/components/icons";
 import { useHost, useTranslation } from "@/app-api";
 import { MetricsChartEditForm } from "./MetricsChartEditForm";
 import {
@@ -177,7 +177,7 @@ function MetricsChartWidget({
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
-      <WidgetTitle title={widget.title} icon={<TrendingUp size={11} />} />
+      <WidgetTitle title={widget.title} icon={<GraphIcon size={12} />} />
       <div className="flex flex-col flex-1 p-2 gap-1 overflow-hidden">
         <div className="flex items-center justify-between gap-1 shrink-0">
           <div className="flex flex-col min-w-0">
@@ -232,7 +232,7 @@ export const metricsChartWidget: WidgetDefinition<MetricsChartConfig> = {
   name: "Metrics Chart",
   description: "Historical CPU, memory, disk, or network chart for a host",
   category: "monitoring",
-  icon: <TrendingUp size={14} />,
+  icon: <GraphIcon size={16} />,
   defaultConfig: {
     hostId: 0,
     metric: "cpu",

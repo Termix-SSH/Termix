@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Send } from "lucide-react";
+import { PaperAirplaneIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
@@ -71,7 +71,7 @@ export function BroadcastCompose() {
       />
       <div className="flex shrink-0 flex-col gap-1">
         <Button size="xs" disabled={!text.trim()} onClick={() => void send()}>
-          <Send className="size-3" />
+          <PaperAirplaneIcon className="size-3" />
           {t("terminalTools.broadcast.send")}
         </Button>
         <Label className="flex items-center gap-1 text-small font-normal">

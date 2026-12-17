@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { PhotoProvider, PhotoView } from "react-photo-view";
 import "react-photo-view/dist/react-photo-view.css";
-import { AlertCircle, Download } from "lucide-react";
+import { AlertIcon, DownloadIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
@@ -51,7 +51,7 @@ export function ImagePreview({
     <div className="p-6 flex items-center justify-center h-full relative">
       {imageLoadError ? (
         <div className="text-center text-fg-dim">
-          <AlertCircle className="w-16 h-16 mx-auto mb-4 text-fg-dim" />
+          <AlertIcon className="w-16 h-16 mx-auto mb-4 text-fg-dim" />
           <h3 className="text-large font-strong mb-2">
             {t("fileManager.imageLoadError")}
           </h3>
@@ -62,7 +62,7 @@ export function ImagePreview({
               onClick={onDownload}
               className="flex items-center gap-2 mx-auto"
             >
-              <Download className="w-4 h-4" />
+              <DownloadIcon className="w-4 h-4" />
               {t("fileManager.download")}
             </Button>
           )}

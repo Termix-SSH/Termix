@@ -1,13 +1,13 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ChevronDown,
-  Columns2,
-  Maximize2,
-  Minimize2,
-  MoreHorizontal,
-  Rows2,
-} from "lucide-react";
+  ChevronDownIcon,
+  ColumnsIcon,
+  KebabHorizontalIcon,
+  RowsIcon,
+  ScreenFullIcon,
+  ScreenNormalIcon,
+} from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -184,7 +184,7 @@ function PaneHeader({
             <span className={`truncate ${tab ? "font-strong" : "text-fg-dim"}`}>
               {label}
             </span>
-            <ChevronDown className="size-3 shrink-0 opacity-60" />
+            <ChevronDownIcon className="size-3 shrink-0 opacity-60" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-sidebar">
@@ -229,7 +229,7 @@ function PaneHeader({
               aria-label={t("splitScreen.splitRight")}
               onClick={() => actions.splitPane(pane.id, "right")}
             >
-              <Columns2 className="size-icon" />
+              <ColumnsIcon className="size-icon" />
             </button>
             <button
               type="button"
@@ -239,7 +239,7 @@ function PaneHeader({
               aria-label={t("splitScreen.splitDown")}
               onClick={() => actions.splitPane(pane.id, "bottom")}
             >
-              <Rows2 className="size-icon" />
+              <RowsIcon className="size-icon" />
             </button>
             {panes.length > 1 && (
               <button
@@ -253,9 +253,9 @@ function PaneHeader({
                 onClick={() => actions.toggleZoom(pane.id)}
               >
                 {zoomed ? (
-                  <Minimize2 className="size-icon" />
+                  <ScreenNormalIcon className="size-icon" />
                 ) : (
-                  <Maximize2 className="size-icon" />
+                  <ScreenFullIcon className="size-icon" />
                 )}
               </button>
             )}
@@ -269,7 +269,7 @@ function PaneHeader({
               title={t("splitScreen.paneActions")}
               aria-label={t("splitScreen.paneActions")}
             >
-              <MoreHorizontal className="size-icon" />
+              <KebabHorizontalIcon className="size-icon" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-menu">

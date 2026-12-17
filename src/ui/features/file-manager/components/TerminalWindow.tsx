@@ -5,7 +5,7 @@ import { PluginComponent } from "@/plugin-host/component-registry";
 import { useWindowManager } from "./WindowManager.tsx";
 import { useTranslation } from "@/app-api";
 import type { SSHHost } from "../host-types";
-import { ExternalLink } from "lucide-react";
+import { LinkExternalIcon } from "@/components/icons";
 
 interface TerminalWindowProps {
   windowId: string;
@@ -117,7 +117,7 @@ export function TerminalWindow({
               }}
               title={t("common.openInNewTab")}
             >
-              <ExternalLink className="size-icon" />
+              <LinkExternalIcon className="size-icon" />
             </button>
           ) : null
         }

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Check, Download } from "lucide-react";
+import { CheckIcon, DownloadIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
@@ -29,7 +29,7 @@ export function UpdatesSection({
     return (
       <div className={PANEL.body}>
         <EmptyState
-          icon={Check}
+          icon={CheckIcon}
           title={t("plugins.manager.upToDate")}
           hint={
             manager.lastCheckedAt
@@ -59,7 +59,7 @@ export function UpdatesSection({
             disabled={manager.busy.size > 0 || manager.managedByServer}
             onClick={() => void manager.updateAll()}
           >
-            <Download className="size-icon" />
+            <DownloadIcon className="size-icon" />
             {t("plugins.manager.updateAll")}
           </Button>
         </div>

@@ -6,9 +6,6 @@
   "src/ui/auth/SecondFactorSetup.tsx": {
     "line": 1
   },
-  "src/ui/auth/StepUpPrompt.tsx": {
-    "lucide": 1
-  },
   "src/ui/components/FullScreenAppWrapper.tsx": {
     "scale": 1
   },
@@ -19,7 +16,6 @@
     "raw-color": 2
   },
   "src/ui/components/connection/ConnectionScreen.tsx": {
-    "lucide": 1,
     "motion": 1,
     "arbitrary": 1
   },
@@ -32,43 +28,24 @@
     "scale": 3
   },
   "src/ui/components/folder-style.tsx": {
-    "lucide": 1,
-    "raw-color": 12
+    "raw-color": 1
   },
   "src/ui/components/list-kit.tsx": {
-    "lucide": 1,
     "raw-length": 11,
     "arbitrary": 11,
     "scale": 1
   },
-  "src/ui/components/manager-card.tsx": {
-    "lucide": 1
-  },
   "src/ui/components/panel-layout.tsx": {
-    "lucide": 1,
     "raw-length": 3,
     "motion": 1
-  },
-  "src/ui/components/sheet.tsx": {
-    "lucide": 1
   },
   "src/ui/components/slider.tsx": {
     "raw-color": 2,
     "arbitrary": 2
   },
-  "src/ui/components/tab-strip.tsx": {
-    "lucide": 1
-  },
-  "src/ui/components/tile-grid/TileEditBar.tsx": {
-    "lucide": 1
-  },
   "src/ui/components/tile-grid/TileGrid.tsx": {
-    "lucide": 1,
     "raw-color": 5,
     "raw-length": 14
-  },
-  "src/ui/components/tile-grid/TilePicker.tsx": {
-    "lucide": 1
   },
   "src/ui/components/tile-grid/TileWall.tsx": {
     "scale": 1,
@@ -81,22 +58,13 @@
     "line": 1
   },
   "src/ui/diagnostics/DiagnosticsView.tsx": {
-    "lucide": 1,
     "arbitrary": 1,
     "line": 3
   },
   "src/ui/diagnostics/ServerLogsView.tsx": {
-    "lucide": 1,
     "line": 1
   },
-  "src/ui/features/classic-layout/index.tsx": {
-    "lucide": 1
-  },
-  "src/ui/features/classic-layout/plugin-icon.tsx": {
-    "lucide": 1
-  },
   "src/ui/features/classic-layout/shell/TabBar.tsx": {
-    "lucide": 1,
     "raw-length": 4,
     "arbitrary": 5,
     "line": 47,
@@ -106,11 +74,9 @@
     "line": 2
   },
   "src/ui/features/classic-layout/sidebar/ConnectionsPanel.tsx": {
-    "lucide": 1,
     "line": 6
   },
   "src/ui/features/classic-layout/sidebar/CredentialShareModal.tsx": {
-    "lucide": 1,
     "line": 30,
     "scale": 1,
     "arbitrary": 1
@@ -122,11 +88,9 @@
     "line": 7
   },
   "src/ui/features/classic-layout/sidebar/FolderMetadataDialog.tsx": {
-    "lucide": 1,
     "line": 15
   },
   "src/ui/features/classic-layout/sidebar/FolderPathPicker.tsx": {
-    "lucide": 1,
     "line": 13,
     "arbitrary": 2
   },
@@ -134,17 +98,14 @@
     "line": 9
   },
   "src/ui/features/classic-layout/sidebar/HostParentPicker.tsx": {
-    "lucide": 1,
     "line": 12,
     "arbitrary": 2
   },
   "src/ui/features/classic-layout/sidebar/HostShareModal.tsx": {
-    "lucide": 1,
     "line": 23,
     "arbitrary": 1
   },
   "src/ui/features/classic-layout/sidebar/HostsPanel.tsx": {
-    "lucide": 1,
     "line": 7,
     "raw-length": 5,
     "arbitrary": 5
@@ -168,35 +129,24 @@
     "line": 2
   },
   "src/ui/features/classic-layout/sidebar/tree/FolderItem/FolderActions.tsx": {
-    "lucide": 1,
     "line": 1
   },
   "src/ui/features/classic-layout/sidebar/tree/FolderItem/FolderItem.tsx": {
-    "lucide": 1,
     "line": 4,
     "raw-length": 2,
     "arbitrary": 2
   },
   "src/ui/features/classic-layout/sidebar/tree/HostItem/HostItem.tsx": {
-    "lucide": 1,
     "raw-length": 21,
     "arbitrary": 23,
     "line": 14,
     "scale": 4
   },
   "src/ui/features/classic-layout/sidebar/tree/SidebarTree.tsx": {
-    "lucide": 1,
     "line": 19,
     "scale": 1
   },
-  "src/ui/features/file-manager/AskUsernamePrompt.tsx": {
-    "lucide": 1
-  },
-  "src/ui/features/file-manager/FileManagerContextMenu.tsx": {
-    "lucide": 1
-  },
   "src/ui/features/file-manager/FileManagerGrid.tsx": {
-    "lucide": 1,
     "line": 53,
     "raw-length": 2,
     "arbitrary": 2
@@ -209,41 +159,33 @@
     "motion": 1
   },
   "src/ui/features/file-manager/FileManagerTrashDialog.tsx": {
-    "lucide": 1,
     "line": 10,
     "scale": 1
   },
   "src/ui/features/file-manager/FtpHostSection.tsx": {
-    "lucide": 1,
     "line": 6
   },
   "src/ui/features/file-manager/LocalFileContextMenu.tsx": {
-    "lucide": 1,
     "raw-length": 2,
     "line": 7,
     "arbitrary": 2
   },
   "src/ui/features/file-manager/LocalFilePane.tsx": {
-    "lucide": 1,
     "line": 64,
     "motion": 1,
     "raw-length": 4,
     "arbitrary": 4
   },
   "src/ui/features/file-manager/RemoteHostSections.tsx": {
-    "lucide": 1,
     "line": 6
   },
   "src/ui/features/file-manager/SftpTransferTab.tsx": {
-    "lucide": 1,
     "line": 18
   },
   "src/ui/features/file-manager/SudoPasswordDialog.tsx": {
-    "lucide": 1,
     "line": 2
   },
   "src/ui/features/file-manager/components/AudioPreview.tsx": {
-    "lucide": 1,
     "scale": 5,
     "line": 1
   },
@@ -255,27 +197,22 @@
     "line": 2
   },
   "src/ui/features/file-manager/components/ColumnVisibilityMenu.tsx": {
-    "lucide": 1,
     "raw-length": 1,
     "line": 5,
     "arbitrary": 1
   },
   "src/ui/features/file-manager/components/CompressDialog.tsx": {
-    "lucide": 1,
     "line": 6
   },
   "src/ui/features/file-manager/components/DiffViewer.tsx": {
-    "lucide": 1,
     "line": 5,
     "scale": 2
   },
   "src/ui/features/file-manager/components/DraggableWindow.tsx": {
-    "lucide": 1,
     "line": 11,
     "scale": 5
   },
   "src/ui/features/file-manager/components/FileViewer.tsx": {
-    "lucide": 1,
     "line": 57,
     "scale": 4,
     "raw-length": 1,
@@ -285,7 +222,6 @@
     "line": 12
   },
   "src/ui/features/file-manager/components/ImagePreview.tsx": {
-    "lucide": 1,
     "scale": 2,
     "raw-length": 1,
     "line": 1
@@ -297,44 +233,28 @@
     "line": 1
   },
   "src/ui/features/file-manager/components/PdfPreview.tsx": {
-    "lucide": 1,
     "line": 12,
     "raw-length": 1,
     "arbitrary": 1,
     "scale": 2
   },
   "src/ui/features/file-manager/components/PermissionsDialog.tsx": {
-    "lucide": 1,
     "line": 11,
     "scale": 1
   },
   "src/ui/features/file-manager/components/TerminalWindow.tsx": {
-    "lucide": 1,
     "line": 1
   },
   "src/ui/features/file-manager/components/TransferToHostDialog.tsx": {
-    "lucide": 1,
     "raw-length": 1,
     "arbitrary": 1,
     "line": 40
-  },
-  "src/ui/features/file-manager/homepage/FileManagerWidget.tsx": {
-    "lucide": 1
   },
   "src/ui/features/file-manager/homepage/FileManagerWidgetEditForm.tsx": {
     "line": 3
   },
   "src/ui/features/file-manager/hooks/useResizableColumns.ts": {
     "raw-length": 1
-  },
-  "src/ui/features/file-manager/index.tsx": {
-    "lucide": 1
-  },
-  "src/ui/features/homepage/dashboard-widgets.tsx": {
-    "lucide": 1
-  },
-  "src/ui/features/homepage/dialogs/BookmarkListEditForm.tsx": {
-    "lucide": 1
   },
   "src/ui/features/homepage/dialogs/ClockEditForm.tsx": {
     "line": 1
@@ -360,7 +280,6 @@
     "line": 1
   },
   "src/ui/features/homepage/dialogs/LinkTreeEditForm.tsx": {
-    "lucide": 1,
     "line": 2
   },
   "src/ui/features/homepage/dialogs/MarkdownNotesEditForm.tsx": {
@@ -373,9 +292,6 @@
     "raw-length": 1,
     "arbitrary": 1
   },
-  "src/ui/features/homepage/dialogs/PingStatusEditForm.tsx": {
-    "lucide": 1
-  },
   "src/ui/features/homepage/dialogs/QuickConnectEditForm.tsx": {
     "line": 2
   },
@@ -386,11 +302,9 @@
     "line": 1
   },
   "src/ui/features/homepage/dialogs/SearchLinksEditForm.tsx": {
-    "lucide": 1,
     "line": 2
   },
   "src/ui/features/homepage/dialogs/ServiceGridEditForm.tsx": {
-    "lucide": 1,
     "line": 2
   },
   "src/ui/features/homepage/dialogs/ServiceLinkEditForm.tsx": {
@@ -409,121 +323,75 @@
   "src/ui/features/homepage/dialogs/WeatherEditForm.tsx": {
     "line": 2
   },
-  "src/ui/features/homepage/index.tsx": {
-    "lucide": 1
-  },
   "src/ui/features/homepage/widgets/BookmarkListWidget.tsx": {
-    "lucide": 1,
     "line": 2
   },
   "src/ui/features/homepage/widgets/CalendarWidget.tsx": {
-    "lucide": 1,
     "raw-color": 2
   },
-  "src/ui/features/homepage/widgets/ClockWidget.tsx": {
-    "lucide": 1
-  },
   "src/ui/features/homepage/widgets/CountdownWidget.tsx": {
-    "lucide": 1,
     "raw-color": 1
   },
   "src/ui/features/homepage/widgets/CustomApiWidget.tsx": {
-    "lucide": 1,
     "raw-color": 1,
     "line": 2
   },
   "src/ui/features/homepage/widgets/DashboardLinksWidget.tsx": {
-    "lucide": 1,
     "line": 3
   },
   "src/ui/features/homepage/widgets/FolderWidget.tsx": {
-    "lucide": 1,
     "raw-color": 1,
     "raw-length": 1
   },
   "src/ui/features/homepage/widgets/HostGridWidget.tsx": {
-    "lucide": 1,
     "line": 3
   },
   "src/ui/features/homepage/widgets/HostStatusWidget.tsx": {
-    "lucide": 1,
     "raw-color": 3
   },
-  "src/ui/features/homepage/widgets/IframeWidget.tsx": {
-    "lucide": 1
-  },
-  "src/ui/features/homepage/widgets/ImageWidget.tsx": {
-    "lucide": 1
-  },
   "src/ui/features/homepage/widgets/LinkTreeWidget.tsx": {
-    "lucide": 1,
     "line": 3
   },
-  "src/ui/features/homepage/widgets/MarkdownNotesWidget.tsx": {
-    "lucide": 1
-  },
-  "src/ui/features/homepage/widgets/NotesWidget.tsx": {
-    "lucide": 1
-  },
   "src/ui/features/homepage/widgets/PingStatusWidget.tsx": {
-    "lucide": 1,
     "line": 2
   },
   "src/ui/features/homepage/widgets/QuickConnectWidget.tsx": {
-    "lucide": 1,
     "line": 6
   },
   "src/ui/features/homepage/widgets/RecentActivityWidget.tsx": {
-    "lucide": 1,
     "line": 2
   },
   "src/ui/features/homepage/widgets/RssFeedWidget.tsx": {
-    "lucide": 1,
     "line": 3
   },
-  "src/ui/features/homepage/widgets/SearchBarWidget.tsx": {
-    "lucide": 1
-  },
   "src/ui/features/homepage/widgets/SearchLinksWidget.tsx": {
-    "lucide": 1,
     "raw-color": 2,
     "line": 3
   },
   "src/ui/features/homepage/widgets/ServiceGridWidget.tsx": {
-    "lucide": 1,
     "raw-color": 1,
     "line": 4
   },
   "src/ui/features/homepage/widgets/ServiceLinkWidget.tsx": {
-    "lucide": 1,
     "raw-color": 1,
     "line": 1
   },
   "src/ui/features/homepage/widgets/SshTerminalWidget.tsx": {
-    "lucide": 1,
     "line": 3
   },
   "src/ui/features/homepage/widgets/SystemOverviewWidget.tsx": {
-    "lucide": 1,
     "raw-color": 4
   },
   "src/ui/features/homepage/widgets/TermixUptimeWidget.tsx": {
-    "lucide": 1,
     "raw-color": 1
   },
-  "src/ui/features/homepage/widgets/TextBannerWidget.tsx": {
-    "lucide": 1
-  },
   "src/ui/features/homepage/widgets/WeatherWidget.tsx": {
-    "lucide": 1,
     "line": 2
   },
   "src/ui/features/host-metrics/DataTransfer.tsx": {
-    "lucide": 1,
     "line": 2
   },
   "src/ui/features/host-metrics/HostEditorStatsTab.tsx": {
-    "lucide": 1,
     "scale": 1,
     "arbitrary": 1,
     "line": 7
@@ -532,40 +400,28 @@
     "raw-length": 10
   },
   "src/ui/features/host-metrics/LayoutTemplates.tsx": {
-    "lucide": 1,
     "line": 6
   },
   "src/ui/features/host-metrics/MetricsChartEditForm.tsx": {
     "line": 5
   },
   "src/ui/features/host-metrics/MetricsChartWidget.tsx": {
-    "lucide": 1,
     "raw-color": 1
   },
   "src/ui/features/host-metrics/card-settings.tsx": {
-    "lucide": 1,
     "line": 6
   },
   "src/ui/features/host-metrics/cards/CpuCard.tsx": {
-    "lucide": 1,
     "line": 6,
     "raw-length": 1
   },
-  "src/ui/features/host-metrics/cards/DiskCard.tsx": {
-    "lucide": 1
-  },
   "src/ui/features/host-metrics/cards/FilesystemPicker.tsx": {
-    "lucide": 1,
     "raw-length": 3,
     "arbitrary": 3,
     "line": 2,
     "scale": 1
   },
-  "src/ui/features/host-metrics/cards/FirewallCard.tsx": {
-    "lucide": 1
-  },
   "src/ui/features/host-metrics/cards/GpuCard.tsx": {
-    "lucide": 1,
     "line": 2
   },
   "src/ui/features/host-metrics/cards/LiveUsage.tsx": {
@@ -573,15 +429,12 @@
     "line": 1
   },
   "src/ui/features/host-metrics/cards/LoginStatsCard.tsx": {
-    "lucide": 1,
     "line": 1
   },
   "src/ui/features/host-metrics/cards/MemoryCard.tsx": {
-    "lucide": 1,
     "line": 3
   },
   "src/ui/features/host-metrics/cards/NetworkCard.tsx": {
-    "lucide": 1,
     "line": 4,
     "scale": 1
   },
@@ -591,45 +444,27 @@
     "raw-length": 1
   },
   "src/ui/features/host-metrics/cards/PortsCard.tsx": {
-    "lucide": 1,
     "line": 7,
     "scale": 1
   },
   "src/ui/features/host-metrics/cards/ProcessesCard.tsx": {
-    "lucide": 1,
     "line": 4
   },
-  "src/ui/features/host-metrics/cards/SwapCard.tsx": {
-    "lucide": 1
-  },
   "src/ui/features/host-metrics/cards/SystemCard.tsx": {
-    "lucide": 1,
     "line": 2
   },
   "src/ui/features/host-metrics/cards/TemperatureCard.tsx": {
-    "lucide": 1,
     "line": 7
   },
-  "src/ui/features/host-metrics/cards/UptimeCard.tsx": {
-    "lucide": 1
-  },
   "src/ui/features/host-metrics/cards/managers/HealthCheckCard.tsx": {
-    "lucide": 1,
     "line": 47,
     "scale": 7
   },
   "src/ui/features/host-metrics/cards/managers/SimpleManagerCards.tsx": {
-    "lucide": 1,
     "scale": 1
-  },
-  "src/ui/features/host-metrics/index.tsx": {
-    "lucide": 1
   },
   "src/ui/features/host-metrics/process-view.ts": {
     "line": 3
-  },
-  "src/ui/features/ssh-terminal/index.tsx": {
-    "lucide": 1
   },
   "src/ui/features/ssh-terminal/lib/keybinding-editors.tsx": {
     "scale": 2,
@@ -640,9 +475,6 @@
   },
   "src/ui/features/ssh-terminal/local-terminal/LocalTerminal.tsx": {
     "line": 1
-  },
-  "src/ui/features/ssh-terminal/local-terminal/rail-item.ts": {
-    "lucide": 1
   },
   "src/ui/features/ssh-terminal/look/TerminalPreview.tsx": {
     "line": 2,
@@ -656,16 +488,11 @@
   "src/ui/features/ssh-terminal/look/terminal-theme.ts": {
     "raw-color": 14
   },
-  "src/ui/features/ssh-terminal/look/theme-palettes.ts": {
-    "raw-color": 546
-  },
   "src/ui/features/ssh-terminal/macros/MacroStepList.tsx": {
-    "lucide": 1,
     "scale": 3,
     "line": 10
   },
   "src/ui/features/ssh-terminal/macros/MacrosPanel.tsx": {
-    "lucide": 1,
     "line": 3
   },
   "src/ui/features/ssh-terminal/panel-settings.tsx": {
@@ -674,37 +501,25 @@
     "line": 2
   },
   "src/ui/features/ssh-terminal/settings/HostCloudflareTunnelSettings.tsx": {
-    "lucide": 1,
     "line": 1
   },
   "src/ui/features/ssh-terminal/settings/HostTerminalSettings.tsx": {
-    "lucide": 1,
     "line": 40,
     "scale": 2
   },
   "src/ui/features/ssh-terminal/settings/TerminalBehaviorSettings.tsx": {
-    "lucide": 1,
     "line": 17
   },
   "src/ui/features/ssh-terminal/settings/TouchInputSettings.tsx": {
-    "lucide": 1,
     "line": 2
   },
   "src/ui/features/ssh-terminal/terminal-tools/TabBarToolsButton.tsx": {
     "line": 1
   },
-  "src/ui/features/ssh-terminal/terminal-tools/TerminalContextMenu.tsx": {
-    "lucide": 1
-  },
-  "src/ui/features/ssh-terminal/terminal-tools/ToolsMenu.tsx": {
-    "lucide": 1
-  },
   "src/ui/features/ssh-terminal/terminal-tools/broadcast/BroadcastBar.tsx": {
-    "lucide": 1,
     "line": 5
   },
   "src/ui/features/ssh-terminal/terminal-tools/broadcast/BroadcastCompose.tsx": {
-    "lucide": 1,
     "line": 2
   },
   "src/ui/features/ssh-terminal/terminal-tools/broadcast/BroadcastTargets.tsx": {
@@ -713,27 +528,20 @@
   "src/ui/features/ssh-terminal/terminal-tools/find-all/FindAllResults.tsx": {
     "line": 4
   },
-  "src/ui/features/ssh-terminal/terminal-tools/tool-entries.ts": {
-    "lucide": 1
-  },
   "src/ui/features/ssh-terminal/terminal-tools/watch/WatchEditor.tsx": {
-    "lucide": 1,
     "line": 7
   },
   "src/ui/features/ssh-terminal/terminal/MobileTerminalKeyboard.tsx": {
-    "lucide": 1,
     "line": 18,
     "arbitrary": 1
   },
   "src/ui/features/ssh-terminal/terminal/TerminalTabContent.tsx": {
-    "lucide": 1,
     "line": 1
   },
   "src/ui/features/ssh-terminal/terminal/TmuxSessionPicker.tsx": {
     "line": 1
   },
   "src/ui/features/ssh-terminal/terminal/ZmodemBar.tsx": {
-    "lucide": 1,
     "line": 3
   },
   "src/ui/features/ssh-terminal/terminal/command-history/CommandAutocomplete.tsx": {
@@ -743,11 +551,9 @@
     "arbitrary": 2
   },
   "src/ui/features/ssh-terminal/terminal/search/TerminalSearchBar.tsx": {
-    "lucide": 1,
     "line": 7
   },
   "src/ui/features/sso/ProvidersSetting.tsx": {
-    "lucide": 1,
     "line": 23
   },
   "src/ui/features/telemetry/StatusSetting.tsx": {
@@ -755,12 +561,10 @@
     "arbitrary": 1
   },
   "src/ui/features/totp/TotpEnrollment.tsx": {
-    "lucide": 1,
     "line": 16,
     "scale": 2
   },
   "src/ui/features/webauthn/PasskeyEnrollment.tsx": {
-    "lucide": 1,
     "scale": 1,
     "line": 11
   },
@@ -785,7 +589,6 @@
     "raw-color": 20
   },
   "src/ui/lib/widget-title.tsx": {
-    "lucide": 1,
     "line": 2
   },
   "src/ui/plugin-host/PluginViewPlaceholder.tsx": {
@@ -807,31 +610,23 @@
   "src/ui/plugin-host/testing-frame-views.tsx": {
     "arbitrary": 1
   },
-  "src/ui/plugins/AfterUpdate.tsx": {
-    "lucide": 1
-  },
   "src/ui/plugins/BrowseSection.tsx": {
-    "lucide": 1,
     "raw-length": 4,
     "line": 4
   },
   "src/ui/plugins/InstalledSection.tsx": {
-    "lucide": 1,
     "raw-length": 4,
     "line": 5
   },
   "src/ui/plugins/PluginConsentPrompt.tsx": {
-    "lucide": 1,
     "line": 10,
     "scale": 1
   },
   "src/ui/plugins/PluginDetail.tsx": {
-    "lucide": 1,
     "line": 26,
     "scale": 5
   },
   "src/ui/plugins/PluginMemory.tsx": {
-    "lucide": 1,
     "line": 4
   },
   "src/ui/plugins/PluginReleaseNotes.tsx": {
@@ -839,19 +634,15 @@
     "line": 8
   },
   "src/ui/plugins/PluginsTab.tsx": {
-    "lucide": 1,
     "motion": 1
   },
   "src/ui/plugins/RegistriesSection.tsx": {
-    "lucide": 1,
     "line": 4
   },
   "src/ui/plugins/UpdatesSection.tsx": {
-    "lucide": 1,
     "line": 8
   },
   "src/ui/plugins/adoption-bits.tsx": {
-    "lucide": 1,
     "line": 3,
     "scale": 2
   },
@@ -860,7 +651,6 @@
     "scale": 1
   },
   "src/ui/plugins/plugin-list.tsx": {
-    "lucide": 1,
     "line": 28,
     "scale": 1
   },
@@ -875,7 +665,6 @@
     "line": 1
   },
   "src/ui/shell/TerminalSideList.tsx": {
-    "lucide": 1,
     "line": 2
   },
   "src/ui/shell/TitleBar.tsx": {
@@ -883,24 +672,18 @@
     "line": 3,
     "raw-color": 2
   },
-  "src/ui/shell/controller/use-split.ts": {
-    "lucide": 1
-  },
   "src/ui/shell/split/EmptyPanePicker.tsx": {
-    "lucide": 1,
     "line": 17
   },
   "src/ui/shell/split/SplitDropOverlay.tsx": {
     "line": 9
   },
   "src/ui/shell/split/SplitLayoutMenu.tsx": {
-    "lucide": 1,
     "line": 3,
     "raw-length": 1,
     "arbitrary": 1
   },
   "src/ui/shell/split/SplitView.tsx": {
-    "lucide": 1,
     "line": 12,
     "raw-length": 1
   },
@@ -908,16 +691,9 @@
     "line": 1
   },
   "src/ui/shell/tabUtils.tsx": {
-    "lucide": 1,
     "line": 3
   },
   "src/ui/sidebar/AuthEnrollmentSections.tsx": {
     "line": 4
-  },
-  "src/ui/sidebar/HostManagerTabs.tsx": {
-    "lucide": 1
-  },
-  "src/ui/sidebar/rail-items.ts": {
-    "lucide": 1
   }
 }

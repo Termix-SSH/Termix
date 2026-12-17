@@ -7,7 +7,7 @@ import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { Select2 } from "@/components/select2";
 import { Field } from "@/components/form-fields";
 import { Input } from "@/components/input";
-import { Copy, Trash2 } from "lucide-react";
+import { CopyIcon, TrashIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { useHostMetricsApi } from "./host-metrics-api";
 import { extractError } from "./cards/managers/useManagerData";
@@ -206,7 +206,7 @@ export function LayoutTemplates({
       }}
       onBeforeClose={() => !pending.current}
       title={text("title")}
-      icon={<Copy className="size-4" />}
+      icon={<CopyIcon className="size-4" />}
       footer={
         <FormFooter
           onCancel={busy ? undefined : onClose}
@@ -294,7 +294,7 @@ export function LayoutTemplates({
               aria-label={text("deleteTitle")}
               onClick={remove}
             >
-              <Trash2 className="size-icon text-accent" />
+              <TrashIcon className="size-icon text-accent" />
             </Button>
           </div>
           {!templates.length && (

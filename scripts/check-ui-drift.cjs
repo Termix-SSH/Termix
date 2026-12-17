@@ -37,6 +37,10 @@ const RULES = {
 /** Paths (relative to the repo, with /) a rule never looks at, and why. */
 const EXEMPT = {
   "job-progress": ["src/ui/jobs/"],
+  "raw-color": [
+    // Terminal color schemes people pick by name; they are data, not looks.
+    "src/ui/features/ssh-terminal/look/theme-palettes.ts",
+  ],
   line: [
     // The shared parts draw every line and background.
     "src/ui/components/",

@@ -1,5 +1,5 @@
 import { type ComponentType, type ReactNode } from "react";
-import { Settings, Terminal } from "lucide-react";
+import { GearIcon, TerminalIcon } from "@/components/icons";
 import { byOrderThenId, createRegistry } from "@/lib/registry";
 
 /** Core host editor tabs. Plugins add theirs through registerHostEditorSection. */
@@ -118,13 +118,13 @@ export function makeHostTabs(
       {
         id: "general",
         label: t("hosts.tabGeneral"),
-        icon: <Settings className="size-3" />,
+        icon: <GearIcon className="size-3" />,
         order: 0,
       },
       {
         id: "ssh",
         label: t("hosts.tabSsh"),
-        icon: <Terminal className="size-3" />,
+        icon: <TerminalIcon className="size-3" />,
         order: 10,
       },
     ],
@@ -145,7 +145,7 @@ export function makeHostSshSubTabs(
       {
         id: "ssh",
         label: t("hosts.tabGeneral"),
-        icon: <Settings className="size-3" />,
+        icon: <GearIcon className="size-3" />,
         order: 0,
       },
     ],

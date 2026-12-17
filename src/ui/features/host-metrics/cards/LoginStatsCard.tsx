@@ -1,7 +1,7 @@
 import { useCardSettings } from "../card-settings";
 import { MetricCard } from "@/components/metric-card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { UserCheck, UserX } from "lucide-react";
+import { PersonIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { useMetricsClock } from "./SmoothCharts";
 
@@ -24,7 +24,7 @@ export function LoginStatsCard({ metrics }: { metrics: ServerMetrics | null }) {
   return (
     <MetricCard
       title={t("hostMetrics.loginStats")}
-      icon={<UserCheck className="size-icon" />}
+      icon={<PersonIcon className="size-icon" />}
       scroll
     >
       {allLogins.length === 0 ? (
@@ -41,9 +41,9 @@ export function LoginStatsCard({ metrics }: { metrics: ServerMetrics | null }) {
               <div className="flex min-w-0 flex-col">
                 <div className="flex items-center gap-1">
                   {login.status === "failed" ? (
-                    <UserX className="size-3 shrink-0 text-error" />
+                    <PersonIcon className="size-3 shrink-0 text-error" />
                   ) : (
-                    <UserCheck className="size-3 shrink-0 text-accent" />
+                    <PersonIcon className="size-3 shrink-0 text-accent" />
                   )}
                   <span
                     className={`truncate text-small font-strong ${login.status === "failed" ? "text-error" : ""}`}

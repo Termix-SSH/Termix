@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Info, TriangleAlert } from "lucide-react";
+import { AlertIcon, InfoIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { setRegistryEnabled } from "@/api/plugins-api";
 import { cn } from "@/lib/utils";
@@ -120,7 +120,7 @@ export function MaintenanceNotice({
     <div className="flex flex-col gap-2 bg-hover px-3 py-2">
       {!plugin.maintained && (
         <div className="flex items-start gap-2">
-          <Info className="mt-px size-icon shrink-0 text-fg-dim" />
+          <InfoIcon className="mt-px size-icon shrink-0 text-fg-dim" />
           <div className="flex min-w-0 flex-col gap-1">
             <span className="text-small font-strong">
               {t("plugins.manager.unmaintained.label")}
@@ -133,7 +133,7 @@ export function MaintenanceNotice({
       )}
       {plugin.notice && (
         <div className="flex items-start gap-2">
-          <TriangleAlert className="mt-px size-icon shrink-0 text-warn" />
+          <AlertIcon className="mt-px size-icon shrink-0 text-warn" />
           <span className="text-small text-fg">{plugin.notice}</span>
         </div>
       )}

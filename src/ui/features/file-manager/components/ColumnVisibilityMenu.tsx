@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { CheckIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { cn } from "@/lib/utils";
 import type { ResizableColumns } from "../hooks/useResizableColumns.ts";
@@ -94,7 +94,7 @@ export function ColumnVisibilityMenu({
             }}
           >
             <span className="size-icon flex items-center justify-center text-accent">
-              {visible && <Check className="size-icon" />}
+              {visible && <CheckIcon className="size-icon" />}
             </span>
             <span className="flex-1">{t(column.labelKey)}</span>
           </button>

@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ChevronUp,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Clipboard,
-  Pencil,
-  X,
-  Plus,
-  RotateCcw,
-  Wrench,
-} from "lucide-react";
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronUpIcon,
+  PasteIcon,
+  PencilIcon,
+  PlusIcon,
+  ToolsIcon,
+  UndoIcon,
+  XIcon,
+} from "@/components/icons";
 import { toast } from "sonner";
 import type { TerminalHandle } from "./terminal-types";
 import { ToolsMenuItems } from "../terminal-tools/ToolsMenu";
@@ -162,7 +162,7 @@ function QuickKeysSheet({
             className="text-small"
             onClick={resetDefaults}
           >
-            <RotateCcw className="size-3 mr-1" />
+            <UndoIcon className="size-3 mr-1" />
             {t("mobileKeyboard.resetDefaults")}
           </Button>
         </SheetHeader>
@@ -180,7 +180,7 @@ function QuickKeysSheet({
                   onClick={() => removeKey(i)}
                   title={t("mobileKeyboard.removeQuickKey")}
                 >
-                  <X className="size-3" />
+                  <XIcon className="size-3" />
                 </button>
               </div>
             ))}
@@ -206,7 +206,7 @@ function QuickKeysSheet({
             onClick={addKey}
             disabled={!newSymbol.trim() || quickKeys.includes(newSymbol.trim())}
           >
-            <Plus className="size-icon mr-1" />
+            <PlusIcon className="size-icon mr-1" />
             {t("mobileKeyboard.addQuickKey")}
           </Button>
         </div>
@@ -340,7 +340,7 @@ export function MobileTerminalKeyboard({
               title={t("terminalToolbar.tools")}
               aria-label={t("terminalToolbar.tools")}
             >
-              <Wrench className="size-icon" />
+              <ToolsIcon className="size-icon" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start">
@@ -393,7 +393,7 @@ export function MobileTerminalKeyboard({
           }}
           title={t("mobileKeyboard.paste")}
         >
-          <Clipboard className="size-4" />
+          <PasteIcon className="size-4" />
         </button>
 
         {/* Ctrl */}
@@ -446,7 +446,7 @@ export function MobileTerminalKeyboard({
           }}
           title={t("mobileKeyboard.arrowUp")}
         >
-          <ChevronUp className="size-4" />
+          <ChevronUpIcon className="size-4" />
         </button>
         <button
           className={cn(KEY_BASE, KEY_NORMAL, KEY_SM)}
@@ -456,7 +456,7 @@ export function MobileTerminalKeyboard({
           }}
           title={t("mobileKeyboard.arrowDown")}
         >
-          <ChevronDown className="size-4" />
+          <ChevronDownIcon className="size-4" />
         </button>
         <button
           className={cn(KEY_BASE, KEY_NORMAL, KEY_SM)}
@@ -466,7 +466,7 @@ export function MobileTerminalKeyboard({
           }}
           title={t("mobileKeyboard.arrowLeft")}
         >
-          <ChevronLeft className="size-4" />
+          <ChevronLeftIcon className="size-4" />
         </button>
         <button
           className={cn(KEY_BASE, KEY_NORMAL, KEY_SM)}
@@ -476,7 +476,7 @@ export function MobileTerminalKeyboard({
           }}
           title={t("mobileKeyboard.arrowRight")}
         >
-          <ChevronRight className="size-4" />
+          <ChevronRightIcon className="size-4" />
         </button>
 
         {/* Home / End */}
@@ -579,7 +579,7 @@ export function MobileTerminalKeyboard({
             }}
             title={t("mobileKeyboard.editQuickKeys")}
           >
-            <Pencil className="size-icon" />
+            <PencilIcon className="size-icon" />
           </button>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
@@ -117,7 +117,7 @@ export function TabStrip({
             })
           }
         >
-          <ChevronLeft className="size-4" />
+          <ChevronLeftIcon className="size-4" />
         </button>
       )}
       <div ref={ref} className="min-w-0 flex-1 overflow-x-auto scrollbar-none">
@@ -139,7 +139,7 @@ export function TabStrip({
             })
           }
         >
-          <ChevronRight className="size-4" />
+          <ChevronRightIcon className="size-4" />
         </button>
       )}
       {trailing && (
