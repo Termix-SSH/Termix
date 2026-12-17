@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   isMobile: false,
   leftOpen: true,
   alerts: true,
+  count: 0,
   themes: [
     { id: "system", label: "System" },
     { id: "dark", label: "Dark" },
@@ -35,7 +36,16 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
 }));
 vi.mock("@/sidebar/rail-items", () => ({
   useRailItems: () =>
-    m.alerts ? [{ id: "alerts", labelKey: "Alerts", icon: () => null }] : [],
+    m.alerts
+      ? [
+          {
+            id: "alerts",
+            labelKey: "Alerts",
+            icon: () => null,
+            useBadge: () => m.count,
+          },
+        ]
+      : [],
 }));
 vi.mock("@/shell/ActionSlot", () => ({ ComponentSlot: () => null }));
 vi.mock("@/components/theme-provider", () => ({
@@ -62,6 +72,7 @@ beforeEach(() => {
   m.isMobile = false;
   m.leftOpen = true;
   m.alerts = true;
+  m.count = 0;
   m.themes = [
     { id: "system", label: "System" },
     { id: "dark", label: "Dark" },
@@ -126,6 +137,14 @@ describe("sidebar footer", () => {
     expect(m.openSingleton).toHaveBeenCalledWith("settings");
     fireEvent.click(screen.getByRole("button", { name: "frame.hideSidebar" }));
     expect(m.setOpen).toHaveBeenCalledWith(false);
+  });
+
+  it("includes the visible alert count in the bell name", () => {
+    m.count = 115;
+    render(<Footer />);
+    expect(
+      screen.getByRole("button", { name: "features.alerts.nav.alerts 99+" }),
+    ).toBeTruthy();
   });
 
   it("names the bell with a key en.json has", () => {

@@ -373,7 +373,7 @@ export function DashboardPage({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" aria-label={t("dashboard.hosts.show")}>
+            <Button variant="ghost">
               {t(
                 show === "all"
                   ? "dashboard.hosts.all"

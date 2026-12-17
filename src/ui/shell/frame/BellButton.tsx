@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "@/app-api";
 import { IconButton } from "@/components/button";
 import { BellIcon } from "@/components/icons";
@@ -17,18 +17,23 @@ export function BellButton({ item }: { item: RailItemDef }) {
   const { callbacks } = useShellController();
   const [open, setOpen] = useState(false);
   const panel = usePanels().find((entry) => entry.id === item.id);
+  const nameId = useId();
   const label = t("features.alerts.nav.alerts");
 
   const button = (
     <IconButton
       className="relative"
       label={label}
+      aria-labelledby={nameId}
       onClick={panel ? undefined : () => callbacks.openRailView(item.id)}
     >
       <BellIcon />
-      {item.useBadge && (
-        <RailBadge useBadge={item.useBadge} className="top-0 right-0" />
-      )}
+      <span id={nameId}>
+        <span className="sr-only">{label}</span>{" "}
+        {item.useBadge && (
+          <RailBadge useBadge={item.useBadge} className="top-0 right-0" />
+        )}
+      </span>
     </IconButton>
   );
   if (!panel) return button;
