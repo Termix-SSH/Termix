@@ -145,3 +145,18 @@ it("puts the folder actions in one menu button for touch screens", () => {
   expect(menu).toHaveLength(1);
   expect(menu[0].getAttribute("aria-label")).toBeTruthy();
 });
+
+it("keeps the folder name readable on hover in a narrow sidebar", () => {
+  renderFolder();
+  const row = document.querySelector(".group\\/folder")!;
+  expect(row.className).toContain("@container/frow");
+  const icons = document.querySelector('[data-folder-actions="icons"]')!;
+  const menu = document.querySelector('[data-folder-actions="narrow-menu"]')!;
+  expect(icons.className).toContain(
+    "@min-[22rem]/frow:group-hover/folder:flex",
+  );
+  expect(icons.className).not.toMatch(/(^| )group-hover\/folder:flex/);
+  expect(menu.className).toContain("@min-[22rem]/frow:hidden!");
+  expect(menu.className).toContain("has-[[data-state=open]]:flex");
+  expect(menu.querySelector("button")).not.toBeNull();
+});

@@ -272,7 +272,7 @@ export function FolderItem({
             }
           }}
           onClick={() => !query && onToggleFolder(folderPath)}
-          className={`group/folder flex items-center gap-2 w-full pl-2 pr-2 py-1 text-left ${
+          className={`group/folder @container/frow flex items-center gap-2 w-full pl-2 pr-2 py-1 text-left ${
             canDragFolder
               ? "cursor-grab active:cursor-grabbing"
               : "cursor-pointer"

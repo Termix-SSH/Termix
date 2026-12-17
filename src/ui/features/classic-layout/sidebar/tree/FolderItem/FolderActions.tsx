@@ -13,9 +13,9 @@ import { RowMenuButton, type RowAction } from "@/components/row-actions";
 import { kit } from "@/components/kit-looks";
 
 /**
- * Folder row buttons. With a mouse they show as icons on hover; on touch
- * screens, where nothing hovers, they sit in one menu button so the row
- * stays readable.
+ * Folder row buttons. With a mouse in a wide sidebar they show as icons on
+ * hover. In a narrow sidebar, and on touch screens where nothing hovers, they
+ * sit in one menu button so the folder name stays readable.
  */
 export function FolderActions({
   folder,
@@ -89,7 +89,10 @@ export function FolderActions({
   const buttonClass = `flex items-center justify-center size-6 text-fg-dim hover:text-fg ${kit.hover}`;
   return (
     <>
-      <span className="hidden items-center gap-1 group-hover/folder:flex group-focus-within/folder:flex [@media(hover:none)]:hidden">
+      <span
+        data-folder-actions="icons"
+        className="hidden items-center gap-1 @min-[22rem]/frow:group-hover/folder:flex @min-[22rem]/frow:group-focus-within/folder:flex [@media(hover:none)]:hidden!"
+      >
         {actions.map((action) => (
           <button
             key={action.id}
@@ -105,6 +108,12 @@ export function FolderActions({
             {action.icon}
           </button>
         ))}
+      </span>
+      <span
+        data-folder-actions="narrow-menu"
+        className="hidden group-hover/folder:flex group-focus-within/folder:flex has-[[data-state=open]]:flex @min-[22rem]/frow:hidden! [@media(hover:none)]:hidden!"
+      >
+        <RowMenuButton actions={actions} />
       </span>
       <span className="hidden [@media(hover:none)]:flex">
         <RowMenuButton actions={actions} />
