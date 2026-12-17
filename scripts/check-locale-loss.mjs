@@ -44,13 +44,32 @@ export function textMap(en, lang, into = new Map()) {
   return into;
 }
 
-/** Keys whose English had a translation before but has none now. */
-export function lostKeys(en, lang, before) {
+const PLURAL = /_(zero|one|two|few|many|other)$/;
+
+/** Plural forms the language uses, from its locale name like ja_JP. */
+export function pluralForms(locale) {
+  try {
+    return new Set(
+      new Intl.PluralRules(locale.replace("_", "-")).resolvedOptions()
+        .pluralCategories,
+    );
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Keys whose English had a translation before but has no text now. A value
+ * kept equal to the English was written on purpose (like "Snippets" in
+ * German), and plural forms the language does not use never get text.
+ */
+export function lostKeys(en, lang, before, forms = null) {
   const translated = flatten(lang);
   const lost = [];
   for (const [key, text] of Object.entries(flatten(en))) {
-    const value = translated[key];
-    if (value && value !== text) continue;
+    if (translated[key] !== undefined) continue;
+    const plural = key.match(PLURAL);
+    if (plural && forms && !forms.has(plural[1])) continue;
     if (before.has(text)) lost.push(key);
   }
   return lost;
@@ -109,7 +128,7 @@ function main() {
     const now = readJson(
       path.join(root, LOCALES, "translated", `${lang}.json`),
     );
-    const lost = lostKeys(en, now ?? {}, before);
+    const lost = lostKeys(en, now ?? {}, before, pluralForms(lang));
     if (lost.length) failed = true;
     console.log(
       `${lost.length ? "LOST" : "ok  "}  ${lang}  ${lost.length}${
