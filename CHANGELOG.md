@@ -142,6 +142,7 @@
 - A copy between hosts that loses its link part way no longer reports success with missing data
 - The dashboard no longer freezes when its saved layout differs from the one this browser last showed, like after arranging it on another device
 - Files no longer lists its short lived .termix-path-check file, and removes old ones a dropped connection left in the home folder
+- The desktop app no longer asks a made up address every few seconds for tunnel status when no server is linked
 
 ### Removed
 
