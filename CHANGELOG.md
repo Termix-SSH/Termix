@@ -13,6 +13,7 @@
 
 - Open the bell to read recent alerts or mark them read. The Alerts page has history, rules and channels
 - Remote desktop settings can test the connection to guacd
+- GUACD_TUNNEL_PEERS lists extra addresses an external guacd connects from, for setups behind NAT or a proxy
 - The jobs list shows host imports and exports, backups, restores, the first sync, plugin installs and updates, and desktop update downloads
 
 - All hosts has a searchable table with folder groups, column choices and stats for visible rows
