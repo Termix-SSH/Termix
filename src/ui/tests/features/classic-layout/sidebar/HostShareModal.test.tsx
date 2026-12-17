@@ -86,6 +86,22 @@ describe("HostShareModal", () => {
     expect(screen.getByText("Operators")).toBeTruthy();
     expect(screen.queryByText("admin")).toBeNull();
   });
+
+  it("gives the permission level its own line so it is never squeezed", async () => {
+    render(
+      <SurfaceScope>
+        <HostShareModal
+          open
+          onClose={() => {}}
+          host={{ id: 1, name: "web" } as unknown as Host}
+        />
+      </SurfaceScope>,
+    );
+    const label = await screen.findByText("hosts.sharing.permissionLevelLabel");
+    const field = label.parentElement!;
+    expect(field.className).toContain("basis-full");
+    expect(field.parentElement!.className).toContain("flex-wrap");
+  });
 });
 
 it("shares every selected host with the same recipient", async () => {

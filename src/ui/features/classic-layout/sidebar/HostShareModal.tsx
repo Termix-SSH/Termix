@@ -401,8 +401,8 @@ export function HostShareModal({
           })}
         </div>
 
-        <div className="flex items-end gap-2">
-          <div className="flex flex-col gap-1 flex-1 min-w-0">
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="flex flex-col gap-1 basis-full min-w-0">
             <span className="text-small font-strong text-fg-dim">
               {t("hosts.sharing.permissionLevelLabel")}
             </span>
