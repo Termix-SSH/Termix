@@ -7,6 +7,7 @@ import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import * as plugin from "@/features/host-metrics/index";
 import { manifest as manifestJson } from "../../../../backend/features/host-metrics/manifest.js";
 import featureStringsJson from "@/locales/en.json";
+import indexSource from "@/features/host-metrics/index.tsx?raw";
 const locales = featureStringsJson.features["host-metrics"];
 
 const manifest = manifestJson as unknown as PluginManifest;
@@ -62,5 +63,13 @@ describe(`${manifest.id} activate`, () => {
     expect(app.registered.dashboardCards()).toEqual([]);
     expect(app.registered.settingsComponents()).toEqual([]);
     expect(app.registered.actions()).toEqual([]);
+  });
+
+  it("loads the metrics tab code only when a tab opens", () => {
+    const staticImports = indexSource.match(
+      /^import (?!type)[^;]*from "\.\/HostMetrics(Tab|App)";/gm,
+    );
+    expect(staticImports).toBeNull();
+    expect(indexSource).toContain('lazy(() =>\n  import("./HostMetricsTab")');
   });
 });

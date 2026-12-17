@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import { lazy, Suspense, type ComponentType } from "react";
 import { PulseIcon, ServerIcon } from "@/components/icons";
 import type {
   HostEditorSectionProps,
@@ -7,8 +7,7 @@ import type {
   TabProps,
   TermixApp,
 } from "@/app-api";
-import { HostMetricsTab } from "./HostMetricsTab";
-import HostMetricsApp from "./HostMetricsApp";
+import type { HostMetricsTab as HostMetricsTabType } from "./HostMetricsTab";
 import { HostStatsTab } from "./HostEditorStatsTab";
 import { metricsChartWidget } from "./MetricsChartWidget";
 import { useTerminalStatusValue } from "./TerminalMetricsStatus";
@@ -25,20 +24,34 @@ import { createHealthSummaryStore } from "./health-summary";
 import { CARD_DEFINITIONS } from "./cards";
 import { HOST_PAGE_CARDS, createHostPageTile } from "./HostPageTiles";
 
-type HostMetricsTabConfig = Parameters<typeof HostMetricsTab>[0]["hostConfig"];
+// The charts load only when a metrics tab opens.
+const HostMetricsTab = lazy(() =>
+  import("./HostMetricsTab").then((m) => ({ default: m.HostMetricsTab })),
+);
+const HostMetricsApp = lazy(() => import("./HostMetricsApp"));
+
+type HostMetricsTabConfig = Parameters<
+  typeof HostMetricsTabType
+>[0]["hostConfig"];
 
 function MetricsTab({ sshHost, label, isVisible }: TabProps) {
   return (
-    <HostMetricsTab
-      hostConfig={sshHost as unknown as HostMetricsTabConfig}
-      title={label}
-      isVisible={isVisible}
-    />
+    <Suspense fallback={null}>
+      <HostMetricsTab
+        hostConfig={sshHost as unknown as HostMetricsTabConfig}
+        title={label}
+        isVisible={isVisible}
+      />
+    </Suspense>
   );
 }
 
 function MetricsStandalone({ hostId }: StandaloneViewProps) {
-  return <HostMetricsApp hostId={hostId} />;
+  return (
+    <Suspense fallback={null}>
+      <HostMetricsApp hostId={hostId} />
+    </Suspense>
+  );
 }
 
 function MetricsHostSection(props: HostEditorSectionProps) {
