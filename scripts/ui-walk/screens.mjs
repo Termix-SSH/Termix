@@ -38,6 +38,8 @@ async function openSettings(h) {
 
 async function hostMenu(h) {
   await h.openHost();
+  // On a phone the open host covers the sidebar, where the host row menu is.
+  await h.sidebar();
   await h.page.getByRole("button", { name: "Host menu" }).first().click();
   await h.page.waitForTimeout(300);
 }
