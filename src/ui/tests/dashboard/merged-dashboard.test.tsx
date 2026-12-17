@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 
 // What 26.12.1 saved: the Dashboard's grid in the user's UI preferences and
 // the Homepage's items and grid in its own tables.
@@ -163,5 +163,13 @@ describe("the one dashboard", () => {
       .flatMap(([, lines]) => (lines as string[] | null) ?? []);
     expect(written.some((line) => line.startsWith("old_0|"))).toBe(false);
     expect(lastGrid()[0]).toBe("hosts_0|hosts|0|0|12|300||");
+  });
+
+  it("titles the hosts card Hosts so the picker beside it says which", async () => {
+    saved.prefs = {};
+    render(<DashboardTab onOpenSingletonTab={vi.fn()} onOpenTab={vi.fn()} />);
+    expect(await screen.findByText("nav.hosts")).toBeTruthy();
+    expect(screen.getByText("dashboard.hosts.pinned")).toBeTruthy();
+    expect(screen.queryByText("dashboard.cards.hosts")).toBeNull();
   });
 });

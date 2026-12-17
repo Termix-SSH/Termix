@@ -698,7 +698,13 @@ export function DashboardPage({
       registered?.frame !== "framed";
     return (
       <TileFrame
-        title={card.title ?? labels[card.id] ?? card.id}
+        title={
+          card.title ??
+          // The picker beside it already says which hosts show.
+          (card.id === "hosts" && !editMode
+            ? t("nav.hosts")
+            : (labels[card.id] ?? card.id))
+        }
         bare={bare}
         actions={cardActions(card)}
       >
