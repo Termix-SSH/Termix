@@ -112,7 +112,9 @@ function descendants(pid) {
   return [...ids];
 }
 
-// First run: skip it when allowed, otherwise step through it.
+// First run: skip it when allowed, otherwise step through it. It can open a
+// moment after the shell, once the host list is read, so the shell counts
+// only after it has stayed clear for a while.
 async function toShell() {
   const skip = page.getByRole("button", { name: /^(Skip|Not now)$/ });
   const next = page.getByRole("button", { name: /^(Next|Done|Open Termix)$/ });
@@ -122,9 +124,20 @@ async function toShell() {
       .first()
       .click({ timeout: 5000 })
       .catch(() => {});
+  let clearSince = 0;
   await until(async () => {
-    if (await page.locator("aside[data-area=frame]").first().isVisible())
-      return true;
+    const firstRun = await page
+      .locator("[data-slot=first-run]")
+      .first()
+      .isVisible();
+    if (
+      !firstRun &&
+      (await page.locator("aside[data-area=frame]").first().isVisible())
+    ) {
+      clearSince ||= Date.now();
+      return Date.now() - clearSince >= 2500;
+    }
+    clearSince = 0;
     if (await skip.first().isVisible()) await press(skip);
     else if (
       (await next.first().isVisible()) &&
@@ -134,6 +147,25 @@ async function toShell() {
     return false;
   }, 180000);
 }
+
+// Time from launch until the shell or the first run is on screen.
+async function timeToUsable(target, since) {
+  // The app's script policy blocks string code, so this is a function.
+  const usable = () =>
+    [
+      ...document.querySelectorAll(
+        "[data-slot=first-run],aside[data-area=frame]",
+      ),
+    ].some((e) => e.checkVisibility());
+  await target.waitForFunction(usable, null, {
+    timeout: 90000,
+    polling: 50,
+  });
+  return Date.now() - since;
+}
+// A warm start past this fails the run; the goal is under 4 s.
+const WARM_START_LIMIT_MS = 8000;
+const startTimes = {};
 
 const findKey = process.platform === "darwin" ? "Meta+k" : "Control+k";
 // A result in the sidebar's Find box.
@@ -191,6 +223,7 @@ await check("architecture", () => {
   scan(RESOURCES, ARCH);
 });
 await check("sigstore", trustRoot);
+const launchedAt = Date.now();
 const child = spawn(
   APP,
   ["--remote-debugging-port=9333", "--force-renderer-accessibility"],
@@ -223,6 +256,7 @@ const ready = await check("local-account", async () => {
       .find((p) => p.url().startsWith("app://termix/")),
   );
   page.setDefaultTimeout(12000);
+  startTimes.coldUsableMs = await timeToUsable(page, launchedAt);
   await page.waitForFunction(() =>
     Number.isInteger(window.electronAPI?.backendPort),
   );
@@ -407,4 +441,59 @@ await check("quit", async () => {
 });
 if (child.exitCode === null && child.pid) child.kill();
 await browser?.close().catch(() => {});
+// Start again on the same data, the way people open it every day.
+if (report.checks.at(-1)?.ok)
+  await check("start-warm", async () => {
+    const since = Date.now();
+    const again = spawn(APP, ["--remote-debugging-port=9333"], {
+      env: { ...process.env, TERMIX_DATA_DIR: data },
+      stdio: "ignore",
+    });
+    let warm;
+    try {
+      await until(
+        () =>
+          fetch(address + "/json/version")
+            .then((r) => r.ok)
+            .catch(() => false),
+        90000,
+      );
+      warm = await chromium.connectOverCDP(address);
+      const target = await until(() =>
+        warm
+          .contexts()[0]
+          ?.pages()
+          .find((p) => p.url().startsWith("app://termix/")),
+      );
+      startTimes.warmUsableMs = await timeToUsable(target, since);
+      await target.evaluate(() =>
+        window.electronAPI.invoke("save-desktop-settings", {
+          closeToTray: false,
+        }),
+      );
+      const ids = descendants(again.pid);
+      await target.close();
+      await until(
+        () =>
+          ids.every((pid) => {
+            try {
+              process.kill(pid, 0);
+              return false;
+            } catch (e) {
+              return e.code === "ESRCH";
+            }
+          }),
+        10000,
+      );
+    } finally {
+      if (again.exitCode === null && again.pid) again.kill();
+      await warm?.close().catch(() => {});
+    }
+    assert(
+      startTimes.warmUsableMs <= WARM_START_LIMIT_MS,
+      "Warm start took " + startTimes.warmUsableMs + " ms",
+    );
+  });
+report.start = startTimes;
+fs.writeFileSync(path.join(output, "result.json"), JSON.stringify(report));
 process.exit(report.checks.some((c) => !c.ok) ? 1 : 0);
