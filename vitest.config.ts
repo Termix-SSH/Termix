@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { defineConfig } from "vitest/config";
+import { localeSplit } from "./scripts/vite-locale-split.mjs";
 
 const SDK_SOURCE_PARTS = [
   "backend",
@@ -49,6 +50,7 @@ function kitCopiesOfCore(dirs: string[]): string[] {
 }
 
 export default defineConfig({
+  plugins: [localeSplit()],
   resolve: {
     alias: [
       // The rest of the SDK runs from source too, so coverage counts it. The
