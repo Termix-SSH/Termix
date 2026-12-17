@@ -9,6 +9,7 @@ import {
   type RemoteItem,
   type RemoteProtocol,
 } from "./types.js";
+import { trimEnd } from "../trim.js";
 
 interface WebdavSettings {
   port: number;
@@ -19,6 +20,8 @@ interface WebdavSettings {
 }
 
 const TIMEOUT_MS = 30_000;
+/** Largest answer read as text, like a listing of a big folder. */
+const MAX_TEXT_BYTES = 64 * 1024 * 1024;
 
 /** "/a b/c" -> "/a%20b/c", one segment at a time. */
 export function encodePath(path: string): string {
@@ -32,7 +35,7 @@ export function cleanBase(value: unknown): string {
   const text = String(value ?? "").trim();
   if (!text || text === "/") return "";
   const withSlash = text.startsWith("/") ? text : `/${text}`;
-  return withSlash.replace(/\/+$/, "");
+  return trimEnd(withSlash);
 }
 
 function decode(text: string): string {
@@ -52,20 +55,6 @@ function xmlText(value: string): string {
     .replace(/&amp;/g, "&");
 }
 
-/** The text of the first element with this local name, any namespace prefix. */
-function tag(block: string, name: string): string | null {
-  const re = new RegExp(
-    `<(?:[\\w-]+:)?${name}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w-]+:)?${name}>`,
-    "i",
-  );
-  const found = re.exec(block);
-  return found ? xmlText(found[1].trim()) : null;
-}
-
-function hasTag(block: string, name: string): boolean {
-  return new RegExp(`<(?:[\\w-]+:)?${name}[\\s/>]`, "i").test(block);
-}
-
 interface DavEntry {
   /** The path below the WebDAV root, starting with /. */
   path: string;
@@ -74,32 +63,78 @@ interface DavEntry {
   modified: Date | null;
 }
 
-/** Reads a PROPFIND multistatus answer. */
+const NAME = /^(\/?)(?:[\w-]+:)?([\w-]+)/;
+const READ_TEXT = new Set(["href", "getcontentlength", "getlastmodified"]);
+
+/**
+ * Reads a PROPFIND multistatus answer in one pass over its tags, so a
+ * hostile server cannot make it slow with unclosed elements.
+ */
 export function parseMultistatus(xml: string, basePath: string): DavEntry[] {
   const out: DavEntry[] = [];
-  const responses = xml.match(
-    /<(?:[\w-]+:)?response[\s>][\s\S]*?<\/(?:[\w-]+:)?response>/gi,
-  );
-  for (const block of responses ?? []) {
-    const href = tag(block, "href");
-    if (!href) continue;
-    let path = decode(href.replace(/^https?:\/\/[^/]+/i, ""));
-    if (basePath && path.startsWith(basePath))
-      path = path.slice(basePath.length);
-    if (!path.startsWith("/")) path = `/${path}`;
-    const isDirectory = hasTag(block, "collection");
-    if (path.length > 1) path = path.replace(/\/+$/, "");
-    const length = tag(block, "getcontentlength");
-    const modified = tag(block, "getlastmodified");
-    const date = modified ? new Date(modified) : null;
-    out.push({
-      path,
-      isDirectory,
-      size: !isDirectory && length !== null ? Number(length) : undefined,
-      modified: date && !Number.isNaN(date.getTime()) ? date : null,
-    });
+  let current: { text: Map<string, string>; collection: boolean } | null = null;
+  let reading: { name: string; from: number } | null = null;
+  let at = 0;
+  for (;;) {
+    const open = xml.indexOf("<", at);
+    if (open < 0) break;
+    const close = xml.indexOf(">", open + 1);
+    if (close < 0) break;
+    at = close + 1;
+    const found = NAME.exec(xml.slice(open + 1, Math.min(close, open + 200)));
+    if (!found) continue;
+    const ending = found[1] === "/";
+    const name = found[2].toLowerCase();
+    if (name === "response") {
+      if (!ending) current = { text: new Map(), collection: false };
+      else if (current) {
+        const entry = toEntry(current.text, current.collection, basePath);
+        if (entry) out.push(entry);
+        current = null;
+      }
+      reading = null;
+      continue;
+    }
+    if (!current) continue;
+    if (ending) {
+      if (reading?.name === name) {
+        if (!current.text.has(name))
+          current.text.set(name, xmlText(xml.slice(reading.from, open).trim()));
+        reading = null;
+      }
+    } else if (name === "collection") {
+      current.collection = true;
+    } else if (
+      READ_TEXT.has(name) &&
+      !current.text.has(name) &&
+      xml[close - 1] !== "/"
+    ) {
+      reading = { name, from: close + 1 };
+    }
   }
   return out;
+}
+
+function toEntry(
+  text: Map<string, string>,
+  isDirectory: boolean,
+  basePath: string,
+): DavEntry | null {
+  const href = text.get("href");
+  if (!href) return null;
+  let path = decode(href.replace(/^https?:\/\/[^/]+/i, ""));
+  if (basePath && path.startsWith(basePath)) path = path.slice(basePath.length);
+  if (!path.startsWith("/")) path = `/${path}`;
+  if (path.length > 1) path = trimEnd(path);
+  const length = text.get("getcontentlength") ?? null;
+  const modified = text.get("getlastmodified");
+  const date = modified ? new Date(modified) : null;
+  return {
+    path,
+    isDirectory,
+    size: !isDirectory && length !== null ? Number(length) : undefined,
+    modified: date && !Number.isNaN(date.getTime()) ? date : null,
+  };
 }
 
 function toItem(entry: DavEntry): RemoteItem {
@@ -194,8 +229,11 @@ function createClient(
               return;
             }
             const chunks: Buffer[] = [];
+            let bytes = 0;
             res.on("data", (chunk: Buffer) => {
-              if (chunks.length < 4096) chunks.push(chunk);
+              bytes += chunk.length;
+              if (bytes <= MAX_TEXT_BYTES) chunks.push(chunk);
+              else res.destroy(new Error("The WebDAV server sent too much"));
             });
             res.on("end", () =>
               resolve({ status, text: Buffer.concat(chunks).toString("utf8") }),
@@ -288,7 +326,7 @@ function webdavFs(client: DavClient, basePath: string): RemoteFs {
       await propfind("/", "0");
     },
     list: async (dir) => {
-      const self = dir.length > 1 ? dir.replace(/\/+$/, "") : "/";
+      const self = dir.length > 1 ? trimEnd(dir) : "/";
       return (await propfind(self.endsWith("/") ? self : `${self}/`, "1"))
         .filter((entry) => entry.path !== self)
         .map(toItem);

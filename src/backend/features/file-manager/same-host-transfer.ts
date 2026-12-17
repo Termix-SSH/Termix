@@ -2,6 +2,7 @@ import { jobs } from "../../jobs/jobs.js";
 import { buildTransferCommand } from "./operation-commands.js";
 import { execBuffer, getSessionSftp, type SSHSession } from "./session.js";
 import { promisifySftpRename } from "./sftp-promisify.js";
+import { trimEnd } from "./trim.js";
 
 interface TransferItem {
   source: string;
@@ -89,7 +90,7 @@ export async function transferOnHost(
   const results: boolean[] = [];
   session.activeOperations++;
   try {
-    const base = directory.replace(/\/+$/, "");
+    const base = trimEnd(directory);
     for (const item of items) {
       if (stopped) break;
       results.push(
