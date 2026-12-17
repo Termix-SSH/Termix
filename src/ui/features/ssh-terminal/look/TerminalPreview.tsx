@@ -95,10 +95,15 @@ export function TerminalPreview({
           <span> </span>
           <span
             className="inline-block"
+            data-motion=""
             style={{
-              width: cursorStyle === "block" ? "0.6em" : "0.12em",
-              height: cursorStyle === "underline" ? "0.12em" : `${fontSize}px`,
-              background: colors?.cursor || colors?.foreground || "#f7f7f7",
+              width: cursorStyle === "block" ? "1ch" : "var(--tmx-line-width)",
+              height:
+                cursorStyle === "underline"
+                  ? "var(--tmx-line-width)"
+                  : `${fontSize}px`,
+              background:
+                colors?.cursor || colors?.foreground || "currentColor",
               animation: cursorBlink
                 ? "termPreviewBlink 1s step-end infinite"
                 : "none",

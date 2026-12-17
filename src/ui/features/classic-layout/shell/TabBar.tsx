@@ -68,7 +68,7 @@ const DRAG_OUT_DISTANCE = 16;
  * visible width (it is the @container), not its scrolled content, so a percent
  * width would not work here. Desktop tabs keep their natural width.
  */
-const TAB_MAX_WIDTH = "max-w-[min(16rem,100cqw)] md:max-w-none";
+const TAB_MAX_WIDTH = "max-w-tab md:max-w-none";
 
 /**
  * Tabs holding a live connection that can be refreshed: the registered
@@ -632,7 +632,7 @@ export function TabBar({
             <DropdownMenuContent
               align="end"
               sideOffset={1}
-              className={`w-list [clip-path:inset(0px_-4px_-4px_-4px)] p-0 ${kit.noLineTop}`}
+              className={`w-list clip-menu-top p-0 ${kit.noLineTop}`}
             >
               {tabs.map((tab, index) => (
                 <div

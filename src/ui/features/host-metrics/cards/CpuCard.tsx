@@ -105,7 +105,7 @@ export function CpuCard({
             {settings.showCores !== false &&
               metrics?.cpu?.perCore &&
               metrics.cpu.perCore.length > 0 && (
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-4 gap-y-1">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,var(--tmx-form-label)),1fr))] gap-x-4 gap-y-1">
                   {metrics.cpu.perCore.map((c, i) => (
                     <div
                       key={i}

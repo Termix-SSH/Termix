@@ -32,16 +32,16 @@ describe("ensureTerminalFontsLoaded", () => {
       ensureTerminalFontsLoaded("Caskaydia Cove Nerd Font Mono");
 
       expect(load).toHaveBeenCalledWith(
-        '400 16px "Caskaydia Cove Nerd Font Mono"',
+        '400 medium "Caskaydia Cove Nerd Font Mono"',
       );
       expect(load).toHaveBeenCalledWith(
-        '700 16px "Caskaydia Cove Nerd Font Mono"',
+        '700 medium "Caskaydia Cove Nerd Font Mono"',
       );
       expect(load).toHaveBeenCalledWith(
-        'italic 400 16px "Caskaydia Cove Nerd Font Mono"',
+        'italic 400 medium "Caskaydia Cove Nerd Font Mono"',
       );
       expect(load).toHaveBeenCalledWith(
-        'italic 700 16px "Caskaydia Cove Nerd Font Mono"',
+        'italic 700 medium "Caskaydia Cove Nerd Font Mono"',
       );
       expect(load).toHaveBeenCalledTimes(4);
     } finally {

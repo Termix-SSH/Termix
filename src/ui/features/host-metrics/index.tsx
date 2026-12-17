@@ -33,8 +33,6 @@ function MetricsTab({ sshHost, label, isVisible }: TabProps) {
       hostConfig={sshHost as unknown as HostMetricsTabConfig}
       title={label}
       isVisible={isVisible}
-      isTopbarOpen={false}
-      embedded={true}
     />
   );
 }

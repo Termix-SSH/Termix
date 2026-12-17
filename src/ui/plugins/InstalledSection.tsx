@@ -92,7 +92,7 @@ export function InstalledSection({
     {
       key: "version",
       header: t("plugins.manager.table.version"),
-      width: "80px",
+      width: "var(--tmx-short-field)",
       cell: (p) => (
         <span className="tabular-nums text-fg-dim">v{p.version}</span>
       ),
@@ -100,7 +100,7 @@ export function InstalledSection({
     {
       key: "status",
       header: t("plugins.manager.table.status"),
-      width: "140px",
+      width: "var(--tmx-form-label)",
       hideBelow: "md",
       cell: (p) => <StatusCell plugin={p} />,
     },
@@ -109,7 +109,7 @@ export function InstalledSection({
           {
             key: "memory",
             header: t("plugins.manager.table.memory"),
-            width: "90px",
+            width: "var(--tmx-short-field)",
             hideBelow: "md" as const,
             cell: (p: PluginEntry) => (
               <PluginMemoryCell report={memory} pluginId={p.id} />
@@ -120,7 +120,7 @@ export function InstalledSection({
     {
       key: "actions",
       header: "",
-      width: "150px",
+      width: "var(--tmx-form-label)",
       align: "end",
       cell: (p) => <InstalledRowActions plugin={p} manager={manager} />,
     },

@@ -31,7 +31,7 @@ export function TileWall({
         <div
           className={cn("overlap-r grid", gridClassName)}
           style={
-            gridClassName ? undefined : gridSizeStyle(size, minWidth, "0px")
+            gridClassName ? undefined : gridSizeStyle(size, minWidth, "0%")
           }
         >
           {tiles.map((tile, index) => (

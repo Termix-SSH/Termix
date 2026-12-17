@@ -45,7 +45,7 @@ export function FilesystemPicker({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align={align}
-        className="w-auto min-w-list max-w-[min(360px,calc(100vw-2rem))]"
+        className="w-auto min-w-list max-w-picker"
       >
         {filesystems.map((fs) => (
           <DropdownMenuItem

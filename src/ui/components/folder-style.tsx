@@ -156,7 +156,7 @@ export function HexColorPicker({
         <Input
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="#6b7280"
+          placeholder={DEFAULT_FOLDER_COLOR}
           className="font-mono"
           maxLength={7}
         />

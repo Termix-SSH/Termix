@@ -5,69 +5,9 @@
   "src/ui/components/data-view/DataValues.tsx": {
     "raw-color": 4
   },
-  "src/ui/components/folder-style.tsx": {
-    "raw-color": 1
-  },
-  "src/ui/components/panel-layout.tsx": {
-    "raw-length": 3
-  },
-  "src/ui/components/tile-grid/TileWall.tsx": {
-    "raw-length": 1
-  },
-  "src/ui/features/classic-layout/shell/TabBar.tsx": {
-    "raw-length": 1,
-    "arbitrary": 2
-  },
-  "src/ui/features/file-manager/FileManagerToolbar.tsx": {
-    "raw-length": 1
-  },
-  "src/ui/features/file-manager/components/FileViewer.tsx": {
-    "raw-length": 1,
-    "raw-color": 1
-  },
-  "src/ui/features/file-manager/components/ImagePreview.tsx": {
-    "raw-length": 1
-  },
-  "src/ui/features/file-manager/components/TransferToHostDialog.tsx": {
-    "raw-length": 1,
-    "arbitrary": 1
-  },
-  "src/ui/features/file-manager/hooks/useResizableColumns.ts": {
-    "raw-length": 1
-  },
-  "src/ui/features/homepage/widgets/FolderWidget.tsx": {
-    "raw-length": 1
-  },
-  "src/ui/features/host-metrics/HostMetricsTab.tsx": {
-    "raw-length": 10
-  },
-  "src/ui/features/host-metrics/cards/CpuCard.tsx": {
-    "raw-length": 1
-  },
-  "src/ui/features/host-metrics/cards/FilesystemPicker.tsx": {
-    "raw-length": 1,
-    "arbitrary": 1
-  },
-  "src/ui/features/host-metrics/cards/PerformanceDetails.tsx": {
-    "raw-length": 1
-  },
-  "src/ui/features/ssh-terminal/look/TerminalPreview.tsx": {
-    "raw-length": 3,
-    "raw-color": 1
-  },
-  "src/ui/features/ssh-terminal/look/terminal-global-styles.ts": {
-    "raw-color": 6,
-    "raw-length": 6
-  },
-  "src/ui/features/ssh-terminal/terminal/command-history/CommandAutocomplete.tsx": {
-    "raw-length": 1
-  },
   "src/ui/index.css": {
     "raw-length": 74,
     "line": 5
-  },
-  "src/ui/lib/frontend-logger.ts": {
-    "raw-length": 1
   },
   "src/ui/plugin-host/PluginViewPlaceholder.tsx": {
     "raw-color": 2,
@@ -88,21 +28,8 @@
   "src/ui/plugin-host/testing-frame-views.tsx": {
     "arbitrary": 1
   },
-  "src/ui/plugins/BrowseSection.tsx": {
-    "raw-length": 4
-  },
-  "src/ui/plugins/InstalledSection.tsx": {
-    "raw-length": 4
-  },
   "src/ui/shell/TitleBar.tsx": {
     "raw-length": 1,
     "raw-color": 1
-  },
-  "src/ui/shell/split/SplitLayoutMenu.tsx": {
-    "raw-length": 1,
-    "arbitrary": 1
-  },
-  "src/ui/shell/split/SplitView.tsx": {
-    "raw-length": 1
   }
 }

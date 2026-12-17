@@ -86,15 +86,11 @@ interface HostMetricsProps {
   hostConfig?: HostConfig;
   title?: string;
   isVisible?: boolean;
-  isTopbarOpen?: boolean;
-  embedded?: boolean;
 }
 
 function HostMetricsInner({
   hostConfig,
   isVisible = true,
-  isTopbarOpen = true,
-  embedded = false,
 }: HostMetricsProps): React.ReactElement {
   const { t } = useTranslation();
   const metricsApi = useHostMetricsApi();
@@ -594,13 +590,11 @@ function HostMetricsInner({
     }
   }, [totpVerified, totpRequired]);
 
-  const wrapperStyle: React.CSSProperties = embedded
-    ? { opacity: isVisible ? 1 : 0, height: "100%", width: "100%" }
-    : {
-        opacity: isVisible ? 1 : 0,
-        margin: isTopbarOpen ? "74px 17px 8px 8px" : "16px 17px 8px 8px",
-        height: isTopbarOpen ? "calc(100vh - 82px)" : "calc(100vh - 24px)",
-      };
+  const wrapperStyle: React.CSSProperties = {
+    opacity: isVisible ? 1 : 0,
+    height: "100%",
+    width: "100%",
+  };
 
   const handleRefresh = async () => {
     if (!currentHostConfig?.id) return;

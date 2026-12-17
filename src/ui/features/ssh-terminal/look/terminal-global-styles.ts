@@ -32,30 +32,20 @@ const TERMINAL_STYLES = `
 }
 
 .xterm .xterm-viewport::-webkit-scrollbar {
-  width: 8px;
+  width: var(--tmx-space-2);
   background: transparent;
 }
 .xterm .xterm-viewport::-webkit-scrollbar-thumb {
-  background: rgba(0,0,0,0.3);
-  border-radius: 4px;
+  background: var(--tmx-scrollbar);
+  border-radius: var(--tmx-radius-control);
 }
 .xterm .xterm-viewport::-webkit-scrollbar-thumb:hover {
-  background: rgba(0,0,0,0.5);
+  background: var(--tmx-fg-dim);
 }
 .xterm .xterm-viewport {
   scrollbar-width: thin;
-  scrollbar-color: rgba(0,0,0,0.3) transparent;
+  scrollbar-color: var(--tmx-scrollbar) transparent;
   background-color: transparent !important;
-}
-
-.dark .xterm .xterm-viewport::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.3);
-}
-.dark .xterm .xterm-viewport::-webkit-scrollbar-thumb:hover {
-  background: rgba(255,255,255,0.5);
-}
-.dark .xterm .xterm-viewport {
-  scrollbar-color: rgba(255,255,255,0.3) transparent;
 }
 
 .xterm {
@@ -99,10 +89,10 @@ export function ensureTerminalFontsLoaded(fontFamily: string): Promise<void> {
     return Promise.resolve();
   }
   const specs = [
-    `400 16px "${fontFamily}"`,
-    `700 16px "${fontFamily}"`,
-    `italic 400 16px "${fontFamily}"`,
-    `italic 700 16px "${fontFamily}"`,
+    `400 medium "${fontFamily}"`,
+    `700 medium "${fontFamily}"`,
+    `italic 400 medium "${fontFamily}"`,
+    `italic 700 medium "${fontFamily}"`,
   ];
   return Promise.all(
     specs.map((spec) => document.fonts.load(spec).catch(() => [])),

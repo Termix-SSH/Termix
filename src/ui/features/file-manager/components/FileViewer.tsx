@@ -665,8 +665,8 @@ export function FileViewer({
                       controls
                       className="w-full"
                       style={{
-                        maxHeight: "calc(100vh - 200px)",
-                        backgroundColor: "#000",
+                        maxHeight: "calc(100vh - var(--tmx-menu))",
+                        backgroundColor: "var(--tmx-content)",
                       }}
                       preload="metadata"
                       onLoadedMetadata={(e) => {

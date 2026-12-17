@@ -147,14 +147,14 @@ export function BrowseSection({
     {
       key: "category",
       header: t("plugins.manager.table.category"),
-      width: "120px",
+      width: "var(--tmx-compact-list)",
       hideBelow: "lg",
       cell: (p) => <span className="text-fg-dim">{p.category ?? ""}</span>,
     },
     {
       key: "downloads",
       header: t("plugins.manager.table.downloads"),
-      width: "110px",
+      width: "var(--tmx-compact-list)",
       hideBelow: "lg",
       cell: (p) => (
         <span className="text-fg-dim">
@@ -165,7 +165,7 @@ export function BrowseSection({
     {
       key: "version",
       header: t("plugins.manager.table.version"),
-      width: "80px",
+      width: "var(--tmx-short-field)",
       cell: (p) => (
         <span className="tabular-nums text-fg-dim">
           {p.latestVersion ? `v${p.latestVersion}` : ""}
@@ -175,7 +175,7 @@ export function BrowseSection({
     {
       key: "actions",
       header: "",
-      width: "150px",
+      width: "var(--tmx-form-label)",
       align: "end",
       cell: (p) => <BrowseAction plugin={p} manager={manager} />,
     },

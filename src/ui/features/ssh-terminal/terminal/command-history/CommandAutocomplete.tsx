@@ -82,7 +82,7 @@ export function CommandAutocomplete({
       style={{
         top: `${position.top}px`,
         left: `${position.left}px`,
-        maxHeight: "240px",
+        maxHeight: "var(--tmx-sidebar)",
       }}
     >
       <div

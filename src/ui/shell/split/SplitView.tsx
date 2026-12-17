@@ -484,7 +484,7 @@ function NodeView({ node, ctx }: { node: LayoutNode; ctx: PaneContext }) {
         <React.Fragment key={child.id}>
           <div
             className="relative min-h-0 min-w-0 overflow-hidden"
-            style={{ flex: `${node.sizes[index]} 1 0px` }}
+            style={{ flex: `${node.sizes[index]} 1 0%` }}
           >
             <NodeView node={child} ctx={ctx} />
           </div>

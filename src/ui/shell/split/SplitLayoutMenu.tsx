@@ -33,7 +33,7 @@ function NodeThumb({ node }: { node: LayoutNode }) {
         <div
           key={child.id}
           className="min-w-0 min-h-0"
-          style={{ flex: `${node.sizes[index]} 1 0px` }}
+          style={{ flex: `${node.sizes[index]} 1 0%` }}
         >
           <NodeThumb node={child} />
         </div>
@@ -83,7 +83,7 @@ export function SplitLayoutMenu({
       <DropdownMenuContent
         align="end"
         sideOffset={1}
-        className={`w-sidebar [clip-path:inset(0px_-4px_-4px_-4px)] p-1 ${kit.noLineTop}`}
+        className={`w-sidebar clip-menu-top p-1 ${kit.noLineTop}`}
       >
         <DropdownMenuItem
           disabled={!canAddPane}

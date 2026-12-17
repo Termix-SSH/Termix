@@ -136,7 +136,7 @@ describe("gridSizeStyle", () => {
 
   it("splits the width for a fixed count", () => {
     expect(gridSizeStyle("4").gridTemplateColumns).toContain(
-      "(100% - 3 * 0.5rem) / 4",
+      "(100% - 3 * var(--tmx-space-2)) / 4",
     );
   });
 });

@@ -143,3 +143,18 @@
 @utility tab-mark {
   box-shadow: inset 0 calc(-2 * var(--tmx-line-width)) 0 var(--tmx-accent);
 }
+
+@utility clip-menu-top {
+  clip-path: inset(
+    0 calc(-1 * var(--tmx-space-1)) calc(-1 * var(--tmx-space-1))
+  );
+}
+@utility max-w-tab {
+  max-width: min(var(--tmx-list), 100cqw);
+}
+@utility max-w-picker {
+  max-width: min(var(--tmx-form-width), calc(100vw - 2 * var(--tmx-space-4)));
+}
+@utility max-h-form-pane {
+  max-height: min(60vh, var(--tmx-form-width));
+}

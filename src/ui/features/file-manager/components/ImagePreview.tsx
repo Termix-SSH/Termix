@@ -75,7 +75,7 @@ export function ImagePreview({
               src={imageUrl}
               alt={fileName}
               className="max-w-full max-h-full object-contain cursor-pointer"
-              style={{ maxHeight: "calc(100vh - 200px)" }}
+              style={{ maxHeight: "calc(100vh - var(--tmx-menu))" }}
               onLoad={(e) => {
                 setImageLoading(false);
                 setImageLoadError(false);

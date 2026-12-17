@@ -12,7 +12,7 @@ function FolderWidget({ widget, config }: WidgetComponentProps<FolderConfig>) {
       className="w-full h-full flex flex-col"
       style={{
         background: `${accentColor}10`,
-        borderTop: `2px solid ${accentColor}60`,
+        borderTop: `var(--tmx-line-width) solid ${accentColor}60`,
       }}
     >
       <div className="flex items-center gap-1 px-2 py-1 select-none">

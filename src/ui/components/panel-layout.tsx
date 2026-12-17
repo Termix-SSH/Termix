@@ -127,7 +127,7 @@ export const GRID_SIZES: readonly GridSize[] = [
 export function gridSizeStyle(
   size: GridSize,
   minCardWidth = 320,
-  gap = "0.5rem",
+  gap = "var(--tmx-space-2)",
 ): React.CSSProperties {
   if (size === "auto") {
     return {
@@ -136,7 +136,7 @@ export function gridSizeStyle(
   }
   const n = Number(size);
   return {
-    gridTemplateColumns: `repeat(auto-fill, minmax(max(min(100%, 220px), calc((100% - ${n - 1} * ${gap}) / ${n} - 0.5px)), 1fr))`,
+    gridTemplateColumns: `repeat(auto-fill, minmax(max(min(100%, var(--tmx-list)), calc((100% - ${n - 1} * ${gap}) / ${n} - var(--tmx-line-width) / 2)), 1fr))`,
   };
 }
 

@@ -40,8 +40,6 @@ const HostMetricsApp: React.FC<HostMetricsAppProps> = ({ hostId }) => {
             hostConfig={hostConfig}
             title={hostConfig.name || `${hostConfig.username}@${hostConfig.ip}`}
             isVisible={true}
-            isTopbarOpen={false}
-            embedded={true}
           />
         );
       }}

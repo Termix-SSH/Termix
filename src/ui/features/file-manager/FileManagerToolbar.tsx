@@ -368,8 +368,7 @@ export function FileManagerToolbar({
       <ActionRow>
         {!compact &&
           nav("fileManager.toggleSidebar", <SidebarCollapseIcon />, () => {
-            if (window.matchMedia("(min-width: 768px)").matches)
-              onToggleSidebar?.();
+            if (!mobile) onToggleSidebar?.();
             else setMobileSidebarOpen((open) => !open);
           })}
         {nav("fileManager.back", <ChevronLeftIcon />, goBack, navIndex <= 0)}

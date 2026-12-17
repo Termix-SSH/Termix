@@ -141,7 +141,7 @@ export function useResizableColumns({
   const gridTemplateColumns = useMemo(
     () =>
       [
-        "minmax(min(240px, 50%), 1fr)",
+        "minmax(min(var(--tmx-sidebar), 50%), 1fr)",
         ...visibleColumns.map((c) => `minmax(0, ${widths[c.key]}px)`),
       ].join(" "),
     [visibleColumns, widths],
