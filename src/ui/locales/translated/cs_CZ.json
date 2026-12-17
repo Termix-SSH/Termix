@@ -1,4 +1,49 @@
 {
+  "hostsPage": {
+    "emptyHint": "Přidejte hostitele nebo importujte soubor, včetně ~/.ssh/config.",
+    "linkServer": "Propojit další server",
+    "shareSelected": "Sdílet {{count}} hostitelů",
+    "load": "Zatížení {{load}}",
+    "details": "Podrobnosti",
+    "notes": "Poznámky",
+    "activity": "Nedávná aktivita",
+    "user": "Uživatel",
+    "credential": "Přihlašovací údaje",
+    "jump": "Překvapovací hostitelé",
+    "shared": "Sdíleno s",
+    "owner": "Sdílel",
+    "access": "Přístup",
+    "online": "Online",
+    "offline": "Offline",
+    "unknown": "Stav neznámý",
+    "liveCards": "Živé karty",
+    "liveCardsHint": "Statistiky a další karty čtené z hostitele.",
+    "showLiveCards": "Zobrazit živé karty",
+    "containers": "Kontejnery",
+    "noContainers": "Žádné kontejnery",
+    "showContainers": "Zobrazit kontejnery",
+    "openDocker": "Otevřít Docker",
+    "move": "Přesunout do složky",
+    "addTag": "Přidat štítek",
+    "saveFailed": "Změny hostitele se nepodařilo uložit",
+    "deleteSelected": "Smazat {{count}} vybraných hostitelů?",
+    "name": "Název",
+    "address": "Adresa",
+    "folder": "Složka",
+    "noFolder": "Žádná složka",
+    "tags": "Štítky",
+    "cpu": "CPU",
+    "memory": "Paměť",
+    "disk": "Disk",
+    "uptime": "Doba běhu nebo naposledy viděn",
+    "stats": "Statistiky",
+    "group": "Seskupit podle složky",
+    "view": "Zobrazit",
+    "import": "Importovat",
+    "empty": "Zatím žádní hostitelé",
+    "noMatch": "Žádné odpovídající hostitele",
+    "selected": "Vybrané ({{count}})"
+  },
   "connection": {
     "retryingIn": "Opakování za {{seconds}} s ({{attempt}}/{{max}})",
     "retryingNow": "Opakuji… ({{attempt}}/{{max}})",
@@ -6,7 +51,10 @@
     "close": "Zavřít",
     "failed": "Nelze se připojit",
     "failedRetrying": "Připojení selhalo, zkouším znovu",
-    "retryNow": "Zkusit znovu"
+    "retryNow": "Zkusit znovu",
+    "log": "Protokol",
+    "logEmpty": "Zatím nic nezaznamenáno",
+    "copyLog": "Kopírovat protokol"
   },
   "credentials": {
     "folders": "Složky",
@@ -125,7 +173,47 @@
     "folderRenamedTo": "Složka přejmenována na „{{name}}“",
     "failedToRenameFolder": "Nepodařilo se přejmenovat složku",
     "arrangeUnlockedSwitchedToManual": "Přepnuto na ruční řazení, aby se pořadí zachovalo",
-    "arrangeUnlocked": "Odemknout pro přetažení a přeuspořádání"
+    "arrangeUnlocked": "Odemknout pro přetažení a přeuspořádání",
+    "allCredentials": "Všechny přihlašovací údaje",
+    "columnName": "Název",
+    "columnKind": "Typ",
+    "columnUser": "Uživatel",
+    "columnUsedBy": "Používáno",
+    "copyPublicKey": "Kopírovat veřejný klíč",
+    "deleteSelected_one": "Smazat {{count}} přihlašovací údaje?",
+    "deleteSelected_few": "Smazat {{count}} přihlašovací údaje?",
+    "deleteSelected_many": "Smazat {{count}} přihlašovacích údajů?",
+    "deleteSelected_other": "Smazat {{count}} přihlašovacích údajů?",
+    "deployTitle": "Umístěte veřejný klíč na hostitele",
+    "deployHost": "Hostitel",
+    "deployHint": "Přidá veřejný klíč do ~/.ssh/authorized_keys na hostiteli.",
+    "deployButton": "Přidat klíč",
+    "deployAdded": "Klíč přidán",
+    "deployPresent": "Hostitel již měl tento klíč",
+    "deployCommandFailed": "Hostitel odmítl příkaz",
+    "noHosts": "Žádné hosty, které můžete upravit",
+    "editTitle": "Upravit {{name}}",
+    "emptyHint": "Zatím žádné přihlašovací údaje. Přidejte jeden, abyste se mohli přihlásit k mnoha hostům se stejným heslem nebo klíčem.",
+    "noMatch": "Nic neodpovídá",
+    "hostCount_one": "{{count}} host",
+    "hostCount_few": "{{count}} hosty",
+    "hostCount_many": "{{count}} hostů",
+    "hostCount_other": "{{count}} hostů",
+    "keyKind": "Typ klíče",
+    "loadFailed": "Nelze načíst přihlašovací údaje",
+    "makeKey": "Vytvořit klíč",
+    "makeKeyButton": "Vytvořit klíč",
+    "makeKeyFailed": "Nelze vytvořit klíč",
+    "publicKeyFailed": "Nelze přečíst veřejný klíč z tohoto soukromého klíče",
+    "publicKeyFromPrivate": "Veřejný klíč ze soukromého klíče",
+    "savedLeaveEmpty": "Uloženo. Nechte prázdné pro zachování.",
+    "showSaved": "Zobrazit uložené",
+    "kind": {
+      "password": "Heslo",
+      "key": "Klíč",
+      "certificate": "Certifikát"
+    },
+    "deployNewKey": "Klíč hosta ještě není důvěryhodný. Připojte se k hostovi jednou pro ověření a poté zkuste znovu."
   },
   "versionCheck": {
     "updateLinkLabel": "Je k dispozici aktualizace. Otevřít poznámky k vydání na GitHubu"
@@ -186,21 +274,25 @@
     "search": "Hledat...",
     "new": "Nový",
     "docs": "Dokumentace",
+    "clear": "Vymazat",
+    "moreActions": "Další akce",
+    "selectAll": "Vybrat vše",
+    "selectRow": "Vybrat řádek",
+    "resizeColumn": "Změnit velikost sloupce",
     "next": "Další",
     "previous": "Předchozí"
   },
-  "onboarding": {
-    "stepCounter": "Krok {{current}} z {{total}}",
-    "stageLabel": "Nastavení Termixu",
-    "setupHeading": "Nastavení pracovního prostoru",
-    "partialHeading": "Několik nových věcí k nastavení",
-    "signOut": "Odhlásit se",
-    "skipPartial": "Nyní ne",
-    "skip": "Přeskočit nastavení",
-    "next": "Další",
-    "finish": "Hotovo",
-    "securityTitle": "Zabezpečte svůj účet",
-    "securityIntro": "Přidejte do svého účtu passkey nebo aplikaci pro ověřování. Toto můžete provést také později v Nastavení pod Bezpečnost."
+  "firstRun": {
+    "label": "První spuštění",
+    "skip": "Přeskočit",
+    "hostTitle": "Přidat prvního hosta",
+    "hostText": "Přidejte server, ke kterému se chcete připojit. Později můžete přidat další.",
+    "import": "Importovat hosty",
+    "linkServer": "Propojit server",
+    "doneTitle": "Vše je připraveno",
+    "doneText": "Termix je připraven k použití.",
+    "doneHint": "Váš první host je v seznamu hostů.",
+    "open": "Otevřít Termix"
   },
   "desktopTray": {
     "noticeTitle": "Termix stále běží",
@@ -223,12 +315,6 @@
     "manualHint": "Stáhněte si ho ze stránky s vydáním a nainstalujte přes tuto verzi.",
     "ready": "Termix {{version}} je připraven k instalaci",
     "readyHint": "Nainstaluje se při příštím restartu Termixu.",
-    "downloading": "Stahuje se Termix {{version}}",
-    "downloadProgress": "Průběh stahování",
-    "downloadedOf": "{{done}} z {{total}}",
-    "speed": "{{speed}}/s",
-    "checkingDownload": "Kontrola stahování",
-    "downloadFailed": "Aktualizaci se nepodařilo stáhnout",
     "checkNow": "Zkontrolovat nyní",
     "mode": "Aktualizace",
     "status": "Verze {{version}}",
@@ -241,7 +327,8 @@
     "statusUpToDate": "Máte nejnovější verzi"
   },
   "safeMode": {
-    "title": "Režim nouzového spuštění"
+    "title": "Režim nouzového spuštění",
+    "description": "Pluginy neběží. Restartujte server bez TERMIX_SAFE_MODE pro jejich opětovné zapnutí."
   },
   "companion": {
     "close": "Zavřít panel",
@@ -1016,7 +1103,41 @@
       "title": "Nastavení druhého faktoru",
       "body": "Váš správce vyžaduje pro přihlášení druhý faktor. Nastavte jej níže, abyste mohli Termix nadále používat.",
       "signOut": "Odhlásit se"
-    }
+    },
+    "restoring": "Přihlášení pomocí {{name}} se po aktualizaci vrací. Zkuste to za minutu znovu.",
+    "restoringFailed": "Přihlášení pomocí {{name}} se po aktualizaci nemohlo vrátit. Kontaktujte správce.",
+    "errors": {
+      "wrongLogin": "Špatné uživatelské jméno nebo heslo",
+      "wrongCode": "Tento kód nefungoval. Zkuste to znovu.",
+      "stepExpired": "Toto přihlášení trvalo příliš dlouho. Začněte znovu.",
+      "tooMany": "Příliš mnoho pokusů. Počkejte chvíli a zkuste to znovu.",
+      "tooManyWait_one": "Příliš mnoho pokusů. Zkuste to znovu za {{count}} minutu.",
+      "tooManyWait_few": "Příliš mnoho pokusů. Zkuste to znovu za {{count}} minuty.",
+      "tooManyWait_many": "Příliš mnoho pokusů. Zkuste to znovu za {{count}} minut.",
+      "tooManyWait_other": "Příliš mnoho pokusů. Zkuste to znovu za {{count}} minut.",
+      "noServer": "Nelze se připojit k serveru. Zkontrolujte své připojení."
+    },
+    "server": {
+      "starting": "Termix se spouští",
+      "startingText": "Tato stránka se automaticky obnoví, jakmile bude server připraven.",
+      "unreachableText": "Zkontrolujte, zda běží server Termix, a poté obnovte stránku."
+    },
+    "updated": {
+      "title": "Termix byl aktualizován",
+      "text": "Obnovte stránku pro získání nové verze."
+    },
+    "firstAdmin": {
+      "title": "Vytvořit účet správce",
+      "text": "Toto je první účet na tomto serveru. Může spravovat vše.",
+      "create": "Vytvořit účet"
+    },
+    "invite": {
+      "title": "Připojit se k tomuto serveru"
+    },
+    "secondFactorText": "Proveďte ověření pomocí druhého faktoru.",
+    "secondFactorChoice": "Druhý faktor",
+    "recoveryCodeHint": "Ztratili jste zařízení? Místo toho zadejte záložní kód.",
+    "resetCodeSent": "Pokud účet existuje, resetovací kód je nyní v logu serveru."
   },
   "hostKey": {
     "verifyNewHost": "Ověřit SSH klíč hostitele",
@@ -1080,6 +1201,9 @@
     "keyPassword": "heslo k klíči",
     "pastePrivateKey": "Sem vložte svůj soukromý klíč...",
     "enterPassword": "Zadejte své heslo",
+    "credentialName": "např. Produkční SSH klíč",
+    "hostAddress": "10.0.0.1 nebo example.com",
+    "hostName": "např. Produkční webový server",
     "optionalDetails": "Volitelné podrobnosti...",
     "sshUsername": "např. root nebo deploy"
   },
@@ -1088,18 +1212,55 @@
     "beta": "Beta",
     "noRecentActivity": "Žádná nedávná aktivita",
     "reportBug": "Nahlásit chybu",
+    "recentActivity": "Nedávná aktivita",
+    "quickActions": "Rychlé akce",
     "title": "Přehled",
     "reset": "Resetovat",
+    "totalCredentials": "Přihlašovací údaje",
     "justNow": "právě teď",
+    "addHost": "Přidat hostitele",
+    "addCredential": "Přidat přihlašovací údaje",
+    "adminSettings": "Nastavení správce",
+    "userProfile": "Profil uživatele",
     "github": "GitHub",
     "discord": "Discord",
     "docs": "Dokumentace",
-    "donate": "Přispět"
+    "donate": "Přispět",
+    "cards": {
+      "fleet": "Fleet",
+      "hosts": "Připnuté a nedávné hostitele",
+      "links": "Vaše odkazy"
+    },
+    "hosts": {
+      "show": "Zobrazit",
+      "pinned": "Připnuté a nedávné",
+      "all": "Všichni hostitelé",
+      "sort": "Seřadit",
+      "empty": "Připněte hostitele nebo se k němu připojte a zobrazí se zde."
+    },
+    "edit": {
+      "start": "Upravit",
+      "undo": "Zpět",
+      "redo": "Znovu",
+      "addCard": "Přidat kartu",
+      "hint": "Tažením karty ji přesuňte, tažením okraje změňte její velikost.",
+      "up": "Nahoru",
+      "down": "Dolů",
+      "remove": "Odebrat"
+    },
+    "fleet": {
+      "online": "Online",
+      "offline": "Offline",
+      "cpuHot": "Teplotní body CPU",
+      "memoryHot": "Teplotní body paměti",
+      "calm": "Žádný nad 75 %",
+      "up": "Online {{time}}",
+      "databaseOk": "Databáze v pořádku",
+      "databaseError": "Chyba databáze"
+    }
   },
   "dashboardTab": {
     "stable": "STABILNÍ",
-    "onlineCount_few": "{{count}} online",
-    "onlineCount_many": "{{count}} online",
     "hostCount_one": "{{count}} host",
     "hostCount_few": "{{count}} hosty",
     "hostCount_many": "{{count}} hostů",
@@ -1110,13 +1271,26 @@
     "fromPlugins": "Z pluginů",
     "resetConfirm": "Obnovit ovládací panel na výchozí rozložení?",
     "help": "Nápověda",
+    "dropHere": "Zatím žádné karty. Přidejte je pomocí možnosti Upravit.",
     "noHostsConfigured": "Nejsou nakonfigurováni žádní hostitelé"
   },
   "admin": {
     "usersCount_one": "{{count}} uživatel",
+    "usersCount_few": "{{count}} uživatelé",
+    "usersCount_many": "{{count}} uživatelů",
+    "usersCount_other": "{{count}} uživatelů",
     "rolesCount_one": "{{count}} role",
+    "rolesCount_few": "{{count}} role",
+    "rolesCount_many": "{{count}} rolí",
+    "rolesCount_other": "{{count}} rolí",
     "apiKeysCount_one": "{{count}} klíč",
+    "apiKeysCount_few": "{{count}} klíče",
+    "apiKeysCount_many": "{{count}} klíčů",
+    "apiKeysCount_other": "{{count}} klíčů",
     "sessionsActive_one": "{{count}} aktivní",
+    "sessionsActive_few": "{{count}} aktivní",
+    "sessionsActive_many": "{{count}} aktivních",
+    "sessionsActive_other": "{{count}} aktivních",
     "hostsCount_one": "{{count}} host",
     "hostsCount_few": "{{count}} hosté",
     "hostsCount_many": "{{count}} hostů",
@@ -1127,6 +1301,9 @@
     "credentialsCount_other": "{{count}} přihlašovacích údajů",
     "rolePermissions": {
       "count_one": "{{count}} oprávnění",
+      "count_few": "{{count}} oprávnění",
+      "count_many": "{{count}} oprávnění",
+      "count_other": "{{count}} oprávnění",
       "groups": {
         "hosts": "Hostitelé",
         "credentials": "Přihlašovací údaje",
@@ -1137,9 +1314,10 @@
       "pluginDisabled": "Plugin zakázán",
       "save": "Uložit",
       "saveError": "Nepodařilo se uložit oprávnění role",
-      "saved": "Oprávnění role uložena",
-      "count_other": "{{count}} oprávnění"
+      "saved": "Oprávnění role uložena"
     },
+    "credentialStorageOff": "Ukládání hesel a klíčů je na tomto serveru vypnuto. Nechte je prázdné a Termix se zeptá při připojení.",
+    "hostTags": "Předdefinované štítky hostitelů",
     "accessAnyRole": "Jakákoliv role",
     "accessAnyUser": "Jakýkoli uživatel",
     "accessEmpty": "Nic není sdíleno",
@@ -1414,13 +1592,13 @@
     "userStatusPending": "Čeká na schválení",
     "youBadge": "VY",
     "accessCount_one": "{{count}} sdílení",
+    "accessCount_few": "{{count}} sdílení",
+    "accessCount_many": "{{count}} sdílení",
     "accessCount_other": "{{count}} sdílení",
-    "apiKeysCount_other": "{{count}} klíčů",
-    "inviteExpiresIn_one": "Vyprší za {{count}} den",
-    "inviteExpiresIn_other": "Vyprší za {{count}} dnů",
-    "rolesCount_other": "{{count}} rolí",
-    "sessionsActive_other": "{{count}} aktivních",
-    "usersCount_other": "{{count}} uživatelů",
+    "inviteExpiresIn_one": "Končí za {{count}} den",
+    "inviteExpiresIn_few": "Končí za {{count}} dny",
+    "inviteExpiresIn_many": "Končí za {{count}} dní",
+    "inviteExpiresIn_other": "Končí za {{count}} dní",
     "authTypeLocal": "Lokální",
     "authTypeDual": "Duální autentizace",
     "apiKeyScopeActionsRead": "Akce, pouze čtení",
@@ -1483,7 +1661,104 @@
     "defaultsLabel": "Výchozí pro všechny",
     "followDefault": "Použít výchozí nastavení",
     "defaultSaved": "Vzhled uložen jako výchozí",
-    "saveFailed": "Vzhled se nepodařilo uložit"
+    "saveFailed": "Vzhled se nepodařilo uložit",
+    "defaultThemeHint": "Téma, které lidé uvidí, dokud si nevyberou vlastní.",
+    "theme": {
+      "dark": "Tmavé",
+      "light": "Světlé"
+    }
+  },
+  "themeEditor": {
+    "name": "Název",
+    "base": "Na základě",
+    "density": "Hustota",
+    "densities": {
+      "compact": "Kompaktní",
+      "normal": "Normální",
+      "roomy": "Prostranné"
+    },
+    "import": "Importovat",
+    "export": "Exportovat",
+    "reset": "Obnovit",
+    "resetAll": "Obnovit vše",
+    "range": "{{use}} ({{min}} až {{max}})",
+    "lowContrast": "{{fg}} na {{bg}} je špatně čitelné ({{ratio}}:1, vyžadováno 4,5)",
+    "importDropped": "Některé hodnoty byly vynechány: {{names}}",
+    "importError": {
+      "too-big": "Soubor je příliš velký",
+      "not-json": "Soubor není souborem tématu",
+      "not-object": "Soubor není souborem tématu",
+      "bad-format": "Soubor není souborem tématu",
+      "newer-format": "Soubor pochází z novější verze Termix"
+    },
+    "groups": {
+      "colors": "Barvy",
+      "lines": "Čáry",
+      "corners": "Rohy",
+      "spacing": "Odsazení",
+      "sizes": "Velikosti",
+      "type": "Typ",
+      "shadows": "Stíny"
+    },
+    "tokens": {
+      "content": "Pozadí obsahu: vše uvnitř rámečku",
+      "frame": "Pozadí rámečku: postranní panel, horní lišta, dolní lišta, nabídky, dialogy",
+      "fg": "Text",
+      "fg-dim": "Ztmavený text: nápovědy, počty, vedlejší sloupce",
+      "selected": "Pozadí vybraného řádku a položky",
+      "selected-fg": "Text na vybraném řádku",
+      "hover": "Při najetí myší, běžná tlačítka, vybraný nástroj, lišty složek",
+      "primary": "Pozadí hlavního tlačítka",
+      "primary-fg": "Text hlavního tlačítka",
+      "accent": "Značka aktivní karty, zaškrtnutá políčka, průběh",
+      "accent-fg": "Značky kreslené na akcentní barvě",
+      "link": "Odkazy a tlačítka s odkazy",
+      "ok": "Stav v pořádku: připojeno, běží",
+      "warn": "Varovný stav",
+      "error": "Chybový stav, tlačítka pro nebezpečné akce",
+      "focus": "Prstenec klávesnicového zaměření",
+      "overlay": "Zatemnění za dialogy",
+      "scrollbar": "Posuvný prvek posuvníku",
+      "line": "Jediná barva čáry, kde se setkávají dvě oblasti",
+      "line-width": "Jediná šířka čáry",
+      "radius-control": "Tlačítka, vstupní pole, výběry",
+      "radius-card": "Karty, nabídky, dialogy",
+      "radius-pane": "Panely a oblasti vedle sebe",
+      "radius-pill": "Odznaky a pilulky",
+      "space-1": "Nejmenší mezera: ikona k popisku",
+      "space-2": "Mezera mezi ovládacími prvky",
+      "space-3": "Odsazení uvnitř řádků a karet",
+      "space-4": "Odsazení uvnitř panelů a formulářů",
+      "space-6": "Mezera mezi sekcemi",
+      "tab-bar": "Výška lišty karet",
+      "tool-row": "Výška řádku nástrojů",
+      "action-row": "Výška řádku akcí",
+      "table-head": "Výška hlavičky tabulky",
+      "row": "Výška řádku v tabulkách, seznamech a stromech",
+      "control": "Výška tlačítka, vstupního pole a výběru",
+      "status-bar": "Výška dolní lišty",
+      "sidebar": "Šířka postranního panelu",
+      "side-list": "Šířka postranního seznamu vedle terminálu",
+      "list": "Šířka seznamu v rozložení seznam a detail",
+      "icon": "Velikost ikony",
+      "touch": "Nejmenší cíl dotyku na telefonu",
+      "form-label": "Šířka sloupce popisků ve formulářích",
+      "form-width": "Šířka sloupce krátkého formuláře",
+      "dialog": "Šířka malého dialogu",
+      "menu": "Nejmenší šířka nabídky",
+      "font-ui": "Písmo rozhraní",
+      "font-mono": "Kód, cesty a ID",
+      "font-small": "Malý text: stavová lišta, odznaky, nápovědy",
+      "font-normal": "Běžný text",
+      "font-medium": "Nadpisy dialogů",
+      "font-large": "Nadpisy sekcí na velkých stránkách",
+      "font-title": "Velká čísla a přihlašovací nadpis",
+      "weight-normal": "Běžná tloušťka",
+      "weight-strong": "Silný řez: hlavní tlačítka, nadpisy",
+      "line-height": "Výška řádku",
+      "shadow-menu": "Nabídky, vyskakovací okna a popisky",
+      "shadow-dialog": "Dialogová okna"
+    }
   },
   "plugins": {
     "capabilities": {
@@ -1681,18 +1956,25 @@
       "needsUnknownPlugin": "Tento plugin není k dispozici",
       "disabledHint": "Je vypnutý na tomto serveru.",
       "missingHint": "Plugin, ze kterého pochází, byl odstraněn.",
+      "notOfferedHint": "Plugin běží, ale tuto funkci právě nenabízí. Zkontrolujte jeho nastavení.",
       "failed": "{{name}} se nepodařilo spustit",
       "failedHint": "Administrátor může zkontrolovat podrobnosti v logech serveru.",
       "loading": "Načítání {{name}}",
       "crashed": "V {{name}} došlo k chybě",
-      "retry": "Zkusit znovu"
+      "retry": "Obnovit",
+      "needsUpdate": "{{name}} vyžaduje aktualizaci",
+      "needsUpdateHint": "Byl vytvořen pro starší verzi Termix. Na jeho stránce je uvedeno, zda je k dispozici aktualizace.",
+      "needsUpdateAskAdmin": "Byl vytvořen pro starší verzi Termix. Požádejte správce, aby ho aktualizoval.",
+      "openPage": "Otevřít jeho stránku",
+      "notResponding": "{{name}} neodpovídá"
     },
     "manager": {
       "tabs": {
         "installed": "Nainstalované",
         "browse": "Procházet",
         "updates": "Aktualizace",
-        "registries": "Rejstříky"
+        "registries": "Rejstříky",
+        "afterUpdate": "Po aktualizaci"
       },
       "status": {
         "summary": "{{installed}} nainstalováno, {{running}} spuštěno",
@@ -1706,7 +1988,8 @@
       "groups": {
         "running": "Spuštěné",
         "notRunning": "Nespuštěné",
-        "onServer": "Na vašem serveru"
+        "onServer": "Na vašem serveru",
+        "unmaintained": "Už není udržován"
       },
       "runsOnServerHint": "Tento plugin běží pouze na vašem serveru, takže je v desktopové aplikaci vypnutý. Na serveru stále funguje.",
       "sortLabel": "Seřadit podle {{value}}",
@@ -1787,7 +2070,14 @@
         "minor": "Také přidává vlastní obrazovky a ukládá vlastní data, která jsou oddělena od dat jiných pluginů.",
         "none": "Nežádá o žádný speciální přístup.",
         "uploadTitle": "Nainstalovat {{name}} ze souboru",
-        "uploadWarning": "Tento soubor nebyl Termix registrem ověřen ani podepsán. Nainstalujte jej pouze v případě, že jste jej vytvořili sami nebo důvěřujete autorovi."
+        "uploadWarning": "Tento soubor nebyl Termix registrem ověřen ani podepsán. Nainstalujte jej pouze v případě, že jste jej vytvořili sami nebo důvěřujete autorovi.",
+        "switchTitle": "Přepnout {{name}} na {{developer}}",
+        "switchBackTitle": "Přepnout {{name}} zpět na oficiální kopii",
+        "switchExplain": "{{developer}} převzal tento plugin. Tím se nainstaluje jejich verze a zachovají se vaše data, nastavení a oprávnění. Aktualizace pak budou přicházet od nich.",
+        "switchBackExplain": "Tím se nainstaluje poslední oficiální verze a zachovají se vaše data, nastavení a oprávnění. Nebudou se přidávat žádné nové funkce.",
+        "switchCommunity": "Tím se také zapnou komunitní pluginy. Vytvářejí je ostatní lidé, ne tým Termix.",
+        "agreeSwitch": "Přepnout",
+        "unmaintained": "Tým Termix na tomto pluginu již nepracuje. Stále se instaluje a běží, ale nedostává nové funkce."
       },
       "confirm": {
         "uninstallTitle": "Odinstalovat {{name}}?",
@@ -1817,7 +2107,8 @@
         "uninstalled": "{{name}} odinstalováno",
         "dataDeleted": "Data pro {{name}} smazána",
         "failedToStart": "{{name}} se nepodařilo spustit. Otevřete jej pro zobrazení důvodu.",
-        "held": "{{name}} čeká {{minutes}} minut, než se změna projeví, aby ji mohli vidět i ostatní administrátoři"
+        "held": "{{name}} čeká {{minutes}} minut, než se změna projeví, aby ji mohli vidět i ostatní administrátoři",
+        "switched": "Přepnuto {{name}}"
       },
       "errors": {
         "generic": "Něco se pokazilo",
@@ -1834,6 +2125,9 @@
         "missingDependencies": "{{name}} potřebuje {{list}}, který není nainstalován.",
         "consentChanged": "Požadavky tohoto pluginu se od vašeho posledního zobrazení změnily. Zkontrolujte seznam znovu.",
         "upload": "Nelze přečíst {{name}}: {{error}}",
+        "switch": "Nelze přepnout {{name}}: {{error}}",
+        "newerData": "Druhá kopie {{name}} nezná změny dat, které tato provedla ({{list}}), takže přepnutí by mohlo poškodit vaše data.",
+        "notAdopted": "{{name}} již nemá podepsané předání tomuto vývojáři.",
         "developerMode": "Nelze změnit režim vývojáře: {{error}}"
       },
       "data": {
@@ -1981,13 +2275,7 @@
         "unreachable": "Nelze jej přečíst: {{error}}",
         "filter": "Registr",
         "allRegistries": "Všechny registry",
-        "browseHint": "Zapněte komunitní pluginy nebo přidejte vlastní registr na kartě Registry.",
-        "looksName": "Komunitní rozložení a motivy",
-        "looksHint": "Umožňuje rozložení a motivy, které nejsou od Termix, běžet mimo sandbox, jako oficiální. Rozložení vykresluje celou aplikaci, takže může vidět a dělat cokoliv, co můžete vy. Nainstalujte pouze ty, kterým důvěřujete. Po změně této nastavení obnovte stránku.",
-        "looksConfirmTitle": "Povolit běh komunitních rozložení mimo sandbox?",
-        "looksConfirmBody": "Komunitní rozložení nebo motiv bude běžet na stránce s plným přístupem k Termix jako přihlášený uživatel. To může být rizikové. Zapněte toto pouze pokud důvěřujete rozložení a motivům, které instalujete.",
-        "looksConfirm": "Zapnout",
-        "looksSaved": "Uloženo. Obnovte stránku pro aplikaci změn."
+        "browseHint": "Zapněte komunitní pluginy nebo přidejte vlastní registr na kartě Registry."
       },
       "upToDate": "Vše je aktuální.",
       "lastChecked": "Naposledy kontrolováno {{time}}",
@@ -2093,7 +2381,51 @@
         "idleHint": "Nyní neběží. Spustí se, když ho něco potřebuje.",
         "keptOn": "Zůstává běžet: {{reason}}",
         "stopsWhenIdle": "Zastaví se při nečinnosti"
-      }
+      },
+      "afterUpdate": {
+        "intro": "Termix {{version}} byl dodáván s pluginy. Tato verze žádné neobsahuje. Ty, které jste používali, se vrátí samy, ostatní zůstanou vypnuté. Nic nebylo smazáno.",
+        "introNoVersion": "Starší verze Termix byly dodávány s pluginy. Tato verze žádné neobsahuje. Ty, které jste používali, se vrátí samy, ostatní zůstanou vypnuté. Nic nebylo smazáno.",
+        "failed": "Nelze se vrátit",
+        "failedHint": "Zkuste to znovu, jakmile bude opravena příčina uvedená níže.",
+        "waiting": "Vrací se",
+        "back": "Vráceno",
+        "off": "Vypnuto",
+        "offHint": "Tyto byly zapnuty, ale neobsahovaly žádná data ani změněné nastavení, takže zůstanou vypnuté.",
+        "retired": "Odebráno z Termix",
+        "retiredHint": "Termix nyní má jeden rozložení. Tato rozložení již neběží.",
+        "builtIn": "Nyní součástí Termix",
+        "builtInHint": "Tyto byly dříve pluginy. Jejich data a nastavení zůstávají tak, jak byly.",
+        "unmaintained": "Už není udržován",
+        "turnOn": "Zapnout",
+        "retry": "Zkusit znovu",
+        "working": "Pracuje se",
+        "nextTry": "Žádný internet nebo registr neodpověděl. Další pokus v {{time}}",
+        "downloading": "Stahuje se",
+        "version": "Verze {{version}}",
+        "isBack": "{{name}} je zpět",
+        "restoreFailed": "Nelze vrátit {{name}}: {{error}}",
+        "fileTitle": "Soubor starých pluginů",
+        "fileHint": "Pro servery bez připojení k internetu. Stáhněte termix-old-plugins.tar ze stránky vydání a umístěte ho do složky data, nebo ho vyberte zde.",
+        "fileUsing": "Používá se {{name}} ze složky data.",
+        "pickFile": "Vybrat soubor",
+        "fileTaken_one": "Soubor obsahuje {{count}} plugin. Vrací se to, co čeká.",
+        "fileTaken_few": "Soubor obsahuje {{count}} pluginů. Vrací se to, co čeká.",
+        "fileTaken_many": "Soubor obsahuje {{count}} pluginů. Vrací se to, co čeká.",
+        "fileTaken_other": "Soubor obsahuje {{count}} pluginů. Vrací se to, co čeká.",
+        "fileFailed": "Nelze použít soubor: {{error}}"
+      },
+      "unmaintained": {
+        "explain": "Tým Termix na těchto pluginech již nepracuje. Stále se instalují a běží, ale nedostávají nové funkce. Někdo z komunity je může převzít.",
+        "label": "Už není udržován",
+        "newMaintainer": "Nový správce: {{developer}}",
+        "switch": "Přepnout",
+        "switchBack": "Přepnout zpět",
+        "switchHint": "Nainstaluje verzi od {{developer}} a zachová vaše data a nastavení.",
+        "switchBackHint": "Vrací se na poslední oficiální verzi.",
+        "notice": "Poznámka z registru"
+      },
+      "communityOff": "Komunitní pluginy jsou vypnuté.",
+      "communityTurnOn": "Zapnout"
     },
     "firstLoad": {
       "title": "Připravování pluginů",
@@ -2114,6 +2446,7 @@
     "secretNotSet": "Nenastaveno",
     "secretReplace": "Nahradit",
     "featureUnavailable": "Funkce {{name}} není právě dostupná. Tato nastavení jsou uložena, ale nebudou mít žádný efekt.",
+    "pluginSettingsSaveFailed": "Nepodařilo se uložit nastavení",
     "diagnostics": "Diagnostika",
     "interfaceDefaults": {
       "advanced": "Pokročilý",
@@ -2168,7 +2501,8 @@
       "termixBetas": "Termix bety",
       "termixBetasHint": "Informuj mě o nových betách, nejen o stabilních verzích.",
       "thisVersion": "Tato verze",
-      "waitingForStable": "Zpět na stabilní. Zůstává na {{version}}, dokud není stabilní verze novější."
+      "waitingForStable": "Zpět na stabilní. Zůstává na {{version}}, dokud není stabilní verze novější.",
+      "allPlugins": "Beta aktualizace pluginů"
     },
     "account": {
       "changePassword": "Změnit heslo",
@@ -2217,7 +2551,32 @@
       "roleUser": "Uživatel",
       "scopeHint": "Klíče zdědují oprávnění uživatele, který je vytvořil.",
       "username": "Uživatelské jméno",
-      "apiKeys": "API klíče"
+      "apiKeys": "API klíče",
+      "access": "Přístup",
+      "apiKeysHint": "Použijte API klíč pro přístup k Termix ze skriptu.",
+      "displayName": "Zobrazované jméno",
+      "email": "E-mail",
+      "exportImport": "Import a export",
+      "keyExpires": "Vyprší {{date}}",
+      "keyExpiryHint": "Ponechte prázdné pro výchozí hodnotu 90 dní.",
+      "keyNeverExpires": "Nikdy nevyprší",
+      "keyNoExpiry": "Bez expirace",
+      "keyScope": "Oprávnění",
+      "linkedLogins": "Propojená přihlášení",
+      "newKeyToken": "API klíč",
+      "passkeys": "Passkeys",
+      "password": "Heslo",
+      "profile": "Profil",
+      "revokeKey": "Zrušit klíč",
+      "revokeKeyConfirm": "Zrušit {{name}}?",
+      "signIn": "Přihlásit se",
+      "twoStep": "Dvoufázové přihlášení",
+      "yourData": "Vaše data",
+      "yourDataHint": "Exportujte svá data nebo obnovte uloženou kopii.",
+      "scopeReadAll": "Pouze pro čtení",
+      "scopeRead": "Operace pro čtení",
+      "scopeRun": "Operace pro spuštění",
+      "scopeFull": "Plný přístup"
     },
     "shortcuts": {
       "action": "Akce",
@@ -2252,19 +2611,33 @@
       "reset": "Obnovit výchozí",
       "resetAll": "Obnovit vše na výchozí",
       "resetAllConfirm": "Obnovit všechna přiřazení kláves na výchozí?",
-      "unavailableAction": "{{type}} (není dostupné)"
+      "unavailableAction": "{{type}} (není dostupné)",
+      "resetConfirm": "Obnovit výchozí zkratku?"
     },
     "device": {
       "closeToTray": "Minimalizovat do lišty",
       "closeToTrayHint": "Uzavření okna ponechá Termix běžet v liště, takže vaše připojení zůstanou otevřená. Vypněte tuto možnost, pokud chcete aplikaci ukončit při zavření okna.",
       "hardwareAcceleration": "Hardwarová akcelerace",
-      "hardwareAccelerationHint": "Použít grafickou kartu pro vykreslování Termix. Vypněte, pokud okno bliká nebo je prázdné. Změna se projeví po restartu."
+      "hardwareAccelerationHint": "Použít grafickou kartu pro vykreslování Termix. Vypněte, pokud okno bliká nebo je prázdné. Změna se projeví po restartu.",
+      "connectFrom": "Připojovat se k hostitelům z",
+      "connectFromHint": "Vyberte, odkud tato desktopová aplikace zahajuje připojení.",
+      "fromHere": "Toto zařízení",
+      "fromServer": "Termix server",
+      "keepWebLogins": "Pamatovat si přihlášení na webových stránkách",
+      "keepWebLoginsHint": "Udržet relace webových stránek při zavření Termix.",
+      "keepWebLoginsUnavailable": "Úložiště přihlášení není na tomto zařízení k dispozici."
     },
     "layout": {
       "confirmTabClose": "Potvrdit uzavření karty",
       "confirmTabCloseHint": "Zeptat se před uzavřením karet terminálu",
       "showTabNumbers": "Zobrazit čísla karet",
-      "showTabNumbersHint": "Zobrazí číslo na každé kartě pro lepší rozlišení"
+      "showTabNumbersHint": "Zobrazí číslo na každé kartě pro lepší rozlišení",
+      "firstDashboard": "Nástěnka",
+      "firstLastTabs": "Obnovit otevřené karty",
+      "firstPage": "Úvodní stránka",
+      "firstPageHint": "Vyberte, co se otevře po přihlášení.",
+      "tabs": "Karty",
+      "window": "Okno"
     },
     "sync": {
       "manage": "Spravovat synchronizaci",
@@ -2273,15 +2646,176 @@
       "storageCloud": "Databáze",
       "storageLocal": "Prohlížeč",
       "storageMode": "Ukládání preferencí",
-      "storageModeHint": "Prohlížeč ukládá nastavení pouze v tomto prohlížeči. Databáze synchronizuje data se serverem a načte se na jakémkoli zařízení."
+      "storageModeHint": "Prohlížeč ukládá nastavení pouze v tomto prohlížeči. Databáze synchronizuje data se serverem a načte se na jakémkoli zařízení.",
+      "accounts": "Účty",
+      "accountsHint": "Spravujte své účty a stránky pro synchronizaci.",
+      "open": "Otevřít synchronizaci",
+      "resetConfirm": "Resetovat uložená nastavení pro toto zařízení?",
+      "resetLocal": "Resetovat místní nastavení",
+      "resetLocalHint": "Obnovit výchozí hodnoty pro toto zařízení."
     },
     "look": {
       "statusColors": "Skutečné barvy stavu",
-      "statusColorsHint": "Použít zelenou/červenou pro stav online/offline místo akcentové barvy"
+      "statusColorsHint": "Použít zelenou/červenou pro stav online/offline místo akcentové barvy",
+      "appName": "Název aplikace",
+      "appNameHint": "Název zobrazený na přihlašovací stránce.",
+      "brandingSaved": "Značka uložena",
+      "colors": "Barvy",
+      "copy": "Vytvořit kopii",
+      "copyFrom": "Kopírovat z",
+      "copyName": "Kopie {{name}}",
+      "deleteOwnConfirm": "Smazat {{name}}?",
+      "edit": "Upravit",
+      "editorHint": "Zkopírujte motiv pro úpravu jeho barev a velikostí.",
+      "fontSize": "Velikost písma",
+      "forEveryone": "Pro všechny",
+      "imported": "Importováno {{name}}",
+      "language": "Jazyk",
+      "logo": "Logo",
+      "logoHint": "Vyberte obrázek pro přihlašovací stránku.",
+      "logoInvalid": "Vyberte podporovaný obrázek loga.",
+      "logoReset": "Obnovit logo",
+      "logoUpload": "Vybrat logo",
+      "nameNeeded": "Zadejte název motivu.",
+      "noServerThemes": "Zatím žádné sdílené motivy.",
+      "ownTheme": "Váš motiv",
+      "ownThemeHint": "Upravte nebo importujte vlastní motiv.",
+      "removeSharedConfirm": "Odebrat {{name}} ze sdílených motivů?",
+      "serverDefault": "Výchozí nastavení serveru",
+      "serverDefaultHint": "Používá se, když někdo zvolí výchozí nastavení serveru.",
+      "serverThemes": "Sdílené motivy",
+      "serverThemesHint": "Motivy, které může používat každý na tomto serveru.",
+      "share": "Sdílet se všemi",
+      "shared": "Sdíleno {{name}}",
+      "system": "Stejné jako na počítači",
+      "tagline": "Slogan",
+      "taglineHint": "Zobrazuje se pod názvem na přihlašovací stránce.",
+      "text": "Text",
+      "theme": "Motiv",
+      "themeHint": "Vyberte, jak bude Termix vypadat na tomto účtu.",
+      "fontXs": "Velmi malé",
+      "fontSm": "Malé",
+      "fontMd": "Střední",
+      "fontLg": "Velké",
+      "fontXl": "Velmi velké"
     },
     "hosts": {
       "tags": "Zobrazit štítky hostitelů",
       "tagsHint": "Zobrazit štítky v seznamu hostitelů"
+    },
+    "about": {
+      "diagnosticsHint": "Sbírejte zprávu pro pomoc při diagnostice problému.",
+      "level": {
+        "debug": "Ladění",
+        "error": "Chyba",
+        "info": "Informace",
+        "silent": "Tiché",
+        "warn": "Varování"
+      },
+      "logLevelHint": "Vyberte, které zprávy bude server zaznamenávat.",
+      "openDiagnostics": "Otevřít diagnostiku",
+      "reportBugHint": "Nahlásit problém s Termixem.",
+      "updateCheck": "Vypnout kontroly aktualizací",
+      "updateCheckHint": "Přeskočit automatické kontroly novější verze.",
+      "version": "Verze"
+    },
+    "advanced": "Rozšířené",
+    "connections": {
+      "dashboard": "Nástěnka",
+      "docker": "Docker",
+      "hostDefaults": "Výchozí nastavení hostitelů",
+      "hostDefaultsHint": "Nastavte výchozí možnosti připojení pro hostitele.",
+      "remoteDesktop": "Vzdálená plocha",
+      "stats": "Metriky hostitelů",
+      "status": "Stav hostitelů",
+      "terminal": "Terminál",
+      "tunnels": "Tunely"
+    },
+    "data": {
+      "backup": "Osobní zálohy",
+      "backupHint": "Otevřete svůj účet pro import nebo export dat.",
+      "openYourData": "Otevřít data účtu",
+      "sync": "Synchronizace"
+    },
+    "email": {
+      "delivery": "Doručování"
+    },
+    "group": {
+      "plugins": "Zásuvné moduly",
+      "server": "Server",
+      "you": "Vy"
+    },
+    "login": {
+      "passkeys": "Passkey",
+      "sso": "Jednotné přihlášení"
+    },
+    "place": {
+      "about": "O aplikaci a diagnostika",
+      "account": "Účet",
+      "alerts": "Upozornění pro mě",
+      "connections": "Připojení",
+      "data": "Data",
+      "device": "Toto zařízení",
+      "email": "Upozornění a e-mail",
+      "files": "Soubory",
+      "hosts": "Seznam hostitelů",
+      "layout": "Rozložení",
+      "login": "Přihlášení",
+      "look": "Vzhled",
+      "plugins": "Pluginy",
+      "security": "Zabezpečení",
+      "shortcuts": "Zkratky",
+      "stats": "Metriky hostitelů",
+      "sync": "Synchronizace",
+      "terminal": "Terminál",
+      "updates": "Aktualizace",
+      "usage": "Statistiky využití",
+      "users": "Uživatelé a role"
+    },
+    "places": "Sekce",
+    "plugin": {
+      "forEveryone": "Pro všechny",
+      "forYou": "Pro vás"
+    },
+    "plugins": {
+      "open": "Správce pluginů",
+      "openButton": "Otevřít správce pluginů",
+      "openHint": "Instalujte pluginy a spravujte ty, které používáte."
+    },
+    "results": "Výsledky hledání",
+    "saveFailed": "Změny se nepodařilo uložit.",
+    "security": {
+      "server": "Server"
+    },
+    "terminal": {
+      "remoteDesktop": "Vzdálená plocha",
+      "snippets": "Úkazy"
+    },
+    "users": {
+      "permSection": {
+        "features": "Vestavěné funkce",
+        "plugins": "Pluginy"
+      },
+      "perm": {
+        "hostsView": "Zobrazit hostitele",
+        "hostsCreate": "Vytvářet hostitele",
+        "hostsEdit": "Upravovat hostitele",
+        "hostsDelete": "Odstraňovat hostitele",
+        "hostsShare": "Sdílet hostitele",
+        "credentialsView": "Zobrazit přihlašovací údaje",
+        "credentialsCreate": "Vytvářet přihlašovací údaje",
+        "credentialsEdit": "Upravovat přihlašovací údaje",
+        "credentialsDelete": "Odstraňovat přihlašovací údaje",
+        "credentialsShare": "Sdílet přihlašovací údaje",
+        "usersView": "Zobrazit uživatele",
+        "usersManage": "Spravovat uživatele",
+        "auditView": "Zobrazit auditní protokol",
+        "rolesManage": "Spravovat role",
+        "settingsManage": "Spravovat nastavení",
+        "sessionsManage": "Spravovat relace",
+        "operationsView": "Zobrazit operace",
+        "pluginsManage": "Spravovat pluginy"
+      }
     }
   },
   "managerCard": {
@@ -2321,6 +2855,19 @@
     "resetDone_few": "{{count}} hosty nyní používají výchozí hodnoty.",
     "resetDone_many": "{{count}} hostů nyní používá výchozí hodnoty.",
     "resetDone_other": "{{count}} hostů nyní používá výchozí hodnoty.",
+    "clear": "Vymazat",
+    "reset": "Obnovit",
+    "usingDefault": "Používá výchozí hodnotu",
+    "confirmNoChanges": "Nejsou žádné změny existujících hostitelů. Noví hostitelé začnou s těmito výchozími hodnotami.",
+    "confirmTitle": "Uložit výchozí hodnoty?",
+    "descriptionAdmin": "Výchozí hodnoty pro každého hostitele na tomto serveru. Uživatel může stále nastavit vlastní výchozí hodnoty, výchozí hodnoty složky nebo samotný hostitel může mít jinou hodnotu. Změňte pole pro nastavení hodnoty zde, nebo jej vymažte pro ponechání bez nastavení.",
+    "descriptionFolder": "Výchozí hodnoty pro hostitele v této složce a jejích podsložkách, přepisující vaše vlastní. Hostitel může stále nastavit jinou hodnotu. Změňte pole pro nastavení hodnoty zde, nebo jej vymažte pro ponechání bez nastavení.",
+    "descriptionUser": "Výchozí hodnoty pro všechny vaše hosty, přepisující nastavení serveru. Složka nebo samotný host může stále mít nastavenou jinou hodnotu. Změňte pole pro nastavení hodnoty zde, nebo jej vyprázdněte pro ponechání bez nastavení.",
+    "loadFailed": "Nelze načíst výchozí hodnoty",
+    "save": "Uložit výchozí hodnoty",
+    "saveFailed": "Nelze uložit výchozí hodnoty",
+    "titleAdmin": "Výchozí hodnoty hostů na serveru",
+    "titleUser": "Moje výchozí hodnoty hostů",
     "editServerDefaults": "Upravit výchozí hodnoty serveru"
   },
   "panel": {
@@ -2357,6 +2904,10 @@
     "credentialCount_few": "{{count}} přihlašovací údaje",
     "credentialCount_many": "{{count}} přihlašovacích údajů",
     "credentialCount_other": "{{count}} přihlašovacích údajů",
+    "ipFamilyDesc": "Kterou adresu použít, když název hosta má jak IPv4, tak IPv6 adresu. Nepoužívá se přes jump hosta nebo proxy.",
+    "ipFamilyLabel": "Verze IP",
+    "moreOptions": "Další možnosti",
+    "proxyPathTarget": "cílová adresa",
     "cannotBeUndone": "Toto nelze vrátit zpět.",
     "hostCopyName": "{{name}} (kopie)"
   },
@@ -2520,7 +3071,8 @@
             "description": "Uživatelé bez nastaveného druhého faktoru jej musí nastavit po přihlášení, než budou moci používat Termix. Přihlášení pomocí passkey s PINem nebo otiskem prstu se počítá.",
             "off": "Vypnuto",
             "newDevice": "Na novém zařízení",
-            "always": "Při každém přihlášení"
+            "always": "Při každém přihlášení",
+            "label": "Povinné dvoufázové přihlášení"
           }
         }
       }
@@ -2740,7 +3292,20 @@
           "description": "{{host}} pokaždé žádá o uživatelské jméno. Zadejte jméno, pod kterým se chcete přihlásit.",
           "connect": "Připojit",
           "cancelled": "Nebylo zadáno žádné uživatelské jméno"
-        }
+        },
+        "connectingTo": "Připojování k {{target}}",
+        "connectionFailed": "Nelze se připojit",
+        "log": "Protokol",
+        "pasteLinesTitle": "Vložit více řádků?",
+        "pasteLinesHint": "Tento shell může spustit každý řádek ihned po vložení.",
+        "zoomIn": "Zvětšit velikost písma",
+        "zoomOut": "Zmenšit velikost písma",
+        "sendFile": "Odeslat soubor",
+        "splitPane": "Rozdělit panel",
+        "find": "Hledat",
+        "alt": "Alt",
+        "powershell": "PowerShell",
+        "wsl": "WSL"
       },
       "terminalToolbar": {
         "detachTmux": "Odpojit tmux",
@@ -3051,7 +3616,7 @@
         "user": {
           "commandAutocomplete": {
             "label": "Automatické doplňování příkazů",
-            "description": "Stiskněte Tab při psaní názvu příkazu pro výběr z příkazů, které jste spouštěli dříve. Názvy souborů a argumenty se stále doplňují v shellu."
+            "description": "Stiskněte Tab při psaní názvu příkazu pro výběr z příkazů, které jste dříve spustili. Názvy souborů a argumenty se stále doplňují ve shellu."
           },
           "customThemes": {
             "label": "Uložené motivy"
@@ -3683,6 +4248,8 @@
         "compressFilesDesc_few": "Archivovat {{count}} položky",
         "compressFilesDesc_many": "Archivovat {{count}} položek",
         "compressFilesDesc_other": "Archivovat {{count}} položek",
+        "archiveReadError": "Nelze přečíst tento archiv",
+        "archiveEmpty": "Tento archiv je prázdný",
         "archiveName": "Název archivu",
         "enterArchiveName": "Zadejte název archivu...",
         "compressionFormat": "Formát komprese",
@@ -3815,6 +4382,7 @@
         "localCreateFailed": "Nelze vytvořit položku",
         "goToParentFolder": "Přejít do nadřazené složky",
         "resizeSidebar": "Tažením změňte velikost postranního panelu (dvojklikem obnovte výchozí velikost)",
+        "places": "Místa",
         "resizeLocalPane": "Přetáhněte pro změnu velikosti místního panelu (dvojklik pro obnovení)",
         "columns": "Sloupce",
         "columnsHint": "Kliknutím pravým tlačítkem vyberte sloupce",
@@ -3902,12 +4470,12 @@
         "confirmDeleteMultipleItems_few": "Smazat {{count}} položky?",
         "confirmDeleteMultipleItems_many": "Smazat {{count}} položek?",
         "confirmDeleteMultipleItems_other": "Smazat {{count}} položek?",
-        "confirmDeleteMultipleItemsWithFolders_one": "Smazat {{count}} položku? Zahrnuje to složku a její obsah.",
-        "confirmDeleteMultipleItemsWithFolders_few": "Smazat {{count}} položky? Zahrnuje to složky a jejich obsah.",
-        "confirmDeleteMultipleItemsWithFolders_many": "Smazat {{count}} položek? Zahrnuje to složky a jejich obsah.",
-        "confirmDeleteMultipleItemsWithFolders_other": "Smazat {{count}} položek? Zahrnuje to složky a jejich obsah.",
+        "confirmDeleteMultipleItemsWithFolders_one": "Smazat {{count}} položku? To zahrnuje složku a její obsah.",
+        "confirmDeleteMultipleItemsWithFolders_few": "Smazat {{count}} položky? To zahrnuje složky a jejich obsah.",
+        "confirmDeleteMultipleItemsWithFolders_many": "Smazat {{count}} položek? To zahrnuje složky a jejich obsah.",
+        "confirmDeleteMultipleItemsWithFolders_other": "Smazat {{count}} položek? To zahrnuje složky a jejich obsah.",
         "confirmDeleteFolder": "Smazat složku „{{name}}“ a veškerý její obsah?",
-        "moveToTrashWarning": "Položka se přesune do Koše Termix a lze ji obnovit do konce doby uchovávání.",
+        "moveToTrashWarning": "Bude přesunuta do Koše Termix a lze ji obnovit do konce doby uchovávání.",
         "itemsMovedToTrash_one": "Přesunuta {{count}} položka do Koše",
         "itemsMovedToTrash_few": "Přesunuty {{count}} položky do Koše",
         "itemsMovedToTrash_many": "Přesunuto {{count}} položek do Koše",
@@ -3955,6 +4523,11 @@
         "clearAllRecentFiles": "Vymazat všechny nedávné soubory",
         "unpinFile": "Odepnout soubor",
         "removeShortcut": "Odebrat zkratku",
+        "discardEdits": "Zahodit změny v tomto souboru?",
+        "changedOnDisk": "Tento soubor byl na serveru změněn. Zkopírujte své úpravy před jeho znovu načtením.",
+        "pinFolder": "Připnout složku",
+        "unpinFolder": "Odepnout složku",
+        "openParentFolder": "Otevřít nadřazenou složku",
         "pinFile": "Připnout soubor",
         "addToShortcuts": "Přidat ke zkratek",
         "pasteFailed": "Vložení selhalo",
@@ -3999,6 +4572,10 @@
         "fileIsEmpty": "Soubor je prázdný",
         "largeFileWarning": "Upozornění na velký soubor",
         "largeFileWarningDesc": "Tento soubor má velikost {{size}}, což může při otevření jako text způsobit problémy s výkonem.",
+        "fileNotFound": "Soubor nebyl nalezen",
+        "home": "Domů",
+        "encoding": "Kódování",
+        "encodingMismatch": "Tento soubor nelze přečíst s tímto kódováním",
         "fileNotFoundAndRemoved": "Soubor „{{name}}“ nebyl nalezen a byl odstraněn z nedávných/připnutých souborů",
         "failedToLoadFile": "Nepodařilo se načíst soubor: {{error}}",
         "serverErrorOccurred": "Došlo k chybě serveru. Zkuste to prosím později.",
@@ -4013,8 +4590,6 @@
         "unpinFileFailed": "Nepodařilo se odpojit soubor",
         "shortcutAddedSuccessfully": "Zkratka složky „{{name}}“ byla úspěšně přidána",
         "addShortcutFailed": "Nepodařilo se přidat zkratku",
-        "operationCompletedSuccessfully_few": "Úspěšně {{operation}} {{count}} položky",
-        "operationCompletedSuccessfully_many": "Úspěšně {{operation}} {{count}} položek",
         "operationCompleted_one": "{{operation}} {{count}} položka",
         "operationCompleted_few": "{{operation}} {{count}} položky",
         "operationCompleted_many": "{{operation}} {{count}} položek",
@@ -4031,8 +4606,6 @@
         "dragOutsideToDownload_other": "Přetáhněte mimo okno pro stažení ({{count}} souborů)",
         "newFolderDefault": "NovaSlozka",
         "newFileDefault": "NovySoubor.txt",
-        "successfullyMovedItems_few": "Úspěšně přesunuty {{count}} položky do {{target}}",
-        "successfullyMovedItems_many": "Úspěšně přesunuto {{count}} položek do {{target}}",
         "move": "Přesunout",
         "searchInFile": "Hledat v souboru (Ctrl+F)",
         "showKeyboardShortcuts": "Zobrazit klávesové zkratky",
@@ -4105,8 +4678,6 @@
         "copiedItems_many": "Zkopírováno {{count}} položek",
         "copiedItems_other": "Zkopírováno {{count}} položek",
         "deleteCopiedFileFailed": "Nelze smazat kopii souboru {{name}}: {{error}}",
-        "dragMovedItems_few": "Přesunuty {{count}} položky do {{target}}",
-        "dragMovedItems_many": "Přesunuto {{count}} položek do {{target}}",
         "moveBackFileFailed": "Nelze přesunout soubor {{name}} zpět: {{error}}",
         "terminal": "Terminál: {{host}} ({{path}})",
         "dragToDesktop": "Tažení souboru {{name}} na plochu",
@@ -4420,8 +4991,8 @@
         "hostNotFound": "Hostitel nebyl nalezen",
         "noHostSelected": "Nebyl vybrán žádný hostitel",
         "guacdUnavailable": "Externí služba guacd neodpovídá. Zkontrolujte, zda běží, nebo v nastavení Vzdálené plochy vypněte možnost Použít externí guacd.",
-        "credentialPromptTitle": "Zadejte přihlašovací údaje RDP",
-        "credentialPromptDescription": "Tento hostitel je nastaven tak, aby při připojení vyžadoval přihlašovací údaje. Použijí se pouze pro tuto relaci a nebudou uloženy.",
+        "credentialPromptTitle": "Přihlášení k {{host}}",
+        "credentialPromptDescription": "Tento host vyžaduje přihlášení při každém připojení. Použije se pouze pro tuto relaci a nebude uložen.",
         "connect": "Připojit",
         "files": {
           "title": "Soubory na jednotce",
@@ -4490,7 +5061,8 @@
             "record": "Nahrávat",
             "softKeyboard": "Klávesnice",
             "paste": "Vložit",
-            "viewOnly": "Pouze pro zobrazení"
+            "viewOnly": "Pouze pro zobrazení",
+            "keys": "Klávesy"
           },
           "hints": {
             "files": "Zobrazí se, jakmile je RDP jednotka aktivní",
@@ -4499,7 +5071,8 @@
             "logoff": "Odhlásí uživatele z Windows spuštěním příkazu logoff z dialogu Spustit. Relace musí být otevřená a zobrazovat plochu.",
             "record": "Spustí nebo zastaví nahrávání této relace. Vyžaduje plugin Session Recording a vestavěný engine.",
             "softKeyboard": "Zobrazí obrazovkovou klávesnici na telefonu nebo tabletu",
-            "viewOnly": "Přestane odesílat vaše vstupy z myši a klávesnice, takže můžete sledovat, aniž byste cokoli měnili."
+            "viewOnly": "Přestane odesílat vaše vstupy z myši a klávesnice, takže můžete sledovat, aniž byste cokoli měnili.",
+            "keys": "Systémová klávesa, lepící Ctrl, Alt a Shift, funkční klávesy, Esc, Tab, Home, End, Page Up, Page Down a šipky"
           },
           "option": "Option",
           "logoffConfirm": "Chcete se odhlásit z této relace Windows? Neuložená práce v ní bude ztracena.",
@@ -4513,10 +5086,20 @@
           "showKeyboard": "Zobrazit klávesnici",
           "pasteUnavailable": "Nelze přečíst schránku. Zaměřte relaci a stiskněte klávesovou zkratku pro vložení.",
           "viewOnlyOn": "Režim pouze pro zobrazení je zapnutý. Kliknutím znovu povolíte odesílání vstupů.",
-          "viewOnlyOff": "Zapnout režim pouze pro zobrazení"
+          "viewOnlyOff": "Zapnout režim pouze pro zobrazení",
+          "display": "Obraz a zvuk",
+          "quality": "Kvalita obrazu",
+          "qualityAuto": "Jak je nastaveno pro hosta",
+          "qualityHigh": "Nejlepší obraz",
+          "qualityLow": "Rychlejší na pomalém připojení",
+          "sound": "Zvuk",
+          "choicesReconnect": "Změna těchto nastavení znovu připojí relaci",
+          "fullScreen": "Celá obrazovka",
+          "exitFullScreen": "Opustit režim celé obrazovky"
         },
         "disabled": "Vzdálená plocha je vypnutá. Administrátor ji může zapnout v Nastavení.",
-        "viewOnlyStarted": "Pouze pro zobrazení: vaše vstupy z myši a klávesnice se neodesílají"
+        "viewOnlyStarted": "Pouze pro zobrazení: vaše vstupy z myši a klávesnice se neodesílají",
+        "retiredProtocol": "Termix již nepodporuje tento typ připojení. Host a jeho ostatní připojení stále fungují."
       },
       "hosts": {
         "nativeRdpOpened": "Otevřeno ve Vzdálené ploše Windows",
@@ -4793,6 +5376,9 @@
           },
           "hostGuacdMigrated": {
             "label": "Adresy guacd pro jednotlivé hosty byly přesunuty"
+          },
+          "guacdCheck": {
+            "button": "Zkontrolovat"
           }
         },
         "host": {
@@ -5172,7 +5758,12 @@
             "unpause": "Obnovená {{service}}",
             "down": "Ukončen {{name}}",
             "destroy": "Zničen {{name}}"
-          }
+          },
+          "managed": "Spravované",
+          "open": "Otevřít",
+          "services": "Služby",
+          "source": "Zdroj",
+          "time": "Čas"
         },
         "updates": {
           "badge": "Aktualizace",
@@ -5236,6 +5827,44 @@
             "empty": "Na tomto hostiteli nejsou žádné sítě",
             "confirmRemove": "Odstranit síť {{name}}?",
             "confirmPrune": "Odstranit všechny sítě, které nepoužívá žádný kontejner?"
+          }
+        },
+        "containers": "Kontejnery",
+        "view": "Zobrazit",
+        "copyId": "Kopírovat ID",
+        "working": "Pracuje",
+        "cpu": "CPU",
+        "memory": "Paměť",
+        "follow": "Sledovat",
+        "lastLines": "Posledních {{count}} řádků",
+        "lineCount_one": "{{count}} řádek",
+        "lineCount_few": "{{count}} řádky",
+        "lineCount_many": "{{count}} řádků",
+        "lineCount_other": "{{count}} řádků",
+        "linesShown": "{{shown}} z {{total}} řádků",
+        "unavailable": {
+          "title": "Docker nelze na tomto hostiteli použít",
+          "checkAgain": "Zkontrolovat znovu",
+          "settings": "Nastavení Dockeru",
+          "notInstalled": {
+            "title": "Docker nebyl nalezen",
+            "hint": "Nainstalujte Docker na hostiteli nebo v nastavení Dockeru hostitele zadejte cestu k příkazu docker."
+          },
+          "noRights": {
+            "title": "Chybí oprávnění k použití Dockeru",
+            "hint": "Přidejte uživatele do skupiny docker nebo v nastavení Dockeru hostitele povolte sudo pro Docker."
+          },
+          "sudoFailed": {
+            "title": "Sudo nefunguje",
+            "hint": "Zkontrolujte heslo sudo hostitele nebo povolte uživateli spouštět docker s sudo bez zadávání hesla."
+          },
+          "notRunning": {
+            "title": "Docker neběží",
+            "hint": "Spusťte službu Docker na hostiteli a poté zkuste znovu."
+          },
+          "disabled": {
+            "title": "Docker je pro tohoto hostitele vypnutý",
+            "hint": "V nastavení Dockeru hostitele povolte Docker."
           }
         }
       },
@@ -5544,6 +6173,7 @@
         "count_many": "{{count}} snippetů",
         "count_other": "{{count}} snippetů",
         "add": "Přidat úryvek",
+        "reload": "Obnovit",
         "namePlaceholder": "Název úryvku",
         "contentPlaceholder": "Obsah příkazu",
         "folderPlaceholder": "Složka (volitelné)",
@@ -5618,6 +6248,8 @@
       "noHostsAvailable": "Žádné dostupné hostitele",
       "searchHosts": "Hledat hostitele",
       "runOnTargets": "Spustit na cílových hostitelích",
+      "runSelected": "Spustit úryvek na {{count}} hostitelích",
+      "runSelectedButton": "Spustit úryvek",
       "executionResultTitle": "Výsledky pro \"{{name}}\"",
       "executionResultDescription": "Výstup z každého cílového hostitele.",
       "executionSuccess": "Úspěch",
@@ -5718,7 +6350,10 @@
         "deleteFailed": "Tajný klíč se nepodařilo smazat",
         "missing": "Tento úryvek používá tajné klíče, které jste neuložili: {{names}}",
         "loadFailed": "Tajné klíče používané tímto úryvkem se nepodařilo načíst",
-        "usesSecrets": "Používá uložené tajné klíče"
+        "usesSecrets": "Používá uložené tajné klíče",
+        "name": "Název",
+        "value": "Hodnota",
+        "descriptionLabel": "Popis"
       },
       "operations": {
         "list": {
@@ -5736,7 +6371,60 @@
         "copy": "Kopírovat",
         "copied": "Zkopírováno",
         "maxItems": "Počet zobrazených úryvků"
-      }
+      },
+      "runOnHosts": "Spustit na hostitelích",
+      "runOnHostsTitle": "Spustit {{name}} na hostitelích",
+      "runOnHostsStart_one": "Spustit na {{count}} hostiteli",
+      "runOnHostsStart_few": "Spustit na {{count}} hostitelích",
+      "runOnHostsStart_many": "Spustit na {{count}} hostitelích",
+      "runOnHostsStart_other": "Spustit na {{count}} hostitelích",
+      "runOnHostsHint": "Spustí se přes SSH na každém hostiteli bez terminálu. Výsledky se zobrazí pod Spuštění.",
+      "moveUp": "Posunout nahoru",
+      "moveDown": "Posunout dolů",
+      "moveOutOfFolder": "Přesunout mimo složku",
+      "moveToNamedFolder": "Přesunout do {{name}}",
+      "page": {
+        "library": "Úryvky",
+        "pick": "Vyberte úryvek pro zobrazení zde",
+        "folderCount_one": "{{count}} úryvek",
+        "folderCount_few": "{{count}} úryvky",
+        "folderCount_many": "{{count}} úryvků",
+        "folderCount_other": "{{count}} úryvků"
+      },
+      "runs": {
+        "title": "Spuštění",
+        "empty": "Zatím žádné spuštění",
+        "emptyHint": "Zde se zobrazují spuštění na více hostitelích s výsledkem každého hostitele.",
+        "started": "Zahájeno",
+        "snippet": "Úryvek",
+        "hosts": "Hostitelé",
+        "result": "Výsledek",
+        "hostColumn": "Hostitel",
+        "exitCode": "Ukončení",
+        "time": "Čas",
+        "output": "Výstup",
+        "back": "Zpět na spuštění",
+        "hostsLabel": "Hostitelé v tomto spuštění",
+        "outputOf": "Výstup na {{host}}",
+        "noOutput": "Žádný výstup",
+        "failedOn": "Selhalo na {{failed}} z {{total}}",
+        "state": {
+          "running": "Běží",
+          "done": "Hotovo",
+          "stopped": "Zastaveno"
+        },
+        "hostState": {
+          "waiting": "Čeká",
+          "running": "Běží",
+          "ok": "Hotovo",
+          "failed": "Selhalo",
+          "skipped": "Přeskočeno"
+        }
+      },
+      "runsInTerminals_one": "Spustí se v {{count}} vybraném terminálu",
+      "runsInTerminals_few": "Spustí se v {{count}} vybraných terminálech",
+      "runsInTerminals_many": "Spustí se v {{count}} vybraných terminálech",
+      "runsInTerminals_other": "Spustí se v {{count}} vybraných terminálech"
     },
     "tunnels": {
       "hosts": {
@@ -5994,6 +6682,83 @@
         "programs": "Programy",
         "running": "Běžící",
         "exited": "Ukončeno ({{code}})"
+      },
+      "gatewayNotice": {
+        "message": "Brány tunelů byly v této verzi odstraněny.",
+        "dismiss": "Zavřít"
+      },
+      "screen": {
+        "title": "Tunely",
+        "addTunnel": "Přidat tunel",
+        "addTitle": "Přidat tunel",
+        "editTitle": "Upravit tunel",
+        "search": "Hledat tunely",
+        "stateAll": "Všechny stavy",
+        "stateRunning": "Běží",
+        "stateStopped": "Zastaveno",
+        "allHosts": "Všichni hostitelé",
+        "more": "Více",
+        "colName": "Název",
+        "colKind": "Typ",
+        "colFrom": "Zdroj",
+        "colTo": "Cíl",
+        "colPlace": "Běží na",
+        "colState": "Stav",
+        "colBoot": "Spustit při startu",
+        "bootYes": "Ano",
+        "kindLocal": "Lokální",
+        "kindRemote": "Vzdálený",
+        "kindSocks": "SOCKS",
+        "kindLocalHint": "Otevře port zde a přeposílá příchozí data na adresu, kterou hostitel může dosáhnout.",
+        "kindRemoteHint": "Otevře port na hostiteli a přeposílá příchozí data zpět na adresu zde.",
+        "kindSocksHint": "Otevře zde SOCKS proxy. Aplikace, které ji používají, mohou dosáhnout čehokoliv, co hostitel může dosáhnout.",
+        "placeServer": "Termix server",
+        "placeClient": "Tento počítač",
+        "onServer": "Termix server",
+        "onComputer": "tento počítač",
+        "sentenceThrough": "{{from}} na {{fromPlace}} jde na {{to}} přes {{through}}.",
+        "sentenceTo": "{{from}} na {{fromPlace}} jde na {{to}} na {{toPlace}}.",
+        "sentenceSocks": "{{from}} na {{fromPlace}} je SOCKS proxy, která jde ven přes {{through}}.",
+        "through": "přes {{through}}",
+        "socksThrough": "SOCKS proxy přes {{through}}",
+        "empty": "Zatím žádné tunely",
+        "emptyHint": "Přidejte tunel pro přístup k portu přes jednoho z vašich hostitelů.",
+        "noHosts": "Zapněte tunely pro hostitele v Úprava hostitele a poté zde přidejte jeden.",
+        "noMatches": "Žádné tunely neodpovídají",
+        "pickHost": "Vyberte hostitele",
+        "pickHostFirst": "Vyberte hostitele, přes který tunel vede.",
+        "hostRequired": "Vyberte hostitele, přes který tunel vede.",
+        "invalidPort": "Porty jsou v rozmezí od 1 do 65535.",
+        "remoteNeedsHost": "Pro vzdálený tunel nechte adresu naslouchání prázdnou nebo použijte název uloženého hostitele.",
+        "fieldPlace": "Běží na",
+        "fieldKind": "Typ",
+        "fieldHost": "Přes hostitele",
+        "fieldListen": "Naslouchat na",
+        "fieldSendTo": "Poslat na",
+        "listenAddress": "Adresa naslouchání",
+        "listenPort": "Port naslouchání",
+        "sendHost": "Poslat na adresu",
+        "sendPort": "Odeslat na port",
+        "remoteListenHint": "Prázdné pole naslouchá přímo na hostiteli. Zadaný název uloženého hostitele otevře port na tomto hostiteli.",
+        "sendHostHint": "Adresa, ke které se hostitel může připojit. Zadaný název uloženého hostitele směruje připojení na tento hostitel.",
+        "fieldName": "Název",
+        "fieldBoot": "Spustit při startu",
+        "bootServer": "Spustí se při startu serveru Termix.",
+        "bootClient": "Spustí se při otevření této aplikace.",
+        "fieldRetries": "Opakování",
+        "fieldRetryInterval": "Sekundy mezi opakováními",
+        "savedSets": "Uložené sady",
+        "setsHint": "Sada je kopie seznamu tunelů tohoto počítače. Načtení sady seznam nahradí.",
+        "setName": "Název",
+        "saveSet": "Uložit aktuální seznam",
+        "loadSet": "Načíst",
+        "loadSetConfirm": "Nahradit tunely tohoto počítače sadou {{name}}?",
+        "renameSet": "Přejmenovat",
+        "noSets": "Žádné uložené sady",
+        "setCount_one": "{{count}} tunel",
+        "setCount_few": "{{count}} tunely",
+        "setCount_many": "{{count}} tunelů",
+        "setCount_other": "{{count}} tunelů"
       }
     },
     "alerts": {
@@ -6065,9 +6830,9 @@
         }
       },
       "sections": {
-        "inbox": "Schránka",
         "channels": "Kanály",
-        "rules": "Pravidla doručování"
+        "rules": "Pravidla",
+        "history": "Historie"
       },
       "severity": {
         "info": "Informace",
@@ -6081,7 +6846,6 @@
         "view": "Zobrazit",
         "viewInInbox": "Zobrazit ve schránce",
         "close": "Zavřít",
-        "unread": "Nepřečtené",
         "deliveryFailed_one": "Selhal {{count}} kanál",
         "deliveryFailed_few": "Selhaly {{count}} kanály",
         "deliveryFailed_many": "Selhalo {{count}} kanálů",
@@ -6099,7 +6863,6 @@
         "filterUnread": "Nepřečtené",
         "anySeverity": "Jakákoliv závažnost",
         "anySource": "Jakýkoliv zdroj",
-        "openAll": "Otevřít v záložce",
         "empty": "Zatím žádná upozornění.",
         "emptyUnread": "Vše máte přečtené.",
         "loadMore": "Načíst další",
@@ -6140,7 +6903,7 @@
         "webhookHint": "Získá JSON tělo pro každé upozornění.",
         "method": "Metoda",
         "headers": "Hlavičky",
-        "headersHint": "Jeden na řádek, ve formátu Název: hodnota. Uložená hodnota je skrytá, nechte prázdné pro zachování.",
+        "headersHint": "Jeden na řádek, ve formátu Název: hodnota. Uložená hodnota je skrytá, ponechte prázdné pro její zachování.",
         "savedKeep": "Uloženo. Nechte prázdné pro zachování.",
         "savedUrl": "Uloženo pro {{origin}}. Nechte prázdné pro zachování.",
         "bodyTemplate": "Šablona těla zprávy (volitelné)",
@@ -6175,12 +6938,14 @@
         "emailTo": "Odeslat na",
         "emailHint": "Více adres oddělte čárkami.",
         "privateNetwork": "Povolit adresu soukromé sítě",
-        "privateNetworkHint": "Funguje pouze pro hostitele, které správce povolil v seznamu soukromých koncových bodů."
+        "privateNetworkHint": "Funguje pouze pro hostitele, které správce povolil v seznamu soukromých koncových bodů.",
+        "off": "Vypnuto",
+        "turnOff": "Vypnout",
+        "turnOn": "Zapnout"
       },
       "rules": {
         "intro": "Pravidlo doručování odesílá odpovídající upozornění do vašich kanálů. Upozornění zůstávají vždy také v doručené poště.",
         "add": "Přidat pravidlo",
-        "edit": "Upravit pravidlo",
         "empty": "Zatím žádná pravidla, takže se upozornění zobrazují pouze v doručené poště.",
         "needChannel": "Nejprve přidejte kanál.",
         "enabled": "Povoleno",
@@ -6189,11 +6954,19 @@
         "match": "Upozornění k odeslání",
         "matchHint": "* pro vše, automations.* pro vše z automatizací, nebo jeden přesný typ.",
         "minSeverity": "Aspoň",
-        "channels": "Odeslat na",
         "channelRequired": "Vyberte alespoň jeden kanál",
         "deleteConfirm": "Smazat pravidlo „{{name}}“?",
         "everything": "Vše",
-        "summary": "{{match}}, {{severity}} nebo vyšší, do {{channels}}"
+        "off": "Vypnuto",
+        "turnOff": "Vypnout",
+        "turnOn": "Zapnout",
+        "pick": "Vyberte pravidlo nebo přidejte nové.",
+        "allFrom": "vše z {{source}}",
+        "customMatch": "vzor, který zadám",
+        "pickChannels": "vybrat kanály",
+        "sentenceSend": "Posílat",
+        "sentenceAbout": "a vyšší upozornění týkající se",
+        "sentenceTo": "do"
       },
       "actions": {
         "cancel": "Zrušit",
@@ -6213,8 +6986,7 @@
         "description": "Jedna schránka pro všechna upozornění v Termixu s doručováním přes webhooky, ntfy, Discord a e-mail."
       },
       "alertSettings": {
-        "title": "Nastavení upozornění",
-        "display": "Zobrazení"
+        "title": "Nastavení upozornění"
       },
       "card": {
         "title": "Upozornění",
@@ -6234,6 +7006,16 @@
           "warning": "Varování",
           "critical": "Kritické"
         }
+      },
+      "bell": {
+        "openPage": "Otevřít upozornění"
+      },
+      "history": {
+        "alert": "Upozornění",
+        "source": "Zdroj",
+        "severity": "Vážnost",
+        "time": "Kdy",
+        "more": "Více"
       }
     },
     "host-metrics": {
@@ -6322,7 +7104,7 @@
         },
         "architecture": "Architektura",
         "refresh": "Obnovit",
-        "discardChanges": "Zahodit všechny změny",
+        "discardChanges": "Zahodit změny",
         "cardSettings": {
           "title": "Nastavení karty {{card}}",
           "chartSize": "Velikost grafu",
@@ -6355,10 +7137,10 @@
           "showAddresses": "Zobrazit IP adresy a DNS rozhraní",
           "showLink": "Zobrazit podrobnosti adaptéru a připojení"
         },
-        "customize": "Přizpůsobit rozložení",
+        "customize": "Upravit",
         "reset": "Resetovat",
         "tabLive": "Živě",
-        "editModeInstructions": "Tažením kartu přesuňte. Tažením za okraj nebo pravý dolní roh ji změňte velikost. Karty pod ní se automaticky posunou. Ctrl+Z vrátí změnu, Ctrl+Y ji obnoví.",
+        "editModeInstructions": "Tažením karty ji přesuňte, tažením okraje ji změňte velikost.",
         "health": {
           "warning": "Varování",
           "failing": "Selhání"
@@ -6368,8 +7150,8 @@
           "empty": "Zatím žádné karty. Přidejte jednu ze seznamu.",
           "cards": "Metriky hostitele"
         },
-        "undoLayout": "Vrátit změnu rozložení (Ctrl+Z)",
-        "redoLayout": "Obnovit změnu rozložení (Ctrl+Y)",
+        "undoLayout": "Zpět",
+        "redoLayout": "Znovu",
         "transfer": {
           "open": "Export / Import",
           "title": "Export a import",
@@ -6545,7 +7327,8 @@
         "hostPage": {
           "totp": "Otevřete Metriky hostitele jednou, abyste se přihlásili k tomuto hostiteli.",
           "failed": "Nelze číst metriky z tohoto hostitele."
-        }
+        },
+        "timeRange": "Časové období"
       },
       "metricsHistory": {
         "download": "RX",
@@ -6709,7 +7492,7 @@
     "import-export": {
       "plugin": {
         "name": "Import a export",
-        "description": "Importujte hostitele z Termixu, SSH konfigurace, Termiusu, MobaXtermu, PuTTYho, SecureCRT nebo mRemoteNG a exportujte je pro sdílení nebo zálohu."
+        "description": "Importujte hostitele z Termix, SSH konfigurace, Termius, MobaXterm, PuTTY, SecureCRT nebo mRemoteNG a exportujte je pro sdílení nebo zálohu."
       },
       "permissions": {
         "use": {
@@ -6947,7 +7730,10 @@
         "sectionAttributes": "Atributy",
         "readMetadata": "Vyplnit z metadat",
         "readMetadataDone": "Vyplněno z metadat",
-        "readMetadataFailed": "Nelze načíst metadata"
+        "readMetadataFailed": "Nelze načíst metadata",
+        "test": "Otestovat nastavení",
+        "testPassed": "Nastavení poskytovatele úspěšně projde kontrolou.",
+        "testFailed": "Nepodařilo se ověřit nastavení poskytovatele."
       },
       "fields": {
         "clientId": "ID klienta",
@@ -7011,6 +7797,10 @@
         "turnedOff": "Správce vypnul propojování, požádejte jej, aby propojil váš účet"
       },
       "settings": {
+        "enabled": {
+          "label": "Jednotné přihlášení",
+          "description": "Zobrazit poskytovatele SSO na přihlašovací stránce. Pokud je vypnuto, nikdo se nemůže přihlásit pomocí SSO."
+        },
         "allowSelfLink": {
           "label": "Umožnit uživatelům propojit jejich účet",
           "description": "Uživatelé mohou v Nastavení > Bezpečnost propojit účet pro jednotné přihlašování se svým účtem Termix. Pokud je vypnuto, mohou účty propojovat pouze správci."
@@ -7028,7 +7818,8 @@
     "telemetry": {
       "permissions": {
         "manage": {
-          "title": "Spravovat statistiky používání"
+          "title": "Spravovat statistiky používání",
+          "description": "Zobrazit, zda se odesílají statistiky používání, a náhled další zprávy."
         }
       },
       "settings": {
@@ -7052,11 +7843,16 @@
         "lastError": "Poslední pokus selhal: {{error}}",
         "preview": "Náhled reportu",
         "previewDescription": "Toto je přesně to, co by bylo právě teď odesláno.",
-        "loadFailed": "Nelze načíst stav statistik používání"
+        "loadFailed": "Nelze načíst stav statistik používání",
+        "hidePreview": "Skrýt zprávu"
       },
       "plugin": {
         "name": "Statistiky používání",
         "description": "Odesílá krátkou anonymní denní zprávu, abychom viděli, jak je Termix používán."
+      },
+      "firstRun": {
+        "text": "Termix jednou denně odesílá malou anonymní zprávu, abychom viděli, které funkce se používají. Nikdy neobsahuje názvy hostitelů, uživatelská jména, příkazy ani adresy.",
+        "saveFailed": "Nepodařilo se uložit váš výběr statistik používání"
       }
     },
     "sync": {
@@ -7157,7 +7953,6 @@
         "unlinkDescription": "Synchronizace se zastaví a odhlásíte se ze serveru. Hostitelé, které vám sdíleli ostatní, budou z tohoto zařízení odstraněny v každém případě.",
         "unlinkKeepTitle": "Zachovat moje data zde",
         "unlinkKeepBody": "Vaši hostitelé, přihlašovací údaje a nastavení zůstanou na tomto zařízení a budou nadále fungovat nezávisle.",
-        "unlinkRemoveTitle": "Odstranit synchronizovaná data",
         "unlinkRemoveBody": "Všechno, co pocházelo ze serveru, bude z tohoto zařízení odstraněno. Zůstanou pouze hostitelé, kteří jsou uloženi pouze na tomto zařízení.",
         "conflictsTitle": "Konflikty",
         "conflictsDescription": "Tyto položky byly změněny zde i na serveru současně. Používá se verze ze serveru. Pokud chcete odeslat svou verzi na server, ponechte si ji.",
@@ -7231,7 +8026,7 @@
           "tlsUntrusted": "Certifikát serveru není důvěryhodný. Pokud je to váš vlastní server s vlastním certifikátem, povolte možnost níže.",
           "basicAuthRequired": "Něco před serverem vyžaduje uživatelské jméno a heslo. Zadejte je níže.",
           "clientCertInvalid": "Klientský certifikát nebo jeho přístupové heslo nejsou platné, nebo je server nepřijal.",
-          "proxyLogin": "Místo Termix odpověděla přihlašovací stránka nebo proxy server. Přihlaste se k ní níže nebo přidejte požadované hlavičky, případně zkontrolujte adresu.",
+          "proxyLogin": "Místo Termix odpověděla přihlašovací stránka nebo proxy. Přihlaste se k ní níže, přidejte potřebné hlavičky nebo zkontrolujte adresu.",
           "notTermix": "Na této adrese není server Termix. Pokud běží na konkrétní cestě, přidejte ji, například https://example.com/termix.",
           "syncOff": "Na tomto serveru Termix je plugin Sync vypnutý. Správce ho může zapnout v sekci Pluginy na serveru a poté akci zopakovat.",
           "versionMismatch": "Tento server používá starší verzi Termix. Pro propojení jej aktualizujte na verzi 2.9 nebo novější.",
@@ -7265,7 +8060,8 @@
           "link": "Odkaz",
           "linking": "Propojování a spuštění první synchronizace...",
           "linked": "Propojeno. Vaše data se nyní synchronizují.",
-          "signedInAgain": "Přihlášení úspěšné. Synchronizace běží znovu."
+          "signedInAgain": "Přihlášení úspěšné. Synchronizace běží znovu.",
+          "modeLabel": "Data již na tomto zařízení"
         },
         "entities": {
           "hosts": "Hostitelé",
@@ -7302,7 +8098,8 @@
       "common": {
         "cancel": "Zrušit",
         "save": "Uložit",
-        "error": "Chyba"
+        "error": "Chyba",
+        "refresh": "Obnovit"
       },
       "errors": {
         "authTokenMissing": "Server nevrátil nový autentizační token. Prosím, přihlaste se znovu.",
@@ -7319,6 +8116,10 @@
           "site": "Vzdálený web"
         },
         "admin": {
+          "deviceSync": {
+            "label": "Povolit synchronizaci mezi aplikacemi pro stolní počítače a telefony",
+            "description": "Aplikace pro stolní počítače a telefony se mohou propojit s tímto serverem a udržet offline kopii každého účtu. Pokud je tato možnost vypnuta, nelze se propojit ani synchronizovat."
+          },
           "alertOnSiteErrors": {
             "label": "Upozornit, když není možné se připojit k webu",
             "description": "Poslat upozornění, když vzdálený web přestane odpovídat a když se znovu stane dostupným."
@@ -7516,9 +8317,6 @@
         "forceHttpsDesc": "Přesměrovat prosté HTTP na HTTPS a požádat prohlížeče, aby zůstaly na HTTPS. Funguje pouze pokud Termix sám poskytuje HTTPS.",
         "forceHttpsNoTls": "HTTPS je v Termixu vypnuté, takže se nic nepřesměrovává. Zapněte ENABLE_SSL nebo nastavte přesměrování ve svém reverzním proxy serveru.",
         "forceHttpsFailed": "Nepodařilo se změnit nastavení HTTPS",
-        "usersCount_one": "{{count}} uživatel",
-        "usersCount_few": "{{count}} uživatelé",
-        "usersCount_many": "{{count}} uživatelů",
         "searchUsers": "Hledat uživatele...",
         "noUsers": "Žádní uživatelé",
         "noUsersMatch": "Žádní uživatelé neodpovídají vašemu hledání",
@@ -7528,14 +8326,8 @@
         "roleName": "Název",
         "roleDisplayName": "Zobrazovaný název",
         "roleDescription": "Popis",
-        "rolesCount_one": "{{count}} role",
-        "rolesCount_few": "{{count}} role",
-        "rolesCount_many": "{{count}} rolí",
         "createRole": "Vytvořit",
         "creating": "Vytváření...",
-        "apiKeysCount_one": "{{count}} klíč",
-        "apiKeysCount_few": "{{count}} klíče",
-        "apiKeysCount_many": "{{count}} klíčů",
         "authTypeDual": "Duální autentizace",
         "authTypeExternal": "Externí",
         "authTypeLocal": "Lokální",
@@ -7543,9 +8335,6 @@
         "systemBadge": "SYS",
         "customBadge": "VLASTNÍ",
         "youBadge": "VY",
-        "sessionsActive_one": "{{count}} aktivní",
-        "sessionsActive_few": "{{count}} aktivní",
-        "sessionsActive_many": "{{count}} aktivních",
         "sessionActive": "Aktivní: {{time}}",
         "sessionExpires": "Platnost: {{time}}",
         "revokeAll": "Vše",
@@ -7565,9 +8354,6 @@
         "manageUserData": "Správa uživatelských dat",
         "deleteUserConfirm": "Trvale smazat uživatele {{username}} a všechna jeho data?",
         "rolePermissions": {
-          "count_one": "{{count}} oprávnění",
-          "count_few": "{{count}} oprávnění",
-          "count_many": "{{count}} oprávnění",
           "editAction": "Upravit oprávnění",
           "loadError": "Nepodařilo se načíst katalog oprávnění",
           "saved": "Oprávnění role uložena",
@@ -7597,15 +8383,11 @@
         "disabledBadge": "Vypnuto",
         "pendingBadge": "Čeká",
         "inviteExpiresIn_one": "Vyprší za {{count}} den",
-        "inviteExpiresIn_few": "Vyprší za {{count}} dny",
-        "inviteExpiresIn_many": "Vyprší za {{count}} dnů",
         "inviteState_active": "Aktivní",
         "inviteState_revoked": "Zrušeno",
         "inviteState_expired": "Vypršelo",
         "inviteState_used": "Využito",
-        "accessCount_one": "{{count}} sdílení",
-        "accessCount_few": "{{count}} sdílení",
-        "accessCount_many": "{{count}} sdílení"
+        "accessCount_one": "{{count}} sdílení"
       },
       "newUi": {
         "sidebar": {
@@ -7694,8 +8476,6 @@
             "presetConfirmTitle": "Přepnout na {{preset}}?",
             "presetConfirmDesc": "Tím se obnoví vaše postranní panel, navigace, rozložení dashboardu, lišta terminálu a zobrazení správce souborů. Vaši hostitelé, přihlašovací údaje a domovská stránka zůstanou nedotčeny.",
             "presetConfirmApply": "Použít předvolbu",
-            "runSetupAgainDesc": "Projít znovu průvodcem prvním spuštěním.",
-            "runSetupAgainButton": "Spustit nastavení",
             "sectionAppearance": "Vzhled",
             "sectionSecurity": "Zabezpečení",
             "sectionApiKeys": "API klíče",
@@ -8029,7 +8809,7 @@
       "onboarding": {
         "presetTitle": "Kolik obsahu chcete mít na obrazovce?",
         "presetIntro": "Vyberte, kolik obsahu se má zobrazovat na obrazovce.",
-        "presetChangeLater": "Předvolby můžete kdykoli přepnout nebo změnit jednotlivá nastavení v Nastavení pod položkou Rozhraní.",
+        "presetChangeLater": "Předvolby můžete přepnout nebo libovolné nastavení změnit později v Nastavení v sekci Rozložení.",
         "appearanceTitle": "Přizpůsobte si vzhled",
         "appearanceIntro": "Vyberte si motiv, zvýrazňovací barvu, písmo a jazyk. Změny se projeví okamžitě a později je můžete upravit v Nastavení.",
         "hostRows": {
@@ -8053,7 +8833,7 @@
         "modePage": "Stránka hostitele",
         "rowButtons": "Tlačítka v řádcích hostitelů",
         "modeOnly": "Pouze stránka hostitele",
-        "clickOpens": "Nástroj pro otevření",
+        "clickOpens": "Nástroj k otevření",
         "hostClickSettings": "Kliknutí na hostitele",
         "existingTabBehavior": "Když je záložka již otevřená",
         "connectFromDesktop": "Připojit z (desktopu)",
@@ -8070,22 +8850,7 @@
     "classic-themes": {
       "plugin": {
         "name": "Klasické motivy",
-        "description": "Světlé, tmavé, vysoce kontrastní, pro barvoslepé a dalších sedm barevných motivů pro Termix."
-      },
-      "theme": {
-        "light": "Světlý",
-        "dark": "Tmavý",
-        "dracula": "Dracula",
-        "catppuccin": "Catppuccin",
-        "nord": "Nord",
-        "solarized": "Solarized",
-        "tokyoNight": "Tokyo Night",
-        "oneDark": "One Dark",
-        "gruvbox": "Gruvbox",
-        "highContrastDark": "Tmavý s vysokým kontrastem",
-        "highContrastLight": "Světlý s vysokým kontrastem",
-        "colorblindDark": "Tmavý pro barvoslepé",
-        "colorblindLight": "Světlý pro barvoslepé"
+        "description": "Tmavé a světlé motivy, které následují systém, plus soubory motivů pro vlastní barvy."
       }
     },
     "homepage": {
@@ -8093,17 +8858,23 @@
         "homepage": "Domovská stránka"
       },
       "dashboard": {
-        "serviceLinks": "Odkazy na služby",
+        "serviceLinks": "Vaše odkazy",
         "homepagePreview": "Náhled domovské stránky"
       },
       "dashboardTab": {
-        "serviceLinksEmpty": "Zatím žádné odkazy na služby",
+        "serviceLinksEmpty": "Zatím žádné odkazy. Přidejte webové stránky, které často otevíráte.",
         "serviceLinksAdd": "Přidat",
-        "serviceLinksLabelPlaceholder": "Moje služba",
+        "serviceLinksLabelPlaceholder": "Název",
         "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
         "serviceLinksInvalidUrl": "Zadejte platnou webovou adresu",
         "serviceLinksAddFailed": "Přidání odkazu na službu se nezdařilo",
-        "serviceLinksDeleteConfirm": "Smazat odkaz {{name}}?"
+        "serviceLinksDeleteConfirm": "Smazat odkaz {{name}}?",
+        "serviceLinksAddLink": "Přidat odkaz",
+        "serviceLinksCheck": {
+          "up": "Odpovídá",
+          "down": "Neodpovídá",
+          "unknown": "Ještě nekontrolováno"
+        }
       },
       "homepage": {
         "addWidget": "Přidat widget",
@@ -8411,15 +9182,233 @@
       }
     }
   },
-  "sharing": {
-    "deviceLogin": {
-      "keepOnDevice": "Uložit pouze na toto zařízení",
-      "keepOnDeviceDesc": "Heslo nebo klíč se nikdy nesynchronizuje na server. Použijte jej jako přihlášení zařízení na sdílených hostitelích."
-    }
+  "jobs": {
+    "title": {
+      "extracting": "Extrahování {{name}}",
+      "deleting": "Odstraňování {{count}} položek",
+      "trashing": "Přesun {{count}} položek do koše",
+      "copying": "Kopírování {{name}}",
+      "moving": "Přesun {{name}}",
+      "copyingItems_one": "Kopírování {{count}} položky",
+      "copyingItems_few": "Kopírování {{count}} položek",
+      "copyingItems_many": "Kopírování {{count}} položek",
+      "copyingItems_other": "Kopírování {{count}} položek",
+      "movingItems_one": "Přesun {{count}} položky",
+      "movingItems_few": "Přesun {{count}} položek",
+      "movingItems_many": "Přesun {{count}} položek",
+      "movingItems_other": "Přesun {{count}} položek",
+      "uploading": "Nahrávání {{name}}",
+      "uploadingItems_one": "Nahrávání {{count}} souboru",
+      "uploadingItems_few": "Nahrávání {{count}} souborů",
+      "uploadingItems_many": "Nahrávání {{count}} souborů",
+      "uploadingItems_other": "Nahrávání {{count}} souborů",
+      "downloading": "Stahování {{name}}",
+      "downloadingItems_one": "Stahování {{count}} souboru",
+      "downloadingItems_few": "Stahování {{count}} souborů",
+      "downloadingItems_many": "Stahování {{count}} souborů",
+      "downloadingItems_other": "Stahování {{count}} souborů",
+      "action": "{{name}}",
+      "hidden": "Úloha na hostiteli, který již nemáte",
+      "dockerUpdate": "Aktualizace {{name}}",
+      "stack": {
+        "deploy": "Nasazování {{name}}",
+        "redeploy": "Znovunasazování {{name}}",
+        "pull": "Stahování obrazů pro {{name}}",
+        "start": "Spouštění {{name}}",
+        "stop": "Zastavování {{name}}",
+        "restart": "Restartování {{name}}",
+        "pause": "Pozastavení {{name}}",
+        "unpause": "Obnovení {{name}}",
+        "down": "Ukončování {{name}}",
+        "destroy": "Odstraňování {{name}}"
+      },
+      "snippetRun_one": "Spouštění {{name}} na {{count}} hostiteli",
+      "snippetRun_few": "Spouštění {{name}} na {{count}} hostitelích",
+      "snippetRun_many": "Spouštění {{name}} na {{count}} hostitelích",
+      "snippetRun_other": "Spouštění {{name}} na {{count}} hostitelích",
+      "hostImport": "Importování hostitelů",
+      "exportHosts": "Příprava exportu hostitelů",
+      "backup": "Zálohování hostitelů",
+      "restore": "Obnovování hostitelů",
+      "firstSync": "První synchronizace",
+      "pluginInstall": "Instalace pluginu",
+      "pluginUpdate": "Aktualizace pluginů",
+      "desktopUpdate": "Stahování Termix {{version}}"
+    },
+    "detail": {
+      "deleteFailed": "Některé soubory se nepodařilo odstranit",
+      "restarted": "Zastaveno kvůli restartu Termix",
+      "partial_one": "Nepodařilo se zkopírovat {{count}} položku",
+      "partial_few": "Nepodařilo se zkopírovat {{count}} položky",
+      "partial_many": "Nepodařilo se zkopírovat {{count}} položek",
+      "partial_other": "Nepodařilo se zkopírovat {{count}} položek",
+      "copyFailed": "Kopírování selhalo",
+      "partialLeft": "Zastaveno. Některé zkopírované soubory jsou stále v cílovém umístění",
+      "cleaned": "Zastaveno. Zkopírované soubory byly odstraněny",
+      "cleanPartial": "Zastaveno. Některé zkopírované soubory se nepodařilo odstranit",
+      "uploadFailed": "Nahrávání selhalo",
+      "downloadFailed": "Stahování selhalo",
+      "filesFailed": "Selhalo {{failed}} z {{total}} souborů",
+      "bytes": "{{done}} z {{total}}",
+      "items": "{{done}} z {{total}}",
+      "withSpeed": "{{amount}} | {{speed}}/s",
+      "withLeft": "{{amount}} | {{left}}",
+      "dockerFailed": "Příkaz Docker selhal",
+      "snippetRunFailed": "Selhalo na {{failed}} z {{total}} hostů"
+    },
+    "left": {
+      "seconds_one": "Zbývá {{count}} sekunda",
+      "seconds_few": "Zbývají {{count}} sekundy",
+      "seconds_many": "Zbývá {{count}} sekund",
+      "seconds_other": "Zbývá {{count}} sekund",
+      "minutes_one": "Zbývá {{count}} minuta",
+      "minutes_few": "Zbývají {{count}} minuty",
+      "minutes_many": "Zbývá {{count}} minut",
+      "minutes_other": "Zbývá {{count}} minut",
+      "hours_one": "Zbývá {{count}} hodina",
+      "hours_few": "Zbývají {{count}} hodiny",
+      "hours_many": "Zbývá {{count}} hodin",
+      "hours_other": "Zbývá {{count}} hodin"
+    },
+    "bar": {
+      "running_one": "{{count}} úkol",
+      "running_few": "{{count}} úkoly",
+      "running_many": "{{count}} úkolů",
+      "running_other": "{{count}} úkolů",
+      "failed_one": "{{count}} úkol selhal",
+      "failed_few": "{{count}} úkoly selhaly",
+      "failed_many": "{{count}} úkolů selhalo",
+      "failed_other": "{{count}} úkolů selhalo",
+      "done": "Hotovo"
+    },
+    "panel": {
+      "title": "Úkoly",
+      "empty": "Nic se nespouští",
+      "running": "Běží",
+      "finished": "Dokončeno"
+    },
+    "state": {
+      "paused": "Pozastaveno",
+      "queued": "Čeká",
+      "running": "Běží",
+      "done": "Hotovo",
+      "failed": "Selhalo",
+      "stopped": "Zastaveno",
+      "needs_answer": "Požaduje odpověď"
+    },
+    "action": {
+      "stop": "Zastavit",
+      "retry": "Zkusit znovu",
+      "pause": "Pozastavit",
+      "resume": "Pokračovat",
+      "cleanup": "Vyčistit cílovou složku",
+      "open": "Otevřít",
+      "dismiss": "Zavřít"
+    },
+    "leaveWhileRunning": "V této záložce stále probíhá nahrávání nebo stahování. Opravdu odejít?"
+  },
+  "frame": {
+    "spaceFree": "{{size}} volné",
+    "allHosts": "Všechny hosty",
+    "overview": "Přehled",
+    "moreTools": "Další nástroje",
+    "snippets": "Úkazy",
+    "duplicateTab": "Duplikovat záložku",
+    "pin": "Připnout na postranní panel",
+    "unpin": "Odepnout",
+    "morePages": "Další stránky",
+    "pluginPages": "Stránky pluginů",
+    "findAnything": "Najít cokoliv",
+    "addHost": "Nový host",
+    "hideSidebar": "Skrýt postranní panel",
+    "showSidebar": "Zobrazit postranní panel",
+    "resizeSidebar": "Změnit velikost postranního panelu",
+    "closeHost": "Zavřít hosta",
+    "hostMenu": "Nabídka hosta",
+    "connected": "připojeno",
+    "disconnected": "odpojeno",
+    "connectedSince": "Připojeno od {{time}}",
+    "copyAddress": "Kopírovat adresu",
+    "reconnect": "Znovu připojit",
+    "disconnect": "Odpojit",
+    "disconnectAll": "Odpojit vše",
+    "leftRunning": "{{name}} (stále běží)",
+    "open": "Otevřít",
+    "jobActionFailed": "Tento úkol se nepodařilo aktualizovat",
+    "syncOffline": "Synchronizace offline",
+    "syncBehind": "Synchronizace zaostává",
+    "find": {
+      "title": "Najít cokoliv",
+      "hosts": "Hosté",
+      "actions": "Akce",
+      "pages": "Stránky",
+      "needsTerminal": "Nejprve otevřete terminál",
+      "into": "Odeslat do {{name}}",
+      "commands": "Příkazy",
+      "nothing": "Žádné výsledky pro \"{{query}}\""
+    },
+    "hosts_one": "{{count}} host",
+    "hosts_few": "{{count}} hosty",
+    "hosts_many": "{{count}} hostů",
+    "hosts_other": "{{count}} hostů",
+    "offline_one": ", {{count}} offline",
+    "offline_few": ", {{count}} offline",
+    "offline_many": ", {{count}} offline",
+    "offline_other": ", {{count}} offline",
+    "connections_one": "{{count}} připojený host",
+    "connections_few": "{{count}} připojené hosty",
+    "connections_many": "{{count}} připojených hostů",
+    "connections_other": "{{count}} připojených hostů",
+    "tunnels_one": "{{count}} aktivní tunel",
+    "tunnels_few": "{{count}} aktivní tunely",
+    "tunnels_many": "{{count}} aktivních tunelů",
+    "tunnels_other": "{{count}} aktivních tunelů",
+    "layout": {
+      "title": "Rozložení",
+      "intro": "Vyberte, kde se budou zobrazovat stránky a nástroje.",
+      "reset": "Obnovit výchozí nastavení",
+      "placement": "Umístění",
+      "tabBar": "Panel karet",
+      "tabBarDesc": "Zobrazit otevřené stránky a hosty v horní části.",
+      "toolRow": "Nástroje hosta",
+      "toolRowDesc": "Umístění nástrojů nad nebo vedle aktivního hosta.",
+      "toolRowTop": "Horní řádek",
+      "toolRowLeft": "Levý seznam",
+      "sidebarSide": "Poloha postranního panelu",
+      "sidebarSideDesc": "Vyberte stranu pro strom hostů.",
+      "left": "Vlevo",
+      "right": "Vpravo",
+      "pageList": "Stránky",
+      "pageListDesc": "Vyberte, jak se mají stránky zobrazovat nad hosty.",
+      "pageListList": "Seznam stránek",
+      "pageListButton": "Tlačítko Další stránky",
+      "firstTool": "První nástroj",
+      "firstToolDesc": "Vyberte, co se otevře při výběru hosta.",
+      "firstToolDefault": "Výchozí pro hosta",
+      "show": "Viditelnost",
+      "pinnedPages": "Připnuté stránky",
+      "pinnedPagesDesc": "Zobrazit stránky, které jste připnuli.",
+      "openInTree": "Otevřené položky",
+      "openInTreeDesc": "Označit otevřené hosty a vypsat otevřené stránky.",
+      "bottomBar": "Spodní panel",
+      "bottomBarDesc": "Zobrazit připojení a úlohy na pozadí.",
+      "osLogos": "Loga operačních systémů",
+      "osLogosDesc": "Zobrazit operační systém každého hosta.",
+      "pluginBadges": "Odznaky pluginů",
+      "pluginBadgesDesc": "Zobrazit indikátory pluginů u řádků hostů.",
+      "hostMenuButton": "Tlačítko nabídky hosta",
+      "hostMenuButtonDesc": "Tlačítko na každém řádku hosta, které otevře stejnou nabídku jako kliknutí pravým tlačítkem.",
+      "phoneNote": "Telefony používají seznam hostů na celou obrazovku."
+    },
+    "delayMs": "{{ms}} ms",
+    "delay": "Zpoždění {{ms}} ms",
+    "updateReady": "Aktualizace připravena",
+    "whatsNew": "Co je nového"
   },
   "hostTools": {
+    "connectFromDesktop": "Připojit z (počítače)",
     "clickAuto": "První způsob připojení",
-    "clickOpens": "Nástroj pro otevření",
+    "clickOpens": "Nástroj k otevření",
     "clickOpensDesc": "Co se spustí po kliknutí na hostitele. Pro konkrétního hostitele můžete vybrat jinou možnost z jeho nabídky.",
     "existingTabBehavior": "Když je záložka již otevřená",
     "mode": "Otevřít nástroje hostitele v",
@@ -8428,5 +9417,67 @@
     "modePage": "Stránka hostitele",
     "modeTab": "Vlastní záložka",
     "perHostHint": "Chcete-li je změnit pro jednoho hostitele, použijte v jeho nabídce možnost Tlačítka v řádcích hostitelů."
+  },
+  "hostEditor": {
+    "tabTitle": "Upravit hosta",
+    "addTitle": "Přidat hosta",
+    "defaultsTitle": "Výchozí nastavení hosta",
+    "addressHint": "Vložte příkaz ssh, např. ssh user@host -p 2222, pro vyplnění polí.",
+    "defaultsFor": "Výchozí nastavení pro",
+    "discard": "Zahodit",
+    "fixErrors_one": "Opravte {{count}} problém pro uložení",
+    "fixErrors_few": "Opravte {{count}} problémy pro uložení",
+    "fixErrors_many": "Opravte {{count}} problémů pro uložení",
+    "fixErrors_other": "Opravte {{count}} problémů pro uložení",
+    "hasErrors": "Obsahuje chyby",
+    "hostGone": "Tento host již neexistuje",
+    "jumpNumber": "Přeskočit na hosta {{number}}",
+    "keyFromFile": "Načíst ze souboru",
+    "nameOptional": "Název (volitelné)",
+    "otherMethods": "Ostatní metody",
+    "parts": "Nastavení hostitele",
+    "passwordOptional": "Heslo (volitelné)",
+    "path": "Cesta",
+    "port": "Port",
+    "proxyKind": "Typ proxy",
+    "proxyNodes": "Řetězec proxy",
+    "removeTag": "Odebrat štítek {{tag}}",
+    "saveAndConnect": "Uložit a připojit",
+    "shareHost": "Sdílet hostitele",
+    "type": "Typ",
+    "types": "Typy připojení",
+    "variableName": "Název",
+    "variableValue": "Hodnota",
+    "test": {
+      "button": "Test",
+      "ok": "Připojeno. Přihlášení funguje.",
+      "auth": "Server přihlášení zamítl.",
+      "refused": "Server odmítl připojení. Zkontrolujte port.",
+      "timeout": "Server neodpověděl včas.",
+      "dns": "Adresu se nepodařilo najít.",
+      "unreachable": "Server není dosažitelný.",
+      "hostKey": "Hostitelský klíč serveru nebyl přijat.",
+      "jumpHost": "Připojení přes skokový hostitel se nezdařilo.",
+      "other": "Připojení se nezdařilo.",
+      "newKey": "Hostitel odpověděl. Jeho klíč ještě není důvěryhodný, takže se nepřihlašovalo. Klíč můžete ověřit při prvním připojení."
+    },
+    "group": {
+      "general": "Obecné",
+      "login": "Přihlášení",
+      "terminal": "Terminál",
+      "files": "Soubory",
+      "remote": "Vzdálená plocha",
+      "docker": "Docker",
+      "stats": "Statistiky",
+      "tunnels": "Tunely",
+      "network": "Skokoví hostitelé a proxy",
+      "sharing": "Sdílení"
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Uložit pouze na toto zařízení",
+      "keepOnDeviceDesc": "Heslo nebo klíč se nikdy nesynchronizuje na server. Použijte jej jako přihlášení zařízení na sdílených hostitelích."
+    }
   }
 }

@@ -1,4 +1,49 @@
 {
+  "hostsPage": {
+    "emptyHint": "Bir ana bilgisayar ekleyin veya ~/.ssh/config dahil olmak üzere bir dosya içe aktarın.",
+    "linkServer": "Başka bir sunucuyu bağla",
+    "shareSelected": "{{count}} ana bilgisayarı paylaş",
+    "load": "{{load}} yükle",
+    "details": "Ayrıntılar",
+    "notes": "Notlar",
+    "activity": "Son etkinlikler",
+    "user": "Kullanıcı",
+    "credential": "Kimlik bilgisi",
+    "jump": "Atlayıcı ana bilgisayarlar",
+    "shared": "Şununla paylaşıldı",
+    "owner": "Şunun tarafından paylaşıldı",
+    "access": "Erişim",
+    "online": "Çevrimiçi",
+    "offline": "Çevrimdışı",
+    "unknown": "Durum bilinmiyor",
+    "liveCards": "Canlı kartlar",
+    "liveCardsHint": "Ana bilgisayardan okunan istatistikler ve diğer kartlar.",
+    "showLiveCards": "Canlı kartları göster",
+    "containers": "Konteynerler",
+    "noContainers": "Konteyner yok",
+    "showContainers": "Konteynerleri göster",
+    "openDocker": "Docker'ı aç",
+    "move": "Klasöre taşı",
+    "addTag": "Etiket ekle",
+    "saveFailed": "Ana bilgisayar değişiklikleri kaydedilemedi",
+    "deleteSelected": "{{count}} seçili ana bilgisayar silinsin mi?",
+    "name": "Ad",
+    "address": "Adres",
+    "folder": "Klasör",
+    "noFolder": "Klasör yok",
+    "tags": "Etiketler",
+    "cpu": "CPU",
+    "memory": "Bellek",
+    "disk": "Disk",
+    "uptime": "Çalışma süresi veya son görülme",
+    "stats": "İstatistikler",
+    "group": "Klasöre göre grupla",
+    "view": "Görünüm",
+    "import": "İçe aktar",
+    "empty": "Henüz ana bilgisayar yok",
+    "noMatch": "Eşleşen ana bilgisayar yok",
+    "selected": "Seçili ({{count}})"
+  },
   "connection": {
     "retryingIn": "Tekrar deneniyor {{seconds}}s içinde ({{attempt}}/{{max}})",
     "retryingNow": "Tekrar deneniyor... ({{attempt}}/{{max}})",
@@ -6,7 +51,10 @@
     "close": "Kapat",
     "failed": "Bağlanılamadı",
     "failedRetrying": "Bağlantı başarısız, tekrar deneniyor",
-    "retryNow": "Şimdi tekrar dene"
+    "retryNow": "Şimdi tekrar dene",
+    "log": "Günlük",
+    "logEmpty": "Henüz günlük kaydı yok",
+    "copyLog": "Günlüğü kopyala"
   },
   "credentials": {
     "folders": "Klasörler",
@@ -125,7 +173,43 @@
     "folderRenamedTo": "Klasör \"{{name}}\" olarak yeniden adlandırıldı",
     "failedToRenameFolder": "Klasör yeniden adlandırılamadı",
     "arrangeUnlockedSwitchedToManual": "Sıralama manuel olarak değiştirildi, böylece sıralamanız korunur",
-    "arrangeUnlocked": "Sürükleyip bırakarak sıralamayı kilidini açın"
+    "arrangeUnlocked": "Sürükleyip bırakarak sıralamayı kilidini açın",
+    "allCredentials": "Tüm kimlik bilgileri",
+    "columnName": "Ad",
+    "columnKind": "Tür",
+    "columnUser": "Kullanıcı",
+    "columnUsedBy": "Kullanıldığı yerler",
+    "copyPublicKey": "Genel anahtarı kopyala",
+    "deleteSelected_one": "{{count}} kimlik bilgisi silinsin mi?",
+    "deleteSelected_other": "{{count}} kimlik bilgisi silinsin mi?",
+    "deployTitle": "Genel anahtarı bir ana bilgisayara yerleştir",
+    "deployHost": "Ana bilgisayar",
+    "deployHint": "Genel anahtarı ana bilgisayardaki ~/.ssh/authorized_keys dosyasına ekler.",
+    "deployButton": "Anahtar ekle",
+    "deployAdded": "Anahtar eklendi",
+    "deployPresent": "Ana bilgisayar zaten bu anahtara sahipti",
+    "deployCommandFailed": "Ana bilgisayar komutu reddetti",
+    "noHosts": "Düzenleyebileceğiniz sunucu yok",
+    "editTitle": "{{name}} düzenle",
+    "emptyHint": "Henüz kimlik bilgisi yok. Aynı şifre veya anahtarla birçok sunucuya giriş yapmak için bir tane ekleyin.",
+    "noMatch": "Hiçbir eşleşme yok",
+    "hostCount_one": "{{count}} sunucu",
+    "hostCount_other": "{{count}} sunucu",
+    "keyKind": "Anahtar türü",
+    "loadFailed": "Kimlik bilgileri yüklenemedi",
+    "makeKey": "Anahtar oluştur",
+    "makeKeyButton": "Anahtar oluştur",
+    "makeKeyFailed": "Anahtar oluşturulamadı",
+    "publicKeyFailed": "Bu özel anahtardan genel anahtar okunamadı",
+    "publicKeyFromPrivate": "Özel anahtardan genel anahtar",
+    "savedLeaveEmpty": "Kaydedildi. Değiştirmek istemiyorsanız boş bırakın.",
+    "showSaved": "Kaydedileni göster",
+    "kind": {
+      "password": "Şifre",
+      "key": "Anahtar",
+      "certificate": "Sertifika"
+    },
+    "deployNewKey": "Sunucu anahtarı henüz güvenilir değil. Sunucuya bir kez bağlanarak doğrulayın, ardından tekrar deneyin."
   },
   "versionCheck": {
     "updateLinkLabel": "Güncelleme mevcut. GitHub'da sürüm notlarını açın"
@@ -186,21 +270,25 @@
     "search": "Ara...",
     "new": "Yeni",
     "docs": "Dokümanlar",
+    "clear": "Temizle",
+    "moreActions": "Diğer işlemler",
+    "selectAll": "Tümünü seç",
+    "selectRow": "Satırı seç",
+    "resizeColumn": "Sütun boyutunu değiştir",
     "next": "İleri",
     "previous": "Önceki"
   },
-  "onboarding": {
-    "stepCounter": "{{total}} adımın {{current}}. adımı",
-    "stageLabel": "Termix kurulumu",
-    "setupHeading": "Çalışma alanınızı kurun",
-    "partialHeading": "Kurulması gereken birkaç yeni şey",
-    "signOut": "Oturumu kapat",
-    "skipPartial": "Şimdi değil",
-    "skip": "Kurulumu atla",
-    "next": "İleri",
-    "finish": "Tamam",
-    "securityTitle": "Hesabınızı güvence altına alın",
-    "securityIntro": "Hesabınıza bir geçit anahtarı veya doğrulayıcı uygulama ekleyin. Bunu daha sonra Ayarlar'da Güvenlik altında da yapabilirsiniz."
+  "firstRun": {
+    "label": "İlk açılış",
+    "skip": "Atla",
+    "hostTitle": "İlk sunucunuzu ekleyin",
+    "hostText": "Erişmek istediğiniz bir sunucu ekleyin. Daha sonra eklerini ekleyebilirsiniz.",
+    "import": "Sunucuları içe aktar",
+    "linkServer": "Bir sunucu bağla",
+    "doneTitle": "Her şey hazır",
+    "doneText": "Termix kullanıma hazır.",
+    "doneHint": "İlk sunucunuz sunucu listesinde.",
+    "open": "Termix'i aç"
   },
   "desktopTray": {
     "noticeTitle": "Termix hala çalışıyor",
@@ -223,12 +311,6 @@
     "manualHint": "Sürüm sayfasından indirin ve bunun üzerine yükleyin.",
     "ready": "Termix {{version}} yüklenmeye hazır",
     "readyHint": "Termix yeniden başladığında yüklenir.",
-    "downloading": "Termix {{version}} indiriliyor",
-    "downloadProgress": "İndirme ilerlemesi",
-    "downloadedOf": "{{done}} / {{total}}",
-    "speed": "{{speed}}/s",
-    "checkingDownload": "İndirme kontrol ediliyor",
-    "downloadFailed": "Güncelleme indirilemedi",
     "checkNow": "Şimdi kontrol et",
     "mode": "Güncellemeler",
     "status": "Sürüm {{version}}",
@@ -241,7 +323,8 @@
     "statusUpToDate": "En yeni sürüme sahipsiniz"
   },
   "safeMode": {
-    "title": "Güvenli mod"
+    "title": "Güvenli mod",
+    "description": "Eklentiler çalışmıyor. TERMIX_SAFE_MODE olmadan sunucuyu yeniden başlatarak eklentileri tekrar etkinleştirebilirsiniz."
   },
   "companion": {
     "close": "Paneli kapat",
@@ -990,7 +1073,39 @@
       "title": "İkinci faktör kurulumu",
       "body": "Yöneticiniz giriş için ikinci faktör gerektiriyor. Termix'i kullanmaya devam etmek için aşağıdan bir tane kurun.",
       "signOut": "Çıkış yap"
-    }
+    },
+    "restoring": "Güncellemeden sonra {{name}} ile giriş geri geliyor. Bir dakika içinde tekrar deneyin.",
+    "restoringFailed": "Güncellemeden sonra {{name}} ile giriş geri gelmedi. Yöneticinize danışın.",
+    "errors": {
+      "wrongLogin": "Yanlış kullanıcı adı veya şifre",
+      "wrongCode": "Bu kod çalışmadı. Tekrar deneyin.",
+      "stepExpired": "Bu giriş çok uzun sürdü. Tekrar başlayın.",
+      "tooMany": "Çok fazla deneme. Bir süre bekleyin ve tekrar deneyin.",
+      "tooManyWait_one": "Çok fazla deneme. {{count}} dakika içinde tekrar deneyin.",
+      "tooManyWait_other": "Çok fazla deneme. {{count}} dakika içinde tekrar deneyin.",
+      "noServer": "Sunucuya ulaşılamıyor. Bağlantınızı kontrol edin."
+    },
+    "server": {
+      "starting": "Termix başlatılıyor",
+      "startingText": "Sunucu hazır olduğunda bu sayfa kendiliğinden devam eder.",
+      "unreachableText": "Termix sunucusunun çalıştığından emin olun, ardından sayfayı yenileyin."
+    },
+    "updated": {
+      "title": "Termix güncellendi",
+      "text": "Yeni sürümü almak için sayfayı yenileyin."
+    },
+    "firstAdmin": {
+      "title": "Yönetici hesabını oluşturun",
+      "text": "Bu sunucudaki ilk hesap. Her şeyi yönetebilir.",
+      "create": "Hesap oluştur"
+    },
+    "invite": {
+      "title": "Bu sunucuya katıl"
+    },
+    "secondFactorText": "İkinci faktörünüzle kimliğinizi doğrulayın.",
+    "secondFactorChoice": "İkinci faktör",
+    "recoveryCodeHint": "Cihazınızı mı kaybettiniz? Bunun yerine bir kurtarma kodu girin.",
+    "resetCodeSent": "Hesap varsa, sıfırlama kodu artık sunucu günlüğünde."
   },
   "hostKey": {
     "verifyNewHost": "SSH Sunucu Anahtarını Doğrula",
@@ -1054,6 +1169,9 @@
     "keyPassword": "anahtar şifresi",
     "pastePrivateKey": "Özel anahtarınızı buraya yapıştırın...",
     "enterPassword": "Şifrenizi girin",
+    "credentialName": "örn. Üretim SSH Anahtarı",
+    "hostAddress": "10.0.0.1 veya example.com",
+    "hostName": "örn. Web Sunucusu Üretim",
     "optionalDetails": "İsteğe bağlı ayrıntılar...",
     "sshUsername": "ör. root veya deploy"
   },
@@ -1062,13 +1180,52 @@
     "beta": "Beta",
     "noRecentActivity": "Son aktiviteler yok",
     "reportBug": "Hata bildir",
+    "recentActivity": "Son aktiviteler",
+    "quickActions": "Hızlı işlemler",
     "title": "Gösterge Paneli",
     "reset": "Sıfırla",
+    "totalCredentials": "Kimlik Bilgileri",
     "justNow": "az önce",
+    "addHost": "Sunucu ekle",
+    "addCredential": "Kimlik bilgisi ekle",
+    "adminSettings": "Yönetici ayarları",
+    "userProfile": "Kullanıcı profili",
     "github": "GitHub",
     "discord": "Discord",
     "docs": "Dokümanlar",
-    "donate": "Bağış Yap"
+    "donate": "Bağış Yap",
+    "cards": {
+      "fleet": "Filo",
+      "hosts": "Sabitlemiş ve son sunucular",
+      "links": "Bağlantılarınız"
+    },
+    "hosts": {
+      "show": "Göster",
+      "pinned": "Sabitlemiş ve son",
+      "all": "Tüm sunucular",
+      "sort": "Sırala",
+      "empty": "Bir sunucuyu sabitleyin veya bağlanın, burada görünecektir."
+    },
+    "edit": {
+      "start": "Düzenle",
+      "undo": "Geri Al",
+      "redo": "Yinele",
+      "addCard": "Kart ekle",
+      "hint": "Taşımak için bir kartı sürükleyin, boyutunu değiştirmek için bir kenarını sürükleyin.",
+      "up": "Yukarı",
+      "down": "Aşağı",
+      "remove": "Kaldır"
+    },
+    "fleet": {
+      "online": "Çevrimiçi",
+      "offline": "Çevrimdışı",
+      "cpuHot": "CPU sıcak noktaları",
+      "memoryHot": "Bellek sıcak noktaları",
+      "calm": "%75'in üzerinde yok",
+      "up": "{{time}} çalışıyor",
+      "databaseOk": "Veritabanı iyi",
+      "databaseError": "Veritabanı hatası"
+    }
   },
   "dashboardTab": {
     "stable": "KARARLI",
@@ -1080,19 +1237,25 @@
     "fromPlugins": "Eklentilerden",
     "resetConfirm": "Kontrol paneli varsayılan düzenine sıfırlansın mı?",
     "help": "Yardım",
+    "dropHere": "Henüz kart yok. Düzenle ile ekleyin.",
     "noHostsConfigured": "Yapılandırılmış sunucu yok"
   },
   "admin": {
     "usersCount_one": "{{count}} kullanıcı",
+    "usersCount_other": "{{count}} kullanıcı",
     "rolesCount_one": "{{count}} rol",
+    "rolesCount_other": "{{count}} rol",
     "apiKeysCount_one": "{{count}} anahtar",
+    "apiKeysCount_other": "{{count}} anahtar",
     "sessionsActive_one": "{{count}} aktif",
+    "sessionsActive_other": "{{count}} aktif",
     "hostsCount_one": "{{count}} ana bilgisayar",
     "hostsCount_other": "{{count}} ana bilgisayar",
     "credentialsCount_one": "{{count}} kimlik bilgisi",
     "credentialsCount_other": "{{count}} kimlik bilgisi",
     "rolePermissions": {
       "count_one": "{{count}} izin",
+      "count_other": "{{count}} izin",
       "groups": {
         "hosts": "Ana Bilgisayarlar",
         "credentials": "Kimlik Bilgileri",
@@ -1103,9 +1266,10 @@
       "pluginDisabled": "Eklenti devre dışı",
       "save": "Kaydet",
       "saveError": "Rol izinleri kaydedilemedi",
-      "saved": "Rol izinleri kaydedildi",
-      "count_other": "{{count}} izin"
+      "saved": "Rol izinleri kaydedildi"
     },
+    "credentialStorageOff": "Bu sunucuda şifre ve anahtar kaydetme kapalı. Boş bırakın, Termix bağlanırken soracaktır.",
+    "hostTags": "Önceden tanımlanmış sunucu etiketleri",
     "accessAnyRole": "Herhangi bir rol",
     "accessAnyUser": "Herhangi bir kullanıcı",
     "accessEmpty": "Paylaşılan bir şey yok",
@@ -1381,12 +1545,8 @@
     "youBadge": "SİZ",
     "accessCount_one": "{{count}} paylaşım",
     "accessCount_other": "{{count}} paylaşım",
-    "apiKeysCount_other": "{{count}} anahtar",
     "inviteExpiresIn_one": "{{count}} gün sonra sona erer",
     "inviteExpiresIn_other": "{{count}} gün sonra sona erer",
-    "rolesCount_other": "{{count}} rol",
-    "sessionsActive_other": "{{count}} aktif",
-    "usersCount_other": "{{count}} kullanıcı",
     "authTypeLocal": "Yerel",
     "authTypeDual": "Çift Kimlik Doğrulama",
     "apiKeyScopeActionsRead": "İşlemler, salt okunur",
@@ -1449,7 +1609,104 @@
     "defaultsLabel": "Herkes için varsayılan",
     "followDefault": "Varsayılani kullan",
     "defaultSaved": "Varsayılan görünüm kaydedildi",
-    "saveFailed": "Görünüm kaydedilemedi"
+    "saveFailed": "Görünüm kaydedilemedi",
+    "defaultThemeHint": "Kendi temayı seçene kadar herkesin göreceği tema.",
+    "theme": {
+      "dark": "Koyu",
+      "light": "Açık"
+    }
+  },
+  "themeEditor": {
+    "name": "Ad",
+    "base": "Temeli",
+    "density": "Yoğunluk",
+    "densities": {
+      "compact": "Kompakt",
+      "normal": "Normal",
+      "roomy": "Geniş"
+    },
+    "import": "İçe Aktar",
+    "export": "Dışa Aktar",
+    "reset": "Sıfırla",
+    "resetAll": "Tümünü sıfırla",
+    "range": "{{use}} ({{min}} ile {{max}} arası)",
+    "lowContrast": "{{bg}} üzerinde {{fg}} okunması zor ({{ratio}}/1, 4.5 gerekli)",
+    "importDropped": "Bazı değerler atlandı: {{names}}",
+    "importError": {
+      "too-big": "Dosya çok büyük",
+      "not-json": "Bu dosya bir tema dosyası değil",
+      "not-object": "Bu dosya bir tema dosyası değil",
+      "bad-format": "Bu dosya bir tema dosyası değil",
+      "newer-format": "Bu dosya daha yeni bir Termix sürümünden"
+    },
+    "groups": {
+      "colors": "Renkler",
+      "lines": "Çizgiler",
+      "corners": "Köşeler",
+      "spacing": "Boşluklar",
+      "sizes": "Boyutlar",
+      "type": "Tip",
+      "shadows": "Gölgeler"
+    },
+    "tokens": {
+      "content": "İçerik arka planı: çerçevenin içindeki her şey",
+      "frame": "Çerçeve arka planı: kenar çubuğu, üst çubuk, alt çubuk, menüler, diyaloglar",
+      "fg": "Metin",
+      "fg-dim": "Soluk metin: ipuçları, sayılar, ikincil sütunlar",
+      "selected": "Seçili satır ve öğe arka planı",
+      "selected-fg": "Seçili satırdaki metin",
+      "hover": "Üzerine gelme, normal düğmeler, seçili araç, klasör çubukları",
+      "primary": "Ana düğme arka planı",
+      "primary-fg": "Ana düğme metni",
+      "accent": "Aktif sekme işareti, işaretli kutular, ilerleme",
+      "accent-fg": "Vurgu rengi üzerine çizilen işaretler",
+      "link": "Bağlantılar ve bağlantı düğmeleri",
+      "ok": "İyi durum: bağlı, çalışıyor",
+      "warn": "Uyarı durumu",
+      "error": "Hata durumu, tehlike düğmeleri",
+      "focus": "Klavye odak halkası",
+      "overlay": "Diyalogların arkasındaki gölge",
+      "scrollbar": "Kaydırma çubuğu tutacağı",
+      "line": "Tek çizgi rengi, iki alanın birleştiği her yerde",
+      "line-width": "Tek çizgi genişliği",
+      "radius-control": "Düğmeler, girişler, seçimler",
+      "radius-card": "Kartlar, menüler, diyaloglar",
+      "radius-pane": "Paneller ve yan yana alanlar",
+      "radius-pill": "Rozetler ve haplar",
+      "space-1": "En küçük boşluk: simge ile etiket arası",
+      "space-2": "Kontroller arasındaki boşluk",
+      "space-3": "Satır ve kartların içindeki dolgusu",
+      "space-4": "Paneller ve formların içindeki dolgusu",
+      "space-6": "Bölümler arasındaki boşluk",
+      "tab-bar": "Sekme çubuğu yüksekliği",
+      "tool-row": "Araç satırı yüksekliği",
+      "action-row": "Eylem satırı yüksekliği",
+      "table-head": "Tablo başlığı yüksekliği",
+      "row": "Tablolarda, listelerde ve ağaçlarda satır yüksekliği",
+      "control": "Düğme, giriş ve seçim yüksekliği",
+      "status-bar": "Alt çubuk yüksekliği",
+      "sidebar": "Kenar çubuğu genişliği",
+      "side-list": "Terminalin yanındaki yan liste genişliği",
+      "list": "Liste ve ayrıntı düzenindeki liste genişliği",
+      "icon": "Simge boyutu",
+      "touch": "Telefondaki en küçük dokunma hedefi",
+      "form-label": "Formlardaki etiket sütunu genişliği",
+      "form-width": "Kısa form sütunu genişliği",
+      "dialog": "Küçük diyalog genişliği",
+      "menu": "En küçük menü genişliği",
+      "font-ui": "Arayüz yazı tipi",
+      "font-mono": "Kod, yollar ve kimlikler",
+      "font-small": "Küçük metin: durum çubuğu, rozetler, ipuçları",
+      "font-normal": "Normal metin",
+      "font-medium": "Diyalog başlıkları",
+      "font-large": "Büyük sayfalardaki bölüm başlıkları",
+      "font-title": "Büyük sayılar ve giriş başlığı",
+      "weight-normal": "Normal kalınlık",
+      "weight-strong": "Güçlü kalınlık: ana düğmeler, başlıklar",
+      "line-height": "Satır yüksekliği",
+      "shadow-menu": "Menüler, açılır pencereler ve araç ipuçları",
+      "shadow-dialog": "Diyaloglar"
+    }
   },
   "plugins": {
     "capabilities": {
@@ -1647,18 +1904,25 @@
       "needsUnknownPlugin": "Bu eklenti kullanılamıyor",
       "disabledHint": "Bu sunucuda devre dışı bırakılmış.",
       "missingHint": "Geldiği eklenti kaldırılmış.",
+      "notOfferedHint": "Eklenti çalışıyor ancak şu anda bunu sunmuyor. Ayarlarını kontrol edin.",
       "failed": "{{name}} başlatılamadı",
       "failedHint": "Ayrıntılar için bir yönetici sunucu günlüklerini kontrol edebilir.",
       "loading": "{{name}} yükleniyor",
       "crashed": "{{name}} içinde bir şeyler ters gitti",
-      "retry": "Tekrar dene"
+      "retry": "Yenile",
+      "needsUpdate": "{{name}} güncelleme gerektiriyor",
+      "needsUpdateHint": "Daha eski bir Termix sürümü için yapıldı. Sayfasında güncelleme olup olmadığını görebilirsiniz.",
+      "needsUpdateAskAdmin": "Daha eski bir Termix sürümü için yapıldı. Güncellemesi için bir yöneticiden yardım isteyin.",
+      "openPage": "Sayfasını aç",
+      "notResponding": "{{name}} yanıt vermiyor"
     },
     "manager": {
       "tabs": {
         "installed": "Yüklü",
         "browse": "Göz at",
         "updates": "Güncellemeler",
-        "registries": "Kayıtlar"
+        "registries": "Kayıtlar",
+        "afterUpdate": "Güncellemeden sonra"
       },
       "status": {
         "summary": "{{installed}} yüklü, {{running}} çalışıyor",
@@ -1672,7 +1936,8 @@
       "groups": {
         "running": "Çalışıyor",
         "notRunning": "Çalışmıyor",
-        "onServer": "Sunucunuzda"
+        "onServer": "Sunucunuzda",
+        "unmaintained": "Artık bakım yapılmıyor"
       },
       "runsOnServerHint": "Bu eklenti yalnızca sunucunuzda çalışır, bu yüzden masaüstü uygulamasında kapalı kalır. Orada yine de çalışır.",
       "sortLabel": "{{value}} göre sırala",
@@ -1731,7 +1996,14 @@
         "minor": "Ayrıca kendi ekranlarını ekler ve diğer eklentilerden ayrı tutulan kendi verilerini saklar.",
         "none": "Herhangi bir özel erişim istemez.",
         "uploadTitle": "{{name}} dosyadan yükle",
-        "uploadWarning": "Bu dosya Termix kayıt defteri tarafından kontrol edilmedi veya imzalanmadı. Sadece kendiniz oluşturduysanız veya oluşturan kişiye güveniyorsanız yükleyin."
+        "uploadWarning": "Bu dosya Termix kayıt defteri tarafından kontrol edilmedi veya imzalanmadı. Sadece kendiniz oluşturduysanız veya oluşturan kişiye güveniyorsanız yükleyin.",
+        "switchTitle": "{{name}} eklentisini {{developer}} sürümüne geç",
+        "switchBackTitle": "{{name}} eklentisini resmi sürüme geri al",
+        "switchExplain": "{{developer}} bu eklentiyi devraldı. Bu işlem onların sürümünü yükler ve verilerinizi, ayarlarınızı ve izinlerinizi korur. Güncellemeler artık onlardan gelecektir.",
+        "switchBackExplain": "Bu işlem son resmi sürümü yükler ve verilerinizi, ayarlarınızı ve izinlerinizi korur. Yeni özellik almayacaktır.",
+        "switchCommunity": "Bu işlem topluluk eklentilerini de etkinleştirir. Bunlar Termix ekibi tarafından değil, diğer kişiler tarafından geliştirilmiştir.",
+        "agreeSwitch": "Geç",
+        "unmaintained": "Termix ekibi artık bu eklenti üzerinde çalışmıyor. Yine de kurulup çalışabilir ancak yeni özellik almayacaktır."
       },
       "confirm": {
         "uninstallTitle": "{{name}} kaldırılsın mı?",
@@ -1757,7 +2029,8 @@
         "uninstalled": "{{name}} kaldırıldı",
         "dataDeleted": "{{name}} için veriler silindi",
         "failedToStart": "{{name}} başlatılamadı. Nedenini görmek için açın.",
-        "held": "{{name}}, diğer yöneticilerin değişikliği görmesi için uygulanmadan önce {{minutes}} dakika bekliyor"
+        "held": "{{name}}, diğer yöneticilerin değişikliği görmesi için uygulanmadan önce {{minutes}} dakika bekliyor",
+        "switched": "{{name}} eklentisi değiştirildi"
       },
       "errors": {
         "generic": "Bir şeyler yanlış gitti",
@@ -1774,6 +2047,9 @@
         "missingDependencies": "{{name}}, yüklü olmayan {{list}}'e ihtiyaç duyuyor.",
         "consentChanged": "Bu eklentinin istedikleri, baktığınızdan beri değişti. Listeyi tekrar kontrol edin.",
         "upload": "{{name}} okunamadı: {{error}}",
+        "switch": "{{name}} değiştirilemedi: {{error}}",
+        "newerData": "{{name}} eklentisinin diğer kopyası, bu kopyanın yaptığı veri değişikliklerini ({{list}}) bilmediği için geçiş verilerinizi bozabilir.",
+        "notAdopted": "{{name}} eklentisi artık o geliştiriciye imzalı bir devir işlemi içermiyor.",
         "developerMode": "Geliştirici modu değiştirilemedi: {{error}}"
       },
       "data": {
@@ -1905,13 +2181,7 @@
         "unreachable": "Okunamadı: {{error}}",
         "filter": "Kayıt defteri",
         "allRegistries": "Tüm kayıt defterleri",
-        "browseHint": "Topluluk eklentilerini açın veya Kayıt Defterleri sekmesinden kendi kayıt defterinizi ekleyin.",
-        "looksName": "Topluluk düzenleri ve temaları",
-        "looksHint": "Termix'ten olmayan düzen ve temaların, resmi olanlar gibi kum havuzunun dışında çalışmasına izin verir. Bir düzen tüm uygulamayı çizer, bu nedenle sizin görebileceğiniz ve yapabileceğiniz her şeyi görebilir ve yapabilir. Yalnızca güvendiğinizleri yükleyin. Bu ayarı değiştirdikten sonra sayfayı yeniden yükleyin.",
-        "looksConfirmTitle": "Topluluk düzenlerinin kum havuzunun dışında çalışmasına izin verilsin mi?",
-        "looksConfirmBody": "Bir topluluk düzeni veya teması, giriş yapan kullanıcı olarak Termix'e tam erişimle sayfada çalışacaktır. Bu riskli olabilir. Bu özelliği yalnızca yüklediğiniz düzen ve temalara güveniyorsanız açın.",
-        "looksConfirm": "Aç",
-        "looksSaved": "Kaydedildi. Uygulamak için sayfayı yeniden yükleyin."
+        "browseHint": "Topluluk eklentilerini açın veya Kayıt Defterleri sekmesinden kendi kayıt defterinizi ekleyin."
       },
       "upToDate": "Her şey güncel.",
       "lastChecked": "Son kontrol {{time}}",
@@ -2009,7 +2279,49 @@
         "idleHint": "Şu anda çalışmıyor. Bir şey ona ihtiyaç duyduğunda başlar.",
         "keptOn": "Çalışmaya devam ediyor: {{reason}}",
         "stopsWhenIdle": "Boşta kaldığında durur"
-      }
+      },
+      "afterUpdate": {
+        "intro": "Termix {{version}} eklentilerle birlikte geldi. Bu sürüm hiçbiriyle gelmiyor. Kullandıklarınız kendiliğinden geri dönecek, geri kalanları kapalı kalacak. Hiçbir şey silinmedi.",
+        "introNoVersion": "Termix'in eski sürümleri eklentilerle birlikte geliyordu. Bu sürüm hiçbiriyle gelmiyor. Kullandıklarınız kendiliğinden geri dönecek, geri kalanları kapalı kalacak. Hiçbir şey silinmedi.",
+        "failed": "Geri getirilemedi",
+        "failedHint": "Aşağıdaki neden çözüldüğünde tekrar deneyin.",
+        "waiting": "Geri getiriliyor",
+        "back": "Geri getirildi",
+        "off": "Kapalı",
+        "offHint": "Bunlar açıktı ancak veri veya değiştirilmiş ayar içmediği için kapalı kalıyorlar.",
+        "retired": "Termix'den kaldırıldı",
+        "retiredHint": "Termix artık tek bir düzen kullanıyor. Bu düzenler artık çalışmıyor.",
+        "builtIn": "Artık Termix'e yerleşik",
+        "builtInHint": "Bunlar daha önce eklentiydi. Verileri ve ayarları olduğu gibi kalıyor.",
+        "unmaintained": "Artık bakım yapılmıyor",
+        "turnOn": "Etkinleştir",
+        "retry": "Tekrar dene",
+        "working": "Çalışıyor",
+        "nextTry": "İnternet bağlantısı yok veya kayıt defteri yanıt vermedi. Sonraki deneme: {{time}}",
+        "downloading": "İndiriliyor",
+        "version": "Sürüm {{version}}",
+        "isBack": "{{name}} geri geldi",
+        "restoreFailed": "{{name}} geri getirilemedi: {{error}}",
+        "fileTitle": "Eski eklenti dosyası",
+        "fileHint": "İnterneti olmayan sunucular için. Sürüm sayfasından termix-old-plugins.tar dosyasını indirin ve veri klasörüne koyun veya buradan seçin.",
+        "fileUsing": "Veri klasöründen {{name}} kullanılıyor.",
+        "pickFile": "Dosya seç",
+        "fileTaken_one": "Dosyada {{count}} eklenti var. Bekleyenler geri getiriliyor.",
+        "fileTaken_other": "Dosyada {{count}} eklenti var. Bekleyenler geri getiriliyor.",
+        "fileFailed": "Dosya kullanılamadı: {{error}}"
+      },
+      "unmaintained": {
+        "explain": "Termix ekibi artık bu eklentiler üzerinde çalışmıyor. Yine de kurulup çalışabilirler ancak yeni özellik almayacaklar. Topluluktan biri bunları devralabilir.",
+        "label": "Artık bakım yapılmıyor",
+        "newMaintainer": "Yeni bakım sorumlusu: {{developer}}",
+        "switch": "Geç",
+        "switchBack": "Geri al",
+        "switchHint": "{{developer}} sürümünü yükler ve verilerinizi ve ayarlarınızı korur.",
+        "switchBackHint": "Son resmi sürüme geri döner.",
+        "notice": "Kayıt defterinden not"
+      },
+      "communityOff": "Topluluk eklentileri kapalı.",
+      "communityTurnOn": "Etkinleştir"
     },
     "firstLoad": {
       "title": "Eklentiler hazırlanıyor",
@@ -2028,6 +2340,7 @@
     "secretNotSet": "Ayarlanmadı",
     "secretReplace": "Değiştir",
     "featureUnavailable": "{{name}} şu anda kullanılamıyor. Bu ayarlar kaydedildi ancak etkisi olmayacak.",
+    "pluginSettingsSaveFailed": "Ayarlar kaydedilemedi",
     "diagnostics": "Tanılama",
     "interfaceDefaults": {
       "advanced": "Gelişmiş",
@@ -2082,7 +2395,8 @@
       "termixBetas": "Termix beta sürümleri",
       "termixBetasHint": "Sadece kararlı sürümleri değil, yeni beta sürümlerini de bana bildir.",
       "thisVersion": "Bu sürüm",
-      "waitingForStable": "Kararlı sürüme döndünüz. {{version}} sürümünde kalır, kararlı bir sürüm daha yeni olana kadar."
+      "waitingForStable": "Kararlı sürüme döndünüz. {{version}} sürümünde kalır, kararlı bir sürüm daha yeni olana kadar.",
+      "allPlugins": "Eklenti beta güncellemeleri"
     },
     "account": {
       "changePassword": "Şifreyi Değiştir",
@@ -2131,7 +2445,32 @@
       "roleUser": "Kullanıcı",
       "scopeHint": "Anahtarlar, oluşturan kullanıcının izinlerini devralır.",
       "username": "Kullanıcı adı",
-      "apiKeys": "API Anahtarları"
+      "apiKeys": "API Anahtarları",
+      "access": "Erişim",
+      "apiKeysHint": "Termix'e bir betik üzerinden erişmek için bir API anahtarı kullanın.",
+      "displayName": "Görünen ad",
+      "email": "E-posta",
+      "exportImport": "İçe ve dışa aktar",
+      "keyExpires": "{{date}} tarihinde sona eriyor",
+      "keyExpiryHint": "Varsayılan 90 gün süresini kullanmak için boş bırakın.",
+      "keyNeverExpires": "Asla sona ermez",
+      "keyNoExpiry": "Süre sınırı yok",
+      "keyScope": "İzinler",
+      "linkedLogins": "Bağlı oturumlar",
+      "newKeyToken": "API anahtarı",
+      "passkeys": "Geçiş anahtarları",
+      "password": "Şifre",
+      "profile": "Profil",
+      "revokeKey": "Anahtarı iptal et",
+      "revokeKeyConfirm": "{{name}} iptal edilsin mi?",
+      "signIn": "Oturum aç",
+      "twoStep": "İki adımlı giriş",
+      "yourData": "Verileriniz",
+      "yourDataHint": "Verilerinizi dışa aktarın veya kaydedilmiş bir kopyayı geri yükleyin.",
+      "scopeReadAll": "Salt okunur",
+      "scopeRead": "Okuma işlemleri",
+      "scopeRun": "Çalıştırma işlemleri",
+      "scopeFull": "Tam erişim"
     },
     "shortcuts": {
       "action": "Eylem",
@@ -2166,19 +2505,33 @@
       "reset": "Varsayılana sıfırla",
       "resetAll": "Tümünü varsayılana sıfırla",
       "resetAllConfirm": "Tüm tuş atamaları varsayılana sıfırlansın mı?",
-      "unavailableAction": "{{type}} (kullanılamıyor)"
+      "unavailableAction": "{{type}} (kullanılamıyor)",
+      "resetConfirm": "Varsayılan kısayol geri yüklensin mi?"
     },
     "device": {
       "closeToTray": "Tepsiye kapat",
       "closeToTrayHint": "Pencereyi kapatmak, bağlantılarınızın açık kalması için Termix'in tepside çalışmaya devam etmesini sağlar. Pencereyi kapattığınızda çıkış yapmak için kapatın.",
       "hardwareAcceleration": "Donanım hızlandırma",
-      "hardwareAccelerationHint": "Termix'i çizmek için ekran kartını kullan. Pencere titriyorsa veya boş kalıyorsa kapatın. Yeniden başlattıktan sonra etkili olur."
+      "hardwareAccelerationHint": "Termix'i çizmek için ekran kartını kullan. Pencere titriyorsa veya boş kalıyorsa kapatın. Yeniden başlattıktan sonra etkili olur.",
+      "connectFrom": "Ana makinelere buradan bağlan",
+      "connectFromHint": "Bu masaüstü uygulamasının bağlantıları nereye başlatacağını seçin.",
+      "fromHere": "Bu cihaz",
+      "fromServer": "Termix sunucusu",
+      "keepWebLogins": "Web sayfası girişlerini hatırla",
+      "keepWebLoginsHint": "Termix'i kapattığınızda web sayfası oturumlarını koruyun.",
+      "keepWebLoginsUnavailable": "Bu cihazda giriş depolama kullanılamıyor."
     },
     "layout": {
       "confirmTabClose": "Sekme Kapatmayı Onayla",
       "confirmTabCloseHint": "Terminal sekmelerini kapatmadan önce sor",
       "showTabNumbers": "Sekme Numaralarını Göster",
-      "showTabNumbersHint": "Ayrıştırmaya yardımcı olmak için her sekmede bir numara göster"
+      "showTabNumbersHint": "Ayrıştırmaya yardımcı olmak için her sekmede bir numara göster",
+      "firstDashboard": "Gösterge paneli",
+      "firstLastTabs": "Açık sekmeleri geri yükle",
+      "firstPage": "İlk sayfa",
+      "firstPageHint": "Oturum açtıktan sonra ne açılacağını seçin.",
+      "tabs": "Sekmeler",
+      "window": "Pencere"
     },
     "sync": {
       "manage": "Senkronizasyonu yönet",
@@ -2187,15 +2540,176 @@
       "storageCloud": "Veritabanı",
       "storageLocal": "Tarayıcı",
       "storageMode": "Tercih Depolama",
-      "storageModeHint": "Tarayıcı ayarları yalnızca bu tarayıcıda saklar. Veritabanı sunucuya senkronize eder ve her cihazda yüklenir."
+      "storageModeHint": "Tarayıcı ayarları yalnızca bu tarayıcıda saklar. Veritabanı sunucuya senkronize eder ve her cihazda yüklenir.",
+      "accounts": "Hesaplar",
+      "accountsHint": "Eşzamanlama hesaplarınızı ve sitelerinizi yönetin.",
+      "open": "Eşzamanlamayı aç",
+      "resetConfirm": "Bu cihaz için kaydedilmiş ayarlar sıfırlansın mı?",
+      "resetLocal": "Yerel ayarları sıfırla",
+      "resetLocalHint": "Bu cihaz için varsayılanları geri yükleyin."
     },
     "look": {
       "statusColors": "Gerçek Durum Renkleri",
-      "statusColorsHint": "Vurgu rengi yerine çevrimiçi/çevrimdışı durum için yeşil/kırmızı kullan"
+      "statusColorsHint": "Vurgu rengi yerine çevrimiçi/çevrimdışı durum için yeşil/kırmızı kullan",
+      "appName": "Uygulama adı",
+      "appNameHint": "Oturum açma sayfasında gösterilen ad.",
+      "brandingSaved": "Markalama kaydedildi",
+      "colors": "Renkler",
+      "copy": "Kopya oluştur",
+      "copyFrom": "Buradan kopyala",
+      "copyName": "{{name}} kopyası",
+      "deleteOwnConfirm": "{{name}} silinsin mi?",
+      "edit": "Düzenle",
+      "editorHint": "Renklerini ve boyutlarını düzenlemek için bir temayı kopyalayın.",
+      "fontSize": "Yazı tipi boyutu",
+      "forEveryone": "Herkes için",
+      "imported": "{{name}} içe aktarıldı",
+      "language": "Dil",
+      "logo": "Logo",
+      "logoHint": "Oturum açma sayfası için bir resim seçin.",
+      "logoInvalid": "Desteklenen bir logo resmi seçin.",
+      "logoReset": "Logoyu sıfırla",
+      "logoUpload": "Logo seç",
+      "nameNeeded": "Bir tema adı girin.",
+      "noServerThemes": "Henüz paylaşılan tema yok.",
+      "ownTheme": "Temanız",
+      "ownThemeHint": "Kendi temanızı düzenleyin veya içe aktarın.",
+      "removeSharedConfirm": "{{name}} paylaşılan temalardan kaldırılsın mı?",
+      "serverDefault": "Sunucu varsayılanı",
+      "serverDefaultHint": "Birisi sunucu varsayılanını seçtiğinde kullanılır.",
+      "serverThemes": "Paylaşılan temalar",
+      "serverThemesHint": "Bu sunucudaki herkesin kullanabileceği temalar.",
+      "share": "Herkesle paylaş",
+      "shared": "Paylaşılan {{name}}",
+      "system": "Bilgisayar ile aynı",
+      "tagline": "Slogan",
+      "taglineHint": "Giriş sayfasında adın altında gösterilir.",
+      "text": "Metin",
+      "theme": "Tema",
+      "themeHint": "Termix'in bu hesapta nasıl görüneceğini seçin.",
+      "fontXs": "Çok küçük",
+      "fontSm": "Küçük",
+      "fontMd": "Orta",
+      "fontLg": "Büyük",
+      "fontXl": "Çok büyük"
     },
     "hosts": {
       "tags": "Ana Bilgisayar Etiketlerini Göster",
       "tagsHint": "Ana bilgisayar listesinde etiketleri göster"
+    },
+    "about": {
+      "diagnosticsHint": "Bir sorunu teşhis etmeye yardımcı olmak için bir rapor oluşturun.",
+      "level": {
+        "debug": "Hata ayıklama",
+        "error": "Hata",
+        "info": "Bilgi",
+        "silent": "Sessiz",
+        "warn": "Uyarı"
+      },
+      "logLevelHint": "Sunucunun hangi mesajları kaydettiğini seçin.",
+      "openDiagnostics": "Teşhisleri aç",
+      "reportBugHint": "Termix ile ilgili bir sorun bildirin.",
+      "updateCheck": "Güncelleme kontrollerini kapat",
+      "updateCheckHint": "Daha yeni bir sürüm için otomatik kontrolleri atlayın.",
+      "version": "Sürüm"
+    },
+    "advanced": "Gelişmiş",
+    "connections": {
+      "dashboard": "Gösterge paneli",
+      "docker": "Docker",
+      "hostDefaults": "Ana bilgisayar varsayılanları",
+      "hostDefaultsHint": "Ana bilgisayarlar için varsayılan bağlantı seçeneklerini ayarlayın.",
+      "remoteDesktop": "Uzak masaüstü",
+      "stats": "Ana bilgisayar metrikleri",
+      "status": "Ana bilgisayar durumu",
+      "terminal": "Terminal",
+      "tunnels": "Tüneller"
+    },
+    "data": {
+      "backup": "Kişisel yedeklemeler",
+      "backupHint": "Verilerinizi içe veya dışa aktarmak için hesabınızı açın.",
+      "openYourData": "Hesap verilerini aç",
+      "sync": "Senkronizasyon"
+    },
+    "email": {
+      "delivery": "Teslimat"
+    },
+    "group": {
+      "plugins": "Eklentiler",
+      "server": "Sunucu",
+      "you": "Siz"
+    },
+    "login": {
+      "passkeys": "Geçiş anahtarları",
+      "sso": "Tek oturum açma"
+    },
+    "place": {
+      "about": "Hakkında ve teşhisler",
+      "account": "Hesap",
+      "alerts": "Benim için uyarılar",
+      "connections": "Bağlantılar",
+      "data": "Veriler",
+      "device": "Bu cihaz",
+      "email": "Uyarılar ve e-posta",
+      "files": "Dosyalar",
+      "hosts": "Ana bilgisayar listesi",
+      "layout": "Düzen",
+      "login": "Giriş",
+      "look": "Görünüm",
+      "plugins": "Eklentiler",
+      "security": "Güvenlik",
+      "shortcuts": "Kısayollar",
+      "stats": "Ana bilgisayar metrikleri",
+      "sync": "Senkronizasyon",
+      "terminal": "Terminal",
+      "updates": "Güncellemeler",
+      "usage": "Kullanım istatistikleri",
+      "users": "Kullanıcılar ve roller"
+    },
+    "places": "Bölümler",
+    "plugin": {
+      "forEveryone": "Herkes için",
+      "forYou": "Senin için"
+    },
+    "plugins": {
+      "open": "Eklenti yöneticisi",
+      "openButton": "Eklenti yöneticisini aç",
+      "openHint": "Eklentileri yükleyin ve kullandıklarınızı yönetin."
+    },
+    "results": "Arama sonuçları",
+    "saveFailed": "Değişiklikler kaydedilemedi.",
+    "security": {
+      "server": "Sunucu"
+    },
+    "terminal": {
+      "remoteDesktop": "Uzak masaüstü",
+      "snippets": "Kod parçacıkları"
+    },
+    "users": {
+      "permSection": {
+        "features": "Yerleşik özellikler",
+        "plugins": "Eklentiler"
+      },
+      "perm": {
+        "hostsView": "Ana bilgisayarları görüntüle",
+        "hostsCreate": "Ana bilgisayar oluştur",
+        "hostsEdit": "Ana bilgisayarları düzenle",
+        "hostsDelete": "Ana bilgisayarları sil",
+        "hostsShare": "Ana bilgisayarları paylaş",
+        "credentialsView": "Kimlik bilgilerini görüntüle",
+        "credentialsCreate": "Kimlik bilgisi oluştur",
+        "credentialsEdit": "Kimlik bilgilerini düzenle",
+        "credentialsDelete": "Kimlik bilgilerini sil",
+        "credentialsShare": "Kimlik bilgilerini paylaş",
+        "usersView": "Kullanıcıları görüntüle",
+        "usersManage": "Kullanıcıları yönet",
+        "auditView": "Denetim günlüğünü görüntüle",
+        "rolesManage": "Rolleri yönet",
+        "settingsManage": "Ayarları yönet",
+        "sessionsManage": "Oturumları yönet",
+        "operationsView": "İşlemleri görüntüle",
+        "pluginsManage": "Eklentileri yönet"
+      }
     }
   },
   "managerCard": {
@@ -2227,6 +2741,19 @@
     "confirmChanges_other": "{{count}} ana bilgisayar bu varsayılanları takip eder ve değişecektir.",
     "resetDone_one": "{{count}} sunucu artık varsayılan ayarlarını kullanıyor.",
     "resetDone_other": "{{count}} sunucu artık varsayılan ayarlarını kullanıyor.",
+    "clear": "Temizle",
+    "reset": "Sıfırla",
+    "usingDefault": "Varsayılan kullanılıyor",
+    "confirmNoChanges": "Mevcut ana bilgisayar değişiklikleri yok. Yeni ana bilgisayarlar bu varsayılanlarla başlayacak.",
+    "confirmTitle": "Varsayılanlar kaydedilsin mi?",
+    "descriptionAdmin": "Bu sunucudaki her ana bilgisayar için varsayılanlar. Bir kullanıcının kendi varsayılanları, bir klasörün varsayılanları veya ana bilgisayarın kendisi yine de farklı bir değer belirleyebilir. Burada ayarlamak için bir alanı değiştirin veya ayarlanmamış bırakmak için temizleyin.",
+    "descriptionFolder": "Bu klasördeki ve alt klasörlerindeki ana bilgisayarlar için varsayılanlar, kendi varsayılanlarınızın üzerine yazar. Bir ana bilgisayar yine de farklı bir değer belirleyebilir. Burada ayarlamak için bir alanı değiştirin veya ayarlanmamış bırakmak için temizleyin.",
+    "descriptionUser": "Tüm ana bilgisayarlarınız için varsayılanlar, sunucunun varsayılanlarının üzerine yazar. Bir klasör veya ana bilgisayarın kendisi yine de farklı bir değer belirleyebilir. Burada ayarlamak için bir alanı değiştirin veya ayarlanmamış bırakmak için temizleyin.",
+    "loadFailed": "Varsayılanlar yüklenemedi",
+    "save": "Varsayılanları kaydet",
+    "saveFailed": "Varsayılanlar kaydedilemedi",
+    "titleAdmin": "Sunucu ana bilgisayar varsayılanları",
+    "titleUser": "Ana bilgisayar varsayılanlarım",
     "editServerDefaults": "Sunucu varsayılanlarını düzenle"
   },
   "panel": {
@@ -2257,6 +2784,10 @@
     "hostCount_other": "{{count}} sunucu",
     "credentialCount_one": "{{count}} kimlik bilgisi",
     "credentialCount_other": "{{count}} kimlik bilgisi",
+    "ipFamilyDesc": "Ana bilgisayar adı hem IPv4 hem de IPv6 adreslerine sahip olduğunda hangi adresin kullanılacağı. Atlayıcı ana bilgisayar veya vekil üzerinden kullanılmaz.",
+    "ipFamilyLabel": "IP sürümü",
+    "moreOptions": "Daha fazla seçenek",
+    "proxyPathTarget": "hedef",
     "cannotBeUndone": "Bu işlem geri alınamaz.",
     "hostCopyName": "{{name}} (kopya)"
   },
@@ -2420,7 +2951,8 @@
             "description": "Olmayanlar giriş yaptıktan sonra, Termix'i kullanmadan önce bir tane kurmak zorundadır. PIN veya parmak izi ile passkey girişi de sayılır.",
             "off": "Kapalı",
             "newDevice": "Yeni bir cihazda",
-            "always": "Her girişte"
+            "always": "Her girişte",
+            "label": "İki adımlı giriş zorunlu olsun"
           }
         }
       }
@@ -2636,7 +3168,20 @@
           "description": "{{host}} her seferinde bir kullanıcı adı ister. Giriş yapmak istediğiniz kullanıcı adını yazın.",
           "connect": "Bağlan",
           "cancelled": "Kullanıcı adı verilmedi"
-        }
+        },
+        "connectingTo": "{{target}} bağlanılıyor",
+        "connectionFailed": "Bağlanılamadı",
+        "log": "Günlük",
+        "pasteLinesTitle": "Birden fazla satır yapıştırsın mı?",
+        "pasteLinesHint": "Bu kabuk, her satırı yapıştırıldığı anda çalıştırabilir.",
+        "zoomIn": "Yazı tipi boyutunu büyüt",
+        "zoomOut": "Yazı tipi boyutunu küçült",
+        "sendFile": "Dosya gönder",
+        "splitPane": "Bölünmüş görünüm",
+        "find": "Bul",
+        "alt": "Alt",
+        "powershell": "PowerShell",
+        "wsl": "WSL"
       },
       "terminalToolbar": {
         "detachTmux": "tmux'tan ayrıl",
@@ -2945,7 +3490,7 @@
         "user": {
           "commandAutocomplete": {
             "label": "Komut Otomatik Tamamlama",
-            "description": "Daha önce çalıştırdığınız komutlardan seçim yapmak için komut adı yazarken Tab tuşuna basın. Dosya adları ve argümanlar hala kabuk içinde tamamlanır."
+            "description": "Bir komut adı yazarken daha önce çalıştırdığınız komutlardan seçmek için Tab tuşuna basın. Dosya adları ve argümanlar hala kabuk içinde tamamlanır"
           },
           "customThemes": {
             "label": "Kaydedilmiş temalar"
@@ -3555,6 +4100,8 @@
         "compressFiles": "Dosyaları Sıkıştır",
         "compressFilesDesc_one": "{{count}} öğeyi bir arşive sıkıştır",
         "compressFilesDesc_other": "{{count}} öğeyi bir arşive sıkıştır",
+        "archiveReadError": "Bu arşiv okunamadı",
+        "archiveEmpty": "Bu arşiv boş",
         "archiveName": "Arşiv Adı",
         "enterArchiveName": "Arşiv adını girin...",
         "compressionFormat": "Sıkıştırma Formatı",
@@ -3661,6 +4208,7 @@
         "localCreateFailed": "Öğe oluşturulamadı",
         "goToParentFolder": "Üst klasöre git",
         "resizeSidebar": "Kenar çubuğunu yeniden boyutlandırmak için sürükleyin (sıfırlamak için çift tıklayın)",
+        "places": "Konumlar",
         "resizeLocalPane": "Yerel bölme boyutunu değiştirmek için sürükleyin (sıfırlamak için çift tıklayın)",
         "columns": "Sütunlar",
         "columnsHint": "Sütunları seçmek için sağ tıklayın",
@@ -3733,7 +4281,7 @@
         "confirmDeleteMultipleItemsWithFolders_one": "{{count}} öğe silinsin mi? Bu, bir klasörü ve içeriğini içerir.",
         "confirmDeleteMultipleItemsWithFolders_other": "{{count}} öğe silinsin mi? Bu, klasörleri ve içeriklerini içerir.",
         "confirmDeleteFolder": "\"{{name}}\" klasörü ve tüm içeriği silinsin mi?",
-        "moveToTrashWarning": "Termix Çöp Kutusu'na taşınır ve saklama süresi dolana kadar geri yüklenebilir.",
+        "moveToTrashWarning": "Termix Çöp Kutusu'na gider ve saklama süresi sona erene kadar geri yüklenebilir.",
         "itemsMovedToTrash_one": "{{count}} öğe Çöp Kutusuna taşındı",
         "itemsMovedToTrash_other": "{{count}} öğe Çöp Kutusuna taşındı",
         "deletingItems": "Siliniyor: {{done}} / {{total}}. Yapıştırma veya yükleme işlemi yapmadan önce tamamlanmasını bekleyin.",
@@ -3779,6 +4327,11 @@
         "clearAllRecentFiles": "Tüm son kullanılan dosyaları temizle",
         "unpinFile": "Dosyanın sabitlemesini kaldır",
         "removeShortcut": "Kısayolu kaldır",
+        "discardEdits": "Bu dosyadaki değişiklikler iptal edilsin mi?",
+        "changedOnDisk": "Bu dosya sunucuda değiştirildi. Yeniden yüklemesinden önce değişikliklerinizi kopyalayın.",
+        "pinFolder": "Klasörü sabitle",
+        "unpinFolder": "Klasörün sabitlemesini kaldır",
+        "openParentFolder": "Üst klasörü aç",
         "pinFile": "Dosyayı sabitle",
         "addToShortcuts": "Kısayollara ekle",
         "pasteFailed": "Yapıştırma başarısız oldu",
@@ -3819,6 +4372,10 @@
         "fileIsEmpty": "Dosya boş",
         "largeFileWarning": "Büyük Dosya Uyarısı",
         "largeFileWarningDesc": "Bu dosyanın boyutu {{size}}, metin olarak açıldığında performans sorunlarına neden olabilir.",
+        "fileNotFound": "Dosya bulunamadı",
+        "home": "Ana dizin",
+        "encoding": "Kodlama",
+        "encodingMismatch": "Bu dosya bu kodlama ile okunamıyor",
         "fileNotFoundAndRemoved": "\"{{name}}\" dosyası bulunamadı ve son/sabitlenmiş dosyalardan kaldırıldı",
         "failedToLoadFile": "Dosya yüklenemedi: {{error}}",
         "serverErrorOccurred": "Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.",
@@ -4210,8 +4767,8 @@
         "hostNotFound": "Ana bilgisayar bulunamadı",
         "noHostSelected": "Hiçbir ana bilgisayar seçilmedi",
         "guacdUnavailable": "Harici guacd yanıt vermiyor. Çalıştığından emin olun veya Uzaktan Masaüstü ayarlarında Harici guacd kullan seçeneğini kapatın.",
-        "credentialPromptTitle": "RDP Kimlik Bilgilerini Girin",
-        "credentialPromptDescription": "Bu ana bilgisayar, bağlanırken kimlik bilgisi istemeye ayarlanmış. Bu bilgiler yalnızca bu oturum için kullanılır ve kaydedilmez.",
+        "credentialPromptTitle": "{{host}} oturum aç",
+        "credentialPromptDescription": "Bu ana bilgisayar, her bağlantıda oturum açmayı ister. Bu oturum için kullanılır ve kaydedilmez.",
         "connect": "Bağlan",
         "files": {
           "title": "Sürücü Dosyaları",
@@ -4280,7 +4837,8 @@
             "record": "Kaydet",
             "softKeyboard": "Klavye",
             "paste": "Yapıştır",
-            "viewOnly": "Saltık görüntüleme"
+            "viewOnly": "Saltık görüntüleme",
+            "keys": "Tuşlar"
           },
           "hints": {
             "files": "RDP sürücüsü açıldığında görünür",
@@ -4289,7 +4847,8 @@
             "logoff": "Çalıştır kutusundan logoff komutunu çalıştırarak Windows oturumunu kapatır. Oturumun açık ve masaüstünün görünür olması gerekir.",
             "record": "Bu oturumun kaydını başlatır veya durdurur. Oturum Kaydı eklentisi ve yerleşik motor gerektirir.",
             "softKeyboard": "Telefon veya tablette ekranda klavye gösterir",
-            "viewOnly": "Fare ve klavye girişlerini göndermeyi durdurur, böylece hiçbir şeyi değiştirmeden izleyebilirsiniz."
+            "viewOnly": "Fare ve klavye girişlerini göndermeyi durdurur, böylece hiçbir şeyi değiştirmeden izleyebilirsiniz.",
+            "keys": "Sistem tuşu, yapışkan Ctrl, Alt ve Shift, işlev tuşları, Esc, Tab, Home, End, Page Up, Page Down ve oklar"
           },
           "option": "Seçenek",
           "logoffConfirm": "Bu Windows oturumundan çıkış yapılsın mı? Kaydedilmemiş işler kaybolacak.",
@@ -4303,10 +4862,20 @@
           "showKeyboard": "Klavyeyi göster",
           "pasteUnavailable": "Panodan okunamadı. Oturuma odaklanın ve yapıştırma kısayolunuzu kullanın.",
           "viewOnlyOn": "Salt görüntüleme açık. Girişi tekrar göndermek için tıklayın",
-          "viewOnlyOff": "Salt görüntülemeyi aç"
+          "viewOnlyOff": "Salt görüntülemeyi aç",
+          "display": "Resim ve ses",
+          "quality": "Resim kalitesi",
+          "qualityAuto": "Ana bilgisayar için ayarlandığı gibi",
+          "qualityHigh": "En iyi resim",
+          "qualityLow": "Yavaş bağlantıda daha hızlı",
+          "sound": "Ses",
+          "choicesReconnect": "Bunları değiştirmek oturumu yeniden bağlar",
+          "fullScreen": "Tam ekran",
+          "exitFullScreen": "Tam ekrandan çık"
         },
         "disabled": "Uzak Masaüstü kapalı. Bir yönetici bunu Ayarlar'dan açabilir.",
-        "viewOnlyStarted": "Salt görüntüleme: fare ve klavye girişleri gönderilmiyor"
+        "viewOnlyStarted": "Salt görüntüleme: fare ve klavye girişleri gönderilmiyor",
+        "retiredProtocol": "Termix artık bu bağlantı türünü desteklemiyor. Ana bilgisayar ve diğer bağlantıları hala çalışır."
       },
       "hosts": {
         "nativeRdpOpened": "Windows Uzak Masaüstü'nde açıldı",
@@ -4583,6 +5152,9 @@
           },
           "hostGuacdMigrated": {
             "label": "Sunucu başına guacd adresleri taşındı"
+          },
+          "guacdCheck": {
+            "button": "Kontrol et"
           }
         },
         "host": {
@@ -4960,7 +5532,12 @@
             "unpause": "{{service}} devam ettirildi",
             "down": "{{name}} kapatıldı",
             "destroy": "{{name}} yok edildi"
-          }
+          },
+          "managed": "Yönetilen",
+          "open": "Aç",
+          "services": "Hizmetler",
+          "source": "Kaynak",
+          "time": "Zaman"
         },
         "updates": {
           "badge": "Güncelleme",
@@ -5024,6 +5601,42 @@
             "empty": "Bu sunucuda ağ yok",
             "confirmRemove": "{{name}} ağı kaldırılsın mı?",
             "confirmPrune": "Hiçbir kapsayıcının kullanmadığı tüm ağlar kaldırılsın mı?"
+          }
+        },
+        "containers": "Konteynerler",
+        "view": "Görüntüle",
+        "copyId": "Kimliği kopyala",
+        "working": "Çalışıyor",
+        "cpu": "CPU",
+        "memory": "Bellek",
+        "follow": "Takip et",
+        "lastLines": "Son {{count}} satır",
+        "lineCount_one": "{{count}} satır",
+        "lineCount_other": "{{count}} satır",
+        "linesShown": "{{total}} satırdan {{shown}}",
+        "unavailable": {
+          "title": "Docker bu ana bilgisayarda kullanılamıyor",
+          "checkAgain": "Tekrar kontrol et",
+          "settings": "Docker ayarları",
+          "notInstalled": {
+            "title": "Docker bulunamadı",
+            "hint": "Docker'ı ana bilgisayara yükleyin veya ana bilgisayarın Docker ayarlarında docker komutunun yolunu ayarlayın."
+          },
+          "noRights": {
+            "title": "Docker kullanma yetkisi yok",
+            "hint": "Kullanıcıyı docker grubuna ekleyin veya ana bilgisayarın Docker ayarlarında Docker için sudo'yu açın."
+          },
+          "sudoFailed": {
+            "title": "Sudo çalışmadı",
+            "hint": "Ana bilgisayarın sudo şifresini kontrol edin veya kullanıcının docker komutunu şifresiz sudo ile çalıştırmasına izin verin."
+          },
+          "notRunning": {
+            "title": "Docker çalışmıyor",
+            "hint": "Ana bilgisayarda Docker hizmetini başlatın, ardından tekrar kontrol edin."
+          },
+          "disabled": {
+            "title": "Docker bu ana bilgisayar için kapalı",
+            "hint": "Ana bilgisayarın Docker ayarlarında Docker'ı açın."
           }
         }
       },
@@ -5324,6 +5937,7 @@
         "count_one": "{{count}} kod parçacığı",
         "count_other": "{{count}} kod parçacığı",
         "add": "Komut Parçası Ekle",
+        "reload": "Yenile",
         "namePlaceholder": "Komut parçası adı",
         "contentPlaceholder": "Komut içeriği",
         "folderPlaceholder": "Klasör (isteğe bağlı)",
@@ -5398,6 +6012,8 @@
       "noHostsAvailable": "Kullanılabilir sunucu yok",
       "searchHosts": "Sunucuları ara",
       "runOnTargets": "Hedef sunucularda çalıştır",
+      "runSelected": "{{count}} ana bilgisayarda bir komut parçası çalıştır",
+      "runSelectedButton": "Komut parçası çalıştır",
       "executionResultTitle": "\"{{name}}\" için sonuçlar",
       "executionResultDescription": "Her hedef sunucudan gelen çıktı.",
       "executionSuccess": "Başarılı",
@@ -5494,7 +6110,10 @@
         "deleteFailed": "Gizli değer silinemedi",
         "missing": "Bu kod parçası, henüz kaydetmediğiniz gizli değerleri kullanıyor: {{names}}",
         "loadFailed": "Bu kod parçasının kullandığı gizli değerler yüklenemedi",
-        "usesSecrets": "Kaydedilmiş gizli değerler kullanıyor"
+        "usesSecrets": "Kaydedilmiş gizli değerler kullanıyor",
+        "name": "Ad",
+        "value": "Değer",
+        "descriptionLabel": "Açıklama"
       },
       "operations": {
         "list": {
@@ -5512,7 +6131,54 @@
         "copy": "Kopyala",
         "copied": "Kopyalandı",
         "maxItems": "Gösterilecek parçacıklar"
-      }
+      },
+      "runOnHosts": "Ana bilgisayarlarda çalıştır",
+      "runOnHostsTitle": "{{name}} komut parçasını ana bilgisayarlarda çalıştır",
+      "runOnHostsStart_one": "{{count}} ana bilgisayarda çalıştır",
+      "runOnHostsStart_other": "{{count}} ana bilgisayarda çalıştır",
+      "runOnHostsHint": "Her ana bilgisayarda terminal olmadan SSH üzerinden çalıştırılır. Sonuçlar Çalıştırmalar altında gösterilir.",
+      "moveUp": "Yukarı taşı",
+      "moveDown": "Aşağı taşı",
+      "moveOutOfFolder": "Klasörden çıkar",
+      "moveToNamedFolder": "{{name}} klasörüne taşı",
+      "page": {
+        "library": "Komut Parçaları",
+        "pick": "Görmek için bir komut parçası seçin",
+        "folderCount_one": "{{count}} komut parçası",
+        "folderCount_other": "{{count}} komut parçası"
+      },
+      "runs": {
+        "title": "Çalıştırmalar",
+        "empty": "Henüz çalıştırma yok",
+        "emptyHint": "Birçok ana bilgisayarda yapılan çalıştırmalar, her ana bilgisayarın sonucuyla burada gösterilir.",
+        "started": "Başlatıldı",
+        "snippet": "Komut Parçası",
+        "hosts": "Ana Bilgisayarlar",
+        "result": "Sonuç",
+        "hostColumn": "Ana Bilgisayar",
+        "exitCode": "Çıkış",
+        "time": "Süre",
+        "output": "Çıktı",
+        "back": "Çalıştırmalara geri dön",
+        "hostsLabel": "Bu çalıştırmadaki ana bilgisayarlar",
+        "outputOf": "{{host}} üzerindeki çıktı",
+        "noOutput": "Çıktı yok",
+        "failedOn": "{{total}}'den {{failed}}'de başarısız oldu",
+        "state": {
+          "running": "Çalışıyor",
+          "done": "Tamamlandı",
+          "stopped": "Durduruldu"
+        },
+        "hostState": {
+          "waiting": "Bekliyor",
+          "running": "Çalışıyor",
+          "ok": "Tamamlandı",
+          "failed": "Başarısız",
+          "skipped": "Atlandı"
+        }
+      },
+      "runsInTerminals_one": "{{count}} seçilen terminalde çalışır",
+      "runsInTerminals_other": "{{count}} seçilen terminalde çalışır"
     },
     "tunnels": {
       "hosts": {
@@ -5768,6 +6434,81 @@
         "programs": "Programlar",
         "running": "Çalışıyor",
         "exited": "Çıktı ({{code}})"
+      },
+      "gatewayNotice": {
+        "message": "Tünel ağ geçitleri bu sürümde kaldırıldı.",
+        "dismiss": "Kapat"
+      },
+      "screen": {
+        "title": "Tüneller",
+        "addTunnel": "Tünel ekle",
+        "addTitle": "Tünel ekle",
+        "editTitle": "Tüneli düzenle",
+        "search": "Tünelleri ara",
+        "stateAll": "Tüm durumlar",
+        "stateRunning": "Çalışıyor",
+        "stateStopped": "Durduruldu",
+        "allHosts": "Tüm ana bilgisayarlar",
+        "more": "Daha fazla",
+        "colName": "Ad",
+        "colKind": "Tür",
+        "colFrom": "Başlangıç",
+        "colTo": "Hedef",
+        "colPlace": "Çalıştığı yer",
+        "colState": "Durum",
+        "colBoot": "Başlangıçta başlat",
+        "bootYes": "Evet",
+        "kindLocal": "Yerel",
+        "kindRemote": "Uzak",
+        "kindSocks": "SOCKS",
+        "kindLocalHint": "Burada bir bağlantı noktası açar ve gelen verileri ana bilgisayarın erişebildiği bir adrese iletir.",
+        "kindRemoteHint": "Ana bilgisayarda bir bağlantı noktası açar ve gelen verileri buradaki bir adrese geri iletir.",
+        "kindSocksHint": "Burada bir SOCKS proxy açar. Bunu kullanan uygulamalar, ana bilgisayarın erişebildiği her şeye ulaşır.",
+        "placeServer": "Termix sunucusu",
+        "placeClient": "Bu bilgisayar",
+        "onServer": "Termix sunucusunda",
+        "onComputer": "bu bilgisayarda",
+        "sentenceThrough": "{{fromPlace}}'daki {{from}}, {{through}} üzerinden {{to}} adresine gider.",
+        "sentenceTo": "{{fromPlace}}'daki {{from}}, {{toPlace}}'daki {{to}} adresine gider.",
+        "sentenceSocks": "{{fromPlace}}'daki {{from}}, {{through}} üzerinden dışarı çıkan bir SOCKS proxy'sidir.",
+        "through": "{{through}} üzerinden",
+        "socksThrough": "{{through}} üzerinden SOCKS proxy",
+        "empty": "Henüz tünel yok",
+        "emptyHint": "Ana bilgisayarlarınızdan biri üzerinden bir bağlantı noktasına erişmek için bir tünel ekleyin.",
+        "noHosts": "Ana bilgisayarı düzenle bölümünde tünel özelliğini etkinleştirin, ardından buradan bir tünel ekleyin.",
+        "noMatches": "Eşleşen tünel yok",
+        "pickHost": "Bir ana bilgisayar seçin",
+        "pickHostFirst": "Tünelin geçeceği ana bilgisayarı seçin.",
+        "hostRequired": "Tünelin geçeceği ana bilgisayarı seçin.",
+        "invalidPort": "Bağlantı noktaları 1 ile 65535 arasında olmalıdır.",
+        "remoteNeedsHost": "Uzak tünel için dinleme adresini boş bırakın veya kayıtlı bir ana bilgisayarın adını kullanın.",
+        "fieldPlace": "Çalıştığı yer",
+        "fieldKind": "Tür",
+        "fieldHost": "Geçiş ana bilgisayarı",
+        "fieldListen": "Dinleme adresi",
+        "fieldSendTo": "Gönderilecek adres",
+        "listenAddress": "Dinleme adresi",
+        "listenPort": "Dinleme bağlantı noktası",
+        "sendHost": "Gönderilecek adres",
+        "sendPort": "Gönderilecek bağlantı noktası",
+        "remoteListenHint": "Boş bırakılırsa ana bilgisayarın kendisinde dinler. Kayıtlı bir ana bilgisayarın adı, bağlantı noktasını o ana bilgisayarda açar.",
+        "sendHostHint": "Ana bilgisayarın erişebildiği bir adres. Kayıtlı bir ana bilgisayarın adı, trafiği o ana bilgisayara yönlendirir.",
+        "fieldName": "Ad",
+        "fieldBoot": "Başlangıçta başlat",
+        "bootServer": "Termix sunucusu başladığında başlar.",
+        "bootClient": "Bu uygulama açıldığında başlar.",
+        "fieldRetries": "Yeniden denemeler",
+        "fieldRetryInterval": "Yeniden denemeler arasındaki saniye",
+        "savedSets": "Kaydedilmiş setler",
+        "setsHint": "Bir set, bu bilgisayarın tünel listesinin bir kopyasıdır. Bir set yüklemek listeyi değiştirir.",
+        "setName": "Ad",
+        "saveSet": "Mevcut listeyi kaydet",
+        "loadSet": "Yükle",
+        "loadSetConfirm": "Bu bilgisayarın tünelleri {{name}} ile değiştirilsin mi?",
+        "renameSet": "Yeniden adlandır",
+        "noSets": "Kaydedilmiş set yok",
+        "setCount_one": "{{count}} tünel",
+        "setCount_other": "{{count}} tünel"
       }
     },
     "alerts": {
@@ -5839,9 +6580,9 @@
         }
       },
       "sections": {
-        "inbox": "Gelen Kutusu",
         "channels": "Kanallar",
-        "rules": "Teslim kuralları"
+        "rules": "Kurallar",
+        "history": "Geçmiş"
       },
       "severity": {
         "info": "Bilgi",
@@ -5855,7 +6596,6 @@
         "view": "Görüntüle",
         "viewInInbox": "Gelen kutusunda görüntüle",
         "close": "Kapat",
-        "unread": "Okunmamış",
         "deliveryFailed_one": "{{count}} kanal başarısız oldu",
         "deliveryFailed_other": "{{count}} kanal başarısız oldu",
         "markRead": "Okundu olarak işaretle",
@@ -5869,7 +6609,6 @@
         "filterUnread": "Okunmamış",
         "anySeverity": "Herhangi bir önem derecesi",
         "anySource": "Herhangi bir kaynak",
-        "openAll": "Yeni sekmede aç",
         "empty": "Henüz uyarı yok.",
         "emptyUnread": "Her şey güncel.",
         "loadMore": "Daha fazla yükle",
@@ -5910,7 +6649,7 @@
         "webhookHint": "Her uyarı için bir JSON gövdesi alır.",
         "method": "Yöntem",
         "headers": "Başlıklar",
-        "headersHint": "Her satırda bir tane, ad: değer şeklinde. Kaydedilmiş bir değer gizlenir, korumak için boş bırakın.",
+        "headersHint": "Her satırda bir tane, örneğin Ad: değer. Kaydedilmiş bir değer gizlenir, korumak için boş bırakın.",
         "savedKeep": "Kaydedildi. Korumak için boş bırakın",
         "savedUrl": "{{origin}} için kaydedildi. Korumak için boş bırakın",
         "bodyTemplate": "İçerik şablonu (isteğe bağlı)",
@@ -5945,12 +6684,14 @@
         "emailTo": "Gönderilecek",
         "emailHint": "Birden fazla adresi virgülle ayırın.",
         "privateNetwork": "Özel ağ adresine izin ver",
-        "privateNetworkHint": "Sadece yöneticinin özel uç nokta listesinde izin verdiği ana bilgisayarlar için çalışır."
+        "privateNetworkHint": "Sadece yöneticinin özel uç nokta listesinde izin verdiği ana bilgisayarlar için çalışır.",
+        "off": "Kapalı",
+        "turnOff": "Kapat",
+        "turnOn": "Aç"
       },
       "rules": {
         "intro": "Bir dağıtım kuralı, eşleşen uyarıları kanallarınıza gönderir. Uyarılar aynı zamanda gelen kutusunda da kalır.",
         "add": "Kural ekle",
-        "edit": "Kuralı düzenle",
         "empty": "Henüz kural yok, bu yüzden uyarılar sadece gelen kutusunda görünür.",
         "needChannel": "Önce bir kanal ekleyin.",
         "enabled": "Etkin",
@@ -5959,11 +6700,19 @@
         "match": "Gönderilecek uyarılar",
         "matchHint": "Her şey için *, otomasyonlardan gelen her şey için otomasyonlar.* veya tam bir tür.",
         "minSeverity": "En az",
-        "channels": "Gönderilecek",
         "channelRequired": "En az bir kanal seçin",
         "deleteConfirm": "\"{{name}}\" kuralı silinsin mi?",
         "everything": "Her şey",
-        "summary": "{{match}}, {{severity}} veya daha yüksek, {{channels}} adresine"
+        "off": "Kapalı",
+        "turnOff": "Kapat",
+        "turnOn": "Aç",
+        "pick": "Bir kural seçin veya yeni bir tane ekleyin.",
+        "allFrom": "{{source}} kaynağından gelen her şey",
+        "customMatch": "yazacağım bir desen",
+        "pickChannels": "kanal seç",
+        "sentenceSend": "Gönder",
+        "sentenceAbout": "ve daha yüksek öncelikli uyarıları",
+        "sentenceTo": "e"
       },
       "actions": {
         "cancel": "İptal",
@@ -5983,8 +6732,7 @@
         "description": "Termix'teki tüm uyarılar için tek bir gelen kutusu; web kancaları, ntfy, Discord ve e-posta ile teslimat."
       },
       "alertSettings": {
-        "title": "Uyarı ayarları",
-        "display": "Görünüm"
+        "title": "Uyarı ayarları"
       },
       "card": {
         "title": "Uyarılar",
@@ -6004,6 +6752,16 @@
           "warning": "Uyarı",
           "critical": "Kritik"
         }
+      },
+      "bell": {
+        "openPage": "Uyarıları aç"
+      },
+      "history": {
+        "alert": "Uyarı",
+        "source": "Kaynak",
+        "severity": "Önem Derecesi",
+        "time": "Zaman",
+        "more": "Daha fazla"
       }
     },
     "host-metrics": {
@@ -6090,7 +6848,7 @@
         },
         "architecture": "Mimari",
         "refresh": "Yenile",
-        "discardChanges": "Tüm değişiklikleri iptal et",
+        "discardChanges": "Değişiklikleri iptal et",
         "cardSettings": {
           "title": "{{card}} ayarları",
           "chartSize": "Grafik boyutu",
@@ -6123,10 +6881,10 @@
           "showAddresses": "IP adreslerini ve arayüz DNS'ini göster",
           "showLink": "Adaptör ve bağlantı detaylarını göster"
         },
-        "customize": "Düzeni özelleştir",
+        "customize": "Düzenle",
         "reset": "Sıfırla",
         "tabLive": "Canlı",
-        "editModeInstructions": "Taşımak için bir kartı sürükleyin. Yeniden boylandırmak için bir kenarı veya sağ alt köşeyi sürükleyin. Altındaki kartlar yoldan çıkar. Ctrl+Z geri alır, Ctrl+Y ileri alır.",
+        "editModeInstructions": "Taşımak için bir kartı sürükleyin, boyutunu değiştirmek için kenarını sürükleyin.",
         "health": {
           "warning": "Uyarı",
           "failing": "Başarısız"
@@ -6136,8 +6894,8 @@
           "empty": "Henüz kart yok. Listeden bir tane ekleyin.",
           "cards": "Sunucu Metrikleri"
         },
-        "undoLayout": "Düzen değişikliğini geri al (Ctrl+Z)",
-        "redoLayout": "Düzen değişikliğini tekrar et (Ctrl+Y)",
+        "undoLayout": "Geri al",
+        "redoLayout": "Yinele",
         "transfer": {
           "open": "Dışa Aktar / İçe Aktar",
           "title": "Dışa ve içe aktarma",
@@ -6313,7 +7071,8 @@
         "hostPage": {
           "totp": "Bu sunucuya giriş yapmak için Sunucu Metrikleri'ni bir kez açın.",
           "failed": "Bu sunucudan metrikler okunamadı."
-        }
+        },
+        "timeRange": "Zaman aralığı"
       },
       "metricsHistory": {
         "download": "RX",
@@ -6697,7 +7456,10 @@
         "sectionAttributes": "Öznitelikler",
         "readMetadata": "Meta verilerden doldur",
         "readMetadataDone": "Meta verilerden dolduruldu",
-        "readMetadataFailed": "Meta veriler okunamadı"
+        "readMetadataFailed": "Meta veriler okunamadı",
+        "test": "Ayarları test et",
+        "testPassed": "Sağlayıcı ayarları kontrolü geçti.",
+        "testFailed": "Sağlayıcı ayarları doğrulanamadı."
       },
       "fields": {
         "clientId": "İstemci Kimliği",
@@ -6761,6 +7523,10 @@
         "turnedOff": "Bir yönetici bağlantı özelliğini kapattı, hesabınızı bağlamaları için onlardan isteyin"
       },
       "settings": {
+        "enabled": {
+          "label": "Tek oturum açma",
+          "description": "Giriş sayfasında SSO sağlayıcılarını göster. Kapalıyken kimse SSO ile giriş yapamaz."
+        },
         "allowSelfLink": {
           "label": "Kullanıcıların hesaplarını bağlamasına izin ver",
           "description": "Kullanıcılar, Ayarlar > Güvenlik bölümünde tek oturum açma hesabını Termix hesaplarına bağlayabilir. Kapalıyken yalnızca yöneticiler hesapları bağlayabilir."
@@ -6778,7 +7544,8 @@
     "telemetry": {
       "permissions": {
         "manage": {
-          "title": "Kullanım istatistiklerini yönet"
+          "title": "Kullanım istatistiklerini yönet",
+          "description": "Kullanım istatistiklerinin gönderilip gönderilmediğini görün ve bir sonraki raporu önizleyin."
         }
       },
       "settings": {
@@ -6802,11 +7569,16 @@
         "lastError": "Son deneme başarısız oldu: {{error}}",
         "preview": "Rapor önizlemesi",
         "previewDescription": "Bu, şu anda gönderilecek olanın tam aynısıdır.",
-        "loadFailed": "Kullanım istatistikleri durumu yüklenemedi"
+        "loadFailed": "Kullanım istatistikleri durumu yüklenemedi",
+        "hidePreview": "Raporu gizle"
       },
       "plugin": {
         "name": "Kullanım İstatistikleri",
         "description": "Termix'in nasıl kullanıldığını görebilmemiz için küçük, anonim bir günlük rapor gönderir."
+      },
+      "firstRun": {
+        "text": "Termix, hangi özelliklerin kullanıldığını görebilmemiz için günde bir kez küçük bir anonim rapor gönderir. Asla ana bilgisayar adları, kullanıcı adları, komutlar veya adresler içermez.",
+        "saveFailed": "Kullanım istatistikleri tercihiniz kaydedilemedi"
       }
     },
     "sync": {
@@ -6905,7 +7677,6 @@
         "unlinkDescription": "Senkronizasyonu durdurur ve sunucudan çıkış yapar. Başkalarının sizinle paylaştığı ana bilgisayarlar her durumda bu cihazdan kaldırılır.",
         "unlinkKeepTitle": "Verilerimi burada tut",
         "unlinkKeepBody": "Ana bilgisayarlarınız, kimlik bilgileriniz ve ayarlarınız bu cihazda kalır ve kendi başlarına çalışmaya devam eder.",
-        "unlinkRemoveTitle": "Senkronize edilmiş verileri kaldır",
         "unlinkRemoveBody": "Sunucudan gelen her şey bu cihazdan kaldırılır. Sadece bu cihazda tutulan ana bilgisayarlar kalır.",
         "conflictsTitle": "Çakışmalar",
         "conflictsDescription": "Bu öğeler aynı anda burada ve sunucuda değiştirildi. Sunucu sürümü kullanımda. Bunun yerine sunucuya göndermek için kendi sürümünüzü tutun.",
@@ -6973,7 +7744,7 @@
           "tlsUntrusted": "Sunucu sertifikası güvenilir değil. Bu kendi kendine imzalı bir sertifikaya sahip kendi sunucunuzsa, aşağıdaki seçeneği açın.",
           "basicAuthRequired": "Sunucunun önünde bir şey kullanıcı adı ve şifre istiyor. Bunları aşağıya girin.",
           "clientCertInvalid": "İstemci sertifikası veya parola geçersiz, ya da sunucu bunu kabul etmedi.",
-          "proxyLogin": "Termix yerine bir giriş sayfası veya vekil yanıt verdi. Aşağıdan giriş yapın veya gerekli başlıkları ekleyin, ya da adresi kontrol edin.",
+          "proxyLogin": "Termix yerine bir giriş sayfası veya proxy yanıt verdi. Aşağıdan buna giriş yapın veya gerekli başlıkları ekleyin, ya da adresi kontrol edin.",
           "notTermix": "Bu adreste bir Termix sunucusu yok. Bir yol altında çalışıyorsa, https://example.com/termix gibi yolunu da ekleyin.",
           "syncOff": "Bu Termix sunucusunda Eşitleme eklentisi devre dışı bırakılmış. Bir yönetici, sunucudaki Eklentiler bölümünden bunu etkinleştirebilir, ardından tekrar deneyebilirsiniz.",
           "versionMismatch": "Bu sunucu daha eski bir Termix sürümü çalıştırıyor. Bağlamak için 2.9 veya daha yeni bir sürüme güncelleyin.",
@@ -7003,7 +7774,8 @@
           "link": "Bağla",
           "linking": "Bağlanıyor ve ilk senkronizasyon çalıştırılıyor...",
           "linked": "Bağlandı. Verileriniz şimdi senkronize ediliyor.",
-          "signedInAgain": "Giriş yapıldı. Senkronizasyon tekrar çalışıyor."
+          "signedInAgain": "Giriş yapıldı. Senkronizasyon tekrar çalışıyor.",
+          "modeLabel": "Bu cihazda zaten veri var"
         },
         "entities": {
           "hosts": "Ana bilgisayarlar",
@@ -7040,7 +7812,8 @@
       "common": {
         "cancel": "İptal",
         "save": "Kaydet",
-        "error": "Hata"
+        "error": "Hata",
+        "refresh": "Yenile"
       },
       "errors": {
         "authTokenMissing": "Sunucu yeni bir kimlik doğrulama belirteci döndürmedi. Lütfen tekrar giriş yapın.",
@@ -7057,6 +7830,10 @@
           "site": "Uzak site"
         },
         "admin": {
+          "deviceSync": {
+            "label": "Masaüstü ve telefon uygulamalarının senkronize olmasına izin ver",
+            "description": "Masaüstü ve telefon uygulamaları bu sunucuya bağlanabilir ve her hesap için çevrimdışı bir kopya tutabilir. Bu kapalıyken bağlanamaz veya senkronize olamazlar."
+          },
           "alertOnSiteErrors": {
             "label": "Bir siteye ulaşılamadığında uyarı ver",
             "description": "Uzak bir site yanıt vermeyi bıraktığında ve tekrar bağlandığında uyarı gönder."
@@ -7254,7 +8031,6 @@
         "forceHttpsDesc": "Düz HTTP'yi HTTPS'ye yönlendir ve tarayıcılara HTTPS üzerinde kalmasını söyle. Sadece Termix kendi HTTPS'yi sunarken çalışır",
         "forceHttpsNoTls": "Termix'te HTTPS kapalı, bu yüzden hiçbir şey yönlendirilmiyor. ENABLE_SSL'i açın veya ters proxy'nizde yönlendirme yapın",
         "forceHttpsFailed": "HTTPS ayarı değiştirilemedi",
-        "usersCount_one": "{{count}} kullanıcı",
         "searchUsers": "Kullanıcıları ara...",
         "noUsers": "Kullanıcı yok",
         "noUsersMatch": "Aramanıza uygun kullanıcı bulunamadı",
@@ -7264,10 +8040,8 @@
         "roleName": "Ad",
         "roleDisplayName": "Görünen Ad",
         "roleDescription": "Açıklama",
-        "rolesCount_one": "{{count}} rol",
         "createRole": "Oluştur",
         "creating": "Oluşturuluyor...",
-        "apiKeysCount_one": "{{count}} anahtar",
         "authTypeDual": "Çift Kimlik Doğrulama",
         "authTypeExternal": "Harici",
         "authTypeLocal": "Yerel",
@@ -7275,7 +8049,6 @@
         "systemBadge": "SİSTEM",
         "customBadge": "ÖZEL",
         "youBadge": "SİZ",
-        "sessionsActive_one": "{{count}} aktif",
         "sessionActive": "Aktif: {{time}}",
         "sessionExpires": "Bitiş: {{time}}",
         "revokeAll": "Tümü",
@@ -7295,7 +8068,6 @@
         "manageUserData": "Kullanıcı verilerini yönet",
         "deleteUserConfirm": "{{username}} kullanıcısını ve tüm verilerini kalıcı olarak silmek istiyor musunuz?",
         "rolePermissions": {
-          "count_one": "{{count}} izin",
           "editAction": "İzinleri düzenle",
           "loadError": "İzinler kataloğu yüklenemedi",
           "saved": "Rol izinleri kaydedildi",
@@ -7418,8 +8190,6 @@
             "presetConfirmTitle": "{{preset}}'e geçilsin mi?",
             "presetConfirmDesc": "Bu, kenar çubuğunuzu, gezinmenizi, kontrol paneli düzeninizi, terminal araç çubuğunuzu ve dosya yöneticisi görünümünüzü sıfırlar. Ana bilgisayarlarınız, kimlik bilgileriniz ve ana sayfanız etkilenmez.",
             "presetConfirmApply": "Ön ayarı uygula",
-            "runSetupAgainDesc": "İlk açılış kurulumunu tekrar geçin.",
-            "runSetupAgainButton": "Kurulumu çalıştır",
             "sectionAppearance": "Görünüm",
             "sectionSecurity": "Güvenlik",
             "sectionApiKeys": "API Anahtarları",
@@ -7751,7 +8521,7 @@
       "onboarding": {
         "presetTitle": "Ekranda ne kadar yer kaplamasını istersiniz?",
         "presetIntro": "Ekranda ne kadar yer kaplayacağını seçin.",
-        "presetChangeLater": "Ayarlar > Arayüz bölümünden daha sonra hazır ayarları değiştirebilir veya herhangi bir tekil ayarı düzenleyebilirsiniz.",
+        "presetChangeLater": "Ayarlar'da Düzen bölümünde daha sonra hazır ayarları değiştirebilir veya herhangi bir tekil ayarı düzenleyebilirsiniz.",
         "appearanceTitle": "Kendinize göre düzenleyin",
         "appearanceIntro": "Bir tema, vurgu rengi, yazı tipi ve dil seçin. Değişiklikler hemen yansır ve daha sonra Ayarlar bölümünden değiştirebilirsiniz.",
         "hostRows": {
@@ -7792,22 +8562,7 @@
     "classic-themes": {
       "plugin": {
         "name": "Klasik Temalar",
-        "description": "Termix için açık, koyu, yüksek kontrastlı, renk körlüğüne uygun ve yedi farklı renk teması."
-      },
-      "theme": {
-        "light": "Açık",
-        "dark": "Koyu",
-        "dracula": "Dracula",
-        "catppuccin": "Catppuccin",
-        "nord": "Nord",
-        "solarized": "Solarized",
-        "tokyoNight": "Tokyo Night",
-        "oneDark": "One Dark",
-        "gruvbox": "Gruvbox",
-        "highContrastDark": "Yüksek Kontrastlı Koyu",
-        "highContrastLight": "Yüksek Kontrastlı Açık",
-        "colorblindDark": "Renk Körlüğüne Uygun Koyu",
-        "colorblindLight": "Renk Körlüğüne Uygun Açık"
+        "description": "Sistemi takip eden Koyu ve Açık temalar, ayrıca kendi renkleriniz için tema dosyaları."
       }
     },
     "homepage": {
@@ -7815,17 +8570,23 @@
         "homepage": "Ana Sayfa"
       },
       "dashboard": {
-        "serviceLinks": "Hizmet Bağlantıları",
+        "serviceLinks": "Bağlantılarınız",
         "homepagePreview": "Ana Sayfa Önizlemesi"
       },
       "dashboardTab": {
-        "serviceLinksEmpty": "Henüz hizmet bağlantısı yok",
+        "serviceLinksEmpty": "Henüz bağlantı yok. Sık açtığınız web sayfalarını ekleyin.",
         "serviceLinksAdd": "Ekle",
-        "serviceLinksLabelPlaceholder": "Hizmetim",
+        "serviceLinksLabelPlaceholder": "Ad",
         "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
         "serviceLinksInvalidUrl": "Geçerli bir web adresi girin",
         "serviceLinksAddFailed": "Hizmet bağlantısı eklenemedi",
-        "serviceLinksDeleteConfirm": "{{name}} bağlantısı silinsin mi?"
+        "serviceLinksDeleteConfirm": "{{name}} bağlantısı silinsin mi?",
+        "serviceLinksAddLink": "Bağlantı ekle",
+        "serviceLinksCheck": {
+          "up": "Yanıt veriyor",
+          "down": "Yanıt vermiyor",
+          "unknown": "Henüz kontrol edilmedi"
+        }
       },
       "homepage": {
         "addWidget": "Widget Ekle",
@@ -8133,13 +8894,201 @@
       }
     }
   },
-  "sharing": {
-    "deviceLogin": {
-      "keepOnDevice": "Yalnızca bu cihazda tut",
-      "keepOnDeviceDesc": "Şifre veya anahtar asla sunucuya senkronize edilmez. Paylaşılan ana bilgisayarlarda cihaz girişi olarak kullanın."
-    }
+  "jobs": {
+    "title": {
+      "extracting": "{{name}} çıkarılıyor",
+      "deleting": "{{count}} öğe siliniyor",
+      "trashing": "{{count}} öğe çöp kutusuna taşıınıyor",
+      "copying": "{{name}} kopyalanıyor",
+      "moving": "{{name}} taşıınıyor",
+      "copyingItems_one": "{{count}} öğe kopyalanıyor",
+      "copyingItems_other": "{{count}} öğe kopyalanıyor",
+      "movingItems_one": "{{count}} öğe taşıınıyor",
+      "movingItems_other": "{{count}} öğe taşıınıyor",
+      "uploading": "{{name}} yükleniyor",
+      "uploadingItems_one": "{{count}} dosya yükleniyor",
+      "uploadingItems_other": "{{count}} dosya yükleniyor",
+      "downloading": "{{name}} indiriliyor",
+      "downloadingItems_one": "{{count}} dosya indiriliyor",
+      "downloadingItems_other": "{{count}} dosya indiriliyor",
+      "action": "{{name}}",
+      "hidden": "Artık sahip olmadığınız bir sunucudaki işlem",
+      "dockerUpdate": "{{name}} güncelleniyor",
+      "stack": {
+        "deploy": "{{name}} dağıtılıyor",
+        "redeploy": "{{name}} yeniden dağıtılıyor",
+        "pull": "{{name}} için görüntüler çekiliyor",
+        "start": "{{name}} başlatılıyor",
+        "stop": "{{name}} durduruluyor",
+        "restart": "{{name}} yeniden başlatılıyor",
+        "pause": "{{name}} duraklatılıyor",
+        "unpause": "{{name}} devam ettiriliyor",
+        "down": "{{name}} kapatılıyor",
+        "destroy": "{{name}} kaldırılıyor"
+      },
+      "snippetRun_one": "{{name}} {{count}} sunucuda çalıştırılıyor",
+      "snippetRun_other": "{{name}} {{count}} sunucuda çalıştırılıyor",
+      "hostImport": "Sunucular içe aktarılıyor",
+      "exportHosts": "Sunucu dışa aktarımı hazırlanıyor",
+      "backup": "Sunucular yedekleniyor",
+      "restore": "Sunucular geri yükleniyor",
+      "firstSync": "İlk senkronizasyon yapılıyor",
+      "pluginInstall": "Eklenti yükleniyor",
+      "pluginUpdate": "Eklentiler güncelleniyor",
+      "desktopUpdate": "Termix {{version}} indiriliyor"
+    },
+    "detail": {
+      "deleteFailed": "Bazı dosyalar kaldırılamadı",
+      "restarted": "Termix yeniden başladığı için durduruldu",
+      "partial_one": "{{count}} öğe kopyalanamadı",
+      "partial_other": "{{count}} öğe kopyalanamadı",
+      "copyFailed": "Kopyalama başarısız oldu",
+      "partialLeft": "Durduruldu. Bazı kopyalanan dosyalar hala hedefte",
+      "cleaned": "Durduruldu. Kopyalanan dosyalar kaldırıldı",
+      "cleanPartial": "Durduruldu. Bazı kopyalanan dosyalar kaldırılamadı",
+      "uploadFailed": "Yükleme başarısız oldu",
+      "downloadFailed": "İndirme başarısız oldu",
+      "filesFailed": "{{total}} dosyadan {{failed}}'i başarısız oldu",
+      "bytes": "{{total}}'den {{done}}",
+      "items": "{{total}}'den {{done}}",
+      "withSpeed": "{{amount}} | {{speed}}/s",
+      "withLeft": "{{amount}} | {{left}}",
+      "dockerFailed": "Docker komutu başarısız oldu",
+      "snippetRunFailed": "{{total}} sunucudan {{failed}}'inde başarısız oldu"
+    },
+    "left": {
+      "seconds_one": "{{count}} saniye kaldı",
+      "seconds_other": "{{count}} saniye kaldı",
+      "minutes_one": "{{count}} dakika kaldı",
+      "minutes_other": "{{count}} dakika kaldı",
+      "hours_one": "{{count}} saat kaldı",
+      "hours_other": "{{count}} saat kaldı"
+    },
+    "bar": {
+      "running_one": "{{count}} işlem",
+      "running_other": "{{count}} işlem",
+      "failed_one": "{{count}} işlem başarısız oldu",
+      "failed_other": "{{count}} işlem başarısız oldu",
+      "done": "Tamamlandı"
+    },
+    "panel": {
+      "title": "İşler",
+      "empty": "Çalışan bir şey yok",
+      "running": "Çalışıyor",
+      "finished": "Tamamlandı"
+    },
+    "state": {
+      "paused": "Duraklatıldı",
+      "queued": "Bekliyor",
+      "running": "Çalışıyor",
+      "done": "Tamamlandı",
+      "failed": "Başarısız",
+      "stopped": "Durduruldu",
+      "needs_answer": "Cevap bekliyor"
+    },
+    "action": {
+      "stop": "Durdur",
+      "retry": "Yeniden dene",
+      "pause": "Duraklat",
+      "resume": "Devam et",
+      "cleanup": "Hedefi temizle",
+      "open": "Aç",
+      "dismiss": "Kapat"
+    },
+    "leaveWhileRunning": "Bu sekmede hala bir yükleme veya indirme çalışıyor. Yine de ayrılsın mı?"
+  },
+  "frame": {
+    "spaceFree": "{{size}} boş",
+    "allHosts": "Tüm sunucular",
+    "overview": "Genel bakış",
+    "moreTools": "Diğer araçlar",
+    "snippets": "Kod parçaları",
+    "duplicateTab": "Sekmeyi çoğalt",
+    "pin": "Kenar çubuğuna sabitle",
+    "unpin": "Sabitlemeyi kaldır",
+    "morePages": "Diğer sayfalar",
+    "pluginPages": "Eklenti sayfaları",
+    "findAnything": "Herhangi bir şeyi bul",
+    "addHost": "Yeni sunucu",
+    "hideSidebar": "Kenar çubuğunu gizle",
+    "showSidebar": "Kenar çubuğunu göster",
+    "resizeSidebar": "Kenar çubuğunu yeniden boyutlandır",
+    "closeHost": "Sunucuyu kapat",
+    "hostMenu": "Sunucu menüsü",
+    "connected": "bağlı",
+    "disconnected": "bağlantı kesildi",
+    "connectedSince": "{{time}}'den beri bağlı",
+    "copyAddress": "Adresi kopyala",
+    "reconnect": "Yeniden bağlan",
+    "disconnect": "Bağlantıyı kes",
+    "disconnectAll": "Tüm bağlantıları kes",
+    "leftRunning": "{{name}} (hala çalışıyor)",
+    "open": "Aç",
+    "jobActionFailed": "Bu iş güncellenemedi",
+    "syncOffline": "Çevrimdışı senkronizasyon",
+    "syncBehind": "Senkronizasyon geride",
+    "find": {
+      "title": "Herhangi bir şeyi bul",
+      "hosts": "Sunucular",
+      "actions": "Eylemler",
+      "pages": "Sayfalar",
+      "needsTerminal": "Önce bir terminal açın",
+      "into": "{{name}}'e gönder",
+      "commands": "Komutlar",
+      "nothing": "\"{{query}}\" için eşleşme bulunamadı"
+    },
+    "hosts_one": "{{count}} sunucu",
+    "hosts_other": "{{count}} sunucu",
+    "offline_one": ", {{count}} çevrimdışı",
+    "offline_other": ", {{count}} çevrimdışı",
+    "connections_one": "{{count}} bağlı sunucu",
+    "connections_other": "{{count}} bağlı sunucu",
+    "tunnels_one": "{{count}} aktif tünel",
+    "tunnels_other": "{{count}} aktif tünel",
+    "layout": {
+      "title": "Düzen",
+      "intro": "Sayfaların ve araçların nerede görüneceğini seçin.",
+      "reset": "Varsayılana sıfırla",
+      "placement": "Yerleşim",
+      "tabBar": "Sekme çubuğu",
+      "tabBarDesc": "Açık sayfaları ve sunucuları üst kısımda göster.",
+      "toolRow": "Sunucu araçları",
+      "toolRowDesc": "Araçları aktif sunucunun üstüne veya yanına yerleştir.",
+      "toolRowTop": "Üst sıra",
+      "toolRowLeft": "Sol liste",
+      "sidebarSide": "Kenar çubuğu konumu",
+      "sidebarSideDesc": "Sunucu ağacının hangi tarafta duracağını seçin.",
+      "left": "Sol",
+      "right": "Sağ",
+      "pageList": "Sayfalar",
+      "pageListDesc": "Sayfaların sunucuların üzerinde nasıl görüneceğini seçin.",
+      "pageListList": "Sayfa listesi",
+      "pageListButton": "Daha fazla sayfa düğmesi",
+      "firstTool": "İlk araç",
+      "firstToolDesc": "Bir sunucu seçildiğinde ne açılacağını seçin.",
+      "firstToolDefault": "Sunucu varsayılanı",
+      "show": "Görünürlük",
+      "pinnedPages": "Sabitlenmiş sayfalar",
+      "pinnedPagesDesc": "Sabitlediğiniz sayfaları göster.",
+      "openInTree": "Açık öğeler",
+      "openInTreeDesc": "Açık sunucuları işaretle ve açık sayfaları listele.",
+      "bottomBar": "Alt çubuk",
+      "bottomBarDesc": "Bağlantıları ve arka plan işlemlerini göster.",
+      "osLogos": "İşletim sistemi logoları",
+      "osLogosDesc": "Her sunucunun işletim sistemini göster.",
+      "pluginBadges": "Eklenti rozetleri",
+      "pluginBadgesDesc": "Sunucu satırlarında eklenti göstergelerini göster.",
+      "hostMenuButton": "Sunucu menü düğmesi",
+      "hostMenuButtonDesc": "Her sunucu satırında, sağ tıkla menüsüyle aynı menüyü açan bir düğme.",
+      "phoneNote": "Telefonlar tam ekran sunucu listesini kullanır."
+    },
+    "delayMs": "{{ms}} ms",
+    "delay": "{{ms}} ms gecikme",
+    "updateReady": "Güncelleme hazır",
+    "whatsNew": "Yenilikler"
   },
   "hostTools": {
+    "connectFromDesktop": "Masaüstünden bağlan",
     "clickAuto": "İlk bağlantı yöntemi",
     "clickOpens": "Açılacak araç",
     "clickOpensDesc": "Bir ana bilgisayara tıklanınca ne çalıştırılacağı. Tek bir ana bilgisayar için farklı bir seçenek menüsünden seçebilirsiniz.",
@@ -8150,5 +9099,65 @@
     "modePage": "Ana bilgisayar sayfası",
     "modeTab": "Kendi sekmesi",
     "perHostHint": "Tek bir ana bilgisayar için bunları değiştirmek için, menüsündeki Ana bilgisayar satırlarındaki düğmeler seçeneğini kullanın."
+  },
+  "hostEditor": {
+    "tabTitle": "Sunucuyu düzenle",
+    "addTitle": "Sunucu ekle",
+    "defaultsTitle": "Sunucu varsayılanları",
+    "addressHint": "Alanları doldurmak için ssh user@host -p 2222 gibi bir ssh komutu yapıştırın.",
+    "defaultsFor": "Varsayılanlar için",
+    "discard": "İptal et",
+    "fixErrors_one": "Kaydetmek için {{count}} sorunu düzeltin",
+    "fixErrors_other": "Kaydetmek için {{count}} sorunu düzeltin",
+    "hasErrors": "Sorun var",
+    "hostGone": "Bu sunucu artık mevcut değil",
+    "jumpNumber": "Atlayıcı sunucu {{number}}",
+    "keyFromFile": "Dosyadan yükle",
+    "nameOptional": "İsim (isteğe bağlı)",
+    "otherMethods": "Diğer yöntemler",
+    "parts": "Sunucu ayarları",
+    "passwordOptional": "Şifre (isteğe bağlı)",
+    "path": "Yol",
+    "port": "Port",
+    "proxyKind": "Proxy türü",
+    "proxyNodes": "Proxy zinciri",
+    "removeTag": "Etiketi kaldır {{tag}}",
+    "saveAndConnect": "Kaydet ve bağlan",
+    "shareHost": "Sunucuyu paylaş",
+    "type": "Tür",
+    "types": "Bağlantı türleri",
+    "variableName": "Ad",
+    "variableValue": "Değer",
+    "test": {
+      "button": "Test et",
+      "ok": "Bağlandı. Giriş başarılı.",
+      "auth": "Sunucu girişi reddetti.",
+      "refused": "Sunucu bağlantıyı reddetti. Portu kontrol edin.",
+      "timeout": "Sunucu zamanında yanıt vermedi.",
+      "dns": "Bu adres bulunamadı.",
+      "unreachable": "Sunucuya ulaşılamadı.",
+      "hostKey": "Sunucunun anahtarına güvenilmedi.",
+      "jumpHost": "Atlayıcı sunucu üzerinden bağlantı kurulamadı.",
+      "other": "Bağlantı başarısız oldu.",
+      "newKey": "Sunucu yanıt verdi. Anahtarı henüz güvenilir olmadığı için giriş denenmedi. Anahtarı ilk bağlantıda kontrol edebilirsiniz."
+    },
+    "group": {
+      "general": "Genel",
+      "login": "Giriş",
+      "terminal": "Terminal",
+      "files": "Dosyalar",
+      "remote": "Uzaktan masaüstü",
+      "docker": "Docker",
+      "stats": "İstatistikler",
+      "tunnels": "Tüneller",
+      "network": "Atlayıcı sunucular ve proxy",
+      "sharing": "Paylaşım"
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Yalnızca bu cihazda tut",
+      "keepOnDeviceDesc": "Şifre veya anahtar asla sunucuya senkronize edilmez. Paylaşılan ana bilgisayarlarda cihaz girişi olarak kullanın."
+    }
   }
 }

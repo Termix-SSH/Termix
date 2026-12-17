@@ -1,4 +1,49 @@
 {
+  "hostsPage": {
+    "emptyHint": "הוסף מארח או ייבא קובץ, כולל ~/.ssh/config.",
+    "linkServer": "חבר שרת נוסף",
+    "shareSelected": "שתף {{count}} מארחים",
+    "load": "טען {{load}}",
+    "details": "פרטים",
+    "notes": "הערות",
+    "activity": "פעילות אחרונה",
+    "user": "משתמש",
+    "credential": "אישור",
+    "jump": "מארחי קפיצה",
+    "shared": "משותף עם",
+    "owner": "משותף על ידי",
+    "access": "גישה",
+    "online": "מחובר",
+    "offline": "מנותק",
+    "unknown": "סטטוס לא ידוע",
+    "liveCards": "כרטיסים חיים",
+    "liveCardsHint": "סטטיסטיקות וכרטיסים אחרים הקוראים מהמארח.",
+    "showLiveCards": "הצג כרטיסים חיים",
+    "containers": "מיכלים",
+    "noContainers": "אין מיכלים",
+    "showContainers": "הצג מיכלים",
+    "openDocker": "פתח Docker",
+    "move": "העבר לתיקייה",
+    "addTag": "הוסף תג",
+    "saveFailed": "לא ניתן לשמור שינויים במארח",
+    "deleteSelected": "למחוק {{count}} מארחים נבחרים?",
+    "name": "שם",
+    "address": "כתובת",
+    "folder": "תיקייה",
+    "noFolder": "ללא תיקייה",
+    "tags": "תגים",
+    "cpu": "מעבד",
+    "memory": "זיכרון",
+    "disk": "דיסק",
+    "uptime": "זמן פעולה או נצפה לאחרונה",
+    "stats": "סטטיסטיקות",
+    "group": "קבץ לפי תיקייה",
+    "view": "תצוגה",
+    "import": "ייבוא",
+    "empty": "אין מארחים עדיין",
+    "noMatch": "אין מארחים תואמים",
+    "selected": "נבחרו ({{count}})"
+  },
   "connection": {
     "retryingIn": "מנסה שוב בעוד {{seconds}} שניות ({{attempt}}/{{max}})",
     "retryingNow": "מנסה שוב... ({{attempt}}/{{max}})",
@@ -6,7 +51,10 @@
     "close": "סגירה",
     "failed": "לא ניתן להתחבר",
     "failedRetrying": "החיבור נכשל, מנסה שוב",
-    "retryNow": "ניסיון מחדש עכשיו"
+    "retryNow": "ניסיון מחדש עכשיו",
+    "log": "יומן",
+    "logEmpty": "אין רישומים ביומן עדיין",
+    "copyLog": "העתק יומן"
   },
   "credentials": {
     "folders": "תיקיות",
@@ -125,7 +173,45 @@
     "folderRenamedTo": "שם התיקייה שונה ל-\"{{name}}\"",
     "failedToRenameFolder": "שינוי שם התיקייה נכשל",
     "arrangeUnlockedSwitchedToManual": "הוסבה למיון ידני כדי שהסדר יישמר",
-    "arrangeUnlocked": "שחרר גרירה לסידור מחדש"
+    "arrangeUnlocked": "שחרר גרירה לסידור מחדש",
+    "allCredentials": "כל האישורים",
+    "columnName": "שם",
+    "columnKind": "סוג",
+    "columnUser": "משתמש",
+    "columnUsedBy": "בשימוש על ידי",
+    "copyPublicKey": "העתק מפתח ציבורי",
+    "deleteSelected_one": "למחוק {{count}} אישור?",
+    "deleteSelected_two": "למחוק {{count}} אישורים?",
+    "deleteSelected_other": "למחוק {{count}} אישורים?",
+    "deployTitle": "הנח את המפתח הציבורי על מארח",
+    "deployHost": "מארח",
+    "deployHint": "מוסיף את המפתח הציבורי ל-~/.ssh/authorized_keys במארח.",
+    "deployButton": "הוסף מפתח",
+    "deployAdded": "המפתח נוסף",
+    "deployPresent": "למארח כבר יש את המפתח הזה",
+    "deployCommandFailed": "המארח דחה את הפקודה",
+    "noHosts": "אין מארחים שניתן לערוך",
+    "editTitle": "עריכת {{name}}",
+    "emptyHint": "אין אישורים עדיין. הוסף אחד כדי להתחבר למספר מארחים עם אותו סיסמה או מפתח.",
+    "noMatch": "אין תוצאות תואמות",
+    "hostCount_one": "{{count}} מארח",
+    "hostCount_two": "{{count}} מארחים",
+    "hostCount_other": "{{count}} מארחים",
+    "keyKind": "סוג מפתח",
+    "loadFailed": "לא ניתן לטעון אישורים",
+    "makeKey": "יצירת מפתח",
+    "makeKeyButton": "יצירת מפתח",
+    "makeKeyFailed": "לא ניתן ליצור מפתח",
+    "publicKeyFailed": "לא ניתן לקרוא את המפתח הציבורי מהמפתח הפרטי הזה",
+    "publicKeyFromPrivate": "מפתח ציבורי מהמפתח הפרטי",
+    "savedLeaveEmpty": "נשמר. השאר ריק כדי לשמור על הערך הקיים.",
+    "showSaved": "הצגת ערך ששמור",
+    "kind": {
+      "password": "סיסמה",
+      "key": "מפתח",
+      "certificate": "תעודה"
+    },
+    "deployNewKey": "מפתח המארח אינו אמין עדיין. התחבר למארח פעם אחת כדי לאמת אותו, ואז נסה שוב."
   },
   "versionCheck": {
     "updateLinkLabel": "עדכון זמין. פתח את דברי ההוצאה לאור ב-GitHub"
@@ -186,21 +272,25 @@
     "search": "חיפוש...",
     "new": "חדש",
     "docs": "תיעוד",
+    "clear": "ניקוי",
+    "moreActions": "פעולות נוספות",
+    "selectAll": "בחירת הכל",
+    "selectRow": "בחירת שורה",
+    "resizeColumn": "שינוי גודל עמודה",
     "next": "הבא",
     "previous": "הקודם"
   },
-  "onboarding": {
-    "stepCounter": "שלב {{current}} מתוך {{total}}",
-    "stageLabel": "הגדרות Termix",
-    "setupHeading": "הגדר את שטח העבודה שלך",
-    "partialHeading": "עוד כמה דברים להגדרה",
-    "signOut": "התנתק",
-    "skipPartial": "לא עכשיו",
-    "skip": "דלג על ההגדרה",
-    "next": "הבא",
-    "finish": "סיום",
-    "securityTitle": "אבטח את החשבון שלך",
-    "securityIntro": "הוסף מפתח כניסה או אפליקציית אימות לחשבון שלך. תוכל גם לעשות זאת מאוחר יותר בהגדרות, תחת אבטחה."
+  "firstRun": {
+    "label": "הפעלה ראשונה",
+    "skip": "דילוג",
+    "hostTitle": "הוספת המארח הראשון שלך",
+    "hostText": "הוסף שרת שברצונך להגיע אליו. תוכל להוסיף עוד מאוחר יותר.",
+    "import": "ייבוא מארחים",
+    "linkServer": "קישור שרת",
+    "doneTitle": "הכל מוכן",
+    "doneText": "Termix מוכן לשימוש.",
+    "doneHint": "המארח הראשון שלך נמצא ברשימת המארחים.",
+    "open": "פתיחת Termix"
   },
   "desktopTray": {
     "noticeTitle": "Termix עדיין פועל",
@@ -223,12 +313,6 @@
     "manualHint": "הורד אותו מדף השחרור והתקן אותו מעל זה.",
     "ready": "Termix {{version}} מוכן להתקנה",
     "readyHint": "הוא מותקן בפעם הבאה ש-Termix מופעל מחדש.",
-    "downloading": "מוריד את Termix {{version}}",
-    "downloadProgress": "התקדמות ההורדה",
-    "downloadedOf": "{{done}} מתוך {{total}}",
-    "speed": "{{speed}}/ש",
-    "checkingDownload": "בודק את ההורדה",
-    "downloadFailed": "לא ניתן להוריד את העדכון",
     "checkNow": "בדוק עכשיו",
     "mode": "עדכונים",
     "status": "גרסה {{version}}",
@@ -241,7 +325,8 @@
     "statusUpToDate": "יש לך את הגרסה העדכנית ביותר"
   },
   "safeMode": {
-    "title": "מצב בטוח"
+    "title": "מצב בטוח",
+    "description": "תוספים אינם פעילים. הפעל מחדש את השרת ללא TERMIX_SAFE_MODE כדי להפעיל אותם מחדש."
   },
   "companion": {
     "close": "סגור לוח",
@@ -1003,7 +1088,40 @@
       "title": "הגדרת גורם שני",
       "body": "המנהל שלך דורש גורם שני להתחברות. הגדר אחד למטה כדי להמשיך להשתמש ב-Termix.",
       "signOut": "התנתק"
-    }
+    },
+    "restoring": "התחברות עם {{name}} תחזור לאחר העדכון. נסה שוב בעוד דקה.",
+    "restoringFailed": "התחברות עם {{name}} לא הצליחה לחזור לאחר העדכון. פנה למנהל המערכת.",
+    "errors": {
+      "wrongLogin": "שם משתמש או סיסמה שגויים",
+      "wrongCode": "הקוד הזה לא עבד. נסה שוב.",
+      "stepExpired": "התהליך הזה ארך יותר מדי זמן. התחל מחדש.",
+      "tooMany": "יותר מדי ניסיונות. המתן רגע ונסה שוב.",
+      "tooManyWait_one": "יותר מדי ניסיונות. נסה שוב בעוד {{count}} דקה.",
+      "tooManyWait_two": "יותר מדי ניסיונות. נסה שוב בעוד {{count}} דקות.",
+      "tooManyWait_other": "יותר מדי ניסיונות. נסה שוב בעוד {{count}} דקות.",
+      "noServer": "לא ניתן להגיע לשרת. בדוק את החיבור שלך."
+    },
+    "server": {
+      "starting": "Termix מתחיל להפעיל",
+      "startingText": "דף זה ימשיך אוטומטית ברגע שהשרת יהיה מוכן.",
+      "unreachableText": "ודא ששרת Termix פועל, ואז רענן."
+    },
+    "updated": {
+      "title": "Termix עודכן",
+      "text": "רענן את הדף כדי לקבל את הגרסה החדשה."
+    },
+    "firstAdmin": {
+      "title": "יצירת חשבון מנהל",
+      "text": "זהו החשבון הראשון בשרת הזה. הוא יכול לנהל הכל.",
+      "create": "יצירת חשבון"
+    },
+    "invite": {
+      "title": "הצטרפות לשרת הזה"
+    },
+    "secondFactorText": "הוכח שאתה אתה באמצעות הגורם השני שלך.",
+    "secondFactorChoice": "גורם שני",
+    "recoveryCodeHint": "אבדת את המכשיר? הזן קוד שחזור במקום.",
+    "resetCodeSent": "אם החשבון קיים, קוד איפוס נשלח עכשיו ליומן השרת."
   },
   "hostKey": {
     "verifyNewHost": "אמת מפתח מארח SSH",
@@ -1067,6 +1185,9 @@
     "keyPassword": "סיסמת מפתח",
     "pastePrivateKey": "הדבק כאן את המפתח הפרטי שלך...",
     "enterPassword": "הזן את הסיסמה שלך",
+    "credentialName": "למשל: מפתח SSH לייצור",
+    "hostAddress": "10.0.0.1 או example.com",
+    "hostName": "למשל: שרת אינטרנט לייצור",
     "optionalDetails": "פרטים נוספים (אופציונלי)...",
     "sshUsername": "למשל, root או deploy"
   },
@@ -1075,17 +1196,55 @@
     "beta": "בטא",
     "noRecentActivity": "אין פעילות אחרונה",
     "reportBug": "דווח על באג",
+    "recentActivity": "פעילות אחרונה",
+    "quickActions": "פעולות מהירות",
     "title": "לוח בקרה",
     "reset": "אפס",
+    "totalCredentials": "אישורי גישה",
     "justNow": "עכשיו",
+    "addHost": "הוסף מארח",
+    "addCredential": "הוסף אישור גישה",
+    "adminSettings": "הגדרות מנהל",
+    "userProfile": "פרופיל משתמש",
     "github": "GitHub",
     "discord": "Discord",
     "docs": "תיעוד",
-    "donate": "תרומה"
+    "donate": "תרומה",
+    "cards": {
+      "fleet": "ציוד",
+      "hosts": "מארחים מוצמדים ואחרונים",
+      "links": "הקישורים שלך"
+    },
+    "hosts": {
+      "show": "הצג",
+      "pinned": "מוצמדים ואחרונים",
+      "all": "כל המארחים",
+      "sort": "מיין",
+      "empty": "הצמד מארח או התחבר אליו והוא יופיע כאן."
+    },
+    "edit": {
+      "start": "ערוך",
+      "undo": "בטל פעולה",
+      "redo": "בצע מחדש",
+      "addCard": "הוסף כרטיס",
+      "hint": "גרור כרטיס כדי להזיז אותו, גרור שפה כדי לשנות את גודלו.",
+      "up": "למעלה",
+      "down": "למטה",
+      "remove": "הסר"
+    },
+    "fleet": {
+      "online": "מחובר",
+      "offline": "מנותק",
+      "cpuHot": "נקודות חום של מעבד",
+      "memoryHot": "נקודות חום של זיכרון",
+      "calm": "אף אחד מעל 75%",
+      "up": "פעיל {{time}}",
+      "databaseOk": "מסד הנתונים תקין",
+      "databaseError": "שגיאת מסד נתונים"
+    }
   },
   "dashboardTab": {
     "stable": "יציב",
-    "onlineCount_two": "{{count}} מחוברים",
     "hostCount_one": "{{count}} מארח",
     "hostCount_two": "{{count}} מארחים",
     "hostCount_other": "{{count}} מארחים",
@@ -1095,13 +1254,22 @@
     "fromPlugins": "מתוספים",
     "resetConfirm": "לאפס את לוח הבקרה לפריסה המוגדרת כברירת מחדל?",
     "help": "עזרה",
+    "dropHere": "אין כרטיסים עדיין. הוסף כמה בעריכה.",
     "noHostsConfigured": "לא הוגדרו מארחים"
   },
   "admin": {
     "usersCount_one": "{{count}} משתמש",
+    "usersCount_two": "{{count}} משתמשים",
+    "usersCount_other": "{{count}} משתמשים",
     "rolesCount_one": "{{count}} תפקיד",
+    "rolesCount_two": "{{count}} תפקידים",
+    "rolesCount_other": "{{count}} תפקידים",
     "apiKeysCount_one": "{{count}} מפתח",
+    "apiKeysCount_two": "{{count}} מפתחות",
+    "apiKeysCount_other": "{{count}} מפתחות",
     "sessionsActive_one": "{{count}} פעיל",
+    "sessionsActive_two": "{{count}} פעילים",
+    "sessionsActive_other": "{{count}} פעילים",
     "hostsCount_one": "{{count}} מארח",
     "hostsCount_two": "{{count}} מארחים",
     "hostsCount_other": "{{count}} מארחים",
@@ -1110,6 +1278,8 @@
     "credentialsCount_other": "{{count}} פרטי התחברות",
     "rolePermissions": {
       "count_one": "{{count}} הרשאה",
+      "count_two": "{{count}} הרשאות",
+      "count_other": "{{count}} הרשאות",
       "groups": {
         "hosts": "מארחים",
         "credentials": "אישורים",
@@ -1120,9 +1290,10 @@
       "pluginDisabled": "התוסף מושבת",
       "save": "שמור",
       "saveError": "שמירת הרשאות התפקיד נכשלה",
-      "saved": "הרשאות התפקיד נשמרו",
-      "count_other": "{{count}} הרשאות"
+      "saved": "הרשאות התפקיד נשמרו"
     },
+    "credentialStorageOff": "שמירת סיסמאות ומפתחות כבויה בשרת זה. השאר אותם ריקים ו-Termix יבקש אותם בעת החיבור.",
+    "hostTags": "תגיות מארח מוגדרות מראש",
     "accessAnyRole": "כל תפקיד",
     "accessAnyUser": "כל משתמש",
     "accessEmpty": "אין שיתוף",
@@ -1397,13 +1568,11 @@
     "userStatusPending": "ממתין לאישור",
     "youBadge": "אתה",
     "accessCount_one": "{{count}} שיתוף",
+    "accessCount_two": "{{count}} שיתופים",
     "accessCount_other": "{{count}} שיתופים",
-    "apiKeysCount_other": "{{count}} מפתחות",
-    "inviteExpiresIn_one": "מסתיים בעוד יום אחד",
-    "inviteExpiresIn_other": "מסתיים בעוד {{count}} ימים",
-    "rolesCount_other": "{{count}} תפקידים",
-    "sessionsActive_other": "{{count}} פעילים",
-    "usersCount_other": "{{count}} משתמשים",
+    "inviteExpiresIn_one": "פג תוקף בעוד {{count}} יום",
+    "inviteExpiresIn_two": "פג תוקף בעוד {{count}} ימים",
+    "inviteExpiresIn_other": "פג תוקף בעוד {{count}} ימים",
     "authTypeLocal": "מקומי",
     "authTypeDual": "אימות כפול",
     "apiKeyScopeActionsRead": "פעולות, לקריאה בלבד",
@@ -1466,7 +1635,104 @@
     "defaultsLabel": "ברירת מחדל לכולם",
     "followDefault": "השתמש בברירת המחדל",
     "defaultSaved": "מראה ברירת המחדל נשמר",
-    "saveFailed": "לא ניתן לשמור את המראה"
+    "saveFailed": "לא ניתן לשמור את המראה",
+    "defaultThemeHint": "הערכת המשתמשים עד שיבחרו את שלהם.",
+    "theme": {
+      "dark": "כהה",
+      "light": "בהיר"
+    }
+  },
+  "themeEditor": {
+    "name": "שם",
+    "base": "מבוסס על",
+    "density": "צפיפות",
+    "densities": {
+      "compact": "קומפקטי",
+      "normal": "רגיל",
+      "roomy": "רחב"
+    },
+    "import": "ייבוא",
+    "export": "ייצוא",
+    "reset": "אפס",
+    "resetAll": "אפס הכל",
+    "range": "{{use}} ({{min}} עד {{max}})",
+    "lowContrast": "{{fg}} על {{bg}} קשה לקריאה (יחס {{ratio}} ל-1, נדרש 4.5)",
+    "importDropped": "חלק מהערכים הושמטו: {{names}}",
+    "importError": {
+      "too-big": "הקובץ גדול מדי",
+      "not-json": "הקובץ אינו קובץ ערכת נושא",
+      "not-object": "הקובץ אינו קובץ ערכת נושא",
+      "bad-format": "הקובץ אינו קובץ ערכת נושא",
+      "newer-format": "הקובץ מגרסה חדשה יותר של Termix"
+    },
+    "groups": {
+      "colors": "צבעים",
+      "lines": "קווים",
+      "corners": "פינות",
+      "spacing": "רווחים",
+      "sizes": "גדלים",
+      "type": "סוג",
+      "shadows": "צללים"
+    },
+    "tokens": {
+      "content": "רקע תוכן: הכל בתוך המסגרת",
+      "frame": "רקע מסגרת: סרגל צד, סרגל עליון, סרגל תחתון, תפריטים, חלונות דיאלוג",
+      "fg": "טקסט",
+      "fg-dim": "טקסט עמום: רמזים, ספירות, עמודות משניות",
+      "selected": "רקע שורה ופריט נבחרים",
+      "selected-fg": "טקסט על שורה נבחרת",
+      "hover": "הצבעה, כפתורים רגילים, הכלי הנבחר, סרגלי תיקיות",
+      "primary": "רקע כפתור ראשי",
+      "primary-fg": "טקסט כפתור ראשי",
+      "accent": "סימן לשונית פעילה, תיבות סימון, התקדמות",
+      "accent-fg": "סימונים המוצגים על צבע הדגש",
+      "link": "קישורים וכפתורי קישור",
+      "ok": "מצב תקין: מחובר, פועל",
+      "warn": "מצב אזהרה",
+      "error": "מצב שגיאה, כפתורי סכנה",
+      "focus": "טבעת מיקוד מקלדת",
+      "overlay": "הצללה מאחורי חלונות דיאלוג",
+      "scrollbar": "ידית סרגל גלילה",
+      "line": "צבע הקו היחיד, בכל מקום שבו שתי אזורים נפגשים",
+      "line-width": "רוחב הקו היחיד",
+      "radius-control": "כפתורים, קלט, בחירה",
+      "radius-card": "כרטיסיות, תפריטים, חלונות דיאלוג",
+      "radius-pane": "לוחות ואזורים צד לצד",
+      "radius-pill": "תגיות וטבליות",
+      "space-1": "הרווח הקטן ביותר: אייקון לתווית",
+      "space-2": "רווח בין בקרים",
+      "space-3": "ריפוד בתוך שורות וכרטיסיות",
+      "space-4": "ריפוד בתוך לוחות וטפסים",
+      "space-6": "רווח בין קטעים",
+      "tab-bar": "גובה סרגל לשוניות",
+      "tool-row": "גובה שורת כלים",
+      "action-row": "גובה שורת פעולות",
+      "table-head": "גובה כותרת טבלה",
+      "row": "גובה שורה בטבלאות, רשימות ועצים",
+      "control": "גובה כפתור, קלט ובחירה",
+      "status-bar": "גובה סרגל תחתון",
+      "sidebar": "רוחב סרגל צד",
+      "side-list": "רוחב רשימת צד, ליד מסוף",
+      "list": "רוחב רשימה בפריסת רשימה ופרטים",
+      "icon": "גודל אייקון",
+      "touch": "יעד המגע הקטן ביותר בטלפון",
+      "form-label": "רוחב עמודת תוויות בטפסים",
+      "form-width": "רוחב עמודת טופס קצר",
+      "dialog": "רוחב חלון דיאלוג קטן",
+      "menu": "רוחב תפריט מינימלי",
+      "font-ui": "גופן ממשק",
+      "font-mono": "קוד, נתיבים ומזהים",
+      "font-small": "טקסט קטן: סרגל מצב, תגיות, רמזים",
+      "font-normal": "טקסט רגיל",
+      "font-medium": "כותרות חלונות דיאלוג",
+      "font-large": "כותרות קטעים בדפים גדולים",
+      "font-title": "מספרים גדולים וכותרת התחברות",
+      "weight-normal": "משקל רגיל",
+      "weight-strong": "משקל חזק: כפתורים ראשיים, כותרות",
+      "line-height": "גובה שורה",
+      "shadow-menu": "תפריטים, חלונות קופצים והודעות עזר",
+      "shadow-dialog": "חלונות דיאלוג"
+    }
   },
   "plugins": {
     "capabilities": {
@@ -1664,18 +1930,25 @@
       "needsUnknownPlugin": "תוסף זה אינו זמין",
       "disabledHint": "הוא כבוי בשרת זה.",
       "missingHint": "התוסף ממנו הגיע הוסר.",
+      "notOfferedHint": "התוסף פועל אך אינו מציע זאת כעת. בדוק את הגדרותיו.",
       "failed": "לא ניתן היה להפעיל את {{name}}",
       "failedHint": "מנהל מערכת יכול לבדוק את יומני השרת לפרטים נוספים.",
       "loading": "טוען את {{name}}",
       "crashed": "משהו השתבש ב-{{name}}",
-      "retry": "נסה שוב"
+      "retry": "טען מחדש",
+      "needsUpdate": "{{name}} דורש עדכון",
+      "needsUpdateHint": "הוא נועד לגרסה ישנה יותר של Termix. הדף שלו מציג אם קיים עדכון חדש.",
+      "needsUpdateAskAdmin": "הוא נועד לגרסה ישנה יותר של Termix. בקש ממנהל לעדכן אותו.",
+      "openPage": "פתח את הדף שלו",
+      "notResponding": "{{name}} אינו מגיב"
     },
     "manager": {
       "tabs": {
         "installed": "מותקן",
         "browse": "דפדוף",
         "updates": "עדכונים",
-        "registries": "רשומות"
+        "registries": "רשומות",
+        "afterUpdate": "לאחר העדכון"
       },
       "status": {
         "summary": "{{installed}} מותקנים, {{running}} פעילים",
@@ -1689,7 +1962,8 @@
       "groups": {
         "running": "פעילים",
         "notRunning": "לא פעילים",
-        "onServer": "על השרת שלך"
+        "onServer": "על השרת שלך",
+        "unmaintained": "לא מתוחזק עוד"
       },
       "runsOnServerHint": "תוסף זה פועל רק על השרת שלך, לכן הוא נשאר כבוי באפליקציית שולחן העבודה. הוא עדיין עובד שם.",
       "sortLabel": "מיון לפי {{value}}",
@@ -1759,7 +2033,14 @@
         "minor": "הוא גם מוסיף מסכים משלו ושמר נתונים משלו, המוחזקים בנפרד מתוספים אחרים.",
         "none": "הוא אינו מבקש גישה מיוחדת.",
         "uploadTitle": "התקן את {{name}} מקובץ",
-        "uploadWarning": "קובץ זה לא נבדק או חתום על ידי רשומת Termix. התקן אותו רק אם בניית אותו בעצמך או סומך על מי שבנה אותו."
+        "uploadWarning": "קובץ זה לא נבדק או חתום על ידי רשומת Termix. התקן אותו רק אם בניית אותו בעצמך או סומך על מי שבנה אותו.",
+        "switchTitle": "החלף את {{name}} ל-{{developer}}",
+        "switchBackTitle": "החזר את {{name}} לגרסה הרשמית",
+        "switchExplain": "{{developer}} לקח על עצמו את התוסף הזה. פעולה זו מתקינה את הגרסה שלהם ושומרת על הנתונים, ההגדרות וההרשאות שלך. עדכונים עתידיים יגיעו מהם.",
+        "switchBackExplain": "פעולה זו מתקינה את הגרסה הרשמית האחרונה ושומרת על הנתונים, ההגדרות וההרשאות שלך. לא יתווספו תכונות חדשות.",
+        "switchCommunity": "פעולה זו מפעילה גם תוספי קהילה. הם מפותחים על ידי אנשים אחרים, לא על ידי צוות Termix.",
+        "agreeSwitch": "החלף",
+        "unmaintained": "צוות Termix אינו עובד עוד על תוסף זה. הוא עדיין מתקין ופועל, אך לא יקבל תכונות חדשות."
       },
       "confirm": {
         "uninstallTitle": "להסיר התקנה של {{name}}?",
@@ -1787,7 +2068,8 @@
         "uninstalled": "{{name}} הוסר",
         "dataDeleted": "הנתונים עבור {{name}} נמחקו",
         "failedToStart": "{{name}} לא הצליח להתחיל. פתח אותו כדי לראות מדוע.",
-        "held": "{{name}} ממתינה {{minutes}} דקות עד שהשינוי ייכנס לתוקף, כך שגם שאר המנהלים יראו אותו"
+        "held": "{{name}} ממתינה {{minutes}} דקות עד שהשינוי ייכנס לתוקף, כך שגם שאר המנהלים יראו אותו",
+        "switched": "הוחלף {{name}}"
       },
       "errors": {
         "generic": "משהו השתבש",
@@ -1804,6 +2086,9 @@
         "missingDependencies": "{{name}} זקוק ל-{{list}}, שלא מותקן.",
         "consentChanged": "מה שהתוסף הזה מבקש השתנה מאז שביצעת בדיקה. בדוק את הרשימה שוב.",
         "upload": "לא ניתן לקרוא את {{name}}: {{error}}",
+        "switch": "לא ניתן להחליף את {{name}}: {{error}}",
+        "newerData": "העותק האחר של {{name}} אינו מודע לשינויי הנתונים שבוצעו על ידי זה ({{list}}), ולכן החלפה עלולה לפגוע בנתונים שלך.",
+        "notAdopted": "לא קיים עוד מסירה חתומה של {{name}} לפותח זה.",
         "developerMode": "לא ניתן לשנות מצב מפתח: {{error}}"
       },
       "data": {
@@ -1943,13 +2228,7 @@
         "unreachable": "לא ניתן לקרוא אותה: {{error}}",
         "filter": "רשומה",
         "allRegistries": "כל הרשומות",
-        "browseHint": "הפעל תוספים קהילתיים או הוסף רשומה משלך בלשונית רשומות.",
-        "looksName": "פריסות וערכות נושא מהקהילה",
-        "looksHint": "מאפשר לפריסות וערכות נושא שאינן של Termix לפעול מחוץ לסנדבוקס, כמו הרשמיות. פריסה מציירת את כל האפליקציה, כך שהיא יכולה לראות ולבצע כל מה שאתה יכול. התקן רק כאלה שאתה סומך עליהם. רענן את הדף לאחר שינוי הגדרה זו.",
-        "looksConfirmTitle": "לאפשר לפריסות מהקהילה לפעול מחוץ לסנדבוקס?",
-        "looksConfirmBody": "פריסה או ערכת נושא מהקהילה תפעל בדף עם גישה מלאה ל-Termix כמי שנכנס למערכת. זה יכול להיות מסוכן. הפעל זאת רק אם אתה סומך על הפריסות וערכות הנושא שאתה מתקין.",
-        "looksConfirm": "הפעל",
-        "looksSaved": "נשמר. רענן את הדף כדי להחיל."
+        "browseHint": "הפעל תוספים קהילתיים או הוסף רשומה משלך בלשונית רשומות."
       },
       "upToDate": "הכל מעודכן.",
       "lastChecked": "בדיקה אחרונה {{time}}",
@@ -2051,7 +2330,50 @@
         "idleHint": "לא פעיל כעת. מתחיל כשהדבר נדרש.",
         "keptOn": "נשאר פעיל: {{reason}}",
         "stopsWhenIdle": "נעצר באידייל"
-      }
+      },
+      "afterUpdate": {
+        "intro": "Termix {{version}} הגיע עם תוספים. גרסה זו אינה כוללת אף אחד מהם. אלו ששימשת בהם יחזרו לבד, השאר יישארו כבויים. כלום לא נמחק.",
+        "introNoVersion": "גרסאות ישנות יותר של Termix הגיעו עם תוספים. גרסה זו אינה כוללת אף אחד מהם. אלו ששימשת בהם יחזרו לבד, השאר יישארו כבויים. כלום לא נמחק.",
+        "failed": "לא ניתן לחזור",
+        "failedHint": "נסה שוב לאחר תיקון הסיבה למטה.",
+        "waiting": "מתחזר",
+        "back": "הוחזר",
+        "off": "כבוי",
+        "offHint": "אלו היו דלוקים אך לא הכילו נתונים או הגדרות שונות, ולכן הם נשארים כבויים.",
+        "retired": "הוסר מ-Termix",
+        "retiredHint": "ל-Termix יש עכשיו פריסה אחת. פריסות אלו אינן פועלות עוד.",
+        "builtIn": "מובנה כעת ב-Termix",
+        "builtInHint": "אלו היו תוספים בעבר. הנתונים וההגדרות שלהם נשארים כפי שהיו.",
+        "unmaintained": "לא מתוחזק עוד",
+        "turnOn": "הפעל",
+        "retry": "נסה שוב",
+        "working": "עובד",
+        "nextTry": "אין אינטרנט או שהרשומה לא הגיבה. ניסיון הבא ב-{{time}}",
+        "downloading": "מוריד",
+        "version": "גרסה {{version}}",
+        "isBack": "{{name}} חזר",
+        "restoreFailed": "לא ניתן להחזיר את {{name}}: {{error}}",
+        "fileTitle": "קובץ תוספים ישן",
+        "fileHint": "לשרתים ללא אינטרנט. הורד את termix-old-plugins.tar מדף השחרור והכנס אותו לתיקיית הנתונים, או בחר אותו כאן.",
+        "fileUsing": "משתמש ב-{{name}} מתיקיית הנתונים.",
+        "pickFile": "בחר קובץ",
+        "fileTaken_one": "לקובץ יש תוסף אחד. מחזיר את מה שממתין.",
+        "fileTaken_two": "לקובץ יש {{count}} תוספים. מחזיר את מה שממתין.",
+        "fileTaken_other": "לקובץ יש {{count}} תוספים. מחזיר את מה שממתין.",
+        "fileFailed": "לא ניתן להשתמש בקובץ: {{error}}"
+      },
+      "unmaintained": {
+        "explain": "צוות Termix אינו עובד עוד על תוספים אלו. הם עדיין מתקינים ופועלים, אך לא יקבלו תכונות חדשות. מישהו מהקהילה עשוי לקחת אחד מהם על עצמו.",
+        "label": "לא מתוחזק עוד",
+        "newMaintainer": "מחזיק חדש: {{developer}}",
+        "switch": "החלף",
+        "switchBack": "החזר",
+        "switchHint": "מתקין את הגרסה מ-{{developer}} ושומר על הנתונים וההגדרות שלך.",
+        "switchBackHint": "חוזר לגרסה הרשמית האחרונה.",
+        "notice": "הערה מהרשומה"
+      },
+      "communityOff": "תוספי קהילה כבויים.",
+      "communityTurnOn": "הפעל"
     },
     "firstLoad": {
       "title": "מכין תוספים",
@@ -2071,6 +2393,7 @@
     "secretNotSet": "לא הוגדר",
     "secretReplace": "החלף",
     "featureUnavailable": "{{name}} לא זמין כרגע. ההגדרות האלה נשמרות אך לא ייכנסו לתוקף.",
+    "pluginSettingsSaveFailed": "שמירת ההגדרות נכשלה",
     "diagnostics": "אבחון",
     "interfaceDefaults": {
       "advanced": "מתקדם",
@@ -2125,7 +2448,8 @@
       "termixBetas": "גרסאות בטא של Termix",
       "termixBetasHint": "הודע לי על גרסאות בטא חדשות, לא רק על גרסאות יציבות.",
       "thisVersion": "גרסה זו",
-      "waitingForStable": "חזרתי לגרסה יציבה. נשאר על {{version}} עד שגרסה יציבה חדשה יותר תתפרסם."
+      "waitingForStable": "חזרתי לגרסה יציבה. נשאר על {{version}} עד שגרסה יציבה חדשה יותר תתפרסם.",
+      "allPlugins": "עדכוני בטא של תוספים"
     },
     "account": {
       "changePassword": "שנה סיסמה",
@@ -2174,7 +2498,32 @@
       "roleUser": "משתמש",
       "scopeHint": "למפתחות יש את הרשאות המשתמש שייצר אותם.",
       "username": "שם משתמש",
-      "apiKeys": "מפתחות API"
+      "apiKeys": "מפתחות API",
+      "access": "גישה",
+      "apiKeysHint": "השתמש במפתח API כדי לגשת ל-Termix מתוך סקריפט.",
+      "displayName": "שם לתצוגה",
+      "email": "דוא״ל",
+      "exportImport": "ייבוא וייצוא",
+      "keyExpires": "פג תוקף ב-{{date}}",
+      "keyExpiryHint": "השאר ריק כדי להשתמש ברירת המחדל של 90 ימים.",
+      "keyNeverExpires": "לעולם לא פג תוקף",
+      "keyNoExpiry": "ללא תפוגה",
+      "keyScope": "הרשאות",
+      "linkedLogins": "התחברויות מקושרות",
+      "newKeyToken": "מפתח API",
+      "passkeys": "מפתחות כניסה",
+      "password": "סיסמה",
+      "profile": "פרופיל",
+      "revokeKey": "בטל מפתח",
+      "revokeKeyConfirm": "לבטל את {{name}}?",
+      "signIn": "התחבר",
+      "twoStep": "התחברות בשני שלבים",
+      "yourData": "הנתונים שלך",
+      "yourDataHint": "ייצא את הנתונים שלך או שחזר עותק שמור.",
+      "scopeReadAll": "קריאה בלבד",
+      "scopeRead": "פעולות קריאה",
+      "scopeRun": "פעולות הרצה",
+      "scopeFull": "גישה מלאה"
     },
     "shortcuts": {
       "action": "פעולה",
@@ -2209,19 +2558,33 @@
       "reset": "אפס לברירת מחדל",
       "resetAll": "אפס הכל לברירות מחדל",
       "resetAllConfirm": "לאפס כל קיצור מקשים לברירת המחדל שלו?",
-      "unavailableAction": "{{type}} (לא זמין)"
+      "unavailableAction": "{{type}} (לא זמין)",
+      "resetConfirm": "לשחזר את קיצור המקשים המוגדר כברירת מחדל?"
     },
     "device": {
       "closeToTray": "סגור למגש המערכת",
       "closeToTrayHint": "סגירת החלון משאירה את Termix פועל במגש המערכת כך שהחיבורים שלך נשארים פתוחים. כבה כדי לצאת כשאתה סוגר את החלון.",
       "hardwareAcceleration": "אצת חומרה",
-      "hardwareAccelerationHint": "השתמש בכרטיס המסך כדי לצייר את Termix. כבה אם החלון רועד או נשאר ריק. השינוי ייכנס לתוקף לאחר הפעלה מחדש."
+      "hardwareAccelerationHint": "השתמש בכרטיס המסך כדי לצייר את Termix. כבה אם החלון רועד או נשאר ריק. השינוי ייכנס לתוקף לאחר הפעלה מחדש.",
+      "connectFrom": "התחבר למארחים מ-",
+      "connectFromHint": "בחר מאיפה אפליקציית שולחן העבודה הזו מתחילה חיבורים.",
+      "fromHere": "מכשיר זה",
+      "fromServer": "שרת Termix",
+      "keepWebLogins": "זכור התחברויות בדפי אינטרנט",
+      "keepWebLoginsHint": "שמור על הפעלות בדפי אינטרנט כשסוגר את Termix.",
+      "keepWebLoginsUnavailable": "אחסון התחברויות לא זמין במכשיר זה."
     },
     "layout": {
       "confirmTabClose": "אשר סגירת לשונית",
       "confirmTabCloseHint": "בקש אישור לפני סגירת לשוניות מסוף",
       "showTabNumbers": "הצג מספרי לשוניות",
-      "showTabNumbersHint": "הצג מספר על כל לשונית כדי לעזור להבדיל ביניהן"
+      "showTabNumbersHint": "הצג מספר על כל לשונית כדי לעזור להבדיל ביניהן",
+      "firstDashboard": "לוח בקרה",
+      "firstLastTabs": "שחזר לשוניות פתוחות",
+      "firstPage": "דף ראשון",
+      "firstPageHint": "בחר מה ייפתח לאחר ההתחברות.",
+      "tabs": "לשוניות",
+      "window": "חלון"
     },
     "sync": {
       "manage": "ניהול סנכרון",
@@ -2230,15 +2593,176 @@
       "storageCloud": "מסד נתונים",
       "storageLocal": "דפדפן",
       "storageMode": "אחסון העדפות",
-      "storageModeHint": "הדפדפן שומר הגדרות בדפדפן זה בלבד. מסד הנתונים מסנכרן עם השרת וטוען בכל מכשיר."
+      "storageModeHint": "הדפדפן שומר הגדרות בדפדפן זה בלבד. מסד הנתונים מסנכרן עם השרת וטוען בכל מכשיר.",
+      "accounts": "חשבונות",
+      "accountsHint": "נהל את חשבונות ואתרי הסנכרון שלך.",
+      "open": "פתח סנכרון",
+      "resetConfirm": "לאפס את ההגדרות השמורות למכשיר זה?",
+      "resetLocal": "אפס הגדרות מקומיות",
+      "resetLocalHint": "שחזר את ברירות המחדל למכשיר זה."
     },
     "look": {
       "statusColors": "צבעי סטטוס אמיתיים",
-      "statusColorsHint": "השתמש בירוק/אדום לסטטוס מחובר/מנותק במקום בצבע ההדגשה"
+      "statusColorsHint": "השתמש בירוק/אדום לסטטוס מחובר/מנותק במקום בצבע ההדגשה",
+      "appName": "שם אפליקציה",
+      "appNameHint": "השם המוצג בדף ההתחברות.",
+      "brandingSaved": "המותג נשמר",
+      "colors": "צבעים",
+      "copy": "צור עותק",
+      "copyFrom": "העתק מ-",
+      "copyName": "עותק של {{name}}",
+      "deleteOwnConfirm": "למחוק את {{name}}?",
+      "edit": "ערוך",
+      "editorHint": "העתק ערכת נושא כדי לערוך את צבעיה וגודליה.",
+      "fontSize": "גודל גופן",
+      "forEveryone": "לכולם",
+      "imported": "ייבוא {{name}} בוצע",
+      "language": "שפה",
+      "logo": "לוגו",
+      "logoHint": "בחר תמונה לדף ההתחברות.",
+      "logoInvalid": "בחר תמונת לוגו נתמכת.",
+      "logoReset": "איפוס לוגו",
+      "logoUpload": "בחירת לוגו",
+      "nameNeeded": "הזן שם לערכת נושא.",
+      "noServerThemes": "אין ערכות נושא משותפות עדיין.",
+      "ownTheme": "ערכת הנושא שלך",
+      "ownThemeHint": "ערוך או ייבא ערכת נושא משלך.",
+      "removeSharedConfirm": "הסר את {{name}} מערכות הנושא המשותפות?",
+      "serverDefault": "ברירת מחדל של השרת",
+      "serverDefaultHint": "משתמשים כאשר מישהו בוחר את ברירת המחדל של השרת.",
+      "serverThemes": "ערכות נושא משותפות",
+      "serverThemesHint": "ערכות נושא שכל המשתמשים בשרת הזה יכולים להשתמש בהן.",
+      "share": "שתף עם כולם",
+      "shared": "{{name}} שותף",
+      "system": "כמו במחשב",
+      "tagline": "שורת תגית",
+      "taglineHint": "מוצג מתחת לשם בדף ההתחברות.",
+      "text": "טקסט",
+      "theme": "ערכת נושא",
+      "themeHint": "בחר איך Termix ייראה בחשבון הזה.",
+      "fontXs": "קטן מאוד",
+      "fontSm": "קטן",
+      "fontMd": "בינוני",
+      "fontLg": "גדול",
+      "fontXl": "גדול מאוד"
     },
     "hosts": {
       "tags": "הצג תגיות מארח",
       "tagsHint": "הצג תגיות ברשימת המארחים"
+    },
+    "about": {
+      "diagnosticsHint": "אסוף דוח כדי לעזור באבחון בעיה.",
+      "level": {
+        "debug": "ניפוי שגיאות",
+        "error": "שגיאה",
+        "info": "מידע",
+        "silent": "שקט",
+        "warn": "אזהרה"
+      },
+      "logLevelHint": "בחר אילו הודעות השרת ירשום.",
+      "openDiagnostics": "פתיחת אבחונים",
+      "reportBugHint": "דווח על בעיה ב-Termix.",
+      "updateCheck": "כיבוב בדיקות עדכון",
+      "updateCheckHint": "דלג על בדיקות אוטומטיות לגרסה חדשה יותר.",
+      "version": "גרסה"
+    },
+    "advanced": "מתקדם",
+    "connections": {
+      "dashboard": "לוח בקרה",
+      "docker": "Docker",
+      "hostDefaults": "ברירות מחדל של מארח",
+      "hostDefaultsHint": "הגדר אפשרויות חיבור ברירת מחדל למארחים.",
+      "remoteDesktop": "שולחן עבודה מרוחק",
+      "stats": "מדידות מארח",
+      "status": "סטטוס מארח",
+      "terminal": "טרמינל",
+      "tunnels": "מנהרות"
+    },
+    "data": {
+      "backup": "גיבויים אישיים",
+      "backupHint": "פתח את החשבון שלך כדי לייבא או לייצא את הנתונים שלך.",
+      "openYourData": "פתיחת נתוני חשבון",
+      "sync": "סנכרון"
+    },
+    "email": {
+      "delivery": "משלוח"
+    },
+    "group": {
+      "plugins": "תוספים",
+      "server": "שרת",
+      "you": "אתה"
+    },
+    "login": {
+      "passkeys": "מפתחות גישה",
+      "sso": "כניסה מאוחדת"
+    },
+    "place": {
+      "about": "אודות ואבחון",
+      "account": "חשבון",
+      "alerts": "התראות עבורי",
+      "connections": "חיבורים",
+      "data": "נתונים",
+      "device": "מכשיר זה",
+      "email": "התראות ודוא״ל",
+      "files": "קבצים",
+      "hosts": "רשימת מארחים",
+      "layout": "פריסה",
+      "login": "התחברות",
+      "look": "מראה",
+      "plugins": "תוספים",
+      "security": "אבטחה",
+      "shortcuts": "קיצורי דרך",
+      "stats": "מדדי מארחים",
+      "sync": "סנכרון",
+      "terminal": "טרמינל",
+      "updates": "עדכונים",
+      "usage": "סטטיסטיקות שימוש",
+      "users": "משתמשים ותפקידים"
+    },
+    "places": "מקומות",
+    "plugin": {
+      "forEveryone": "לכולם",
+      "forYou": "עבורך"
+    },
+    "plugins": {
+      "open": "מנהל תוספים",
+      "openButton": "פתח מנהל תוספים",
+      "openHint": "התקן תוספים ונהל את אלו שאתה משתמש בהם."
+    },
+    "results": "תוצאות חיפוש",
+    "saveFailed": "לא ניתן לשמור את השינויים.",
+    "security": {
+      "server": "שרת"
+    },
+    "terminal": {
+      "remoteDesktop": "שולחן עבודה מרוחק",
+      "snippets": "קטעי קוד"
+    },
+    "users": {
+      "permSection": {
+        "features": "תכונות מובנות",
+        "plugins": "תוספים"
+      },
+      "perm": {
+        "hostsView": "צפייה במארחים",
+        "hostsCreate": "יצירת מארחים",
+        "hostsEdit": "עריכת מארחים",
+        "hostsDelete": "מחיקת מארחים",
+        "hostsShare": "שיתוף מארחים",
+        "credentialsView": "צפייה באישורי גישה",
+        "credentialsCreate": "יצירת אישורי גישה",
+        "credentialsEdit": "עריכת אישורי גישה",
+        "credentialsDelete": "מחיקת אישורי גישה",
+        "credentialsShare": "שיתוף אישורי גישה",
+        "usersView": "צפייה במשתמשים",
+        "usersManage": "ניהול משתמשים",
+        "auditView": "צפייה ביומן ביקורת",
+        "rolesManage": "ניהול תפקידים",
+        "settingsManage": "ניהול הגדרות",
+        "sessionsManage": "ניהול הפעלות",
+        "operationsView": "צפייה בפעולות",
+        "pluginsManage": "ניהול תוספים"
+      }
     }
   },
   "managerCard": {
@@ -2274,6 +2798,19 @@
     "resetDone_one": "מארח אחד עכשיו עוקב אחר ערכי ברירת המחדל שלו.",
     "resetDone_two": "שני מארחים עכשיו עוקבים אחר ערכי ברירת המחדל שלהם.",
     "resetDone_other": "{{count}} מארחים עכשיו עוקבים אחר ערכי ברירת המחדל שלהם.",
+    "clear": "נקה",
+    "reset": "אפס",
+    "usingDefault": "משתמש בהגדרות ברירת המחדל",
+    "confirmNoChanges": "אין שינויים קיימים במארחים. מארחים חדשים יתחילו עם ברירות המחדל הללו.",
+    "confirmTitle": "לשמור את ברירות המחדל?",
+    "descriptionAdmin": "ברירות מחדל לכל מארח בשרת זה. עדיין ניתן להגדיר ערך שונה באמצעות ברירות המחדל האישיות של המשתמש, ברירות המחדל של תיקייה או המארח עצמו. שנה שדה כדי להגדיר אותו כאן, או נקה אותו כדי להשאיר אותו ללא הגדרה.",
+    "descriptionFolder": "ברירות מחדל למארחים בתיקייה זו ובתיקיות המשנה שלה, במקום ברירות המחדל האישיות שלך. עדיין ניתן למארח להגדיר ערך שונה. שנה שדה כדי להגדיר אותו כאן, או נקה אותו כדי להשאיר אותו ללא הגדרה.",
+    "descriptionUser": "הגדרות ברירת מחדל לכל המארחים שלך, מעל אלו של השרת. תיקייה או המארח עצמו עדיין יכולים להגדיר ערך שונה. שנה שדה כדי להגדיר אותו כאן, או נקה אותו כדי להשאיר אותו ללא הגדרה.",
+    "loadFailed": "לא ניתן לטעון את הגדרות ברירת המחדל",
+    "save": "שמור הגדרות ברירת מחדל",
+    "saveFailed": "לא ניתן לשמור את הגדרות ברירת המחדל",
+    "titleAdmin": "הגדרות ברירת מחדל למארחים בשרת",
+    "titleUser": "הגדרות ברירת המחדל שלי למארחים",
     "editServerDefaults": "ערוך ברירות מחדל של שרת"
   },
   "panel": {
@@ -2307,6 +2844,10 @@
     "credentialCount_one": "{{count}} אישור",
     "credentialCount_two": "{{count}} אישורים",
     "credentialCount_other": "{{count}} אישורים",
+    "ipFamilyDesc": "איזו כתובת להשתמש כאשר לשם המארח יש גם כתובות IPv4 וגם IPv6. לא בשימוש דרך מארח קפיצה או פרוקסי.",
+    "ipFamilyLabel": "גרסת IP",
+    "moreOptions": "אפשרויות נוספות",
+    "proxyPathTarget": "יעד",
     "cannotBeUndone": "פעולה זו אינה ניתנת לביטול.",
     "hostCopyName": "{{name}} (עותק)"
   },
@@ -2470,7 +3011,8 @@
             "description": "משתמשים ללא גורם שני יצטרכו להגדיר אותו לאחר ההתחברות, לפני שיכולים להשתמש ב-Termix. התחברות עם מפתח גישה באמצעות קוד PIN או טביעת אצבע נחשבת כגורם שני.",
             "off": "כבוי",
             "newDevice": "במכשיר חדש",
-            "always": "בכל התחברות"
+            "always": "בכל התחברות",
+            "label": "דרוש כניסה בשני שלבים"
           }
         }
       }
@@ -2623,7 +3165,7 @@
         "searchRegex": "השתמש בביטוי רגולרי",
         "searchResultCount": "{{index}} מתוך {{count}}",
         "searchWholeWord": "התאם מילה שלמה",
-        "sessionTakenOver": "האסימון הזה נפתח בחלון או בלשונית אחרת.",
+        "sessionTakenOver": "ההפעלה הזו נפתחה בחלון או בכרטיסייה אחרת.",
         "tmuxAttached": "לקוחות מחוברים",
         "tmuxAttachedCount_one": "{{count}} מחובר",
         "tmuxAttachedCount_two": "{{count}} מחוברים",
@@ -2688,7 +3230,20 @@
           "description": "{{host}} מבקש שם משתמש בכל פעם. הקלד את השם שברצונך להתחבר כמותו.",
           "connect": "התחבר",
           "cancelled": "לא סופק שם משתמש"
-        }
+        },
+        "connectingTo": "מתחבר ל-{{target}}",
+        "connectionFailed": "לא ניתן להתחבר",
+        "log": "יומן",
+        "pasteLinesTitle": "להדביק שורות מרובות?",
+        "pasteLinesHint": "הקלייה הזו עשויה להריץ כל שורה מיד לאחר הדבקתה.",
+        "zoomIn": "הגדל גודל גופן",
+        "zoomOut": "הקטן גודל גופן",
+        "sendFile": "שלח קובץ",
+        "splitPane": "חלוקת חלון",
+        "find": "חפש",
+        "alt": "Alt",
+        "powershell": "PowerShell",
+        "wsl": "WSL"
       },
       "terminalToolbar": {
         "detachTmux": "ניתוק מ-tmux",
@@ -2998,7 +3553,7 @@
         "user": {
           "commandAutocomplete": {
             "label": "השלמה אוטומטית של פקודות",
-            "description": "לחץ על Tab בזמן הקלדת שם פקודה כדי לבחור מפקודות שרצת בעבר. שמות קבצים ופרמטרים עדיין משלימים בתוך המעטפת"
+            "description": "לחץ על Tab בזמן הקלדת שם פקודה כדי לבחור מפקודות שהרצת בעבר. שמות קבצים ופרמטרים עדיין משלימים בתוך הקלייה"
           },
           "customThemes": {
             "label": "ערכות נושא שמורות"
@@ -3619,6 +4174,8 @@
         "compressFilesDesc_one": "דחוס פריט אחד לארכיון",
         "compressFilesDesc_two": "דחוס {{count}} פריטים לארכיון",
         "compressFilesDesc_other": "דחוס {{count}} פריטים לארכיון",
+        "archiveReadError": "לא ניתן לקרוא את הארכיון הזה",
+        "archiveEmpty": "הארכיון הזה ריק",
         "archiveName": "שם ארכיון",
         "enterArchiveName": "הזן שם ארכיון...",
         "compressionFormat": "פורמט דחיסה",
@@ -3738,6 +4295,7 @@
         "localCreateFailed": "לא ניתן היה ליצור פריט",
         "goToParentFolder": "עבור לתיקיית האב",
         "resizeSidebar": "גרור כדי לשנות את גודל סרגל הצד (לחץ פעמיים לאפס)",
+        "places": "מקומות",
         "resizeLocalPane": "גרור כדי לשנות את גודל החלק המקומי (לחץ פעמיים לאפס)",
         "columns": "עמודות",
         "columnsHint": "לחץ לחיצה ימנית כדי לבחור עמודות",
@@ -3813,13 +4371,13 @@
         "fileSavedSuccessfully": "הקובץ נשמר בהצלחה",
         "failedToSaveFile": "שמירת הקובץ נכשלה",
         "confirmDeleteSingleItem": "למחוק את \"{{name}}\"?",
-        "confirmDeleteMultipleItems_one": "למחוק {{count}} פריט?",
+        "confirmDeleteMultipleItems_one": "למחוק פריט אחד?",
         "confirmDeleteMultipleItems_two": "למחוק {{count}} פריטים?",
         "confirmDeleteMultipleItems_other": "למחוק {{count}} פריטים?",
-        "confirmDeleteMultipleItemsWithFolders_one": "למחוק {{count}} פריט? זה כולל תיקייה ותוכניה.",
+        "confirmDeleteMultipleItemsWithFolders_one": "למחוק פריט אחד? זה כולל תיקייה ותוכנה.",
         "confirmDeleteMultipleItemsWithFolders_two": "למחוק {{count}} פריטים? זה כולל תיקיות ותוכנן.",
         "confirmDeleteMultipleItemsWithFolders_other": "למחוק {{count}} פריטים? זה כולל תיקיות ותוכנן.",
-        "confirmDeleteFolder": "למחוק את התיקייה \"{{name}}\" ואת כל תוכניה?",
+        "confirmDeleteFolder": "למחוק את התיקייה \"{{name}}\" ואת כל תוכנה?",
         "moveToTrashWarning": "הקובץ יועבר לפח של Termix וניתן לשחזר אותו עד לסיום תקופת השמירה.",
         "itemsMovedToTrash_one": "פריט אחד הועבר לפח",
         "itemsMovedToTrash_two": "{{count}} פריטים הועברו לפח",
@@ -3867,6 +4425,11 @@
         "clearAllRecentFiles": "ניקוי כל הקבצים האחרונים",
         "unpinFile": "הסרת הצמדת קובץ",
         "removeShortcut": "הסרת קיצור",
+        "discardEdits": "לבטל שינויים בקובץ הזה?",
+        "changedOnDisk": "הקובץ הזה השתנה בשרת. העתק את השינויים שלך לפני טעינה מחדש.",
+        "pinFolder": "עגן תיקייה",
+        "unpinFolder": "בטל עיגון תיקייה",
+        "openParentFolder": "פתח תיקייה אב",
         "pinFile": "הצמדת קובץ",
         "addToShortcuts": "הוספה לקיצורים",
         "pasteFailed": "הדבקה נכשלה",
@@ -3909,6 +4472,10 @@
         "fileIsEmpty": "הקובץ ריק",
         "largeFileWarning": "אזהרה: קובץ גדול",
         "largeFileWarningDesc": "גודל הקובץ הוא {{size}}, מה שעלול לגרום לבעיות ביצועים בעת פתיחתו כטקסט.",
+        "fileNotFound": "הקובץ לא נמצא",
+        "home": "בית",
+        "encoding": "קידוד",
+        "encodingMismatch": "לא ניתן לקרוא את הקובץ הזה עם הקידוד הזה",
         "fileNotFoundAndRemoved": "הקובץ \"{{name}}\" לא נמצא והוסר מהקבצים האחרונים/מוצמדים",
         "failedToLoadFile": "טעינת הקובץ נכשלה: {{error}}",
         "serverErrorOccurred": "אירעה שגיאת שרת. אנא נסה שוב מאוחר יותר.",
@@ -3923,7 +4490,6 @@
         "unpinFileFailed": "שחרור הקובץ מההצמדה נכשל",
         "shortcutAddedSuccessfully": "קיצור הדרך לתיקייה \"{{name}}\" נוסף בהצלחה",
         "addShortcutFailed": "הוספת קיצור הדרך נכשלה",
-        "operationCompletedSuccessfully_two": "{{operation}} {{count}} פריטים בהצלחה",
         "operationCompleted_one": "{{operation}} פריט אחד",
         "operationCompleted_two": "{{operation}} {{count}} פריטים",
         "operationCompleted_other": "{{operation}} {{count}} פריטים",
@@ -3938,7 +4504,6 @@
         "dragOutsideToDownload_other": "גרור מחוץ לחלון כדי להוריד ({{count}} קבצים)",
         "newFolderDefault": "NewFolder",
         "newFileDefault": "NewFile.txt",
-        "successfullyMovedItems_two": "{{count}} פריטים הועברו בהצלחה ל-{{target}}",
         "move": "הזז",
         "searchInFile": "חפש בקובץ (Ctrl+F)",
         "showKeyboardShortcuts": "הצג קיצורי מקלדת",
@@ -4010,7 +4575,6 @@
         "copiedItems_two": "הועתקו {{count}} פריטים",
         "copiedItems_other": "הועתקו {{count}} פריטים",
         "deleteCopiedFileFailed": "לא ניתן למחוק את העותק של {{name}}: {{error}}",
-        "dragMovedItems_two": "הועברו {{count}} פריטים ל-{{target}}",
         "moveBackFileFailed": "לא ניתן להחזיר את {{name}}: {{error}}",
         "terminal": "טרמינל: {{host}} ({{path}})",
         "dragToDesktop": "גורר את {{name}} לשולחן העבודה",
@@ -4315,8 +4879,8 @@
         "hostNotFound": "המארח לא נמצא",
         "noHostSelected": "לא נבחר מארח",
         "guacdUnavailable": "השירות החיצוני guacd לא מגיב. ודא שהוא פועל, או כבה את האפשרות \"השתמש ב-guacd חיצוני\" בהגדרות שולחן העבודה המרוחק.",
-        "credentialPromptTitle": "הזן פרטי כניסה ל-RDP",
-        "credentialPromptDescription": "מארח זה מוגדר לבקש פרטי כניסה בעת החיבור. הם משמשים להפעלה זו בלבד ואינם נשמרים.",
+        "credentialPromptTitle": "התחבר ל-{{host}}",
+        "credentialPromptDescription": "מארח זה מבקש התחברות בכל חיבור. הוא משמש להפעלה זו בלבד ואינו נשמר.",
         "connect": "חיבור",
         "files": {
           "title": "קבצי כונן",
@@ -4385,7 +4949,8 @@
             "record": "הקלט",
             "softKeyboard": "מקלדת",
             "paste": "הדבק",
-            "viewOnly": "צפייה בלבד"
+            "viewOnly": "צפייה בלבד",
+            "keys": "מקשים"
           },
           "hints": {
             "files": "מוצג לאחר הפעלת כונן RDP",
@@ -4394,7 +4959,8 @@
             "logoff": "מתנתק מ-Windows על ידי הפעלת הפקודה logoff מתוך תיבת הרצה. הפעלה חייבת להיות פתוחה ולהציג את שולחן העבודה.",
             "record": "מתחיל או עוצר הקלטה של הפעלה זו. דורש את התוסף Session Recording ואת המנוע המובנה.",
             "softKeyboard": "מציג את המקלדת על המסך בטלפון או בטאבלט",
-            "viewOnly": "עוצר שליחת פעולות של העכבר והמקלדת, כך שתוכל לצפות ללא ביצוע שינויים."
+            "viewOnly": "עוצר שליחת פעולות של העכבר והמקלדת, כך שתוכל לצפות ללא ביצוע שינויים.",
+            "keys": "מקשי מערכת, Ctrl דביק, Alt ו-Shift, מקשי פונקציה, Esc, Tab, Home, End, Page Up, Page Down וחצים"
           },
           "option": "Option",
           "logoffConfirm": "להתנתק מהפעלה זו של Windows? עבודה שלא נשמרה בה תאבד.",
@@ -4408,10 +4974,20 @@
           "showKeyboard": "הצג מקלדת",
           "pasteUnavailable": "לא ניתן לקרוא את הלוח. ממוקם בחלון ההפעלה ולחץ על קיצור המקשים להדבקה.",
           "viewOnlyOn": "מצב צפייה בלבד פעיל. לחץ כדי לשלוח קלט שוב",
-          "viewOnlyOff": "הפעל צפייה בלבד"
+          "viewOnlyOff": "הפעל צפייה בלבד",
+          "display": "תמונה וסאונד",
+          "quality": "איכות תמונה",
+          "qualityAuto": "כפי שהוגדר למארח",
+          "qualityHigh": "תמונה הטובה ביותר",
+          "qualityLow": "מהיר יותר בחיבור איטי",
+          "sound": "סאונד",
+          "choicesReconnect": "שינוי אלו מחבר מחדש את ההפעלה",
+          "fullScreen": "מסך מלא",
+          "exitFullScreen": "צא ממסך מלא"
         },
         "disabled": "שולחן עבודה מרוחק כבוי. מנהל מערכת יכול להפעיל אותו בהגדרות.",
-        "viewOnlyStarted": "צפייה בלבד: העכבר והמקלדת שלך אינם נשלחים"
+        "viewOnlyStarted": "צפייה בלבד: העכבר והמקלדת שלך אינם נשלחים",
+        "retiredProtocol": "Termix אינו תומך עוד בסוג חיבור זה. המארח והחיבורים האחרים שלו עדיין עובדים."
       },
       "hosts": {
         "nativeRdpOpened": "נפתח בשולחן עבודה מרוחק של Windows",
@@ -4688,6 +5264,9 @@
           },
           "hostGuacdMigrated": {
             "label": "כתובות guacd לכל שרת הועברו"
+          },
+          "guacdCheck": {
+            "button": "בדוק"
           }
         },
         "host": {
@@ -5066,7 +5645,12 @@
             "unpause": "המשך {{service}}",
             "down": "הורד {{name}}",
             "destroy": "הרס {{name}}"
-          }
+          },
+          "managed": "מונהל",
+          "open": "פתח",
+          "services": "שירותים",
+          "source": "מקור",
+          "time": "זמן"
         },
         "updates": {
           "badge": "עדכון",
@@ -5130,6 +5714,43 @@
             "empty": "אין רשתות במארח זה",
             "confirmRemove": "להסיר את הרשת {{name}}?",
             "confirmPrune": "להסיר כל רשת שאף מיכל לא משתמש בה?"
+          }
+        },
+        "containers": "מיכלים",
+        "view": "תצוגה",
+        "copyId": "העתק מזהה",
+        "working": "פעיל",
+        "cpu": "מעבד",
+        "memory": "זיכרון",
+        "follow": "עקוב",
+        "lastLines": "שורות אחרונות: {{count}}",
+        "lineCount_one": "שורה אחת",
+        "lineCount_two": "שתי שורות",
+        "lineCount_other": "{{count}} שורות",
+        "linesShown": "{{shown}} מתוך {{total}} שורות",
+        "unavailable": {
+          "title": "לא ניתן להשתמש ב-Docker במארח זה",
+          "checkAgain": "בדוק שוב",
+          "settings": "הגדרות Docker",
+          "notInstalled": {
+            "title": "Docker לא נמצא",
+            "hint": "התקן את Docker במארח, או הגדר את הנתיב לפקודת docker בהגדרות Docker של המארח."
+          },
+          "noRights": {
+            "title": "אין הרשאות לשימוש ב-Docker",
+            "hint": "הוסף את המשתמש לקבוצת docker, או הפעל את sudo עבור Docker בהגדרות Docker של המארח."
+          },
+          "sudoFailed": {
+            "title": "sudo לא פעל",
+            "hint": "בדוק את סיסמת sudo של המארח, או אפשר למשתמש להריץ docker עם sudo ללא סיסמה."
+          },
+          "notRunning": {
+            "title": "Docker לא פועל",
+            "hint": "הפעל את שירות Docker במארח, ואז בדוק שוב."
+          },
+          "disabled": {
+            "title": "Docker כבוי עבור מארח זה",
+            "hint": "הפעל את Docker בהגדרות Docker של המארח."
           }
         }
       },
@@ -5434,6 +6055,7 @@
         "count_two": "{{count}} פיסות קוד",
         "count_other": "{{count}} פיסות קוד",
         "add": "הוסף קטע קוד",
+        "reload": "טען מחדש",
         "namePlaceholder": "שם קטע קוד",
         "contentPlaceholder": "תוכן פקודה",
         "folderPlaceholder": "תיקייה (אופציונלי)",
@@ -5508,6 +6130,8 @@
       "noHostsAvailable": "אין מארחים זמינים",
       "searchHosts": "חפש מארחים",
       "runOnTargets": "הפעל על מארחי היעד",
+      "runSelected": "הרץ קטע קוד ב-{{count}} מארחים",
+      "runSelectedButton": "הרץ קטע קוד",
       "executionResultTitle": "תוצאות עבור \"{{name}}\"",
       "executionResultDescription": "פלט מכל מארח יעד.",
       "executionSuccess": "הצלחה",
@@ -5606,7 +6230,10 @@
         "deleteFailed": "לא ניתן למחוק את הסוד",
         "missing": "קטע קוד זה משתמש בסודות שלא שמרת: {{names}}",
         "loadFailed": "לא ניתן לטעון את הסודות שקטע הקוד הזה משתמש בהם",
-        "usesSecrets": "משתמש בסודות ששמרת"
+        "usesSecrets": "משתמש בסודות ששמרת",
+        "name": "שם",
+        "value": "ערך",
+        "descriptionLabel": "תיאור"
       },
       "operations": {
         "list": {
@@ -5624,7 +6251,57 @@
         "copy": "העתק",
         "copied": "הועתק",
         "maxItems": "מספר קטעי קוד להצגה"
-      }
+      },
+      "runOnHosts": "הרץ במארחים",
+      "runOnHostsTitle": "הרץ את {{name}} במארחים",
+      "runOnHostsStart_one": "הרץ במארח אחד",
+      "runOnHostsStart_two": "הרץ בשני מארחים",
+      "runOnHostsStart_other": "הרץ ב-{{count}} מארחים",
+      "runOnHostsHint": "מבוצע דרך SSH בכל מארח, ללא מסוף. התוצאות מוצגות תחת הרצות.",
+      "moveUp": "הזז למעלה",
+      "moveDown": "הזז למטה",
+      "moveOutOfFolder": "הוצא מתוך תיקיה",
+      "moveToNamedFolder": "העבר ל-{{name}}",
+      "page": {
+        "library": "קטעי קוד",
+        "pick": "בחר קטע קוד כדי להציג אותו כאן",
+        "folderCount_one": "קטע קוד אחד",
+        "folderCount_two": "שני קטעי קוד",
+        "folderCount_other": "{{count}} קטעי קוד"
+      },
+      "runs": {
+        "title": "הרצות",
+        "empty": "אין הרצות עדיין",
+        "emptyHint": "הרצות על פני מספר מארחים מוצגות כאן עם התוצאה של כל מארח.",
+        "started": "התחיל",
+        "snippet": "קטע קוד",
+        "hosts": "מארחים",
+        "result": "תוצאה",
+        "hostColumn": "מארח",
+        "exitCode": "יציאה",
+        "time": "זמן",
+        "output": "פלט",
+        "back": "חזרה להרצות",
+        "hostsLabel": "מארחים בהרצה זו",
+        "outputOf": "פלט ב-{{host}}",
+        "noOutput": "אין פלט",
+        "failedOn": "נכשל ב-{{failed}} מתוך {{total}}",
+        "state": {
+          "running": "מבוצע",
+          "done": "הושלם",
+          "stopped": "הופסק"
+        },
+        "hostState": {
+          "waiting": "ממתין",
+          "running": "פועל",
+          "ok": "הושלם",
+          "failed": "נכשל",
+          "skipped": "התעלם"
+        }
+      },
+      "runsInTerminals_one": "פועל ב-{{count}} מסוף שנבחר",
+      "runsInTerminals_two": "פועל ב-{{count}} מסופים שנבחרו",
+      "runsInTerminals_other": "פועל ב-{{count}} מסופים שנבחרו"
     },
     "tunnels": {
       "hosts": {
@@ -5869,6 +6546,7 @@
         "startFailed": "לא ניתן להפעיל את התוכנית.",
         "stopFailed": "לא ניתן לעצור את התוכנית.",
         "notConfigured": "לא הוגדר שרת X",
+        "notConfiguredHint": "מנהל מערכת מגדיר את שרת ה-X עבור תוכניות X11 בהגדרות, מנהרות, כמו localhost:0 עם VcXsrv או XQuartz הפועלים ליד אפליקציית שולחן העבודה.",
         "host": "מארח",
         "pickHost": "בחר מארח",
         "commandPlaceholder": "תוכנה, כמו xclock או virt-manager",
@@ -5880,6 +6558,82 @@
         "programs": "תוכנות",
         "running": "פעיל",
         "exited": "יצא ({{code}})"
+      },
+      "gatewayNotice": {
+        "message": "שערי מנהרות הוסרו בגרסה זו.",
+        "dismiss": "התעלם"
+      },
+      "screen": {
+        "title": "מנהרות",
+        "addTunnel": "הוסף מנהרה",
+        "addTitle": "הוסף מנהרה",
+        "editTitle": "ערוך מנהרה",
+        "search": "חפש מנהרות",
+        "stateAll": "כל המצבים",
+        "stateRunning": "פועל",
+        "stateStopped": "הופסק",
+        "allHosts": "כל המארחים",
+        "more": "עוד",
+        "colName": "שם",
+        "colKind": "סוג",
+        "colFrom": "מ",
+        "colTo": "אל",
+        "colPlace": "פועל על",
+        "colState": "מצב",
+        "colBoot": "התחל בהפעלה",
+        "bootYes": "כן",
+        "kindLocal": "מקומי",
+        "kindRemote": "מרוחק",
+        "kindSocks": "SOCKS",
+        "kindLocalHint": "פותח פורט כאן ושולח את מה שנכנס לכתובת שהמארח יכול להגיע אליה.",
+        "kindRemoteHint": "פותח פורט במארח ושולח את מה שנכנס חזרה לכתובת כאן.",
+        "kindSocksHint": "פותח פרוקסי SOCKS כאן. אפליקציות שמשתמשות בו מגיעות לכל מה שהמארח יכול להגיע אליו.",
+        "placeServer": "שרת Termix",
+        "placeClient": "מחשב זה",
+        "onServer": "שרת Termix",
+        "onComputer": "מחשב זה",
+        "sentenceThrough": "{{from}} על {{fromPlace}} נשלח ל-{{to}} דרך {{through}}.",
+        "sentenceTo": "{{from}} על {{fromPlace}} נשלח ל-{{to}} על {{toPlace}}.",
+        "sentenceSocks": "{{from}} על {{fromPlace}} הוא פרוקסי SOCKS שיוצא דרך {{through}}.",
+        "through": "דרך {{through}}",
+        "socksThrough": "פרוקסי SOCKS דרך {{through}}",
+        "empty": "אין מנהרות עדיין",
+        "emptyHint": "הוסף מנהרה כדי להגיע לפורט דרך אחד מהמארחים שלך.",
+        "noHosts": "הפעל מנהרות עבור מארח בעריכת מארח, ואז הוסף אחד כאן.",
+        "noMatches": "אין מנהרות תואמות",
+        "pickHost": "בחר מארח",
+        "pickHostFirst": "בחר את המארח שהמנהרה עוברת דרכו.",
+        "hostRequired": "בחר את המארח שהמנהרה עוברת דרכו.",
+        "invalidPort": "פורטים נעים בין 1 ל-65535.",
+        "remoteNeedsHost": "עבור מנהרה מרוחקת, השאר את כתובת ההאזנה ריקה או השתמש בשם של מארח שמור.",
+        "fieldPlace": "פועל על",
+        "fieldKind": "סוג",
+        "fieldHost": "דרך מארח",
+        "fieldListen": "האזן על",
+        "fieldSendTo": "שלח ל",
+        "listenAddress": "כתובת האזנה",
+        "listenPort": "פורט האזנה",
+        "sendHost": "שלח לכתובת",
+        "sendPort": "שלח לפורט",
+        "remoteListenHint": "השארה ריקה מאזינה על המארח עצמו. שם של מארח שמור פותח את הפורט על אותו מארח.",
+        "sendHostHint": "כתובת שהמארח יכול להגיע אליה. שם של מארח שמור מעביר את החיבור לאותו מארח.",
+        "fieldName": "שם",
+        "fieldBoot": "הפעל בעת האתחול",
+        "bootServer": "מתחיל כאשר שרת Termix מתחיל.",
+        "bootClient": "מתחיל כאשר האפליקציה נפתחת.",
+        "fieldRetries": "ניסיונות חוזרים",
+        "fieldRetryInterval": "שניות בין ניסיונות חוזרים",
+        "savedSets": "ערכים שמורים",
+        "setsHint": "ערך הוא עותק של רשימת המנהרות של המחשב הזה. טעינה מחליפה את הרשימה.",
+        "setName": "שם",
+        "saveSet": "שמור את הרשימה הנוכחית",
+        "loadSet": "טען",
+        "loadSetConfirm": "להחליף את המנהרות של המחשב הזה עם {{name}}?",
+        "renameSet": "שנה שם",
+        "noSets": "אין ערכים שמורים",
+        "setCount_one": "{{count}} מנהרה",
+        "setCount_two": "{{count}} מנהרות",
+        "setCount_other": "{{count}} מנהרות"
       }
     },
     "alerts": {
@@ -5951,9 +6705,9 @@
         }
       },
       "sections": {
-        "inbox": "תא מיילים",
         "channels": "ערוצים",
-        "rules": "כללי מסירה"
+        "rules": "כללים",
+        "history": "היסטוריה"
       },
       "severity": {
         "info": "מידע",
@@ -5967,7 +6721,6 @@
         "view": "צפה",
         "viewInInbox": "צפה בתא המיילים",
         "close": "סגור",
-        "unread": "לא נקרא",
         "deliveryFailed_one": "ערוץ אחד נכשל",
         "deliveryFailed_two": "שני ערוצים נכשלו",
         "deliveryFailed_other": "{{count}} ערוצים נכשלו",
@@ -5983,7 +6736,6 @@
         "filterUnread": "לא נקרא",
         "anySeverity": "כל רמת חומרה",
         "anySource": "כל מקור",
-        "openAll": "פתח בלשונית",
         "empty": "אין התראות עדיין.",
         "emptyUnread": "הכל מעודכן.",
         "loadMore": "טען עוד",
@@ -6024,7 +6776,7 @@
         "webhookHint": "מקבל גוף מסוג JSON עבור כל התראה.",
         "method": "שיטה",
         "headers": "כותרות",
-        "headersHint": "שורה אחת לכל כניסה, כמו שם: ערך. ערך שנוצר נשמר מוסתר, השאר אותו ריק כדי לשמור עליו.",
+        "headersHint": "אחד בשורה, כמו שם: ערך. ערך שמור מוסתר, השאר ריק כדי לשמור אותו.",
         "savedKeep": "נשמר. השאר ריק כדי לשמור אותו",
         "savedUrl": "נשמר עבור {{origin}}. השאר ריק כדי לשמור אותו",
         "bodyTemplate": "תבנית גוף ההודעה (אופציונלי)",
@@ -6059,12 +6811,14 @@
         "emailTo": "שליחה אל",
         "emailHint": "הפרד בין מספר כתובות באמצעות פסיקים.",
         "privateNetwork": "לאפשר כתובת ברשת פרטית",
-        "privateNetworkHint": "עובד רק עבור מארחים שמנהל המערכת אישר ברשימת נקודות הקצה הפרטיות."
+        "privateNetworkHint": "עובד רק עבור מארחים שמנהל המערכת אישר ברשימת נקודות הקצה הפרטיות.",
+        "off": "כבוי",
+        "turnOff": "כבה",
+        "turnOn": "הדלק"
       },
       "rules": {
         "intro": "כלל העברה שולח התראות תואמות לערוצים שלך. ההתראות נשארות גם בקופסה הנכנסת.",
         "add": "הוספת כלל",
-        "edit": "עריכת כלל",
         "empty": "אין כללים עדיין, ולכן ההתראות מופיעות רק בקופסה הנכנסת.",
         "needChannel": "הוסף ערוץ קודם.",
         "enabled": "מופעל",
@@ -6073,11 +6827,19 @@
         "match": "התראות לשליחה",
         "matchHint": "* לכל ההתראות, automations.* לכל ההתראות מאוטומציות, או סוג אחד מדויק.",
         "minSeverity": "לפחות",
-        "channels": "שליחה אל",
         "channelRequired": "בחר לפחות ערוץ אחד",
         "deleteConfirm": "למחוק את הכלל \"{{name}}\"?",
         "everything": "הכל",
-        "summary": "{{match}}, {{severity}} ומעלה, אל {{channels}}"
+        "off": "כבוי",
+        "turnOff": "כבה",
+        "turnOn": "הדלק",
+        "pick": "בחר כלל, או הוסף אחד.",
+        "allFrom": "הכל מ-{{source}}",
+        "customMatch": "תבנית שאני מקליד",
+        "pickChannels": "בחר ערוצים",
+        "sentenceSend": "שלח",
+        "sentenceAbout": "והתראות ברמה גבוהה יותר על",
+        "sentenceTo": "אל"
       },
       "actions": {
         "cancel": "ביטול",
@@ -6097,8 +6859,7 @@
         "description": "תיבת נכנס אחת לכל התראות ב-Termix, עם שליחה ל-webhooks, ntfy, Discord ודוא״ל."
       },
       "alertSettings": {
-        "title": "הגדרות התראות",
-        "display": "תצוגה"
+        "title": "הגדרות התראות"
       },
       "card": {
         "title": "התראות",
@@ -6118,6 +6879,16 @@
           "warning": "אזהרה",
           "critical": "קריטי"
         }
+      },
+      "bell": {
+        "openPage": "פתח התראות"
+      },
+      "history": {
+        "alert": "התראה",
+        "source": "מאת",
+        "severity": "חומרה",
+        "time": "מתי",
+        "more": "עוד"
       }
     },
     "host-metrics": {
@@ -6205,7 +6976,7 @@
         },
         "architecture": "ארכיטקטורה",
         "refresh": "רענון",
-        "discardChanges": "בטל את כל השינויים",
+        "discardChanges": "בטל שינויים",
         "cardSettings": {
           "title": "הגדרות של {{card}}",
           "chartSize": "גודל גרף",
@@ -6238,10 +7009,10 @@
           "showAddresses": "הצג כתובות IP ו-DNS של ממשק",
           "showLink": "הצג פרטי מתאם וחיבור"
         },
-        "customize": "התאמת פריסה",
+        "customize": "ערוך",
         "reset": "איפוס",
         "tabLive": "חי",
-        "editModeInstructions": "גרור כרטיס כדי להזיז אותו. גרור שפה או פינה תחתונה-ימנית כדי לשנות גודל. כרטיסים למטה יזוזו כדי לפנות מקום. Ctrl+Z מבטל פעולה, Ctrl+Y מבצע מחדש.",
+        "editModeInstructions": "גרור כרטיס כדי להזיז אותו, גרור קצה כדי לשנות את הגודל.",
         "health": {
           "warning": "אזהרה",
           "failing": "כשל"
@@ -6251,8 +7022,8 @@
           "empty": "אין כרטיסיות עדיין. הוסף אחת מהרשימה.",
           "cards": "מדדי מארח"
         },
-        "undoLayout": "בטל שינוי פריסה (Ctrl+Z)",
-        "redoLayout": "בצע מחדש שינוי פריסה (Ctrl+Y)",
+        "undoLayout": "בטל פעולה",
+        "redoLayout": "בצע מחדש",
         "transfer": {
           "open": "ייצוא / ייבוא",
           "title": "ייצוא וייבוא",
@@ -6428,7 +7199,8 @@
         "hostPage": {
           "totp": "פתח את מדדי המארח פעם אחת כדי להתחבר למארח זה.",
           "failed": "לא ניתן לקרוא מדדים ממארח זה."
-        }
+        },
+        "timeRange": "טווח זמן"
       },
       "metricsHistory": {
         "download": "RX",
@@ -6592,7 +7364,7 @@
     "import-export": {
       "plugin": {
         "name": "ייבוא וייצוא",
-        "description": "ייבוא מארחים מ-Termix, קובץ תצורת SSH, Termius, MobaXterm, PuTTY, SecureCRT או mRemoteNG וייצוא שלהם לשיתוף או לגיבוי."
+        "description": "ייבוא מארחים מ-Termix, קובץ תצורת SSH, Termius, MobaXterm, PuTTY, SecureCRT או mRemoteNG וייצוא שלהם לשתף או לגיבוי."
       },
       "permissions": {
         "use": {
@@ -6821,7 +7593,10 @@
         "sectionAttributes": "תכונות",
         "readMetadata": "מלא מנתונים מטא",
         "readMetadataDone": "מולא מנתוני המטא",
-        "readMetadataFailed": "לא ניתן לקרוא את נתוני המטא"
+        "readMetadataFailed": "לא ניתן לקרוא את נתוני המטא",
+        "test": "בדוק הגדרות",
+        "testPassed": "הגדרות הספק עברו את הבדיקה.",
+        "testFailed": "לא ניתן לאמת את הגדרות הספק."
       },
       "fields": {
         "clientId": "מזהה לקוח (Client ID)",
@@ -6885,6 +7660,10 @@
         "turnedOff": "מנהל מערכת כיבה את האפשרות לקישור, בקש ממנו לקשר את החשבון שלך"
       },
       "settings": {
+        "enabled": {
+          "label": "כניסה אחודה",
+          "description": "הצג את ספקי הכניסה האחודה בדף ההתחברות. כבוי, אף אחד לא יכול להתחבר עם כניסה אחודה."
+        },
         "allowSelfLink": {
           "label": "אפשר למשתמשים לקשר את החשבון שלהם",
           "description": "משתמשים יכולים לקשר חשבון כניסה מאוחד לחשבון Termix שלהם בהגדרות, אבטחה. כשכבוי, רק מנהלי מערכת יכולים לקשר חשבונות."
@@ -6896,13 +7675,14 @@
       },
       "plugin": {
         "name": "התחברות חד-פעמית (Single sign-on)",
-        "description": "התחבר באמצעות ספק OpenID Connect או SAML כלשהו, GitHub או Google."
+        "description": "התחבר עם כל ספק OpenID Connect או SAML, GitHub או Google."
       }
     },
     "telemetry": {
       "permissions": {
         "manage": {
-          "title": "ניהול סטטיסטיקות שימוש"
+          "title": "ניהול סטטיסטיקות שימוש",
+          "description": "ראה אם סטטיסטיקות שימוש נשלחות ותצוגה מקדימה של הדוח הבא."
         }
       },
       "settings": {
@@ -6926,11 +7706,16 @@
         "lastError": "הניסיון האחרון נכשל: {{error}}",
         "preview": "תצוגה מקדימה של הדוח",
         "previewDescription": "זה בדיוק מה שיшולח כעת.",
-        "loadFailed": "לא ניתן לטעון את סטטוס סטטיסטיקות השימוש"
+        "loadFailed": "לא ניתן לטעון את סטטוס סטטיסטיקות השימוש",
+        "hidePreview": "הסתר דוח"
       },
       "plugin": {
         "name": "סטטיסטיקות שימוש",
         "description": "שולח דוח יומי קטן ואנונימי כדי שנוכל לראות כיצד Termix נעשה שימוש."
+      },
+      "firstRun": {
+        "text": "Termix שולח דוח קטן ואנונימי פעם ביום כדי שנוכל לראות אילו תכונות בשימוש. הוא לעולם לא כולל שמות מארחים, שמות משתמשים, פקודות או כתובות.",
+        "saveFailed": "לא ניתן לשמור את בחירת סטטיסטיקות השימוש שלך"
       }
     },
     "sync": {
@@ -7030,7 +7815,6 @@
         "unlinkDescription": "פעולה זו עוצרת את הסנכרון ומנתקת את החיבור מהשרת. מארחים ששיתפו איתך אחרים יוסרו מהמכשיר הזה בכל מקרה.",
         "unlinkKeepTitle": "להשאיר את הנתונים שלי כאן",
         "unlinkKeepBody": "המארחים, האישורים וההגדרות שלך יישארו על המכשיר הזה וימשיכו לפעול באופן עצמאי.",
-        "unlinkRemoveTitle": "הסרת נתונים מסונכרנים",
         "unlinkRemoveBody": "כל מה שהגיע מהשרת יוסר מהמכשיר הזה. רק מארחים שנשמרו על המכשיר הזה יישארו.",
         "conflictsTitle": "סכסוכים",
         "conflictsDescription": "האלה שונו כאן ובשרת בו זמנית. גרסת השרת בשימוש. שמור את שלך כדי לשלוח אותה לשרת במקום זאת.",
@@ -7101,7 +7885,7 @@
           "tlsUntrusted": "תעודת השרת אינה מאומתת. אם זה שרת שלך עם תעודה עצמאית, הפעל את האפשרות למטה.",
           "basicAuthRequired": "משהו לפני השרת מבקש שם משתמש וסיסמה. הזן אותם למטה.",
           "clientCertInvalid": "תעודת הלקוח או סיסמתה אינם תקפים, או שהשרת לא קיבל אותם.",
-          "proxyLogin": "דף התחברות או פרוקסי ענו במקום Termix. התחבר אליו למטה או הוסף את הכותרות שהוא דורש, או בדוק את הכתובת.",
+          "proxyLogin": "דף התחברות או פרוקסי ענו במקום Termix. התחבר אליו למטה או הוסף את הכותרות שהוא צריך, או בדוק את הכתובת.",
           "notTermix": "אין שרת Termix בכתובת זו. אם הוא פועל תחת נתיב, כלול אותו, כמו https://example.com/termix.",
           "syncOff": "בשרת Termix זה תוסף ה-Sync כבוי. מנהל יכול להפעיל אותו בתוספים בשרת, ואז לנסות שוב.",
           "versionMismatch": "השרת הזה מפעיל גרסה ישנה יותר של Termix. עדכן אותו לגרסה 2.9 או חדשה יותר כדי לחבר.",
@@ -7133,7 +7917,8 @@
           "link": "קישור",
           "linking": "קישור והרצת הסנכרון הראשון...",
           "linked": "מקושר. הנתונים שלך מסונכרנים כעת.",
-          "signedInAgain": "התחברות בוצעה. הסנכרון פועל שוב."
+          "signedInAgain": "התחברות בוצעה. הסנכרון פועל שוב.",
+          "modeLabel": "נתונים כבר קיימים במכשיר הזה"
         },
         "entities": {
           "hosts": "מארחים",
@@ -7170,7 +7955,8 @@
       "common": {
         "cancel": "ביטול",
         "save": "שמירה",
-        "error": "שגיאה"
+        "error": "שגיאה",
+        "refresh": "טען מחדש"
       },
       "errors": {
         "authTokenMissing": "השרת לא החזיר אסימון אימות חדש. אנא היכנס שוב.",
@@ -7187,6 +7973,10 @@
           "site": "אתר מרוחק"
         },
         "admin": {
+          "deviceSync": {
+            "label": "אפשר סנכרון בין אפליקציית המחשב לאפליקציית הטלפון",
+            "description": "אפליקציות למחשב ולטלפון יכולות להתחבר לשרת הזה ולשמור עותק מקוון של כל חשבון. כשזה כבוי, הן לא יכולות להתחבר או לסנכרן."
+          },
           "alertOnSiteErrors": {
             "label": "התרע כאשר אתר לא ניתן להגעה",
             "description": "שלח התראה כאשר אתר מרוחק מפסיק להגיב וכאשר הוא חוזר להיות זמין."
@@ -7384,8 +8174,6 @@
         "forceHttpsDesc": "הפנה HTTP רגיל ל-HTTPS ובקש מהדפדפנים להישאר ב-HTTPS. עובד רק כאשר Termix מספק HTTPS בעצמו",
         "forceHttpsNoTls": "HTTPS כבוי ב-Termix, ולכן אין הפניה. הפעל את ENABLE_SSL או בצע הפניה בפרוקסי ההפוך שלך",
         "forceHttpsFailed": "לא ניתן לשנות את הגדרת ה-HTTPS",
-        "usersCount_one": "משתמש אחד",
-        "usersCount_two": "{{count}} משתמשים",
         "searchUsers": "חפש משתמשים...",
         "noUsers": "אין משתמשים",
         "noUsersMatch": "אין משתמשים התואמים את החיפוש שלך",
@@ -7395,12 +8183,8 @@
         "roleName": "שם",
         "roleDisplayName": "שם לתצוגה",
         "roleDescription": "תיאור",
-        "rolesCount_one": "תפקיד אחד",
-        "rolesCount_two": "{{count}} תפקידים",
         "createRole": "צור",
         "creating": "יוצר...",
-        "apiKeysCount_one": "מפתח אחד",
-        "apiKeysCount_two": "{{count}} מפתחות",
         "authTypeDual": "אימות כפול",
         "authTypeExternal": "חיצוני",
         "authTypeLocal": "מקומי",
@@ -7408,8 +8192,6 @@
         "systemBadge": "מערכת",
         "customBadge": "מותאם אישית",
         "youBadge": "אתה",
-        "sessionsActive_one": "פעיל אחד",
-        "sessionsActive_two": "{{count}} פעילים",
         "sessionActive": "פעיל: {{time}}",
         "sessionExpires": "תפוגה: {{time}}",
         "revokeAll": "הכל",
@@ -7429,8 +8211,6 @@
         "manageUserData": "ניהול נתוני משתמש",
         "deleteUserConfirm": "למחוק לצמיתות את {{username}} ואת כל הנתונים שלו?",
         "rolePermissions": {
-          "count_one": "הרשאה אחת",
-          "count_two": "{{count}} הרשאות",
           "editAction": "ערוך הרשאות",
           "loadError": "טעינת קטלוג ההרשאות נכשלה",
           "saved": "הרשאות התפקיד נשמרו",
@@ -7460,13 +8240,11 @@
         "disabledBadge": "כבוי",
         "pendingBadge": "ממתין",
         "inviteExpiresIn_one": "מסתיים בעוד יום אחד",
-        "inviteExpiresIn_two": "מסתיים בעוד יומיים",
         "inviteState_active": "פעיל",
         "inviteState_revoked": "בוטל",
         "inviteState_expired": "פג תוקף",
         "inviteState_used": "הושלם השימוש",
-        "accessCount_one": "{{count}} שיתוף",
-        "accessCount_two": "{{count}} שיתופים"
+        "accessCount_one": "{{count}} שיתוף"
       },
       "newUi": {
         "sidebar": {
@@ -7555,8 +8333,6 @@
             "presetConfirmTitle": "להחליף ל-{{preset}}?",
             "presetConfirmDesc": "פעולה זו מאפסת את סרגל הצד, הניווט, פריסת הלוח, סרגל הכלים של המסוף ותצוגת מנהל הקבצים. המארחים, האישורים ודף הבית שלך לא ייפגעו.",
             "presetConfirmApply": "החל הגדרה מראש",
-            "runSetupAgainDesc": "עבור שוב דרך תהליך ההגדרה הראשוני.",
-            "runSetupAgainButton": "הרץ הגדרה",
             "sectionAppearance": "מראה",
             "sectionSecurity": "אבטחה",
             "sectionApiKeys": "מפתחות API",
@@ -7889,7 +8665,7 @@
       "onboarding": {
         "presetTitle": "כמה תרצה לראות על המסך?",
         "presetIntro": "בחר כמה תוכן יוצג על המסך.",
-        "presetChangeLater": "ניתן להחליף תבניות או לשנות כל הגדרה בודדת מאוחר יותר בהגדרות, תחת ממשק.",
+        "presetChangeLater": "תמיד אפשר להחליף תבניות או לשנות כל הגדרה בודדת מאוחר יותר בהגדרות, תחת פריסה.",
         "appearanceTitle": "הפוך אותו לשלך",
         "appearanceIntro": "בחר ערכת נושא, צבע הדגשה, גופן ושפה. השינויים מופיעים מיד, וניתן לשנות אותם מאוחר יותר בהגדרות.",
         "hostRows": {
@@ -7930,22 +8706,7 @@
     "classic-themes": {
       "plugin": {
         "name": "נושאים קלאסיים",
-        "description": "ערכת נושא קלה, כהה, ניגודיות גבוהה, לעיוורי צבעים ושבע ערכות נושא נוספות ל-Termix."
-      },
-      "theme": {
-        "light": "בהיר",
-        "dark": "כהה",
-        "dracula": "דרקולה",
-        "catppuccin": "קטפוצ'ין",
-        "nord": "נורד",
-        "solarized": "סולרייזד",
-        "tokyoNight": "טוקיו נייט",
-        "oneDark": "און דארק",
-        "gruvbox": "גרוובוקס",
-        "highContrastDark": "כהה בניגודיות גבוהה",
-        "highContrastLight": "בהיר בניגודיות גבוהה",
-        "colorblindDark": "כהה לעיוורי צבעים",
-        "colorblindLight": "בהיר לעיוורי צבעים"
+        "description": "ערכות נושא כהות ובהירה שמתאימות למערכת, וערכות נושא נוספות לצבעים שלך."
       }
     },
     "homepage": {
@@ -7953,17 +8714,23 @@
         "homepage": "דף הבית"
       },
       "dashboard": {
-        "serviceLinks": "קישורי שירותים",
+        "serviceLinks": "הקישורים שלך",
         "homepagePreview": "תצוגה מקדימה של דף הבית"
       },
       "dashboardTab": {
-        "serviceLinksEmpty": "אין עדיין קישורי שירותים",
+        "serviceLinksEmpty": "אין קישורים עדיין. הוסף את הדפים שאתה פותח לעיתים קרובות.",
         "serviceLinksAdd": "הוסף",
-        "serviceLinksLabelPlaceholder": "השירות שלי",
+        "serviceLinksLabelPlaceholder": "שם",
         "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
         "serviceLinksInvalidUrl": "הזן כתובת אינטרנט תקינה",
         "serviceLinksAddFailed": "הוספת קישור השירות נכשלה",
-        "serviceLinksDeleteConfirm": "למחוק את הקישור {{name}}?"
+        "serviceLinksDeleteConfirm": "למחוק את הקישור {{name}}?",
+        "serviceLinksAddLink": "הוסף קישור",
+        "serviceLinksCheck": {
+          "up": "מענה",
+          "down": "לא מענה",
+          "unknown": "לא נבדק עדיין"
+        }
       },
       "homepage": {
         "addWidget": "הוסף ווידג'ט",
@@ -8271,13 +9038,216 @@
       }
     }
   },
-  "sharing": {
-    "deviceLogin": {
-      "keepOnDevice": "שמור רק במכשיר זה",
-      "keepOnDeviceDesc": "הסיסמה או המפתח לעולם לא מסונכרנים לשרת. השתמש בהם כהתחברות למכשיר על מארחים משותפים."
-    }
+  "jobs": {
+    "title": {
+      "extracting": "חילוץ {{name}}",
+      "deleting": "מחיקת {{count}} פריטים",
+      "trashing": "העברת {{count}} פריטים לפח",
+      "copying": "העתקת {{name}}",
+      "moving": "העברת {{name}}",
+      "copyingItems_one": "העתקת {{count}} פריט",
+      "copyingItems_two": "העתקת {{count}} פריטים",
+      "copyingItems_other": "העתקת {{count}} פריטים",
+      "movingItems_one": "העברת {{count}} פריט",
+      "movingItems_two": "העברת {{count}} פריטים",
+      "movingItems_other": "העברת {{count}} פריטים",
+      "uploading": "העלאת {{name}}",
+      "uploadingItems_one": "העלאת {{count}} קובץ",
+      "uploadingItems_two": "העלאת {{count}} קבצים",
+      "uploadingItems_other": "העלאת {{count}} קבצים",
+      "downloading": "הורדת {{name}}",
+      "downloadingItems_one": "הורדת {{count}} קובץ",
+      "downloadingItems_two": "הורדת {{count}} קבצים",
+      "downloadingItems_other": "הורדת {{count}} קבצים",
+      "action": "{{name}}",
+      "hidden": "משימה על מארח שכבר אין לך",
+      "dockerUpdate": "עדכון {{name}}",
+      "stack": {
+        "deploy": "פריסת {{name}}",
+        "redeploy": "פריסה מחדש של {{name}}",
+        "pull": "משיכת תמונות עבור {{name}}",
+        "start": "הפעלת {{name}}",
+        "stop": "עצירת {{name}}",
+        "restart": "הפעלה מחדש של {{name}}",
+        "pause": "השהיית {{name}}",
+        "unpause": "המשך {{name}}",
+        "down": "הורדת {{name}}",
+        "destroy": "הסרת {{name}}"
+      },
+      "snippetRun_one": "הרצת {{name}} על {{count}} מארח",
+      "snippetRun_two": "הרצת {{name}} על {{count}} מארחים",
+      "snippetRun_other": "הרצת {{name}} על {{count}} מארחים",
+      "hostImport": "ייבוא מארחים",
+      "exportHosts": "הכנת ייצוא מארחים",
+      "backup": "גיבוי מארחים",
+      "restore": "שחזור מארחים",
+      "firstSync": "סנכרון ראשוני",
+      "pluginInstall": "התקנת תוסף",
+      "pluginUpdate": "עדכון תוספים",
+      "desktopUpdate": "הורדת Termix {{version}}"
+    },
+    "detail": {
+      "deleteFailed": "לא ניתן היה להסיר חלק מהקבצים",
+      "restarted": "הופסק בגלל הפעלה מחדש של Termix",
+      "partial_one": "לא ניתן היה להעתיק {{count}} פריט",
+      "partial_two": "לא ניתן היה להעתיק {{count}} פריטים",
+      "partial_other": "לא ניתן היה להעתיק {{count}} פריטים",
+      "copyFailed": "ההעתקה נכשלה",
+      "partialLeft": "הופסק. חלק מהקבצים שהועתקו עדיין נמצאים ביעד",
+      "cleaned": "הופסק. הקבצים שהועתקו הוסרו",
+      "cleanPartial": "הופסק. לא ניתן היה להסיר חלק מהקבצים שהועתקו",
+      "uploadFailed": "ההעלאה נכשלה",
+      "downloadFailed": "ההורדה נכשלה",
+      "filesFailed": "{{failed}} מתוך {{total}} קבצים נכשלו",
+      "bytes": "{{done}} מתוך {{total}}",
+      "items": "{{done}} מתוך {{total}}",
+      "withSpeed": "{{amount}} | {{speed}}/ש",
+      "withLeft": "{{amount}} | {{left}}",
+      "dockerFailed": "פקודת Docker נכשלה",
+      "snippetRunFailed": "נכשל ב-{{failed}} מתוך {{total}} מארחים"
+    },
+    "left": {
+      "seconds_one": "שנייה אחת נותרה",
+      "seconds_two": "{{count}} שניות נותרו",
+      "seconds_other": "{{count}} שניות נותרו",
+      "minutes_one": "דקה אחת נותרה",
+      "minutes_two": "{{count}} דקות נותרו",
+      "minutes_other": "{{count}} דקות נותרו",
+      "hours_one": "שעה אחת נותרה",
+      "hours_two": "{{count}} שעות נותרו",
+      "hours_other": "{{count}} שעות נותרו"
+    },
+    "bar": {
+      "running_one": "משימה אחת",
+      "running_two": "{{count}} משימות",
+      "running_other": "{{count}} משימות",
+      "failed_one": "משימה אחת נכשלה",
+      "failed_two": "{{count}} משימות נכשלו",
+      "failed_other": "{{count}} משימות נכשלו",
+      "done": "הושלם"
+    },
+    "panel": {
+      "title": "משימות",
+      "empty": "אין פעילות",
+      "running": "בפעולה",
+      "finished": "הושלם"
+    },
+    "state": {
+      "paused": "מושהה",
+      "queued": "ממתין",
+      "running": "בפעולה",
+      "done": "הושלם",
+      "failed": "נכשל",
+      "stopped": "עוצר",
+      "needs_answer": "דורש תשובה"
+    },
+    "action": {
+      "stop": "עצור",
+      "retry": "נסה שוב",
+      "pause": "השהה",
+      "resume": "המשך",
+      "cleanup": "נקה יעד",
+      "open": "פתח",
+      "dismiss": "סגור"
+    },
+    "leaveWhileRunning": "העלאה או הורדה עדיין מתבצעת בלשונית זו. לצאת בכל זאת?"
+  },
+  "frame": {
+    "spaceFree": "{{size}} פנוי",
+    "allHosts": "כל המארחים",
+    "overview": "סקירה כללית",
+    "moreTools": "כלים נוספים",
+    "snippets": "קטעי קוד",
+    "duplicateTab": "שכפל לשונית",
+    "pin": "צמד לסרגל הצד",
+    "unpin": "בטל צימוד",
+    "morePages": "עמודים נוספים",
+    "pluginPages": "עמודי תוספים",
+    "findAnything": "חפש כל דבר",
+    "addHost": "מארח חדש",
+    "hideSidebar": "הסתר סרגל צד",
+    "showSidebar": "הצג סרגל צד",
+    "resizeSidebar": "שנה גודל סרגל צד",
+    "closeHost": "סגור מארח",
+    "hostMenu": "תפריט מארח",
+    "connected": "מחובר",
+    "disconnected": "מנותק",
+    "connectedSince": "מחובר מאז {{time}}",
+    "copyAddress": "העתק כתובת",
+    "reconnect": "חבר מחדש",
+    "disconnect": "נתק",
+    "disconnectAll": "נתק הכל",
+    "leftRunning": "{{name}} (עדיין בפעולה)",
+    "open": "פתח",
+    "jobActionFailed": "לא ניתן לעדכן משימה זו",
+    "syncOffline": "סנכרון לא מקוון",
+    "syncBehind": "הסנכרון מאחור",
+    "find": {
+      "title": "חפש כל דבר",
+      "hosts": "מארחים",
+      "actions": "פעולות",
+      "pages": "עמודים",
+      "needsTerminal": "פתח קודם כל מסוף",
+      "into": "שלח ל-{{name}}",
+      "commands": "פקודות",
+      "nothing": "לא נמצאו התאמות ל-\"{{query}}\""
+    },
+    "hosts_one": "{{count}} מארח",
+    "hosts_two": "{{count}} מארחים",
+    "hosts_other": "{{count}} מארחים",
+    "offline_one": ", {{count}} לא מקוון",
+    "offline_two": ", {{count}} לא מקוונים",
+    "offline_other": ", {{count}} לא מקוונים",
+    "connections_one": "{{count}} מארח מחובר",
+    "connections_two": "{{count}} מארחים מחוברים",
+    "connections_other": "{{count}} מארחים מחוברים",
+    "tunnels_one": "{{count}} מנהור פעיל",
+    "tunnels_two": "{{count}} מנהורים פעילים",
+    "tunnels_other": "{{count}} מנהורים פעילים",
+    "layout": {
+      "title": "פריסה",
+      "intro": "בחר היכן יופיעו דפים וכלים.",
+      "reset": "אפס לברירת מחדל",
+      "placement": "מיקום",
+      "tabBar": "שורת לשוניות",
+      "tabBarDesc": "הצג דפים ומארחים פתוחים בחלק העליון.",
+      "toolRow": "כלי מארח",
+      "toolRowDesc": "מקם כלים מעל או ליד המארח הפעיל.",
+      "toolRowTop": "שורה עליונה",
+      "toolRowLeft": "רשימה שמאלית",
+      "sidebarSide": "מיקום סרגל צד",
+      "sidebarSideDesc": "בחר באיזו צד תופיע עץ המארחים.",
+      "left": "שמאל",
+      "right": "ימין",
+      "pageList": "דפים",
+      "pageListDesc": "בחר כיצד יופיעו הדפים מעל המארחים.",
+      "pageListList": "רשימת דפים",
+      "pageListButton": "כפתור עוד דפים",
+      "firstTool": "כלי ראשון",
+      "firstToolDesc": "בחר מה ייפתח בעת בחירת מארח.",
+      "firstToolDefault": "ברירת מחדל של המארח",
+      "show": "נראות",
+      "pinnedPages": "דפים ממוסמרים",
+      "pinnedPagesDesc": "הצג את הדפים שמוסמרת.",
+      "openInTree": "פריטים פתוחים",
+      "openInTreeDesc": "סמן מארחים פתוחים והצג רשימת דפים פתוחים.",
+      "bottomBar": "סרגל תחתון",
+      "bottomBarDesc": "הצג חיבורים ומשימות ברקע.",
+      "osLogos": "לוגואי מערכת הפעלה",
+      "osLogosDesc": "הצג את מערכת ההפעלה של כל מארח.",
+      "pluginBadges": "תגיות תוסף",
+      "pluginBadgesDesc": "הצג מראי תוסף בשורות המארח.",
+      "hostMenuButton": "כפתור תפריט מארח",
+      "hostMenuButtonDesc": "כפתור בכל שורת מארח לפתיחת אותו תפריט כמו לחיצה ימנית.",
+      "phoneNote": "טלפונים משתמשים ברשימת מארחים במסך מלא."
+    },
+    "delayMs": "{{ms}} מ\"ש",
+    "delay": "השהה {{ms}} מ\"ש",
+    "updateReady": "עדכון מוכן",
+    "whatsNew": "מה חדש"
   },
   "hostTools": {
+    "connectFromDesktop": "התחבר מ-(מחשב שולחני)",
     "clickAuto": "אופן החיבור הראשון",
     "clickOpens": "כלי לפתיחה",
     "clickOpensDesc": "מה קורה בלחיצה על מארח. ניתן לבחור אפשרות אחרת למארח ספציפי מתפריט שלו.",
@@ -8288,5 +9258,66 @@
     "modePage": "דף המארח",
     "modeTab": "לשונית נפרדת",
     "perHostHint": "כדי לשנות זאת עבור מארח בודד, השתמש באפשרות 'כפתורים בשורות המארחים' בתפריט שלו."
+  },
+  "hostEditor": {
+    "tabTitle": "עריכת מארח",
+    "addTitle": "הוספת מארח",
+    "defaultsTitle": "ברירות מחדל למארח",
+    "addressHint": "הדבק פקודת ssh כמו ssh user@host -p 2222 כדי למלא את השדות.",
+    "defaultsFor": "ברירות מחדל עבור",
+    "discard": "בטל",
+    "fixErrors_one": "תקן {{count}} בעיה כדי לשמור",
+    "fixErrors_two": "תקן {{count}} בעיות כדי לשמור",
+    "fixErrors_other": "תקן {{count}} בעיות כדי לשמור",
+    "hasErrors": "יש בעיות",
+    "hostGone": "מארח זה אינו קיים עוד",
+    "jumpNumber": "מארח קפיצה {{number}}",
+    "keyFromFile": "טען מקובץ",
+    "nameOptional": "שם (אופציונלי)",
+    "otherMethods": "שיטות אחרות",
+    "parts": "הגדרות מארח",
+    "passwordOptional": "סיסמה (אופציונלי)",
+    "path": "נתיב",
+    "port": "פורט",
+    "proxyKind": "סוג פרוקסי",
+    "proxyNodes": "שרשרת פרוקסי",
+    "removeTag": "הסר תגית {{tag}}",
+    "saveAndConnect": "שמור וחבר",
+    "shareHost": "שתף מארח",
+    "type": "סוג",
+    "types": "סוגי חיבור",
+    "variableName": "שם",
+    "variableValue": "ערך",
+    "test": {
+      "button": "בדיקה",
+      "ok": "מחובר. ההתחברות הצליחה.",
+      "auth": "השרת דחה את ההתחברות.",
+      "refused": "השרת דחה את החיבור. בדוק את הפורט.",
+      "timeout": "השרת לא ענה בזמן.",
+      "dns": "לא ניתן למצוא את הכתובת הזו.",
+      "unreachable": "לא ניתן להגיע לשרת.",
+      "hostKey": "מפתח המארח של השרת לא התקבל.",
+      "jumpHost": "לא ניתן להתחבר דרך מארח הקפיצה.",
+      "other": "החיבור נכשל.",
+      "newKey": "המארח ענה. המפתח שלו עדיין לא מאומת, ולכן לא נעשתה נסיון התחברות. תוכל לבדוק את המפתח בפעם הראשונה שתתחבר."
+    },
+    "group": {
+      "general": "כללי",
+      "login": "התחברות",
+      "terminal": "טרמינל",
+      "files": "קבצים",
+      "remote": "שולחן עבודה מרוחק",
+      "docker": "Docker",
+      "stats": "סטטיסטיקות",
+      "tunnels": "מנהרות",
+      "network": "מארחי קפיצה ופרוקסי",
+      "sharing": "שיתוף"
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "שמור רק במכשיר זה",
+      "keepOnDeviceDesc": "הסיסמה או המפתח לעולם לא מסונכרנים לשרת. השתמש בהם כהתחברות למכשיר על מארחים משותפים."
+    }
   }
 }

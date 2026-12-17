@@ -1,4 +1,49 @@
 {
+  "hostsPage": {
+    "emptyHint": "Tambahkan host atau impor file, termasuk ~/.ssh/config.",
+    "linkServer": "Hubungkan server lain",
+    "shareSelected": "Bagikan {{count}} host",
+    "load": "Muat {{load}}",
+    "details": "Detail",
+    "notes": "Catatan",
+    "activity": "Aktivitas terbaru",
+    "user": "Pengguna",
+    "credential": "Kredensial",
+    "jump": "Host lompat",
+    "shared": "Dibagikan dengan",
+    "owner": "Dibagikan oleh",
+    "access": "Akses",
+    "online": "Online",
+    "offline": "Offline",
+    "unknown": "Status tidak diketahui",
+    "liveCards": "Kartu langsung",
+    "liveCardsHint": "Statistik dan kartu lain yang dibaca dari host.",
+    "showLiveCards": "Tampilkan kartu langsung",
+    "containers": "Kontainer",
+    "noContainers": "Tidak ada kontainer",
+    "showContainers": "Tampilkan kontainer",
+    "openDocker": "Buka Docker",
+    "move": "Pindahkan ke folder",
+    "addTag": "Tambahkan tag",
+    "saveFailed": "Gagal menyimpan perubahan host",
+    "deleteSelected": "Hapus {{count}} host yang dipilih?",
+    "name": "Nama",
+    "address": "Alamat",
+    "folder": "Folder",
+    "noFolder": "Tidak ada folder",
+    "tags": "Tag",
+    "cpu": "CPU",
+    "memory": "Memori",
+    "disk": "Disk",
+    "uptime": "Waktu aktif atau terakhir terlihat",
+    "stats": "Statistik",
+    "group": "Kelompokkan berdasarkan folder",
+    "view": "Tampilan",
+    "import": "Impor",
+    "empty": "Belum ada host",
+    "noMatch": "Tidak ada host yang cocok",
+    "selected": "Dipilih ({{count}})"
+  },
   "connection": {
     "retryingIn": "Mencoba ulang dalam {{seconds}}d ({{attempt}}/{{max}})",
     "retryingNow": "Mencoba ulang... ({{attempt}}/{{max}})",
@@ -6,7 +51,10 @@
     "close": "Tutup",
     "failed": "Tidak dapat terhubung",
     "failedRetrying": "Koneksi gagal, mencoba lagi",
-    "retryNow": "Coba lagi sekarang"
+    "retryNow": "Coba lagi sekarang",
+    "log": "Log",
+    "logEmpty": "Belum ada log",
+    "copyLog": "Salin log"
   },
   "credentials": {
     "folders": "Folder",
@@ -125,7 +173,41 @@
     "folderRenamedTo": "Folder diubah namanya menjadi \"{{name}}\"",
     "failedToRenameFolder": "Gagal mengubah nama folder",
     "arrangeUnlockedSwitchedToManual": "Beralih ke pengurutan manual agar urutan Anda tetap terjaga",
-    "arrangeUnlocked": "Buka kunci untuk menyeret dan mengatur ulang"
+    "arrangeUnlocked": "Buka kunci untuk menyeret dan mengatur ulang",
+    "allCredentials": "Semua kredensial",
+    "columnName": "Nama",
+    "columnKind": "Jenis",
+    "columnUser": "Pengguna",
+    "columnUsedBy": "Digunakan oleh",
+    "copyPublicKey": "Salin kunci publik",
+    "deleteSelected_other": "Hapus {{count}} kredensial?",
+    "deployTitle": "Pasang kunci publik pada host",
+    "deployHost": "Host",
+    "deployHint": "Menambahkan kunci publik ke ~/.ssh/authorized_keys pada host.",
+    "deployButton": "Tambahkan kunci",
+    "deployAdded": "Kunci ditambahkan",
+    "deployPresent": "Host ini sudah memiliki kunci ini",
+    "deployCommandFailed": "Host menolak perintah tersebut",
+    "noHosts": "Tidak ada host yang dapat diedit",
+    "editTitle": "Edit {{name}}",
+    "emptyHint": "Belum ada kredensial. Tambahkan satu untuk masuk ke banyak host dengan kata sandi atau kunci yang sama.",
+    "noMatch": "Tidak ada yang cocok",
+    "hostCount_other": "{{count}} host",
+    "keyKind": "Jenis kunci",
+    "loadFailed": "Gagal memuat kredensial",
+    "makeKey": "Buat kunci",
+    "makeKeyButton": "Buat kunci",
+    "makeKeyFailed": "Gagal membuat kunci",
+    "publicKeyFailed": "Gagal membaca kunci publik dari kunci privat ini",
+    "publicKeyFromPrivate": "Kunci publik dari kunci privat",
+    "savedLeaveEmpty": "Tersimpan. Kosongkan untuk mempertahankannya.",
+    "showSaved": "Tampilkan yang tersimpan",
+    "kind": {
+      "password": "Kata sandi",
+      "key": "Kunci",
+      "certificate": "Sertifikat"
+    },
+    "deployNewKey": "Kunci host belum dipercaya. Hubungkan ke host sekali untuk memeriksanya, lalu coba lagi."
   },
   "versionCheck": {
     "updateLinkLabel": "Pembaruan tersedia. Buka catatan rilis di GitHub"
@@ -186,21 +268,25 @@
     "search": "Cari...",
     "new": "Baru",
     "docs": "Dokumentasi",
+    "clear": "Hapus",
+    "moreActions": "Lainnya",
+    "selectAll": "Pilih semua",
+    "selectRow": "Pilih baris",
+    "resizeColumn": "Ubah ukuran kolom",
     "next": "Selanjutnya",
     "previous": "Sebelumnya"
   },
-  "onboarding": {
-    "stepCounter": "Langkah {{current}} dari {{total}}",
-    "stageLabel": "Pengaturan Termix",
-    "setupHeading": "Siapkan ruang kerja Anda",
-    "partialHeading": "Beberapa hal baru untuk disetel",
-    "signOut": "Keluar",
-    "skipPartial": "Nanti saja",
-    "skip": "Lewati pengaturan",
-    "next": "Lanjut",
-    "finish": "Selesai",
-    "securityTitle": "Amankan akun Anda",
-    "securityIntro": "Tambahkan passkey atau aplikasi autentikator ke akun Anda. Anda juga dapat melakukan ini nanti di Pengaturan, di bawah Keamanan."
+  "firstRun": {
+    "label": "Jalankan pertama kali",
+    "skip": "Lewati",
+    "hostTitle": "Tambahkan host pertama Anda",
+    "hostText": "Tambahkan server yang ingin Anda jangkau. Anda dapat menambahkan lebih banyak nanti.",
+    "import": "Impor host",
+    "linkServer": "Hubungkan server",
+    "doneTitle": "Semua sudah siap",
+    "doneText": "Termix siap digunakan.",
+    "doneHint": "Host pertama Anda ada di daftar host.",
+    "open": "Buka Termix"
   },
   "desktopTray": {
     "noticeTitle": "Termix masih berjalan",
@@ -223,12 +309,6 @@
     "manualHint": "Unduh dari halaman rilis dan instal di atas yang ini.",
     "ready": "Termix {{version}} siap untuk diinstal",
     "readyHint": "Ini akan diinstal saat Termix dimulai ulang berikutnya.",
-    "downloading": "Mengunduh Termix {{version}}",
-    "downloadProgress": "Progres unduhan",
-    "downloadedOf": "{{done}} dari {{total}}",
-    "speed": "{{speed}}/d",
-    "checkingDownload": "Memeriksa unduhan",
-    "downloadFailed": "Pembaruan tidak dapat diunduh",
     "checkNow": "Periksa sekarang",
     "mode": "Pembaruan",
     "status": "Versi {{version}}",
@@ -241,7 +321,8 @@
     "statusUpToDate": "Anda memiliki versi terbaru"
   },
   "safeMode": {
-    "title": "Mode aman"
+    "title": "Mode aman",
+    "description": "Plugin tidak berjalan. Mulai ulang server tanpa TERMIX_SAFE_MODE untuk mengaktifkannya kembali."
   },
   "companion": {
     "close": "Tutup panel",
@@ -977,7 +1058,38 @@
       "title": "Atur faktor kedua",
       "body": "Admin Anda memerlukan faktor kedua untuk masuk. Atur di bawah ini untuk terus menggunakan Termix.",
       "signOut": "Keluar"
-    }
+    },
+    "restoring": "Masuk dengan {{name}} akan kembali setelah pembaruan. Coba lagi dalam satu menit.",
+    "restoringFailed": "Masuk dengan {{name}} tidak dapat kembali setelah pembaruan. Hubungi administrator Anda.",
+    "errors": {
+      "wrongLogin": "Nama pengguna atau kata sandi salah",
+      "wrongCode": "Kode tersebut tidak berhasil. Coba lagi.",
+      "stepExpired": "Proses masuk ini memakan waktu terlalu lama. Mulai lagi.",
+      "tooMany": "Terlalu banyak percobaan. Tunggu sebentar dan coba lagi.",
+      "tooManyWait_other": "Terlalu banyak percobaan. Coba lagi dalam {{count}} menit.",
+      "noServer": "Tidak dapat menjangkau server. Periksa koneksi Anda."
+    },
+    "server": {
+      "starting": "Termix sedang dimulai",
+      "startingText": "Halaman ini akan berlanjut secara otomatis setelah server siap.",
+      "unreachableText": "Periksa apakah server Termix berjalan, lalu muat ulang."
+    },
+    "updated": {
+      "title": "Termix telah diperbarui",
+      "text": "Muat ulang halaman untuk mendapatkan versi baru."
+    },
+    "firstAdmin": {
+      "title": "Buat akun administrator",
+      "text": "Ini adalah akun pertama di server ini. Akun ini dapat mengelola semuanya.",
+      "create": "Buat akun"
+    },
+    "invite": {
+      "title": "Bergabung dengan server ini"
+    },
+    "secondFactorText": "Buktikan identitas Anda dengan faktor kedua.",
+    "secondFactorChoice": "Faktor kedua",
+    "recoveryCodeHint": "Kehilangan perangkat? Masukkan kode pemulihan sebagai gantinya.",
+    "resetCodeSent": "Jika akun tersebut ada, kode reset sekarang ada di log server."
   },
   "hostKey": {
     "verifyNewHost": "Verifikasi Kunci Host SSH",
@@ -1041,6 +1153,9 @@
     "keyPassword": "kata sandi kunci",
     "pastePrivateKey": "Tempelkan kunci pribadi Anda di sini...",
     "enterPassword": "Masukkan kata sandi Anda",
+    "credentialName": "mis. Kunci SSH Produksi",
+    "hostAddress": "10.0.0.1 atau example.com",
+    "hostName": "mis. Server Web Produksi",
     "optionalDetails": "Detail opsional...",
     "sshUsername": "mis. root atau deploy"
   },
@@ -1049,13 +1164,52 @@
     "beta": "Beta",
     "noRecentActivity": "Tidak ada aktivitas terbaru",
     "reportBug": "Laporkan bug",
+    "recentActivity": "Aktivitas terbaru",
+    "quickActions": "Tindakan cepat",
     "title": "Dasbor",
     "reset": "Reset",
+    "totalCredentials": "Kredensial",
     "justNow": "baru saja",
+    "addHost": "Tambahkan host",
+    "addCredential": "Tambahkan kredensial",
+    "adminSettings": "Pengaturan admin",
+    "userProfile": "Profil pengguna",
     "github": "GitHub",
     "discord": "Discord",
     "docs": "Dokumentasi",
-    "donate": "Donasi"
+    "donate": "Donasi",
+    "cards": {
+      "fleet": "Armada",
+      "hosts": "Host yang disematkan dan terbaru",
+      "links": "Tautan Anda"
+    },
+    "hosts": {
+      "show": "Tampilkan",
+      "pinned": "Disematkan dan terbaru",
+      "all": "Semua host",
+      "sort": "Urutkan",
+      "empty": "Sematkan host atau sambungkan ke salah satu, dan itu akan muncul di sini."
+    },
+    "edit": {
+      "start": "Edit",
+      "undo": "Urungkan",
+      "redo": "Ulangi",
+      "addCard": "Tambahkan kartu",
+      "hint": "Seret kartu untuk memindahkannya, seret tepi untuk mengubah ukurannya.",
+      "up": "Atas",
+      "down": "Bawah",
+      "remove": "Hapus"
+    },
+    "fleet": {
+      "online": "Online",
+      "offline": "Offline",
+      "cpuHot": "Titik panas CPU",
+      "memoryHot": "Titik panas memori",
+      "calm": "Tidak ada di atas 75%",
+      "up": "Aktif {{time}}",
+      "databaseOk": "Basis data baik-baik saja",
+      "databaseError": "Kesalahan basis data"
+    }
   },
   "dashboardTab": {
     "stable": "STABIL",
@@ -1066,17 +1220,18 @@
     "fromPlugins": "Dari plugin",
     "resetConfirm": "Atur ulang dasbor ke tata letak default?",
     "help": "Bantuan",
+    "dropHere": "Belum ada kartu. Tambahkan beberapa dengan Edit.",
     "noHostsConfigured": "Tidak ada host yang dikonfigurasi"
   },
   "admin": {
-    "usersCount_one": "{{count}} pengguna",
-    "rolesCount_one": "{{count}} peran",
-    "apiKeysCount_one": "{{count}} kunci",
-    "sessionsActive_one": "{{count}} aktif",
+    "usersCount_other": "{{count}} pengguna",
+    "rolesCount_other": "{{count}} peran",
+    "apiKeysCount_other": "{{count}} kunci",
+    "sessionsActive_other": "{{count}} aktif",
     "hostsCount_other": "{{count}} host",
     "credentialsCount_other": "{{count}} kredensial",
     "rolePermissions": {
-      "count_one": "{{count}} izin",
+      "count_other": "{{count}} izin",
       "groups": {
         "hosts": "Host",
         "credentials": "Kredensial",
@@ -1087,9 +1242,10 @@
       "pluginDisabled": "Plugin dinonaktifkan",
       "save": "Simpan",
       "saveError": "Gagal menyimpan izin peran",
-      "saved": "Izin peran berhasil disimpan",
-      "count_other": "{{count}} izin"
+      "saved": "Izin peran berhasil disimpan"
     },
+    "credentialStorageOff": "Penyimpanan kata sandi dan kunci dinonaktifkan di server ini. Biarkan kosong dan Termix akan meminta saat Anda terhubung.",
+    "hostTags": "Tag host yang telah ditentukan",
     "accessAnyRole": "Semua peran",
     "accessAnyUser": "Semua pengguna",
     "accessEmpty": "Tidak ada yang dibagikan",
@@ -1364,11 +1520,7 @@
     "userStatusPending": "Menunggu persetujuan",
     "youBadge": "ANDA",
     "accessCount_other": "{{count}} berbagi",
-    "apiKeysCount_other": "{{count}} kunci",
     "inviteExpiresIn_other": "Berakhir dalam {{count}} hari",
-    "rolesCount_other": "{{count}} peran",
-    "sessionsActive_other": "{{count}} aktif",
-    "usersCount_other": "{{count}} pengguna",
     "authTypeLocal": "Lokal",
     "authTypeDual": "Autentikasi Ganda",
     "apiKeyScopeActionsRead": "Tindakan, baca saja",
@@ -1431,7 +1583,104 @@
     "defaultsLabel": "Default untuk semua orang",
     "followDefault": "Gunakan default",
     "defaultSaved": "Tampilan default disimpan",
-    "saveFailed": "Gagal menyimpan tampilan"
+    "saveFailed": "Gagal menyimpan tampilan",
+    "defaultThemeHint": "Tema yang dilihat orang hingga mereka memilih tema sendiri.",
+    "theme": {
+      "dark": "Gelap",
+      "light": "Terang"
+    }
+  },
+  "themeEditor": {
+    "name": "Nama",
+    "base": "Berdasarkan",
+    "density": "Kepadatan",
+    "densities": {
+      "compact": "Padat",
+      "normal": "Normal",
+      "roomy": "Luas"
+    },
+    "import": "Impor",
+    "export": "Ekspor",
+    "reset": "Atur ulang",
+    "resetAll": "Atur ulang semua",
+    "range": "{{use}} ({{min}} hingga {{max}})",
+    "lowContrast": "{{fg}} di atas {{bg}} sulit dibaca ({{ratio}} banding 1, membutuhkan 4,5)",
+    "importDropped": "Beberapa nilai dilewatkan: {{names}}",
+    "importError": {
+      "too-big": "File terlalu besar",
+      "not-json": "File ini bukan file tema",
+      "not-object": "File ini bukan file tema",
+      "bad-format": "File ini bukan file tema",
+      "newer-format": "File ini berasal dari Termix yang lebih baru"
+    },
+    "groups": {
+      "colors": "Warna",
+      "lines": "Garis",
+      "corners": "Sudut",
+      "spacing": "Jarak",
+      "sizes": "Ukuran",
+      "type": "Jenis",
+      "shadows": "Bayangan"
+    },
+    "tokens": {
+      "content": "Latar belakang konten: segala sesuatu di dalam bingkai",
+      "frame": "Latar belakang bingkai: bilah sisi, bilah atas, bilah bawah, menu, dialog",
+      "fg": "Teks",
+      "fg-dim": "Teks redup: petunjuk, jumlah, kolom sekunder",
+      "selected": "Latar belakang baris dan item yang dipilih",
+      "selected-fg": "Teks pada baris yang dipilih",
+      "hover": "Arahkan kursor, tombol normal, alat yang dipilih, bilah folder",
+      "primary": "Latar belakang tombol utama",
+      "primary-fg": "Teks tombol utama",
+      "accent": "Penanda tab aktif, kotak centang, kemajuan",
+      "accent-fg": "Penanda yang digambar di atas warna aksen",
+      "link": "Tautan dan tombol tautan",
+      "ok": "Status baik: terhubung, berjalan",
+      "warn": "Status peringatan",
+      "error": "Status error, tombol bahaya",
+      "focus": "Cincin fokus keyboard",
+      "overlay": "Bayangan di belakang dialog",
+      "scrollbar": "Jempol bilah gulir",
+      "line": "Satu warna garis, di mana pun dua area bertemu",
+      "line-width": "Satu lebar garis",
+      "radius-control": "Tombol, input, pilihan",
+      "radius-card": "Kartu, menu, dialog",
+      "radius-pane": "Panel dan area berdampingan",
+      "radius-pill": "Lencana dan pil",
+      "space-1": "Jarak terkecil: ikon ke label",
+      "space-2": "Jarak antar kontrol",
+      "space-3": "Isian di dalam baris dan kartu",
+      "space-4": "Isian di dalam panel dan formulir",
+      "space-6": "Jarak antar bagian",
+      "tab-bar": "Tinggi bilah tab",
+      "tool-row": "Tinggi baris alat",
+      "action-row": "Tinggi baris tindakan",
+      "table-head": "Tinggi kepala tabel",
+      "row": "Tinggi baris dalam tabel, daftar, dan pohon",
+      "control": "Tinggi tombol, input, dan pilihan",
+      "status-bar": "Tinggi bilah bawah",
+      "sidebar": "Lebar bilah sisi",
+      "side-list": "Lebar daftar sisi, di samping terminal",
+      "list": "Lebar daftar dalam tata letak daftar dan detail",
+      "icon": "Ukuran ikon",
+      "touch": "Target sentuh terkecil di ponsel",
+      "form-label": "Lebar kolom label dalam formulir",
+      "form-width": "Lebar kolom formulir pendek",
+      "dialog": "Lebar dialog kecil",
+      "menu": "Lebar menu terkecil",
+      "font-ui": "Font antarmuka",
+      "font-mono": "Kode, jalur, dan ID",
+      "font-small": "Teks kecil: bilah status, lencana, petunjuk",
+      "font-normal": "Teks normal",
+      "font-medium": "Judul dialog",
+      "font-large": "Judul bagian di halaman besar",
+      "font-title": "Angka besar dan judul login",
+      "weight-normal": "Bobot normal",
+      "weight-strong": "Bobot kuat: tombol utama, kepala",
+      "line-height": "Tinggi baris",
+      "shadow-menu": "Menu, popover, dan tooltip",
+      "shadow-dialog": "Dialog"
+    }
   },
   "plugins": {
     "capabilities": {
@@ -1629,18 +1878,25 @@
       "needsUnknownPlugin": "Plugin ini tidak tersedia",
       "disabledHint": "Plugin ini dimatikan di server ini.",
       "missingHint": "Plugin asalnya telah dihapus.",
+      "notOfferedHint": "Plugin sedang berjalan tetapi tidak menawarkan ini saat ini. Periksa pengaturannya.",
       "failed": "{{name}} tidak dapat dimulai",
       "failedHint": "Admin dapat memeriksa log server untuk detailnya.",
       "loading": "Memuat {{name}}",
       "crashed": "Terjadi kesalahan di {{name}}",
-      "retry": "Coba lagi"
+      "retry": "Muat ulang",
+      "needsUpdate": "{{name}} perlu diperbarui",
+      "needsUpdateHint": "Dibuat untuk Termix versi lama. Halamannya akan menampilkan apakah ada pembaruan.",
+      "needsUpdateAskAdmin": "Dibuat untuk Termix versi lama. Mintalah admin untuk memperbaruinya.",
+      "openPage": "Buka halamannya",
+      "notResponding": "{{name}} tidak merespons"
     },
     "manager": {
       "tabs": {
         "installed": "Terpasang",
         "browse": "Jelajahi",
         "updates": "Pembaruan",
-        "registries": "Registrasi"
+        "registries": "Registrasi",
+        "afterUpdate": "Setelah pembaruan"
       },
       "status": {
         "summary": "{{installed}} terpasang, {{running}} berjalan",
@@ -1654,7 +1910,8 @@
       "groups": {
         "running": "Berjalan",
         "notRunning": "Tidak berjalan",
-        "onServer": "Di server Anda"
+        "onServer": "Di server Anda",
+        "unmaintained": "Tidak lagi dipelihara"
       },
       "runsOnServerHint": "Plugin ini hanya berjalan di server Anda, jadi tetap nonaktif di aplikasi desktop. Plugin ini tetap berfungsi di sana.",
       "sortLabel": "Urutkan berdasarkan {{value}}",
@@ -1702,7 +1959,14 @@
         "minor": "Plugin ini juga menambahkan layar sendiri dan menyimpan datanya sendiri, yang dipisahkan dari plugin lain.",
         "none": "Plugin ini tidak meminta akses khusus.",
         "uploadTitle": "Instal {{name}} dari file",
-        "uploadWarning": "File ini tidak diperiksa atau ditandatangani oleh registri Termix. Hanya instal jika Anda membuatnya sendiri atau mempercayai pembuatnya."
+        "uploadWarning": "File ini tidak diperiksa atau ditandatangani oleh registri Termix. Hanya instal jika Anda membuatnya sendiri atau mempercayai pembuatnya.",
+        "switchTitle": "Alihkan {{name}} ke {{developer}}",
+        "switchBackTitle": "Alihkan {{name}} kembali ke versi resmi",
+        "switchExplain": "{{developer}} telah mengambil alih plugin ini. Ini akan menginstal versi mereka dan menjaga data, pengaturan, serta izin Anda tetap aman. Pembaruan selanjutnya akan berasal dari mereka.",
+        "switchBackExplain": "Ini akan menginstal versi resmi terakhir dan menjaga data, pengaturan, serta izin Anda tetap aman. Tidak akan ada fitur baru.",
+        "switchCommunity": "Ini juga mengaktifkan plugin komunitas. Plugin ini dibuat oleh orang lain, bukan tim Termix.",
+        "agreeSwitch": "Alihkan",
+        "unmaintained": "Tim Termix tidak lagi mengerjakan plugin ini. Plugin ini masih dapat diinstal dan dijalankan, tetapi tidak akan mendapatkan fitur baru."
       },
       "confirm": {
         "uninstallTitle": "Hapus instalasi {{name}}?",
@@ -1726,7 +1990,8 @@
         "uninstalled": "{{name}} dihapus instalasinya",
         "dataDeleted": "Data untuk {{name}} dihapus",
         "failedToStart": "{{name}} tidak dapat dimulai. Buka untuk melihat alasannya.",
-        "held": "{{name}} menunggu {{minutes}} menit sebelum perubahan diterapkan, agar admin lain dapat melihatnya"
+        "held": "{{name}} menunggu {{minutes}} menit sebelum perubahan diterapkan, agar admin lain dapat melihatnya",
+        "switched": "{{name}} telah dialihkan"
       },
       "errors": {
         "generic": "Terjadi kesalahan",
@@ -1743,6 +2008,9 @@
         "missingDependencies": "{{name}} membutuhkan {{list}}, yang belum terinstal.",
         "consentChanged": "Apa yang diminta plugin ini telah berubah sejak Anda terakhir melihat. Periksa daftar lagi.",
         "upload": "Tidak dapat membaca {{name}}: {{error}}",
+        "switch": "Gagal mengalihkan {{name}}: {{error}}",
+        "newerData": "Salinan lain dari {{name}} tidak mengetahui perubahan data yang dibuat oleh salinan ini ({{list}}), sehingga pengalihan dapat merusak data Anda.",
+        "notAdopted": "{{name}} tidak lagi memiliki serah terima yang ditandatangani ke pengembang tersebut.",
         "developerMode": "Tidak dapat mengubah mode pengembang: {{error}}"
       },
       "data": {
@@ -1866,13 +2134,7 @@
         "unreachable": "Tidak dapat membacanya: {{error}}",
         "filter": "Registri",
         "allRegistries": "Semua registri",
-        "browseHint": "Aktifkan plugin komunitas atau tambahkan registri Anda sendiri di tab Registri.",
-        "looksName": "Tata letak dan tema komunitas",
-        "looksHint": "Memungkinkan tata letak dan tema yang bukan dari Termix berjalan di luar sandbox, seperti yang resmi. Tata letak menggambar seluruh aplikasi, sehingga dapat melihat dan melakukan apa pun yang bisa Anda lakukan. Hanya instal yang Anda percaya. Muat ulang halaman setelah mengubah ini.",
-        "looksConfirmTitle": "Izinkan tata letak komunitas berjalan di luar sandbox?",
-        "looksConfirmBody": "Tata letak atau tema komunitas akan berjalan di halaman dengan akses penuh ke Termix sebagai pengguna yang masuk. Ini bisa berisiko. Hanya aktifkan jika Anda mempercayai tata letak dan tema yang Anda instal.",
-        "looksConfirm": "Aktifkan",
-        "looksSaved": "Tersimpan. Muat ulang halaman untuk menerapkannya."
+        "browseHint": "Aktifkan plugin komunitas atau tambahkan registri Anda sendiri di tab Registri."
       },
       "upToDate": "Semuanya sudah diperbarui.",
       "lastChecked": "Terakhir diperiksa {{time}}",
@@ -1966,7 +2228,48 @@
         "idleHint": "Tidak berjalan saat ini. Dimulai ketika sesuatu membutuhkannya.",
         "keptOn": "Tetap berjalan: {{reason}}",
         "stopsWhenIdle": "Berhenti saat idle"
-      }
+      },
+      "afterUpdate": {
+        "intro": "Termix {{version}} hadir dengan plugin. Versi ini tidak menyertakan plugin. Plugin yang pernah Anda gunakan akan kembali secara otomatis, sisanya tetap nonaktif. Tidak ada yang dihapus.",
+        "introNoVersion": "Versi Termix yang lebih lama hadir dengan plugin. Versi ini tidak menyertakan plugin. Plugin yang pernah Anda gunakan akan kembali secara otomatis, sisanya tetap nonaktif. Tidak ada yang dihapus.",
+        "failed": "Gagal kembali",
+        "failedHint": "Coba lagi setelah alasan di bawah ini diperbaiki.",
+        "waiting": "Sedang kembali",
+        "back": "Sudah kembali",
+        "off": "Nonaktif",
+        "offHint": "Plugin ini sebelumnya aktif tetapi tidak memiliki data atau pengaturan yang diubah, sehingga tetap nonaktif.",
+        "retired": "Dihapus dari Termix",
+        "retiredHint": "Termix kini memiliki satu tata letak. Tata letak ini tidak lagi berjalan.",
+        "builtIn": "Sekarang terintegrasi dalam Termix",
+        "builtInHint": "Plugin ini sebelumnya merupakan plugin terpisah. Data dan pengaturannya tetap seperti semula.",
+        "unmaintained": "Tidak lagi dipelihara",
+        "turnOn": "Aktifkan",
+        "retry": "Coba lagi",
+        "working": "Sedang bekerja",
+        "nextTry": "Tidak ada internet atau registri tidak merespons. Coba lagi pada {{time}}",
+        "downloading": "Mengunduh",
+        "version": "Versi {{version}}",
+        "isBack": "{{name}} telah kembali",
+        "restoreFailed": "Gagal mengembalikan {{name}}: {{error}}",
+        "fileTitle": "File plugin lama",
+        "fileHint": "Untuk server tanpa internet. Unduh termix-old-plugins.tar dari halaman rilis dan letakkan di folder data, atau pilih di sini.",
+        "fileUsing": "Menggunakan {{name}} dari folder data.",
+        "pickFile": "Pilih file",
+        "fileTaken_other": "File ini memiliki {{count}} plugin. Mengembalikan yang sedang menunggu.",
+        "fileFailed": "Gagal menggunakan file: {{error}}"
+      },
+      "unmaintained": {
+        "explain": "Tim Termix tidak lagi mengerjakan plugin ini. Plugin ini masih dapat diinstal dan dijalankan, tetapi tidak akan mendapatkan fitur baru. Seseorang dari komunitas mungkin akan mengambil alihnya.",
+        "label": "Tidak lagi dipelihara",
+        "newMaintainer": "Pemelihara baru: {{developer}}",
+        "switch": "Alihkan",
+        "switchBack": "Alihkan kembali",
+        "switchHint": "Menginstal versi dari {{developer}} dan menjaga data serta pengaturan Anda tetap aman.",
+        "switchBackHint": "Kembali ke versi resmi terakhir.",
+        "notice": "Catatan dari registri"
+      },
+      "communityOff": "Plugin komunitas dinonaktifkan.",
+      "communityTurnOn": "Aktifkan"
     },
     "firstLoad": {
       "title": "Menyiapkan plugin",
@@ -1984,6 +2287,7 @@
     "secretNotSet": "Belum disetel",
     "secretReplace": "Ganti",
     "featureUnavailable": "{{name}} saat ini tidak tersedia. Pengaturan ini disimpan tetapi tidak akan berlaku.",
+    "pluginSettingsSaveFailed": "Gagal menyimpan pengaturan",
     "diagnostics": "Diagnostik",
     "interfaceDefaults": {
       "advanced": "Lanjutan",
@@ -2038,7 +2342,8 @@
       "termixBetas": "Beta Termix",
       "termixBetasHint": "Beritahu saya tentang beta baru, bukan hanya rilis stabil.",
       "thisVersion": "Versi ini",
-      "waitingForStable": "Kembali ke stabil. Tetap di {{version}} hingga rilis stabil lebih baru."
+      "waitingForStable": "Kembali ke stabil. Tetap di {{version}} hingga rilis stabil lebih baru.",
+      "allPlugins": "Pembaruan beta plugin"
     },
     "account": {
       "changePassword": "Ubah Kata Sandi",
@@ -2087,7 +2392,32 @@
       "roleUser": "Pengguna",
       "scopeHint": "Kunci mewarisi izin dari pengguna yang membuatnya.",
       "username": "Nama pengguna",
-      "apiKeys": "Kunci API"
+      "apiKeys": "Kunci API",
+      "access": "Akses",
+      "apiKeysHint": "Gunakan kunci API untuk mengakses Termix dari skrip.",
+      "displayName": "Nama tampilan",
+      "email": "Email",
+      "exportImport": "Impor dan ekspor",
+      "keyExpires": "Kadaluarsa {{date}}",
+      "keyExpiryHint": "Kosongkan untuk menggunakan default 90 hari.",
+      "keyNeverExpires": "Tidak pernah kadaluarsa",
+      "keyNoExpiry": "Tanpa batas waktu",
+      "keyScope": "Izin",
+      "linkedLogins": "Login terhubung",
+      "newKeyToken": "Kunci API",
+      "passkeys": "Passkey",
+      "password": "Kata sandi",
+      "profile": "Profil",
+      "revokeKey": "Cabut kunci",
+      "revokeKeyConfirm": "Cabut {{name}}?",
+      "signIn": "Masuk",
+      "twoStep": "Login dua langkah",
+      "yourData": "Data Anda",
+      "yourDataHint": "Ekspor data Anda atau pulihkan salinan yang disimpan.",
+      "scopeReadAll": "Baca saja",
+      "scopeRead": "Operasi baca",
+      "scopeRun": "Operasi jalankan",
+      "scopeFull": "Akses penuh"
     },
     "shortcuts": {
       "action": "Aksi",
@@ -2122,19 +2452,33 @@
       "reset": "Kembalikan ke bawaan",
       "resetAll": "Kembalikan semua ke bawaan",
       "resetAllConfirm": "Kembalikan setiap pengikatan tombol ke bawaan?",
-      "unavailableAction": "{{type}} (tidak tersedia)"
+      "unavailableAction": "{{type}} (tidak tersedia)",
+      "resetConfirm": "Pulihkan pintasan default?"
     },
     "device": {
       "closeToTray": "Tutup ke baki",
       "closeToTrayHint": "Menutup jendela akan menjaga Termix tetap berjalan di baki sehingga koneksi Anda tetap terbuka. Matikan untuk keluar saat Anda menutup jendela.",
       "hardwareAcceleration": "Akselerasi perangkat keras",
-      "hardwareAccelerationHint": "Gunakan kartu grafis untuk merender Termix. Matikan jika jendela berkedip atau menjadi kosong. Berubah setelah di-restart."
+      "hardwareAccelerationHint": "Gunakan kartu grafis untuk merender Termix. Matikan jika jendela berkedip atau menjadi kosong. Berubah setelah di-restart.",
+      "connectFrom": "Sambungkan ke host dari",
+      "connectFromHint": "Pilih di mana aplikasi desktop ini memulai koneksi.",
+      "fromHere": "Perangkat ini",
+      "fromServer": "Server Termix",
+      "keepWebLogins": "Ingat login halaman web",
+      "keepWebLoginsHint": "Pertahankan sesi halaman web saat Anda menutup Termix.",
+      "keepWebLoginsUnavailable": "Penyimpanan login tidak tersedia di perangkat ini."
     },
     "layout": {
       "confirmTabClose": "Konfirmasi Penutupan Tab",
       "confirmTabCloseHint": "Tanya sebelum menutup tab terminal",
       "showTabNumbers": "Tampilkan Nomor Tab",
-      "showTabNumbersHint": "Tampilkan nomor pada setiap tab untuk memudahkan pembedaan"
+      "showTabNumbersHint": "Tampilkan nomor pada setiap tab untuk memudahkan pembedaan",
+      "firstDashboard": "Dasbor",
+      "firstLastTabs": "Pulihkan tab terbuka",
+      "firstPage": "Halaman pertama",
+      "firstPageHint": "Pilih apa yang dibuka setelah masuk.",
+      "tabs": "Tab",
+      "window": "Jendela"
     },
     "sync": {
       "manage": "Kelola sinkronisasi",
@@ -2143,15 +2487,176 @@
       "storageCloud": "Basis data",
       "storageLocal": "Browser",
       "storageMode": "Penyimpanan Preferensi",
-      "storageModeHint": "Browser menyimpan pengaturan hanya di browser ini. Basis data menyinkronkan ke server dan memuat di perangkat apa pun."
+      "storageModeHint": "Browser menyimpan pengaturan hanya di browser ini. Basis data menyinkronkan ke server dan memuat di perangkat apa pun.",
+      "accounts": "Akun",
+      "accountsHint": "Kelola akun dan situs sinkronisasi Anda.",
+      "open": "Buka Sinkronisasi",
+      "resetConfirm": "Atur ulang pengaturan yang disimpan untuk perangkat ini?",
+      "resetLocal": "Atur ulang pengaturan lokal",
+      "resetLocalHint": "Pulihkan default untuk perangkat ini."
     },
     "look": {
       "statusColors": "Warna Status Nyata",
-      "statusColorsHint": "Gunakan hijau/merah untuk status online/offline alih-alih warna aksen"
+      "statusColorsHint": "Gunakan hijau/merah untuk status online/offline alih-alih warna aksen",
+      "appName": "Nama aplikasi",
+      "appNameHint": "Nama yang ditampilkan di halaman masuk.",
+      "brandingSaved": "Branding disimpan",
+      "colors": "Warna",
+      "copy": "Buat salinan",
+      "copyFrom": "Salin dari",
+      "copyName": "Salinan dari {{name}}",
+      "deleteOwnConfirm": "Hapus {{name}}?",
+      "edit": "Sunting",
+      "editorHint": "Salin tema untuk menyunting warna dan ukurannya.",
+      "fontSize": "Ukuran font",
+      "forEveryone": "Untuk semua orang",
+      "imported": "{{name}} diimpor",
+      "language": "Bahasa",
+      "logo": "Logo",
+      "logoHint": "Pilih gambar untuk halaman masuk.",
+      "logoInvalid": "Pilih gambar logo yang didukung.",
+      "logoReset": "Atur ulang logo",
+      "logoUpload": "Pilih logo",
+      "nameNeeded": "Masukkan nama tema.",
+      "noServerThemes": "Belum ada tema bersama.",
+      "ownTheme": "Tema Anda",
+      "ownThemeHint": "Edit atau impor tema Anda sendiri.",
+      "removeSharedConfirm": "Hapus {{name}} dari tema bersama?",
+      "serverDefault": "Bawaan server",
+      "serverDefaultHint": "Digunakan ketika seseorang memilih bawaan server.",
+      "serverThemes": "Tema bersama",
+      "serverThemesHint": "Tema yang dapat digunakan oleh semua orang di server ini.",
+      "share": "Bagikan dengan semua orang",
+      "shared": "{{name}} bersama",
+      "system": "Sama seperti komputer",
+      "tagline": "Tagline",
+      "taglineHint": "Ditampilkan di bawah nama pada halaman masuk.",
+      "text": "Teks",
+      "theme": "Tema",
+      "themeHint": "Pilih tampilan Termix di akun ini.",
+      "fontXs": "Sangat kecil",
+      "fontSm": "Kecil",
+      "fontMd": "Sedang",
+      "fontLg": "Besar",
+      "fontXl": "Sangat besar"
     },
     "hosts": {
       "tags": "Tampilkan Tag Host",
       "tagsHint": "Tampilkan tag dalam daftar host"
+    },
+    "about": {
+      "diagnosticsHint": "Kumpulkan laporan untuk membantu mendiagnosis masalah.",
+      "level": {
+        "debug": "Debug",
+        "error": "Error",
+        "info": "Info",
+        "silent": "Diam",
+        "warn": "Peringatan"
+      },
+      "logLevelHint": "Pilih pesan apa yang dicatat oleh server.",
+      "openDiagnostics": "Buka diagnostik",
+      "reportBugHint": "Laporkan masalah dengan Termix.",
+      "updateCheck": "Matikan pemeriksaan pembaruan",
+      "updateCheckHint": "Lewati pemeriksaan otomatis untuk versi terbaru.",
+      "version": "Versi"
+    },
+    "advanced": "Lanjutan",
+    "connections": {
+      "dashboard": "Dasbor",
+      "docker": "Docker",
+      "hostDefaults": "Bawaan host",
+      "hostDefaultsHint": "Atur opsi koneksi bawaan untuk host.",
+      "remoteDesktop": "Remote desktop",
+      "stats": "Metrik host",
+      "status": "Status host",
+      "terminal": "Terminal",
+      "tunnels": "Terowongan"
+    },
+    "data": {
+      "backup": "Cadangan pribadi",
+      "backupHint": "Buka akun Anda untuk mengimpor atau mengekspor data Anda.",
+      "openYourData": "Buka data akun",
+      "sync": "Sinkronisasi"
+    },
+    "email": {
+      "delivery": "Pengiriman"
+    },
+    "group": {
+      "plugins": "Plugin",
+      "server": "Server",
+      "you": "Anda"
+    },
+    "login": {
+      "passkeys": "Passkey",
+      "sso": "Single sign-on"
+    },
+    "place": {
+      "about": "Tentang dan diagnostik",
+      "account": "Akun",
+      "alerts": "Peringatan untuk saya",
+      "connections": "Koneksi",
+      "data": "Data",
+      "device": "Perangkat ini",
+      "email": "Peringatan dan email",
+      "files": "File",
+      "hosts": "Daftar host",
+      "layout": "Tata letak",
+      "login": "Masuk",
+      "look": "Tampilan",
+      "plugins": "Plugin",
+      "security": "Keamanan",
+      "shortcuts": "Pintasan",
+      "stats": "Metrik host",
+      "sync": "Sinkronisasi",
+      "terminal": "Terminal",
+      "updates": "Pembaruan",
+      "usage": "Statistik penggunaan",
+      "users": "Pengguna dan peran"
+    },
+    "places": "Bagian",
+    "plugin": {
+      "forEveryone": "Untuk semua",
+      "forYou": "Untuk Anda"
+    },
+    "plugins": {
+      "open": "Manajer plugin",
+      "openButton": "Buka manajer plugin",
+      "openHint": "Instal plugin dan kelola yang Anda gunakan."
+    },
+    "results": "Hasil pencarian",
+    "saveFailed": "Gagal menyimpan perubahan.",
+    "security": {
+      "server": "Server"
+    },
+    "terminal": {
+      "remoteDesktop": "Remote desktop",
+      "snippets": "Snippets"
+    },
+    "users": {
+      "permSection": {
+        "features": "Fitur bawaan",
+        "plugins": "Plugin"
+      },
+      "perm": {
+        "hostsView": "Lihat host",
+        "hostsCreate": "Buat host",
+        "hostsEdit": "Edit host",
+        "hostsDelete": "Hapus host",
+        "hostsShare": "Bagikan host",
+        "credentialsView": "Lihat kredensial",
+        "credentialsCreate": "Buat kredensial",
+        "credentialsEdit": "Edit kredensial",
+        "credentialsDelete": "Hapus kredensial",
+        "credentialsShare": "Bagikan kredensial",
+        "usersView": "Lihat pengguna",
+        "usersManage": "Kelola pengguna",
+        "auditView": "Lihat log audit",
+        "rolesManage": "Kelola peran",
+        "settingsManage": "Kelola pengaturan",
+        "sessionsManage": "Kelola sesi",
+        "operationsView": "Lihat operasi",
+        "pluginsManage": "Kelola plugin"
+      }
     }
   },
   "managerCard": {
@@ -2179,6 +2684,19 @@
     "appliedToHosts_other": "{{count}} host diperbarui dengan pengaturan default baru.",
     "confirmChanges_other": "{{count}} host mengikuti pengaturan default ini dan akan berubah.",
     "resetDone_other": "{{count}} host sekarang mengikuti pengaturan defaultnya.",
+    "clear": "Bersihkan",
+    "reset": "Atur ulang",
+    "usingDefault": "Menggunakan default",
+    "confirmNoChanges": "Tidak ada perubahan host yang ada. Host baru akan dimulai dengan pengaturan default ini.",
+    "confirmTitle": "Simpan default?",
+    "descriptionAdmin": "Pengaturan default untuk setiap host di server ini. Default milik pengguna, default folder, atau host itu sendiri masih dapat menetapkan nilai yang berbeda. Ubah bidang untuk menyetelnya di sini, atau bersihkan untuk meninggalkannya tidak disetel.",
+    "descriptionFolder": "Pengaturan default untuk host di folder ini dan subfoldernya, menggantikan pengaturan Anda sendiri. Host masih dapat menetapkan nilai yang berbeda. Ubah bidang untuk menyetelnya di sini, atau bersihkan untuk meninggalkannya tidak disetel.",
+    "descriptionUser": "Pengaturan default untuk semua host Anda, menggantikan pengaturan server. Folder atau host itu sendiri masih dapat menetapkan nilai yang berbeda. Ubah bidang untuk menyetelnya di sini, atau bersihkan untuk meninggalkannya tidak disetel.",
+    "loadFailed": "Gagal memuat pengaturan default",
+    "save": "Simpan default",
+    "saveFailed": "Gagal menyimpan pengaturan default",
+    "titleAdmin": "Pengaturan default host server",
+    "titleUser": "Pengaturan default host saya",
     "editServerDefaults": "Edit pengaturan default server"
   },
   "panel": {
@@ -2206,6 +2724,10 @@
     "needsAttention_other": "{{count}} hal perlu perhatian.",
     "hostCount_other": "{{count}} host",
     "credentialCount_other": "{{count}} kredensial",
+    "ipFamilyDesc": "Alamat mana yang akan digunakan ketika nama host memiliki alamat IPv4 dan IPv6. Tidak digunakan melalui jump host atau proxy.",
+    "ipFamilyLabel": "Versi IP",
+    "moreOptions": "Opsi lainnya",
+    "proxyPathTarget": "target",
     "cannotBeUndone": "Ini tidak dapat dibatalkan.",
     "hostCopyName": "{{name}} (salinan)"
   },
@@ -2369,7 +2891,8 @@
             "description": "Pengguna yang belum memiliki faktor kedua harus mengonfigurasinya setelah masuk, sebelum dapat menggunakan Termix. Masuk menggunakan passkey dengan PIN atau sidik jari juga diperhitungkan.",
             "off": "Nonaktif",
             "newDevice": "Pada perangkat baru",
-            "always": "Setiap kali masuk"
+            "always": "Setiap kali masuk",
+            "label": "Wajibkan login dua langkah"
           }
         }
       }
@@ -2583,7 +3106,20 @@
           "description": "{{host}} meminta nama pengguna setiap kali. Ketik nama pengguna yang ingin digunakan untuk masuk.",
           "connect": "Sambungkan",
           "cancelled": "Tidak ada nama pengguna yang diberikan"
-        }
+        },
+        "connectingTo": "Menghubungkan ke {{target}}",
+        "connectionFailed": "Gagal terhubung",
+        "log": "Log",
+        "pasteLinesTitle": "Tempel beberapa baris?",
+        "pasteLinesHint": "Shell ini mungkin menjalankan setiap baris segera setelah ditempel.",
+        "zoomIn": "Perbesar ukuran font",
+        "zoomOut": "Perkecil ukuran font",
+        "sendFile": "Kirim file",
+        "splitPane": "Pembagi panel",
+        "find": "Cari",
+        "alt": "Alt",
+        "powershell": "PowerShell",
+        "wsl": "WSL"
       },
       "terminalToolbar": {
         "detachTmux": "Lepas tmux",
@@ -2891,7 +3427,7 @@
         "user": {
           "commandAutocomplete": {
             "label": "Penyelesaian Otomatis Perintah",
-            "description": "Tekan Tab saat mengetik nama perintah untuk memilih dari perintah yang pernah Anda jalankan sebelumnya. Nama file dan argumen tetap dilengkapi di shell."
+            "description": "Tekan Tab saat mengetik nama perintah untuk memilih dari perintah yang pernah Anda jalankan sebelumnya. Nama file dan argumen tetap diselesaikan di shell"
           },
           "customThemes": {
             "label": "Tema yang disimpan"
@@ -3490,6 +4026,8 @@
         "compressFile": "Kompres File",
         "compressFiles": "Kompres File",
         "compressFilesDesc_other": "Kompres {{count}} item ke dalam arsip",
+        "archiveReadError": "Tidak dapat membaca arsip ini",
+        "archiveEmpty": "Arsip ini kosong",
         "archiveName": "Nama Arsip",
         "enterArchiveName": "Masukkan nama arsip...",
         "compressionFormat": "Format Kompresi",
@@ -3583,6 +4121,7 @@
         "localCreateFailed": "Tidak dapat membuat item",
         "goToParentFolder": "Buka folder induk",
         "resizeSidebar": "Seret untuk mengubah ukuran sidebar (klik dua kali untuk mereset)",
+        "places": "Lokasi",
         "resizeLocalPane": "Seret untuk mengubah ukuran panel lokal (klik dua kali untuk mereset)",
         "columns": "Kolom",
         "columnsHint": "Klik kanan untuk memilih kolom",
@@ -3690,6 +4229,11 @@
         "clearAllRecentFiles": "Hapus semua file terbaru",
         "unpinFile": "Lepas sematan file",
         "removeShortcut": "Hapus pintasan",
+        "discardEdits": "Buang perubahan pada file ini?",
+        "changedOnDisk": "File ini berubah di server. Salin perubahan Anda sebelum memuat ulang file.",
+        "pinFolder": "Sematkan folder",
+        "unpinFolder": "Lepas sematan folder",
+        "openParentFolder": "Buka folder induk",
         "pinFile": "Sematkan file",
         "addToShortcuts": "Tambahkan ke pintasan",
         "pasteFailed": "Gagal menempel",
@@ -3728,6 +4272,10 @@
         "fileIsEmpty": "File kosong",
         "largeFileWarning": "Peringatan File Besar",
         "largeFileWarningDesc": "File ini berukuran {{size}}, yang dapat menyebabkan masalah kinerja saat dibuka sebagai teks.",
+        "fileNotFound": "File tidak ditemukan",
+        "home": "Beranda",
+        "encoding": "Enkoding",
+        "encodingMismatch": "File ini tidak dapat dibaca dengan enkoding tersebut",
         "fileNotFoundAndRemoved": "File \"{{name}}\" tidak ditemukan dan telah dihapus dari file terbaru/dijepit",
         "failedToLoadFile": "Gagal memuat file: {{error}}",
         "serverErrorOccurred": "Terjadi kesalahan server. Silakan coba lagi nanti.",
@@ -4107,8 +4655,8 @@
         "hostNotFound": "Host tidak ditemukan",
         "noHostSelected": "Tidak ada host yang dipilih",
         "guacdUnavailable": "guacd eksternal tidak merespons. Pastikan ia sedang berjalan, atau matikan Gunakan guacd eksternal di Pengaturan Desktop Jarak Jauh.",
-        "credentialPromptTitle": "Masukkan Kredensial RDP",
-        "credentialPromptDescription": "Host ini diatur untuk meminta kredensial saat terhubung. Kredensial ini hanya digunakan untuk sesi ini dan tidak disimpan.",
+        "credentialPromptTitle": "Masuk ke {{host}}",
+        "credentialPromptDescription": "Host ini meminta login setiap kali terhubung. Ini hanya digunakan untuk sesi ini dan tidak disimpan.",
         "connect": "Hubungkan",
         "files": {
           "title": "File Drive",
@@ -4177,7 +4725,8 @@
             "record": "Rekam",
             "softKeyboard": "Papan Ketik",
             "paste": "Tempel",
-            "viewOnly": "Hanya lihat"
+            "viewOnly": "Hanya lihat",
+            "keys": "Tombol"
           },
           "hints": {
             "files": "Muncul setelah drive RDP diaktifkan",
@@ -4186,7 +4735,8 @@
             "logoff": "Keluar dari Windows dengan menjalankan logoff dari kotak Run. Sesi harus terbuka dan menampilkan desktop.",
             "record": "Memulai atau menghentikan rekaman sesi ini. Membutuhkan plugin Session Recording dan mesin bawaan.",
             "softKeyboard": "Menampilkan papan ketik layar pada ponsel atau tablet",
-            "viewOnly": "Berhenti mengirim input mouse dan keyboard, sehingga Anda bisa menonton tanpa mengubah apa pun."
+            "viewOnly": "Berhenti mengirim input mouse dan keyboard, sehingga Anda bisa menonton tanpa mengubah apa pun.",
+            "keys": "Tombol sistem, Ctrl lengket, Alt dan Shift, tombol fungsi, Esc, Tab, Home, End, Page Up, Page Down, dan panah"
           },
           "option": "Opsi",
           "logoffConfirm": "Keluar dari sesi Windows ini? Pekerjaan yang belum disimpan akan hilang.",
@@ -4200,10 +4750,20 @@
           "showKeyboard": "Tampilkan papan ketik",
           "pasteUnavailable": "Tidak dapat membaca papan klip. Fokuskan sesi dan tekan pintasan tempel Anda.",
           "viewOnlyOn": "Hanya lihat aktif. Klik untuk mengirim input lagi",
-          "viewOnlyOff": "Aktifkan hanya lihat"
+          "viewOnlyOff": "Aktifkan hanya lihat",
+          "display": "Gambar dan suara",
+          "quality": "Kualitas gambar",
+          "qualityAuto": "Sesuai pengaturan host",
+          "qualityHigh": "Gambar terbaik",
+          "qualityLow": "Lebih cepat pada koneksi lambat",
+          "sound": "Suara",
+          "choicesReconnect": "Mengubah ini akan menyambungkan ulang sesi",
+          "fullScreen": "Layar penuh",
+          "exitFullScreen": "Keluar dari layar penuh"
         },
         "disabled": "Remote Desktop dimatikan. Admin dapat mengaktifkannya di Pengaturan.",
-        "viewOnlyStarted": "Hanya lihat: mouse dan keyboard Anda tidak dikirim"
+        "viewOnlyStarted": "Hanya lihat: mouse dan keyboard Anda tidak dikirim",
+        "retiredProtocol": "Termix tidak lagi mendukung jenis koneksi ini. Host dan koneksi lainnya tetap berfungsi."
       },
       "hosts": {
         "nativeRdpOpened": "Dibuka di Windows Remote Desktop",
@@ -4480,6 +5040,9 @@
           },
           "hostGuacdMigrated": {
             "label": "Alamat guacd per-host dipindahkan"
+          },
+          "guacdCheck": {
+            "button": "Periksa"
           }
         },
         "host": {
@@ -4856,7 +5419,12 @@
             "unpause": "{{service}} telah dilanjutkan",
             "down": "{{name}} telah dihentikan",
             "destroy": "{{name}} telah dihancurkan"
-          }
+          },
+          "managed": "Dikelola",
+          "open": "Buka",
+          "services": "Layanan",
+          "source": "Sumber",
+          "time": "Waktu"
         },
         "updates": {
           "badge": "Pembaruan",
@@ -4920,6 +5488,41 @@
             "empty": "Tidak ada jaringan di host ini",
             "confirmRemove": "Hapus jaringan {{name}}?",
             "confirmPrune": "Hapus semua jaringan yang tidak digunakan oleh kontainer?"
+          }
+        },
+        "containers": "Kontainer",
+        "view": "Lihat",
+        "copyId": "Salin ID",
+        "working": "Sedang bekerja",
+        "cpu": "CPU",
+        "memory": "Memori",
+        "follow": "Ikuti",
+        "lastLines": "{{count}} baris terakhir",
+        "lineCount_other": "{{count}} baris",
+        "linesShown": "{{shown}} dari {{total}} baris",
+        "unavailable": {
+          "title": "Docker tidak dapat digunakan pada host ini",
+          "checkAgain": "Periksa lagi",
+          "settings": "Pengaturan Docker",
+          "notInstalled": {
+            "title": "Docker tidak ditemukan",
+            "hint": "Instal Docker pada host, atau atur jalur ke perintah docker di pengaturan Docker host."
+          },
+          "noRights": {
+            "title": "Tidak ada hak untuk menggunakan Docker",
+            "hint": "Tambahkan pengguna ke grup docker, atau aktifkan sudo untuk Docker di pengaturan Docker host."
+          },
+          "sudoFailed": {
+            "title": "Sudo tidak berhasil",
+            "hint": "Periksa kata sandi sudo host, atau izinkan pengguna menjalankan docker dengan sudo tanpa kata sandi."
+          },
+          "notRunning": {
+            "title": "Docker tidak berjalan",
+            "hint": "Mulai layanan Docker pada host, lalu periksa lagi."
+          },
+          "disabled": {
+            "title": "Docker dimatikan untuk host ini",
+            "hint": "Aktifkan Docker di pengaturan Docker host."
           }
         }
       },
@@ -5216,6 +5819,7 @@
         "tabTitle": "Potongan Kode",
         "count_other": "{{count}} cuplikan",
         "add": "Tambah Potongan Kode",
+        "reload": "Muat ulang",
         "namePlaceholder": "Nama potongan kode",
         "contentPlaceholder": "Isi perintah",
         "folderPlaceholder": "Folder (opsional)",
@@ -5290,6 +5894,8 @@
       "noHostsAvailable": "Tidak ada host tersedia",
       "searchHosts": "Cari host",
       "runOnTargets": "Jalankan di host target",
+      "runSelected": "Jalankan snippet pada {{count}} host",
+      "runSelectedButton": "Jalankan snippet",
       "executionResultTitle": "Hasil untuk \"{{name}}\"",
       "executionResultDescription": "Output dari setiap host target.",
       "executionSuccess": "Berhasil",
@@ -5384,7 +5990,10 @@
         "deleteFailed": "Gagal menghapus rahasia",
         "missing": "Snippet ini menggunakan rahasia yang belum Anda simpan: {{names}}",
         "loadFailed": "Gagal memuat rahasia yang digunakan snippet ini",
-        "usesSecrets": "Menggunakan rahasia yang disimpan"
+        "usesSecrets": "Menggunakan rahasia yang disimpan",
+        "name": "Nama",
+        "value": "Nilai",
+        "descriptionLabel": "Deskripsi"
       },
       "operations": {
         "list": {
@@ -5402,7 +6011,51 @@
         "copy": "Salin",
         "copied": "Tersalin",
         "maxItems": "Cuplikan yang ditampilkan"
-      }
+      },
+      "runOnHosts": "Jalankan pada host",
+      "runOnHostsTitle": "Jalankan {{name}} pada host",
+      "runOnHostsStart_other": "Jalankan pada {{count}} host",
+      "runOnHostsHint": "Dijalankan melalui SSH pada setiap host, tanpa terminal. Hasil ditampilkan di bawah Jalankan.",
+      "moveUp": "Pindah ke atas",
+      "moveDown": "Pindah ke bawah",
+      "moveOutOfFolder": "Pindah keluar dari folder",
+      "moveToNamedFolder": "Pindah ke {{name}}",
+      "page": {
+        "library": "Snippet",
+        "pick": "Pilih snippet untuk melihatnya di sini",
+        "folderCount_other": "{{count}} snippet"
+      },
+      "runs": {
+        "title": "Jalankan",
+        "empty": "Belum ada eksekusi",
+        "emptyHint": "Eksekusi pada banyak host ditampilkan di sini dengan hasil masing-masing host.",
+        "started": "Dimulai",
+        "snippet": "Snippet",
+        "hosts": "Host",
+        "result": "Hasil",
+        "hostColumn": "Host",
+        "exitCode": "Keluar",
+        "time": "Waktu",
+        "output": "Keluaran",
+        "back": "Kembali ke eksekusi",
+        "hostsLabel": "Host dalam eksekusi ini",
+        "outputOf": "Keluaran pada {{host}}",
+        "noOutput": "Tidak ada keluaran",
+        "failedOn": "Gagal pada {{failed}} dari {{total}}",
+        "state": {
+          "running": "Sedang berjalan",
+          "done": "Selesai",
+          "stopped": "Berhenti"
+        },
+        "hostState": {
+          "waiting": "Menunggu",
+          "running": "Sedang berjalan",
+          "ok": "Selesai",
+          "failed": "Gagal",
+          "skipped": "Dilewati"
+        }
+      },
+      "runsInTerminals_other": "Dijalankan di {{count}} terminal yang dipilih"
     },
     "tunnels": {
       "hosts": {
@@ -5657,6 +6310,80 @@
         "programs": "Program",
         "running": "Berjalan",
         "exited": "Berakhir ({{code}})"
+      },
+      "gatewayNotice": {
+        "message": "Gateway terowongan telah dihapus dalam versi ini.",
+        "dismiss": "Abaikan"
+      },
+      "screen": {
+        "title": "Terowongan",
+        "addTunnel": "Tambah terowongan",
+        "addTitle": "Tambah terowongan",
+        "editTitle": "Edit terowongan",
+        "search": "Cari terowongan",
+        "stateAll": "Semua status",
+        "stateRunning": "Berjalan",
+        "stateStopped": "Berhenti",
+        "allHosts": "Semua host",
+        "more": "Lainnya",
+        "colName": "Nama",
+        "colKind": "Jenis",
+        "colFrom": "Dari",
+        "colTo": "Ke",
+        "colPlace": "Dijalankan di",
+        "colState": "Status",
+        "colBoot": "Mulai saat boot",
+        "bootYes": "Ya",
+        "kindLocal": "Lokal",
+        "kindRemote": "Remote",
+        "kindSocks": "SOCKS",
+        "kindLocalHint": "Membuka port di sini dan mengirim data masuk ke alamat yang dapat dijangkau host.",
+        "kindRemoteHint": "Membuka port di host dan mengirim data masuk kembali ke alamat di sini.",
+        "kindSocksHint": "Membuka proxy SOCKS di sini. Aplikasi yang menggunakannya dapat menjangkau apa pun yang dapat dijangkau host.",
+        "placeServer": "Server Termix",
+        "placeClient": "Komputer ini",
+        "onServer": "server Termix",
+        "onComputer": "komputer ini",
+        "sentenceThrough": "{{from}} di {{fromPlace}} menuju {{to}} melalui {{through}}.",
+        "sentenceTo": "{{from}} di {{fromPlace}} menuju {{to}} di {{toPlace}}.",
+        "sentenceSocks": "{{from}} di {{fromPlace}} adalah proxy SOCKS yang keluar melalui {{through}}.",
+        "through": "melalui {{through}}",
+        "socksThrough": "Proxy SOCKS melalui {{through}}",
+        "empty": "Belum ada terowongan",
+        "emptyHint": "Tambahkan terowongan untuk menjangkau port melalui salah satu host Anda.",
+        "noHosts": "Aktifkan terowongan untuk host di Edit host, lalu tambahkan di sini.",
+        "noMatches": "Tidak ada terowongan yang cocok",
+        "pickHost": "Pilih host",
+        "pickHostFirst": "Pilih host yang dilalui terowongan.",
+        "hostRequired": "Pilih host yang dilalui terowongan.",
+        "invalidPort": "Port berkisar dari 1 hingga 65535.",
+        "remoteNeedsHost": "Untuk terowongan remote, biarkan alamat dengarkan kosong atau gunakan nama host yang disimpan.",
+        "fieldPlace": "Dijalankan di",
+        "fieldKind": "Jenis",
+        "fieldHost": "Melalui host",
+        "fieldListen": "Dengarkan di",
+        "fieldSendTo": "Kirim ke",
+        "listenAddress": "Alamat dengarkan",
+        "listenPort": "Port dengarkan",
+        "sendHost": "Kirim ke alamat",
+        "sendPort": "Kirim ke port",
+        "remoteListenHint": "Kosong berarti mendengarkan di host itu sendiri. Nama host yang disimpan membuka port di host tersebut.",
+        "sendHostHint": "Alamat yang dapat dijangkau host. Nama host yang disimpan akan diteruskan ke host tersebut.",
+        "fieldName": "Nama",
+        "fieldBoot": "Mulai saat boot",
+        "bootServer": "Mulai saat server Termix dimulai.",
+        "bootClient": "Mulai saat aplikasi ini dibuka.",
+        "fieldRetries": "Coba ulang",
+        "fieldRetryInterval": "Detik antar coba ulang",
+        "savedSets": "Set yang disimpan",
+        "setsHint": "Set adalah salinan daftar terowongan komputer ini. Memuat satu set akan mengganti daftar tersebut.",
+        "setName": "Nama",
+        "saveSet": "Simpan daftar saat ini",
+        "loadSet": "Muat",
+        "loadSetConfirm": "Ganti terowongan komputer ini dengan {{name}}?",
+        "renameSet": "Ubah nama",
+        "noSets": "Tidak ada set yang disimpan",
+        "setCount_other": "{{count}} terowongan"
       }
     },
     "alerts": {
@@ -5728,9 +6455,9 @@
         }
       },
       "sections": {
-        "inbox": "Kotak masuk",
         "channels": "Saluran",
-        "rules": "Aturan pengiriman"
+        "rules": "Aturan",
+        "history": "Riwayat"
       },
       "severity": {
         "info": "Info",
@@ -5744,7 +6471,6 @@
         "view": "Lihat",
         "viewInInbox": "Lihat di kotak masuk",
         "close": "Tutup",
-        "unread": "Belum dibaca",
         "deliveryFailed_other": "{{count}} saluran gagal",
         "markRead": "Tandai sebagai dibaca",
         "markUnread": "Tandai sebagai belum dibaca",
@@ -5756,7 +6482,6 @@
         "filterUnread": "Belum dibaca",
         "anySeverity": "Semua tingkat keparahan",
         "anySource": "Semua sumber",
-        "openAll": "Buka di tab",
         "empty": "Belum ada peringatan.",
         "emptyUnread": "Anda sudah membaca semua.",
         "loadMore": "Muat lebih banyak",
@@ -5832,12 +6557,14 @@
         "emailTo": "Kirim ke",
         "emailHint": "Pisahkan lebih dari satu alamat dengan koma.",
         "privateNetwork": "Izinkan alamat jaringan privat",
-        "privateNetworkHint": "Hanya berfungsi untuk host yang diizinkan admin dalam daftar titik akhir privat."
+        "privateNetworkHint": "Hanya berfungsi untuk host yang diizinkan admin dalam daftar titik akhir privat.",
+        "off": "Mati",
+        "turnOff": "Matikan",
+        "turnOn": "Nyalakan"
       },
       "rules": {
         "intro": "Aturan pengiriman mengirim peringatan yang cocok ke saluran Anda. Peringatan tetap ada di kotak masuk juga.",
         "add": "Tambah aturan",
-        "edit": "Edit aturan",
         "empty": "Belum ada aturan, jadi peringatan hanya muncul di kotak masuk.",
         "needChannel": "Tambah saluran terlebih dahulu.",
         "enabled": "Diaktifkan",
@@ -5846,11 +6573,19 @@
         "match": "Peringatan untuk dikirim",
         "matchHint": "* untuk semua, automations.* untuk semua dari otomatisasi, atau satu jenis tertentu.",
         "minSeverity": "Setidaknya",
-        "channels": "Kirim ke",
         "channelRequired": "Pilih setidaknya satu saluran",
         "deleteConfirm": "Hapus aturan \"{{name}}\"?",
         "everything": "Semua",
-        "summary": "{{match}}, {{severity}} atau lebih tinggi, ke {{channels}}"
+        "off": "Mati",
+        "turnOff": "Matikan",
+        "turnOn": "Nyalakan",
+        "pick": "Pilih aturan, atau tambahkan satu.",
+        "allFrom": "semua dari {{source}}",
+        "customMatch": "pola yang saya ketik",
+        "pickChannels": "pilih saluran",
+        "sentenceSend": "Kirim",
+        "sentenceAbout": "dan peringatan lebih tinggi tentang",
+        "sentenceTo": "ke"
       },
       "actions": {
         "cancel": "Batal",
@@ -5870,8 +6605,7 @@
         "description": "Satu kotak masuk untuk setiap peringatan di Termix, dengan pengiriman ke webhook, ntfy, Discord, dan email."
       },
       "alertSettings": {
-        "title": "Pengaturan peringatan",
-        "display": "Tampilan"
+        "title": "Pengaturan peringatan"
       },
       "card": {
         "title": "Peringatan",
@@ -5891,6 +6625,16 @@
           "warning": "Peringatan",
           "critical": "Kritis"
         }
+      },
+      "bell": {
+        "openPage": "Buka peringatan"
+      },
+      "history": {
+        "alert": "Peringatan",
+        "source": "Dari",
+        "severity": "Keparahan",
+        "time": "Waktu",
+        "more": "Lainnya"
       }
     },
     "host-metrics": {
@@ -5976,7 +6720,7 @@
         },
         "architecture": "Arsitektur",
         "refresh": "Segarkan",
-        "discardChanges": "Buang semua perubahan",
+        "discardChanges": "Buang perubahan",
         "cardSettings": {
           "title": "Pengaturan {{card}}",
           "chartSize": "Ukuran grafik",
@@ -6009,10 +6753,10 @@
           "showAddresses": "Tampilkan alamat IP dan DNS antarmuka",
           "showLink": "Tampilkan detail adaptor dan tautan"
         },
-        "customize": "Sesuaikan tata letak",
+        "customize": "Edit",
         "reset": "Atur ulang",
         "tabLive": "Langsung",
-        "editModeInstructions": "Seret kartu untuk memindahkannya. Seret tepi atau sudut kanan bawah untuk mengubah ukurannya. Kartu di bawah akan bergeser. Ctrl+Z untuk membatalkan, Ctrl+Y untuk mengulangi.",
+        "editModeInstructions": "Seret kartu untuk memindahkannya, seret tepi untuk mengubah ukurannya.",
         "health": {
           "warning": "Peringatan",
           "failing": "Gagal"
@@ -6022,8 +6766,8 @@
           "empty": "Belum ada kartu. Tambahkan satu dari daftar.",
           "cards": "Metrik Host"
         },
-        "undoLayout": "Batalkan perubahan tata letak (Ctrl+Z)",
-        "redoLayout": "Ulangi perubahan tata letak (Ctrl+Y)",
+        "undoLayout": "Urungkan",
+        "redoLayout": "Ulangi",
         "transfer": {
           "open": "Ekspor / Impor",
           "title": "Ekspor dan impor",
@@ -6199,7 +6943,8 @@
         "hostPage": {
           "totp": "Buka Metrik Host sekali untuk masuk ke host ini.",
           "failed": "Tidak dapat membaca metrik dari host ini."
-        }
+        },
+        "timeRange": "Rentang waktu"
       },
       "metricsHistory": {
         "download": "RX",
@@ -6363,7 +7108,7 @@
     "import-export": {
       "plugin": {
         "name": "Impor dan Ekspor",
-        "description": "Impor host dari Termix, konfigurasi SSH, Termius, MobaXterm, PuTTY, SecureCRT, atau mRemoteNG, dan ekspor untuk dibagikan atau dicadangkan."
+        "description": "Impor host dari Termix, konfigurasi SSH, Termius, MobaXterm, PuTTY, SecureCRT, atau mRemoteNG dan ekspor untuk berbagi atau cadangan."
       },
       "permissions": {
         "use": {
@@ -6574,7 +7319,10 @@
         "sectionAttributes": "Atribut",
         "readMetadata": "Isi dari metadata",
         "readMetadataDone": "Terisi dari metadata",
-        "readMetadataFailed": "Tidak dapat membaca metadata"
+        "readMetadataFailed": "Tidak dapat membaca metadata",
+        "test": "Uji pengaturan",
+        "testPassed": "Pengaturan penyedia telah lulus pemeriksaan.",
+        "testFailed": "Tidak dapat memverifikasi pengaturan penyedia."
       },
       "fields": {
         "clientId": "ID Klien",
@@ -6638,6 +7386,10 @@
         "turnedOff": "Admin menonaktifkan penghubungan, minta mereka untuk menghubungkan akun Anda"
       },
       "settings": {
+        "enabled": {
+          "label": "Single sign-on",
+          "description": "Tampilkan penyedia SSO di halaman masuk. Jika dimatikan, tidak ada yang dapat masuk dengan SSO."
+        },
         "allowSelfLink": {
           "label": "Izinkan pengguna menghubungkan akun mereka",
           "description": "Pengguna dapat menghubungkan akun single sign-on ke akun Termix mereka di Pengaturan, Keamanan. Jika dimatikan, hanya admin yang dapat menghubungkan akun."
@@ -6655,7 +7407,8 @@
     "telemetry": {
       "permissions": {
         "manage": {
-          "title": "Kelola statistik penggunaan"
+          "title": "Kelola statistik penggunaan",
+          "description": "Lihat apakah statistik penggunaan dikirim dan pratinjau laporan berikutnya."
         }
       },
       "settings": {
@@ -6679,11 +7432,16 @@
         "lastError": "Percobaan terakhir gagal: {{error}}",
         "preview": "Pratinjau laporan",
         "previewDescription": "Ini adalah persis apa yang akan dikirim sekarang.",
-        "loadFailed": "Tidak dapat memuat status statistik penggunaan"
+        "loadFailed": "Tidak dapat memuat status statistik penggunaan",
+        "hidePreview": "Sembunyikan laporan"
       },
       "plugin": {
         "name": "Statistik Penggunaan",
         "description": "Mengirim laporan harian anonim kecil agar kami dapat melihat bagaimana Termix digunakan."
+      },
+      "firstRun": {
+        "text": "Termix mengirimkan laporan anonim kecil sekali sehari agar kami dapat melihat fitur mana yang digunakan. Laporan ini tidak pernah mencakup nama host, nama pengguna, perintah, atau alamat.",
+        "saveFailed": "Tidak dapat menyimpan pilihan statistik penggunaan Anda"
       }
     },
     "sync": {
@@ -6781,7 +7539,6 @@
         "unlinkDescription": "Ini akan menghentikan sinkronisasi dan keluar dari server. Host yang dibagikan orang lain kepada Anda akan dihapus dari perangkat ini.",
         "unlinkKeepTitle": "Simpan data saya di sini",
         "unlinkKeepBody": "Host, kredensial, dan pengaturan Anda tetap ada di perangkat ini dan terus berfungsi secara mandiri.",
-        "unlinkRemoveTitle": "Hapus data yang disinkronkan",
         "unlinkRemoveBody": "Semua yang berasal dari server akan dihapus dari perangkat ini. Hanya host yang disimpan di perangkat ini yang akan tetap ada.",
         "conflictsTitle": "Konflik",
         "conflictsDescription": "Item ini diubah di sini dan di server pada waktu yang sama. Versi server sedang digunakan. Simpan versi Anda untuk mengirimkannya ke server sebagai gantinya.",
@@ -6846,7 +7603,7 @@
           "tlsUntrusted": "Sertifikat server tidak dipercaya. Jika ini adalah server Anda sendiri dengan sertifikat yang ditandatangani sendiri, aktifkan opsi di bawah ini.",
           "basicAuthRequired": "Ada sesuatu di depan server yang meminta nama pengguna dan kata sandi. Masukkan di bawah ini.",
           "clientCertInvalid": "Sertifikat klien atau frasa sandinya tidak valid, atau server tidak menerimanya.",
-          "proxyLogin": "Halaman login atau proxy merespons alih-alih Termix. Masuk ke halaman tersebut di bawah ini atau tambahkan header yang diperlukan, atau periksa alamatnya.",
+          "proxyLogin": "Halaman masuk atau proxy menjawab alih-alih Termix. Masuk ke sana di bawah atau tambahkan header yang diperlukan, atau periksa alamatnya.",
           "notTermix": "Tidak ada server Termix di alamat tersebut. Jika berjalan di bawah jalur, sertakan, seperti https://example.com/termix.",
           "syncOff": "Termix server tersebut memiliki plugin Sinkronisasi yang dimatikan. Admin dapat mengaktifkannya di Plugins pada server, lalu coba lagi.",
           "versionMismatch": "Server tersebut menjalankan Termix yang lebih lama. Perbarui ke versi 2.9 atau lebih baru untuk menghubungkan.",
@@ -6868,11 +7625,14 @@
           "continue": "Lanjutkan",
           "back": "Kembali",
           "mergeTitle": "Tambahkan ke akun saya",
+          "mergeBody_other": "{{count}} item di perangkat ini ditambahkan ke akun Anda. Item yang sudah dimiliki akun Anda tetap seperti semula di server.",
           "replaceTitle": "Ganti dengan akun saya",
+          "replaceBody_other": "{{count}} item di perangkat ini dihapus, dan perangkat ini mengambil semua dari akun Anda. Host yang hanya disimpan di perangkat ini tetap ada.",
           "link": "Hubungkan",
           "linking": "Menghubungkan dan menjalankan sinkronisasi pertama...",
           "linked": "Terhubung. Data Anda sedang disinkronkan sekarang.",
-          "signedInAgain": "Telah masuk. Sinkronisasi berjalan lagi."
+          "signedInAgain": "Telah masuk. Sinkronisasi berjalan lagi.",
+          "modeLabel": "Data yang sudah ada di perangkat ini"
         },
         "entities": {
           "hosts": "Host",
@@ -6909,7 +7669,8 @@
       "common": {
         "cancel": "Batal",
         "save": "Simpan",
-        "error": "Kesalahan"
+        "error": "Kesalahan",
+        "refresh": "Muat ulang"
       },
       "errors": {
         "authTokenMissing": "Server tidak mengembalikan token autentikasi baru. Silakan masuk kembali.",
@@ -6926,6 +7687,10 @@
           "site": "Situs jarak jauh"
         },
         "admin": {
+          "deviceSync": {
+            "label": "Izinkan aplikasi desktop dan ponsel untuk sinkronisasi",
+            "description": "Aplikasi desktop dan ponsel dapat terhubung ke server ini dan menyimpan salinan offline setiap akun. Jika dimatikan, mereka tidak dapat terhubung atau sinkronisasi."
+          },
           "alertOnSiteErrors": {
             "label": "Peringatkan ketika situs tidak dapat diakses",
             "description": "Kirim peringatan ketika situs remote berhenti merespons dan ketika kembali online."
@@ -7188,10 +7953,12 @@
         "userStatusPending": "Menunggu persetujuan",
         "disabledBadge": "Nonaktif",
         "pendingBadge": "Menunggu",
+        "inviteExpiresIn_one": "Berakhir dalam {{count}} hari",
         "inviteState_active": "Aktif",
         "inviteState_revoked": "Dicabut",
         "inviteState_expired": "Kadaluarsa",
-        "inviteState_used": "Habis digunakan"
+        "inviteState_used": "Habis digunakan",
+        "accessCount_one": "{{count}} berbagi"
       },
       "newUi": {
         "sidebar": {
@@ -7280,8 +8047,6 @@
             "presetConfirmTitle": "Beralih ke {{preset}}?",
             "presetConfirmDesc": "Ini akan mengembalikan sidebar, navigasi, tata letak dasbor, toolbar terminal, dan tampilan file manager Anda. Host, kredensial, dan beranda Anda tidak akan tersentuh.",
             "presetConfirmApply": "Terapkan preset",
-            "runSetupAgainDesc": "Lakukan pengaturan awal lagi.",
-            "runSetupAgainButton": "Jalankan pengaturan",
             "sectionAppearance": "Tampilan",
             "sectionSecurity": "Keamanan",
             "sectionApiKeys": "Kunci API",
@@ -7612,7 +8377,7 @@
       "onboarding": {
         "presetTitle": "Seberapa padat tampilan yang Anda inginkan?",
         "presetIntro": "Pilih seberapa banyak elemen yang ditampilkan di layar.",
-        "presetChangeLater": "Anda dapat mengganti preset atau mengubah pengaturan individual kapan saja nanti di Pengaturan, bagian Antarmuka.",
+        "presetChangeLater": "Anda dapat mengganti preset atau mengubah pengaturan individual kapan saja nanti di Pengaturan, di bawah Tata Letak.",
         "appearanceTitle": "Sesuaikan dengan gaya Anda",
         "appearanceIntro": "Pilih tema, warna aksen, font, dan bahasa Anda. Perubahan akan langsung terlihat, dan Anda dapat mengubahnya nanti di Pengaturan.",
         "hostRows": {
@@ -7653,22 +8418,7 @@
     "classic-themes": {
       "plugin": {
         "name": "Tema Klasik",
-        "description": "Tema warna ringan, gelap, kontras tinggi, tunanetra, dan tujuh tema lainnya untuk Termix."
-      },
-      "theme": {
-        "light": "Terang",
-        "dark": "Gelap",
-        "dracula": "Dracula",
-        "catppuccin": "Catppuccin",
-        "nord": "Nord",
-        "solarized": "Solarized",
-        "tokyoNight": "Tokyo Night",
-        "oneDark": "One Dark",
-        "gruvbox": "Gruvbox",
-        "highContrastDark": "Kontras Tinggi Gelap",
-        "highContrastLight": "Kontras Tinggi Terang",
-        "colorblindDark": "Tunanetra Gelap",
-        "colorblindLight": "Tunanetra Terang"
+        "description": "Tema Gelap dan Terang yang mengikuti sistem, plus file tema untuk warna Anda sendiri."
       }
     },
     "homepage": {
@@ -7676,17 +8426,23 @@
         "homepage": "Beranda"
       },
       "dashboard": {
-        "serviceLinks": "Tautan Layanan",
+        "serviceLinks": "Tautan Anda",
         "homepagePreview": "Pratinjau Beranda"
       },
       "dashboardTab": {
-        "serviceLinksEmpty": "Belum ada tautan layanan",
+        "serviceLinksEmpty": "Belum ada tautan. Tambahkan halaman web yang sering Anda buka.",
         "serviceLinksAdd": "Tambah",
-        "serviceLinksLabelPlaceholder": "Layanan Saya",
+        "serviceLinksLabelPlaceholder": "Nama",
         "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
         "serviceLinksInvalidUrl": "Masukkan alamat web yang valid",
         "serviceLinksAddFailed": "Gagal menambahkan tautan layanan",
-        "serviceLinksDeleteConfirm": "Hapus tautan {{name}}?"
+        "serviceLinksDeleteConfirm": "Hapus tautan {{name}}?",
+        "serviceLinksAddLink": "Tambahkan tautan",
+        "serviceLinksCheck": {
+          "up": "Menjawab",
+          "down": "Tidak menjawab",
+          "unknown": "Belum diperiksa"
+        }
       },
       "homepage": {
         "addWidget": "Tambahkan Widget",
@@ -7994,13 +8750,186 @@
       }
     }
   },
-  "sharing": {
-    "deviceLogin": {
-      "keepOnDevice": "Simpan hanya di perangkat ini",
-      "keepOnDeviceDesc": "Kata sandi atau kunci tidak pernah disinkronkan ke server. Gunakan sebagai login perangkat di host bersama."
-    }
+  "jobs": {
+    "title": {
+      "extracting": "Mengekstrak {{name}}",
+      "deleting": "Menghapus {{count}} item",
+      "trashing": "Memindahkan {{count}} item ke tempat sampah",
+      "copying": "Menyalin {{name}}",
+      "moving": "Memindahkan {{name}}",
+      "copyingItems_other": "Menyalin {{count}} item",
+      "movingItems_other": "Memindahkan {{count}} item",
+      "uploading": "Mengunggah {{name}}",
+      "uploadingItems_other": "Mengunggah {{count}} file",
+      "downloading": "Mengunduh {{name}}",
+      "downloadingItems_other": "Mengunduh {{count}} file",
+      "action": "{{name}}",
+      "hidden": "Tugas pada host yang tidak lagi Anda miliki",
+      "dockerUpdate": "Memperbarui {{name}}",
+      "stack": {
+        "deploy": "Men-deploy {{name}}",
+        "redeploy": "Men-deploy {{name}} lagi",
+        "pull": "Mengambil gambar untuk {{name}}",
+        "start": "Memulai {{name}}",
+        "stop": "Menghentikan {{name}}",
+        "restart": "Memulai ulang {{name}}",
+        "pause": "Menjeda {{name}}",
+        "unpause": "Melanjutkan {{name}}",
+        "down": "Menurunkan {{name}}",
+        "destroy": "Menghapus {{name}}"
+      },
+      "snippetRun_other": "Menjalankan {{name}} pada {{count}} host",
+      "hostImport": "Mengimpor host",
+      "exportHosts": "Menyiapkan ekspor host",
+      "backup": "Membuat cadangan host",
+      "restore": "Memulihkan host",
+      "firstSync": "Menyinkronkan untuk pertama kali",
+      "pluginInstall": "Menginstal plugin",
+      "pluginUpdate": "Memperbarui plugin",
+      "desktopUpdate": "Mengunduh Termix {{version}}"
+    },
+    "detail": {
+      "deleteFailed": "Beberapa file tidak dapat dihapus",
+      "restarted": "Dihentikan karena Termix dimulai ulang",
+      "partial_other": "{{count}} item tidak dapat disalin",
+      "copyFailed": "Penyalinan gagal",
+      "partialLeft": "Dihentikan. Beberapa file yang disalin masih ada di tujuan",
+      "cleaned": "Dihentikan. File yang disalin telah dihapus",
+      "cleanPartial": "Dihentikan. Beberapa file yang disalin tidak dapat dihapus",
+      "uploadFailed": "Pengunggahan gagal",
+      "downloadFailed": "Pengunduhan gagal",
+      "filesFailed": "{{failed}} dari {{total}} file gagal",
+      "bytes": "{{done}} dari {{total}}",
+      "items": "{{done}} dari {{total}}",
+      "withSpeed": "{{amount}} | {{speed}}/d",
+      "withLeft": "{{amount}} | {{left}}",
+      "dockerFailed": "Perintah Docker gagal",
+      "snippetRunFailed": "Gagal pada {{failed}} dari {{total}} host"
+    },
+    "left": {
+      "seconds_other": "{{count}} detik tersisa",
+      "minutes_other": "{{count}} menit tersisa",
+      "hours_other": "{{count}} jam tersisa"
+    },
+    "bar": {
+      "running_other": "{{count}} pekerjaan",
+      "failed_other": "{{count}} pekerjaan gagal",
+      "done": "Selesai"
+    },
+    "panel": {
+      "title": "Pekerjaan",
+      "empty": "Tidak ada yang berjalan",
+      "running": "Sedang berjalan",
+      "finished": "Selesai"
+    },
+    "state": {
+      "paused": "Dijeda",
+      "queued": "Menunggu",
+      "running": "Sedang berjalan",
+      "done": "Selesai",
+      "failed": "Gagal",
+      "stopped": "Berhenti",
+      "needs_answer": "Memerlukan jawaban"
+    },
+    "action": {
+      "stop": "Berhenti",
+      "retry": "Coba lagi",
+      "pause": "Jeda",
+      "resume": "Lanjutkan",
+      "cleanup": "Bersihkan tujuan",
+      "open": "Buka",
+      "dismiss": "Tutup"
+    },
+    "leaveWhileRunning": "Pengunggahan atau pengunduhan masih berjalan di tab ini. Tetap keluar?"
+  },
+  "frame": {
+    "spaceFree": "{{size}} tersedia",
+    "allHosts": "Semua host",
+    "overview": "Ringkasan",
+    "moreTools": "Lebih banyak alat",
+    "snippets": "Potongan kode",
+    "duplicateTab": "Duplikat tab",
+    "pin": "Sematkan ke bilah sisi",
+    "unpin": "Lepas sematan",
+    "morePages": "Lebih banyak halaman",
+    "pluginPages": "Halaman plugin",
+    "findAnything": "Cari apa saja",
+    "addHost": "Host baru",
+    "hideSidebar": "Sembunyikan bilah sisi",
+    "showSidebar": "Tampilkan bilah sisi",
+    "resizeSidebar": "Ubah ukuran bilah sisi",
+    "closeHost": "Tutup host",
+    "hostMenu": "Menu host",
+    "connected": "tersambung",
+    "disconnected": "terputus",
+    "connectedSince": "Tersambung sejak {{time}}",
+    "copyAddress": "Salin alamat",
+    "reconnect": "Sambung ulang",
+    "disconnect": "Putus sambungan",
+    "disconnectAll": "Putus semua sambungan",
+    "leftRunning": "{{name}} (masih berjalan)",
+    "open": "Buka",
+    "jobActionFailed": "Tidak dapat memperbarui pekerjaan ini",
+    "syncOffline": "Sinkronisasi luring",
+    "syncBehind": "Sinkronisasi tertinggal",
+    "find": {
+      "title": "Cari apa saja",
+      "hosts": "Host",
+      "actions": "Tindakan",
+      "pages": "Halaman",
+      "needsTerminal": "Buka terminal terlebih dahulu",
+      "into": "Kirim ke {{name}}",
+      "commands": "Perintah",
+      "nothing": "Tidak ada hasil untuk \"{{query}}\""
+    },
+    "hosts_other": "{{count}} host",
+    "offline_other": ", {{count}} offline",
+    "connections_other": "{{count}} host terhubung",
+    "tunnels_other": "{{count}} tunnel aktif",
+    "layout": {
+      "title": "Tata Letak",
+      "intro": "Pilih di mana halaman dan alat muncul.",
+      "reset": "Kembalikan ke default",
+      "placement": "Penempatan",
+      "tabBar": "Bar tab",
+      "tabBarDesc": "Tampilkan halaman dan host yang terbuka di bagian atas.",
+      "toolRow": "Alat host",
+      "toolRowDesc": "Letakkan alat di atas atau di samping host aktif.",
+      "toolRowTop": "Baris atas",
+      "toolRowLeft": "Daftar kiri",
+      "sidebarSide": "Posisi bilah sisi",
+      "sidebarSideDesc": "Pilih sisi mana yang menampilkan pohon host.",
+      "left": "Kiri",
+      "right": "Kanan",
+      "pageList": "Halaman",
+      "pageListDesc": "Pilih cara tampilan halaman di atas host.",
+      "pageListList": "Daftar halaman",
+      "pageListButton": "Tombol lebih banyak halaman",
+      "firstTool": "Alat pertama",
+      "firstToolDesc": "Pilih apa yang terbuka saat Anda memilih host.",
+      "firstToolDefault": "Default host",
+      "show": "Visibilitas",
+      "pinnedPages": "Halaman yang disematkan",
+      "pinnedPagesDesc": "Tampilkan halaman yang Anda sematkan.",
+      "openInTree": "Buka item",
+      "openInTreeDesc": "Tandai host yang terbuka dan daftar halaman yang terbuka.",
+      "bottomBar": "Bar bawah",
+      "bottomBarDesc": "Tampilkan koneksi dan pekerjaan latar belakang.",
+      "osLogos": "Logo OS",
+      "osLogosDesc": "Tampilkan sistem operasi setiap host.",
+      "pluginBadges": "Lencana plugin",
+      "pluginBadgesDesc": "Tampilkan indikator plugin pada baris host.",
+      "hostMenuButton": "Tombol menu host",
+      "hostMenuButtonDesc": "Tombol di setiap baris host yang membuka menu yang sama seperti klik kanan.",
+      "phoneNote": "Ponsel menggunakan daftar host layar penuh."
+    },
+    "delayMs": "{{ms}} ms",
+    "delay": "Tunda {{ms}} ms",
+    "updateReady": "Pembaruan siap",
+    "whatsNew": "Apa yang baru"
   },
   "hostTools": {
+    "connectFromDesktop": "Hubungkan dari (desktop)",
     "clickAuto": "Cara pertama untuk terhubung",
     "clickOpens": "Alat untuk dibuka",
     "clickOpensDesc": "Apa yang dijalankan saat mengklik host. Pilih yang lain untuk satu host dari menunya.",
@@ -8011,5 +8940,64 @@
     "modePage": "Halaman host",
     "modeTab": "Tab mereka sendiri",
     "perHostHint": "Untuk mengubahnya untuk satu host, gunakan Tombol di baris host di menunya."
+  },
+  "hostEditor": {
+    "tabTitle": "Edit host",
+    "addTitle": "Tambah host",
+    "defaultsTitle": "Default host",
+    "addressHint": "Tempel perintah ssh seperti ssh user@host -p 2222 untuk mengisi bidang.",
+    "defaultsFor": "Default untuk",
+    "discard": "Buang",
+    "fixErrors_other": "Perbaiki {{count}} masalah untuk menyimpan",
+    "hasErrors": "Memiliki masalah",
+    "hostGone": "Host ini tidak lagi ada",
+    "jumpNumber": "Jump host {{number}}",
+    "keyFromFile": "Muat dari file",
+    "nameOptional": "Nama (opsional)",
+    "otherMethods": "Metode lain",
+    "parts": "Pengaturan host",
+    "passwordOptional": "Kata sandi (opsional)",
+    "path": "Jalur",
+    "port": "Port",
+    "proxyKind": "Jenis proxy",
+    "proxyNodes": "Rantai proxy",
+    "removeTag": "Hapus tag {{tag}}",
+    "saveAndConnect": "Simpan dan sambungkan",
+    "shareHost": "Bagikan host",
+    "type": "Jenis",
+    "types": "Jenis koneksi",
+    "variableName": "Nama",
+    "variableValue": "Nilai",
+    "test": {
+      "button": "Uji",
+      "ok": "Tersambung. Login berhasil.",
+      "auth": "Server menolak login.",
+      "refused": "Server menolak koneksi. Periksa port.",
+      "timeout": "Server tidak merespons dalam waktu yang ditentukan.",
+      "dns": "Alamat tidak ditemukan.",
+      "unreachable": "Tidak dapat menjangkau server.",
+      "hostKey": "Kunci host server tidak diterima.",
+      "jumpHost": "Tidak dapat terhubung melalui jump host.",
+      "other": "Koneksi gagal.",
+      "newKey": "Host merespons. Kuncinya belum dipercaya, jadi login tidak dicoba. Anda dapat memeriksa kunci saat pertama kali terhubung."
+    },
+    "group": {
+      "general": "Umum",
+      "login": "Login",
+      "terminal": "Terminal",
+      "files": "File",
+      "remote": "Remote desktop",
+      "docker": "Docker",
+      "stats": "Statistik",
+      "tunnels": "Tunnel",
+      "network": "Jump host dan proxy",
+      "sharing": "Berbagi"
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Simpan hanya di perangkat ini",
+      "keepOnDeviceDesc": "Kata sandi atau kunci tidak pernah disinkronkan ke server. Gunakan sebagai login perangkat di host bersama."
+    }
   }
 }

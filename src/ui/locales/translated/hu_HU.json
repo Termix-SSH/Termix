@@ -1,4 +1,49 @@
 {
+  "hostsPage": {
+    "emptyHint": "Adjon hozzá egy gazdagépet, vagy importáljon egy fájlt, beleértve a ~/.ssh/config fájlt is.",
+    "linkServer": "Egy másik szerver csatlakoztatása",
+    "shareSelected": "{{count}} gazdagép megosztása",
+    "load": "{{load}} betöltése",
+    "details": "Részletek",
+    "notes": "Jegyzetek",
+    "activity": "Legutóbbi tevékenység",
+    "user": "Felhasználó",
+    "credential": "Hitelesítő adat",
+    "jump": "Átjáró gazdagépek",
+    "shared": "Megosztva ezzel",
+    "owner": "Megosztotta",
+    "access": "Hozzáférés",
+    "online": "Online",
+    "offline": "Offline",
+    "unknown": "Ismeretlen állapot",
+    "liveCards": "Élő kártyák",
+    "liveCardsHint": "Statisztikák és egyéb kártyák, amelyek a gazdagépről olvasnak adatokat.",
+    "showLiveCards": "Élő kártyák megjelenítése",
+    "containers": "Konténerek",
+    "noContainers": "Nincsenek konténerek",
+    "showContainers": "Konténerek megjelenítése",
+    "openDocker": "Docker megnyitása",
+    "move": "Mozgatás mappába",
+    "addTag": "Címke hozzáadása",
+    "saveFailed": "A gazdagép módosításai nem menthetők el",
+    "deleteSelected": "Törli a kiválasztott {{count}} gazdagépet?",
+    "name": "Név",
+    "address": "Cím",
+    "folder": "Mappa",
+    "noFolder": "Nincs mappa",
+    "tags": "Címkék",
+    "cpu": "CPU",
+    "memory": "Memória",
+    "disk": "Lemez",
+    "uptime": "Futtatási idő vagy utolsó látás",
+    "stats": "Statisztikák",
+    "group": "Csoportosítás mappa szerint",
+    "view": "Nézet",
+    "import": "Importálás",
+    "empty": "Még nincsenek gazdagépek",
+    "noMatch": "Nincs találat a keresésre",
+    "selected": "Kiválasztva ({{count}})"
+  },
   "connection": {
     "retryingIn": "Újrapróbálkozás {{seconds}} mp múlva ({{attempt}}/{{max}})",
     "retryingNow": "Újrapróbálkozás... ({{attempt}}/{{max}})",
@@ -6,7 +51,10 @@
     "close": "Bezárás",
     "failed": "Nem sikerült csatlakozni",
     "failedRetrying": "A csatlakozás sikertelen, újrapróbálkozás",
-    "retryNow": "Újrapróbálkozás most"
+    "retryNow": "Újrapróbálkozás most",
+    "log": "Napló",
+    "logEmpty": "Még nincs naplózott esemény",
+    "copyLog": "Napló másolása"
   },
   "credentials": {
     "folders": "Mappák",
@@ -125,7 +173,43 @@
     "folderRenamedTo": "A mappa átnevezve erre: \"{{name}}\"",
     "failedToRenameFolder": "Mappa átnevezése sikertelen",
     "arrangeUnlockedSwitchedToManual": "Kézi rendezésre váltott, hogy a sorrend megmaradjon",
-    "arrangeUnlocked": "Húzza feloldáshoz az átrendezéshez"
+    "arrangeUnlocked": "Húzza feloldáshoz az átrendezéshez",
+    "allCredentials": "Minden hitelesítő adat",
+    "columnName": "Név",
+    "columnKind": "Típus",
+    "columnUser": "Felhasználó",
+    "columnUsedBy": "Használja",
+    "copyPublicKey": "Nyilvános kulcs másolása",
+    "deleteSelected_one": "Törli a {{count}} hitelesítő adatot?",
+    "deleteSelected_other": "Törli a {{count}} hitelesítő adatot?",
+    "deployTitle": "A nyilvános kulcs elhelyezése egy gazdagépen",
+    "deployHost": "Gazdagép",
+    "deployHint": "Hozzáadja a nyilvános kulcsot a ~/.ssh/authorized_keys fájlhoz a gazdagépen.",
+    "deployButton": "Kulcs hozzáadása",
+    "deployAdded": "Kulcs hozzáadva",
+    "deployPresent": "A gazdagépen már létezett ez a kulcs",
+    "deployCommandFailed": "A gazdagép elutasította a parancsot",
+    "noHosts": "Nincs szerkeszthő host",
+    "editTitle": "{{name}} szerkesztése",
+    "emptyHint": "Még nincsenek hitelesítő adatok. Adj hozzá egyet, hogy ugyanazzal a jelszóval vagy kulccsal több hostra is bejelentkezhess.",
+    "noMatch": "Nincs találat",
+    "hostCount_one": "{{count}} host",
+    "hostCount_other": "{{count}} host",
+    "keyKind": "Kulcs típusa",
+    "loadFailed": "A hitelesítő adatok betöltése sikertelen",
+    "makeKey": "Kulcs létrehozása",
+    "makeKeyButton": "Kulcs létrehozása",
+    "makeKeyFailed": "A kulcs létrehozása sikertelen",
+    "publicKeyFailed": "Nem sikerült olvasni a nyilvános kulcsot a megadott privát kulcsból",
+    "publicKeyFromPrivate": "Nyilvános kulcs a privát kulcsból",
+    "savedLeaveEmpty": "Mentve. Hagyd üresen, ha meg akarod tartani.",
+    "showSaved": "Mentett megjelenítése",
+    "kind": {
+      "password": "Jelszó",
+      "key": "Kulcs",
+      "certificate": "Tanúsítvány"
+    },
+    "deployNewKey": "A host kulcsa még nem megbízható. Csatlakozz egyszer a hosthoz a kulcs ellenőrzéséhez, majd próbáld újra."
   },
   "versionCheck": {
     "updateLinkLabel": "Frissítés elérhető. A kiadási jegyzetek megnyitása a GitHubon"
@@ -186,21 +270,25 @@
     "search": "Keresés...",
     "new": "Új",
     "docs": "Dokumentáció",
+    "clear": "Törlés",
+    "moreActions": "További műveletek",
+    "selectAll": "Összes kijelölése",
+    "selectRow": "Sor kijelölése",
+    "resizeColumn": "Oszlop átméretezése",
     "next": "Következő",
     "previous": "Előző"
   },
-  "onboarding": {
-    "stepCounter": "{{current}}. lépés a {{total}}-ból",
-    "stageLabel": "Termix beállítása",
-    "setupHeading": "Munkaterület beállítása",
-    "partialHeading": "Egyes új dolgok beállítása",
-    "signOut": "Kijelentkezés",
-    "skipPartial": "Később",
-    "skip": "Beállítás kihagyása",
-    "next": "Tovább",
-    "finish": "Kész",
-    "securityTitle": "Fiókja biztonsága",
-    "securityIntro": "Adjon hozzá passkey-t vagy hitelesítő alkalmazást a fiókjához. Ezt később is megteheti a Beállítások > Biztonság menüpontban."
+  "firstRun": {
+    "label": "Első indítás",
+    "skip": "Kihagyás",
+    "hostTitle": "Add hozzá az első hostodat",
+    "hostText": "Adj hozzá egy szervert, amelyhez el szeretnél jutni. Később továbbiakat is adhatsz hozzá.",
+    "import": "Hostok importálása",
+    "linkServer": "Szervert kapcsolódás",
+    "doneTitle": "Minden készen áll",
+    "doneText": "A Termix használathoz kész.",
+    "doneHint": "Az első hostod a host listában található.",
+    "open": "Termix megnyitása"
   },
   "desktopTray": {
     "noticeTitle": "A Termix továbbra is fut",
@@ -223,12 +311,6 @@
     "manualHint": "Töltse le a kiadási oldalról, és telepítse a jelenlegi helyére.",
     "ready": "A Termix {{version}} verziója készen áll a telepítésre",
     "readyHint": "A következő újraindításkor települ.",
-    "downloading": "Termix {{version}} letöltése",
-    "downloadProgress": "Letöltési folyamat",
-    "downloadedOf": "{{done}} / {{total}}",
-    "speed": "{{speed}}/s",
-    "checkingDownload": "A letöltés ellenőrzése",
-    "downloadFailed": "A frissítés nem tölthető le",
     "checkNow": "Ellenőrzés most",
     "mode": "Frissítések",
     "status": "Verzió: {{version}}",
@@ -241,7 +323,8 @@
     "statusUpToDate": "A legújabb verziót használja"
   },
   "safeMode": {
-    "title": "Biztonságos mód"
+    "title": "Biztonságos mód",
+    "description": "A bővítmények nem futnak. Indítsd újra a szervert a TERMIX_SAFE_MODE nélkül, hogy újra engedélyezd őket."
   },
   "companion": {
     "close": "Panel bezárása",
@@ -990,7 +1073,39 @@
       "title": "Második hitelesítési módszer beállítása",
       "body": "A rendszergazdád második hitelesítési módszert ír elő a bejelentkezéshez. Állíts be egyet lentebb, hogy továbbra is használd a Termixet.",
       "signOut": "Kijelentkezés"
-    }
+    },
+    "restoring": "A(z) {{name}} bejelentkezése az frissítés után újra elérhető lesz. Próbáld újra egy perc múlva.",
+    "restoringFailed": "A(z) {{name}} bejelentkezése nem állítható vissza a frissítés után. Kérdezd meg a rendszergazdát.",
+    "errors": {
+      "wrongLogin": "Helytelen felhasználónév vagy jelszó",
+      "wrongCode": "Ez a kód nem működött. Próbáld újra.",
+      "stepExpired": "Ez a bejelentkezés túl sokáig tartott. Kezdd újra.",
+      "tooMany": "Túl sok próbálkozás. Várj egy pillanatot, majd próbáld újra.",
+      "tooManyWait_one": "Túl sok próbálkozás. Próbáld újra {{count}} perc múlva.",
+      "tooManyWait_other": "Túl sok próbálkozás. Próbáld újra {{count}} perc múlva.",
+      "noServer": "A szerver nem érhető el. Ellenőrizd a kapcsolatot."
+    },
+    "server": {
+      "starting": "A Termix indítása",
+      "startingText": "Ez az oldal automatikusan folytatódik, amikor a szerver készen áll.",
+      "unreachableText": "Ellenőrizd, hogy a Termix szerver fut-e, majd töltsd be újra az oldalt."
+    },
+    "updated": {
+      "title": "A Termix frissítve lett",
+      "text": "Töltsd be újra az oldalt a új verzióhoz."
+    },
+    "firstAdmin": {
+      "title": "Adminisztrátor fiók létrehozása",
+      "text": "Ez az első fiók ezen a szerveren. Minden kezelhet.",
+      "create": "Fiók létrehozása"
+    },
+    "invite": {
+      "title": "Csatlakozás ehhez a szerverhez"
+    },
+    "secondFactorText": "Bizonyítsd meg, hogy te vagy, a második faktoroddal.",
+    "secondFactorChoice": "Második faktor",
+    "recoveryCodeHint": "Elvesztetted az eszközöd? Írd be helyette a helyreállítási kódot.",
+    "resetCodeSent": "Ha a fiók létezik, egy visszaállítási kód most a szerver naplójában van."
   },
   "hostKey": {
     "verifyNewHost": "SSH gazdagépi kulcs ellenőrzése",
@@ -1054,6 +1169,9 @@
     "keyPassword": "kulcs jelszava",
     "pastePrivateKey": "Illessze be a privát kulcsát ide...",
     "enterPassword": "Adja meg a jelszavát",
+    "credentialName": "pl. Éles SSH Kulcs",
+    "hostAddress": "10.0.0.1 vagy example.com",
+    "hostName": "pl. Web Szerver Éles",
     "optionalDetails": "Opcionális részletek...",
     "sshUsername": "pl. root vagy deploy"
   },
@@ -1062,13 +1180,52 @@
     "beta": "Béta",
     "noRecentActivity": "Nincs legutóbbi tevékenység",
     "reportBug": "Hiba bejelentése",
+    "recentActivity": "Legutóbbi tevékenység",
+    "quickActions": "Gyors műveletek",
     "title": "Vezérlőpult",
     "reset": "Visszaállítás",
+    "totalCredentials": "Hitelek",
     "justNow": "épp most",
+    "addHost": "Host hozzáadása",
+    "addCredential": "Hitel hozzáadása",
+    "adminSettings": "Admin beállítások",
+    "userProfile": "Felhasználói profil",
     "github": "GitHub",
     "discord": "Discord",
     "docs": "Dokumentáció",
-    "donate": "Támogatás"
+    "donate": "Támogatás",
+    "cards": {
+      "fleet": "Flotta",
+      "hosts": "Kitűzött és legutóbbi hostok",
+      "links": "Linkeid"
+    },
+    "hosts": {
+      "show": "Megjelenítés",
+      "pinned": "Kitűzött és legutóbbi",
+      "all": "Minden host",
+      "sort": "Rendezés",
+      "empty": "Tűzz ki egy hostot, vagy csatlakozz egyhez, és itt jelenik meg."
+    },
+    "edit": {
+      "start": "Szerkesztés",
+      "undo": "Visszavonás",
+      "redo": "Újra",
+      "addCard": "Kártya hozzáadása",
+      "hint": "Húzd a kártyát a mozgatáshoz, húzd az élét az átméretezéshez.",
+      "up": "Fel",
+      "down": "Le",
+      "remove": "Eltávolítás"
+    },
+    "fleet": {
+      "online": "Online",
+      "offline": "Offline",
+      "cpuHot": "CPU forró pontok",
+      "memoryHot": "Memória forró pontok",
+      "calm": "Nincs 75% felett",
+      "up": "Fent {{time}}",
+      "databaseOk": "Adatbázis rendben",
+      "databaseError": "Adatbázis hiba"
+    }
   },
   "dashboardTab": {
     "stable": "STABIL",
@@ -1080,19 +1237,25 @@
     "fromPlugins": "Bővítményekből",
     "resetConfirm": "Visszaállítja a vezérlőpultot az alapértelmezett elrendezésre?",
     "help": "Súgó",
+    "dropHere": "Még nincsenek kártyák. Adj hozzá néhányat a Szerkesztés segítségével.",
     "noHostsConfigured": "Nincs konfigurált gazdagép"
   },
   "admin": {
     "usersCount_one": "{{count}} felhasználó",
+    "usersCount_other": "{{count}} felhasználó",
     "rolesCount_one": "{{count}} szerepkör",
+    "rolesCount_other": "{{count}} szerepkör",
     "apiKeysCount_one": "{{count}} kulcs",
+    "apiKeysCount_other": "{{count}} kulcs",
     "sessionsActive_one": "{{count}} aktív",
+    "sessionsActive_other": "{{count}} aktív",
     "hostsCount_one": "{{count}} host",
     "hostsCount_other": "{{count}} host",
     "credentialsCount_one": "{{count}} hitelesítő adat",
     "credentialsCount_other": "{{count}} hitelesítő adat",
     "rolePermissions": {
       "count_one": "{{count}} jogosultság",
+      "count_other": "{{count}} jogosultság",
       "groups": {
         "hosts": "Hostok",
         "credentials": "Hitelesítő adatok",
@@ -1103,9 +1266,10 @@
       "pluginDisabled": "Bővítmény letiltva",
       "save": "Mentés",
       "saveError": "A szerepkör jogosultságainak mentése sikertelen",
-      "saved": "A szerepkör jogosultságai mentve",
-      "count_other": "{{count}} jogosultság"
+      "saved": "A szerepkör jogosultságai mentve"
     },
+    "credentialStorageOff": "A jelszavak és kulcsok mentése ki van kapcsolva ezen a szerveren. Hagyd üresen, és a Termix csatlakozáskor kérdezi meg őket.",
+    "hostTags": "Előre definiált host címkék",
     "accessAnyRole": "Bármely szerepkör",
     "accessAnyUser": "Bármely felhasználó",
     "accessEmpty": "Nincs megosztott elem",
@@ -1381,12 +1545,8 @@
     "youBadge": "ÖN",
     "accessCount_one": "{{count}} megosztás",
     "accessCount_other": "{{count}} megosztás",
-    "apiKeysCount_other": "{{count}} kulcs",
     "inviteExpiresIn_one": "{{count}} nap múlva jár le",
     "inviteExpiresIn_other": "{{count}} nap múlva jár le",
-    "rolesCount_other": "{{count}} szerepkör",
-    "sessionsActive_other": "{{count}} aktív",
-    "usersCount_other": "{{count}} felhasználó",
     "authTypeLocal": "Helyi",
     "authTypeDual": "Kétlépcsős hitelesítés",
     "apiKeyScopeActionsRead": "Műveletek, csak olvasás",
@@ -1449,7 +1609,104 @@
     "defaultsLabel": "Alapértelmezett mindenkinek",
     "followDefault": "Alapértelmezett használata",
     "defaultSaved": "Alapértelmezett megjelenés mentve",
-    "saveFailed": "A megjelenés nem menthető"
+    "saveFailed": "A megjelenés nem menthető",
+    "defaultThemeHint": "A téma, amit a felhasználók látnak, amíg ki nem választják a sajátjukat.",
+    "theme": {
+      "dark": "Sötét",
+      "light": "Világos"
+    }
+  },
+  "themeEditor": {
+    "name": "Név",
+    "base": "Alapul szolgál",
+    "density": "Sűrűség",
+    "densities": {
+      "compact": "Kompakt",
+      "normal": "Normál",
+      "roomy": "Tágas"
+    },
+    "import": "Importálás",
+    "export": "Exportálás",
+    "reset": "Visszaállítás",
+    "resetAll": "Összes visszaállítása",
+    "range": "{{use}} ({{min}}-tól {{max}}-ig)",
+    "lowContrast": "{{fg}} a {{bg}}-n nehezen olvasható ({{ratio}}:1, 4,5 szükséges)",
+    "importDropped": "Néhány érték kimaradt: {{names}}",
+    "importError": {
+      "too-big": "A fájl túl nagy",
+      "not-json": "A fájl nem téma fájl",
+      "not-object": "A fájl nem téma fájl",
+      "bad-format": "A fájl nem téma fájl",
+      "newer-format": "A fájl egy újabb Termix verzióból származik"
+    },
+    "groups": {
+      "colors": "Színek",
+      "lines": "Vonalak",
+      "corners": "Sarkok",
+      "spacing": "Térközök",
+      "sizes": "Méretek",
+      "type": "Típus",
+      "shadows": "Árnyékok"
+    },
+    "tokens": {
+      "content": "Tartalom háttere: minden a kereten belül",
+      "frame": "Keret háttere: oldalsáv, felső sáv, alsó sáv, menük, párbeszédablakok",
+      "fg": "Szöveg",
+      "fg-dim": "Halvány szöveg: tippek, számok, másodlagos oszlopok",
+      "selected": "Kijelölt sor és elem háttere",
+      "selected-fg": "Szöveg a kijelölt soron",
+      "hover": "Rámutatás, normál gombok, a kiválasztott eszköz, mappasávok",
+      "primary": "Főgomb háttere",
+      "primary-fg": "Főgomb szövege",
+      "accent": "Aktív lapjelölő, pipált jelölőnégyzetek, folyamatjelző",
+      "accent-fg": "Jelölések az akcentusszínen",
+      "link": "Hivatkozások és hivatkozásgombok",
+      "ok": "Jó állapot: csatlakozva, fut",
+      "warn": "Figyelmeztető állapot",
+      "error": "Hibás állapot, veszélygombok",
+      "focus": "Billentyűzetes fókuszgyűrű",
+      "overlay": "Árnyék a párbeszédablakok mögött",
+      "scrollbar": "Görgősáv csúszkája",
+      "line": "Az egyetlen vonal színe, ahol két terület találkozik",
+      "line-width": "Az egyetlen vonal vastagsága",
+      "radius-control": "Gombok, beviteli mezők, legördülő menük",
+      "radius-card": "Kártyák, menük, párbeszédablakok",
+      "radius-pane": "Panelek és egymás mellett lévő területek",
+      "radius-pill": "Jelvények és kapszulák",
+      "space-1": "Legkisebb hézag: ikon és címke között",
+      "space-2": "Hézag a vezérlők között",
+      "space-3": "Belső margó a sorokban és kártyákon",
+      "space-4": "Belső margó a panelekben és űrlapokban",
+      "space-6": "Hézag a szakaszok között",
+      "tab-bar": "Lapsáv magassága",
+      "tool-row": "Eszközsor magassága",
+      "action-row": "Műveletsor magassága",
+      "table-head": "Táblázat fejlécének magassága",
+      "row": "Sor magassága táblázatokban, listákban és fákban",
+      "control": "Gomb, beviteli mező és legördülő menü magassága",
+      "status-bar": "Alsó sáv magassága",
+      "sidebar": "Oldalsáv szélessége",
+      "side-list": "Oldallista szélessége, a terminál mellett",
+      "list": "Lista szélessége a lista és részletes nézetben",
+      "icon": "Ikon mérete",
+      "touch": "Legkisebb érintési cél egy telefonon",
+      "form-label": "Címkoszlop szélessége az űrlapokon",
+      "form-width": "Rövid űrlaposzlop szélessége",
+      "dialog": "Kis párbeszédablak szélessége",
+      "menu": "Legkisebb menü szélessége",
+      "font-ui": "Felület betűtípusa",
+      "font-mono": "Kód, elérési utak és azonosítók",
+      "font-small": "Kis szöveg: állapotsáv, jelvények, tippek",
+      "font-normal": "Normál szöveg",
+      "font-medium": "Párbeszédablak-címek",
+      "font-large": "Szakaszfejlécek nagy oldalakon",
+      "font-title": "Nagy számok és a bejelentkezési cím",
+      "weight-normal": "Normál vastagság",
+      "weight-strong": "Erős vastagság: főgombok, fejlécek",
+      "line-height": "Sormagasság",
+      "shadow-menu": "Menük, felugró ablakok és eszköztippek",
+      "shadow-dialog": "Párbeszédablakok"
+    }
   },
   "plugins": {
     "capabilities": {
@@ -1647,18 +1904,25 @@
       "needsUnknownPlugin": "Ez a bővítmény nem elérhető",
       "disabledHint": "Ez a szerveren letiltva van.",
       "missingHint": "A forrás bővítményt eltávolították.",
+      "notOfferedHint": "A bővítmény fut, de jelenleg nem biztosítja ezt. Ellenőrizze a beállításait.",
       "failed": "A(z) {{name}} nem tudott elindulni",
       "failedHint": "Egy rendszergazda ellenőrizheti a szervernaplókat a részletekért.",
       "loading": "A(z) {{name}} betöltése",
       "crashed": "Hiba történt a(z) {{name}}-ben",
-      "retry": "Próbáld újra"
+      "retry": "Újratöltés",
+      "needsUpdate": "A(z) {{name}} frissítést igényel",
+      "needsUpdateHint": "Régebbi Termix-verzióhoz készült. Az oldalán látható, ha elérhető egy frissítés.",
+      "needsUpdateAskAdmin": "Régebbi Termix-verzióhoz készült. Kérjen egy rendszergazdát, hogy frissítse.",
+      "openPage": "Oldal megnyitása",
+      "notResponding": "{{name}} nem válaszol"
     },
     "manager": {
       "tabs": {
         "installed": "Telepítve",
         "browse": "Böngészés",
         "updates": "Frissítések",
-        "registries": "Regisztrációk"
+        "registries": "Regisztrációk",
+        "afterUpdate": "Frissítés után"
       },
       "status": {
         "summary": "{{installed}} telepítve, {{running}} fut",
@@ -1672,7 +1936,8 @@
       "groups": {
         "running": "Fut",
         "notRunning": "Nem fut",
-        "onServer": "A szerverén"
+        "onServer": "A szerverén",
+        "unmaintained": "Nem karbantartott"
       },
       "runsOnServerHint": "Ez a bővítmény csak a szerverén fut, ezért az asztali alkalmazásban kikapcsolva marad. A szerveren továbbra is működik.",
       "sortLabel": "Rendezés: {{value}}",
@@ -1731,7 +1996,14 @@
         "minor": "Saját képernyőket is hozzáad, és saját adatokat tárol, amelyek elkülönülnek a többi bővítményétől.",
         "none": "Nem kér különleges hozzáférést.",
         "uploadTitle": "{{name}} telepítése fájlból",
-        "uploadWarning": "Ezt a fájlt a Termix nyilvántartás nem ellenőrizte vagy aláírta. Csak akkor telepítse, ha maga készítette, vagy megbízik abban, aki készítette."
+        "uploadWarning": "Ezt a fájlt a Termix nyilvántartás nem ellenőrizte vagy aláírta. Csak akkor telepítse, ha maga készítette, vagy megbízik abban, aki készítette.",
+        "switchTitle": "{{name}} átváltása {{developer}} verziójára",
+        "switchBackTitle": "{{name}} visszaállítása a hivatalos verzióra",
+        "switchExplain": "{{developer}} átvette a bővítmény fejlesztését. Ez telepíti az ő verziójukat, és megőrzi az adatait, beállításait és engedélyeit. A jövőben tőlük érkeznek a frissítések.",
+        "switchBackExplain": "Ez telepíti az utolsó hivatalos verziót, és megőrzi az adatait, beállításait és engedélyeit. Nem kap új funkciókat.",
+        "switchCommunity": "Ez bekapcsolja a közösségi bővítményeket is. Ezeket nem a Termix csapat, hanem mások készítik.",
+        "agreeSwitch": "Átváltás",
+        "unmaintained": "A Termix csapat már nem dolgozik ezen a bővítményen. Továbbra is telepíthető és futtatható, de nem kap új funkciókat."
       },
       "confirm": {
         "uninstallTitle": "Törli a(z) {{name}} bővítményt?",
@@ -1757,7 +2029,8 @@
         "uninstalled": "{{name}} eltávolítva",
         "dataDeleted": "{{name}} adatai törölve",
         "failedToStart": "{{name}} nem sikerült elindítani. Nyissa meg, hogy lássa az okát.",
-        "held": "{{name}} {{minutes}} percet vár, mielőtt a változás érvénybe lép, hogy a többi rendszergazda is láthassa"
+        "held": "{{name}} {{minutes}} percet vár, mielőtt a változás érvénybe lép, hogy a többi rendszergazda is láthassa",
+        "switched": "{{name}} átváltva"
       },
       "errors": {
         "generic": "Valami hiba történt",
@@ -1774,6 +2047,9 @@
         "missingDependencies": "A(z) {{name}} bővítménynek szüksége van a(z) {{list}} bővítményre, amely nincs telepítve.",
         "consentChanged": "Mióta megnézte, megváltozott, amit ez a bővítmény kér. Ellenőrizze újra a listát.",
         "upload": "Nem sikerült beolvasni a(z) {{name}} fájlt: {{error}}",
+        "switch": "{{name}} nem váltott át: {{error}}",
+        "newerData": "A {{name}} másik másolata nem ismeri azokat az adatmódosításokat, amelyeket ez a verzió végrehajtott ({{list}}), így az átváltás sértheti az adatait.",
+        "notAdopted": "{{name}}-nek már nincs aláírt átadása ehhez a fejlesztőhöz.",
         "developerMode": "Nem sikerült módosítani a fejlesztői módot: {{error}}"
       },
       "data": {
@@ -1905,13 +2181,7 @@
         "unreachable": "Nem sikerült olvasni: {{error}}",
         "filter": "Regisztrációs tároló",
         "allRegistries": "Összes regisztrációs tároló",
-        "browseHint": "Kapcsolja be a közösségi bővítményeket, vagy adja hozzá saját regisztrációs tárolóját a Regisztrációs tárolók fülön.",
-        "looksName": "Közösségi elrendezések és témák",
-        "looksHint": "Lehetővé teszi, hogy a nem Termix-származású elrendezések és témák a homokozó kívül fussanak, akárcsak a hivatalosak. Egy elrendezés az egész alkalmazást rajzolja, így láthat és tehet bármit, amit Ön. Csak olyanokat telepítsen, amelyeknek megbízik. Változtatás után töltse újra az oldalt.",
-        "looksConfirmTitle": "Megengedi, hogy a közösségi elrendezések a homokozó kívül fussanak?",
-        "looksConfirmBody": "Egy közösségi elrendezés vagy téma teljes hozzáféréssel fut az oldalon a Termixhez, a bejelentkezett felhasználó jogkörében. Ez kockázatos lehet. Csak akkor kapcsolja be, ha megbízik a telepített elrendezésekben és témákban.",
-        "looksConfirm": "Bekapcsolás",
-        "looksSaved": "Mentve. Töltse újra az oldalt az alkalmazáshoz."
+        "browseHint": "Kapcsolja be a közösségi bővítményeket, vagy adja hozzá saját regisztrációs tárolóját a Regisztrációs tárolók fülön."
       },
       "upToDate": "Minden naprakész.",
       "lastChecked": "Utolsó ellenőrzés: {{time}}",
@@ -2009,7 +2279,49 @@
         "idleHint": "Jelenleg nem fut. Indul, amikor valami szükség van rá.",
         "keptOn": "Folyamatosan fut: {{reason}}",
         "stopsWhenIdle": "Megáll, ha tétlen"
-      }
+      },
+      "afterUpdate": {
+        "intro": "A Termix {{version}} verziója bővítményekkel érkezett. Ez a verzió nem tartalmaz ilyeneket. A korábban használtak automatikusan visszatérnek, a többi kikapcsolva marad. Semmit nem töröltünk.",
+        "introNoVersion": "A régebbi Termix-verziók bővítményekkel érkeztek. Ez a verzió nem tartalmaz ilyeneket. A korábban használtak automatikusan visszatérnek, a többi kikapcsolva marad. Semmit nem töröltünk.",
+        "failed": "Nem sikerült visszatérni",
+        "failedHint": "Próbálja meg újra, miután a lentebb látható okot orvosolta.",
+        "waiting": "Visszatérés folyamatban",
+        "back": "Visszatért",
+        "off": "Kikapcsolva",
+        "offHint": "Ezek bekapcsolva voltak, de nem tartalmaztak adatot vagy módosított beállítást, ezért kikapcsolva maradnak.",
+        "retired": "Eltávolítva a Termixből",
+        "retiredHint": "A Termixnek mostantól egyetlen elrendezése van. Ezek az elrendezések már nem futnak.",
+        "builtIn": "Most beépített funkció a Termixben",
+        "builtInHint": "Ezek korábban bővítmények voltak. Az adataik és beállításaik megmaradtak.",
+        "unmaintained": "Nem karbantartott",
+        "turnOn": "Bekapcsolás",
+        "retry": "Újrapróbál",
+        "working": "Feldolgozás",
+        "nextTry": "Nincs internetkapcsolat, vagy a nyilvántartó nem válaszolt. Következő próbálkozás: {{time}}",
+        "downloading": "Letöltés",
+        "version": "{{version}} verzió",
+        "isBack": "{{name}} visszatért",
+        "restoreFailed": "{{name}} nem sikerült visszaállítani: {{error}}",
+        "fileTitle": "Régi bővítményfájl",
+        "fileHint": "Internet nélküli szerverekhez. Töltse le a termix-old-plugins.tar fájlt a kiadási oldalról, és helyezze az adatmappába, vagy válassza ki itt.",
+        "fileUsing": "{{name}} használata az adatmappából.",
+        "pickFile": "Fájl kiválasztása",
+        "fileTaken_one": "A fájl {{count}} bővítményt tartalmaz. A várakozó elemek visszaállítása.",
+        "fileTaken_other": "A fájl {{count}} bővítményt tartalmaz. A várakozó elemek visszaállítása.",
+        "fileFailed": "A fájl nem használható: {{error}}"
+      },
+      "unmaintained": {
+        "explain": "A Termix csapat már nem dolgozik ezeken a bővítményeken. Továbbra is telepíthetők és futtathatók, de nem kapnak új funkciókat. Valaki a közösségből átvetheti őket.",
+        "label": "Nem karbantartott",
+        "newMaintainer": "Új karbantartó: {{developer}}",
+        "switch": "Átváltás",
+        "switchBack": "Visszaállítás",
+        "switchHint": "Telepíti a {{developer}} verzióját, és megőrzi az adatait és beállításait.",
+        "switchBackHint": "Visszatér az utolsó hivatalos verzióhoz.",
+        "notice": "Megjegyzés a nyilvántartótól"
+      },
+      "communityOff": "A közösségi bővítmények kikapcsolva.",
+      "communityTurnOn": "Bekapcsolás"
     },
     "firstLoad": {
       "title": "Bővítmények előkészítése",
@@ -2028,6 +2340,7 @@
     "secretNotSet": "Nincs beállítva",
     "secretReplace": "Csere",
     "featureUnavailable": "A(z) {{name}} jelenleg nem elérhető. Ezek a beállítások mentésre kerültek, de nem lépnek életbe.",
+    "pluginSettingsSaveFailed": "A beállítások mentése sikertelen",
     "diagnostics": "Diagnosztika",
     "interfaceDefaults": {
       "advanced": "Haladó",
@@ -2082,7 +2395,8 @@
       "termixBetas": "Termix béták",
       "termixBetasHint": "Tájékoztass az új bétákról, ne csak a stabil kiadásokról.",
       "thisVersion": "Jelenlegi verzió",
-      "waitingForStable": "Vissza a stabil verzióhoz. A {{version}} verzió marad, amíg nem jelenik meg újabb stabil kiadás."
+      "waitingForStable": "Vissza a stabil verzióhoz. A {{version}} verzió marad, amíg nem jelenik meg újabb stabil kiadás.",
+      "allPlugins": "Bővítmény-béta frissítések"
     },
     "account": {
       "changePassword": "Jelszó módosítása",
@@ -2131,7 +2445,32 @@
       "roleUser": "Felhasználó",
       "scopeHint": "A kulcsok öröklik a létrehozó felhasználó jogosultságait.",
       "username": "Felhasználónév",
-      "apiKeys": "API-kulcsok"
+      "apiKeys": "API-kulcsok",
+      "access": "Hozzáférés",
+      "apiKeysHint": "Használjon API-kulcsot a Termix szkriptből való eléréséhez.",
+      "displayName": "Megjelenítési név",
+      "email": "E-mail",
+      "exportImport": "Importálás és exportálás",
+      "keyExpires": "Lejár: {{date}}",
+      "keyExpiryHint": "Hagyja üresen az alapértelmezett 90 napos lejárat használatához.",
+      "keyNeverExpires": "Soha nem jár le",
+      "keyNoExpiry": "Nincs lejárat",
+      "keyScope": "Jogosultságok",
+      "linkedLogins": "Kapcsolt bejelentkezések",
+      "newKeyToken": "API-kulcs",
+      "passkeys": "Passkeyek",
+      "password": "Jelszó",
+      "profile": "Profil",
+      "revokeKey": "Kulcs visszavonása",
+      "revokeKeyConfirm": "Visszavonja a(z) {{name}} kulcsot?",
+      "signIn": "Bejelentkezés",
+      "twoStep": "Kétlépéses bejelentkezés",
+      "yourData": "Az Ön adatai",
+      "yourDataHint": "Exportálja adatait, vagy állítsa vissza egy mentett másolatot.",
+      "scopeReadAll": "Csak olvasás",
+      "scopeRead": "Olvasási műveletek",
+      "scopeRun": "Futtatási műveletek",
+      "scopeFull": "Teljes hozzáférés"
     },
     "shortcuts": {
       "action": "Művelet",
@@ -2166,19 +2505,33 @@
       "reset": "Alapértelmezettre visszaállítás",
       "resetAll": "Összes alapértelmezettre visszaállítása",
       "resetAllConfirm": "Visszaállítja az összes billentyűkombinációt az alapértelmezettre?",
-      "unavailableAction": "{{type}} (nem elérhető)"
+      "unavailableAction": "{{type}} (nem elérhető)",
+      "resetConfirm": "Visszaállítja az alapértelmezett gyorsbillentyűt?"
     },
     "device": {
       "closeToTray": "Bezárás az értesítési területre",
       "closeToTrayHint": "Az ablak bezárása után a Termix továbbra is fut az értesítési területen, így a kapcsolatai nyitva maradnak. Ha ki szeretné kapcsolni, az ablak bezárásakor kilép az alkalmazásból.",
       "hardwareAcceleration": "Hardveres gyorsítás",
-      "hardwareAccelerationHint": "A Termix megjelenítéséhez használja a videókártyát. Kapcsolja ki, ha a ablak villog vagy üresen jelenik meg. Újraindítás után lép életbe."
+      "hardwareAccelerationHint": "A Termix megjelenítéséhez használja a videókártyát. Kapcsolja ki, ha a ablak villog vagy üresen jelenik meg. Újraindítás után lép életbe.",
+      "connectFrom": "Csatlakozás gazdagépekhez innen:",
+      "connectFromHint": "Válassza ki, honnan indítja a kapcsolódást ebben az asztali alkalmazásban.",
+      "fromHere": "Ez az eszköz",
+      "fromServer": "Termix szerver",
+      "keepWebLogins": "Webes bejelentkezések megjegyzése",
+      "keepWebLoginsHint": "A weboldali munkamenetek megőrzése a Termix bezárásakor.",
+      "keepWebLoginsUnavailable": "A bejelentkezések tárolása nem elérhető ezen az eszközön."
     },
     "layout": {
       "confirmTabClose": "Lap bezárásának megerősítése",
       "confirmTabCloseHint": "Kérdezzen rá a terminállapok bezárása előtt",
       "showTabNumbers": "Lapszámok megjelenítése",
-      "showTabNumbersHint": "Szám megjelenítése minden lapon a könnyebb azonosítás érdekében"
+      "showTabNumbersHint": "Szám megjelenítése minden lapon a könnyebb azonosítás érdekében",
+      "firstDashboard": "Irányítópult",
+      "firstLastTabs": "Megnyitott lapok visszaállítása",
+      "firstPage": "Első oldal",
+      "firstPageHint": "Válassza ki, mi nyíljon meg a bejelentkezés után.",
+      "tabs": "Lapok",
+      "window": "Ablak"
     },
     "sync": {
       "manage": "Szinkronizálás kezelése",
@@ -2187,15 +2540,176 @@
       "storageCloud": "Adatbázis",
       "storageLocal": "Böngésző",
       "storageMode": "Beállítások tárolása",
-      "storageModeHint": "A böngésző csak ebben a böngészőben tárolja a beállításokat. Az adatbázis szinkronizál a szerverrel, és bármilyen eszközön betölti azokat."
+      "storageModeHint": "A böngésző csak ebben a böngészőben tárolja a beállításokat. Az adatbázis szinkronizál a szerverrel, és bármilyen eszközön betölti azokat.",
+      "accounts": "Fiókok",
+      "accountsHint": "Szinkronizálási fiókok és oldalak kezelése.",
+      "open": "Szinkronizálás megnyitása",
+      "resetConfirm": "Visszaállítja az eszköz mentett beállításait?",
+      "resetLocal": "Helyi beállítások visszaállítása",
+      "resetLocalHint": "Az eszköz alapértelmezett beállításainak visszaállítása."
     },
     "look": {
       "statusColors": "Valós állapot színek",
-      "statusColorsHint": "Zöld/piros szín használata az online/offline állapot jelzésére a kiemelő szín helyett"
+      "statusColorsHint": "Zöld/piros szín használata az online/offline állapot jelzésére a kiemelő szín helyett",
+      "appName": "Alkalmazás neve",
+      "appNameHint": "A bejelentkezési oldalon megjelenített név.",
+      "brandingSaved": "Branding mentve",
+      "colors": "Színek",
+      "copy": "Másolat készítése",
+      "copyFrom": "Másolás innen:",
+      "copyName": "A(z) {{name}} másolata",
+      "deleteOwnConfirm": "Törli a(z) {{name}} témát?",
+      "edit": "Szerkesztés",
+      "editorHint": "Másoljon egy témát a színek és méretek szerkesztéséhez.",
+      "fontSize": "Betűméret",
+      "forEveryone": "Mindenki számára",
+      "imported": "A(z) {{name}} importálva",
+      "language": "Nyelv",
+      "logo": "Logó",
+      "logoHint": "Válasszon képet a bejelentkezési oldalhoz.",
+      "logoInvalid": "Válasszon támogatott logóképet.",
+      "logoReset": "Logó visszaállítása",
+      "logoUpload": "Logó kiválasztása",
+      "nameNeeded": "Adj meg egy témanevet.",
+      "noServerThemes": "Még nincsenek megosztott témák.",
+      "ownTheme": "Saját téma",
+      "ownThemeHint": "Saját téma szerkesztése vagy importálása.",
+      "removeSharedConfirm": "Eltávolítja a(z) {{name}} témát a megosztott témákból?",
+      "serverDefault": "Szerver alapértelmezett",
+      "serverDefaultHint": "Használatban, ha valaki a szerver alapértelmezett témáját választja.",
+      "serverThemes": "Megosztott témák",
+      "serverThemesHint": "Témák, amelyeket a szerver minden felhasználója használhat.",
+      "share": "Megosztás mindenkivel",
+      "shared": "Megosztott: {{name}}",
+      "system": "Ugyanaz, mint a számítógépé",
+      "tagline": "Mottó",
+      "taglineHint": "A belépési oldalon a név alatt jelenik meg.",
+      "text": "Szöveg",
+      "theme": "Téma",
+      "themeHint": "Válaszd ki, hogyan nézzen ki a Termix ezen a fiókon.",
+      "fontXs": "Extra kicsi",
+      "fontSm": "Kicsi",
+      "fontMd": "Közepes",
+      "fontLg": "Nagy",
+      "fontXl": "Extra nagy"
     },
     "hosts": {
       "tags": "Host címkék megjelenítése",
       "tagsHint": "Címkék megjelenítése a host listában"
+    },
+    "about": {
+      "diagnosticsHint": "Jelentés gyűjtése egy hiba diagnosztizálásához.",
+      "level": {
+        "debug": "Hibakeresés",
+        "error": "Hiba",
+        "info": "Információ",
+        "silent": "Néma",
+        "warn": "Figyelmeztetés"
+      },
+      "logLevelHint": "Válaszd ki, milyen üzeneteket rögzítsen a szerver.",
+      "openDiagnostics": "Diagnosztika megnyitása",
+      "reportBugHint": "Hiba jelentése a Termixben.",
+      "updateCheck": "Frissítésellenőrzés kikapcsolása",
+      "updateCheckHint": "Az újabb verzió automatikus ellenőrzésének kihagyása.",
+      "version": "Verzió"
+    },
+    "advanced": "Haladó",
+    "connections": {
+      "dashboard": "Vezérlőpult",
+      "docker": "Docker",
+      "hostDefaults": "Host alapértelmezések",
+      "hostDefaultsHint": "Hostok alapértelmezett kapcsolati beállításainak megadása.",
+      "remoteDesktop": "Távoli asztal",
+      "stats": "Host metrikák",
+      "status": "Host állapot",
+      "terminal": "Terminál",
+      "tunnels": "Alagutak"
+    },
+    "data": {
+      "backup": "Személyes mentések",
+      "backupHint": "Nyisd meg a fiókodat az adataid importálásához vagy exportálásához.",
+      "openYourData": "Fiókadatok megnyitása",
+      "sync": "Szinkronizálás"
+    },
+    "email": {
+      "delivery": "Kézbesítés"
+    },
+    "group": {
+      "plugins": "Bővítmények",
+      "server": "Szerver",
+      "you": "Te"
+    },
+    "login": {
+      "passkeys": "Passkeyek",
+      "sso": "Egyszeri bejelentkezés"
+    },
+    "place": {
+      "about": "Névjegy és diagnosztika",
+      "account": "Fiók",
+      "alerts": "Rám vonatkozó értesítések",
+      "connections": "Kapcsolatok",
+      "data": "Adatok",
+      "device": "Ez az eszköz",
+      "email": "Riasztások és e-mail",
+      "files": "Fájlok",
+      "hosts": "Hostok listája",
+      "layout": "Elrendezés",
+      "login": "Bejelentkezés",
+      "look": "Megjelenés",
+      "plugins": "Bővítmények",
+      "security": "Biztonság",
+      "shortcuts": "Gyorsbillentyűk",
+      "stats": "Host metrikák",
+      "sync": "Szinkronizálás",
+      "terminal": "Terminál",
+      "updates": "Frissítések",
+      "usage": "Használati statisztikák",
+      "users": "Felhasználók és szerepkörök"
+    },
+    "places": "Részlegek",
+    "plugin": {
+      "forEveryone": "Mindenki számára",
+      "forYou": "Neked"
+    },
+    "plugins": {
+      "open": "Bővítménykezelő",
+      "openButton": "Bővítménykezelő megnyitása",
+      "openHint": "Bővítmények telepítése és a használt bővítmények kezelése."
+    },
+    "results": "Keresési eredmények",
+    "saveFailed": "A módosítások mentése sikertelen.",
+    "security": {
+      "server": "Szerver"
+    },
+    "terminal": {
+      "remoteDesktop": "Távoli asztal",
+      "snippets": "Kódvázlatok"
+    },
+    "users": {
+      "permSection": {
+        "features": "Beépített funkciók",
+        "plugins": "Bővítmények"
+      },
+      "perm": {
+        "hostsView": "Hostok megtekintése",
+        "hostsCreate": "Hostok létrehozása",
+        "hostsEdit": "Hostok szerkesztése",
+        "hostsDelete": "Hostok törlése",
+        "hostsShare": "Hostok megosztása",
+        "credentialsView": "Hitelesítő adatok megtekintése",
+        "credentialsCreate": "Hitelesítő adatok létrehozása",
+        "credentialsEdit": "Hitelesítő adatok szerkesztése",
+        "credentialsDelete": "Hitelesítő adatok törlése",
+        "credentialsShare": "Hitelesítő adatok megosztása",
+        "usersView": "Felhasználók megtekintése",
+        "usersManage": "Felhasználók kezelése",
+        "auditView": "Ellenőrzési napló megtekintése",
+        "rolesManage": "Szerepkörök kezelése",
+        "settingsManage": "Beállítások kezelése",
+        "sessionsManage": "Munkamenetek kezelése",
+        "operationsView": "Műveletek megtekintése",
+        "pluginsManage": "Bővítmények kezelése"
+      }
     }
   },
   "managerCard": {
@@ -2227,6 +2741,19 @@
     "confirmChanges_other": "{{count}} gazda követi ezeket az alapértelmezett értékeket, és megváltozik.",
     "resetDone_one": "{{count}} gép mostantól az alapértelmezett beállításokat követi.",
     "resetDone_other": "{{count}} gép mostantól az alapértelmezett beállításokat követi.",
+    "clear": "Törlés",
+    "reset": "Visszaállítás",
+    "usingDefault": "Alapértelmezett használata",
+    "confirmNoChanges": "Nincsenek meglévő host módosítások. Az új hostok ezekkel az alapértelmezett értékekkel indulnak.",
+    "confirmTitle": "Alapértelmezett értékek mentése?",
+    "descriptionAdmin": "Alapértelmezett értékek minden hostra ezen a szerveren. Egy felhasználó saját alapértelmezései, egy mappa alapértelmezései vagy maga a host még mindig beállíthatnak eltérő értéket. Módosíts egy mezőt, hogy itt állítsd be, vagy töröld, hogy ne legyen beállítva.",
+    "descriptionFolder": "Alapértelmezett értékek az ebben a mappában és almappáiban lévő hostokra, felülírva a saját alapértelmezéseidet. Egy host még mindig beállíthat eltérő értéket. Módosíts egy mezőt, hogy itt állítsd be, vagy töröld, hogy ne legyen beállítva.",
+    "descriptionUser": "Alapértelmezett értékek az összes hostodra, felülírva a szerver alapértelmezéseit. Egy mappa vagy maga a host még mindig beállíthat eltérő értéket. Módosíts egy mezőt, hogy itt állítsd be, vagy töröld, hogy ne legyen beállítva.",
+    "loadFailed": "Az alapértelmezett értékek betöltése sikertelen",
+    "save": "Alapértelmezett értékek mentése",
+    "saveFailed": "Az alapértelmezett értékek mentése sikertelen",
+    "titleAdmin": "Szerver host alapértelmezései",
+    "titleUser": "Saját host alapértelmezéseim",
     "editServerDefaults": "Szerver alapértelmezéseinek szerkesztése"
   },
   "panel": {
@@ -2257,6 +2784,10 @@
     "hostCount_other": "{{count}} gép",
     "credentialCount_one": "{{count}} hitelesítő adat",
     "credentialCount_other": "{{count}} hitelesítő adat",
+    "ipFamilyDesc": "Melyik címet használja, ha a hostnévhez tartozik IPv4 és IPv6 cím is. Nem használatos átugró host vagy proxy esetén.",
+    "ipFamilyLabel": "IP-verzió",
+    "moreOptions": "További beállítások",
+    "proxyPathTarget": "cél",
     "cannotBeUndone": "Ez nem vonható vissza.",
     "hostCopyName": "{{name}} (másolat)"
   },
@@ -2420,7 +2951,8 @@
             "description": "Azoknak, akiknek nincs beállítva, bejelentkezés után, a Termix használata előtt be kell állítaniuk. A PIN-kóddal vagy ujjlenyomattal történő passkeyes bejelentkezés is megfelel.",
             "off": "Ki",
             "newDevice": "Új eszközön",
-            "always": "Minden bejelentkezéskor"
+            "always": "Minden bejelentkezéskor",
+            "label": "Kétlépcsős bejelentkezés megkövetelése"
           }
         }
       }
@@ -2636,7 +3168,20 @@
           "description": "A(z) {{host}} minden alkalommal felhasználónevet kér. Írja be azt, aként be szeretne jelentkezni.",
           "connect": "Csatlakozás",
           "cancelled": "Nem adott meg felhasználónevet"
-        }
+        },
+        "connectingTo": "Csatlakozás a(z) {{target}} kiszolgálóhoz",
+        "connectionFailed": "Nem sikerült csatlakozni",
+        "log": "Napló",
+        "pasteLinesTitle": "Több sor beillesztése?",
+        "pasteLinesHint": "Ez a shell azonnal végrehajthatja a sorokat beillesztéskor.",
+        "zoomIn": "Betűméret növelése",
+        "zoomOut": "Betűméret csökkentése",
+        "sendFile": "Fájl küldése",
+        "splitPane": "Osztott nézet",
+        "find": "Keresés",
+        "alt": "Alt",
+        "powershell": "PowerShell",
+        "wsl": "WSL"
       },
       "terminalToolbar": {
         "detachTmux": "Tmux leválasztása",
@@ -2945,7 +3490,7 @@
         "user": {
           "commandAutocomplete": {
             "label": "Parancs automatikus kiegészítés",
-            "description": "Nyomja meg a Tab billentyűt egy parancs neve begépelése közben, hogy a korábban futtatott parancsok közül válasszon. A fájlok nevei és az argumentumok továbbra is a shell által automatikusan kiegészítődnek."
+            "description": "Nyomja meg a Tab billentyűt egy parancs neve begépelése közben, hogy kiválassza a korábban futtatott parancsok közül. A fájlok nevei és az argumentumok továbbra is a shell-ben egészíthetők ki."
           },
           "customThemes": {
             "label": "Mentett témák"
@@ -3555,6 +4100,8 @@
         "compressFiles": "Fájlok tömörítése",
         "compressFilesDesc_one": "Tömörítsen {{count}} elemet egy archívumba",
         "compressFilesDesc_other": "Tömörítsen {{count}} elemet egy archívumba",
+        "archiveReadError": "Nem sikerült olvasni ezt a archívumot",
+        "archiveEmpty": "Ez az archívum üres",
         "archiveName": "Archívum neve",
         "enterArchiveName": "Adja meg az archívum nevét...",
         "compressionFormat": "Tömörítési formátum",
@@ -3661,6 +4208,7 @@
         "localCreateFailed": "Nem sikerült létrehozni az elemet",
         "goToParentFolder": "Ugrás a szülőmappába",
         "resizeSidebar": "Húzza az oldalsáv méretének módosításához (dupla kattintás az alapértelmezett méret visszaállításához)",
+        "places": "Helyek",
         "resizeLocalPane": "Húzza a helyi panel átméretezéséhez (dupla kattintás a visszaállításhoz)",
         "columns": "Oszlopok",
         "columnsHint": "Jobb klikk az oszlopok kiválasztásához",
@@ -3727,13 +4275,13 @@
         "serverError": "Szerverhiba",
         "fileSavedSuccessfully": "A fájl sikeresen mentve",
         "failedToSaveFile": "Nem sikerült menteni a fájlt",
-        "confirmDeleteSingleItem": "Törli a(z) \"{{name}}\" elemet?",
-        "confirmDeleteMultipleItems_one": "Törli a(z) {{count}} elemet?",
-        "confirmDeleteMultipleItems_other": "Törli a(z) {{count}} elemet?",
-        "confirmDeleteMultipleItemsWithFolders_one": "Törli a(z) {{count}} elemet? Ez tartalmaz egy mappát és annak tartalmát.",
-        "confirmDeleteMultipleItemsWithFolders_other": "Törli a(z) {{count}} elemet? Ez tartalmaz mappákat és azok tartalmát.",
-        "confirmDeleteFolder": "Törli a(z) \"{{name}}\" mappát és annak összes tartalmát?",
-        "moveToTrashWarning": "A Termix Kukaiba kerül, és visszaállítható, amíg a megőrzési idő lejár.",
+        "confirmDeleteSingleItem": "Törlés: „{{name}}”?",
+        "confirmDeleteMultipleItems_one": "Törlés: {{count}} elem?",
+        "confirmDeleteMultipleItems_other": "Törlés: {{count}} elem?",
+        "confirmDeleteMultipleItemsWithFolders_one": "Törlés: {{count}} elem? Ez tartalmaz egy mappát és annak tartalmát.",
+        "confirmDeleteMultipleItemsWithFolders_other": "Törlés: {{count}} elem? Ez tartalmaz mappákat és azok tartalmát.",
+        "confirmDeleteFolder": "A(z) „{{name}}” mappa és annak összes tartalmának törlése?",
+        "moveToTrashWarning": "A Termix Kuka mappába kerül, és a megőrzési időszak lejárata előtt visszaállítható.",
         "itemsMovedToTrash_one": "{{count}} elem áthelyezve a Kuka mappába",
         "itemsMovedToTrash_other": "{{count}} elem áthelyezve a Kuka mappába",
         "deletingItems": "Törlés: {{done}} / {{total}}. Várjon, amíg befejeződik, mielőtt beillesztene vagy feltöltené.",
@@ -3779,6 +4327,11 @@
         "clearAllRecentFiles": "Összes legutóbbi fájl törlése",
         "unpinFile": "Fájl kitűzésének megszüntetése",
         "removeShortcut": "Gyorslink eltávolítása",
+        "discardEdits": "A fájl módosításainak elvetése?",
+        "changedOnDisk": "Ez a fájl megváltozott a kiszolgálón. Másolja ki a módosításait, mielőtt újratölti.",
+        "pinFolder": "Mappa rögzítése",
+        "unpinFolder": "Mappa rögzítésének feloldása",
+        "openParentFolder": "Szülőmappa megnyitása",
         "pinFile": "Fájl kitűzése",
         "addToShortcuts": "Hozzáadás a gyorslinkekhez",
         "pasteFailed": "A beillesztés sikertelen",
@@ -3819,6 +4372,10 @@
         "fileIsEmpty": "A fájl üres",
         "largeFileWarning": "Nagy fájl figyelmeztetés",
         "largeFileWarningDesc": "Ennek a fájlnak a mérete {{size}}, ami teljesítményproblémákat okozhat szövegként történő megnyitásakor.",
+        "fileNotFound": "A fájl nem található",
+        "home": "Otthon",
+        "encoding": "Kódolás",
+        "encodingMismatch": "Ez a fájl nem olvasható ezzel a kódolással",
         "fileNotFoundAndRemoved": "A(z) \"{{name}}\" fájl nem található, és eltávolítva a legutóbbi/kitűzött fájlok közül",
         "failedToLoadFile": "A fájl betöltése sikertelen: {{error}}",
         "serverErrorOccurred": "Szerverhiba történt. Kérjük, próbálja újra később.",
@@ -4210,8 +4767,8 @@
         "hostNotFound": "A gazdagép nem található",
         "noHostSelected": "Nincs kiválasztva gazdagép",
         "guacdUnavailable": "A külső guacd nem válaszol. Ellenőrizze, hogy fut-e, vagy kapcsolja ki a Külső guacd használata opciót a Távoli asztal beállításaiban.",
-        "credentialPromptTitle": "RDP hitelesítő adatok megadása",
-        "credentialPromptDescription": "Ez a gazdagép úgy van beállítva, hogy csatlakozáskor kérje a hitelesítő adatokat. Ezeket csak az aktuális munkamenetben használjuk, és nem mentjük el őket.",
+        "credentialPromptTitle": "Bejelentkezés a(z) {{host}} kiszolgálóra",
+        "credentialPromptDescription": "Ez a kiszolgáló minden csatlakozáskor bejelentkezést kér. Csak erre a munkamenetre érvényes, és nem mentődik el.",
         "connect": "Csatlakozás",
         "files": {
           "title": "Meghajtó fájlok",
@@ -4280,7 +4837,8 @@
             "record": "Felvétel",
             "softKeyboard": "Billentyűzet",
             "paste": "Beillesztés",
-            "viewOnly": "Csak megtekintés"
+            "viewOnly": "Csak megtekintés",
+            "keys": "Billentyűk"
           },
           "hints": {
             "files": "Csak akkor jelenik meg, ha az RDP-meghajtó be van kapcsolva",
@@ -4289,7 +4847,8 @@
             "logoff": "Kijelentkezik a Windowsból a logoff parancs futtatásával a Futtató ablakból. A munkamenetnek nyitottnak kell lennie, és meg kell jelenítenie az asztalt.",
             "record": "Egy munkamenet-felvétel indítását vagy leállítását kezdeményezi. Szükséges a Session Recording bővítmény és a beépített motor.",
             "softKeyboard": "Megjeleníti a képernyőbillentyűzetet telefonon vagy táblagépen",
-            "viewOnly": "Leállítja az egér és billentyűzet bemenetek küldését, így csak nézhet, anélkül, hogy bármit is módosítana."
+            "viewOnly": "Leállítja az egér és billentyűzet bemenetek küldését, így csak nézhet, anélkül, hogy bármit is módosítana.",
+            "keys": "Rendszerbillentyű, ragadós Ctrl, Alt és Shift, funkcióbillentyűk, Esc, Tab, Home, End, Page Up, Page Down és nyilak"
           },
           "option": "Option",
           "logoffConfirm": "Kijelentkezik ebből a Windows munkamenetből? A mentetlen munka elveszik.",
@@ -4303,10 +4862,20 @@
           "showKeyboard": "Billentyűzet megjelenítése",
           "pasteUnavailable": "Nem sikerült beolvasni a vágólap tartalmát. Kattintson a munkamenetre, majd nyomja meg a beillesztés gyorsbillentyűjét.",
           "viewOnlyOn": "Csak megtekintés mód bekapcsolva. Kattintson ide a bemenet újraküldéséhez",
-          "viewOnlyOff": "Csak megtekintés mód bekapcsolása"
+          "viewOnlyOff": "Csak megtekintés mód bekapcsolása",
+          "display": "Kép és hang",
+          "quality": "Képminőség",
+          "qualityAuto": "A kiszolgáló beállítása szerint",
+          "qualityHigh": "Legjobb képminőség",
+          "qualityLow": "Gyorsabb lassú kapcsolaton",
+          "sound": "Hang",
+          "choicesReconnect": "Ezek módosítása újracsatlakoztatja a munkamenetet",
+          "fullScreen": "Teljes képernyő",
+          "exitFullScreen": "Kilépés a teljes képernyős módból"
         },
         "disabled": "A Távoli asztal kikapcsolva van. Egy rendszergazda bekapcsolhatja a Beállításokban.",
-        "viewOnlyStarted": "Csak megtekintés: az egér és billentyűzet bemenetek nem kerülnek küldésre"
+        "viewOnlyStarted": "Csak megtekintés: az egér és billentyűzet bemenetek nem kerülnek küldésre",
+        "retiredProtocol": "A Termix már nem támogatja ezt a csatlakozástípust. A kiszolgáló és a többi csatlakozása továbbra is működik."
       },
       "hosts": {
         "nativeRdpOpened": "Megnyitva a Windows Távoli asztalban",
@@ -4583,6 +5152,9 @@
           },
           "hostGuacdMigrated": {
             "label": "Hoszt-specifikus guacd címek áthelyezve"
+          },
+          "guacdCheck": {
+            "button": "Ellenőrzés"
           }
         },
         "host": {
@@ -4960,7 +5532,12 @@
             "unpause": "{{service}} folytatva",
             "down": "{{name}} leállítva",
             "destroy": "{{name}} eltávolítva"
-          }
+          },
+          "managed": "Kezelt",
+          "open": "Megnyitás",
+          "services": "Szolgáltatások",
+          "source": "Forrás",
+          "time": "Idő"
         },
         "updates": {
           "badge": "Frissítés",
@@ -5024,6 +5601,42 @@
             "empty": "Nincsenek hálózatok ezen a gazdagépen",
             "confirmRemove": "Eltávolítja a(z) {{name}} hálózatot?",
             "confirmPrune": "Eltávolítja az összes olyan hálózatot, amelyet egyetlen konténer sem használ?"
+          }
+        },
+        "containers": "Tárolók",
+        "view": "Megtekintés",
+        "copyId": "Azonosító másolása",
+        "working": "Folyamatban",
+        "cpu": "CPU",
+        "memory": "Memória",
+        "follow": "Követés",
+        "lastLines": "Utolsó {{count}} sor",
+        "lineCount_one": "{{count}} sor",
+        "lineCount_other": "{{count}} sor",
+        "linesShown": "{{shown}} / {{total}} sor",
+        "unavailable": {
+          "title": "A Docker nem használható ezen a hoszton",
+          "checkAgain": "Újrapróbál",
+          "settings": "Docker beállítások",
+          "notInstalled": {
+            "title": "A Docker nem található",
+            "hint": "Telepítse a Dockert a hosztra, vagy állítsa be a docker parancs elérési útját a hoszt Docker beállításaiban."
+          },
+          "noRights": {
+            "title": "Nincs jogosultság a Docker használatához",
+            "hint": "Adja hozzá a felhasználót a docker csoporthoz, vagy engedélyezze a sudo használatát a Dockerhez a hoszt Docker beállításaiban."
+          },
+          "sudoFailed": {
+            "title": "A sudo nem működött",
+            "hint": "Ellenőrizze a hoszt sudo jelszavát, vagy engedélyezze, hogy a felhasználó jelszó nélkül futtathasson docker parancsokat sudo-val."
+          },
+          "notRunning": {
+            "title": "A Docker nem fut",
+            "hint": "Indítsa el a Docker szolgáltatást a hoszton, majd próbálja újra."
+          },
+          "disabled": {
+            "title": "A Docker kikapcsolva van ezen a hoszton",
+            "hint": "Kapcsolja be a Dockert a hoszt Docker beállításaiban."
           }
         }
       },
@@ -5324,6 +5937,7 @@
         "count_one": "{{count}} parancsmentés",
         "count_other": "{{count}} parancsmentés",
         "add": "Parancsmentés hozzáadása",
+        "reload": "Újratöltés",
         "namePlaceholder": "Parancsmentés neve",
         "contentPlaceholder": "Parancs tartalma",
         "folderPlaceholder": "Mappa (opcionális)",
@@ -5398,6 +6012,8 @@
       "noHostsAvailable": "Nincs elérhető szerver",
       "searchHosts": "Szerverek keresése",
       "runOnTargets": "Futtatás a célszervereken",
+      "runSelected": "Parancsmentés futtatása {{count}} hoszton",
+      "runSelectedButton": "Parancsmentés futtatása",
       "executionResultTitle": "Eredmények a(z) \"{{name}}\" parancshoz",
       "executionResultDescription": "Kimenet minden célszerverről.",
       "executionSuccess": "Sikeres",
@@ -5494,7 +6110,10 @@
         "deleteFailed": "Nem sikerült törölni a titkot",
         "missing": "Ez a kódrészlet olyan titkokat használ, amelyeket még nem mentett el: {{names}}",
         "loadFailed": "Nem sikerült betölteni a kódrészlet által használt titkokat",
-        "usesSecrets": "Mentett titkokat használ"
+        "usesSecrets": "Mentett titkokat használ",
+        "name": "Név",
+        "value": "Érték",
+        "descriptionLabel": "Leírás"
       },
       "operations": {
         "list": {
@@ -5512,7 +6131,54 @@
         "copy": "Másolás",
         "copied": "Másolva",
         "maxItems": "Megjelenítendő darabok száma"
-      }
+      },
+      "runOnHosts": "Futtatás hoszton",
+      "runOnHostsTitle": "{{name}} futtatása hoszton",
+      "runOnHostsStart_one": "Futtatás {{count}} hoszton",
+      "runOnHostsStart_other": "Futtatás {{count}} hoszton",
+      "runOnHostsHint": "SSH-n keresztül fut minden hoszton, terminál nélkül. Az eredmények a Futtatások alatt jelennek meg.",
+      "moveUp": "Mozgatás felfelé",
+      "moveDown": "Mozgatás lefelé",
+      "moveOutOfFolder": "Kiemelés mappából",
+      "moveToNamedFolder": "Áthelyezés ide: {{name}}",
+      "page": {
+        "library": "Parancsmentések",
+        "pick": "Válasszon egy parancsmentést a megjelenítéshez",
+        "folderCount_one": "{{count}} parancsmentés",
+        "folderCount_other": "{{count}} parancsmentés"
+      },
+      "runs": {
+        "title": "Futtatások",
+        "empty": "Még nincsenek futtatások",
+        "emptyHint": "A több hoszton végrehajtott futtatások itt jelennek meg, hoszonkénti eredménnyel.",
+        "started": "Indítva",
+        "snippet": "Parancsmentés",
+        "hosts": "Hosztek",
+        "result": "Eredmény",
+        "hostColumn": "Hoszt",
+        "exitCode": "Kilépés",
+        "time": "Idő",
+        "output": "Kimenet",
+        "back": "Vissza a futtatásokhoz",
+        "hostsLabel": "Hosztek ebben a futtatásban",
+        "outputOf": "Kimenet a(z) {{host}} hoszton",
+        "noOutput": "Nincs kimenet",
+        "failedOn": "Sikertelen {{failed}} / {{total}} hoszton",
+        "state": {
+          "running": "Fut",
+          "done": "Kész",
+          "stopped": "Megállítva"
+        },
+        "hostState": {
+          "waiting": "Várakozik",
+          "running": "Fut",
+          "ok": "Kész",
+          "failed": "Sikertelen",
+          "skipped": "Kihagyva"
+        }
+      },
+      "runsInTerminals_one": "Futtatás {{count}} kiválasztott terminálban",
+      "runsInTerminals_other": "Futtatás {{count}} kiválasztott terminálban"
     },
     "tunnels": {
       "hosts": {
@@ -5768,6 +6434,81 @@
         "programs": "Programok",
         "running": "Fut",
         "exited": "Kilépett ({{code}})"
+      },
+      "gatewayNotice": {
+        "message": "A tunnel átjárók ebben a verzióban eltávolításra kerültek.",
+        "dismiss": "Elutasítás"
+      },
+      "screen": {
+        "title": "Tunnel-ek",
+        "addTunnel": "Tunnel hozzáadása",
+        "addTitle": "Tunnel hozzáadása",
+        "editTitle": "Tunnel szerkesztése",
+        "search": "Tunnel-ek keresése",
+        "stateAll": "Összes állapot",
+        "stateRunning": "Fut",
+        "stateStopped": "Leállítva",
+        "allHosts": "Összes host",
+        "more": "Továbbiak",
+        "colName": "Név",
+        "colKind": "Típus",
+        "colFrom": "Forrás",
+        "colTo": "Cél",
+        "colPlace": "Futtatás helye",
+        "colState": "Állapot",
+        "colBoot": "Indítás bootoláskor",
+        "bootYes": "Igen",
+        "kindLocal": "Helyi",
+        "kindRemote": "Távoli",
+        "kindSocks": "SOCKS",
+        "kindLocalHint": "Megnyit egy portot itt, és továbbítja a bejövő forgalmat egy olyan címre, amelyet a host elér.",
+        "kindRemoteHint": "Megnyit egy portot a hoston, és továbbítja a bejövő forgalmat vissza egy helyi címre.",
+        "kindSocksHint": "Megnyit egy SOCKS proxy-t itt. Az azt használó alkalmazások bármit elérnek, amit a host elér.",
+        "placeServer": "Termix szerver",
+        "placeClient": "Ez a számítógép",
+        "onServer": "a Termix szerveren",
+        "onComputer": "ezen a számítógépen",
+        "sentenceThrough": "{{from}} a(z) {{fromPlace}}-on át a(z) {{to}}-ba megy a(z) {{through}}-on keresztül.",
+        "sentenceTo": "{{from}} a(z) {{fromPlace}}-on át a(z) {{to}}-ba megy a(z) {{toPlace}}-on.",
+        "sentenceSocks": "{{from}} a(z) {{fromPlace}}-on egy SOCKS proxy, amely a(z) {{through}}-on keresztül lép ki.",
+        "through": "a(z) {{through}}-on keresztül",
+        "socksThrough": "SOCKS proxy a(z) {{through}}-on keresztül",
+        "empty": "Még nincsenek tunnel-ek",
+        "emptyHint": "Adj hozzá egy tunnel-t, hogy elérj egy portot valamelyik hostodon keresztül.",
+        "noHosts": "Kapcsold be a tunnel-eket egy hostnál a Host szerkesztése menüpontban, majd adj hozzá egyet itt.",
+        "noMatches": "Nincs egyező tunnel",
+        "pickHost": "Válassz egy hostot",
+        "pickHostFirst": "Válaszd ki azt a hostot, amelyiken keresztül a tunnel halad.",
+        "hostRequired": "Válaszd ki azt a hostot, amelyiken keresztül a tunnel halad.",
+        "invalidPort": "A portok 1-től 65535-ig terjednek.",
+        "remoteNeedsHost": "Távoli tunnel esetén hagyd üresen a figyelő címet, vagy használd egy mentett host nevét.",
+        "fieldPlace": "Futtatás helye",
+        "fieldKind": "Típus",
+        "fieldHost": "Hoston keresztül",
+        "fieldListen": "Figyelés itt",
+        "fieldSendTo": "Küldés ide",
+        "listenAddress": "Figyelő cím",
+        "listenPort": "Figyelő port",
+        "sendHost": "Cél cím",
+        "sendPort": "Cél port",
+        "remoteListenHint": "Üresen hagyva a hoston figyel. Egy mentett host neve megnyitja a portot azon a hoston.",
+        "sendHostHint": "Egy cím, amelyet a host elér. Egy mentett host neve továbbítja a forgalmat arra a hostra.",
+        "fieldName": "Név",
+        "fieldBoot": "Indítás bootoláskor",
+        "bootServer": "Indul, amikor a Termix szerver elindul.",
+        "bootClient": "Indul, amikor az alkalmazás megnyílik.",
+        "fieldRetries": "Újrapróbálások",
+        "fieldRetryInterval": "Másodperc az újrapróbálások között",
+        "savedSets": "Mentett készletek",
+        "setsHint": "A készlet a számítógép alagútlistájának másolata. Egy készlet betöltése lecseréli a listát.",
+        "setName": "Név",
+        "saveSet": "Jelenlegi lista mentése",
+        "loadSet": "Betöltés",
+        "loadSetConfirm": "Lecseréli a számítógép alagútjait a(z) {{name}} készletre?",
+        "renameSet": "Átnevezés",
+        "noSets": "Nincsenek mentett készletek",
+        "setCount_one": "{{count}} alagút",
+        "setCount_other": "{{count}} alagút"
       }
     },
     "alerts": {
@@ -5839,9 +6580,9 @@
         }
       },
       "sections": {
-        "inbox": "Bejövő mappa",
         "channels": "Csatornák",
-        "rules": "Kiszállítási szabályok"
+        "rules": "Szabályok",
+        "history": "Előzmények"
       },
       "severity": {
         "info": "Információ",
@@ -5855,7 +6596,6 @@
         "view": "Megtekintés",
         "viewInInbox": "Megtekintés a bejövő mappában",
         "close": "Bezárás",
-        "unread": "Olvasatlan",
         "deliveryFailed_one": "{{count}} csatorna sikertelen",
         "deliveryFailed_other": "{{count}} csatorna sikertelen",
         "markRead": "Megjelölés olvasottként",
@@ -5869,7 +6609,6 @@
         "filterUnread": "Olvasatlan",
         "anySeverity": "Bármely súlyosság",
         "anySource": "Bármely forrás",
-        "openAll": "Megnyitás egy fülön",
         "empty": "Még nincsenek riasztások.",
         "emptyUnread": "Minden naprakész.",
         "loadMore": "Továbbiak betöltése",
@@ -5910,7 +6649,7 @@
         "webhookHint": "Minden értesítéshez JSON-testet kap.",
         "method": "Módszer",
         "headers": "Fejlécek",
-        "headersHint": "Sorokba rendezve, például Név: érték. A mentett érték rejtve van, hagyja üresen, ha meg szeretné tartani.",
+        "headersHint": "Soranként egy, például Név: érték. A mentett érték rejtve van, hagyja üresen, ha meg akarja tartani.",
         "savedKeep": "Mentve. Hagyja üresen, ha meg szeretné tartani.",
         "savedUrl": "Mentve a(z) {{origin}} számára. Hagyja üresen, ha meg szeretné tartani.",
         "bodyTemplate": "Üzenettörzs sablon (opcionális)",
@@ -5945,12 +6684,14 @@
         "emailTo": "Küldés ide",
         "emailHint": "Több címet vesszővel válasszon el.",
         "privateNetwork": "Privát hálózati cím engedélyezése",
-        "privateNetworkHint": "Csak azoknál a hosztoknál működik, amelyeket egy rendszergazda engedélyezett a privát végpontok listájában."
+        "privateNetworkHint": "Csak azoknál a hosztoknál működik, amelyeket egy rendszergazda engedélyezett a privát végpontok listájában.",
+        "off": "Ki",
+        "turnOff": "Kikapcsolás",
+        "turnOn": "Bekapcsolás"
       },
       "rules": {
         "intro": "Egy kézbesítési szabály a megfelelő értesítéseket elküldi a csatornáidra. Az értesítések mindig megmaradnak a bejövő mappában is.",
         "add": "Szabály hozzáadása",
-        "edit": "Szabály szerkesztése",
         "empty": "Még nincsenek szabályok, így az értesítések csak a bejövő mappában jelennek meg.",
         "needChannel": "Először adjon hozzá egy csatornát.",
         "enabled": "Engedélyezve",
@@ -5959,11 +6700,19 @@
         "match": "Küldendő értesítések",
         "matchHint": "* az összeshez, automations.* az automatizálásból származó összeshez, vagy egy pontos típus.",
         "minSeverity": "Legalább",
-        "channels": "Küldés ide",
         "channelRequired": "Válasszon ki legalább egy csatornát",
         "deleteConfirm": "Törli a(z) \"{{name}}\" szabályt?",
         "everything": "Összes",
-        "summary": "{{match}}, {{severity}} vagy magasabb, ide: {{channels}}"
+        "off": "Ki",
+        "turnOff": "Kikapcsolás",
+        "turnOn": "Bekapcsolás",
+        "pick": "Válasszon egy szabályt, vagy adjon hozzá egyet.",
+        "allFrom": "minden a(z) {{source}} forrásból",
+        "customMatch": "egy általam megadott minta",
+        "pickChannels": "csatornák kiválasztása",
+        "sentenceSend": "Küldés",
+        "sentenceAbout": "és magasabb szintű értesítések a következőkről:",
+        "sentenceTo": "ide:"
       },
       "actions": {
         "cancel": "Mégse",
@@ -5983,8 +6732,7 @@
         "description": "Egyetlen fiók minden Termix-riasztáshoz, kézbesítéssel webhookokba, ntfy-ba, Discordba és e-mailbe."
       },
       "alertSettings": {
-        "title": "Értesítési beállítások",
-        "display": "Megjelenítés"
+        "title": "Értesítési beállítások"
       },
       "card": {
         "title": "Riasztások",
@@ -6004,6 +6752,16 @@
           "warning": "Figyelmeztetés",
           "critical": "Kritikus"
         }
+      },
+      "bell": {
+        "openPage": "Értesítések megnyitása"
+      },
+      "history": {
+        "alert": "Értesítés",
+        "source": "Forrás",
+        "severity": "Súlyosság",
+        "time": "Időpont",
+        "more": "Továbbiak"
       }
     },
     "host-metrics": {
@@ -6090,7 +6848,7 @@
         },
         "architecture": "Architektúra",
         "refresh": "Frissítés",
-        "discardChanges": "Minden módosítás elvetése",
+        "discardChanges": "Módosítások elvetése",
         "cardSettings": {
           "title": "{{card}} beállításai",
           "chartSize": "Grafikon mérete",
@@ -6123,10 +6881,10 @@
           "showAddresses": "IP-címek és felület-DNS megjelenítése",
           "showLink": "Adapter- és kapcsolatrészletek megjelenítése"
         },
-        "customize": "Elrendezés testreszabása",
+        "customize": "Szerkesztés",
         "reset": "Visszaállítás",
         "tabLive": "Élő",
-        "editModeInstructions": "Húzza a kártyát a mozgatáshoz. Húzza az élt vagy a jobb alsó sarkot az átméretezéshez. Az alatta lévő kártyák útkre lépnek. A Ctrl+Z visszavonja, a Ctrl+Y újra végrehajtja.",
+        "editModeInstructions": "Húzza a kártyát a mozgatáshoz, húzza az élét az átméretezéshez.",
         "health": {
           "warning": "Figyelmeztetés",
           "failing": "Hibás"
@@ -6136,8 +6894,8 @@
           "empty": "Még nincsenek kártyák. Adj hozzá egyet a listából.",
           "cards": "Szervermetrikák"
         },
-        "undoLayout": "Elrendezési módosítás visszavonása (Ctrl+Z)",
-        "redoLayout": "Elrendezési módosítás újravégrehajtása (Ctrl+Y)",
+        "undoLayout": "Visszavonás",
+        "redoLayout": "Újra",
         "transfer": {
           "open": "Exportálás / Importálás",
           "title": "Exportálás és importálás",
@@ -6313,7 +7071,8 @@
         "hostPage": {
           "totp": "Nyisd meg a Szervermetrikákat egyszer, hogy bejelentkezz erre a szerverre.",
           "failed": "Nem sikerült beolvasni a metrikákat erről a szerverről."
-        }
+        },
+        "timeRange": "Időtartam"
       },
       "metricsHistory": {
         "download": "RX",
@@ -6477,7 +7236,7 @@
     "import-export": {
       "plugin": {
         "name": "Importálás és exportálás",
-        "description": "Importáljon hostokat Termix, SSH konfiguráció, Termius, MobaXterm, PuTTY, SecureCRT vagy mRemoteNG forrásból, és exportálja őket megosztáshoz vagy biztonsági mentéshez."
+        "description": "Hostok importálása Termix, SSH konfiguráció, Termius, MobaXterm, PuTTY, SecureCRT vagy mRemoteNG formátumból, és exportálásuk megosztáshoz vagy biztonsági mentéshez."
       },
       "permissions": {
         "use": {
@@ -6697,7 +7456,10 @@
         "sectionAttributes": "Attribútumok",
         "readMetadata": "Kitöltés metaadatokból",
         "readMetadataDone": "Kitöltve a metaadatokból",
-        "readMetadataFailed": "A metaadatok nem olvashatók"
+        "readMetadataFailed": "A metaadatok nem olvashatók",
+        "test": "Beállítások tesztelése",
+        "testPassed": "A szolgáltató beállításai átmentek a ellenőrzésen.",
+        "testFailed": "Nem sikerült ellenőrizni a szolgáltató beállításait."
       },
       "fields": {
         "clientId": "Kliensazonosító",
@@ -6761,6 +7523,10 @@
         "turnedOff": "Egy rendszergazda letiltotta a csatlakoztatást, kérje meg, hogy csatlakoztassa a fiókját"
       },
       "settings": {
+        "enabled": {
+          "label": "Egyszeri bejelentkezés",
+          "description": "Az SSO szolgáltatók megjelenítése a bejelentkezési oldalon. Ha ki van kapcsolva, senki nem jelentkezhet be SSO-val."
+        },
         "allowSelfLink": {
           "label": "Fiókcsatlakoztatás engedélyezése a felhasználóknak",
           "description": "A felhasználók a Beállítások > Biztonság menüpontban csatlakoztathatnak egy egységes bejelentkezési fiókot a Termix-fiókjukhoz. Ha ki van kapcsolva, csak a rendszergazdák csatlakoztathatnak fiókokat."
@@ -6778,7 +7544,8 @@
     "telemetry": {
       "permissions": {
         "manage": {
-          "title": "Használati statisztikák kezelése"
+          "title": "Használati statisztikák kezelése",
+          "description": "Megtekintheti, hogy az használati statisztikák elküldésre kerülnek-e, és előnézheti a következő jelentést."
         }
       },
       "settings": {
@@ -6802,11 +7569,16 @@
         "lastError": "Az utolsó kísérlet sikertelen: {{error}}",
         "preview": "Jelentés előnézete",
         "previewDescription": "Pontosan ez kerülne elküldésre most.",
-        "loadFailed": "Nem sikerült betölteni a használati statisztikák állapotát"
+        "loadFailed": "Nem sikerült betölteni a használati statisztikák állapotát",
+        "hidePreview": "Jelentés elrejtése"
       },
       "plugin": {
         "name": "Használati statisztikák",
         "description": "Küld egy kis, névtelen napi jelentést, hogy lássuk, hogyan használják a Termixet."
+      },
+      "firstRun": {
+        "text": "A Termix naponta egyszer egy kis, névtelen jelentést küld, hogy láthassuk, mely funkciókat használják. Soha nem tartalmaz hostneveket, felhasználóneveket, parancsokat vagy címeket.",
+        "saveFailed": "Nem sikerült menteni a használati statisztikákra vonatkozó választását"
       }
     },
     "sync": {
@@ -6905,7 +7677,6 @@
         "unlinkDescription": "Megszűnik a szinkronizálás, és kijelentkezik a szerverről. A hozzád osztott gazdák mindenképpen eltávolításra kerülnek erről az eszközről.",
         "unlinkKeepTitle": "Adatmegőrzés ezen az eszközön",
         "unlinkKeepBody": "A gazdáid, hitelesítő adataid és beállításaid maradnak ezen az eszközön, és önállóan működnek tovább.",
-        "unlinkRemoveTitle": "Szinkronizált adatok eltávolítása",
         "unlinkRemoveBody": "A szerverről származó minden adat eltávolításra kerül erről az eszközről. Csak az itt maradt gazdák maradnak meg.",
         "conflictsTitle": "Ütközések",
         "conflictsDescription": "Ezeket egyszerre módosítottad itt és a szerveren is. A szerver verziója van használatban. Tartsd meg a sajátodat, hogy azt küldd a szervernek.",
@@ -6973,7 +7744,7 @@
           "tlsUntrusted": "A szerver tanúsítványa nem megbízható. Ha ez a saját szervered, és önállóan aláírt tanúsítványt használ, kapcsold be az alábbi lehetőséget.",
           "basicAuthRequired": "A szerver előtt lévő valami felhasználónevet és jelszót kér. Írd be őket lentebb.",
           "clientCertInvalid": "A kliens tanúsítvány vagy a jelszava érvénytelen, vagy a szerver nem fogadta el.",
-          "proxyLogin": "Egy bejelentkezési oldal vagy proxy válaszolt a Termix helyett. Jelentkezzen be alább, vagy adja hozzá a szükséges fejléceket, vagy ellenőrizze a címet.",
+          "proxyLogin": "Egy bejelentkezési oldal vagy proxy válaszolt a Termix helyett. Jelentkezzen be az alábbiakban, vagy adja hozzá a szükséges fejléceket, vagy ellenőrizze a címet.",
           "notTermix": "Nincs Termix szerver ezen a címen. Ha egy elérési úton fut, add meg azt is, például https://example.com/termix.",
           "syncOff": "A Termix-szerveren a Szinkronizálás bővítmény letiltva. Egy rendszergazda engedélyezheti a bővítményeket a szerveren, majd próbálja meg újra.",
           "versionMismatch": "Ez a szerver régebbi Termix verziót futtat. Frissítsd 2.9-es vagy újabb verzióra a kapcsolathoz.",
@@ -7003,7 +7774,8 @@
           "link": "Összekapcsolás",
           "linking": "Összekötés és az első szinkronizálás futtatása...",
           "linked": "Összekötve. Az adataid most szinkronizálódnak.",
-          "signedInAgain": "Bejelentkezve. A szinkronizálás újra fut."
+          "signedInAgain": "Bejelentkezve. A szinkronizálás újra fut.",
+          "modeLabel": "Már vannak adatok ezen az eszközön"
         },
         "entities": {
           "hosts": "Hostok",
@@ -7040,7 +7812,8 @@
       "common": {
         "cancel": "Mégse",
         "save": "Mentés",
-        "error": "Hiba"
+        "error": "Hiba",
+        "refresh": "Újratöltés"
       },
       "errors": {
         "authTokenMissing": "A szerver nem adott vissza új hitelesítési tokent. Kérjük, jelentkezzen be újra.",
@@ -7057,6 +7830,10 @@
           "site": "Távoli hely"
         },
         "admin": {
+          "deviceSync": {
+            "label": "Asztali és mobilalkalmazások szinkronizálásának engedélyezése",
+            "description": "Az asztali és mobilalkalmazások összekapcsolhatók ezzel a szerverrel, és offline másolatot tarthatnak fenn minden fiókról. Ha ez ki van kapcsolva, nem tudnak kapcsolódni vagy szinkronizálni."
+          },
           "alertOnSiteErrors": {
             "label": "Riasztás, ha egy távoli helyszín nem érhető el",
             "description": "Riasztás küldése, amikor egy távoli helyszín nem válaszol, és amikor újra elérhetővé válik."
@@ -7254,7 +8031,6 @@
         "forceHttpsDesc": "Átirányítja a sima HTTP kéréseket HTTPS-re, és utasítja a böngészőket, hogy maradjon HTTPS-en. Csak akkor működik, ha maga a Termix is HTTPS-en szolgálja ki a tartalmat",
         "forceHttpsNoTls": "A HTTPS ki van kapcsolva a Termixben, így nincs átirányítás. Kapcsold be az ENABLE_SSL beállítást, vagy állítsd be az átirányítást a reverse proxyban",
         "forceHttpsFailed": "Nem sikerült módosítani a HTTPS beállítást",
-        "usersCount_one": "{{count}} felhasználó",
         "searchUsers": "Felhasználók keresése...",
         "noUsers": "Nincsenek felhasználók",
         "noUsersMatch": "Nincs a keresésnek megfelelő felhasználó",
@@ -7264,10 +8040,8 @@
         "roleName": "Név",
         "roleDisplayName": "Megjelenítési név",
         "roleDescription": "Leírás",
-        "rolesCount_one": "{{count}} szerepkör",
         "createRole": "Létrehozás",
         "creating": "Létrehozás...",
-        "apiKeysCount_one": "{{count}} kulcs",
         "authTypeDual": "Kétlépcsős hitelesítés",
         "authTypeExternal": "Külső",
         "authTypeLocal": "Helyi",
@@ -7275,7 +8049,6 @@
         "systemBadge": "RENDSZER",
         "customBadge": "EGYEDI",
         "youBadge": "ÖN",
-        "sessionsActive_one": "{{count}} aktív",
         "sessionActive": "Aktív: {{time}}",
         "sessionExpires": "Lejárat: {{time}}",
         "revokeAll": "Összes",
@@ -7295,7 +8068,6 @@
         "manageUserData": "Felhasználói adatok kezelése",
         "deleteUserConfirm": "Véglegesen törli a(z) {{username}} felhasználót és minden adatát?",
         "rolePermissions": {
-          "count_one": "{{count}} jogosultság",
           "editAction": "Jogosultságok szerkesztése",
           "loadError": "A jogosultságkatalógus betöltése sikertelen",
           "saved": "A szerepkör jogosultságai mentve",
@@ -7418,8 +8190,6 @@
             "presetConfirmTitle": "Váltás a(z) {{preset}} beállításra?",
             "presetConfirmDesc": "Ez visszaállítja az oldalsávot, a navigációt, a vezérlőpult elrendezését, a terminál eszközsorát és a fájlkezelő nézetét. A hosztjaid, hitelesítő adataid és a kezdőoldalad érintetlenek maradnak.",
             "presetConfirmApply": "Beállítás alkalmazása",
-            "runSetupAgainDesc": "Ismételd meg az első indítási beállítást.",
-            "runSetupAgainButton": "Beállítás futtatása",
             "sectionAppearance": "Megjelenés",
             "sectionSecurity": "Biztonság",
             "sectionApiKeys": "API-kulcsok",
@@ -7751,7 +8521,7 @@
       "onboarding": {
         "presetTitle": "Mennyit szeretnél látni a képernyőn?",
         "presetIntro": "Válaszd ki, mennyi jelenjen meg a képernyőn.",
-        "presetChangeLater": "A beállításokat később bármikor módosíthatja a Beállítások menüben, az Felület résznél.",
+        "presetChangeLater": "A beállítások menü Elrendezés szakaszában később is módosíthatja az elrendezési sablonokat vagy bármelyik beállítást.",
         "appearanceTitle": "Tegye sajátjává",
         "appearanceIntro": "Válassz témát, kiemelő színt, betűtípust és nyelvet. A módosítások azonnal megjelennek, később pedig a Beállításokban bármikor megváltoztathatod őket.",
         "hostRows": {
@@ -7792,22 +8562,7 @@
     "classic-themes": {
       "plugin": {
         "name": "Klasszikus témák",
-        "description": "Világos, sötét, nagy kontrasztú, színtévesztőknek való és még hét további színséma a Termixhez."
-      },
-      "theme": {
-        "light": "Világos",
-        "dark": "Sötét",
-        "dracula": "Dracula",
-        "catppuccin": "Catppuccin",
-        "nord": "Nord",
-        "solarized": "Solarized",
-        "tokyoNight": "Tokyo Night",
-        "oneDark": "One Dark",
-        "gruvbox": "Gruvbox",
-        "highContrastDark": "Nagy kontrasztú sötét",
-        "highContrastLight": "Nagy kontrasztú világos",
-        "colorblindDark": "Színtévesztőknek való sötét",
-        "colorblindLight": "Színtévesztőknek való világos"
+        "description": "Sötét és világos témák, amelyek követik a rendszer beállításait, valamint saját színekhez használható témafájlok."
       }
     },
     "homepage": {
@@ -7815,17 +8570,23 @@
         "homepage": "Főoldal"
       },
       "dashboard": {
-        "serviceLinks": "Szolgáltatási hivatkozások",
+        "serviceLinks": "Ön hivatkozásai",
         "homepagePreview": "Főoldal előnézete"
       },
       "dashboardTab": {
-        "serviceLinksEmpty": "Még nincsenek szolgáltatási hivatkozások",
+        "serviceLinksEmpty": "Még nincsenek hivatkozások. Adja hozzá azokat a weboldalakat, amelyeket gyakran nyit meg.",
         "serviceLinksAdd": "Hozzáadás",
-        "serviceLinksLabelPlaceholder": "Saját szolgáltatás",
+        "serviceLinksLabelPlaceholder": "Név",
         "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
         "serviceLinksInvalidUrl": "Adj meg egy érvényes webcímet",
         "serviceLinksAddFailed": "Nem sikerült hozzáadni a szolgáltatási hivatkozást",
-        "serviceLinksDeleteConfirm": "Törli a(z) {{name}} linket?"
+        "serviceLinksDeleteConfirm": "Törli a(z) {{name}} linket?",
+        "serviceLinksAddLink": "Hivatkozás hozzáadása",
+        "serviceLinksCheck": {
+          "up": "Válaszol",
+          "down": "Nem válaszol",
+          "unknown": "Még nem ellenőrizve"
+        }
       },
       "homepage": {
         "addWidget": "Widget hozzáadása",
@@ -8133,15 +8894,203 @@
       }
     }
   },
-  "sharing": {
-    "deviceLogin": {
-      "keepOnDevice": "Csak ezen az eszközön",
-      "keepOnDeviceDesc": "A jelszó vagy kulcs soha nem szinkronizálódik a szerverrel. Használja eszközbelépésként megosztott hosztokon."
-    }
+  "jobs": {
+    "title": {
+      "extracting": "{{name}} kibontása",
+      "deleting": "{{count}} elem törlése",
+      "trashing": "{{count}} elem áthelyezése a kukába",
+      "copying": "{{name}} másolása",
+      "moving": "{{name}} áthelyezése",
+      "copyingItems_one": "{{count}} elem másolása",
+      "copyingItems_other": "{{count}} elem másolása",
+      "movingItems_one": "{{count}} elem áthelyezése",
+      "movingItems_other": "{{count}} elem áthelyezése",
+      "uploading": "{{name}} feltöltése",
+      "uploadingItems_one": "{{count}} fájl feltöltése",
+      "uploadingItems_other": "{{count}} fájl feltöltése",
+      "downloading": "{{name}} letöltése",
+      "downloadingItems_one": "{{count}} fájl letöltése",
+      "downloadingItems_other": "{{count}} fájl letöltése",
+      "action": "{{name}}",
+      "hidden": "Feladat egy már nem elérhető gazdagépen",
+      "dockerUpdate": "{{name}} frissítése",
+      "stack": {
+        "deploy": "{{name}} telepítése",
+        "redeploy": "{{name}} újratelepítése",
+        "pull": "{{name}} képeinek letöltése",
+        "start": "{{name}} indítása",
+        "stop": "{{name}} leállítása",
+        "restart": "{{name}} újraindítása",
+        "pause": "{{name}} szüneteltetése",
+        "unpause": "{{name}} folytatása",
+        "down": "{{name}} leállítása",
+        "destroy": "{{name}} eltávolítása"
+      },
+      "snippetRun_one": "{{name}} futtatása {{count}} gazdagépen",
+      "snippetRun_other": "{{name}} futtatása {{count}} gazdagépen",
+      "hostImport": "Gazdagépek importálása",
+      "exportHosts": "Gazdagép-export előkészítése",
+      "backup": "Gazdagépek mentése",
+      "restore": "Gazdagépek visszaállítása",
+      "firstSync": "Első szinkronizálás",
+      "pluginInstall": "Bővítmény telepítése",
+      "pluginUpdate": "Bővítmények frissítése",
+      "desktopUpdate": "Termix {{version}} letöltése"
+    },
+    "detail": {
+      "deleteFailed": "Néhány fájlt nem sikerült eltávolítani",
+      "restarted": "Megállítva, mert a Termix újraindult",
+      "partial_one": "{{count}} elemet nem sikerült másolni",
+      "partial_other": "{{count}} elemet nem sikerült másolni",
+      "copyFailed": "A másolás sikertelen volt",
+      "partialLeft": "Megállítva. Néhány másolt fájl még mindig a célhelyen van",
+      "cleaned": "Megállítva. A másolt fájlok eltávolítva",
+      "cleanPartial": "Megállítva. Néhány másolt fájlt nem sikerült eltávolítani",
+      "uploadFailed": "A feltöltés sikertelen volt",
+      "downloadFailed": "A letöltés sikertelen volt",
+      "filesFailed": "{{failed}}/{{total}} fájl sikertelen",
+      "bytes": "{{done}}/{{total}}",
+      "items": "{{done}}/{{total}}",
+      "withSpeed": "{{amount}} | {{speed}}/s",
+      "withLeft": "{{amount}} | {{left}}",
+      "dockerFailed": "A Docker-parancs sikertelen volt",
+      "snippetRunFailed": "Sikertelen {{failed}}/{{total}} gazdagépen"
+    },
+    "left": {
+      "seconds_one": "{{count}} másodperc van hátra",
+      "seconds_other": "{{count}} másodperc van hátra",
+      "minutes_one": "{{count}} perc van hátra",
+      "minutes_other": "{{count}} perc van hátra",
+      "hours_one": "{{count}} óra van hátra",
+      "hours_other": "{{count}} óra van hátra"
+    },
+    "bar": {
+      "running_one": "{{count}} feladat",
+      "running_other": "{{count}} feladat",
+      "failed_one": "{{count}} feladat sikertelen",
+      "failed_other": "{{count}} feladat sikertelen",
+      "done": "Kész"
+    },
+    "panel": {
+      "title": "Feladatok",
+      "empty": "Nincs futó folyamat",
+      "running": "Fut",
+      "finished": "Befejezve"
+    },
+    "state": {
+      "paused": "Szünetel",
+      "queued": "Várakozik",
+      "running": "Fut",
+      "done": "Kész",
+      "failed": "Sikertelen",
+      "stopped": "Leállítva",
+      "needs_answer": "Válasz szükséges"
+    },
+    "action": {
+      "stop": "Leállítás",
+      "retry": "Újrapróbál",
+      "pause": "Szüneteltetés",
+      "resume": "Folytatás",
+      "cleanup": "Cél tisztítása",
+      "open": "Megnyitás",
+      "dismiss": "Elvetés"
+    },
+    "leaveWhileRunning": "Ebben a fülben még fut egy feltöltés vagy letöltés. Mindenképpen elhagyja?"
+  },
+  "frame": {
+    "spaceFree": "{{size}} szabad",
+    "allHosts": "Összes gazdagép",
+    "overview": "Áttekintés",
+    "moreTools": "További eszközök",
+    "snippets": "Kódvázlatok",
+    "duplicateTab": "Fül duplikálása",
+    "pin": "Rögzítés az oldalsávhoz",
+    "unpin": "Rögzítés feloldása",
+    "morePages": "További oldalak",
+    "pluginPages": "Bővítményoldalak",
+    "findAnything": "Keresés bármi után",
+    "addHost": "Új gazdagép",
+    "hideSidebar": "Oldalsáv elrejtése",
+    "showSidebar": "Oldalsáv megjelenítése",
+    "resizeSidebar": "Oldalsáv átméretezése",
+    "closeHost": "Gazdagép bezárása",
+    "hostMenu": "Gazdagép menü",
+    "connected": "csatlakoztatva",
+    "disconnected": "lecsatlakoztatva",
+    "connectedSince": "Csatlakoztatva {{time}} óta",
+    "copyAddress": "Cím másolása",
+    "reconnect": "Újracsatlakozás",
+    "disconnect": "Lecsatlakozás",
+    "disconnectAll": "Összes lecsatlakoztatása",
+    "leftRunning": "{{name}} (még fut)",
+    "open": "Megnyitás",
+    "jobActionFailed": "Nem sikerült frissíteni ezt a feladatot",
+    "syncOffline": "Szinkronizálás offline módban",
+    "syncBehind": "A szinkronizálás lemaradt",
+    "find": {
+      "title": "Keresés bármi után",
+      "hosts": "Gazdagépek",
+      "actions": "Műveletek",
+      "pages": "Oldalak",
+      "needsTerminal": "Először nyisson meg egy terminált",
+      "into": "Küldés ide: {{name}}",
+      "commands": "Parancsok",
+      "nothing": "Nincs találat erre: \"{{query}}\""
+    },
+    "hosts_one": "{{count}} gazdagép",
+    "hosts_other": "{{count}} gazdagép",
+    "offline_one": ", {{count}} offline",
+    "offline_other": ", {{count}} offline",
+    "connections_one": "{{count}} csatlakoztatott gazdagép",
+    "connections_other": "{{count}} csatlakoztatott gazdagép",
+    "tunnels_one": "{{count}} aktív alagút",
+    "tunnels_other": "{{count}} aktív alagút",
+    "layout": {
+      "title": "Elrendezés",
+      "intro": "Válaszd ki, hol jelenjenek meg az oldalak és az eszközök.",
+      "reset": "Visszaállítás alapértelmezettre",
+      "placement": "Elhelyezés",
+      "tabBar": "Lapfül-sáv",
+      "tabBarDesc": "A megnyitott oldalak és hostok megjelenítése a felső részen.",
+      "toolRow": "Hosteszközök",
+      "toolRowDesc": "Az eszközök elhelyezése az aktív host felett vagy mellett.",
+      "toolRowTop": "Felső sor",
+      "toolRowLeft": "Bal oldali lista",
+      "sidebarSide": "Oldalsáv pozíciója",
+      "sidebarSideDesc": "Válaszd ki, melyik oldalon legyen a hostfa.",
+      "left": "Bal",
+      "right": "Jobb",
+      "pageList": "Oldalak",
+      "pageListDesc": "Válaszd ki, hogyan jelenjenek meg az oldalak a hostok felett.",
+      "pageListList": "Oldallista",
+      "pageListButton": "További oldalak gomb",
+      "firstTool": "Első eszköz",
+      "firstToolDesc": "Válaszd ki, mi nyíljon meg host kijelölésekor.",
+      "firstToolDefault": "Host alapértelmezett",
+      "show": "Láthatóság",
+      "pinnedPages": "Rögzített oldalak",
+      "pinnedPagesDesc": "A rögzített oldalak megjelenítése.",
+      "openInTree": "Megnyitott elemek",
+      "openInTreeDesc": "A megnyitott hostok jelölése és a megnyitott oldalak listázása.",
+      "bottomBar": "Alsó sáv",
+      "bottomBarDesc": "Kapcsolatok és háttérfeladatok megjelenítése.",
+      "osLogos": "Operációs rendszer logók",
+      "osLogosDesc": "Minden host operációs rendszerének megjelenítése.",
+      "pluginBadges": "Bővítményjelzők",
+      "pluginBadgesDesc": "Bővítményjelzők megjelenítése a host sorokban.",
+      "hostMenuButton": "Host menü gomb",
+      "hostMenuButtonDesc": "Egy gomb minden host sorban, amely ugyanazt a menüt nyitja meg, mint a jobb klikk.",
+      "phoneNote": "A telefonok a teljes képernyős hostlistát használják."
+    },
+    "delayMs": "{{ms}} ms",
+    "delay": "{{ms}} ms késleltetés",
+    "updateReady": "Frissítés kész",
+    "whatsNew": "Újdonságok"
   },
   "hostTools": {
+    "connectFromDesktop": "Csatlakozás (asztali gépről)",
     "clickAuto": "Az első kapcsolódási mód",
-    "clickOpens": "Megnyitáshoz használt eszköz",
+    "clickOpens": "Megnyitandó eszköz",
     "clickOpensDesc": "Mi történik, ha a hoston kattintasz. Egy adott hostnál a menüjéből választhatsz mást.",
     "existingTabBehavior": "Ha már van nyitva egy lap",
     "mode": "Hoszt eszközök megnyitása",
@@ -8150,5 +9099,65 @@
     "modePage": "A host oldala",
     "modeTab": "Saját fül",
     "perHostHint": "Ha egy adott hostnál módosítani szeretnéd, használd a Gombok a host sorokban beállítást a menüjében."
+  },
+  "hostEditor": {
+    "tabTitle": "Host szerkesztése",
+    "addTitle": "Host hozzáadása",
+    "defaultsTitle": "Host alapértelmezések",
+    "addressHint": "Illessz be egy ssh parancsot, például ssh user@host -p 2222, hogy kitöltse a mezőket.",
+    "defaultsFor": "Alapértelmezések",
+    "discard": "Elvetés",
+    "fixErrors_one": "Javíts {{count}} hibát a mentéshez",
+    "fixErrors_other": "Javíts {{count}} hibát a mentéshez",
+    "hasErrors": "Hibák vannak",
+    "hostGone": "Ez a host már nem létezik",
+    "jumpNumber": "Köztes host {{number}}",
+    "keyFromFile": "Betöltés fájlból",
+    "nameOptional": "Név (opcionális)",
+    "otherMethods": "Egyéb módszerek",
+    "parts": "Host beállítások",
+    "passwordOptional": "Jelszó (opcionális)",
+    "path": "Útvonal",
+    "port": "Port",
+    "proxyKind": "Proxy típusa",
+    "proxyNodes": "Proxy lánc",
+    "removeTag": "Címke eltávolítása: {{tag}}",
+    "saveAndConnect": "Mentés és csatlakozás",
+    "shareHost": "Host megosztása",
+    "type": "Típus",
+    "types": "Csatlakozási típusok",
+    "variableName": "Név",
+    "variableValue": "Érték",
+    "test": {
+      "button": "Teszt",
+      "ok": "Csatlakozva. A bejelentkezés működik.",
+      "auth": "A szerver elutasította a bejelentkezést.",
+      "refused": "A szerver elutasította a kapcsolatot. Ellenőrizze a portot.",
+      "timeout": "A szerver nem válaszolt időben.",
+      "dns": "Az cím nem található.",
+      "unreachable": "A szerver nem érhető el.",
+      "hostKey": "A szerver hostkulcsa nem lett elfogadva.",
+      "jumpHost": "Nem sikerült csatlakozni a jump hoston keresztül.",
+      "other": "A kapcsolat sikertelen.",
+      "newKey": "A host válaszolt. A kulcsa még nincs megbízva, így a bejelentkezés nem történt meg. A kulcsot az első csatlakozáskor ellenőrizheti."
+    },
+    "group": {
+      "general": "Általános",
+      "login": "Bejelentkezés",
+      "terminal": "Terminál",
+      "files": "Fájlok",
+      "remote": "Távoli asztal",
+      "docker": "Docker",
+      "stats": "Statisztikák",
+      "tunnels": "Alagutak",
+      "network": "Jump hostok és proxy",
+      "sharing": "Megosztás"
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Csak ezen az eszközön",
+      "keepOnDeviceDesc": "A jelszó vagy kulcs soha nem szinkronizálódik a szerverrel. Használja eszközbelépésként megosztott hosztokon."
+    }
   }
 }

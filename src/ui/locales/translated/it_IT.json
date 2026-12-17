@@ -1,4 +1,49 @@
 {
+  "hostsPage": {
+    "emptyHint": "Aggiungi un host o importa un file, incluso ~/.ssh/config.",
+    "linkServer": "Collega un altro server",
+    "shareSelected": "Condividi {{count}} host",
+    "load": "Carico {{load}}",
+    "details": "Dettagli",
+    "notes": "Note",
+    "activity": "Attività recente",
+    "user": "Utente",
+    "credential": "Credenziali",
+    "jump": "Host di salto",
+    "shared": "Condiviso con",
+    "owner": "Condiviso da",
+    "access": "Accesso",
+    "online": "Online",
+    "offline": "Offline",
+    "unknown": "Stato sconosciuto",
+    "liveCards": "Schede in tempo reale",
+    "liveCardsHint": "Statistiche e altre schede che leggono dati dall'host.",
+    "showLiveCards": "Mostra schede in tempo reale",
+    "containers": "Contenitori",
+    "noContainers": "Nessun contenitore",
+    "showContainers": "Mostra contenitori",
+    "openDocker": "Apri Docker",
+    "move": "Sposta nella cartella",
+    "addTag": "Aggiungi tag",
+    "saveFailed": "Impossibile salvare le modifiche all'host",
+    "deleteSelected": "Eliminare {{count}} host selezionati?",
+    "name": "Nome",
+    "address": "Indirizzo",
+    "folder": "Cartella",
+    "noFolder": "Nessuna cartella",
+    "tags": "Tag",
+    "cpu": "CPU",
+    "memory": "Memoria",
+    "disk": "Disco",
+    "uptime": "Tempo di attività o ultima visualizzazione",
+    "stats": "Statistiche",
+    "group": "Raggruppa per cartella",
+    "view": "Visualizza",
+    "import": "Importa",
+    "empty": "Nessun host ancora",
+    "noMatch": "Nessun host corrispondente",
+    "selected": "Selezionati ({{count}})"
+  },
   "connection": {
     "retryingIn": "Ritento tra {{seconds}}s ({{attempt}}/{{max}})",
     "retryingNow": "Ritento... ({{attempt}}/{{max}})",
@@ -6,7 +51,10 @@
     "close": "Chiudi",
     "failed": "Impossibile connettersi",
     "failedRetrying": "Connessione fallita, nuovo tentativo",
-    "retryNow": "Riprova ora"
+    "retryNow": "Riprova ora",
+    "log": "Registro",
+    "logEmpty": "Nessuna voce nel registro ancora",
+    "copyLog": "Copia registro"
   },
   "credentials": {
     "folders": "Cartelle",
@@ -125,7 +173,45 @@
     "folderRenamedTo": "Cartella rinominata in \"{{name}}\"",
     "failedToRenameFolder": "Impossibile rinominare la cartella",
     "arrangeUnlockedSwitchedToManual": "Passato all'ordinamento manuale per mantenere l'ordine impostato",
-    "arrangeUnlocked": "Sblocca e trascina per riordinare"
+    "arrangeUnlocked": "Sblocca e trascina per riordinare",
+    "allCredentials": "Tutte le credenziali",
+    "columnName": "Nome",
+    "columnKind": "Tipo",
+    "columnUser": "Utente",
+    "columnUsedBy": "Usato da",
+    "copyPublicKey": "Copia chiave pubblica",
+    "deleteSelected_one": "Eliminare {{count}} credenziale?",
+    "deleteSelected_many": "Eliminare {{count}} credenziali?",
+    "deleteSelected_other": "Eliminare {{count}} credenziali?",
+    "deployTitle": "Posiziona la chiave pubblica su un host",
+    "deployHost": "Host",
+    "deployHint": "Aggiunge la chiave pubblica a ~/.ssh/authorized_keys sull'host.",
+    "deployButton": "Aggiungi chiave",
+    "deployAdded": "Chiave aggiunta",
+    "deployPresent": "L'host aveva già questa chiave",
+    "deployCommandFailed": "L'host ha rifiutato il comando",
+    "noHosts": "Nessun host modificabile",
+    "editTitle": "Modifica {{name}}",
+    "emptyHint": "Nessuna credenziale ancora. Aggiungine una per accedere a molti host con la stessa password o chiave.",
+    "noMatch": "Nessun risultato",
+    "hostCount_one": "{{count}} host",
+    "hostCount_many": "{{count}} host",
+    "hostCount_other": "{{count}} host",
+    "keyKind": "Tipo di chiave",
+    "loadFailed": "Impossibile caricare le credenziali",
+    "makeKey": "Genera una chiave",
+    "makeKeyButton": "Genera chiave",
+    "makeKeyFailed": "Impossibile generare una chiave",
+    "publicKeyFailed": "Impossibile leggere la chiave pubblica da questa chiave privata",
+    "publicKeyFromPrivate": "Chiave pubblica dalla chiave privata",
+    "savedLeaveEmpty": "Salvato. Lascia vuoto per mantenerlo.",
+    "showSaved": "Mostra salvato",
+    "kind": {
+      "password": "Password",
+      "key": "Chiave",
+      "certificate": "Certificato"
+    },
+    "deployNewKey": "La chiave dell'host non è ancora attendibile. Connettiti all'host una volta per verificarla, poi riprova."
   },
   "versionCheck": {
     "updateLinkLabel": "Aggiornamento disponibile. Apri le note di rilascio su GitHub"
@@ -186,21 +272,25 @@
     "search": "Cerca...",
     "new": "Nuovo",
     "docs": "Documentazione",
+    "clear": "Cancella",
+    "moreActions": "Altre azioni",
+    "selectAll": "Seleziona tutto",
+    "selectRow": "Seleziona riga",
+    "resizeColumn": "Ridimensiona colonna",
     "next": "Avanti",
     "previous": "Precedente"
   },
-  "onboarding": {
-    "stepCounter": "Passaggio {{current}} di {{total}}",
-    "stageLabel": "Configurazione di Termix",
-    "setupHeading": "Configura il tuo spazio di lavoro",
-    "partialHeading": "Alcune nuove cose da configurare",
-    "signOut": "Esci",
-    "skipPartial": "Non ora",
-    "skip": "Salta la configurazione",
-    "next": "Avanti",
-    "finish": "Fatto",
-    "securityTitle": "Proteggi il tuo account",
-    "securityIntro": "Aggiungi una passkey o un'app di autenticazione al tuo account. Puoi farlo anche in seguito in Impostazioni, sotto Sicurezza."
+  "firstRun": {
+    "label": "Primo avvio",
+    "skip": "Salta",
+    "hostTitle": "Aggiungi il tuo primo host",
+    "hostText": "Aggiungi un server a cui vuoi connetterti. Puoi aggiungerne altri in seguito.",
+    "import": "Importa host",
+    "linkServer": "Collega un server",
+    "doneTitle": "Tutto pronto",
+    "doneText": "Termix è pronto all'uso.",
+    "doneHint": "Il tuo primo host è nell'elenco degli host.",
+    "open": "Apri Termix"
   },
   "desktopTray": {
     "noticeTitle": "Termix è ancora in esecuzione",
@@ -223,12 +313,6 @@
     "manualHint": "Scaricalo dalla pagina dei rilasci e installalo sopra questa versione.",
     "ready": "Termix {{version}} è pronto per l'installazione",
     "readyHint": "Verrà installato al prossimo riavvio di Termix.",
-    "downloading": "Download di Termix {{version}}",
-    "downloadProgress": "Avanzamento download",
-    "downloadedOf": "{{done}} di {{total}}",
-    "speed": "{{speed}}/s",
-    "checkingDownload": "Verifica del download",
-    "downloadFailed": "Impossibile scaricare l'aggiornamento",
     "checkNow": "Verifica ora",
     "mode": "Aggiornamenti",
     "status": "Versione {{version}}",
@@ -241,7 +325,8 @@
     "statusUpToDate": "Hai l'ultima versione"
   },
   "safeMode": {
-    "title": "Modalità sicura"
+    "title": "Modalità sicura",
+    "description": "I plugin non sono in esecuzione. Riavvia il server senza TERMIX_SAFE_MODE per riattivarli."
   },
   "companion": {
     "close": "Chiudi pannello",
@@ -1003,7 +1088,40 @@
       "title": "Configura un secondo fattore",
       "body": "Il tuo amministratore richiede un secondo fattore per accedere. Configuralo qui sotto per continuare a usare Termix.",
       "signOut": "Esci"
-    }
+    },
+    "restoring": "L'accesso con {{name}} tornerà disponibile dopo l'aggiornamento. Riprova tra un minuto.",
+    "restoringFailed": "L'accesso con {{name}} non è tornato disponibile dopo l'aggiornamento. Contatta il tuo amministratore.",
+    "errors": {
+      "wrongLogin": "Nome utente o password errati",
+      "wrongCode": "Codice non valido. Riprova.",
+      "stepExpired": "L'accesso ha richiesto troppo tempo. Ricomincia.",
+      "tooMany": "Troppi tentativi. Attendi un momento e riprova.",
+      "tooManyWait_one": "Troppi tentativi. Riprova tra {{count}} minuto.",
+      "tooManyWait_many": "Troppi tentativi. Riprova tra {{count}} minuti.",
+      "tooManyWait_other": "Troppi tentativi. Riprova tra {{count}} minuti.",
+      "noServer": "Impossibile raggiungere il server. Controlla la tua connessione."
+    },
+    "server": {
+      "starting": "Termix si sta avviando",
+      "startingText": "Questa pagina continuerà automaticamente una volta che il server sarà pronto.",
+      "unreachableText": "Controlla che il server Termix sia in esecuzione, poi ricarica."
+    },
+    "updated": {
+      "title": "Termix è stato aggiornato",
+      "text": "Ricarica la pagina per ottenere la nuova versione."
+    },
+    "firstAdmin": {
+      "title": "Crea l'account amministratore",
+      "text": "Questo è il primo account su questo server. Può gestire tutto.",
+      "create": "Crea account"
+    },
+    "invite": {
+      "title": "Unisciti a questo server"
+    },
+    "secondFactorText": "Dimostra di essere tu con il tuo secondo fattore.",
+    "secondFactorChoice": "Secondo fattore",
+    "recoveryCodeHint": "Perso il dispositivo? Inserisci invece un codice di recupero.",
+    "resetCodeSent": "Se l'account esiste, un codice di reset è ora nel log del server."
   },
   "hostKey": {
     "verifyNewHost": "Verify SSH Host Key",
@@ -1067,6 +1185,9 @@
     "keyPassword": "password della chiave",
     "pastePrivateKey": "Incolla qui la tua chiave privata...",
     "enterPassword": "Inserisci la tua password",
+    "credentialName": "es. Chiave SSH Produzione",
+    "hostAddress": "10.0.0.1 o example.com",
+    "hostName": "es. Server Web Produzione",
     "optionalDetails": "Dettagli opzionali...",
     "sshUsername": "es. root o deploy"
   },
@@ -1075,17 +1196,55 @@
     "beta": "Beta",
     "noRecentActivity": "Nessuna attività recente",
     "reportBug": "Segnala un bug",
+    "recentActivity": "Attività recenti",
+    "quickActions": "Azioni rapide",
     "title": "Dashboard",
     "reset": "Reimposta",
+    "totalCredentials": "Credenziali",
     "justNow": "proprio ora",
+    "addHost": "Aggiungi host",
+    "addCredential": "Aggiungi credenziale",
+    "adminSettings": "Impostazioni amministratore",
+    "userProfile": "Profilo utente",
     "github": "GitHub",
     "discord": "Discord",
     "docs": "Documentazione",
-    "donate": "Dona"
+    "donate": "Dona",
+    "cards": {
+      "fleet": "Flotta",
+      "hosts": "Host fissati e recenti",
+      "links": "I tuoi collegamenti"
+    },
+    "hosts": {
+      "show": "Mostra",
+      "pinned": "Fissati e recenti",
+      "all": "Tutti gli host",
+      "sort": "Ordina",
+      "empty": "Fissa un host o connettiti a uno e apparirà qui."
+    },
+    "edit": {
+      "start": "Modifica",
+      "undo": "Annulla",
+      "redo": "Ripeti",
+      "addCard": "Aggiungi una scheda",
+      "hint": "Trascina una scheda per spostarla, trascina un bordo per ridimensionarla.",
+      "up": "Su",
+      "down": "Giù",
+      "remove": "Rimuovi"
+    },
+    "fleet": {
+      "online": "Online",
+      "offline": "Offline",
+      "cpuHot": "Punti critici CPU",
+      "memoryHot": "Punti critici memoria",
+      "calm": "Nessuno sopra il 75%",
+      "up": "Attivo da {{time}}",
+      "databaseOk": "Database OK",
+      "databaseError": "Errore database"
+    }
   },
   "dashboardTab": {
     "stable": "STABILE",
-    "onlineCount_many": "{{count}} online",
     "hostCount_one": "{{count}} host",
     "hostCount_many": "{{count}} host",
     "hostCount_other": "{{count}} host",
@@ -1095,13 +1254,22 @@
     "fromPlugins": "Dai plugin",
     "resetConfirm": "Ripristinare la dashboard al layout predefinito?",
     "help": "Aiuto",
+    "dropHere": "Nessuna scheda ancora. Aggiungine alcune con Modifica.",
     "noHostsConfigured": "Nessun host configurato"
   },
   "admin": {
     "usersCount_one": "{{count}} utente",
+    "usersCount_many": "{{count}} utenti",
+    "usersCount_other": "{{count}} utenti",
     "rolesCount_one": "{{count}} ruolo",
+    "rolesCount_many": "{{count}} ruoli",
+    "rolesCount_other": "{{count}} ruoli",
     "apiKeysCount_one": "{{count}} chiave",
+    "apiKeysCount_many": "{{count}} chiavi",
+    "apiKeysCount_other": "{{count}} chiavi",
     "sessionsActive_one": "{{count}} attiva",
+    "sessionsActive_many": "{{count}} attive",
+    "sessionsActive_other": "{{count}} attive",
     "hostsCount_one": "{{count}} host",
     "hostsCount_many": "{{count}} host",
     "hostsCount_other": "{{count}} host",
@@ -1110,6 +1278,8 @@
     "credentialsCount_other": "{{count}} credenziali",
     "rolePermissions": {
       "count_one": "{{count}} autorizzazione",
+      "count_many": "{{count}} autorizzazioni",
+      "count_other": "{{count}} autorizzazioni",
       "groups": {
         "hosts": "Host",
         "credentials": "Credenziali",
@@ -1120,9 +1290,10 @@
       "pluginDisabled": "Plugin disabilitato",
       "save": "Salva",
       "saveError": "Impossibile salvare le autorizzazioni del ruolo",
-      "saved": "Autorizzazioni del ruolo salvate",
-      "count_other": "{{count}} autorizzazioni"
+      "saved": "Autorizzazioni del ruolo salvate"
     },
+    "credentialStorageOff": "Il salvataggio di password e chiavi è disattivato su questo server. Lasciali vuoti e Termix chiederà quando ti connetti.",
+    "hostTags": "Tag host predefiniti",
     "accessAnyRole": "Qualsiasi ruolo",
     "accessAnyUser": "Qualsiasi utente",
     "accessEmpty": "Nessuna risorsa condivisa",
@@ -1397,13 +1568,11 @@
     "userStatusPending": "In attesa di approvazione",
     "youBadge": "TU",
     "accessCount_one": "{{count}} condivisione",
+    "accessCount_many": "{{count}} condivisioni",
     "accessCount_other": "{{count}} condivisioni",
-    "apiKeysCount_other": "{{count}} chiavi",
     "inviteExpiresIn_one": "Scade tra {{count}} giorno",
+    "inviteExpiresIn_many": "Scade tra {{count}} giorni",
     "inviteExpiresIn_other": "Scade tra {{count}} giorni",
-    "rolesCount_other": "{{count}} ruoli",
-    "sessionsActive_other": "{{count}} attivi",
-    "usersCount_other": "{{count}} utenti",
     "authTypeLocal": "Locale",
     "authTypeDual": "Autenticazione doppia",
     "apiKeyScopeActionsRead": "Azioni, solo lettura",
@@ -1466,7 +1635,104 @@
     "defaultsLabel": "Predefinito per tutti",
     "followDefault": "Usa il predefinito",
     "defaultSaved": "Aspetto predefinito salvato",
-    "saveFailed": "Impossibile salvare l'aspetto"
+    "saveFailed": "Impossibile salvare l'aspetto",
+    "defaultThemeHint": "Il tema che le persone vedono finché non ne scelgono uno proprio.",
+    "theme": {
+      "dark": "Scuro",
+      "light": "Chiaro"
+    }
+  },
+  "themeEditor": {
+    "name": "Nome",
+    "base": "Basato su",
+    "density": "Densità",
+    "densities": {
+      "compact": "Compatto",
+      "normal": "Normale",
+      "roomy": "Ampio"
+    },
+    "import": "Importa",
+    "export": "Esporta",
+    "reset": "Reimposta",
+    "resetAll": "Reimposta tutto",
+    "range": "{{use}} (da {{min}} a {{max}})",
+    "lowContrast": "{{fg}} su {{bg}} è difficile da leggere ({{ratio}} a 1, serve 4,5)",
+    "importDropped": "Alcuni valori sono stati omessi: {{names}}",
+    "importError": {
+      "too-big": "Il file è troppo grande",
+      "not-json": "Il file non è un file di tema",
+      "not-object": "Il file non è un file di tema",
+      "bad-format": "Il file non è un file di tema",
+      "newer-format": "Il file proviene da una versione più recente di Termix"
+    },
+    "groups": {
+      "colors": "Colori",
+      "lines": "Linee",
+      "corners": "Angoli",
+      "spacing": "Spaziatura",
+      "sizes": "Dimensioni",
+      "type": "Tipo",
+      "shadows": "Ombre"
+    },
+    "tokens": {
+      "content": "Sfondo contenuto: tutto ciò che si trova all'interno del frame",
+      "frame": "Sfondo frame: barra laterale, barra superiore, barra inferiore, menu, dialoghi",
+      "fg": "Testo",
+      "fg-dim": "Testo attenuato: suggerimenti, conteggi, colonne secondarie",
+      "selected": "Sfondo della riga e degli elementi selezionati",
+      "selected-fg": "Testo su una riga selezionata",
+      "hover": "Passaggio del mouse, pulsanti normali, strumento selezionato, barre delle cartelle",
+      "primary": "Sfondo del pulsante principale",
+      "primary-fg": "Testo del pulsante principale",
+      "accent": "Indicatore della scheda attiva, caselle di controllo, avanzamento",
+      "accent-fg": "Segni disegnati sul colore di accento",
+      "link": "Link e pulsanti link",
+      "ok": "Stato positivo: connesso, in esecuzione",
+      "warn": "Stato di avviso",
+      "error": "Stato di errore, pulsanti di pericolo",
+      "focus": "Anello di focus della tastiera",
+      "overlay": "Sovrapposizione dietro i dialoghi",
+      "scrollbar": "Maniglia della barra di scorrimento",
+      "line": "Il colore della linea, ovunque due aree si incontrino",
+      "line-width": "La larghezza della linea",
+      "radius-control": "Pulsanti, campi di input, menu a discesa",
+      "radius-card": "Schede, menu, dialoghi",
+      "radius-pane": "Pannelli e aree affiancate",
+      "radius-pill": "Badge e pillole",
+      "space-1": "Spazio più piccolo: icona a etichetta",
+      "space-2": "Spazio tra i controlli",
+      "space-3": "Riempimento interno di righe e schede",
+      "space-4": "Riempimento interno di pannelli e moduli",
+      "space-6": "Spazio tra le sezioni",
+      "tab-bar": "Altezza della barra delle schede",
+      "tool-row": "Altezza della riga degli strumenti",
+      "action-row": "Altezza della riga delle azioni",
+      "table-head": "Altezza dell'intestazione della tabella",
+      "row": "Altezza della riga nelle tabelle, elenchi e alberi",
+      "control": "Altezza di pulsante, campo di input e menu a discesa",
+      "status-bar": "Altezza della barra inferiore",
+      "sidebar": "Larghezza della barra laterale",
+      "side-list": "Larghezza dell'elenco laterale, accanto a un terminale",
+      "list": "Larghezza dell'elenco nel layout elenco e dettagli",
+      "icon": "Dimensione dell'icona",
+      "touch": "Target di tocco più piccolo su un telefono",
+      "form-label": "Larghezza della colonna delle etichette nei moduli",
+      "form-width": "Larghezza della colonna del modulo breve",
+      "dialog": "Larghezza del dialogo piccolo",
+      "menu": "Larghezza minima del menu",
+      "font-ui": "Font dell'interfaccia",
+      "font-mono": "Codice, percorsi e ID",
+      "font-small": "Testo piccolo: barra di stato, badge, suggerimenti",
+      "font-normal": "Testo normale",
+      "font-medium": "Titoli dei dialoghi",
+      "font-large": "Intestazioni di sezione su pagine grandi",
+      "font-title": "Numeri grandi e titolo di accesso",
+      "weight-normal": "Peso normale",
+      "weight-strong": "Peso forte: pulsanti principali, intestazioni",
+      "line-height": "Altezza riga",
+      "shadow-menu": "Menu, popover e tooltip",
+      "shadow-dialog": "Finestre di dialogo"
+    }
   },
   "plugins": {
     "capabilities": {
@@ -1664,18 +1930,25 @@
       "needsUnknownPlugin": "Questo plugin non è disponibile",
       "disabledHint": "È disattivato su questo server.",
       "missingHint": "Il plugin da cui proviene è stato rimosso.",
+      "notOfferedHint": "Il plugin è in esecuzione ma non offre questa funzionalità al momento. Controlla le sue impostazioni.",
       "failed": "{{name}} non è riuscito ad avviarsi",
       "failedHint": "Un amministratore può controllare i log del server per i dettagli.",
       "loading": "Caricamento di {{name}}",
       "crashed": "Qualcosa è andato storto in {{name}}",
-      "retry": "Riprova"
+      "retry": "Ricarica",
+      "needsUpdate": "{{name}} richiede un aggiornamento",
+      "needsUpdateHint": "È stato creato per una versione precedente di Termix. La sua pagina indica se è disponibile un aggiornamento.",
+      "needsUpdateAskAdmin": "È stato creato per una versione precedente di Termix. Chiedi a un amministratore di aggiornarlo.",
+      "openPage": "Apri la sua pagina",
+      "notResponding": "{{name}} non risponde"
     },
     "manager": {
       "tabs": {
         "installed": "Installati",
         "browse": "Sfoglia",
         "updates": "Aggiornamenti",
-        "registries": "Registri"
+        "registries": "Registri",
+        "afterUpdate": "Dopo l'aggiornamento"
       },
       "status": {
         "summary": "{{installed}} installati, {{running}} in esecuzione",
@@ -1689,7 +1962,8 @@
       "groups": {
         "running": "In esecuzione",
         "notRunning": "Non in esecuzione",
-        "onServer": "Sul tuo server"
+        "onServer": "Sul tuo server",
+        "unmaintained": "Non più mantenuto"
       },
       "runsOnServerHint": "Questo plugin viene eseguito solo sul tuo server, quindi rimane disattivato nell'app desktop. Funziona comunque sul server.",
       "sortLabel": "Ordina per {{value}}",
@@ -1759,7 +2033,14 @@
         "minor": "Aggiunge anche le proprie schermate e memorizza i propri dati, mantenuti separati da quelli degli altri plugin.",
         "none": "Non richiede alcun accesso speciale.",
         "uploadTitle": "Installa {{name}} da un file",
-        "uploadWarning": "Questo file non è stato verificato né firmato dal registro di Termix. Installalo solo se lo hai creato tu stesso o se ti fidi di chi l'ha creato."
+        "uploadWarning": "Questo file non è stato verificato né firmato dal registro di Termix. Installalo solo se lo hai creato tu stesso o se ti fidi di chi l'ha creato.",
+        "switchTitle": "Passa {{name}} a {{developer}}",
+        "switchBackTitle": "Ripassa {{name}} alla versione ufficiale",
+        "switchExplain": "{{developer}} ha preso in carico questo plugin. Questa operazione installerà la loro versione e manterrà i tuoi dati, impostazioni e autorizzazioni. Gli aggiornamenti futuri arriveranno da loro.",
+        "switchBackExplain": "Questa operazione installerà l'ultima versione ufficiale e manterrà i tuoi dati, impostazioni e autorizzazioni. Non riceverà nuove funzionalità.",
+        "switchCommunity": "Questo attiva anche i plugin della community. Sono creati da altre persone, non dal team di Termix.",
+        "agreeSwitch": "Passa",
+        "unmaintained": "Il team di Termix non lavora più su questo plugin. Viene ancora installato ed eseguito, ma non riceve nuove funzionalità."
       },
       "confirm": {
         "uninstallTitle": "Disinstallare {{name}}?",
@@ -1787,7 +2068,8 @@
         "uninstalled": "{{name}} disinstallato",
         "dataDeleted": "Dati di {{name}} eliminati",
         "failedToStart": "{{name}} non è riuscito ad avviarsi. Aprilo per vedere il motivo.",
-        "held": "{{name}} attende {{minutes}} minuti prima che la modifica venga applicata, così gli altri amministratori possono vederla"
+        "held": "{{name}} attende {{minutes}} minuti prima che la modifica venga applicata, così gli altri amministratori possono vederla",
+        "switched": "{{name}} cambiato"
       },
       "errors": {
         "generic": "Qualcosa è andato storto",
@@ -1804,6 +2086,9 @@
         "missingDependencies": "{{name}} ha bisogno di {{list}}, che non è installato.",
         "consentChanged": "Le richieste di questo plugin sono cambiate dall'ultima volta che le hai controllate. Controlla di nuovo l'elenco.",
         "upload": "Impossibile leggere {{name}}: {{error}}",
+        "switch": "Impossibile cambiare {{name}}: {{error}}",
+        "newerData": "L'altra copia di {{name}} non conosce le modifiche ai dati apportate da questa ({{list}}), quindi il passaggio potrebbe danneggiare i tuoi dati.",
+        "notAdopted": "{{name}} non ha più un passaggio di consegne firmato a quel sviluppatore.",
         "developerMode": "Impossibile modificare la modalità sviluppatore: {{error}}"
       },
       "data": {
@@ -1943,13 +2228,7 @@
         "unreachable": "Impossibile leggerlo: {{error}}",
         "filter": "Registro",
         "allRegistries": "Tutti i registri",
-        "browseHint": "Abilita i plugin della community o aggiungi il tuo registro nella scheda Registri.",
-        "looksName": "Layout e temi della community",
-        "looksHint": "Consente ai layout e ai temi non ufficiali di Termix di funzionare al di fuori del sandbox, come quelli ufficiali. Un layout disegna l'intera app, quindi può vedere e fare tutto ciò che puoi fare tu. Installa solo quelli di cui ti fidi. Ricarica la pagina dopo aver modificato questa impostazione.",
-        "looksConfirmTitle": "Consentire ai layout della community di funzionare al di fuori del sandbox?",
-        "looksConfirmBody": "Un layout o tema della community verrà eseguito nella pagina con accesso completo a Termix come l'utente attualmente connesso. Questo può essere rischioso. Attiva questa opzione solo se ti fidi dei layout e dei temi che installi.",
-        "looksConfirm": "Attiva",
-        "looksSaved": "Salvato. Ricarica la pagina per applicare le modifiche."
+        "browseHint": "Abilita i plugin della community o aggiungi il tuo registro nella scheda Registri."
       },
       "upToDate": "Tutto è aggiornato.",
       "lastChecked": "Ultimo controllo {{time}}",
@@ -2051,7 +2330,50 @@
         "idleHint": "Non in esecuzione al momento. Si avvia quando necessario.",
         "keptOn": "Rimane in esecuzione: {{reason}}",
         "stopsWhenIdle": "Si arresta quando inattivo"
-      }
+      },
+      "afterUpdate": {
+        "intro": "Termix {{version}} includeva dei plugin. Questa versione non ne include. Quelli che utilizzavi torneranno automaticamente, gli altri rimarranno disattivati. Nulla è stato eliminato.",
+        "introNoVersion": "Le versioni precedenti di Termix includevano dei plugin. Questa versione non ne include. Quelli che utilizzavi torneranno automaticamente, gli altri rimarranno disattivati. Nulla è stato eliminato.",
+        "failed": "Impossibile ripristinare",
+        "failedHint": "Riprova una volta risolto il problema indicato di seguito.",
+        "waiting": "Ripristino in corso",
+        "back": "Ripristinato",
+        "off": "Disattivato",
+        "offHint": "Questi erano attivi ma non contenevano dati né impostazioni modificate, quindi rimangono disattivati.",
+        "retired": "Rimosso da Termix",
+        "retiredHint": "Termix ha ora un unico layout. Questi layout non vengono più eseguiti.",
+        "builtIn": "Ora integrato in Termix",
+        "builtInHint": "Questi erano plugin in precedenza. I loro dati e le loro impostazioni rimangono invariati.",
+        "unmaintained": "Non più mantenuto",
+        "turnOn": "Attiva",
+        "retry": "Riprova",
+        "working": "In lavorazione",
+        "nextTry": "Nessuna connessione Internet o il registro non ha risposto. Prossimo tentativo alle {{time}}",
+        "downloading": "Download in corso",
+        "version": "Versione {{version}}",
+        "isBack": "{{name}} è tornato",
+        "restoreFailed": "Impossibile ripristinare {{name}}: {{error}}",
+        "fileTitle": "File plugin vecchi",
+        "fileHint": "Per server senza connessione Internet. Scarica termix-old-plugins.tar dalla pagina dei rilasci e mettilo nella cartella dati, oppure selezionalo qui.",
+        "fileUsing": "Utilizzo di {{name}} dalla cartella dati.",
+        "pickFile": "Seleziona file",
+        "fileTaken_one": "Il file contiene {{count}} plugin. Ripristino di quelli in attesa.",
+        "fileTaken_many": "Il file contiene {{count}} plugin. Ripristino di quelli in attesa.",
+        "fileTaken_other": "Il file contiene {{count}} plugin. Ripristino di quelli in attesa.",
+        "fileFailed": "Impossibile utilizzare il file: {{error}}"
+      },
+      "unmaintained": {
+        "explain": "Il team di Termix non lavora più su questi plugin. Vengono ancora installati ed eseguiti, ma non ricevono nuove funzionalità. Qualcuno della community potrebbe prenderli in carico.",
+        "label": "Non più mantenuto",
+        "newMaintainer": "Nuovo mantainer: {{developer}}",
+        "switch": "Passa",
+        "switchBack": "Torna indietro",
+        "switchHint": "Installa la versione di {{developer}} e mantiene i tuoi dati e impostazioni.",
+        "switchBackHint": "Torna all'ultima versione ufficiale.",
+        "notice": "Nota dal registro"
+      },
+      "communityOff": "I plugin della community sono disattivati.",
+      "communityTurnOn": "Attiva"
     },
     "firstLoad": {
       "title": "Preparazione dei plugin",
@@ -2071,6 +2393,7 @@
     "secretNotSet": "Non impostato",
     "secretReplace": "Sostituisci",
     "featureUnavailable": "{{name}} non è disponibile al momento. Queste impostazioni vengono salvate ma non avranno effetto.",
+    "pluginSettingsSaveFailed": "Impossibile salvare le impostazioni",
     "diagnostics": "Diagnostica",
     "interfaceDefaults": {
       "advanced": "Avanzato",
@@ -2125,7 +2448,8 @@
       "termixBetas": "Versioni beta di Termix",
       "termixBetasHint": "Avvisami delle nuove beta, non solo delle versioni stabili.",
       "thisVersion": "Questa versione",
-      "waitingForStable": "Tornato alla versione stabile. Rimane su {{version}} finché non viene rilasciata una versione stabile più recente."
+      "waitingForStable": "Tornato alla versione stabile. Rimane su {{version}} finché non viene rilasciata una versione stabile più recente.",
+      "allPlugins": "Aggiornamenti beta dei plugin"
     },
     "account": {
       "changePassword": "Cambia password",
@@ -2174,7 +2498,32 @@
       "roleUser": "Utente",
       "scopeHint": "Le chiavi ereditano i permessi dell'utente che le crea.",
       "username": "Nome utente",
-      "apiKeys": "Chiavi API"
+      "apiKeys": "Chiavi API",
+      "access": "Accesso",
+      "apiKeysHint": "Usa una chiave API per accedere a Termix da uno script.",
+      "displayName": "Nome visualizzato",
+      "email": "Email",
+      "exportImport": "Importa ed esporta",
+      "keyExpires": "Scade il {{date}}",
+      "keyExpiryHint": "Lascia vuoto per usare il valore predefinito di 90 giorni.",
+      "keyNeverExpires": "Non scade mai",
+      "keyNoExpiry": "Nessuna scadenza",
+      "keyScope": "Autorizzazioni",
+      "linkedLogins": "Accessi collegati",
+      "newKeyToken": "Chiave API",
+      "passkeys": "Passkey",
+      "password": "Password",
+      "profile": "Profilo",
+      "revokeKey": "Revoca chiave",
+      "revokeKeyConfirm": "Revocare {{name}}?",
+      "signIn": "Accedi",
+      "twoStep": "Accesso in due passaggi",
+      "yourData": "I tuoi dati",
+      "yourDataHint": "Esporta i tuoi dati o ripristina una copia salvata.",
+      "scopeReadAll": "Sola lettura",
+      "scopeRead": "Operazioni di lettura",
+      "scopeRun": "Operazioni di esecuzione",
+      "scopeFull": "Accesso completo"
     },
     "shortcuts": {
       "action": "Azione",
@@ -2209,19 +2558,33 @@
       "reset": "Ripristina predefiniti",
       "resetAll": "Ripristina tutto ai predefiniti",
       "resetAllConfirm": "Ripristinare tutte le combinazioni di tasti ai valori predefiniti?",
-      "unavailableAction": "{{type}} (non disponibile)"
+      "unavailableAction": "{{type}} (non disponibile)",
+      "resetConfirm": "Ripristinare la scorciatoia predefinita?"
     },
     "device": {
       "closeToTray": "Chiudi nella barra delle applicazioni",
       "closeToTrayHint": "Chiudendo la finestra, Termix rimane attivo nella barra delle applicazioni, mantenendo aperte le connessioni. Disattivalo per uscire completamente quando chiudi la finestra.",
       "hardwareAcceleration": "Accelerazione hardware",
-      "hardwareAccelerationHint": "Usa la scheda grafica per il rendering di Termix. Disabilitala se la finestra sfarfalla o diventa bianca. Le modifiche avranno effetto dopo il riavvio."
+      "hardwareAccelerationHint": "Usa la scheda grafica per il rendering di Termix. Disabilitala se la finestra sfarfalla o diventa bianca. Le modifiche avranno effetto dopo il riavvio.",
+      "connectFrom": "Connettiti agli host da",
+      "connectFromHint": "Scegli da dove questa app desktop avvia le connessioni.",
+      "fromHere": "Questo dispositivo",
+      "fromServer": "Server Termix",
+      "keepWebLogins": "Ricorda gli accessi alle pagine web",
+      "keepWebLoginsHint": "Mantieni le sessioni delle pagine web quando chiudi Termix.",
+      "keepWebLoginsUnavailable": "Lo storage degli accessi non è disponibile su questo dispositivo."
     },
     "layout": {
       "confirmTabClose": "Conferma chiusura scheda",
       "confirmTabCloseHint": "Chiedi conferma prima di chiudere le schede del terminale",
       "showTabNumbers": "Mostra numeri delle schede",
-      "showTabNumbersHint": "Visualizza un numero su ogni scheda per distinguerle più facilmente"
+      "showTabNumbersHint": "Visualizza un numero su ogni scheda per distinguerle più facilmente",
+      "firstDashboard": "Dashboard",
+      "firstLastTabs": "Ripristina le schede aperte",
+      "firstPage": "Prima pagina",
+      "firstPageHint": "Scegli cosa aprire dopo l'accesso.",
+      "tabs": "Schede",
+      "window": "Finestra"
     },
     "sync": {
       "manage": "Gestisci sincronizzazione",
@@ -2230,15 +2593,176 @@
       "storageCloud": "Database",
       "storageLocal": "Browser",
       "storageMode": "Archiviazione preferenze",
-      "storageModeHint": "Il browser salva le impostazioni solo in questo browser. Il database le sincronizza con il server e le carica su qualsiasi dispositivo."
+      "storageModeHint": "Il browser salva le impostazioni solo in questo browser. Il database le sincronizza con il server e le carica su qualsiasi dispositivo.",
+      "accounts": "Account",
+      "accountsHint": "Gestisci i tuoi account e siti di sincronizzazione.",
+      "open": "Apri Sync",
+      "resetConfirm": "Ripristinare le impostazioni salvate per questo dispositivo?",
+      "resetLocal": "Ripristina impostazioni locali",
+      "resetLocalHint": "Ripristina i valori predefiniti per questo dispositivo."
     },
     "look": {
       "statusColors": "Colori di stato reali",
-      "statusColorsHint": "Usa verde/rosso per lo stato online/offline invece del colore di accento"
+      "statusColorsHint": "Usa verde/rosso per lo stato online/offline invece del colore di accento",
+      "appName": "Nome app",
+      "appNameHint": "Il nome visualizzato nella pagina di accesso.",
+      "brandingSaved": "Branding salvato",
+      "colors": "Colori",
+      "copy": "Crea una copia",
+      "copyFrom": "Copia da",
+      "copyName": "Copia di {{name}}",
+      "deleteOwnConfirm": "Eliminare {{name}}?",
+      "edit": "Modifica",
+      "editorHint": "Copia un tema per modificarne i colori e le dimensioni.",
+      "fontSize": "Dimensione del carattere",
+      "forEveryone": "Per tutti",
+      "imported": "Importato {{name}}",
+      "language": "Lingua",
+      "logo": "Logo",
+      "logoHint": "Scegli un'immagine per la pagina di accesso.",
+      "logoInvalid": "Scegli un'immagine logo supportata.",
+      "logoReset": "Reimposta logo",
+      "logoUpload": "Scegli logo",
+      "nameNeeded": "Inserisci un nome per il tema.",
+      "noServerThemes": "Nessun tema condiviso ancora.",
+      "ownTheme": "Il tuo tema",
+      "ownThemeHint": "Modifica o importa il tuo tema.",
+      "removeSharedConfirm": "Rimuovere {{name}} dai temi condivisi?",
+      "serverDefault": "Predefinito del server",
+      "serverDefaultHint": "Usato quando qualcuno sceglie il predefinito del server.",
+      "serverThemes": "Temi condivisi",
+      "serverThemesHint": "Temi che tutti gli utenti di questo server possono usare.",
+      "share": "Condividi con tutti",
+      "shared": "Condiviso {{name}}",
+      "system": "Uguale al computer",
+      "tagline": "Slogan",
+      "taglineHint": "Visualizzato sotto il nome nella pagina di accesso.",
+      "text": "Testo",
+      "theme": "Tema",
+      "themeHint": "Scegli come appare Termix su questo account.",
+      "fontXs": "Molto piccolo",
+      "fontSm": "Piccolo",
+      "fontMd": "Medio",
+      "fontLg": "Grande",
+      "fontXl": "Molto grande"
     },
     "hosts": {
       "tags": "Mostra tag host",
       "tagsHint": "Visualizza i tag nell'elenco degli host"
+    },
+    "about": {
+      "diagnosticsHint": "Raccogli un report per aiutare a diagnosticare un problema.",
+      "level": {
+        "debug": "Debug",
+        "error": "Errore",
+        "info": "Info",
+        "silent": "Silenzioso",
+        "warn": "Avviso"
+      },
+      "logLevelHint": "Scegli quali messaggi il server registra.",
+      "openDiagnostics": "Apri diagnostica",
+      "reportBugHint": "Segnala un problema con Termix.",
+      "updateCheck": "Disattiva controlli aggiornamenti",
+      "updateCheckHint": "Salta i controlli automatici per una versione più recente.",
+      "version": "Versione"
+    },
+    "advanced": "Avanzate",
+    "connections": {
+      "dashboard": "Dashboard",
+      "docker": "Docker",
+      "hostDefaults": "Predefiniti host",
+      "hostDefaultsHint": "Imposta le opzioni di connessione predefinite per gli host.",
+      "remoteDesktop": "Desktop remoto",
+      "stats": "Metriche host",
+      "status": "Stato host",
+      "terminal": "Terminale",
+      "tunnels": "Tunnel"
+    },
+    "data": {
+      "backup": "Backup personali",
+      "backupHint": "Apri il tuo account per importare o esportare i tuoi dati.",
+      "openYourData": "Apri dati account",
+      "sync": "Sincronizzazione"
+    },
+    "email": {
+      "delivery": "Consegna"
+    },
+    "group": {
+      "plugins": "Plugin",
+      "server": "Server",
+      "you": "Tu"
+    },
+    "login": {
+      "passkeys": "Passkey",
+      "sso": "Accesso unico"
+    },
+    "place": {
+      "about": "Informazioni e diagnostica",
+      "account": "Account",
+      "alerts": "Avvisi per me",
+      "connections": "Connessioni",
+      "data": "Dati",
+      "device": "Questo dispositivo",
+      "email": "Avvisi e email",
+      "files": "File",
+      "hosts": "Elenco host",
+      "layout": "Layout",
+      "login": "Accesso",
+      "look": "Aspetto",
+      "plugins": "Plugin",
+      "security": "Sicurezza",
+      "shortcuts": "Scorciatoie",
+      "stats": "Metriche host",
+      "sync": "Sincronizzazione",
+      "terminal": "Terminale",
+      "updates": "Aggiornamenti",
+      "usage": "Statistiche di utilizzo",
+      "users": "Utenti e ruoli"
+    },
+    "places": "Sezioni",
+    "plugin": {
+      "forEveryone": "Per tutti",
+      "forYou": "Per te"
+    },
+    "plugins": {
+      "open": "Gestore plugin",
+      "openButton": "Apri gestore plugin",
+      "openHint": "Installa plugin e gestisci quelli che utilizzi."
+    },
+    "results": "Risultati della ricerca",
+    "saveFailed": "Impossibile salvare le modifiche.",
+    "security": {
+      "server": "Server"
+    },
+    "terminal": {
+      "remoteDesktop": "Desktop remoto",
+      "snippets": "Snippet"
+    },
+    "users": {
+      "permSection": {
+        "features": "Funzionalità integrate",
+        "plugins": "Plugin"
+      },
+      "perm": {
+        "hostsView": "Visualizza host",
+        "hostsCreate": "Crea host",
+        "hostsEdit": "Modifica host",
+        "hostsDelete": "Elimina host",
+        "hostsShare": "Condividi host",
+        "credentialsView": "Visualizza credenziali",
+        "credentialsCreate": "Crea credenziali",
+        "credentialsEdit": "Modifica credenziali",
+        "credentialsDelete": "Elimina credenziali",
+        "credentialsShare": "Condividi credenziali",
+        "usersView": "Visualizza utenti",
+        "usersManage": "Gestisci utenti",
+        "auditView": "Visualizza registro di controllo",
+        "rolesManage": "Gestisci ruoli",
+        "settingsManage": "Gestisci impostazioni",
+        "sessionsManage": "Gestisci sessioni",
+        "operationsView": "Visualizza operazioni",
+        "pluginsManage": "Gestisci plugin"
+      }
     }
   },
   "managerCard": {
@@ -2274,6 +2798,19 @@
     "resetDone_one": "{{count}} host ora segue i propri valori predefiniti.",
     "resetDone_many": "{{count}} host ora seguono i propri valori predefiniti.",
     "resetDone_other": "{{count}} host ora seguono i propri valori predefiniti.",
+    "clear": "Cancella",
+    "reset": "Reimposta",
+    "usingDefault": "In uso predefinito",
+    "confirmNoChanges": "Nessuna modifica esistente agli host. I nuovi host partiranno con questi valori predefiniti.",
+    "confirmTitle": "Salvare i valori predefiniti?",
+    "descriptionAdmin": "Valori predefiniti per ogni host su questo server. I valori predefiniti personali di un utente, quelli di una cartella o l'host stesso possono comunque impostare un valore diverso. Modifica un campo per impostarlo qui, oppure cancellalo per lasciarlo non impostato.",
+    "descriptionFolder": "Valori predefiniti per gli host in questa cartella e nelle sue sottocartelle, sovrascrivendo i tuoi personali. Un host può comunque impostare un valore diverso. Modifica un campo per impostarlo qui, oppure cancellalo per lasciarlo non impostato.",
+    "descriptionUser": "Valori predefiniti per tutti i tuoi host, che sovrascrivono quelli del server. Una cartella o l'host stesso possono comunque impostare un valore diverso. Modifica un campo per impostarlo qui, oppure svuotalo per lasciarlo non impostato.",
+    "loadFailed": "Impossibile caricare i valori predefiniti",
+    "save": "Salva valori predefiniti",
+    "saveFailed": "Impossibile salvare i valori predefiniti",
+    "titleAdmin": "Valori predefiniti host del server",
+    "titleUser": "I miei valori predefiniti host",
     "editServerDefaults": "Modifica valori predefiniti del server"
   },
   "panel": {
@@ -2307,6 +2844,10 @@
     "credentialCount_one": "{{count}} credenziale",
     "credentialCount_many": "{{count}} credenziali",
     "credentialCount_other": "{{count}} credenziali",
+    "ipFamilyDesc": "Indirizzo da utilizzare quando il nome dell'host dispone sia di indirizzi IPv4 che IPv6. Non utilizzato tramite un jump host o un proxy.",
+    "ipFamilyLabel": "Versione IP",
+    "moreOptions": "Altre opzioni",
+    "proxyPathTarget": "destinazione",
     "cannotBeUndone": "Questa azione non può essere annullata.",
     "hostCopyName": "{{name}} (copia)"
   },
@@ -2470,7 +3011,8 @@
             "description": "Le persone che non ne hanno uno devono configurarlo dopo l'accesso, prima di poter utilizzare Termix. Un accesso con passkey tramite PIN o impronta digitale è valido.",
             "off": "Disattivato",
             "newDevice": "Su un nuovo dispositivo",
-            "always": "Ad ogni accesso"
+            "always": "Ad ogni accesso",
+            "label": "Richiedi accesso in due passaggi"
           }
         }
       }
@@ -2688,7 +3230,20 @@
           "description": "{{host}} richiede un nome utente ogni volta. Digita quello con cui accedere.",
           "connect": "Connetti",
           "cancelled": "Nessun nome utente fornito"
-        }
+        },
+        "connectingTo": "Connessione a {{target}}",
+        "connectionFailed": "Impossibile connettersi",
+        "log": "Registro",
+        "pasteLinesTitle": "Incollare più righe?",
+        "pasteLinesHint": "Questo shell potrebbe eseguire ogni riga non appena viene incollata.",
+        "zoomIn": "Aumenta dimensione carattere",
+        "zoomOut": "Diminuisci dimensione carattere",
+        "sendFile": "Invia file",
+        "splitPane": "Dividi pannello",
+        "find": "Cerca",
+        "alt": "Alt",
+        "powershell": "PowerShell",
+        "wsl": "WSL"
       },
       "terminalToolbar": {
         "detachTmux": "Distacca tmux",
@@ -2998,7 +3553,7 @@
         "user": {
           "commandAutocomplete": {
             "label": "Autocompletamento comandi",
-            "description": "Premi Tab mentre digiti il nome di un comando per scegliere tra i comandi eseguiti in precedenza. I nomi dei file e gli argomenti vengono ancora completati nel terminale."
+            "description": "Premi Tab mentre digiti un nome di comando per scegliere tra i comandi eseguiti in precedenza. I nomi dei file e gli argomenti vengono ancora completati nella shell."
           },
           "customThemes": {
             "label": "Temi salvati"
@@ -3619,6 +4174,8 @@
         "compressFilesDesc_one": "Comprimi {{count}} elemento in un archivio",
         "compressFilesDesc_many": "Comprimi {{count}} elementi in un archivio",
         "compressFilesDesc_other": "Comprimi {{count}} elementi in un archivio",
+        "archiveReadError": "Impossibile leggere questo archivio",
+        "archiveEmpty": "Questo archivio è vuoto",
         "archiveName": "Nome archivio",
         "enterArchiveName": "Inserisci nome archivio...",
         "compressionFormat": "Formato di compressione",
@@ -3738,6 +4295,7 @@
         "localCreateFailed": "Impossibile creare l'elemento",
         "goToParentFolder": "Vai alla cartella padre",
         "resizeSidebar": "Trascina per ridimensionare la barra laterale (doppio clic per ripristinare)",
+        "places": "Posti",
         "resizeLocalPane": "Trascina per ridimensionare il pannello locale (doppio clic per ripristinare)",
         "columns": "Colonne",
         "columnsHint": "Clicca con il tasto destro per scegliere le colonne",
@@ -3867,6 +4425,11 @@
         "clearAllRecentFiles": "Cancella tutti i file recenti",
         "unpinFile": "Sfissa file",
         "removeShortcut": "Rimuovi scorciatoia",
+        "discardEdits": "Annullare le modifiche a questo file?",
+        "changedOnDisk": "Questo file è stato modificato sul server. Copia le tue modifiche prima di ricaricarlo.",
+        "pinFolder": "Fissa cartella",
+        "unpinFolder": "Sblocca cartella",
+        "openParentFolder": "Apri cartella padre",
         "pinFile": "Fissa file",
         "addToShortcuts": "Aggiungi alle scorciatoie",
         "pasteFailed": "Incolla non riuscito",
@@ -3909,6 +4472,10 @@
         "fileIsEmpty": "Il file è vuoto",
         "largeFileWarning": "Avviso file di grandi dimensioni",
         "largeFileWarningDesc": "Questo file ha una dimensione di {{size}}, il che potrebbe causare problemi di prestazioni se aperto come testo.",
+        "fileNotFound": "File non trovato",
+        "home": "Home",
+        "encoding": "Codifica",
+        "encodingMismatch": "Questo file non può essere letto con quella codifica",
         "fileNotFoundAndRemoved": "File \"{{name}}\" non trovato e rimosso dai file recenti/fissati",
         "failedToLoadFile": "Impossibile caricare il file: {{error}}",
         "serverErrorOccurred": "Si è verificato un errore del server. Riprova più tardi.",
@@ -3923,7 +4490,6 @@
         "unpinFileFailed": "Impossibile sfissare il file",
         "shortcutAddedSuccessfully": "Scorciatoia alla cartella \"{{name}}\" aggiunta con successo",
         "addShortcutFailed": "Impossibile aggiungere la scorciatoia",
-        "operationCompletedSuccessfully_many": "{{operation}} {{count}} elementi con successo",
         "operationCompleted_one": "{{operation}} {{count}} elemento",
         "operationCompleted_many": "{{operation}} {{count}} elementi",
         "operationCompleted_other": "{{operation}} {{count}} elementi",
@@ -3938,7 +4504,6 @@
         "dragOutsideToDownload_other": "Trascina fuori dalla finestra per scaricare ({{count}} file)",
         "newFolderDefault": "NuovaCartella",
         "newFileDefault": "NuovoFile.txt",
-        "successfullyMovedItems_many": "{{count}} elementi spostati con successo in {{target}}",
         "move": "Sposta",
         "searchInFile": "Cerca nel file (Ctrl+F)",
         "showKeyboardShortcuts": "Mostra scorciatoie da tastiera",
@@ -4010,7 +4575,6 @@
         "copiedItems_many": "Elementi copiati: {{count}}",
         "copiedItems_other": "Elementi copiati: {{count}}",
         "deleteCopiedFileFailed": "Impossibile eliminare la copia di {{name}}: {{error}}",
-        "dragMovedItems_many": "Elementi spostati in {{target}}: {{count}}",
         "moveBackFileFailed": "Impossibile spostare {{name}} indietro: {{error}}",
         "terminal": "Terminale: {{host}} ({{path}})",
         "dragToDesktop": "Trascinamento di {{name}} sul desktop",
@@ -4315,8 +4879,8 @@
         "hostNotFound": "Host non trovato",
         "noHostSelected": "Nessun host selezionato",
         "guacdUnavailable": "Il servizio guacd esterno non risponde. Verifica che sia in esecuzione o disabilita l'opzione \"Usa un guacd esterno\" nelle impostazioni del Desktop remoto.",
-        "credentialPromptTitle": "Inserisci le credenziali RDP",
-        "credentialPromptDescription": "Questo host è configurato per richiedere le credenziali alla connessione. Vengono utilizzate solo per questa sessione e non vengono salvate.",
+        "credentialPromptTitle": "Accedi a {{host}}",
+        "credentialPromptDescription": "Questo host richiede l'accesso ad ogni connessione. Viene utilizzato solo per questa sessione e non viene salvato.",
         "connect": "Connetti",
         "files": {
           "title": "File dell'unità",
@@ -4385,7 +4949,8 @@
             "record": "Registra",
             "softKeyboard": "Tastiera",
             "paste": "Incolla",
-            "viewOnly": "Sola visualizzazione"
+            "viewOnly": "Sola visualizzazione",
+            "keys": "Tasti"
           },
           "hints": {
             "files": "Viene visualizzato quando l'unità RDP è attiva",
@@ -4394,7 +4959,8 @@
             "logoff": "Effettua il logout da Windows eseguendo logoff dalla finestra Esegui. La sessione deve essere aperta e mostrare il desktop.",
             "record": "Avvia o interrompe la registrazione di questa sessione. Richiede il plugin Session Recording e il motore integrato.",
             "softKeyboard": "Mostra la tastiera sullo schermo su un telefono o un tablet",
-            "viewOnly": "Interrompe l'invio di mouse e tastiera, così puoi osservare senza modificare nulla."
+            "viewOnly": "Interrompe l'invio di mouse e tastiera, così puoi osservare senza modificare nulla.",
+            "keys": "Il tasto di sistema, Ctrl incollante, Alt e Shift, tasti funzione, Esc, Tab, Home, Fine, Pagina su, Pagina giù e frecce"
           },
           "option": "Opzione",
           "logoffConfirm": "Effettuare il logout da questa sessione Windows? Il lavoro non salvato verrà perso.",
@@ -4408,10 +4974,20 @@
           "showKeyboard": "Mostra tastiera",
           "pasteUnavailable": "Impossibile leggere gli appunti. Metti a fuoco la sessione e premi la scorciatoia per l'incolla.",
           "viewOnlyOn": "Sola visualizzazione attiva. Clicca per inviare nuovamente l'input",
-          "viewOnlyOff": "Attiva sola visualizzazione"
+          "viewOnlyOff": "Attiva sola visualizzazione",
+          "display": "Immagine e audio",
+          "quality": "Qualità immagine",
+          "qualityAuto": "Come impostato per l'host",
+          "qualityHigh": "Migliore immagine",
+          "qualityLow": "Più veloce su una connessione lenta",
+          "sound": "Audio",
+          "choicesReconnect": "La modifica di queste opzioni riconnette la sessione",
+          "fullScreen": "Schermo intero",
+          "exitFullScreen": "Esci dalla modalità schermo intero"
         },
         "disabled": "Remote Desktop is turned off. An admin can turn it on in Settings.",
-        "viewOnlyStarted": "Sola visualizzazione: mouse e tastiera non vengono inviati"
+        "viewOnlyStarted": "Sola visualizzazione: mouse e tastiera non vengono inviati",
+        "retiredProtocol": "Termix non supporta più questo tipo di connessione. L'host e le sue altre connessioni continuano a funzionare."
       },
       "hosts": {
         "nativeRdpOpened": "Opened in Windows Remote Desktop",
@@ -4688,6 +5264,9 @@
           },
           "hostGuacdMigrated": {
             "label": "Indirizzi guacd per host spostati"
+          },
+          "guacdCheck": {
+            "button": "Verifica"
           }
         },
         "host": {
@@ -5066,7 +5645,12 @@
             "unpause": "Ripreso {{service}}",
             "down": "Arrestato {{name}}",
             "destroy": "Distrutto {{name}}"
-          }
+          },
+          "managed": "Gestiti",
+          "open": "Apri",
+          "services": "Servizi",
+          "source": "Origine",
+          "time": "Tempo"
         },
         "updates": {
           "badge": "Aggiornamento",
@@ -5130,6 +5714,43 @@
             "empty": "Nessuna rete su questo host",
             "confirmRemove": "Rimuovere la rete {{name}}?",
             "confirmPrune": "Rimuovere tutte le reti non utilizzate da alcun container?"
+          }
+        },
+        "containers": "Contenitori",
+        "view": "Visualizza",
+        "copyId": "Copia ID",
+        "working": "In esecuzione",
+        "cpu": "CPU",
+        "memory": "Memoria",
+        "follow": "Segui",
+        "lastLines": "Ultime {{count}} righe",
+        "lineCount_one": "{{count}} riga",
+        "lineCount_many": "{{count}} righe",
+        "lineCount_other": "{{count}} righe",
+        "linesShown": "{{shown}} di {{total}} righe",
+        "unavailable": {
+          "title": "Docker non può essere utilizzato su questo host",
+          "checkAgain": "Verifica di nuovo",
+          "settings": "Impostazioni Docker",
+          "notInstalled": {
+            "title": "Docker non trovato",
+            "hint": "Installa Docker sull'host o imposta il percorso del comando docker nelle impostazioni Docker dell'host."
+          },
+          "noRights": {
+            "title": "Nessun diritto per utilizzare Docker",
+            "hint": "Aggiungi l'utente al gruppo docker o abilita sudo per Docker nelle impostazioni Docker dell'host."
+          },
+          "sudoFailed": {
+            "title": "Sudo non ha funzionato",
+            "hint": "Verifica la password sudo dell'host o consenti all'utente di eseguire docker con sudo senza password."
+          },
+          "notRunning": {
+            "title": "Docker non è in esecuzione",
+            "hint": "Avvia il servizio Docker sull'host, poi verifica di nuovo."
+          },
+          "disabled": {
+            "title": "Docker è disabilitato per questo host",
+            "hint": "Abilita Docker nelle impostazioni Docker dell'host."
           }
         }
       },
@@ -5434,6 +6055,7 @@
         "count_many": "{{count}} snippet",
         "count_other": "{{count}} snippet",
         "add": "Aggiungi frammento",
+        "reload": "Ricarica",
         "namePlaceholder": "Nome frammento",
         "contentPlaceholder": "Contenuto comando",
         "folderPlaceholder": "Cartella (opzionale)",
@@ -5508,6 +6130,8 @@
       "noHostsAvailable": "Nessun host disponibile",
       "searchHosts": "Cerca host",
       "runOnTargets": "Esegui sugli host di destinazione",
+      "runSelected": "Esegui uno snippet su {{count}} host",
+      "runSelectedButton": "Esegui uno snippet",
       "executionResultTitle": "Risultati per \"{{name}}\"",
       "executionResultDescription": "Output da ciascun host di destinazione.",
       "executionSuccess": "Successo",
@@ -5606,7 +6230,10 @@
         "deleteFailed": "Impossibile eliminare il segreto",
         "missing": "Questo snippet utilizza segreti che non hai salvato: {{names}}",
         "loadFailed": "Impossibile caricare i segreti utilizzati da questo snippet",
-        "usesSecrets": "Utilizza segreti salvati"
+        "usesSecrets": "Utilizza segreti salvati",
+        "name": "Nome",
+        "value": "Valore",
+        "descriptionLabel": "Descrizione"
       },
       "operations": {
         "list": {
@@ -5624,7 +6251,57 @@
         "copy": "Copia",
         "copied": "Copiato",
         "maxItems": "Snippet da mostrare"
-      }
+      },
+      "runOnHosts": "Esegui su host",
+      "runOnHostsTitle": "Esegui {{name}} su host",
+      "runOnHostsStart_one": "Esegui su {{count}} host",
+      "runOnHostsStart_many": "Esegui su {{count}} host",
+      "runOnHostsStart_other": "Esegui su {{count}} host",
+      "runOnHostsHint": "Viene eseguito via SSH su ogni host, senza terminale. I risultati appaiono sotto Esecuzioni.",
+      "moveUp": "Sposta su",
+      "moveDown": "Sposta giù",
+      "moveOutOfFolder": "Sposta fuori dalla cartella",
+      "moveToNamedFolder": "Sposta in {{name}}",
+      "page": {
+        "library": "Snippet",
+        "pick": "Scegli uno snippet per visualizzarlo qui",
+        "folderCount_one": "{{count}} snippet",
+        "folderCount_many": "{{count}} snippet",
+        "folderCount_other": "{{count}} snippet"
+      },
+      "runs": {
+        "title": "Esecuzioni",
+        "empty": "Nessuna esecuzione ancora",
+        "emptyHint": "Le esecuzioni su più host appaiono qui con il risultato di ogni host.",
+        "started": "Avviato",
+        "snippet": "Snippet",
+        "hosts": "Host",
+        "result": "Risultato",
+        "hostColumn": "Host",
+        "exitCode": "Uscita",
+        "time": "Tempo",
+        "output": "Output",
+        "back": "Torna alle esecuzioni",
+        "hostsLabel": "Host in questa esecuzione",
+        "outputOf": "Output su {{host}}",
+        "noOutput": "Nessun output",
+        "failedOn": "Fallito su {{failed}} di {{total}}",
+        "state": {
+          "running": "In esecuzione",
+          "done": "Completato",
+          "stopped": "Fermato"
+        },
+        "hostState": {
+          "waiting": "In attesa",
+          "running": "In esecuzione",
+          "ok": "Completato",
+          "failed": "Fallito",
+          "skipped": "Saltato"
+        }
+      },
+      "runsInTerminals_one": "Eseguito in {{count}} terminale selezionato",
+      "runsInTerminals_many": "Eseguito in {{count}} terminali selezionati",
+      "runsInTerminals_other": "Eseguito in {{count}} terminali selezionati"
     },
     "tunnels": {
       "hosts": {
@@ -5881,6 +6558,82 @@
         "programs": "Programmi",
         "running": "In esecuzione",
         "exited": "Terminato ({{code}})"
+      },
+      "gatewayNotice": {
+        "message": "I gateway dei tunnel sono stati rimossi in questa versione.",
+        "dismiss": "Ignora"
+      },
+      "screen": {
+        "title": "Tunnel",
+        "addTunnel": "Aggiungi tunnel",
+        "addTitle": "Aggiungi tunnel",
+        "editTitle": "Modifica tunnel",
+        "search": "Cerca tunnel",
+        "stateAll": "Tutti gli stati",
+        "stateRunning": "In esecuzione",
+        "stateStopped": "Fermato",
+        "allHosts": "Tutti gli host",
+        "more": "Altro",
+        "colName": "Nome",
+        "colKind": "Tipo",
+        "colFrom": "Da",
+        "colTo": "A",
+        "colPlace": "Eseguito su",
+        "colState": "Stato",
+        "colBoot": "Avvia all'avvio",
+        "bootYes": "Sì",
+        "kindLocal": "Locale",
+        "kindRemote": "Remoto",
+        "kindSocks": "SOCKS",
+        "kindLocalHint": "Apre una porta qui e invia ciò che arriva a un indirizzo raggiungibile dall'host.",
+        "kindRemoteHint": "Apre una porta sull'host e invia ciò che arriva a un indirizzo qui.",
+        "kindSocksHint": "Apre un proxy SOCKS qui. Le app che lo usano possono raggiungere qualsiasi cosa l'host possa raggiungere.",
+        "placeServer": "Server Termix",
+        "placeClient": "Questo computer",
+        "onServer": "il server Termix",
+        "onComputer": "questo computer",
+        "sentenceThrough": "{{from}} su {{fromPlace}} va a {{to}} attraverso {{through}}.",
+        "sentenceTo": "{{from}} su {{fromPlace}} va a {{to}} su {{toPlace}}.",
+        "sentenceSocks": "{{from}} su {{fromPlace}} è un proxy SOCKS che esce attraverso {{through}}.",
+        "through": "attraverso {{through}}",
+        "socksThrough": "Proxy SOCKS attraverso {{through}}",
+        "empty": "Nessun tunnel ancora",
+        "emptyHint": "Aggiungi un tunnel per raggiungere una porta attraverso uno dei tuoi host.",
+        "noHosts": "Attiva i tunnel per un host in Modifica host, poi aggiungine uno qui.",
+        "noMatches": "Nessun tunnel corrisponde",
+        "pickHost": "Scegli un host",
+        "pickHostFirst": "Scegli l'host attraverso cui passa il tunnel.",
+        "hostRequired": "Scegli l'host attraverso cui passa il tunnel.",
+        "invalidPort": "Le porte vanno da 1 a 65535.",
+        "remoteNeedsHost": "Per un tunnel remoto, lascia vuoto l'indirizzo di ascolto o usa il nome di un host salvato.",
+        "fieldPlace": "Eseguito su",
+        "fieldKind": "Tipo",
+        "fieldHost": "Attraverso host",
+        "fieldListen": "Ascolta su",
+        "fieldSendTo": "Invia a",
+        "listenAddress": "Indirizzo di ascolto",
+        "listenPort": "Porta di ascolto",
+        "sendHost": "Invia a indirizzo",
+        "sendPort": "Invia alla porta",
+        "remoteListenHint": "Se vuoto, ascolta sull'host stesso. Il nome di un host salvato apre la porta su quell'host.",
+        "sendHostHint": "Un indirizzo raggiungibile dall'host. Il nome di un host salvato punta a quell'host.",
+        "fieldName": "Nome",
+        "fieldBoot": "Avvia all'avvio",
+        "bootServer": "Si avvia quando parte il server Termix.",
+        "bootClient": "Si avvia quando si apre questa app.",
+        "fieldRetries": "Ritenti",
+        "fieldRetryInterval": "Secondi tra i tentativi",
+        "savedSets": "Set salvati",
+        "setsHint": "Un set è una copia dell'elenco dei tunnel di questo computer. Caricarlo sostituisce l'elenco.",
+        "setName": "Nome",
+        "saveSet": "Salva elenco corrente",
+        "loadSet": "Carica",
+        "loadSetConfirm": "Sostituire i tunnel di questo computer con {{name}}?",
+        "renameSet": "Rinomina",
+        "noSets": "Nessun set salvato",
+        "setCount_one": "{{count}} tunnel",
+        "setCount_many": "{{count}} tunnel",
+        "setCount_other": "{{count}} tunnel"
       }
     },
     "alerts": {
@@ -5952,9 +6705,9 @@
         }
       },
       "sections": {
-        "inbox": "Casella di posta",
         "channels": "Canali",
-        "rules": "Regole di consegna"
+        "rules": "Regole",
+        "history": "Cronologia"
       },
       "severity": {
         "info": "Info",
@@ -5968,7 +6721,6 @@
         "view": "Visualizza",
         "viewInInbox": "Visualizza nella casella di posta",
         "close": "Chiudi",
-        "unread": "Non letti",
         "deliveryFailed_one": "{{count}} canale non riuscito",
         "deliveryFailed_many": "{{count}} canali non riusciti",
         "deliveryFailed_other": "{{count}} canali non riusciti",
@@ -5984,7 +6736,6 @@
         "filterUnread": "Non letti",
         "anySeverity": "Qualsiasi gravità",
         "anySource": "Qualsiasi origine",
-        "openAll": "Apri in una scheda",
         "empty": "Nessun avviso per ora.",
         "emptyUnread": "Sei aggiornato.",
         "loadMore": "Carica altro",
@@ -6025,7 +6776,7 @@
         "webhookHint": "Riceve un corpo JSON per ogni avviso.",
         "method": "Metodo",
         "headers": "Intestazioni",
-        "headersHint": "Uno per riga, come Nome: valore. Un valore salvato è nascosto; lascialo vuoto per mantenerlo.",
+        "headersHint": "Uno per riga, come Nome: valore. Un valore salvato è nascosto, lascialo vuoto per mantenerlo.",
         "savedKeep": "Salvato. Lascia vuoto per mantenerlo",
         "savedUrl": "Salvato per {{origin}}. Lascia vuoto per mantenerlo",
         "bodyTemplate": "Modello del corpo (opzionale)",
@@ -6060,12 +6811,14 @@
         "emailTo": "Invia a",
         "emailHint": "Separa più indirizzi con le virgole.",
         "privateNetwork": "Consenti un indirizzo di rete privata",
-        "privateNetworkHint": "Funziona solo per gli host consentiti da un amministratore nell'elenco degli endpoint privati."
+        "privateNetworkHint": "Funziona solo per gli host consentiti da un amministratore nell'elenco degli endpoint privati.",
+        "off": "Disattivato",
+        "turnOff": "Disattiva",
+        "turnOn": "Attiva"
       },
       "rules": {
         "intro": "Una regola di invio invia gli avvisi corrispondenti ai tuoi canali. Gli avvisi rimangono comunque nella casella di posta.",
         "add": "Aggiungi regola",
-        "edit": "Modifica regola",
         "empty": "Nessuna regola ancora, quindi gli avvisi appaiono solo nella casella di posta.",
         "needChannel": "Aggiungi prima un canale.",
         "enabled": "Abilitato",
@@ -6074,11 +6827,19 @@
         "match": "Avvisi da inviare",
         "matchHint": "* per tutto, automazioni.* per tutto dalle automazioni, o un tipo esatto.",
         "minSeverity": "Almeno",
-        "channels": "Invia a",
         "channelRequired": "Seleziona almeno un canale",
         "deleteConfirm": "Eliminare la regola \"{{name}}\"?",
         "everything": "Tutto",
-        "summary": "{{match}}, {{severity}} o superiore, a {{channels}}"
+        "off": "Disattivato",
+        "turnOff": "Disattiva",
+        "turnOn": "Attiva",
+        "pick": "Scegli una regola o aggiungine una.",
+        "allFrom": "tutto da {{source}}",
+        "customMatch": "un modello digitato da me",
+        "pickChannels": "scegli canali",
+        "sentenceSend": "Invia",
+        "sentenceAbout": "e avvisi di livello superiore su",
+        "sentenceTo": "a"
       },
       "actions": {
         "cancel": "Annulla",
@@ -6098,8 +6859,7 @@
         "description": "Una casella di posta in arrivo per ogni avviso in Termix, con invio a webhook, ntfy, Discord ed email."
       },
       "alertSettings": {
-        "title": "Impostazioni avvisi",
-        "display": "Visualizzazione"
+        "title": "Impostazioni avvisi"
       },
       "card": {
         "title": "Avvisi",
@@ -6119,6 +6879,16 @@
           "warning": "Avvertenza",
           "critical": "Critico"
         }
+      },
+      "bell": {
+        "openPage": "Apri avvisi"
+      },
+      "history": {
+        "alert": "Avviso",
+        "source": "Da",
+        "severity": "Gravità",
+        "time": "Quando",
+        "more": "Altro"
       }
     },
     "host-metrics": {
@@ -6206,7 +6976,7 @@
         },
         "architecture": "Architettura",
         "refresh": "Aggiorna",
-        "discardChanges": "Scarta tutte le modifiche",
+        "discardChanges": "Scarta modifiche",
         "cardSettings": {
           "title": "Impostazioni di {{card}}",
           "chartSize": "Dimensione grafico",
@@ -6239,10 +7009,10 @@
           "showAddresses": "Mostra indirizzi IP e DNS interfaccia",
           "showLink": "Mostra dettagli adattatore e collegamento"
         },
-        "customize": "Personalizza layout",
+        "customize": "Modifica",
         "reset": "Reimposta",
         "tabLive": "Live",
-        "editModeInstructions": "Trascina una scheda per spostarla. Trascina un bordo o l'angolo in basso a destra per ridimensionarla. Le schede sottostanti si spostano di conseguenza. Ctrl+Z annulla, Ctrl+Y ripristina.",
+        "editModeInstructions": "Trascina una scheda per spostarla, trascina un bordo per ridimensionarla.",
         "health": {
           "warning": "Avviso",
           "failing": "Errore"
@@ -6252,8 +7022,8 @@
           "empty": "Nessuna scheda ancora. Aggiungine una dall'elenco.",
           "cards": "Metriche host"
         },
-        "undoLayout": "Annulla modifica layout (Ctrl+Z)",
-        "redoLayout": "Ripristina modifica layout (Ctrl+Y)",
+        "undoLayout": "Annulla",
+        "redoLayout": "Ripeti",
         "transfer": {
           "open": "Esporta / Importa",
           "title": "Esporta e importa",
@@ -6429,7 +7199,8 @@
         "hostPage": {
           "totp": "Apri Metriche host una volta per accedere a questo host.",
           "failed": "Impossibile leggere le metriche da questo host."
-        }
+        },
+        "timeRange": "Intervallo di tempo"
       },
       "metricsHistory": {
         "download": "RX",
@@ -6822,7 +7593,10 @@
         "sectionAttributes": "Attributi",
         "readMetadata": "Compila dai metadati",
         "readMetadataDone": "Compilato dai metadati",
-        "readMetadataFailed": "Impossibile leggere i metadati"
+        "readMetadataFailed": "Impossibile leggere i metadati",
+        "test": "Testa impostazioni",
+        "testPassed": "Le impostazioni del provider hanno superato il controllo.",
+        "testFailed": "Impossibile verificare le impostazioni del provider."
       },
       "fields": {
         "clientId": "ID client",
@@ -6886,6 +7660,10 @@
         "turnedOff": "Un amministratore ha disabilitato il collegamento, chiedi loro di collegare il tuo account"
       },
       "settings": {
+        "enabled": {
+          "label": "Accesso unico",
+          "description": "Mostra i provider SSO nella pagina di accesso. Se disattivato, nessuno può accedere con SSO."
+        },
         "allowSelfLink": {
           "label": "Consenti agli utenti di collegare il proprio account",
           "description": "Gli utenti possono collegare un account di accesso singolo al proprio account Termix in Impostazioni, Sicurezza. Se disabilitato, solo gli amministratori possono collegare gli account."
@@ -6903,7 +7681,8 @@
     "telemetry": {
       "permissions": {
         "manage": {
-          "title": "Gestisci le statistiche di utilizzo"
+          "title": "Gestisci le statistiche di utilizzo",
+          "description": "Visualizza se vengono inviate le statistiche di utilizzo e anteprima il prossimo report."
         }
       },
       "settings": {
@@ -6927,11 +7706,16 @@
         "lastError": "Ultimo tentativo fallito: {{error}}",
         "preview": "Anteprima report",
         "previewDescription": "Questo è esattamente ciò che verrebbe inviato in questo momento.",
-        "loadFailed": "Impossibile caricare lo stato delle statistiche di utilizzo"
+        "loadFailed": "Impossibile caricare lo stato delle statistiche di utilizzo",
+        "hidePreview": "Nascondi report"
       },
       "plugin": {
         "name": "Statistiche di utilizzo",
         "description": "Invia un breve report giornaliero anonimo in modo che possiamo vedere come viene utilizzato Termix."
+      },
+      "firstRun": {
+        "text": "Termix invia un piccolo report anonimo una volta al giorno per permetterci di vedere quali funzionalità vengono utilizzate. Non include mai nomi di host, nomi utente, comandi o indirizzi.",
+        "saveFailed": "Impossibile salvare la tua scelta sulle statistiche di utilizzo"
       }
     },
     "sync": {
@@ -7031,7 +7815,6 @@
         "unlinkDescription": "La sincronizzazione viene arrestata e l'accesso al server viene chiuso. Gli host condivisi con te da altri vengono rimossi da questo dispositivo in ogni caso.",
         "unlinkKeepTitle": "Mantieni i miei dati qui",
         "unlinkKeepBody": "I tuoi host, credenziali e impostazioni rimangono su questo dispositivo e continuano a funzionare in modo indipendente.",
-        "unlinkRemoveTitle": "Rimuovi i dati sincronizzati",
         "unlinkRemoveBody": "Tutto ciò che proviene dal server viene rimosso da questo dispositivo. Rimangono solo gli host conservati su questo dispositivo.",
         "conflictsTitle": "Conflitti",
         "conflictsDescription": "Questi sono stati modificati qui e sul server contemporaneamente. È in uso la versione del server. Mantieni la tua per inviarla al server al suo posto.",
@@ -7102,7 +7885,7 @@
           "tlsUntrusted": "Il certificato del server non è attendibile. Se si tratta del tuo server con un certificato autofirmato, attiva l'opzione qui sotto.",
           "basicAuthRequired": "Qualcosa davanti al server richiede un nome utente e una password. Inseriscili qui sotto.",
           "clientCertInvalid": "Il certificato client o la sua passphrase non sono validi, oppure il server non li ha accettati.",
-          "proxyLogin": "Una pagina di accesso o un proxy ha risposto invece di Termix. Accedici di seguito o aggiungi le intestazioni necessarie, oppure controlla l'indirizzo.",
+          "proxyLogin": "Una pagina di accesso o un proxy ha risposto invece di Termix. Accedici qui sotto o aggiungi le intestazioni necessarie, oppure controlla l'indirizzo.",
           "notTermix": "Non è presente un server Termix a quell'indirizzo. Se è in esecuzione su un percorso, includilo, ad esempio https://example.com/termix.",
           "syncOff": "Il server Termix ha il plugin Sync disattivato. Un amministratore può attivarlo nella sezione Plugin sul server, quindi riprovare.",
           "versionMismatch": "Quel server esegue una versione precedente di Termix. Aggiornalo alla versione 2.9 o successiva per collegarlo.",
@@ -7134,7 +7917,8 @@
           "link": "Collega",
           "linking": "Collegamento e avvio della prima sincronizzazione...",
           "linked": "Collegato. I tuoi dati sono ora in sincronizzazione.",
-          "signedInAgain": "Accesso effettuato. La sincronizzazione è ripresa."
+          "signedInAgain": "Accesso effettuato. La sincronizzazione è ripresa.",
+          "modeLabel": "Dati già presenti su questo dispositivo"
         },
         "entities": {
           "hosts": "Host",
@@ -7171,7 +7955,8 @@
       "common": {
         "cancel": "Annulla",
         "save": "Salva",
-        "error": "Errore"
+        "error": "Errore",
+        "refresh": "Ricarica"
       },
       "errors": {
         "authTokenMissing": "Il server non ha restituito un nuovo token di autenticazione. Effettua nuovamente l'accesso.",
@@ -7188,6 +7973,10 @@
           "site": "Sito remoto"
         },
         "admin": {
+          "deviceSync": {
+            "label": "Consenti la sincronizzazione tra le app desktop e mobile",
+            "description": "Le app desktop e mobile possono collegarsi a questo server e mantenere una copia offline di ogni account. Se questa opzione è disattivata, non possono collegarsi o sincronizzarsi."
+          },
           "alertOnSiteErrors": {
             "label": "Avvisa quando un sito non è raggiungibile",
             "description": "Invia un avviso quando un sito remoto smette di rispondere e quando torna online."
@@ -7385,8 +8174,6 @@
         "forceHttpsDesc": "Reindirizza il traffico HTTP non crittografato a HTTPS e chiedi ai browser di mantenere la connessione HTTPS. Funziona solo se Termix fornisce direttamente HTTPS.",
         "forceHttpsNoTls": "HTTPS è disabilitato in Termix, quindi non viene effettuato alcun reindirizzamento. Abilita ENABLE_SSL o configura il reindirizzamento nel tuo reverse proxy.",
         "forceHttpsFailed": "Impossibile modificare l'impostazione HTTPS",
-        "usersCount_one": "{{count}} utente",
-        "usersCount_many": "{{count}} utenti",
         "searchUsers": "Cerca utenti...",
         "noUsers": "Nessun utente",
         "noUsersMatch": "Nessun utente corrisponde alla tua ricerca",
@@ -7396,12 +8183,8 @@
         "roleName": "Nome",
         "roleDisplayName": "Nome visualizzato",
         "roleDescription": "Descrizione",
-        "rolesCount_one": "{{count}} ruolo",
-        "rolesCount_many": "{{count}} ruoli",
         "createRole": "Crea",
         "creating": "Creazione in corso...",
-        "apiKeysCount_one": "{{count}} chiave",
-        "apiKeysCount_many": "{{count}} chiavi",
         "authTypeDual": "Autenticazione doppia",
         "authTypeExternal": "Esterna",
         "authTypeLocal": "Locale",
@@ -7409,8 +8192,6 @@
         "systemBadge": "SIST",
         "customBadge": "PERSONALIZZATO",
         "youBadge": "TU",
-        "sessionsActive_one": "{{count}} attivo",
-        "sessionsActive_many": "{{count}} attivi",
         "sessionActive": "Attivo: {{time}}",
         "sessionExpires": "Scad: {{time}}",
         "revokeAll": "Tutti",
@@ -7430,8 +8211,6 @@
         "manageUserData": "Gestisci dati utente",
         "deleteUserConfirm": "Eliminare definitivamente {{username}} e tutti i suoi dati?",
         "rolePermissions": {
-          "count_one": "{{count}} autorizzazione",
-          "count_many": "{{count}} autorizzazioni",
           "editAction": "Modifica autorizzazioni",
           "loadError": "Impossibile caricare il catalogo delle autorizzazioni",
           "saved": "Autorizzazioni del ruolo salvate",
@@ -7461,13 +8240,11 @@
         "disabledBadge": "Off",
         "pendingBadge": "In attesa",
         "inviteExpiresIn_one": "Scade tra {{count}} giorno",
-        "inviteExpiresIn_many": "Scade tra {{count}} giorni",
         "inviteState_active": "Attivo",
         "inviteState_revoked": "Revocato",
         "inviteState_expired": "Scaduto",
         "inviteState_used": "Esaurito",
-        "accessCount_one": "{{count}} condivisione",
-        "accessCount_many": "{{count}} condivisioni"
+        "accessCount_one": "{{count}} condivisione"
       },
       "newUi": {
         "sidebar": {
@@ -7556,8 +8333,6 @@
             "presetConfirmTitle": "Passare a {{preset}}?",
             "presetConfirmDesc": "Questo ripristina la barra laterale, la navigazione, il layout della dashboard, la barra degli strumenti del terminale e la visualizzazione del file manager. I tuoi host, le credenziali e la homepage non vengono modificati.",
             "presetConfirmApply": "Applica preset",
-            "runSetupAgainDesc": "Ripeti la procedura di configurazione iniziale.",
-            "runSetupAgainButton": "Esegui configurazione",
             "sectionAppearance": "Aspetto",
             "sectionSecurity": "Sicurezza",
             "sectionApiKeys": "Chiavi API",
@@ -7890,7 +8665,7 @@
       "onboarding": {
         "presetTitle": "Quanto spazio vuoi dedicare allo schermo?",
         "presetIntro": "Scegli quanto contenuto mostrare a schermo.",
-        "presetChangeLater": "Puoi cambiare preset o modificare qualsiasi impostazione in seguito, nelle Impostazioni, nella sezione Interfaccia.",
+        "presetChangeLater": "Puoi cambiare i preset o modificare qualsiasi impostazione in seguito nelle Impostazioni, sotto Layout.",
         "appearanceTitle": "Personalizzalo",
         "appearanceIntro": "Scegli un tema, un colore di accento, un font e la tua lingua. Le modifiche sono immediate e puoi modificarle in seguito nelle Impostazioni.",
         "hostRows": {
@@ -7931,22 +8706,7 @@
     "classic-themes": {
       "plugin": {
         "name": "Temi Classici",
-        "description": "Temi chiari, scuri, ad alto contrasto, per daltonici e altri sette temi cromatici per Termix."
-      },
-      "theme": {
-        "light": "Chiaro",
-        "dark": "Scuro",
-        "dracula": "Dracula",
-        "catppuccin": "Catppuccin",
-        "nord": "Nord",
-        "solarized": "Solarized",
-        "tokyoNight": "Tokyo Night",
-        "oneDark": "One Dark",
-        "gruvbox": "Gruvbox",
-        "highContrastDark": "Scuro ad alto contrasto",
-        "highContrastLight": "Chiaro ad alto contrasto",
-        "colorblindDark": "Scuro per daltonici",
-        "colorblindLight": "Chiaro per daltonici"
+        "description": "Temi Scuro e Chiaro che seguono il sistema, oltre a file di tema per i tuoi colori personalizzati."
       }
     },
     "homepage": {
@@ -7954,17 +8714,23 @@
         "homepage": "Homepage"
       },
       "dashboard": {
-        "serviceLinks": "Collegamenti ai servizi",
+        "serviceLinks": "I tuoi collegamenti",
         "homepagePreview": "Anteprima homepage"
       },
       "dashboardTab": {
-        "serviceLinksEmpty": "Nessun collegamento ai servizi",
+        "serviceLinksEmpty": "Nessun collegamento ancora. Aggiungi le pagine web che apri spesso.",
         "serviceLinksAdd": "Aggiungi",
-        "serviceLinksLabelPlaceholder": "Il mio servizio",
+        "serviceLinksLabelPlaceholder": "Nome",
         "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
         "serviceLinksInvalidUrl": "Inserisci un indirizzo web valido",
         "serviceLinksAddFailed": "Impossibile aggiungere il collegamento al servizio",
-        "serviceLinksDeleteConfirm": "Eliminare il collegamento {{name}}?"
+        "serviceLinksDeleteConfirm": "Eliminare il collegamento {{name}}?",
+        "serviceLinksAddLink": "Aggiungi collegamento",
+        "serviceLinksCheck": {
+          "up": "In risposta",
+          "down": "Non risponde",
+          "unknown": "Non ancora verificato"
+        }
       },
       "homepage": {
         "addWidget": "Aggiungi widget",
@@ -8272,13 +9038,216 @@
       }
     }
   },
-  "sharing": {
-    "deviceLogin": {
-      "keepOnDevice": "Conserva solo su questo dispositivo",
-      "keepOnDeviceDesc": "La password o la chiave non vengono mai sincronizzate con il server. Utilizzale come accesso dispositivo su host condivisi."
-    }
+  "jobs": {
+    "title": {
+      "extracting": "Estrazione di {{name}}",
+      "deleting": "Eliminazione di {{count}} elementi",
+      "trashing": "Spostamento di {{count}} elementi nel cestino",
+      "copying": "Copia di {{name}}",
+      "moving": "Spostamento di {{name}}",
+      "copyingItems_one": "Copia di {{count}} elemento",
+      "copyingItems_many": "Copia di {{count}} elementi",
+      "copyingItems_other": "Copia di {{count}} elementi",
+      "movingItems_one": "Spostamento di {{count}} elemento",
+      "movingItems_many": "Spostamento di {{count}} elementi",
+      "movingItems_other": "Spostamento di {{count}} elementi",
+      "uploading": "Caricamento di {{name}}",
+      "uploadingItems_one": "Caricamento di {{count}} file",
+      "uploadingItems_many": "Caricamento di {{count}} file",
+      "uploadingItems_other": "Caricamento di {{count}} file",
+      "downloading": "Download di {{name}}",
+      "downloadingItems_one": "Download di {{count}} file",
+      "downloadingItems_many": "Download di {{count}} file",
+      "downloadingItems_other": "Download di {{count}} file",
+      "action": "{{name}}",
+      "hidden": "Un'attività su un host che non possiedi più",
+      "dockerUpdate": "Aggiornamento di {{name}}",
+      "stack": {
+        "deploy": "Distribuzione di {{name}}",
+        "redeploy": "Ridistribuzione di {{name}}",
+        "pull": "Download delle immagini per {{name}}",
+        "start": "Avvio di {{name}}",
+        "stop": "Arresto di {{name}}",
+        "restart": "Riavvio di {{name}}",
+        "pause": "Messa in pausa di {{name}}",
+        "unpause": "Ripresa di {{name}}",
+        "down": "Rimozione di {{name}}",
+        "destroy": "Rimozione di {{name}}"
+      },
+      "snippetRun_one": "Esecuzione di {{name}} su {{count}} host",
+      "snippetRun_many": "Esecuzione di {{name}} su {{count}} host",
+      "snippetRun_other": "Esecuzione di {{name}} su {{count}} host",
+      "hostImport": "Importazione degli host",
+      "exportHosts": "Preparazione dell'esportazione degli host",
+      "backup": "Backup degli host",
+      "restore": "Ripristino degli host",
+      "firstSync": "Prima sincronizzazione",
+      "pluginInstall": "Installazione di un plugin",
+      "pluginUpdate": "Aggiornamento dei plugin",
+      "desktopUpdate": "Download di Termix {{version}}"
+    },
+    "detail": {
+      "deleteFailed": "Alcuni file non sono stati rimossi",
+      "restarted": "Interrotto perché Termix è stato riavviato",
+      "partial_one": "{{count}} elemento non è stato copiato",
+      "partial_many": "{{count}} elementi non sono stati copiati",
+      "partial_other": "{{count}} elementi non sono stati copiati",
+      "copyFailed": "La copia è fallita",
+      "partialLeft": "Interrotto. Alcuni file copiati sono ancora nella destinazione",
+      "cleaned": "Interrotto. I file copiati sono stati rimossi",
+      "cleanPartial": "Interrotto. Alcuni file copiati non sono stati rimossi",
+      "uploadFailed": "Il caricamento è fallito",
+      "downloadFailed": "Il download è fallito",
+      "filesFailed": "{{failed}} di {{total}} file hanno fallito",
+      "bytes": "{{done}} di {{total}}",
+      "items": "{{done}} di {{total}}",
+      "withSpeed": "{{amount}} | {{speed}}/s",
+      "withLeft": "{{amount}} | {{left}}",
+      "dockerFailed": "Il comando Docker è fallito",
+      "snippetRunFailed": "Fallito su {{failed}} di {{total}} host"
+    },
+    "left": {
+      "seconds_one": "{{count}} secondo rimanente",
+      "seconds_many": "{{count}} secondi rimanenti",
+      "seconds_other": "{{count}} secondi rimanenti",
+      "minutes_one": "{{count}} minuto rimanente",
+      "minutes_many": "{{count}} minuti rimanenti",
+      "minutes_other": "{{count}} minuti rimanenti",
+      "hours_one": "{{count}} ora rimanente",
+      "hours_many": "{{count}} ore rimanenti",
+      "hours_other": "{{count}} ore rimanenti"
+    },
+    "bar": {
+      "running_one": "{{count}} attività",
+      "running_many": "{{count}} attività",
+      "running_other": "{{count}} attività",
+      "failed_one": "{{count}} attività fallita",
+      "failed_many": "{{count}} attività fallite",
+      "failed_other": "{{count}} attività fallite",
+      "done": "Completato"
+    },
+    "panel": {
+      "title": "Attività",
+      "empty": "Nessuna attività in esecuzione",
+      "running": "In esecuzione",
+      "finished": "Completate"
+    },
+    "state": {
+      "paused": "In pausa",
+      "queued": "In attesa",
+      "running": "In esecuzione",
+      "done": "Completato",
+      "failed": "Fallito",
+      "stopped": "Interrotto",
+      "needs_answer": "In attesa di risposta"
+    },
+    "action": {
+      "stop": "Interrompi",
+      "retry": "Riprova",
+      "pause": "Metti in pausa",
+      "resume": "Riprendi",
+      "cleanup": "Pulisci destinazione",
+      "open": "Apri",
+      "dismiss": "Ignora"
+    },
+    "leaveWhileRunning": "Un caricamento o download è ancora in esecuzione in questa scheda. Vuoi uscire comunque?"
+  },
+  "frame": {
+    "spaceFree": "{{size}} liberi",
+    "allHosts": "Tutti gli host",
+    "overview": "Panoramica",
+    "moreTools": "Altri strumenti",
+    "snippets": "Comandi salvati",
+    "duplicateTab": "Duplica scheda",
+    "pin": "Fissa nella barra laterale",
+    "unpin": "Rimuovi fissaggio",
+    "morePages": "Altre pagine",
+    "pluginPages": "Pagine dei plugin",
+    "findAnything": "Cerca qualsiasi cosa",
+    "addHost": "Nuovo host",
+    "hideSidebar": "Nascondi barra laterale",
+    "showSidebar": "Mostra barra laterale",
+    "resizeSidebar": "Ridimensiona barra laterale",
+    "closeHost": "Chiudi host",
+    "hostMenu": "Menu host",
+    "connected": "connesso",
+    "disconnected": "disconnesso",
+    "connectedSince": "Connesso da {{time}}",
+    "copyAddress": "Copia indirizzo",
+    "reconnect": "Riconnetti",
+    "disconnect": "Disconnetti",
+    "disconnectAll": "Disconnetti tutto",
+    "leftRunning": "{{name}} (ancora in esecuzione)",
+    "open": "Apri",
+    "jobActionFailed": "Impossibile aggiornare questa attività",
+    "syncOffline": "Sincronizzazione offline",
+    "syncBehind": "Sincronizzazione in ritardo",
+    "find": {
+      "title": "Cerca qualsiasi cosa",
+      "hosts": "Host",
+      "actions": "Azioni",
+      "pages": "Pagine",
+      "needsTerminal": "Apri prima un terminale",
+      "into": "Invia a {{name}}",
+      "commands": "Comandi",
+      "nothing": "Nessun risultato per \"{{query}}\""
+    },
+    "hosts_one": "{{count}} host",
+    "hosts_many": "{{count}} host",
+    "hosts_other": "{{count}} host",
+    "offline_one": ", {{count}} offline",
+    "offline_many": ", {{count}} offline",
+    "offline_other": ", {{count}} offline",
+    "connections_one": "{{count}} host connesso",
+    "connections_many": "{{count}} host connessi",
+    "connections_other": "{{count}} host connessi",
+    "tunnels_one": "{{count}} tunnel attivo",
+    "tunnels_many": "{{count}} tunnel attivi",
+    "tunnels_other": "{{count}} tunnel attivi",
+    "layout": {
+      "title": "Layout",
+      "intro": "Scegli dove appaiono le pagine e gli strumenti.",
+      "reset": "Ripristina predefiniti",
+      "placement": "Posizionamento",
+      "tabBar": "Barra delle schede",
+      "tabBarDesc": "Mostra le pagine e gli host aperti nella parte superiore.",
+      "toolRow": "Strumenti host",
+      "toolRowDesc": "Posiziona gli strumenti sopra o accanto all'host attivo.",
+      "toolRowTop": "Riga superiore",
+      "toolRowLeft": "Lista sinistra",
+      "sidebarSide": "Posizione barra laterale",
+      "sidebarSideDesc": "Scegli su quale lato visualizzare l'albero degli host.",
+      "left": "Sinistra",
+      "right": "Destra",
+      "pageList": "Pagine",
+      "pageListDesc": "Scegli come visualizzare le pagine sopra gli host.",
+      "pageListList": "Lista pagine",
+      "pageListButton": "Pulsante altre pagine",
+      "firstTool": "Primo strumento",
+      "firstToolDesc": "Scegli cosa aprire quando selezioni un host.",
+      "firstToolDefault": "Predefinito host",
+      "show": "Visibilità",
+      "pinnedPages": "Pagine fissate",
+      "pinnedPagesDesc": "Mostra le pagine che hai fissato.",
+      "openInTree": "Elementi aperti",
+      "openInTreeDesc": "Evidenzia gli host aperti e elenca le pagine aperte.",
+      "bottomBar": "Barra inferiore",
+      "bottomBarDesc": "Mostra connessioni e attività in background.",
+      "osLogos": "Loghi del sistema operativo",
+      "osLogosDesc": "Mostra il sistema operativo di ogni host.",
+      "pluginBadges": "Badge plugin",
+      "pluginBadgesDesc": "Mostra indicatori dei plugin sulle righe degli host.",
+      "hostMenuButton": "Pulsante menu host",
+      "hostMenuButtonDesc": "Un pulsante su ogni riga dell'host che apre lo stesso menu del tasto destro.",
+      "phoneNote": "I telefoni utilizzano la lista host a schermo intero."
+    },
+    "delayMs": "{{ms}} ms",
+    "delay": "Ritardo {{ms}} ms",
+    "updateReady": "Aggiornamento pronto",
+    "whatsNew": "Novità"
   },
   "hostTools": {
+    "connectFromDesktop": "Connetti da (desktop)",
     "clickAuto": "Il primo metodo di connessione",
     "clickOpens": "Strumento da aprire",
     "clickOpensDesc": "Cosa esegue un click su un host. Scegli un'opzione diversa per un singolo host dal suo menu.",
@@ -8289,5 +9258,66 @@
     "modePage": "La pagina dell'host",
     "modeTab": "La propria scheda",
     "perHostHint": "Per modificarli per un singolo host, usa Pulsanti sulle righe degli host nel suo menu."
+  },
+  "hostEditor": {
+    "tabTitle": "Modifica host",
+    "addTitle": "Aggiungi host",
+    "defaultsTitle": "Predefiniti host",
+    "addressHint": "Incolla un comando ssh come ssh user@host -p 2222 per compilare i campi.",
+    "defaultsFor": "Predefiniti per",
+    "discard": "Annulla",
+    "fixErrors_one": "Correggi {{count}} problema per salvare",
+    "fixErrors_many": "Correggi {{count}} problemi per salvare",
+    "fixErrors_other": "Correggi {{count}} problemi per salvare",
+    "hasErrors": "Contiene errori",
+    "hostGone": "Questo host non esiste più",
+    "jumpNumber": "Host di salto {{number}}",
+    "keyFromFile": "Carica da file",
+    "nameOptional": "Nome (opzionale)",
+    "otherMethods": "Altri metodi",
+    "parts": "Impostazioni host",
+    "passwordOptional": "Password (opzionale)",
+    "path": "Percorso",
+    "port": "Porta",
+    "proxyKind": "Tipo di proxy",
+    "proxyNodes": "Catena di proxy",
+    "removeTag": "Rimuovi tag {{tag}}",
+    "saveAndConnect": "Salva e connetti",
+    "shareHost": "Condividi host",
+    "type": "Tipo",
+    "types": "Tipi di connessione",
+    "variableName": "Nome",
+    "variableValue": "Valore",
+    "test": {
+      "button": "Test",
+      "ok": "Connesso. L'accesso funziona.",
+      "auth": "Il server ha rifiutato l'accesso.",
+      "refused": "Il server ha rifiutato la connessione. Controlla la porta.",
+      "timeout": "Il server non ha risposto in tempo.",
+      "dns": "Impossibile trovare quell'indirizzo.",
+      "unreachable": "Impossibile raggiungere il server.",
+      "hostKey": "La chiave host del server non è stata accettata.",
+      "jumpHost": "Impossibile connettersi tramite l'host di salto.",
+      "other": "La connessione è fallita.",
+      "newKey": "L'host ha risposto. La sua chiave non è ancora attendibile, quindi l'accesso non è stato tentato. Potrai verificare la chiave alla prima connessione."
+    },
+    "group": {
+      "general": "Generale",
+      "login": "Accesso",
+      "terminal": "Terminale",
+      "files": "File",
+      "remote": "Desktop remoto",
+      "docker": "Docker",
+      "stats": "Statistiche",
+      "tunnels": "Tunnel",
+      "network": "Host di salto e proxy",
+      "sharing": "Condivisione"
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Conserva solo su questo dispositivo",
+      "keepOnDeviceDesc": "La password o la chiave non vengono mai sincronizzate con il server. Utilizzale come accesso dispositivo su host condivisi."
+    }
   }
 }

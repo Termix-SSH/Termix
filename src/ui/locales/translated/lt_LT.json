@@ -1,4 +1,49 @@
 {
+  "hostsPage": {
+    "emptyHint": "Pridėkite hostą arba importuokite failą, įskaitant ~/.ssh/config.",
+    "linkServer": "Susieti kitą serverį",
+    "shareSelected": "Bendrinti {{count}} hostus",
+    "load": "Krauti {{load}}",
+    "details": "Išsami informacija",
+    "notes": "Pastabos",
+    "activity": "Naujausia veikla",
+    "user": "Vartotojas",
+    "credential": "Pristatymo duomenys",
+    "jump": "Tarpiniai hostai",
+    "shared": "Bendrinama su",
+    "owner": "Bendrina",
+    "access": "Prieiga",
+    "online": "Tinklas",
+    "offline": "Atsijungęs",
+    "unknown": "Būsena nežinoma",
+    "liveCards": "Tiesioginės kortelės",
+    "liveCardsHint": "Statistika ir kitos kortelės, skaitančios iš hosto.",
+    "showLiveCards": "Rodyti tiesiogines korteles",
+    "containers": "Konteineriai",
+    "noContainers": "Nėra konteinerių",
+    "showContainers": "Rodyti konteinerius",
+    "openDocker": "Atidaryti Docker",
+    "move": "Perkelti į aplanką",
+    "addTag": "Pridėti žymą",
+    "saveFailed": "Nepavyko išsaugoti hosto pakeitimų",
+    "deleteSelected": "Ištrinti {{count}} pasirinktus hostus?",
+    "name": "Pavadinimas",
+    "address": "Adresas",
+    "folder": "Aplankas",
+    "noFolder": "Be aplanko",
+    "tags": "Žymos",
+    "cpu": "CPU",
+    "memory": "Atmintis",
+    "disk": "Diskas",
+    "uptime": "Veikimo laikas arba paskutinį kartą matytas",
+    "stats": "Statistika",
+    "group": "Grupuoti pagal aplanką",
+    "view": "Rodinys",
+    "import": "Importuoti",
+    "empty": "Dar nėra hostų",
+    "noMatch": "Nėra atitinkamų hostų",
+    "selected": "Pasirinkta ({{count}})"
+  },
   "connection": {
     "retryingIn": "Bandoma iš naujo po {{seconds}} s ({{attempt}}/{{max}})",
     "retryingNow": "Bandoma iš naujo... ({{attempt}}/{{max}})",
@@ -6,7 +51,10 @@
     "close": "Uždaryti",
     "failed": "Nepavyko prisijungti",
     "failedRetrying": "Nepavyko prisijungti, bandoma iš naujo",
-    "retryNow": "Bandyti iš naujo dabar"
+    "retryNow": "Bandyti iš naujo dabar",
+    "log": "Žurnalas",
+    "logEmpty": "Dar nieko neįrašyta",
+    "copyLog": "Kopijuoti žurnalą"
   },
   "credentials": {
     "folders": "Aplankai",
@@ -125,7 +173,47 @@
     "folderRenamedTo": "Aplankas pervadintas į „{{name}}“",
     "failedToRenameFolder": "Nepavyko pervadinti aplanko",
     "arrangeUnlockedSwitchedToManual": "Perjungta prie rankinio rūšiavimo, kad jūsų eilė išliktų",
-    "arrangeUnlocked": "Atrakinkite, kad galėtumėte pertvarkyti vilkdami"
+    "arrangeUnlocked": "Atrakinkite, kad galėtumėte pertvarkyti vilkdami",
+    "allCredentials": "Visi prisistatymo duomenys",
+    "columnName": "Pavadinimas",
+    "columnKind": "Rūšis",
+    "columnUser": "Vartotojas",
+    "columnUsedBy": "Naudoja",
+    "copyPublicKey": "Kopijuoti viešą raktą",
+    "deleteSelected_one": "Ištrinti {{count}} prisistatymo duomenis?",
+    "deleteSelected_few": "Ištrinti {{count}} prisistatymo duomenis?",
+    "deleteSelected_many": "Ištrinti {{count}} prisistatymo duomenis?",
+    "deleteSelected_other": "Ištrinti {{count}} prisistatymo duomenis?",
+    "deployTitle": "Įdėkite viešą raktą į hostą",
+    "deployHost": "Hostas",
+    "deployHint": "Prideda viešą raktą prie ~/.ssh/authorized_keys hoste.",
+    "deployButton": "Pridėti raktą",
+    "deployAdded": "Raktas pridėtas",
+    "deployPresent": "Hostas jau turėjo šį raktą",
+    "deployCommandFailed": "Hostas atmetė komandą",
+    "noHosts": "Nėra serverių, kuriuos galėtumėte redaguoti",
+    "editTitle": "Redaguoti „{{name}}“",
+    "emptyHint": "Dar nėra prisijungimo duomenų. Pridėkite vieną, kad galėtumėte prisijungti prie daugelio serverių naudodami tą patį slaptažodį arba raktą.",
+    "noMatch": "Nieko nerasta",
+    "hostCount_one": "{{count}} serveris",
+    "hostCount_few": "{{count}} serveriai",
+    "hostCount_many": "{{count}} serverių",
+    "hostCount_other": "{{count}} serverių",
+    "keyKind": "Rakto tipas",
+    "loadFailed": "Nepavyko įkelti prisijungimo duomenų",
+    "makeKey": "Sukurti raktą",
+    "makeKeyButton": "Sukurti raktą",
+    "makeKeyFailed": "Nepavyko sukurti rakto",
+    "publicKeyFailed": "Nepavyko perskaityti viešojo rakto iš šio privataus rakto",
+    "publicKeyFromPrivate": "Viešasis raktas iš privataus rakto",
+    "savedLeaveEmpty": "Išsaugota. Palikite tuščią, jei norite jį išlaikyti.",
+    "showSaved": "Rodyti išsaugotus",
+    "kind": {
+      "password": "Slaptažodis",
+      "key": "Raktas",
+      "certificate": "Sertifikatas"
+    },
+    "deployNewKey": "Serverio raktas dar nepatikimas. Prisijunkite prie serverio vieną kartą, kad jį patikrintumėte, tada bandykite dar kartą."
   },
   "versionCheck": {
     "updateLinkLabel": "Yra naujinimas. Atidarykite išleidimo pastabas GitHub"
@@ -186,21 +274,25 @@
     "search": "Ieškoti...",
     "new": "Naujas",
     "docs": "Dokumentacija",
+    "clear": "Išvalyti",
+    "moreActions": "Daugiau veiksmų",
+    "selectAll": "Pažymėti viską",
+    "selectRow": "Pažymėti eilutę",
+    "resizeColumn": "Keisti stulpelio plotį",
     "next": "Toliau",
     "previous": "Ankstesnis"
   },
-  "onboarding": {
-    "stepCounter": "Žingsnis {{current}} iš {{total}}",
-    "stageLabel": "Termix nustatymas",
-    "setupHeading": "Sukurkite savo darbo aplinką",
-    "partialHeading": "Keletas naujų dalykų, kuriuos reikia nustatyti",
-    "signOut": "Atsijungti",
-    "skipPartial": "Ne dabar",
-    "skip": "Praleisti nustatymą",
-    "next": "Toliau",
-    "finish": "Atlikta",
-    "securityTitle": "Apsaugokite savo paskyrą",
-    "securityIntro": "Pridėkite prieigos raktą arba autentifikatoriaus programėlę prie savo paskyros. Tai taip pat galite padaryti vėliau „Nustatymuose“, skiltyje „Saugumas“."
+  "firstRun": {
+    "label": "Pirmasis paleidimas",
+    "skip": "Praleisti",
+    "hostTitle": "Pridėkite savo pirmąjį serverį",
+    "hostText": "Pridėkite serverį, prie kurio norite prisijungti. Vėliau galėsite pridėti daugiau.",
+    "import": "Importuoti serverius",
+    "linkServer": "Susieti serverį",
+    "doneTitle": "Viskas paruošta",
+    "doneText": "Termix paruoštas naudoti.",
+    "doneHint": "Jūsų pirmasis serveris yra serverių sąraše.",
+    "open": "Atidaryti Termix"
   },
   "desktopTray": {
     "noticeTitle": "Termix vis dar veikia",
@@ -223,12 +315,6 @@
     "manualHint": "Atsisiųskite iš išleidimų puslapio ir įdiekite virš šios versijos.",
     "ready": "Termix {{version}} paruošta įdiegimui",
     "readyHint": "Ji bus įdiegta kitą kartą paleidus Termix iš naujo.",
-    "downloading": "Atsisiunčiamas Termix {{version}}",
-    "downloadProgress": "Atsisiuntimo eiga",
-    "downloadedOf": "{{done}} iš {{total}}",
-    "speed": "{{speed}}/s",
-    "checkingDownload": "Tikrinamas atsisiuntimas",
-    "downloadFailed": "Atnaujinimo nepavyko atsisiųsti",
     "checkNow": "Patikrinti dabar",
     "mode": "Atnaujinimai",
     "status": "Versija {{version}}",
@@ -241,7 +327,8 @@
     "statusUpToDate": "Turite naujausią versiją"
   },
   "safeMode": {
-    "title": "Saugus režimas"
+    "title": "Saugus režimas",
+    "description": "Priedai neveikia. Paleiskite serverį iš naujo be TERMIX_SAFE_MODE, kad juos įjungtumėte."
   },
   "companion": {
     "close": "Uždaryti skydelį",
@@ -1016,7 +1103,41 @@
       "title": "Nustatyti antrąją autentifikavimo priemonę",
       "body": "Jūsų administratorius reikalauja naudoti antrąją autentifikavimo priemonę prisijungiant. Nustatykite ją žemiau, kad galėtumėte toliau naudotis Termix.",
       "signOut": "Atsijungti"
-    }
+    },
+    "restoring": "Prisijungimas su „{{name}}“ bus atkurtas po atnaujinimo. Pabandykite dar kartą po minutės.",
+    "restoringFailed": "Prisijungimas su „{{name}}“ nepavyko atkurti po atnaujinimo. Kreipkitės į administratorių.",
+    "errors": {
+      "wrongLogin": "Neteisingas vartotojo vardas arba slaptažodis",
+      "wrongCode": "Šis kodas neveikė. Pabandykite dar kartą.",
+      "stepExpired": "Šis prisijungimas užtruko per ilgai. Pradėkite iš naujo.",
+      "tooMany": "Per daug bandymų. Palaukite šiek tiek ir bandykite dar kartą.",
+      "tooManyWait_one": "Per daug bandymų. Pabandykite dar kartą po {{count}} minutės.",
+      "tooManyWait_few": "Per daug bandymų. Pabandykite dar kartą po {{count}} minučių.",
+      "tooManyWait_many": "Per daug bandymų. Pabandykite dar kartą po {{count}} minučių.",
+      "tooManyWait_other": "Per daug bandymų. Pabandykite dar kartą po {{count}} minučių.",
+      "noServer": "Nepavyksta pasiekti serverio. Patikrinkite savo ryšį."
+    },
+    "server": {
+      "starting": "Termix paleidžiamas",
+      "startingText": "Šis puslapis automatiškai tęsis, kai serveris bus paruoštas.",
+      "unreachableText": "Patikrinkite, ar Termix serveris veikia, tada įkelkite puslapį iš naujo."
+    },
+    "updated": {
+      "title": "Termix buvo atnaujintas",
+      "text": "Įkelkite puslapį iš naujo, kad gautumėte naują versiją."
+    },
+    "firstAdmin": {
+      "title": "Sukurti administratoriaus paskyrą",
+      "text": "Tai yra pirmoji paskyra šiame serveryje. Ji gali valdyti viską.",
+      "create": "Sukurti paskyrą"
+    },
+    "invite": {
+      "title": "Prisijungti prie šio serverio"
+    },
+    "secondFactorText": "Patvirtinkite, kad tai esate jūs, naudodami antrąjį patvirtinimo veiksnį.",
+    "secondFactorChoice": "Antrasis patvirtinimo veiksnys",
+    "recoveryCodeHint": "Pralošte įrenginį? Vietoj to įveskite atkūrimo kodą.",
+    "resetCodeSent": "Jei paskyra egzistuoja, atstatymo kodas dabar yra serverio žurnale."
   },
   "hostKey": {
     "verifyNewHost": "Patvirtinti SSH serverio raktą",
@@ -1080,6 +1201,9 @@
     "keyPassword": "rakto slaptažodis",
     "pastePrivateKey": "Įklijuokite savo privačią raktą čia...",
     "enterPassword": "Įveskite savo slaptažodį",
+    "credentialName": "pvz., „Production SSH Key“",
+    "hostAddress": "10.0.0.1 arba example.com",
+    "hostName": "pvz., „Web Server Production“",
     "optionalDetails": "Pasirenkami duomenys...",
     "sshUsername": "pvz., root arba deploy"
   },
@@ -1088,18 +1212,55 @@
     "beta": "Beta",
     "noRecentActivity": "Neseniai veiklos nebuvo",
     "reportBug": "Pranešti apie klaidą",
+    "recentActivity": "Naujausia veikla",
+    "quickActions": "Greitieji veiksmai",
     "title": "Valdymo skydelis",
     "reset": "Atstatyti",
+    "totalCredentials": "Pryšlapai",
     "justNow": "bent jau dabar",
+    "addHost": "Pridėti serverį",
+    "addCredential": "Pridėti prisijungimo duomenis",
+    "adminSettings": "Administratoriaus nustatymai",
+    "userProfile": "Vartotojo profilis",
     "github": "GitHub",
     "discord": "Discord",
     "docs": "Dokumentacija",
-    "donate": "Paaukoti"
+    "donate": "Paaukoti",
+    "cards": {
+      "fleet": "Serverių parkas",
+      "hosts": "Įsegti ir neseniai naudoti serveriai",
+      "links": "Jūsų nuorodos"
+    },
+    "hosts": {
+      "show": "Rodyti",
+      "pinned": "Įsegti ir neseniai naudoti",
+      "all": "Visi serveriai",
+      "sort": "Rikiuoti",
+      "empty": "Įsegite serverį arba prisijunkite prie jo, ir jis atsiras čia."
+    },
+    "edit": {
+      "start": "Redaguoti",
+      "undo": "Atšaukti",
+      "redo": "Grąžinti",
+      "addCard": "Pridėti kortelę",
+      "hint": "Vilkite kortelę, kad perkeltumėte, arba vilkite kraštą, kad pakeistumėte dydį.",
+      "up": "Aukštyn",
+      "down": "Žemyn",
+      "remove": "Pašalinti"
+    },
+    "fleet": {
+      "online": "Tinklas",
+      "offline": "Atsijungę",
+      "cpuHot": "CPU perkaitimo vietos",
+      "memoryHot": "Atminties perkaitimo vietos",
+      "calm": "Nėra virš 75 %",
+      "up": "Veikia {{time}}",
+      "databaseOk": "Duomenų bazė veikia",
+      "databaseError": "Duomenų bazės klaida"
+    }
   },
   "dashboardTab": {
     "stable": "STABILUS",
-    "onlineCount_few": "{{count}} prisijungę",
-    "onlineCount_many": "{{count}} prisijungusių",
     "hostCount_one": "{{count}} serveris",
     "hostCount_few": "{{count}} serveriai",
     "hostCount_many": "{{count}} serverių",
@@ -1110,13 +1271,26 @@
     "fromPlugins": "Iš įskiepių",
     "resetConfirm": "Atstatyti skydelį į numatytąjį išdėstymą?",
     "help": "Pagalba",
+    "dropHere": "Dar nėra kortelių. Pridėkite jas naudodami Redaguoti.",
     "noHostsConfigured": "Serverių nesukonfigūruota"
   },
   "admin": {
     "usersCount_one": "{{count}} vartotojas",
+    "usersCount_few": "{{count}} vartotojai",
+    "usersCount_many": "{{count}} vartotojų",
+    "usersCount_other": "{{count}} vartotojų",
     "rolesCount_one": "{{count}} vaidmuo",
+    "rolesCount_few": "{{count}} vaidmenys",
+    "rolesCount_many": "{{count}} vaidmenų",
+    "rolesCount_other": "{{count}} vaidmenų",
     "apiKeysCount_one": "{{count}} raktas",
-    "sessionsActive_one": "{{count}} aktyvi",
+    "apiKeysCount_few": "{{count}} raktai",
+    "apiKeysCount_many": "{{count}} raktų",
+    "apiKeysCount_other": "{{count}} raktų",
+    "sessionsActive_one": "{{count}} aktyvus",
+    "sessionsActive_few": "{{count}} aktyvūs",
+    "sessionsActive_many": "{{count}} aktyvių",
+    "sessionsActive_other": "{{count}} aktyvių",
     "hostsCount_one": "{{count}} serveris",
     "hostsCount_few": "{{count}} serveriai",
     "hostsCount_many": "{{count}} serverio",
@@ -1127,6 +1301,9 @@
     "credentialsCount_other": "{{count}} prisijungimo duomenų rinkinio",
     "rolePermissions": {
       "count_one": "{{count}} leidimas",
+      "count_few": "{{count}} leidimai",
+      "count_many": "{{count}} leidimų",
+      "count_other": "{{count}} leidimų",
       "groups": {
         "hosts": "Serveriai",
         "credentials": "Prisijungimo duomenys",
@@ -1137,9 +1314,10 @@
       "pluginDisabled": "Priedas išjungtas",
       "save": "Išsaugoti",
       "saveError": "Nepavyko išsaugoti rolės leidimų",
-      "saved": "Rolės leidimai išsaugoti",
-      "count_other": "{{count}} leidimų"
+      "saved": "Rolės leidimai išsaugoti"
     },
+    "credentialStorageOff": "Šiame serveryje išsaugoti slaptažodžius ir raktus yra išjungta. Palikite tuščius, ir Termix paklaus jų prisijungiant.",
+    "hostTags": "Iš anksto apibrėžti serverių žymės",
     "accessAnyRole": "Bet kokia rolė",
     "accessAnyUser": "Bet kuris naudotojas",
     "accessEmpty": "Nieko nepasidalinta",
@@ -1414,13 +1592,13 @@
     "userStatusPending": "Laukiama patvirtinimo",
     "youBadge": "JŪS",
     "accessCount_one": "{{count}} dalijimasis",
-    "accessCount_other": "{{count}} dalijimų",
-    "apiKeysCount_other": "{{count}} raktų",
+    "accessCount_few": "{{count}} dalijimasi",
+    "accessCount_many": "{{count}} dalijimosi",
+    "accessCount_other": "{{count}} dalijimosi",
     "inviteExpiresIn_one": "Baigiasi po {{count}} dienos",
+    "inviteExpiresIn_few": "Baigiasi po {{count}} dienų",
+    "inviteExpiresIn_many": "Baigiasi po {{count}} dienų",
     "inviteExpiresIn_other": "Baigiasi po {{count}} dienų",
-    "rolesCount_other": "{{count}} vaidmenų",
-    "sessionsActive_other": "{{count}} aktyvių",
-    "usersCount_other": "{{count}} vartotojų",
     "authTypeLocal": "Vietinė",
     "authTypeDual": "Dviguba autentifikacija",
     "apiKeyScopeActionsRead": "Veiksmai, tik skaitymas",
@@ -1483,7 +1661,104 @@
     "defaultsLabel": "Numatytasis visiems",
     "followDefault": "Naudoti numatytąjį",
     "defaultSaved": "Numatytasis vaizdas išsaugotas",
-    "saveFailed": "Nepavyko išsaugoti vaizdo"
+    "saveFailed": "Nepavyko išsaugoti vaizdo",
+    "defaultThemeHint": "Tema, kurią žmonės mato, kol nepasirinks savo.",
+    "theme": {
+      "dark": "Tamsi",
+      "light": "Šviesi"
+    }
+  },
+  "themeEditor": {
+    "name": "Pavadinimas",
+    "base": "Pagal",
+    "density": "Tankis",
+    "densities": {
+      "compact": "Kompaktiškas",
+      "normal": "Normalus",
+      "roomy": "Erdvus"
+    },
+    "import": "Importuoti",
+    "export": "Eksportuoti",
+    "reset": "Atstatyti",
+    "resetAll": "Atstatyti viską",
+    "range": "{{use}} (nuo {{min}} iki {{max}})",
+    "lowContrast": "{{fg}} ant {{bg}} sunku skaityti ({{ratio}}:1, reikia 4.5)",
+    "importDropped": "Kai kurios reikšmės buvo praleistos: {{names}}",
+    "importError": {
+      "too-big": "Failas per didelis",
+      "not-json": "Failas nėra temos failas",
+      "not-object": "Failas nėra temos failas",
+      "bad-format": "Failas nėra temos failas",
+      "newer-format": "Failas iš naujesnės Termix versijos"
+    },
+    "groups": {
+      "colors": "Spalvos",
+      "lines": "Linijos",
+      "corners": "Kampai",
+      "spacing": "Tarpai",
+      "sizes": "Dydis",
+      "type": "Tipas",
+      "shadows": "Šešėliai"
+    },
+    "tokens": {
+      "content": "Turinio fonas: viskas rėmo viduje",
+      "frame": "Rėmo fonas: šoninė juosta, viršutinė juosta, apatinė juosta, meniu, dialogai",
+      "fg": "Tekstas",
+      "fg-dim": "Prislopintas tekstas: užuominos, skaičiai, antriniai stulpeliai",
+      "selected": "Pasirinktos eilutės ir elemento fonas",
+      "selected-fg": "Tekstas pasirinktoje eilutėje",
+      "hover": "Užvedimas, įprasti mygtukai, pasirinktas įrankis, aplankų juostos",
+      "primary": "Pagrindinio mygtuko fonas",
+      "primary-fg": "Pagrindinio mygtuko tekstas",
+      "accent": "Aktyvios kortelės žyma, pažymėtos varnelės, progresas",
+      "accent-fg": "Žymos, piešiamos ant akcento spalvos",
+      "link": "Nuorodos ir nuorodų mygtukai",
+      "ok": "Gera būsena: prijungta, veikia",
+      "warn": "Įspėjimo būsena",
+      "error": "Klaidos būsena, pavojingi mygtukai",
+      "focus": "Klaviatūros fokuso žiedas",
+      "overlay": "Atspalvis už dialogų",
+      "scrollbar": "Slinkimo juostos slankiklis",
+      "line": "Vienintelė linijos spalva, ten, kur susitinka dvi sritys",
+      "line-width": "Vienintelė linijos plotis",
+      "radius-control": "Mygtukai, įvesties laukai, išskirtys",
+      "radius-card": "Kortelės, meniu, dialogai",
+      "radius-pane": "Langai ir šalia esančios sritys",
+      "radius-pill": "Žymos ir piliulės",
+      "space-1": "Mažiausias tarpas: nuo piktogramos iki užrašo",
+      "space-2": "Tarpas tarp valdiklių",
+      "space-3": "Užpildymas eilutėse ir kortelėse",
+      "space-4": "Užpildymas languose ir formose",
+      "space-6": "Tarpas tarp skyrių",
+      "tab-bar": "Kortelių juostos aukštis",
+      "tool-row": "Įrankių eilutės aukštis",
+      "action-row": "Veiksmų eilutės aukštis",
+      "table-head": "Lentelės antraštės aukštis",
+      "row": "Eilutės aukštis lentelėse, sąrašuose ir medžiuose",
+      "control": "Mygtuko, įvesties lauko ir išskirties aukštis",
+      "status-bar": "Apatinės juostos aukštis",
+      "sidebar": "Šoninės juostos plotis",
+      "side-list": "Šoninio sąrašo plotis, šalia terminalo",
+      "list": "Sąrašo plotis sąrašo ir detalių išdėstyme",
+      "icon": "Piktogramos dydis",
+      "touch": "Mažiausias lietimo taikinys telefone",
+      "form-label": "Užrašo stulpelio plotis formose",
+      "form-width": "Trumpo formos stulpelio plotis",
+      "dialog": "Mažo dialogo plotis",
+      "menu": "Mažiausias meniu plotis",
+      "font-ui": "Sąsajos šriftas",
+      "font-mono": "Kodas, keliai ir ID",
+      "font-small": "Mažas tekstas: būsenos juosta, žymos, užuominos",
+      "font-normal": "Normalus tekstas",
+      "font-medium": "Dialogų antraštės",
+      "font-large": "Skyrių antraštės didelėse puslapiuose",
+      "font-title": "Dideli skaičiai ir prisijungimo antraštė",
+      "weight-normal": "Normalus svoris",
+      "weight-strong": "Stiprus svoris: pagrindiniai mygtukai, antraštės",
+      "line-height": "Eilutės aukštis",
+      "shadow-menu": "Meniu, iššokantys langai ir patarimai",
+      "shadow-dialog": "Dialogai"
+    }
   },
   "plugins": {
     "capabilities": {
@@ -1681,18 +1956,25 @@
       "needsUnknownPlugin": "Šis priedas nėra prieinamas",
       "disabledHint": "Jis išjungtas šiame serveryje.",
       "missingHint": "Priedas, iš kurio jis buvo gautas, buvo pašalintas.",
+      "notOfferedHint": "Priedas veikia, bet šiuo metu nepasiūlo šios funkcijos. Patikrinkite jo nustatymus.",
       "failed": "{{name}} nepavyko paleisti",
       "failedHint": "Administratorius gali patikrinti serverio žurnalus dėl išsamesnės informacijos.",
       "loading": "Įkeliamas {{name}}",
       "crashed": "{{name}} įvyko klaida",
-      "retry": "Bandyti dar kartą"
+      "retry": "Perkrauti",
+      "needsUpdate": "{{name}} reikia atnaujinti",
+      "needsUpdateHint": "Jis sukurtas senesnei Termix versijai. Jo puslapyje rodoma, ar yra naujesnė versija.",
+      "needsUpdateAskAdmin": "Jis sukurtas senesnei Termix versijai. Paprašykite administratoriaus jį atnaujinti.",
+      "openPage": "Atidaryti jo puslapį",
+      "notResponding": "{{name}} neatsako"
     },
     "manager": {
       "tabs": {
         "installed": "Įdiegti",
         "browse": "Naršyti",
         "updates": "Atnaujinimai",
-        "registries": "Registratūros"
+        "registries": "Registratūros",
+        "afterUpdate": "Po atnaujinimo"
       },
       "status": {
         "summary": "{{installed}} įdiegta, {{running}} veikia",
@@ -1706,7 +1988,8 @@
       "groups": {
         "running": "Veikia",
         "notRunning": "Nevykdoma",
-        "onServer": "Jūsų serveryje"
+        "onServer": "Jūsų serveryje",
+        "unmaintained": "Nebeprižiūrimi"
       },
       "runsOnServerHint": "Šis priedas veikia tik jūsų serveryje, todėl darbalaukio programėlėje jis išjungtas. Jame vis tiek veikia.",
       "sortLabel": "Rikiuoti pagal {{value}}",
@@ -1787,7 +2070,14 @@
         "minor": "Ji taip pat turi savo ekranus ir saugo savo duomenis, kurie yra atskirti nuo kitų priedų.",
         "none": "Ji nereikalauja jokių specialių prieigos teisių.",
         "uploadTitle": "Įdiegti „{{name}}“ iš failo",
-        "uploadWarning": "Šis failas nebuvo patikrintas ar pasirašytas „Termix“ registro. Įdiekite jį tik jei sukūrėte patys arba pasitikite jo kūrėju."
+        "uploadWarning": "Šis failas nebuvo patikrintas ar pasirašytas „Termix“ registro. Įdiekite jį tik jei sukūrėte patys arba pasitikite jo kūrėju.",
+        "switchTitle": "Perjungti {{name}} prie {{developer}}",
+        "switchBackTitle": "Perjungti {{name}} atgal prie oficialios kopijos",
+        "switchExplain": "{{developer}} perėmė šį priedą. Tai įdiegs jų versiją ir išlaikys jūsų duomenis, nustatymus bei leidimus. Atnaujinimus nuo tada teiks jie.",
+        "switchBackExplain": "Tai įdiegs paskutinę oficialią versiją ir išlaikys jūsų duomenis, nustatymus bei leidimus. Naujų funkcijų ji nebegaus.",
+        "switchCommunity": "Tai taip pat įjungia bendruomenės priedus. Juos kuria kiti žmonės, ne Termix komanda.",
+        "agreeSwitch": "Perjungti",
+        "unmaintained": "Termix komanda šio priedo nebeprižiūri. Jis vis tiek įsideda ir veikia, bet naujų funkcijų nebegaus."
       },
       "confirm": {
         "uninstallTitle": "Pašalinti „{{name}}“?",
@@ -1817,7 +2107,8 @@
         "uninstalled": "„{{name}}“ pašalinta",
         "dataDeleted": "„{{name}}“ duomenys ištrinti",
         "failedToStart": "Nepavyko paleisti „{{name}}“. Atidarykite jį, kad sužinotumėte priežastį.",
-        "held": "{{name}} laukia {{minutes}} min., kol pakeitimai įsigalios, kad kiti administratoriai galėtų tai pamatyti"
+        "held": "{{name}} laukia {{minutes}} min., kol pakeitimai įsigalios, kad kiti administratoriai galėtų tai pamatyti",
+        "switched": "Perjungta {{name}}"
       },
       "errors": {
         "generic": "Kažkas nutiko ne taip",
@@ -1834,6 +2125,9 @@
         "missingDependencies": "„{{name}}“ reikia „{{list}}“, kuris nėra įdiegtas.",
         "consentChanged": "Ką šis priedas prašo, pasikeitė nuo tada, kai jį peržiūrėjote. Patikrinkite sąrašą dar kartą.",
         "upload": "Nepavyko perskaityti „{{name}}“: {{error}}",
+        "switch": "Nepavyko perjungti {{name}}: {{error}}",
+        "newerData": "Kita {{name}} kopija nežino apie šios kopijos padarytus duomenų pakeitimus ({{list}}), todėl perjungimas gali sugadinti jūsų duomenis.",
+        "notAdopted": "{{name}} daugiau neturi pasirašyto perdavimo tam kūrėjui.",
         "developerMode": "Nepavyko pakeisti kūrėjo režimo: {{error}}"
       },
       "data": {
@@ -1981,13 +2275,7 @@
         "unreachable": "Nepavyko jo perskaityti: {{error}}",
         "filter": "Registras",
         "allRegistries": "Visi registrai",
-        "browseHint": "Įjunkite bendruomenės priedus arba pridėkite savo registrą skirtuke „Registrai“.",
-        "looksName": "Bendruomenės išdėstymai ir temos",
-        "looksHint": "Leidžia išdėstymams ir temoms, kurios nėra iš „Termix“, veikti už smėlio dėžės ribų, kaip ir oficialiems. Išdėstymas piešia visą programą, todėl gali matyti ir daryti viską, ką galite ir jūs. Įdiekite tik tas, kurioms pasitikite. Pakeitus tai, perkraukite puslapį.",
-        "looksConfirmTitle": "Leisti bendruomenės išdėstymams veikti už smėlio dėžės ribų?",
-        "looksConfirmBody": "Bendruomenės išdėstymas arba tema veiks puslapyje su pilna prieiga prie „Termix“ kaip prisijungęs vartotojas. Tai gali būti rizikinga. Įjunkite tai tik tada, jei pasitikite įdiegtais išdėstymais ir temomis.",
-        "looksConfirm": "Įjungti",
-        "looksSaved": "Išsaugota. Perkraukite puslapį, kad pritaikytumėte."
+        "browseHint": "Įjunkite bendruomenės priedus arba pridėkite savo registrą skirtuke „Registrai“."
       },
       "upToDate": "Viskas yra naujausia.",
       "lastChecked": "Paskutinį kartą patikrinta {{time}}",
@@ -2093,7 +2381,51 @@
         "idleHint": "Dabar neveikia. Jis paleidžiamas, kai kažkas jo reikia.",
         "keptOn": "Lieka veikiantis: {{reason}}",
         "stopsWhenIdle": "Stabdomas, kai nenaudojamas"
-      }
+      },
+      "afterUpdate": {
+        "intro": "Termix {{version}} buvo su priedais. Ši versija jų neturi. Naudoti priedai grįš savaime, kiti liks išjungti. Nieko nebuvo ištrinta.",
+        "introNoVersion": "Senesnės Termix versijos buvo su priedais. Ši versija jų neturi. Naudoti priedai grįš savaime, kiti liks išjungti. Nieko nebuvo ištrinta.",
+        "failed": "Nepavyko grįžti",
+        "failedHint": "Bandykite dar kartą, kai bus išspręsta žemiau nurodyta priežastis.",
+        "waiting": "Grįžtama",
+        "back": "Grįžo",
+        "off": "Išjungta",
+        "offHint": "Šie buvo įjungti, bet neturėjo duomenų ar pakeistų nustatymų, todėl lieka išjungti.",
+        "retired": "Pašalinta iš Termix",
+        "retiredHint": "Termix dabar turi vieną išdėstymą. Šie išdėstymai daugiau neveikia.",
+        "builtIn": "Dabar integruota į Termix",
+        "builtInHint": "Anksčiau tai buvo priedai. Jų duomenys ir nustatymai lieka nepakitę.",
+        "unmaintained": "Nebeprižiūrimi",
+        "turnOn": "Įjungti",
+        "retry": "Bandyti dar kartą",
+        "working": "Veikia",
+        "nextTry": "Nėra interneto arba registras neatsakė. Kitas bandymas {{time}}",
+        "downloading": "Atsisiunčiama",
+        "version": "Versija {{version}}",
+        "isBack": "{{name}} grįžo",
+        "restoreFailed": "Nepavyko grąžinti {{name}}: {{error}}",
+        "fileTitle": "Senas priedų failas",
+        "fileHint": "Serveriams be interneto. Atsisiųskite termix-old-plugins.tar iš išleidimo puslapio ir įdėkite į duomenų aplanką arba pasirinkite čia.",
+        "fileUsing": "Naudojamas {{name}} iš duomenų aplanke.",
+        "pickFile": "Pasirinkti failą",
+        "fileTaken_one": "Faile yra {{count}} priedas. Grąžinami laukiantys.",
+        "fileTaken_few": "Faile yra {{count}} priedai. Grąžinami laukiantys.",
+        "fileTaken_many": "Faile yra {{count}} priedų. Grąžinami laukiantys.",
+        "fileTaken_other": "Faile yra {{count}} priedų. Grąžinami laukiantys.",
+        "fileFailed": "Nepavyko naudoti failo: {{error}}"
+      },
+      "unmaintained": {
+        "explain": "Termix komanda šių priedų nebeprižiūri. Jie vis tiek įsideda ir veikia, bet naujų funkcijų nebegaus. Kas nors iš bendruomenės gali juos perimti.",
+        "label": "Nebeprižiūrimi",
+        "newMaintainer": "Naujas prižiūrėtojas: {{developer}}",
+        "switch": "Perjungti",
+        "switchBack": "Perjungti atgal",
+        "switchHint": "Įdiegia {{developer}} versiją ir išlaiko jūsų duomenis bei nustatymus.",
+        "switchBackHint": "Grįžtama prie paskutinės oficialios versijos.",
+        "notice": "Pastaba iš registro"
+      },
+      "communityOff": "Bendruomenės priedai išjungti.",
+      "communityTurnOn": "Įjungti"
     },
     "firstLoad": {
       "title": "Ruošiami papildiniai",
@@ -2114,6 +2446,7 @@
     "secretNotSet": "Nenustatyta",
     "secretReplace": "Pakeisti",
     "featureUnavailable": "{{name}} šiuo metu nepasiekiamas. Šie nustatymai išsaugoti, tačiau nenaudos įtakos.",
+    "pluginSettingsSaveFailed": "Nepavyko išsaugoti nustatymų",
     "diagnostics": "Diagnostika",
     "interfaceDefaults": {
       "advanced": "Išplėstinis",
@@ -2168,7 +2501,8 @@
       "termixBetas": "Termix beta versijos",
       "termixBetasHint": "Praneškite apie naujas beta versijas, ne tik apie stabilias.",
       "thisVersion": "Ši versija",
-      "waitingForStable": "Grįžta prie stabilios versijos. Liksite {{version}} versijoje, kol nebus naujesnė stabili versija."
+      "waitingForStable": "Grįžta prie stabilios versijos. Liksite {{version}} versijoje, kol nebus naujesnė stabili versija.",
+      "allPlugins": "Priedų beta atnaujinimai"
     },
     "account": {
       "changePassword": "Keisti slaptažodį",
@@ -2217,7 +2551,32 @@
       "roleUser": "Vartotojas",
       "scopeHint": "Raktai paveldi sukūrusio vartotojo teises.",
       "username": "Vartotojo vardas",
-      "apiKeys": "API raktai"
+      "apiKeys": "API raktai",
+      "access": "Prieiga",
+      "apiKeysHint": "Naudokite API raktą, kad prie Termix prisijungtumėte iš skripto.",
+      "displayName": "Rodomas vardas",
+      "email": "El. paštas",
+      "exportImport": "Importas ir eksportas",
+      "keyExpires": "Galioja iki {{date}}",
+      "keyExpiryHint": "Palikite tuščią, kad būtų naudojama numatytoji 90 dienų reikšmė.",
+      "keyNeverExpires": "Niekada negalioja",
+      "keyNoExpiry": "Be galiojimo pabaigos",
+      "keyScope": "Teisės",
+      "linkedLogins": "Susieti prisijungimai",
+      "newKeyToken": "API raktas",
+      "passkeys": "Prisijungimo raktai",
+      "password": "Slaptažodis",
+      "profile": "Profilis",
+      "revokeKey": "Atšaukti raktą",
+      "revokeKeyConfirm": "Atšaukti „{{name}}“?",
+      "signIn": "Prisijungti",
+      "twoStep": "Dviejų žingsnių prisijungimas",
+      "yourData": "Jūsų duomenys",
+      "yourDataHint": "Eksportuokite savo duomenis arba atkurkite išsaugotą kopiją.",
+      "scopeReadAll": "Tik skaitymui",
+      "scopeRead": "Skaitymo operacijos",
+      "scopeRun": "Vykdomos operacijos",
+      "scopeFull": "Pilna prieiga"
     },
     "shortcuts": {
       "action": "Veiksmas",
@@ -2252,19 +2611,33 @@
       "reset": "Atstatyti numatytuosius",
       "resetAll": "Atstatyti visus numatytuosius",
       "resetAllConfirm": "Atstatyti visas klavišų kombinacijas į numatytąsias?",
-      "unavailableAction": "{{type}} (nepasiekama)"
+      "unavailableAction": "{{type}} (nepasiekama)",
+      "resetConfirm": "Atkurti numatytąją nuorodą?"
     },
     "device": {
       "closeToTray": "Uždaryti į dėklą",
       "closeToTrayHint": "Uždarius langą, Termix veikia dėkle, todėl jūsų ryšiai lieka atidaryti. Išjunkite, jei norite, kad programa baigtų veikti uždarius langą.",
       "hardwareAcceleration": "Aparatūrinis pagreitis",
-      "hardwareAccelerationHint": "Naudoti vaizdo plokštę Termix vaizdavimui. Išjunkite, jei langas mirga arba tampa tuščias. Pakeitimai įsigalios po paleidimo iš naujo."
+      "hardwareAccelerationHint": "Naudoti vaizdo plokštę Termix vaizdavimui. Išjunkite, jei langas mirga arba tampa tuščias. Pakeitimai įsigalios po paleidimo iš naujo.",
+      "connectFrom": "Prisijungti prie serverių iš",
+      "connectFromHint": "Pasirinkite, kur šis darbalaukio programos ryšys prasideda.",
+      "fromHere": "Šis įrenginys",
+      "fromServer": "Termix serveris",
+      "keepWebLogins": "Prisiminti svetainių prisijungimus",
+      "keepWebLoginsHint": "Išlaikykite svetainių sesijas, kai uždarysite Termix.",
+      "keepWebLoginsUnavailable": "Prisijungimų saugojimas šiame įrenginyje nepasiekiamas."
     },
     "layout": {
       "confirmTabClose": "Patvirtinti skirtuko uždarymą",
       "confirmTabCloseHint": "Klausti prieš uždarydami terminalo skirtukus",
       "showTabNumbers": "Rodyti skirtukų numerius",
-      "showTabNumbersHint": "Rodyti numerį kiekviename skirtuke, kad būtų lengviau juos atskirti"
+      "showTabNumbersHint": "Rodyti numerį kiekviename skirtuke, kad būtų lengviau juos atskirti",
+      "firstDashboard": "Valdymo skydelis",
+      "firstLastTabs": "Atkurti atidarytas korteles",
+      "firstPage": "Pirmasis puslapis",
+      "firstPageHint": "Pasirinkite, kas atsiveria prisijungus.",
+      "tabs": "Kortelės",
+      "window": "Langas"
     },
     "sync": {
       "manage": "Valdyti sinchronizavimą",
@@ -2273,15 +2646,176 @@
       "storageCloud": "Duomenų bazė",
       "storageLocal": "Naršyklė",
       "storageMode": "Pirmenybių saugojimas",
-      "storageModeHint": "Naršyklė saugo nustatymus tik šioje naršyklėje. Duomenų bazė sinchronizuoja su serveriu ir įkelia bet kuriame įrenginyje."
+      "storageModeHint": "Naršyklė saugo nustatymus tik šioje naršyklėje. Duomenų bazė sinchronizuoja su serveriu ir įkelia bet kuriame įrenginyje.",
+      "accounts": "Paskyros",
+      "accountsHint": "Tvarkykite savo sinchronizavimo paskyras ir svetaines.",
+      "open": "Atidaryti sinchronizavimą",
+      "resetConfirm": "Nustatyti iš naujo šio įrenginio išsaugotus nustatymus?",
+      "resetLocal": "Nustatyti vietinius nustatymus iš naujo",
+      "resetLocalHint": "Atkurti numatytuosius šio įrenginio nustatymus."
     },
     "look": {
       "statusColors": "Tikros būsenos spalvos",
-      "statusColorsHint": "Naudoti žalią/raudoną spalvą prisijungusio/neprisijungusio būsenai vietoj akcento spalvos"
+      "statusColorsHint": "Naudoti žalią/raudoną spalvą prisijungusio/neprisijungusio būsenai vietoj akcento spalvos",
+      "appName": "Programos pavadinimas",
+      "appNameHint": "Pavadinimas, rodomas prisijungimo puslapyje.",
+      "brandingSaved": "Prekės ženklo nustatymai išsaugoti",
+      "colors": "Spalvos",
+      "copy": "Sukurti kopiją",
+      "copyFrom": "Kopijuoti iš",
+      "copyName": "{{name}} kopija",
+      "deleteOwnConfirm": "Ištrinti „{{name}}“?",
+      "edit": "Redaguoti",
+      "editorHint": "Nukopijuokite temą, kad galėtumėte redaguoti jos spalvas ir dydžius.",
+      "fontSize": "Šrifto dydis",
+      "forEveryone": "Visiems",
+      "imported": "Importuota {{name}}",
+      "language": "Kalba",
+      "logo": "Logotipas",
+      "logoHint": "Pasirinkite prisijungimo puslapio paveikslėlį.",
+      "logoInvalid": "Pasirinkite palaikomą logotipo paveikslėlį.",
+      "logoReset": "Atstatyti logotipą",
+      "logoUpload": "Pasirinkti logotipą",
+      "nameNeeded": "Įveskite temos pavadinimą.",
+      "noServerThemes": "Dar nėra bendrinamų temų.",
+      "ownTheme": "Jūsų tema",
+      "ownThemeHint": "Redaguokite arba importuokite savo temą.",
+      "removeSharedConfirm": "Pašalinti {{name}} iš bendrinamų temų?",
+      "serverDefault": "Serverio numatytoji",
+      "serverDefaultHint": "Naudojama, kai kas nors pasirenka serverio numatytąją.",
+      "serverThemes": "Bendrinamos temos",
+      "serverThemesHint": "Temos, kurias gali naudoti visi šio serverio vartotojai.",
+      "share": "Bendrinti su visais",
+      "shared": "Bendrinama {{name}}",
+      "system": "Ta pati kaip kompiuterio",
+      "tagline": "Sloganas",
+      "taglineHint": "Rodomas po pavadinimo prisijungimo puslapyje.",
+      "text": "Tekstas",
+      "theme": "Tema",
+      "themeHint": "Pasirinkite, kaip Termix atrodys šioje paskyroje.",
+      "fontXs": "Labai mažas",
+      "fontSm": "Mažas",
+      "fontMd": "Vidutinis",
+      "fontLg": "Didelis",
+      "fontXl": "Labai didelis"
     },
     "hosts": {
       "tags": "Rodyti serverių žymas",
       "tagsHint": "Rodyti žymas serverių sąraše"
+    },
+    "about": {
+      "diagnosticsHint": "Surinkite ataskaitą, kad padėtumėte nustatyti problemos priežastį.",
+      "level": {
+        "debug": "Derinimas",
+        "error": "Klaida",
+        "info": "Informacija",
+        "silent": "Tyla",
+        "warn": "Įspėjimas"
+      },
+      "logLevelHint": "Pasirinkite, kokias žinutes serveris registruoja.",
+      "openDiagnostics": "Atidaryti diagnostiką",
+      "reportBugHint": "Praneškite apie problemą su Termix.",
+      "updateCheck": "Išjungti naujinimų tikrinimą",
+      "updateCheckHint": "Praleisti automatinį naujesnės versijos tikrinimą.",
+      "version": "Versija"
+    },
+    "advanced": "Išplėstiniai",
+    "connections": {
+      "dashboard": "Valdymo skydelis",
+      "docker": "Docker",
+      "hostDefaults": "Mazgo numatytieji nustatymai",
+      "hostDefaultsHint": "Nustatykite numatytuosius ryšio nustatymus mazgams.",
+      "remoteDesktop": "Nuotolinis darbalaukis",
+      "stats": "Mazgo metrikos",
+      "status": "Mazgo būsena",
+      "terminal": "Terminalas",
+      "tunnels": "Tuneliai"
+    },
+    "data": {
+      "backup": "Asmeninės atsarginės kopijos",
+      "backupHint": "Atidarykite savo paskyrą, kad importuotumėte arba eksportuotumėte duomenis.",
+      "openYourData": "Atidaryti paskyros duomenis",
+      "sync": "Sinchronizavimas"
+    },
+    "email": {
+      "delivery": "Pristatymas"
+    },
+    "group": {
+      "plugins": "Priedai",
+      "server": "Serveris",
+      "you": "Jūs"
+    },
+    "login": {
+      "passkeys": "Prisijungimo raktai",
+      "sso": "Vienas prisijungimas"
+    },
+    "place": {
+      "about": "Apie ir diagnostika",
+      "account": "Paskyra",
+      "alerts": "Mano įspėjimai",
+      "connections": "Ryšiai",
+      "data": "Duomenys",
+      "device": "Šis įrenginys",
+      "email": "Įspėjimai ir el. paštas",
+      "files": "Failai",
+      "hosts": "Saugyklių sąrašas",
+      "layout": "Išdėstymas",
+      "login": "Prisijungimas",
+      "look": "Išvaizda",
+      "plugins": "Priedai",
+      "security": "Saugumas",
+      "shortcuts": "Spartieji klavišai",
+      "stats": "Saugyklių metrika",
+      "sync": "Sinchronizavimas",
+      "terminal": "Terminalas",
+      "updates": "Atnaujinimai",
+      "usage": "Naudojimo statistika",
+      "users": "Vartotojai ir vaidmenys"
+    },
+    "places": "Skyriai",
+    "plugin": {
+      "forEveryone": "Visiems",
+      "forYou": "Jums"
+    },
+    "plugins": {
+      "open": "Priedų tvarkytuvė",
+      "openButton": "Atidaryti priedų tvarkytuvę",
+      "openHint": "Įdiekite priedus ir tvarkykite naudojamus."
+    },
+    "results": "Paieškos rezultatai",
+    "saveFailed": "Pakeitimų išsaugoti nepavyko.",
+    "security": {
+      "server": "Serveris"
+    },
+    "terminal": {
+      "remoteDesktop": "Nuotolinis darbalaukis",
+      "snippets": "Kodo fragmentai"
+    },
+    "users": {
+      "permSection": {
+        "features": "Integruotos funkcijos",
+        "plugins": "Priedai"
+      },
+      "perm": {
+        "hostsView": "Peržiūrėti saugykles",
+        "hostsCreate": "Sukurti saugykles",
+        "hostsEdit": "Redaguoti saugykles",
+        "hostsDelete": "Ištrinti saugykles",
+        "hostsShare": "Bendrinti saugykles",
+        "credentialsView": "Peržiūrėti prisijungimo duomenis",
+        "credentialsCreate": "Sukurti prisijungimo duomenis",
+        "credentialsEdit": "Redaguoti prisijungimo duomenis",
+        "credentialsDelete": "Ištrinti prisijungimo duomenis",
+        "credentialsShare": "Bendrinti prisijungimo duomenis",
+        "usersView": "Peržiūrėti vartotojus",
+        "usersManage": "Tvarkyti vartotojus",
+        "auditView": "Peržiūrėti audito žurnalą",
+        "rolesManage": "Tvarkyti vaidmenis",
+        "settingsManage": "Tvarkyti nustatymus",
+        "sessionsManage": "Tvarkyti sesijas",
+        "operationsView": "Peržiūrėti operacijas",
+        "pluginsManage": "Tvarkyti priedus"
+      }
     }
   },
   "managerCard": {
@@ -2321,6 +2855,19 @@
     "resetDone_few": "{{count}} serveriai dabar naudoja savo numatytuosius nustatymus.",
     "resetDone_many": "{{count}} serverių dabar naudoja savo numatytuosius nustatymus.",
     "resetDone_other": "{{count}} serverio/serverių dabar naudoja savo numatytuosius nustatymus.",
+    "clear": "Išvalyti",
+    "reset": "Atstatyti",
+    "usingDefault": "Naudojama numatytoji reikšmė",
+    "confirmNoChanges": "Esamų saugyklių pakeitimų nėra. Naujos saugykles pradės naudoti šias numatytąsias reikšmes.",
+    "confirmTitle": "Išsaugoti numatytąsias reikšmes?",
+    "descriptionAdmin": "Numatytosios reikšmės kiekvienai šio serverio saugyklei. Vartotojo pačios nustatytos reikšmės, aplanko reikšmės arba pati saugykla vis tiek gali nustatyti kitą reikšmę. Pakeiskite laukelį, kad jį nustatytumėte čia, arba išvalykite, kad paliktumėte nenustatytą.",
+    "descriptionFolder": "Numatytosios reikšmės šio aplanko ir jo poaplankių saugykloms, pakeičiančios jūsų asmenines. Saugykla vis tiek gali nustatyti kitą reikšmę. Pakeiskite laukelį, kad jį nustatytumėte čia, arba išvalykite, kad paliktumėte nenustatytą.",
+    "descriptionUser": "Numatytieji nustatymai visiems jūsų hostams, perrašantys serverio nustatymus. Aplankas arba pats hostas vis tiek gali nustatyti kitą reikšmę. Pakeiskite lauką, kad nustatytumėte jį čia, arba išvalykite, kad paliktumėte nenustatytą.",
+    "loadFailed": "Nepavyko įkelti numatytųjų nustatymų",
+    "save": "Išsaugoti numatytuosius nustatymus",
+    "saveFailed": "Nepavyko išsaugoti numatytųjų nustatymų",
+    "titleAdmin": "Serverio hostų numatytieji nustatymai",
+    "titleUser": "Mano hostų numatytieji nustatymai",
     "editServerDefaults": "Redaguoti serverio numatytuosius nustatymus"
   },
   "panel": {
@@ -2357,6 +2904,10 @@
     "credentialCount_few": "{{count}} pristatymo duomenų rinkiniai",
     "credentialCount_many": "{{count}} pristatymo duomenų rinkinių",
     "credentialCount_other": "{{count}} pristatymo duomenų rinkinio/rinkinių",
+    "ipFamilyDesc": "Kurią adresą naudoti, kai hosto vardas turi tiek IPv4, tiek IPv6 adresus. Nenaudojama per tarpinį hostą ar proxy.",
+    "ipFamilyLabel": "IP versija",
+    "moreOptions": "Daugiau parinkčių",
+    "proxyPathTarget": "tikslas",
     "cannotBeUndone": "To negalima atšaukti.",
     "hostCopyName": "{{name}} (kopija)"
   },
@@ -2520,7 +3071,8 @@
             "description": "Naudotojai, neturintys antrojo patvirtinimo veiksnio, turi jį sukonfigūruoti prisijungę, prieš galėdami naudoti Termix. Prisijungimas su prisijungimo raktu naudojant PIN kodą arba pirštų atspaudą taip pat tinka.",
             "off": "Išjungta",
             "newDevice": "Naujam įrenginiui",
-            "always": "Kiekvieną kartą prisijungiant"
+            "always": "Kiekvieną kartą prisijungiant",
+            "label": "Reikalauti dviejų žingsnių prisijungimo"
           }
         }
       }
@@ -2740,7 +3292,20 @@
           "description": "{{host}} kiekvieną kartą prašo vartotojo vardo. Įveskite tą, kuriuo norite prisijungti.",
           "connect": "Prisijungti",
           "cancelled": "Vartotojo vardas nebuvo pateiktas"
-        }
+        },
+        "connectingTo": "Jungiamasi prie {{target}}",
+        "connectionFailed": "Nepavyko prisijungti",
+        "log": "Žurnalas",
+        "pasteLinesTitle": "Įklijuoti kelias eilutes?",
+        "pasteLinesHint": "Ši komandų eilutė gali vykdyti kiekvieną eilutę iškart po įklijavimo.",
+        "zoomIn": "Padidinti šrifto dydį",
+        "zoomOut": "Sumažinti šrifto dydį",
+        "sendFile": "Siųsti failą",
+        "splitPane": "Padalinti langą",
+        "find": "Ieškoti",
+        "alt": "Alt",
+        "powershell": "PowerShell",
+        "wsl": "WSL"
       },
       "terminalToolbar": {
         "detachTmux": "Atsijungti nuo tmux",
@@ -3051,7 +3616,7 @@
         "user": {
           "commandAutocomplete": {
             "label": "Komandų užbaigimas",
-            "description": "Spauskite Tab, kai rašote komandos pavadinimą, kad pasirinktumėte iš anksčiau vykdytų komandų. Failų pavadinimai ir argumentai vis tiek bus užbaigiami komandinėje eilutėje."
+            "description": "Paspauskite Tab rašydami komandos pavadinimą, kad pasirinktumėte iš anksčiau vykdytų komandų. Failų pavadinimai ir argumentai vis tiek bus užbaigiami komandų eilutėje."
           },
           "customThemes": {
             "label": "Išsaugotos temos"
@@ -3683,6 +4248,8 @@
         "compressFilesDesc_few": "Suspausti {{count}} elementus į archyvą",
         "compressFilesDesc_many": "Suspausti {{count}} elementų į archyvą",
         "compressFilesDesc_other": "Suspausti {{count}} elementų į archyvą",
+        "archiveReadError": "Nepavyko perskaityti šio archyvo",
+        "archiveEmpty": "Šis archyvas tuščias",
         "archiveName": "Archyvo pavadinimas",
         "enterArchiveName": "Įveskite archyvo pavadinimą...",
         "compressionFormat": "Suspaudimo formatas",
@@ -3815,6 +4382,7 @@
         "localCreateFailed": "Nepavyko sukurti elemento",
         "goToParentFolder": "Eiti į aukštesnįjį aplanką",
         "resizeSidebar": "Tempkite, kad pakeistumėte šoninės juostos dydį (spustelėkite dukart, kad atstatytumėte)",
+        "places": "Vietos",
         "resizeLocalPane": "Vilkite, kad pakeistumėte vietinės srities dydį (spustelėkite dukart, kad atstatytumėte)",
         "columns": "Stulpeliai",
         "columnsHint": "Dešinysis pelės mygtukas, kad pasirinktumėte stulpelius",
@@ -3907,7 +4475,7 @@
         "confirmDeleteMultipleItemsWithFolders_many": "Ištrinti {{count}} elementų? Tai apima aplankus ir jų turinį.",
         "confirmDeleteMultipleItemsWithFolders_other": "Ištrinti {{count}} elementų? Tai apima aplankus ir jų turinį.",
         "confirmDeleteFolder": "Ištrinti aplanką „{{name}}“ ir visą jo turinį?",
-        "moveToTrashWarning": "Jis bus perkeltas į Termix šiukšlinę ir galės būti atkurtas, kol baigsis išsaugojimo laikotarpis.",
+        "moveToTrashWarning": "Jis bus perkeltas į Termix šiukšlinę ir galės būti atkurtas, kol baigsis išlaikymo laikotarpis.",
         "itemsMovedToTrash_one": "{{count}} elementas perkeltas į Šiukšlinę",
         "itemsMovedToTrash_few": "{{count}} elementai perkelti į Šiukšlinę",
         "itemsMovedToTrash_many": "{{count}} elementų perkelta į Šiukšlinę",
@@ -3955,6 +4523,11 @@
         "clearAllRecentFiles": "Išvalyti visus neseniai naudotus failus",
         "unpinFile": "Atplėšti failą",
         "removeShortcut": "Pašalinti nuorodą",
+        "discardEdits": "Atmesti šio failo pakeitimus?",
+        "changedOnDisk": "Šis failas buvo pakeistas serveryje. Nukopijuokite savo pakeitimus prieš jį perkraunant.",
+        "pinFolder": "Pritvirtinti aplanką",
+        "unpinFolder": "Atsistiprinti aplanką",
+        "openParentFolder": "Atidaryti viršutinį aplanką",
         "pinFile": "Pritvirtinti failą",
         "addToShortcuts": "Pridėti prie nuorodų",
         "pasteFailed": "Įklijavimas nepavyko",
@@ -3999,6 +4572,10 @@
         "fileIsEmpty": "Failas tuščias",
         "largeFileWarning": "Didelio failo įspėjimas",
         "largeFileWarningDesc": "Šio failo dydis yra {{size}}, todėl atidarant kaip tekstą gali kilti našumo problemų.",
+        "fileNotFound": "Failas nerastas",
+        "home": "Namai",
+        "encoding": "Kodavimas",
+        "encodingMismatch": "Šio failo negalima perskaityti su šiuo kodavimu",
         "fileNotFoundAndRemoved": "Failas „{{name}}“ nerastas ir pašalintas iš naujausių / prisegti failų sąrašo",
         "failedToLoadFile": "Nepavyko įkelti failo: {{error}}",
         "serverErrorOccurred": "Įvyko serverio klaida. Bandykite vėliau.",
@@ -4013,8 +4590,6 @@
         "unpinFileFailed": "Nepavyko atsegti failo",
         "shortcutAddedSuccessfully": "Aplanko nuoroda „{{name}}“ sėkmingai pridėta",
         "addShortcutFailed": "Nepavyko pridėti nuorodos",
-        "operationCompletedSuccessfully_few": "{{operation}} {{count}} elementai sėkmingai",
-        "operationCompletedSuccessfully_many": "{{operation}} {{count}} elementų sėkmingai",
         "operationCompleted_one": "{{operation}} {{count}} elementas",
         "operationCompleted_few": "{{operation}} {{count}} elementai",
         "operationCompleted_many": "{{operation}} {{count}} elementų",
@@ -4031,8 +4606,6 @@
         "dragOutsideToDownload_other": "Vilkite už lango ribų, kad atsisiųstumėte ({{count}} failų)",
         "newFolderDefault": "NaujasAplankas",
         "newFileDefault": "NaujasFailas.txt",
-        "successfullyMovedItems_few": "Sėkmingai perkelti {{count}} elementai į {{target}}",
-        "successfullyMovedItems_many": "Sėkmingai perkelti {{count}} elementų į {{target}}",
         "move": "Perkelti",
         "searchInFile": "Ieškoti faile (Ctrl+F)",
         "showKeyboardShortcuts": "Rodyti klaviatūros trumpinius",
@@ -4105,8 +4678,6 @@
         "copiedItems_many": "Nukopijuota {{count}} elementų",
         "copiedItems_other": "Nukopijuota {{count}} elementų",
         "deleteCopiedFileFailed": "Nepavyko ištrinti {{name}} kopijos: {{error}}",
-        "dragMovedItems_few": "{{count}} elementai perkelti į {{target}}",
-        "dragMovedItems_many": "{{count}} elementų perkelta į {{target}}",
         "moveBackFileFailed": "Nepavyko grąžinti {{name}}: {{error}}",
         "terminal": "Terminalas: {{host}} ({{path}})",
         "dragToDesktop": "Vilamas {{name}} į darbalaukį",
@@ -4420,8 +4991,8 @@
         "hostNotFound": "Mazgas nerastas",
         "noHostSelected": "Nepasirinktas mazgas",
         "guacdUnavailable": "Išorinis guacd neatsako. Įsitikinkite, kad jis veikia, arba nuimkite žymę „Naudoti išorinį guacd“ nuotolinio darbalaukio nustatymuose.",
-        "credentialPromptTitle": "Įveskite RDP prisijungimo duomenis",
-        "credentialPromptDescription": "Šiam mazgui nustatyta prašyti prisijungimo duomenų prisijungiant. Jie naudojami tik šiai sesijai ir nėra išsaugomi.",
+        "credentialPromptTitle": "Prisijungti prie {{host}}",
+        "credentialPromptDescription": "Šis hostas reikalauja prisijungimo kiekvieną kartą jungiantis. Jis naudojamas tik šiai sesijai ir nėra išsaugomas.",
         "connect": "Prisijungti",
         "files": {
           "title": "Disko failai",
@@ -4490,7 +5061,8 @@
             "record": "Įrašyti",
             "softKeyboard": "Klaviatūra",
             "paste": "Įklijuoti",
-            "viewOnly": "Tik peržiūra"
+            "viewOnly": "Tik peržiūra",
+            "keys": "Raktai"
           },
           "hints": {
             "files": "Rodoma tik įjungus RDP diską",
@@ -4499,7 +5071,8 @@
             "logoff": "Atsijungia nuo Windows, paleidžiant logoff iš Run langelio. Sesija turi būti atidaryta ir rodyti darbalaukį.",
             "record": "Pradeda arba sustabdo šios sesijos įrašymą. Reikalingas Session Recording priedas ir integruota variklio sistema.",
             "softKeyboard": "Rodo ekraninę klaviatūrą telefone ar planšetiniame kompiuteryje",
-            "viewOnly": "Nustoja siųsti pelės ir klaviatūros įvesčius, kad galėtumėte stebėti nieko nekeisdami."
+            "viewOnly": "Nustoja siųsti pelės ir klaviatūros įvesčius, kad galėtumėte stebėti nieko nekeisdami.",
+            "keys": "Sistemos raktai, lipnus Ctrl, Alt ir Shift, funkcijos raktai, Esc, Tab, Home, End, Page Up, Page Down ir rodyklės"
           },
           "option": "Option",
           "logoffConfirm": "Atsijungti nuo šios Windows sesijos? Neišsaugotas darbas bus prarastas.",
@@ -4513,10 +5086,20 @@
           "showKeyboard": "Rodyti klaviatūrą",
           "pasteUnavailable": "Nepavyko nuskaityti iškarpinės. Pasirinkite sesiją ir paspauskite įklijimo klavišų kombinaciją.",
           "viewOnlyOn": "Įjungta tik peržiūra. Spustelėkite, kad vėl siųstumėte įvesčius",
-          "viewOnlyOff": "Įjungti tik peržiūrą"
+          "viewOnlyOff": "Įjungti tik peržiūrą",
+          "display": "Paveikslėlis ir garsas",
+          "quality": "Paveikslėlio kokybė",
+          "qualityAuto": "Kaip nustatyta hostui",
+          "qualityHigh": "Geriausias paveikslėlis",
+          "qualityLow": "Greitesnis lėtam ryšiui",
+          "sound": "Garsas",
+          "choicesReconnect": "Keičiant šiuos nustatymus, sesija bus perkrauta",
+          "fullScreen": "Visas ekranas",
+          "exitFullScreen": "Išeiti iš viso ekrano"
         },
         "disabled": "Nuotolinis darbalaukis išjungtas. Administratorius gali jį įjungti „Nustatymuose“.",
-        "viewOnlyStarted": "Tik peržiūra: jūsų pelės ir klaviatūros įvesčiai nesiunčiami"
+        "viewOnlyStarted": "Tik peržiūra: jūsų pelės ir klaviatūros įvesčiai nesiunčiami",
+        "retiredProtocol": "Termix nebegalioja šio tipo ryšio. Hostas ir kiti jo ryšiai vis dar veikia."
       },
       "hosts": {
         "nativeRdpOpened": "Atidaryta „Windows Remote Desktop“",
@@ -4793,6 +5376,9 @@
           },
           "hostGuacdMigrated": {
             "label": "Kiekvieno hosto guacd adresai perkelti"
+          },
+          "guacdCheck": {
+            "button": "Patikrinti"
           }
         },
         "host": {
@@ -5172,7 +5758,12 @@
             "unpause": "{{service}} tęsiama",
             "down": "{{name}} sustabdyta",
             "destroy": "{{name}} sunaikinta"
-          }
+          },
+          "managed": "Valdomi",
+          "open": "Atidaryti",
+          "services": "Paslaugos",
+          "source": "Šaltinis",
+          "time": "Laikas"
         },
         "updates": {
           "badge": "Atnaujinimas",
@@ -5236,6 +5827,44 @@
             "empty": "Šiame serveryje nėra tinklų",
             "confirmRemove": "Pašalinti tinklą {{name}}?",
             "confirmPrune": "Pašalinti visus tinklus, kurių niekas konteineris nenaudoja?"
+          }
+        },
+        "containers": "Konteineriai",
+        "view": "Peržiūra",
+        "copyId": "Kopijuoti ID",
+        "working": "Veikia",
+        "cpu": "CPU",
+        "memory": "Atmintis",
+        "follow": "Sekti",
+        "lastLines": "Paskutinės {{count}} eilutės",
+        "lineCount_one": "{{count}} eilutė",
+        "lineCount_few": "{{count}} eilutės",
+        "lineCount_many": "{{count}} eilučių",
+        "lineCount_other": "{{count}} eilučių",
+        "linesShown": "{{shown}} iš {{total}} eilučių",
+        "unavailable": {
+          "title": "Docker negali būti naudojamas šiame serveryje",
+          "checkAgain": "Patikrinti dar kartą",
+          "settings": "Docker nustatymai",
+          "notInstalled": {
+            "title": "Docker nerastas",
+            "hint": "Įdiekite Docker serveryje arba nustatykite docker komandos kelią serverio Docker nustatymuose."
+          },
+          "noRights": {
+            "title": "Neturite teisių naudoti Docker",
+            "hint": "Pridėkite vartotoją prie docker grupės arba įjunkite sudo Docker naudojimui serverio Docker nustatymuose."
+          },
+          "sudoFailed": {
+            "title": "Sudo neveikia",
+            "hint": "Patikrinkite serverio sudo slaptažodį arba leiskite vartotojui vykdyti docker su sudo be slaptažodžio."
+          },
+          "notRunning": {
+            "title": "Docker neveikia",
+            "hint": "Paleiskite Docker servisą serveryje, tada patikrinkite dar kartą."
+          },
+          "disabled": {
+            "title": "Docker išjungtas šiame serveryje",
+            "hint": "Įjunkite Docker serverio Docker nustatymuose."
           }
         }
       },
@@ -5544,6 +6173,7 @@
         "count_many": "{{count}} komandos fragmentų",
         "count_other": "{{count}} komandos fragmentų",
         "add": "Pridėti užrašą",
+        "reload": "Perkrauti",
         "namePlaceholder": "Užrašo pavadinimas",
         "contentPlaceholder": "Komandos turinys",
         "folderPlaceholder": "Aplankas (nebūtina)",
@@ -5618,6 +6248,8 @@
       "noHostsAvailable": "Serverių nėra",
       "searchHosts": "Ieškoti serverių",
       "runOnTargets": "Vykdyti tiksliniuose serveriuose",
+      "runSelected": "Vykdyti fragmentą {{count}} serveriuose",
+      "runSelectedButton": "Vykdyti fragmentą",
       "executionResultTitle": "Rezultatai „{{name}}“",
       "executionResultDescription": "Išvestis iš kiekvieno tikslinio serverio.",
       "executionSuccess": "Sėkmingai",
@@ -5718,7 +6350,10 @@
         "deleteFailed": "Nepavyko pašalinti slaptažodžio",
         "missing": "Šis fragmentas naudoja slaptažodžius, kurių dar neišsaugojote: {{names}}",
         "loadFailed": "Nepavyko įkelti slaptažodžių, kurių naudoja šis fragmentas",
-        "usesSecrets": "Naudoja išsaugotus slaptažodžius"
+        "usesSecrets": "Naudoja išsaugotus slaptažodžius",
+        "name": "Pavadinimas",
+        "value": "Reikšmė",
+        "descriptionLabel": "Aprašymas"
       },
       "operations": {
         "list": {
@@ -5736,7 +6371,60 @@
         "copy": "Kopijuoti",
         "copied": "Nukopijuota",
         "maxItems": "Rodomų komandų skaičius"
-      }
+      },
+      "runOnHosts": "Vykdyti serveriuose",
+      "runOnHostsTitle": "Vykdyti „{{name}}“ serveriuose",
+      "runOnHostsStart_one": "Vykdyti {{count}} serveryje",
+      "runOnHostsStart_few": "Vykdyti {{count}} serveriuose",
+      "runOnHostsStart_many": "Vykdyti {{count}} serverių",
+      "runOnHostsStart_other": "Vykdyti {{count}} serverių",
+      "runOnHostsHint": "Vykdoma per SSH kiekviename serveryje, be terminalo. Rezultatai rodomi skiltyje „Vykdymai“.",
+      "moveUp": "Perkelti aukštyn",
+      "moveDown": "Perkelti žemyn",
+      "moveOutOfFolder": "Perkelti iš aplanko",
+      "moveToNamedFolder": "Perkelti į „{{name}}“",
+      "page": {
+        "library": "Fragmentai",
+        "pick": "Pasirinkite fragmentą, kad jį pamatytumėte čia",
+        "folderCount_one": "{{count}} fragmentas",
+        "folderCount_few": "{{count}} fragmentai",
+        "folderCount_many": "{{count}} fragmentų",
+        "folderCount_other": "{{count}} fragmentų"
+      },
+      "runs": {
+        "title": "Vykdymai",
+        "empty": "Dar nėra vykdymų",
+        "emptyHint": "Čia rodomi vykdymai daugelyje serverių su kiekvieno serverio rezultatu.",
+        "started": "Pradėta",
+        "snippet": "Fragmentas",
+        "hosts": "Serveriai",
+        "result": "Rezultatas",
+        "hostColumn": "Serveris",
+        "exitCode": "Išėjimas",
+        "time": "Laikas",
+        "output": "Išvestis",
+        "back": "Atgal į vykdymus",
+        "hostsLabel": "Serveriai šiame vykdyme",
+        "outputOf": "Išvestis serveryje „{{host}}“",
+        "noOutput": "Nėra išvesties",
+        "failedOn": "Nepavyko {{failed}} iš {{total}}",
+        "state": {
+          "running": "Vykdoma",
+          "done": "Atlikta",
+          "stopped": "Sustabdyta"
+        },
+        "hostState": {
+          "waiting": "Laukiama",
+          "running": "Vykdoma",
+          "ok": "Atlikta",
+          "failed": "Nepavyko",
+          "skipped": "Praleista"
+        }
+      },
+      "runsInTerminals_one": "Vykdoma {{count}} pasirinktame terminale",
+      "runsInTerminals_few": "Vykdoma {{count}} pasirinktuose terminaluose",
+      "runsInTerminals_many": "Vykdoma {{count}} pasirinktų terminalų",
+      "runsInTerminals_other": "Vykdoma {{count}} pasirinktuose terminaluose"
     },
     "tunnels": {
       "hosts": {
@@ -5994,6 +6682,83 @@
         "programs": "Programos",
         "running": "Veikia",
         "exited": "Baigė darbą ({{code}})"
+      },
+      "gatewayNotice": {
+        "message": "Šioje versijoje tunelių šliuzai buvo pašalinti.",
+        "dismiss": "Atmesti"
+      },
+      "screen": {
+        "title": "Tuneliai",
+        "addTunnel": "Pridėti tunelį",
+        "addTitle": "Pridėti tunelį",
+        "editTitle": "Redaguoti tunelį",
+        "search": "Ieškoti tunelių",
+        "stateAll": "Visos būsenos",
+        "stateRunning": "Vykdoma",
+        "stateStopped": "Sustabdyta",
+        "allHosts": "Visi serveriai",
+        "more": "Daugiau",
+        "colName": "Pavadinimas",
+        "colKind": "Rūšis",
+        "colFrom": "Nuo",
+        "colTo": "Į",
+        "colPlace": "Vykdoma",
+        "colState": "Būsena",
+        "colBoot": "Paleisti paleidus sistemą",
+        "bootYes": "Taip",
+        "kindLocal": "Vietinis",
+        "kindRemote": "Nuotolinis",
+        "kindSocks": "SOCKS",
+        "kindLocalHint": "Atveria portą čia ir siunčia gaunamus duomenis į adresą, pasiekiamą serverio.",
+        "kindRemoteHint": "Atveria portą serveryje ir siunčia gaunamus duomenis atgal į adresą čia.",
+        "kindSocksHint": "Atveria SOCKS šaltinį čia. Programos, jį naudojantys, pasiekia viską, ką pasiekia serveris.",
+        "placeServer": "Termix serveris",
+        "placeClient": "Šis kompiuteris",
+        "onServer": "Termix serveris",
+        "onComputer": "šis kompiuteris",
+        "sentenceThrough": "{{from}} iš {{fromPlace}} eina į {{to}} per {{through}}.",
+        "sentenceTo": "{{from}} iš {{fromPlace}} eina į {{to}} į {{toPlace}}.",
+        "sentenceSocks": "{{from}} iš {{fromPlace}} yra SOCKS šaltinis, einantis per {{through}}.",
+        "through": "per {{through}}",
+        "socksThrough": "SOCKS šaltinis per {{through}}",
+        "empty": "Dar nėra tunelių",
+        "emptyHint": "Pridėkite tunelį, kad pasiektumėte portą per vieną iš savo serverių.",
+        "noHosts": "Įjunkite tunelius serveriui redaguojant jį, tada pridėkite vieną čia.",
+        "noMatches": "Nerasta atitinkančių tunelių",
+        "pickHost": "Pasirinkite serverį",
+        "pickHostFirst": "Pasirinkite serverį, per kurį eis tunelis.",
+        "hostRequired": "Pasirinkite serverį, per kurį eis tunelis.",
+        "invalidPort": "Portai yra nuo 1 iki 65535.",
+        "remoteNeedsHost": "Nuotoliniam tuneliui palikite klausymosi adresą tuščią arba naudokite išsaugoto serverio pavadinimą.",
+        "fieldPlace": "Vykdoma",
+        "fieldKind": "Rūšis",
+        "fieldHost": "Per serverį",
+        "fieldListen": "Klausytis",
+        "fieldSendTo": "Siųsti į",
+        "listenAddress": "Klausymosi adresas",
+        "listenPort": "Klausymosi portas",
+        "sendHost": "Siųsti į adresą",
+        "sendPort": "Siųsti į prievadą",
+        "remoteListenHint": "Jei paliktu tuščią, klausoma pačiame serveryje. Įvestas išsaugoto serverio pavadinimas atidaro prievadą tame serveryje.",
+        "sendHostHint": "Adresas, kurį serveris gali pasiekti. Įvestas išsaugoto serverio pavadinimas nukreipia srautą į tą serverį.",
+        "fieldName": "Pavadinimas",
+        "fieldBoot": "Paleisti paleidus sistemą",
+        "bootServer": "Paleidžiamas, kai paleidžiamas Termix serveris.",
+        "bootClient": "Paleidžiamas, kai atidaroma ši programa.",
+        "fieldRetries": "Bandomi pakartoti",
+        "fieldRetryInterval": "Sekundžių tarp bandymų",
+        "savedSets": "Išsaugoti rinkiniai",
+        "setsHint": "Rinkinys yra šio kompiuterio tunelių sąrašo kopija. Įkėlus vieną, sąrašas pakeičiamas.",
+        "setName": "Pavadinimas",
+        "saveSet": "Išsaugoti dabartinį sąrašą",
+        "loadSet": "Įkelti",
+        "loadSetConfirm": "Pakeisti šio kompiuterio tunelius rinkiniu „{{name}}“?",
+        "renameSet": "Pervadinti",
+        "noSets": "Nėra išsaugotų rinkinių",
+        "setCount_one": "{{count}} tunelis",
+        "setCount_few": "{{count}} tuneliai",
+        "setCount_many": "{{count}} tunelių",
+        "setCount_other": "{{count}} tunelių"
       }
     },
     "alerts": {
@@ -6065,9 +6830,9 @@
         }
       },
       "sections": {
-        "inbox": "Pašto dėžutė",
         "channels": "Kanalai",
-        "rules": "Pristatymo taisyklės"
+        "rules": "Taisyklės",
+        "history": "Istorija"
       },
       "severity": {
         "info": "Informacija",
@@ -6081,7 +6846,6 @@
         "view": "Peržiūrėti",
         "viewInInbox": "Peržiūrėti pašto dėžutėje",
         "close": "Uždaryti",
-        "unread": "Neskaityti",
         "deliveryFailed_one": "{{count}} kanalas nepavyko",
         "deliveryFailed_few": "{{count}} kanalai nepavyko",
         "deliveryFailed_many": "{{count}} kanalų nepavyko",
@@ -6099,7 +6863,6 @@
         "filterUnread": "Neskaityti",
         "anySeverity": "Bet koks sunkumas",
         "anySource": "Bet koks šaltinis",
-        "openAll": "Atidaryti skirtuke",
         "empty": "Dar nėra įspėjimų.",
         "emptyUnread": "Viskas perskaityta.",
         "loadMore": "Įkelti daugiau",
@@ -6140,7 +6903,7 @@
         "webhookHint": "Gaus JSON kūną kiekvienam pranešimui.",
         "method": "Metodas",
         "headers": "Antraštės",
-        "headersHint": "Po vieną eilutėje, pvz., Pavadinimas: reikšmė. Išsaugota reikšmė yra paslėpta, palikite tuščią, kad ją išlaikytumėte.",
+        "headersHint": "Po vieną eilutėje, pvz., Pavadinimas: reikšmė. Išsaugota reikšmė paslėpta, palikite tuščią, kad ją išlaikytumėte.",
         "savedKeep": "Išsaugota. Palikite tuščią, kad išlaikytumėte",
         "savedUrl": "Išsaugota „{{origin}}“. Palikite tuščią, kad išlaikytumėte",
         "bodyTemplate": "Turinio šablonas (nebūtinas)",
@@ -6175,12 +6938,14 @@
         "emailTo": "Siųsti į",
         "emailHint": "Atskirkite kelis adresus kableliais.",
         "privateNetwork": "Leisti privačiojo tinklo adresą",
-        "privateNetworkHint": "Veikia tik su tais hostais, kuriuos administratorius leidė privačių galinių taškų sąraše."
+        "privateNetworkHint": "Veikia tik su tais hostais, kuriuos administratorius leidė privačių galinių taškų sąraše.",
+        "off": "Išjungta",
+        "turnOff": "Išjungti",
+        "turnOn": "Įjungti"
       },
       "rules": {
         "intro": "Tiekimo taisyklė siunčia atitinkančius pranešimus į jūsų kanalus. Pranešimai vis tiek lieka ir įėjimo dėžutėje.",
         "add": "Pridėti taisyklę",
-        "edit": "Redaguoti taisyklę",
         "empty": "Kol kas nėra taisyklių, todėl pranešimai rodomi tik įėjimo dėžutėje.",
         "needChannel": "Pirmiausia pridėkite kanalą.",
         "enabled": "Įjungta",
@@ -6189,11 +6954,19 @@
         "match": "Siųstini pranešimai",
         "matchHint": "* viskam, automations.* viskam iš automatizacijų arba vieną tikslų tipą.",
         "minSeverity": "Bent jau",
-        "channels": "Siųsti į",
         "channelRequired": "Pasirinkite bent vieną kanalą",
         "deleteConfirm": "Ištrinti taisyklę „{{name}}“?",
         "everything": "Viskas",
-        "summary": "{{match}}, {{severity}} arba aukštesnio lygio, į {{channels}}"
+        "off": "Išjungta",
+        "turnOff": "Išjungti",
+        "turnOn": "Įjungti",
+        "pick": "Pasirinkite taisyklę arba pridėkite naują.",
+        "allFrom": "viską iš {{source}}",
+        "customMatch": "raštą, kurį įvesu",
+        "pickChannels": "pasirinkti kanalus",
+        "sentenceSend": "Siųsti",
+        "sentenceAbout": "ir aukštesnio lygio įspėjimus apie",
+        "sentenceTo": "į"
       },
       "actions": {
         "cancel": "Atšaukti",
@@ -6213,8 +6986,7 @@
         "description": "Vienas pašto dėžutės langas visiems Termix įspėjimams, su pristatymu per webhookus, ntfy, Discord ir el. laišką."
       },
       "alertSettings": {
-        "title": "Pranešimų nustatymai",
-        "display": "Rodinys"
+        "title": "Pranešimų nustatymai"
       },
       "card": {
         "title": "Įspėjimai",
@@ -6234,6 +7006,16 @@
           "warning": "Įspėjimas",
           "critical": "Kritinė"
         }
+      },
+      "bell": {
+        "openPage": "Atidaryti įspėjimus"
+      },
+      "history": {
+        "alert": "Įspėjimas",
+        "source": "Iš",
+        "severity": "Sunkumas",
+        "time": "Kada",
+        "more": "Daugiau"
       }
     },
     "host-metrics": {
@@ -6322,7 +7104,7 @@
         },
         "architecture": "Architektūra",
         "refresh": "Atnaujinti",
-        "discardChanges": "Atmesti visus pakeitimus",
+        "discardChanges": "Atmesti pakeitimus",
         "cardSettings": {
           "title": "{{card}} nustatymai",
           "chartSize": "Grafiko dydis",
@@ -6355,10 +7137,10 @@
           "showAddresses": "Rodyti IP adresus ir sąsajų DNS",
           "showLink": "Rodyti adapterio ir ryšio detales"
         },
-        "customize": "Pritaikyti išdėstymą",
+        "customize": "Redaguoti",
         "reset": "Atstatyti",
         "tabLive": "Tiesiogiai",
-        "editModeInstructions": "Vilkite kortelę, kad perkeltumėte. Vilkite kraštą arba apatinį dešinįjį kampą, kad pakeistumėte dydį. Kortelės žemiau pasislenka iš kelio. Ctrl+Z atšaukia, Ctrl+Y atkuria.",
+        "editModeInstructions": "Vilkite kortelę, kad ją perkeltumėte, vilkite kraštą, kad pakeistumėte dydį.",
         "health": {
           "warning": "Įspėjimas",
           "failing": "Nesėkminga"
@@ -6368,8 +7150,8 @@
           "empty": "Dar nėra kortelių. Pridėkite vieną iš sąrašo.",
           "cards": "Serverio metrikos"
         },
-        "undoLayout": "Atšaukti išdėstymo pakeitimą (Ctrl+Z)",
-        "redoLayout": "Atkurti išdėstymo pakeitimą (Ctrl+Y)",
+        "undoLayout": "Atšaukti",
+        "redoLayout": "Grąžinti",
         "transfer": {
           "open": "Eksportuoti / Importuoti",
           "title": "Eksportas ir importas",
@@ -6545,7 +7327,8 @@
         "hostPage": {
           "totp": "Atidarykite serverio metrikas vieną kartą, kad prisijungtumėte prie šio serverio.",
           "failed": "Nepavyko perskaityti metrikų iš šio serverio."
-        }
+        },
+        "timeRange": "Laiko diapazonas"
       },
       "metricsHistory": {
         "download": "RX",
@@ -6709,7 +7492,7 @@
     "import-export": {
       "plugin": {
         "name": "Importas ir eksportas",
-        "description": "Importuokite hostus iš Termix, SSH konfigūracijos, Termius, MobaXterm, PuTTY, SecureCRT arba mRemoteNG ir eksportuokite juos, kad dalintumėtės arba sukurtumėte atsarginę kopiją."
+        "description": "Importuokite serverius iš Termix, SSH konfigūracijos, Termius, MobaXterm, PuTTY, SecureCRT arba mRemoteNG ir eksportuokite juos, kad dalintumėtės arba sukurtumėte atsarginę kopiją."
       },
       "permissions": {
         "use": {
@@ -6947,7 +7730,10 @@
         "sectionAttributes": "Atributai",
         "readMetadata": "Užpildyti iš metaduomenų",
         "readMetadataDone": "Užpildyta iš metaduomenų",
-        "readMetadataFailed": "Nepavyko perskaityti metaduomenų"
+        "readMetadataFailed": "Nepavyko perskaityti metaduomenų",
+        "test": "Testuoti nustatymus",
+        "testPassed": "Tiekėjo nustatymai išlaikė patikrinimą.",
+        "testFailed": "Nepavyko patikrinti tiekėjo nustatymų."
       },
       "fields": {
         "clientId": "Kliento ID",
@@ -7011,6 +7797,10 @@
         "turnedOff": "Administratorius išjungė susiejimą, paprašykite jo susieti jūsų paskyrą"
       },
       "settings": {
+        "enabled": {
+          "label": "Vienas prisijungimas",
+          "description": "Rodyti SSO tiekėjus prisijungimo puslapyje. Jei išjungta, niekas negali prisijungti naudodamas SSO."
+        },
         "allowSelfLink": {
           "label": "Leisti vartotojams susieti savo paskyrą",
           "description": "Vartotojai gali susieti vieno prisijungimo paskyrą su savo Termix paskyra skiltyje Nustatymai, Saugumas. Jei išjungta, paskyras gali susieti tik administratoriai."
@@ -7022,13 +7812,14 @@
       },
       "plugin": {
         "name": "Vienkartinis prisijungimas",
-        "description": "Prisijunkite naudodami bet kurį OpenID Connect arba SAML teikėją, „GitHub“ arba „Google“."
+        "description": "Prisijunkite naudodami bet kurį OpenID Connect arba SAML tiekėją, GitHub arba Google."
       }
     },
     "telemetry": {
       "permissions": {
         "manage": {
-          "title": "Valdyti naudojimo statistiką"
+          "title": "Valdyti naudojimo statistiką",
+          "description": "Peržiūrėkite, ar siunčiami naudojimo statistikos duomenys, ir peržiūrėkite kitą ataskaitą."
         }
       },
       "settings": {
@@ -7052,11 +7843,16 @@
         "lastError": "Paskutinis bandymas nepavyko: {{error}}",
         "preview": "Peržiūrėti ataskaitą",
         "previewDescription": "Tai būtent tai, kas būtų išsiųsta dabar.",
-        "loadFailed": "Nepavyko įkelti naudojimo statistikos būsenos"
+        "loadFailed": "Nepavyko įkelti naudojimo statistikos būsenos",
+        "hidePreview": "Slėpti ataskaitą"
       },
       "plugin": {
         "name": "Naudojimo statistika",
         "description": "Siunčia trumpą anoniminį kasdienį ataskaitą, kad galėtume stebėti, kaip naudojama „Termix“."
+      },
+      "firstRun": {
+        "text": "Termix kartą per dieną siunčia mažą anoniminę ataskaitą, kad galėtume matyti, kurios funkcijos naudojamos. Joje niekada nėra serverio pavadinimų, vartotojo vardų, komandų ar adresų.",
+        "saveFailed": "Nepavyko išsaugoti jūsų naudojimo statistikos pasirinkimo"
       }
     },
     "sync": {
@@ -7157,7 +7953,6 @@
         "unlinkDescription": "Sinchronizavimas bus sustabdytas ir atjungta nuo serverio. Kitiems jūsų dalinami serveriai bus pašalinti iš šio įrenginio.",
         "unlinkKeepTitle": "Palikti mano duomenis čia",
         "unlinkKeepBody": "Jūsų serveriai, prisijungimo duomenys ir nustatymai liks šiame įrenginyje ir toliau veiks savarankiškai.",
-        "unlinkRemoveTitle": "Pašalinti sinchronizuotus duomenis",
         "unlinkRemoveBody": "Visi iš serverio atsiųsti duomenys bus pašalinti iš šio įrenginio. Liks tik tie serveriai, kurie buvo išsaugoti tik šiame įrenginyje.",
         "conflictsTitle": "Konfliktai",
         "conflictsDescription": "Šie elementai buvo pakeisti ir čia, ir serveryje tuo pačiu metu. Šiuo metu naudojama serverio versija. Pasirinkite „Išsaugoti mano“, jei norite išsiųsti savo versiją į serverį vietoj jos.",
@@ -7231,7 +8026,7 @@
           "tlsUntrusted": "Serverio sertifikatas nėra patikimas. Jei tai jūsų serveris su saviparašuotu sertifikatu, įjunkite žemiau esantį pasirinkimą.",
           "basicAuthRequired": "Kažkas prieš serverį prašo vartotojo vardo ir slaptažodžio. Įveskite juos žemiau.",
           "clientCertInvalid": "Kliento sertifikatas arba jo slaptažodis neteisingi, arba serveris jo nepriėmė.",
-          "proxyLogin": "Vietoj Termix atsakė prisijungimo puslapis arba tarpinis serveris. Prisijunkite prie jo žemiau, pridėkite reikiamas antraštes arba patikrinkite adresą.",
+          "proxyLogin": "Vietoj Termix atsakė prisijungimo puslapis arba tarpinis serveris. Prisijunkite prie jo žemiau arba pridėkite reikiamus antraštes, arba patikrinkite adresą.",
           "notTermix": "Pateiktame adrese nėra Termix serverio. Jei jis veikia po keliu, įtraukite jį, pvz., https://example.com/termix.",
           "syncOff": "Termix serveryje išjungtas „Sync“ priedas. Administratorius gali jį įjungti serveryje skiltyje „Plugins“, tada bandykite dar kartą.",
           "versionMismatch": "Tame serveryje veikia senesnė Termix versija. Norėdami susieti, atnaujinkite ją į 2.9 arba naujesnę.",
@@ -7265,7 +8060,8 @@
           "link": "Susieti",
           "linking": "Susiejama ir vykdomas pirmasis sinchronizavimas...",
           "linked": "Susieta. Duomenys dabar sinchronizuojami.",
-          "signedInAgain": "Prisijungta. Sinchronizacija vėl vykdoma."
+          "signedInAgain": "Prisijungta. Sinchronizacija vėl vykdoma.",
+          "modeLabel": "Duomenys jau yra šiame įrenginyje"
         },
         "entities": {
           "hosts": "Serveriai",
@@ -7302,7 +8098,8 @@
       "common": {
         "cancel": "Atšaukti",
         "save": "Išsaugoti",
-        "error": "Klaida"
+        "error": "Klaida",
+        "refresh": "Perkrauti"
       },
       "errors": {
         "authTokenMissing": "Serveris negrąžino naujo autentifikacijos žetono. Prisijunkite dar kartą.",
@@ -7319,6 +8116,10 @@
           "site": "Nuotolinė svetainė"
         },
         "admin": {
+          "deviceSync": {
+            "label": "Leisti sinchronizuoti darbalaukio ir telefono programoms",
+            "description": "Darbalaukio ir telefono programos gali susieti su šiuo serveriu ir išlaikyti kiekvienos paskyros neprisijungusio kopiją. Jei ši funkcija išjungta, jos negali susieti ar sinchronizuoti."
+          },
           "alertOnSiteErrors": {
             "label": "Įspėti, kai svetainė nepasiekiama",
             "description": "Siųsti įspėjimą, kai nuotolinė svetainė nustoja atsakyti ir kai vėl tampa pasiekiama."
@@ -7516,9 +8317,6 @@
         "forceHttpsDesc": "Pereikite paprastą HTTP į HTTPS ir paprašykite naršyklių išlikti HTTPS režime. Veikia tik tada, kai Termix pats teikia HTTPS",
         "forceHttpsNoTls": "Termix programoje HTTPS išjungtas, todėl niekas nėra nukreipiamas. Įjunkite ENABLE_SSL arba sukonfigūruokite nukreipimą savo atvirkštiniame proxy",
         "forceHttpsFailed": "Nepavyko pakeisti HTTPS nustatymo",
-        "usersCount_one": "{{count}} vartotojas",
-        "usersCount_few": "{{count}} vartotojai",
-        "usersCount_many": "{{count}} vartotojų",
         "searchUsers": "Ieškoti vartotojų...",
         "noUsers": "Nėra vartotojų",
         "noUsersMatch": "Nėra vartotojų, atitinkančių jūsų paiešką",
@@ -7528,14 +8326,8 @@
         "roleName": "Pavadinimas",
         "roleDisplayName": "Rodomas pavadinimas",
         "roleDescription": "Aprašymas",
-        "rolesCount_one": "{{count}} vaidmuo",
-        "rolesCount_few": "{{count}} vaidmenys",
-        "rolesCount_many": "{{count}} vaidmenų",
         "createRole": "Sukurti",
         "creating": "Kuriamas...",
-        "apiKeysCount_one": "{{count}} raktas",
-        "apiKeysCount_few": "{{count}} raktai",
-        "apiKeysCount_many": "{{count}} raktų",
         "authTypeDual": "Dviguba autentifikacija",
         "authTypeExternal": "Išorinė",
         "authTypeLocal": "Vietinė",
@@ -7543,9 +8335,6 @@
         "systemBadge": "SIST",
         "customBadge": "Pritaikytas",
         "youBadge": "JŪS",
-        "sessionsActive_one": "{{count}} aktyvus",
-        "sessionsActive_few": "{{count}} aktyvūs",
-        "sessionsActive_many": "{{count}} aktyvių",
         "sessionActive": "Aktyvus: {{time}}",
         "sessionExpires": "Galioja: {{time}}",
         "revokeAll": "Visi",
@@ -7565,9 +8354,6 @@
         "manageUserData": "Tvarkyti vartotojo duomenis",
         "deleteUserConfirm": "Visam laikui ištrinti {{username}} ir visus jų duomenis?",
         "rolePermissions": {
-          "count_one": "{{count}} leidimas",
-          "count_few": "{{count}} leidimai",
-          "count_many": "{{count}} leidimų",
           "editAction": "Redaguoti leidimus",
           "loadError": "Nepavyko įkelti leidimų katalogo",
           "saved": "Rolės leidimai išsaugoti",
@@ -7597,15 +8383,11 @@
         "disabledBadge": "Išjungta",
         "pendingBadge": "Laukiama",
         "inviteExpiresIn_one": "Baigiasi po {{count}} dienos",
-        "inviteExpiresIn_few": "Baigiasi po {{count}} dienų",
-        "inviteExpiresIn_many": "Baigiasi po {{count}} dienų",
         "inviteState_active": "Aktyvus",
         "inviteState_revoked": "Atšauktas",
         "inviteState_expired": "Pasibaigęs",
         "inviteState_used": "Išnaudotas",
-        "accessCount_one": "{{count}} dalijimasis",
-        "accessCount_few": "{{count}} dalijimai",
-        "accessCount_many": "{{count}} dalijimų"
+        "accessCount_one": "{{count}} dalijimasis"
       },
       "newUi": {
         "sidebar": {
@@ -7694,8 +8476,6 @@
             "presetConfirmTitle": "Perjungti į {{preset}}?",
             "presetConfirmDesc": "Tai atstatys šoninę juostą, naršymą, valdymo skydelio išdėstymą, terminalo įrankių juostą ir failų tvarkytuvo rodinį. Jūsų serveriai, prisijungimo duomenys ir pagrindinis puslapis neliesiami.",
             "presetConfirmApply": "Taikyti šabloną",
-            "runSetupAgainDesc": "Vėl eiti per pirmojo paleidimo nustatymus.",
-            "runSetupAgainButton": "Vykdyti nustatymus",
             "sectionAppearance": "Išvaizda",
             "sectionSecurity": "Saugumas",
             "sectionApiKeys": "API raktai",
@@ -8029,7 +8809,7 @@
       "onboarding": {
         "presetTitle": "Kiek norite matyti ekrane?",
         "presetIntro": "Pasirinkite, kiek turinio rodyti ekrane.",
-        "presetChangeLater": "Vėliau galite pakeisti iš anksto nustatytus parametrus arba bet kurį atskirą nustatymą skiltyje „Nustatymai“ > „Sąsaja“.",
+        "presetChangeLater": "Galite pakeisti iš anksto nustatytus nustatymus arba bet kurį atskirą nustatymą vėliau „Nustatymuose“, skiltyje „Išdėstymas“.",
         "appearanceTitle": "Pritaikykite sau",
         "appearanceIntro": "Pasirinkite temą, akcentinę spalvą, šriftą ir kalbą. Pakeitimai taikomi iškart, o vėliau juos galite pakeisti skiltyje „Nustatymai“.",
         "hostRows": {
@@ -8053,7 +8833,7 @@
         "modePage": "Mazgo puslapis",
         "rowButtons": "Mygtukai mazgo eilutėse",
         "modeOnly": "Tik mazgo puslapis",
-        "clickOpens": "Įrankis, skirtas atidaryti",
+        "clickOpens": "Įrankis, kurį atidaryti",
         "hostClickSettings": "Spustelėjus kompiuterį",
         "existingTabBehavior": "Kai skirtukas jau atidarytas",
         "connectFromDesktop": "Prisijungti iš (darbalaukio)",
@@ -8070,22 +8850,7 @@
     "classic-themes": {
       "plugin": {
         "name": "Klasikinės temos",
-        "description": "Šviesus, tamsus, didelio kontrasto, spalvų aklumo ir dar septyni spalvų temos Termix programai."
-      },
-      "theme": {
-        "light": "Šviesus",
-        "dark": "Tamsus",
-        "dracula": "Dracula",
-        "catppuccin": "Catppuccin",
-        "nord": "Nord",
-        "solarized": "Solarized",
-        "tokyoNight": "Tokyo Night",
-        "oneDark": "One Dark",
-        "gruvbox": "Gruvbox",
-        "highContrastDark": "Didelio kontrasto tamsus",
-        "highContrastLight": "Didelio kontrasto šviesus",
-        "colorblindDark": "Spalvų aklumo tamsus",
-        "colorblindLight": "Spalvų aklumo šviesus"
+        "description": "Tamsios ir šviesios temos, kurios seka sistemą, bei temų failai jūsų pačių spalvoms."
       }
     },
     "homepage": {
@@ -8093,17 +8858,23 @@
         "homepage": "Pagrindinis puslapis"
       },
       "dashboard": {
-        "serviceLinks": "Paslaugų nuorodos",
+        "serviceLinks": "Jūsų nuorodos",
         "homepagePreview": "Pagrindinio puslapio peržiūra"
       },
       "dashboardTab": {
-        "serviceLinksEmpty": "Dar nėra paslaugų nuorodų",
+        "serviceLinksEmpty": "Dar nėra nuorodų. Pridėkite svetaines, kurias dažnai atidarote.",
         "serviceLinksAdd": "Pridėti",
-        "serviceLinksLabelPlaceholder": "Mano paslauga",
+        "serviceLinksLabelPlaceholder": "Pavadinimas",
         "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
         "serviceLinksInvalidUrl": "Įveskite galiojantį svetainės adresą",
         "serviceLinksAddFailed": "Nepavyko pridėti paslaugos nuorodos",
-        "serviceLinksDeleteConfirm": "Ar ištrinti nuorodą {{name}}?"
+        "serviceLinksDeleteConfirm": "Ar ištrinti nuorodą {{name}}?",
+        "serviceLinksAddLink": "Pridėti nuorodą",
+        "serviceLinksCheck": {
+          "up": "Atsako",
+          "down": "Neatsako",
+          "unknown": "Dar nepatikrinta"
+        }
       },
       "homepage": {
         "addWidget": "Pridėti valdiklį",
@@ -8411,15 +9182,233 @@
       }
     }
   },
-  "sharing": {
-    "deviceLogin": {
-      "keepOnDevice": "Išsaugoti tik šiame įrenginyje",
-      "keepOnDeviceDesc": "Slaptažodis arba raktas niekada nesinchronizuojami su serveriu. Naudokite juos kaip įrenginio prisijungimą bendrinamuose serveriuose."
-    }
+  "jobs": {
+    "title": {
+      "extracting": "Išpakuojama {{name}}",
+      "deleting": "Šalinami {{count}} elementai",
+      "trashing": "Perkeliama {{count}} elementai į šiukšlinę",
+      "copying": "Kopijuojama {{name}}",
+      "moving": "Perkeliama {{name}}",
+      "copyingItems_one": "Kopijuojamas {{count}} elementas",
+      "copyingItems_few": "Kopijuojami {{count}} elementai",
+      "copyingItems_many": "Kopijuojama {{count}} elementų",
+      "copyingItems_other": "Kopijuojami {{count}} elementai",
+      "movingItems_one": "Perkeliamas {{count}} elementas",
+      "movingItems_few": "Perkeliami {{count}} elementai",
+      "movingItems_many": "Perkeliama {{count}} elementų",
+      "movingItems_other": "Perkeliami {{count}} elementai",
+      "uploading": "Įkeliamas {{name}}",
+      "uploadingItems_one": "Įkeliamas {{count}} failas",
+      "uploadingItems_few": "Įkeliami {{count}} failai",
+      "uploadingItems_many": "Įkeliami {{count}} failų",
+      "uploadingItems_other": "Įkeliami {{count}} failai",
+      "downloading": "Atsisiunčiamas {{name}}",
+      "downloadingItems_one": "Atsisiunčiamas {{count}} failas",
+      "downloadingItems_few": "Atsisiunčiami {{count}} failai",
+      "downloadingItems_many": "Atsisiunčiami {{count}} failų",
+      "downloadingItems_other": "Atsisiunčiami {{count}} failai",
+      "action": "{{name}}",
+      "hidden": "Darbas su serveriu, kurio jau neturite",
+      "dockerUpdate": "Atnaujinama {{name}}",
+      "stack": {
+        "deploy": "Diegiama {{name}}",
+        "redeploy": "Vėl diegiama {{name}}",
+        "pull": "Atsisiunčiami {{name}} paveikslėliai",
+        "start": "Paleidžiama {{name}}",
+        "stop": "Stabdoma {{name}}",
+        "restart": "Perkraunama {{name}}",
+        "pause": "Pristabdoma {{name}}",
+        "unpause": "Tęsiama {{name}}",
+        "down": "Nustatoma {{name}}",
+        "destroy": "Šalinama {{name}}"
+      },
+      "snippetRun_one": "Vykdomas {{name}} {{count}} serveryje",
+      "snippetRun_few": "Vykdomas {{name}} {{count}} serveriuose",
+      "snippetRun_many": "Vykdomas {{name}} {{count}} serverių",
+      "snippetRun_other": "Vykdomas {{name}} {{count}} serveriuose",
+      "hostImport": "Importuojami serveriai",
+      "exportHosts": "Ruošiamas serverių eksportas",
+      "backup": "Kuriamas serverių atsarginis kopijas",
+      "restore": "Atkuriami serveriai",
+      "firstSync": "Sinchronizuojama pirmą kartą",
+      "pluginInstall": "Diegiamas įskiepis",
+      "pluginUpdate": "Atnaujinami įskiepiai",
+      "desktopUpdate": "Atsisiunčiama Termix {{version}}"
+    },
+    "detail": {
+      "deleteFailed": "Kai kurių failų nepavyko pašalinti",
+      "restarted": "Sustabdyta, nes Termix buvo perkrautas",
+      "partial_one": "{{count}} elemento nepavyko nukopijuoti",
+      "partial_few": "{{count}} elementų nepavyko nukopijuoti",
+      "partial_many": "{{count}} elementų nepavyko nukopijuoti",
+      "partial_other": "{{count}} elementų nepavyko nukopijuoti",
+      "copyFailed": "Kopijavimas nepavyko",
+      "partialLeft": "Sustabdyta. Kai kurie nukopijuoti failai vis dar yra paskirties vietoje",
+      "cleaned": "Sustabdyta. Nukopijuoti failai buvo pašalinti",
+      "cleanPartial": "Sustabdyta. Kai kurių nukopijuotų failų nepavyko pašalinti",
+      "uploadFailed": "Įkėlimas nepavyko",
+      "downloadFailed": "Atsisiuntimas nepavyko",
+      "filesFailed": "{{failed}} iš {{total}} failų nepavyko",
+      "bytes": "{{done}} iš {{total}}",
+      "items": "{{done}} iš {{total}}",
+      "withSpeed": "{{amount}} | {{speed}}/s",
+      "withLeft": "{{amount}} | {{left}}",
+      "dockerFailed": "Docker komanda nepavyko",
+      "snippetRunFailed": "Nepavyko {{failed}} iš {{total}} serverių"
+    },
+    "left": {
+      "seconds_one": "Liko {{count}} sekundė",
+      "seconds_few": "Liko {{count}} sekundės",
+      "seconds_many": "Liko {{count}} sekundžių",
+      "seconds_other": "Liko {{count}} sekundžių",
+      "minutes_one": "Liko {{count}} minutė",
+      "minutes_few": "Liko {{count}} minutės",
+      "minutes_many": "Liko {{count}} minučių",
+      "minutes_other": "Liko {{count}} minučių",
+      "hours_one": "Liko {{count}} valanda",
+      "hours_few": "Liko {{count}} valandos",
+      "hours_many": "Liko {{count}} valandų",
+      "hours_other": "Liko {{count}} valandų"
+    },
+    "bar": {
+      "running_one": "{{count}} užduotis",
+      "running_few": "{{count}} užduotys",
+      "running_many": "{{count}} užduočių",
+      "running_other": "{{count}} užduočių",
+      "failed_one": "{{count}} užduotis nepavyko",
+      "failed_few": "{{count}} užduotys nepavyko",
+      "failed_many": "{{count}} užduočių nepavyko",
+      "failed_other": "{{count}} užduočių nepavyko",
+      "done": "Atlikta"
+    },
+    "panel": {
+      "title": "Užduotys",
+      "empty": "Nieko nevykdoma",
+      "running": "Vykdoma",
+      "finished": "Baigta"
+    },
+    "state": {
+      "paused": "Pristabdyta",
+      "queued": "Laukiama",
+      "running": "Vykdoma",
+      "done": "Atlikta",
+      "failed": "Nepavyko",
+      "stopped": "Sustabdyta",
+      "needs_answer": "Reikia atsakymo"
+    },
+    "action": {
+      "stop": "Sustabdyti",
+      "retry": "Bandyti dar kartą",
+      "pause": "Pristabdyti",
+      "resume": "Tęsti",
+      "cleanup": "Išvalyti paskirties vietą",
+      "open": "Atidaryti",
+      "dismiss": "Atmesti"
+    },
+    "leaveWhileRunning": "Šiame skirtuke vis dar vykdomas įkėlimas arba atsisiuntimas. Išeiti vis tiek?"
+  },
+  "frame": {
+    "spaceFree": "{{size}} laisva",
+    "allHosts": "Visi serveriai",
+    "overview": "Apžvalga",
+    "moreTools": "Daugiau įrankių",
+    "snippets": "Kodo fragmentai",
+    "duplicateTab": "Dubliuoti skirtuką",
+    "pin": "Pritvirtinti prie šoninės juostos",
+    "unpin": "Atsirišti",
+    "morePages": "Daugiau puslapių",
+    "pluginPages": "Priedų puslapiai",
+    "findAnything": "Ieškoti bet ko",
+    "addHost": "Naujas serveris",
+    "hideSidebar": "Slėpti šoninę juostą",
+    "showSidebar": "Rodyti šoninę juostą",
+    "resizeSidebar": "Keisti šoninės juostos dydį",
+    "closeHost": "Uždaryti serverį",
+    "hostMenu": "Serverio meniu",
+    "connected": "prisijungta",
+    "disconnected": "atsijungta",
+    "connectedSince": "Prisijungta nuo {{time}}",
+    "copyAddress": "Kopijuoti adresą",
+    "reconnect": "Prijungti iš naujo",
+    "disconnect": "Atsijungti",
+    "disconnectAll": "Atsijungti visiems",
+    "leftRunning": "{{name}} (vis dar vykdoma)",
+    "open": "Atidaryti",
+    "jobActionFailed": "Nepavyko atnaujinti šios užduoties",
+    "syncOffline": "Sinchronizuoti neprisijungus",
+    "syncBehind": "Sinchronizacija atsilieka",
+    "find": {
+      "title": "Ieškoti bet ko",
+      "hosts": "Serveriai",
+      "actions": "Veiksmai",
+      "pages": "Puslapiai",
+      "needsTerminal": "Pirmiausia atidarykite terminalą",
+      "into": "Siųsti į {{name}}",
+      "commands": "Komandos",
+      "nothing": "Nerasta jokių „{{query}}“ atitikmenų"
+    },
+    "hosts_one": "{{count}} serveris",
+    "hosts_few": "{{count}} serveriai",
+    "hosts_many": "{{count}} serverių",
+    "hosts_other": "{{count}} serverių",
+    "offline_one": ", {{count}} neprisijungęs",
+    "offline_few": ", {{count}} neprisijungę",
+    "offline_many": ", {{count}} neprisijungusių",
+    "offline_other": ", {{count}} neprisijungusių",
+    "connections_one": "{{count}} prisijungęs serveris",
+    "connections_few": "{{count}} prisijungę serveriai",
+    "connections_many": "{{count}} prisijungusių serverių",
+    "connections_other": "{{count}} prisijungusių serverių",
+    "tunnels_one": "{{count}} aktyvus tunelis",
+    "tunnels_few": "{{count}} aktyvūs tuneliai",
+    "tunnels_many": "{{count}} aktyvių tunelių",
+    "tunnels_other": "{{count}} aktyvių tunelių",
+    "layout": {
+      "title": "Išdėstymas",
+      "intro": "Pasirinkite, kur rodomi puslapiai ir įrankiai.",
+      "reset": "Atstatyti numatytąjį",
+      "placement": "Vieta",
+      "tabBar": "Skirtukų juosta",
+      "tabBarDesc": "Rodyti atidarytus puslapius ir serverius viršuje.",
+      "toolRow": "Serverio įrankiai",
+      "toolRowDesc": "Įrankius išdėstyti virš arba šalia aktyvaus serverio.",
+      "toolRowTop": "Viršutinė eilutė",
+      "toolRowLeft": "Kairysis sąrašas",
+      "sidebarSide": "Šoninės juostos padėtis",
+      "sidebarSideDesc": "Pasirinkite, kurioje pusėje bus serverių medis.",
+      "left": "Kairėje",
+      "right": "Dešinėje",
+      "pageList": "Puslapiai",
+      "pageListDesc": "Pasirinkite, kaip puslapiai rodomi virš serverių.",
+      "pageListList": "Puslapių sąrašas",
+      "pageListButton": "Mygtukas „Daugiau puslapių“",
+      "firstTool": "Pirmasis įrankis",
+      "firstToolDesc": "Pasirinkite, kas atidaroma pasirinkus serverį.",
+      "firstToolDefault": "Serverio numatytasis",
+      "show": "Matomumas",
+      "pinnedPages": "Pritvirtinti puslapiai",
+      "pinnedPagesDesc": "Rodyti pritrauktus puslapius.",
+      "openInTree": "Atidaryti elementus",
+      "openInTreeDesc": "Pažymėti atidarytus serverius ir išvardinti atidarytus puslapius.",
+      "bottomBar": "Apatinė juosta",
+      "bottomBarDesc": "Rodyti prisijungimus ir fono užduotis.",
+      "osLogos": "OS logotipai",
+      "osLogosDesc": "Rodyti kiekvieno serverio operacinę sistemą.",
+      "pluginBadges": "Priedų žymės",
+      "pluginBadgesDesc": "Rodyti priedų indikatorius serverių eilutėse.",
+      "hostMenuButton": "Serverio meniu mygtukas",
+      "hostMenuButtonDesc": "Mygtukas kiekvienoje serverio eilutėje, atidarantis tą patį meniu kaip dešinysis pelės klavišas.",
+      "phoneNote": "Telefonuose naudojamas visą ekraną užimantis serverių sąrašas."
+    },
+    "delayMs": "{{ms}} ms",
+    "delay": "Vėlavimas {{ms}} ms",
+    "updateReady": "Atnaujinimas paruoštas",
+    "whatsNew": "Kas naujo"
   },
   "hostTools": {
+    "connectFromDesktop": "Prisijungti iš (darbalaukio)",
     "clickAuto": "Pirmasis prisijungimo būdas",
-    "clickOpens": "Įrankis, skirtas atidaryti",
+    "clickOpens": "Atidaryti įrankį",
     "clickOpensDesc": "Ką vykdo paspaudimas ant mazgo. Konkrečiam mazgą pasirinkite kitą variantą iš jo meniu.",
     "existingTabBehavior": "Kai skirtukas jau atidarytas",
     "mode": "Atidaryti serverio įrankius",
@@ -8428,5 +9417,67 @@
     "modePage": "Mazgo puslapis",
     "modeTab": "Savo skirtukas",
     "perHostHint": "Norėdami pakeisti konkrečiam mazgą, naudokite „Mygtukai mazgo eilutėse“ jo meniu."
+  },
+  "hostEditor": {
+    "tabTitle": "Redaguoti serverį",
+    "addTitle": "Pridėti serverį",
+    "defaultsTitle": "Serverio numatytieji nustatymai",
+    "addressHint": "Įklijuokite ssh komandą, pvz., ssh user@host -p 2222, kad būtų užpildyti laukai.",
+    "defaultsFor": "Numatytieji nustatymai",
+    "discard": "Atmesti",
+    "fixErrors_one": "Ištaisykite {{count}} problemą, kad išsaugotumėte",
+    "fixErrors_few": "Ištaisykite {{count}} problemas, kad išsaugotumėte",
+    "fixErrors_many": "Ištaisykite {{count}} problemų, kad išsaugotumėte",
+    "fixErrors_other": "Ištaisykite {{count}} problemų, kad išsaugotumėte",
+    "hasErrors": "Yra problemų",
+    "hostGone": "Šio serverio nebėra",
+    "jumpNumber": "Tarpinis serveris {{number}}",
+    "keyFromFile": "Įkelti iš failo",
+    "nameOptional": "Pavadinimas (nebūtina)",
+    "otherMethods": "Kiti būdai",
+    "parts": "Serverio nustatymai",
+    "passwordOptional": "Slaptažodis (nebūtina)",
+    "path": "Kelias",
+    "port": "Prievadas",
+    "proxyKind": "Tarpinio serverio tipas",
+    "proxyNodes": "Tarpinių serverių grandinė",
+    "removeTag": "Pašalinti žymą {{tag}}",
+    "saveAndConnect": "Išsaugoti ir prisijungti",
+    "shareHost": "Bendrinti serverį",
+    "type": "Tipas",
+    "types": "Ryšio tipai",
+    "variableName": "Pavadinimas",
+    "variableValue": "Reikšmė",
+    "test": {
+      "button": "Išbandyti",
+      "ok": "Prisijungta. Prisijungimas sėkmingas.",
+      "auth": "Serveris atmetė prisijungimą.",
+      "refused": "Serveris atmetė ryšį. Patikrinkite prievadą.",
+      "timeout": "Serveris neatsakė laiku.",
+      "dns": "Nepavyko rasti šio adreso.",
+      "unreachable": "Nepavyko pasiekti serverio.",
+      "hostKey": "Serverio raktas nebuvo priimtas.",
+      "jumpHost": "Nepavyko prisijungti per tarpinį serverį.",
+      "other": "Ryšio nustatymas nepavyko.",
+      "newKey": "Serveris atsakė. Jo raktas dar nepatikrintas, todėl prisijungimas nebuvo bandytas. Raktą patikrinsite pirmą kartą prisijungę."
+    },
+    "group": {
+      "general": "Bendra",
+      "login": "Prisijungimas",
+      "terminal": "Terminalas",
+      "files": "Failai",
+      "remote": "Nuotolinis darbalaukis",
+      "docker": "Docker",
+      "stats": "Statistika",
+      "tunnels": "Tuneliai",
+      "network": "Tarpiniai serveriai ir tarpinis serveris",
+      "sharing": "Bendrinimas"
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Išsaugoti tik šiame įrenginyje",
+      "keepOnDeviceDesc": "Slaptažodis arba raktas niekada nesinchronizuojami su serveriu. Naudokite juos kaip įrenginio prisijungimą bendrinamuose serveriuose."
+    }
   }
 }

@@ -1,4 +1,49 @@
 {
+  "hostsPage": {
+    "emptyHint": "Voeg 'n gasheer by of voer 'n lêer in, insluitend ~/.ssh/config.",
+    "linkServer": "Koppel 'n ander bediener",
+    "shareSelected": "Deel {{count}} gasheer",
+    "load": "Laai {{load}}",
+    "details": "Besonderhede",
+    "notes": "Notas",
+    "activity": "Onlangse aktiwiteit",
+    "user": "Gebruiker",
+    "credential": "Aangiftes",
+    "jump": "Spronggasheer",
+    "shared": "Gedeel met",
+    "owner": "Gedeel deur",
+    "access": "Toegang",
+    "online": "Aanlyn",
+    "offline": "Vanlyn",
+    "unknown": "Status onbekend",
+    "liveCards": "Lewende kaarte",
+    "liveCardsHint": "Statistieke en ander kaarte wat van die gasheer lees.",
+    "showLiveCards": "Wys lewende kaarte",
+    "containers": "Behouders",
+    "noContainers": "Geen behouders nie",
+    "showContainers": "Wys behouders",
+    "openDocker": "Maak Docker oop",
+    "move": "Skuif na vouer",
+    "addTag": "Voeg etiket by",
+    "saveFailed": "Kon nie gasheerveranderinge stoor nie",
+    "deleteSelected": "Verwyder {{count}} geselekteerde gasheer?",
+    "name": "Naam",
+    "address": "Adres",
+    "folder": "Vouer",
+    "noFolder": "Geen vouer nie",
+    "tags": "Etikette",
+    "cpu": "CPU",
+    "memory": "Geheue",
+    "disk": "Skyf",
+    "uptime": "Uptyd of laas gesien",
+    "stats": "Statistieke",
+    "group": "Groeper volgens vouer",
+    "view": "Besigtig",
+    "import": "Voer in",
+    "empty": "Nog geen gasheer nie",
+    "noMatch": "Geen ooreenstemmende gasheer nie",
+    "selected": "Geselekteer ({{count}})"
+  },
   "connection": {
     "retryingIn": "Herprobeer in {{seconds}}s ({{attempt}}/{{max}})",
     "retryingNow": "Herprobeer... ({{attempt}}/{{max}})",
@@ -6,7 +51,10 @@
     "close": "Maak toe",
     "failed": "Kon nie verbind nie",
     "failedRetrying": "Verbinding misluk, probeer weer",
-    "retryNow": "Herprobeer nou"
+    "retryNow": "Herprobeer nou",
+    "log": "Logboek",
+    "logEmpty": "Nog niks gelog nie",
+    "copyLog": "Kopieer logboek"
   },
   "credentials": {
     "folders": "Gooie",
@@ -125,7 +173,43 @@
     "folderRenamedTo": "Gids vernoem na \"{{name}}\"",
     "failedToRenameFolder": "Kon nie gids vernoem nie",
     "arrangeUnlockedSwitchedToManual": "Geskakel na handmatige sortering sodat jou volgorde behou bly",
-    "arrangeUnlocked": "Ontgrendel en sleep om te herrangskik"
+    "arrangeUnlocked": "Ontgrendel en sleep om te herrangskik",
+    "allCredentials": "Alle aangiftes",
+    "columnName": "Naam",
+    "columnKind": "Tipe",
+    "columnUser": "Gebruiker",
+    "columnUsedBy": "Gebruik deur",
+    "copyPublicKey": "Kopieer openbare sleutel",
+    "deleteSelected_one": "Verwyder {{count}} aangifte?",
+    "deleteSelected_other": "Verwyder {{count}} aangiftes?",
+    "deployTitle": "Plaas die openbare sleutel op 'n gasheer",
+    "deployHost": "Gasheer",
+    "deployHint": "Voeg die openbare sleutel by ~/.ssh/authorized_keys op die gasheer.",
+    "deployButton": "Voeg sleutel by",
+    "deployAdded": "Sleutel bygevoeg",
+    "deployPresent": "Die gasheer het reeds hierdie sleutel",
+    "deployCommandFailed": "Die gasheer het die opdrag geweier",
+    "noHosts": "Geen gasheer om te redigeer nie",
+    "editTitle": "Redigeer {{name}}",
+    "emptyHint": "Nog geen geloofsbriewe nie. Voeg een by om by verskeie gasheer met dieselfde wagwoord of sleutel aan te meld.",
+    "noMatch": "Niks pas nie",
+    "hostCount_one": "{{count}} gasheer",
+    "hostCount_other": "{{count}} gasheer",
+    "keyKind": "Sleutel tipe",
+    "loadFailed": "Kon nie geloofsbriewe laai nie",
+    "makeKey": "Maak 'n sleutel",
+    "makeKeyButton": "Maak sleutel",
+    "makeKeyFailed": "Kon nie 'n sleutel maak nie",
+    "publicKeyFailed": "Kon nie die openbare sleutel van hierdie privaat sleutel lees nie",
+    "publicKeyFromPrivate": "Openbare sleutel van die privaat sleutel",
+    "savedLeaveEmpty": "Opgeslaan. Laat leeg om dit te behou.",
+    "showSaved": "Wys opgeslaan",
+    "kind": {
+      "password": "Wagwoord",
+      "key": "Sleutel",
+      "certificate": "Sertifikaat"
+    },
+    "deployNewKey": "Die gasheer sleutel is nog nie vertrou nie. Skakel een keer met die gasheer om dit te toets, en probeer dan weer."
   },
   "versionCheck": {
     "updateLinkLabel": "Opdatering beskikbaar. Open die vrygawenoetes op GitHub"
@@ -186,21 +270,25 @@
     "search": "Soek...",
     "new": "Nuut",
     "docs": "Dokumentasie",
+    "clear": "Vee uit",
+    "moreActions": "Meer aksies",
+    "selectAll": "Selekteer alles",
+    "selectRow": "Selekteer ry",
+    "resizeColumn": "Verander kolomgrootte",
     "next": "Volgende",
     "previous": "Vorige"
   },
-  "onboarding": {
-    "stepCounter": "Stap {{current}} van {{total}}",
-    "stageLabel": "Termix-instelling",
-    "setupHeading": "Stel jou werkarea op",
-    "partialHeading": "N paar nuwe dinge om op te stel",
-    "signOut": "Teken uit",
-    "skipPartial": "Nie nou nie",
-    "skip": "Slaan instelling oor",
-    "next": "Volgende",
-    "finish": "Klaar",
-    "securityTitle": "Beveilig jou rekening",
-    "securityIntro": "Voeg 'n passkey of 'n autentikator-toepassing by jou rekening. Jy kan dit ook later doen in Instellings, onder Beveiliging."
+  "firstRun": {
+    "label": "Eerste keer",
+    "skip": "Slaan oor",
+    "hostTitle": "Voeg jou eerste gasheer by",
+    "hostText": "Voeg 'n bediener by wat jy wil bereik. Jy kan meer later byvoeg.",
+    "import": "Voer gasheer in",
+    "linkServer": "Koppel 'n bediener",
+    "doneTitle": "Jy is gereed",
+    "doneText": "Termix is gereed vir gebruik.",
+    "doneHint": "Jou eerste gasheer is in die gasheer lys.",
+    "open": "Maak Termix oop"
   },
   "desktopTray": {
     "noticeTitle": "Termix loop nog",
@@ -223,12 +311,6 @@
     "manualHint": "Laai dit af van die vrystellingsblad en installeer dit oor hierdie een.",
     "ready": "Termix {{version}} is gereed om te installeer",
     "readyHint": "Dit word die volgende keer wat Termix herbegin geïnstalleer.",
-    "downloading": "Laai Termix {{version}} af",
-    "downloadProgress": "Aflaivordering",
-    "downloadedOf": "{{done}} van {{total}}",
-    "speed": "{{speed}}/s",
-    "checkingDownload": "Kontroleer die aflaai",
-    "downloadFailed": "Die opdatering kon nie afgelaai word nie",
     "checkNow": "Soek nou",
     "mode": "Opdaterings",
     "status": "Weergawe {{version}}",
@@ -241,7 +323,8 @@
     "statusUpToDate": "Jy het die nuutste weergawe"
   },
   "safeMode": {
-    "title": "Veilige modus"
+    "title": "Veilige modus",
+    "description": "Plugins loop nie. Herbegin die bediener sonder TERMIX_SAFE_MODE om dit weer aan te skakel."
   },
   "companion": {
     "close": "Maak paneel toe",
@@ -990,7 +1073,39 @@
       "title": "Stel 'n tweede faktor op",
       "body": "U administrateur vereis 'n tweede faktor om aan te meld. Stel een hieronder op om voort te gaan met Termix.",
       "signOut": "Teken uit"
-    }
+    },
+    "restoring": "Aanmeld met {{name}} kom terug na die opdatering. Probeer weer oor 'n minuut.",
+    "restoringFailed": "Aanmeld met {{name}} kon nie terugkom na die opdatering nie. Vra jou bestuurder.",
+    "errors": {
+      "wrongLogin": "Verkeerde gebruikersnaam of wagwoord",
+      "wrongCode": "Daardie kode het nie gewerk nie. Probeer weer.",
+      "stepExpired": "Hierdie aanmeld het te lank geduur. Begin weer.",
+      "tooMany": "Te veel pogings. Wag 'n oomblik en probeer weer.",
+      "tooManyWait_one": "Te veel pogings. Probeer weer oor {{count}} minuut.",
+      "tooManyWait_other": "Te veel pogings. Probeer weer oor {{count}} minute.",
+      "noServer": "Kan nie die bediener bereik nie. Kontroleer jou verbinding."
+    },
+    "server": {
+      "starting": "Termix begin",
+      "startingText": "Hierdie bladsy gaan voort selfsodra die bediener gereed is.",
+      "unreachableText": "Kontroleer dat die Termix bediener loop, en laai dan weer."
+    },
+    "updated": {
+      "title": "Termix is opgedateer",
+      "text": "Laai die bladsy weer om die nuwe weergawe te kry."
+    },
+    "firstAdmin": {
+      "title": "Maak die bestuurder rekening",
+      "text": "Dit is die eerste rekening op hierdie bediener. Dit kan alles bestuur.",
+      "create": "Skep rekening"
+    },
+    "invite": {
+      "title": "Sluit by hierdie bediener"
+    },
+    "secondFactorText": "Bewys dit is jy met jou tweede faktor.",
+    "secondFactorChoice": "Tweede faktor",
+    "recoveryCodeHint": "Verloor jou toestel? Voer 'n herstel kode in plaas daarvan.",
+    "resetCodeSent": "As die rekening bestaan, is 'n herstel kode nou in die bediener log."
   },
   "hostKey": {
     "verifyNewHost": "Verifieer SSH-gasheersleutel",
@@ -1054,6 +1169,9 @@
     "keyPassword": "sleutelwagwoord",
     "pastePrivateKey": "Plak jou privaat sleutel hier...",
     "enterPassword": "Voer jou wagwoord in",
+    "credentialName": "bv. Produksie SSH Sleutel",
+    "hostAddress": "10.0.0.1 of voorbeeld.com",
+    "hostName": "bv. Web Bediener Produksie",
     "optionalDetails": "Opsionele besonderhede...",
     "sshUsername": "bv. root of deploy"
   },
@@ -1062,13 +1180,52 @@
     "beta": "Beta",
     "noRecentActivity": "Geen onlangse aktiviteit nie",
     "reportBug": "Rapporteer 'n fout",
+    "recentActivity": "Onlangse aktiwiteit",
+    "quickActions": "Vinnige aksies",
     "title": "Kontrolepaneel",
     "reset": "Herstel",
+    "totalCredentials": "Aanmeldings",
     "justNow": "net nou",
+    "addHost": "Voeg gasheer by",
+    "addCredential": "Voeg aanmelding by",
+    "adminSettings": "Admin-instellings",
+    "userProfile": "Gebruikersprofiel",
     "github": "GitHub",
     "discord": "Discord",
     "docs": "Dokumentasie",
-    "donate": "Doneer"
+    "donate": "Doneer",
+    "cards": {
+      "fleet": "Vloot",
+      "hosts": "Pinned en onlangse gasheer",
+      "links": "Jou skakels"
+    },
+    "hosts": {
+      "show": "Wys",
+      "pinned": "Pinned en onlangs",
+      "all": "Alle gasheer",
+      "sort": "Sorteer",
+      "empty": "Pin 'n gasheer of maak verbinding met een, en dit verskyn hier."
+    },
+    "edit": {
+      "start": "Redigeer",
+      "undo": "Ontdoen",
+      "redo": "Herdoen",
+      "addCard": "Voeg 'n kaart by",
+      "hint": "Sleep 'n kaart om dit te verskuif, sleep 'n rand om dit te herskaal.",
+      "up": "Op",
+      "down": "Af",
+      "remove": "Verwyder"
+    },
+    "fleet": {
+      "online": "Aanlyn",
+      "offline": "Afweg",
+      "cpuHot": "CPU-hitplekke",
+      "memoryHot": "Geheue-hitplekke",
+      "calm": "Geen bo 75% nie",
+      "up": "Op {{time}}",
+      "databaseOk": "Databasis ok",
+      "databaseError": "Databasisfout"
+    }
   },
   "dashboardTab": {
     "stable": "STABIL",
@@ -1080,19 +1237,25 @@
     "fromPlugins": "Van plugins",
     "resetConfirm": "Stel die dashboard terug na die standaard uitleg?",
     "help": "Hulp",
+    "dropHere": "Nog geen kaarte nie. Voeg 'n paar by met Redigeer.",
     "noHostsConfigured": "Geen gasheerbedieners geconfigureer nie"
   },
   "admin": {
     "usersCount_one": "{{count}} gebruiker",
+    "usersCount_other": "{{count}} gebruikers",
     "rolesCount_one": "{{count}} rol",
+    "rolesCount_other": "{{count}} rolle",
     "apiKeysCount_one": "{{count}} sleutel",
+    "apiKeysCount_other": "{{count}} sleutels",
     "sessionsActive_one": "{{count}} aktief",
+    "sessionsActive_other": "{{count}} aktief",
     "hostsCount_one": "{{count}} gasheer",
     "hostsCount_other": "{{count}} gasheer",
     "credentialsCount_one": "{{count}} geloofsbriew",
     "credentialsCount_other": "{{count}} geloofsbriewe",
     "rolePermissions": {
       "count_one": "{{count}} toestemming",
+      "count_other": "{{count}} toestemmings",
       "groups": {
         "hosts": "Gasheer",
         "credentials": "Geloofsbriewe",
@@ -1103,9 +1266,10 @@
       "pluginDisabled": "Plugin gedeaktiveer",
       "save": "Stoor",
       "saveError": "Kon nie rol-toestemmings stoor nie",
-      "saved": "Rol-toestemmings gestoor",
-      "count_other": "{{count}} toestemmings"
+      "saved": "Rol-toestemmings gestoor"
     },
+    "credentialStorageOff": "Die stoor van wagwoorde en sleutels is op hierdie bediener afgeskakel. Laat hulle leeg en Termix vra wanneer jy verbind.",
+    "hostTags": "Vooraf gedefinieerde gasheer-merkers",
     "accessAnyRole": "Enige rol",
     "accessAnyUser": "Enige gebruiker",
     "accessEmpty": "Niets word gedeel nie",
@@ -1381,12 +1545,8 @@
     "youBadge": "JY",
     "accessCount_one": "{{count}} deel",
     "accessCount_other": "{{count}} dele",
-    "apiKeysCount_other": "{{count}} sleutels",
     "inviteExpiresIn_one": "Eindig in {{count}} dag",
     "inviteExpiresIn_other": "Eindig in {{count}} dae",
-    "rolesCount_other": "{{count}} rolle",
-    "sessionsActive_other": "{{count}} aktief",
-    "usersCount_other": "{{count}} gebruikers",
     "authTypeLocal": "Plaaslik",
     "authTypeDual": "Dubbele Verifikasie",
     "apiKeyScopeActionsRead": "Aksies, slegs-lees",
@@ -1449,7 +1609,104 @@
     "defaultsLabel": "Verstek vir almal",
     "followDefault": "Gebruik die verstek",
     "defaultSaved": "Verstek voorkoms gestoor",
-    "saveFailed": "Kon nie die voorkoms stoor nie"
+    "saveFailed": "Kon nie die voorkoms stoor nie",
+    "defaultThemeHint": "Die tema wat mense sien totdat hulle hul eie kies.",
+    "theme": {
+      "dark": "Donker",
+      "light": "Lig"
+    }
+  },
+  "themeEditor": {
+    "name": "Naam",
+    "base": "Gebaseer op",
+    "density": "Digtheid",
+    "densities": {
+      "compact": "Kompak",
+      "normal": "Normaal",
+      "roomy": "Ruim"
+    },
+    "import": "Voer in",
+    "export": "Voer uit",
+    "reset": "Stel terug",
+    "resetAll": "Stel alles terug",
+    "range": "{{use}} ({{min}} tot {{max}})",
+    "lowContrast": "{{fg}} op {{bg}} is moeilik om te lees ({{ratio}} tot 1, benodig 4.5)",
+    "importDropped": "Sommige waardes is uitgelos: {{names}}",
+    "importError": {
+      "too-big": "Die lêer is te groot",
+      "not-json": "Die lêer is nie 'n tema-lêer nie",
+      "not-object": "Die lêer is nie 'n tema-lêer nie",
+      "bad-format": "Die lêer is nie 'n tema-lêer nie",
+      "newer-format": "Die lêer is van 'n nuwer Termix"
+    },
+    "groups": {
+      "colors": "Kleure",
+      "lines": "Lyne",
+      "corners": "Hoeke",
+      "spacing": "Spasiëring",
+      "sizes": "Grootte",
+      "type": "Tipe",
+      "shadows": "Skaduwees"
+    },
+    "tokens": {
+      "content": "Inhoudagtergrond: alles binne die raam",
+      "frame": "Raam-agtergrond: sybalk, boonste balk, onderste balk, menuss, dialoë",
+      "fg": "Teks",
+      "fg-dim": "Verduisterde teks: wenke, talle, sekondêre kolomme",
+      "selected": "Agtergrond van geselekteerde ry en item",
+      "selected-fg": "Teks op 'n geselekteerde ry",
+      "hover": "Sweef, gewone knoppies, die geselekteerde gereedskap, gidsbalks",
+      "primary": "Hoofknoop-agtergrond",
+      "primary-fg": "Hoofknoop-tekst",
+      "accent": "Aktiewe oortjie-merk, gemerkte blokkies, vordering",
+      "accent-fg": "Merke geteken op die aksentkleur",
+      "link": "Skakels en skakelknoppies",
+      "ok": "Goed toestand: gekoppel, aan die loop",
+      "warn": "Waarskuwingstoestand",
+      "error": "Fouttoestand, gevaarknoppies",
+      "focus": "Sleutelbordfokusring",
+      "overlay": "Skaduwee agter dialoë",
+      "scrollbar": "Skrolbalkduim",
+      "line": "Die een lynkleur, waar twee areas ontmoet",
+      "line-width": "Die een lynwydte",
+      "radius-control": "Knoppies, invoervakke, keuses",
+      "radius-card": "Kaarte, menuss, dialoë",
+      "radius-pane": "Panele en areas langs mekaar",
+      "radius-pill": "Badges en pilletjies",
+      "space-1": "Kleinste gaping: ikoon na etiket",
+      "space-2": "Gaping tussen beheerelemente",
+      "space-3": "Vulling binne rye en kaarte",
+      "space-4": "Vulling binne panele en vorms",
+      "space-6": "Gaping tussen afdelings",
+      "tab-bar": "Oortjie-balkhoogte",
+      "tool-row": "Gereedskap-ryhoogte",
+      "action-row": "Aksie-ryhoogte",
+      "table-head": "Tabelkop-hoogte",
+      "row": "Ryhoogte in tabelle, lysies en bome",
+      "control": "Knoop-, invoer- en keusehoogte",
+      "status-bar": "Onderste balkhoogte",
+      "sidebar": "Sybalkwydte",
+      "side-list": "Sylys-wydte, langs 'n terminaal",
+      "list": "Lyswydte in die lys- en detailopmaak",
+      "icon": "Ikoon-grootte",
+      "touch": "Kleinste aanraakdoelwit op 'n foon",
+      "form-label": "Etiketkolomwydte in vorms",
+      "form-width": "Kort vormkolomwydte",
+      "dialog": "Klein dialoogwydte",
+      "menu": "Kleinste menuwydte",
+      "font-ui": "Koppelvlaklettertipe",
+      "font-mono": "Kode, paaie en ID's",
+      "font-small": "Klein teks: statusbalk, badges, wenke",
+      "font-normal": "Normale teks",
+      "font-medium": "Dialoogtitels",
+      "font-large": "Afdelingopskrifte op groot bladsye",
+      "font-title": "Groot nommers en die aanmeldtitel",
+      "weight-normal": "Normale gewig",
+      "weight-strong": "Sterk gewig: hoofknoppies, koppe",
+      "line-height": "Lynhoogte",
+      "shadow-menu": "Menuss, popovers en hulpmiddels",
+      "shadow-dialog": "Dialoë"
+    }
   },
   "plugins": {
     "capabilities": {
@@ -1647,18 +1904,25 @@
       "needsUnknownPlugin": "Hierdie plugin is nie beskikbaar nie",
       "disabledHint": "Dit is op hierdie bediener afgeskakel.",
       "missingHint": "Die plugin waarvandaan dit gekom het, is verwyder.",
+      "notOfferedHint": "Die invoegtoepassing loop, maar bied dit nie tans nie. Kontroleer sy instellings.",
       "failed": "{{name}} kon nie begin nie",
       "failedHint": "'n Admin kan die bedienerlogboeke vir besonderhede kontroleer.",
       "loading": "Laai {{name}}",
       "crashed": "Iets het misgegaan in {{name}}",
-      "retry": "Probeer weer"
+      "retry": "Herlaai",
+      "needsUpdate": "{{name}} benodig 'n opdatering",
+      "needsUpdateHint": "Dit is vir 'n ouer Termix gemaak. Sy bladsy wys of 'n opdatering beskikbaar is.",
+      "needsUpdateAskAdmin": "Dit is vir 'n ouer Termix gemaak. Vra 'n admin om dit op te dateer.",
+      "openPage": "Open sy bladsy",
+      "notResponding": "{{name}} reageer nie"
     },
     "manager": {
       "tabs": {
         "installed": "Geïnstalleer",
         "browse": "Blaaie",
         "updates": "Opdaterings",
-        "registries": "Register"
+        "registries": "Register",
+        "afterUpdate": "Na die opdatering"
       },
       "status": {
         "summary": "{{installed}} geïnstalleer, {{running}} aktief",
@@ -1672,7 +1936,8 @@
       "groups": {
         "running": "Aktief",
         "notRunning": "Nie aktief nie",
-        "onServer": "Op jou bediener"
+        "onServer": "Op jou bediener",
+        "unmaintained": "Nie meer onderhou nie"
       },
       "runsOnServerHint": "Hierdie invoegtoepassing loop slegs op jou bediener, so dit bly af in die buro-toepassing. Dit werk steeds daar.",
       "sortLabel": "Sorteer volgens {{value}}",
@@ -1731,7 +1996,14 @@
         "minor": "Dit voeg ook sy eie skerms by en stoor sy eie data, wat geskei van ander plugins gehou word.",
         "none": "Dit vra om geen spesiale toegang nie.",
         "uploadTitle": "Installeer {{name}} vanaf 'n lêer",
-        "uploadWarning": "Hierdie lêer is nie deur die Termix-register gecontroleer of geteken nie. Installeer dit slegs as jy dit self gebou het of vertroue het in die persoon wat dit gedoen het."
+        "uploadWarning": "Hierdie lêer is nie deur die Termix-register gecontroleer of geteken nie. Installeer dit slegs as jy dit self gebou het of vertroue het in die persoon wat dit gedoen het.",
+        "switchTitle": "Skakel {{name}} oor na {{developer}}",
+        "switchBackTitle": "Skakel {{name}} terug na die amptelike weergawe",
+        "switchExplain": "{{developer}} het hierdie invoegprogram oorgeneem. Dit installeer hul weergawe en behou jou data, instellings en toestemmings. Opdaterings kom dan van hulle.",
+        "switchBackExplain": "Dit installeer die laaste amptelike weergawe en behou jou data, instellings en toestemmings. Dit sal geen nuwe funksies kry nie.",
+        "switchCommunity": "Dit skakel ook gemeenskapsinvoegprogramme aan. Hulle word deur ander mense gemaak, nie die Termix-span nie.",
+        "agreeSwitch": "Skakel oor",
+        "unmaintained": "Die Termix-span werk nie meer aan hierdie invoegprogram nie. Dit installeer en loop steeds, maar kry geen nuwe funksies nie."
       },
       "confirm": {
         "uninstallTitle": "Deïnstalleer {{name}}?",
@@ -1757,7 +2029,8 @@
         "uninstalled": "{{name}} deïnstalleer",
         "dataDeleted": "Data vir {{name}} verwyder",
         "failedToStart": "{{name}} kon nie begin nie. Maak dit oop om te sien waarom.",
-        "held": "{{name}} wag {{minutes}} minute voordat die verandering toegepas word, sodat die ander bestuurders dit kan sien"
+        "held": "{{name}} wag {{minutes}} minute voordat die verandering toegepas word, sodat die ander bestuurders dit kan sien",
+        "switched": "Het {{name}} oorgeskakel"
       },
       "errors": {
         "generic": "Iets het verkeerd geloop",
@@ -1774,6 +2047,9 @@
         "missingDependencies": "{{name}} het {{list}} nodig, wat nie geïnstalleer is nie.",
         "consentChanged": "Wat hierdie plugin vra, het verander sedert jy gekyk het. Kyk weer na die lys.",
         "upload": "Kon nie {{name}} lees nie: {{error}}",
+        "switch": "Kon nie {{name}} oorskakel nie: {{error}}",
+        "newerData": "Die ander kopie van {{name}} ken nie die dataveranderinge wat hierdie een gemaak het nie ({{list}}), dus kan oorskakeling jou data beskadig.",
+        "notAdopted": "{{name}} het nie meer 'n getekende oordrag na daardie ontwikkelaar nie.",
         "developerMode": "Kon nie ontwikkelaarmodus verander nie: {{error}}"
       },
       "data": {
@@ -1905,13 +2181,7 @@
         "unreachable": "Kon nie dit lees nie: {{error}}",
         "filter": "Register",
         "allRegistries": "Alle registers",
-        "browseHint": "Skakel gemeenskapsplugins aan of voeg jou eie register by in die Registers-oortjie.",
-        "looksName": "Gemeenskapslêers en temas",
-        "looksHint": "Laat lêers en temas wat nie van Termix is nie, buite die sandboks loop, soos die amptelikes. 'n Lêer teken die hele app, so dit kan sien en doen wat jy kan. Installeer slegs dié wat jy vertrou. Herlaai die bladsy nadat jy dit verander het.",
-        "looksConfirmTitle": "Laat gemeenskapslêers buite die sandboks loop?",
-        "looksConfirmBody": "'n Gemeenskapslêer of tema sal in die bladsy loop met volle toegang tot Termix as diegene wat aangemeld is. Dit kan riskant wees. Skakel dit slegs aan as jy die lêers en temas vertrou wat jy installeer.",
-        "looksConfirm": "Skakel aan",
-        "looksSaved": "Opgeslaan. Herlaai die bladsy om dit toe te pas."
+        "browseHint": "Skakel gemeenskapsplugins aan of voeg jou eie register by in die Registers-oortjie."
       },
       "upToDate": "Alles is op datum.",
       "lastChecked": "Laas gecheck {{time}}",
@@ -2009,7 +2279,49 @@
         "idleHint": "Loop nie nou nie. Dit begin wanneer iets dit nodig het.",
         "keptOn": "Bly loop: {{reason}}",
         "stopsWhenIdle": "Stop wanneer rus"
-      }
+      },
+      "afterUpdate": {
+        "intro": "Termix {{version}} het met invoegprogramme gekom. Hierdie weergawe lewer geen. Die een wat jy gebruik het, kom self terug, die res bly af. Niks is verwyder nie.",
+        "introNoVersion": "Ouer weergawes van Termix het met invoegprogramme gekom. Hierdie weergawe lewer geen. Die een wat jy gebruik het, kom self terug, die res bly af. Niks is verwyder nie.",
+        "failed": "Kon nie terugkom nie",
+        "failedHint": "Probeer weer sodra die rede hieronder reggestel is.",
+        "waiting": "Kom terug",
+        "back": "Het teruggekom",
+        "off": "Af",
+        "offHint": "Hierdie was aan, maar het geen data of veranderde instellings gehad nie, dus bly hulle af.",
+        "retired": "Verwyder uit Termix",
+        "retiredHint": "Termix het nou een uitleg. Hierdie uitleg loop nie meer nie.",
+        "builtIn": "Nou ingebou in Termix",
+        "builtInHint": "Hierdie was voorheen invoegprogramme. Hul data en instellings bly soos hulle was.",
+        "unmaintained": "Nie meer onderhou nie",
+        "turnOn": "Skakel aan",
+        "retry": "Probeer weer",
+        "working": "Besig",
+        "nextTry": "Geen internet of die register het nie geantwoord nie. Volgende poging om {{time}}",
+        "downloading": "Laai af",
+        "version": "Weergawe {{version}}",
+        "isBack": "{{name}} is terug",
+        "restoreFailed": "Kon nie {{name}} terugbring nie: {{error}}",
+        "fileTitle": "Ou invoegprogramlêer",
+        "fileHint": "Vir bedieners sonder internet. Laai termix-old-plugins.tar af van die vrystellingsbladsy en plaas dit in die data-gids, of kies dit hier.",
+        "fileUsing": "Gebruik {{name}} uit die data-gids.",
+        "pickFile": "Kies lêer",
+        "fileTaken_one": "Die lêer het {{count}} invoegprogram. Bring terug wat wag.",
+        "fileTaken_other": "Die lêer het {{count}} invoegprogramme. Bring terug wat wag.",
+        "fileFailed": "Kon nie die lêer gebruik nie: {{error}}"
+      },
+      "unmaintained": {
+        "explain": "Die Termix-span werk nie meer aan hierdie invoegprogramme nie. Hulle installeer en loop steeds, maar kry geen nuwe funksies nie. Iemand van die gemeenskap mag een oorneem.",
+        "label": "Nie meer onderhou nie",
+        "newMaintainer": "Nuwe onderhouder: {{developer}}",
+        "switch": "Skakel oor",
+        "switchBack": "Skakel terug",
+        "switchHint": "Installeer die weergawe van {{developer}} en behou jou data en instellings.",
+        "switchBackHint": "Gaan terug na die laaste amptelike weergawe.",
+        "notice": "Nota van die register"
+      },
+      "communityOff": "Gemeenskapsinvoegprogramme is af.",
+      "communityTurnOn": "Skakel aan"
     },
     "firstLoad": {
       "title": "Maak invoegprogramme gereed",
@@ -2028,6 +2340,7 @@
     "secretNotSet": "Nie gestel nie",
     "secretReplace": "Vervang",
     "featureUnavailable": "{{name}} is tans nie beskikbaar nie. Hierdie instellings word gestoor, maar sal nie effek hê nie.",
+    "pluginSettingsSaveFailed": "Kon nie instellings stoor nie",
     "diagnostics": "Diagnose",
     "interfaceDefaults": {
       "advanced": "Geadvanserd",
@@ -2082,7 +2395,8 @@
       "termixBetas": "Termix-betas",
       "termixBetasHint": "Vertel my van nuwe betas, nie net stabiele vrystellings nie.",
       "thisVersion": "Hierdie weergawe",
-      "waitingForStable": "Terug op stabiel. Bly op {{version}} tot 'n stabiele vrystelling nuwer is."
+      "waitingForStable": "Terug op stabiel. Bly op {{version}} tot 'n stabiele vrystelling nuwer is.",
+      "allPlugins": "Invoegprogram-beta-opdaterings"
     },
     "account": {
       "changePassword": "Verander wagwoord",
@@ -2131,7 +2445,32 @@
       "roleUser": "Gebruiker",
       "scopeHint": "Sleutels erf die toestemmings van die skeppende gebruiker.",
       "username": "Gebruikersnaam",
-      "apiKeys": "API-sleutels"
+      "apiKeys": "API-sleutels",
+      "access": "Toegang",
+      "apiKeysHint": "Gebruik 'n API-sleutel om toegang tot Termix van 'n script af te kry.",
+      "displayName": "Vertoonnaam",
+      "email": "E-pos",
+      "exportImport": "Invoer en uitvoer",
+      "keyExpires": "Verval op {{date}}",
+      "keyExpiryHint": "Laat leeg om die standaard van 90 dae te gebruik.",
+      "keyNeverExpires": "Verval nooit",
+      "keyNoExpiry": "Geen verval nie",
+      "keyScope": "Toestemmings",
+      "linkedLogins": "Gekoppelde aanmeldings",
+      "newKeyToken": "API-sleutel",
+      "passkeys": "Passkeys",
+      "password": "Wagwoord",
+      "profile": "Profiel",
+      "revokeKey": "Herroep sleutel",
+      "revokeKeyConfirm": "Herroep {{name}}?",
+      "signIn": "Meld aan",
+      "twoStep": "Tweestaps-aanmelding",
+      "yourData": "Jou data",
+      "yourDataHint": "Voer jou data uit of herstel 'n gestoorde kopie.",
+      "scopeReadAll": "Slegs lees",
+      "scopeRead": "Leesbewerkinge",
+      "scopeRun": "Voer bewerkinge uit",
+      "scopeFull": "Volledige toegang"
     },
     "shortcuts": {
       "action": "Aksie",
@@ -2166,19 +2505,33 @@
       "reset": "Stel terug na verstek",
       "resetAll": "Stel alles terug na verstek",
       "resetAllConfirm": "Stel elke sleutelbinding terug na sy verstek?",
-      "unavailableAction": "{{type}} (nie beskikbaar nie)"
+      "unavailableAction": "{{type}} (nie beskikbaar nie)",
+      "resetConfirm": "Herstel die standaard kortpad?"
     },
     "device": {
       "closeToTray": "Maak toe na ladeskyf",
       "closeToTrayHint": "As jy die venster toemaak, bly Termix in die ladeskyf loop sodat jou verbinding oop bly. Skakel dit af om te sluit wanneer jy die venster toemaak.",
       "hardwareAcceleration": "Hardewareversnelling",
-      "hardwareAccelerationHint": "Gebruik die grafiese kaart om Termix te teken. Skakel dit af as die venster flits of leeg bly. Tree in werking na 'n herbegin."
+      "hardwareAccelerationHint": "Gebruik die grafiese kaart om Termix te teken. Skakel dit af as die venster flits of leeg bly. Tree in werking na 'n herbegin.",
+      "connectFrom": "Maak verbinding met gasheer vanaf",
+      "connectFromHint": "Kies waar hierdie lessenaar-toepassing verbinding maak.",
+      "fromHere": "Hierdie toestel",
+      "fromServer": "Termix-bediener",
+      "keepWebLogins": "Onthou webblad-aanmeldings",
+      "keepWebLoginsHint": "Behou webbladsessies wanneer jy Termix sluit.",
+      "keepWebLoginsUnavailable": "Aanmeldingstoorplek is nie op hierdie toestel beskikbaar nie."
     },
     "layout": {
       "confirmTabClose": "Bevestig oortjie-sluiting",
       "confirmTabCloseHint": "Vra voor die sluit van terminaal-oortjies",
       "showTabNumbers": "Wys oortjienommers",
-      "showTabNumbersHint": "Wys 'n nommer op elke oortjie om hulle makliker te onderskei"
+      "showTabNumbersHint": "Wys 'n nommer op elke oortjie om hulle makliker te onderskei",
+      "firstDashboard": "Kontrolepaneel",
+      "firstLastTabs": "Herstel oop blaaie",
+      "firstPage": "Eerste bladsy",
+      "firstPageHint": "Kies wat oopgaan na aanmelding.",
+      "tabs": "Blaaie",
+      "window": "Venster"
     },
     "sync": {
       "manage": "Bestuur sinkronisering",
@@ -2187,15 +2540,176 @@
       "storageCloud": "Databasis",
       "storageLocal": "Blaaier",
       "storageMode": "Voorkeursberging",
-      "storageModeHint": "Blaaier stoor instellings slegs in hierdie blaaier. Databasis sinkroniseer na die bediener en laai op enige toestel."
+      "storageModeHint": "Blaaier stoor instellings slegs in hierdie blaaier. Databasis sinkroniseer na die bediener en laai op enige toestel.",
+      "accounts": "Rekeninge",
+      "accountsHint": "Bestuur jou sinkroniseringsrekeninge en -plekke.",
+      "open": "Maak Sinkronisering oop",
+      "resetConfirm": "Herstel die gestoorde instellings vir hierdie toestel?",
+      "resetLocal": "Herstel plaaslike instellings",
+      "resetLocalHint": "Herstel die standaarde vir hierdie toestel."
     },
     "look": {
       "statusColors": "Regte statuskleure",
-      "statusColorsHint": "Gebruik groen/rooi vir aanlyn/aflyn-status in plaas van die aksentkleur"
+      "statusColorsHint": "Gebruik groen/rooi vir aanlyn/aflyn-status in plaas van die aksentkleur",
+      "appName": "Toepassingnaam",
+      "appNameHint": "Die naam wat op die aanmeldbladsy vertoon word.",
+      "brandingSaved": "Merkidentiteit gestoor",
+      "colors": "Kleure",
+      "copy": "Maak 'n kopie",
+      "copyFrom": "Kopieer van",
+      "copyName": "Kopie van {{name}}",
+      "deleteOwnConfirm": "Vee {{name}} uit?",
+      "edit": "Wysig",
+      "editorHint": "Kopieer 'n tema om die kleure en groottes te wysig.",
+      "fontSize": "Lettergrootte",
+      "forEveryone": "Vir almal",
+      "imported": "Het {{name}} ingevoer",
+      "language": "Taal",
+      "logo": "Logo",
+      "logoHint": "Kies 'n prentjie vir die aanmeldbladsy.",
+      "logoInvalid": "Kies 'n ondersteunde logo-prentjie.",
+      "logoReset": "Herstel logo",
+      "logoUpload": "Kies logo",
+      "nameNeeded": "Voer 'n tema-naam in.",
+      "noServerThemes": "Nog geen gedeelde temas nie.",
+      "ownTheme": "Jou tema",
+      "ownThemeHint": "Wysig of voer jou eie tema in.",
+      "removeSharedConfirm": "Verwyder {{name}} uit gedeelde temas?",
+      "serverDefault": "Standaard van die bediener",
+      "serverDefaultHint": "Word gebruik wanneer iemand die bediener se standaard kies.",
+      "serverThemes": "Gedeelde temas",
+      "serverThemesHint": "Temas wat almal op hierdie bediener kan gebruik.",
+      "share": "Deel met almal",
+      "shared": "Gedeelde {{name}}",
+      "system": "Dieselfde as die rekenaar",
+      "tagline": "Slogan",
+      "taglineHint": "Word onder die naam op die aanmeldbladsy vertoon.",
+      "text": "Teks",
+      "theme": "Tema",
+      "themeHint": "Kies hoe Termix op hierdie rekening lyk.",
+      "fontXs": "Ekstra klein",
+      "fontSm": "Klein",
+      "fontMd": "Medium",
+      "fontLg": "Groot",
+      "fontXl": "Ekstra groot"
     },
     "hosts": {
       "tags": "Wys gasheer-merkers",
       "tagsHint": "Wys merkers in gasheerlys"
+    },
+    "about": {
+      "diagnosticsHint": "Versamel 'n verslag om 'n probleem te diagnoseer.",
+      "level": {
+        "debug": "Ontfout",
+        "error": "Fout",
+        "info": "Inligting",
+        "silent": "Stil",
+        "warn": "Waarsku"
+      },
+      "logLevelHint": "Kies watter boodskappe die bediener registreer.",
+      "openDiagnostics": "Maak diagnostiek oop",
+      "reportBugHint": "Rapporteer 'n probleem met Termix.",
+      "updateCheck": "Skakel opdateringskontroles af",
+      "updateCheckHint": "Slaan outomatiese kontroles vir 'n nuwer weergawe oor.",
+      "version": "Weergawe"
+    },
+    "advanced": "Gevorderd",
+    "connections": {
+      "dashboard": "Kontrolepaneel",
+      "docker": "Docker",
+      "hostDefaults": "Standaard vir gasheer",
+      "hostDefaultsHint": "Stel standaard verbindingsopsies vir gasheer in.",
+      "remoteDesktop": "Afstandsonderhoud",
+      "stats": "Gasheer-metriek",
+      "status": "Gasheer-status",
+      "terminal": "Terminaal",
+      "tunnels": "Tunnels"
+    },
+    "data": {
+      "backup": "Persoonlike back-ups",
+      "backupHint": "Maak jou rekening oop om jou data in te voer of uit te voer.",
+      "openYourData": "Maak rekeningdata oop",
+      "sync": "Sinkroniseer"
+    },
+    "email": {
+      "delivery": "Aflewering"
+    },
+    "group": {
+      "plugins": "Plugins",
+      "server": "Bediener",
+      "you": "Jy"
+    },
+    "login": {
+      "passkeys": "Passkeys",
+      "sso": "Enkel aanmelding"
+    },
+    "place": {
+      "about": "Inligting en diagnostiek",
+      "account": "Rekening",
+      "alerts": "Waarskuwings vir my",
+      "connections": "Verbindings",
+      "data": "Data",
+      "device": "Hierdie toestel",
+      "email": "Waarskuwings en e-pos",
+      "files": "Lêers",
+      "hosts": "Gasheerlys",
+      "layout": "Uitleg",
+      "login": "Aanmeld",
+      "look": "Voorkoms",
+      "plugins": "Plugins",
+      "security": "Veiligheid",
+      "shortcuts": "Snelkoppings",
+      "stats": "Gasheermetrieke",
+      "sync": "Sinkroniseer",
+      "terminal": "Terminaal",
+      "updates": "Opdaterings",
+      "usage": "Gebruikstatistieke",
+      "users": "Gebruikers en rolle"
+    },
+    "places": "Plekke",
+    "plugin": {
+      "forEveryone": "Vir almal",
+      "forYou": "Vir jou"
+    },
+    "plugins": {
+      "open": "Pluginbestuurder",
+      "openButton": "Open pluginbestuurder",
+      "openHint": "Installeer plugins en bestuur die een wat jy gebruik."
+    },
+    "results": "Soekresultate",
+    "saveFailed": "Kon nie veranderinge stoor nie.",
+    "security": {
+      "server": "Bediener"
+    },
+    "terminal": {
+      "remoteDesktop": "Afstandsbureaublad",
+      "snippets": "Sneppies"
+    },
+    "users": {
+      "permSection": {
+        "features": "Ingeboude kenmerke",
+        "plugins": "Plugins"
+      },
+      "perm": {
+        "hostsView": "Beskou gasheer",
+        "hostsCreate": "Skep gasheer",
+        "hostsEdit": "Redigeer gasheer",
+        "hostsDelete": "Vee gasheer uit",
+        "hostsShare": "Deel gasheer",
+        "credentialsView": "Beskou geloofsbriewe",
+        "credentialsCreate": "Skep geloofsbriewe",
+        "credentialsEdit": "Redigeer geloofsbriewe",
+        "credentialsDelete": "Vee geloofsbriewe uit",
+        "credentialsShare": "Deel geloofsbriewe",
+        "usersView": "Beskou gebruikers",
+        "usersManage": "Bestuur gebruikers",
+        "auditView": "Beskou ouditlogboek",
+        "rolesManage": "Bestuur rolle",
+        "settingsManage": "Bestuur instellings",
+        "sessionsManage": "Bestuur sessies",
+        "operationsView": "Beskou operasies",
+        "pluginsManage": "Bestuur plugins"
+      }
     }
   },
   "managerCard": {
@@ -2227,6 +2741,19 @@
     "confirmChanges_other": "{{count}} hosts volg hierdie verstekke en sal verander.",
     "resetDone_one": "{{count}} gasheer gebruik nou sy verstekinstellings.",
     "resetDone_other": "{{count}} gasheer gebruik nou hul verstekinstellings.",
+    "clear": "Vee uit",
+    "reset": "Stel terug",
+    "usingDefault": "Gebruik verstek",
+    "confirmNoChanges": "Geen bestaande gasheerveranderinge nie. Nuwe gasheer sal met hierdie verstek begin.",
+    "confirmTitle": "Stoor verstek?",
+    "descriptionAdmin": "Verstek vir elke gasheer op hierdie bediener. 'n Gebruiker se eie verstek, 'n vouer se verstek of die gasheer self kan steeds 'n ander waarde stel. Verander 'n veld om dit hier te stel, of vee dit uit om dit ongestel te laat.",
+    "descriptionFolder": "Verstek vir die gasheer in hierdie vouer en sy subvouers, bo jou eie. 'n Gasheer kan steeds 'n ander waarde stel. Verander 'n veld om dit hier te stel, of vee dit uit om dit ongestel te laat.",
+    "descriptionUser": "Verstek vir al jou gasheer, bo die bediener s'n. 'n Vouer of die gasheer self kan steeds 'n ander waarde stel. Verander 'n veld om dit hier te stel, of vee dit uit om dit ongestel te laat.",
+    "loadFailed": "Kon nie die verstek laai nie",
+    "save": "Stoor verstek",
+    "saveFailed": "Kon nie die verstek stoor nie",
+    "titleAdmin": "Bediener gasheerverstek",
+    "titleUser": "My gasheerverstek",
     "editServerDefaults": "Redigeer bedienaar-verstekke"
   },
   "panel": {
@@ -2257,6 +2784,10 @@
     "hostCount_other": "{{count}} gasheer",
     "credentialCount_one": "{{count}} aanmeldgegewens",
     "credentialCount_other": "{{count}} aanmeldgegewens",
+    "ipFamilyDesc": "Watter adres om te gebruik wanneer die gasheernaam beide IPv4- en IPv6-adresse het. Nie gebruik deur 'n spronggasheer of voorsien nie.",
+    "ipFamilyLabel": "IP-weergawe",
+    "moreOptions": "Meer opsies",
+    "proxyPathTarget": "teiken",
     "cannotBeUndone": "Dit kan nie ongedaan gemaak word nie.",
     "hostCopyName": "{{name}} (kopie)"
   },
@@ -2420,7 +2951,8 @@
             "description": "Mense sonder een moet een opstel nadat hulle aangemeld het, voordat hulle Termix kan gebruik. 'n Aanmelding met 'n passkey met 'n PIN of vingerafdruk tel ook.",
             "off": "Af",
             "newDevice": "Op 'n nuwe toestel",
-            "always": "By elke aanmelding"
+            "always": "By elke aanmelding",
+            "label": "Vereis twee-stap aanmelding"
           }
         }
       }
@@ -2636,7 +3168,20 @@
           "description": "{{host}} vra elke keer vir 'n gebruikersnaam. Teken die een in om aan te meld.",
           "connect": "Koppel",
           "cancelled": "Geen gebruikersnaam is gegee nie"
-        }
+        },
+        "connectingTo": "Maak verbinding met {{target}}",
+        "connectionFailed": "Kon nie verbinding maak nie",
+        "log": "Logboek",
+        "pasteLinesTitle": "Plak verskeie reëls?",
+        "pasteLinesHint": "Hierdie shell mag elke reël uitvoer sodra dit geplak word.",
+        "zoomIn": "Vergroot lettergrootte",
+        "zoomOut": "Verklein lettergrootte",
+        "sendFile": "Stuur lêer",
+        "splitPane": "Verdeel paneel",
+        "find": "Soek",
+        "alt": "Alt",
+        "powershell": "PowerShell",
+        "wsl": "WSL"
       },
       "terminalToolbar": {
         "detachTmux": "Ontkoppel tmux",
@@ -2945,7 +3490,7 @@
         "user": {
           "commandAutocomplete": {
             "label": "Opdrag-outo-inkompleet",
-            "description": "Druk Tab terwyl jy 'n opdragnaam tik om uit opdragte wat jy voorheen geloop het, te kies. Lêernames en argumente word steeds in die skil voltooi"
+            "description": "Druk Tab terwyl jy 'n opdrag naam tik om uit opdragte wat jy voorheen geloop het te kies. Lêernames en argumente word steeds in die shell voltooi"
           },
           "customThemes": {
             "label": "Opgeslate temas"
@@ -3555,6 +4100,8 @@
         "compressFiles": "Komprimeer Lêers",
         "compressFilesDesc_one": "Komprimeer {{count}} item in 'n argief",
         "compressFilesDesc_other": "Komprimeer {{count}} items in 'n argief",
+        "archiveReadError": "Kon nie hierdie argief lees nie",
+        "archiveEmpty": "Hierdie argief is leeg",
         "archiveName": "Argiefnaam",
         "enterArchiveName": "Voer argiefnaam in...",
         "compressionFormat": "Komprimeringsformaat",
@@ -3661,6 +4208,7 @@
         "localCreateFailed": "Kon nie item skep nie",
         "goToParentFolder": "Gaan na ouergids",
         "resizeSidebar": "Sleep om die sybalk te herskaal (dubbelklik om te herstel)",
+        "places": "Plekke",
         "resizeLocalPane": "Sleep om die plaaslike paneel te herskaal (dubbelklik om te herstel)",
         "columns": "Kolomme",
         "columnsHint": "Klik regs om kolomme te kies",
@@ -3730,10 +4278,10 @@
         "confirmDeleteSingleItem": "Verwyder \"{{name}}\"?",
         "confirmDeleteMultipleItems_one": "Verwyder {{count}} item?",
         "confirmDeleteMultipleItems_other": "Verwyder {{count}} items?",
-        "confirmDeleteMultipleItemsWithFolders_one": "Verwyder {{count}} item? Dit sluit 'n vouer en sy inhoud in.",
-        "confirmDeleteMultipleItemsWithFolders_other": "Verwyder {{count}} items? Dit sluit vouers en hul inhoud in.",
-        "confirmDeleteFolder": "Verwyder die vouer \"{{name}}\" en al sy inhoud?",
-        "moveToTrashWarning": "Dit gaan na die Termix-pruim en kan herstel word totdat die behoudstydperk verstryk.",
+        "confirmDeleteMultipleItemsWithFolders_one": "Verwyder {{count}} item? Dit sluit 'n gids en sy inhoud in.",
+        "confirmDeleteMultipleItemsWithFolders_other": "Verwyder {{count}} items? Dit sluit gidse en hul inhoud in.",
+        "confirmDeleteFolder": "Verwyder die gids \"{{name}}\" en al sy inhoud?",
+        "moveToTrashWarning": "Dit gaan na die Termix Prulbak en kan herstel word totdat die behoudsperiode verstryk.",
         "itemsMovedToTrash_one": "{{count}} item na Prulblik geskuif",
         "itemsMovedToTrash_other": "{{count}} items na Prulblik geskuif",
         "deletingItems": "Verwyder: {{done}} / {{total}}. Wag tot dit klaar is voordat jy plak of oplaai.",
@@ -3779,6 +4327,11 @@
         "clearAllRecentFiles": "Maak alle onlangse lêers skoon",
         "unpinFile": "Ontpin lêer",
         "removeShortcut": "Verwyder snelkoppeling",
+        "discardEdits": "Verwerp veranderinge aan hierdie lêer?",
+        "changedOnDisk": "Hierdie lêer het op die bediener verander. Kopieer jou wysigings voordat jy dit herlaai.",
+        "pinFolder": "Speld gids vas",
+        "unpinFolder": "Maak gids los",
+        "openParentFolder": "Maak ouergids oop",
         "pinFile": "Pin lêer",
         "addToShortcuts": "Voeg by snelkoppings",
         "pasteFailed": "Plak misluk",
@@ -3819,6 +4372,10 @@
         "fileIsEmpty": "Lêer is leeg",
         "largeFileWarning": "Waarskuwing vir groot lêer",
         "largeFileWarningDesc": "Hierdie lêer is {{size}} groot, wat prestasieprobleme kan veroorsaak wanneer dit as teks oopgemaak word.",
+        "fileNotFound": "Lêer nie gevind nie",
+        "home": "Tuis",
+        "encoding": "Kodering",
+        "encodingMismatch": "Hierdie lêer kan nie met daardie kodering gelees word nie",
         "fileNotFoundAndRemoved": "Lêer \"{{name}}\" nie gevind nie en is verwyder uit onlangse/vastgemaakte lêers",
         "failedToLoadFile": "Kon nie lêer laai nie: {{error}}",
         "serverErrorOccurred": "Bedienerfout het voorgekom. Probeer asseblief later weer.",
@@ -4210,8 +4767,8 @@
         "hostNotFound": "Gasheer nie gevind nie",
         "noHostSelected": "Geen gasheer gekies nie",
         "guacdUnavailable": "Die eksterne guacd reageer nie. Kontroleer of dit loop, of skakel Gebruik 'n eksterne guacd af in die Afgeleerde Skerm-instellings.",
-        "credentialPromptTitle": "Voer RDP-gelaastrug in",
-        "credentialPromptDescription": "Hierdie gasheer is ingestel om vir gelaastrug te vra by verbinding. Hulle word slegs vir hierdie sessie gebruik en word nie gestoor nie.",
+        "credentialPromptTitle": "Meld aan by {{host}}",
+        "credentialPromptDescription": "Hierdie gasheer vra vir 'n aanmelding by elke verbinding. Dit word slegs vir hierdie sessie gebruik en word nie gestoor nie.",
         "connect": "Verbind",
         "files": {
           "title": "Stasjoenlêers",
@@ -4280,7 +4837,8 @@
             "record": "Neem op",
             "softKeyboard": "Sleutelbord",
             "paste": "Plak",
-            "viewOnly": "Slegs lees"
+            "viewOnly": "Slegs lees",
+            "keys": "Sleutels"
           },
           "hints": {
             "files": "Verskyn eers wanneer die RDP-stoor is aangeskakel",
@@ -4289,7 +4847,8 @@
             "logoff": "Teken uit van Windows deur logoff uit die Run-boks te hardloop. Die sessie moet oop wees en die bureblad wys.",
             "record": "Begin of stop 'n opname van hierdie sessie. Vereis die Session Recording-plug-in en die ingeboude enjin.",
             "softKeyboard": "Wys die skerm-sleutelbord op 'n foon of tablet",
-            "viewOnly": "Stop die stuur van jou muis en toetsbord, sodat jy kan kyk sonder om iets te verander."
+            "viewOnly": "Stop die stuur van jou muis en toetsbord, sodat jy kan kyk sonder om iets te verander.",
+            "keys": "Die stelselsleutel, plakkerige Ctrl, Alt en Shift, funksiesleutels, Esc, Tab, Home, End, Page Up, Page Down en pyltjies"
           },
           "option": "Opsie",
           "logoffConfirm": "Teken uit van hierdie Windows-sessie? Ongespaarde werk daarin gaan verlore.",
@@ -4303,10 +4862,20 @@
           "showKeyboard": "Wys sleutelbord",
           "pasteUnavailable": "Kon nie die knipbord lees nie. Fokus op die sessie en druk jou plak-sneltoets.",
           "viewOnlyOn": "Slegs lees is aan. Klik om invoer weer te stuur",
-          "viewOnlyOff": "Skakel slegs lees aan"
+          "viewOnlyOff": "Skakel slegs lees aan",
+          "display": "Prentjie en klank",
+          "quality": "Prentjie-kwaliteit",
+          "qualityAuto": "Soos vir die gasheer ingestel",
+          "qualityHigh": "Beste prentjie",
+          "qualityLow": "Vinniger op 'n stadige skakel",
+          "sound": "Klank",
+          "choicesReconnect": "Die verander van hierdie herstel die sessie se verbinding",
+          "fullScreen": "Volledige skerm",
+          "exitFullScreen": "Verlaat volledige skerm"
         },
         "disabled": "Afgeleë Bureaublad is afgeskakel. 'n Admin kan dit in Instellings aanskakel.",
-        "viewOnlyStarted": "Slegs lees: jou muis en toetsbord word nie gestuur nie"
+        "viewOnlyStarted": "Slegs lees: jou muis en toetsbord word nie gestuur nie",
+        "retiredProtocol": "Termix ondersteun nie langer hierdie verbindings tipe nie. Die gasheer en sy ander verbindinge werk steeds."
       },
       "hosts": {
         "nativeRdpOpened": "Oopgemaak in Windows Afgeleë Bureaublad",
@@ -4583,6 +5152,9 @@
           },
           "hostGuacdMigrated": {
             "label": "Per-gasheer guacd-adresse verskuif"
+          },
+          "guacdCheck": {
+            "button": "Kontroleer"
           }
         },
         "host": {
@@ -4960,7 +5532,12 @@
             "unpause": "{{service}} is hervat",
             "down": "{{name}} is afgeskakel",
             "destroy": "{{name}} is vernietig"
-          }
+          },
+          "managed": "Bestuur",
+          "open": "Oop",
+          "services": "Dienste",
+          "source": "Bron",
+          "time": "Tyd"
         },
         "updates": {
           "badge": "Opdateer",
@@ -5024,6 +5601,42 @@
             "empty": "Geen netwerke op hierdie gasheer nie",
             "confirmRemove": "Verwyder netwerk {{name}}?",
             "confirmPrune": "Verwyder elke netwerk wat geen houer gebruik nie?"
+          }
+        },
+        "containers": "Behouers",
+        "view": "Besigtig",
+        "copyId": "Kopieer ID",
+        "working": "Besig",
+        "cpu": "CPU",
+        "memory": "Geheue",
+        "follow": "Volg",
+        "lastLines": "Laaste {{count}} reëls",
+        "lineCount_one": "{{count}} reël",
+        "lineCount_other": "{{count}} reëls",
+        "linesShown": "{{shown}} van {{total}} reëls",
+        "unavailable": {
+          "title": "Docker kan nie op hierdie gasheer gebruik word nie",
+          "checkAgain": "Kontroleer weer",
+          "settings": "Docker-instellings",
+          "notInstalled": {
+            "title": "Docker is nie gevind nie",
+            "hint": "Installeer Docker op die gasheer, of stel die pad na die docker-opdrag in die Docker-instellings van die gasheer."
+          },
+          "noRights": {
+            "title": "Geen regte om Docker te gebruik nie",
+            "hint": "Voeg die gebruiker by die docker-groep, of skakel sudo vir Docker aan in die Docker-instellings van die gasheer."
+          },
+          "sudoFailed": {
+            "title": "Sudo het nie gewerk nie",
+            "hint": "Kontroleer die sudo-wagwoord van die gasheer, of laat die gebruiker docker met sudo sonder 'n wagwoord uitvoer."
+          },
+          "notRunning": {
+            "title": "Docker loop nie",
+            "hint": "Begin die Docker-diens op die gasheer, en kontroleer dan weer."
+          },
+          "disabled": {
+            "title": "Docker is af vir hierdie gasheer",
+            "hint": "Skakel Docker aan in die Docker-instellings van die gasheer."
           }
         }
       },
@@ -5324,6 +5937,7 @@
         "count_one": "{{count}} snippet",
         "count_other": "{{count}} snippets",
         "add": "Voeg kodesnit by",
+        "reload": "Herlaai",
         "namePlaceholder": "Kodesnit-naam",
         "contentPlaceholder": "Opdraginhoud",
         "folderPlaceholder": "Vouer (opsioneel)",
@@ -5398,6 +6012,8 @@
       "noHostsAvailable": "Geen hoste beskikbaar nie",
       "searchHosts": "Soek hoste",
       "runOnTargets": "Voer uit op teikenhoste",
+      "runSelected": "Voer 'n fragment uit op {{count}} gasheer",
+      "runSelectedButton": "Voer 'n fragment uit",
       "executionResultTitle": "Resultate vir \"{{name}}\"",
       "executionResultDescription": "Uitset van elke teikenhost.",
       "executionSuccess": "Sukses",
@@ -5494,7 +6110,10 @@
         "deleteFailed": "Kon nie die geheim verwyder nie",
         "missing": "Hierdie fragment gebruik geheime wat jy nie gestoor het nie: {{names}}",
         "loadFailed": "Kon nie die geheime laai wat hierdie fragment gebruik nie",
-        "usesSecrets": "Gebruik gestoorde geheime"
+        "usesSecrets": "Gebruik gestoorde geheime",
+        "name": "Naam",
+        "value": "Waarde",
+        "descriptionLabel": "Beskrywing"
       },
       "operations": {
         "list": {
@@ -5512,7 +6131,54 @@
         "copy": "Kopieer",
         "copied": "Gekopieer",
         "maxItems": "Snippette om te wys"
-      }
+      },
+      "runOnHosts": "Voer uit op gasheer",
+      "runOnHostsTitle": "Voer {{name}} uit op gasheer",
+      "runOnHostsStart_one": "Voer uit op {{count}} gasheer",
+      "runOnHostsStart_other": "Voer uit op {{count}} gasheer",
+      "runOnHostsHint": "Voer uit oor SSH op elke gasheer, sonder 'n terminaal. Resultate verskyn onder Uitvoerings.",
+      "moveUp": "Beweeg op",
+      "moveDown": "Beweeg af",
+      "moveOutOfFolder": "Beweeg uit vouer",
+      "moveToNamedFolder": "Beweeg na {{name}}",
+      "page": {
+        "library": "Fragmente",
+        "pick": "Kies 'n fragment om dit hier te sien",
+        "folderCount_one": "{{count}} fragment",
+        "folderCount_other": "{{count}} fragmente"
+      },
+      "runs": {
+        "title": "Uitvoerings",
+        "empty": "Nog geen uitvoerings nie",
+        "emptyHint": "Uitvoerings op baie gasheer verskyn hier met elke gasheer se resultaat.",
+        "started": "Begin",
+        "snippet": "Fragment",
+        "hosts": "Gasheer",
+        "result": "Resultaat",
+        "hostColumn": "Gasheer",
+        "exitCode": "Uitgang",
+        "time": "Tyd",
+        "output": "Uitset",
+        "back": "Terug na uitvoerings",
+        "hostsLabel": "Gasheer in hierdie uitvoering",
+        "outputOf": "Uitset op {{host}}",
+        "noOutput": "Geen uitset nie",
+        "failedOn": "Misluk op {{failed}} van {{total}}",
+        "state": {
+          "running": "Besig",
+          "done": "Klaar",
+          "stopped": "Gestop"
+        },
+        "hostState": {
+          "waiting": "Wag",
+          "running": "Besig",
+          "ok": "Klaar",
+          "failed": "Misluk",
+          "skipped": "Oorgeslaan"
+        }
+      },
+      "runsInTerminals_one": "Word uitgevoer in {{count}} gekose terminaal",
+      "runsInTerminals_other": "Word uitgevoer in {{count}} gekose terminale"
     },
     "tunnels": {
       "hosts": {
@@ -5768,6 +6434,81 @@
         "programs": "Programme",
         "running": "Besig om uit te voer",
         "exited": "Beëindig ({{code}})"
+      },
+      "gatewayNotice": {
+        "message": "Tunnelpoorte is in hierdie weergawe verwyder.",
+        "dismiss": "Maak toe"
+      },
+      "screen": {
+        "title": "Tunnels",
+        "addTunnel": "Voeg tunnel by",
+        "addTitle": "Voeg tunnel by",
+        "editTitle": "Wysig tunnel",
+        "search": "Soek tunnels",
+        "stateAll": "Alle toestande",
+        "stateRunning": "Aktief",
+        "stateStopped": "Gestop",
+        "allHosts": "Alle gasheerbedieners",
+        "more": "Meer",
+        "colName": "Naam",
+        "colKind": "Tipe",
+        "colFrom": "Van",
+        "colTo": "Na",
+        "colPlace": "Word uitgevoer op",
+        "colState": "Toestand",
+        "colBoot": "Begin by opstart",
+        "bootYes": "Ja",
+        "kindLocal": "Plaaslik",
+        "kindRemote": "Ver",
+        "kindSocks": "SOCKS",
+        "kindLocalHint": "Maak 'n poort hier oop en stuur wat binnekom na 'n adres wat die gasheerbediener kan bereik.",
+        "kindRemoteHint": "Maak 'n poort op die gasheerbediener oop en stuur wat binnekom terug na 'n adres hier.",
+        "kindSocksHint": "Maak 'n SOCKS-proxy hier oop. Programme wat dit gebruik, kan alles bereik wat die gasheerbediener kan bereik.",
+        "placeServer": "Termix-bedieners",
+        "placeClient": "Hierdie rekenaar",
+        "onServer": "die Termix-bedieners",
+        "onComputer": "hierdie rekenaar",
+        "sentenceThrough": "{{from}} op {{fromPlace}} gaan na {{to}} deur {{through}}.",
+        "sentenceTo": "{{from}} op {{fromPlace}} gaan na {{to}} op {{toPlace}}.",
+        "sentenceSocks": "{{from}} op {{fromPlace}} is 'n SOCKS-proxy wat uitgaan deur {{through}}.",
+        "through": "deur {{through}}",
+        "socksThrough": "SOCKS-proxy deur {{through}}",
+        "empty": "Nog geen tunnels nie",
+        "emptyHint": "Voeg 'n tunnel by om 'n poort deur een van jou gasheerbedieners te bereik.",
+        "noHosts": "Skakel tunnels aan vir 'n gasheerbediener in Gasheerbediener wysig, en voeg dan een hier by.",
+        "noMatches": "Geen tunnels pas by nie",
+        "pickHost": "Kies 'n gasheerbediener",
+        "pickHostFirst": "Kies die gasheerbediener waar die tunnel deurheen gaan.",
+        "hostRequired": "Kies die gasheerbediener waar die tunnel deurheen gaan.",
+        "invalidPort": "Porte wissel van 1 tot 65535.",
+        "remoteNeedsHost": "Vir 'n ver tunnel, laat die luisteradres leeg of gebruik die naam van 'n gestoorde gasheerbediener.",
+        "fieldPlace": "Word uitgevoer op",
+        "fieldKind": "Tipe",
+        "fieldHost": "Deur gasheerbediener",
+        "fieldListen": "Luister op",
+        "fieldSendTo": "Stuur na",
+        "listenAddress": "Luisteradres",
+        "listenPort": "Luisterpoort",
+        "sendHost": "Stuur na adres",
+        "sendPort": "Stuur na poort",
+        "remoteListenHint": "Leeg luister op die gasheerbediener self. 'n Gestoorde gasheerbediener se naam maak die poort op daardie gasheerbediener oop.",
+        "sendHostHint": "'n Adres wat die gasheerbediener kan bereik. 'n Gestoorde gasheerbediener se naam gaan na daardie gasheerbediener.",
+        "fieldName": "Naam",
+        "fieldBoot": "Begin by opstart",
+        "bootServer": "Begin wanneer die Termix-bedieners begin.",
+        "bootClient": "Begin wanneer hierdie program oopmaak.",
+        "fieldRetries": "Herproeë",
+        "fieldRetryInterval": "Sekondes tussen herproeë",
+        "savedSets": "Opgesette stelle",
+        "setsHint": "'n Set is 'n kopie van hierdie rekenaar se tunnellys. As jy een laai, vervang dit die lys.",
+        "setName": "Naam",
+        "saveSet": "Stoor huidige lys",
+        "loadSet": "Laai",
+        "loadSetConfirm": "Vervang hierdie rekenaar se tunnels met {{name}}?",
+        "renameSet": "Hernoem",
+        "noSets": "Geen opgesette stelle nie",
+        "setCount_one": "{{count}} tunnel",
+        "setCount_other": "{{count}} tunnels"
       }
     },
     "alerts": {
@@ -5839,9 +6580,9 @@
         }
       },
       "sections": {
-        "inbox": "Inkassie",
         "channels": "Kanale",
-        "rules": "Leweringsreëls"
+        "rules": "Reëls",
+        "history": "Geskiedenis"
       },
       "severity": {
         "info": "Inligting",
@@ -5855,7 +6596,6 @@
         "view": "Besigtig",
         "viewInInbox": "Besigtig in inkassie",
         "close": "Maak toe",
-        "unread": "Ongelees",
         "deliveryFailed_one": "{{count}} kanaal het misluk",
         "deliveryFailed_other": "{{count}} kanale het misluk",
         "markRead": "Merk as gelees",
@@ -5869,7 +6609,6 @@
         "filterUnread": "Ongelees",
         "anySeverity": "Enige erns",
         "anySource": "Enige bron",
-        "openAll": "Maak oop in 'n tab",
         "empty": "Nog geen waarskuwings nie.",
         "emptyUnread": "Jy is op datum.",
         "loadMore": "Laai meer",
@@ -5910,7 +6649,7 @@
         "webhookHint": "Ontvang 'n JSON-liggaam vir elke waarskuwing.",
         "method": "Metode",
         "headers": "Koppe",
-        "headersHint": "Een per lyn, soos Naam: waarde. 'n Opgewardeerde waarde word verborge, laat dit leeg om dit te behou.",
+        "headersHint": "Een per lyn, soos Naam: waarde. 'n Opgesette waarde word versteek; laat dit leeg om dit te behou.",
         "savedKeep": "Opgewardeer. Laat leeg om dit te behou",
         "savedUrl": "Opgewardeer vir {{origin}}. Laat leeg om dit te behou",
         "bodyTemplate": "Liggaamssjabloon (opsioneel)",
@@ -5945,12 +6684,14 @@
         "emailTo": "Stuur na",
         "emailHint": "Skei meer as een adres met kommas.",
         "privateNetwork": "Laat 'n privaat netwerkadres toe",
-        "privateNetworkHint": "Werk slegs vir bedienaars wat 'n admin in die privaat eindpuntlys toelaat."
+        "privateNetworkHint": "Werk slegs vir bedienaars wat 'n admin in die privaat eindpuntlys toelaat.",
+        "off": "Af",
+        "turnOff": "Skakel af",
+        "turnOn": "Skakel aan"
       },
       "rules": {
         "intro": "'n Leweringsreël stuur ooreenstemmende waarskuwings na jou kanale. Waarskuwings bly ook altyd in die inkassie.",
         "add": "Voeg reël by",
-        "edit": "Wysig reël",
         "empty": "Nog geen reëls nie, dus verskyn waarskuwings slegs in die inkassie.",
         "needChannel": "Voeg eers 'n kanaal by.",
         "enabled": "Geaktiveer",
@@ -5959,11 +6700,19 @@
         "match": "Waarskuwings om te stuur",
         "matchHint": "* vir alles, automations.* vir alles van outomasies, of een presiese tipe.",
         "minSeverity": "Ten minste",
-        "channels": "Stuur na",
         "channelRequired": "Kies ten minste een kanaal",
         "deleteConfirm": "Verwyder die reël \"{{name}}\"?",
         "everything": "Alles",
-        "summary": "{{match}}, {{severity}} of hoër, na {{channels}}"
+        "off": "Af",
+        "turnOff": "Skakel af",
+        "turnOn": "Skakel aan",
+        "pick": "Kies 'n reël, of voeg een by.",
+        "allFrom": "alles van {{source}}",
+        "customMatch": "'n patroon wat ek tik",
+        "pickChannels": "kies kanale",
+        "sentenceSend": "Stuur",
+        "sentenceAbout": "en hoër waarskuwings oor",
+        "sentenceTo": "na"
       },
       "actions": {
         "cancel": "Kanselleer",
@@ -5983,8 +6732,7 @@
         "description": "Één boks vir elke waarskuwing in Termix, met aflewering na webhake, ntfy, Discord en e-pos."
       },
       "alertSettings": {
-        "title": "Waarskuwinginstellings",
-        "display": "Vertoon"
+        "title": "Waarskuwinginstellings"
       },
       "card": {
         "title": "Waarskuwings",
@@ -6004,6 +6752,16 @@
           "warning": "Waarskuwing",
           "critical": "Krities"
         }
+      },
+      "bell": {
+        "openPage": "Maak waarskuwings oop"
+      },
+      "history": {
+        "alert": "Waarskuwing",
+        "source": "Van",
+        "severity": "Swaarwigtigheid",
+        "time": "Wanneer",
+        "more": "Meer"
       }
     },
     "host-metrics": {
@@ -6090,7 +6848,7 @@
         },
         "architecture": "Argitektuur",
         "refresh": "Verfris",
-        "discardChanges": "Verwerp alle veranderinge",
+        "discardChanges": "Verwerp veranderinge",
         "cardSettings": {
           "title": "{{card}}-instellings",
           "chartSize": "Grafiek-grootte",
@@ -6123,10 +6881,10 @@
           "showAddresses": "Wys IP-adresse en interface DNS",
           "showLink": "Wys adapter- en skakelbesonderhede"
         },
-        "customize": "Pas uitleg aan",
+        "customize": "Wysig",
         "reset": "Stel terug",
         "tabLive": "Lewend",
-        "editModeInstructions": "Sleep 'n kaart om dit te verskuif. Sleep 'n rand of die regter onderhoek om dit te herskaal. Kaarte onder skuif uit die weg. Ctrl+Z ontdoen, Ctrl+Y herstel.",
+        "editModeInstructions": "Sleep 'n kaart om dit te beweeg, sleep 'n rand om dit te herskaal.",
         "health": {
           "warning": "Waarskuwing",
           "failing": "Misluk"
@@ -6136,8 +6894,8 @@
           "empty": "Nog geen kaarte nie. Voeg een by vanaf die lys.",
           "cards": "Gasheer-metriek"
         },
-        "undoLayout": "Ontdoen uitlegverandering (Ctrl+Z)",
-        "redoLayout": "Herstel uitlegverandering (Ctrl+Y)",
+        "undoLayout": "Ontdoen",
+        "redoLayout": "Herdoen",
         "transfer": {
           "open": "Voer uit / Voer in",
           "title": "Voer uit en voer in",
@@ -6313,7 +7071,8 @@
         "hostPage": {
           "totp": "Maak Gasheer-metriek een keer oop om by hierdie gasheer aan te meld.",
           "failed": "Kon nie metrieke van hierdie gasheer lees nie."
-        }
+        },
+        "timeRange": "Tydsbereik"
       },
       "metricsHistory": {
         "download": "RX",
@@ -6477,7 +7236,7 @@
     "import-export": {
       "plugin": {
         "name": "Invoer en uitvoer",
-        "description": "Voer gasheer in uit Termix, SSH-konfigurasie, Termius, MobaXterm, PuTTY, SecureCRT of mRemoteNG en voer hulle uit om te deel of te gelykstawig."
+        "description": "Voer gashere in van Termix, SSH-config, Termius, MobaXterm, PuTTY, SecureCRT of mRemoteNG, en voer hulle uit om te deel of te rugsteun."
       },
       "permissions": {
         "use": {
@@ -6697,7 +7456,10 @@
         "sectionAttributes": "Eienskappe",
         "readMetadata": "Vul in vanaf metadata",
         "readMetadataDone": "Ingevul vanaf die metadata",
-        "readMetadataFailed": "Kon nie die metadata lees nie"
+        "readMetadataFailed": "Kon nie die metadata lees nie",
+        "test": "Toets instellings",
+        "testPassed": "Die voorsieners se instellings het die toets geslaag.",
+        "testFailed": "Kon nie die voorsieners se instellings verifieer nie."
       },
       "fields": {
         "clientId": "Kliënt-ID",
@@ -6761,6 +7523,10 @@
         "turnedOff": "'n Bestuurder het koppeling afgeskakel, vra hulle om jou rekening te koppel"
       },
       "settings": {
+        "enabled": {
+          "label": "Enkele aanmelding",
+          "description": "Wys die SSO-voorsieners op die aanmeldbladsy. As dit af is, kan niemand met SSO aanmeld nie."
+        },
         "allowSelfLink": {
           "label": "Laat gebruikers hul rekening koppel",
           "description": "Gebruikers kan 'n enkelteken-in-rekening aan hul Termix-rekening koppel in Instellings, Sekuriteit. Af, slegs bestuurders kan rekeninge koppel."
@@ -6772,13 +7538,14 @@
       },
       "plugin": {
         "name": "Enkele aanmelding",
-        "description": "Meld aan met enige OpenID Connect- of SAML-lewerder, GitHub of Google."
+        "description": "Meld aan met enige OpenID Connect- of SAML-voorsieners, GitHub of Google."
       }
     },
     "telemetry": {
       "permissions": {
         "manage": {
-          "title": "Bestuur gebruiksstatistieke"
+          "title": "Bestuur gebruiksstatistieke",
+          "description": "Sien of gebruiksstatistieke gestuur word en kyk na die volgende verslag."
         }
       },
       "settings": {
@@ -6802,11 +7569,16 @@
         "lastError": "Laaste poging het misluk: {{error}}",
         "preview": "Voorskou verslag",
         "previewDescription": "Dit is presies wat nou gestuur sou word.",
-        "loadFailed": "Kon nie die gebruiksstatistieke-status laai nie"
+        "loadFailed": "Kon nie die gebruiksstatistieke-status laai nie",
+        "hidePreview": "Versteek verslag"
       },
       "plugin": {
         "name": "Gebruiksstatistieke",
         "description": "Stuur 'n klein anonieme daglike verslag sodat ons kan sien hoe Termix gebruik word."
+      },
+      "firstRun": {
+        "text": "Termix stuur een keer per dag 'n klein anonieme verslag sodat ons kan sien watter funksies gebruik word. Dit sluit nooit gasheernaam, gebruikersname, opdragte of adresse in nie.",
+        "saveFailed": "Kon nie jou keuse vir gebruiksstatistieke stoor nie"
       }
     },
     "sync": {
@@ -6905,7 +7677,6 @@
         "unlinkDescription": "Dit stop sinkronisering en meld af van die bediener. Hosts wat deur ander met jou gedeel is, word in elk geval van hierdie toestel verwyder.",
         "unlinkKeepTitle": "Behou my data hier",
         "unlinkKeepBody": "Jou hosts, geloofsbriewe en instellings bly op hierdie toestel en werk voort onafhanklik.",
-        "unlinkRemoveTitle": "Verwyder gesinkroniseerde data",
         "unlinkRemoveBody": "Alles wat van die bediener gekom het, word van hierdie toestel verwyder. Slegs hosts wat op hierdie toestel gehou word, bly.",
         "conflictsTitle": "Konflikte",
         "conflictsDescription": "Hierdie is gelyktydig hier en op die bediener verander. Die bedienerweergawe word tans gebruik. Hou joune om dit na die bediener te stuur in plaas daarvan.",
@@ -6973,7 +7744,7 @@
           "tlsUntrusted": "Die bedienersertifikaat word nie vertrou nie. As dit jou eie bediener is met 'n self-ondertekende sertifikaat, skakel die opsie hieronder aan.",
           "basicAuthRequired": "Iets voor die bediener vra vir 'n gebruikersnaam en wagwoord. Voer dit hieronder in.",
           "clientCertInvalid": "Die kliëntsertifikaat of sy wagwoord is nie geldig nie, of die bediener het dit nie aanvaar nie.",
-          "proxyLogin": "'n Aanmeldblad of proxy het geantwoord in plaas van Termix. Meld hieronder aan, voeg die koppe by wat dit benodig, of kontroleer die adres.",
+          "proxyLogin": "'n Aanmeldbladsy of proxy het geantwoord in plaas van Termix. Meld daaronder aan, voeg die koppe by wat dit benodig, of kontroleer die adres.",
           "notTermix": "Daar is geen Termix-bedriener op daardie adres nie. As dit onder 'n pad loop, sluit dit in, soos https://example.com/termix.",
           "syncOff": "Daardie Termix-bedienaar het die Sinkroniseer-plug-in afgeskakel. ’n Admin kan dit inskakel onder Plug-ins op die bedienaar, en dan weer probeer.",
           "versionMismatch": "Daardie bediener loop 'n ouer Termix. Werk dit op na 2.9 of nuwer om te koppel.",
@@ -7003,7 +7774,8 @@
           "link": "Koppel",
           "linking": "Skakel en voer die eerste sinkronisering uit...",
           "linked": "Geskakel. Jou data word nou gesinkroniseer.",
-          "signedInAgain": "Aangemeld. Sinkronisering loop weer."
+          "signedInAgain": "Aangemeld. Sinkronisering loop weer.",
+          "modeLabel": "Data reeds op hierdie toestel"
         },
         "entities": {
           "hosts": "Gashere",
@@ -7040,7 +7812,8 @@
       "common": {
         "cancel": "Kanselleer",
         "save": "Stoor",
-        "error": "Fout"
+        "error": "Fout",
+        "refresh": "Herlaai"
       },
       "errors": {
         "authTokenMissing": "Die bediener het nie 'n nuwe autentiseringsteken teruggegee nie. Teken asseblief weer aan.",
@@ -7057,6 +7830,10 @@
           "site": "Afgeleë webwerf"
         },
         "admin": {
+          "deviceSync": {
+            "label": "Laat die desktop- en foonprogramme sinkroniseer",
+            "description": "Desktop- en foonprogramme kan aan hierdie bediener koppel en 'n aflyn-kopie van elke rekening hou. As dit af is, kan hulle nie koppel of sinkroniseer nie."
+          },
           "alertOnSiteErrors": {
             "label": "Waarskuif wanneer 'n webwerf nie bereikbaar is nie",
             "description": "Stuur 'n waarskuwing wanneer 'n afgeleë webwerf ophou antwoord en wanneer dit weer beskikbaar is."
@@ -7254,7 +8031,6 @@
         "forceHttpsDesc": "Stuur plat HTTP na HTTPS en vra browsers om op HTTPS te bly. Werk slegs terwyl Termix self HTTPS bedien",
         "forceHttpsNoTls": "HTTPS is af in Termix, dus word niks herlei nie. Skakel ENABLE_SSL aan of herlei in jou omgekeerde proxy",
         "forceHttpsFailed": "Kon nie die HTTPS-instelling verander nie",
-        "usersCount_one": "{{count}} gebruiker",
         "searchUsers": "Soek gebruikers...",
         "noUsers": "Geen gebruikers nie",
         "noUsersMatch": "Geen gebruikers stem ooreen met jou soektog nie",
@@ -7264,10 +8040,8 @@
         "roleName": "Naam",
         "roleDisplayName": "Vertoonnaam",
         "roleDescription": "Beskrywing",
-        "rolesCount_one": "{{count}} rol",
         "createRole": "Skep",
         "creating": "Besig om te skep...",
-        "apiKeysCount_one": "{{count}} sleutel",
         "authTypeDual": "Dubbele Verifikasie",
         "authTypeExternal": "Ekstern",
         "authTypeLocal": "Plaaslik",
@@ -7275,7 +8049,6 @@
         "systemBadge": "STEL",
         "customBadge": "AANPAS",
         "youBadge": "JY",
-        "sessionsActive_one": "{{count}} aktief",
         "sessionActive": "Aktief: {{time}}",
         "sessionExpires": "Verval: {{time}}",
         "revokeAll": "Almal",
@@ -7295,7 +8068,6 @@
         "manageUserData": "Bestuur gebruikersdata",
         "deleteUserConfirm": "Verwyder {{username}} en al hul data permanent?",
         "rolePermissions": {
-          "count_one": "{{count}} toestemming",
           "editAction": "Redigeer toestemmings",
           "loadError": "Kon nie die toestemmingskatalogus laai nie",
           "saved": "Rol-toestemmings gestoor",
@@ -7418,8 +8190,6 @@
             "presetConfirmTitle": "Wissel na {{preset}}?",
             "presetConfirmDesc": "Hierdie stel jou sybalk, navigasie, dashboard-uitleg, terminal-balk en lêerbestuur-aansig terug. Jou gasheer, geloofsbriewe en tuisblad word nie geraak nie.",
             "presetConfirmApply": "Pas voorafinstelling toe",
-            "runSetupAgainDesc": "Gaan weer deur die eerste-opstelling.",
-            "runSetupAgainButton": "Voer opstelling uit",
             "sectionAppearance": "Voorkoms",
             "sectionSecurity": "Beveiliging",
             "sectionApiKeys": "API-sleutels",
@@ -7751,7 +8521,7 @@
       "onboarding": {
         "presetTitle": "Hoeveel wil jy op die skerm hê?",
         "presetIntro": "Kies hoeveel op die skerm vertoon.",
-        "presetChangeLater": "Jy kan later voorinstellings wissel of enige enkele instelling verander in Instellings, onder Koppelvlak.",
+        "presetChangeLater": "Jy kan later voorinstellings wissel of enige enkele instelling verander in Instellings, onder Uitleg.",
         "appearanceTitle": "Maak dit joune",
         "appearanceIntro": "Kies 'n tema, 'n aksentkleur, 'n lettertipe en jou taal. Veranderinge verskyn dadelik, en jy kan dit later in Instellings verander.",
         "hostRows": {
@@ -7792,22 +8562,7 @@
     "classic-themes": {
       "plugin": {
         "name": "Klassieke Temas",
-        "description": "Lig, donker, hoë kontras, kleurblind en sewe meer kleure temas vir Termix."
-      },
-      "theme": {
-        "light": "Lig",
-        "dark": "Donker",
-        "dracula": "Dracula",
-        "catppuccin": "Catppuccin",
-        "nord": "Nord",
-        "solarized": "Solarized",
-        "tokyoNight": "Tokyo Night",
-        "oneDark": "One Dark",
-        "gruvbox": "Gruvbox",
-        "highContrastDark": "Hoë Kontras Donker",
-        "highContrastLight": "Hoë Kontras Lig",
-        "colorblindDark": "Kleurblind Donker",
-        "colorblindLight": "Kleurblind Lig"
+        "description": "Donker en Lig temas wat die stelsel volg, plus tema-lêers vir jou eie kleure."
       }
     },
     "homepage": {
@@ -7815,17 +8570,23 @@
         "homepage": "Tuisblad"
       },
       "dashboard": {
-        "serviceLinks": "Diensskakels",
+        "serviceLinks": "Jou skakels",
         "homepagePreview": "Tuisbladvoorskou"
       },
       "dashboardTab": {
-        "serviceLinksEmpty": "Nog geen diensskakels nie",
+        "serviceLinksEmpty": "Nog geen skakels nie. Voeg die webbladsye by wat jy dikwels oopmaak.",
         "serviceLinksAdd": "Voeg by",
-        "serviceLinksLabelPlaceholder": "My Diens",
+        "serviceLinksLabelPlaceholder": "Naam",
         "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
         "serviceLinksInvalidUrl": "Voer 'n geldige webadres in",
         "serviceLinksAddFailed": "Kon nie diensskakel byvoeg nie",
-        "serviceLinksDeleteConfirm": "Verwyder die skakel {{name}}?"
+        "serviceLinksDeleteConfirm": "Verwyder die skakel {{name}}?",
+        "serviceLinksAddLink": "Voeg skakel by",
+        "serviceLinksCheck": {
+          "up": "Antwoord",
+          "down": "Antwoord nie",
+          "unknown": "Nog nie gecontroleer nie"
+        }
       },
       "homepage": {
         "addWidget": "Voeg Widget by",
@@ -8133,15 +8894,203 @@
       }
     }
   },
-  "sharing": {
-    "deviceLogin": {
-      "keepOnDevice": "Slegs op hierdie toestel",
-      "keepOnDeviceDesc": "Die wagwoord of sleutel word nooit na die bediener gesinchroniseer nie. Gebruik dit as 'n toestel-inlog op gedeelde bedieners."
-    }
+  "jobs": {
+    "title": {
+      "extracting": "Ontpak {{name}}",
+      "deleting": "Verwyder {{count}} items",
+      "trashing": "Skuif {{count}} items na die prulblik",
+      "copying": "Kopieer {{name}}",
+      "moving": "Skuif {{name}}",
+      "copyingItems_one": "Kopieer {{count}} item",
+      "copyingItems_other": "Kopieer {{count}} items",
+      "movingItems_one": "Skuif {{count}} item",
+      "movingItems_other": "Skuif {{count}} items",
+      "uploading": "Laai {{name}} op",
+      "uploadingItems_one": "Laai {{count}} lêer op",
+      "uploadingItems_other": "Laai {{count}} lêers op",
+      "downloading": "Laai {{name}} af",
+      "downloadingItems_one": "Laai {{count}} lêer af",
+      "downloadingItems_other": "Laai {{count}} lêers af",
+      "action": "{{name}}",
+      "hidden": "'n Taak op 'n gasheer wat jy nie meer het nie",
+      "dockerUpdate": "Dateer {{name}} op",
+      "stack": {
+        "deploy": "Rig {{name}} op",
+        "redeploy": "Rig {{name}} weer op",
+        "pull": "Trek beelde vir {{name}}",
+        "start": "Begin {{name}}",
+        "stop": "Stop {{name}}",
+        "restart": "Herbegin {{name}}",
+        "pause": "Pouseer {{name}}",
+        "unpause": "Hervat {{name}}",
+        "down": "Skakel {{name}} af",
+        "destroy": "Verwyder {{name}}"
+      },
+      "snippetRun_one": "Voer {{name}} uit op {{count}} gasheer",
+      "snippetRun_other": "Voer {{name}} uit op {{count}} gasheer",
+      "hostImport": "Voer gasheer in",
+      "exportHosts": "Bereid 'n gasheer-eksport voor",
+      "backup": "Maak 'n rugsteun van gasheer",
+      "restore": "Stel gasheer herstel",
+      "firstSync": "Sinkroniseer vir die eerste keer",
+      "pluginInstall": "Installeer 'n invoegtoeging",
+      "pluginUpdate": "Dateer invoegtoepassings op",
+      "desktopUpdate": "Laai Termix {{version}} af"
+    },
+    "detail": {
+      "deleteFailed": "Sommige lêers kon nie verwyder word nie",
+      "restarted": "Gestop omdat Termix herbegin het",
+      "partial_one": "{{count}} item kon nie gekopieer word nie",
+      "partial_other": "{{count}} items kon nie gekopieer word nie",
+      "copyFailed": "Die kopie het misluk",
+      "partialLeft": "Gestop. Sommige gekopieerde lêers is nog steeds in die bestemming",
+      "cleaned": "Gestop. Gekopieerde lêers is verwyder",
+      "cleanPartial": "Gestop. Sommige gekopieerde lêers kon nie verwyder word nie",
+      "uploadFailed": "Die oplaai het misluk",
+      "downloadFailed": "Die aflaai het misluk",
+      "filesFailed": "{{failed}} van {{total}} lêers het misluk",
+      "bytes": "{{done}} van {{total}}",
+      "items": "{{done}} van {{total}}",
+      "withSpeed": "{{amount}} | {{speed}}/s",
+      "withLeft": "{{amount}} | {{left}}",
+      "dockerFailed": "Die Docker-opdrag het misluk",
+      "snippetRunFailed": "Het misluk op {{failed}} van {{total}} gasheer"
+    },
+    "left": {
+      "seconds_one": "{{count}} sekonde oor",
+      "seconds_other": "{{count}} sekondes oor",
+      "minutes_one": "{{count}} minuut oor",
+      "minutes_other": "{{count}} minute oor",
+      "hours_one": "{{count}} uur oor",
+      "hours_other": "{{count}} uur oor"
+    },
+    "bar": {
+      "running_one": "{{count}} taak",
+      "running_other": "{{count}} take",
+      "failed_one": "{{count}} taak het misluk",
+      "failed_other": "{{count}} take het misluk",
+      "done": "Klaar"
+    },
+    "panel": {
+      "title": "Take",
+      "empty": "Daar word niks uitgevoer nie",
+      "running": "Besig",
+      "finished": "Voltooi"
+    },
+    "state": {
+      "paused": "Gepouseer",
+      "queued": "Wag",
+      "running": "Besig",
+      "done": "Klaar",
+      "failed": "Misluk",
+      "stopped": "Gestop",
+      "needs_answer": "Vereis 'n antwoord"
+    },
+    "action": {
+      "stop": "Stop",
+      "retry": "Probeer weer",
+      "pause": "Pouseer",
+      "resume": "Hervat",
+      "cleanup": "Maak bestemming skoon",
+      "open": "Maak oop",
+      "dismiss": "Maak toe"
+    },
+    "leaveWhileRunning": "Daar is steeds 'n oplaai- of aflaaiwerk in hierdie tabblad besig. Wil jy tog vertrek?"
+  },
+  "frame": {
+    "spaceFree": "{{size}} beskikbaar",
+    "allHosts": "Alle gasheerbedieners",
+    "overview": "Oorsig",
+    "moreTools": "Meer hulpmiddels",
+    "snippets": "Kodesnitte",
+    "duplicateTab": "Dupliseer tabblad",
+    "pin": "Speld aan die sybalk vas",
+    "unpin": "Verwyder speld",
+    "morePages": "Meer bladsye",
+    "pluginPages": "Inpropbladsye",
+    "findAnything": "Vind enigiets",
+    "addHost": "Nuwe gasheerbediener",
+    "hideSidebar": "Versteek sybalk",
+    "showSidebar": "Wys sybalk",
+    "resizeSidebar": "Verander sybalkgrootte",
+    "closeHost": "Maak gasheerbediener toe",
+    "hostMenu": "Gasheerbedienerkieslys",
+    "connected": "verbonden",
+    "disconnected": "ontkoppel",
+    "connectedSince": "Verbond sedert {{time}}",
+    "copyAddress": "Kopieer adres",
+    "reconnect": "Herkoppel",
+    "disconnect": "Ontkoppel",
+    "disconnectAll": "Ontkoppel alles",
+    "leftRunning": "{{name}} ( steeds besig)",
+    "open": "Maak oop",
+    "jobActionFailed": "Kon nie hierdie taak opdateer nie",
+    "syncOffline": "Sinkroniseer aflyn",
+    "syncBehind": "Sinkronisering is agter",
+    "find": {
+      "title": "Vind enigiets",
+      "hosts": "Gasheerbedieners",
+      "actions": "Aksies",
+      "pages": "Bladsye",
+      "needsTerminal": "Maak eers 'n terminaal oop",
+      "into": "Stuur na {{name}}",
+      "commands": "Opdragte",
+      "nothing": "Geen treffers vir \"{{query}}\" nie"
+    },
+    "hosts_one": "{{count}} gasheerbediener",
+    "hosts_other": "{{count}} gasheerbedieners",
+    "offline_one": ", {{count}} aflyn",
+    "offline_other": ", {{count}} aflyn",
+    "connections_one": "{{count}} verbonden gasheerbediener",
+    "connections_other": "{{count}} verbonden gasheerbedieners",
+    "tunnels_one": "{{count}} aktiewe tunnel",
+    "tunnels_other": "{{count}} aktiewe tunnels",
+    "layout": {
+      "title": "Uitleg",
+      "intro": "Kies waar bladsye en gereedskap verskyn.",
+      "reset": "Stel terug na verstek",
+      "placement": "Plasing",
+      "tabBar": "Oortjie-balk",
+      "tabBarDesc": "Wys oop bladsye en gasheer oor die boonste rand.",
+      "toolRow": "Gasheer-gereedskap",
+      "toolRowDesc": "Plaas gereedskap bo of langs die aktiewe gasheer.",
+      "toolRowTop": "Bo-ry",
+      "toolRowLeft": "Linkerlys",
+      "sidebarSide": "Sybalk-posisie",
+      "sidebarSideDesc": "Kies watter kant die gasheerboom hou.",
+      "left": "Links",
+      "right": "Regs",
+      "pageList": "Bladsye",
+      "pageListDesc": "Kies hoe bladsye bo die gasheer verskyn.",
+      "pageListList": "Bladsylys",
+      "pageListButton": "Meer bladsye-knoppie",
+      "firstTool": "Eerste gereedskap",
+      "firstToolDesc": "Kies wat oopmaak wanneer jy 'n gasheer kies.",
+      "firstToolDefault": "Gasheer-verstek",
+      "show": "Sigbaarheid",
+      "pinnedPages": "Vastgemaakte bladsye",
+      "pinnedPagesDesc": "Wys die bladsye wat jy vasgemaak het.",
+      "openInTree": "Oop items",
+      "openInTreeDesc": "Merk oop gasheer en lys oop bladsye.",
+      "bottomBar": "Onderste balk",
+      "bottomBarDesc": "Wys verbindings en agtergrondtake.",
+      "osLogos": "OS-logo's",
+      "osLogosDesc": "Wys elke gasheer se bedryfstelsel.",
+      "pluginBadges": "Inprop-badges",
+      "pluginBadgesDesc": "Wys inprop-indikators op gasheer-rye.",
+      "hostMenuButton": "Gasheer-menu-knoppie",
+      "hostMenuButtonDesc": "'n Knoppie op elke gasheer-ry wat dieselfde menu oopmaak as 'n regsklik.",
+      "phoneNote": "Telefone gebruik die volskerm gasheerlys."
+    },
+    "delayMs": "{{ms}} ms",
+    "delay": "Vertraging {{ms}} ms",
+    "updateReady": "Opdatering gereed",
+    "whatsNew": "Wat is nuut"
   },
   "hostTools": {
+    "connectFromDesktop": "Maak verbinding vanaf (skryfstoel)",
     "clickAuto": "Die eerste manier om te verbind",
-    "clickOpens": "Hulpmiddel om oop te maak",
+    "clickOpens": "Gereedskap om oop te maak",
     "clickOpensDesc": "Wat 'n klik op 'n gasheer uitvoer. Kies iets anders vir een gasheer uit sy kieslys.",
     "existingTabBehavior": "Wanneer 'n tabblad reeds oop is",
     "mode": "Open gasheer-hulpmiddels in",
@@ -8150,5 +9099,65 @@
     "modePage": "Die gasheer-bladsy",
     "modeTab": "Hulle eie oortjie",
     "perHostHint": "Om dit vir een gasheer te verander, gebruik Knoppies op gasheer-rye in sy kieslys."
+  },
+  "hostEditor": {
+    "tabTitle": "Wysig gasheer",
+    "addTitle": "Voeg gasheer by",
+    "defaultsTitle": "Gasheer-verstekke",
+    "addressHint": "Plak 'n ssh-opdrag soos ssh user@host -p 2222 om die velde te vul.",
+    "defaultsFor": "Verstekke vir",
+    "discard": "Verwerp",
+    "fixErrors_one": "Herstel {{count}} probleem om te stoor",
+    "fixErrors_other": "Herstel {{count}} probleme om te stoor",
+    "hasErrors": "Het probleme",
+    "hostGone": "Hierdie gasheer bestaan nie meer nie",
+    "jumpNumber": "Oorsprong gasheer {{number}}",
+    "keyFromFile": "Laai van lêer",
+    "nameOptional": "Naam (opsioneel)",
+    "otherMethods": "Ander metodes",
+    "parts": "Gasheer-instellings",
+    "passwordOptional": "Wagwoord (opsioneel)",
+    "path": "Pad",
+    "port": "Hawe",
+    "proxyKind": "Proxy-tipe",
+    "proxyNodes": "Proxy-ketting",
+    "removeTag": "Verwyder etiket {{tag}}",
+    "saveAndConnect": "Stoor en koppel",
+    "shareHost": "Deel gasheer",
+    "type": "Tipe",
+    "types": "Verbindingstipes",
+    "variableName": "Naam",
+    "variableValue": "Waarde",
+    "test": {
+      "button": "Toets",
+      "ok": "Verbond. Die aanmelding werk.",
+      "auth": "Die bediener het die aanmelding verwerp.",
+      "refused": "Die bediener het die verbinding verwerp. Kontroleer die poort.",
+      "timeout": "Die bediener het nie op tyd geantwoord nie.",
+      "dns": "Kon nie daardie adres vind nie.",
+      "unreachable": "Kon nie die bediener bereik nie.",
+      "hostKey": "Die bediener se gasheersleutel is nie aanvaar nie.",
+      "jumpHost": "Kon nie deur die spronggasheer koppel nie.",
+      "other": "Die verbinding het misluk.",
+      "newKey": "Die gasheer het geantwoord. Sy sleutel is nog nie vertrou nie, dus is die aanmelding nie probeer nie. Jy kan die sleutel kontroleer wanneer jy die eerste keer koppel."
+    },
+    "group": {
+      "general": "Algemeen",
+      "login": "Aanmelding",
+      "terminal": "Terminaal",
+      "files": "Lêers",
+      "remote": "Afstandsbureaublad",
+      "docker": "Docker",
+      "stats": "Statistieke",
+      "tunnels": "Tunnels",
+      "network": "Spronggasheer en voorskakelaar",
+      "sharing": "Deling"
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Slegs op hierdie toestel",
+      "keepOnDeviceDesc": "Die wagwoord of sleutel word nooit na die bediener gesinchroniseer nie. Gebruik dit as 'n toestel-inlog op gedeelde bedieners."
+    }
   }
 }

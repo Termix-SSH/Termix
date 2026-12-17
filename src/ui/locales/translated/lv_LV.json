@@ -1,4 +1,49 @@
 {
+  "hostsPage": {
+    "emptyHint": "Pievienojiet mezglu vai importējiet failu, tostarp ~/.ssh/config.",
+    "linkServer": "Sasaistīt citu serveri",
+    "shareSelected": "Kopīgot {{count}} mezglus",
+    "load": "Aplāde {{load}}",
+    "details": "Detalizēti",
+    "notes": "Piezīmes",
+    "activity": "Nesenā aktivitāte",
+    "user": "Lietotājs",
+    "credential": "Akreditācijas dati",
+    "jump": "Tūlītējie mezgli",
+    "shared": "Koplietots ar",
+    "owner": "Koplietots no",
+    "access": "Piekļuve",
+    "online": "Tiešsaistē",
+    "offline": "Bezsaistē",
+    "unknown": "Statuss nav zināms",
+    "liveCards": "Tiešraides kartes",
+    "liveCardsHint": "Statistika un citas kartes, kas lasa no mezgla.",
+    "showLiveCards": "Rādīt tiešraides kartes",
+    "containers": "Konteinieri",
+    "noContainers": "Nav konteinieru",
+    "showContainers": "Rādīt konteinierus",
+    "openDocker": "Atvērt Docker",
+    "move": "Pārvietot uz mapi",
+    "addTag": "Pievienot tagu",
+    "saveFailed": "Neizdevās saglabāt mezgla izmaiņas",
+    "deleteSelected": "Dzēst {{count}} atlasītos mezglus?",
+    "name": "Nosaukums",
+    "address": "Adrese",
+    "folder": "Mape",
+    "noFolder": "Nav mapes",
+    "tags": "Tagi",
+    "cpu": "CPU",
+    "memory": "Atmiņa",
+    "disk": "Diska",
+    "uptime": "Darbības laiks vai pēdējoreiz redzēts",
+    "stats": "Statistika",
+    "group": "Grupēt pēc mapes",
+    "view": "Skats",
+    "import": "Importēt",
+    "empty": "Vēl nav mezglu",
+    "noMatch": "Nav atbilstošu mezglu",
+    "selected": "Atlasīts ({{count}})"
+  },
   "connection": {
     "retryingIn": "Mēģināšu vēlreiz pēc {{seconds}} s ({{attempt}}/{{max}})",
     "retryingNow": "Mēģinu vēlreiz... ({{attempt}}/{{max}})",
@@ -6,7 +51,10 @@
     "close": "Aizvērt",
     "failed": "Neizdevās izveidot savienojumu",
     "failedRetrying": "Savienojums neizdevās, mēģinu vēlreiz",
-    "retryNow": "Mēģināt vēlreiz tagad"
+    "retryNow": "Mēģināt vēlreiz tagad",
+    "log": "Žurnāls",
+    "logEmpty": "Vēl nav žurnāla ierakstu",
+    "copyLog": "Kopēt žurnālu"
   },
   "credentials": {
     "folders": "Mapes",
@@ -125,7 +173,45 @@
     "folderRenamedTo": "Mape pārsaukta uz „{{name}}”",
     "failedToRenameFolder": "Neizdevās pārsaukt mapi",
     "arrangeUnlockedSwitchedToManual": "Pārslēgts uz manuālu kārtošanu, lai jūsu secība saglabātos",
-    "arrangeUnlocked": "Atbloķējiet, lai pārkārtotu, velkot"
+    "arrangeUnlocked": "Atbloķējiet, lai pārkārtotu, velkot",
+    "allCredentials": "Visi akreditācijas dati",
+    "columnName": "Nosaukums",
+    "columnKind": "Veids",
+    "columnUser": "Lietotājs",
+    "columnUsedBy": "Izmanto",
+    "copyPublicKey": "Kopēt publisko atslēgu",
+    "deleteSelected_zero": "Dzēst {{count}} akreditācijas datus?",
+    "deleteSelected_one": "Dzēst {{count}} akreditācijas datus?",
+    "deleteSelected_other": "Dzēst {{count}} akreditācijas datus?",
+    "deployTitle": "Novietot publisko atslēgu uz mezgla",
+    "deployHost": "Mezgli",
+    "deployHint": "Pievieno publisko atslēgu uz ~/.ssh/authorized_keys uz mezgla.",
+    "deployButton": "Pievienot atslēgu",
+    "deployAdded": "Atslēga pievienota",
+    "deployPresent": "Mezglam jau bija šī atslēga",
+    "deployCommandFailed": "Mezgli noraidīja komandu",
+    "noHosts": "Nav resursu, kurus varētu rediģēt",
+    "editTitle": "Rediģēt {{name}}",
+    "emptyHint": "Vēl nav pieteikšanās datu. Pievienojiet vienu, lai pieteiktos daudzos resursos ar to pašu paroli vai atslēgu.",
+    "noMatch": "Nekas neatbilst",
+    "hostCount_zero": "0 resursi",
+    "hostCount_one": "{{count}} resurss",
+    "hostCount_other": "{{count}} resursi",
+    "keyKind": "Atslēgas veids",
+    "loadFailed": "Neizdevās ielādēt pieteikšanās datus",
+    "makeKey": "Izveidot atslēgu",
+    "makeKeyButton": "Izveidot atslēgu",
+    "makeKeyFailed": "Neizdevās izveidot atslēgu",
+    "publicKeyFailed": "Neizdevās izlasīt publisko atslēgu no šīs privātās atslēgas",
+    "publicKeyFromPrivate": "Publiskā atslēga no privātās atslēgas",
+    "savedLeaveEmpty": "Saglabāts. Atstājiet tukšu, lai to saglabātu.",
+    "showSaved": "Rādīt saglabāto",
+    "kind": {
+      "password": "Parole",
+      "key": "Atslēga",
+      "certificate": "Sertifikāts"
+    },
+    "deployNewKey": "Resursa atslēga vēl nav uzticama. Savienojieties ar resursu vienu reizi, lai to pārbaudītu, un mēģiniet vēlreiz."
   },
   "versionCheck": {
     "updateLinkLabel": "Pieejams atjauninājums. Atveriet izlaišanas piezīmes GitHub"
@@ -186,21 +272,25 @@
     "search": "Meklēt...",
     "new": "Jauns",
     "docs": "Dokumentācija",
+    "clear": "Notīrīt",
+    "moreActions": "Vairāk darbību",
+    "selectAll": "Atlasīt visu",
+    "selectRow": "Atlasīt rindu",
+    "resizeColumn": "Mainīt kolonnas izmēru",
     "next": "Tālāk",
     "previous": "Iepriekšējais"
   },
-  "onboarding": {
-    "stepCounter": "Solis {{current}} no {{total}}",
-    "stageLabel": "Termix iestatīšana",
-    "setupHeading": "Iestatiet savu darbvietu",
-    "partialHeading": "Daži jauni iestatījumi",
-    "signOut": "Izrakstīties",
-    "skipPartial": "Ne tagad",
-    "skip": "Izlaist iestatīšanu",
-    "next": "Tālāk",
-    "finish": "Gatavs",
-    "securityTitle": "Apsargājiet savu kontu",
-    "securityIntro": "Pievienojiet savam kontam pases atslēgu vai autentifikatora lietotni. Jūs varat to izdarīt arī vēlāk Iestatījumos sadaļā Drošība."
+  "firstRun": {
+    "label": "Pirmā palaišana",
+    "skip": "Izlaist",
+    "hostTitle": "Pievienot pirmo resursu",
+    "hostText": "Pievienojiet serveri, pie kura vēlaties piekļūt. Vēlāk varat pievienot vairāk.",
+    "import": "Importēt resursus",
+    "linkServer": "Sasaistīt serveri",
+    "doneTitle": "Viss ir gatavs",
+    "doneText": "Termix ir gatavs lietošanai.",
+    "doneHint": "Jūsu pirmais resurss ir resursu sarakstā.",
+    "open": "Atvērt Termix"
   },
   "desktopTray": {
     "noticeTitle": "Termix joprojām darbojas",
@@ -223,12 +313,6 @@
     "manualHint": "Lejupielādējiet to no izlaišanas lapas un instalējiet virs šīs versijas.",
     "ready": "Termix {{version}} ir gatavs instalēšanai",
     "readyHint": "Tas tiks instalēts nākamajā reizi, kad Termix tiks restartēts.",
-    "downloading": "Notiek Termix {{version}} lejupielāde",
-    "downloadProgress": "Lejupielādes gaita",
-    "downloadedOf": "{{done}} no {{total}}",
-    "speed": "{{speed}}/s",
-    "checkingDownload": "Notiek lejupielādes pārbaude",
-    "downloadFailed": "Atjauninājumu neizdevās lejupielādēt",
     "checkNow": "Pārbaudīt tagad",
     "mode": "Atjauninājumi",
     "status": "Versija {{version}}",
@@ -241,7 +325,8 @@
     "statusUpToDate": "Jums ir jaunākā versija"
   },
   "safeMode": {
-    "title": "Drošais režīms"
+    "title": "Drošais režīms",
+    "description": "Spraudņi nedarbojas. Restartējiet serveri bez TERMIX_SAFE_MODE, lai tos atkal ieslēgtu."
   },
   "companion": {
     "close": "Aizvērt paneli",
@@ -1003,7 +1088,40 @@
       "title": "Iestatīt otro autentifikācijas faktoru",
       "body": "Jūsu administrators prasa izmantot otro autentifikācijas faktoru, lai pieteiktos. Iestatiet to zemāk, lai turpinātu izmantot Termix.",
       "signOut": "Izrakstīties"
-    }
+    },
+    "restoring": "Pieteikšanās ar {{name}} pēc atjauninājuma tiek atjaunota. Mēģiniet vēlreiz pēc minūtes.",
+    "restoringFailed": "Pieteikšanās ar {{name}} neizdevās atjaunot pēc atjauninājuma. Jautājiet administratoram.",
+    "errors": {
+      "wrongLogin": "Nepareizs lietotājvārds vai parole",
+      "wrongCode": "Šis kods nestrādāja. Mēģiniet vēlreiz.",
+      "stepExpired": "Šī pieteikšanās aizņēma pārāk ilgi. Sāciet no jauna.",
+      "tooMany": "Pārāk daudz mēģinājumu. Pagaidiet brīdi un mēģiniet vēlreiz.",
+      "tooManyWait_zero": "Pārāk daudz mēģinājumu. Mēģiniet vēlreiz pēc {{count}} minūtēm.",
+      "tooManyWait_one": "Pārāk daudz mēģinājumu. Mēģiniet vēlreiz pēc {{count}} minūtes.",
+      "tooManyWait_other": "Pārāk daudz mēģinājumu. Mēģiniet vēlreiz pēc {{count}} minūtēm.",
+      "noServer": "Nevar sasniegt serveri. Pārbaudiet savu savienojumu."
+    },
+    "server": {
+      "starting": "Termix tiek palaists",
+      "startingText": "Šī lapa turpināsies automātiski, kad serveris būs gatavs.",
+      "unreachableText": "Pārbaudiet, vai Termix serveris darbojas, un pēc tam atsvaidziniet."
+    },
+    "updated": {
+      "title": "Termix tika atjaunināts",
+      "text": "Atsvaidziniet lapu, lai iegūtu jauno versiju."
+    },
+    "firstAdmin": {
+      "title": "Izveidot administratora kontu",
+      "text": "Šis ir pirmais konts šajā serverī. Tas var pārvaldīt visu.",
+      "create": "Izveidot kontu"
+    },
+    "invite": {
+      "title": "Pievienoties šim serverim"
+    },
+    "secondFactorText": "Pierādiet, ka esat jūs, izmantojot otro faktoru.",
+    "secondFactorChoice": "Otrais faktors",
+    "recoveryCodeHint": "Zaudējāt ierīci? Ievadiet atjaunošanas kodu.",
+    "resetCodeSent": "Ja konts eksistē, atiestatīšanas kods tagad ir servera žurnālā."
   },
   "hostKey": {
     "verifyNewHost": "Verificēt SSH mezgla atslēgu",
@@ -1067,6 +1185,9 @@
     "keyPassword": "atslēgas parole",
     "pastePrivateKey": "Ielīmējiet savu privāto atslēgu šeit...",
     "enterPassword": "Ievadiet savu paroli",
+    "credentialName": "piem. Production SSH Key",
+    "hostAddress": "10.0.0.1 vai example.com",
+    "hostName": "piem. Web Server Production",
     "optionalDetails": "Papildu detaļas...",
     "sshUsername": "piem., root vai deploy"
   },
@@ -1075,17 +1196,55 @@
     "beta": "Beta",
     "noRecentActivity": "Nav nesenās aktivitātes",
     "reportBug": "Ziņot par kļūdu",
+    "recentActivity": "Nesenā aktivitāte",
+    "quickActions": "Ātrās darbības",
     "title": "Panelis",
     "reset": "Atiestatīt",
+    "totalCredentials": "Pieteikšanās dati",
     "justNow": "tikko",
+    "addHost": "Pievienot resursdatoru",
+    "addCredential": "Pievienot pieteikšanās datus",
+    "adminSettings": "Administratora iestatījumi",
+    "userProfile": "Lietotāja profils",
     "github": "GitHub",
     "discord": "Discord",
     "docs": "Dokumentācija",
-    "donate": "Ziedot"
+    "donate": "Ziedot",
+    "cards": {
+      "fleet": "Resursdatoru flote",
+      "hosts": "Piesprausti un nesenie resursdatori",
+      "links": "Jūsu saites"
+    },
+    "hosts": {
+      "show": "Rādīt",
+      "pinned": "Piesprausti un nesenie",
+      "all": "Visi resursdatori",
+      "sort": "Kārtot",
+      "empty": "Piesprādiet resursdatoru vai izveidojiet savienojumu ar to, un tas parādīsies šeit."
+    },
+    "edit": {
+      "start": "Rediģēt",
+      "undo": "Atsaukt",
+      "redo": "Atjaunot",
+      "addCard": "Pievienot karti",
+      "hint": "Velciet karti, lai to pārvietotu, velciet malu, lai mainītu izmēru.",
+      "up": "Uz augšu",
+      "down": "Uz leju",
+      "remove": "Noņemt"
+    },
+    "fleet": {
+      "online": "Tiešsaistē",
+      "offline": "Bezsaistē",
+      "cpuHot": "CPU pārkaršanas vietas",
+      "memoryHot": "Atmiņas pārkaršanas vietas",
+      "calm": "Nav virs 75 %",
+      "up": "Darbojas {{time}}",
+      "databaseOk": "Datubāze derīga",
+      "databaseError": "Datubāzes kļūda"
+    }
   },
   "dashboardTab": {
     "stable": "STABILA",
-    "onlineCount_zero": "{{count}} tiešsaistē",
     "hostCount_zero": "{{count}} mezgli",
     "hostCount_one": "{{count}} mezgls",
     "hostCount_other": "{{count}} mezgli",
@@ -1095,13 +1254,22 @@
     "fromPlugins": "No spraudņiem",
     "resetConfirm": "Vai atiestatīt informācijas paneli uz noklusējuma izkārtojumu?",
     "help": "Palīdzība",
+    "dropHere": "Vēl nav karšu. Pievienojiet dažas, izmantojot Rediģēt.",
     "noHostsConfigured": "Nav konfigurētu hostu"
   },
   "admin": {
+    "usersCount_zero": "{{count}} lietotāji",
     "usersCount_one": "{{count}} lietotājs",
+    "usersCount_other": "{{count}} lietotāji",
+    "rolesCount_zero": "{{count}} lomas",
     "rolesCount_one": "{{count}} loma",
+    "rolesCount_other": "{{count}} lomas",
+    "apiKeysCount_zero": "{{count}} atslēgas",
     "apiKeysCount_one": "{{count}} atslēga",
+    "apiKeysCount_other": "{{count}} atslēgas",
+    "sessionsActive_zero": "{{count}} aktīvas",
     "sessionsActive_one": "{{count}} aktīva",
+    "sessionsActive_other": "{{count}} aktīvas",
     "hostsCount_zero": "0 mezgli",
     "hostsCount_one": "{{count}} mezgls",
     "hostsCount_other": "{{count}} mezgli",
@@ -1109,7 +1277,9 @@
     "credentialsCount_one": "{{count}} akreditācijas dati",
     "credentialsCount_other": "{{count}} akreditācijas dati",
     "rolePermissions": {
+      "count_zero": "{{count}} atļaujas",
       "count_one": "{{count}} atļauja",
+      "count_other": "{{count}} atļaujas",
       "groups": {
         "hosts": "Hosti",
         "credentials": "Pieteikšanās dati",
@@ -1120,9 +1290,10 @@
       "pluginDisabled": "Spraudnis atspējots",
       "save": "Saglabāt",
       "saveError": "Neizdevās saglabāt lomas atļaujas",
-      "saved": "Lomas atļaujas saglabātas",
-      "count_other": "{{count}} atļaujas"
+      "saved": "Lomas atļaujas saglabātas"
     },
+    "credentialStorageOff": "Šajā serverī ir atspējota parolu un atslēgu saglabāšana. Atstājiet tos tukšus, un Termix vaicās, kad izveidosiet savienojumu.",
+    "hostTags": "Iepriekš noteiktie resursdatoru tagi",
     "accessAnyRole": "Jebkura loma",
     "accessAnyUser": "Jebkurš lietotājs",
     "accessEmpty": "Nekas nav koplietots",
@@ -1396,14 +1567,12 @@
     "userStatusFilter": "Konta stāvoklis",
     "userStatusPending": "Gaida apstiprinājumu",
     "youBadge": "JŪS",
+    "accessCount_zero": "{{count}} koplietojumi",
     "accessCount_one": "{{count}} koplietojums",
     "accessCount_other": "{{count}} koplietojumi",
-    "apiKeysCount_other": "{{count}} atslēgas",
-    "inviteExpiresIn_one": "Beidz derēt pēc {{count}} dienas",
-    "inviteExpiresIn_other": "Beidz derēt pēc {{count}} dienām",
-    "rolesCount_other": "{{count}} lomas",
-    "sessionsActive_other": "{{count}} aktīvas",
-    "usersCount_other": "{{count}} lietotāji",
+    "inviteExpiresIn_zero": "Beidzas pēc {{count}} dienām",
+    "inviteExpiresIn_one": "Beidzas pēc {{count}} dienas",
+    "inviteExpiresIn_other": "Beidzas pēc {{count}} dienām",
     "authTypeLocal": "Vietējā",
     "authTypeDual": "Divu faktoru autentifikācija",
     "apiKeyScopeActionsRead": "Darbības, tikai lasīšana",
@@ -1466,7 +1635,104 @@
     "defaultsLabel": "Noklusējums visiem",
     "followDefault": "Izmantot noklusējumu",
     "defaultSaved": "Noklusējuma izskats saglabāts",
-    "saveFailed": "Neizdevās saglabāt izskatu"
+    "saveFailed": "Neizdevās saglabāt izskatu",
+    "defaultThemeHint": "Tēma, ko cilvēki redz, līdz izvēlas savu.",
+    "theme": {
+      "dark": "Tumšā",
+      "light": "Gaišā"
+    }
+  },
+  "themeEditor": {
+    "name": "Nosaukums",
+    "base": "Balstīts uz",
+    "density": "Blīvums",
+    "densities": {
+      "compact": "Kompakts",
+      "normal": "Normāls",
+      "roomy": "Plašs"
+    },
+    "import": "Importēt",
+    "export": "Eksportēt",
+    "reset": "Atiestatīt",
+    "resetAll": "Atiestatīt visu",
+    "range": "{{use}} (no {{min}} līdz {{max}})",
+    "lowContrast": "{{fg}} uz {{bg}} ir grūti lasāms (attiecība {{ratio}} pret 1, nepieciešama 4.5)",
+    "importDropped": "Dažas vērtības tika izlaistas: {{names}}",
+    "importError": {
+      "too-big": "Fails ir pārāk liels",
+      "not-json": "Fails nav tēmas fails",
+      "not-object": "Fails nav tēmas fails",
+      "bad-format": "Fails nav tēmas fails",
+      "newer-format": "Fails ir no jaunākas Termix versijas"
+    },
+    "groups": {
+      "colors": "Krāsas",
+      "lines": "Līnijas",
+      "corners": "Stūri",
+      "spacing": "Atstarpes",
+      "sizes": "Izmēri",
+      "type": "Tips",
+      "shadows": "Ēnas"
+    },
+    "tokens": {
+      "content": "Satura fons: viss ietvaru iekšpusē",
+      "frame": "Ietvaru fons: sānjosla, augšējā josla, apakšējā josla, izvēlnes, dialoglodziņi",
+      "fg": "Teksts",
+      "fg-dim": "Blāvs teksts: norādes, skaitļi, otrārīkšas kolonnas",
+      "selected": "Atlasītās rindas un elementa fons",
+      "selected-fg": "Teksts atlasītā rindā",
+      "hover": "Pozicionēšana ar peles kursoru, parastās pogas, atlasītais rīks, mapju joslas",
+      "primary": "Galvenās pogas fons",
+      "primary-fg": "Galvenās pogas teksts",
+      "accent": "Aktīvās cilnes atzīme, atzīmētie izvēles lodziņi, gaita",
+      "accent-fg": "Atzīmes, kas zīmētas uz akcenta krāsas",
+      "link": "Saites un saites pogas",
+      "ok": "Labs stāvoklis: savienots, darbojas",
+      "warn": "Brīdinājuma stāvoklis",
+      "error": "Kļūdas stāvoklis, bīstamības pogas",
+      "focus": "Tastatūras fokusa aplis",
+      "overlay": "Aizsegums aiz dialoglodziņiem",
+      "scrollbar": "Ritinājuma joslas slīdnis",
+      "line": "Vienīgā līnijas krāsa, kur satiekas divas zonas",
+      "line-width": "Vienīgā līnijas platums",
+      "radius-control": "Pogas, ievades lauki, izvēlnes",
+      "radius-card": "Kartes, izvēlnes, dialoglodziņi",
+      "radius-pane": "Paneļi un blakus esošās zonas",
+      "radius-pill": "Nozīmes un kapsulas",
+      "space-1": "Mazākā atstarpe: no ikonas līdz etiķetei",
+      "space-2": "Atstarpe starp kontroles elementiem",
+      "space-3": "Iekšējā atstarpe rindās un kartēs",
+      "space-4": "Iekšējā atstarpe paneļos un formulās",
+      "space-6": "Atstarpe starp sadaļām",
+      "tab-bar": "Cilņu joslas augstums",
+      "tool-row": "Rīku rindas augstums",
+      "action-row": "Darbību rindas augstums",
+      "table-head": "Tabulas galvenes augstums",
+      "row": "Rindas augstums tabulās, sarakstos un kokos",
+      "control": "Pogas, ievades lauka un izvēlnes augstums",
+      "status-bar": "Apakšējās joslas augstums",
+      "sidebar": "Sānjoslas platums",
+      "side-list": "Sānu saraksta platums, blakus terminālim",
+      "list": "Saraksta platums saraksta un detalizētajā izkārtojumā",
+      "icon": "Ikonas izmērs",
+      "touch": "Mazākā pieskāriena mērķa zona telefonā",
+      "form-label": "Etiķetes kolonnas platums formulās",
+      "form-width": "Īsās formas kolonnas platums",
+      "dialog": "Mazā dialoglodziņa platums",
+      "menu": "Mazākās izvēlnes platums",
+      "font-ui": "Saskarnes fonts",
+      "font-mono": "Kods, ceļi un ID",
+      "font-small": "Mazs teksts: statusa josla, nozīmes, norādes",
+      "font-normal": "Parasts teksts",
+      "font-medium": "Dialoglodziņu virsraksti",
+      "font-large": "Sadaļu virsraksti lielās lapās",
+      "font-title": "Lielie skaitļi un pieteikšanās virsraksts",
+      "weight-normal": "Parasts biezums",
+      "weight-strong": "Spēcīgs svars: galvenās pogas, virsraksti",
+      "line-height": "Rindas augstums",
+      "shadow-menu": "Izvēlnes, uznirstošās logi un padomi",
+      "shadow-dialog": "Dialoglodziņi"
+    }
   },
   "plugins": {
     "capabilities": {
@@ -1664,18 +1930,25 @@
       "needsUnknownPlugin": "Šis spraudnis nav pieejams",
       "disabledHint": "Tas ir izslēgts šajā serverī.",
       "missingHint": "Spraudnis, no kura tas nāca, ir noņemts.",
+      "notOfferedHint": "Spraudnis darbojas, taču šobrīd to nepiedāvā. Pārbaudiet tā iestatījumus.",
       "failed": "{{name}} nevarēja palaist",
       "failedHint": "Administrators var pārbaudīt servera žurnālus, lai iegūtu sīkāku informāciju.",
       "loading": "Ielādē {{name}}",
       "crashed": "Kaut kas nogāja greizi programmā {{name}}",
-      "retry": "Mēģināt vēlreiz"
+      "retry": "Pārlādēt",
+      "needsUpdate": "{{name}} ir jāatjaunina",
+      "needsUpdateHint": "Tas tika izstrādāts vecākai Termix versijai. Tā lapā tiek parādīts, vai ir pieejams atjauninājums.",
+      "needsUpdateAskAdmin": "Tas tika izstrādāts vecākai Termix versijai. Lūdziet administratoru to atjaunināt.",
+      "openPage": "Atvērt tā lapu",
+      "notResponding": "{{name}} neatbild"
     },
     "manager": {
       "tabs": {
         "installed": "Instalēti",
         "browse": "Pārlūkot",
         "updates": "Atjauninājumi",
-        "registries": "Reģistri"
+        "registries": "Reģistri",
+        "afterUpdate": "Pēc atjaunināšanas"
       },
       "status": {
         "summary": "{{installed}} instalēti, {{running}} darbojas",
@@ -1689,7 +1962,8 @@
       "groups": {
         "running": "Darbojas",
         "notRunning": "Nedarbojas",
-        "onServer": "Jūsu serverī"
+        "onServer": "Jūsu serverī",
+        "unmaintained": "Vairs netiek uzturēts"
       },
       "runsOnServerHint": "Šis spraudnis darbojas tikai jūsu serverī, tāpēc darbvirsmas lietotnē tas ir izslēgts. Tur tas joprojām darbojas.",
       "sortLabel": "Kārtot pēc {{value}}",
@@ -1759,7 +2033,14 @@
         "minor": "Tāpat tas pievieno savus ekrānus un glabā savus datus, kas ir atdalīti no citiem spraudņiem.",
         "none": "Tas neprasa nekādu īpašu piekļuvi.",
         "uploadTitle": "Instalēt {{name}} no faila",
-        "uploadWarning": "Šo failu nav pārbaudījis vai parakstījis Termix reģistrs. Instalējiet to tikai tad, ja to esat izveidojis pats vai uzticieties tam, kurš to ir izveidojis."
+        "uploadWarning": "Šo failu nav pārbaudījis vai parakstījis Termix reģistrs. Instalējiet to tikai tad, ja to esat izveidojis pats vai uzticieties tam, kurš to ir izveidojis.",
+        "switchTitle": "Pārslēgt {{name}} uz {{developer}}",
+        "switchBackTitle": "Pārslēgt {{name}} atpakaļ uz oficiālo versiju",
+        "switchExplain": "{{developer}} ir pārņēmis šo spraudni. Šī darbība instalēs viņu versiju un saglabās jūsu datus, iestatījumus un atļaujas. Atjauninājumus turpmāk sniegs viņi.",
+        "switchBackExplain": "Šī darbība instalēs pēdējo oficiālo versiju un saglabās jūsu datus, iestatījumus un atļaujas. Tā vairs nesaņems jaunās funkcijas.",
+        "switchCommunity": "Šī darbība arī ieslēdz kopienas spraudņus. Tos izstrādā citi cilvēki, nevis Termix komanda.",
+        "agreeSwitch": "Pārslēgt",
+        "unmaintained": "Termix komanda vairs nestrādā pie šī spraudņa. Tas joprojām tiek instalēts un darbojas, taču nesaņem jaunās funkcijas."
       },
       "confirm": {
         "uninstallTitle": "Atinstalēt {{name}}?",
@@ -1787,7 +2068,8 @@
         "uninstalled": "{{name}} atinstalēts",
         "dataDeleted": "{{name}} dati dzēsti",
         "failedToStart": "{{name}} neizdevās palaist. Atveriet to, lai redzētu iemeslu.",
-        "held": "{{name}} gaida {{minutes}} minūtes, līdz izmaiņas stājas spēkā, lai citi administratori varētu tās redzēt"
+        "held": "{{name}} gaida {{minutes}} minūtes, līdz izmaiņas stājas spēkā, lai citi administratori varētu tās redzēt",
+        "switched": "{{name}} ir pārslēgts"
       },
       "errors": {
         "generic": "Kaut kas nogāja greizi",
@@ -1804,6 +2086,9 @@
         "missingDependencies": "{{name}} ir nepieciešams {{list}}, kas nav instalēts.",
         "consentChanged": "Kas šis spraudnis pieprasa, ir mainījies kopš pēdējās reizes, kad to apskatījāt. Pārbaudiet sarakstu vēlreiz.",
         "upload": "Neizdevās izlasīt {{name}}: {{error}}",
+        "switch": "Neizdevās pārslēgt {{name}}: {{error}}",
+        "newerData": "Cita {{name}} versija nezina datu izmaiņas, ko veica šī versija ({{list}}), tāpēc pārslēgšanās var sabojāt jūsu datus.",
+        "notAdopted": "{{name}} vairs nav parakstīts nodošanas dokuments šim izstrādātājam.",
         "developerMode": "Neizdevās mainīt izstrādātāja režīmu: {{error}}"
       },
       "data": {
@@ -1943,13 +2228,7 @@
         "unreachable": "Neizdevās to izlasīt: {{error}}",
         "filter": "Reģistrs",
         "allRegistries": "Visi reģistri",
-        "browseHint": "Ieslēdziet kopienas spraudņus vai pievienojiet savu reģistru cilnē „Reģistri”.",
-        "looksName": "Kopienas izkārtojumi un temas",
-        "looksHint": "Ļauj izkārtojumiem un temām, kas nav no Termix, darboties ārpus drošības vides, tāpat kā oficiālajiem. Izkārtojums zīmē visu lietotni, tāpēc tam ir piekļuve un iespējas, kas ir arī jums. Instalējiet tikai tos, kam uzticat. Pēc šīs izmaiņas pārlādējiet lapu.",
-        "looksConfirmTitle": "Ļaut kopienas izkārtojumiem darboties ārpus drošības vides?",
-        "looksConfirmBody": "Kopienas izkārtojums vai tēma darbosies lapā ar pilnu piekļuvi Termix kā pašlaik pieteikušajam lietotājam. Tas var būt riskanti. Ieslēdziet šo opciju tikai tad, ja uzticat instalētajiem izkārtojumiem un temām.",
-        "looksConfirm": "Ieslēgt",
-        "looksSaved": "Saglabāts. Pārlādējiet lapu, lai izmaiņas stāsp spēkā."
+        "browseHint": "Ieslēdziet kopienas spraudņus vai pievienojiet savu reģistru cilnē „Reģistri”."
       },
       "upToDate": "Viss ir jaunākajā versijā.",
       "lastChecked": "Pēdējo reizi pārbaudīts {{time}}",
@@ -2051,7 +2330,50 @@
         "idleHint": "Pašlaik nedarbojas. Tas sākas, kad kaut kas to nepieciešams.",
         "keptOn": "Paliek darboties: {{reason}}",
         "stopsWhenIdle": "Apstājas dīkstāves laikā"
-      }
+      },
+      "afterUpdate": {
+        "intro": "Termix {{version}} tika piegādāts ar spraudņiem. Šī versija tos nesatur. Spraudņi, kurus izmantojāt, atgriezīsies automātiski, pārējie paliks izslēgti. Nekas netika dzēsts.",
+        "introNoVersion": "Vecākās Termix versijas tika piegādātas ar spraudņiem. Šī versija tos nesatur. Spraudņi, kurus izmantojāt, atgriezīsies automātiski, pārējie paliks izslēgti. Nekas netika dzēsts.",
+        "failed": "Neizdevās atgriezties",
+        "failedHint": "Mēģiniet vēlreiz, kad zemāk norādītā iemesla dēļ būs novērsta problēma.",
+        "waiting": "Atgriežas",
+        "back": "Atgriezies",
+        "off": "Izslēgts",
+        "offHint": "Šie bija ieslēgti, taču nesaturēja datus vai mainītus iestatījumus, tāpēc tie paliek izslēgti.",
+        "retired": "Noņemts no Termix",
+        "retiredHint": "Termix tagad ir viens izkārtojums. Šie izkārtojumi vairs nedarbojas.",
+        "builtIn": "Tagad iebūvēts Termix",
+        "builtInHint": "Šie agrāk bija spraudņi. To dati un iestatījumi paliek nemainīgi.",
+        "unmaintained": "Vairs netiek uzturēts",
+        "turnOn": "Ieslēgt",
+        "retry": "Mēģināt vēlreiz",
+        "working": "Strādā",
+        "nextTry": "Nav interneta vai reģistrs neatbild. Nākamais mēģinājums plkst. {{time}}",
+        "downloading": "Lejupielādē",
+        "version": "Versija {{version}}",
+        "isBack": "{{name}} ir atpakaļ",
+        "restoreFailed": "Neizdevās atgriezt {{name}}: {{error}}",
+        "fileTitle": "Vecais spraudņu fails",
+        "fileHint": "Serveriem bez interneta. Lejupielādējiet termix-old-plugins.tar no izlaišanas lapas un novietojiet to datu mapē, vai izvēlieties to šeit.",
+        "fileUsing": "Izmanto {{name}} no datu mapes.",
+        "pickFile": "Izvēlēties failu",
+        "fileTaken_zero": "Failā nav spraudņu. Atgriež to, kas gaida.",
+        "fileTaken_one": "Failā ir {{count}} spraudnis. Atgriež to, kas gaida.",
+        "fileTaken_other": "Failā ir {{count}} spraudņi. Atgriež to, kas gaida.",
+        "fileFailed": "Neizdevās izmantot failu: {{error}}"
+      },
+      "unmaintained": {
+        "explain": "Termix komanda vairs nestrādā pie šiem spraudņiem. Tie joprojām tiek instalēti un darbojas, taču nesaņem jaunās funkcijas. Kāds no kopienas varētu tos pārņemt.",
+        "label": "Vairs netiek uzturēts",
+        "newMaintainer": "Jauns uzturētājs: {{developer}}",
+        "switch": "Pārslēgt",
+        "switchBack": "Pārslēgt atpakaļ",
+        "switchHint": "Instalē versiju no {{developer}} un saglabā jūsu datus un iestatījumus.",
+        "switchBackHint": "Atgriežas pie pēdējās oficiālās versijas.",
+        "notice": "Piezīme no reģistra"
+      },
+      "communityOff": "Kopienas spraudņi ir izslēgti.",
+      "communityTurnOn": "Ieslēgt"
     },
     "firstLoad": {
       "title": "Sagatavo spraudņus",
@@ -2071,6 +2393,7 @@
     "secretNotSet": "Nav iestatīts",
     "secretReplace": "Aizstāt",
     "featureUnavailable": "{{name}} pašlaik nav pieejams. Šie iestatījumi ir saglabāti, bet neattieksies.",
+    "pluginSettingsSaveFailed": "Neizdevās saglabāt iestatījumus",
     "diagnostics": "Diagnostika",
     "interfaceDefaults": {
       "advanced": "Paplašināts",
@@ -2125,7 +2448,8 @@
       "termixBetas": "Termix beta versijas",
       "termixBetasHint": "Paziņo par jaunām beta versijām, ne tikai par stabilajām izlasēm.",
       "thisVersion": "Šī versija",
-      "waitingForStable": "Atgriezies stabilajā. Paliek pie {{version}}, līdz stabilā izlase ir jaunāka."
+      "waitingForStable": "Atgriezies stabilajā. Paliek pie {{version}}, līdz stabilā izlase ir jaunāka.",
+      "allPlugins": "Spraudņu beta atjauninājumi"
     },
     "account": {
       "changePassword": "Mainīt paroli",
@@ -2174,7 +2498,32 @@
       "roleUser": "Lietotājs",
       "scopeHint": "Atslēgas manto izveidotāja lietotāja atļaujas.",
       "username": "Lietotājvārds",
-      "apiKeys": "API atslēgas"
+      "apiKeys": "API atslēgas",
+      "access": "Piekļuve",
+      "apiKeysHint": "Lai piekļūtu Termix no skripta, izmantojiet API atslēgu.",
+      "displayName": "Attāmajā vārdā",
+      "email": "E-pasts",
+      "exportImport": "Importēt un eksportēt",
+      "keyExpires": "Beidzas {{date}}",
+      "keyExpiryHint": "Atstājiet tukšu, lai izmantotu noklusējuma 90 dienas.",
+      "keyNeverExpires": "Nekad nebeidzas",
+      "keyNoExpiry": "Nav derīguma termiņa",
+      "keyScope": "Atļaujas",
+      "linkedLogins": "Saites pieteikšanās",
+      "newKeyToken": "API atslēga",
+      "passkeys": "Pieteikšanās atslēgas",
+      "password": "Parole",
+      "profile": "Profils",
+      "revokeKey": "Atsaukt atslēgu",
+      "revokeKeyConfirm": "Atsaukt {{name}}?",
+      "signIn": "Pieslēgties",
+      "twoStep": "Divu soļu pieteikšanās",
+      "yourData": "Jūsu dati",
+      "yourDataHint": "Eksportējiet savus datus vai atjaunojiet saglabātu kopiju.",
+      "scopeReadAll": "Tikai lasīšana",
+      "scopeRead": "Lasīšanas darbības",
+      "scopeRun": "Izpildes darbības",
+      "scopeFull": "Pilna piekļuve"
     },
     "shortcuts": {
       "action": "Darbība",
@@ -2209,19 +2558,33 @@
       "reset": "Atjaunot noklusējuma",
       "resetAll": "Atjaunot visus uz noklusējuma",
       "resetAllConfirm": "Atjaunot visus taustiņu saistījumus uz noklusējuma?",
-      "unavailableAction": "{{type}} (nav pieejams)"
+      "unavailableAction": "{{type}} (nav pieejams)",
+      "resetConfirm": "Atjaunot noklusējuma saīsinājumu?"
     },
     "device": {
       "closeToTray": "Aizvērt uz sistēmas joslu",
       "closeToTrayHint": "Aizverot logu, Termix turpina darboties sistēmas joslā, lai jūsu savienojumi paliktu atvērti. Izslēdziet šo opciju, lai programma aizvērtos, aizverot logu.",
       "hardwareAcceleration": "Aparatūras paātrinājums",
-      "hardwareAccelerationHint": "Izmanto grafiku karti Termix attēlošanai. Izslēdziet to, ja logs mirgo vai kļūst tukšs. Iespējas stājas spēkā pēc restartēšanas."
+      "hardwareAccelerationHint": "Izmanto grafiku karti Termix attēlošanai. Izslēdziet to, ja logs mirgo vai kļūst tukšs. Iespējas stājas spēkā pēc restartēšanas.",
+      "connectFrom": "Savienojums ar hostiem no",
+      "connectFromHint": "Izvēlieties, kur šī darbvirsmas lietotne sāk savienojumus.",
+      "fromHere": "Šī ierīce",
+      "fromServer": "Termix serveris",
+      "keepWebLogins": "Atcerēties tīmekļa lapu pieteikumus",
+      "keepWebLoginsHint": "Saglabājiet tīmekļa lapu sesijas, kad aizverat Termix.",
+      "keepWebLoginsUnavailable": "Šajā ierīcē pieteikšanās glabāšana nav pieejama."
     },
     "layout": {
       "confirmTabClose": "Apstiprināt cilnes aizvēršanu",
       "confirmTabCloseHint": "Jautājiet pirms termināļa cilņu aizvēršanas",
       "showTabNumbers": "Rādīt cilņu numurus",
-      "showTabNumbersHint": "Parādiet katras cilnes numuru, lai palīdzētu tās atšķirt"
+      "showTabNumbersHint": "Parādiet katras cilnes numuru, lai palīdzētu tās atšķirt",
+      "firstDashboard": "Informācijas panelis",
+      "firstLastTabs": "Atjaunot atvērtās cilnes",
+      "firstPage": "Pirmā lapa",
+      "firstPageHint": "Izvēlieties, kas tiek atvērts pēc pieteikšanās.",
+      "tabs": "Cilnes",
+      "window": "Logs"
     },
     "sync": {
       "manage": "Pārvaldīt sinhronizāciju",
@@ -2230,15 +2593,176 @@
       "storageCloud": "Datubāze",
       "storageLocal": "Pārlūks",
       "storageMode": "Iepriekšējo uzstādījumu glabāšana",
-      "storageModeHint": "Pārlūks glabā iestatījumus tikai šajā pārlūkā. Datubāze sinhronizē ar serveri un ielādē jebkurā ierīcē."
+      "storageModeHint": "Pārlūks glabā iestatījumus tikai šajā pārlūkā. Datubāze sinhronizē ar serveri un ielādē jebkurā ierīcē.",
+      "accounts": "Konti",
+      "accountsHint": "Pārvaldiet savus sinhronizācijas kontus un vietnes.",
+      "open": "Atvērt Sinhronizāciju",
+      "resetConfirm": "Atiestatīt šīs ierīces saglabātos iestatījumus?",
+      "resetLocal": "Atiestatīt vietējos iestatījumus",
+      "resetLocalHint": "Atjaunot noklusējuma iestatījumus šai ierīcei."
     },
     "look": {
       "statusColors": "Reālas statusa krāsas",
-      "statusColorsHint": "Izmantojiet zaļu/sarkano tiešsaistes/nepieejamības statusa norādei, nevis akcenta krāsu"
+      "statusColorsHint": "Izmantojiet zaļu/sarkano tiešsaistes/nepieejamības statusa norādei, nevis akcenta krāsu",
+      "appName": "Lietotnes nosaukums",
+      "appNameHint": "Nosaukums, kas tiek parādīts pieteikšanās lapā.",
+      "brandingSaved": "Zīmols saglabāts",
+      "colors": "Krāsas",
+      "copy": "Izveidot kopiju",
+      "copyFrom": "Kopēt no",
+      "copyName": "{{name}} kopija",
+      "deleteOwnConfirm": "Dzēst {{name}}?",
+      "edit": "Rediģēt",
+      "editorHint": "Kopējiet tēmu, lai rediģētu tās krāsas un izmērus.",
+      "fontSize": "Fonta izmērs",
+      "forEveryone": "Visiem",
+      "imported": "Importēts {{name}}",
+      "language": "Valoda",
+      "logo": "Logo",
+      "logoHint": "Izvēlieties attēlu pieteikšanās lapai.",
+      "logoInvalid": "Izvēlieties atbalstītu logo attēlu.",
+      "logoReset": "Atiestatīt logo",
+      "logoUpload": "Izvēlieties logo",
+      "nameNeeded": "Ievadiet temas nosaukumu.",
+      "noServerThemes": "Koplietotas temas vēl nav.",
+      "ownTheme": "Jūsu tema",
+      "ownThemeHint": "Rediģējiet vai importējiet savu tematu.",
+      "removeSharedConfirm": "Vai noņemt {{name}} no koplietotajām temām?",
+      "serverDefault": "Servera noklusējums",
+      "serverDefaultHint": "Izmanto, ja kāds izvēlas servera noklusējumu.",
+      "serverThemes": "Koplietotas temas",
+      "serverThemesHint": "Temas, ko var izmantot visi šī servera lietotāji.",
+      "share": "Koplietot ar visiem",
+      "shared": "Koplietots {{name}}",
+      "system": "Tāds pats kā datorā",
+      "tagline": "Uzraksts",
+      "taglineHint": "Parādīts zem nosaukuma pieteikšanās lapā.",
+      "text": "Teksts",
+      "theme": "Tēma",
+      "themeHint": "Izvēlieties, kā Termix izskatās šajā kontā.",
+      "fontXs": "Ļoti mazs",
+      "fontSm": "Mazs",
+      "fontMd": "Vidējs",
+      "fontLg": "Liels",
+      "fontXl": "Ļoti liels"
     },
     "hosts": {
       "tags": "Rādīt mezglu birkas",
       "tagsHint": "Parādīt birkas mezglu sarakstā"
+    },
+    "about": {
+      "diagnosticsHint": "Savāciet ziņojumu, lai palīdzētu diagnosticēt problēmu.",
+      "level": {
+        "debug": "Atkļūdošana",
+        "error": "Kļūda",
+        "info": "Informācija",
+        "silent": "Klusais režīms",
+        "warn": "Brīdinājums"
+      },
+      "logLevelHint": "Izvēlieties, kādas ziņavas serveris reģistrē.",
+      "openDiagnostics": "Atvērt diagnostiku",
+      "reportBugHint": "Ziņojiet par Termix problēmu.",
+      "updateCheck": "Izslēgt atjauninājumu pārbaudes",
+      "updateCheckHint": "Izlaist automātiskās jaunākas versijas pārbaudes.",
+      "version": "Versija"
+    },
+    "advanced": "Papildu",
+    "connections": {
+      "dashboard": "Panelis",
+      "docker": "Docker",
+      "hostDefaults": "Hosta noklusējumi",
+      "hostDefaultsHint": "Iestatiet noklusējuma savienojuma opcijas hostiem.",
+      "remoteDesktop": "Tālvadības darbvirsma",
+      "stats": "Hosta metriķe",
+      "status": "Hosta statuss",
+      "terminal": "Terminālis",
+      "tunnels": "Tunelis"
+    },
+    "data": {
+      "backup": "Personīgās rezerves kopijas",
+      "backupHint": "Atveriet savu kontu, lai importētu vai eksportētu savus datus.",
+      "openYourData": "Atvērt konta datus",
+      "sync": "Sinhronizācija"
+    },
+    "email": {
+      "delivery": "Piegāde"
+    },
+    "group": {
+      "plugins": "Spraudņi",
+      "server": "Serveris",
+      "you": "Jūs"
+    },
+    "login": {
+      "passkeys": "Pārslēgta atslēga",
+      "sso": "Vienreizēja pieteikšanās"
+    },
+    "place": {
+      "about": "Par programmu un diagnostika",
+      "account": "Konts",
+      "alerts": "Brīdinājumi man",
+      "connections": "Savienojumi",
+      "data": "Dati",
+      "device": "Šī ierīce",
+      "email": "Brīdinājumi un e-pasts",
+      "files": "Faili",
+      "hosts": "Māziņu saraksts",
+      "layout": "Izkārtojums",
+      "login": "Pieteikšanās",
+      "look": "Izskata iestatījumi",
+      "plugins": "Spraudņi",
+      "security": "Drošība",
+      "shortcuts": "Saīsnes",
+      "stats": "Māziņu metriķes",
+      "sync": "Sinhronizācija",
+      "terminal": "Terminālis",
+      "updates": "Atjauninājumi",
+      "usage": "Lietošanas statistika",
+      "users": "Lietotāji un lomas"
+    },
+    "places": "Izvēlne",
+    "plugin": {
+      "forEveryone": "Visiem",
+      "forYou": "Jums"
+    },
+    "plugins": {
+      "open": "Spraudņu pārvaldnieks",
+      "openButton": "Atvērt spraudņu pārvaldnieku",
+      "openHint": "Instalējiet spraudņus un pārvaldiet tos, kurus izmantojat."
+    },
+    "results": "Meklēšanas rezultāti",
+    "saveFailed": "Neizdevās saglabāt izmaiņas.",
+    "security": {
+      "server": "Serveris"
+    },
+    "terminal": {
+      "remoteDesktop": "Tālvadības darbvirsma",
+      "snippets": "Koda fragmenti"
+    },
+    "users": {
+      "permSection": {
+        "features": "Iebūvētās funkcijas",
+        "plugins": "Spraudņi"
+      },
+      "perm": {
+        "hostsView": "Apskatīt māziņas",
+        "hostsCreate": "Izveidot māziņas",
+        "hostsEdit": "Rediģēt māziņas",
+        "hostsDelete": "Dzēst māziņas",
+        "hostsShare": "Koplietot māziņas",
+        "credentialsView": "Apskatīt pieteikšanās datus",
+        "credentialsCreate": "Izveidot pieteikšanās datus",
+        "credentialsEdit": "Rediģēt pieteikšanās datus",
+        "credentialsDelete": "Dzēst pieteikšanās datus",
+        "credentialsShare": "Koplietot pieteikšanās datus",
+        "usersView": "Apskatīt lietotājus",
+        "usersManage": "Pārvaldīt lietotājus",
+        "auditView": "Apskatīt revīzijas žurnālu",
+        "rolesManage": "Pārvaldīt lomas",
+        "settingsManage": "Pārvaldīt iestatījumus",
+        "sessionsManage": "Pārvaldīt sesijas",
+        "operationsView": "Apskatīt darbības",
+        "pluginsManage": "Pārvaldīt spraudņus"
+      }
     }
   },
   "managerCard": {
@@ -2274,6 +2798,19 @@
     "resetDone_zero": "0",
     "resetDone_one": "{{count}} resursdators tagad izmanto savas noklusējuma vērtības.",
     "resetDone_other": "{{count}} resursdatori tagad izmanto savas noklusējuma vērtības.",
+    "clear": "Notīrīt",
+    "reset": "Atiestatīt",
+    "usingDefault": "Izmanto noklusējumu",
+    "confirmNoChanges": "Nav esošu māziņu izmaiņu. Jaunās māziņas sāksies ar šiem noklusējuma iestatījumiem.",
+    "confirmTitle": "Saglabāt noklusējuma iestatījumus?",
+    "descriptionAdmin": "Noklusējuma iestatījumi visām šī servera māziņām. Lietotāja paša noklusējumi, mapes noklusējumi vai pati māziņa joprojām var noteikt citu vērtību. Lai iestatītu vērtību šeit, mainiet lauku, vai notīriet to, lai atstātu neiestatītu.",
+    "descriptionFolder": "Noklusējuma iestatījumi šīs mapes un tās apakšmapju māziņām, pārslēdzot jūsu personīgos iestatījumus. Māziņa joprojām var noteikt citu vērtību. Lai iestatītu vērtību šeit, mainiet lauku, vai notīriet to, lai atstātu neiestatītu.",
+    "descriptionUser": "Visu jūsu hostu noklusējuma iestatījumi, kas pārslēdz servera iestatījumus. Mapes vai pats hosts joprojām var noteikt citu vērtību. Lai iestatītu vērtību šeit, mainiet lauku, vai lai atstātu to neiestatītu, izdzēsiet to.",
+    "loadFailed": "Noklusējuma iestatījumus neizdevās ielādēt",
+    "save": "Saglabāt noklusējuma iestatījumus",
+    "saveFailed": "Noklusējuma iestatījumus neizdevās saglabāt",
+    "titleAdmin": "Servera hostu noklusējuma iestatījumi",
+    "titleUser": "Mani hostu noklusējuma iestatījumi",
     "editServerDefaults": "Rediģēt servera noklusējuma parametrus"
   },
   "panel": {
@@ -2307,6 +2844,10 @@
     "credentialCount_zero": "0",
     "credentialCount_one": "{{count}} akreditācijas dati",
     "credentialCount_other": "{{count}} akreditācijas dati",
+    "ipFamilyDesc": "Kādu adresi izmantot, ja hosta nosaukumam ir gan IPv4, gan IPv6 adreses. Netiek izmantots, izmantojot starpniekhostu vai proxy.",
+    "ipFamilyLabel": "IP versija",
+    "moreOptions": "Vairāk opciju",
+    "proxyPathTarget": "mērķis",
     "cannotBeUndone": "Šo darbību nevar atsaukt.",
     "hostCopyName": "{{name}} (kopija)"
   },
@@ -2470,7 +3011,8 @@
             "description": "Lietotājiem, kuriem tas nav iestatīts, būs jāiestata otrais faktors pēc pieteikšanās, pirms varēs izmantot Termix. Pieteikšanās ar Passkey, izmantojot PIN kodu vai pirkstu nospiedumu, tiek uzskatīta par derīgu.",
             "off": "Izslēgts",
             "newDevice": "Jaunā ierīcē",
-            "always": "Katru pieteikšanos"
+            "always": "Katru pieteikšanos",
+            "label": "Prasīt divu soļu pieteikšanos"
           }
         }
       }
@@ -2688,7 +3230,20 @@
           "description": "{{host}} katru reizi prasa lietotājvārdu. Ierakstiet to, kā vēlaties pieslēgties.",
           "connect": "Savienot",
           "cancelled": "Lietotājvārds netika norādīts"
-        }
+        },
+        "connectingTo": "Notiek savienojums ar {{target}}",
+        "connectionFailed": "Neizdevās izveidot savienojumu",
+        "log": "Žurnāls",
+        "pasteLinesTitle": "Ielīmēt vairākas rindas?",
+        "pasteLinesHint": "Šī komandrinda var izpildīt katru rindu tūlīt pēc ielīmēšanas.",
+        "zoomIn": "Palielināt fonta izmēru",
+        "zoomOut": "Samazināt fonta izmēru",
+        "sendFile": "Nosūtīt failu",
+        "splitPane": "Sadalīt paneli",
+        "find": "Meklēt",
+        "alt": "Alt",
+        "powershell": "PowerShell",
+        "wsl": "WSL"
       },
       "terminalToolbar": {
         "detachTmux": "Atvienot tmux",
@@ -2998,7 +3553,7 @@
         "user": {
           "commandAutocomplete": {
             "label": "Komandu automātiskā aizpilde",
-            "description": "Nospiediet Tab, rakstot komandas nosaukumu, lai izvēlētos no iepriekš izpildītajām komandām. Failu nosaukumi un argumenti joprojām tiek pabeigti terminālī."
+            "description": "Nospiediet Tab, rakstot komandas nosaukumu, lai izvēlētos no iepriekš izpildītām komandām. Failu nosaukumi un argumenti joprojām tiek pabeigti komandrindā."
           },
           "customThemes": {
             "label": "Saglabātie temati"
@@ -3619,6 +4174,8 @@
         "compressFilesDesc_zero": "Saspakot {{count}} elementus arhīvā",
         "compressFilesDesc_one": "Saspakot {{count}} elementu arhīvā",
         "compressFilesDesc_other": "Saspakot {{count}} elementus arhīvā",
+        "archiveReadError": "Neizdevās izlasīt šo arhīvu",
+        "archiveEmpty": "Šis arhīvs ir tukšs",
         "archiveName": "Arhīva nosaukums",
         "enterArchiveName": "Ievadiet arhīva nosaukumu...",
         "compressionFormat": "Saspiešanas formāts",
@@ -3738,6 +4295,7 @@
         "localCreateFailed": "Nevarēja izveidot elementu",
         "goToParentFolder": "Pāriet uz vecākmapi",
         "resizeSidebar": "Velciet, lai mainītu sānjoslas izmēru (divkāršs klikšķis atiestata)",
+        "places": "Vietas",
         "resizeLocalPane": "Velciet, lai mainītu vietējās paneļa izmēru (dubultklikšķis, lai atiestatītu)",
         "columns": "Kolonnas",
         "columnsHint": "Labo klikšķi, lai izvēlētos kolonnas",
@@ -3820,7 +4378,7 @@
         "confirmDeleteMultipleItemsWithFolders_one": "Dzēst {{count}} vienumu? Tas ietver mapi un tās saturu.",
         "confirmDeleteMultipleItemsWithFolders_other": "Dzēst {{count}} vienumus? Tas ietver mapes un to saturu.",
         "confirmDeleteFolder": "Dzēst mapi \"{{name}}\" un visu tās saturu?",
-        "moveToTrashWarning": "Tas nonāks Termix grozā un to varēs atjaunot, kamēr beidzas glabāšanas periods.",
+        "moveToTrashWarning": "Tas nonāks Termix grozā un to var atjaunot, līdz beidzas glabāšanas periods.",
         "itemsMovedToTrash_zero": "{{count}} elementi pārvietoti uz Lūkaku",
         "itemsMovedToTrash_one": "{{count}} elements pārvietots uz Lūkaku",
         "itemsMovedToTrash_other": "{{count}} elementi pārvietoti uz Lūkaku",
@@ -3867,6 +4425,11 @@
         "clearAllRecentFiles": "Notīrīt visus nesenos failus",
         "unpinFile": "Atspiest failu",
         "removeShortcut": "Noņemt saīsinājumu",
+        "discardEdits": "Atmett izmaiņas šajā failā?",
+        "changedOnDisk": "Šis fails ir mainījies serverī. Pirms tā pārlādēšanas nokopējiet savas izmaiņas.",
+        "pinFolder": "Piespraust mapi",
+        "unpinFolder": "Atspraust mapi",
+        "openParentFolder": "Atvērt vecākmapi",
         "pinFile": "Piespraust failu",
         "addToShortcuts": "Pievienot saīsinājumiem",
         "pasteFailed": "Ielīmēšana neizdevās",
@@ -3909,6 +4472,10 @@
         "fileIsEmpty": "Fails ir tukšs",
         "largeFileWarning": "Brīdinājums par lielu failu",
         "largeFileWarningDesc": "Šī faila izmērs ir {{size}}, kas var izraisīt veiktspējas problēmas, to atverot kā tekstu.",
+        "fileNotFound": "Fails nav atrasts",
+        "home": "Sākums",
+        "encoding": "Kodējums",
+        "encodingMismatch": "Šo failu nevar izlasīt ar šo kodējumu",
         "fileNotFoundAndRemoved": "Fails \"{{name}}\" netika atrasts un ir noņemts no nesenajiem/piespraustajiem failiem",
         "failedToLoadFile": "Neizdevās ielādēt failu: {{error}}",
         "serverErrorOccurred": "Radās servera kļūda. Lūdzu, mēģiniet vēlāk.",
@@ -3923,7 +4490,6 @@
         "unpinFileFailed": "Neizdevās atspraust failu",
         "shortcutAddedSuccessfully": "Mapes saīsne \"{{name}}\" veiksmīgi pievienota",
         "addShortcutFailed": "Neizdevās pievienot saīsni",
-        "operationCompletedSuccessfully_zero": "{{operation}} {{count}} elementi veiksmīgi",
         "operationCompleted_zero": "{{operation}} {{count}} elementi",
         "operationCompleted_one": "{{operation}} {{count}} elements",
         "operationCompleted_other": "{{operation}} {{count}} elementi",
@@ -3938,7 +4504,6 @@
         "dragOutsideToDownload_other": "Velciet ārpus loga, lai lejupielādētu ({{count}} faili)",
         "newFolderDefault": "JaunaMape",
         "newFileDefault": "JaunsFails.txt",
-        "successfullyMovedItems_zero": "Veiksmīgi pārvietoti {{count}} elementi uz {{target}}",
         "move": "Pārvietot",
         "searchInFile": "Meklēt failā (Ctrl+F)",
         "showKeyboardShortcuts": "Rādīt tastatūras saīsinājumus",
@@ -4010,7 +4575,6 @@
         "copiedItems_one": "Kopēts {{count}} elements",
         "copiedItems_other": "Kopēti {{count}} elementi",
         "deleteCopiedFileFailed": "Neizdevās dzēst {{name}} kopiju: {{error}}",
-        "dragMovedItems_zero": "Pārvietoti {{count}} elementi uz {{target}}",
         "moveBackFileFailed": "Neizdevās pārvietot {{name}} atpakaļ: {{error}}",
         "terminal": "Terminālis: {{host}} ({{path}})",
         "dragToDesktop": "Velk {{name}} uz darbvirsmu",
@@ -4315,8 +4879,8 @@
         "hostNotFound": "Resursdators nav atrasts",
         "noHostSelected": "Nav izvēlēts resursdators",
         "guacdUnavailable": "Ārējais guacd neatbild. Pārbaudiet, vai tas darbojas, vai arī izslēdziet opciju \"Izmantot ārēju guacd\" attālinātā darbvirsmas iestatījumos.",
-        "credentialPromptTitle": "Ievadiet RDP pieteikšanās datus",
-        "credentialPromptDescription": "Šim resursdatoram ir iestatīts pieteikšanās datu pieprasījums savienojoties. Tie tiek izmantoti tikai šai sesijai un netiek saglabāti.",
+        "credentialPromptTitle": "Pieteikties {{host}}",
+        "credentialPromptDescription": "Šis hosts pieprasīja pieteikšanos katru reizi, izveidojot savienojumu. Tā tiek izmantota tikai šai sesijai un netiek saglabāta.",
         "connect": "Savienot",
         "files": {
           "title": "Diska faili",
@@ -4385,7 +4949,8 @@
             "record": "Ierakstīt",
             "softKeyboard": "Tastatūra",
             "paste": "Ielīmēt",
-            "viewOnly": "Tikai skatīties"
+            "viewOnly": "Tikai skatīties",
+            "keys": "Taustiņi"
           },
           "hints": {
             "files": "Parādās, kad RDP diskzīme ir ieslēgta",
@@ -4394,7 +4959,8 @@
             "logoff": "Izrakstās no Windows, izpildot logoff no Run lodziņa. Sesijai ir jābūt atvērtai un jāparāda darbvirsma.",
             "record": "Sāk vai aptur šīs sesijas ierakstīšanu. Nepieciešama Session Recording spraudprogramma un iebūvētais dzinējs.",
             "softKeyboard": "Rāda ekrāntastatūru telefonā vai planšetdatorā",
-            "viewOnly": "Pārtrauc peli un tastatūru nosūtīt, lai varētu vērot, neko nemainot."
+            "viewOnly": "Pārtrauc peli un tastatūru nosūtīt, lai varētu vērot, neko nemainot.",
+            "keys": "Sistēmas taustiņi, līpošais Ctrl, Alt un Shift, funkciju taustiņi, Esc, Tab, Home, End, Page Up, Page Down un bultiņas"
           },
           "option": "Opcija",
           "logoffConfirm": "Vai vēlaties izrakstīties no šīs Windows sesijas? Nesaglabātais darbs tajā tiks zaudēts.",
@@ -4408,10 +4974,20 @@
           "showKeyboard": "Rādīt tastatūru",
           "pasteUnavailable": "Neizdevās izlasīt starpliktuvi. Fokussējieties uz sesiju un nospiediet savu ielīmēšanas saīsnes taustiņu.",
           "viewOnlyOn": "Režīms „Tikai skatīties” ir ieslēgts. Noklikšķiniet, lai atkal nosūtītu ievadi",
-          "viewOnlyOff": "Ieslēgt režīmu „Tikai skatīties”"
+          "viewOnlyOff": "Ieslēgt režīmu „Tikai skatīties”",
+          "display": "Attēls un skaņa",
+          "quality": "Attēla kvalitāte",
+          "qualityAuto": "Kā iestatīts hostam",
+          "qualityHigh": "Labākais attēls",
+          "qualityLow": "Ātrāk lēnā savienojumā",
+          "sound": "Skaņa",
+          "choicesReconnect": "Šo izmaiņu veikšana atkārtoti izveidos sesijas savienojumu",
+          "fullScreen": "Pilnekrāna režīms",
+          "exitFullScreen": "Iziet no pilnekrāna režīma"
         },
         "disabled": "Tālvadības darbvirsma ir izslēgta. Administrators to var ieslēgt Iestatījumos.",
-        "viewOnlyStarted": "Režīms „Tikai skatīties”: jūsu pele un tastatūra netiek nosūtītas"
+        "viewOnlyStarted": "Režīms „Tikai skatīties”: jūsu pele un tastatūra netiek nosūtītas",
+        "retiredProtocol": "Termix vairs neatbalsta šo savienojuma veidu. Hosts un tā pārējie savienojumi joprojām darbojas."
       },
       "hosts": {
         "nativeRdpOpened": "Atvērts Windows tālvadības darbvirsmā",
@@ -4688,6 +5264,9 @@
           },
           "hostGuacdMigrated": {
             "label": "guacd adreses katram hostam ir pārvietotas"
+          },
+          "guacdCheck": {
+            "button": "Pārbaudīt"
           }
         },
         "host": {
@@ -5066,7 +5645,12 @@
             "unpause": "{{service}} tika atsākts",
             "down": "{{name}} tika apturēts",
             "destroy": "{{name}} tika iznīcināts"
-          }
+          },
+          "managed": "Pārvaldīts",
+          "open": "Atvērt",
+          "services": "Pakalpojumi",
+          "source": "Avots",
+          "time": "Laiks"
         },
         "updates": {
           "badge": "Atjauninājums",
@@ -5130,6 +5714,43 @@
             "empty": "Šajā resursdatorā nav tīklu",
             "confirmRemove": "Vai noņemt tīklu {{name}}?",
             "confirmPrune": "Vai noņemt visus tīklus, kurus neizmanto neviens konteiners?"
+          }
+        },
+        "containers": "Konteineri",
+        "view": "Skats",
+        "copyId": "Kopēt ID",
+        "working": "Strādā",
+        "cpu": "CPU",
+        "memory": "Atmiņa",
+        "follow": "Sekot",
+        "lastLines": "Pēdējās {{count}} rindas",
+        "lineCount_zero": "0 rindas",
+        "lineCount_one": "{{count}} rinda",
+        "lineCount_other": "{{count}} rindas",
+        "linesShown": "{{shown}} no {{total}} rindām",
+        "unavailable": {
+          "title": "Docker šajā resursdatorā nevar izmantot",
+          "checkAgain": "Pārbaudīt vēlreiz",
+          "settings": "Docker iestatījumi",
+          "notInstalled": {
+            "title": "Docker netika atrasts",
+            "hint": "Instalējiet Docker resursdatorā vai iestatiet ceļu uz docker komandu resursdatora Docker iestatījumos."
+          },
+          "noRights": {
+            "title": "Nav tiesību izmantot Docker",
+            "hint": "Pievienojiet lietotāju docker grupai vai ieslēdziet sudo priekš Docker resursdatora Docker iestatījumos."
+          },
+          "sudoFailed": {
+            "title": "Sudo nestrādāja",
+            "hint": "Pārbaudiet resursdatora sudo paroli vai ļaujiet lietotājam izpildīt docker ar sudo bez paroles."
+          },
+          "notRunning": {
+            "title": "Docker nedarbojas",
+            "hint": "Palaidiet Docker pakalpojumu resursdatorā un pēc tam pārbaudiet vēlreiz."
+          },
+          "disabled": {
+            "title": "Docker šim resursdatoram ir izslēgts",
+            "hint": "Ieslēdziet Docker resursdatora Docker iestatījumos."
           }
         }
       },
@@ -5434,6 +6055,7 @@
         "count_one": "{{count}} fragments",
         "count_other": "{{count}} fragmenti",
         "add": "Pievienot koduma fragmentu",
+        "reload": "Pārlādēt",
         "namePlaceholder": "Koduma fragmenta nosaukums",
         "contentPlaceholder": "Komandas saturs",
         "folderPlaceholder": "Mape (neobligāti)",
@@ -5508,6 +6130,8 @@
       "noHostsAvailable": "Nav pieejamu mezglu",
       "searchHosts": "Meklēt mezglus",
       "runOnTargets": "Izpildīt uz mērķa mezgliem",
+      "runSelected": "Izpildīt fragmentu uz {{count}} resursdatoriem",
+      "runSelectedButton": "Izpildīt fragmentu",
       "executionResultTitle": "Rezultāti priekš \"{{name}}\"",
       "executionResultDescription": "Izejas dati no katras mērķa mezgla.",
       "executionSuccess": "Veiksmīgi",
@@ -5606,7 +6230,10 @@
         "deleteFailed": "Neizdevās dzēst noslēpumu",
         "missing": "Šis fragments izmanto noslēpumus, kurus neesat saglabājis: {{names}}",
         "loadFailed": "Neizdevās ielādēt noslēpumus, kurus izmanto šis fragments",
-        "usesSecrets": "Izmanto saglabātos noslēpumus"
+        "usesSecrets": "Izmanto saglabātos noslēpumus",
+        "name": "Nosaukums",
+        "value": "Vērtība",
+        "descriptionLabel": "Apraksts"
       },
       "operations": {
         "list": {
@@ -5624,7 +6251,57 @@
         "copy": "Kopēt",
         "copied": "Nokopēts",
         "maxItems": "Rādāmo fragmentu skaits"
-      }
+      },
+      "runOnHosts": "Izpildīt uz resursdatoriem",
+      "runOnHostsTitle": "Izpildīt {{name}} uz resursdatoriem",
+      "runOnHostsStart_zero": "Izpildīt uz 0 resursdatoriem",
+      "runOnHostsStart_one": "Izpildīt uz {{count}} resursdatora",
+      "runOnHostsStart_other": "Izpildīt uz {{count}} resursdatoriem",
+      "runOnHostsHint": "Izpilda caur SSH katrā resursdatorā, bez termināļa. Rezultāti tiek rādīti zem Izpildēm.",
+      "moveUp": "Pārvietot augšup",
+      "moveDown": "Pārvietot lejup",
+      "moveOutOfFolder": "Izvest no mapes",
+      "moveToNamedFolder": "Pārvietot uz {{name}}",
+      "page": {
+        "library": "Fragmenti",
+        "pick": "Izvēlieties fragmentu, lai to redzētu šeit",
+        "folderCount_zero": "0 fragmenti",
+        "folderCount_one": "{{count}} fragments",
+        "folderCount_other": "{{count}} fragmenti"
+      },
+      "runs": {
+        "title": "Izpildes",
+        "empty": "Vēl nav izpildes",
+        "emptyHint": "Izpildes uz daudziem resursdatoriem tiek rādītas šeit ar katra resursdatora rezultātu.",
+        "started": "Sākts",
+        "snippet": "Fragments",
+        "hosts": "Resursdatori",
+        "result": "Rezultāts",
+        "hostColumn": "Resursdators",
+        "exitCode": "Izeja",
+        "time": "Laiks",
+        "output": "Izejas dati",
+        "back": "Atpakaļ uz izpildēm",
+        "hostsLabel": "Resursdatori šajā izpildē",
+        "outputOf": "Izejas dati uz {{host}}",
+        "noOutput": "Nav izejas datu",
+        "failedOn": "Neizdevās uz {{failed}} no {{total}}",
+        "state": {
+          "running": "Notiek izpilde",
+          "done": "Pabeigts",
+          "stopped": "Apturēts"
+        },
+        "hostState": {
+          "waiting": "Gaida",
+          "running": "Darbojas",
+          "ok": "Pabeigts",
+          "failed": "Neizdevās",
+          "skipped": "Izlaists"
+        }
+      },
+      "runsInTerminals_zero": "Izpilda {{count}} atlasītos termināļus",
+      "runsInTerminals_one": "Izpilda {{count}} atlasītajā terminālī",
+      "runsInTerminals_other": "Izpilda {{count}} atlasītajos termināļos"
     },
     "tunnels": {
       "hosts": {
@@ -5881,6 +6558,82 @@
         "programs": "Programmas",
         "running": "Darbojas",
         "exited": "Izbeigts ({{code}})"
+      },
+      "gatewayNotice": {
+        "message": "Šajā versijā tunelu vārti ir noņemti.",
+        "dismiss": "Slēpt"
+      },
+      "screen": {
+        "title": "Tuneli",
+        "addTunnel": "Pievienot tuneli",
+        "addTitle": "Pievienot tuneli",
+        "editTitle": "Rediģēt tuneli",
+        "search": "Meklēt tunelus",
+        "stateAll": "Visas stāvokļi",
+        "stateRunning": "Darbojas",
+        "stateStopped": "Apturēts",
+        "allHosts": "Visi mezgli",
+        "more": "Vairāk",
+        "colName": "Nosaukums",
+        "colKind": "Veids",
+        "colFrom": "No",
+        "colTo": "Uz",
+        "colPlace": "Izpilda uz",
+        "colState": "Stāvoklis",
+        "colBoot": "Startēt pie ielādes",
+        "bootYes": "Jā",
+        "kindLocal": "Lokāls",
+        "kindRemote": "Tālvadības",
+        "kindSocks": "SOCKS",
+        "kindLocalHint": "Atver portu šeit un nosūta ienākošo datplūsmu uz adresi, ko mezgls var sasniegt.",
+        "kindRemoteHint": "Atver portu uz mezgla un nosūta ienākošo datplūsmu atpakaļ uz adresi šeit.",
+        "kindSocksHint": "Atver SOCKS starpniekserveri šeit. Lietotnes, kas to izmanto, var sasniegt visu, ko mezgls var sasniegt.",
+        "placeServer": "Termix serveris",
+        "placeClient": "Šis dators",
+        "onServer": "Termix serverī",
+        "onComputer": "šajā datorā",
+        "sentenceThrough": "{{from}} uz {{fromPlace}} tiek nosūtīts uz {{to}} caur {{through}}.",
+        "sentenceTo": "{{from}} uz {{fromPlace}} tiek nosūtīts uz {{to}} uz {{toPlace}}.",
+        "sentenceSocks": "{{from}} uz {{fromPlace}} ir SOCKS starpniekserveris, kas iziet caur {{through}}.",
+        "through": "caur {{through}}",
+        "socksThrough": "SOCKS starpniekserveris caur {{through}}",
+        "empty": "Vēl nav tunelu",
+        "emptyHint": "Pievienojiet tuneli, lai sasniegtu portu caur vienu no jūsu mezgliem.",
+        "noHosts": "Ieslēdziet tunelus mezglam Rediģēt mezglu, pēc tam pievienojiet to šeit.",
+        "noMatches": "Nav atbilstošu tunelu",
+        "pickHost": "Izvēlieties mezglu",
+        "pickHostFirst": "Izvēlieties mezglu, caur kuru tunelis iet.",
+        "hostRequired": "Izvēlieties mezglu, caur kuru tunelis iet.",
+        "invalidPort": "Porti ir no 1 līdz 65535.",
+        "remoteNeedsHost": "Tālvadības tunelim atstājiet klausīšanās adresi tukšu vai izmantojiet saglabātā mezgla nosaukumu.",
+        "fieldPlace": "Izpilda uz",
+        "fieldKind": "Veids",
+        "fieldHost": "Caur mezglu",
+        "fieldListen": "Klausīties uz",
+        "fieldSendTo": "Nosūtīt uz",
+        "listenAddress": "Klausīšanās adrese",
+        "listenPort": "Klausīšanās ports",
+        "sendHost": "Nosūtīt uz adresi",
+        "sendPort": "Sūtīt uz portu",
+        "remoteListenHint": "Ja lauks ir tukšs, klausīšanās notiek pašā serverī. Saglabāta servera nosaukums atver portu uz šī servera.",
+        "sendHostHint": "Adrese, ko serveris var sasniegt. Saglabāta servera nosaukums nosūta savienojumu uz šo serveri.",
+        "fieldName": "Nosaukums",
+        "fieldBoot": "Palaiņt sistēmas startā",
+        "bootServer": "Sākas, kad tiek palaists Termix serveris.",
+        "bootClient": "Sākas, kad tiek atvērta šī lietotne.",
+        "fieldRetries": "Mēģinājumi",
+        "fieldRetryInterval": "Sekundes starp mēģinājumiem",
+        "savedSets": "Saglabāti kopumi",
+        "setsHint": "Kopums ir šī datora tunelu saraksta kopija. Ielādējot to, esošais saraksts tiek aizstāts.",
+        "setName": "Nosaukums",
+        "saveSet": "Saglabāt pašreizējo sarakstu",
+        "loadSet": "Ielādēt",
+        "loadSetConfirm": "Aizstāt šī datora tunelus ar {{name}}?",
+        "renameSet": "Pārsaukt",
+        "noSets": "Nav saglabātu kopumu",
+        "setCount_zero": "0 tuneli",
+        "setCount_one": "{{count}} tunelis",
+        "setCount_other": "{{count}} tuneli"
       }
     },
     "alerts": {
@@ -5952,9 +6705,9 @@
         }
       },
       "sections": {
-        "inbox": "Iesūtne",
         "channels": "Kanāli",
-        "rules": "Piegādes noteikumi"
+        "rules": "Noteikumi",
+        "history": "Vēsture"
       },
       "severity": {
         "info": "Informācija",
@@ -5968,7 +6721,6 @@
         "view": "Apskatīt",
         "viewInInbox": "Apskatīt iesūtnē",
         "close": "Aizvērt",
-        "unread": "Nelasīts",
         "deliveryFailed_zero": "0 kanāli neizdevās",
         "deliveryFailed_one": "{{count}} kanāls neizdevās",
         "deliveryFailed_other": "{{count}} kanāli neizdevās",
@@ -5984,7 +6736,6 @@
         "filterUnread": "Nelasīti",
         "anySeverity": "Jebkura smaguma pakāpe",
         "anySource": "Jebkura avota",
-        "openAll": "Atvērt cilnē",
         "empty": "Vēl nav brīdinājumu.",
         "emptyUnread": "Jūs esat atjaunināts.",
         "loadMore": "Ielādēt vairāk",
@@ -6060,12 +6811,14 @@
         "emailTo": "Nosūtīt uz",
         "emailHint": "Atdaliet vairākas adreses ar komatiem.",
         "privateNetwork": "Atļaut privāta tīkla adresi",
-        "privateNetworkHint": "Strādā tikai ar hostiem, kurus administrators ir atļāvis privāto galapunktu sarakstā."
+        "privateNetworkHint": "Strādā tikai ar hostiem, kurus administrators ir atļāvis privāto galapunktu sarakstā.",
+        "off": "Izslēgts",
+        "turnOff": "Izslēgt",
+        "turnOn": "Ieslēgt"
       },
       "rules": {
         "intro": "Piegādes noteikums nosūta atbilstošos paziņojumus uz jūsu kanāliem. Paziņojumi vienmēr paliek arī ienākošajā pastā.",
         "add": "Pievienot noteikumu",
-        "edit": "Rediģēt noteikumu",
         "empty": "Vēl nav noteikumu, tāpēc paziņojumi parādās tikai ienākošajā pastā.",
         "needChannel": "Vispirms pievienojiet kanālu.",
         "enabled": "Iespējots",
@@ -6074,11 +6827,19 @@
         "match": "Paziņojumi, kas jānosūta",
         "matchHint": "* visam, automations.* visam no automatizācijas, vai vienu precīzu veidu.",
         "minSeverity": "Vismaz",
-        "channels": "Nosūtīt uz",
         "channelRequired": "Izvēlieties vismaz vienu kanālu",
         "deleteConfirm": "Dzēst noteikumu \"{{name}}\"?",
         "everything": "Viss",
-        "summary": "{{match}}, {{severity}} vai augstāks, uz {{channels}}"
+        "off": "Izslēgts",
+        "turnOff": "Izslēgt",
+        "turnOn": "Ieslēgt",
+        "pick": "Izvēlieties noteikumu vai pievienojiet jaunu.",
+        "allFrom": "visu no {{source}}",
+        "customMatch": "raksts, ko ievadu es",
+        "pickChannels": "izvēlieties kanālus",
+        "sentenceSend": "Sūtīt",
+        "sentenceAbout": "un augstākas prioritātes brīdinājumus par",
+        "sentenceTo": "uz"
       },
       "actions": {
         "cancel": "Atcelt",
@@ -6098,8 +6859,7 @@
         "description": "Viena ienākošā pasta kaste visiem Termix brīdinājumiem ar piegādi uz webhookiem, ntfy, Discord un e-pastu."
       },
       "alertSettings": {
-        "title": "Paziņojumu iestatījumi",
-        "display": "Attēlojums"
+        "title": "Paziņojumu iestatījumi"
       },
       "card": {
         "title": "Brīdinājumi",
@@ -6119,6 +6879,16 @@
           "warning": "Brīdinājums",
           "critical": "Kritiski"
         }
+      },
+      "bell": {
+        "openPage": "Atvērt brīdinājumus"
+      },
+      "history": {
+        "alert": "Brīdinājums",
+        "source": "No",
+        "severity": "Smagums",
+        "time": "Kad",
+        "more": "Vairāk"
       }
     },
     "host-metrics": {
@@ -6206,7 +6976,7 @@
         },
         "architecture": "Arhitektūra",
         "refresh": "Atsvaidzināt",
-        "discardChanges": "Atmest visas izmaiņas",
+        "discardChanges": "Atmest izmaiņas",
         "cardSettings": {
           "title": "{{card}} iestatījumi",
           "chartSize": "Grafika izmērs",
@@ -6239,10 +7009,10 @@
           "showAddresses": "Rādīt IP adreses un saskarnes DNS",
           "showLink": "Rādīt adaptera un savienojuma detaļas"
         },
-        "customize": "Pielāgot izkārtojumu",
+        "customize": "Rediģēt",
         "reset": "Atiestatīt",
         "tabLive": "Tiešraide",
-        "editModeInstructions": "Velciet karti, lai to pārvietotu. Velciet malu vai apakšējo labo stūri, lai mainītu izmēru. Kartes zemāk pārvietojas, lai atbrīvotu vietu. Ctrl+Z atsauk, Ctrl+Y atjauno.",
+        "editModeInstructions": "Velciet karti, lai to pārvietotu, velciet malu, lai mainītu izmēru.",
         "health": {
           "warning": "Brīdinājums",
           "failing": "Kļūda"
@@ -6252,8 +7022,8 @@
           "empty": "Vēl nav karšu. Pievienojiet vienu no saraksta.",
           "cards": "Resursu rādītāji"
         },
-        "undoLayout": "Atsaukt izkārtojuma izmaiņas (Ctrl+Z)",
-        "redoLayout": "Atjaunot izkārtojuma izmaiņas (Ctrl+Y)",
+        "undoLayout": "Atsaukt",
+        "redoLayout": "Atkārtot",
         "transfer": {
           "open": "Eksports / Imports",
           "title": "Eksports un imports",
@@ -6429,7 +7199,8 @@
         "hostPage": {
           "totp": "Atveriet resursu rādītājus vienu reizi, lai pieteiktos šajā resursā.",
           "failed": "Neizdevās izlasīt rādītājus no šī resursa."
-        }
+        },
+        "timeRange": "Laika diapazons"
       },
       "metricsHistory": {
         "download": "RX",
@@ -6593,7 +7364,7 @@
     "import-export": {
       "plugin": {
         "name": "Importēt un eksportēt",
-        "description": "Importējiet mezglus no Termix, SSH konfigurācijas, Termius, MobaXterm, PuTTY, SecureCRT vai mRemoteNG un eksportējiet tos, lai kopīgotu vai veidotu rezerves kopiju."
+        "description": "Importējiet serverus no Termix, SSH konfigurācijas, Termius, MobaXterm, PuTTY, SecureCRT vai mRemoteNG un eksportējiet tos, lai kopīgotu vai veidotu rezerves kopiju."
       },
       "permissions": {
         "use": {
@@ -6822,7 +7593,10 @@
         "sectionAttributes": "Atribūti",
         "readMetadata": "Aizpildīt no metadatām",
         "readMetadataDone": "Aizpildīts no metadatām",
-        "readMetadataFailed": "Neizdevās nolasīt metadatas"
+        "readMetadataFailed": "Neizdevās nolasīt metadatas",
+        "test": "Testēt iestatījumus",
+        "testPassed": "Piedāvātāja iestatījumi izturēja pārbaudi.",
+        "testFailed": "Neizdevās pārbaudīt piedāvātāja iestatījumus."
       },
       "fields": {
         "clientId": "Klienta ID",
@@ -6886,6 +7660,10 @@
         "turnedOff": "Administrators ir atslēdzis sasaistīšanu, lūdziet viņam sasaistīt jūsu kontu"
       },
       "settings": {
+        "enabled": {
+          "label": "Vienreizēja pieteikšanās",
+          "description": "Rādīt SSO piedāvātājus pieteikšanās lapā. Ja ir izslēgts, neviens nevar pieteikties, izmantojot SSO."
+        },
         "allowSelfLink": {
           "label": "Ļaut lietotājiem sasaistīt savu kontu",
           "description": "Lietotāji var sasaistīt vienas pierakstīšanās kontu ar savu Termix kontu Iestatījumos, sadaļā Drošība. Ja ir izslēgts, kontus var sasaistīt tikai administratori."
@@ -6897,13 +7675,14 @@
       },
       "plugin": {
         "name": "Vienreizēja pieteikšanās",
-        "description": "Pieslēdzieties ar jebkuru OpenID Connect vai SAML pakalpojumu sniedzēju, GitHub vai Google."
+        "description": "Piesakieties, izmantojot jebkuru OpenID Connect vai SAML piedāvātāju, GitHub vai Google."
       }
     },
     "telemetry": {
       "permissions": {
         "manage": {
-          "title": "Pārvaldīt lietošanas statistiku"
+          "title": "Pārvaldīt lietošanas statistiku",
+          "description": "Redzēt, vai tiek sūtītas lietošanas statistikas, un apskatīt nākamo ziņojumu."
         }
       },
       "settings": {
@@ -6927,11 +7706,16 @@
         "lastError": "Pēdējais mēģinājums neizdevās: {{error}}",
         "preview": "Priekšskatīt ziņojumu",
         "previewDescription": "Tieši šis būtu nosūtīts šobrīd.",
-        "loadFailed": "Neizdevās ielādēt lietošanas statistikas statusu"
+        "loadFailed": "Neizdevās ielādēt lietošanas statistikas statusu",
+        "hidePreview": "Paslēpt ziņojumu"
       },
       "plugin": {
         "name": "Lietošanas statistika",
         "description": "Nosūta nelielu anonīmu ikdienas ziņojumu, lai mēs varētu redzēt, kā tiek izmantots Termix."
+      },
+      "firstRun": {
+        "text": "Termix reizi dienā nosūta mazu anonīmu ziņojumu, lai mēs varētu redzēt, kuras funkcijas tiek izmantotas. Tajā nekad netiek iekļauti serveru nosaukumi, lietotāju vārdi, komandas vai adreses.",
+        "saveFailed": "Neizdevās saglabāt jūsu lietošanas statistikas izvēli"
       }
     },
     "sync": {
@@ -7031,7 +7815,6 @@
         "unlinkDescription": "Tā aptur sinhronizāciju un izrakstās no servera. Citu lietotāju ar jums kopīgotie mezgli no šīs ierīces tiek noņemti jebkurā gadījumā.",
         "unlinkKeepTitle": "Atstāt manus datus šeit",
         "unlinkKeepBody": "Jūsu mezgli, pieteikšanās dati un iestatījumi paliek šajā ierīcē un turpina darboties neatkarīgi.",
-        "unlinkRemoveTitle": "Noņemt sinhronizētos datus",
         "unlinkRemoveBody": "No šīs ierīces tiek noņemti visi dati, kas nāca no servera. Paliek tikai tie mezgli, kas saglabāti tikai šajā ierīcē.",
         "conflictsTitle": "Konflikti",
         "conflictsDescription": "Šie tika mainīti gan šeit, gan serverī vienlaicīgi. Tiek izmantota servera versija. Saglabājiet savu, lai nosūtītu to serverī vietā.",
@@ -7102,7 +7885,7 @@
           "tlsUntrusted": "Servera sertifikāts nav uzticams. Ja šis ir jūsu pats serveris ar pašparakstītu sertifikātu, ieslēdziet zemāk esošo opciju.",
           "basicAuthRequired": "Kaut kas pirms servera prasa lietotājvārdu un paroli. Ievadiet tos zemāk.",
           "clientCertInvalid": "Klienta sertifikāts vai tā parolfrāze nav derīga, vai arī servers to nepieņēma.",
-          "proxyLogin": "Vietā Termix atbildēja pieteikšanās lapa vai starpniekserveris. Pieslēdzieties tai zemāk vai pievienojiet nepieciešamās galvenes, vai pārbaudiet adresi.",
+          "proxyLogin": "Atbildēja pieteikšanās lapa vai starpniekserveris nevis Termix. Piesakieties tajā zemāk vai pievienojiet nepieciešamās galvenes, vai pārbaudiet adresi.",
           "notTermix": "Šajā adresē nav Termix servera. Ja tas darbojas zem ceļa, iekļaujiet to, piemēram, https://example.com/termix.",
           "syncOff": "Šajā Termix serverī ir atslēgts Sinhronizācijas spraudnis. Administrators to var ieslēgt serverī sadaļā Spraudņi, pēc tam mēģiniet vēlreiz.",
           "versionMismatch": "Šis servers izmanto vecāku Termix versiju. Atjauniniet to uz 2.9 vai jaunāku, lai izveidotu saiti.",
@@ -7134,7 +7917,8 @@
           "link": "Saites",
           "linking": "Notiek saistīšana un pirmā sinhronizācija...",
           "linked": "Saistīts. Jūsu dati tagad tiek sinhronizēti.",
-          "signedInAgain": "Pieteicies. Sinhronizācija turpinās."
+          "signedInAgain": "Pieteicies. Sinhronizācija turpinās.",
+          "modeLabel": "Dati jau ir šajā ierīcē"
         },
         "entities": {
           "hosts": "Resursdatori",
@@ -7171,7 +7955,8 @@
       "common": {
         "cancel": "Atcelt",
         "save": "Saglabāt",
-        "error": "Kļūda"
+        "error": "Kļūda",
+        "refresh": "Pārlādēt"
       },
       "errors": {
         "authTokenMissing": "Serveris neatgriezīja jaunu autentifikācijas tokeni. Lūdzu, pieslēdzieties vēlreiz.",
@@ -7188,6 +7973,10 @@
           "site": "Tālvadības vietne"
         },
         "admin": {
+          "deviceSync": {
+            "label": "Ļaut datoru un tālruņu lietotnēm sinhronizēties",
+            "description": "Datoru un tālruņu lietotnes var saistīt ar šo serveri un saglabāt katras konta bezsaistes kopiju. Ja šī opcija ir izslēgta, tās nevar saistīties vai sinhronizēties."
+          },
           "alertOnSiteErrors": {
             "label": "Brīdināt, ja vietni nevar sasniegt",
             "description": "Nosūtīt brīdinājumu, kad attālinātā vietna pārtrauc atbildēt un kad tā atkal kļūst pieejama."
@@ -7385,8 +8174,6 @@
         "forceHttpsDesc": "Pāradresēt parasto HTTP uz HTTPS un lūgt pārlūkprogrammām saglabāt HTTPS savienojumu. Darbojas tikai tad, ja Termix pats nodrošina HTTPS.",
         "forceHttpsNoTls": "HTTPS Termix ir izslēgts, tāpēc nekas netiek pāradresēts. Ieslēdziet ENABLE_SSL vai iestatiet pāradresēšanu savā reversajā proxy.",
         "forceHttpsFailed": "Neizdevās mainīt HTTPS iestatījumu",
-        "usersCount_zero": "0 lietotāji",
-        "usersCount_one": "{{count}} lietotājs",
         "searchUsers": "Meklēt lietotājus...",
         "noUsers": "Nav lietotāju",
         "noUsersMatch": "Nav lietotāju, kas atbilstu meklējumam",
@@ -7396,12 +8183,8 @@
         "roleName": "Nosaukums",
         "roleDisplayName": "Attāmajā nosaukums",
         "roleDescription": "Apraksts",
-        "rolesCount_zero": "0 lomas",
-        "rolesCount_one": "{{count}} loma",
         "createRole": "Izveidot",
         "creating": "Izveido...",
-        "apiKeysCount_zero": "0 atslēgas",
-        "apiKeysCount_one": "{{count}} atslēga",
         "authTypeDual": "Divu faktoru autentifikācija",
         "authTypeExternal": "Ārēja",
         "authTypeLocal": "Vietējā",
@@ -7409,8 +8192,6 @@
         "systemBadge": "SIST",
         "customBadge": "PĒC PASŪTĪJUMA",
         "youBadge": "JŪS",
-        "sessionsActive_zero": "0 aktīvas",
-        "sessionsActive_one": "{{count}} aktīva",
         "sessionActive": "Aktīvs: {{time}}",
         "sessionExpires": "Beidzas: {{time}}",
         "revokeAll": "Visi",
@@ -7430,8 +8211,6 @@
         "manageUserData": "Pārvaldīt lietotāja datus",
         "deleteUserConfirm": "Neatgriezeniski dzēst {{username}} un visus viņa datus?",
         "rolePermissions": {
-          "count_zero": "0 atļaujas",
-          "count_one": "{{count}} atļauja",
           "editAction": "Rediģēt atļaujas",
           "loadError": "Neizdevās ielādēt atļauju katalogu",
           "saved": "Lomas atļaujas saglabātas",
@@ -7460,13 +8239,11 @@
         "userStatusPending": "Gaida apstiprinājumu",
         "disabledBadge": "Izslēgts",
         "pendingBadge": "Gaida",
-        "inviteExpiresIn_zero": "Beidz derēt pēc {{count}} dienām",
         "inviteExpiresIn_one": "Beidz derēt pēc {{count}} dienas",
         "inviteState_active": "Aktīvs",
         "inviteState_revoked": "Atcelts",
         "inviteState_expired": "Beidzies derīgums",
         "inviteState_used": "Izsmēlēts",
-        "accessCount_zero": "0 koplietojumi",
         "accessCount_one": "{{count}} koplietojums"
       },
       "newUi": {
@@ -7556,8 +8333,6 @@
             "presetConfirmTitle": "Pārslēgties uz {{preset}}?",
             "presetConfirmDesc": "Tas atjaunos jūsu sānu joslu, navigāciju, panela izkārtojumu, termināla rīkjoslu un failu pārvaldnieka skatu. Jūsu hosti, akreditācijas dati un sākumlapa netiek skarti.",
             "presetConfirmApply": "Piemērot priekšiestatījumu",
-            "runSetupAgainDesc": "Atkārtoti iziet pirmo palaišanas uzstādījumu.",
-            "runSetupAgainButton": "Palaidt uzstādījumu",
             "sectionAppearance": "Izskats",
             "sectionSecurity": "Drošība",
             "sectionApiKeys": "API atslēgas",
@@ -7890,7 +8665,7 @@
       "onboarding": {
         "presetTitle": "Cik daudz vēlaties redzēt ekrānā?",
         "presetIntro": "Izvēlieties, cik daudz informācijas tiek parādīts ekrānā.",
-        "presetChangeLater": "Varat mainīt sagataves vai jebkuru atsevišķu iestatījumu vēlāk Iestatījumos sadaļā Interfeiss.",
+        "presetChangeLater": "Varat mainīt sagataves vai jebkuru atsevišķu iestatījumu vēlāk Iestatījumos sadaļā Izkārtojums.",
         "appearanceTitle": "Padariet to par savu",
         "appearanceIntro": "Izvēlieties tēmu, akcenta krāsu, fontu un valodu. Izmaiņas tiek attēlotas uzreiz, un vēlāk tās varat mainīt iestatījumos.",
         "hostRows": {
@@ -7914,7 +8689,7 @@
         "modePage": "Mārzīmes lapa",
         "rowButtons": "Pogas mārzīmes rindās",
         "modeOnly": "Tikai mārzīmes lapa",
-        "clickOpens": "Rīks atvēršanai",
+        "clickOpens": "Rīks, ko atvērt",
         "hostClickSettings": "Klikšķinot uz resursdatora",
         "existingTabBehavior": "Ja cilne jau ir atvērta",
         "connectFromDesktop": "Savienojums no (darbvirsmas)",
@@ -7931,22 +8706,7 @@
     "classic-themes": {
       "plugin": {
         "name": "Klasiskās temas",
-        "description": "Gaiši, tumši, augsta kontrasta, daltonisma draudzīgi un vēl septiņi krāsu temati Termix."
-      },
-      "theme": {
-        "light": "Gaiša",
-        "dark": "Tumša",
-        "dracula": "Dracula",
-        "catppuccin": "Catppuccin",
-        "nord": "Nord",
-        "solarized": "Solarized",
-        "tokyoNight": "Tokyo Night",
-        "oneDark": "One Dark",
-        "gruvbox": "Gruvbox",
-        "highContrastDark": "Augsta kontrasta tumšais",
-        "highContrastLight": "Augsta kontrasta gaišais",
-        "colorblindDark": "Daltonisma draudzīgais tumšais",
-        "colorblindLight": "Daltonisma draudzīgais gaišais"
+        "description": "Tumšās un gaišās tēmas, kas pielāgojas sistēmai, kā arī tēmu faili jūsu pašu krāsām."
       }
     },
     "homepage": {
@@ -7954,17 +8714,23 @@
         "homepage": "Sākumlapa"
       },
       "dashboard": {
-        "serviceLinks": "Pakalpojumu saites",
+        "serviceLinks": "Jūsu saites",
         "homepagePreview": "Sākumlapas priekšskatījums"
       },
       "dashboardTab": {
-        "serviceLinksEmpty": "Pakalpojumu saites vēl nav",
+        "serviceLinksEmpty": "Vēl nav nevienas saites. Pievienojiet tīmekļa lapas, kuras bieži atverat.",
         "serviceLinksAdd": "Pievienot",
-        "serviceLinksLabelPlaceholder": "Manis pakalpojums",
+        "serviceLinksLabelPlaceholder": "Nosaukums",
         "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
         "serviceLinksInvalidUrl": "Ievadiet derīgu tīmekļa adresi",
         "serviceLinksAddFailed": "Neizdevās pievienot pakalpojuma saiti",
-        "serviceLinksDeleteConfirm": "Dzēst saiti {{name}}?"
+        "serviceLinksDeleteConfirm": "Dzēst saiti {{name}}?",
+        "serviceLinksAddLink": "Pievienot saiti",
+        "serviceLinksCheck": {
+          "up": "Atbild",
+          "down": "Neatbild",
+          "unknown": "Vēl nav pārbaudīts"
+        }
       },
       "homepage": {
         "addWidget": "Pievienot logrīku",
@@ -8272,13 +9038,216 @@
       }
     }
   },
-  "sharing": {
-    "deviceLogin": {
-      "keepOnDevice": "Saglabāt tikai šajā ierīcē",
-      "keepOnDeviceDesc": "Parole vai atslēga nekad netiek sinhronizēta ar serveri. Izmantojiet to kā ierīces pieteikšanos koplietotajos resursdatoros."
-    }
+  "jobs": {
+    "title": {
+      "extracting": "Izpako {{name}}",
+      "deleting": "Dzēš {{count}} elementus",
+      "trashing": "Pārvieto {{count}} elementus uz atkritni",
+      "copying": "Kopē {{name}}",
+      "moving": "Pārvieto {{name}}",
+      "copyingItems_zero": "Kopē {{count}} elementus",
+      "copyingItems_one": "Kopē {{count}} elementu",
+      "copyingItems_other": "Kopē {{count}} elementus",
+      "movingItems_zero": "Pārvieto {{count}} elementus",
+      "movingItems_one": "Pārvieto {{count}} elementu",
+      "movingItems_other": "Pārvieto {{count}} elementus",
+      "uploading": "Augšupielādē {{name}}",
+      "uploadingItems_zero": "Augšupielādē {{count}} failus",
+      "uploadingItems_one": "Augšupielādē {{count}} failu",
+      "uploadingItems_other": "Augšupielādē {{count}} failus",
+      "downloading": "Lejupielādē {{name}}",
+      "downloadingItems_zero": "Lejupielādē {{count}} failus",
+      "downloadingItems_one": "Lejupielādē {{count}} failu",
+      "downloadingItems_other": "Lejupielādē {{count}} failus",
+      "action": "{{name}}",
+      "hidden": "Darbība uz servera, kuru vairs nepārvaldāt",
+      "dockerUpdate": "Atjaunina {{name}}",
+      "stack": {
+        "deploy": "Izvietoj {{name}}",
+        "redeploy": "Atkārtoti izvietoj {{name}}",
+        "pull": "Ielādē attēlus priekš {{name}}",
+        "start": "Palaiž {{name}}",
+        "stop": "Aptur {{name}}",
+        "restart": "Atsāknē {{name}}",
+        "pause": "Pauzē {{name}}",
+        "unpause": "Turpina {{name}}",
+        "down": "Apgāž {{name}}",
+        "destroy": "Noņem {{name}}"
+      },
+      "snippetRun_zero": "Izpilda {{name}} uz {{count}} serveriem",
+      "snippetRun_one": "Izpilda {{name}} uz {{count}} servera",
+      "snippetRun_other": "Izpilda {{name}} uz {{count}} serveriem",
+      "hostImport": "Importē serverus",
+      "exportHosts": "Sagatavo serveru eksportu",
+      "backup": "Veic serveru dublējumu",
+      "restore": "Atjauno serverus",
+      "firstSync": "Sinhronizē pirmo reizi",
+      "pluginInstall": "Instalē spraudni",
+      "pluginUpdate": "Atjaunina spraudņus",
+      "desktopUpdate": "Lejupielādē Termix {{version}}"
+    },
+    "detail": {
+      "deleteFailed": "Dažus failus neizdevās noņemt",
+      "restarted": "Apturēts, jo Termix tika atsāknēts",
+      "partial_zero": "{{count}} elementus neizdevās nokopēt",
+      "partial_one": "{{count}} elementu neizdevās nokopēt",
+      "partial_other": "{{count}} elementus neizdevās nokopēt",
+      "copyFailed": "Kopēšana neizdevās",
+      "partialLeft": "Apturēts. Daži nokopētie faili joprojām atrodas galamērķī",
+      "cleaned": "Apturēts. Nokopētie faili tika noņemti",
+      "cleanPartial": "Apturēts. Dažus nokopētos failus neizdevās noņemt",
+      "uploadFailed": "Augšupielāde neizdevās",
+      "downloadFailed": "Lejupielāde neizdevās",
+      "filesFailed": "{{failed}} no {{total}} failiem neizdevās",
+      "bytes": "{{done}} no {{total}}",
+      "items": "{{done}} no {{total}}",
+      "withSpeed": "{{amount}} | {{speed}}/s",
+      "withLeft": "{{amount}} | {{left}}",
+      "dockerFailed": "Docker komanda neizdevās",
+      "snippetRunFailed": "Neizdevās {{failed}} no {{total}} resursdatoriem"
+    },
+    "left": {
+      "seconds_zero": "Atlicis {{count}} sekundes",
+      "seconds_one": "Atlicis {{count}} sekunde",
+      "seconds_other": "Atlicis {{count}} sekundes",
+      "minutes_zero": "Atlicis {{count}} minūtes",
+      "minutes_one": "Atlicis {{count}} minūte",
+      "minutes_other": "Atlicis {{count}} minūtes",
+      "hours_zero": "Atlicis {{count}} stundas",
+      "hours_one": "Atlicis {{count}} stunda",
+      "hours_other": "Atlicis {{count}} stundas"
+    },
+    "bar": {
+      "running_zero": "{{count}} uzdevumi",
+      "running_one": "{{count}} uzdevums",
+      "running_other": "{{count}} uzdevumi",
+      "failed_zero": "{{count}} uzdevumi neizdevās",
+      "failed_one": "{{count}} uzdevums neizdevās",
+      "failed_other": "{{count}} uzdevumi neizdevās",
+      "done": "Pabeigts"
+    },
+    "panel": {
+      "title": "Uzdevumi",
+      "empty": "Nekas netiek palaists",
+      "running": "Notiek",
+      "finished": "Pabeigts"
+    },
+    "state": {
+      "paused": "Pauzēts",
+      "queued": "Gaida",
+      "running": "Notiek",
+      "done": "Pabeigts",
+      "failed": "Neizdevās",
+      "stopped": "Apturēts",
+      "needs_answer": "Nepieciešams atbildēt"
+    },
+    "action": {
+      "stop": "Apturēt",
+      "retry": "Mēģināt vēlreiz",
+      "pause": "Pauzēt",
+      "resume": "Turpināt",
+      "cleanup": "Notīrīt galamērķi",
+      "open": "Atvērt",
+      "dismiss": "Noraidīt"
+    },
+    "leaveWhileRunning": "Šajā cilnē joprojām notiek augšupielāde vai lejupielāde. Tomēr atstāt?"
+  },
+  "frame": {
+    "spaceFree": "{{size}} brīvi",
+    "allHosts": "Visi resursdatori",
+    "overview": "Apskats",
+    "moreTools": "Vairāk rīku",
+    "snippets": "Koda fragmenti",
+    "duplicateTab": "Dublēt cilni",
+    "pin": "Piespraust sānjoslai",
+    "unpin": "Atspraust",
+    "morePages": "Vairāk lapu",
+    "pluginPages": "Spraudņu lapas",
+    "findAnything": "Atrast jebko",
+    "addHost": "Jauns resursdators",
+    "hideSidebar": "Paslēpt sānjoslu",
+    "showSidebar": "Rādīt sānjoslu",
+    "resizeSidebar": "Mainīt sānjoslas izmēru",
+    "closeHost": "Aizvērt resursdatoru",
+    "hostMenu": "Resursdatora izvēlne",
+    "connected": "savienots",
+    "disconnected": "atsavienots",
+    "connectedSince": "Savienots kopš {{time}}",
+    "copyAddress": "Kopēt adresi",
+    "reconnect": "Atkārtoti savienot",
+    "disconnect": "Atsavienot",
+    "disconnectAll": "Atsavienot visus",
+    "leftRunning": "{{name}} (joprojām notiek)",
+    "open": "Atvērt",
+    "jobActionFailed": "Neizdevās atjaunināt šo uzdevumu",
+    "syncOffline": "Sinhronizācija bezsaistē",
+    "syncBehind": "Sinhronizācija ir aizkavējusies",
+    "find": {
+      "title": "Atrast jebko",
+      "hosts": "Resursdatori",
+      "actions": "Darbības",
+      "pages": "Lapas",
+      "needsTerminal": "Vispirms atveriet termināli",
+      "into": "Sūtīt uz {{name}}",
+      "commands": "Komandas",
+      "nothing": "Nav rezultātu vaicājumam „{{query}}”"
+    },
+    "hosts_zero": "0 mezgli",
+    "hosts_one": "{{count}} mezgls",
+    "hosts_other": "{{count}} mezgli",
+    "offline_zero": ", 0 bezsaistē",
+    "offline_one": ", {{count}} bezsaistē",
+    "offline_other": ", {{count}} bezsaistē",
+    "connections_zero": "0 savienoti mezgli",
+    "connections_one": "{{count}} savienots mezgls",
+    "connections_other": "{{count}} savienoti mezgli",
+    "tunnels_zero": "0 aktīvi tuneļi",
+    "tunnels_one": "{{count}} aktīvs tuneļs",
+    "tunnels_other": "{{count}} aktīvi tuneļi",
+    "layout": {
+      "title": "Izkārtojums",
+      "intro": "Izvēlieties, kur parādās lapas un rīki.",
+      "reset": "Atjaunot noklusējumu",
+      "placement": "Ievietošana",
+      "tabBar": "Cilņu josla",
+      "tabBarDesc": "Rādīt atvērtās lapas un mezglus augšpusē.",
+      "toolRow": "Mezglu rīki",
+      "toolRowDesc": "Novietot rīkus virs vai blakus aktīvajam mezglam.",
+      "toolRowTop": "Augšējā rinda",
+      "toolRowLeft": "Kreisā saraksts",
+      "sidebarSide": "Sānjoslas pozīcija",
+      "sidebarSideDesc": "Izvēlieties, kurā pusē atrodas mezglu koks.",
+      "left": "Kreisajā",
+      "right": "Labajā",
+      "pageList": "Lapas",
+      "pageListDesc": "Izvēlieties, kā lapas parādās virs mezgliem.",
+      "pageListList": "Lapu saraksts",
+      "pageListButton": "Poga „Vairāk lapu”",
+      "firstTool": "Pirmais rīks",
+      "firstToolDesc": "Izvēlieties, kas atveras, atlasot mezglu.",
+      "firstToolDefault": "Mezгла noklusējums",
+      "show": "Redzamība",
+      "pinnedPages": "Piespraustās lapas",
+      "pinnedPagesDesc": "Rādīt lapas, kuras esat piesprāvuši.",
+      "openInTree": "Atvērtie elementi",
+      "openInTreeDesc": "Atzīmēt atvērtos mezglus un uzskaitīt atvērtās lapas.",
+      "bottomBar": "Apakšējā josla",
+      "bottomBarDesc": "Rādīt savienojumus un fona uzdevumus.",
+      "osLogos": "OS logotipi",
+      "osLogosDesc": "Rādīt katram mezglam tā operētājsistēmu.",
+      "pluginBadges": "Spraudņu zīmes",
+      "pluginBadgesDesc": "Rādīt spraudņu indikatorus mezglu rindās.",
+      "hostMenuButton": "Mezгла izvēlnes poga",
+      "hostMenuButtonDesc": "Poga katrā mezгла rindā, kas atver to pašu izvēlni kā labais peles klikšķis.",
+      "phoneNote": "Tālruņi izmanto pilnekrāna mezglu sarakstu."
+    },
+    "delayMs": "{{ms}} ms",
+    "delay": "Kavēšana {{ms}} ms",
+    "updateReady": "Atjauninājums gatavs",
+    "whatsNew": "Kas jaunā"
   },
   "hostTools": {
+    "connectFromDesktop": "Savienot no (darbvirsmas)",
     "clickAuto": "Pirmā savienošanās metode",
     "clickOpens": "Rīks atvēršanai",
     "clickOpensDesc": "Ko palaiž, noklikšķinot uz mārzīmes. Konkrētai mārzīmei izvēlieties citu opciju no tās izvēlnes.",
@@ -8289,5 +9258,66 @@
     "modePage": "Mārzīmes lapa",
     "modeTab": "Savā cilnē",
     "perHostHint": "Lai tās mainītu konkrētai mārzīmei, izmantojiet opciju Pogas mārzīmes rindās tās izvēlnē."
+  },
+  "hostEditor": {
+    "tabTitle": "Rediģēt mezglu",
+    "addTitle": "Pievienot mezglu",
+    "defaultsTitle": "Mezglu noklusējumi",
+    "addressHint": "Ielīmējiet ssh komandu, piemēram, ssh user@host -p 2222, lai aizpildītu laukus.",
+    "defaultsFor": "Noklusējumi priekš",
+    "discard": "Atmest",
+    "fixErrors_zero": "Lai saglabātu, novērsiet 0 problēmas",
+    "fixErrors_one": "Lai saglabātu, novērsiet {{count}} problēmu",
+    "fixErrors_other": "Lai saglabātu, novērsiet {{count}} problēmas",
+    "hasErrors": "Ir problēmas",
+    "hostGone": "Šis mezgls vairs neeksistē",
+    "jumpNumber": "Lēciena mezgls {{number}}",
+    "keyFromFile": "Ielādēt no faila",
+    "nameOptional": "Nosaukums (neobligāts)",
+    "otherMethods": "Citas metodes",
+    "parts": "Hosta iestatījumi",
+    "passwordOptional": "Parole (neobligāts)",
+    "path": "Ceļš",
+    "port": "Ports",
+    "proxyKind": "Proksija veids",
+    "proxyNodes": "Proksiju ķēde",
+    "removeTag": "Noņemt birkas {{tag}}",
+    "saveAndConnect": "Saglabāt un pieslēgties",
+    "shareHost": "Koplietot hostu",
+    "type": "Veids",
+    "types": "Savienojuma veidi",
+    "variableName": "Nosaukums",
+    "variableValue": "Vērtība",
+    "test": {
+      "button": "Testēt",
+      "ok": "Pieslēgts. Pieteikšanās darbojas.",
+      "auth": "Serveris noraidīja pieteikšanos.",
+      "refused": "Serveris noraidīja savienojumu. Pārbaudiet portu.",
+      "timeout": "Serveris neatbildēja laikā.",
+      "dns": "Neizdevās atrast šo adresi.",
+      "unreachable": "Nevarēja sasniegt serveri.",
+      "hostKey": "Servera hosta atslēga netika pieņemta.",
+      "jumpHost": "Nevarēja izveidot savienojumu caur starpniekhostu.",
+      "other": "Savienojums neizdevās.",
+      "newKey": "Hosts atbildēja. Tā atslēga vēl netiek uzticēta, tāpēc pieteikšanās netika mēģināta. Atslēgu varat pārbaudīt, kad pirmo reizi pieslēdzaties."
+    },
+    "group": {
+      "general": "Vispārīgi",
+      "login": "Pieteikšanās",
+      "terminal": "Terminālis",
+      "files": "Faili",
+      "remote": "Tālvadības darbvirsma",
+      "docker": "Docker",
+      "stats": "Statistika",
+      "tunnels": "Tuneļi",
+      "network": "Starpniekhosti un proksija",
+      "sharing": "Koplietošana"
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Saglabāt tikai šajā ierīcē",
+      "keepOnDeviceDesc": "Parole vai atslēga nekad netiek sinhronizēta ar serveri. Izmantojiet to kā ierīces pieteikšanos koplietotajos resursdatoros."
+    }
   }
 }

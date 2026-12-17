@@ -1,4 +1,49 @@
 {
+  "hostsPage": {
+    "emptyHint": "Legg til en vert eller importer en fil, inkludert ~/.ssh/config.",
+    "linkServer": "Koble til en annen server",
+    "shareSelected": "Del {{count}} verter",
+    "load": "Last {{load}}",
+    "details": "Detaljer",
+    "notes": "Notater",
+    "activity": "Siste aktivitet",
+    "user": "Bruker",
+    "credential": "Legitimasjon",
+    "jump": "Hopp-verter",
+    "shared": "Delt med",
+    "owner": "Delt av",
+    "access": "Tilgang",
+    "online": "Online",
+    "offline": "Frakoblet",
+    "unknown": "Status ukjent",
+    "liveCards": "Live-kort",
+    "liveCardsHint": "Statistikk og andre kort som leser fra verten.",
+    "showLiveCards": "Vis live-kort",
+    "containers": "Containere",
+    "noContainers": "Ingen containere",
+    "showContainers": "Vis containere",
+    "openDocker": "Åpne Docker",
+    "move": "Flytt til mappe",
+    "addTag": "Legg til etikett",
+    "saveFailed": "Kunne ikke lagre endringer for verten",
+    "deleteSelected": "Slett {{count}} valgte verter?",
+    "name": "Navn",
+    "address": "Adresse",
+    "folder": "Mappe",
+    "noFolder": "Ingen mappe",
+    "tags": "Etiketter",
+    "cpu": "CPU",
+    "memory": "Minne",
+    "disk": "Disk",
+    "uptime": "Oppetid eller sist sett",
+    "stats": "Statistikk",
+    "group": "Grupper etter mappe",
+    "view": "Visning",
+    "import": "Importer",
+    "empty": "Ingen verter ennå",
+    "noMatch": "Ingen matchende verter",
+    "selected": "Valgt ({{count}})"
+  },
   "connection": {
     "retryingIn": "Gjenoppretter om {{seconds}}s ({{attempt}}/{{max}})",
     "retryingNow": "Gjenoppretter... ({{attempt}}/{{max}})",
@@ -6,7 +51,10 @@
     "close": "Lukk",
     "failed": "Kunne ikke koble til",
     "failedRetrying": "Tilkobling mislyktes, prøver igjen",
-    "retryNow": "Prøv igjen nå"
+    "retryNow": "Prøv igjen nå",
+    "log": "Logg",
+    "logEmpty": "Ingenting logget ennå",
+    "copyLog": "Kopier logg"
   },
   "credentials": {
     "folders": "Mapper",
@@ -125,7 +173,43 @@
     "folderRenamedTo": "Mappen ble gitt navnet «{{name}}»",
     "failedToRenameFolder": "Klarte ikke å gi mappen nytt navn",
     "arrangeUnlockedSwitchedToManual": "Byttet til manuell sortering slik at rekkefølgen din beholdes",
-    "arrangeUnlocked": "Lås opp for å dra og endre rekkefølge"
+    "arrangeUnlocked": "Lås opp for å dra og endre rekkefølge",
+    "allCredentials": "Alle legitimasjoner",
+    "columnName": "Navn",
+    "columnKind": "Type",
+    "columnUser": "Bruker",
+    "columnUsedBy": "Brukt av",
+    "copyPublicKey": "Kopier offentlig nøkkel",
+    "deleteSelected_one": "Slett {{count}} legitimasjon?",
+    "deleteSelected_other": "Slett {{count}} legitimasjoner?",
+    "deployTitle": "Plasser den offentlige nøkkelen på en vert",
+    "deployHost": "Vert",
+    "deployHint": "Legger til den offentlige nøkkelen i ~/.ssh/authorized_keys på verten.",
+    "deployButton": "Legg til nøkkel",
+    "deployAdded": "Nøkkel lagt til",
+    "deployPresent": "Verten hadde allerede denne nøkkelen",
+    "deployCommandFailed": "Verten avviste kommandoen",
+    "noHosts": "Ingen verter du kan redigere",
+    "editTitle": "Rediger {{name}}",
+    "emptyHint": "Ingen legitimasjon ennå. Legg til en for å logge på mange verter med samme passord eller nøkkel.",
+    "noMatch": "Ingen treff",
+    "hostCount_one": "{{count}} vert",
+    "hostCount_other": "{{count}} verter",
+    "keyKind": "Nøkkeltype",
+    "loadFailed": "Kunne ikke laste inn legitimasjon",
+    "makeKey": "Opprett en nøkkel",
+    "makeKeyButton": "Opprett nøkkel",
+    "makeKeyFailed": "Kunne ikke opprette nøkkel",
+    "publicKeyFailed": "Kunne ikke lese offentlig nøkkel fra denne private nøkkelen",
+    "publicKeyFromPrivate": "Offentlig nøkkel fra privat nøkkel",
+    "savedLeaveEmpty": "Lagret. La være tom for å beholde den.",
+    "showSaved": "Vis lagret",
+    "kind": {
+      "password": "Passord",
+      "key": "Nøkkel",
+      "certificate": "Sertifikat"
+    },
+    "deployNewKey": "Vertsnøkkelen er ikke stolt ennå. Koble til verten en gang for å sjekke den, og prøv deretter igjen."
   },
   "versionCheck": {
     "updateLinkLabel": "Oppdatering tilgjengelig. Åpne utgivelsesnotatene på GitHub"
@@ -186,21 +270,25 @@
     "search": "Søk...",
     "new": "Ny",
     "docs": "Dokumentasjon",
+    "clear": "Tøm",
+    "moreActions": "Flere handlinger",
+    "selectAll": "Velg alle",
+    "selectRow": "Velg rad",
+    "resizeColumn": "Endre kolonnens størrelse",
     "next": "Neste",
     "previous": "Forrige"
   },
-  "onboarding": {
-    "stepCounter": "Steg {{current}} av {{total}}",
-    "stageLabel": "Termix-oppsett",
-    "setupHeading": "Sett opp arbeidsområdet ditt",
-    "partialHeading": "Noen få nye ting å sette opp",
-    "signOut": "Logg ut",
-    "skipPartial": "Ikke nå",
-    "skip": "Hopp over oppsett",
-    "next": "Neste",
-    "finish": "Ferdig",
-    "securityTitle": "Sikre kontoen din",
-    "securityIntro": "Legg til en passnøkkel eller en autentikator-app til kontoen din. Du kan også gjøre dette senere i Innstillinger, under Sikkerhet."
+  "firstRun": {
+    "label": "Første gang",
+    "skip": "Hopp over",
+    "hostTitle": "Legg til din første vert",
+    "hostText": "Legg til en server du vil koble til. Du kan legge til flere senere.",
+    "import": "Importer verter",
+    "linkServer": "Koble til en server",
+    "doneTitle": "Alt er klart",
+    "doneText": "Termix er klar til bruk.",
+    "doneHint": "Din første vert er i vertlisten.",
+    "open": "Åpne Termix"
   },
   "desktopTray": {
     "noticeTitle": "Termix kjører fortsatt",
@@ -223,12 +311,6 @@
     "manualHint": "Last den ned fra utgivelsessiden og installer den over den nåværende.",
     "ready": "Termix {{version}} er klar til installasjon",
     "readyHint": "Den installeres neste gang Termix starter på nytt.",
-    "downloading": "Laster ned Termix {{version}}",
-    "downloadProgress": "Nedlastingsfremgang",
-    "downloadedOf": "{{done}} av {{total}}",
-    "speed": "{{speed}}/s",
-    "checkingDownload": "Sjekker nedlastingen",
-    "downloadFailed": "Oppdateringen kunne ikke lastes ned",
     "checkNow": "Sjekk nå",
     "mode": "Oppdateringer",
     "status": "Versjon {{version}}",
@@ -241,7 +323,8 @@
     "statusUpToDate": "Du har den nyeste versjonen"
   },
   "safeMode": {
-    "title": "Sikker modus"
+    "title": "Sikker modus",
+    "description": "Tillegg kjører ikke. Start serveren på nytt uten TERMIX_SAFE_MODE for å skru dem på igjen."
   },
   "companion": {
     "close": "Lukk panel",
@@ -990,7 +1073,39 @@
       "title": "Sett opp en annen autentiseringsfaktor",
       "body": "Administratoren din krever en annen autentiseringsfaktor for å logge inn. Sett opp en nedenfor for å fortsette å bruke Termix.",
       "signOut": "Logg ut"
-    }
+    },
+    "restoring": "Logg inn med {{name}} kommer tilbake etter oppdateringen. Prøv igjen om et minutt.",
+    "restoringFailed": "Logg inn med {{name}} kunne ikke komme tilbake etter oppdateringen. Spør administrator din.",
+    "errors": {
+      "wrongLogin": "Feilt brukernavn eller passord",
+      "wrongCode": "Den koden fungerte ikke. Prøv igjen.",
+      "stepExpired": "Denne påloggingen tok for lang tid. Start på nytt.",
+      "tooMany": "For mange forsøk. Vent et øyeblikk og prøv igjen.",
+      "tooManyWait_one": "For mange forsøk. Prøv igjen om {{count}} minutt.",
+      "tooManyWait_other": "For mange forsøk. Prøv igjen om {{count}} minutter.",
+      "noServer": "Kan ikke nå serveren. Sjekk tilkoblingen din."
+    },
+    "server": {
+      "starting": "Termix starter",
+      "startingText": "Denne siden fortsetter automatisk når serveren er klar.",
+      "unreachableText": "Sjekk at Termix-serveren kjører, og last inn siden på nytt."
+    },
+    "updated": {
+      "title": "Termix ble oppdatert",
+      "text": "Last inn siden på nytt for å få den nye versjonen."
+    },
+    "firstAdmin": {
+      "title": "Opprett administrator-kontoen",
+      "text": "Dette er den første kontoen på denne serveren. Den kan administrere alt.",
+      "create": "Opprett konto"
+    },
+    "invite": {
+      "title": "Bli med på denne serveren"
+    },
+    "secondFactorText": "Bekreft at det er deg med din andre faktor.",
+    "secondFactorChoice": "Andre faktor",
+    "recoveryCodeHint": "Har du mistet enheten din? Skriv inn en gjenopprettingskode i stedet.",
+    "resetCodeSent": "Hvis kontoen eksisterer, er en tilbakestillingskode nå i serverloggen."
   },
   "hostKey": {
     "verifyNewHost": "Verifiser SSH-vertsnøkkel",
@@ -1054,6 +1169,9 @@
     "keyPassword": "nøkkel-passord",
     "pastePrivateKey": "Lim inn din private nøkkel her...",
     "enterPassword": "Skriv inn passordet ditt",
+    "credentialName": "f.eks. Produksjon SSH-nøkkel",
+    "hostAddress": "10.0.0.1 eller eksempel.no",
+    "hostName": "f.eks. Webserver Produksjon",
     "optionalDetails": "Valgfrie detaljer...",
     "sshUsername": "f.eks. root eller deploy"
   },
@@ -1062,13 +1180,52 @@
     "beta": "Beta",
     "noRecentActivity": "Ingen nylig aktivitet",
     "reportBug": "Rapporter en feil",
+    "recentActivity": "Nylig aktivitet",
+    "quickActions": "Hurtighandlinger",
     "title": "Dashbord",
     "reset": "Tilbakestill",
+    "totalCredentials": "Legitimasjoner",
     "justNow": "akkurat nå",
+    "addHost": "Legg til vert",
+    "addCredential": "Legg til legitimasjon",
+    "adminSettings": "Administratørinnstillinger",
+    "userProfile": "Brukerprofil",
     "github": "GitHub",
     "discord": "Discord",
     "docs": "Dokumentasjon",
-    "donate": "Doner"
+    "donate": "Doner",
+    "cards": {
+      "fleet": "Flåte",
+      "hosts": "Festede og nylige verter",
+      "links": "Dine lenker"
+    },
+    "hosts": {
+      "show": "Vis",
+      "pinned": "Festede og nylige",
+      "all": "Alle verter",
+      "sort": "Sorter",
+      "empty": "Fest en vert eller koble til en, så vises den her."
+    },
+    "edit": {
+      "start": "Rediger",
+      "undo": "Angre",
+      "redo": "Gjør om",
+      "addCard": "Legg til et kort",
+      "hint": "Dra i et kort for å flytte det, dra i en kant for å endre størrelse.",
+      "up": "Opp",
+      "down": "Ned",
+      "remove": "Fjern"
+    },
+    "fleet": {
+      "online": "Online",
+      "offline": "Frakoblet",
+      "cpuHot": "CPU-varmepunkter",
+      "memoryHot": "Minnevarmepunkter",
+      "calm": "Ingen over 75 %",
+      "up": "Oppetid {{time}}",
+      "databaseOk": "Databasen er OK",
+      "databaseError": "Databasefeil"
+    }
   },
   "dashboardTab": {
     "stable": "STABIL",
@@ -1080,19 +1237,25 @@
     "fromPlugins": "Fra plugins",
     "resetConfirm": "Vil du tilbakestille dashbordet til standardoppsettet?",
     "help": "Hjelp",
+    "dropHere": "Ingen kort ennå. Legg til noen med Rediger.",
     "noHostsConfigured": "Ingen vertsmaskiner konfigurert"
   },
   "admin": {
     "usersCount_one": "{{count}} bruker",
+    "usersCount_other": "{{count}} brukere",
     "rolesCount_one": "{{count}} rolle",
+    "rolesCount_other": "{{count}} roller",
     "apiKeysCount_one": "{{count}} nøkkel",
+    "apiKeysCount_other": "{{count}} nøkler",
     "sessionsActive_one": "{{count}} aktiv",
+    "sessionsActive_other": "{{count}} aktive",
     "hostsCount_one": "{{count}} vert",
     "hostsCount_other": "{{count}} vert",
     "credentialsCount_one": "{{count}} legitimasjon",
     "credentialsCount_other": "{{count}} legitimasjoner",
     "rolePermissions": {
       "count_one": "{{count}} tillatelse",
+      "count_other": "{{count}} rettigheter",
       "groups": {
         "hosts": "Vertsmaskiner",
         "credentials": "Påloggingsdetaljer",
@@ -1103,9 +1266,10 @@
       "pluginDisabled": "Programtillegg deaktivert",
       "save": "Lagre",
       "saveError": "Kunne ikke lagre rolle-tillatelser",
-      "saved": "Rolle-tillatelser lagret",
-      "count_other": "{{count}} rettigheter"
+      "saved": "Rolle-tillatelser lagret"
     },
+    "credentialStorageOff": "Lagring av passord og nøkler er slått av på denne serveren. La dem stå tomme, så spør Termix når du kobler til.",
+    "hostTags": "Forhåndsdefinerte vertsmærker",
     "accessAnyRole": "Alle roller",
     "accessAnyUser": "Alle brukere",
     "accessEmpty": "Ingenting er delt",
@@ -1381,12 +1545,8 @@
     "youBadge": "DU",
     "accessCount_one": "{{count}} deling",
     "accessCount_other": "{{count}} delinger",
-    "apiKeysCount_other": "{{count}} nøkler",
     "inviteExpiresIn_one": "Utløper om {{count}} dag",
     "inviteExpiresIn_other": "Utløper om {{count}} dager",
-    "rolesCount_other": "{{count}} roller",
-    "sessionsActive_other": "{{count}} aktive",
-    "usersCount_other": "{{count}} brukere",
     "authTypeLocal": "Lokal",
     "authTypeDual": "Dobbelt autentisering",
     "apiKeyScopeActionsRead": "Handlinger, kun lesetilgang",
@@ -1449,7 +1609,104 @@
     "defaultsLabel": "Standard for alle",
     "followDefault": "Bruk standard",
     "defaultSaved": "Standard utseende lagret",
-    "saveFailed": "Kunne ikke lagre utseendet"
+    "saveFailed": "Kunne ikke lagre utseendet",
+    "defaultThemeHint": "Temaet folk ser til de velger sitt eget.",
+    "theme": {
+      "dark": "Mørk",
+      "light": "Lys"
+    }
+  },
+  "themeEditor": {
+    "name": "Navn",
+    "base": "Basert på",
+    "density": "Tetthet",
+    "densities": {
+      "compact": "Kompakt",
+      "normal": "Normal",
+      "roomy": "Romslig"
+    },
+    "import": "Importer",
+    "export": "Eksporter",
+    "reset": "Tilbakestill",
+    "resetAll": "Tilbakestill alt",
+    "range": "{{use}} ({{min}} til {{max}})",
+    "lowContrast": "{{fg}} på {{bg}} er vanskelig å lese ({{ratio}} til 1, trenger 4,5)",
+    "importDropped": "Noen verdier ble utelatt: {{names}}",
+    "importError": {
+      "too-big": "Filen er for stor",
+      "not-json": "Filen er ikke et temafil",
+      "not-object": "Filen er ikke et temafil",
+      "bad-format": "Filen er ikke et temafil",
+      "newer-format": "Filen er fra en nyere versjon av Termix"
+    },
+    "groups": {
+      "colors": "Farger",
+      "lines": "Linjer",
+      "corners": "Hjørner",
+      "spacing": "Avstand",
+      "sizes": "Størrelser",
+      "type": "Skrifttype",
+      "shadows": "Skygger"
+    },
+    "tokens": {
+      "content": "Innholds bakgrunn: alt inne i rammen",
+      "frame": "Rammens bakgrunn: sidepanel, toppfelt, bunnfelt, menyer, dialoger",
+      "fg": "Tekst",
+      "fg-dim": "Dempet tekst: hint, tellere, sekundære kolonner",
+      "selected": "Bakgrunn for valgt rad og element",
+      "selected-fg": "Tekst på valgt rad",
+      "hover": "Hover, vanlige knapper, valgt verktøy, mappestreker",
+      "primary": "Bakgrunn for hovedknapp",
+      "primary-fg": "Tekst på hovedknapp",
+      "accent": "Merk for aktiv fane, avmerkede avkrysningsbokser, fremgang",
+      "accent-fg": "Merker tegnet på aksentfargen",
+      "link": "Lenker og lenkeknapper",
+      "ok": "God tilstand: tilkoblet, kjører",
+      "warn": "Advarselstilstand",
+      "error": "Feiltilstand, fareknapper",
+      "focus": "Tastaturfokusring",
+      "overlay": "Skygge bak dialoger",
+      "scrollbar": "Rullefeltets tommel",
+      "line": "Den ene linjefargen, der to områder møtes",
+      "line-width": "Den ene linjebredda",
+      "radius-control": "Knapper, inndata, utvelgelser",
+      "radius-card": "Kort, menyer, dialoger",
+      "radius-pane": "Vinduer og side-om-side-områder",
+      "radius-pill": "Merker og piller",
+      "space-1": "Minste avstand: ikon til etikett",
+      "space-2": "Avstand mellom kontroller",
+      "space-3": "Polstring inne i rader og kort",
+      "space-4": "Polstring inne i vinduer og skjemaer",
+      "space-6": "Avstand mellom seksjoner",
+      "tab-bar": "Høyde på fanefelt",
+      "tool-row": "Høyde på verktøylinje",
+      "action-row": "Høyde på aksjonslinje",
+      "table-head": "Høyde på tabellhode",
+      "row": "Radhøyde i tabeller, lister og trær",
+      "control": "Høyde på knapp, inndata og utvelgelse",
+      "status-bar": "Høyde på bunnfelt",
+      "sidebar": "Bredde på sidepanel",
+      "side-list": "Bredde på sideliste, ved siden av en terminal",
+      "list": "Listebredde i liste- og detaljvisning",
+      "icon": "Ikonstørrelse",
+      "touch": "Minste berøringsmål på en telefon",
+      "form-label": "Bredde på etikettkolonne i skjemaer",
+      "form-width": "Bredde på kort skjema-kolonne",
+      "dialog": "Bredde på liten dialog",
+      "menu": "Minste bredde på meny",
+      "font-ui": "Skrifttype for grensesnitt",
+      "font-mono": "Kode, stier og ID-er",
+      "font-small": "Liten tekst: bunnfelt, merker, hint",
+      "font-normal": "Normal tekst",
+      "font-medium": "Tittel på dialoger",
+      "font-large": "Seksjonsoverskrifter på store sider",
+      "font-title": "Store tall og pålogningstittel",
+      "weight-normal": "Normal tykkelse",
+      "weight-strong": "Sterk tykkelse: hovedknapper, overskrifter",
+      "line-height": "Linjehøyde",
+      "shadow-menu": "Menyer, popover og verktøytips",
+      "shadow-dialog": "Dialoger"
+    }
   },
   "plugins": {
     "capabilities": {
@@ -1647,18 +1904,25 @@
       "needsUnknownPlugin": "Dette pluginet er ikke tilgjengelig",
       "disabledHint": "Det er slått av på denne serveren.",
       "missingHint": "Pluginet det kom fra har blitt fjernet.",
+      "notOfferedHint": "Tillegget kjører, men tilbyr ikke dette akkurat nå. Sjekk innstillingene.",
       "failed": "{{name}} kunne ikke starte",
       "failedHint": "En administrator kan sjekke serverloggene for detaljer.",
       "loading": "Laster {{name}}",
       "crashed": "Noe gikk galt i {{name}}",
-      "retry": "Prøv igjen"
+      "retry": "Last inn på nytt",
+      "needsUpdate": "{{name}} må oppdateres",
+      "needsUpdateHint": "Den er laget for en eldre versjon av Termix. Siden viser om en oppdatering er tilgjengelig.",
+      "needsUpdateAskAdmin": "Den er laget for en eldre versjon av Termix. Be en administrator om å oppdatere den.",
+      "openPage": "Åpne siden",
+      "notResponding": "{{name}} svarer ikke"
     },
     "manager": {
       "tabs": {
         "installed": "Installert",
         "browse": "Utforsk",
         "updates": "Oppdateringer",
-        "registries": "Register"
+        "registries": "Register",
+        "afterUpdate": "Etter oppdatering"
       },
       "status": {
         "summary": "{{installed}} installert, {{running}} kjører",
@@ -1672,7 +1936,8 @@
       "groups": {
         "running": "Kjører",
         "notRunning": "Kjører ikke",
-        "onServer": "På serveren din"
+        "onServer": "På serveren din",
+        "unmaintained": "Ikke lenger vedlikeholdt"
       },
       "runsOnServerHint": "Denne utvidelsen kjører kun på serveren din, så den er avskrudd i skrivebordsappen. Den fungerer fortsatt der.",
       "sortLabel": "Sorter etter {{value}}",
@@ -1731,7 +1996,14 @@
         "minor": "Den legger også til sine egne skjermer og lagrer sine egne data, holdt separate fra andre plugins.",
         "none": "Den ber om ingen spesiell tilgang.",
         "uploadTitle": "Installer {{name}} fra en fil",
-        "uploadWarning": "Denne filen ble ikke sjekket eller signert av Termix-registret. Installer den bare hvis du bygde den selv eller stoler på den som gjorde det."
+        "uploadWarning": "Denne filen ble ikke sjekket eller signert av Termix-registret. Installer den bare hvis du bygde den selv eller stoler på den som gjorde det.",
+        "switchTitle": "Bytt {{name}} til {{developer}}",
+        "switchBackTitle": "Bytt {{name}} tilbake til den offisielle versjonen",
+        "switchExplain": "{{developer}} har overtatt denne utvidelsen. Dette installerer deres versjon og beholder data, innstillinger og tillatelser. Oppdateringer kommer nå fra dem.",
+        "switchBackExplain": "Dette installerer den siste offisielle versjonen og beholder data, innstillinger og tillatelser. Den vil ikke få nye funksjoner.",
+        "switchCommunity": "Dette skruer også på fellesskapsutvidelser. De er laget av andre, ikke av Termix-teamet.",
+        "agreeSwitch": "Bytt",
+        "unmaintained": "Termix-teamet jobber ikke lenger med denne utvidelsen. Den installeres og kjører fortsatt, men får ikke nye funksjoner."
       },
       "confirm": {
         "uninstallTitle": "Avinstaller {{name}}?",
@@ -1757,7 +2029,8 @@
         "uninstalled": "{{name}} avinstallert",
         "dataDeleted": "Data for {{name}} slettet",
         "failedToStart": "{{name}} kunne ikke starte. Åpne den for å se hvorfor.",
-        "held": "{{name}} venter {{minutes}} minutter før endringen treffer, slik at andre administratorer kan se den"
+        "held": "{{name}} venter {{minutes}} minutter før endringen treffer, slik at andre administratorer kan se den",
+        "switched": "Byttet {{name}}"
       },
       "errors": {
         "generic": "Noe gikk galt",
@@ -1774,6 +2047,9 @@
         "missingDependencies": "{{name}} trenger {{list}}, som ikke er installert.",
         "consentChanged": "Hva denne pluginen ber om har endret seg siden du så på det. Sjekk listen igjen.",
         "upload": "Kunne ikke lese {{name}}: {{error}}",
+        "switch": "Kunne ikke bytte {{name}}: {{error}}",
+        "newerData": "Den andre kopien av {{name}} kjenner ikke til dataendringene denne gjorde ({{list}}), så bytte kan ødelegge dataene dine.",
+        "notAdopted": "{{name}} har ingen signert overlevering til den utvikleren lenger.",
         "developerMode": "Kunne ikke endre utviklermodus: {{error}}"
       },
       "data": {
@@ -1905,13 +2181,7 @@
         "unreachable": "Kunne ikke lese det: {{error}}",
         "filter": "Register",
         "allRegistries": "Alle registre",
-        "browseHint": "Aktiver fellesskapstillegg eller legg til ditt eget register i fanen Register.",
-        "looksName": "Samfunnsoppsett og temaer",
-        "looksHint": "Tillater at oppsett og temaer som ikke er fra Termix, kjører utenfor sandkassen, som de offisielle. Et oppsett tegner hele appen, så det kan se og gjøre alt du kan. Installer kun de du stoler på. Last inn siden på nytt etter å ha endret dette.",
-        "looksConfirmTitle": "Tillate at samfunnsoppsett kjører utenfor sandkassen?",
-        "looksConfirmBody": "Et samfunnsoppsett eller tema vil kjøre i siden med full tilgang til Termix som den som er logget inn. Dette kan være risikabelt. Slå dette kun på hvis du stoler på oppsettene og temaene du installerer.",
-        "looksConfirm": "Slå på",
-        "looksSaved": "Lagret. Last inn siden på nytt for å anvende endringen."
+        "browseHint": "Aktiver fellesskapstillegg eller legg til ditt eget register i fanen Register."
       },
       "upToDate": "Alt er oppdatert.",
       "lastChecked": "Sist sjekket {{time}}",
@@ -2009,7 +2279,49 @@
         "idleHint": "Kjører ikke nå. Starter når noe trenger den.",
         "keptOn": "Holder seg kjørende: {{reason}}",
         "stopsWhenIdle": "Stoppes når inaktiv"
-      }
+      },
+      "afterUpdate": {
+        "intro": "Termix {{version}} kom med utvidelser. Denne versjonen inneholder ingen. De du brukte, kommer tilbake automatisk, resten forblir av. Ingenting ble slettet.",
+        "introNoVersion": "Eldre versjoner av Termix kom med utvidelser. Denne versjonen inneholder ingen. De du brukte, kommer tilbake automatisk, resten forblir av. Ingenting ble slettet.",
+        "failed": "Kunne ikke komme tilbake",
+        "failedHint": "Prøv igjen når årsaken nedenfor er løst.",
+        "waiting": "Kommer tilbake",
+        "back": "Kom tilbake",
+        "off": "Av",
+        "offHint": "Disse var på, men inneholdt ingen data eller endrede innstillinger, så de forblir av.",
+        "retired": "Fjernet fra Termix",
+        "retiredHint": "Termix har nå ett oppsett. Disse oppsettene kjører ikke lenger.",
+        "builtIn": "Nå innebygd i Termix",
+        "builtInHint": "Disse var utvidelser før. Data og innstillinger forblir som de var.",
+        "unmaintained": "Ikke lenger vedlikeholdt",
+        "turnOn": "Skru på",
+        "retry": "Prøv igjen",
+        "working": "Arbeider",
+        "nextTry": "Ingen internett eller registret svarte ikke. Neste forsøk kl. {{time}}",
+        "downloading": "Laster ned",
+        "version": "Versjon {{version}}",
+        "isBack": "{{name}} er tilbake",
+        "restoreFailed": "Kunne ikke gjenopprette {{name}}: {{error}}",
+        "fileTitle": "Gammel utvidelsesfil",
+        "fileHint": "For servere uten internett. Last ned termix-old-plugins.tar fra utgivelsessiden og plasser den i data-mappen, eller velg den her.",
+        "fileUsing": "Bruker {{name}} fra data-mappen.",
+        "pickFile": "Velg fil",
+        "fileTaken_one": "Filen har {{count}} utvidelse. Gjenoppretter det som venter.",
+        "fileTaken_other": "Filen har {{count}} utvidelser. Gjenoppretter det som venter.",
+        "fileFailed": "Kunne ikke bruke filen: {{error}}"
+      },
+      "unmaintained": {
+        "explain": "Termix-teamet jobber ikke lenger med disse utvidelsene. De installeres og kjører fortsatt, men får ikke nye funksjoner. Noen fra fellesskapet kan ta over en av dem.",
+        "label": "Ikke lenger vedlikeholdt",
+        "newMaintainer": "Ny vedlikeholder: {{developer}}",
+        "switch": "Bytt",
+        "switchBack": "Bytt tilbake",
+        "switchHint": "Installerer versjonen fra {{developer}} og beholder data og innstillinger.",
+        "switchBackHint": "Går tilbake til den siste offisielle versjonen.",
+        "notice": "Merknad fra registret"
+      },
+      "communityOff": "Fellesskapsutvidelser er av.",
+      "communityTurnOn": "Skru på"
     },
     "firstLoad": {
       "title": "Forbereder tilleg",
@@ -2028,6 +2340,7 @@
     "secretNotSet": "Ikke angitt",
     "secretReplace": "Erstatt",
     "featureUnavailable": "{{name}} er utilgjengelig akkurat nå. Disse innstillingene er lagret, men vil ikke tre i kraft.",
+    "pluginSettingsSaveFailed": "Kunne ikke lagre innstillinger",
     "diagnostics": "Diagnostikk",
     "interfaceDefaults": {
       "advanced": "Avansert",
@@ -2082,7 +2395,8 @@
       "termixBetas": "Termix beta",
       "termixBetasHint": "Fortell meg om nye beta-versjoner, ikke bare stabile utgivelser.",
       "thisVersion": "Denne versjonen",
-      "waitingForStable": "Tilbake på stabil. Holder seg på {{version}} til en stabil utgivelse er nyere."
+      "waitingForStable": "Tilbake på stabil. Holder seg på {{version}} til en stabil utgivelse er nyere.",
+      "allPlugins": "Beta-oppdateringer for utvidelser"
     },
     "account": {
       "changePassword": "Endre passord",
@@ -2131,7 +2445,32 @@
       "roleUser": "Bruker",
       "scopeHint": "Nøkler arver tillatelsene til brukeren som opprettet dem.",
       "username": "Brukernavn",
-      "apiKeys": "API-nøkler"
+      "apiKeys": "API-nøkler",
+      "access": "Tilgang",
+      "apiKeysHint": "Bruk en API-nøkkel for å få tilgang til Termix fra et skript.",
+      "displayName": "Visningsnavn",
+      "email": "E-post",
+      "exportImport": "Importer og eksporter",
+      "keyExpires": "Utløper {{date}}",
+      "keyExpiryHint": "La stå tomt for å bruke standardverdien på 90 dager.",
+      "keyNeverExpires": "Utløper aldri",
+      "keyNoExpiry": "Ingen utløp",
+      "keyScope": "Tillatelser",
+      "linkedLogins": "Koblede pålogginger",
+      "newKeyToken": "API-nøkkel",
+      "passkeys": "Passkeys",
+      "password": "Passord",
+      "profile": "Profil",
+      "revokeKey": "Opphev nøkkel",
+      "revokeKeyConfirm": "Opphev {{name}}?",
+      "signIn": "Logg inn",
+      "twoStep": "To-trinns pålogging",
+      "yourData": "Dine data",
+      "yourDataHint": "Eksporter dataene dine eller gjenopprett en lagret kopi.",
+      "scopeReadAll": "Skrivebeskyttet",
+      "scopeRead": "Les-operasjoner",
+      "scopeRun": "Utfør operasjoner",
+      "scopeFull": "Full tilgang"
     },
     "shortcuts": {
       "action": "Handling",
@@ -2166,19 +2505,33 @@
       "reset": "Tilbakestill til standard",
       "resetAll": "Tilbakestill alle til standard",
       "resetAllConfirm": "Tilbakestille alle tastatursnarveier til standard?",
-      "unavailableAction": "{{type}} (ikke tilgjengelig)"
+      "unavailableAction": "{{type}} (ikke tilgjengelig)",
+      "resetConfirm": "Gjenopprett standard snarvei?"
     },
     "device": {
       "closeToTray": "Lukk til systemstatusfeltet",
       "closeToTrayHint": "Når du lukker vinduet, kjører Termix videre i systemstatusfeltet slik at tilkoblingene dine forblir åpne. Skru av for å avslutte programmet når du lukker vinduet.",
       "hardwareAcceleration": "Maskinvareakselerasjon",
-      "hardwareAccelerationHint": "Bruk grafikkortet til å tegne Termix. Slå det av hvis vinduet flimrer eller blir tomt. Treng omstart for å tre i kraft."
+      "hardwareAccelerationHint": "Bruk grafikkortet til å tegne Termix. Slå det av hvis vinduet flimrer eller blir tomt. Treng omstart for å tre i kraft.",
+      "connectFrom": "Koble til vertsmaskiner fra",
+      "connectFromHint": "Velg hvor denne skrivebordsappen starter tilkoblinger.",
+      "fromHere": "Denne enheten",
+      "fromServer": "Termix-server",
+      "keepWebLogins": "Husk pålogginger på nettsider",
+      "keepWebLoginsHint": "Behold økter på nettsider når du lukker Termix.",
+      "keepWebLoginsUnavailable": "Lagring av pålogginger er ikke tilgjengelig på denne enheten."
     },
     "layout": {
       "confirmTabClose": "Bekreft lukking av fane",
       "confirmTabCloseHint": "Spør før terminalfaner lukkes",
       "showTabNumbers": "Vis fanenumre",
-      "showTabNumbersHint": "Vis et nummer på hver fane for å gjøre det lettere å skille dem fra hverandre"
+      "showTabNumbersHint": "Vis et nummer på hver fane for å gjøre det lettere å skille dem fra hverandre",
+      "firstDashboard": "Oversikt",
+      "firstLastTabs": "Gjenopprett åpne faner",
+      "firstPage": "Første side",
+      "firstPageHint": "Velg hva som åpnes etter pålogging.",
+      "tabs": "Faner",
+      "window": "Vindu"
     },
     "sync": {
       "manage": "Administrer synkronisering",
@@ -2187,15 +2540,176 @@
       "storageCloud": "Database",
       "storageLocal": "Nettleser",
       "storageMode": "Lagring av preferanser",
-      "storageModeHint": "Nettleser lagrer innstillinger kun i denne nettleseren. Database synkroniserer med serveren og lastes på enhver enhet."
+      "storageModeHint": "Nettleser lagrer innstillinger kun i denne nettleseren. Database synkroniserer med serveren og lastes på enhver enhet.",
+      "accounts": "Kontoer",
+      "accountsHint": "Administrer synkroniseringskontoer og nettsteder.",
+      "open": "Åpne Synkronisering",
+      "resetConfirm": "Tilbakestill de lagrede innstillingene for denne enheten?",
+      "resetLocal": "Tilbakestill lokale innstillinger",
+      "resetLocalHint": "Gjenopprett standardinnstillingene for denne enheten."
     },
     "look": {
       "statusColors": "Reelle statusfarger",
-      "statusColorsHint": "Bruk grønn/rød for tilkoblet/frakoblet status i stedet for accentfargen"
+      "statusColorsHint": "Bruk grønn/rød for tilkoblet/frakoblet status i stedet for accentfargen",
+      "appName": "Appnavn",
+      "appNameHint": "Navnet som vises på påloggingssiden.",
+      "brandingSaved": "Merkevareinnstillinger lagret",
+      "colors": "Farger",
+      "copy": "Lag en kopi",
+      "copyFrom": "Kopier fra",
+      "copyName": "Kopi av {{name}}",
+      "deleteOwnConfirm": "Slett {{name}}?",
+      "edit": "Rediger",
+      "editorHint": "Kopier et tema for å redigere farger og størrelser.",
+      "fontSize": "Skriftstørrelse",
+      "forEveryone": "For alle",
+      "imported": "Importerte {{name}}",
+      "language": "Språk",
+      "logo": "Logo",
+      "logoHint": "Velg et bilde for påloggingssiden.",
+      "logoInvalid": "Velg et støttet logobilde.",
+      "logoReset": "Tilbakestill logo",
+      "logoUpload": "Velg logo",
+      "nameNeeded": "Skriv inn et temavn.",
+      "noServerThemes": "Ingen delte tema ennå.",
+      "ownTheme": "Ditt tema",
+      "ownThemeHint": "Rediger eller importer ditt eget tema.",
+      "removeSharedConfirm": "Fjerne {{name}} fra delte tema?",
+      "serverDefault": "Serverstandard",
+      "serverDefaultHint": "Brukes når noen velger serverstandarden.",
+      "serverThemes": "Delte tema",
+      "serverThemesHint": "Tema som alle på denne serveren kan bruke.",
+      "share": "Del med alle",
+      "shared": "Delt {{name}}",
+      "system": "Samme som datamaskinen",
+      "tagline": "Tagline",
+      "taglineHint": "Vises under navnet på innloggingssiden.",
+      "text": "Tekst",
+      "theme": "Tema",
+      "themeHint": "Velg hvordan Termix ser ut på denne kontoen.",
+      "fontXs": "Ekstra liten",
+      "fontSm": "Liten",
+      "fontMd": "Medium",
+      "fontLg": "Stor",
+      "fontXl": "Ekstra stor"
     },
     "hosts": {
       "tags": "Vis vertsmaskinemerker",
       "tagsHint": "Vis merker i vertslisten"
+    },
+    "about": {
+      "diagnosticsHint": "Samle en rapport for å hjelpe med feilsøking.",
+      "level": {
+        "debug": "Feilsøk",
+        "error": "Feil",
+        "info": "Info",
+        "silent": "Stille",
+        "warn": "Advarsel"
+      },
+      "logLevelHint": "Velg hvilke meldinger serveren skal logge.",
+      "openDiagnostics": "Åpne diagnostikk",
+      "reportBugHint": "Rapporter et problem med Termix.",
+      "updateCheck": "Skru av oppdateringssjekker",
+      "updateCheckHint": "Hopp over automatiske sjekker for nyere versjon.",
+      "version": "Versjon"
+    },
+    "advanced": "Avansert",
+    "connections": {
+      "dashboard": "Dashbord",
+      "docker": "Docker",
+      "hostDefaults": "Standardverdier for vert",
+      "hostDefaultsHint": "Angi standardtilkoblingsalternativer for verter.",
+      "remoteDesktop": "Fjernskrivebord",
+      "stats": "Vertsmetrikker",
+      "status": "Vertstatus",
+      "terminal": "Terminal",
+      "tunnels": "Tunneler"
+    },
+    "data": {
+      "backup": "Personlige sikkerhetskopier",
+      "backupHint": "Åpne kontoen din for å importere eller eksportere dataene dine.",
+      "openYourData": "Åpne kontodata",
+      "sync": "Synkroniser"
+    },
+    "email": {
+      "delivery": "Levering"
+    },
+    "group": {
+      "plugins": "Programtillegg",
+      "server": "Server",
+      "you": "Deg"
+    },
+    "login": {
+      "passkeys": "Passnøkler",
+      "sso": "Enkel innlogging"
+    },
+    "place": {
+      "about": "Om og diagnostikk",
+      "account": "Konto",
+      "alerts": "Varsler for meg",
+      "connections": "Tilkoblinger",
+      "data": "Data",
+      "device": "Denne enheten",
+      "email": "Varsler og e-post",
+      "files": "Filer",
+      "hosts": "Vertsliste",
+      "layout": "Oppsett",
+      "login": "Innlogging",
+      "look": "Utseende",
+      "plugins": "Tillegg",
+      "security": "Sikkerhet",
+      "shortcuts": "Snarveier",
+      "stats": "Vertsmetrikker",
+      "sync": "Synkronisering",
+      "terminal": "Terminal",
+      "updates": "Oppdateringer",
+      "usage": "Bruksstatistikk",
+      "users": "Brukere og roller"
+    },
+    "places": "Steder",
+    "plugin": {
+      "forEveryone": "For alle",
+      "forYou": "For deg"
+    },
+    "plugins": {
+      "open": "Tillegshåndtering",
+      "openButton": "Åpne tillegshåndtering",
+      "openHint": "Installer tillegg og håndter de du bruker."
+    },
+    "results": "Søkeresultater",
+    "saveFailed": "Kunne ikke lagre endringene.",
+    "security": {
+      "server": "Server"
+    },
+    "terminal": {
+      "remoteDesktop": "Fjernskrivebord",
+      "snippets": "Kodesnutter"
+    },
+    "users": {
+      "permSection": {
+        "features": "Innebygde funksjoner",
+        "plugins": "Tillegg"
+      },
+      "perm": {
+        "hostsView": "Vis verter",
+        "hostsCreate": "Opprett verter",
+        "hostsEdit": "Rediger verter",
+        "hostsDelete": "Slett verter",
+        "hostsShare": "Del verter",
+        "credentialsView": "Vis legitimasjon",
+        "credentialsCreate": "Opprett legitimasjon",
+        "credentialsEdit": "Rediger legitimasjon",
+        "credentialsDelete": "Slett legitimasjon",
+        "credentialsShare": "Del legitimasjon",
+        "usersView": "Vis brukere",
+        "usersManage": "Håndter brukere",
+        "auditView": "Vis revisjonslogg",
+        "rolesManage": "Håndter roller",
+        "settingsManage": "Håndter innstillinger",
+        "sessionsManage": "Håndter økter",
+        "operationsView": "Vis operasjoner",
+        "pluginsManage": "Håndter tillegg"
+      }
     }
   },
   "managerCard": {
@@ -2227,6 +2741,19 @@
     "confirmChanges_other": "{{count}} vertser følger disse standardene og vil endres.",
     "resetDone_one": "{{count}} vert følger nå sine standardverdier.",
     "resetDone_other": "{{count}} verter følger nå sine standardverdier.",
+    "clear": "Tøm",
+    "reset": "Tilbakestill",
+    "usingDefault": "Bruker standard",
+    "confirmNoChanges": "Ingen eksisterende endringer for verter. Nye verter vil starte med disse standardverdiene.",
+    "confirmTitle": "Lagre standarder?",
+    "descriptionAdmin": "Standarder for hver vert på denne serveren. En brukers egne standarder, en mappe sine standarder eller selve verten kan fortsatt angi en annen verdi. Endre et felt for å angi det her, eller tøm det for å la det være uoppgitt.",
+    "descriptionFolder": "Standarder for vertene i denne mappen og dens undermapper, som overstyrer dine egne. En vert kan fortsatt angi en annen verdi. Endre et felt for å angi det her, eller tøm det for å la det være uoppgitt.",
+    "descriptionUser": "Standarder for alle dine verter, som overstyrer serverens. En mappe eller selve verten kan fortsatt angi en annen verdi. Endre et felt for å angi det her, eller tøm det for å la det være uoppgitt.",
+    "loadFailed": "Kunne ikke laste standardene",
+    "save": "Lagre standarder",
+    "saveFailed": "Kunne ikke lagre standardene",
+    "titleAdmin": "Serverstandarder for verter",
+    "titleUser": "Mine vertstandarder",
     "editServerDefaults": "Rediger serverstandarder"
   },
   "panel": {
@@ -2257,6 +2784,10 @@
     "hostCount_other": "{{count}} verter",
     "credentialCount_one": "{{count}} legitimasjon",
     "credentialCount_other": "{{count}} legitimasjoner",
+    "ipFamilyDesc": "Hvilken adresse som skal brukes når vertsnavnet har både IPv4- og IPv6-adresser. Brukes ikke gjennom en hoppvert eller proxy.",
+    "ipFamilyLabel": "IP-versjon",
+    "moreOptions": "Flere alternativer",
+    "proxyPathTarget": "mål",
     "cannotBeUndone": "Dette kan ikke angres.",
     "hostCopyName": "{{name}} (kopie)"
   },
@@ -2420,7 +2951,8 @@
             "description": "Personer uten andre faktor må sette den opp etter innlogging, før de kan bruke Termix. Innlogging med passnøkkel med PIN-kode eller fingeravtrykk teller.",
             "off": "Av",
             "newDevice": "På en ny enhet",
-            "always": "Ved hver innlogging"
+            "always": "Ved hver innlogging",
+            "label": "Krev totrinns pålogging"
           }
         }
       }
@@ -2636,7 +3168,20 @@
           "description": "{{host}} ber om et brukernavn hver gang. Skriv inn det du vil logge inn som.",
           "connect": "Koble til",
           "cancelled": "Ingen brukernavn ble oppgitt"
-        }
+        },
+        "connectingTo": "Kobler til {{target}}",
+        "connectionFailed": "Kunne ikke koble til",
+        "log": "Logg",
+        "pasteLinesTitle": "Lim inn flere linjer?",
+        "pasteLinesHint": "Denne skallet kan kjøre hver linje så snart den limes inn.",
+        "zoomIn": "Øk skriftstørrelse",
+        "zoomOut": "Reduser skriftstørrelse",
+        "sendFile": "Send fil",
+        "splitPane": "Del panelet",
+        "find": "Søk",
+        "alt": "Alt",
+        "powershell": "PowerShell",
+        "wsl": "WSL"
       },
       "terminalToolbar": {
         "detachTmux": "Løsfrakk tmux",
@@ -2945,7 +3490,7 @@
         "user": {
           "commandAutocomplete": {
             "label": "Kommandoutfylling",
-            "description": "Trykk på Tab mens du skriver et kommandonavn for å velge blant kommandoer du har kjørt tidligere. Filnavn og argumenter fullføres fortsatt i skallet."
+            "description": "Trykk Tab mens du skriver et kommandonavn for å velge blant kommandoer du har kjørt tidligere. Filnavn og argumenter fullføres fortsatt i skallet."
           },
           "customThemes": {
             "label": "Lagrede temaer"
@@ -3555,6 +4100,8 @@
         "compressFiles": "Komprimer filer",
         "compressFilesDesc_one": "Komprimer {{count}} element til et arkiv",
         "compressFilesDesc_other": "Komprimer {{count}} elementer til et arkiv",
+        "archiveReadError": "Kunne ikke lese dette arkivet",
+        "archiveEmpty": "Dette arkivet er tomt",
         "archiveName": "Arkivnavn",
         "enterArchiveName": "Skriv inn arkivnavn...",
         "compressionFormat": "Komprimeringsformat",
@@ -3661,6 +4208,7 @@
         "localCreateFailed": "Kunne ikke opprette element",
         "goToParentFolder": "Gå til overordnet mappe",
         "resizeSidebar": "Dra for å endre størrelsen på sidefeltet (dobbeltklikk for å tilbakestille)",
+        "places": "Plasser",
         "resizeLocalPane": "Dra for å endre størrelsen på det lokale panelet (dobbeltklikk for å tilbakestille)",
         "columns": "Kolonner",
         "columnsHint": "Høyreklikk for å velge kolonner",
@@ -3733,7 +4281,7 @@
         "confirmDeleteMultipleItemsWithFolders_one": "Slett {{count}} element? Dette inkluderer en mappe og innholdet i den.",
         "confirmDeleteMultipleItemsWithFolders_other": "Slett {{count}} elementer? Dette inkluderer mapper og innholdet i dem.",
         "confirmDeleteFolder": "Slett mappen «{{name}}» og alt innholdet i den?",
-        "moveToTrashWarning": "Den flyttes til Termix Papirkurv og kan gjenopprettes til beholdningsperioden er over.",
+        "moveToTrashWarning": "Den sendes til Termix Papirkurv og kan gjenopprettes til beholdningsperioden utløper.",
         "itemsMovedToTrash_one": "{{count}} element flyttet til Papirkurv",
         "itemsMovedToTrash_other": "{{count}} elementer flyttet til Papirkurv",
         "deletingItems": "Sletter: {{done}} / {{total}}. Vent til det er ferdig før du limer inn eller laster opp.",
@@ -3779,6 +4327,11 @@
         "clearAllRecentFiles": "Tøm alle nylige filer",
         "unpinFile": "Løs festing av fil",
         "removeShortcut": "Fjern snarvei",
+        "discardEdits": "Forkast endringer i denne filen?",
+        "changedOnDisk": "Denne filen har blitt endret på serveren. Kopier endringene dine før du laster den inn på nytt.",
+        "pinFolder": "Fest mappe",
+        "unpinFolder": "Løsne mappe",
+        "openParentFolder": "Åpne overordnede mappe",
         "pinFile": "Fest fil",
         "addToShortcuts": "Legg til i snarveier",
         "pasteFailed": "Lim inn mislyktes",
@@ -3819,6 +4372,10 @@
         "fileIsEmpty": "Filen er tom",
         "largeFileWarning": "Advarsel om stor fil",
         "largeFileWarningDesc": "Denne filen er {{size}} stor, noe som kan forårsake ytelsesproblemer når den åpnes som tekst.",
+        "fileNotFound": "Filen ble ikke funnet",
+        "home": "Hjem",
+        "encoding": "Tegnkoding",
+        "encodingMismatch": "Denne filen kan ikke leses med den tegnkodingen",
         "fileNotFoundAndRemoved": "Filen «{{name}}» ble ikke funnet og er fjernet fra nylige/festede filer",
         "failedToLoadFile": "Kunne ikke laste inn fil: {{error}}",
         "serverErrorOccurred": "Det oppstod en serverfeil. Vennligst prøv igjen senere.",
@@ -4210,8 +4767,8 @@
         "hostNotFound": "Verten ble ikke funnet",
         "noHostSelected": "Ingen vert valgt",
         "guacdUnavailable": "Den eksterne guacd svarer ikke. Sjekk at den kjører, eller slå av «Bruk en ekstern guacd» i innstillingene for fjernskrivebord.",
-        "credentialPromptTitle": "Skriv inn RDP-legitimasjon",
-        "credentialPromptDescription": "Denne verten er satt til å be om legitimasjon ved tilkobling. Disse brukes kun for denne sesjonen og lagres ikke.",
+        "credentialPromptTitle": "Logg på {{host}}",
+        "credentialPromptDescription": "Denne verten ber om pålogging ved hver tilkobling. Den brukes kun for denne økten og lagres ikke.",
         "connect": "Koble til",
         "files": {
           "title": "Stasjonsfiler",
@@ -4280,7 +4837,8 @@
             "record": "Ta opp",
             "softKeyboard": "Tastatur",
             "paste": "Lim inn",
-            "viewOnly": "Kun visning"
+            "viewOnly": "Kun visning",
+            "keys": "Taster"
           },
           "hints": {
             "files": "Vises når RDP-enheten er aktivert",
@@ -4289,7 +4847,8 @@
             "logoff": "Logger av Windows ved å kjøre logoff fra Utfør-boksen. Økten må være åpen og vise skrivebordet.",
             "record": "Starter eller stopper opptak av denne økten. Krever Session Recording-pluginen og den innebygde motoren.",
             "softKeyboard": "Viser skjerm-tastaturet på en telefon eller nettbrett",
-            "viewOnly": "Stanser sending av mus og tastatur, slik at du kan se uten å endre noe."
+            "viewOnly": "Stanser sending av mus og tastatur, slik at du kan se uten å endre noe.",
+            "keys": "Systemtasten, klebrig Ctrl, Alt og Shift, funksjonstaster, Esc, Tab, Hjem, Slutt, Side opp, Side ned og piltaster"
           },
           "option": "Alternativ",
           "logoffConfirm": "Vil du logge av denne Windows-økten? Ulagret arbeid i den går tapt.",
@@ -4303,10 +4862,20 @@
           "showKeyboard": "Vis tastatur",
           "pasteUnavailable": "Kunne ikke lese utklippstavlen. Fokuser på økten og trykk på snarveien for å lime inn.",
           "viewOnlyOn": "Kun visning er på. Klikk for å sende inndata igjen",
-          "viewOnlyOff": "Aktiver kun visning"
+          "viewOnlyOff": "Aktiver kun visning",
+          "display": "Bilde og lyd",
+          "quality": "Bildekvalitet",
+          "qualityAuto": "Som angitt for verten",
+          "qualityHigh": "Beste bilde",
+          "qualityLow": "Raskere ved treg tilkobling",
+          "sound": "Lyd",
+          "choicesReconnect": "Endring av disse kobler økten på nytt",
+          "fullScreen": "Fullskjerm",
+          "exitFullScreen": "Forlat fullskjerm"
         },
         "disabled": "Fjernskrivebord er slått av. En administrator kan slå det på i Innstillinger.",
-        "viewOnlyStarted": "Kun visning: mus og tastatur sendes ikke"
+        "viewOnlyStarted": "Kun visning: mus og tastatur sendes ikke",
+        "retiredProtocol": "Termix støtter ikke lenger denne tilkoblingstypen. Verten og dens andre tilkoblinger fungerer fortsatt."
       },
       "hosts": {
         "nativeRdpOpened": "Åpnet i Windows Fjernskrivebord",
@@ -4583,6 +5152,9 @@
           },
           "hostGuacdMigrated": {
             "label": "guacd-adresser per vert flyttet"
+          },
+          "guacdCheck": {
+            "button": "Sjekk"
           }
         },
         "host": {
@@ -4960,7 +5532,12 @@
             "unpause": "Gjenopptok {{service}}",
             "down": "Tok ned {{name}}",
             "destroy": "Ødela {{name}}"
-          }
+          },
+          "managed": "Administrert",
+          "open": "Åpne",
+          "services": "Tjenester",
+          "source": "Kilde",
+          "time": "Tid"
         },
         "updates": {
           "badge": "Oppdatering",
@@ -5024,6 +5601,42 @@
             "empty": "Ingen nettverk på denne verten",
             "confirmRemove": "Fjern nettverket {{name}}?",
             "confirmPrune": "Fjern alle nettverk som ingen beholder bruker?"
+          }
+        },
+        "containers": "Containere",
+        "view": "Vis",
+        "copyId": "Kopier ID",
+        "working": "Arbeider",
+        "cpu": "CPU",
+        "memory": "Minne",
+        "follow": "Følg",
+        "lastLines": "Siste {{count}} linjer",
+        "lineCount_one": "{{count}} linje",
+        "lineCount_other": "{{count}} linjer",
+        "linesShown": "{{shown}} av {{total}} linjer",
+        "unavailable": {
+          "title": "Docker kan ikke brukes på denne verten",
+          "checkAgain": "Sjekk igjen",
+          "settings": "Docker-innstillinger",
+          "notInstalled": {
+            "title": "Docker ble ikke funnet",
+            "hint": "Installer Docker på verten, eller angi stien til docker-kommandoen i Docker-innstillingene for verten."
+          },
+          "noRights": {
+            "title": "Ingen tilgang til å bruke Docker",
+            "hint": "Legg brukeren til i docker-gruppen, eller aktiver sudo for Docker i Docker-innstillingene for verten."
+          },
+          "sudoFailed": {
+            "title": "Sudo fungerte ikke",
+            "hint": "Sjekk sudo-passordet for verten, eller la brukeren kjøre docker med sudo uten passord."
+          },
+          "notRunning": {
+            "title": "Docker kjører ikke",
+            "hint": "Start Docker-tjenesten på verten, og sjekk deretter igjen."
+          },
+          "disabled": {
+            "title": "Docker er deaktivert for denne verten",
+            "hint": "Aktiver Docker i Docker-innstillingene for verten."
           }
         }
       },
@@ -5324,6 +5937,7 @@
         "count_one": "{{count}} kommandosnutt",
         "count_other": "{{count}} kommandosnutter",
         "add": "Legg til kommandofragment",
+        "reload": "Last inn på nytt",
         "namePlaceholder": "Navn på kommandofragment",
         "contentPlaceholder": "Kommandoinnhold",
         "folderPlaceholder": "Mappe (valgfritt)",
@@ -5398,6 +6012,8 @@
       "noHostsAvailable": "Ingen verter tilgjengelig",
       "searchHosts": "Søk etter verter",
       "runOnTargets": "Kjør på målverter",
+      "runSelected": "Kjør et utdrag på {{count}} verter",
+      "runSelectedButton": "Kjør et utdrag",
       "executionResultTitle": "Resultater for «{{name}}»",
       "executionResultDescription": "Output fra hver målvert.",
       "executionSuccess": "Vellykket",
@@ -5494,7 +6110,10 @@
         "deleteFailed": "Kunne ikke slette hemmeligheten",
         "missing": "Dette utdraget bruker hemmeligheter du ikke har lagret: {{names}}",
         "loadFailed": "Kunne ikke laste inn hemmelighetene dette utdraget bruker",
-        "usesSecrets": "Bruker lagrede hemmeligheter"
+        "usesSecrets": "Bruker lagrede hemmeligheter",
+        "name": "Navn",
+        "value": "Verdi",
+        "descriptionLabel": "Beskrivelse"
       },
       "operations": {
         "list": {
@@ -5512,7 +6131,54 @@
         "copy": "Kopier",
         "copied": "Kopiert",
         "maxItems": "Snutter som skal vises"
-      }
+      },
+      "runOnHosts": "Kjør på verter",
+      "runOnHostsTitle": "Kjør {{name}} på verter",
+      "runOnHostsStart_one": "Kjør på {{count}} vert",
+      "runOnHostsStart_other": "Kjør på {{count}} verter",
+      "runOnHostsHint": "Kjører over SSH på hver vert, uten terminal. Resultater vises under Kjøringer.",
+      "moveUp": "Flytt opp",
+      "moveDown": "Flytt ned",
+      "moveOutOfFolder": "Flytt ut av mappe",
+      "moveToNamedFolder": "Flytt til {{name}}",
+      "page": {
+        "library": "Utdrag",
+        "pick": "Velg et utdrag for å se det her",
+        "folderCount_one": "{{count}} utdrag",
+        "folderCount_other": "{{count}} utdrag"
+      },
+      "runs": {
+        "title": "Kjøringer",
+        "empty": "Ingen kjøringer ennå",
+        "emptyHint": "Kjøringer på flere verter vises her med hver verts resultat.",
+        "started": "Startet",
+        "snippet": "Utdrag",
+        "hosts": "Verter",
+        "result": "Resultat",
+        "hostColumn": "Vert",
+        "exitCode": "Avslutt",
+        "time": "Tid",
+        "output": "Output",
+        "back": "Tilbake til kjøringer",
+        "hostsLabel": "Verter i denne kjøringen",
+        "outputOf": "Output på {{host}}",
+        "noOutput": "Ingen output",
+        "failedOn": "Mislyktes på {{failed}} av {{total}}",
+        "state": {
+          "running": "Kjører",
+          "done": "Fullført",
+          "stopped": "Stoppet"
+        },
+        "hostState": {
+          "waiting": "Venter",
+          "running": "Kjører",
+          "ok": "Fullført",
+          "failed": "Mislyktes",
+          "skipped": "Hoppet over"
+        }
+      },
+      "runsInTerminals_one": "Kjøres i {{count}} valgt terminal",
+      "runsInTerminals_other": "Kjøres i {{count}} valgte terminaler"
     },
     "tunnels": {
       "hosts": {
@@ -5768,6 +6434,81 @@
         "programs": "Programmer",
         "running": "Kjører",
         "exited": "Avsluttet ({{code}})"
+      },
+      "gatewayNotice": {
+        "message": "Tunnelportaler ble fjernet i denne versjonen.",
+        "dismiss": "Lukk"
+      },
+      "screen": {
+        "title": "Tunneler",
+        "addTunnel": "Legg til tunnel",
+        "addTitle": "Legg til tunnel",
+        "editTitle": "Rediger tunnel",
+        "search": "Søk i tunneler",
+        "stateAll": "Alle tilstander",
+        "stateRunning": "Kjører",
+        "stateStopped": "Stoppet",
+        "allHosts": "Alle vertstjenester",
+        "more": "Mer",
+        "colName": "Navn",
+        "colKind": "Type",
+        "colFrom": "Fra",
+        "colTo": "Til",
+        "colPlace": "Kjøres på",
+        "colState": "Tilstand",
+        "colBoot": "Start ved oppstart",
+        "bootYes": "Ja",
+        "kindLocal": "Lokal",
+        "kindRemote": "Fjern",
+        "kindSocks": "SOCKS",
+        "kindLocalHint": "Åpner en port her og sender det som kommer inn til en adresse vertstjenesten kan nå.",
+        "kindRemoteHint": "Åpner en port på vertstjenesten og sender det som kommer inn tilbake til en adresse her.",
+        "kindSocksHint": "Åpner en SOCKS-proxy her. Programmer som bruker den kan nå alt vertstjenesten kan nå.",
+        "placeServer": "Termix-server",
+        "placeClient": "Denne datamaskinen",
+        "onServer": "Termix-serveren",
+        "onComputer": "denne datamaskinen",
+        "sentenceThrough": "{{from}} på {{fromPlace}} går til {{to}} gjennom {{through}}.",
+        "sentenceTo": "{{from}} på {{fromPlace}} går til {{to}} på {{toPlace}}.",
+        "sentenceSocks": "{{from}} på {{fromPlace}} er en SOCKS-proxy som går ut gjennom {{through}}.",
+        "through": "gjennom {{through}}",
+        "socksThrough": "SOCKS-proxy gjennom {{through}}",
+        "empty": "Ingen tunneler ennå",
+        "emptyHint": "Legg til en tunnel for å nå en port gjennom en av vertstjenestene dine.",
+        "noHosts": "Aktiver tunneler for en vertstjeneste i Rediger vertstjeneste, og legg deretter til en her.",
+        "noMatches": "Ingen tunneler matcher",
+        "pickHost": "Velg en vertstjeneste",
+        "pickHostFirst": "Velg vertstjenesten tunnelen går gjennom.",
+        "hostRequired": "Velg vertstjenesten tunnelen går gjennom.",
+        "invalidPort": "Porter går fra 1 til 65535.",
+        "remoteNeedsHost": "For en fjern tunnel, la lytteadressen være tom eller bruk navnet på en lagret vertstjeneste.",
+        "fieldPlace": "Kjøres på",
+        "fieldKind": "Type",
+        "fieldHost": "Gjennom vertstjeneste",
+        "fieldListen": "Lytt på",
+        "fieldSendTo": "Send til",
+        "listenAddress": "Lytteadresse",
+        "listenPort": "Lytteport",
+        "sendHost": "Send til adresse",
+        "sendPort": "Send til port",
+        "remoteListenHint": "Tomt lytter på vertstjenesten selv. En lagret vertstjenestes navn åpner porten på den vertstjenesten.",
+        "sendHostHint": "En adresse vertstjenesten kan nå. En lagret vertstjenestes navn går videre til den vertstjenesten.",
+        "fieldName": "Navn",
+        "fieldBoot": "Start ved oppstart",
+        "bootServer": "Startes når Termix-serveren starter.",
+        "bootClient": "Startes når denne appen åpnes.",
+        "fieldRetries": "Gjenforsøk",
+        "fieldRetryInterval": "Sekunder mellom gjenforsøk",
+        "savedSets": "Lagrede sett",
+        "setsHint": "Et sett er en kopi av denne datamaskinens tunnel-liste. Å laste inn et sett erstatter listen.",
+        "setName": "Navn",
+        "saveSet": "Lagre gjeldende liste",
+        "loadSet": "Last inn",
+        "loadSetConfirm": "Erstatt denne datamaskinens tunneler med {{name}}?",
+        "renameSet": "Gi nytt navn",
+        "noSets": "Ingen lagrede sett",
+        "setCount_one": "{{count}} tunnel",
+        "setCount_other": "{{count}} tunneler"
       }
     },
     "alerts": {
@@ -5839,9 +6580,9 @@
         }
       },
       "sections": {
-        "inbox": "Innboks",
         "channels": "Kanaler",
-        "rules": "Leveringsregler"
+        "rules": "Regler",
+        "history": "Historikk"
       },
       "severity": {
         "info": "Info",
@@ -5855,7 +6596,6 @@
         "view": "Vis",
         "viewInInbox": "Vis i innboksen",
         "close": "Lukk",
-        "unread": "Ulest",
         "deliveryFailed_one": "{{count}} kanal mislyktes",
         "deliveryFailed_other": "{{count}} kanaler mislyktes",
         "markRead": "Merk som lest",
@@ -5869,7 +6609,6 @@
         "filterUnread": "Uleste",
         "anySeverity": "Alle alvorlighetsgrader",
         "anySource": "Alle kilder",
-        "openAll": "Åpne i en fane",
         "empty": "Ingen varsler ennå.",
         "emptyUnread": "Du er helt oppdatert.",
         "loadMore": "Last inn flere",
@@ -5945,12 +6684,14 @@
         "emailTo": "Send til",
         "emailHint": "Skill flere adresser med komma.",
         "privateNetwork": "Tillat en privat nettverksadresse",
-        "privateNetworkHint": "Fungerer bare for vertstjenere en administrator tillater i listen over private endepunkter."
+        "privateNetworkHint": "Fungerer bare for vertstjenere en administrator tillater i listen over private endepunkter.",
+        "off": "Av",
+        "turnOff": "Slå av",
+        "turnOn": "Slå på"
       },
       "rules": {
         "intro": "En leveringsregel sender matchende varsler til kanalene dine. Varsler blir alltid også liggende i innboksen.",
         "add": "Legg til regel",
-        "edit": "Rediger regel",
         "empty": "Ingen regler ennå, så varsler vises bare i innboksen.",
         "needChannel": "Legg til en kanal først.",
         "enabled": "Aktivert",
@@ -5959,11 +6700,19 @@
         "match": "Varsler som skal sendes",
         "matchHint": "* for alt, automasjoner.* for alt fra automasjoner, eller én spesifikk type.",
         "minSeverity": "Minst",
-        "channels": "Send til",
         "channelRequired": "Velg minst én kanal",
         "deleteConfirm": "Slett regelen «{{name}}»?",
         "everything": "Alt",
-        "summary": "{{match}}, {{severity}} eller høyere, til {{channels}}"
+        "off": "Av",
+        "turnOff": "Slå av",
+        "turnOn": "Slå på",
+        "pick": "Velg en regel, eller legg til en.",
+        "allFrom": "alt fra {{source}}",
+        "customMatch": "et mønster jeg skriver inn",
+        "pickChannels": "velg kanaler",
+        "sentenceSend": "Send",
+        "sentenceAbout": "og høyere varsler om",
+        "sentenceTo": "til"
       },
       "actions": {
         "cancel": "Avbryt",
@@ -5983,8 +6732,7 @@
         "description": "Én innboks for alle varsler i Termix, med levering til webhooks, ntfy, Discord og e-post."
       },
       "alertSettings": {
-        "title": "Varselinnstillinger",
-        "display": "Visning"
+        "title": "Varselinnstillinger"
       },
       "card": {
         "title": "Varsler",
@@ -6004,6 +6752,16 @@
           "warning": "Advarsel",
           "critical": "Kritisk"
         }
+      },
+      "bell": {
+        "openPage": "Åpne varsler"
+      },
+      "history": {
+        "alert": "Varsel",
+        "source": "Fra",
+        "severity": "Alvorlighetsgrad",
+        "time": "Når",
+        "more": "Mer"
       }
     },
     "host-metrics": {
@@ -6090,7 +6848,7 @@
         },
         "architecture": "Arkitektur",
         "refresh": "Oppdater",
-        "discardChanges": "Forkast alle endringer",
+        "discardChanges": "Forkast endringer",
         "cardSettings": {
           "title": "Innstillinger for {{card}}",
           "chartSize": "Størrelse på graf",
@@ -6123,10 +6881,10 @@
           "showAddresses": "Vis IP-adresser og grensesnitt-DNS",
           "showLink": "Vis adapter- og tilkoblingsdetaljer"
         },
-        "customize": "Tilpass oppsett",
+        "customize": "Rediger",
         "reset": "Tilbakestill",
         "tabLive": "Sanntid",
-        "editModeInstructions": "Dra et kort for å flytte det. Dra en kant eller nederste høyre hjørne for å endre størrelse. Kort under vil flytte seg ut av veien. Ctrl+Z angir, Ctrl+Y gjentar.",
+        "editModeInstructions": "Dra et kort for å flytte det, dra en kant for å endre størrelsen.",
         "health": {
           "warning": "Advarsel",
           "failing": "Feil"
@@ -6136,8 +6894,8 @@
           "empty": "Ingen kort ennå. Legg til ett fra listen.",
           "cards": "Vertsmetrikker"
         },
-        "undoLayout": "Angi layoutendring (Ctrl+Z)",
-        "redoLayout": "Gjenta layoutendring (Ctrl+Y)",
+        "undoLayout": "Angre",
+        "redoLayout": "Gjør om",
         "transfer": {
           "open": "Eksporter / Importer",
           "title": "Eksporter og importer",
@@ -6313,7 +7071,8 @@
         "hostPage": {
           "totp": "Åpne Vertsmetrikker én gang for å logge inn på denne verten.",
           "failed": "Kunne ikke lese metrikker fra denne verten."
-        }
+        },
+        "timeRange": "Tidsrom"
       },
       "metricsHistory": {
         "download": "RX",
@@ -6477,7 +7236,7 @@
     "import-export": {
       "plugin": {
         "name": "Import og eksport",
-        "description": "Importer verter fra Termix, SSH-konfigurasjon, Termius, MobaXterm, PuTTY, SecureCRT eller mRemoteNG, og eksporter dem for å dele eller sikkerhetskopiere."
+        "description": "Importer vert fra Termix, SSH-konfigurasjon, Termius, MobaXterm, PuTTY, SecureCRT eller mRemoteNG, og eksporter dem for å dele eller sikkerhetskopiere."
       },
       "permissions": {
         "use": {
@@ -6697,7 +7456,10 @@
         "sectionAttributes": "Attributter",
         "readMetadata": "Fyll ut fra metadata",
         "readMetadataDone": "Udfylt fra metadata",
-        "readMetadataFailed": "Kunne ikke lese metadata"
+        "readMetadataFailed": "Kunne ikke lese metadata",
+        "test": "Test innstillinger",
+        "testPassed": "Tilbyderens innstillinger bestod sjekken.",
+        "testFailed": "Kunne ikke verifisere tilbyderens innstillinger."
       },
       "fields": {
         "clientId": "Klient-ID",
@@ -6761,6 +7523,10 @@
         "turnedOff": "En administrator har slått av kobling. Be dem koble til kontoen din."
       },
       "settings": {
+        "enabled": {
+          "label": "Enkel pålogging",
+          "description": "Vis SSO-tilbyderne på påloggingsiden. Når det er av, kan ingen logge på med SSO."
+        },
         "allowSelfLink": {
           "label": "La brukere koble til kontoen sin",
           "description": "Brukere kan koble til en enkelt pålogging-konto til Termix-kontoen sin i Innstillinger, Sikkerhet. Hvis den er av, kan bare administratorer koble til kontoer."
@@ -6772,13 +7538,14 @@
       },
       "plugin": {
         "name": "Enkel innlogging",
-        "description": "Logg inn med hvilken som helst OpenID Connect- eller SAML-leverandør, GitHub eller Google."
+        "description": "Logg på med hvilken som helst OpenID Connect- eller SAML-tilbyder, GitHub eller Google."
       }
     },
     "telemetry": {
       "permissions": {
         "manage": {
-          "title": "Administrer bruksstatistikk"
+          "title": "Administrer bruksstatistikk",
+          "description": "Se om bruksstatistikk sendes og forhåndsvis neste rapport."
         }
       },
       "settings": {
@@ -6802,11 +7569,16 @@
         "lastError": "Siste forsøk mislyktes: {{error}}",
         "preview": "Forhåndsvis rapport",
         "previewDescription": "Dette er nøyaktig hva som ville blitt sendt akkurat nå.",
-        "loadFailed": "Kunne ikke laste status for bruksstatistikk"
+        "loadFailed": "Kunne ikke laste status for bruksstatistikk",
+        "hidePreview": "Skjul rapport"
       },
       "plugin": {
         "name": "Bruksstatistikk",
         "description": "Sender en liten anonym daglig rapport slik at vi kan se hvordan Termix brukes."
+      },
+      "firstRun": {
+        "text": "Termix sender en liten anonym rapport en gang om dagen slik at vi kan se hvilke funksjoner som brukes. Den inneholder aldri vertsnavn, brukernavn, kommandoer eller adresser.",
+        "saveFailed": "Kunne ikke lagre valget ditt for bruksstatistikk"
       }
     },
     "sync": {
@@ -6905,7 +7677,6 @@
         "unlinkDescription": "Synkronisering stoppes, og du blir logget ut av serveren. Vertsdatamaskiner som andre har delt med deg, fjernes fra denne enheten uansett.",
         "unlinkKeepTitle": "Behold dataene mine her",
         "unlinkKeepBody": "Vertsdatamaskinene, legitimasjonen og innstillingene dine beholdes på denne enheten og fortsetter å fungere uavhengig.",
-        "unlinkRemoveTitle": "Fjern synkroniserte data",
         "unlinkRemoveBody": "Alt som kom fra serveren fjernes fra denne enheten. Kun vertsdatamaskiner som kun er lagret lokalt på denne enheten, beholdes.",
         "conflictsTitle": "Konflikter",
         "conflictsDescription": "Disse ble endret både lokalt og på serveren samtidig. Serverversjonen er i bruk. Behold din versjon for å sende den til serveren i stedet.",
@@ -6973,7 +7744,7 @@
           "tlsUntrusted": "Serverens sertifikat er ikke stilt tillit til. Hvis dette er din egen server med et selvsignert sertifikat, slå på alternativet nedenfor.",
           "basicAuthRequired": "Noe foran serveren ber om brukernavn og passord. Fyll dem inn nedenfor.",
           "clientCertInvalid": "Klientsertifikatet eller passfrasen er ugyldig, eller serveren aksepterte det ikke.",
-          "proxyLogin": "En påloggingsside eller proxy svarte i stedet for Termix. Logg inn i den nedenfor, eller legg til de headerne den trenger, eller sjekk adressen.",
+          "proxyLogin": "En påloggingside eller proxy svarte i stedet for Termix. Logg på den nedenfor, eller legg til de nødvendige headerne, eller sjekk adressen.",
           "notTermix": "Det finnes ingen Termix-server på den adressen. Hvis den kjører under en sti, inkluder den, som https://example.com/termix.",
           "syncOff": "Den Termix-serveren har Sync-pluginet deaktivert. En administrator kan aktivere det under Plugins på serveren, og du kan prøve igjen.",
           "versionMismatch": "Den serveren kjører en eldre versjon av Termix. Oppdater den til 2.9 eller nyere for å koble den.",
@@ -7003,7 +7774,8 @@
           "link": "Koble",
           "linking": "Kobler til og kjører første synkronisering...",
           "linked": "Koblet til. Dataene dine synkroniseres nå.",
-          "signedInAgain": "Logget på. Synkroniseringen kjører igjen."
+          "signedInAgain": "Logget på. Synkroniseringen kjører igjen.",
+          "modeLabel": "Data allerede på denne enheten"
         },
         "entities": {
           "hosts": "Vertstjenester",
@@ -7040,7 +7812,8 @@
       "common": {
         "cancel": "Avbryt",
         "save": "Lagre",
-        "error": "Feil"
+        "error": "Feil",
+        "refresh": "Last inn på nytt"
       },
       "errors": {
         "authTokenMissing": "Serveren returnerte ikke en ny autentiserings-token. Vennligst logg inn på nytt.",
@@ -7057,6 +7830,10 @@
           "site": "Ekstern side"
         },
         "admin": {
+          "deviceSync": {
+            "label": "La skrivebords- og mobilappene synkronisere",
+            "description": "Skrivebords- og mobilapper kan koble seg til denne serveren og holde en frakoblet kopi av hver konto. Når dette er av, kan de ikke koble seg til eller synkronisere."
+          },
           "alertOnSiteErrors": {
             "label": "Varsle når en vertsmappe ikke kan nås",
             "description": "Send en varsel når en fjern vertsmappe slutter å svare og når den kommer tilbake."
@@ -7254,7 +8031,6 @@
         "forceHttpsDesc": "Omdiriger vanlig HTTP til HTTPS og be nettlesere om å beholde HTTPS. Fungerer kun når Termix selv serverer HTTPS",
         "forceHttpsNoTls": "HTTPS er avskrudd i Termix, så det omdirigeres ingenting. Skru på ENABLE_SSL eller omdiriger i din revers proxy",
         "forceHttpsFailed": "Kunne ikke endre HTTPS-innstillingen",
-        "usersCount_one": "{{count}} bruker",
         "searchUsers": "Søk etter brukere...",
         "noUsers": "Ingen brukere",
         "noUsersMatch": "Ingen brukere samsvarer med søket ditt",
@@ -7264,10 +8040,8 @@
         "roleName": "Navn",
         "roleDisplayName": "Visningsnavn",
         "roleDescription": "Beskrivelse",
-        "rolesCount_one": "{{count}} rolle",
         "createRole": "Opprett",
         "creating": "Oppretter...",
-        "apiKeysCount_one": "{{count}} nøkkel",
         "authTypeDual": "Dobbelt autentisering",
         "authTypeExternal": "Ekstern",
         "authTypeLocal": "Lokal",
@@ -7275,7 +8049,6 @@
         "systemBadge": "SYS",
         "customBadge": "TILPASSET",
         "youBadge": "DU",
-        "sessionsActive_one": "{{count}} aktiv",
         "sessionActive": "Aktiv: {{time}}",
         "sessionExpires": "Utløp: {{time}}",
         "revokeAll": "Alle",
@@ -7295,7 +8068,6 @@
         "manageUserData": "Administrer brukerdata",
         "deleteUserConfirm": "Slett {{username}} og all deres data permanent?",
         "rolePermissions": {
-          "count_one": "{{count}} rettighet",
           "editAction": "Rediger tillatelser",
           "loadError": "Kunne ikke laste inn tillatelseskatalogen",
           "saved": "Rolle-tillatelser lagret",
@@ -7418,8 +8190,6 @@
             "presetConfirmTitle": "Bytte til {{preset}}?",
             "presetConfirmDesc": "Dette tilbakestiller sidefeltet, navigasjonen, dashbordoppsettet, terminalverktøylinjen og filbehandleren. Vertene, legitimasjonen og startsiden din berøres ikke.",
             "presetConfirmApply": "Bruk forinnstilling",
-            "runSetupAgainDesc": "Gå gjennom oppsettet for første gang på nytt.",
-            "runSetupAgainButton": "Kjør oppsett",
             "sectionAppearance": "Utseende",
             "sectionSecurity": "Sikkerhet",
             "sectionApiKeys": "API-nøkler",
@@ -7751,7 +8521,7 @@
       "onboarding": {
         "presetTitle": "Hvor mye vil du ha på skjermen?",
         "presetIntro": "Velg hvor mye som skal vises på skjermen.",
-        "presetChangeLater": "Du kan bytte forhåndsinnstillinger eller endre enkeltinnstillinger senere i Innstillinger, under Grensesnitt.",
+        "presetChangeLater": "Du kan bytte forutinnstillinger eller endre enkeltinnstillinger senere under Innstillinger, i Layout.",
         "appearanceTitle": "Gjør den din egen",
         "appearanceIntro": "Velg et tema, en aksentfarge, en skrifttype og språket ditt. Endringene vises med en gang, og du kan endre dem senere i Innstillinger.",
         "hostRows": {
@@ -7792,22 +8562,7 @@
     "classic-themes": {
       "plugin": {
         "name": "Klassiske temaer",
-        "description": "Lys, mørk, høy kontrast, fargeblind og sju flere fargetemer for Termix."
-      },
-      "theme": {
-        "light": "Lys",
-        "dark": "Mørk",
-        "dracula": "Dracula",
-        "catppuccin": "Catppuccin",
-        "nord": "Nord",
-        "solarized": "Solarized",
-        "tokyoNight": "Tokyo Night",
-        "oneDark": "One Dark",
-        "gruvbox": "Gruvbox",
-        "highContrastDark": "Høy kontrast mørk",
-        "highContrastLight": "Høy kontrast lys",
-        "colorblindDark": "Fargeblind mørk",
-        "colorblindLight": "Fargeblind lys"
+        "description": "Mørke og lyse temaer som følger systemet, pluss temafiler for dine egne farger."
       }
     },
     "homepage": {
@@ -7815,17 +8570,23 @@
         "homepage": "Hjemmeside"
       },
       "dashboard": {
-        "serviceLinks": "Tjenestelenker",
+        "serviceLinks": "Dine lenker",
         "homepagePreview": "Forhåndsvisning av hjemmesiden"
       },
       "dashboardTab": {
-        "serviceLinksEmpty": "Ingen tjenestelenker ennå",
+        "serviceLinksEmpty": "Ingen lenker ennå. Legg til nettsidene du åpner ofte.",
         "serviceLinksAdd": "Legg til",
-        "serviceLinksLabelPlaceholder": "Min tjeneste",
+        "serviceLinksLabelPlaceholder": "Navn",
         "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
         "serviceLinksInvalidUrl": "Skriv inn en gyldig nettadresse",
         "serviceLinksAddFailed": "Kunne ikke legge til tjenestelenke",
-        "serviceLinksDeleteConfirm": "Slett lenken {{name}}?"
+        "serviceLinksDeleteConfirm": "Slett lenken {{name}}?",
+        "serviceLinksAddLink": "Legg til lenke",
+        "serviceLinksCheck": {
+          "up": "Svarer",
+          "down": "Svarer ikke",
+          "unknown": "Ikke sjekket ennå"
+        }
       },
       "homepage": {
         "addWidget": "Legg til widget",
@@ -8133,13 +8894,201 @@
       }
     }
   },
-  "sharing": {
-    "deviceLogin": {
-      "keepOnDevice": "Behold kun på denne enheten",
-      "keepOnDeviceDesc": "Passordet eller nøkkelen synkroniseres aldri til serveren. Bruk den som enhetsinnlogging på delte vertsmaskiner."
-    }
+  "jobs": {
+    "title": {
+      "extracting": "Pakker ut {{name}}",
+      "deleting": "Sletter {{count}} elementer",
+      "trashing": "Flytter {{count}} elementer til papirkurven",
+      "copying": "Kopierer {{name}}",
+      "moving": "Flytter {{name}}",
+      "copyingItems_one": "Kopierer {{count}} element",
+      "copyingItems_other": "Kopierer {{count}} elementer",
+      "movingItems_one": "Flytter {{count}} element",
+      "movingItems_other": "Flytter {{count}} elementer",
+      "uploading": "Laster opp {{name}}",
+      "uploadingItems_one": "Laster opp {{count}} fil",
+      "uploadingItems_other": "Laster opp {{count}} filer",
+      "downloading": "Laster ned {{name}}",
+      "downloadingItems_one": "Laster ned {{count}} fil",
+      "downloadingItems_other": "Laster ned {{count}} filer",
+      "action": "{{name}}",
+      "hidden": "En jobb på en vert du ikke lenger har",
+      "dockerUpdate": "Oppdaterer {{name}}",
+      "stack": {
+        "deploy": "Implementerer {{name}}",
+        "redeploy": "Implementerer {{name}} på nytt",
+        "pull": "Henter bilder for {{name}}",
+        "start": "Starter {{name}}",
+        "stop": "Stopper {{name}}",
+        "restart": "Omstarter {{name}}",
+        "pause": "Setter {{name}} på pause",
+        "unpause": "Fortsetter {{name}}",
+        "down": "Tar ned {{name}}",
+        "destroy": "Fjerner {{name}}"
+      },
+      "snippetRun_one": "Kjører {{name}} på {{count}} vert",
+      "snippetRun_other": "Kjører {{name}} på {{count}} verter",
+      "hostImport": "Importerer verter",
+      "exportHosts": "Forbereder eksport av verter",
+      "backup": "Lager sikkerhetskopi av verter",
+      "restore": "Gjenoppretter verter",
+      "firstSync": "Synkroniserer for første gang",
+      "pluginInstall": "Installerer en plugin",
+      "pluginUpdate": "Oppdaterer plugins",
+      "desktopUpdate": "Laster ned Termix {{version}}"
+    },
+    "detail": {
+      "deleteFailed": "Noen filer kunne ikke fjernes",
+      "restarted": "Stoppet fordi Termix ble omstartet",
+      "partial_one": "{{count}} element kunne ikke kopieres",
+      "partial_other": "{{count}} elementer kunne ikke kopieres",
+      "copyFailed": "Kopieringen mislyktes",
+      "partialLeft": "Stoppet. Noen kopierte filer er fortsatt i destinasjonen",
+      "cleaned": "Stoppet. Kopierte filer ble fjernet",
+      "cleanPartial": "Stoppet. Noen kopierte filer kunne ikke fjernes",
+      "uploadFailed": "Opplastingen mislyktes",
+      "downloadFailed": "Nedlastingen mislyktes",
+      "filesFailed": "{{failed}} av {{total}} filer mislyktes",
+      "bytes": "{{done}} av {{total}}",
+      "items": "{{done}} av {{total}}",
+      "withSpeed": "{{amount}} | {{speed}}/s",
+      "withLeft": "{{amount}} | {{left}} igjen",
+      "dockerFailed": "Docker-kommandoen mislyktes",
+      "snippetRunFailed": "Mislyktes på {{failed}} av {{total}} verter"
+    },
+    "left": {
+      "seconds_one": "{{count}} sekund igjen",
+      "seconds_other": "{{count}} sekunder igjen",
+      "minutes_one": "{{count}} minutt igjen",
+      "minutes_other": "{{count}} minutter igjen",
+      "hours_one": "{{count}} time igjen",
+      "hours_other": "{{count}} timer igjen"
+    },
+    "bar": {
+      "running_one": "{{count}} jobb",
+      "running_other": "{{count}} jobber",
+      "failed_one": "{{count}} jobb mislyktes",
+      "failed_other": "{{count}} jobber mislyktes",
+      "done": "Ferdig"
+    },
+    "panel": {
+      "title": "Oppgaver",
+      "empty": "Ingenting kjører",
+      "running": "Kjører",
+      "finished": "Fullført"
+    },
+    "state": {
+      "paused": "Pause",
+      "queued": "Venter",
+      "running": "Kjører",
+      "done": "Ferdig",
+      "failed": "Mislyktes",
+      "stopped": "Stoppet",
+      "needs_answer": "Vent på svar"
+    },
+    "action": {
+      "stop": "Stopp",
+      "retry": "Prøv igjen",
+      "pause": "Pause",
+      "resume": "Fortsett",
+      "cleanup": "Rydd opp i mål",
+      "open": "Åpne",
+      "dismiss": "Lukk"
+    },
+    "leaveWhileRunning": "En opplasting eller nedlasting kjører fortsatt i denne fanen. Vil du gå likevel?"
+  },
+  "frame": {
+    "spaceFree": "{{size}} ledig",
+    "allHosts": "Alle vertene",
+    "overview": "Oversikt",
+    "moreTools": "Flere verktøy",
+    "snippets": "Snippets",
+    "duplicateTab": "Dupliser fane",
+    "pin": "Fest til sidefeltet",
+    "unpin": "Løsne",
+    "morePages": "Flere sider",
+    "pluginPages": "Tillegssider",
+    "findAnything": "Finn noe som helst",
+    "addHost": "Ny vert",
+    "hideSidebar": "Skjul sidefelt",
+    "showSidebar": "Vis sidefelt",
+    "resizeSidebar": "Endre størrelse på sidefelt",
+    "closeHost": "Lukk vert",
+    "hostMenu": "Vertsmeny",
+    "connected": "tilkoblet",
+    "disconnected": "frakoblet",
+    "connectedSince": "Tilkoblet siden {{time}}",
+    "copyAddress": "Kopier adresse",
+    "reconnect": "Tilkobl på nytt",
+    "disconnect": "Koble fra",
+    "disconnectAll": "Koble fra alle",
+    "leftRunning": "{{name}} (kjører fortsatt)",
+    "open": "Åpne",
+    "jobActionFailed": "Kunne ikke oppdatere denne oppgaven",
+    "syncOffline": "Synkroniser frakoblet",
+    "syncBehind": "Synkronisering er forsinket",
+    "find": {
+      "title": "Finn noe som helst",
+      "hosts": "Vertene",
+      "actions": "Handlinger",
+      "pages": "Sider",
+      "needsTerminal": "Åpne en terminal først",
+      "into": "Send til {{name}}",
+      "commands": "Kommandoer",
+      "nothing": "Ingen treff for \"{{query}}\""
+    },
+    "hosts_one": "{{count}} vert",
+    "hosts_other": "{{count}} vertene",
+    "offline_one": ", {{count}} frakoblet",
+    "offline_other": ", {{count}} frakoblet",
+    "connections_one": "{{count}} tilkoblet vert",
+    "connections_other": "{{count}} tilkoblede vertene",
+    "tunnels_one": "{{count}} aktiv tunnel",
+    "tunnels_other": "{{count}} aktive tunneler",
+    "layout": {
+      "title": "Utforming",
+      "intro": "Velg hvor sider og verktøy vises.",
+      "reset": "Tilbakestill til standard",
+      "placement": "Plassering",
+      "tabBar": "Faner",
+      "tabBarDesc": "Vis åpne sider og vertsmaskiner øverst.",
+      "toolRow": "Verktøy for vertsmaskin",
+      "toolRowDesc": "Plasser verktøy over eller ved siden av den aktive vertsmaskinen.",
+      "toolRowTop": "Øverste rad",
+      "toolRowLeft": "Venstre liste",
+      "sidebarSide": "Posisjon for sidepanel",
+      "sidebarSideDesc": "Velg hvilken side som skal inneholde vertsstrukturen.",
+      "left": "Venstre",
+      "right": "Høyre",
+      "pageList": "Sider",
+      "pageListDesc": "Velg hvordan sider vises over vertsmaskinene.",
+      "pageListList": "Sidelist",
+      "pageListButton": "Knapp for flere sider",
+      "firstTool": "Første verktøy",
+      "firstToolDesc": "Velg hva som åpnes når du velger en vertsmaskin.",
+      "firstToolDefault": "Standard for vertsmaskin",
+      "show": "Synlighet",
+      "pinnedPages": "Festede sider",
+      "pinnedPagesDesc": "Vis sidene du har festet.",
+      "openInTree": "Åpne elementer",
+      "openInTreeDesc": "Merk åpne vertsmaskiner og list opp åpne sider.",
+      "bottomBar": "Nederste linje",
+      "bottomBarDesc": "Vis tilkoblinger og bakgrunnsoppgaver.",
+      "osLogos": "OS-logoer",
+      "osLogosDesc": "Vis operativsystemet for hver vertsmaskin.",
+      "pluginBadges": "Tilleggsmerker",
+      "pluginBadgesDesc": "Vis indikatorer for tilleggsprogrammer på vertsradene.",
+      "hostMenuButton": "Knapp for vertsmeny",
+      "hostMenuButtonDesc": "En knapp på hver vertsrad som åpner samme meny som høyreklikk.",
+      "phoneNote": "Telefoner bruker hel skjerm for vertslisten."
+    },
+    "delayMs": "{{ms}} ms",
+    "delay": "Forsink {{ms}} ms",
+    "updateReady": "Oppdatering klar",
+    "whatsNew": "Hva er nytt"
   },
   "hostTools": {
+    "connectFromDesktop": "Koble fra (skrivebord)",
     "clickAuto": "Den første tilkoblingsmetoden",
     "clickOpens": "Verktøy å åpne",
     "clickOpensDesc": "Hva et klikk på en vert utfører. Velg noe annet for én vert fra menyen.",
@@ -8150,5 +9099,65 @@
     "modePage": "Vertsiden",
     "modeTab": "Eget faneblad",
     "perHostHint": "For å endre dem for én vert, bruk Knapper på vertsradene i menyen."
+  },
+  "hostEditor": {
+    "tabTitle": "Rediger verts",
+    "addTitle": "Legg til verts",
+    "defaultsTitle": "Standardverdier for verts",
+    "addressHint": "Lim inn en ssh-kommando som ssh bruker@verts -p 2222 for å fylle ut feltene.",
+    "defaultsFor": "Standardverdier for",
+    "discard": "Forkast",
+    "fixErrors_one": "Løs {{count}} problem for å lagre",
+    "fixErrors_other": "Løs {{count}} problemer for å lagre",
+    "hasErrors": "Har problemer",
+    "hostGone": "Denne vertsmaskinen finnes ikke lenger",
+    "jumpNumber": "Hopp-verts {{number}}",
+    "keyFromFile": "Last fra fil",
+    "nameOptional": "Navn (valgfritt)",
+    "otherMethods": "Andre metoder",
+    "parts": "Vertsinnstillinger",
+    "passwordOptional": "Passord (valgfritt)",
+    "path": "Sti",
+    "port": "Port",
+    "proxyKind": "Proxytype",
+    "proxyNodes": "Proxykjede",
+    "removeTag": "Fjern etikett {{tag}}",
+    "saveAndConnect": "Lagre og koble til",
+    "shareHost": "Del vert",
+    "type": "Type",
+    "types": "Tilkoblingstyper",
+    "variableName": "Navn",
+    "variableValue": "Verdi",
+    "test": {
+      "button": "Test",
+      "ok": "Tilkoblet. Påloggingen fungerer.",
+      "auth": "Serveren avviste påloggingen.",
+      "refused": "Serveren avviste tilkoblingen. Sjekk porten.",
+      "timeout": "Serveren svarte ikke innen tidsfristen.",
+      "dns": "Kunne ikke finne denne adressen.",
+      "unreachable": "Kunne ikke nå serveren.",
+      "hostKey": "Serverens vertsnøkkel ble ikke akseptert.",
+      "jumpHost": "Kunne ikke koble til gjennom hoppserveren.",
+      "other": "Tilkoblingen mislyktes.",
+      "newKey": "Verten svarte. Nøkkelen er ikke stolt i ennå, så påloggingen ble ikke forsøkt. Du kan sjekke nøkkelen når du kobler til for første gang."
+    },
+    "group": {
+      "general": "Generelt",
+      "login": "Pålogging",
+      "terminal": "Terminal",
+      "files": "Filer",
+      "remote": "Fjernskrivebord",
+      "docker": "Docker",
+      "stats": "Statistikk",
+      "tunnels": "Tunneler",
+      "network": "Hoppservere og proxy",
+      "sharing": "Deling"
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "Behold kun på denne enheten",
+      "keepOnDeviceDesc": "Passordet eller nøkkelen synkroniseres aldri til serveren. Bruk den som enhetsinnlogging på delte vertsmaskiner."
+    }
   }
 }

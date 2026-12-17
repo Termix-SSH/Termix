@@ -1,4 +1,49 @@
 {
+  "hostsPage": {
+    "emptyHint": "호스트를 추가하거나 ~/.ssh/config를 포함한 파일을 가져오세요.",
+    "linkServer": "다른 서버 연결하기",
+    "shareSelected": "{{count}}개 호스트 공유하기",
+    "load": "{{load}} 로드",
+    "details": "상세 정보",
+    "notes": "메모",
+    "activity": "최근 활동",
+    "user": "사용자",
+    "credential": "자격 증명",
+    "jump": "점프 호스트",
+    "shared": "공유 대상",
+    "owner": "공유자",
+    "access": "접근 권한",
+    "online": "온라인",
+    "offline": "오프라인",
+    "unknown": "상태 확인 불가",
+    "liveCards": "실시간 카드",
+    "liveCardsHint": "호스트에서 읽는 통계 및 기타 카드입니다.",
+    "showLiveCards": "실시간 카드 보기",
+    "containers": "컨테이너",
+    "noContainers": "컨테이너 없음",
+    "showContainers": "컨테이너 보기",
+    "openDocker": "Docker 열기",
+    "move": "폴더로 이동",
+    "addTag": "태그 추가",
+    "saveFailed": "호스트 변경 사항을 저장할 수 없습니다",
+    "deleteSelected": "선택한 {{count}}개 호스트를 삭제하시겠습니까?",
+    "name": "이름",
+    "address": "주소",
+    "folder": "폴더",
+    "noFolder": "폴더 없음",
+    "tags": "태그",
+    "cpu": "CPU",
+    "memory": "메모리",
+    "disk": "디스크",
+    "uptime": "가동 시간 또는 마지막 확인 시각",
+    "stats": "통계",
+    "group": "폴더별 그룹화",
+    "view": "보기",
+    "import": "가져오기",
+    "empty": "아직 호스트가 없습니다",
+    "noMatch": "일치하는 호스트가 없습니다",
+    "selected": "선택됨 ({{count}})"
+  },
   "connection": {
     "retryingIn": "{{seconds}}초 후 재시도 중 ({{attempt}}/{{max}})",
     "retryingNow": "재시도 중... ({{attempt}}/{{max}})",
@@ -6,7 +51,10 @@
     "close": "닫기",
     "failed": "연결할 수 없습니다",
     "failedRetrying": "연결 실패, 재시도 중",
-    "retryNow": "지금 재시도"
+    "retryNow": "지금 재시도",
+    "log": "로그",
+    "logEmpty": "아직 로그가 없습니다",
+    "copyLog": "로그 복사"
   },
   "credentials": {
     "folders": "폴더",
@@ -125,7 +173,41 @@
     "folderRenamedTo": "폴더 이름이 \"{{name}}\"(으)로 변경되었습니다",
     "failedToRenameFolder": "폴더 이름 변경 실패",
     "arrangeUnlockedSwitchedToManual": "순서가 유지되도록 수동 정렬로 전환했습니다",
-    "arrangeUnlocked": "드래그하여 순서 변경 잠금 해제"
+    "arrangeUnlocked": "드래그하여 순서 변경 잠금 해제",
+    "allCredentials": "모든 자격 증명",
+    "columnName": "이름",
+    "columnKind": "종류",
+    "columnUser": "사용자",
+    "columnUsedBy": "사용처",
+    "copyPublicKey": "공개 키 복사",
+    "deleteSelected_other": "{{count}}개 자격 증명을 삭제하시겠습니까?",
+    "deployTitle": "호스트에 공개 키 배포하기",
+    "deployHost": "호스트",
+    "deployHint": "호스트의 ~/.ssh/authorized_keys에 공개 키를 추가합니다.",
+    "deployButton": "키 추가",
+    "deployAdded": "키가 추가되었습니다",
+    "deployPresent": "호스트에 이미 이 키가 있습니다",
+    "deployCommandFailed": "호스트가 명령을 거부했습니다",
+    "noHosts": "편집할 호스트가 없습니다",
+    "editTitle": "{{name}} 편집",
+    "emptyHint": "저장된 자격 증명이 없습니다. 동일한 비밀번호 또는 키로 여러 호스트에 로그인하려면 하나를 추가하세요.",
+    "noMatch": "일치하는 항목이 없습니다",
+    "hostCount_other": "{{count}}개 호스트",
+    "keyKind": "키 유형",
+    "loadFailed": "자격 증명을 로드할 수 없습니다",
+    "makeKey": "키 생성",
+    "makeKeyButton": "키 생성",
+    "makeKeyFailed": "키를 생성할 수 없습니다",
+    "publicKeyFailed": "이 개인 키에서 공개 키를 읽을 수 없습니다",
+    "publicKeyFromPrivate": "개인 키에서 공개 키 추출",
+    "savedLeaveEmpty": "저장되었습니다. 유지하려면 비워두세요.",
+    "showSaved": "저장된 항목 보기",
+    "kind": {
+      "password": "비밀번호",
+      "key": "키",
+      "certificate": "인증서"
+    },
+    "deployNewKey": "호스트 키가 아직 신뢰되지 않았습니다. 호스트에 한 번 연결하여 확인한 후 다시 시도하세요."
   },
   "versionCheck": {
     "updateLinkLabel": "업데이트 가능. GitHub에서 릴리스 노트 보기"
@@ -186,21 +268,25 @@
     "search": "검색...",
     "new": "새로 만들기",
     "docs": "문서",
+    "clear": "지우기",
+    "moreActions": "더 많은 작업",
+    "selectAll": "전체 선택",
+    "selectRow": "행 선택",
+    "resizeColumn": "열 크기 조정",
     "next": "다음",
     "previous": "이전"
   },
-  "onboarding": {
-    "stepCounter": "{{total}}단계 중 {{current}}단계",
-    "stageLabel": "Termix 설정",
-    "setupHeading": "작업 공간 설정하기",
-    "partialHeading": "설정할 새로운 항목 몇 가지",
-    "signOut": "로그아웃",
-    "skipPartial": "나중에",
-    "skip": "설정 건너뛰기",
-    "next": "다음",
-    "finish": "완료",
-    "securityTitle": "계정 보안 강화",
-    "securityIntro": "계정에 패스키 또는 인증기 앱을 추가하세요. 나중에 설정의 보안에서 이 작업을 수행할 수도 있습니다."
+  "firstRun": {
+    "label": "최초 실행",
+    "skip": "건너뛰기",
+    "hostTitle": "첫 번째 호스트 추가",
+    "hostText": "접속하려는 서버를 추가하세요. 나중에 더 추가할 수 있습니다.",
+    "import": "호스트 가져오기",
+    "linkServer": "서버 연결",
+    "doneTitle": "준비 완료",
+    "doneText": "Termix를 사용할 준비가 되었습니다.",
+    "doneHint": "첫 번째 호스트가 호스트 목록에 있습니다.",
+    "open": "Termix 열기"
   },
   "desktopTray": {
     "noticeTitle": "Termix가 여전히 실행 중입니다",
@@ -223,12 +309,6 @@
     "manualHint": "릴리스 페이지에서 다운로드하여 현재 버전 위에 설치하세요.",
     "ready": "Termix {{version}} 설치 준비 완료",
     "readyHint": "Termix가 다음에 재시작될 때 설치됩니다.",
-    "downloading": "Termix {{version}} 다운로드 중",
-    "downloadProgress": "다운로드 진행률",
-    "downloadedOf": "{{total}} 중 {{done}}",
-    "speed": "{{speed}}/초",
-    "checkingDownload": "다운로드 확인 중",
-    "downloadFailed": "업데이트를 다운로드할 수 없습니다",
     "checkNow": "지금 확인",
     "mode": "업데이트",
     "status": "버전 {{version}}",
@@ -241,7 +321,8 @@
     "statusUpToDate": "최신 버전을 사용 중입니다"
   },
   "safeMode": {
-    "title": "안전 모드"
+    "title": "안전 모드",
+    "description": "플러그인이 실행되지 않습니다. TERMIX_SAFE_MODE 없이 서버를 다시 시작하여 플러그인을 다시 활성화하세요."
   },
   "companion": {
     "close": "패널 닫기",
@@ -977,7 +1058,38 @@
       "title": "2차 인증 요소 설정",
       "body": "관리자가 로그인 시 2차 인증 요소를 요구합니다. 아래에서 설정하여 Termix를 계속 사용하세요.",
       "signOut": "로그아웃"
-    }
+    },
+    "restoring": "업데이트 후 {{name}}으로 로그인하는 기능이 복원되고 있습니다. 잠시 후 다시 시도하세요.",
+    "restoringFailed": "업데이트 후 {{name}}으로 로그인하는 기능을 복원할 수 없습니다. 관리자에게 문의하세요.",
+    "errors": {
+      "wrongLogin": "사용자 이름 또는 비밀번호가 잘못되었습니다",
+      "wrongCode": "해당 코드가 작동하지 않습니다. 다시 시도하세요.",
+      "stepExpired": "로그인이 너무 오래 걸렸습니다. 처음부터 다시 시작하세요.",
+      "tooMany": "시도 횟수가 너무 많습니다. 잠시 기다린 후 다시 시도하세요.",
+      "tooManyWait_other": "시도 횟수가 너무 많습니다. {{count}}분 후 다시 시도하세요.",
+      "noServer": "서버에 연결할 수 없습니다. 연결 상태를 확인하세요."
+    },
+    "server": {
+      "starting": "Termix가 시작되고 있습니다",
+      "startingText": "서버가 준비되면 이 페이지가 자동으로 진행됩니다.",
+      "unreachableText": "Termix 서버가 실행 중인지 확인한 후 새로고침하세요."
+    },
+    "updated": {
+      "title": "Termix가 업데이트되었습니다",
+      "text": "새 버전을 받으려면 페이지를 새로고침하세요."
+    },
+    "firstAdmin": {
+      "title": "관리자 계정 만들기",
+      "text": "이 서버의 첫 번째 계정입니다. 모든 항목을 관리할 수 있습니다.",
+      "create": "계정 만들기"
+    },
+    "invite": {
+      "title": "이 서버에 가입하기"
+    },
+    "secondFactorText": "2차 인증 요소를 사용하여 본인임을 증명하세요.",
+    "secondFactorChoice": "2차 인증",
+    "recoveryCodeHint": "장치를 분실했나요? 대신 복구 코드를 입력하세요.",
+    "resetCodeSent": "계정이 존재하면 리셋 코드가 현재 서버 로그에 있습니다."
   },
   "hostKey": {
     "verifyNewHost": "SSH 호스트 키 확인",
@@ -1041,6 +1153,9 @@
     "keyPassword": "키 비밀번호",
     "pastePrivateKey": "개인 키를 여기에 붙여넣으세요...",
     "enterPassword": "비밀번호를 입력하세요",
+    "credentialName": "예: Production SSH Key",
+    "hostAddress": "10.0.0.1 또는 example.com",
+    "hostName": "예: Web Server Production",
     "optionalDetails": "선택 사항 세부 정보...",
     "sshUsername": "예: root 또는 deploy"
   },
@@ -1049,13 +1164,52 @@
     "beta": "베타",
     "noRecentActivity": "최근 활동 없음",
     "reportBug": "버그 신고",
+    "recentActivity": "최근 활동",
+    "quickActions": "빠른 작업",
     "title": "대시보드",
     "reset": "재설정",
+    "totalCredentials": "자격 증명",
     "justNow": "방금",
+    "addHost": "호스트 추가",
+    "addCredential": "자격 증명 추가",
+    "adminSettings": "관리자 설정",
+    "userProfile": "사용자 프로필",
     "github": "GitHub",
     "discord": "Discord",
     "docs": "문서",
-    "donate": "후원하기"
+    "donate": "후원하기",
+    "cards": {
+      "fleet": "플릿",
+      "hosts": "고정 및 최근 호스트",
+      "links": "내 링크"
+    },
+    "hosts": {
+      "show": "표시",
+      "pinned": "고정 및 최근",
+      "all": "모든 호스트",
+      "sort": "정렬",
+      "empty": "호스트를 고정하거나 연결하면 여기에 표시됩니다."
+    },
+    "edit": {
+      "start": "편집",
+      "undo": "실행 취소",
+      "redo": "다시 실행",
+      "addCard": "카드 추가",
+      "hint": "카드를 드래그하여 이동하고, 가장자리를 드래그하여 크기를 조정하세요.",
+      "up": "위",
+      "down": "아래",
+      "remove": "제거"
+    },
+    "fleet": {
+      "online": "온라인",
+      "offline": "오프라인",
+      "cpuHot": "CPU 핫스팟",
+      "memoryHot": "메모리 핫스팟",
+      "calm": "75% 초과 없음",
+      "up": "{{time}} 동안 가동 중",
+      "databaseOk": "데이터베이스 정상",
+      "databaseError": "데이터베이스 오류"
+    }
   },
   "dashboardTab": {
     "stable": "안정 버전",
@@ -1066,17 +1220,18 @@
     "fromPlugins": "플러그인에서",
     "resetConfirm": "대시보드를 기본 레이아웃으로 초기화하시겠습니까?",
     "help": "도움말",
+    "dropHere": "아직 카드가 없습니다. 편집을 통해 추가하세요.",
     "noHostsConfigured": "구성된 호스트 없음"
   },
   "admin": {
-    "usersCount_one": "사용자 {{count}}명",
-    "rolesCount_one": "역할 {{count}}개",
-    "apiKeysCount_one": "키 {{count}}개",
-    "sessionsActive_one": "활성 세션 {{count}}개",
+    "usersCount_other": "{{count}}명 사용자",
+    "rolesCount_other": "{{count}}개 역할",
+    "apiKeysCount_other": "{{count}}개 키",
+    "sessionsActive_other": "{{count}}개 활성",
     "hostsCount_other": "{{count}}개 호스트",
     "credentialsCount_other": "{{count}}개 자격 증명",
     "rolePermissions": {
-      "count_one": "권한 {{count}}개",
+      "count_other": "{{count}}개 권한",
       "groups": {
         "hosts": "호스트",
         "credentials": "자격 증명",
@@ -1087,9 +1242,10 @@
       "pluginDisabled": "플러그인 비활성화됨",
       "save": "저장",
       "saveError": "역할 권한 저장 실패",
-      "saved": "역할 권한이 저장되었습니다",
-      "count_other": "{{count}}개 권한"
+      "saved": "역할 권한이 저장되었습니다"
     },
+    "credentialStorageOff": "이 서버에서는 비밀번호와 키 저장이 꺼져 있습니다. 비워두면 Termix가 연결 시마다 묻습니다.",
+    "hostTags": "사전 정의된 호스트 태그",
     "accessAnyRole": "모든 역할",
     "accessAnyUser": "모든 사용자",
     "accessEmpty": "공유된 항목이 없습니다",
@@ -1364,11 +1520,7 @@
     "userStatusPending": "승인 대기 중",
     "youBadge": "나",
     "accessCount_other": "{{count}}개 공유",
-    "apiKeysCount_other": "{{count}}개 키",
     "inviteExpiresIn_other": "{{count}}일 후 만료",
-    "rolesCount_other": "{{count}}개 역할",
-    "sessionsActive_other": "{{count}}개 활성",
-    "usersCount_other": "{{count}}명 사용자",
     "authTypeLocal": "로컬",
     "authTypeDual": "이중 인증",
     "apiKeyScopeActionsRead": "작업, 읽기 전용",
@@ -1431,7 +1583,104 @@
     "defaultsLabel": "모두에게 기본값",
     "followDefault": "기본값 사용",
     "defaultSaved": "기본 외관 저장됨",
-    "saveFailed": "외관을 저장할 수 없습니다"
+    "saveFailed": "외관을 저장할 수 없습니다",
+    "defaultThemeHint": "사용자가 자신의 테마를 선택하기 전까지 보이는 테마입니다.",
+    "theme": {
+      "dark": "다크",
+      "light": "라이트"
+    }
+  },
+  "themeEditor": {
+    "name": "이름",
+    "base": "기반 테마",
+    "density": "밀도",
+    "densities": {
+      "compact": "컴팩트",
+      "normal": "보통",
+      "roomy": "넓은"
+    },
+    "import": "가져오기",
+    "export": "내보내기",
+    "reset": "초기화",
+    "resetAll": "모두 초기화",
+    "range": "{{use}} ({{min}} ~ {{max}})",
+    "lowContrast": "{{bg}} 위의 {{fg}}는 읽기 어렵습니다 ({{ratio}}:1, 최소 4.5 필요)",
+    "importDropped": "일부 값이 생략되었습니다: {{names}}",
+    "importError": {
+      "too-big": "파일 크기가 너무 큽니다",
+      "not-json": "파일이 테마 파일이 아닙니다",
+      "not-object": "파일이 테마 파일이 아닙니다",
+      "bad-format": "파일이 테마 파일이 아닙니다",
+      "newer-format": "파일이 더 새로운 버전의 Termix에서 생성되었습니다"
+    },
+    "groups": {
+      "colors": "색상",
+      "lines": "라인",
+      "corners": "모서리",
+      "spacing": "간격",
+      "sizes": "크기",
+      "type": "타입",
+      "shadows": "그림자"
+    },
+    "tokens": {
+      "content": "콘텐츠 배경: 프레임 내부의 모든 요소",
+      "frame": "프레임 배경: 사이드바, 상단 바, 하단 바, 메뉴, 대화 상자",
+      "fg": "텍스트",
+      "fg-dim": "어두운 텍스트: 힌트, 개수, 보조 열",
+      "selected": "선택된 행 및 항목 배경",
+      "selected-fg": "선택된 행의 텍스트",
+      "hover": "호버, 일반 버튼, 선택된 도구, 폴더 바",
+      "primary": "주요 버튼 배경",
+      "primary-fg": "주요 버튼 텍스트",
+      "accent": "활성 탭 표시, 체크박스, 진행률",
+      "accent-fg": "강조 색상 위에 그려지는 표시",
+      "link": "링크 및 링크 버튼",
+      "ok": "정상 상태: 연결됨, 실행 중",
+      "warn": "경고 상태",
+      "error": "오류 상태, 위험 버튼",
+      "focus": "키보드 포커스 링",
+      "overlay": "대화 상자 뒤의 차양",
+      "scrollbar": "스크롤바 썸",
+      "line": "두 영역이 만나는 곳의 선 색상",
+      "line-width": "선 너비",
+      "radius-control": "버튼, 입력창, 선택창",
+      "radius-card": "카드, 메뉴, 대화 상자",
+      "radius-pane": "패널 및 나란히 배치된 영역",
+      "radius-pill": "배지 및 필",
+      "space-1": "가장 작은 간격: 아이콘에서 레이블까지",
+      "space-2": "제어 요소 간 간격",
+      "space-3": "행 및 카드 내부 여백",
+      "space-4": "패널 및 양식 내부 여백",
+      "space-6": "섹션 간 간격",
+      "tab-bar": "탭 바 높이",
+      "tool-row": "도구 행 높이",
+      "action-row": "작업 행 높이",
+      "table-head": "테이블 헤더 높이",
+      "row": "테이블, 목록 및 트리의 행 높이",
+      "control": "버튼, 입력창 및 선택창 높이",
+      "status-bar": "하단 바 높이",
+      "sidebar": "사이드바 너비",
+      "side-list": "터미널 옆의 사이드 목록 너비",
+      "list": "목록 및 상세 레이아웃의 목록 너비",
+      "icon": "아이콘 크기",
+      "touch": "전화기에서 가장 작은 터치 대상",
+      "form-label": "양식의 레이블 열 너비",
+      "form-width": "짧은 양식 열 너비",
+      "dialog": "작은 대화 상자 너비",
+      "menu": "가장 작은 메뉴 너비",
+      "font-ui": "인터페이스 글꼴",
+      "font-mono": "코드, 경로 및 ID",
+      "font-small": "작은 텍스트: 상태 표시줄, 배지, 힌트",
+      "font-normal": "일반 텍스트",
+      "font-medium": "대화 상자 제목",
+      "font-large": "큰 페이지의 섹션 제목",
+      "font-title": "큰 숫자 및 로그인 제목",
+      "weight-normal": "일반 굵기",
+      "weight-strong": "굵은 굵기: 주요 버튼, 헤더",
+      "line-height": "줄 높이",
+      "shadow-menu": "메뉴, 팝오버 및 도구 설명",
+      "shadow-dialog": "대화 상자"
+    }
   },
   "plugins": {
     "capabilities": {
@@ -1629,18 +1878,25 @@
       "needsUnknownPlugin": "이 플러그인을 사용할 수 없습니다",
       "disabledHint": "이 서버에서 비활성화되어 있습니다.",
       "missingHint": "해당 플러그인이 포함된 패키지가 제거되었습니다.",
+      "notOfferedHint": "플러그인이 실행 중이지만 현재 이 기능을 제공하지 않습니다. 설정을 확인하세요.",
       "failed": "{{name}}을(를) 시작할 수 없습니다",
       "failedHint": "관리자가 서버 로그를 확인하여 자세한 내용을 확인할 수 있습니다.",
       "loading": "{{name}} 로드 중",
       "crashed": "{{name}}에서 오류가 발생했습니다",
-      "retry": "다시 시도"
+      "retry": "다시 로드",
+      "needsUpdate": "{{name}} 업데이트가 필요합니다",
+      "needsUpdateHint": "이 플러그인은 이전 버전의 Termix를 위해 제작되었습니다. 업데이트가 있는지 여부는 해당 페이지에서 확인할 수 있습니다.",
+      "needsUpdateAskAdmin": "이 플러그인은 이전 버전의 Termix를 위해 제작되었습니다. 관리자에게 업데이트를 요청하세요.",
+      "openPage": "페이지 열기",
+      "notResponding": "{{name}}이(가) 응답하지 않습니다"
     },
     "manager": {
       "tabs": {
         "installed": "설치됨",
         "browse": "찾아보기",
         "updates": "업데이트",
-        "registries": "레지스트리"
+        "registries": "레지스트리",
+        "afterUpdate": "업데이트 후"
       },
       "status": {
         "summary": "{{installed}}개 설치, {{running}}개 실행 중",
@@ -1654,7 +1910,8 @@
       "groups": {
         "running": "실행 중",
         "notRunning": "실행 안 됨",
-        "onServer": "서버에 설치됨"
+        "onServer": "서버에 설치됨",
+        "unmaintained": "더 이상 유지 관리되지 않음"
       },
       "runsOnServerHint": "이 플러그인은 서버에서만 실행되므로 데스크톱 앱에서는 비활성화됩니다. 서버에서는 정상적으로 작동합니다.",
       "sortLabel": "{{value}}(으)로 정렬",
@@ -1702,7 +1959,14 @@
         "minor": "또한 자체 화면을 추가하고 다른 플러그인과 분리된 자체 데이터를 저장합니다.",
         "none": "특별한 접근 권한을 요청하지 않습니다.",
         "uploadTitle": "파일에서 {{name}} 설치",
-        "uploadWarning": "이 파일은 Termix 레지스트리에서 확인하거나 서명하지 않았습니다. 직접 빌드했거나 작성자를 신뢰하는 경우에만 설치하세요."
+        "uploadWarning": "이 파일은 Termix 레지스트리에서 확인하거나 서명하지 않았습니다. 직접 빌드했거나 작성자를 신뢰하는 경우에만 설치하세요.",
+        "switchTitle": "{{name}}을(를) {{developer}} 버전으로 전환",
+        "switchBackTitle": "{{name}}을(를) 공식 버전으로 되돌리기",
+        "switchExplain": "{{developer}}가 이 플러그인을 인수했습니다. 이 작업을 통해 해당 개발자의 버전이 설치되며, 데이터, 설정 및 권한은 유지됩니다. 이후 업데이트는 해당 개발자로부터 제공됩니다.",
+        "switchBackExplain": "이 작업을 통해 마지막 공식 버전이 설치되며, 데이터, 설정 및 권한은 유지됩니다. 새로운 기능은 제공되지 않습니다.",
+        "switchCommunity": "이 작업은 커뮤니티 플러그인도 함께 활성화합니다. 커뮤니티 플러그인은 Termix 팀이 아닌 다른 개발자들이 제작한 플러그인입니다.",
+        "agreeSwitch": "전환",
+        "unmaintained": "Termix 팀은 더 이상 이 플러그인을 개발하지 않습니다. 여전히 설치 및 실행은 가능하지만, 새로운 기능은 제공되지 않습니다."
       },
       "confirm": {
         "uninstallTitle": "{{name}}을(를) 제거하시겠습니까?",
@@ -1726,7 +1990,8 @@
         "uninstalled": "{{name}} 제거됨",
         "dataDeleted": "{{name}}의 데이터 삭제됨",
         "failedToStart": "{{name}}을(를) 시작하지 못했습니다. 이유를 보려면 열어보세요.",
-        "held": "다른 관리자가 변경 사항을 볼 수 있도록 {{name}}은(는) 변경 사항이 적용되기 전까지 {{minutes}}분간 대기합니다."
+        "held": "다른 관리자가 변경 사항을 볼 수 있도록 {{name}}은(는) 변경 사항이 적용되기 전까지 {{minutes}}분간 대기합니다.",
+        "switched": "{{name}} 전환 완료"
       },
       "errors": {
         "generic": "문제가 발생했습니다",
@@ -1743,6 +2008,9 @@
         "missingDependencies": "{{name}}은(는) 설치되지 않은 {{list}}가 필요합니다.",
         "consentChanged": "확인한 이후 이 플러그인이 요청하는 권한이 변경되었습니다. 목록을 다시 확인하세요.",
         "upload": "{{name}}을(를) 읽지 못했습니다: {{error}}",
+        "switch": "{{name}} 전환 실패: {{error}}",
+        "newerData": "다른 버전의 {{name}}은 이 버전에서 변경된 데이터({{list}})를 인식하지 못하므로, 전환 시 데이터가 손상될 수 있습니다.",
+        "notAdopted": "{{name}}은(는) 더 이상 해당 개발자에게 서명된 인수 절차가 없습니다.",
         "developerMode": "개발자 모드를 변경하지 못했습니다: {{error}}"
       },
       "data": {
@@ -1866,13 +2134,7 @@
         "unreachable": "읽을 수 없습니다: {{error}}",
         "filter": "레지스트리",
         "allRegistries": "모든 레지스트리",
-        "browseHint": "커뮤니티 플러그인을 활성화하거나 레지스트리 탭에서 사용자 정의 레지스트리를 추가하세요.",
-        "looksName": "커뮤니티 레이아웃 및 테마",
-        "looksHint": "Termix가 아닌 레이아웃과 테마가 공식 테마처럼 샌드박스 외부에서 실행되도록 합니다. 레이아웃은 전체 앱을 그리므로 사용자가 할 수 있는 모든 작업을 볼 수 있고 수행할 수 있습니다. 신뢰할 수 있는 것만 설치하세요. 이 설정을 변경한 후 페이지를 새로고침하세요.",
-        "looksConfirmTitle": "커뮤니티 레이아웃을 샌드박스 외부에서 실행하도록 허용할까요?",
-        "looksConfirmBody": "커뮤니티 레이아웃 또는 테마가 로그인한 사용자와 동일한 권한으로 Termix에 완전히 접근하여 페이지에서 실행됩니다. 이는 위험할 수 있습니다. 설치하는 레이아웃과 테마를 신뢰하는 경우에만 이 기능을 켜세요.",
-        "looksConfirm": "켜기",
-        "looksSaved": "저장되었습니다. 적용하려면 페이지를 새로고침하세요."
+        "browseHint": "커뮤니티 플러그인을 활성화하거나 레지스트리 탭에서 사용자 정의 레지스트리를 추가하세요."
       },
       "upToDate": "모든 항목이 최신 상태입니다.",
       "lastChecked": "마지막 확인: {{time}}",
@@ -1966,7 +2228,48 @@
         "idleHint": "현재 실행 중이 아닙니다. 필요할 때 시작됩니다.",
         "keptOn": "실행 유지: {{reason}}",
         "stopsWhenIdle": "대기 시 중지"
-      }
+      },
+      "afterUpdate": {
+        "intro": "Termix {{version}}에는 플러그인이 포함되어 있었습니다. 이 버전에는 플러그인이 포함되지 않습니다. 이전에 사용하던 플러그인은 자동으로 복원되며, 나머지는 비활성화된 상태로 유지됩니다. 삭제된 항목은 없습니다.",
+        "introNoVersion": "이전 버전의 Termix에는 플러그인이 포함되어 있었습니다. 이 버전에는 플러그인이 포함되지 않습니다. 이전에 사용하던 플러그인은 자동으로 복원되며, 나머지는 비활성화된 상태로 유지됩니다. 삭제된 항목은 없습니다.",
+        "failed": "복원 실패",
+        "failedHint": "아래 원인이 해결되면 다시 시도하세요.",
+        "waiting": "복원 중",
+        "back": "복원 완료",
+        "off": "비활성화",
+        "offHint": "이 플러그인들은 이전에 활성화되어 있었으나, 데이터나 변경된 설정이 없으므로 비활성화된 상태로 유지됩니다.",
+        "retired": "Termix에서 제거됨",
+        "retiredHint": "Termix는 이제 단일 레이아웃을 사용합니다. 이 레이아웃들은 더 이상 실행되지 않습니다.",
+        "builtIn": "이제 Termix에 내장됨",
+        "builtInHint": "이 플러그인들은 이전에 플러그인으로 제공되었습니다. 데이터와 설정은 이전 그대로 유지됩니다.",
+        "unmaintained": "더 이상 유지 관리되지 않음",
+        "turnOn": "활성화",
+        "retry": "다시 시도",
+        "working": "작동 중",
+        "nextTry": "인터넷 연결이 없거나 레지스트리가 응답하지 않습니다. 다음 시도 시간: {{time}}",
+        "downloading": "다운로드 중",
+        "version": "버전 {{version}}",
+        "isBack": "{{name}}이(가) 복원되었습니다",
+        "restoreFailed": "{{name}} 복원 실패: {{error}}",
+        "fileTitle": "이전 플러그인 파일",
+        "fileHint": "인터넷이 없는 서버용입니다. 릴리스 페이지에서 termix-old-plugins.tar를 다운로드하여 데이터 폴더에 넣거나, 여기서 파일을 선택하세요.",
+        "fileUsing": "데이터 폴더의 {{name}}을(를) 사용 중입니다.",
+        "pickFile": "파일 선택",
+        "fileTaken_other": "파일에 플러그인 {{count}}개가 있습니다. 대기 중인 항목을 복원합니다.",
+        "fileFailed": "파일 사용 실패: {{error}}"
+      },
+      "unmaintained": {
+        "explain": "Termix 팀은 더 이상 이 플러그인들을 개발하지 않습니다. 여전히 설치 및 실행은 가능하지만, 새로운 기능은 제공되지 않습니다. 커뮤니티의 누군가가 이들을 인수할 수 있습니다.",
+        "label": "더 이상 유지 관리되지 않음",
+        "newMaintainer": "새 유지 관리자: {{developer}}",
+        "switch": "전환",
+        "switchBack": "되돌리기",
+        "switchHint": "{{developer}}의 버전을 설치하며, 데이터와 설정은 유지됩니다.",
+        "switchBackHint": "마지막 공식 버전으로 되돌아갑니다.",
+        "notice": "레지스트리 공지"
+      },
+      "communityOff": "커뮤니티 플러그인이 비활성화되어 있습니다.",
+      "communityTurnOn": "활성화"
     },
     "firstLoad": {
       "title": "플러그인 준비 중",
@@ -1984,6 +2287,7 @@
     "secretNotSet": "설정 안 됨",
     "secretReplace": "교체",
     "featureUnavailable": "{{name}}은(는) 현재 사용할 수 없습니다. 이 설정은 저장되지만 적용되지 않습니다.",
+    "pluginSettingsSaveFailed": "설정 저장 실패",
     "diagnostics": "진단",
     "interfaceDefaults": {
       "advanced": "고급",
@@ -2038,7 +2342,8 @@
       "termixBetas": "Termix 베타",
       "termixBetasHint": "안정 버전뿐만 아니라 새로운 베타에 대해 알려주세요.",
       "thisVersion": "현재 버전",
-      "waitingForStable": "안정 버전으로 돌아왔습니다. 안정 릴리스가 더 새롭해질 때까지 {{version}}을 유지합니다."
+      "waitingForStable": "안정 버전으로 돌아왔습니다. 안정 릴리스가 더 새롭해질 때까지 {{version}}을 유지합니다.",
+      "allPlugins": "플러그인 베타 업데이트"
     },
     "account": {
       "changePassword": "비밀번호 변경",
@@ -2087,7 +2392,32 @@
       "roleUser": "사용자",
       "scopeHint": "키는 생성한 사용자의 권한을 상속받습니다.",
       "username": "사용자 이름",
-      "apiKeys": "API 키"
+      "apiKeys": "API 키",
+      "access": "접근 권한",
+      "apiKeysHint": "스크립트에서 Termix에 접근하려면 API 키를 사용하세요.",
+      "displayName": "표시 이름",
+      "email": "이메일",
+      "exportImport": "가져오기 및 내보내기",
+      "keyExpires": "{{date}} 만료",
+      "keyExpiryHint": "90일 기본값을 사용하려면 비워두세요.",
+      "keyNeverExpires": "만료 없음",
+      "keyNoExpiry": "만료 없음",
+      "keyScope": "권한",
+      "linkedLogins": "연결된 로그인",
+      "newKeyToken": "API 키",
+      "passkeys": "패스키",
+      "password": "비밀번호",
+      "profile": "프로필",
+      "revokeKey": "키 취소",
+      "revokeKeyConfirm": "{{name}} 키를 취소하시겠습니까?",
+      "signIn": "로그인",
+      "twoStep": "2단계 로그인",
+      "yourData": "내 데이터",
+      "yourDataHint": "데이터를 내보내거나 저장된 복사본을 복원하세요.",
+      "scopeReadAll": "읽기 전용",
+      "scopeRead": "읽기 작업",
+      "scopeRun": "실행 작업",
+      "scopeFull": "전체 액세스"
     },
     "shortcuts": {
       "action": "동작",
@@ -2122,19 +2452,33 @@
       "reset": "기본값으로 재설정",
       "resetAll": "모두 기본값으로 재설정",
       "resetAllConfirm": "모든 키 바인딩을 기본값으로 재설정하시겠습니까?",
-      "unavailableAction": "{{type}} (사용 불가)"
+      "unavailableAction": "{{type}} (사용 불가)",
+      "resetConfirm": "기본 단축키로 복원하시겠습니까?"
     },
     "device": {
       "closeToTray": "트레이로 최소화",
       "closeToTrayHint": "창을 닫아도 트레이에서 Termix가 계속 실행되어 연결이 유지됩니다. 창을 닫을 때 완전히 종료하려면 이 기능을 끄세요.",
       "hardwareAcceleration": "하드웨어 가속",
-      "hardwareAccelerationHint": "그래픽 카드를 사용하여 Termix를 렌더링합니다. 창이 깜빡이거나 화면이 비어 있다면 이 기능을 끄세요. 재시작 후 적용됩니다."
+      "hardwareAccelerationHint": "그래픽 카드를 사용하여 Termix를 렌더링합니다. 창이 깜빡이거나 화면이 비어 있다면 이 기능을 끄세요. 재시작 후 적용됩니다.",
+      "connectFrom": "다음에서 호스트에 연결",
+      "connectFromHint": "이 데스크톱 앱에서 연결을 시작할 위치를 선택하세요.",
+      "fromHere": "이 기기",
+      "fromServer": "Termix 서버",
+      "keepWebLogins": "웹 페이지 로그인 기억하기",
+      "keepWebLoginsHint": "Termix를 닫아도 웹 페이지 세션을 유지합니다.",
+      "keepWebLoginsUnavailable": "이 기기에서는 로그인 저장을 사용할 수 없습니다."
     },
     "layout": {
       "confirmTabClose": "탭 닫기 확인",
       "confirmTabCloseHint": "터미널 탭을 닫기 전에 확인합니다",
       "showTabNumbers": "탭 번호 표시",
-      "showTabNumbersHint": "각 탭에 번호를 표시하여 구별하기 쉽게 합니다"
+      "showTabNumbersHint": "각 탭에 번호를 표시하여 구별하기 쉽게 합니다",
+      "firstDashboard": "대시보드",
+      "firstLastTabs": "열린 탭 복원",
+      "firstPage": "첫 번째 페이지",
+      "firstPageHint": "로그인 후 열릴 페이지를 선택하세요.",
+      "tabs": "탭",
+      "window": "창"
     },
     "sync": {
       "manage": "동기화 관리",
@@ -2143,15 +2487,176 @@
       "storageCloud": "데이터베이스",
       "storageLocal": "브라우저",
       "storageMode": "환경설정 저장소",
-      "storageModeHint": "브라우저는 설정을 현재 브라우저에만 저장합니다. 데이터베이스는 서버와 동기화되어 모든 기기에서 사용할 수 있습니다."
+      "storageModeHint": "브라우저는 설정을 현재 브라우저에만 저장합니다. 데이터베이스는 서버와 동기화되어 모든 기기에서 사용할 수 있습니다.",
+      "accounts": "계정",
+      "accountsHint": "동기화 계정 및 사이트를 관리하세요.",
+      "open": "동기화 열기",
+      "resetConfirm": "이 기기의 저장된 설정을 초기화하시겠습니까?",
+      "resetLocal": "로컬 설정 초기화",
+      "resetLocalHint": "이 기기의 기본값으로 복원합니다."
     },
     "look": {
       "statusColors": "실제 상태 색상",
-      "statusColorsHint": "강조 색상 대신 온라인/오프라인 상태에 녹색/빨간색 사용"
+      "statusColorsHint": "강조 색상 대신 온라인/오프라인 상태에 녹색/빨간색 사용",
+      "appName": "앱 이름",
+      "appNameHint": "로그인 페이지에 표시되는 이름입니다.",
+      "brandingSaved": "브랜딩 저장됨",
+      "colors": "색상",
+      "copy": "복사본 만들기",
+      "copyFrom": "복사 원본",
+      "copyName": "{{name}} 복사본",
+      "deleteOwnConfirm": "{{name}}을(를) 삭제하시겠습니까?",
+      "edit": "편집",
+      "editorHint": "테마를 복사하여 색상과 크기를 편집하세요.",
+      "fontSize": "글꼴 크기",
+      "forEveryone": "모두에게",
+      "imported": "{{name}} 가져오기 완료",
+      "language": "언어",
+      "logo": "로고",
+      "logoHint": "로그인 페이지에 사용할 이미지를 선택하세요.",
+      "logoInvalid": "지원되는 로고 이미지를 선택하세요.",
+      "logoReset": "로고 초기화",
+      "logoUpload": "로고 선택",
+      "nameNeeded": "테마 이름을 입력하세요.",
+      "noServerThemes": "공유된 테마가 아직 없습니다.",
+      "ownTheme": "내 테마",
+      "ownThemeHint": "자신의 테마를 수정하거나 가져오세요.",
+      "removeSharedConfirm": "{{name}}을(를) 공유 테마에서 제거하시겠습니까?",
+      "serverDefault": "서버 기본값",
+      "serverDefaultHint": "사용자가 서버 기본값을 선택할 때 사용됩니다.",
+      "serverThemes": "공유 테마",
+      "serverThemesHint": "이 서버의 모든 사용자가 사용할 수 있는 테마입니다.",
+      "share": "모두와 공유",
+      "shared": "{{name}} 공유됨",
+      "system": "컴퓨터와 동일",
+      "tagline": "슬로건",
+      "taglineHint": "로그인 페이지의 이름 아래에 표시됩니다.",
+      "text": "텍스트",
+      "theme": "테마",
+      "themeHint": "이 계정에서 Termix의 모양을 선택하세요.",
+      "fontXs": "매우 작음",
+      "fontSm": "작음",
+      "fontMd": "중간",
+      "fontLg": "큼",
+      "fontXl": "매우 큼"
     },
     "hosts": {
       "tags": "호스트 태그 표시",
       "tagsHint": "호스트 목록에 태그 표시"
+    },
+    "about": {
+      "diagnosticsHint": "문제 진단을 돕기 위해 보고서를 수집하세요.",
+      "level": {
+        "debug": "디버그",
+        "error": "오류",
+        "info": "정보",
+        "silent": "무음",
+        "warn": "경고"
+      },
+      "logLevelHint": "서버가 기록할 메시지를 선택하세요.",
+      "openDiagnostics": "진단 도구 열기",
+      "reportBugHint": "Termix의 문제를 보고하세요.",
+      "updateCheck": "업데이트 확인 끄기",
+      "updateCheckHint": "새 버전 자동 확인을 건너뜁니다.",
+      "version": "버전"
+    },
+    "advanced": "고급",
+    "connections": {
+      "dashboard": "대시보드",
+      "docker": "Docker",
+      "hostDefaults": "호스트 기본값",
+      "hostDefaultsHint": "호스트의 기본 연결 옵션을 설정하세요.",
+      "remoteDesktop": "원격 데스크톱",
+      "stats": "호스트 지표",
+      "status": "호스트 상태",
+      "terminal": "터미널",
+      "tunnels": "터널"
+    },
+    "data": {
+      "backup": "개인 백업",
+      "backupHint": "계정을 열어 데이터를 가져오거나 내보내세요.",
+      "openYourData": "계정 데이터 열기",
+      "sync": "동기화"
+    },
+    "email": {
+      "delivery": "전송"
+    },
+    "group": {
+      "plugins": "플러그인",
+      "server": "서버",
+      "you": "나"
+    },
+    "login": {
+      "passkeys": "패스키",
+      "sso": "단일 로그인"
+    },
+    "place": {
+      "about": "정보 및 진단",
+      "account": "계정",
+      "alerts": "내 알림",
+      "connections": "연결",
+      "data": "데이터",
+      "device": "이 기기",
+      "email": "알림 및 이메일",
+      "files": "파일",
+      "hosts": "호스트 목록",
+      "layout": "레이아웃",
+      "login": "로그인",
+      "look": "외관",
+      "plugins": "플러그인",
+      "security": "보안",
+      "shortcuts": "단축키",
+      "stats": "호스트 메트릭",
+      "sync": "동기화",
+      "terminal": "터미널",
+      "updates": "업데이트",
+      "usage": "사용량 통계",
+      "users": "사용자 및 역할"
+    },
+    "places": "카테고리",
+    "plugin": {
+      "forEveryone": "모든 사용자",
+      "forYou": "내 전용"
+    },
+    "plugins": {
+      "open": "플러그인 관리자",
+      "openButton": "플러그인 관리자 열기",
+      "openHint": "플러그인을 설치하고 사용 중인 플러그인을 관리합니다."
+    },
+    "results": "검색 결과",
+    "saveFailed": "변경 사항을 저장할 수 없습니다.",
+    "security": {
+      "server": "서버"
+    },
+    "terminal": {
+      "remoteDesktop": "원격 데스크톱",
+      "snippets": "스니펫"
+    },
+    "users": {
+      "permSection": {
+        "features": "내장 기능",
+        "plugins": "플러그인"
+      },
+      "perm": {
+        "hostsView": "호스트 보기",
+        "hostsCreate": "호스트 생성",
+        "hostsEdit": "호스트 수정",
+        "hostsDelete": "호스트 삭제",
+        "hostsShare": "호스트 공유",
+        "credentialsView": "자격 증명 보기",
+        "credentialsCreate": "자격 증명 생성",
+        "credentialsEdit": "자격 증명 수정",
+        "credentialsDelete": "자격 증명 삭제",
+        "credentialsShare": "자격 증명 공유",
+        "usersView": "사용자 보기",
+        "usersManage": "사용자 관리",
+        "auditView": "감사 로그 보기",
+        "rolesManage": "역할 관리",
+        "settingsManage": "설정 관리",
+        "sessionsManage": "세션 관리",
+        "operationsView": "작업 보기",
+        "pluginsManage": "플러그인 관리"
+      }
     }
   },
   "managerCard": {
@@ -2179,6 +2684,19 @@
     "appliedToHosts_other": "새 기본값으로 {{count}}개의 호스트가 업데이트되었습니다.",
     "confirmChanges_other": "{{count}}개의 호스트가 이 기본값을 따르며 변경됩니다.",
     "resetDone_other": "{{count}}개 호스트가 이제 기본값을 따릅니다.",
+    "clear": "지우기",
+    "reset": "초기화",
+    "usingDefault": "기본값 사용 중",
+    "confirmNoChanges": "기존 호스트 변경 사항이 없습니다. 새 호스트는 이 기본값으로 시작합니다.",
+    "confirmTitle": "기본값을 저장하시겠습니까?",
+    "descriptionAdmin": "이 서버의 모든 호스트에 적용되는 기본값입니다. 사용자의 개인 기본값, 폴더 기본값 또는 호스트 자체에서 다른 값을 설정할 수 있습니다. 필드를 변경하여 여기서 설정하거나, 지워두면 설정하지 않은 상태로 둡니다.",
+    "descriptionFolder": "이 폴더 및 하위 폴더의 호스트에 적용되는 기본값으로, 개인 기본값보다 우선합니다. 호스트 자체에서 다른 값을 설정할 수 있습니다. 필드를 변경하여 여기서 설정하거나, 지워두면 설정하지 않은 상태로 둡니다.",
+    "descriptionUser": "서버 기본값보다 우선하여 모든 호스트에 적용되는 기본값입니다. 폴더 또는 호스트 자체에서 다른 값을 설정할 수 있습니다. 필드를 변경하여 여기서 설정하거나, 지워두면 설정하지 않은 상태로 둡니다.",
+    "loadFailed": "기본값을 로드할 수 없습니다",
+    "save": "기본값 저장",
+    "saveFailed": "기본값을 저장할 수 없습니다",
+    "titleAdmin": "서버 호스트 기본값",
+    "titleUser": "내 호스트 기본값",
     "editServerDefaults": "서버 기본값 편집"
   },
   "panel": {
@@ -2206,6 +2724,10 @@
     "needsAttention_other": "{{count}}개 항목이 주의가 필요합니다.",
     "hostCount_other": "{{count}}개 호스트",
     "credentialCount_other": "{{count}}개 자격 증명",
+    "ipFamilyDesc": "호스트 이름에 IPv4와 IPv6 주소가 모두 있는 경우 사용할 주소를 선택합니다. 점프 호스트나 프록시를 통해서는 사용되지 않습니다.",
+    "ipFamilyLabel": "IP 버전",
+    "moreOptions": "더 많은 옵션",
+    "proxyPathTarget": "대상",
     "cannotBeUndone": "이 작업은 되돌릴 수 없습니다.",
     "hostCopyName": "{{name}} (복사본)"
   },
@@ -2369,7 +2891,8 @@
             "description": "두 번째 인증 요소가 없는 사용자는 Termix를 사용하기 전에 로그인 후 설정해야 합니다. PIN 또는 지문으로 인증하는 패스키 로그인은 해당됩니다.",
             "off": "끄기",
             "newDevice": "새 기기에서",
-            "always": "모든 로그인 시"
+            "always": "모든 로그인 시",
+            "label": "2단계 로그인 필수"
           }
         }
       }
@@ -2522,7 +3045,7 @@
         "searchRegex": "정규식 사용",
         "searchResultCount": "{{count}}개 중 {{index}}개",
         "searchWholeWord": "전체 단어 일치",
-        "sessionTakenOver": "이 세션은 다른 창 또는 탭에서 열렸습니다.",
+        "sessionTakenOver": "이 세션은 다른 창이나 탭에서 열렸습니다.",
         "tmuxAttached": "연결된 클라이언트",
         "tmuxAttachedCount_other": "{{count}}개 연결됨",
         "tmuxCopyHint": "선택 영역을 조정하고 Enter를 눌러 클립보드에 복사하세요",
@@ -2583,7 +3106,20 @@
           "description": "{{host}}는 매번 사용자 이름을 요청합니다. 로그인할 사용자 이름을 입력하세요.",
           "connect": "연결",
           "cancelled": "사용자 이름이 제공되지 않았습니다"
-        }
+        },
+        "connectingTo": "{{target}}(으)로 연결 중",
+        "connectionFailed": "연결할 수 없습니다",
+        "log": "로그",
+        "pasteLinesTitle": "여러 줄 붙여넣기?",
+        "pasteLinesHint": "이 셸은 붙여넣은 줄을 즉시 실행할 수 있습니다.",
+        "zoomIn": "글꼴 크기 키우기",
+        "zoomOut": "글꼴 크기 줄이기",
+        "sendFile": "파일 보내기",
+        "splitPane": "패널 분할",
+        "find": "찾기",
+        "alt": "Alt",
+        "powershell": "PowerShell",
+        "wsl": "WSL"
       },
       "terminalToolbar": {
         "detachTmux": "tmux 분리",
@@ -2891,7 +3427,7 @@
         "user": {
           "commandAutocomplete": {
             "label": "명령어 자동 완성",
-            "description": "명령어 이름을 입력하는 동안 Tab 키를 눌러 이전에 실행한 명령어 중에서 선택하세요. 파일 이름과 인수는 셸에서 여전히 자동 완성됩니다."
+            "description": "명령어 이름을 입력할 때 Tab을 눌러 이전에 실행한 명령어 중 하나를 선택하세요. 파일 이름과 인수는 셸에서 여전히 자동 완성됩니다."
           },
           "customThemes": {
             "label": "저장된 테마"
@@ -3490,6 +4026,8 @@
         "compressFile": "파일 압축",
         "compressFiles": "파일 압축",
         "compressFilesDesc_other": "항목 {{count}}개를 아카이브로 압축",
+        "archiveReadError": "이 아카이브를 읽을 수 없습니다",
+        "archiveEmpty": "이 아카이브는 비어 있습니다",
         "archiveName": "압축 파일 이름",
         "enterArchiveName": "압축 파일 이름 입력...",
         "compressionFormat": "압축 형식",
@@ -3583,6 +4121,7 @@
         "localCreateFailed": "항목을 생성할 수 없습니다",
         "goToParentFolder": "상위 폴더로 이동",
         "resizeSidebar": "드래그하여 사이드바 크기 조정(더블 클릭 시 초기화)",
+        "places": "장소",
         "resizeLocalPane": "드래그하여 로컬 영역 크기 조정 (더블 클릭 시 초기화)",
         "columns": "열",
         "columnsHint": "우클릭하여 열 선택",
@@ -3644,7 +4183,7 @@
         "confirmDeleteSingleItem": "\"{{name}}\"을(를) 삭제하시겠습니까?",
         "confirmDeleteMultipleItems_other": "{{count}}개 항목을 삭제하시겠습니까?",
         "confirmDeleteMultipleItemsWithFolders_other": "{{count}}개 항목을 삭제하시겠습니까? 폴더와 그 내용이 포함됩니다.",
-        "confirmDeleteFolder": "폴더 \"{{name}}\"과 모든 내용을 삭제하시겠습니까?",
+        "confirmDeleteFolder": "폴더 \"{{name}}\"과(와) 모든 내용을 삭제하시겠습니까?",
         "moveToTrashWarning": "Termix 휴지통으로 이동하며, 보존 기간이 끝날 때까지 복원할 수 있습니다.",
         "itemsMovedToTrash_other": "항목 {{count}}개를 휴지통으로 이동함",
         "deletingItems": "삭제 중: {{done}} / {{total}}. 붙여넣기 또는 업로드하기 전에 완료될 때까지 기다리세요.",
@@ -3690,6 +4229,11 @@
         "clearAllRecentFiles": "모든 최근 파일 지우기",
         "unpinFile": "파일 고정 해제",
         "removeShortcut": "바로 가기 제거",
+        "discardEdits": "이 파일의 변경 사항을 버리시겠습니까?",
+        "changedOnDisk": "이 파일이 서버에서 변경되었습니다. 다시 로드하기 전에 편집 내용을 복사하세요.",
+        "pinFolder": "폴더 고정",
+        "unpinFolder": "폴더 고정 해제",
+        "openParentFolder": "상위 폴더 열기",
         "pinFile": "파일 고정",
         "addToShortcuts": "바로 가기에 추가",
         "pasteFailed": "붙여넣기에 실패했습니다",
@@ -3728,6 +4272,10 @@
         "fileIsEmpty": "파일이 비어 있습니다",
         "largeFileWarning": "대용량 파일 경고",
         "largeFileWarningDesc": "이 파일의 크기는 {{size}}이며, 텍스트로 열 때 성능 문제가 발생할 수 있습니다.",
+        "fileNotFound": "파일을 찾을 수 없습니다",
+        "home": "홈",
+        "encoding": "인코딩",
+        "encodingMismatch": "이 파일은 해당 인코딩으로 읽을 수 없습니다",
         "fileNotFoundAndRemoved": "파일 \"{{name}}\"을(를) 찾을 수 없어 최근/고정 파일 목록에서 제거되었습니다",
         "failedToLoadFile": "파일 로드 실패: {{error}}",
         "serverErrorOccurred": "서버 오류가 발생했습니다. 나중에 다시 시도해 주세요.",
@@ -4107,8 +4655,8 @@
         "hostNotFound": "호스트를 찾을 수 없습니다",
         "noHostSelected": "선택된 호스트가 없습니다",
         "guacdUnavailable": "외부 guacd가 응답하지 않습니다. guacd가 실행 중인지 확인하거나 원격 데스크톱 설정에서 '외부 guacd 사용'을 끄세요.",
-        "credentialPromptTitle": "RDP 자격 증명 입력",
-        "credentialPromptDescription": "이 호스트는 연결 시 자격 증명을 요청하도록 설정되어 있습니다. 자격 증명은 현재 세션에서만 사용되며 저장되지 않습니다.",
+        "credentialPromptTitle": "{{host}}(으)로 로그인",
+        "credentialPromptDescription": "이 호스트는 연결할 때마다 로그인을 요청합니다. 이 세션에서만 사용되며 저장되지 않습니다.",
         "connect": "연결",
         "files": {
           "title": "드라이브 파일",
@@ -4177,7 +4725,8 @@
             "record": "녹화",
             "softKeyboard": "키보드",
             "paste": "붙여넣기",
-            "viewOnly": "읽기 전용"
+            "viewOnly": "읽기 전용",
+            "keys": "키"
           },
           "hints": {
             "files": "RDP 드라이브가 켜지면 표시됩니다",
@@ -4186,7 +4735,8 @@
             "logoff": "실행 상자에서 logoff를 실행하여 Windows에서 로그아웃합니다. 세션이 열려 있고 데스크톱이 표시되어야 합니다.",
             "record": "이 세션의 녹화를 시작하거나 중지합니다. 세션 녹화 플러그인과 기본 엔진이 필요합니다.",
             "softKeyboard": "전화기나 태블릿에서 화면 키보드를 표시합니다",
-            "viewOnly": "마우스와 키보드 입력을 전송하지 않아서 변경 없이 화면만 시청할 수 있습니다."
+            "viewOnly": "마우스와 키보드 입력을 전송하지 않아서 변경 없이 화면만 시청할 수 있습니다.",
+            "keys": "시스템 키, Ctrl 고정, Alt, Shift, 기능 키, Esc, Tab, Home, End, Page Up, Page Down 및 화살표"
           },
           "option": "Option",
           "logoffConfirm": "이 Windows 세션에서 로그아웃하시겠습니까? 저장되지 않은 작업은 손실됩니다.",
@@ -4200,10 +4750,20 @@
           "showKeyboard": "키보드 표시",
           "pasteUnavailable": "클립보드를 읽을 수 없습니다. 세션에 포커스를 맞추고 붙여넣기 단축키를 누르세요.",
           "viewOnlyOn": "읽기 전용이 활성화되었습니다. 다시 입력하려면 클릭하세요.",
-          "viewOnlyOff": "읽기 전용 활성화"
+          "viewOnlyOff": "읽기 전용 활성화",
+          "display": "화면 및 소리",
+          "quality": "화면 품질",
+          "qualityAuto": "호스트에 설정된 대로",
+          "qualityHigh": "최고 화질",
+          "qualityLow": "느린 연결에서 더 빠름",
+          "sound": "소리",
+          "choicesReconnect": "이 설정을 변경하면 세션이 다시 연결됩니다",
+          "fullScreen": "전체 화면",
+          "exitFullScreen": "전체 화면 종료"
         },
         "disabled": "원격 데스크톱이 꺼져 있습니다. 관리자가 설정에서 켤 수 있습니다.",
-        "viewOnlyStarted": "읽기 전용: 마우스와 키보드 입력이 전송되지 않습니다"
+        "viewOnlyStarted": "읽기 전용: 마우스와 키보드 입력이 전송되지 않습니다",
+        "retiredProtocol": "Termix는 더 이상 이 연결 유형을 지원하지 않습니다. 호스트와 다른 연결은 여전히 작동합니다."
       },
       "hosts": {
         "nativeRdpOpened": "Windows 원격 데스크톱에서 열렸습니다",
@@ -4480,6 +5040,9 @@
           },
           "hostGuacdMigrated": {
             "label": "호스트별 guacd 주소 이동됨"
+          },
+          "guacdCheck": {
+            "button": "확인"
           }
         },
         "host": {
@@ -4856,7 +5419,12 @@
             "unpause": "{{service}} 재개됨",
             "down": "{{name}} 종료됨",
             "destroy": "{{name}} 삭제됨"
-          }
+          },
+          "managed": "관리됨",
+          "open": "열기",
+          "services": "서비스",
+          "source": "소스",
+          "time": "시간"
         },
         "updates": {
           "badge": "업데이트",
@@ -4920,6 +5488,41 @@
             "empty": "이 호스트에 네트워크가 없습니다",
             "confirmRemove": "네트워크 {{name}}을(를) 제거하시겠습니까?",
             "confirmPrune": "컨테이너에서 사용하지 않는 모든 네트워크를 제거하시겠습니까?"
+          }
+        },
+        "containers": "컨테이너",
+        "view": "보기",
+        "copyId": "ID 복사",
+        "working": "작업 중",
+        "cpu": "CPU",
+        "memory": "메모리",
+        "follow": "추적",
+        "lastLines": "마지막 {{count}}줄",
+        "lineCount_other": "{{count}}줄",
+        "linesShown": "{{total}}줄 중 {{shown}}줄",
+        "unavailable": {
+          "title": "이 호스트에서는 Docker를 사용할 수 없습니다",
+          "checkAgain": "다시 확인",
+          "settings": "Docker 설정",
+          "notInstalled": {
+            "title": "Docker를 찾을 수 없습니다",
+            "hint": "호스트에 Docker를 설치하거나 호스트의 Docker 설정에서 docker 명령어 경로를 설정하세요."
+          },
+          "noRights": {
+            "title": "Docker 사용 권한이 없습니다",
+            "hint": "사용자를 docker 그룹에 추가하거나 호스트의 Docker 설정에서 Docker에 대한 sudo를 활성화하세요."
+          },
+          "sudoFailed": {
+            "title": "Sudo가 작동하지 않습니다",
+            "hint": "호스트의 sudo 비밀번호를 확인하거나 사용자가 비밀번호 없이 sudo로 docker를 실행할 수 있도록 설정하세요."
+          },
+          "notRunning": {
+            "title": "Docker가 실행 중이 아닙니다",
+            "hint": "호스트에서 Docker 서비스를 시작한 후 다시 확인하세요."
+          },
+          "disabled": {
+            "title": "이 호스트에서 Docker가 꺼져 있습니다",
+            "hint": "호스트의 Docker 설정에서 Docker를 켜세요."
           }
         }
       },
@@ -5216,6 +5819,7 @@
         "tabTitle": "스니펫",
         "count_other": "{{count}}개 스니펫",
         "add": "스니펫 추가",
+        "reload": "다시 로드",
         "namePlaceholder": "스니펫 이름",
         "contentPlaceholder": "명령어 내용",
         "folderPlaceholder": "폴더 (선택사항)",
@@ -5290,6 +5894,8 @@
       "noHostsAvailable": "사용 가능한 호스트가 없습니다",
       "searchHosts": "호스트 검색",
       "runOnTargets": "대상 호스트에서 실행",
+      "runSelected": "{{count}}개 호스트에서 스니펫 실행",
+      "runSelectedButton": "스니펫 실행",
       "executionResultTitle": "\"{{name}}\" 결과",
       "executionResultDescription": "각 대상 호스트의 출력 결과입니다.",
       "executionSuccess": "성공",
@@ -5384,7 +5990,10 @@
         "deleteFailed": "시크릿을 삭제할 수 없습니다",
         "missing": "이 스니펫은 저장하지 않은 시크릿을 사용합니다: {{names}}",
         "loadFailed": "이 스니펫이 사용하는 시크릿을 로드할 수 없습니다",
-        "usesSecrets": "저장된 시크릿 사용"
+        "usesSecrets": "저장된 시크릿 사용",
+        "name": "이름",
+        "value": "값",
+        "descriptionLabel": "설명"
       },
       "operations": {
         "list": {
@@ -5402,7 +6011,51 @@
         "copy": "복사",
         "copied": "복사됨",
         "maxItems": "표시할 스니펫 수"
-      }
+      },
+      "runOnHosts": "호스트에서 실행",
+      "runOnHostsTitle": "호스트에서 {{name}} 실행",
+      "runOnHostsStart_other": "{{count}}개 호스트에서 실행",
+      "runOnHostsHint": "터미널 없이 각 호스트에서 SSH를 통해 실행됩니다. 결과는 실행 기록에 표시됩니다.",
+      "moveUp": "위로 이동",
+      "moveDown": "아래로 이동",
+      "moveOutOfFolder": "폴더에서移出",
+      "moveToNamedFolder": "{{name}}(으)로 이동",
+      "page": {
+        "library": "스니펫",
+        "pick": "여기에 표시할 스니펫을 선택하세요",
+        "folderCount_other": "{{count}}개 스니펫"
+      },
+      "runs": {
+        "title": "실행 기록",
+        "empty": "아직 실행 기록이 없습니다",
+        "emptyHint": "여러 호스트에서의 실행 결과는 각 호스트의 결과와 함께 여기에 표시됩니다.",
+        "started": "시작 시간",
+        "snippet": "스니펫",
+        "hosts": "호스트",
+        "result": "결과",
+        "hostColumn": "호스트",
+        "exitCode": "종료 코드",
+        "time": "소요 시간",
+        "output": "출력",
+        "back": "실행 기록으로 돌아가기",
+        "hostsLabel": "이 실행에 포함된 호스트",
+        "outputOf": "{{host}}에서의 출력",
+        "noOutput": "출력 없음",
+        "failedOn": "{{total}}개 중 {{failed}}개 실패",
+        "state": {
+          "running": "실행 중",
+          "done": "완료",
+          "stopped": "중지됨"
+        },
+        "hostState": {
+          "waiting": "대기 중",
+          "running": "실행 중",
+          "ok": "완료",
+          "failed": "실패",
+          "skipped": "건너뜀"
+        }
+      },
+      "runsInTerminals_other": "선택한 {{count}}개 터미널에서 실행"
     },
     "tunnels": {
       "hosts": {
@@ -5657,6 +6310,80 @@
         "programs": "프로그램",
         "running": "실행 중",
         "exited": "종료됨 ({{code}})"
+      },
+      "gatewayNotice": {
+        "message": "이 버전에서 터널 게이트웨이가 제거되었습니다.",
+        "dismiss": "닫기"
+      },
+      "screen": {
+        "title": "터널",
+        "addTunnel": "터널 추가",
+        "addTitle": "터널 추가",
+        "editTitle": "터널 수정",
+        "search": "터널 검색",
+        "stateAll": "모든 상태",
+        "stateRunning": "실행 중",
+        "stateStopped": "중지됨",
+        "allHosts": "모든 호스트",
+        "more": "더 보기",
+        "colName": "이름",
+        "colKind": "종류",
+        "colFrom": "출발지",
+        "colTo": "도착지",
+        "colPlace": "실행 위치",
+        "colState": "상태",
+        "colBoot": "부팅 시 시작",
+        "bootYes": "예",
+        "kindLocal": "로컬",
+        "kindRemote": "원격",
+        "kindSocks": "SOCKS",
+        "kindLocalHint": "여기서 포트를 열고 들어오는 트래픽을 호스트가 도달할 수 있는 주소로 전송합니다.",
+        "kindRemoteHint": "호스트에서 포트를 열고 들어오는 트래픽을 여기의 주소로 다시 전송합니다.",
+        "kindSocksHint": "여기서 SOCKS 프록시를 엽니다. 이를 사용하는 앱은 호스트가 도달할 수 있는 모든 곳에 접근할 수 있습니다.",
+        "placeServer": "Termix 서버",
+        "placeClient": "이 컴퓨터",
+        "onServer": "Termix 서버에서",
+        "onComputer": "이 컴퓨터에서",
+        "sentenceThrough": "{{fromPlace}}의 {{from}}이(가) {{through}}를 거쳐 {{to}}로 이동합니다.",
+        "sentenceTo": "{{fromPlace}}의 {{from}}이(가) {{toPlace}}의 {{to}}로 이동합니다.",
+        "sentenceSocks": "{{fromPlace}}의 {{from}}이(가) {{through}}를 통해 나가는 SOCKS 프록시입니다.",
+        "through": "{{through}}를 거쳐",
+        "socksThrough": "{{through}}를 통한 SOCKS 프록시",
+        "empty": "아직 터널이 없습니다",
+        "emptyHint": "호스트 중 하나를 통해 포트에 접근하려면 터널을 추가하세요.",
+        "noHosts": "호스트 편집에서 터널을 활성화한 후 여기에 추가하세요.",
+        "noMatches": "일치하는 터널이 없습니다",
+        "pickHost": "호스트 선택",
+        "pickHostFirst": "터널이 통과할 호스트를 선택하세요.",
+        "hostRequired": "터널이 통과할 호스트를 선택하세요.",
+        "invalidPort": "포트는 1에서 65535 사이여야 합니다.",
+        "remoteNeedsHost": "원격 터널의 경우 수신 주소를 비워두거나 저장된 호스트의 이름을 사용하세요.",
+        "fieldPlace": "실행 위치",
+        "fieldKind": "종류",
+        "fieldHost": "통과 호스트",
+        "fieldListen": "수신 위치",
+        "fieldSendTo": "전송 대상",
+        "listenAddress": "수신 주소",
+        "listenPort": "수신 포트",
+        "sendHost": "전송 대상 주소",
+        "sendPort": "전송 대상 포트",
+        "remoteListenHint": "비워두면 호스트 자체에서 수신합니다. 저장된 호스트의 이름을 사용하면 해당 호스트에서 포트를 엽니다.",
+        "sendHostHint": "호스트가 도달할 수 있는 주소입니다. 저장된 호스트의 이름을 사용하면 해당 호스트로 연결됩니다.",
+        "fieldName": "이름",
+        "fieldBoot": "부팅 시 시작",
+        "bootServer": "Termix 서버가 시작될 때 시작됩니다.",
+        "bootClient": "앱이 열릴 때 시작됩니다.",
+        "fieldRetries": "재시도 횟수",
+        "fieldRetryInterval": "재시도 간격(초)",
+        "savedSets": "저장된 세트",
+        "setsHint": "세트는 이 컴퓨터의 터널 목록 복사본입니다. 세트를 로드하면 기존 목록이 대체됩니다.",
+        "setName": "이름",
+        "saveSet": "현재 목록 저장",
+        "loadSet": "로드",
+        "loadSetConfirm": "이 컴퓨터의 터널을 '{{name}}'로 대체하시겠습니까?",
+        "renameSet": "이름 변경",
+        "noSets": "저장된 세트 없음",
+        "setCount_other": "{{count}}개 터널"
       }
     },
     "alerts": {
@@ -5728,9 +6455,9 @@
         }
       },
       "sections": {
-        "inbox": "收件함",
         "channels": "채널",
-        "rules": "전송 규칙"
+        "rules": "규칙",
+        "history": "기록"
       },
       "severity": {
         "info": "정보",
@@ -5744,7 +6471,6 @@
         "view": "보기",
         "viewInInbox": "收件함에서 보기",
         "close": "닫기",
-        "unread": "읽지 않음",
         "deliveryFailed_other": "{{count}}개 채널 실패",
         "markRead": "읽음으로 표시",
         "markUnread": "읽지 않음으로 표시",
@@ -5756,7 +6482,6 @@
         "filterUnread": "읽지 않음",
         "anySeverity": "모든 심각도",
         "anySource": "모든 소스",
-        "openAll": "탭에서 열기",
         "empty": "아직 알림이 없습니다.",
         "emptyUnread": "모두 확인했습니다.",
         "loadMore": "더 보기",
@@ -5797,7 +6522,7 @@
         "webhookHint": "모든 알림에 대해 JSON 본문이 전송됩니다.",
         "method": "메서드",
         "headers": "헤더",
-        "headersHint": "한 줄에 하나씩, Name: value 형식으로 입력하세요. 저장된 값은 숨겨지며, 그대로 유지하려면 비워두세요.",
+        "headersHint": "한 줄에 하나씩(Name: value 형식) 입력하세요. 저장된 값은 숨겨지며, 그대로 유지하려면 비워두세요.",
         "savedKeep": "저장되었습니다. 유지하려면 비워두세요.",
         "savedUrl": "{{origin}}에 대해 저장되었습니다. 유지하려면 비워두세요.",
         "bodyTemplate": "본문 템플릿 (선택 사항)",
@@ -5832,12 +6557,14 @@
         "emailTo": "수신자",
         "emailHint": "여러 주소는 쉼표로 구분합니다.",
         "privateNetwork": "사설 네트워크 주소 허용",
-        "privateNetworkHint": "관리자가 사설 엔드포인트 목록에서 허용한 호스트에서만 작동합니다."
+        "privateNetworkHint": "관리자가 사설 엔드포인트 목록에서 허용한 호스트에서만 작동합니다.",
+        "off": "끔",
+        "turnOff": "끄기",
+        "turnOn": "켜기"
       },
       "rules": {
         "intro": "전송 규칙은 일치하는 알림을 채널로 전송합니다. 알림은 항상 받은편지함에도 남아 있습니다.",
         "add": "규칙 추가",
-        "edit": "규칙 수정",
         "empty": "아직 규칙이 없으므로 알림은 받은편지함에만 표시됩니다.",
         "needChannel": "먼저 채널을 추가하세요.",
         "enabled": "활성화됨",
@@ -5846,11 +6573,19 @@
         "match": "전송할 알림",
         "matchHint": "모든 알림은 *, 자동화 관련 모든 알림은 automations.*, 또는 정확한 유형 하나를 입력합니다.",
         "minSeverity": "최소 심각도",
-        "channels": "수신 채널",
         "channelRequired": "최소 하나의 채널을 선택하세요",
         "deleteConfirm": "규칙 \"{{name}}\"을(를) 삭제하시겠습니까?",
         "everything": "모두",
-        "summary": "{{match}}, {{severity}} 이상, {{channels}}로 전송"
+        "off": "끔",
+        "turnOff": "끄기",
+        "turnOn": "켜기",
+        "pick": "규칙을 선택하거나 추가하세요.",
+        "allFrom": "{{source}}의 모든 알림",
+        "customMatch": "직접 입력한 패턴",
+        "pickChannels": "채널 선택",
+        "sentenceSend": "보내기",
+        "sentenceAbout": "이상의 알림을",
+        "sentenceTo": "로"
       },
       "actions": {
         "cancel": "취소",
@@ -5870,8 +6605,7 @@
         "description": "Termix의 모든 알림을 위한 단일收件함으로, 웹훅, ntfy, Discord 및 이메일로 전달됩니다."
       },
       "alertSettings": {
-        "title": "알림 설정",
-        "display": "표시"
+        "title": "알림 설정"
       },
       "card": {
         "title": "알림",
@@ -5891,6 +6625,16 @@
           "warning": "경고",
           "critical": "심각"
         }
+      },
+      "bell": {
+        "openPage": "알림 열기"
+      },
+      "history": {
+        "alert": "알림",
+        "source": "출처",
+        "severity": "심각도",
+        "time": "시간",
+        "more": "더 보기"
       }
     },
     "host-metrics": {
@@ -5976,7 +6720,7 @@
         },
         "architecture": "아키텍처",
         "refresh": "새로고침",
-        "discardChanges": "모든 변경 사항 취소",
+        "discardChanges": "변경 사항 취소",
         "cardSettings": {
           "title": "{{card}} 설정",
           "chartSize": "그래프 크기",
@@ -6009,10 +6753,10 @@
           "showAddresses": "IP 주소 및 인터페이스 DNS 표시",
           "showLink": "어댑터 및 링크 세부 정보 표시"
         },
-        "customize": "레이아웃 사용자 정의",
+        "customize": "편집",
         "reset": "초기화",
         "tabLive": "실시간",
-        "editModeInstructions": "카드를 드래그하여 이동하세요. 가장자리나 오른쪽 아래 모서리를 드래그하여 크기를 조정하세요. 아래쪽 카드들은 자동으로 밀려납니다. Ctrl+Z로 되돌리고, Ctrl+Y로 다시 실행할 수 있습니다.",
+        "editModeInstructions": "카드를 드래그하여 이동하거나, 모서리를 드래그하여 크기를 조정하세요.",
         "health": {
           "warning": "경고",
           "failing": "오류 발생"
@@ -6022,8 +6766,8 @@
           "empty": "아직 카드가 없습니다. 목록에서 추가하세요.",
           "cards": "호스트 메트릭스"
         },
-        "undoLayout": "레이아웃 변경 되돌리기 (Ctrl+Z)",
-        "redoLayout": "레이아웃 변경 다시 실행 (Ctrl+Y)",
+        "undoLayout": "실행 취소",
+        "redoLayout": "다시 실행",
         "transfer": {
           "open": "내보내기 / 가져오기",
           "title": "내보내기 및 가져오기",
@@ -6199,7 +6943,8 @@
         "hostPage": {
           "totp": "이 호스트에 로그인하려면 호스트 메트릭스를 한 번 열어주세요.",
           "failed": "이 호스트에서 메트릭스를 읽을 수 없습니다."
-        }
+        },
+        "timeRange": "시간 범위"
       },
       "metricsHistory": {
         "download": "RX",
@@ -6363,7 +7108,7 @@
     "import-export": {
       "plugin": {
         "name": "가져오기 및 내보내기",
-        "description": "Termix, SSH 구성, Termius, MobaXterm, PuTTY, SecureCRT 또는 mRemoteNG에서 호스트를 가져오고, 공유하거나 백업하기 위해 내보낼 수 있습니다."
+        "description": "Termix, SSH 설정, Termius, MobaXterm, PuTTY, SecureCRT 또는 mRemoteNG에서 호스트를 가져와 공유하거나 백업할 수 있도록 내보냅니다."
       },
       "permissions": {
         "use": {
@@ -6574,7 +7319,10 @@
         "sectionAttributes": "속성",
         "readMetadata": "메타데이터에서 채우기",
         "readMetadataDone": "메타데이터에서 채워짐",
-        "readMetadataFailed": "메타데이터를 읽을 수 없습니다"
+        "readMetadataFailed": "메타데이터를 읽을 수 없습니다",
+        "test": "설정 테스트",
+        "testPassed": "제공자 설정이 확인되었습니다.",
+        "testFailed": "제공자 설정을 확인할 수 없습니다."
       },
       "fields": {
         "clientId": "클라이언트 ID",
@@ -6638,6 +7386,10 @@
         "turnedOff": "관리자가 연결 기능을 비활성화했습니다. 관리자에게 계정 연결을 요청하세요."
       },
       "settings": {
+        "enabled": {
+          "label": "단일 로그인(SSO)",
+          "description": "로그인 페이지에 SSO 제공자를 표시합니다. 꺼져 있으면 SSO 로그인이 불가능합니다."
+        },
         "allowSelfLink": {
           "label": "사용자가 계정 연결 허용",
           "description": "사용자는 설정 > 보안에서 Termix 계정에 단일 로그인 계정을 연결할 수 있습니다. 비활성화 시 관리자만 계정을 연결할 수 있습니다."
@@ -6649,13 +7401,14 @@
       },
       "plugin": {
         "name": "단일 로그인",
-        "description": "모든 OpenID Connect 또는 SAML 제공자, GitHub 또는 Google로 로그인하세요."
+        "description": "OpenID Connect 또는 SAML 제공자, GitHub 또는 Google로 로그인합니다."
       }
     },
     "telemetry": {
       "permissions": {
         "manage": {
-          "title": "사용량 통계 관리"
+          "title": "사용량 통계 관리",
+          "description": "사용 통계 전송 여부를 확인하고 다음 보고서를 미리 봅니다."
         }
       },
       "settings": {
@@ -6679,11 +7432,16 @@
         "lastError": "마지막 시도 실패: {{error}}",
         "preview": "보고서 미리보기",
         "previewDescription": "지금 바로 전송될 내용입니다.",
-        "loadFailed": "사용량 통계 상태를 로드할 수 없습니다"
+        "loadFailed": "사용량 통계 상태를 로드할 수 없습니다",
+        "hidePreview": "보고서 숨기기"
       },
       "plugin": {
         "name": "사용량 통계",
         "description": "Termix 사용 방법을 파악할 수 있도록 작은 익명 일일 보고서를 전송합니다."
+      },
+      "firstRun": {
+        "text": "Termix는 사용 중인 기능을 파악하기 위해 하루 한 번 작은 익명 보고서를 전송합니다. 호스트 이름, 사용자 이름, 명령어나 주소는 절대 포함되지 않습니다.",
+        "saveFailed": "사용 통계 선택 사항을 저장할 수 없습니다"
       }
     },
     "sync": {
@@ -6781,7 +7539,6 @@
         "unlinkDescription": "동기화가 중지되고 서버에서 로그아웃됩니다. 다른 사람이 공유한 호스트는 어쨌든 이 기기에서 제거됩니다.",
         "unlinkKeepTitle": "이 기기에 데이터 유지",
         "unlinkKeepBody": "호스트, 자격 증명 및 설정이 이 기기에 남아 독립적으로 작동합니다.",
-        "unlinkRemoveTitle": "동기화된 데이터 제거",
         "unlinkRemoveBody": "서버에서 온 모든 데이터가 이 기기에서 제거됩니다. 이 기기에만 남아 있는 호스트는 유지됩니다.",
         "conflictsTitle": "충돌",
         "conflictsDescription": "이 항목들은 여기와 서버에서 동시에 변경되었습니다. 현재 서버 버전이 사용 중입니다. 대신 서버에 보내려면 내 버전을 유지하세요.",
@@ -6846,7 +7603,7 @@
           "tlsUntrusted": "서버 인증서가 신뢰되지 않습니다. 자체 서명 인증서를 사용하는 자체 서버인 경우 아래 옵션을 켜세요.",
           "basicAuthRequired": "서버 앞에 있는 구성 요소에서 사용자 이름과 비밀번호를 요청합니다. 아래에 입력하세요.",
           "clientCertInvalid": "클라이언트 인증서 또는 암호 구문이 유효하지 않거나 서버가 이를 수락하지 않았습니다.",
-          "proxyLogin": "Termix 대신 로그인 페이지나 프록시가 응답했습니다. 아래에서 로그인하거나 필요한 헤더를 추가하거나 주소를 확인하세요.",
+          "proxyLogin": "Termix 대신 로그인 페이지나 프록시가 응답했습니다. 아래에서 해당 사이트에 로그인하거나 필요한 헤더를 추가하거나, 주소를 확인하세요.",
           "notTermix": "해당 주소에 Termix 서버가 없습니다. 경로 아래에서 실행 중인 경우 https://example.com/termix와 같이 포함하세요.",
           "syncOff": "해당 Termix 서버에서 동기화 플러그인이 꺼져 있습니다. 관리자가 서버의 플러그인에서 이를 켜고 다시 시도할 수 있습니다.",
           "versionMismatch": "해당 서버는 구버전 Termix를 실행 중입니다. 연결하려면 2.9 이상으로 업데이트하세요.",
@@ -6874,7 +7631,8 @@
           "link": "연결",
           "linking": "연결 중이며 첫 번째 동기화를 실행하는 중입니다...",
           "linked": "연결되었습니다. 데이터가 현재 동기화되고 있습니다.",
-          "signedInAgain": "로그인되었습니다. 동기화가 다시 실행되고 있습니다."
+          "signedInAgain": "로그인되었습니다. 동기화가 다시 실행되고 있습니다.",
+          "modeLabel": "이 장치에 이미 데이터가 있음"
         },
         "entities": {
           "hosts": "호스트",
@@ -6911,7 +7669,8 @@
       "common": {
         "cancel": "취소",
         "save": "저장",
-        "error": "오류"
+        "error": "오류",
+        "refresh": "새로고침"
       },
       "errors": {
         "authTokenMissing": "서버에서 새 인증 토큰을 반환하지 않았습니다. 다시 로그인해 주세요.",
@@ -6928,6 +7687,10 @@
           "site": "원격 사이트"
         },
         "admin": {
+          "deviceSync": {
+            "label": "데스크톱 및 모바일 앱 동기화 허용",
+            "description": "데스크톱 및 모바일 앱이 이 서버에 연결하여 각 계정의 오프라인 복사본을 유지할 수 있습니다. 이 설정이 꺼져 있으면 연결 및 동기화가 불가능합니다."
+          },
           "alertOnSiteErrors": {
             "label": "사이트에 연결할 수 없을 때 알림",
             "description": "원격 사이트가 응답을 멈추거나 다시 응답할 때 알림을 보냅니다."
@@ -7190,10 +7953,12 @@
         "userStatusPending": "승인 대기 중",
         "disabledBadge": "비활성",
         "pendingBadge": "대기 중",
+        "inviteExpiresIn_one": "{{count}}일 후 만료",
         "inviteState_active": "활성",
         "inviteState_revoked": "취소됨",
         "inviteState_expired": "만료됨",
-        "inviteState_used": "사용 완료"
+        "inviteState_used": "사용 완료",
+        "accessCount_one": "{{count}}개 공유"
       },
       "newUi": {
         "sidebar": {
@@ -7282,8 +8047,6 @@
             "presetConfirmTitle": "{{preset}}(으)로 전환하시겠습니까?",
             "presetConfirmDesc": "사이드바, 탐색, 대시보드 레이아웃, 터미널 도구 모음 및 파일 관리자 뷰가 재설정됩니다. 호스트, 자격 증명 및 홈페이지는 변경되지 않습니다.",
             "presetConfirmApply": "프리셋 적용",
-            "runSetupAgainDesc": "초기 설정을 다시 진행합니다.",
-            "runSetupAgainButton": "설정 실행",
             "sectionAppearance": "외관",
             "sectionSecurity": "보안",
             "sectionApiKeys": "API 키",
@@ -7614,7 +8377,7 @@
       "onboarding": {
         "presetTitle": "화면에 얼마나 많은 내용을 표시하시겠습니까?",
         "presetIntro": "화면에 표시할 내용을 선택하세요.",
-        "presetChangeLater": "나중에 설정의 인터페이스에서 프리셋을 전환하거나 개별 설정을 변경할 수 있습니다.",
+        "presetChangeLater": "설정 > 레이아웃에서 나중에 프리셋을 전환하거나 개별 설정을 변경할 수 있습니다.",
         "appearanceTitle": "나만의 스타일로 꾸미세요",
         "appearanceIntro": "테마, 강조 색상, 글꼴 및 언어를 선택하세요. 변경 사항은 즉시 적용되며, 나중에 설정에서 변경할 수 있습니다.",
         "hostRows": {
@@ -7638,7 +8401,7 @@
         "modePage": "호스트 페이지",
         "rowButtons": "호스트 행의 버튼",
         "modeOnly": "호스트 페이지만",
-        "clickOpens": "열 도구",
+        "clickOpens": "열기 도구",
         "hostClickSettings": "호스트 클릭 시",
         "existingTabBehavior": "탭이 이미 열려 있을 때",
         "connectFromDesktop": "연결할 도구 (데스크톱)",
@@ -7655,22 +8418,7 @@
     "classic-themes": {
       "plugin": {
         "name": "클래식 테마",
-        "description": "Termix를 위한 라이트, 다크, 고대비, 색약 및 7가지 이상의 색상 테마."
-      },
-      "theme": {
-        "light": "라이트",
-        "dark": "다크",
-        "dracula": "Dracula",
-        "catppuccin": "Catppuccin",
-        "nord": "Nord",
-        "solarized": "Solarized",
-        "tokyoNight": "도쿄 나이트",
-        "oneDark": "One Dark",
-        "gruvbox": "Gruvbox",
-        "highContrastDark": "고대비 다크",
-        "highContrastLight": "고대비 라이트",
-        "colorblindDark": "색약 다크",
-        "colorblindLight": "색약 라이트"
+        "description": "시스템 테마를 따르는 다크 및 라이트 테마와 사용자 정의 색상을 위한 테마 파일을 제공합니다."
       }
     },
     "homepage": {
@@ -7678,17 +8426,23 @@
         "homepage": "홈페이지"
       },
       "dashboard": {
-        "serviceLinks": "서비스 링크",
+        "serviceLinks": "링크",
         "homepagePreview": "홈페이지 미리보기"
       },
       "dashboardTab": {
-        "serviceLinksEmpty": "서비스 링크가 없습니다",
+        "serviceLinksEmpty": "아직 링크가 없습니다. 자주 사용하는 웹 페이지를 추가하세요.",
         "serviceLinksAdd": "추가",
-        "serviceLinksLabelPlaceholder": "내 서비스",
+        "serviceLinksLabelPlaceholder": "이름",
         "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
         "serviceLinksInvalidUrl": "올바른 웹 주소를 입력하세요",
         "serviceLinksAddFailed": "서비스 링크 추가에 실패했습니다",
-        "serviceLinksDeleteConfirm": "링크 {{name}}을(를) 삭제하시겠습니까?"
+        "serviceLinksDeleteConfirm": "링크 {{name}}을(를) 삭제하시겠습니까?",
+        "serviceLinksAddLink": "링크 추가",
+        "serviceLinksCheck": {
+          "up": "응답 중",
+          "down": "응답 없음",
+          "unknown": "아직 확인되지 않음"
+        }
       },
       "homepage": {
         "addWidget": "위젯 추가",
@@ -7996,13 +8750,186 @@
       }
     }
   },
-  "sharing": {
-    "deviceLogin": {
-      "keepOnDevice": "이 기기에서만 유지",
-      "keepOnDeviceDesc": "비밀번호 또는 키가 서버와 동기화되지 않습니다. 공유 호스트에서 기기 로그인으로 사용하세요."
-    }
+  "jobs": {
+    "title": {
+      "extracting": "{{name}} 추출 중",
+      "deleting": "{{count}}개 항목 삭제 중",
+      "trashing": "{{count}}개 항목을 휴지통으로 이동 중",
+      "copying": "{{name}} 복사 중",
+      "moving": "{{name}} 이동 중",
+      "copyingItems_other": "{{count}}개 항목 복사 중",
+      "movingItems_other": "{{count}}개 항목 이동 중",
+      "uploading": "{{name}} 업로드 중",
+      "uploadingItems_other": "{{count}}개 파일 업로드 중",
+      "downloading": "{{name}} 다운로드 중",
+      "downloadingItems_other": "{{count}}개 파일 다운로드 중",
+      "action": "{{name}}",
+      "hidden": "더 이상 소유하지 않는 호스트의 작업",
+      "dockerUpdate": "{{name}} 업데이트 중",
+      "stack": {
+        "deploy": "{{name}} 배포 중",
+        "redeploy": "{{name}} 다시 배포 중",
+        "pull": "{{name}}용 이미지 가져오기 중",
+        "start": "{{name}} 시작 중",
+        "stop": "{{name}} 중지 중",
+        "restart": "{{name}} 재시작 중",
+        "pause": "{{name}} 일시 중지 중",
+        "unpause": "{{name}} 재개 중",
+        "down": "{{name}} 종료 중",
+        "destroy": "{{name}} 제거 중"
+      },
+      "snippetRun_other": "{{count}}개 호스트에서 {{name}} 실행 중",
+      "hostImport": "호스트 가져오기 중",
+      "exportHosts": "호스트 내보내기 준비 중",
+      "backup": "호스트 백업 중",
+      "restore": "호스트 복원 중",
+      "firstSync": "첫 번째 동기화 중",
+      "pluginInstall": "플러그인 설치 중",
+      "pluginUpdate": "플러그인 업데이트 중",
+      "desktopUpdate": "Termix {{version}} 다운로드 중"
+    },
+    "detail": {
+      "deleteFailed": "일부 파일을 제거하지 못했습니다",
+      "restarted": "Termix 재시작으로 인해 중지됨",
+      "partial_other": "{{count}}개 항목을 복사하지 못했습니다",
+      "copyFailed": "복사 실패",
+      "partialLeft": "중지됨. 일부 복사된 파일이 아직 대상에 남아 있습니다",
+      "cleaned": "중지됨. 복사된 파일이 제거되었습니다",
+      "cleanPartial": "중지됨. 일부 복사된 파일을 제거하지 못했습니다",
+      "uploadFailed": "업로드 실패",
+      "downloadFailed": "다운로드 실패",
+      "filesFailed": "{{total}}개 파일 중 {{failed}}개 실패",
+      "bytes": "{{total}} 중 {{done}}",
+      "items": "{{total}} 중 {{done}}",
+      "withSpeed": "{{amount}} | {{speed}}/초",
+      "withLeft": "{{amount}} | {{left}}",
+      "dockerFailed": "Docker 명령 실패",
+      "snippetRunFailed": "{{total}}개 호스트 중 {{failed}}개에서 실패"
+    },
+    "left": {
+      "seconds_other": "{{count}}초 남음",
+      "minutes_other": "{{count}}분 남음",
+      "hours_other": "{{count}}시간 남음"
+    },
+    "bar": {
+      "running_other": "{{count}}개 작업",
+      "failed_other": "{{count}}개의 작업이 실패했습니다",
+      "done": "완료"
+    },
+    "panel": {
+      "title": "작업",
+      "empty": "실행 중인 작업이 없습니다",
+      "running": "실행 중",
+      "finished": "완료됨"
+    },
+    "state": {
+      "paused": "일시 정지됨",
+      "queued": "대기 중",
+      "running": "실행 중",
+      "done": "완료",
+      "failed": "실패",
+      "stopped": "중지됨",
+      "needs_answer": "응답 필요"
+    },
+    "action": {
+      "stop": "중지",
+      "retry": "재시도",
+      "pause": "일시 정지",
+      "resume": "재개",
+      "cleanup": "대상 정리",
+      "open": "열기",
+      "dismiss": "닫기"
+    },
+    "leaveWhileRunning": "이 탭에서 업로드 또는 다운로드가 아직 실행 중입니다. 그래도 나가시겠습니까?"
+  },
+  "frame": {
+    "spaceFree": "{{size}} 사용 가능",
+    "allHosts": "모든 호스트",
+    "overview": "개요",
+    "moreTools": "기타 도구",
+    "snippets": "스니펫",
+    "duplicateTab": "탭 복제",
+    "pin": "사이드바에 고정",
+    "unpin": "고정 해제",
+    "morePages": "기타 페이지",
+    "pluginPages": "플러그인 페이지",
+    "findAnything": "검색",
+    "addHost": "새 호스트",
+    "hideSidebar": "사이드바 숨기기",
+    "showSidebar": "사이드바 표시",
+    "resizeSidebar": "사이드바 크기 조정",
+    "closeHost": "호스트 닫기",
+    "hostMenu": "호스트 메뉴",
+    "connected": "연결됨",
+    "disconnected": "연결 끊김",
+    "connectedSince": "{{time}}부터 연결됨",
+    "copyAddress": "주소 복사",
+    "reconnect": "다시 연결",
+    "disconnect": "연결 끊기",
+    "disconnectAll": "모두 연결 끊기",
+    "leftRunning": "{{name}} (실행 중)",
+    "open": "열기",
+    "jobActionFailed": "작업을 업데이트할 수 없습니다",
+    "syncOffline": "오프라인 동기화",
+    "syncBehind": "동기화 지연",
+    "find": {
+      "title": "검색",
+      "hosts": "호스트",
+      "actions": "작업",
+      "pages": "페이지",
+      "needsTerminal": "먼저 터미널을 여세요",
+      "into": "{{name}}(으)로 보내기",
+      "commands": "명령어",
+      "nothing": "\"{{query}}\"에 대한 결과가 없습니다"
+    },
+    "hosts_other": "{{count}}개 호스트",
+    "offline_other": ", {{count}}개 오프라인",
+    "connections_other": "{{count}}개 호스트 연결됨",
+    "tunnels_other": "{{count}}개 활성 터널",
+    "layout": {
+      "title": "레이아웃",
+      "intro": "페이지와 도구의 표시 위치를 선택하세요.",
+      "reset": "기본값으로 초기화",
+      "placement": "배치",
+      "tabBar": "탭 바",
+      "tabBarDesc": "상단에 열린 페이지와 호스트를 표시합니다.",
+      "toolRow": "호스트 도구",
+      "toolRowDesc": "활성 호스트 위 또는 옆에 도구를 배치합니다.",
+      "toolRowTop": "상단 행",
+      "toolRowLeft": "왼쪽 목록",
+      "sidebarSide": "사이드바 위치",
+      "sidebarSideDesc": "호스트 트리가 표시될 쪽을 선택하세요.",
+      "left": "왼쪽",
+      "right": "오른쪽",
+      "pageList": "페이지",
+      "pageListDesc": "호스트 위에 페이지가 표시되는 방식을 선택하세요.",
+      "pageListList": "페이지 목록",
+      "pageListButton": "더 많은 페이지 버튼",
+      "firstTool": "첫 번째 도구",
+      "firstToolDesc": "호스트를 선택할 때 열릴 도구를 선택하세요.",
+      "firstToolDefault": "호스트 기본값",
+      "show": "가시성",
+      "pinnedPages": "고정된 페이지",
+      "pinnedPagesDesc": "고정된 페이지를 표시합니다.",
+      "openInTree": "열린 항목",
+      "openInTreeDesc": "연결된 호스트를 표시하고 열린 페이지를 나열합니다.",
+      "bottomBar": "하단 바",
+      "bottomBarDesc": "연결 상태와 백그라운드 작업을 표시합니다.",
+      "osLogos": "OS 로고",
+      "osLogosDesc": "각 호스트의 운영 체제를 표시합니다.",
+      "pluginBadges": "플러그인 배지",
+      "pluginBadgesDesc": "호스트 행에 플러그인 표시기를 표시합니다.",
+      "hostMenuButton": "호스트 메뉴 버튼",
+      "hostMenuButtonDesc": "각 호스트 행에 있는 버튼으로, 마우스 오른쪽 클릭 메뉴와 동일한 메뉴를 엽니다.",
+      "phoneNote": "전화기는 전체 화면 호스트 목록을 사용합니다."
+    },
+    "delayMs": "{{ms}}ms",
+    "delay": "{{ms}}ms 지연",
+    "updateReady": "업데이트 준비 완료",
+    "whatsNew": "새로운 기능"
   },
   "hostTools": {
+    "connectFromDesktop": "(데스크톱)에서 연결",
     "clickAuto": "첫 번째 연결 방식",
     "clickOpens": "열 도구",
     "clickOpensDesc": "호스트를 클릭했을 때 실행되는 작업입니다. 특정 호스트에 대해서는 메뉴에서 다른 옵션을 선택할 수 있습니다.",
@@ -8013,5 +8940,64 @@
     "modePage": "호스트 페이지",
     "modeTab": "별도의 탭",
     "perHostHint": "특정 호스트에 대해 변경하려면 해당 호스트 메뉴에서 '호스트 행의 버튼'을 사용하세요."
+  },
+  "hostEditor": {
+    "tabTitle": "호스트 편집",
+    "addTitle": "호스트 추가",
+    "defaultsTitle": "호스트 기본값",
+    "addressHint": "ssh user@host -p 2222와 같은 SSH 명령을 붙여넣으면 필드가 자동으로 채워집니다.",
+    "defaultsFor": "대상 기본값",
+    "discard": "취소",
+    "fixErrors_other": "저장하려면 {{count}}개 문제 해결",
+    "hasErrors": "문제 있음",
+    "hostGone": "이 호스트는 더 이상 존재하지 않습니다",
+    "jumpNumber": "점프 호스트 {{number}}",
+    "keyFromFile": "파일에서 로드",
+    "nameOptional": "이름 (선택사항)",
+    "otherMethods": "다른 방법",
+    "parts": "호스트 설정",
+    "passwordOptional": "비밀번호 (선택사항)",
+    "path": "경로",
+    "port": "포트",
+    "proxyKind": "프록시 유형",
+    "proxyNodes": "프록시 체인",
+    "removeTag": "태그 {{tag}} 제거",
+    "saveAndConnect": "저장 및 연결",
+    "shareHost": "호스트 공유",
+    "type": "유형",
+    "types": "연결 유형",
+    "variableName": "이름",
+    "variableValue": "값",
+    "test": {
+      "button": "테스트",
+      "ok": "연결되었습니다. 로그인이 성공했습니다.",
+      "auth": "서버에서 로그인을 거부했습니다.",
+      "refused": "서버에서 연결을 거부했습니다. 포트를 확인하세요.",
+      "timeout": "서버가 시간 내에 응답하지 않았습니다.",
+      "dns": "해당 주소를 찾을 수 없습니다.",
+      "unreachable": "서버에 도달할 수 없습니다.",
+      "hostKey": "서버의 호스트 키가 승인되지 않았습니다.",
+      "jumpHost": "점프 호스트를 통해 연결할 수 없습니다.",
+      "other": "연결에 실패했습니다.",
+      "newKey": "호스트가 응답했습니다. 키가 아직 신뢰되지 않아 로그인을 시도하지 않았습니다. 처음 연결할 때 키를 확인하세요."
+    },
+    "group": {
+      "general": "일반",
+      "login": "로그인",
+      "terminal": "터미널",
+      "files": "파일",
+      "remote": "원격 데스크톱",
+      "docker": "Docker",
+      "stats": "통계",
+      "tunnels": "터널",
+      "network": "점프 호스트 및 프록시",
+      "sharing": "공유"
+    }
+  },
+  "sharing": {
+    "deviceLogin": {
+      "keepOnDevice": "이 기기에서만 유지",
+      "keepOnDeviceDesc": "비밀번호 또는 키가 서버와 동기화되지 않습니다. 공유 호스트에서 기기 로그인으로 사용하세요."
+    }
   }
 }
