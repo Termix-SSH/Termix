@@ -197,11 +197,15 @@ export function createSamplers(runOnHost: RunOnHost) {
     return slot;
   };
 
-  const timer = setInterval(() => {
+  let timer: NodeJS.Timeout | undefined;
+  function sweep() {
     const now = Date.now();
     for (const [id, s] of slots) if (now - s.seen > IDLE_MS) drop(id, s);
-  }, 2000);
-  timer.unref?.();
+    if (slots.size === 0) {
+      clearInterval(timer);
+      timer = undefined;
+    }
+  }
 
   /** With wait false, answers null until the first frames are in instead of holding the request. */
   async function sample(hostId: number, ms: number): Promise<LiveSample>;
@@ -242,6 +246,7 @@ export function createSamplers(runOnHost: RunOnHost) {
       slot.waiters.push(...pending);
     }
     slot ??= start(hostId, target, want);
+    timer ??= setInterval(sweep, 2000).unref();
     slot.seen = now;
     if (slot.count < 2) {
       if (!wait) return null;

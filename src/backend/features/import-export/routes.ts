@@ -4,13 +4,7 @@ import {
   type PluginContext,
   type PluginHostImportResult,
 } from "../../plugins/sdk/backend.js";
-import {
-  ImportFormatError,
-  isAppFormat,
-  parseAuto,
-  toTermixRow,
-  type ImportFile,
-} from "./importers/index.js";
+import type { ImportFile } from "./importers/types.js";
 
 const MAX_IMPORT_HOSTS = 100;
 const MAX_APP_HOSTS = 2000;
@@ -215,6 +209,8 @@ export function registerRoutes(router: Router, ctx: PluginContext): void {
     ) {
       return res.status(400).json({ error: "Files are required" });
     }
+    const { ImportFormatError, isAppFormat, parseAuto, toTermixRow } =
+      await import("./importers/index.js");
     if (format !== undefined && format !== "auto" && !isAppFormat(format)) {
       return res.status(400).json({ error: "Unknown format" });
     }

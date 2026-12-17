@@ -10,8 +10,8 @@ import {
 const DEFAULT_CHUNK_SIZE = 32 * 1024;
 /** OpenSSH serves ~254 KiB per READ. */
 const MAX_CHUNK_SIZE = 256 * 1024;
-/** In-flight READ requests; with OpenSSH limits that is ~8 MiB of read-ahead. */
-const CONCURRENCY = 32;
+const MAX_REQUESTS = 32;
+const MAX_READ_AHEAD = 2 * 1024 * 1024;
 
 /**
  * ssh2 splits a READ longer than its negotiated limit into serial follow-up
@@ -35,6 +35,10 @@ export function createDownloadStream(
   start = 0,
 ): Readable {
   const chunkSize = chunkSizeFor(sftp);
+  const concurrency = Math.min(
+    MAX_REQUESTS,
+    Math.floor(MAX_READ_AHEAD / chunkSize),
+  );
   const stream = Readable.from(readFile(), {
     objectMode: false,
     highWaterMark: chunkSize,
@@ -70,7 +74,7 @@ export function createDownloadStream(
     let position = start;
     const fill = () => {
       while (
-        window.length < CONCURRENCY &&
+        window.length < concurrency &&
         position < size &&
         !failed &&
         !stream.destroyed

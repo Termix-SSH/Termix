@@ -86,6 +86,7 @@ describe("SFTP download stream", () => {
     await contents(
       createDownloadStream(negotiated.sftp, "/file", 4 * 1024 * 1024),
     );
+    expect(negotiated.peak()).toBe(8);
     expect(negotiated.read.mock.calls[0][3]).toBe(254 * 1024);
 
     const oversized = source(Buffer.alloc(1024 * 1024), {

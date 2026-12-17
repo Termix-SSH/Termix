@@ -1,4 +1,5 @@
-import GuacamoleLite from "guacamole-lite";
+import { createRequire } from "node:module";
+import type GuacamoleLite from "guacamole-lite";
 import fs from "fs";
 import fsp from "fs/promises";
 import path from "path";
@@ -244,7 +245,10 @@ export function createGuacamoleServer(
   const build = (): GuacamoleLite => {
     // guacamole-lite fills in port 8080 unless it sees a server key, and ws
     // refuses a port next to noServer, so the port is cleared explicitly.
-    const guacamole = new GuacamoleLite(
+    const Guacamole = createRequire(import.meta.url)(
+      "guacamole-lite",
+    ) as typeof GuacamoleLite;
+    const guacamole = new Guacamole(
       { noServer: true, port: undefined },
       deps.guacd(),
       clientOptions(deps.tokens, log),
@@ -310,10 +314,9 @@ export function createGuacamoleServer(
     server = null;
   };
 
-  server = build();
-
   return {
     handleUpgrade(request, socket, head) {
+      server ??= build();
       // The display gateway already checked and spent the token.
       const wss = (
         server as unknown as {
@@ -340,7 +343,6 @@ export function createGuacamoleServer(
     restart() {
       if (!server) return;
       closeServer();
-      server = build();
     },
 
     endSession(guacamoleConnectionId) {

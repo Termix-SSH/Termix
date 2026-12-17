@@ -13,6 +13,13 @@ const CHECK_EVERY_MS = 6 * 60 * 60_000;
 let timer: NodeJS.Timeout | null = null;
 
 export async function runPluginAutoUpdate(): Promise<void> {
+  const { getPluginRuntime } = await import("./index.js");
+  if (
+    !getPluginRuntime()
+      .loader.list()
+      .some((plugin) => plugin.source !== "builtin")
+  )
+    return;
   const { syncDownloadCounts } = await import("./download-counts.js");
   await syncDownloadCounts();
 

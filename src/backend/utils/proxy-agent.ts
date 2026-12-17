@@ -1,17 +1,10 @@
-import { Agent, ProxyAgent, fetch as undiciFetch } from "undici";
+import type { Agent } from "undici";
 import type { Dispatcher } from "undici-types";
 import {
   isElectronIpcAvailable,
   requestFromElectronMain,
 } from "./electron-ipc-bridge.js";
-import { createSocksAgent, isSocksProxyUrl } from "./socks-agent.js";
-
-const directAgent = new Agent({
-  connect: {
-    autoSelectFamily: true,
-    autoSelectFamilyAttemptTimeout: 250,
-  },
-});
+let directAgent: Agent | undefined;
 
 const SYSTEM_PROXY_CACHE_TTL_MS = 5_000;
 const systemProxyCache = new Map<
@@ -67,7 +60,10 @@ export function getEnvProxyUrl(targetUrl?: string): string | null {
 // One agent per proxy, so connections to it are reused.
 const proxyAgents = new Map<string, Dispatcher>();
 
-function proxyAgentFor(proxyUrl: string): Dispatcher {
+async function proxyAgentFor(proxyUrl: string): Promise<Dispatcher> {
+  const { ProxyAgent } = await import("undici");
+  const { createSocksAgent, isSocksProxyUrl } =
+    await import("./socks-agent.js");
   let agent = proxyAgents.get(proxyUrl);
   if (!agent) {
     agent = isSocksProxyUrl(proxyUrl)
@@ -78,7 +74,9 @@ function proxyAgentFor(proxyUrl: string): Dispatcher {
   return agent;
 }
 
-function getProxyAgent(targetUrl?: string): Dispatcher | undefined {
+async function getProxyAgent(
+  targetUrl?: string,
+): Promise<Dispatcher | undefined> {
   const proxyUrl = getEnvProxyUrl(targetUrl);
   if (!proxyUrl) return undefined;
   return proxyAgentFor(proxyUrl);
@@ -124,7 +122,7 @@ export async function resolveProxyUrl(
 export async function resolveProxyAgent(
   targetUrl: string,
 ): Promise<Dispatcher | undefined> {
-  const envAgent = getProxyAgent(targetUrl);
+  const envAgent = await getProxyAgent(targetUrl);
   if (envAgent) return envAgent;
 
   const proxyUrl = await resolveProxyUrl(targetUrl);
@@ -133,16 +131,20 @@ export async function resolveProxyAgent(
 }
 
 async function getFetchDispatcher(targetUrl: string): Promise<Dispatcher> {
-  return (
-    (await resolveProxyAgent(targetUrl)) ??
-    (directAgent as unknown as Dispatcher)
-  );
+  const proxy = await resolveProxyAgent(targetUrl);
+  if (proxy) return proxy;
+  const { Agent } = await import("undici");
+  directAgent ??= new Agent({
+    connect: { autoSelectFamily: true, autoSelectFamilyAttemptTimeout: 250 },
+  });
+  return directAgent as unknown as Dispatcher;
 }
 
 export async function fetchWithProxy(
   url: string,
   init: RequestInit = {},
 ): Promise<Response> {
+  const { fetch: undiciFetch } = await import("undici");
   return undiciFetch(url, {
     ...init,
     dispatcher: await getFetchDispatcher(url),

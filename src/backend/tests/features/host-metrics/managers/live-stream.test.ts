@@ -59,6 +59,17 @@ describe("liveStreamCmd", () => {
 });
 
 describe("createSamplers", () => {
+  it("only schedules the idle sweep while a host is sampled", async () => {
+    vi.useFakeTimers();
+    const get = createSamplers(fake().runOnHost as never);
+    expect(vi.getTimerCount()).toBe(0);
+    await get(1, 500, false);
+    expect(vi.getTimerCount()).toBe(1);
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect(vi.getTimerCount()).toBe(0);
+    get.dispose();
+  });
+
   it("refreshes swap on every stream tick, including ticks without processes", async () => {
     const f = fake();
     const get = createSamplers(f.runOnHost as never);

@@ -21,9 +21,9 @@ export const RECORDING_FLUSH_INTERVAL_MS = 300;
 
 // Shell output pauses while any viewer has this much unsent, and resumes once
 // every viewer is back under the low mark.
-export const SEND_HIGH_WATER_BYTES = 8 * 1024 * 1024;
+export const SEND_HIGH_WATER_BYTES = 2 * 1024 * 1024;
 
-export const SEND_LOW_WATER_BYTES = 1024 * 1024;
+export const SEND_LOW_WATER_BYTES = 512 * 1024;
 
 export const SEND_DRAIN_POLL_MS = 50;
 
