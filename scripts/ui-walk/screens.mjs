@@ -42,7 +42,7 @@ async function hostMenu(h) {
 }
 
 export const SCREENS = [
-  { id: "dashboard" },
+  { id: "dashboard", run: (h) => h.page.locator(".tg-grid").first().waitFor() },
   {
     id: "dashboard-edit",
     run: (h) =>

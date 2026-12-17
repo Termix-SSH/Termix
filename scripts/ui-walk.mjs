@@ -53,15 +53,15 @@ async function api(method, route, body) {
   return res.status === 204 ? null : res.json().catch(() => null);
 }
 
+const stress = JSON.parse(
+  fs.readFileSync(
+    path.join(here, "../src/ui/theme/test-themes/stress.json"),
+    "utf8",
+  ),
+);
 async function setLook(look) {
   if (look === "stress") {
-    const file = JSON.parse(
-      fs.readFileSync(
-        path.join(here, "../src/ui/theme/test-themes/stress.json"),
-        "utf8",
-      ),
-    );
-    await api("PUT", "/user-preferences/look/own", { theme: file });
+    await api("PUT", "/user-preferences/look/own", { theme: stress });
     await api("PUT", "/user-preferences", { themeId: "own" });
   } else {
     await api("PUT", "/user-preferences", { themeId: look });
@@ -206,6 +206,18 @@ async function walkOne(browser, state, look, sizeText, screen) {
     await h.home();
     if (screen.run) await screen.run(h);
     await settle(page, screen.wait ?? 300);
+    await page.waitForFunction(
+      ({ look, content }) => {
+        const root = document.documentElement;
+        return (
+          root.classList.contains(look === "light" ? "light" : "dark") &&
+          (look !== "stress" ||
+            root.style.getPropertyValue("--tmx-content").trim() === content)
+        );
+      },
+      { look, content: stress.tokens.content },
+      { timeout: 10000 },
+    );
   } catch (e) {
     stepError = String(e.message || e)
       .split("\n")[0]
@@ -278,6 +290,7 @@ async function main() {
     screens = screens.filter((s) => want.some((w) => s.id.startsWith(w)));
   }
   const results = [];
+  fs.writeFileSync(path.join(OUT, "progress.jsonl"), "");
   try {
     for (const look of LOOKS) {
       await setLook(look);
@@ -286,6 +299,10 @@ async function main() {
           if (screen.sizes && !screen.sizes.includes(size)) continue;
           const r = await walkOne(browser, state, look, size, screen);
           results.push(r);
+          fs.appendFileSync(
+            path.join(OUT, "progress.jsonl"),
+            JSON.stringify(r) + "\n",
+          );
           const bad = r.faults.length + r.errors.length + (r.stepError ? 1 : 0);
           console.log(
             `${bad ? "FAIL" : "ok  "}  ${look} ${size} ${screen.id}${
