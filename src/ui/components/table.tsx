@@ -317,10 +317,16 @@ export function Table<T>({
         aria-rowcount={sorted.length + 1}
         aria-multiselectable={selectable || undefined}
         className="w-full table-fixed border-separate border-spacing-0 text-normal text-fg"
-        style={{ minWidth: minTableWidth }}
+        style={{
+          minWidth: extraCols
+            ? `calc(${minTableWidth}px + ${extraCols} * max(var(--spacing-action-row), var(--spacing-touch)))`
+            : minTableWidth,
+        }}
       >
         <colgroup>
-          {selectable && <col className="w-action-row" />}
+          {selectable && (
+            <col className="w-action-row pointer-coarse:w-touch" />
+          )}
           {columns.map((column, index) => {
             const width = widthOf(column, index);
             return (
@@ -330,7 +336,9 @@ export function Table<T>({
               />
             );
           })}
-          {(rowActions || onRowMenu) && <col className="w-action-row" />}
+          {(rowActions || onRowMenu) && (
+            <col className="w-action-row pointer-coarse:w-touch" />
+          )}
         </colgroup>
         <thead className="sticky top-0 z-10 bg-content">
           <tr className="h-table-head">
@@ -489,7 +497,12 @@ export function Table<T>({
                     </td>
                   ))}
                   {(rowActions || onRowMenu) && (
-                    <td className={cn(line, "px-1 text-right")}>
+                    <td
+                      className={cn(
+                        line,
+                        "px-1 text-right pointer-coarse:px-0",
+                      )}
+                    >
                       {onRowMenu && (
                         <IconButton
                           label={t("common.moreActions")}

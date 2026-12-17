@@ -315,7 +315,7 @@ export function TunnelsScreen({
     {
       id: "name",
       header: t("screen.colName"),
-      width: 200,
+      width: isMobile ? 140 : 200,
       sortValue: (row) => tunnelTitle(row.tunnel, endsOf(row)),
       cell: (row) => {
         const ends = endsOf(row);
@@ -417,8 +417,9 @@ export function TunnelsScreen({
     {
       id: "actions",
       header: "",
-      width: 64,
-      minWidth: 48,
+      // Room for a touch sized button and the cell padding.
+      width: 72,
+      minWidth: 72,
       cell: (row) => {
         const active = isActive(statusOf(row));
         return (

@@ -52,3 +52,22 @@ it("reports only rows that intersect the scrolling viewport", () => {
   unmount();
   expect(disconnect).toHaveBeenCalled();
 });
+
+it("counts the row menu column in the table's smallest width", () => {
+  const wide = [
+    { id: "name", header: "Name", cell: keyOf, width: 200 },
+    { id: "go", header: "", cell: keyOf, minWidth: 72 },
+  ];
+  const { rerender } = render(<Table {...props} columns={wide} />);
+  expect(screen.getByRole("table").style.minWidth).toBe("272px");
+  rerender(
+    <Table
+      {...props}
+      columns={wide}
+      rowActions={() => [{ id: "x", label: "X", onSelect: () => {} }]}
+    />,
+  );
+  expect(screen.getByRole("table").style.minWidth).toBe(
+    "calc(272px + 1 * max(var(--spacing-action-row), var(--spacing-touch)))",
+  );
+});
