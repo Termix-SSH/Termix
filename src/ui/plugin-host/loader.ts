@@ -4,6 +4,7 @@ import i18n, { featureStrings, setPluginLocaleResolver } from "@/i18n/i18n";
 import { importFeatureFrontend } from "@/features";
 import { setGuestRuntime } from "./guest-runtime";
 import { getPlugins, type PluginSummary } from "@/api/plugins-api";
+import { seedInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { getBackendUrl } from "@/main-axios";
 import { createPluginApp, type PluginAppHandle } from "./app";
 import { installPluginHostBridge, resetCurrentUserCache } from "./bridge";
@@ -78,7 +79,11 @@ function absolute(url: string): string {
 }
 
 const defaultDeps: PluginLoaderDeps = {
-  fetchPlugins: getPlugins,
+  fetchPlugins: () =>
+    getPlugins().then((list) => {
+      seedInstalledPlugins(list);
+      return list;
+    }),
 
   // Only built-in features run in the page. Every plugin runs in frames.
   async importFrontend(summary) {

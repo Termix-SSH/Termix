@@ -3,17 +3,28 @@ import {
   sanitizeUiPreferences,
   type UiPreferences,
 } from "@/types/ui-preferences";
+import { createTtlRequestCache } from "@/lib/ttl-request-cache";
 
 // UI PREFERENCES API
 // ============================================================================
 
-export async function getUiPreferences(): Promise<UiPreferences> {
-  try {
-    const response = await authApi.get("/ui-preferences");
-    return sanitizeUiPreferences(response.data?.preferences);
-  } catch (error) {
-    handleApiError(error, "fetch UI preferences");
-  }
+// Boot and the layout both read this within a moment of each other.
+const recent = createTtlRequestCache<UiPreferences>(3000);
+
+export function getUiPreferences(): Promise<UiPreferences> {
+  return recent.get(async () => {
+    try {
+      const response = await authApi.get("/ui-preferences");
+      return sanitizeUiPreferences(response.data?.preferences);
+    } catch (error) {
+      handleApiError(error, "fetch UI preferences");
+    }
+  });
+}
+
+/** Drops the shared copy, so the next user reads their own. */
+export function forgetUiPreferences(): void {
+  recent.invalidate();
 }
 
 /**
@@ -25,7 +36,9 @@ export async function saveUiPreferences(
   preferences: Partial<UiPreferences> & Record<string, unknown>,
 ): Promise<void> {
   try {
+    recent.invalidate();
     await authApi.put("/ui-preferences", preferences);
+    recent.invalidate();
   } catch (error) {
     handleApiError(error, "save UI preferences");
   }

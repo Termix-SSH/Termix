@@ -103,14 +103,22 @@ export async function logoutUser(): Promise<{
   }
 }
 
-export async function getUserInfo(): Promise<UserInfo> {
-  try {
-    const response = await authApi.get("/users/me");
-    markUserAuthenticated();
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "fetch user info");
-  }
+let userInfoInflight: Promise<UserInfo> | null = null;
+
+/** Callers asking at the same time share one request. */
+export function getUserInfo(): Promise<UserInfo> {
+  userInfoInflight ??= (async () => {
+    try {
+      const response = await authApi.get("/users/me");
+      markUserAuthenticated();
+      return response.data as UserInfo;
+    } catch (error) {
+      handleApiError(error, "fetch user info");
+    } finally {
+      userInfoInflight = null;
+    }
+  })();
+  return userInfoInflight;
 }
 
 export async function getCurrentToken(): Promise<string | null> {

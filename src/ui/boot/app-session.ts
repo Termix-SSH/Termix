@@ -12,7 +12,14 @@ import { resetShellBridge } from "@/plugin-host/shell-bridge";
 import { loadLook, refreshLook, resetLook } from "@/look/theme-choice";
 import { preloadPermissions } from "@/hooks/use-permissions";
 import { getUserPreferences } from "@/api/open-tabs-api";
-import { getUiPreferences } from "@/api/ui-preferences-api";
+import {
+  forgetUiPreferences,
+  getUiPreferences,
+} from "@/api/ui-preferences-api";
+import { invalidateHostsAndStatusCaches } from "@/lib/hosts-request-cache";
+import { resetInstalledPluginsCache } from "@/hooks/use-installed-plugins";
+import { getSSHHosts } from "@/api/ssh-host-management-api";
+import { getSSHFolders } from "@/api/credentials-api";
 import type { UiPreferences } from "@/types/ui-preferences";
 
 export { getEmbeddedServerFailure };
@@ -58,6 +65,9 @@ async function refreshOnceListed(session: number): Promise<void> {
  * when the desktop app's local server exited before its plugins were listed.
  */
 export async function loadApp(): Promise<UiPreferences | null> {
+  // Warms the shared host cache so the sidebar fills as soon as it mounts.
+  void getSSHHosts().catch(() => {});
+  void getSSHFolders().catch(() => {});
   const listed = waitForEmbeddedPlugins().then((state) => {
     if (state === "failed") throw new EmbeddedServerGone();
     if (state === "pending") void refreshOnceListed(appSession);
@@ -89,4 +99,8 @@ export function endAppSession(): void {
   void stopPluginRuntime();
   resetShellBridge();
   resetLook();
+  // Lists read for the last user must not reach the next one.
+  invalidateHostsAndStatusCaches();
+  forgetUiPreferences();
+  resetInstalledPluginsCache();
 }

@@ -44,6 +44,13 @@ function onPluginsChanged() {
 
 let watching = false;
 
+/** Shares a list read elsewhere (the plugin loader), so hooks skip a request. */
+export function seedInstalledPlugins(plugins: PluginSummary[]): void {
+  latest = plugins;
+  loadedAt = Date.now();
+  for (const listener of listeners) listener(plugins);
+}
+
 /** Forgets the shared list. For tests. */
 export function resetInstalledPluginsCache(): void {
   latest = null;
