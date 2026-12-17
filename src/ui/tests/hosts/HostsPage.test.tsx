@@ -42,8 +42,16 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
     },
   }),
 }));
+const status = vi.hoisted(() => ({
+  offline: new Set<number>(),
+  read: vi.fn(),
+}));
 vi.mock("@/lib/ServerStatusContext", () => ({
-  useServerStatus: () => ({ statuses: new Map() }),
+  // Rows read one host each; the page never reads the whole map.
+  useHostStatus: (id: number) => {
+    status.read(id);
+    return status.offline.has(id) ? "offline" : "online";
+  },
 }));
 vi.mock("@/hooks/use-permissions", () => ({
   usePermissions: () => ({ has: () => true }),
@@ -105,6 +113,7 @@ beforeEach(() => {
   m.list = [];
   m.loading = false;
   m.mobile = false;
+  status.offline.clear();
   localStorage.clear();
   vi.clearAllMocks();
 });
@@ -161,6 +170,15 @@ describe("HostsPage", () => {
     expect(m.open).toHaveBeenCalledWith(m.list[1], "host-overview");
     fireEvent.keyDown(row, { key: "Enter" });
     expect(m.open).toHaveBeenCalledTimes(2);
+  });
+
+  it("dims an offline host's name from that host's own status", () => {
+    m.list = [host(1), host(2)];
+    status.offline.add(2);
+    render(<HostsPage />);
+    expect(screen.getByText("host002").className).toContain("text-fg-dim");
+    expect(screen.getByText("host001").className).not.toContain("text-fg-dim");
+    expect(status.read).toHaveBeenCalledWith(2);
   });
 
   it("moves selected hosts to a folder and deletes them", async () => {

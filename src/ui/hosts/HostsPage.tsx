@@ -1,8 +1,8 @@
 import { lazyPart } from "@/lib/lazy-part";
 import { ServerIcon } from "@/components/icons";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useServerStatus } from "@/lib/ServerStatusContext";
+import { useHostStatus } from "@/lib/ServerStatusContext";
 import { Meter } from "@/components/meter";
 import { useHostStats } from "./host-stats";
 import {
@@ -52,6 +52,57 @@ const HostShareModal = lazyPart(() =>
   ),
 );
 
+/** One host's status, so a status change redraws only that host's row. */
+function useRowStatus(host: Host) {
+  return useHostStatus(Number(host.id), host.statusCheckEnabled !== false);
+}
+
+function NameCell({ host, children }: { host: Host; children: ReactNode }) {
+  return (
+    <div
+      className={cn(
+        "min-w-0 truncate",
+        useRowStatus(host) === "offline" && "text-fg-dim",
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+function StatusStatCell({
+  host,
+  field,
+  stats,
+}: {
+  host: Host;
+  field: "cpu" | "memory" | "disk" | "uptime";
+  stats: boolean;
+}) {
+  const { t } = useTranslation();
+  const status = useRowStatus(host);
+  if (stats && status === "online")
+    return <StatCell host={host} field={field} />;
+  if (field !== "uptime") return "-";
+  return status === "offline" ? t("hostsPage.offline") : lastSeen(host);
+}
+
+function RowStatsSlot({ host }: { host: Host }) {
+  const online = useRowStatus(host) === "online";
+  return (
+    <DataSlot
+      slotId="dashboard.hostRow"
+      rowKey={host.id}
+      context={{
+        host,
+        hostId: Number(host.id),
+        statColumns: true,
+        online,
+      }}
+    />
+  );
+}
+
 function StatCell({
   host,
   field,
@@ -76,9 +127,6 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
   const { t } = useTranslation();
   const { hosts, tabs } = useShellController();
   const mobile = useIsMobile();
-  const { statuses } = useServerStatus();
-  const stateOf = (h: Host) =>
-    h.statusCheckEnabled !== false ? statuses.get(Number(h.id)) : undefined;
   const { has } = usePermissions();
   const policy = useHostPolicy();
   const [menu, setMenu] = useState<{
@@ -178,19 +226,14 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
             host={h}
             fallback={<ServerIcon className="size-icon shrink-0" />}
           />
-          <div
-            className={cn(
-              "min-w-0 truncate",
-              stateOf(h)?.status === "offline" && "text-fg-dim",
-            )}
-          >
+          <NameCell host={h}>
             {nameOf(h)}
             {mobile && (
               <div className="truncate text-small text-fg-dim">
                 {address(h)}
               </div>
             )}
-          </div>
+          </NameCell>
         </div>
       ),
     },
@@ -212,40 +255,23 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
       id: field,
       header: t("hostsPage." + field),
       sortValue: (host: Host) => statSort(host, field),
-      cell: (host: Host) =>
-        isVisible &&
-        visible.has(host.id) &&
-        hostHasMetrics(host) &&
-        has("host-metrics.use") &&
-        stateOf(host)?.status === "online" ? (
-          <StatCell host={host} field={field} />
-        ) : field === "uptime" ? (
-          stateOf(host)?.status === "offline" ? (
-            t("hostsPage.offline")
-          ) : (
-            lastSeen(host)
-          )
-        ) : (
-          "-"
-        ),
+      cell: (host: Host) => (
+        <StatusStatCell
+          host={host}
+          field={field}
+          stats={
+            isVisible &&
+            visible.has(host.id) &&
+            hostHasMetrics(host) &&
+            has("host-metrics.use")
+          }
+        />
+      ),
     })),
     {
       id: "stats",
       header: t("hostsPage.stats"),
-      cell: (h) =>
-        isVisible &&
-        visible.has(h.id) && (
-          <DataSlot
-            slotId="dashboard.hostRow"
-            rowKey={h.id}
-            context={{
-              host: h,
-              hostId: Number(h.id),
-              statColumns: true,
-              online: stateOf(h)?.status === "online",
-            }}
-          />
-        ),
+      cell: (h) => isVisible && visible.has(h.id) && <RowStatsSlot host={h} />,
     },
   ];
   return (

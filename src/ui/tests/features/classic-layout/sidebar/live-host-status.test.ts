@@ -41,4 +41,17 @@ describe("withLiveStatus", () => {
     const same = host(1, { status: "online", online: true });
     expect(withLiveHostStatus([same], getStatus)[0]).toBe(same);
   });
+
+  it("gives back the same copies on the next status read", () => {
+    const list = [host(1), host(2)];
+    const first = withLiveHostStatus(list, getStatus);
+    const again = withLiveHostStatus(list, getStatus);
+    expect(again[0]).toBe(first[0]);
+    expect(again[1]).toBe(first[1]);
+    const flipped = withLiveHostStatus(list, (id) =>
+      id === 1 ? "offline" : getStatus(id),
+    );
+    expect(flipped[0]).not.toBe(first[0]);
+    expect(flipped[1]).toBe(first[1]);
+  });
 });

@@ -119,6 +119,7 @@
 - Host defaults for the server, for you and for a folder open as their own page
 - The Host stats and Docker screens load only when you open them, so the app starts faster
 - The hosts page shows about twice as fast after sign in or a reload. Each screen loads its code and English text only when you open it, and the host list loads while the app starts
+- With hundreds of hosts, a host going online or offline redraws only its own row, and typing in Find or opening All hosts no longer stalls
 - The app sends fewer requests while it starts
 - The app says sign in, sign out and folder the same way on every screen
 

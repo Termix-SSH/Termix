@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "@/app-api";
 import { IconButton } from "@/components/button";
 import { SearchBox } from "@/components/search-box";
@@ -45,7 +52,9 @@ export function FrameSidebar({
   const policy = useHostPolicy();
   const [folder, setFolder] = useState<string>();
   const [query, setQuery] = useState("");
-  const sections = useFindSections(query, { hosts: false });
+  // The box updates at once; the 500 row tree filters after.
+  const found = useDeferredValue(query);
+  const sections = useFindSections(found, { hosts: false });
   const keys = useFindKeys(
     sections,
     () => {
@@ -78,30 +87,49 @@ export function FrameSidebar({
       }
     return groups;
   }, [tabList]);
-  const frame = {
-    searchHostId:
-      query && keys.items[keys.index]?.id.startsWith("host-")
-        ? keys.items[keys.index].id.slice(5)
-        : undefined,
-    activate: (hostId: string) => {
-      const group = openByHost.get(hostId);
-      const tab =
-        group?.find((tab) => tab.id === last.current.get(hostId)) ?? group?.[0];
-      if (!tab) return false;
-      tabs.setActive(tab.id);
-      onNavigate();
-      return true;
-    },
-    close: async (hostId: string) => {
-      for (const tab of openByHost.get(hostId) ?? []) await tabs.close(tab.id);
-    },
-    openCount: (hostId: string) => openByHost.get(hostId)?.length ?? 0,
-    showClose: !layout.tabBar,
-    openInTree: layout.openInTree,
-    osLogos: layout.osLogos,
-    pluginBadges: layout.pluginBadges,
-    menuButton: layout.hostMenuButton,
-  };
+  const searchHostId =
+    query && keys.items[keys.index]?.id.startsWith("host-")
+      ? keys.items[keys.index].id.slice(5)
+      : undefined;
+  // Rows read the frame through context; a new object would redraw them all.
+  const latest = useRef({ tabs, onNavigate });
+  useLayoutEffect(() => {
+    latest.current = { tabs, onNavigate };
+  });
+  const frame = useMemo(
+    () => ({
+      searchHostId,
+      activate: (hostId: string) => {
+        const group = openByHost.get(hostId);
+        const tab =
+          group?.find((tab) => tab.id === last.current.get(hostId)) ??
+          group?.[0];
+        if (!tab) return false;
+        latest.current.tabs.setActive(tab.id);
+        latest.current.onNavigate();
+        return true;
+      },
+      close: async (hostId: string) => {
+        for (const tab of openByHost.get(hostId) ?? [])
+          await latest.current.tabs.close(tab.id);
+      },
+      openCount: (hostId: string) => openByHost.get(hostId)?.length ?? 0,
+      showClose: !layout.tabBar,
+      openInTree: layout.openInTree,
+      osLogos: layout.osLogos,
+      pluginBadges: layout.pluginBadges,
+      menuButton: layout.hostMenuButton,
+    }),
+    [
+      searchHostId,
+      openByHost,
+      layout.tabBar,
+      layout.openInTree,
+      layout.osLogos,
+      layout.pluginBadges,
+      layout.hostMenuButton,
+    ],
+  );
   const right = !isMobile && layout.sidebarSide === "right";
   if (!isMobile && !left.open)
     return (
@@ -207,7 +235,7 @@ export function FrameSidebar({
                 className="min-h-0 flex-1 overflow-hidden"
               >
                 <HostsPanel
-                  query={query}
+                  query={found}
                   onOpenTab={(host, type, options) => {
                     tabs.connectHost(host, type, options);
                     onNavigate();
