@@ -77,8 +77,8 @@ export function surfacesOf(summary, locale) {
     const entry = { id: tab.id, label: label(tab.titleKey, tab.id) };
     if (from.includes("host-context-menu")) hostTools.push(entry);
     if (
-      (from.includes("rail") || from.includes("palette")) &&
-      !from.includes("host-context-menu")
+      from.includes("rail") ||
+      (from.includes("palette") && !from.includes("host-context-menu"))
     )
       pages.push(entry);
   }

@@ -13,6 +13,9 @@
 // (or {"id": 9} to use one), --out <dir> for report.json, report.md and
 // screenshots, --wait <ms> per surface, --settle <ms> to catch late errors,
 // --keep keeps the temp data dir.
+// A host fixture may also carry pluginSettings[pluginId] (host settings to
+// save) and toolMenus[pluginId][tabId] (the menu labels to follow when a host
+// tool opens from a submenu or has a saved name).
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -129,10 +132,17 @@ async function settle(page, id, wait) {
 }
 
 /** Whether the plugin's frames have anything in them. */
-async function frameContent(page, id) {
-  let best = 0;
+async function frameContent(page, id, expected) {
+  let drawn = 0;
   for (const frame of page.frames()) {
     if (!frame.url().includes(`/plugin-assets/${id}/_frame/`)) continue;
+    const element = await frame.frameElement().catch(() => null);
+    if (
+      !element ||
+      !(await element.isVisible()) ||
+      (await element.getAttribute("data-frame-role")) === "background"
+    )
+      continue;
     const size = await frame
       .evaluate(
         () =>
@@ -141,9 +151,9 @@ async function frameContent(page, id) {
             .length,
       )
       .catch(() => 0);
-    best = Math.max(best, size);
+    if (size) drawn++;
   }
-  return best;
+  return drawn >= expected;
 }
 
 /** Past the first run screens to the shell with its search box. */
@@ -211,7 +221,7 @@ async function main() {
     if (!fs.existsSync(path.join(uiDir, "index.html")))
       throw new Error(`No web UI in ${uiDir}. Run npm run hostile:ui first.`);
     workspace = createWorkspace();
-    const pluginsDir = path.join(coreDir, "node_modules/.cache/plugin-check");
+    const pluginsDir = path.join(workspace.workDir, "plugins");
     staged = stage(
       opts.localPlugins,
       opts.all ? null : opts.plugins,
@@ -242,6 +252,8 @@ async function main() {
   let identity = null;
   let browser;
   let savedGrid;
+  let createdHost;
+  let toolMenus = {};
   try {
     identity = { id: user, token: (await login(api, user, pass)).token };
     let list = await must(api, { path: "/plugins", identity });
@@ -278,16 +290,27 @@ async function main() {
     let hostId = null;
     if (opts.host) {
       const body = JSON.parse(fs.readFileSync(opts.host, "utf8"));
-      hostId = body.id
-        ? Number(body.id)
-        : (
-            await must(api, {
-              method: "POST",
-              path: "/host/db/host",
-              identity,
-              body,
-            })
-          ).id;
+      const { toolMenus: menus, pluginSettings, ...details } = body;
+      toolMenus = menus ?? {};
+      if (body.id) {
+        hostId = Number(body.id);
+      } else {
+        const created = await must(api, {
+          method: "POST",
+          path: "/host/db/host",
+          identity,
+          body: details,
+        });
+        hostId = createdHost = created.id;
+        for (const [id, values] of Object.entries(pluginSettings ?? {})) {
+          await must(api, {
+            method: "PUT",
+            path: `/plugins/${id}/settings/host/${hostId}`,
+            identity,
+            body: values,
+          });
+        }
+      }
     } else if (opts.start) {
       hostId = (
         await must(api, {
@@ -403,7 +426,13 @@ async function main() {
       );
       bucket = null;
 
-      const check = async (kind, label, open, { frames = true } = {}) => {
+      const check = async (
+        kind,
+        label,
+        open,
+        { frames = true, expected = 1 } = {},
+      ) => {
+        await page.keyboard.press("Escape");
         bucket = { id, errors: [], failed: [], core: [] };
         const surface = { kind, label };
         try {
@@ -411,7 +440,10 @@ async function main() {
           if (frames) {
             const seen = await settle(page, id, opts.wait);
             Object.assign(surface, seen);
-            if (seen.outcome === "drew" && !(await frameContent(page, id)))
+            if (
+              seen.outcome === "drew" &&
+              !(await frameContent(page, id, expected))
+            )
               surface.outcome = "empty";
           } else {
             await sleep(1500);
@@ -441,8 +473,12 @@ async function main() {
       };
 
       if (s.cards.length) {
-        await check("cards", s.cards.map((c) => c.label).join(" + "), () =>
-          findAndRun(page, "Dashboard", '[data-find-item="page-dashboard"]'),
+        await check(
+          "cards",
+          s.cards.map((c) => c.label).join(" + "),
+          () =>
+            findAndRun(page, "Dashboard", '[data-find-item="page-dashboard"]'),
+          { expected: s.cards.length },
         );
       }
       for (const p of s.pages) {
@@ -463,12 +499,27 @@ async function main() {
               return;
             }
             await page.getByLabel("More tools").first().click();
+            const labels = toolMenus[id]?.[tool.id] ?? [tool.label];
+            for (const label of labels.slice(0, -1)) {
+              await page
+                .getByRole("menuitem", { name: label, exact: true })
+                .hover({ timeout: 5000 });
+            }
             await page
-              .getByRole("menuitem", { name: tool.label, exact: true })
+              .getByRole("menuitem", { name: labels.at(-1), exact: true })
               .first()
               .click({ timeout: 5000 });
           });
         }
+      }
+      if (!host) {
+        for (const tool of s.hostTools)
+          result.surfaces.push({
+            kind: "tool",
+            label: tool.label,
+            outcome: "skipped",
+            detail: "No test host supplied",
+          });
       }
       if (s.settings) {
         await check(
@@ -499,6 +550,13 @@ async function main() {
       log(`${id}: ${result.verdict}`);
     }
   } finally {
+    if (createdHost && !server) {
+      await call(api, {
+        method: "DELETE",
+        path: `/host/db/host/${createdHost}`,
+        identity,
+      });
+    }
     if (savedGrid !== undefined && !server) {
       await call(api, {
         method: "PUT",

@@ -56,6 +56,11 @@ describe("surfacesOf", () => {
               titleKey: "tab.host",
               openFrom: ["host-context-menu", "palette"],
             },
+            {
+              id: "both",
+              titleKey: "tab.host",
+              openFrom: ["host-context-menu", "rail"],
+            },
             { id: "q", titleKey: "missing", openFrom: ["palette"] },
           ],
           dashboardCards: [{ id: "c", titleKey: "card" }],
@@ -66,9 +71,13 @@ describe("surfacesOf", () => {
     );
     expect(s.pages).toEqual([
       { id: "p", label: "Power" },
+      { id: "both", label: "Docker" },
       { id: "q", label: "q" },
     ]);
-    expect(s.hostTools).toEqual([{ id: "h", label: "Docker" }]);
+    expect(s.hostTools).toEqual([
+      { id: "h", label: "Docker" },
+      { id: "both", label: "Docker" },
+    ]);
     expect(s.cards).toEqual([{ id: "c", label: "Card" }]);
     expect(s.settings).toBe(true);
     expect(s.hostSettings).toBe(true);
