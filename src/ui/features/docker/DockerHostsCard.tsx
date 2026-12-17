@@ -1,5 +1,6 @@
+import { RefreshIcon } from "@/components/spinner";
 import { useCallback, useEffect, useState } from "react";
-import { ContainerIcon, SyncIcon } from "@/components/icons";
+import { ContainerIcon } from "@/components/icons";
 import {
   useHosts,
   usePermission,
@@ -85,7 +86,7 @@ export function DockerHostsCard({ isVisible }: DashboardCardProps) {
           onClick={() => void load(true)}
           title={t("card.refresh")}
         >
-          <SyncIcon className={`size-icon ${loading ? "animate-spin" : ""}`} />
+          <RefreshIcon busy={Boolean(loading)} className="size-icon" />
         </Button>
       </div>
       <PanelList

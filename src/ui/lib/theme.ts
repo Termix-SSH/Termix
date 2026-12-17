@@ -31,21 +31,6 @@ export const DASHBOARD_CARDS: DashboardCardConfig[] = [
   },
 ];
 
-export const ACCENT_PRESET_COLORS = [
-  { label: "Orange", value: "#f59145" },
-  { label: "Blue", value: "#3b82f6" },
-  { label: "Green", value: "#22c55e" },
-  { label: "Purple", value: "#a855f7" },
-  { label: "Pink", value: "#ec4899" },
-  { label: "Cyan", value: "#06b6d4" },
-  { label: "Red", value: "#ef4444" },
-  { label: "Yellow", value: "#eab308" },
-  { label: "Teal", value: "#14b8a6" },
-  { label: "Indigo", value: "#6366f1" },
-  { label: "Rose", value: "#f43f5e" },
-  { label: "Lime", value: "#84cc16" },
-];
-
 /**
  * The accent comes from the theme since 27.1. This only clears the color
  * older builds put on the page; the theme editor replaces the picker.
@@ -121,14 +106,3 @@ export function applyUiFont(id: UiFontId) {
   document.documentElement.style.removeProperty("--font-ui");
   localStorage.setItem("termix-ui-font", font.id);
 }
-
-export const FOLDER_COLORS = [
-  "#ef4444",
-  "#f97316",
-  "#eab308",
-  "#22c55e",
-  "#3b82f6",
-  "#a855f7",
-  "#ec4899",
-  "#6b7280",
-];

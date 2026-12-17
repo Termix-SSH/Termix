@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, cleanup, fireEvent } from "@testing-library/react";
+import {
+  render,
+  screen,
+  cleanup,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -18,7 +24,7 @@ afterEach(cleanup);
 describe("ConnectionScreen", () => {
   // Loading and host-not-found screens render before the provider is mounted,
   // which used to throw and take down the whole RDP/VNC/Telnet tab.
-  it("renders without a ConnectionLogProvider", () => {
+  it("renders without a ConnectionLogProvider", async () => {
     expect(() =>
       render(<ConnectionScreen status="connecting" message="common.loading" />),
     ).not.toThrow();
@@ -26,7 +32,10 @@ describe("ConnectionScreen", () => {
     expect(screen.getByText("common.loading")).toBeTruthy();
     const status = screen.getByRole("status");
     expect(status.getAttribute("data-status")).toBe("connecting");
-    expect(status.querySelector(".animate-spin")).toBeTruthy();
+    expect(status.querySelector("[data-slot=spinner]")).toBeNull();
+    await waitFor(() =>
+      expect(status.querySelector("[data-slot=spinner]")).toBeTruthy(),
+    );
   });
 
   it("renders the disconnected state without a provider", () => {

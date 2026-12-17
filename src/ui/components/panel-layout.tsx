@@ -1,3 +1,4 @@
+import { RefreshIcon } from "@/components/spinner";
 /* eslint-disable react-refresh/only-export-components */
 import { Children, Fragment, isValidElement, useRef } from "react";
 import type React from "react";
@@ -8,7 +9,6 @@ import {
   ListUnorderedIcon,
   RowsIcon,
   SearchIcon,
-  SyncIcon,
   XIcon,
 } from "@/components/icons";
 import { useTranslation } from "react-i18next";
@@ -322,7 +322,7 @@ export function RefreshButton({
         className,
       )}
     >
-      <SyncIcon className={cn("size-4", loading && "animate-spin")} />
+      <RefreshIcon busy={Boolean(loading)} className="size-4" />
     </button>
   );
 }

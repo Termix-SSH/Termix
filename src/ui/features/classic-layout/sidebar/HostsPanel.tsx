@@ -1,3 +1,4 @@
+import { RefreshIcon } from "@/components/spinner";
 import {
   enabledHostProtocols,
   useHostProtocols,
@@ -53,7 +54,6 @@ import {
   SearchIcon,
   SlidersIcon,
   StackIcon,
-  SyncIcon,
   UnfoldIcon,
   UploadIcon,
   XIcon,
@@ -777,8 +777,9 @@ export function HostsPanel({
                     onClick={handleRefresh}
                     disabled={refreshing}
                   >
-                    <SyncIcon
-                      className={`size-icon mr-2 ${refreshing ? "animate-spin" : ""}`}
+                    <RefreshIcon
+                      busy={Boolean(refreshing)}
+                      className="size-icon mr-2"
                     />
                     {t("hosts.refreshBtn2")}
                   </DropdownMenuItem>

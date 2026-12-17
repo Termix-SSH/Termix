@@ -1,3 +1,4 @@
+import { RefreshIcon } from "@/components/spinner";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -6,7 +7,6 @@ import {
   HistoryIcon,
   LibraryIcon,
   PlugIcon,
-  SyncIcon,
 } from "@/components/icons";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -19,7 +19,6 @@ import {
   type PanelViewMode,
 } from "@/components/panel-layout";
 import { InlineView, SurfaceScope } from "@/components/surface/surface-scope";
-import { cn } from "@/lib/utils";
 import { RegistriesSection } from "./RegistriesSection";
 import { AfterUpdateSection, useAfterUpdate } from "./AfterUpdate";
 import { usePluginUpdateCheck } from "./plugin-memory";
@@ -154,8 +153,9 @@ function PluginsTabBody() {
             onClick={() => void manager.refresh()}
             className="text-fg-dim"
           >
-            <SyncIcon
-              className={cn("size-icon", manager.refreshing && "animate-spin")}
+            <RefreshIcon
+              busy={Boolean(manager.refreshing)}
+              className="size-icon"
             />
           </Button>
         }

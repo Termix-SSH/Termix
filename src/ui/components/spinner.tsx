@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SyncIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /** No spinner for things that finish faster than this, so they don't flash. */
@@ -91,6 +92,21 @@ export function Spinner({
         strokeLinecap="round"
       />
     </svg>
+  );
+}
+
+export function RefreshIcon({
+  busy,
+  className,
+}: {
+  busy: boolean;
+  className?: string;
+}) {
+  const pending = useDelayedBusy(busy);
+  return pending ? (
+    <Spinner decorative className={className} />
+  ) : (
+    <SyncIcon aria-hidden="true" className={className} />
   );
 }
 

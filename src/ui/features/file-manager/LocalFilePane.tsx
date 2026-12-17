@@ -1,3 +1,4 @@
+import { RefreshIcon } from "@/components/spinner";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { ToolbarBand } from "@/components/panel-layout";
@@ -15,7 +16,6 @@ import {
   FileIcon,
   HomeIcon,
   LinkIcon,
-  SyncIcon,
   XIcon,
 } from "@/components/icons";
 import { LocalFileContextMenu } from "./LocalFileContextMenu.tsx";
@@ -191,7 +191,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             disabled={!currentPath || loading}
             title={t("fileManager.refresh")}
           >
-            <SyncIcon className={cn("size-4", loading && "animate-spin")} />
+            <RefreshIcon busy={Boolean(loading)} className="size-4" />
           </Button>
           <Button
             variant="ghost"

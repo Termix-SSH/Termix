@@ -1,6 +1,7 @@
+import { RefreshIcon } from "@/components/spinner";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertIcon, SearchIcon, SyncIcon } from "@/components/icons";
+import { AlertIcon, SearchIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { MetricCard } from "@/components/metric-card";
 
@@ -46,7 +47,7 @@ export function ManagerCardShell({
             title={t("managerCard.refresh")}
             aria-label={t("managerCard.refresh")}
           >
-            <SyncIcon className={`size-3 ${loading ? "animate-spin" : ""}`} />
+            <RefreshIcon busy={Boolean(loading)} className="size-3" />
           </button>
         </div>
       }

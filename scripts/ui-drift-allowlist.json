@@ -2,10 +2,6 @@
   "src/ui/components/code-editor.tsx": {
     "raw-color": 2
   },
-  "src/ui/components/connection/ConnectionScreen.tsx": {
-    "motion": 1,
-    "arbitrary": 1
-  },
   "src/ui/components/data-view.tsx": {
     "raw-length": 4
   },
@@ -17,8 +13,7 @@
     "raw-color": 1
   },
   "src/ui/components/panel-layout.tsx": {
-    "raw-length": 3,
-    "motion": 1
+    "raw-length": 3
   },
   "src/ui/components/tile-grid/TileGrid.tsx": {
     "raw-color": 5,
@@ -47,14 +42,10 @@
     "arbitrary": 1
   },
   "src/ui/features/file-manager/FileManagerToolbar.tsx": {
-    "raw-length": 1,
-    "motion": 1
+    "raw-length": 1
   },
   "src/ui/features/file-manager/FileManagerTrashDialog.tsx": {
     "scale": 1
-  },
-  "src/ui/features/file-manager/LocalFilePane.tsx": {
-    "motion": 1
   },
   "src/ui/features/file-manager/components/AudioPreview.tsx": {
     "scale": 2
@@ -140,9 +131,6 @@
     "raw-color": 6,
     "raw-length": 6
   },
-  "src/ui/features/ssh-terminal/look/terminal-theme.ts": {
-    "raw-color": 14
-  },
   "src/ui/features/ssh-terminal/macros/MacroStepList.tsx": {
     "scale": 3
   },
@@ -163,11 +151,7 @@
     "line": 5
   },
   "src/ui/lib/frontend-logger.ts": {
-    "raw-color": 7,
     "raw-length": 1
-  },
-  "src/ui/lib/theme.ts": {
-    "raw-color": 20
   },
   "src/ui/plugin-host/PluginViewPlaceholder.tsx": {
     "raw-color": 2,
@@ -193,9 +177,6 @@
   },
   "src/ui/plugins/InstalledSection.tsx": {
     "raw-length": 4
-  },
-  "src/ui/plugins/PluginsTab.tsx": {
-    "motion": 1
   },
   "src/ui/settings/SettingsFields.tsx": {
     "scale": 1

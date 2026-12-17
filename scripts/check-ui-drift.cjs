@@ -40,6 +40,9 @@ const EXEMPT = {
   "raw-color": [
     // Terminal color schemes people pick by name; they are data, not looks.
     "src/ui/features/ssh-terminal/look/theme-palettes.ts",
+    "src/ui/features/ssh-terminal/look/terminal-theme.ts",
+    // These colors are used in developer console output.
+    "src/ui/lib/frontend-logger.ts",
   ],
   line: [
     // The shared parts draw every line and background.

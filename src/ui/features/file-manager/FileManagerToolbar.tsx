@@ -1,10 +1,10 @@
+import { RefreshIcon } from "@/components/spinner";
 import { useIsMobile } from "@/hooks/use-mobile";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronUpIcon,
-  SyncIcon,
   FileDirectoryIcon,
   FileIcon,
   UploadIcon,
@@ -382,9 +382,7 @@ export function FileManagerToolbar({
         {nav("fileManager.up", <ChevronUpIcon />, goUp, currentPath === "/")}
         {nav(
           "fileManager.refresh",
-          <SyncIcon
-            className={isLoading && sshSessionId ? "animate-spin" : undefined}
-          />,
+          <RefreshIcon busy={Boolean(isLoading && sshSessionId)} />,
           handleRefreshDirectory,
         )}
         <PathBar

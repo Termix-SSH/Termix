@@ -1,3 +1,4 @@
+import { Spinner, useDelayedBusy } from "@/components/spinner";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils.ts";
@@ -198,6 +199,13 @@ function ConnectionMark({
 }: {
   state: "busy" | "failed" | "unavailable";
 }) {
+  const pending = useDelayedBusy(state === "busy");
+  if (state === "busy")
+    return (
+      <span aria-hidden="true" className="size-control">
+        {pending && <Spinner decorative className="size-control" />}
+      </span>
+    );
   return (
     <div className="relative size-control" aria-hidden="true">
       <svg viewBox="0 0 36 36" className="size-full">
@@ -209,27 +217,13 @@ function ConnectionMark({
           strokeWidth="2"
           className="stroke-line"
         />
-        {state === "busy" && (
-          <circle
-            cx="18"
-            cy="18"
-            r="15"
-            fill="none"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeDasharray="26 68"
-            className="origin-center animate-spin stroke-accent [animation-duration:900ms]"
-          />
-        )}
       </svg>
-      {state !== "busy" && (
-        <span
-          className={cn(
-            "absolute inset-0 m-auto size-2 rounded-pill",
-            state === "failed" ? "bg-error" : "bg-fg-dim",
-          )}
-        />
-      )}
+      <span
+        className={cn(
+          "absolute inset-0 m-auto size-2 rounded-pill",
+          state === "failed" ? "bg-error" : "bg-fg-dim",
+        )}
+      />
     </div>
   );
 }
