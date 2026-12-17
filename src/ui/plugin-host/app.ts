@@ -108,6 +108,7 @@ import { pluginDocsPage, pluginDocsUrl } from "@termix-ssh/plugin-sdk/docs";
 import { hasPermission } from "@/hooks/use-permissions";
 import i18n from "@/i18n/i18n";
 import { requestStepUp } from "@/auth/StepUpPrompt";
+import { requestSettingsChange } from "./SettingsRequestPrompt";
 import {
   closeSerial,
   parseSerialOptions,
@@ -857,6 +858,9 @@ export function createPluginApp(
     confirm: (options) => shell.confirm!(options),
 
     stepUp: () => requestStepUp(),
+
+    requestSettingsChange: (request) =>
+      requestSettingsChange(pluginId, request),
 
     downloadFromApi: (path, options) =>
       startPluginDownload(pluginId, path, options?.fileName),

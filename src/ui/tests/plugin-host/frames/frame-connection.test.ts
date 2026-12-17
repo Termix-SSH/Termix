@@ -32,6 +32,11 @@ const stepUp = vi.hoisted(() => ({
 }));
 vi.mock("@/auth/StepUpPrompt", () => stepUp);
 
+const settingsRequest = vi.hoisted(() => ({
+  requestSettingsChange: vi.fn(async () => ({ ok: true, values: {} })),
+}));
+vi.mock("@/plugin-host/SettingsRequestPrompt", () => settingsRequest);
+
 const linked = vi.hoisted(() => {
   /** A JWT-shaped token; only its payload is read on the desktop. */
   const jwt = (payload: Record<string, string>) =>
@@ -955,6 +960,34 @@ describe("step up", () => {
     } finally {
       delete (navigator as unknown as Record<string, unknown>).userActivation;
     }
+  });
+});
+
+describe("settings request", () => {
+  it("asks the shell only right after the person used the frame", async () => {
+    connectFrame(iframe, "runbooks", "view", "tab:runbooks", {});
+    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:runbooks" });
+    settingsRequest.requestSettingsChange.mockClear();
+    const request = {
+      plugin: "openbao-secrets",
+      scope: "admin",
+      values: { allowedPaths: ["kv/apps/*"] },
+    };
+    expect(await call("settings.request", [request])).toMatchObject({
+      ok: false,
+    });
+    expect(settingsRequest.requestSettingsChange).not.toHaveBeenCalled();
+
+    send({ ch: FRAME_CHANNEL, t: "event", name: "pointer", data: null });
+    expect(await call("settings.request", [request])).toMatchObject({
+      ok: true,
+      value: { ok: true },
+    });
+    // The asking plugin is the frame's own, never one the frame names.
+    expect(settingsRequest.requestSettingsChange).toHaveBeenCalledWith(
+      "runbooks",
+      request,
+    );
   });
 });
 

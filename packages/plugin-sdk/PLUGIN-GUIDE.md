@@ -1,6 +1,6 @@
 # Termix plugin guide
 
-SDK 2.13.1 | Plugin API 2.9.0
+SDK 2.14.0 | Plugin API 2.9.0
 
 This guide is for anyone, person or AI coding tool, building a Termix plugin. It ships inside
 `@termix-ssh/plugin-sdk`, so the copy in your `node_modules` always matches the SDK you have installed.
@@ -960,7 +960,8 @@ before, with the same look and theme.
 - `app.api`, `app.fetch` and `app.wsUrl` reach only your own routes, with a short token the shell renews.
   The SDK hooks and the UI kit read core through the shell, which allows a fixed list: the user, their
   permissions, hosts (with only your settings), credentials without secrets, your own settings, operations
-  and activity. Saved passwords are not available to a frame.
+  and activity. Saved passwords are not available to a frame. To change another plugin's settings, ask the
+  person with `app.requestSettingsChange` (below).
 - `invokeAction` runs your own actions and the ids in your manifest `uses`. Opening links, downloads,
   the clipboard, toasts and confirms go through the shell. `localStorage` works and is kept per plugin.
   `navigator.clipboard` has `writeText`, `readText` and `read`; `read` returns only pictures and plain text.
@@ -1330,6 +1331,26 @@ onClose })` (needs `device:serial`, call it from a click in your frame) opens th
 - Small type: most text 11 to 13px.
 - To make someone prove a second factor (a connect policy that asks for a step up), call `app.stepUp()`. The shell
   shows the factor screen and answers true or false; never draw factor screens or post to `/users/auth/step-up` yourself.
+- To change a plugin's admin or user settings, your own or another plugin's, call
+  `app.requestSettingsChange({ plugin, scope, values, reason })` from a click (Termix 26.12.2; check it exists and
+  keep a fallback such as telling the person where to set them). The shell shows its own prompt: the plugin, the
+  scope, your `reason`, and each field's label with its value now and the new value (secrets only as set or not
+  set). On Apply it saves them as the person, with the same checks as the Plugins settings screen, and resolves
+  `{ ok: true, values }` with only the keys you asked. Otherwise it resolves `{ ok: false }` with `cancelled`,
+  `errors` (per key, nothing saved) or `error`. A key the plugin does not declare is refused without a prompt.
+
+  ```ts
+  const result = await app.requestSettingsChange?.({
+    plugin: "vault",
+    scope: "admin",
+    values: { allowedPaths: ["kv/apps/*"] },
+    reason: "Step 3 needs Termix to read the app secrets",
+  });
+  if (!result) showWhereToSetThem();
+  else if (result.ok) markStepDone(result.values);
+  else if (!result.cancelled) showProblem(result.errors, result.error);
+  ```
+
 - No new modal dialogs. Ask with `useConfirm()`, open views in place with `InlineView`, and use
   `PanePrompt` for small prompts. A confirm can carry `checkbox: { label, checked?, onChange?, checkedDescription?,
 checkedConfirmLabel? }` (Termix 26.11.3): keep the last `onChange` value and use it once the answer is yes.

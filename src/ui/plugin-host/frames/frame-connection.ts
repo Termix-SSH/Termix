@@ -86,6 +86,7 @@ import {
 import { readFrameStorage, writeFrameStorage } from "./frame-storage";
 import { setUiPreferenceFromFrame } from "./frame-ui-preferences";
 import { requestStepUp } from "@/auth/StepUpPrompt";
+import { requestSettingsChange } from "../SettingsRequestPrompt";
 import { hasUserActivation } from "./user-activation";
 import {
   mayControlSession,
@@ -684,6 +685,13 @@ async function handleCall(
       // Only right after the user did something in the frame.
       if (!recentlyUsed(connection)) throw new Error("Not allowed now");
       return requestStepUp();
+    }
+    case "settings.request": {
+      // Only right after the user did something in the frame. The shell
+      // draws what changes and saves it with the user's own session.
+      if (isGuestRuntime()) throw new Error("Not available on this page");
+      if (!recentlyUsed(connection)) throw new Error("Not allowed now");
+      return requestSettingsChange(pluginId, plainOptions(args[0]));
     }
     case "openUrl": {
       // Only right after the user did something in the frame.

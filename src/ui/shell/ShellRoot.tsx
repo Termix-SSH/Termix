@@ -11,6 +11,7 @@ import { LayoutHost } from "@/shell/layout/LayoutHost";
 import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
 import { FrameStateSync } from "@/plugin-host/frames/FrameStateSync";
 import { StepUpPromptHost } from "@/auth/StepUpPrompt";
+import { SettingsRequestPromptHost } from "@/plugin-host/SettingsRequestPrompt";
 
 /**
  * The signed-in app: the shell's state, the chosen layout, every tab's
@@ -34,6 +35,7 @@ export function ShellRoot({
         <ColdBootStage />
         <SafeModeNotice />
         <StepUpPromptHost />
+        <SettingsRequestPromptHost />
         {isElectron() && <DesktopUpdateToasts />}
         {isElectron() && <DesktopTrayNotice />}
       </ShellControllerProvider>
