@@ -9,6 +9,11 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
+/** True while the element sits in a hidden page (display none). */
+export function offScreen(element: HTMLElement) {
+  return element.checkVisibility?.() === false;
+}
+
 export function scrollParent(element: HTMLElement | null) {
   for (let node = element?.parentElement; node; node = node.parentElement) {
     const { overflowY } = getComputedStyle(node);

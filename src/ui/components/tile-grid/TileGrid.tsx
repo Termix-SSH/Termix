@@ -28,7 +28,7 @@ import {
 } from "./layout";
 import { SeamlessTileContext } from "./context";
 import { gridLines } from "./layout";
-import { scrollParent } from "./edge";
+import { offScreen, scrollParent } from "./edge";
 import { ForeignInteractive } from "@/components/foreign/ForeignSlot";
 
 type Edge = "left" | "right" | "bottom" | "corner";
@@ -155,6 +155,11 @@ export function TileGrid({
     () => settleTiles(tileBoxes(slots, heights), settleGap),
     [slots, heights, settleGap],
   );
+  // Parents often pass a new slots array on every render; this only changes
+  // when a box really moves, so the overflow check below stays quiet.
+  const placement = settled
+    .map((b) => `${b.id},${b.x},${b.y},${b.w},${b.h}`)
+    .join(";");
   const preview = useMemo(
     () =>
       active
@@ -186,8 +191,11 @@ export function TileGrid({
   useLayoutEffect(() => {
     const element = root.current;
     if (!element) return;
-    const update = () =>
+    // A hidden page keeps its last layout, so leaving and coming back is free.
+    const update = () => {
+      if (offScreen(element)) return;
       setWidth(element.getBoundingClientRect().width || element.clientWidth);
+    };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(element);
@@ -208,6 +216,7 @@ export function TileGrid({
     // Where the grid's last row ends inside the scrolled content, without the
     // kept bottom line's px, so adding or dropping that line never flips it.
     const update = () => {
+      if (offScreen(element)) return;
       const end =
         element.getBoundingClientRect().bottom -
         scroller.getBoundingClientRect().top +
@@ -220,7 +229,7 @@ export function TileGrid({
     observer.observe(scroller);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [seamless, settled, width]);
+  }, [seamless, placement, width]);
 
   // An outside change (undo, reset, host switch) ends any drag in progress.
   useEffect(() => () => cancel.current?.(), [slots, editing]);
@@ -717,6 +726,7 @@ function Tile({
     const element = seamless ? body.current : card.current;
     if (!element || fixed) return;
     const report = () => {
+      if (offScreen(element)) return;
       const own = element.getBoundingClientRect().height;
       onHeight(id, (seamless ? Math.ceil(own) : own) / scale);
     };

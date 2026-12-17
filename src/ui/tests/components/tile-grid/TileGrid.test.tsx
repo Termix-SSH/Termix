@@ -340,6 +340,17 @@ describe("TileGrid", () => {
     expect(document.querySelector("[data-tg-tile]")).not.toBeNull();
   });
 
+  it("keeps its layout while its page is hidden", () => {
+    mount();
+    HTMLElement.prototype.checkVisibility = () => false;
+    gridWidth = 500;
+    act(() => {
+      window.dispatchEvent(new Event("resize"));
+    });
+    delete (HTMLElement.prototype as Partial<HTMLElement>).checkVisibility;
+    expect(document.querySelector("[data-tg-tile]")).not.toBeNull();
+  });
+
   it("shows no edit controls outside edit mode", () => {
     mount(three, false);
     expect(screen.queryAllByRole("separator")).toHaveLength(0);

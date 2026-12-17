@@ -130,10 +130,12 @@ export function Table<T>({
   }, [rows, columns, sort, groupBy]);
 
   const virtual = sorted.length > VIRTUAL_FROM;
+  // Read once per render: reading styles per row cost 2 style reads x 500 rows.
+  const rowPx = virtual ? remToPx(scrollRef.current, "--tmx-row", 30) + 1 : 0;
   const virtualizer = useVirtualizer({
     count: virtual ? sorted.length : 0,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => remToPx(scrollRef.current, "--tmx-row", 30) + 1,
+    estimateSize: () => rowPx,
     overscan: 12,
   });
   const items = virtual
