@@ -113,6 +113,8 @@
 - Updated installs open straight to the app with no setup steps. A What's new link sits in the account menu
 - Edit host opens as a page in the host's tab with a list of sections on the left, instead of a large dialog. A setting that comes from host defaults says so and has a Reset
 - Host defaults for the server, for you and for a folder open as their own page
+- The Host stats and Docker screens load only when you open them, so the app starts faster
+- The app says sign in, sign out and folder the same way on every screen
 
 ### Fixed
 
