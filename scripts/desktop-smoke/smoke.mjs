@@ -86,30 +86,60 @@ async function trustRoot() {
   );
 }
 
+function processes() {
+  return process.platform === "win32"
+    ? JSON.parse(
+        execFileSync(
+          "powershell",
+          [
+            "-NoProfile",
+            "-Command",
+            "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name | ConvertTo-Json -Compress",
+          ],
+          { encoding: "utf8" },
+        ),
+      ).map((p) => [p.ProcessId, p.ParentProcessId, p.Name])
+    : execFileSync("ps", ["-axo", "pid=,ppid=,comm="], { encoding: "utf8" })
+        .trim()
+        .split("\n")
+        .map((line) => {
+          const [id, parent, ...name] = line.trim().split(/\s+/);
+          return [Number(id), Number(parent), name.join(" ")];
+        });
+}
+
 function descendants(pid) {
-  const rows =
-    process.platform === "win32"
-      ? JSON.parse(
-          execFileSync(
-            "powershell",
-            [
-              "-NoProfile",
-              "-Command",
-              "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId | ConvertTo-Json -Compress",
-            ],
-            { encoding: "utf8" },
-          ),
-        ).map((p) => [p.ProcessId, p.ParentProcessId])
-      : execFileSync("ps", ["-axo", "pid=,ppid="], { encoding: "utf8" })
-          .trim()
-          .split("\n")
-          .map((line) => line.trim().split(/\s+/).map(Number));
+  const rows = processes();
   const ids = new Set([pid]);
   for (let size = 0; size !== ids.size;) {
     size = ids.size;
     for (const [id, parent] of rows) if (ids.has(parent)) ids.add(id);
   }
-  return [...ids];
+  const names = new Map(rows.map(([id, , name]) => [id, name]));
+  return [...ids].map((id) => ({ pid: id, name: names.get(id) ?? "?" }));
+}
+
+function running(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code !== "ESRCH";
+  }
+}
+
+// Waits for the app and everything it started to exit, and names what stayed.
+async function allExited(tree, ms = 10000) {
+  const deadline = Date.now() + ms;
+  let left = tree;
+  while ((left = left.filter((p) => running(p.pid))).length) {
+    if (Date.now() > deadline)
+      throw Error(
+        "Still running after quit: " +
+          left.map((p) => p.name + " " + p.pid).join(", "),
+      );
+    await delay(350);
+  }
 }
 
 // First run: skip it when allowed, otherwise step through it. It can open a
@@ -365,6 +395,39 @@ if (ready) {
       ),
     );
   });
+  const hostTable = () => page.locator("table[aria-label='All hosts']");
+  async function openHosts() {
+    await page
+      .getByRole("button", { name: /^All hosts$/ })
+      .first()
+      .click();
+    await hostTable().waitFor();
+  }
+  await check("hosts-page", openHosts);
+  await check("add-host", async () => {
+    const name = "smoke-" + randomUUID().slice(0, 8);
+    await page
+      .getByRole("button", { name: /^New host$/ })
+      .first()
+      .click();
+    await page.getByRole("textbox", { name: /^Address/ }).fill("192.0.2.10");
+    await page.getByRole("textbox", { name: /^Name/ }).fill(name);
+    await page.getByRole("button", { name: /^Save$/ }).click();
+    await openHosts();
+    await hostTable().getByText(name).first().waitFor();
+    const saved = await page.evaluate(async () => {
+      const jwt = localStorage.getItem("jwt");
+      const response = await fetch(
+        "http://localhost:" + window.electronAPI.backendPort + "/host/db/host",
+        {
+          credentials: "include",
+          headers: jwt ? { Authorization: "Bearer " + jwt } : {},
+        },
+      );
+      return response.ok ? (await response.json()).map((h) => h.name) : [];
+    });
+    assert(saved.includes(name), "Saved hosts: " + saved.join(", "));
+  });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
@@ -427,18 +490,7 @@ await check("quit", async () => {
   );
   const ids = descendants(child.pid);
   await page.close();
-  await until(
-    () =>
-      ids.every((pid) => {
-        try {
-          process.kill(pid, 0);
-          return false;
-        } catch (e) {
-          return e.code === "ESRCH";
-        }
-      }),
-    10000,
-  );
+  await allExited(ids);
 });
 if (child.exitCode === null && child.pid) child.kill();
 await browser?.close().catch(() => {});
@@ -474,18 +526,7 @@ if (report.checks.at(-1)?.ok)
       );
       const ids = descendants(again.pid);
       await target.close();
-      await until(
-        () =>
-          ids.every((pid) => {
-            try {
-              process.kill(pid, 0);
-              return false;
-            } catch (e) {
-              return e.code === "ESRCH";
-            }
-          }),
-        10000,
-      );
+      await allExited(ids);
     } finally {
       if (again.exitCode === null && again.pid) again.kill();
       await warm?.close().catch(() => {});
