@@ -164,7 +164,6 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
       {state && (
         <div className={`flex flex-col ${kit.lineTop}`}>
           <ListRow
-            stripe={0}
             icon={<LibraryIcon />}
             title={t("plugins.manager.registries.officialName")}
             badges={
@@ -178,7 +177,6 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
           </ListRow>
 
           <ListRow
-            stripe={1}
             icon={<LibraryIcon />}
             tone={state.community.enabled ? "brand" : "muted"}
             dimmed={!state.community.enabled}
@@ -204,7 +202,6 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
           {state.custom.map((entry, index) => (
             <ListRow
               key={entry.id}
-              stripe={index}
               icon={<LibraryIcon />}
               tone={entry.enabled ? "warning" : "muted"}
               dimmed={!entry.enabled}

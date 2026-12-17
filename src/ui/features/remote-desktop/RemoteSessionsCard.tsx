@@ -60,7 +60,6 @@ export function RemoteSessionsCard({ isVisible }: DashboardCardProps) {
         return (
           <ListRow
             key={row.id}
-            stripe={index}
             tone="success"
             icon={<DeviceDesktopIcon />}
             title={host?.name || row.hostName}

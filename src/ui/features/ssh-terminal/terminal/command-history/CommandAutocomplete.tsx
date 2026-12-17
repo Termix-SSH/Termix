@@ -38,7 +38,6 @@ export function CommandAutosuggestion({
         fontFeatureSettings: '"liga" 0, "calt" 0',
         textRendering: "optimizeLegibility",
         WebkitFontSmoothing: "antialiased",
-        transition: "opacity 80ms",
         willChange: "contents",
         ...style,
       }}

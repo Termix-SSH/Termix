@@ -144,7 +144,6 @@ export function HostToolbarCard({
                   return (
                     <ListRow
                       key={item.id}
-                      stripe={index}
                       dimmed={!visible}
                       icon={Icon ? <Icon /> : undefined}
                       title={t(item.titleKey)}

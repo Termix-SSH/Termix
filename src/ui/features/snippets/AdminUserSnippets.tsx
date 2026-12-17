@@ -188,7 +188,6 @@ export function AdminUserSnippets({
       {snippets.map((snippet, index) => (
         <ListRow
           key={snippet.id}
-          stripe={index}
           icon={<TerminalIcon />}
           title={snippet.name}
           meta={<span className="font-mono">{snippet.content}</span>}

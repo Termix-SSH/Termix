@@ -86,7 +86,8 @@ export function PhoneCardList({
               {t("dashboard.edit.down")}
             </Button>
             <Button
-              variant="danger"
+              variant="ghost"
+              className="text-error hover:text-error"
               onClick={() =>
                 onChange(slots.filter((entry) => entry.id !== slot.id))
               }

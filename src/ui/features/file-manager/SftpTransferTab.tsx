@@ -481,9 +481,7 @@ export function SftpTransferTab() {
       }
       actions={
         <>
-          <Label
-            className={`flex items-center gap-2 px-3 py-1 text-small ${kit.lineBox}`}
-          >
+          <Label className="flex items-center gap-2 px-2 text-small">
             <Checkbox
               checked={move}
               onCheckedChange={(checked) => setMove(checked === true)}
@@ -491,8 +489,8 @@ export function SftpTransferTab() {
             {t("sftpTransfer.move")}
           </Label>
           <Button
-            variant="outline"
-            className={`h-control rounded-none text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+            variant="ghost"
+            className="text-accent hover:text-accent"
             disabled={!canTransfer}
             onClick={() => void transferSelection()}
           >

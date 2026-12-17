@@ -202,7 +202,6 @@ export function SitesSetting(_props: SettingsComponentProps) {
           {sites.map((site, index) => (
             <ListRow
               key={site.id}
-              stripe={index}
               title={site.name}
               tone={site.status === "error" ? "destructive" : "brand"}
               badges={

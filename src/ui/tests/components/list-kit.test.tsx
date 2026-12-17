@@ -17,12 +17,12 @@ import {
 afterEach(cleanup);
 
 describe("ListRow", () => {
-  it("tints odd rows and marks the selected one", () => {
-    const { container, rerender } = render(<ListRow title="a" stripe={1} />);
+  it("keeps rows on the page color and marks the selected one", () => {
+    const { container, rerender } = render(<ListRow title="a" />);
     const row = container.firstElementChild as HTMLElement;
-    expect(row.className).toContain("bg-hover");
+    expect(row.className.split(" ")).not.toContain("bg-hover");
 
-    rerender(<ListRow title="a" stripe={1} selected />);
+    rerender(<ListRow title="a" selected />);
     expect(row.className).toContain("bg-selected");
     expect(row.getAttribute("data-selected")).toBe("true");
   });

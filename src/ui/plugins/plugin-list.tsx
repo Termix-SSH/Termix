@@ -224,7 +224,7 @@ export function NameCell({
   return (
     <>
       <div className="flex min-w-0 items-center gap-2">
-        <PluginIconBox name={plugin.icon} size="sm" muted={muted} />
+        <PluginIconBox name={plugin.icon} size="row" muted={muted} />
         <span className={cn("truncate font-strong", muted && "text-fg-dim")}>
           {plugin.name}
           {plugin.author && (

@@ -83,7 +83,6 @@ function ConnectionRow({
   hostName,
   subLabel,
   icon,
-  stripe,
   onSwitch,
   onClose,
   switchTitle,
@@ -98,7 +97,6 @@ function ConnectionRow({
   hostName?: string;
   subLabel: string;
   icon: React.ReactNode;
-  stripe: number;
   onSwitch?: () => void;
   onClose: () => void;
   switchTitle?: string;
@@ -125,7 +123,6 @@ function ConnectionRow({
 
   return (
     <ListRow
-      stripe={stripe}
       tone={isLive ? "success" : "muted"}
       selected={isActive}
       active={editing}
@@ -152,7 +149,7 @@ function ConnectionRow({
           name
         )
       }
-      badges={<ListBadge className="ml-auto font-mono">{typeLabel}</ListBadge>}
+      badges={<ListBadge className="ml-auto">{typeLabel}</ListBadge>}
       meta={
         <Facts>
           {hostName && hostName !== name ? <span>{hostName}</span> : null}
@@ -466,7 +463,6 @@ export function ConnectionsPanel({
                 }}
               >
                 <ConnectionRow
-                  stripe={index}
                   isActive={isActive}
                   isLive={isLive}
                   tabType={tab.type}
@@ -519,7 +515,6 @@ export function ConnectionsPanel({
             return (
               <ConnectionRow
                 key={record.id}
-                stripe={index}
                 isLive={false}
                 faded
                 tabType={record.tabType}

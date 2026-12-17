@@ -101,7 +101,6 @@ export function SnippetsCard({ isVisible, shell }: DashboardCardProps) {
             return (
               <ListRow
                 key={snippet.id}
-                stripe={index}
                 tone={targets.length > 0 ? "brand" : "none"}
                 title={snippet.name}
                 meta={

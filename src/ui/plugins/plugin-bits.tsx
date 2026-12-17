@@ -15,9 +15,16 @@ export function PluginIconBox({
   muted,
 }: {
   name?: string;
-  size?: "sm" | "md" | "lg";
+  size?: "row" | "sm" | "md" | "lg";
   muted?: boolean;
 }) {
+  if (size === "row")
+    return (
+      <PluginIcon
+        name={name}
+        className={cn("size-icon shrink-0 text-accent", muted && "opacity-40")}
+      />
+    );
   const box =
     size === "lg"
       ? "size-action-row"

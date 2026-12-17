@@ -416,7 +416,7 @@ export function InstalledRowActions({
       {plugin.adoption &&
         (plugin.adoption.active || plugin.adoption.version) && (
           <Button
-            variant="outline"
+            variant="ghost"
             size="xs"
             disabled={busy || locked}
             title={t("plugins.manager.unmaintained.newMaintainer", {
@@ -431,7 +431,7 @@ export function InstalledRowActions({
         )}
       {failed ? (
         <Button
-          variant="outline"
+          variant="ghost"
           size="xs"
           className="gap-1"
           disabled={busy || locked}
@@ -442,7 +442,7 @@ export function InstalledRowActions({
         </Button>
       ) : (
         <Button
-          variant="outline"
+          variant="ghost"
           size="xs"
           disabled={busy || plugin.managedByServer}
           onClick={() => void manager.toggle(plugin)}

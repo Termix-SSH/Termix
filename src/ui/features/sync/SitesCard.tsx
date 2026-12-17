@@ -49,7 +49,6 @@ export function SitesCard({ isVisible }: DashboardCardProps) {
     >
       {overview.sites > 0 && (
         <ListRow
-          stripe={0}
           tone={overview.unreachable > 0 ? "destructive" : "none"}
           icon={<CloudIcon className="size-icon" />}
           title={t("card.sites", {

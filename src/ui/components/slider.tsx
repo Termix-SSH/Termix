@@ -37,23 +37,21 @@ function Slider({
       <SliderPrimitive.Track
         data-slot="slider-track"
         className={cn(
-          "bg-line relative grow overflow-hidden rounded-none data-[orientation=horizontal]:h-2 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2",
+          "bg-hover relative grow overflow-hidden rounded-none data-[orientation=horizontal]:h-2 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2",
         )}
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
           className={cn(
-            "absolute data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full",
+            "absolute bg-accent data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full",
           )}
-          style={{ backgroundColor: "var(--tmx-accent)" }}
         />
       </SliderPrimitive.Track>
       {Array.from({ length: _values.length }, (_, index) => (
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
           key={index}
-          className="block size-icon shrink-0 rounded-none hover:ring-4 hover:ring-focus focus-visible:ring-4 focus-visible:ring-focus focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
-          style={{ backgroundColor: "var(--tmx-accent)" }}
+          className="block size-icon shrink-0 rounded-none bg-accent hover:ring-4 hover:ring-focus focus-visible:ring-4 focus-visible:ring-focus focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
         />
       ))}
     </SliderPrimitive.Root>

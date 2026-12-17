@@ -97,7 +97,6 @@ export function DockerHostsCard({ isVisible }: DashboardCardProps) {
           return (
             <ListRow
               key={row.hostId}
-              stripe={index}
               tone={
                 row.error
                   ? "destructive"

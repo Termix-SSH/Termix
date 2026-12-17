@@ -328,7 +328,6 @@ export function MacrosPanel({
           return (
             <ListRow
               key={macro.id}
-              stripe={index}
               tone={isRunning ? "success" : "brand"}
               icon={<CodeIcon />}
               title={macro.name}

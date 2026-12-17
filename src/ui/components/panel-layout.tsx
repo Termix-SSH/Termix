@@ -243,9 +243,9 @@ export function PanelShell({
             <>
               <Separator
                 orientation="vertical"
-                className="h-4 data-[orientation=vertical]:self-center"
+                className="h-4 data-[orientation=vertical]:self-center max-sm:hidden"
               />
-              <span className="truncate text-small font-strong text-fg-dim peer-has-[>[data-slot=segmented]]/title:flex-1">
+              <span className="truncate text-small font-strong text-fg-dim peer-has-[>[data-slot=segmented]]/title:flex-1 max-sm:hidden">
                 {status}
               </span>
             </>

@@ -64,7 +64,6 @@ export function ListRow({
   icon,
   badges,
   meta,
-  stripe = 0,
   tone = "brand",
   color,
   selected,
@@ -84,8 +83,6 @@ export function ListRow({
   badges?: React.ReactNode;
   /** Muted line under the title, like a description or Facts. */
   meta?: React.ReactNode;
-  /** Position in the list, odd rows get the zebra tint. */
-  stripe?: number;
   tone?: ListRowTone;
   /** A custom stripe colour, like a group's own colour. */
   color?: string;
@@ -127,11 +124,7 @@ export function ListRow({
       className={cn(
         "group/row relative flex items-stretch select-none border-b border-line hover:bg-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-focus",
         onClick && "cursor-pointer",
-        selected
-          ? "bg-selected hover:bg-selected"
-          : active
-            ? "bg-hover"
-            : stripe % 2 === 1 && "bg-hover",
+        selected ? "bg-selected hover:bg-selected" : active && "bg-hover",
         dimmed && "opacity-60",
         className,
       )}
@@ -251,7 +244,6 @@ export function ListRowFolder({
   count,
   open,
   onToggle,
-  stripe = 0,
   actions,
   dropActive,
   onDropItem,
@@ -264,7 +256,6 @@ export function ListRowFolder({
   count?: number;
   open: boolean;
   onToggle: () => void;
-  stripe?: number;
   /** Shown on hover, usually a DropdownMenu trigger. */
   actions?: React.ReactNode;
   /** True while something is being dragged that could drop in here. */
@@ -307,7 +298,6 @@ export function ListRowFolder({
         className={cn(
           "group/folder flex w-full cursor-pointer select-none items-center gap-2 py-1 pl-2 pr-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-focus",
           open ? "bg-hover" : "hover:bg-hover",
-          stripe % 2 === 1 && !open && "bg-hover",
           dragOver && dropActive && "bg-selected ring-1 ring-inset ring-focus",
         )}
       >

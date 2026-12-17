@@ -59,7 +59,6 @@ function SnippetsWidget({
           {snippets.slice(0, max).map((snippet, index) => (
             <ListRow
               key={snippet.id}
-              stripe={index}
               title={snippet.name}
               actions={
                 <ListRowAction

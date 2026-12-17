@@ -350,7 +350,6 @@ export function BackupView({
                     {files.map((file, index) => (
                       <ListRow
                         key={file.key}
-                        stripe={index}
                         icon={<PackageIcon className="size-icon" />}
                         title={when(file.modifiedAt) || file.key}
                         meta={file.key}

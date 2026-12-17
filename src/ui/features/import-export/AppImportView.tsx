@@ -285,7 +285,6 @@ export function AppImportView({
               {preview.hosts.map((host, index) => (
                 <ListRow
                   key={`${host.folder.join("/")}/${host.name}/${index}`}
-                  stripe={index}
                   icon={
                     host.connectionType === "rdp" ||
                     host.connectionType === "vnc" ? (
@@ -319,7 +318,6 @@ export function AppImportView({
             {preview.skipped.map((entry, index) => (
               <ListRow
                 key={`${entry.name}/${index}`}
-                stripe={index}
                 title={entry.name}
                 meta={skipText(entry)}
               />

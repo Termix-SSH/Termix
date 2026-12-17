@@ -62,7 +62,6 @@ export function SessionsCard({ isVisible }: DashboardCardProps) {
         return (
           <ListRow
             key={row.id}
-            stripe={index}
             tone={row.connected ? "success" : "warning"}
             icon={<TerminalIcon />}
             title={host?.name || row.hostName}

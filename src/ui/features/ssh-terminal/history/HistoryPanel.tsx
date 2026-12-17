@@ -168,7 +168,6 @@ export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
               terminal?.paste(cmd, { mirror: true });
               terminal?.focus();
             }}
-            stripe={i}
             tone="muted"
             title={
               <span className="font-mono text-small font-normal">{cmd}</span>
