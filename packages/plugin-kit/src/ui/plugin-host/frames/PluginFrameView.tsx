@@ -479,7 +479,6 @@ ${src}`;
       style={{
         display: "block",
         background: "transparent",
-        colorScheme: "normal",
         ...sizing,
         ...hidden,
         ...style,

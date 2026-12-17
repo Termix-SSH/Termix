@@ -183,7 +183,7 @@ function container(): HTMLElement {
 const HIDDEN_STYLE =
   "position:fixed;left:0;top:0;width:0;height:0;border:0;opacity:0;pointer-events:none;";
 const OVERLAY_STYLE =
-  "position:fixed;inset:0;width:100vw;height:100vh;border:0;opacity:1;pointer-events:auto;z-index:60;background:transparent;color-scheme:normal;";
+  "position:fixed;inset:0;width:100vw;height:100vh;border:0;opacity:1;pointer-events:auto;z-index:60;background:transparent;";
 
 /**
  * A background frame covers the whole shell while it shows a dialog, so it

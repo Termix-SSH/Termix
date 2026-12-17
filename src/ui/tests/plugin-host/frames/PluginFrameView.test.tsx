@@ -71,6 +71,20 @@ function MaySuspend() {
 }
 
 describe("PluginFrameView", () => {
+  it("lets the frame take the page's color scheme so no dark backdrop shows", () => {
+    const { container } = render(
+      <PluginFrameView
+        pluginId="fixture"
+        frameKey="component:hint"
+        fit="content"
+        props={{}}
+      />,
+    );
+    const frame = container.querySelector("iframe")!;
+    expect(frame.style.colorScheme).toBe("");
+    expect(frame.getAttribute("style")).not.toContain("color-scheme");
+  });
+
   it("makes host section field labels searchable in the editor", () => {
     const { container } = render(
       <PluginFrameView
