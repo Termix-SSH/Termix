@@ -129,7 +129,7 @@ function HotList({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex min-w-0 flex-col gap-1 px-2 py-1">
+    <div className="flex min-w-0 flex-col gap-1 px-2 py-1 md:row-span-2">
       <span className="text-small text-fg-dim">{label}</span>
       {spots.length === 0 ? (
         <span className="text-small text-fg-dim">
@@ -183,8 +183,8 @@ export function FleetCard({
     : checked.filter((host) => host.status === "offline").length;
   const openStats = (host: Host) => onOpenTab(host, "host-metrics" as TabType);
   return (
-    <div className="flex h-full min-h-0 flex-col justify-between gap-2 p-2">
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-[auto_auto_auto_1fr_1fr]">
+    <div className="h-full min-h-0 overflow-y-auto p-2">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-[auto_auto_auto_1fr_1fr] md:grid-rows-[auto_1fr]">
         <Count
           label={t("dashboard.fleet.online")}
           value={online}
@@ -213,25 +213,26 @@ export function FleetCard({
           spots={hotSpots(rows, hosts, "memory")}
           onOpen={openStats}
         />
-      </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-2 text-small text-fg-dim">
-        <span className="inline-flex items-center gap-1">
-          Termix {server.version || "-"}
-          <VersionBadge
-            status={server.versionStatus}
-            releaseUrl={server.releaseUrl}
-          />
-        </span>
-        <span>{t("dashboard.fleet.up", { time: server.uptime || "-" })}</span>
-        <span
-          className={server.database === "error" ? "text-error" : undefined}
-        >
-          {server.database === "healthy"
-            ? t("dashboard.fleet.databaseOk")
-            : t("dashboard.fleet.databaseError")}
-        </span>
-        {/* Counters other features add, like running tunnels. */}
-        <ComponentSlot slotId="dashboard.counters" />
+        {/* Sits under the counts, beside the hot lists, so three hot hosts fit. */}
+        <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 self-end px-2 text-small text-fg-dim md:col-span-3">
+          <span className="inline-flex items-center gap-1">
+            Termix {server.version || "-"}
+            <VersionBadge
+              status={server.versionStatus}
+              releaseUrl={server.releaseUrl}
+            />
+          </span>
+          <span>{t("dashboard.fleet.up", { time: server.uptime || "-" })}</span>
+          <span
+            className={server.database === "error" ? "text-error" : undefined}
+          >
+            {server.database === "healthy"
+              ? t("dashboard.fleet.databaseOk")
+              : t("dashboard.fleet.databaseError")}
+          </span>
+          {/* Counters other features add, like running tunnels. */}
+          <ComponentSlot slotId="dashboard.counters" />
+        </div>
       </div>
     </div>
   );
