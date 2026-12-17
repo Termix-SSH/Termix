@@ -1,5 +1,5 @@
 {
-  "$comment": "Messages between the shell and a plugin frame. Core and the plugin kit are both tested against this file. Shapes: string, number, boolean, null, undefined, object, array, function, blob, arraybuffer, any, never, a union with | (or a list of shapes), a trailing ? for an optional argument, ...any for the rest, an object of key shapes (key? is optional), or a name from types. afterClick calls are refused unless the person just used the frame. capability calls are refused without it, or answer withoutCapability.",
+  "$comment": "Messages between the shell and a plugin frame. Core and the plugin kit are both tested against this file. Shapes: string, number, boolean, null, undefined, object, array, function, blob, arraybuffer, any, never, a union with | (or a list of shapes), a trailing ? for an optional argument, ...any for the rest, an object of key shapes (key? is optional), or a name from types. afterClick calls are refused unless the person just used the frame. capability calls are refused without it, or answer withoutCapability. coreOnly calls came after the plugin kit froze, so only core's frame makes them.",
   "channel": "termix-frame",
   "version": 1,
   "envelopes": {
@@ -208,6 +208,12 @@
       "in": [],
       "out": "boolean",
       "afterClick": true
+    },
+    "settings.request": {
+      "in": ["object"],
+      "out": "object",
+      "afterClick": true,
+      "coreOnly": true
     },
     "openUrl": {
       "in": ["string"],

@@ -14,7 +14,10 @@ import { FN_METHOD } from "../../src/ui/plugin-frame/rpc";
 // is checked against too.
 
 const FRAME = path.resolve(import.meta.dirname, "../../src/ui/plugin-frame");
-const calls = contract.frameCalls as Record<string, { dev?: boolean }>;
+const calls = contract.frameCalls as Record<
+  string,
+  { dev?: boolean; coreOnly?: boolean }
+>;
 const types = contract.types as Record<string, string[]>;
 
 function source(file: string): ts.SourceFile {
@@ -122,7 +125,9 @@ const sorted = (list: Iterable<string>) => [...new Set(list)].sort();
 describe("bridge contract, frame side", () => {
   it("calls the shell only with the calls the contract lists", () => {
     const used = firstArgs(["call"]);
-    const listed = Object.keys(calls).filter((name) => !calls[name].dev);
+    const listed = Object.keys(calls).filter(
+      (name) => !calls[name].dev && !calls[name].coreOnly,
+    );
     expect(sorted(used)).toEqual(sorted(listed));
   });
 

@@ -32,6 +32,9 @@ vi.mock("@/main-axios", async (importOriginal) => ({
   authApi: { request: mocks.request, post: mocks.post },
 }));
 vi.mock("@/auth/StepUpPrompt", () => ({ requestStepUp: async () => true }));
+vi.mock("@/plugin-host/SettingsRequestPrompt", () => ({
+  requestSettingsChange: async () => ({ ok: true, values: {} }),
+}));
 vi.mock("@/api/ssh-host-management-api", () => ({
   getSSHHosts: async () => [{ id: 7, name: "box" }],
 }));
@@ -76,6 +79,7 @@ interface CallSpec {
   /** What the shell answers instead of refusing, without the capability. */
   withoutCapability?: Shape;
   dev?: boolean;
+  coreOnly?: boolean;
 }
 
 const calls = contract.frameCalls as Record<string, CallSpec>;
@@ -323,6 +327,10 @@ const SAMPLES: Record<string, Sample> = {
   toast: { args: ["info", "hello"] },
   confirm: { args: [{ title: "Sure?" }] },
   stepUp: { args: [], click: true },
+  "settings.request": {
+    args: [{ plugin: "docker", scope: "user", values: { a: 1 } }],
+    click: true,
+  },
   openUrl: { args: ["https://example.com/"], click: true },
   download: { args: [new Blob(["x"]), "a.txt"], click: true },
   "download.url": { args: ["/files/a", "a.txt"], click: true },

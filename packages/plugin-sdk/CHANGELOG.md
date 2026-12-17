@@ -10,6 +10,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 
 - `stable-api.json` lists every `ctx` and `app` member, bridge message, `/ui` export, theme token, service id, slot, `uses` id, action and extension plugins can rely on. Removing or changing one needs a deprecation at least 6 months ahead, or a security reason
 - `bridge-contract.json` pins every message a frame and the shell send each other
+- `app.requestSettingsChange({ plugin, scope, values, reason })` asks the person to change a plugin's admin or user settings, another plugin's included, in a prompt the shell draws with each field's value now and the new value. On Apply the shell saves them as the person through the settings routes and resolves `{ ok, values, errors, error, cancelled }` (`SettingsChangeRequest`, `SettingsChangeResult`). A frame can call it only right after the person used it. Termix 27.1.0; check it exists on older cores
 
 ### Changed
 
