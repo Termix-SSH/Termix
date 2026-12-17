@@ -69,7 +69,7 @@ async function setLook(look) {
 }
 
 async function settle(page, ms = 300) {
-  await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+  await page.waitForLoadState("networkidle", { timeout: 1200 }).catch(() => {});
   await page.evaluate(
     () =>
       new Promise((done) =>
@@ -118,9 +118,25 @@ function helpers(page, phone) {
     /** Opens the phone menu when the sidebar is hidden. */
     async sidebar() {
       if (!phone) return;
-      const menu = page.getByRole("button", { name: /^(Menu|Open menu)$/ });
-      if (await menu.count()) await menu.first().click();
-      await settle(page, 200);
+      if (await page.locator("aside").first().isVisible()) return;
+      await page
+        .locator("header")
+        .getByRole("button", { name: "Back", exact: true })
+        .click();
+      await page.locator("aside").first().waitFor();
+    },
+    async moreMenu() {
+      if (phone)
+        await page
+          .locator("header")
+          .getByRole("button", { name: "More pages" })
+          .click();
+      else
+        await page
+          .locator("aside")
+          .getByText("More pages", { exact: true })
+          .first()
+          .click();
     },
     async find(query, option) {
       await h.sidebar();
@@ -136,8 +152,7 @@ function helpers(page, phone) {
       await settle(page, 600);
     },
     async morePage(name) {
-      await h.sidebar();
-      await page.getByText("More pages").first().click();
+      await h.moreMenu();
       await settle(page, 200);
       await page
         .locator("[data-area=float]")
@@ -189,7 +204,7 @@ function helpers(page, phone) {
 
 async function walkOne(browser, state, look, sizeText, screen) {
   const size = parseSize(sizeText);
-  const phone = size.width < 600;
+  const phone = size.width < 768;
   const context = await browser.newContext({
     storageState: state,
     viewport: size,

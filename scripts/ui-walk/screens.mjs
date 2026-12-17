@@ -30,8 +30,9 @@ const SETTINGS_PLACES = [
 const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 async function openSettings(h) {
-  await h.sidebar();
-  await h.page.locator("aside button[aria-label=Settings]").first().click();
+  if (h.phone) await h.morePage("Settings");
+  else
+    await h.page.locator("aside button[aria-label=Settings]").first().click();
   await h.page.waitForTimeout(1200);
 }
 
@@ -42,11 +43,22 @@ async function hostMenu(h) {
 }
 
 export const SCREENS = [
-  { id: "dashboard", run: (h) => h.page.locator(".tg-grid").first().waitFor() },
+  {
+    id: "dashboard",
+    run: async (h) => {
+      if (h.phone) await h.morePage("Dashboard");
+      await h.page.locator(".tg-grid").first().waitFor();
+    },
+  },
   {
     id: "dashboard-edit",
-    run: (h) =>
-      h.page.getByRole("button", { name: "Edit", exact: true }).first().click(),
+    run: async (h) => {
+      if (h.phone) await h.morePage("Dashboard");
+      await h.page
+        .getByRole("button", { name: "Edit", exact: true })
+        .first()
+        .click();
+    },
   },
   {
     id: "all-hosts",
@@ -68,7 +80,7 @@ export const SCREENS = [
     id: "more-pages-menu",
     run: async (h) => {
       await h.sidebar();
-      await h.page.getByText("More pages").first().click();
+      await h.moreMenu();
     },
   },
   {
@@ -101,7 +113,7 @@ export const SCREENS = [
     run: async (h) => {
       await h.sidebar();
       await h.page
-        .locator("aside")
+        .locator(h.phone ? "header" : "aside")
         .getByRole("button", { name: /alerts/i })
         .first()
         .click();
@@ -112,7 +124,7 @@ export const SCREENS = [
     run: async (h) => {
       await h.sidebar();
       await h.page
-        .locator("aside")
+        .locator(h.phone ? "header" : "aside")
         .getByRole("button", { name: /alerts/i })
         .first()
         .click();
@@ -125,7 +137,7 @@ export const SCREENS = [
     run: async (h) => {
       await h.sidebar();
       await h.page
-        .locator("aside")
+        .locator(h.phone ? "header" : "aside")
         .getByRole("button", { name: /account|test/i })
         .last()
         .click();
@@ -135,7 +147,11 @@ export const SCREENS = [
     id: `settings-${slug(place)}`,
     run: async (h) => {
       await openSettings(h);
-      await h.page.getByText(place, { exact: true }).first().click();
+      await h.page
+        .getByRole("listbox")
+        .getByText(place, { exact: true })
+        .first()
+        .click();
       await h.page.waitForTimeout(800);
     },
   })),
