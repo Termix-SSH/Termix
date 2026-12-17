@@ -74,7 +74,7 @@ async function main() {
   const { data: listed } = await call("GET", "/plugins", { cookie });
   const staged = Array.isArray(listed) ? listed : (listed?.plugins ?? []);
   for (const plugin of staged) {
-    if (plugin.source === "builtin") continue;
+    if (plugin.source === "builtin" || plugin.state === "retired") continue;
     const enabled = !KEEP_OFF.has(plugin.id);
     if (plugin.enabled === enabled) continue;
     const res = await call("PATCH", `/plugins/${plugin.id}/state`, {

@@ -4,7 +4,7 @@ import { once } from "node:events";
 import { promisify } from "node:util";
 import { expect, it } from "vitest";
 
-it("seeds a built-in only server without changing feature states", async () => {
+it("leaves built-in features and retired plugins alone", async () => {
   const requests: string[] = [];
   const server = createServer((req, res) => {
     requests.push(req.method + " " + req.url);
@@ -23,6 +23,7 @@ it("seeds a built-in only server without changing feature states", async () => {
                 enabled: true,
                 state: "active",
               },
+              { id: "old-look", enabled: false, state: "retired" },
             ]
           : {},
       ),
@@ -45,7 +46,8 @@ it("seeds a built-in only server without changing feature states", async () => {
     );
     expect(requests).toContain("PUT /plugins/telemetry/settings/admin");
     expect(requests).not.toContain("PATCH /plugins/telemetry/state");
-    expect(stdout).toContain('"plugins":1');
+    expect(requests).not.toContain("PATCH /plugins/old-look/state");
+    expect(stdout).toContain('"plugins":2');
   } finally {
     server.close();
   }
