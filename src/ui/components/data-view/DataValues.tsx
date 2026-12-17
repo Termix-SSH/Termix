@@ -37,7 +37,12 @@ const BADGE: Record<DataTone, string> = {
 
 function ValueIcon({ name }: { name?: string }) {
   return name && hasPluginIcon(name) ? (
-    <PluginIcon name={name} className="size-3 shrink-0" aria-hidden />
+    <PluginIcon
+      name={name}
+      missing="none"
+      className="size-3 shrink-0"
+      aria-hidden
+    />
   ) : null;
 }
 
