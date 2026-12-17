@@ -82,7 +82,11 @@ export async function readPluginEnvFile(
     throw new EnvFileError(`${name} is larger than 5 MB`);
   }
   return {
-    text: await fs.promises.readFile(target, "utf8"),
+    text: await readCapped(
+      target,
+      MAX_ENV_FILE_BYTES,
+      `${name} is larger than 5 MB`,
+    ),
     modifiedMs: Math.round(stat.mtimeMs),
   };
 }
@@ -129,14 +133,50 @@ export async function readConfigSecret(
   if (stat.size > MAX_SECRET_BYTES) {
     throw new EnvFileError(`${value.file} is larger than 64 KiB`);
   }
-  return fs.promises.readFile(target, "utf8");
+  return readCapped(
+    target,
+    MAX_SECRET_BYTES,
+    `${value.file} is larger than 64 KiB`,
+  );
 }
+
+/** Reads at most `limit` bytes, so a file that grows after stat stays capped. */
+async function readCapped(
+  target: string,
+  limit: number,
+  tooBig: string,
+): Promise<string> {
+  const handle = await fs.promises.open(target, "r");
+  try {
+    const buffer = Buffer.alloc(limit + 1);
+    let length = 0;
+    while (length <= limit) {
+      const { bytesRead } = await handle.read(
+        buffer,
+        length,
+        limit + 1 - length,
+      );
+      if (bytesRead === 0) break;
+      length += bytesRead;
+    }
+    if (length > limit) throw new EnvFileError(tooBig);
+    return buffer.subarray(0, length).toString("utf8");
+  } finally {
+    await handle.close();
+  }
+}
+
+/** Kernel views of processes and devices: they hold core's own state. */
+const SYSTEM_VIEWS = ["/proc", "/sys", "/dev"];
 
 function assertNotCoreFile(
   target: string,
   source: NodeJS.ProcessEnv,
   label: string,
 ): void {
+  if (SYSTEM_VIEWS.some((root) => inside(root, target))) {
+    throw new EnvFileError(`${label} may not point at a system file`);
+  }
   if (inside(real(source.DATA_DIR || "./db/data"), target)) {
     throw new EnvFileError(`${label} may not point inside the data folder`);
   }
