@@ -47,7 +47,10 @@ export const SCREENS = [
     id: "dashboard",
     run: async (h) => {
       if (h.phone) await h.morePage("Dashboard");
-      await h.page.locator(".tg-grid").first().waitFor();
+      await h.page
+        .getByRole("button", { name: "Edit", exact: true })
+        .first()
+        .waitFor();
     },
   },
   {
@@ -63,7 +66,7 @@ export const SCREENS = [
   {
     id: "all-hosts",
     run: async (h) => {
-      await h.sidebar();
+      if (h.phone) return h.morePage("All hosts");
       await h.click("All hosts");
     },
   },
@@ -129,7 +132,7 @@ export const SCREENS = [
         .first()
         .click();
       await h.page.waitForTimeout(300);
-      await h.click("Open alerts");
+      await h.button("Open alerts");
     },
   },
   {

@@ -172,6 +172,13 @@ function helpers(page, phone) {
         .getByText(name, { exact: true })
         .first()
         .click();
+      // On touch a host with several protocols opens its tray first.
+      if (phone && (await page.locator("aside").first().isVisible()))
+        await page
+          .locator("aside")
+          .getByTitle(/^(Terminal|RDP)$/)
+          .first()
+          .click();
       await settle(page, 1500);
     },
     async tool(name) {
