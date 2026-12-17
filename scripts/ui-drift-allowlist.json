@@ -1348,10 +1348,6 @@
   "src/ui/lib/theme.ts": {
     "raw-color": 20
   },
-  "src/ui/lib/usage-color.ts": {
-    "raw-color": 1,
-    "line": 4
-  },
   "src/ui/lib/widget-title.tsx": {
     "lucide": 1,
     "line": 2,
