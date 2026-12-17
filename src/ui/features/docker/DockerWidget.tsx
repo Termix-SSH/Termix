@@ -1,8 +1,8 @@
+import { lazy, Suspense } from "react";
 import { ContainerIcon } from "@/components/icons";
 import { useHost, useTranslation } from "@/app-api";
 import { WidgetTitle } from "@/lib/widget-title";
 import { DockerWidgetEditForm } from "./DockerWidgetEditForm";
-import { DockerScreen } from "./DockerScreen";
 import {
   GRID_SIZE,
   type DockerWidgetConfig,
@@ -10,6 +10,10 @@ import {
   type WidgetDefinition,
 } from "./homepage";
 import { dockerEnabled, toDockerHost } from "./types";
+
+const DockerScreen = lazy(() =>
+  import("./DockerScreen").then((m) => ({ default: m.DockerScreen })),
+);
 
 function DockerWidget({
   widget,
@@ -35,7 +39,9 @@ function DockerWidget({
         className="flex-1 overflow-hidden"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <DockerScreen host={host} />
+        <Suspense fallback={null}>
+          <DockerScreen host={host} />
+        </Suspense>
       </div>
     </div>
   );

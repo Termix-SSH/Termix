@@ -8,6 +8,8 @@ import type { PluginManifest } from "../../../../backend/plugins/sdk/manifest";
 import * as plugin from "@/features/docker/index";
 import { manifest as manifestJson } from "../../../../backend/features/docker/manifest.js";
 import featureStringsJson from "@/locales/en.json";
+import indexSource from "@/features/docker/index.tsx?raw";
+import widgetSource from "@/features/docker/DockerWidget.tsx?raw";
 const locales = featureStringsJson.features["docker"];
 
 const manifest = manifestJson as unknown as PluginManifest;
@@ -122,5 +124,14 @@ describe("host page tile", () => {
     });
     expect(await screen.findByText("Unhealthy")).toBeTruthy();
     expect(get).toHaveBeenCalledWith("/summary", { params: { hostId: 7 } });
+  });
+
+  it("loads the Docker screen only when a tab or widget opens", () => {
+    for (const source of [indexSource, widgetSource]) {
+      expect(
+        source.match(/^import (?!type)[^;]*from "\.\/Docker(Screen|App)";/gm),
+      ).toBeNull();
+      expect(source).toContain('lazy(() =>\n  import("./DockerScreen")');
+    }
   });
 });
