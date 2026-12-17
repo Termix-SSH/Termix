@@ -19,6 +19,7 @@ import {
 import { invalidateHostsAndStatusCaches } from "@/lib/hosts-request-cache";
 import { resetInstalledPluginsCache } from "@/hooks/use-installed-plugins";
 import { getSSHHosts } from "@/api/ssh-host-management-api";
+import { forgetPluginUserSettings } from "@/api/plugins-api";
 import { getSSHFolders } from "@/api/credentials-api";
 import type { UiPreferences } from "@/types/ui-preferences";
 
@@ -102,5 +103,6 @@ export function endAppSession(): void {
   // Lists read for the last user must not reach the next one.
   invalidateHostsAndStatusCaches();
   forgetUiPreferences();
+  forgetPluginUserSettings();
   resetInstalledPluginsCache();
 }

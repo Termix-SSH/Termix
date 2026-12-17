@@ -1,5 +1,9 @@
 import { asLocalJob } from "@/jobs";
 import { rbacApi } from "@/main-axios";
+import {
+  createTtlRequestCache,
+  type TtlRequestCache,
+} from "@/lib/ttl-request-cache";
 import type {
   ChangelogRelease,
   ReleaseNotes,
@@ -184,18 +188,40 @@ export async function updatePluginAdminSettings(
   return saved;
 }
 
+// Every visible table row can ask for the same plugin's settings at once.
+const userSettingsReads = new Map<
+  string,
+  TtlRequestCache<PluginSettingsValues>
+>();
+
 export async function getPluginUserSettings(
   pluginId: string,
 ): Promise<PluginSettingsValues> {
-  const response = await rbacApi.get(settingsPath(pluginId, "user"));
-  return response.data?.values ?? {};
+  let reads = userSettingsReads.get(pluginId);
+  if (!reads) {
+    reads = createTtlRequestCache<PluginSettingsValues>(3000);
+    userSettingsReads.set(pluginId, reads);
+  }
+  const values = await reads.get(async () => {
+    const response = await rbacApi.get(settingsPath(pluginId, "user"));
+    return response.data?.values ?? {};
+  });
+  return { ...values };
+}
+
+/** Drops the shared reads, so the next user reads their own. */
+export function forgetPluginUserSettings(): void {
+  for (const reads of userSettingsReads.values()) reads.invalidate();
+  userSettingsReads.clear();
 }
 
 export async function updatePluginUserSettings(
   pluginId: string,
   values: PluginSettingsValues,
 ): Promise<PluginSettingsValues> {
+  userSettingsReads.get(pluginId)?.invalidate();
   const saved = await putSettings(settingsPath(pluginId, "user"), values);
+  userSettingsReads.get(pluginId)?.invalidate();
   announceSettingsChange(pluginId, "user");
   return saved;
 }
