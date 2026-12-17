@@ -265,6 +265,12 @@ export function segments(boxes) {
   const out = [];
   for (const box of boxes) {
     const { rect: r, clip } = box;
+    // A box with under a pixel left in view cannot be seen.
+    if (
+      Math.min(r.bottom, clip.bottom) - Math.max(r.top, clip.top) < 1 ||
+      Math.min(r.right, clip.right) - Math.max(r.left, clip.left) < 1
+    )
+      continue;
     for (const b of box.borders) {
       let seg;
       if (b.side === "top")

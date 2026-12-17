@@ -185,4 +185,16 @@ describe("check-borders analysis", () => {
     // Not scrolled, a field flush with the top line is a real double line.
     expect(kinds(page(true, 40.6))).toContain("double-line");
   });
+
+  it("skips a box scrolled out of view but for a sliver", () => {
+    const list = { left: 0, top: 0, right: 1000, bottom: 700 };
+    const badge = box([900, 699.7, 960, 720], {
+      borders: [line("top"), line("bottom"), line("left"), line("right")],
+    });
+    badge.clip = list;
+    const bar = box([0, 700, 1000, 724], { borders: [line("top")] });
+    expect(kinds([badge, bar])).not.toContain("double-line");
+    badge.clip = VIEW;
+    expect(kinds([badge, bar])).toContain("double-line");
+  });
 });
