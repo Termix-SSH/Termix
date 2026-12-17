@@ -1904,6 +1904,7 @@
       "needsUnknownPlugin": "This plugin is not available",
       "disabledHint": "It is turned off on this server.",
       "missingHint": "The plugin it came from has been removed.",
+      "notOfferedHint": "The plugin is running but does not offer this right now. Check its settings.",
       "failed": "{{name}} could not start",
       "failedHint": "An admin can check the server logs for details.",
       "loading": "Loading {{name}}",

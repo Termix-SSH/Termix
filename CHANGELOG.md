@@ -6,6 +6,7 @@
 
 - The host menu keeps actions such as Wake when host tools open inside the Host page
 - Plugin lists show their empty message when a row component returns no rows
+- A card or tab a running plugin does not offer right now no longer says the plugin was removed
 - More tools shows the targets a plugin offers for that host
 - The active tab in Settings uses the selection color and shares the line under the tab row
 - Opening a plugin from More pages shows its connection picker when the plugin also has a session tab with the same name

@@ -70,4 +70,13 @@ describe("PluginViewPlaceholder", () => {
     render(<PluginViewPlaceholder kind="tab" viewId="gizmo-tab" />);
     expect(screen.getByText("plugins.manager.browsePlugins")).toBeTruthy();
   });
+
+  it("does not call a running plugin removed when it skips a view", () => {
+    setPluginSummaries([old({ needsUpdate: undefined })]);
+    render(<PluginViewPlaceholder kind="tab" viewId="gizmo-tab" />);
+    const box = screen.getByTestId("plugin-view-placeholder");
+    expect(box.dataset.status).toBe("missing");
+    expect(box.textContent).toContain("plugins.runtime.notOfferedHint");
+    expect(box.textContent).not.toContain("plugins.runtime.missingHint");
+  });
 });

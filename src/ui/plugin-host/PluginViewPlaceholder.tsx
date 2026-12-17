@@ -59,7 +59,9 @@ export function PluginViewPlaceholder({
         ? t("plugins.runtime.failedHint")
         : status === "disabled"
           ? t("plugins.runtime.disabledHint")
-          : t("plugins.runtime.missingHint");
+          : owner
+            ? t("plugins.runtime.notOfferedHint")
+            : t("plugins.runtime.missingHint");
   const showPage = status === "outdated" && admin && owner;
 
   return (
