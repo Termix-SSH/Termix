@@ -5,12 +5,6 @@ import { SearchBox } from "@/components/search-box";
 import { Pane } from "@/components/pane";
 import { PlusIcon, SearchIcon, ServerIcon } from "@/components/icons";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/dropdown-menu";
-import {
   ContextMenu,
   ContextMenuTrigger,
   ContextMenuContent,
@@ -174,32 +168,17 @@ export function FrameSidebar({
           label={t("frame.findAnything")}
           onKeyDown={keys.onKeyDown}
         />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <IconButton label={t("frame.addHost")}>
-              <PlusIcon />
-            </IconButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {policy.manualCreate && (
-              <DropdownMenuItem
-                onSelect={() => {
-                  callbacks.openHostEditor?.();
-                  onNavigate();
-                }}
-              >
-                {t("frame.addHost")}
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuItem
-              onSelect={() =>
-                window.dispatchEvent(new Event("hosts:create-folder"))
-              }
-            >
-              {t("hosts.newFolder")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {policy.manualCreate && (
+          <IconButton
+            label={t("frame.addHost")}
+            onClick={() => {
+              callbacks.openHostEditor?.();
+              onNavigate();
+            }}
+          >
+            <PlusIcon />
+          </IconButton>
+        )}
       </div>
       {!query && !isMobile && (
         <div className="max-h-2/5 shrink-0 overflow-y-auto">
