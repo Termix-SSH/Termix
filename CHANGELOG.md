@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.12.2
+
+### Added
+
+- The plugin SDK can request a host's saved password for a specific protocol instead of SSH.
+
 ## 26.12.1
 
 ### Added

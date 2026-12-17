@@ -1889,10 +1889,11 @@ export interface PluginCoreApi {
     hostId: number,
     hostName: string,
   ) => Promise<void>;
-  /** A host's stored password or sudo password, for autofill. Null when unset. */
+  /** A host's saved password for the requested protocol, or its SSH field if omitted. Null when unset. */
   getHostPassword: (
     hostId: number,
     field: "password" | "sudoPassword",
+    protocol?: string,
   ) => Promise<string | null>;
   /** Updates the saved open-tab record a page reload reattaches from. */
   patchOpenTab: (
@@ -2121,8 +2122,9 @@ export function getLocalAuthToken(): string | null {
 export function getHostPassword(
   hostId: number,
   field: "password" | "sudoPassword",
+  protocol?: string,
 ): Promise<string | null> {
-  return requireHost().core.getHostPassword(hostId, field);
+  return requireHost().core.getHostPassword(hostId, field, protocol);
 }
 
 export function patchOpenTab(

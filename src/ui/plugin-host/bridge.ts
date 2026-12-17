@@ -523,8 +523,8 @@ export const pluginHostBridge: PluginHostBridge = {
     logActivity: async (type, hostId, hostName) => {
       await logActivity(type, hostId, hostName);
     },
-    getHostPassword: async (hostId, field) =>
-      (await getHostPassword(hostId, field)) ?? null,
+    getHostPassword: async (hostId, field, protocol) =>
+      (await getHostPassword(hostId, field, protocol)) ?? null,
     patchOpenTab: (instanceId, updates) => patchOpenTab(instanceId, updates),
     getCustomKeybindings: async () =>
       parseCustomKeybindings((await getUserPreferences()).customKeybindings),

@@ -104,10 +104,13 @@ export async function getCredentialFolders(): Promise<Record<string, unknown>> {
 export async function getHostPassword(
   hostId: number,
   field: "password" | "sudoPassword" | "key" | "keyPassword" = "password",
+  protocol?: string,
 ): Promise<string | null> {
+  const query = new URLSearchParams({ field });
+  if (protocol) query.set("protocol", protocol);
   try {
     const response = await sshHostApi.get(
-      `/db/host/${hostId}/password?field=${field}`,
+      `/db/host/${hostId}/password?${query}`,
     );
     return response.data?.value || null;
   } catch {
