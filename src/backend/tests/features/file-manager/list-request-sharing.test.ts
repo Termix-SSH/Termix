@@ -413,6 +413,33 @@ describe("list request sharing", () => {
     expect(sshSessions.s.activeOperations).toBe(0);
   });
 
+  it("leaves the path check file out of a listing", async () => {
+    const { request } = setup();
+    const one = request();
+    await reads(1);
+    const attrs = {
+      mode: 0o100600,
+      size: 0,
+      mtime: 1,
+      uid: 1,
+      gid: 1,
+      isDirectory: () => false,
+      isSymbolicLink: () => false,
+    };
+    vi.mocked(readDirectory).mock.calls[0][2](null, [
+      {
+        filename: ".termix-path-check-41ae8bde-16a8-486f-8ce5-65da452b461d",
+        attrs,
+      } as never,
+      { filename: ".termix-path-check-notes", attrs } as never,
+    ]);
+    await one.done;
+    expect(one.res.json).toHaveBeenCalledExactlyOnceWith({
+      files: [expect.objectContaining({ name: ".termix-path-check-notes" })],
+      path: "/data",
+    });
+  });
+
   it("does not write to a closed waiter or an already ended response", async () => {
     const { request } = setup();
     const first = request();

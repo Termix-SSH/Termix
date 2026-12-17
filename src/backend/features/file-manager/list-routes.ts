@@ -11,6 +11,7 @@ import { getErrorMessage } from "./error-message.js";
 import type { Express } from "express";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { execChannel, getLiveSessionSftp, type SSHSession } from "./session.js";
+import { isPathCheckMarker } from "./path-check-marker.js";
 import {
   formatMtime,
   isExecutableFile,
@@ -225,7 +226,11 @@ export function registerFileListingRoutes(
                 }> = [];
 
                 for (const entry of list) {
-                  if (entry.filename === "." || entry.filename === "..")
+                  if (
+                    entry.filename === "." ||
+                    entry.filename === ".." ||
+                    isPathCheckMarker(entry.filename)
+                  )
                     continue;
 
                   const attrs = entry.attrs;
@@ -437,7 +442,8 @@ export function registerFileListingRoutes(
                   const isLink = permissions.startsWith("l");
 
                   if (name === ".") sawSelf = true;
-                  if (name === "." || name === "..") continue;
+                  if (name === "." || name === ".." || isPathCheckMarker(name))
+                    continue;
 
                   let actualName = name;
                   let linkTarget = undefined;
@@ -583,7 +589,8 @@ export function registerFileListingRoutes(
                 const isDirectory = permissions.startsWith("d");
                 const isLink = permissions.startsWith("l");
 
-                if (name === "." || name === "..") continue;
+                if (name === "." || name === ".." || isPathCheckMarker(name))
+                  continue;
 
                 let actualName = name;
                 let linkTarget = undefined;

@@ -9,6 +9,7 @@ import {
 } from "./sftp-promisify.js";
 import type { Client as SSHClient, SFTPWrapper } from "ssh2";
 import { isWindowsSftpPath } from "./transfer-paths.js";
+import { PATH_CHECK_PREFIX, isPathCheckMarker } from "./path-check-marker.js";
 import { shellQuote } from "../../../types/shell-quote.js";
 import { collectExec, type ExecResult } from "../shared/exec.js";
 import {
@@ -305,8 +306,6 @@ async function shellPathsMatch(session: SSHSession): Promise<boolean> {
   return check;
 }
 
-const MARKER_PREFIX = ".termix-path-check-";
-const STALE_MARKER = /^\.termix-path-check-[0-9a-f-]{36}$/;
 const STALE_MARKER_AGE_S = 600;
 
 /** A marker stays behind when the link drops mid check; clear old ones. */
@@ -325,7 +324,7 @@ export async function removeStaleMarkers(
       ),
     );
     for (const entry of entries) {
-      if (!STALE_MARKER.test(entry.filename)) continue;
+      if (!isPathCheckMarker(entry.filename)) continue;
       if (nowS - entry.attrs.mtime < STALE_MARKER_AGE_S) continue;
       await promisifySftpUnlink(sftp, `${dir}/${entry.filename}`).catch(
         () => {},
@@ -361,7 +360,7 @@ async function checkLoginDirectories(
   void removeStaleMarkers(sftp, home);
   // Identical directory names alone do not prove that a virtual tree points
   // at the same directory. Check a fresh marker without touching existing files.
-  const markerName = `${MARKER_PREFIX}${randomUUID()}`;
+  const markerName = `${PATH_CHECK_PREFIX}${randomUUID()}`;
   const markerPath = `${home.replace(/\/$/, "")}/${markerName}`;
   const handle = await promisifySftpOpen(
     sftp,
