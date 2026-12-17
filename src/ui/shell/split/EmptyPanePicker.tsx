@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SearchIcon, XIcon } from "@/components/icons";
+import { KebabHorizontalIcon, SearchIcon, XIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Button } from "@/components/button";
 import {
@@ -20,6 +20,8 @@ import type { Host, Tab } from "@/types/ui-types";
 import { kit } from "@/components/kit-looks";
 /** Hosts listed before a search narrows them down. */
 const HOST_LIMIT = 60;
+/** Tool icons shown on a host row; the rest sit in its More menu. */
+const INLINE_ACTIONS = 6;
 
 export interface NewTabOption {
   type: string;
@@ -70,6 +72,74 @@ function HostActionButton({
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+function HostActionRow({
+  host,
+  actions,
+  onPick,
+}: {
+  host: Host;
+  actions: HostActionDef[];
+  onPick: (target: PickHostTarget) => void;
+}) {
+  const { t } = useTranslation();
+  const fits = actions.length <= INLINE_ACTIONS;
+  const shown = fits ? actions : actions.slice(0, INLINE_ACTIONS - 1);
+  const rest = fits ? [] : actions.slice(INLINE_ACTIONS - 1);
+  return (
+    <div className="flex shrink-0 items-center">
+      {shown.map((action) => (
+        <HostActionButton
+          key={action.id}
+          host={host}
+          action={action}
+          onPick={onPick}
+        />
+      ))}
+      {rest.length > 0 && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              title={t("common.moreActions")}
+              aria-label={`${host.name}: ${t("common.moreActions")}`}
+              className={`flex size-6 shrink-0 items-center justify-center text-fg-dim hover:text-accent ${kit.hoverSelected}`}
+            >
+              <KebabHorizontalIcon className="size-icon" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-menu">
+            {rest.flatMap((action) => {
+              const Icon = action.icon;
+              const title = action.label?.(host) ?? t(action.titleKey);
+              const items = action.items?.(host) ?? [];
+              if (items.length <= 1) {
+                return [
+                  <DropdownMenuItem
+                    key={action.id}
+                    onSelect={() => onPick({ action })}
+                  >
+                    <Icon className="size-icon" />
+                    {title}
+                  </DropdownMenuItem>,
+                ];
+              }
+              return items.map((item) => (
+                <DropdownMenuItem
+                  key={`${action.id}:${item.id}`}
+                  onSelect={() => onPick({ action, item })}
+                >
+                  <Icon className="size-icon" />
+                  {title}: {item.label}
+                </DropdownMenuItem>
+              ));
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+    </div>
   );
 }
 
@@ -231,16 +301,11 @@ export function EmptyPanePicker({
                         {host.ip}
                       </span>
                     </button>
-                    <div className="flex shrink-0 items-center">
-                      {[...connect, ...open].map((action) => (
-                        <HostActionButton
-                          key={action.id}
-                          host={host}
-                          action={action}
-                          onPick={(target) => onPickHost(host, target)}
-                        />
-                      ))}
-                    </div>
+                    <HostActionRow
+                      host={host}
+                      actions={[...connect, ...open]}
+                      onPick={(target) => onPickHost(host, target)}
+                    />
                   </div>
                 );
               })}
