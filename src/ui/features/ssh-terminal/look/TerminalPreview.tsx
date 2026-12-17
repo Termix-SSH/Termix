@@ -37,6 +37,7 @@ export function TerminalPreview({
   return (
     <div className={`overflow-hidden ${kit.lineBox}`}>
       <div
+        data-check-bg="skip"
         className="p-3"
         style={{
           fontSize: `${fontSize}px`,
