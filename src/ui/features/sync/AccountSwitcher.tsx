@@ -12,18 +12,9 @@ import { Pane } from "@/components/pane";
 import { StatusDot } from "@/components/status";
 import { toast } from "sonner";
 import { useCurrentUser, usePluginApi, useTranslation } from "@/app-api";
+import { isDesktop, reloadApp, type DesktopAccount } from "./follow-active";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { useConfirm } from "@/components/surface/surface-scope";
-
-interface DesktopAccount {
-  id: string;
-  active: boolean;
-  linked: boolean;
-  serverUrl: string | null;
-  serverName: string | null;
-  username: string;
-  status: string | null;
-}
 
 interface WebAccount {
   userId: string;
@@ -38,21 +29,6 @@ interface Row {
   active: boolean;
   /** Colour of the small status dot, if the row has one. */
   state?: "ok" | "busy" | "bad";
-}
-
-const isDesktop = () =>
-  typeof window !== "undefined" &&
-  Boolean((window as { electronAPI?: unknown }).electronAPI);
-
-/** The app starts again as whoever is now active. A token replaces the old one. */
-function reloadApp(token?: string): void {
-  try {
-    if (token) localStorage.setItem("jwt", token);
-    else localStorage.removeItem("jwt");
-  } catch {
-    // Storage can be blocked; the cookie still decides.
-  }
-  window.location.reload();
 }
 
 function errorMessage(error: unknown): string {

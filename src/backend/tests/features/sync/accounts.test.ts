@@ -143,6 +143,7 @@ describe("two linked servers on one desktop", () => {
       serverUrl: work.url,
     });
     expect(body.accounts[0].active).toBe(true);
+    expect(body.current).toBe(DESKTOP_USER);
   });
 
   it("switches the active account and gives the app that account's server", async () => {
