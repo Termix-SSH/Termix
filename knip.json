@@ -36,8 +36,7 @@
         "@fontsource/jetbrains-mono",
         "@fontsource/source-code-pro",
         "postcss-pxtorem",
-        "tailwindcss",
-        "tw-animate-css"
+        "tailwindcss"
       ]
     },
     "packages/*": {
