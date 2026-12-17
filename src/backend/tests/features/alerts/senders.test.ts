@@ -161,6 +161,25 @@ describe("sendToChannel", () => {
     ).rejects.toThrow("HTTP 429 Too Many: slow down");
   });
 
+  it("reads only the start of a huge refusal", async () => {
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        sent++;
+        controller.enqueue(new Uint8Array(64 * 1024).fill(97));
+      },
+    });
+    const { deps: d } = deps(new Response(body, { status: 500 }));
+    await expect(
+      sendToChannel(
+        { type: "webhook", config: { url: "https://hooks.example" } },
+        ALERT,
+        d,
+      ),
+    ).rejects.toThrow(/^HTTP 500/);
+    expect(sent).toBeLessThan(10);
+  });
+
   it("never links to anything but http(s)", async () => {
     const { deps: d, calls } = deps();
     await sendToChannel(

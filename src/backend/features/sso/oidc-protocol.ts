@@ -7,6 +7,10 @@
 import crypto from "node:crypto";
 import type { PluginFetch } from "../../plugins/sdk/backend.js";
 import type { OidcConfig } from "./types.js";
+import { limitResponse } from "../../utils/read-limited.js";
+
+/** Discovery, keys, tokens, user info and SAML metadata are all small. */
+const MAX_SSO_RESPONSE_BYTES = 4 * 1024 * 1024;
 
 const BACKCHANNEL_LOGOUT_EVENT =
   "http://schemas.openid.net/event/backchannel-logout";
@@ -97,13 +101,14 @@ export async function fetchWithOptions(
   if (!outbound) throw new Error("The SSO plugin is not active");
   const { ca, allowHosts, body, method, headers } = init;
   const host = new URL(url).hostname;
-  return outbound(url, {
+  const response = await outbound(url, {
     method: method ?? "GET",
     ...(headers ? { headers } : {}),
     ...(body === undefined || body === null ? {} : { body: String(body) }),
     ...(ca ? { tls: { ca } } : {}),
     ...(allowHosts?.includes(host) ? { allowPrivateHosts: [host] } : {}),
   });
+  return limitResponse(response, MAX_SSO_RESPONSE_BYTES);
 }
 
 /**

@@ -1,45 +1,15 @@
 import type { Request, Response, Router } from "express";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { parseFeed, type FeedItem } from "./feed-parse.js";
+import {
+  readBodyLimited as readBufferLimited,
+  readTextLimited,
+} from "../../utils/read-limited.js";
 
 const FETCH_TIMEOUT_MS = 8000;
 const MAX_FAVICON_BYTES = 512 * 1024;
 const MAX_RESPONSE_BYTES = 5 * 1024 * 1024;
 const MAX_CACHE_TTL_SECONDS = 24 * 60 * 60;
-
-async function readBufferLimited(
-  response: globalThis.Response,
-  maxBytes: number,
-): Promise<Buffer> {
-  const declaredLength = Number(response.headers.get("content-length"));
-  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
-    await response.body?.cancel().catch(() => {});
-    throw new Error(`Response exceeds ${maxBytes} bytes`);
-  }
-  if (!response.body) return Buffer.alloc(0);
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > maxBytes) {
-      await reader.cancel().catch(() => {});
-      throw new Error(`Response exceeds ${maxBytes} bytes`);
-    }
-    chunks.push(value);
-  }
-  return Buffer.concat(chunks, total);
-}
-
-async function readTextLimited(
-  response: globalThis.Response,
-  maxBytes: number,
-): Promise<string> {
-  const buffer = await readBufferLimited(response, maxBytes);
-  return buffer.toString("utf8");
-}
 
 /**
  * The favicon, RSS, ping and proxy routes all make outbound requests. Every

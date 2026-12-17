@@ -5,6 +5,10 @@ import {
   type ChannelType,
   type Severity,
 } from "../../../types/alerts/types.js";
+import { readTextLimited } from "../../utils/read-limited.js";
+
+/** Most of an answer a channel reads, for its error text or reply. */
+const MAX_REPLY_BYTES = 64 * 1024;
 
 export interface OutgoingAlert {
   /** The inbox item, so a tap on a phone can open it. */
@@ -315,7 +319,9 @@ export async function sendToChannel(
       allowPrivateHosts,
     });
     if (!response.ok) {
-      const detail = await response.text().catch(() => "");
+      const detail = await readTextLimited(response, MAX_REPLY_BYTES).catch(
+        () => "",
+      );
       throw new Error(
         `HTTP ${response.status} ${response.statusText}${detail ? `: ${detail.slice(0, 200)}` : ""}`,
       );
@@ -605,7 +611,7 @@ async function sendPush(
     body: JSON.stringify([pushMessage(config, alert)]),
     timeoutMs: 30_000,
   });
-  const text = await response.text().catch(() => "");
+  const text = await readTextLimited(response, MAX_REPLY_BYTES).catch(() => "");
   let reply: {
     data?: Array<{
       status?: string;

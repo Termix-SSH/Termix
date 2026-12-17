@@ -10,11 +10,13 @@ import {
   type AlertItem,
 } from "../../../types/alerts/types.js";
 import type { AlertsRepository } from "./repository.js";
+import { readTextLimited } from "../../utils/read-limited.js";
 
 export const FEED_URL =
   "https://raw.githubusercontent.com/Termix-SSH/Plugin-Alerts/main/announcements.json";
 export const REFRESH_MS = 30 * 60 * 1000;
 const ANNOUNCEMENT_CATEGORY = "termix.announcement";
+const MAX_FEED_BYTES = 1024 * 1024;
 
 function parseFeed(raw: unknown): Announcement[] {
   if (!Array.isArray(raw)) return [];
@@ -92,7 +94,9 @@ export function createAnnouncements(
           timeoutMs: 15_000,
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        feed = parseFeed(await response.json());
+        feed = parseFeed(
+          JSON.parse(await readTextLimited(response, MAX_FEED_BYTES)),
+        );
       } catch (error) {
         ctx.log.warn(
           `Could not fetch Termix announcements: ${error instanceof Error ? error.message : String(error)}`,
