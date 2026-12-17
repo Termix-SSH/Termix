@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Logs in to a running Termix and records what the page costs: frames after
-// login, JS heap, core requests, time to dashboard and the backend's memory.
+// login, JS heap, core requests, time to dashboard, the JS the first visit
+// downloads, the All hosts click and the backend's memory.
 // The top level numbers are the warm load (a reload with caches full); the
 // first load after login is under "cold".
 //
@@ -195,6 +196,18 @@ async function main() {
       })
     : null;
 
+  // Compressed JS fetched from the first visit until the app shows.
+  const scriptSizes = [];
+  const countScript = (request) => {
+    if (request.resourceType() === "script")
+      scriptSizes.push(
+        request
+          .sizes()
+          .then((sizes) => sizes.responseBodySize)
+          .catch(() => 0),
+      );
+  };
+  page.on("requestfinished", countScript);
   await page.goto(url);
   const field = page.locator("#login-user");
   await field.first().waitFor({ timeout: 60_000 });
@@ -204,6 +217,11 @@ async function main() {
   let started = Date.now();
   await page.keyboard.press("Enter");
   let setup = await finishSetup(page);
+  page.off("requestfinished", countScript);
+  const firstLoadJsKb = Math.round(
+    (await Promise.all(scriptSizes)).reduce((sum, size) => sum + size, 0) /
+      1024,
+  );
   const onboarding = setup.pressed;
   if (onboarding) {
     // Plugins load on the first page load after the setup closes, so that
@@ -245,12 +263,15 @@ async function main() {
     ? containerRssMb(String(args.container))
     : null;
   const routeRss = backendRssMb(processes);
+  let allHostsMs = null;
   if (args["server-budget"]) {
+    const clicked = Date.now();
     await page
       .getByRole("button", { name: "All hosts", exact: true })
       .first()
       .click();
     await page.getByText("bench-001", { exact: true }).first().waitFor();
+    allHostsMs = Date.now() - clicked;
     const sessions = await openTerminals(page);
     const inUse = await medianMemory(String(args.container));
     server.inUseWorkingSetMb = inUse.workingSet;
@@ -265,6 +286,8 @@ async function main() {
     backgroundFrames: frames.background,
     jsHeapMb: heap,
     timeToDashboardMs,
+    firstLoadJsKb,
+    allHostsMs,
     settledMs,
     // At rest (all plugins that may stop have stopped), from the container.
     backendRssMb: idleRss ?? routeRss ?? container,

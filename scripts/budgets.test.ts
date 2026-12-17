@@ -76,6 +76,12 @@ describe("budget scripts", () => {
     expect(
       overBudget({ framesAfterLogin: 1 }, { framesAfterLogin: 30 }),
     ).toEqual([]);
+    expect(
+      overBudget(
+        { firstLoadJsKb: 900, allHostsMs: 400 },
+        { firstLoadJsKb: 800, allHostsMs: 1000 },
+      ),
+    ).toEqual([{ field: "firstLoadJsKb", value: 900, limit: 800 }]);
   });
 
   it("requires every configured server measurement", () => {
