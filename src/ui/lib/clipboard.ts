@@ -35,8 +35,8 @@ function legacyCopy(text: string): boolean {
     textarea.value = text;
     textarea.setAttribute("readonly", "");
     textarea.style.position = "fixed";
-    textarea.style.top = "-9999px";
-    textarea.style.left = "-9999px";
+    textarea.style.inset = "0 auto auto 0";
+    textarea.style.opacity = "0";
     document.body.appendChild(textarea);
     textarea.select();
     const ok = document.execCommand("copy");
@@ -81,8 +81,8 @@ function legacyPaste(): string {
     const textarea = document.createElement("textarea");
     textarea.setAttribute("readonly", "");
     textarea.style.position = "fixed";
-    textarea.style.top = "-9999px";
-    textarea.style.left = "-9999px";
+    textarea.style.inset = "0 auto auto 0";
+    textarea.style.opacity = "0";
     document.body.appendChild(textarea);
     textarea.focus();
     const ok = document.execCommand("paste");

@@ -9,6 +9,7 @@ import { runVisibleInterval } from "@/lib/visible-interval";
 import { LoadingState } from "@/components/loading-state";
 
 import { kit } from "@/components/kit-looks";
+import { tokenColor } from "@/theme/token-color";
 function resolvePath(obj: unknown, path: string): unknown {
   return path.split(".").reduce((acc: unknown, key) => {
     if (acc && typeof acc === "object")
@@ -70,10 +71,7 @@ function CustomApiWidget({
     }, interval * 1000);
   }, [url, interval]);
 
-  const accent =
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--accent-brand")
-      .trim() || "#f59145";
+  const accent = tokenColor("accent");
 
   if (!url) {
     return (

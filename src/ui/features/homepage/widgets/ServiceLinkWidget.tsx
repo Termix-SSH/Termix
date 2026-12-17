@@ -6,12 +6,9 @@ import { GRID_SIZE } from "../types.js";
 import { useRemoteImage } from "@/lib/remote-image";
 
 import { kit } from "@/components/kit-looks";
+import { tokenColor } from "@/theme/token-color";
 function getAccentColor(): string {
-  return (
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--accent-brand")
-      .trim() || "#f59145"
-  );
+  return tokenColor("accent");
 }
 
 function getFaviconUrl(url: string): string {

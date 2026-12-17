@@ -52,7 +52,7 @@ function Slider({
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
           key={index}
-          className="block size-icon shrink-0 rounded-none hover:ring-4 hover:ring-[#f59145]/40 focus-visible:ring-4 focus-visible:ring-[#f59145]/40 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
+          className="block size-icon shrink-0 rounded-none hover:ring-4 hover:ring-focus focus-visible:ring-4 focus-visible:ring-focus focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
           style={{ backgroundColor: "var(--tmx-accent)" }}
         />
       ))}

@@ -1,3 +1,4 @@
+import { tokenColor } from "@/theme/token-color";
 import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import { Textarea } from "@/components/textarea";
@@ -109,7 +110,7 @@ export function TextBannerEditForm({
         <div className="flex items-center gap-2">
           <input
             type="color"
-            value={config.backgroundColor ?? "#1e1e2e"}
+            value={config.backgroundColor ?? tokenColor("frame")}
             onChange={(e) =>
               onChange({ ...config, backgroundColor: e.target.value })
             }
@@ -123,7 +124,7 @@ export function TextBannerEditForm({
                 backgroundColor: e.target.value || undefined,
               })
             }
-            placeholder="#1e1e2e"
+            placeholder={tokenColor("frame")}
             className="h-control text-normal flex-1"
           />
           {config.backgroundColor && (

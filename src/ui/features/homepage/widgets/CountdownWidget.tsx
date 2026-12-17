@@ -5,13 +5,10 @@ import { registerWidget } from "./WidgetRegistry";
 import type { CountdownConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
 import { WidgetTitle } from "@/lib/widget-title";
+import { tokenColor } from "@/theme/token-color";
 
 function getAccentColor(): string {
-  return (
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--accent-brand")
-      .trim() || "#f59145"
-  );
+  return tokenColor("accent");
 }
 
 function decompose(ms: number): {

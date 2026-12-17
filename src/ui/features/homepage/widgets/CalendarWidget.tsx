@@ -11,6 +11,7 @@ import { GRID_SIZE } from "../types.js";
 
 import { WidgetTitle } from "@/lib/widget-title";
 import { runVisibleInterval } from "@/lib/visible-interval";
+import { tokenColor } from "@/theme/token-color";
 
 function getMonthData(year: number, month: number, startOnMonday: boolean) {
   const firstDay = new Date(year, month, 1).getDay();
@@ -85,10 +86,7 @@ function CalendarWidget({
     } else setViewMonth((m) => m + 1);
   };
 
-  const accent =
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--accent-brand")
-      .trim() || "#f59145";
+  const accent = tokenColor("accent");
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden select-none">
@@ -128,7 +126,7 @@ function CalendarWidget({
                   className="text-small font-strong w-icon h-icon flex items-center justify-center rounded-pill"
                   style={
                     isToday
-                      ? { background: accent, color: "#fff" }
+                      ? { background: accent, color: "var(--tmx-accent-fg)" }
                       : { color: "var(--text-primary, currentColor)" }
                   }
                 >

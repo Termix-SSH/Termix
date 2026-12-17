@@ -3,12 +3,9 @@ import { Input } from "@/components/input";
 import type { FolderConfig, WidgetEditFormProps } from "../types.js";
 
 import { kit } from "@/components/kit-looks";
+import { tokenColor } from "@/theme/token-color";
 function getAccentColor(): string {
-  return (
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--accent-brand")
-      .trim() || "#f59145"
-  );
+  return tokenColor("accent");
 }
 
 export function FolderEditForm({

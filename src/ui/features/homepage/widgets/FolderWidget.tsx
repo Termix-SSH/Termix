@@ -2,14 +2,10 @@ import { FileDirectoryIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import type { FolderConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
+import { tokenColor } from "@/theme/token-color";
 
 function FolderWidget({ widget, config }: WidgetComponentProps<FolderConfig>) {
-  const accentColor =
-    config.color ||
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--accent-brand")
-      .trim() ||
-    "#f59145";
+  const accentColor = config.color || tokenColor("accent");
 
   return (
     <div

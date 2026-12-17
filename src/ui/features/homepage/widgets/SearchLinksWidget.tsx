@@ -11,6 +11,7 @@ import { GRID_SIZE } from "../types.js";
 import { WidgetTitle } from "@/lib/widget-title";
 
 import { kit } from "@/components/kit-looks";
+import { tokenColor } from "@/theme/token-color";
 function SearchLinksWidget({
   widget,
   config,
@@ -57,12 +58,7 @@ function SearchLinksWidget({
       <div className="flex flex-col flex-1 p-2 gap-1 overflow-auto">
         <div className="flex flex-wrap gap-1">
           {shortcuts.map((s, i) => {
-            const accent =
-              s.accentColor ||
-              getComputedStyle(document.documentElement)
-                .getPropertyValue("--accent-brand")
-                .trim() ||
-              "#f59145";
+            const accent = s.accentColor || tokenColor("accent");
             const isActive = activeIdx === i;
             return (
               <button
@@ -71,7 +67,7 @@ function SearchLinksWidget({
                 className={`flex items-center gap-1 px-2 py-1 text-small font-strong ${kit.lineBox}`}
                 style={
                   isActive
-                    ? { background: accent, borderColor: accent, color: "#fff" }
+                    ? { background: accent, borderColor: accent, color: "var(--tmx-accent-fg)" }
                     : {
                         borderColor: `${accent}50`,
                         color: "var(--text-primary, currentColor)",

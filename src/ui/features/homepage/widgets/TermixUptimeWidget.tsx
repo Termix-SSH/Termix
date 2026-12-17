@@ -8,6 +8,7 @@ import { WidgetTitle } from "@/lib/widget-title";
 import { getUptime } from "@/api/dashboard-api";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { LoadingState } from "@/components/loading-state";
+import { tokenColor } from "@/theme/token-color";
 
 function formatUptime(seconds: number): {
   days: number;
@@ -63,10 +64,7 @@ function TermixUptimeWidget({
   }
 
   const { days, hours, minutes, secs } = formatUptime(seconds);
-  const accent =
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--accent-brand")
-      .trim() || "#f59145";
+  const accent = tokenColor("accent");
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">

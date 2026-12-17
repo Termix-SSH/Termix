@@ -10,13 +10,10 @@ import type {
   WidgetComponentProps,
 } from "../types.js";
 import { GRID_SIZE } from "../types.js";
+import { tokenColor } from "@/theme/token-color";
 
 function getAccentColor(): string {
-  return (
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--accent-brand")
-      .trim() || "#f59145"
-  );
+  return tokenColor("accent");
 }
 
 const DEFAULT_METRICS: HostMetricKey[] = ["cpu", "memory"];
@@ -54,10 +51,10 @@ export function HostStatusWidget({
   const known = online || status === "offline";
 
   const onlineColor = !known
-    ? "#6b7280"
+    ? "var(--tmx-fg-dim)"
     : online
       ? getAccentColor()
-      : "#ef4444";
+      : "var(--tmx-error)";
   const onlineLabel = !known
     ? t("common.unknown")
     : online

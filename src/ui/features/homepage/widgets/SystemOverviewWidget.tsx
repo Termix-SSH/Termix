@@ -8,6 +8,7 @@ import { WidgetTitle } from "@/lib/widget-title";
 import { getDatabaseHealth, getVersionInfo } from "@/api/system-status-api";
 import { getUptime } from "@/api/dashboard-api";
 import { runVisibleInterval } from "@/lib/visible-interval";
+import { tokenColor } from "@/theme/token-color";
 
 interface InfoRowProps {
   label: string;
@@ -73,10 +74,7 @@ function SystemOverviewWidget({
     }, 300_000);
   }, [showVersion, showDbHealth, showUptime]);
 
-  const accent =
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--accent-brand")
-      .trim() || "#f59145";
+  const accent = tokenColor("accent");
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
@@ -90,14 +88,14 @@ function SystemOverviewWidget({
           <InfoRow
             label={t("homepage.overviewVersion")}
             value={version ?? t("common.loading")}
-            valueColor={updateAvailable ? "#f97316" : undefined}
+            valueColor={updateAvailable ? "var(--tmx-warn)" : undefined}
           />
         )}
         {showVersion && updateAvailable && (
           <InfoRow
             label={t("homepage.overviewUpdateLabel")}
             value={t("homepage.overviewUpdateAvailable")}
-            valueColor="#f97316"
+            valueColor="var(--tmx-warn)"
           />
         )}
         {showDbHealth && (
@@ -108,7 +106,7 @@ function SystemOverviewWidget({
               dbStatus === "ok" || dbStatus === "healthy"
                 ? accent
                 : dbStatus
-                  ? "#ef4444"
+                  ? "var(--tmx-error)"
                   : undefined
             }
           />

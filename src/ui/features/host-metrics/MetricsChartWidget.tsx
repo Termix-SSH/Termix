@@ -13,13 +13,10 @@ import {
   type WidgetDefinition,
 } from "../../../types/host-metrics/homepage.js";
 import { type MetricsHistoryRow, useHostMetricsApi } from "./host-metrics-api";
+import { tokenColor } from "@/theme/token-color";
 
 function getAccentColor(): string {
-  return (
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--accent-brand")
-      .trim() || "#f59145"
-  );
+  return tokenColor("accent");
 }
 
 function getMetricValue(

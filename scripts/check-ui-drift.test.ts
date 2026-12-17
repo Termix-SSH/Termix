@@ -102,7 +102,7 @@ describe("check-ui-drift", () => {
       "src/ui/components/pane.tsx": screen("line-t bg-content border-0"),
       "src/ui/plugin-host/icons.ts": `import { icons } from "lucide-react";\n`,
       "src/ui/theme/tokens.ts": `export const a = "#1e1f22 4px";\n`,
-      "src/ui/x/data.ts": `if (kind === "shadow" || kind === "border") go();\n`,
+      "src/ui/x/data.ts": `if (kind === "shadow" || kind === "border") go();\nconst corner = "bottom-right";\nconst lang = "pt-BR";\nconst html = '<p class="py-3">';\n`,
       "src/ui/x/notes.ts": `// transition-colors and #fff in a comment\n/* p-5 */\nconst url = "https://x.test/#abc";\n`,
     });
     expect(found).toEqual({});

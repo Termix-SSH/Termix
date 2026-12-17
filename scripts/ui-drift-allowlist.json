@@ -1,10 +1,4 @@
 {
-  "src/main.tsx": {
-    "scale": 2
-  },
-  "src/ui/components/FullScreenAppWrapper.tsx": {
-    "scale": 1
-  },
   "src/ui/components/code-editor.tsx": {
     "raw-color": 2
   },
@@ -25,10 +19,6 @@
   "src/ui/components/panel-layout.tsx": {
     "raw-length": 3,
     "motion": 1
-  },
-  "src/ui/components/slider.tsx": {
-    "raw-color": 2,
-    "arbitrary": 2
   },
   "src/ui/components/tile-grid/TileGrid.tsx": {
     "raw-color": 5,
@@ -75,9 +65,6 @@
   "src/ui/features/file-manager/components/DiffViewer.tsx": {
     "scale": 2
   },
-  "src/ui/features/file-manager/components/DraggableWindow.tsx": {
-    "scale": 4
-  },
   "src/ui/features/file-manager/components/FileViewer.tsx": {
     "scale": 4,
     "raw-length": 1,
@@ -105,63 +92,22 @@
   "src/ui/features/homepage/dialogs/CustomApiEditForm.tsx": {
     "scale": 1
   },
-  "src/ui/features/homepage/dialogs/FolderEditForm.tsx": {
-    "raw-color": 1
-  },
   "src/ui/features/homepage/dialogs/MarkdownNotesEditForm.tsx": {
     "raw-length": 1,
-    "arbitrary": 1,
-    "raw-color": 2
+    "arbitrary": 1
   },
   "src/ui/features/homepage/dialogs/NotesEditForm.tsx": {
     "raw-length": 1,
     "arbitrary": 1
   },
-  "src/ui/features/homepage/dialogs/ServiceLinkEditForm.tsx": {
-    "raw-color": 1
-  },
-  "src/ui/features/homepage/dialogs/TextBannerEditForm.tsx": {
-    "raw-color": 2
-  },
-  "src/ui/features/homepage/widgets/CalendarWidget.tsx": {
-    "raw-color": 2
-  },
-  "src/ui/features/homepage/widgets/CountdownWidget.tsx": {
-    "raw-color": 1
-  },
-  "src/ui/features/homepage/widgets/CustomApiWidget.tsx": {
-    "raw-color": 1
-  },
   "src/ui/features/homepage/widgets/FolderWidget.tsx": {
-    "raw-color": 1,
     "raw-length": 1
-  },
-  "src/ui/features/homepage/widgets/HostStatusWidget.tsx": {
-    "raw-color": 3
-  },
-  "src/ui/features/homepage/widgets/SearchLinksWidget.tsx": {
-    "raw-color": 2
-  },
-  "src/ui/features/homepage/widgets/ServiceGridWidget.tsx": {
-    "raw-color": 1
-  },
-  "src/ui/features/homepage/widgets/ServiceLinkWidget.tsx": {
-    "raw-color": 1
-  },
-  "src/ui/features/homepage/widgets/SystemOverviewWidget.tsx": {
-    "raw-color": 4
-  },
-  "src/ui/features/homepage/widgets/TermixUptimeWidget.tsx": {
-    "raw-color": 1
   },
   "src/ui/features/host-metrics/HostEditorStatsTab.tsx": {
     "scale": 1
   },
   "src/ui/features/host-metrics/HostMetricsTab.tsx": {
     "raw-length": 10
-  },
-  "src/ui/features/host-metrics/MetricsChartWidget.tsx": {
-    "raw-color": 1
   },
   "src/ui/features/host-metrics/cards/CpuCard.tsx": {
     "raw-length": 1
@@ -183,14 +129,8 @@
   "src/ui/features/host-metrics/cards/managers/HealthCheckCard.tsx": {
     "scale": 5
   },
-  "src/ui/features/host-metrics/cards/managers/SimpleManagerCards.tsx": {
-    "scale": 1
-  },
   "src/ui/features/ssh-terminal/lib/keybinding-editors.tsx": {
     "scale": 2
-  },
-  "src/ui/features/ssh-terminal/lib/terminal-syntax-highlighter.ts": {
-    "arbitrary": 1
   },
   "src/ui/features/ssh-terminal/look/TerminalPreview.tsx": {
     "raw-length": 3,
@@ -210,7 +150,6 @@
     "scale": 2
   },
   "src/ui/features/ssh-terminal/terminal/command-history/CommandAutocomplete.tsx": {
-    "motion": 1,
     "raw-length": 1
   },
   "src/ui/features/totp/TotpEnrollment.tsx": {
@@ -219,15 +158,9 @@
   "src/ui/features/webauthn/PasskeyEnrollment.tsx": {
     "scale": 1
   },
-  "src/ui/i18n/i18n.ts": {
-    "scale": 1
-  },
   "src/ui/index.css": {
     "raw-length": 74,
     "line": 5
-  },
-  "src/ui/lib/clipboard.ts": {
-    "raw-length": 4
   },
   "src/ui/lib/frontend-logger.ts": {
     "raw-color": 7,
@@ -260,9 +193,6 @@
   },
   "src/ui/plugins/InstalledSection.tsx": {
     "raw-length": 4
-  },
-  "src/ui/plugins/PluginReleaseNotes.tsx": {
-    "scale": 4
   },
   "src/ui/plugins/PluginsTab.tsx": {
     "motion": 1

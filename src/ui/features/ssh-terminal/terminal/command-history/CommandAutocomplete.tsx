@@ -63,7 +63,7 @@ export function CommandAutocomplete({
     if (selectedRef.current && containerRef.current) {
       selectedRef.current.scrollIntoView({
         block: "nearest",
-        behavior: "smooth",
+        behavior: "instant",
       });
     }
   }, [selectedIndex]);

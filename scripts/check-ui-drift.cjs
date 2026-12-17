@@ -44,6 +44,8 @@ const EXEMPT = {
   line: [
     // The shared parts draw every line and background.
     "src/ui/components/",
+    // The class merge config names the line utilities.
+    "src/ui/lib/utils.ts",
     // Dev only page that shows the parts.
     "src/ui/gallery/",
   ],
@@ -258,7 +260,9 @@ function classFaults(token) {
   const spacing = SPACING_CLASS.exec(cls);
   if (spacing) {
     const value = spacing[1];
+    // Only numbers, px and brackets are spacing; "bottom-right" is a word.
     if (
+      /^(?:\d|px$|[[(])/.test(value) &&
       !SPACING_OK.has(value) &&
       !FRACTION.test(value) &&
       !/^[[(]/.test(value)
@@ -320,8 +324,13 @@ function scriptFaults(source) {
     // A lone plain word ("shadow", "border") is usually data, not a class,
     // unless it is given straight to className or cn().
     if (/^[a-z]+$/.test(text) && !CLASS_CONTEXT.test(before)) continue;
-    for (const token of text.split(/\s+/)) {
-      if (!token) continue;
+    for (const raw of text.split(/\s+/)) {
+      // Classes inside HTML text: class="py-3"> reads as py-3.
+      const token = raw
+        .replace(/^(?:class(?:Name)?=)?["']/, "")
+        .replace(/["'>]+$/, "");
+      // Regex sources are not classes.
+      if (!token || token.startsWith("/") || token.includes("(?")) continue;
       for (const rule of classFaults(token)) add(rule, line, token);
     }
   }
