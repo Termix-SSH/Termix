@@ -45,6 +45,8 @@
 
 ### Changed
 
+- Docker starts with less memory and ships smaller web assets
+- Busy terminals and simultaneous SFTP downloads use less memory
 - Settings opens the plugin list and After the update page in place
 - The installed plugin list shows name, maker, status, memory and actions, with the description on the plugin's page
 

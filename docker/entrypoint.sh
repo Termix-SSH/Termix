@@ -24,7 +24,9 @@ if [ "$(id -u)" = "0" ] && [ "$TERMIX_PLUGIN_LAUNCHER" != "1" ]; then
         chown_data node:node /app/data
         chown -R node:node /app/uploads /tmp/nginx 2>/dev/null || true
         # /app/html is patched in place below, unless it is read-only.
-        if [ -w /app/html ]; then chown -R node:node /app/html 2>/dev/null || true; fi
+        if [ -w /app/html ]; then
+            find /app/html \( ! -user node -o ! -group node \) -exec chown -h node:node {} + 2>/dev/null || true
+        fi
 
         echo "User node is now UID: $PUID, GID: $PGID"
     fi

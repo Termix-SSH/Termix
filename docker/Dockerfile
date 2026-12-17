@@ -42,7 +42,8 @@ RUN find public/fonts -name "*.ttf" ! -name "*Regular.ttf" ! -name "*Bold.ttf" !
 RUN npm cache clean --force && \
     TERMIX_RUNTIME_BASE_PATH=true NODE_OPTIONS="--max-old-space-size=3072" npm run build && \
     rm -rf dist/backend dist/plugins && \
-    find dist -name "*.map" -delete
+    find dist -name "*.map" -delete && \
+    find dist/assets -type f \( -name "*.js" -o -name "*.css" -o -name "*.mjs" \) -exec gzip -n -9 {} +
 
 # Stage 3: Build backend
 FROM deps AS backend-builder
@@ -53,7 +54,7 @@ COPY . .
 RUN npm run build:backend:core
 
 # CycloneDX SBOM of the runtime dependencies, shipped in the image.
-RUN npm run sbom && \
+RUN npm run sbom && rm -rf dist/backend/backend/tests && \
     find dist/backend packages/plugin-sdk/dist \( -name "*.map" -o -name "*.d.ts" \) -delete
 
 # Stage 4: Production dependencies only
@@ -102,6 +103,7 @@ RUN npm ci --omit=dev --omit=peer --ignore-scripts && \
     find . -type f ! -iname "licen[cs]e*" ! -iname "copying*" ! -iname "notice*" \( -name "*.map" -o -name "*.d.ts" -o -name "*.d.mts" -o -name "*.d.cts" -o -name "*.md" -o -name "*.markdown" \
       -o -name "*.tsbuildinfo" -o -name "*.gyp" -o -name "*.gypi" -o -name "*.cc" -o -name "*.c" -o -name "*.h" -o -name "*.hpp" \
       -o -name "Makefile" -o -name "*.mk" \) -delete && \
+    rm -rf better-sqlite3/build/Release/sqlite3.a moment/min moment/src moment/dist moment-timezone/builds js-md4/doc xml2js/lib/xml2js.bc.js && \
     cd .. && \
     cp /usr/local/bin/node /node && strip --strip-all /node && \
     npm cache clean --force
@@ -121,6 +123,7 @@ COPY --from=production-deps /node /usr/local/bin/node
 ENV DATA_DIR=/app/data \
     TERMIX_FRAME_DIR=/app/html/frame \
     PORT=8080 \
+    NODE_OPTIONS="--max-semi-space-size=2" \
     NODE_ENV=production
 
 # nftables: plugin firewall rules when the admin adds NET_ADMIN.
