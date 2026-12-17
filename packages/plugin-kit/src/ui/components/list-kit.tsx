@@ -39,9 +39,6 @@ export function PanelList({
   className?: string;
   children?: React.ReactNode;
 }) {
-  const hasRows = Array.isArray(children)
-    ? children.flat().some(Boolean)
-    : Boolean(children);
   return (
     <div
       className={cn(
@@ -49,7 +46,14 @@ export function PanelList({
         className,
       )}
     >
-      {hasRows ? children : empty}
+      {empty == null ? (
+        children
+      ) : (
+        <>
+          <div className="peer contents">{children}</div>
+          <div className="hidden peer-empty:contents">{empty}</div>
+        </>
+      )}
     </div>
   );
 }
