@@ -29,6 +29,14 @@ export class Settings {
   }
 }
 
+/** The address Quick Connect checked; dialed instead of the name. */
+export const DIAL_ADDRESS_SETTING = "termix-dial-address";
+
+/** Where to open the connection. TLS and logins still use the host name. */
+export function dialHost(s: Settings): string {
+  return s.get(DIAL_ADDRESS_SETTING) || s.get("hostname");
+}
+
 /** What a protocol client can use from the session it runs in. */
 export interface RemoteHost {
   readonly out: Output;

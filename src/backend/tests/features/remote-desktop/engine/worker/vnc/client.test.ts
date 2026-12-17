@@ -253,6 +253,30 @@ describe("VncClient", () => {
     await ready;
   });
 
+  it("dials the address Quick Connect checked, not the name", async () => {
+    const server = await fakeServer(async (socket, r) => {
+      socket.write("RFB 003.003\n");
+      await r.bytes(12);
+      socket.write(Buffer.from([0, 0, 0, 1]));
+      await r.u8();
+      const init = Buffer.alloc(24);
+      init.writeUInt16BE(2, 0);
+      init.writeUInt16BE(2, 2);
+      socket.write(init);
+      await r.bytes(1000);
+    });
+    servers.push(server);
+    const { h, ready } = host((server.address() as AddressInfo).port, {
+      password: "",
+      hostname: "not-a-real-host.invalid",
+      "termix-dial-address": "127.0.0.1",
+    });
+    const client = new VncClient(h);
+    clients.push(client);
+    client.start();
+    await ready;
+  });
+
   it("fails cleanly when nothing listens", async () => {
     const probe = net.createServer();
     await new Promise<void>((r) => probe.listen(0, "127.0.0.1", () => r()));

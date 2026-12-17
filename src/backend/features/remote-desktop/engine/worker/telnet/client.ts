@@ -1,7 +1,7 @@
 import net from "node:net";
 import { StringDecoder } from "node:string_decoder";
 import { Status } from "../../protocol.js";
-import type { RemoteClient, RemoteHost } from "../remote.js";
+import { dialHost, type RemoteClient, type RemoteHost } from "../remote.js";
 import { TerminalView } from "./terminal.js";
 import { TelnetCodec } from "./protocol.js";
 import { isModifier, keyBytes } from "./keys.js";
@@ -57,7 +57,7 @@ export class TelnetClient implements RemoteClient {
     this.failureRegex = regex(s.get("login-failure-regex"), null);
 
     const socket = net.connect({
-      host: s.get("hostname"),
+      host: dialHost(s),
       port: s.int("port", 23),
     });
     socket.setNoDelay(true);

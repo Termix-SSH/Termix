@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   isRefusedAddress,
+  typedAddress,
   typedAddressAllowed,
 } from "../../../features/remote-desktop/typed-address.js";
 
@@ -42,6 +43,16 @@ describe("typed quick connect addresses", () => {
     expect(await typedAddressAllowed("rebind.example", lookup)).toBe(false);
     lookup.mockResolvedValueOnce([{ address: "10.0.0.9" }]);
     expect(await typedAddressAllowed("pc.lan", lookup)).toBe(true);
+  });
+
+  it("gives the one address to dial", async () => {
+    const lookup = vi.fn(async () => [
+      { address: "10.0.0.9" },
+      { address: "10.0.0.10" },
+    ]);
+    expect(await typedAddress("pc.lan", lookup)).toBe("10.0.0.9");
+    expect(await typedAddress("[fd00::5]", lookup)).toBe("fd00::5");
+    expect(await typedAddress("127.0.0.1", lookup)).toBeNull();
   });
 
   it("refuses localhost names, empty input and names that do not resolve", async () => {

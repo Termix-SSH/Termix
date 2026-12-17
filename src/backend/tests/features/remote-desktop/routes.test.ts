@@ -269,6 +269,42 @@ describe("POST /connect-host/:hostId", () => {
     }
   });
 
+  it("pins the checked address and ignores one the caller sends", async () => {
+    server = await start();
+    const response = await server.request("POST", "/token", {
+      type: "vnc",
+      hostname: "10.0.0.9",
+      "termix-dial-address": "127.0.0.1",
+    });
+    expect(response.status).toBe(200);
+    const token = tokens.decryptToken(response.body.token);
+    expect(token?.connection.settings).toMatchObject({
+      hostname: "10.0.0.9",
+      "termix-dial-address": "10.0.0.9",
+    });
+  });
+
+  it("checks a quick connect's gateway and SFTP hosts too", async () => {
+    server = await start();
+    for (const extra of [
+      { "gateway-hostname": "127.0.0.1" },
+      { "sftp-hostname": "169.254.169.254" },
+    ]) {
+      const response = await server.request("POST", "/token", {
+        type: "rdp",
+        hostname: "10.0.0.9",
+        ...extra,
+      });
+      expect(response.status, JSON.stringify(extra)).toBe(400);
+    }
+    const allowed = await server.request("POST", "/token", {
+      type: "rdp",
+      hostname: "10.0.0.9",
+      "gateway-hostname": "10.0.0.1",
+    });
+    expect(allowed.status).toBe(200);
+  });
+
   it("opens a saved credential for a quick connect on the server", async () => {
     server = await start();
     const credentials = server.mock.ctx.credentials as unknown as Record<

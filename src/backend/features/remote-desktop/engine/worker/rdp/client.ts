@@ -5,7 +5,12 @@ import { Status } from "../../protocol.js";
 import type { RdpClient as WasmRdpClient } from "../../wasm/engine.js";
 import type { PixelSource } from "../display.js";
 import { screenTooLarge } from "../limits.js";
-import type { RemoteClient, RemoteHost, Settings } from "../remote.js";
+import {
+  dialHost,
+  type RemoteClient,
+  type RemoteHost,
+  type Settings,
+} from "../remote.js";
 import { Keyboard, type Locks } from "./keyboard.js";
 import { DEFAULT_LAYOUT } from "./layouts.js";
 import { DriveCallbacks } from "./drive.js";
@@ -456,7 +461,7 @@ export class RdpClient implements RemoteClient, PixelSource {
     this.rdp = new this.host.wasm.RdpClient(JSON.stringify(config), callbacks);
 
     const raw = net.connect({
-      host: target?.host ?? s.get("hostname"),
+      host: target?.host ?? dialHost(s),
       port: target?.port ?? s.int("port", 3389),
     });
     raw.setNoDelay(true);

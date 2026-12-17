@@ -1,5 +1,6 @@
 import crypto from "crypto";
-import { typedAddressAllowed } from "./typed-address.js";
+import { DIAL_ADDRESS_SETTING } from "./engine/worker/remote.js";
+import { typedAddress, typedAddressAllowed } from "./typed-address.js";
 import { launchNativeRdp } from "./native-rdp.js";
 import net from "net";
 import path from "path";
@@ -430,11 +431,21 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           if (value !== "auto") options[key] = value;
         }
         const host = String(hostname);
-        if (!(await typedAddressAllowed(host))) {
+        const address = await typedAddress(host);
+        let otherHostsAllowed = true;
+        // guacd dials these itself, so they get the same check.
+        for (const key of ["gateway-hostname", "sftp-hostname"]) {
+          const other = options[key];
+          if (other !== undefined && other !== "") {
+            otherHostsAllowed &&= await typedAddressAllowed(String(other));
+          }
+        }
+        if (!address || !otherHostsAllowed) {
           return res
             .status(400)
             .json({ error: "Quick Connect cannot reach this address" });
         }
+        options[DIAL_ADDRESS_SETTING] = address;
         let user = username ? String(username) : "";
         let pass = password ? String(password) : "";
         // A saved credential is opened here, so its secret never passes

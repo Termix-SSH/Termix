@@ -4,7 +4,7 @@ import zlib from "node:zlib";
 import { Status } from "../../protocol.js";
 import type { Surface } from "../../wasm/engine.js";
 import type { PixelSource } from "../display.js";
-import type { RemoteClient, RemoteHost } from "../remote.js";
+import { dialHost, type RemoteClient, type RemoteHost } from "../remote.js";
 import { screenTooLarge } from "../limits.js";
 import { surfaceView } from "../wasm.js";
 import { ByteReader } from "./reader.js";
@@ -301,7 +301,7 @@ export class VncClient implements RemoteClient, Framebuffer {
     const s = this.host.settings;
     this.reader = new ByteReader();
     const socket = net.connect({
-      host: s.get("hostname"),
+      host: dialHost(s),
       port: s.int("port", 5900),
     });
     socket.setNoDelay(true);

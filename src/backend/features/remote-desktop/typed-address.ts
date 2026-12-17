@@ -30,26 +30,40 @@ type Lookup = (
   options: { all: true },
 ) => Promise<Array<{ address: string }>>;
 
-/** True when every address the typed host resolves to may be reached. */
-export async function typedAddressAllowed(
+/**
+ * The address to dial for a typed host, or null when any address it
+ * resolves to is refused. Dialing this one address means a second lookup
+ * can not answer differently.
+ */
+export async function typedAddress(
   host: string,
   lookup: Lookup = dnsLookup as unknown as Lookup,
-): Promise<boolean> {
+): Promise<string | null> {
   const bare = host
     .trim()
     .replace(/^\[|\]$/g, "")
     .toLowerCase();
   if (!bare || bare === "localhost" || bare.endsWith(".localhost")) {
-    return false;
+    return null;
   }
-  if (isIP(bare)) return !isRefusedAddress(bare);
+  if (isIP(bare)) return isRefusedAddress(bare) ? null : bare;
   try {
     const answers = await lookup(bare, { all: true });
-    return (
-      answers.length > 0 &&
-      answers.every(({ address }) => !isRefusedAddress(address))
-    );
+    if (
+      answers.length === 0 ||
+      answers.some(({ address }) => isRefusedAddress(address))
+    )
+      return null;
+    return answers[0].address;
   } catch {
-    return false;
+    return null;
   }
+}
+
+/** True when every address the typed host resolves to may be reached. */
+export async function typedAddressAllowed(
+  host: string,
+  lookup: Lookup = dnsLookup as unknown as Lookup,
+): Promise<boolean> {
+  return (await typedAddress(host, lookup)) !== null;
 }
