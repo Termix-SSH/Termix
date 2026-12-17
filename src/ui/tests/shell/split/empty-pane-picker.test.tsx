@@ -32,7 +32,7 @@ function addTools(count: number) {
 }
 
 function renderPicker(onPickHost = vi.fn()) {
-  const host = { id: 9, name: "Testing", ip: "10.0.0.9" } as Host;
+  const host = { id: 9, name: "Testing", ip: "10.0.0.9" } as unknown as Host;
   render(
     <EmptyPanePicker
       paneIndex={1}
