@@ -217,6 +217,18 @@ describe("docker routes", () => {
     expect(status.body.connected).toBe(false);
   });
 
+  it("never replaces another user's session with the same id", async () => {
+    server = await startServer();
+    await connect(server);
+    const taken = await server.request("POST", "/ssh/connect", {
+      user: "user-2",
+      body: { sessionId: "s1", hostId: 7 },
+    });
+    expect(taken.status).toBe(409);
+    const status = await server.request("GET", "/ssh/status?sessionId=s1");
+    expect(status.body.connected).toBe(true);
+  });
+
   it("parks a TOTP prompt and re-asks after a wrong code", async () => {
     server = await startServer();
     promptingConnect(server, async (ask) => {

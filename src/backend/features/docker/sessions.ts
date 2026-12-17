@@ -40,6 +40,8 @@ export interface DockerSessions {
   /** This user's open session on a host, if they have one. */
   forHost: (userId: string, hostId: number) => DockerSession | undefined;
   close: (id: string) => void;
+  /** Who holds this id, open or still connecting. */
+  ownerOf: (id: string) => string | undefined;
   touch: (session: DockerSession) => void;
   /** Runs `fn` with the session marked busy, so idle cleanup waits. */
   run: <T>(session: DockerSession, fn: () => Promise<T>) => Promise<T>;
@@ -137,6 +139,8 @@ export function createDockerSessions(
       }
       return undefined;
     },
+
+    ownerOf: (id) => sessions.get(id)?.userId ?? pending.get(id)?.userId,
 
     close: (id) => {
       const session = sessions.get(id);

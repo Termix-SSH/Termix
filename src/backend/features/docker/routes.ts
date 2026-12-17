@@ -162,6 +162,8 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
    *         description: Docker is not enabled for this host, or the user lacks docker.use.
    *       404:
    *         description: Host not found.
+   *       409:
+   *         description: Another user holds this session id.
    *       422:
    *         description: The host answered with an error
    *       500:
@@ -239,6 +241,13 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
         );
       }
 
+      const owner = sessions.ownerOf(sessionId);
+      if (owner && owner !== userId) {
+        return res.status(409).json({
+          error: "This session id is in use",
+          connectionLogs: logs,
+        });
+      }
       sessions.close(sessionId);
       logs.push(
         connectionLog(
