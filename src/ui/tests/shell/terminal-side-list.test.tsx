@@ -113,6 +113,10 @@ describe("companions", () => {
     const strip = screen.getAllByRole("tablist")[0];
     expect(strip.className).toContain("min-w-0");
     expect(strip.className).toContain("overflow-x-auto");
+    for (const label of screen.getAllByRole("tab")) {
+      expect(label.className).toContain("whitespace-nowrap");
+      expect(label.className).toContain("shrink-0");
+    }
   });
 });
 

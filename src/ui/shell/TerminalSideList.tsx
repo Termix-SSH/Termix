@@ -307,7 +307,7 @@ function CompanionLayout({
                       role="tab"
                       key={item.id}
                       aria-selected={def.id === item.id}
-                      className={`px-1 text-small ${kit.ariaSelectedHover}`}
+                      className={`shrink-0 whitespace-nowrap px-1 text-small ${kit.ariaSelectedHover}`}
                       onClick={() =>
                         patchCompanionState(key, {
                           openId: item.id,
