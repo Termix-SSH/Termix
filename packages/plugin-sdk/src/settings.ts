@@ -59,6 +59,9 @@ export function coerceSettingValue(
     case "multiselect":
       return Array.isArray(value) ? value : value === "" ? [] : value;
 
+    case "list":
+      return coerceListValue(value);
+
     case "string":
     case "secret":
     case "textarea":
@@ -70,6 +73,26 @@ export function coerceSettingValue(
     default:
       return value;
   }
+}
+
+/**
+ * A list field's value as the entries worth storing: each one trimmed, and the
+ * blank ones dropped, since an empty line in the editor is not an entry.
+ *
+ * A string is read as one entry per line. That is what a textarea stored, so a
+ * field that moves from "textarea" to "list" keeps the values already saved.
+ */
+export function coerceListValue(value: unknown): unknown {
+  const entries =
+    typeof value === "string"
+      ? value.split(/\r?\n/)
+      : Array.isArray(value)
+        ? value
+        : null;
+  if (!entries) return value;
+  return entries
+    .map((entry) => (typeof entry === "string" ? entry.trim() : entry))
+    .filter((entry) => entry !== "");
 }
 
 /**
@@ -122,6 +145,24 @@ export function validateSettingValue(
       for (const entry of value) {
         if (typeof entry !== "string" || !allowed.includes(entry)) {
           return `"${field.key}" may only contain: ${allowed.join(", ")}`;
+        }
+      }
+      return null;
+    }
+
+    case "list": {
+      if (!Array.isArray(value)) {
+        return `"${field.key}" must be a list of strings`;
+      }
+      if (field.maxItems !== undefined && value.length > field.maxItems) {
+        return `"${field.key}" may hold at most ${field.maxItems} entries`;
+      }
+      for (const [index, entry] of value.entries()) {
+        if (typeof entry !== "string") {
+          return `"${field.key}" entry ${index + 1} must be a string`;
+        }
+        if (/[\r\n]/.test(entry)) {
+          return `"${field.key}" entry ${index + 1} must be one line`;
         }
       }
       return null;

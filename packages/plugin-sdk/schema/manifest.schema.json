@@ -709,6 +709,7 @@
                       "secret",
                       "textarea",
                       "json",
+                      "list",
                       "custom"
                     ]
                   },
@@ -755,6 +756,16 @@
                   "max": {
                     "type": "number",
                     "description": "number fields only."
+                  },
+                  "addLabelKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "list fields only: the label of the button that adds an entry."
+                  },
+                  "maxItems": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "list fields only: the most entries the list may hold."
                   },
                   "requires": {
                     "type": "string",
@@ -805,6 +816,7 @@
                       "secret",
                       "textarea",
                       "json",
+                      "list",
                       "custom"
                     ]
                   },
@@ -851,6 +863,16 @@
                   "max": {
                     "type": "number",
                     "description": "number fields only."
+                  },
+                  "addLabelKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "list fields only: the label of the button that adds an entry."
+                  },
+                  "maxItems": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "list fields only: the most entries the list may hold."
                   },
                   "requires": {
                     "type": "string",
@@ -919,6 +941,7 @@
                           "secret",
                           "textarea",
                           "json",
+                          "list",
                           "custom"
                         ]
                       },
@@ -965,6 +988,16 @@
                       "max": {
                         "type": "number",
                         "description": "number fields only."
+                      },
+                      "addLabelKey": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "list fields only: the label of the button that adds an entry."
+                      },
+                      "maxItems": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "list fields only: the most entries the list may hold."
                       },
                       "requires": {
                         "type": "string",

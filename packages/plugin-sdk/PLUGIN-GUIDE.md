@@ -1,6 +1,6 @@
 # Termix plugin guide
 
-SDK 2.13.1 | Plugin API 2.9.0
+SDK 2.14.0 | Plugin API 2.9.0
 
 This guide is for anyone, person or AI coding tool, building a Termix plugin. It ships inside
 `@termix-ssh/plugin-sdk`, so the copy in your `node_modules` always matches the SDK you have installed.
@@ -1391,10 +1391,15 @@ checks saves. You don't build settings UI.
 
 - Scopes: `admin` (for everyone), `user` (each person), `host` (a section in the host editor, with an
   `enableKey` switch first).
-- Types: `boolean`, `string`, `number`, `select`, `multiselect`, `secret`, `textarea`, `json`, `custom`.
+- Types: `boolean`, `string`, `number`, `select`, `multiselect`, `secret`, `textarea`, `json`, `list`, `custom`.
 - Options: `labelKey`, `descriptionKey`, `placeholderKey`, `default`, `options`, `min`, `max`, `requires`,
-  `group`, `permission`, `hidden`, `component`. `permission` is checked on every write: the editor, host imports,
+  `group`, `permission`, `hidden`, `component`, `addLabelKey`, `maxItems`. `permission` is checked on every write: the editor, host imports,
   bulk edits, host defaults and sync.
+- `list` stores a string array and shows one input per entry, each with a remove button, and an Add button
+  (`addLabelKey` names it, `maxItems` caps the entries, `placeholderKey` goes on every entry). Enter in the last
+  entry adds one. Saves trim each entry and drop the blank ones. A saved string reads as one entry per line, so a
+  `textarea` field can become a `list` and keep its values; core converts the value on its next save, and a
+  backend that reads it before then should accept both (core 26.12.2+).
 - `contributes.settings.host.enablePermission` limits who may flip the host switch, the same way (API 1.17,
   core 26.11.1+). Without it anyone with host edit can.
 - Read: `ctx.settings.get(key)`, `getUser(userId, key)`, `getHost(hostId, key)`. Write: `set`, `setHost`.

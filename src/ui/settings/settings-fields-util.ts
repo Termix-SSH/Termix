@@ -40,3 +40,21 @@ export function hasSettingsPage(
       (isAdmin && hasVisibleFields(settings?.admin ?? [])))
   );
 }
+
+/**
+ * The entries a list field shows. A string is a value saved while the field
+ * was a textarea: one entry per non-blank line, as the server converts it on
+ * the next save.
+ */
+export function listEntries(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.filter((entry): entry is string => typeof entry === "string");
+  }
+  if (typeof value === "string") {
+    return value
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line !== "");
+  }
+  return [];
+}
