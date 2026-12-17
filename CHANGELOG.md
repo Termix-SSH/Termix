@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.12.2
+
+### Added
+
+- Plugin settings can be a list: one line per entry, each with a remove button, and an Add button
+
 ## 26.12.1
 
 ### Added

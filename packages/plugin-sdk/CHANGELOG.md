@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.14.0
+
+Plugin API 2.9.0. Needs Termix 26.11.2.
+
+### Added
+
+- Settings field type `list`: a string array, drawn as one input per entry with a remove button each and an Add button. `addLabelKey` names the button, `maxItems` caps the entries and `placeholderKey` goes on every entry. Saves trim entries and drop blank ones, and newline text from a former `textarea` reads as one entry per line. `coerceSettingValue` and `validateSettingValue` handle it, and `coerceListValue` is exported for a backend that reads the value itself. Termix 26.12.2, older versions refuse the manifest
+
 ## 2.13.1
 
 Plugin API 2.9.0. Needs Termix 26.11.2.
