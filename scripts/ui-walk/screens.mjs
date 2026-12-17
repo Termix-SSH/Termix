@@ -106,8 +106,6 @@ export const SCREENS = [
         .getByRole("button", { name: /add host|new host/i })
         .first()
         .click();
-      await h.page.waitForTimeout(200);
-      await h.page.getByRole("menuitem").first().click();
       await h.page.waitForTimeout(1200);
     },
   },
