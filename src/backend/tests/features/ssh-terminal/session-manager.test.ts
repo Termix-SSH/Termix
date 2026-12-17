@@ -192,6 +192,9 @@ describe("TerminalSessionManager - session logging", () => {
     sessionManager.bufferOutput(id, chunk);
     sessionManager.bufferOutput(id, chunk);
     const session = sessionManager.getSession(id);
+    expect(session!.outputBuffer.join("").length).toBe(
+      session!.outputBufferBytes,
+    );
     expect(session!.outputBufferBytes).toBeLessThanOrEqual(512 * 1024);
     sessionManager.destroySession(id);
   });

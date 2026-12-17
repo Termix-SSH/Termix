@@ -292,7 +292,8 @@ export abstract class TerminalSessionStore {
       session.outputBufferBytes > MAX_BUFFER_BYTES &&
       session.outputBufferStart < buffer.length
     ) {
-      session.outputBufferBytes -= buffer[session.outputBufferStart++].length;
+      session.outputBufferBytes -= buffer[session.outputBufferStart].length;
+      buffer[session.outputBufferStart++] = "";
     }
     if (
       session.outputBufferStart > 1024 &&
