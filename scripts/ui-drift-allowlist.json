@@ -1,13 +1,9 @@
 {
-  "src/ui/components/code-editor.tsx": {
-    "raw-color": 2
-  },
   "src/ui/components/data-view.tsx": {
     "raw-length": 4
   },
   "src/ui/components/data-view/DataValues.tsx": {
-    "raw-color": 4,
-    "scale": 3
+    "raw-color": 4
   },
   "src/ui/components/folder-style.tsx": {
     "raw-color": 1
@@ -15,63 +11,22 @@
   "src/ui/components/panel-layout.tsx": {
     "raw-length": 3
   },
-  "src/ui/components/tile-grid/TileGrid.tsx": {
-    "raw-color": 5,
-    "raw-length": 14
-  },
   "src/ui/components/tile-grid/TileWall.tsx": {
     "raw-length": 1
   },
   "src/ui/features/classic-layout/shell/TabBar.tsx": {
     "raw-length": 1,
-    "arbitrary": 2,
-    "scale": 1
-  },
-  "src/ui/features/classic-layout/sidebar/CredentialShareModal.tsx": {
-    "scale": 1
-  },
-  "src/ui/features/classic-layout/sidebar/QuickConnectPanel.tsx": {
-    "scale": 1
-  },
-  "src/ui/features/classic-layout/sidebar/tree/HostItem/HostItem.tsx": {
-    "raw-length": 1,
-    "arbitrary": 1
-  },
-  "src/ui/features/file-manager/FileManagerGrid.tsx": {
-    "raw-length": 1,
-    "arbitrary": 1
+    "arbitrary": 2
   },
   "src/ui/features/file-manager/FileManagerToolbar.tsx": {
     "raw-length": 1
   },
-  "src/ui/features/file-manager/FileManagerTrashDialog.tsx": {
-    "scale": 1
-  },
-  "src/ui/features/file-manager/components/AudioPreview.tsx": {
-    "scale": 2
-  },
-  "src/ui/features/file-manager/components/CodeDiff.tsx": {
-    "raw-length": 1
-  },
-  "src/ui/features/file-manager/components/DiffViewer.tsx": {
-    "scale": 2
-  },
   "src/ui/features/file-manager/components/FileViewer.tsx": {
-    "scale": 4,
     "raw-length": 1,
     "raw-color": 1
   },
   "src/ui/features/file-manager/components/ImagePreview.tsx": {
-    "scale": 2,
     "raw-length": 1
-  },
-  "src/ui/features/file-manager/components/PdfPreview.tsx": {
-    "raw-length": 1,
-    "arbitrary": 1,
-    "scale": 2
-  },
-  "src/ui/features/file-manager/components/PermissionsDialog.tsx": {
-    "scale": 1
   },
   "src/ui/features/file-manager/components/TransferToHostDialog.tsx": {
     "raw-length": 1,
@@ -80,22 +35,8 @@
   "src/ui/features/file-manager/hooks/useResizableColumns.ts": {
     "raw-length": 1
   },
-  "src/ui/features/homepage/dialogs/CustomApiEditForm.tsx": {
-    "scale": 1
-  },
-  "src/ui/features/homepage/dialogs/MarkdownNotesEditForm.tsx": {
-    "raw-length": 1,
-    "arbitrary": 1
-  },
-  "src/ui/features/homepage/dialogs/NotesEditForm.tsx": {
-    "raw-length": 1,
-    "arbitrary": 1
-  },
   "src/ui/features/homepage/widgets/FolderWidget.tsx": {
     "raw-length": 1
-  },
-  "src/ui/features/host-metrics/HostEditorStatsTab.tsx": {
-    "scale": 1
   },
   "src/ui/features/host-metrics/HostMetricsTab.tsx": {
     "raw-length": 10
@@ -105,23 +46,10 @@
   },
   "src/ui/features/host-metrics/cards/FilesystemPicker.tsx": {
     "raw-length": 1,
-    "arbitrary": 1,
-    "scale": 1
-  },
-  "src/ui/features/host-metrics/cards/LiveUsage.tsx": {
-    "scale": 1
+    "arbitrary": 1
   },
   "src/ui/features/host-metrics/cards/PerformanceDetails.tsx": {
     "raw-length": 1
-  },
-  "src/ui/features/host-metrics/cards/PortsCard.tsx": {
-    "scale": 1
-  },
-  "src/ui/features/host-metrics/cards/managers/HealthCheckCard.tsx": {
-    "scale": 5
-  },
-  "src/ui/features/ssh-terminal/lib/keybinding-editors.tsx": {
-    "scale": 2
   },
   "src/ui/features/ssh-terminal/look/TerminalPreview.tsx": {
     "raw-length": 3,
@@ -131,20 +59,8 @@
     "raw-color": 6,
     "raw-length": 6
   },
-  "src/ui/features/ssh-terminal/macros/MacroStepList.tsx": {
-    "scale": 3
-  },
-  "src/ui/features/ssh-terminal/settings/HostTerminalSettings.tsx": {
-    "scale": 2
-  },
   "src/ui/features/ssh-terminal/terminal/command-history/CommandAutocomplete.tsx": {
     "raw-length": 1
-  },
-  "src/ui/features/totp/TotpEnrollment.tsx": {
-    "scale": 1
-  },
-  "src/ui/features/webauthn/PasskeyEnrollment.tsx": {
-    "scale": 1
   },
   "src/ui/index.css": {
     "raw-length": 74,
@@ -178,12 +94,9 @@
   "src/ui/plugins/InstalledSection.tsx": {
     "raw-length": 4
   },
-  "src/ui/settings/SettingsFields.tsx": {
-    "scale": 1
-  },
   "src/ui/shell/TitleBar.tsx": {
     "raw-length": 1,
-    "raw-color": 2
+    "raw-color": 1
   },
   "src/ui/shell/split/SplitLayoutMenu.tsx": {
     "raw-length": 1,

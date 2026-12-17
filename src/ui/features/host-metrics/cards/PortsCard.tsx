@@ -74,7 +74,7 @@ export function PortsCard({ metrics }: { metrics: ServerMetrics | null }) {
         <Select2
           value={proto}
           onChange={(e) => setProto(e.target.value as "all" | "tcp" | "udp")}
-          className={`h-control w-24 shrink-0 px-2 text-small ${kit.content} ${kit.lineBox}`}
+          className={`h-control w-compact-list shrink-0 px-2 text-small ${kit.content} ${kit.lineBox}`}
         >
           <option value="all">{t("hostMetrics.ports.allProtocols")}</option>
           <option value="tcp">TCP</option>

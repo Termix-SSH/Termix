@@ -55,5 +55,9 @@
   "weight-strong",
   "line-height",
   "shadow-menu",
-  "shadow-dialog"
+  "shadow-dialog",
+  "short-field",
+  "compact-list",
+  "preview-icon",
+  "preview-width"
 ]

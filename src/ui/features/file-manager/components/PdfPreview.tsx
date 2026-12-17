@@ -71,7 +71,7 @@ export function PdfPreview({
                 {t("fileManager.zoomOut")}
               </Button>
               <span
-                className={`text-normal text-fg px-3 py-1 min-w-[80px] text-center ${kit.content} ${kit.lineBox}`}
+                className={`text-normal text-fg px-3 py-1 min-w-short-field text-center ${kit.content} ${kit.lineBox}`}
               >
                 {Math.round(pdfScale * 100)}%
               </span>
@@ -91,7 +91,7 @@ export function PdfPreview({
         <div className="flex justify-center">
           {pdfError ? (
             <div className="text-center text-fg-dim p-6">
-              <AlertIcon className="w-16 h-16 mx-auto mb-4 text-fg-dim" />
+              <AlertIcon className="size-preview-icon mx-auto mb-4 text-fg-dim" />
               <h3 className="text-large font-strong mb-2">
                 {t("fileManager.cannotLoadPdf")}
               </h3>

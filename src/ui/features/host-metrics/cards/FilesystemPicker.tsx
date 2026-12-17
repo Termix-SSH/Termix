@@ -63,7 +63,7 @@ export function FilesystemPicker({
               {fs.label || fs.mount}
             </span>
             {fs.label && (
-              <span className="max-w-24 truncate font-mono text-small text-fg-dim">
+              <span className="max-w-compact-list truncate font-mono text-small text-fg-dim">
                 {fs.mount}
               </span>
             )}

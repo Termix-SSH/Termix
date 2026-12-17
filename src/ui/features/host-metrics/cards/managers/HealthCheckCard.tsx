@@ -237,7 +237,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
               max={1440}
               value={intervalMinutes}
               onChange={(e) => setIntervalMinutes(Number(e.target.value))}
-              className={`h-control w-16 px-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+              className={`h-control w-short-field px-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
             />
           </label>
           {draft.map((c) => (
@@ -330,7 +330,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                             })
                           }
                           placeholder={t("hostMetrics.managers.healthWarn")}
-                          className={`${inputClass} w-20`}
+                          className={`${inputClass} w-short-field`}
                         />
                         <input
                           type="number"
@@ -341,7 +341,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                             })
                           }
                           placeholder={t("hostMetrics.managers.healthCrit")}
-                          className={`${inputClass} w-20`}
+                          className={`${inputClass} w-short-field`}
                         />
                         <label className="flex items-center gap-1 text-small text-fg-dim">
                           <input
@@ -380,7 +380,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                         updateDraft(c.id, { port: Number(e.target.value) })
                       }
                       placeholder={t("hostMetrics.ports.port")}
-                      className={`h-control w-16 px-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                      className={`h-control w-short-field px-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                     />
                   ) : (
                     <input
@@ -389,7 +389,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                         updateDraft(c.id, { path: e.target.value })
                       }
                       placeholder="/health"
-                      className={`h-control w-24 px-1 font-mono text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                      className={`h-control w-compact-list px-1 font-mono text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                     />
                   )}
                 </div>

@@ -120,12 +120,12 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
             // See-through, so a selection on the current line still shows.
             ".cm-activeLine": {
               backgroundColor:
-                "color-mix(in oklab, var(--tmx-hover) 45%, transparent)",
+                "var(--tmx-hover)",
             },
             "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
               {
                 backgroundColor:
-                  "color-mix(in oklab, var(--tmx-accent) 35%, transparent)",
+                  "var(--tmx-selected)",
               },
             ".cm-activeLineGutter": { backgroundColor: "var(--tmx-hover)" },
             ".cm-panels": { backgroundColor: "var(--tmx-content)" },

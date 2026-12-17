@@ -259,7 +259,7 @@ export function FieldControl({
     case "json":
       return (
         <Textarea
-          className="w-full text-normal font-mono min-h-16"
+          className="w-full text-normal font-mono min-h-compact-list"
           disabled={readOnly}
           placeholder={placeholder}
           value={

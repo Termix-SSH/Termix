@@ -357,7 +357,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                                     }
                                     onKeyDown={handleEditKeyDown}
                                     onBlur={handleEditConfirm}
-                                    className={`max-w-[120px] min-w-touch w-fit px-2 py-1 text-small rounded-none outline-none text-center pointer-events-auto select-text ${kit.content} ${kit.pickedBox} ${kit.focusRing}`}
+                                    className={`max-w-compact-list min-w-touch w-fit px-2 py-1 text-small rounded-none outline-none text-center pointer-events-auto select-text ${kit.content} ${kit.pickedBox} ${kit.focusRing}`}
                                     onClick={(e) => e.stopPropagation()}
                                     onMouseDown={(e) => e.stopPropagation()}
                                   />

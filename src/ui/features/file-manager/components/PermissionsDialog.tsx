@@ -228,7 +228,7 @@ export function PermissionsDialog({
           <Input
             value={octal}
             readOnly
-            className={`w-20 rounded-none text-small font-mono text-center h-control ${kit.hoverFill} ${kit.lineColor}`}
+            className={`w-short-field rounded-none text-small font-mono text-center h-control ${kit.hoverFill} ${kit.lineColor}`}
           />
           <span className="text-small text-fg-dim font-mono">
             {t("fileManager.currentPermissions")}: {file.permissions || "-"}

@@ -1645,7 +1645,7 @@ export function HostItem({
                     <span
                       key={tag}
                       data-testid="host-inline-tag"
-                      className={`text-small px-1 py-0 text-fg-dim lowercase truncate max-w-[5rem] min-w-0 shrink-0 ${kit.hoverFill}`}
+                      className={`text-small px-1 py-0 text-fg-dim lowercase truncate max-w-short-field min-w-0 shrink-0 ${kit.hoverFill}`}
                     >
                       {tag}
                     </span>

@@ -633,7 +633,7 @@ export function FileViewer({
 
         {fileTypeInfo.type === "video" && !showLargeFileWarning && (
           <div className="p-6 flex items-center justify-center h-full">
-            <div className="w-full max-w-4xl">
+            <div className="w-full max-w-preview-width">
               {(() => {
                 const ext = file.name.split(".").pop()?.toLowerCase() || "";
                 const mimeType = (() => {
@@ -773,7 +773,7 @@ export function FileViewer({
                 </>
               ) : (
                 <div className="flex-1 overflow-auto thin-scrollbar p-6">
-                  <div className="max-w-4xl mx-auto">
+                  <div className="max-w-preview-width mx-auto">
                     <Suspense
                       fallback={
                         <PreviewFallback
@@ -820,7 +820,7 @@ export function FileViewer({
           !showLargeFileWarning && (
             <div className="h-full flex items-center justify-center">
               <div className="text-center text-fg-dim">
-                <AlertIcon className="w-16 h-16 mx-auto mb-4 text-fg-dim" />
+                <AlertIcon className="size-preview-icon mx-auto mb-4 text-fg-dim" />
                 <h3 className="text-large font-strong mb-2">
                   {t("fileManager.cannotPreviewType")}
                 </h3>

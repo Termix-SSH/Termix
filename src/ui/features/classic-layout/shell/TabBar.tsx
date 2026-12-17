@@ -491,7 +491,7 @@ export function TabBar({
                     }}
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={(e) => e.stopPropagation()}
-                    className={`bg-transparent outline-none text-normal w-28 min-w-0 ${kit.pickedBottom}`}
+                    className={`bg-transparent outline-none text-normal w-compact-list min-w-0 ${kit.pickedBottom}`}
                     style={{ fontWeight: "inherit" }}
                   />
                 ) : (

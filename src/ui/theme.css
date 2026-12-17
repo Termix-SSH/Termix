@@ -58,6 +58,10 @@
   --spacing-list: var(--tmx-list);
   --spacing-icon: var(--tmx-icon);
   --spacing-touch: var(--tmx-touch);
+  --spacing-short-field: var(--tmx-short-field);
+  --spacing-compact-list: var(--tmx-compact-list);
+  --spacing-preview-icon: var(--tmx-preview-icon);
+  --spacing-preview-width: var(--tmx-preview-width);
   --spacing-form-label: var(--tmx-form-label);
   --spacing-form-width: var(--tmx-form-width);
   --spacing-dialog: var(--tmx-dialog);

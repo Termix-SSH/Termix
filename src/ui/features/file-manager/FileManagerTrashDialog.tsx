@@ -124,7 +124,7 @@ export function FileManagerTrashDialog({
             max={3650}
             value={retentionDays}
             onChange={(event) => setRetentionDays(Number(event.target.value))}
-            className={`h-control w-20 px-2 ${kit.content} ${kit.lineBox}`}
+            className={`h-control w-short-field px-2 ${kit.content} ${kit.lineBox}`}
           />
           <Button
             size="sm"

@@ -82,7 +82,7 @@ export function CustomApiEditForm({
                 className="h-control text-small"
               />
             </div>
-            <div className="flex flex-col gap-1 w-20">
+            <div className="flex flex-col gap-1 w-short-field">
               <label className="text-small font-strong text-fg-dim">
                 {t("homepage.customApiUnit")}
               </label>

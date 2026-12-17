@@ -295,7 +295,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
               )}
               value={privateKey}
               onChange={(e) => setPrivateKey(e.target.value)}
-              className="h-24 resize-none font-mono text-small"
+              className="h-compact-list resize-none font-mono text-small"
             />
           </Field>
         )}

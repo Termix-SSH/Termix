@@ -319,7 +319,7 @@ export function CredentialShareModal({
           />
         </div>
 
-        <div className={`flex flex-col h-28 overflow-y-auto ${kit.lineBox}`}>
+        <div className={`flex flex-col h-compact-list overflow-y-auto ${kit.lineBox}`}>
           {targetTab === "user" &&
             (filteredUsers.length === 0 ? (
               <div className="px-3 py-4 text-small text-fg-dim text-center">

@@ -53,26 +53,25 @@ const SCROLL_EDGE = 48;
 const styles = `
 .tg-grid { position: relative; overflow-x: clip; }
 .tg-tile { position: absolute; left: 0; top: 0; min-width: 0; display: flex; flex-direction: column; }
-.tg-grid[data-animate="true"] .tg-tile:not([data-active]) { transition: transform 160ms ease, width 160ms ease, height 160ms ease; }
 .tg-tile[data-active] { z-index: 40; }
 .tg-tile[data-active="move"] { opacity: 0.85; cursor: grabbing; }
 .tg-grid[data-edit-mode="true"] .tg-tile { user-select: none; }
 .tg-grid[data-edit-mode="true"] .tg-tile:not([data-active]) { cursor: grab; }
 [data-tg-drop-preview] {
   position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; box-sizing: border-box;
-  background: color-mix(in srgb, var(--accent-brand, #60a5fa) 12%, transparent);
-  border: 2px dashed color-mix(in srgb, var(--accent-brand, #60a5fa) 70%, transparent);
+  background: var(--tmx-selected);
+  border: var(--tmx-line-width) dashed var(--tmx-accent);
 }
 .tg-handle { position: absolute; z-index: 30; display: flex; touch-action: none; align-items: center; justify-content: center; }
 .tg-handle > span { background: var(--tmx-fg-dim); }
 .tg-handle:hover > span { background: var(--tmx-accent); }
-.tg-edge-left, .tg-edge-right { top: 2rem; bottom: 1rem; width: 0.75rem; cursor: ew-resize; }
+.tg-edge-left, .tg-edge-right { top: var(--tmx-control); bottom: var(--tmx-space-4); width: var(--tmx-space-3); cursor: ew-resize; }
 .tg-edge-left { left: 0; }
 .tg-edge-right { right: 0; }
-.tg-edge-bottom { bottom: 0; left: 1rem; right: 1rem; height: 0.75rem; cursor: ns-resize; }
-.tg-edge-corner { bottom: 0; right: 0; width: 1rem; height: 1rem; cursor: nwse-resize; }
-.tg-edge-corner::after { content: ""; width: 0.5rem; height: 0.5rem; border-right: 2px solid var(--tmx-line); border-bottom: 2px solid var(--tmx-line); }
-.tg-handle:focus-visible { outline: 2px solid var(--accent-brand, #60a5fa); }
+.tg-edge-bottom { bottom: 0; left: var(--tmx-space-4); right: var(--tmx-space-4); height: var(--tmx-space-3); cursor: ns-resize; }
+.tg-edge-corner { bottom: 0; right: 0; width: var(--tmx-space-4); height: var(--tmx-space-4); cursor: nwse-resize; }
+.tg-edge-corner::after { content: ""; width: var(--tmx-space-2); height: var(--tmx-space-2); border-right: var(--tmx-line-width) solid var(--tmx-line); border-bottom: var(--tmx-line-width) solid var(--tmx-line); }
+.tg-handle:focus-visible { outline: var(--tmx-line-width) solid var(--tmx-focus); }
 .tg-card[data-fixed-height="true"] { height: 100%; }
 .tg-card[data-fixed-height="true"] > .tg-content { overflow: hidden; }
 .tg-card[data-fixed-height="true"] > .tg-content > * { height: 100%; }
@@ -574,7 +573,6 @@ export function TileGrid({
             ref={gridEl}
             className="tg-grid"
             data-edit-mode={editing}
-            data-animate={editing}
             style={{ height }}
           >
             <style>{styles}</style>

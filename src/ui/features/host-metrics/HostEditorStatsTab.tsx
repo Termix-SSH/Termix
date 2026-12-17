@@ -114,7 +114,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                 onChange={(e) =>
                   patch({ metricsInterval: Number(e.target.value) })
                 }
-                className="w-20 h-control text-small text-right number-plain [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-short-field h-control text-small text-right number-plain [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
             </SettingRow>
           )}

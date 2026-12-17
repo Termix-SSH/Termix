@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { isElectron } from "@/lib/electron";
 import { useBranding } from "@/contexts/BrandingContext";
 
+import { tokenColor } from "@/theme/token-color";
 import { kit } from "@/components/kit-looks";
 /**
  * The height of the bar the desktop app draws on top of its window. The
@@ -147,7 +148,7 @@ export function useTitleBarOverlayColors() {
       if (!color) return;
       api.setTitleBarOverlay({
         color,
-        symbolColor: toHexColor(styles.color) || "#e6e6ea",
+        symbolColor: toHexColor(styles.color) || tokenColor("fg"),
       });
     };
 
@@ -164,7 +165,7 @@ export function useTitleBarOverlayColors() {
 /** The sidebar color of the active theme, which the bar is drawn with. */
 function sidebarColor(): string {
   return getComputedStyle(document.documentElement)
-    .getPropertyValue("--sidebar")
+    .getPropertyValue("--tmx-frame")
     .trim();
 }
 

@@ -180,7 +180,7 @@ export function DiffViewer({
     return (
       <div className={`h-full flex items-center justify-center ${kit.content}`}>
         <div className="text-center max-w-dialog">
-          <FileIcon className="w-16 h-16 mx-auto mb-4 text-error opacity-50" />
+          <FileIcon className="size-preview-icon mx-auto mb-4 text-error opacity-50" />
           <p className="text-error mb-4">{error}</p>
           <Button onClick={loadFileContents} variant="outline">
             <SyncIcon className="w-4 h-4 mr-2" />

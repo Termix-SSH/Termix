@@ -285,7 +285,7 @@ export function TotpEnrollment() {
               />
             ) : (
               <div
-                className={`size-24 flex items-center justify-center text-small text-fg-dim ${kit.hoverFill}`}
+                className={`size-compact-list flex items-center justify-center text-small text-fg-dim ${kit.hoverFill}`}
               >
                 {t("enrollment.qrCode")}
               </div>

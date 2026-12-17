@@ -14,7 +14,7 @@ interface CodeDiffProps {
 }
 
 const fill = EditorView.theme({
-  "&": { height: "100%", fontSize: "13px" },
+  "&": { height: "100%", fontSize: "var(--tmx-font-normal)" },
   ".cm-scroller": { overflow: "auto" },
 });
 

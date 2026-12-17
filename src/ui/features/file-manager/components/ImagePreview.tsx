@@ -52,7 +52,7 @@ export function ImagePreview({
     <div className="p-6 flex items-center justify-center h-full relative">
       {imageLoadError ? (
         <div className="text-center text-fg-dim">
-          <AlertIcon className="w-16 h-16 mx-auto mb-4 text-fg-dim" />
+          <AlertIcon className="size-preview-icon mx-auto mb-4 text-fg-dim" />
           <h3 className="text-large font-strong mb-2">
             {t("fileManager.imageLoadError")}
           </h3>

@@ -63,7 +63,7 @@ export function LiveUsage({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
-        <div className="flex min-w-16 flex-col">
+        <div className="flex min-w-short-field flex-col">
           <span
             className={`font-mono text-title font-strong tabular-nums ${loadTextColor(value)}`}
           >

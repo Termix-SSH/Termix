@@ -35,7 +35,7 @@ export function SendControlCodeEditor({
           })
         }
         placeholder="w"
-        className="w-16 font-mono"
+        className="w-short-field font-mono"
       />
     </div>
   );
@@ -59,7 +59,7 @@ export function SendTextEditor({
         onChange={(e) =>
           onChange({ type: action.type, text: e.target.value, appendEnter })
         }
-        className={`w-full h-24 px-3 py-2 text-small text-fg placeholder:text-fg-dim resize-none outline-none font-mono ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+        className={`w-full h-compact-list px-3 py-2 text-small text-fg placeholder:text-fg-dim resize-none outline-none font-mono ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
       />
       <label className="flex items-center gap-2 text-small text-fg-dim">
         <Checkbox

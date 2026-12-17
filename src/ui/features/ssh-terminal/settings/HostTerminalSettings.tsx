@@ -518,7 +518,7 @@ export function HostTerminalSettings({
                       }
                       className={`h-control w-action-row cursor-pointer p-0 ${kit.content} ${kit.lineBox}`}
                     />
-                    <span className="text-small font-mono text-fg-dim w-16 tabular-nums">
+                    <span className="text-small font-mono text-fg-dim w-short-field tabular-nums">
                       {form.customThemeColors?.[key] ??
                         TERMINAL_THEMES.termixDark.colors[key]}
                     </span>
@@ -572,7 +572,7 @@ export function HostTerminalSettings({
                         }
                         className={`h-control w-action-row cursor-pointer p-0 ${kit.content} ${kit.lineBox}`}
                       />
-                      <span className="text-small font-mono text-fg-dim w-16 tabular-nums">
+                      <span className="text-small font-mono text-fg-dim w-short-field tabular-nums">
                         {form.customThemeColors?.[key] ??
                           TERMINAL_THEMES.termixDark.colors[key]}
                       </span>

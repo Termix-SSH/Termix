@@ -64,7 +64,7 @@ export function AudioPreview({
                 color,
               )}
             >
-              <UnmuteIcon className="w-16 h-16 text-fg-dim" />
+              <UnmuteIcon className="size-preview-icon text-fg-dim" />
             </div>
           </div>
 

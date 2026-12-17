@@ -90,7 +90,7 @@ function SecondsInput({
     <label className="flex items-center gap-2 text-small">
       <span className="text-fg-dim">{label}</span>
       <Input
-        className="h-control w-20 rounded-none text-small"
+        className="h-control w-short-field rounded-none text-small"
         type="number"
         min={minMs / 1000}
         max={300}
@@ -242,7 +242,7 @@ export function StepList({
               {step.type === "send" && (
                 <div className="space-y-2">
                   <Textarea
-                    className="min-h-16 rounded-none font-mono text-small"
+                    className="min-h-compact-list rounded-none font-mono text-small"
                     placeholder={t("macros.send.textPlaceholder")}
                     value={step.text}
                     onChange={(event) =>
@@ -355,7 +355,7 @@ export function StepList({
                       {t("macros.repeat.count")}
                     </span>
                     <Input
-                      className="h-control w-20 rounded-none text-small"
+                      className="h-control w-short-field rounded-none text-small"
                       type="number"
                       min={1}
                       max={100}

@@ -42,6 +42,10 @@
   --tmx-list: 15.71429rem;
   --tmx-icon: 1.14286rem;
   --tmx-touch: 3.14286rem;
+  --tmx-short-field: 5rem;
+  --tmx-compact-list: 8rem;
+  --tmx-preview-icon: 4rem;
+  --tmx-preview-width: 64rem;
   --tmx-form-label: 11.42857rem;
   --tmx-form-width: 28.57143rem;
   --tmx-dialog: 34.28571rem;

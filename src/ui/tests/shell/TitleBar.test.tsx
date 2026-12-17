@@ -123,10 +123,10 @@ describe("useTitleBarOverlayColors", () => {
     expect(api.setTitleBarOverlay).not.toHaveBeenCalled();
   });
 
-  it("reads --sidebar directly without inserting probe elements into document.body", async () => {
+  it("reads --tmx-frame directly without inserting probe elements into document.body", async () => {
     const { api } = installBridge();
     const appendSpy = vi.spyOn(document.body, "appendChild");
-    document.documentElement.style.setProperty("--sidebar", "#1e1e2e");
+    document.documentElement.style.setProperty("--tmx-frame", "#1e1e2e");
     document.body.style.color = "rgb(205, 214, 244)";
 
     render(<OverlayColors />);
@@ -136,7 +136,7 @@ describe("useTitleBarOverlayColors", () => {
     });
 
     api.setTitleBarOverlay.mockClear();
-    document.documentElement.style.setProperty("--sidebar", "#abc");
+    document.documentElement.style.setProperty("--tmx-frame", "#abc");
     await waitFor(() =>
       expect(api.setTitleBarOverlay).toHaveBeenCalledWith({
         color: "#aabbcc",

@@ -201,7 +201,7 @@ function Bar({ item, layout }: { item: DataBar; layout: DataLayout }) {
   }
   return (
     <div
-      className="flex min-w-16 shrink-0 flex-col gap-1"
+      className="flex min-w-short-field shrink-0 flex-col gap-1"
       title={item.detail}
       data-data-bar
     >
@@ -253,7 +253,7 @@ function Stat({ item, layout }: { item: DataStat; layout: DataLayout }) {
   }
   return (
     <div
-      className="flex min-w-16 max-w-28 shrink-0 flex-col gap-1"
+      className="flex min-w-short-field max-w-compact-list shrink-0 flex-col gap-1"
       title={item.tooltip}
       data-data-stat
     >

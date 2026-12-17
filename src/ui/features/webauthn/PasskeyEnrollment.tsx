@@ -89,7 +89,7 @@ export function PasskeyEnrollment() {
           onChange={(e) =>
             setUserVerification(e.target.value as WebAuthnUserVerification)
           }
-          className={`h-control w-28 text-small px-2 outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+          className={`h-control w-compact-list text-small px-2 outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
           disabled={loading}
         >
           <option value="preferred">{t("uv.preferred")}</option>
