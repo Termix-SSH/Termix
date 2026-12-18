@@ -111,7 +111,7 @@
     "desktop": {
       "entry": {
         "Name": "Termix",
-        "Comment": "Self-hosted, plugin-based server management.",
+        "Comment": "Connect to and look after your own servers from web, desktop and phone.",
         "Keywords": "docker;ssh;terminal;telnet;self-hosted;rdp;file-management;vnc;ssh-tunnel;server-stats;termix",
         "StartupWMClass": "termix"
       }

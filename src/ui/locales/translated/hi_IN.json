@@ -1003,7 +1003,7 @@
       "noFactor": "आपने कोई दूसरा कारक सेटअप नहीं किया है। सेटिंग्स में एक जोड़ें, फिर पुनः प्रयास करें।",
       "failed": "यह काम नहीं किया। पुनः प्रयास करें।"
     },
-    "tagline": "Self-hosted, plugin-based server management.",
+    "tagline": "Connect to and look after your own servers from web, desktop and phone.",
     "loginTitle": "Welcome back",
     "registerTitle": "Create Account",
     "forgotPassword": "Forgot Password?",

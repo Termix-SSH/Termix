@@ -14,8 +14,9 @@ Markdown of each page is at
 
 ## What a plugin is
 
-Termix is self-hosted, plugin-based server management. Core keeps hosts, credentials, users, sharing and
-the shell. Everything else, even the SSH terminal, is a plugin built with this SDK.
+Termix connects to and looks after your own servers from web, desktop and phone. The terminal, files,
+remote desktop, Docker and the other main features are built in. Plugins add anything else, and are built with
+this SDK.
 
 A plugin is:
 

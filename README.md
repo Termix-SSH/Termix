@@ -1,149 +1,61 @@
 <div align="center">
 
-<img src="./public/icon.svg" width="120" height="120" alt="Termix Logo" />
+<img src="./public/icon.svg" width="96" height="96" alt="Termix logo" />
 
 <h1>Termix</h1>
 
-<p>Self-hosted, plugin-based server management</p>
-
-<p>
-  <img src="https://img.shields.io/github/stars/Termix-SSH/Termix?style=flat&label=Stars&color=F39044&labelColor=1a1a1a" />
-  <img src="https://img.shields.io/github/forks/Termix-SSH/Termix?style=flat&label=Forks&color=F39044&labelColor=1a1a1a" />
-  <img src="https://img.shields.io/github/v/release/Termix-SSH/Termix?style=flat&label=Release&color=F39044&labelColor=1a1a1a&v=1" />
-  <a href="https://discord.gg/jVQGdvHDrf"><img alt="Discord" src="https://img.shields.io/discord/1347374268253470720?color=F39044&labelColor=1a1a1a" /></a>
-  <a href="https://donate.termix.site/"><img alt="Donate" src="https://img.shields.io/badge/Donate-Support%20Termix-F39044?style=flat&labelColor=1a1a1a" /></a>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/Termix-SSH/Termix"><img alt="OpenSSF Scorecard" src="https://img.shields.io/ossf-scorecard/github.com/Termix-SSH/Termix?label=OpenSSF%20Scorecard&style=flat&color=F39044&labelColor=1a1a1a" /></a>
-  <a href="https://www.bestpractices.dev/projects/16663"><img alt="OpenSSF Best Practices" src="https://img.shields.io/cii/level/16663?label=OpenSSF%20Best%20Practices&style=flat&color=F39044&labelColor=1a1a1a" /></a>
-</p>
-
-<p>
-  <a href="https://donate.termix.site/"><img alt="Donations this month" src="https://img.shields.io/badge/dynamic/json?style=for-the-badge&label=Donations%20this%20month&query=%24.fiatTotal&prefix=%24&url=https%3A%2F%2Ftermix.site%2Fdonation-snapshot.json&color=F39044&labelColor=1a1a1a" /></a>
-</p>
-
-<a href="https://www.youtube.com/watch?v=r27vg9DCraI"><img src="./.github/readme/overview.jpg" width="720" alt="Watch the Termix overview on YouTube" /></a>
+<p>Connect to and look after your own servers from web, desktop and phone.</p>
 
 </div>
 
-<br />
+Termix is a free, open source and self-hosted alternative to Termius. Add a host once, then open a terminal, move files, use its desktop, check its containers and see how it is doing, from a browser, the desktop app or your phone.
 
-## Overview
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./.github/readme/app-dark.png" />
+  <img src="./.github/readme/app-light.png" width="720" alt="Termix with a terminal on web-01 and db-01 side by side" />
+</picture>
 
-Termix is a free, open source, self-hosted server management platform built on plugins. The core keeps your hosts, credentials, users, sharing and sessions. Everything else, like the SSH terminal, remote desktop, file manager, Docker and metrics, is a plugin you can turn on, off or remove.
+## Install
 
-It runs on web, desktop and mobile. Think of it as a free, self-hosted Termius.
+```sh
+docker run -d --name termix --restart unless-stopped -p 8080:8080 -v termix-data:/app/data ghcr.io/termix-ssh/termix:latest
+```
 
-<br />
+Then open http://localhost:8080 and make the first account, which is the admin. Compose, the desktop apps and the phone apps are in the [install docs](https://docs.termix.site/install). You can also try the [demo](https://demo.termix.site/) with any username and password.
 
-## Try the Demo
+If you run Termix on the network it looks after, an outage takes it down with everything else. The docs have a guide for a VPS at [GINERNET](https://docs.termix.site/install/ginernet), who sponsor Termix.
 
-Try it at [demo.termix.site](https://demo.termix.site/). Any username and password works.
+## What is in it
 
-<br />
+- SSH terminal with split screen, snippets, macros, history and typing to many hosts at once
+- Files over SFTP, FTP, WebDAV and SMB, with an editor
+- Remote desktop over RDP, VNC and Telnet in the browser
+- Docker containers, images, volumes, networks and stacks
+- SSH tunnels, host stats, online status and alerts
+- Saved credentials and keys, and sharing hosts with users and roles
+- Sign in with a password, a passkey, SSO (OpenID Connect, SAML, GitHub, Google) and two-step codes
+- Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT and mRemoteNG, and backups to S3
+- Sync between the desktop app and one or more servers, with an offline copy
+- A dashboard you can arrange, Dark and Light, and about 30 languages
+- SQLite, PostgreSQL or MySQL
 
-## Core
+## What Termix is for
 
-What every install has, with or without plugins:
+One person looks after Termix, so it stays small on purpose. What is listed above is built in and kept working, and new versions don't take things away or make you redo your setup. Termix will not grow into firewalls, DNS, backups, Kubernetes or AI. Small improvements to what is here are welcome, and big new features belong in a plugin. [GOALS.md](GOALS.md) has the details and the questions a feature has to pass.
 
-- Hosts: Save hosts in nested folders with tags and parent hosts, bulk edit, import and export, and use Quick Connect for one-off connections
-- Credentials: Reuse saved passwords and keys across hosts, with host defaults you can set for the server, a user or a folder
-- Sharing and Roles: Share hosts, credentials and folders with users or roles at four levels: connect, view, edit and manage
-- Accounts: Local accounts, sessions you can see and revoke, trusted devices, API keys and an audit log
-- Sign in with a passkey or add a second step with an authenticator app or security key
-- Single sign-on: Sign in with any OpenID Connect or SAML provider, GitHub or Google, with group to role mapping
-- See which hosts are online in the host list. Termix checks each host by connecting to its port
-- Security: Passwords, keys and other secrets are encrypted per user, and the database can be encrypted on disk
-- Import and export: Import hosts from SSH config, Termius, MobaXterm, PuTTY, SecureCRT or mRemoteNG, export them to share, and back them up to an S3 bucket on a schedule
-- Sync: The desktop app runs on its own and can link to one or more Termix servers to keep an offline copy of each account, and a server can manage other Termix servers as remote sites
-- Usage statistics: A small anonymous daily report of which features are used, never with host names, user names, commands or addresses. One switch in Settings turns it off
-- Interface: Tabs and split screen, a command palette (double tap left shift), rebindable shortcuts, themes, branding and around 30 languages
-- Databases: SQLite by default, with PostgreSQL and MySQL supported too
-
-<br />
+A stable version comes out once a month after at least a week of beta. Security fixes ship any day.
 
 ## Plugins
 
-Docker and desktop installs include the built-in features. Admins can add plugins from the Plugins tab.
+There are no official plugins any more, but anyone can write one from the [plugin template](https://github.com/Termix-SSH/Termix-Plugin-Template). Admins install them from the Plugins page, and the ones other people made are in the [community registry](https://github.com/Termix-SSH/Termix-Registry).
 
-Want to build your own? Start from the [plugin template](https://github.com/Termix-SSH/Termix-Plugin-Template). Plugins you can install are listed in the [registry](https://github.com/Termix-SSH/Termix-Registry). Turn on the community registry in Plugins, Registries to install plugins made by other people, or add your own registry. See [submitting a plugin](https://docs.termix.site/develop/community-registry) and [hosting your own registry](https://docs.termix.site/develop/registries#host-your-own-registry).
+## Links
 
-<br />
-
-## Platform Support
-
-<table align="center">
-<tr>
-<th align="center">Platform</th>
-<th align="center">Distribution</th>
-</tr>
-<tr>
-<td align="center"><b>Web</b></td>
-<td>Any modern browser (Chrome, Safari, Firefox) | PWA support</td>
-</tr>
-<tr>
-<td align="center"><b>Windows</b> <sub>x64/arm64</sub></td>
-<td>Portable | EXE and MSI Installer | Chocolatey</td>
-</tr>
-<tr>
-<td align="center"><b>Linux</b> <sub>x64/arm64</sub></td>
-<td>Portable | AUR | AppImage | Deb | Flatpak</td>
-</tr>
-<tr>
-<td align="center"><b>macOS</b> <sub>Universal/x64/arm64, v12.0+</sub></td>
-<td>Apple App Store | DMG | Homebrew</td>
-</tr>
-<tr>
-<td align="center"><b>iOS/iPadOS</b> <sub>v15.1+</sub></td>
-<td>Apple App Store | IPA</td>
-</tr>
-<tr>
-<td align="center"><b>Android</b> <sub>v7.0+</sub></td>
-<td>Google Play Store | APK</td>
-</tr>
-</table>
-
-<br />
-
-## Installation
-
-See the [docs](https://docs.termix.site/install) for install steps on every platform.
-
-On macOS, Termix, Menu Bar Icon picks a monochrome icon (the default), a color icon or no icon. The choice is saved on this device. With the icon hidden, open Termix from the Dock to change it back, and closing the last window quits the app.
-
-Sample Docker Compose file. Remote desktop (RDP, VNC and Telnet) is built in, so nothing else needs to run next to it:
-
-```yaml
-services:
-  termix:
-    image: ghcr.io/termix-ssh/termix:latest
-    container_name: termix
-    restart: unless-stopped
-    ports:
-      - "8080:8080"
-    volumes:
-      - termix-data:/app/data
-    environment:
-      PORT: "8080"
-
-volumes:
-  termix-data:
-    driver: local
-```
-
-### Cloud Hosting
-
-If Termix runs on the network it manages, an outage takes it down right when you need it. A VPS keeps it reachable, gives you a static IP and works from anywhere without a VPN or port forward.
-
-[GINERNET](https://docs.termix.site/install/ginernet) sponsors Termix and the docs have a setup guide for their VPS.
-
-<br />
-
-## Donate
-
-Termix has no paid plans. Donations cover servers, domains and development time.
-
-[Donate](https://donate.termix.site/)
-
-<br />
+- [Docs](https://docs.termix.site/)
+- [Report a bug or suggest a small change](https://github.com/Termix-SSH/Termix/issues/new/choose)
+- [Discord](https://discord.gg/jVQGdvHDrf) for questions, and [YouTube](https://www.youtube.com/@TermixSSH/videos) for update videos
+- [Contributing](CONTRIBUTING.md) and [security reports](https://github.com/Termix-SSH/.github/blob/main/SECURITY.md)
+- [Donate](https://donate.termix.site/). Termix has no paid plans, and donations pay for servers, domains and time
 
 ## Sponsors
 
@@ -190,20 +102,6 @@ For a paid sponsor spot, email [mail@termix.site](mailto:mail@termix.site).
 </div>
 
 <!-- SPONSORS:END -->
-
-<br />
-
-## Support
-
-Bugs and ideas for Termix itself (login, hosts, credentials, sharing, sync, the app and desktop app) go in this repo: [report a bug](https://github.com/Termix-SSH/Termix/issues/new?template=bug_report.yml) or [request a feature](https://github.com/Termix-SSH/Termix/issues/new?template=feature_request.yml).
-
-Every plugin has its own repo, so a problem with the terminal, file manager, Docker, remote desktop or any other plugin goes in that plugin's repo (see the table above, or use Report an issue on the plugin's page in the app, which fills in your versions for you). Not sure where it goes? Open it here and it will be moved.
-
-You need a GitHub account. Add as much detail as you can, in English if possible.
-
-For discussions and questions, join the [Discord](https://discord.gg/jVQGdvHDrf) server. Update videos are on [YouTube](https://www.youtube.com/@TermixSSH/videos).
-
-<br />
 
 ## License
 

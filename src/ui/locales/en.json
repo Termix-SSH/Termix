@@ -1003,7 +1003,7 @@
       "noFactor": "You have no second factor set up. Add one in Settings, then try again.",
       "failed": "That did not work. Try again."
     },
-    "tagline": "Self-hosted, plugin-based server management.",
+    "tagline": "Connect to and look after your own servers from web, desktop and phone.",
     "loginTitle": "Welcome back",
     "registerTitle": "Create Account",
     "forgotPassword": "Forgot Password?",

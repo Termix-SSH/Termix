@@ -5,7 +5,7 @@
     "packages/*"
   ],
   "version": "27.1.0",
-  "description": "Self-hosted, plugin-based server management.",
+  "description": "Connect to and look after your own servers from web, desktop and phone.",
   "author": "Karmaa",
   "main": "electron/main.cjs",
   "engines": {
