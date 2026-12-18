@@ -981,10 +981,8 @@ before, with the same look and theme.
   arrive as references back to the view. A private action runs only for your own frames, even when
   another plugin lists it in `uses`.
 - Not available in a frame: host badges, status indicators and editor toolbar items with a `component`
-  (use `useValue`). Layouts, themes and Sync are the shell itself: only an official plugin
-  with `ui:layout`, `ui:theme` or `sync:provide` runs in the page. Anyone else's stays in its frame, where
-  `registerLayout` fails. Termix 27.1 removed the 26.11.3 switch that let community layouts and themes run
-  in the page. Other plugins' parts work, see Other plugins' parts in a frame below.
+  (use `useValue`). Termix 27.1 handles layout, themes and sync in core. Community plugins run in frames.
+  Other plugins' parts work, see Other plugins' parts in a frame below.
 - What a frame can't reach, the shell does for it: sign in steps are drawn from what your backend describes
   (see Auth and protocols), `app.auth.webauthn` runs passkey steps, `app.serial` opens a serial port in the
   browser, and `NativeView` with a `grant` shows a web page. Each needs a click in your frame first where the
@@ -1160,102 +1158,9 @@ In tests, `renderSlot(slotId, props)` from `renderWithApp` draws data contributi
 `readDataValues(slotId, context, rowKey)` returns what your hooks gave per action id, and
 `renderHostItems("badge" | "status" | "toolbar" | "icon", host)` draws your host values.
 
-## Layouts and themes
+## Things inside a host
 
-A plugin can replace the whole app layout or add themes (API 1.4). Users pick both in Settings, Appearance;
-admins set the default for everyone.
-
-Setup has a Pick a layout step that shows each layout with a screenshot and a button for the manifest's
-`video`. The screenshot is `docs/layout-preview.png` on the default branch of the plugin's GitHub
-`repository` (Termix 26.11.3+). Make it 1600x1000 of the dashboard with a few hosts and tabs open, using
-demo data. Without it the step draws a plain placeholder.
-
-A layout is declared in `contributes.layouts` (`id`, `label`, optional `description` and `defaultTheme`) and
-needs the `ui:layout` capability, which admins see as high risk because a layout draws every screen. Register
-it in `activate`:
-
-```tsx
-import { useShell, type TermixApp } from "@termix-ssh/plugin-sdk/frontend";
-import {
-  ShellConfirmCapture,
-  SurfaceScope,
-  TabStage,
-} from "@termix-ssh/plugin-sdk/ui";
-
-function MyLayout() {
-  const shell = useShell();
-  if (!shell) return null;
-  return (
-    <div className="flex h-dvh w-screen flex-col bg-background">
-      <header>
-        {/* tabs from shell.tabs.topLevel, shell.palette.open() and so on */}
-      </header>
-      <SurfaceScope kind="tab">
-        <ShellConfirmCapture />
-        <TabStage />
-      </SurfaceScope>
-    </div>
-  );
-}
-
-export function activate(app: TermixApp) {
-  app.registerLayout({
-    id: "my-layout",
-    label: "layout.name",
-    component: MyLayout,
-  });
-}
-```
-
-- `useShell()` is the live shell with nothing drawn: tabs, splits, hosts, the left and right docks, the
-  command palette, the registries as hooks and the user. Core keeps all the state, so switching layouts keeps
-  every session.
-- `TabStage` is where tabs show. Place it anywhere; tabs are never remounted when it moves, so a terminal
-  keeps its connection. Wrap it in `SurfaceScope kind="tab"` with a `ShellConfirmCapture` inside, so
-  close questions and inline views show over the tab area. Overlays and onboarding stay in core.
-- The layout draws the command palette. Core keeps whether it is open (`palette.isOpen`, Ctrl+K calls
-  `palette.open()`) and what is in it (`usePaletteEntries`, `usePaletteGroups`, rail items, hosts).
-- The shell always keeps a home tab with the id and type `dashboard`. `useShell()` leaves it out until some
-  plugin registers a `dashboard` tab type, so a layout without a home screen has no empty tab to draw.
-- Settings, Manage and the host editor belong to Classic Layout. A layout without them should still render
-  `LookSettings` somewhere so people can switch back. `tabs.openSingleton("plugins")` opens core's own
-  Plugins tab in any layout. Switching layouts closes the tabs the old layout's plugin declared.
-- `mobileComponent` is used on phones and narrow windows. The desktop app always gets `component`.
-- Only the chosen layout's plugin is loaded. If it fails to load or crashes twice, Termix shows a repair
-  screen where people can switch, reset, update, turn it off or (for a bundled plugin) restore the copy that
-  shipped. `?safe-layout=1` opens it any time.
-- Termix has no layout of its own. The default is the bundled Classic Layout plugin
-  (https://github.com/Termix-SSH/Plugin-Classic-Layout), which is also a full example. It owns the rail,
-  sidebar, tab bar, docks, Dashboard, Manage, Settings and command palette, registers the `dashboard`,
-  `host-manager` and `settings` tab types, and offers the host list and dashboard as the components
-  `classic-layout.hostTree` and `classic-layout.dashboard` for other plugins to place with `PluginComponent`.
-  It reads the shell with `useShellController()` from `@termix-ssh/plugin-sdk/ui`, which exposes more than
-  `useShell()` and may change with Termix. A third party layout should start from `useShell()`.
-
-A theme is CSS only. Declare it in `contributes.themes` (`id`, `label`, `mode` light or dark, `css` path,
-optional `swatch` colors for the picker) with the `ui:theme` capability. The id becomes a class on `<html>`,
-so the file may only hold rules whose selectors start with `.<id>`, `:root.<id>` or `html.<id>`, optionally
-inside `@media` or `@supports`. `@import`, other at-rules, and any `url()`, `image-set()` or `src()` that
-is not a `data:` image or font or a relative path inside the plugin (no root paths, no climbing out, CSS
-escapes included) are refused by `termix-plugin validate`, when the plugin loads and again when the file is
-served. So a theme can't load anything from elsewhere or send page values anywhere. Set the same tokens core's themes set (`--background`,
-`--foreground`, `--card`, `--border`, `--muted` and the rest).
-
-A plugin that only holds themes needs no code. Leave out `src/`: `termix-plugin build` writes an empty backend and
-`validate` does not ask for a frontend. Keep the CSS in `themes/` and a test that checks it with
-`validateThemeCss()`. Notes:
-
-- A theme with the id of a built-in (`light` or `dark`) replaces core's basic copy while the plugin runs.
-- The first theme a bundled default-look plugin lists is the default for new installs.
-- Themes show in the picker in the order core lists its own, then the plugin's order.
-- A theme someone saved that no longer exists shows as System. It comes back when the plugin does.
-- Accent color, UI font, font size and density are not part of a theme. Core applies them on top.
-- Bundled Classic Themes (https://github.com/Termix-SSH/Plugin-Classic-Themes) is a full example.
-
-### Things inside a host
-
-Layouts with a host tree (like Host Layout) can list what runs inside a host, such as containers or guests,
-under it. Register a provider; its hook only runs while the tree shows that host expanded, so it may load data.
+The host tree can list containers or guests below a host. Register a provider; its hook only runs while the tree shows that host expanded, so it may load data.
 
 Each item names the tab a click opens on the host, and `data` tells that tab what to show (Termix 26.11.3+):
 
