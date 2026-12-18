@@ -22,6 +22,9 @@ describe("docker tags", () => {
         "latest",
         "latest-full",
         "latest-minimal",
+        "27.1",
+        "27.1-full",
+        "27.1-minimal",
       ].sort(),
     );
   });
@@ -55,6 +58,24 @@ describe("docker tags", () => {
       "latest-minimal",
     ]);
     expect(floatingTags("Beta")).toEqual(["beta", "beta-full", "beta-minimal"]);
+  });
+
+  it("moves the line tag with latest, and only the line tag for maintenance", () => {
+    expect(floatingTags("Production", "27.1.2")).toEqual([
+      "latest",
+      "latest-full",
+      "latest-minimal",
+      "27.1",
+      "27.1-full",
+      "27.1-minimal",
+    ]);
+    expect(floatingTags("Maintenance", "26.12.3")).toEqual([
+      "26.12",
+      "26.12-full",
+      "26.12-minimal",
+    ]);
+    expect(() => floatingTags("Maintenance")).toThrow();
+    expect(() => floatingTags("Maintenance", "26.12.3-beta.1")).toThrow();
   });
 
   it("keeps the dev tags", () => {

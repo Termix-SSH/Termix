@@ -44,6 +44,8 @@
 - Your links show each site's icon and whether it answers
 - Stats has one time range for every chart, with Live, 1h, 6h, 24h and 7d next to Edit and Refresh
 - The desktop app opens where you last closed it, at the same size and on the same screen
+- Beta builds ask once, two days in, how the beta is going, with a link to send feedback
+- The Docker image also gets a tag for its release line, like 27.1, that follows that line's patches
 
 ### Changed
 
@@ -125,6 +127,8 @@
 - The app sends fewer requests while it starts
 - The desktop app opens its window while its local server starts, and its first start takes about half as long
 - The app says sign in, sign out and folder the same way on every screen
+- One stable release a month after a beta of at least a week, and security fixes any day. 27.1.0 stays in beta for at least 4 weeks
+- Send beta feedback opens one short form: version, what happened, what you expected, and a diagnostics report
 
 ### Fixed
 
