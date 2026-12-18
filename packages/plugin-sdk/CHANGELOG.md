@@ -17,6 +17,10 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 - Layouts, themes and sync providers from other authors always stay in their frame. Termix 27.1.0 removed the switch that let them run in the page
 - `useDot` on `registerHostBadge` is still accepted but Termix 27.1.0 draws no dot on host rows
 
+### Fixed
+
+- `parseBoots` keeps the last entry time of each boot on current systemd
+
 ## 2.13.1
 
 Plugin API 2.9.0. Needs Termix 26.11.2.

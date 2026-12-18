@@ -138,6 +138,8 @@
 
 - Saving remote files to the desktop keeps empty files and accepts any file extension
 
+- The boot list in a host journal shows when each boot ended
+
 - Screen readers announce the alert count and the selected host list on the dashboard
 
 - Copy password on a host with SSH off copies the password saved for its other protocol
