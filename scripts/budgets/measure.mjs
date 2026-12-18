@@ -102,11 +102,20 @@ async function waitForFrames(page, started) {
   return Date.now() - started;
 }
 
-/** Heap of the page's renderer plus every frame that runs in its own process. */
+/**
+ * Heap of the page's renderer plus every frame that runs in its own process.
+ * Garbage is collected first, so the number is what the page keeps, not
+ * whatever the collector had not got to yet (that swung 31 to 44 MB).
+ */
+async function heapUsed(session) {
+  await session.send("HeapProfiler.collectGarbage");
+  return (await session.send("Runtime.getHeapUsage")).usedSize;
+}
+
 async function jsHeapMb(page) {
   let used = 0;
   const main = await page.context().newCDPSession(page);
-  used += (await main.send("Runtime.getHeapUsage")).usedSize;
+  used += await heapUsed(main);
   await main.detach();
   for (const frame of page.frames()) {
     if (frame === page.mainFrame()) continue;
@@ -117,7 +126,7 @@ async function jsHeapMb(page) {
       continue; // same process as the page, already counted
     }
     try {
-      used += (await session.send("Runtime.getHeapUsage")).usedSize;
+      used += await heapUsed(session);
     } catch {
       // frame went away
     }
