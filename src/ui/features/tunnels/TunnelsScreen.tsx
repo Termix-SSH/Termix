@@ -38,7 +38,7 @@ import {
   type TunnelStatusMap,
 } from "./api";
 import { getTunnelMode } from "./c2s-tunnel-config-utils";
-import { docsUrl } from "./docs";
+import { docsUrl } from "@/lib/docs";
 import { GatewayNotice } from "./GatewayNotice";
 import { useGatewayNotice } from "./use-gateway-notice";
 import { connectRequestFor, hostTunnelsEnabled } from "./host-tunnels";
@@ -467,7 +467,8 @@ export function TunnelsScreen({
       id: "docs",
       label: t("hosts.docsLink"),
       separator: true,
-      onSelect: () => window.open(docsUrl(), "_blank", "noreferrer"),
+      onSelect: () =>
+        window.open(docsUrl("tunnelsGuide"), "_blank", "noreferrer"),
     },
   ];
 

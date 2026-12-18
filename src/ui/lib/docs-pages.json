@@ -55,5 +55,7 @@
   "terminalGuideSessionsThatSurvive": "plugins/ssh-terminal#sessions-that-survive",
   "terminalGuideAppearance": "plugins/ssh-terminal/appearance",
   "terminalGuideMacros": "plugins/ssh-terminal/macros",
-  "filesGuideTrash": "plugins/file-manager#trash"
+  "filesGuideTrash": "plugins/file-manager#trash",
+  "tunnelsGuide": "plugins/tunnels",
+  "totpGuide": "plugins/totp"
 }

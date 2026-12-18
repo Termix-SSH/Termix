@@ -6,7 +6,7 @@ import { Input } from "@/components/input";
 import { copyToClipboard } from "@/lib/clipboard";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { apiErrorMessage } from "./totp-input";
-import { docsUrl } from "./docs";
+import { docsUrl } from "@/lib/docs";
 
 import { kit } from "@/components/kit-looks";
 type Step = "idle" | "setup" | "verify" | "backup";
@@ -143,7 +143,7 @@ export function TotpEnrollment() {
               {t("enrollment.title")}
             </span>
             <a
-              href={docsUrl()}
+              href={docsUrl("totpGuide")}
               target="_blank"
               rel="noreferrer"
               className="text-small text-accent hover:underline"
