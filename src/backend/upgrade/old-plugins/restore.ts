@@ -1,7 +1,8 @@
 /**
  * Brings back, in the background, the plugins the first start of this
  * version found were used. Login plugins first. Never holds up the start:
- * with no internet it tries again later, waiting longer each time.
+ * with no internet or a full disk it tries again later, waiting longer each
+ * time.
  */
 
 import fs from "node:fs";
@@ -21,14 +22,16 @@ export function dataDir(): string {
   return process.env.DATA_DIR || "./db/data";
 }
 
-/** Whether trying again later may work: no internet or a registry hiccup. */
+const DISK_FULL = /ENOSPC|EDQUOT|no space left/i;
+
+/** Whether trying again later may work: no internet, a registry hiccup or a full disk. */
 export function isPassing(error: unknown): boolean {
   const code = (error as { code?: unknown })?.code;
-  if (code === "REGISTRY_UNREACHABLE") return true;
-  if (typeof code === "string" && code !== "") return false;
-  return NETWORK_ERROR.test(
-    error instanceof Error ? error.message : String(error),
-  );
+  const message = error instanceof Error ? error.message : String(error);
+  if (code === "REGISTRY_UNREACHABLE" || DISK_FULL.test(message)) return true;
+  if (typeof code === "string" && code !== "")
+    return code === "ENOSPC" || code === "EDQUOT";
+  return NETWORK_ERROR.test(message);
 }
 
 export function nextTry(attempts: number, now: number): string {
@@ -86,9 +89,31 @@ async function lastError(pluginId: string): Promise<string | null> {
   return row?.lastError ?? null;
 }
 
+// Installed but not running. A full disk can stop it too, and that passes.
+async function notStarted(
+  pluginId: string,
+  version: string,
+  entry: OldPluginEntry,
+  now: number,
+): Promise<Partial<OldPluginEntry>> {
+  const error = (await lastError(pluginId)) ?? "did not start";
+  if (!DISK_FULL.test(error)) {
+    return { status: "failed", version, error, nextTryAt: undefined };
+  }
+  const attempts = (entry.attempts ?? 0) + 1;
+  return {
+    status: "waiting",
+    version,
+    attempts,
+    error,
+    nextTryAt: nextTry(attempts, now),
+  };
+}
+
 /**
  * Brings back one plugin now. Updates its entry and returns it. A network
- * failure keeps it waiting for the next try; anything else marks it failed.
+ * failure or a full disk keeps it waiting for the next try; anything else
+ * marks it failed.
  */
 export async function restoreOne(
   pluginId: string,
@@ -117,12 +142,7 @@ export async function restoreOne(
             error: undefined,
             nextTryAt: undefined,
           }
-        : {
-            status: "failed",
-            version: result.version,
-            error: (await lastError(pluginId)) ?? `did not start`,
-            nextTryAt: undefined,
-          };
+        : await notStarted(pluginId, result.version, entry, now);
   } catch (error) {
     const attempts = (entry.attempts ?? 0) + 1;
     const message = error instanceof Error ? error.message : String(error);

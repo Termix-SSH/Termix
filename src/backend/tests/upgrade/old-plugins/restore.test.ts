@@ -158,6 +158,26 @@ describe("isPassing and nextTry", () => {
     );
   });
 
+  it("waits on a full disk, since freeing space fixes it", () => {
+    expect(
+      restore.isPassing(
+        Object.assign(new Error("ENOSPC: no space left on device, write"), {
+          code: "ENOSPC",
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      restore.isPassing(
+        Object.assign(new Error("install failed: ENOSPC: no space left"), {
+          code: "INSTALL_FAILED",
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      restore.isPassing(Object.assign(new Error("quota"), { code: "EDQUOT" })),
+    ).toBe(true);
+  });
+
   it("waits 1, 2, 4, 8, 16 then 30 minutes", () => {
     const minutes = [1, 2, 3, 4, 5, 6, 9].map(
       (attempt) => (Date.parse(restore.nextTry(attempt, 0)) - 0) / 60_000,
@@ -198,6 +218,30 @@ describe("restoreOne", () => {
     expect(await restore.restoreOne("notes", null)).toMatchObject({
       status: "failed",
       error: "needs a newer Termix",
+    });
+  });
+
+  it("keeps one that could not start on a full disk waiting", async () => {
+    seed([entry("notes")]);
+    h.bringBack = vi.fn(async () => ({ version: "1.2.0", state: "failed" }));
+    h.lastErrors.set("notes", "ENOSPC: no space left on device, write");
+    expect(await restore.restoreOne("notes", null, 0)).toMatchObject({
+      status: "waiting",
+      attempts: 1,
+      nextTryAt: new Date(60_000).toISOString(),
+    });
+  });
+
+  it("keeps it waiting when the disk fills during the download", async () => {
+    seed([entry("notes")]);
+    h.bringBack = vi.fn(async () => {
+      throw Object.assign(new Error("ENOSPC: no space left on device, write"), {
+        code: "ENOSPC",
+      });
+    });
+    expect(await restore.restoreOne("notes", null, 0)).toMatchObject({
+      status: "waiting",
+      attempts: 1,
     });
   });
 
