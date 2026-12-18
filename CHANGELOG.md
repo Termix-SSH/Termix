@@ -151,6 +151,7 @@
 - Rows in the snippet host and share lists are valid buttons again, so screen readers no longer read their checkbox as a second control
 - A phone alert channel shows its type and hint instead of raw text
 - A data folder mounted read only now says so when Termix starts instead of showing a database error
+- Going back to 26.12 by changing only the image and then updating again keeps what was done on 26.12. Termix converts the 26.12 database again and keeps the older 27.1 one for 30 days
 - A copy between hosts that loses its link part way no longer reports success with missing data
 - The dashboard no longer freezes when its saved layout differs from the one this browser last showed, like after arranging it on another device
 - Files no longer lists its short lived .termix-path-check file, and removes old ones a dropped connection left in the home folder
