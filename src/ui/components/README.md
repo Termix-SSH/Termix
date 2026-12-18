@@ -58,8 +58,8 @@ bars, live data, things being dragged and the terminal cursor move. With reduced
 ## Checks
 
 - `node scripts/check-ui-drift.cjs` (in `npm run lint`) fails on raw values, default scales, arbitrary values,
-  uppercase, Lucide outside the plugin area, borders and shadows outside this folder, and any animation. Old files are
-  in `scripts/ui-drift-allowlist.json`; the counts there only go down (`--update` lowers them).
+  uppercase, Lucide outside the plugin area, borders and shadows outside this folder, and any animation. There is no
+  allowlist: any fault fails.
 - `node scripts/check-borders.mjs --url <page> --scroll` reads the lines a page really draws and fails on a wrong
   color or width, double lines, gaps at corners, missing lines and wrong backgrounds. `--gallery <dev url>` runs the
   whole gallery, `--self-test` checks the checker.
