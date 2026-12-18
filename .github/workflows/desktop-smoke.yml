@@ -8,16 +8,56 @@ on:
         description: Electron file build run ID
         type: string
         required: true
+      platforms:
+        description: all, windows, linux or macos
+        type: string
+        default: all
   workflow_call:
     inputs:
       electron_run_id:
         type: string
         required: true
+      platforms:
+        type: string
+        default: all
 
 permissions: {}
 
 jobs:
+  # Only the platforms the Electron run built, so a partial build has no
+  # smoke jobs that fail at the download.
+  plan:
+    runs-on: ubuntu-24.04
+    permissions: {}
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - name: Pick platforms
+        id: pick
+        env:
+          PLATFORMS: ${{ inputs.platforms }}
+        run: |
+          node -e '
+            const all = [
+              {"os":"windows","arch":"x64","runner":"windows-2025","format":"nsis"},
+              {"os":"windows","arch":"x64","runner":"windows-2025","format":"portable"},
+              {"os":"windows","arch":"arm64","runner":"windows-11-arm","format":"nsis"},
+              {"os":"windows","arch":"arm64","runner":"windows-11-arm","format":"portable"},
+              {"os":"linux","arch":"x64","runner":"ubuntu-24.04","format":"appimage"},
+              {"os":"linux","arch":"x64","runner":"ubuntu-24.04","format":"deb"},
+              {"os":"linux","arch":"arm64","runner":"ubuntu-24.04-arm","format":"appimage"},
+              {"os":"linux","arch":"arm64","runner":"ubuntu-24.04-arm","format":"deb"},
+              {"os":"macos","arch":"arm64","runner":"macos-latest","format":"dmg"},
+              {"os":"macos","arch":"x64","runner":"macos-26-intel","format":"dmg"}
+            ];
+            const want = process.env.PLATFORMS || "all";
+            const include = all.filter((j) => want === "all" || j.os === want);
+            if (!include.length) throw new Error("no smoke jobs for " + want);
+            console.log("matrix=" + JSON.stringify({ include }));
+          ' >> "$GITHUB_OUTPUT"
+
   smoke:
+    needs: plan
     name: ${{ matrix.os }} ${{ matrix.arch }} ${{ matrix.format }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
@@ -26,48 +66,7 @@ jobs:
       actions: read
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - os: windows
-            arch: x64
-            runner: windows-2025
-            format: nsis
-          - os: windows
-            arch: x64
-            runner: windows-2025
-            format: portable
-          - os: windows
-            arch: arm64
-            runner: windows-11-arm
-            format: nsis
-          - os: windows
-            arch: arm64
-            runner: windows-11-arm
-            format: portable
-          - os: linux
-            arch: x64
-            runner: ubuntu-24.04
-            format: appimage
-          - os: linux
-            arch: x64
-            runner: ubuntu-24.04
-            format: deb
-          - os: linux
-            arch: arm64
-            runner: ubuntu-24.04-arm
-            format: appimage
-          - os: linux
-            arch: arm64
-            runner: ubuntu-24.04-arm
-            format: deb
-          - os: macos
-            arch: arm64
-            runner: macos-latest
-            format: dmg
-          - os: macos
-            arch: x64
-            runner: macos-26-intel
-            format: dmg
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       ARCH: ${{ matrix.arch }}
       FORMAT: ${{ matrix.format }}

@@ -1366,3 +1366,4 @@ jobs:
     uses: ./.github/workflows/desktop-smoke.yml
     with:
       electron_run_id: ${{ inputs.smoke_artifact_run || format('{0}', github.run_id) }}
+      platforms: ${{ inputs.build_type || 'all' }}
