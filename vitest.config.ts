@@ -101,6 +101,11 @@ export default defineConfig({
         "src/backend/tests/**",
         "src/ui/tests/**",
         "src/ui/locales/**",
+        // wasm-bindgen output, built from the Rust engine.
+        "src/backend/features/remote-desktop/engine/wasm/**",
+        // Test helpers for plugin authors; they never run in Termix itself.
+        "packages/plugin-sdk/src/testing.ts",
+        "packages/plugin-sdk/src/testing/**",
         // The kit's own frame runtime counts. The rest of the kit is a frozen
         // copy of core UI code that core's own suite covers.
         "packages/plugin-kit/scripts/**",
