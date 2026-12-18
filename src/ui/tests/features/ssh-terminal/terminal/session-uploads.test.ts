@@ -17,7 +17,11 @@ vi.mock("sonner", () => ({
   },
 }));
 
-function setUp(post = vi.fn(async () => ({ data: { shellPath: "/tmp/a" } }))) {
+function setUp(
+  post = vi.fn(async (_url: string, _body?: unknown) => ({
+    data: { shellPath: "/tmp/a" },
+  })),
+) {
   const f = fixture({ instanceId: "i1" } as never);
   const api = { post };
   const remote = { post: vi.fn(async () => ({ data: { shellPath: "/r" } })) };

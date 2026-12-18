@@ -161,8 +161,8 @@ function Harness({
   compact,
 }: {
   initial: Partial<Form>;
-  extra?: Partial<HostFormState> & Record<string, unknown>;
-  host?: Partial<Host> | null;
+  extra?: Record<string, unknown>;
+  host?: Record<string, unknown> | null;
   credentials?: CredentialOption[];
   adminTargetUserId?: string;
   onEditCredential?: (id: string) => void;
@@ -190,7 +190,7 @@ function Harness({
   return (
     <LoginSection
       state={state}
-      host={host as Host | null}
+      host={host as unknown as Host | null}
       credentials={credentials}
       adminTargetUserId={adminTargetUserId}
       onEditCredential={onEditCredential}
