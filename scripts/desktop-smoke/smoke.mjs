@@ -412,7 +412,12 @@ if (ready) {
       .click();
     await page.getByRole("textbox", { name: /^Address/ }).fill("192.0.2.10");
     await page.getByRole("textbox", { name: /^Name/ }).fill(name);
-    await page.getByRole("button", { name: /^Save$/ }).click();
+    const save = page.getByRole("button", { name: /^Save$/ });
+    await save.click();
+    // Saving opens the new host's page, so wait for that before leaving.
+    await save.waitFor({ state: "detached", timeout: 20000 });
+    await page.getByText(name).first().waitFor();
+    await delay(500);
     await openHosts();
     await hostTable().getByText(name).first().waitFor();
     const saved = await page.evaluate(async () => {
