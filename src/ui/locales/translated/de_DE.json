@@ -1003,7 +1003,7 @@
       "noFactor": "Du hast keinen zweiten Faktor eingerichtet. Füge einen in den Einstellungen hinzu und versuche es erneut.",
       "failed": "Das hat nicht funktioniert. Versuche es erneut."
     },
-    "tagline": "Selbst gehostetes, plugin-basiertes Server-Management.",
+    "tagline": "Verbinden Sie sich mit Ihren eigenen Servern und verwalten Sie diese über Web, Desktop und Handy.",
     "loginTitle": "Willkommen zurück",
     "registerTitle": "Konto erstellen",
     "forgotPassword": "Passwort vergessen?",
@@ -1293,8 +1293,6 @@
     "allowRegistrationDesc": "Neue Benutzer können sich selbst mit einem Benutzernamen und Passwort registrieren",
     "apiKeyDeleteFailed": "API-Schlüssel konnte nicht gelöscht werden",
     "apiKeyNoExpiry": "Kein Ablaufdatum",
-    "apiKeysCliHint": "Verwenden Sie einen API-Schlüssel mit der Termix-CLI, um Server von Ihrem Terminal aus zu verwalten.",
-    "apiKeysCliLink": "CLI-Dokumentation anzeigen",
     "apiKeysDocsLink": "Dokumentation anzeigen",
     "approveUser": "Freigeben",
     "assignRoleFailed": "Rolle konnte nicht zugewiesen werden",
@@ -1786,7 +1784,7 @@
       },
       "operations:provide": {
         "title": "Aktionen anbieten",
-        "consequence": "Seine Aktionen können von autorisierten Personen über Automatisierungen, die CLI, die Handy-App und andere Stellen ausgeführt werden."
+        "consequence": "Seine Aktionen können von autorisierten Personen über Automatisierungen, die Handy-App und andere Stellen ausgeführt werden."
       },
       "operations:invoke": {
         "title": "Aktionen anderer Plugins ausführen",
@@ -2360,7 +2358,7 @@
       "allPluginsBeta": "Betas für alle Plugins verwenden",
       "allPluginsStable": "Alle Plugins zurück zur stabilen Version",
       "backToStable": "Zurück zur stabilen Version",
-      "betaIntro": "Betas sind frühe Versionen der nächsten Termix-Version. Sie erscheinen dienstags und freitags, wenn es Neues auszuprobieren gibt. Sie können Fehler enthalten, und dein Feedback sorgt dafür, dass die stabile Version besser wird.",
+      "betaIntro": "Betas sind frühe Builds der nächsten Termix-Version. Sie erscheinen dienstags, wenn es Neues auszuprobieren gibt. Sie können Fehler enthalten, und Ihr Feedback trägt dazu bei, die stabile Version zu verbessern.",
       "betaProgram": "Beta-Programm",
       "copied": "Kopiert",
       "copy": "Kopieren",
@@ -2386,7 +2384,9 @@
       "termixBetasHint": "Informiere mich über neue Betas, nicht nur über stabile Versionen.",
       "thisVersion": "Diese Version",
       "waitingForStable": "Zurück zur stabilen Version. Bleibt bei {{version}}, bis eine neuere stabile Version verfügbar ist.",
-      "allPlugins": "Plugin-Beta-Updates"
+      "allPlugins": "Plugin-Beta-Updates",
+      "askTitle": "Wie läuft es mit dieser Beta?",
+      "askBody": "Sie nutzen diese Beta seit ein paar Tagen. Wenn etwas nicht funktioniert hat oder sich falsch angefühlt hat, lassen Sie es uns vor der stabilen Version wissen."
     },
     "account": {
       "changePassword": "Passwort ändern",
@@ -8177,9 +8177,6 @@
             "twoFaOn": "An",
             "twoFaOff": "Aus",
             "versionLabel": "Version",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Öffnen Sie Terminals, führen Sie Befehle aus und verschieben Sie Dateien direkt aus Ihrer Shell.",
-            "cliLearnMore": "Mehr erfahren",
             "deleteAccount": "Konto löschen",
             "deleteAccountDescription": "Ihr Konto endgültig löschen",
             "deleteButton": "Löschen",
@@ -8332,7 +8329,7 @@
         "openCredentialList": "Einstellungen der Liste der Anmeldeinformationen",
         "updates": {
           "betaProgram": "Beta-Programm",
-          "betaIntro": "Betas sind frühe Versionen der nächsten Termix-Version. Sie erscheinen dienstags und freitags, wenn es Neues auszuprobieren gibt. Sie können Fehler enthalten, und dein Feedback sorgt dafür, dass die stabile Version besser wird.",
+          "betaIntro": "Betas sind frühe Builds der nächsten Termix-Version. Sie erscheinen dienstags, wenn es Neues auszuprobieren gibt. Sie können Fehler enthalten, und Ihr Feedback trägt dazu bei, die stabile Version zu verbessern.",
           "termixBetas": "Termix-Betas",
           "termixBetasHint": "Informiere mich über neue Betas, nicht nur über stabile Versionen.",
           "runningBetaBuild": "Du verwendest eine Beta-Version. Um zurückzukehren, wechsle zu einem stabilen Image oder Installer.",

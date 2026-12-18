@@ -1018,7 +1018,7 @@
       "noFactor": "Não tens nenhum segundo fator configurado. Adiciona um nas Definições e tenta novamente.",
       "failed": "Isso não funcionou. Tenta novamente."
     },
-    "tagline": "Gestão de servidores auto-hospedada e baseada em plugins.",
+    "tagline": "Conecte-se e gerencie os seus próprios servidores a partir da web, desktop e telemóvel.",
     "loginTitle": "Bem-vindo de volta",
     "registerTitle": "Criar Conta",
     "forgotPassword": "Esqueceu-se da Palavra-Passe?",
@@ -1317,8 +1317,6 @@
     "allowRegistrationDesc": "Permitir que novos utilizadores se registem com um nome de utilizador e palavra-passe",
     "apiKeyDeleteFailed": "Falha ao eliminar a chave API",
     "apiKeyNoExpiry": "Sem expiração",
-    "apiKeysCliHint": "Utilize uma chave API com a CLI do Termix para gerir servidores a partir do seu terminal.",
-    "apiKeysCliLink": "Ver documentação da CLI",
     "apiKeysDocsLink": "Ver documentação",
     "approveUser": "Aprovar",
     "assignRoleFailed": "Falha ao atribuir função",
@@ -1812,7 +1810,7 @@
       },
       "operations:provide": {
         "title": "Oferecer ações",
-        "consequence": "As suas ações podem ser executadas a partir de Automações, da CLI, da aplicação móvel e noutros locais, por pessoas autorizadas a utilizá-las."
+        "consequence": "As suas ações podem ser executadas a partir de Automações, da aplicação para telemóvel e outros locais, por pessoas autorizadas a utilizá-las."
       },
       "operations:invoke": {
         "title": "Executar ações de outros plugins",
@@ -2413,7 +2411,7 @@
       "allPluginsBeta": "Usar versões beta para todos os plugins",
       "allPluginsStable": "Todos os plugins de volta à versão estável",
       "backToStable": "Voltar à versão estável",
-      "betaIntro": "As versões beta são compilações antecipadas da próxima versão do Termix. São lançadas às terças e sextas-feiras quando há novidades para experimentar. Podem conter erros, e o seu feedback é o que torna a versão estável melhor.",
+      "betaIntro": "As versões beta são compilações antecipadas da próxima versão do Termix. São lançadas às terças-feiras quando há novidades para experimentar. Podem conter erros, e o seu feedback é o que torna a versão estável melhor.",
       "betaProgram": "Programa beta",
       "copied": "Copiado",
       "copy": "Copiar",
@@ -2439,7 +2437,9 @@
       "termixBetasHint": "Informe-me sobre novas versões beta, não apenas sobre lançamentos estáveis.",
       "thisVersion": "Esta versão",
       "waitingForStable": "De volta à versão estável. Mantém-se na {{version}} até que um lançamento estável seja mais recente.",
-      "allPlugins": "Atualizações beta de plugins"
+      "allPlugins": "Atualizações beta de plugins",
+      "askTitle": "Como está a correr esta versão beta?",
+      "askBody": "Já utilizou esta versão beta há alguns dias. Se algo falhou ou pareceu errado, avise-nos antes do lançamento da versão estável."
     },
     "account": {
       "changePassword": "Alterar Palavra-passe",
@@ -8320,9 +8320,6 @@
             "twoFaOn": "Ativado",
             "twoFaOff": "Desativado",
             "versionLabel": "Versão",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Abra terminais, execute comandos e mova ficheiros a partir do seu próprio shell.",
-            "cliLearnMore": "Saiba Mais",
             "deleteAccount": "Eliminar Conta",
             "deleteAccountDescription": "Eliminar permanentemente a sua conta",
             "deleteButton": "Eliminar",
@@ -8476,7 +8473,7 @@
         "openCredentialList": "Definições da lista de credenciais",
         "updates": {
           "betaProgram": "Programa beta",
-          "betaIntro": "As versões beta são compilações antecipadas da próxima versão do Termix. São lançadas às terças e sextas-feiras quando há novidades para experimentar. Podem conter erros, e o seu feedback é o que torna a versão estável melhor.",
+          "betaIntro": "As versões beta são compilações antecipadas da próxima versão do Termix. São lançadas às terças-feiras quando há novidades para experimentar. Podem conter erros, e o seu feedback é o que torna a versão estável melhor.",
           "termixBetas": "Versões beta do Termix",
           "termixBetasHint": "Informe-me sobre novas versões beta, não apenas sobre lançamentos estáveis.",
           "runningBetaBuild": "Está a executar uma compilação beta. Para sair, volte a uma imagem ou instalador estável.",

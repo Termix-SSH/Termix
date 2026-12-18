@@ -1033,7 +1033,7 @@
       "noFactor": "Nimate nastavljenega drugega dejavnika. Dodajte ga v Nastavitvah in poskusite znova.",
       "failed": "To ni delovalo. Poskusite znova."
     },
-    "tagline": "Upravljanje strežnikov, ki temelji na vtičnikih in ga gostite sami.",
+    "tagline": "Povežite se s svojimi strežniki in jih upravljajte prek spletnega brskalnika, namizne aplikacije ali telefona.",
     "loginTitle": "Dobrodošli nazaj",
     "registerTitle": "Ustvari račun",
     "forgotPassword": "Pozabljeno geslo?",
@@ -1341,8 +1341,6 @@
     "allowRegistrationDesc": "Omogoči novim uporabnikom samostojno registracijo z uporabniškim imenom in geslom",
     "apiKeyDeleteFailed": "Izbris API ključa ni uspel",
     "apiKeyNoExpiry": "Brez poteka",
-    "apiKeysCliHint": "Uporabite API ključ s Termix CLI za upravljanje strežnikov iz terminala.",
-    "apiKeysCliLink": "Oglejte si dokumentacijo CLI",
     "apiKeysDocsLink": "Oglejte si dokumentacijo",
     "approveUser": "Odobri",
     "assignRoleFailed": "Dodeljevanje vloge ni uspelo",
@@ -1838,7 +1836,7 @@
       },
       "operations:provide": {
         "title": "Ponudi ukaze",
-        "consequence": "Njegove ukaze lahko izvajajo avtomatizacije, ukazna vrstica, mobilna aplikacija in drugi deli programa, in sicer uporabniki, ki imajo za to dovoljenje."
+        "consequence": "Njegova dejanja lahko izvajajo avtomatizacije, mobilna aplikacija in drugi deli aplikacije, in sicer uporabniki, ki imajo za to dovoljenje."
       },
       "operations:invoke": {
         "title": "Izvajaj ukaze drugih vtičnikov",
@@ -2466,7 +2464,7 @@
       "allPluginsBeta": "Uporabi bete za vse vtičnike",
       "allPluginsStable": "Vsi vtičniki nazaj na stabilno",
       "backToStable": "Nazaj na stabilno",
-      "betaIntro": "Bete so zgodnje različice naslednje verzije Termixa. Izdajajo se ob torkih in petkih, ko je kaj novega za preizkus. Lahko vsebujejo napake, vaša povratna informacija pa prispeva k boljši stabilni različici.",
+      "betaIntro": "Beta različice so zgodnje izdaje naslednje različice Termixa. Izdajamo jih ob tokih, ko je na voljo nekaj novega za preizkus. Lahko vsebujejo napake, vaša povratna informacija pa prispeva k boljši stabilni različici.",
       "betaProgram": "Beta program",
       "copied": "Kopirano",
       "copy": "Kopiraj",
@@ -2492,7 +2490,9 @@
       "termixBetasHint": "Obvesti me o novih betah, ne le o stabilnih različicah.",
       "thisVersion": "Trenutna različica",
       "waitingForStable": "Nazaj na stabilno. Ostane na {{version}}, dokler ni na voljo novejša stabilna različica.",
-      "allPlugins": "Beta posodobitve vtičnikov"
+      "allPlugins": "Beta posodobitve vtičnikov",
+      "askTitle": "Kako poteka uporaba te beta različice?",
+      "askBody": "To beta različico uporabljate že nekaj dni. Če se je kaj pokvarilo ali se zdelo nenavadno, nam prosim sporočite pred izidom stabilne različice."
     },
     "account": {
       "changePassword": "Spremeni geslo",
@@ -8463,9 +8463,6 @@
             "twoFaOn": "Vklopljeno",
             "twoFaOff": "Izklopljeno",
             "versionLabel": "Različica",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Odpirajte termnale, izvajajte ukaze in premikajte datoteke iz lastne lupine.",
-            "cliLearnMore": "Več informacij",
             "deleteAccount": "Izbriši račun",
             "deleteAccountDescription": "Trajno izbrišite svoj račun",
             "deleteButton": "Izbriši",
@@ -8620,7 +8617,7 @@
         "openCredentialList": "Nastavitve seznama poverilnic",
         "updates": {
           "betaProgram": "Beta program",
-          "betaIntro": "Bete so zgodnje različice naslednje verzije Termixa. Izdajajo se ob torkih in petkih, ko je kaj novega za preizkus. Lahko vsebujejo napake, vaša povratna informacija pa prispeva k boljši stabilni različici.",
+          "betaIntro": "Beta različice so zgodnje izdaje naslednje različice Termixa. Izdajamo jih ob tokih, ko je na voljo nekaj novega za preizkus. Lahko vsebujejo napake, vaša povratna informacija pa prispeva k boljši stabilni različici.",
           "termixBetas": "Termix bete",
           "termixBetasHint": "Obvesti me o novih betah, ne le o stabilnih različicah.",
           "runningBetaBuild": "Uporabljate beta različico. Za izhod preklopite nazaj na stabilno sliko ali namestitveni program.",

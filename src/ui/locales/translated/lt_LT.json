@@ -1033,7 +1033,7 @@
       "noFactor": "Jūs nesate nustatę antrojo patvirtinimo veiksnio. Pridėkite vieną „Nustatymuose“ ir bandykite dar kartą.",
       "failed": "Tai nepavyko. Bandykite dar kartą."
     },
-    "tagline": "Savimi talpinama, papildiniais paremta serverių valdymo sistema.",
+    "tagline": "Prisijunkite prie savo serverių ir prižiūrėkite juos naudodami naršyklę, kompiuterį arba telefoną.",
     "loginTitle": "Sveiki sugrįžę",
     "registerTitle": "Sukurti paskyrą",
     "forgotPassword": "Pamiršote slaptažodį?",
@@ -1341,8 +1341,6 @@
     "allowRegistrationDesc": "Leisti naujiems vartotojams savarankiškai registruotis naudojant vartotojo vardą ir slaptažodį",
     "apiKeyDeleteFailed": "Nepavyko ištrinti API rakto",
     "apiKeyNoExpiry": "Nėra galiojimo pabaigos",
-    "apiKeysCliHint": "Naudokite API raktą su Termix CLI, kad valdytumėte serverius iš savo terminalo.",
-    "apiKeysCliLink": "Peržiūrėti CLI dokumentaciją",
     "apiKeysDocsLink": "Peržiūrėti dokumentaciją",
     "approveUser": "Patvirtinti",
     "assignRoleFailed": "Nepavyko priskirti rolės",
@@ -1838,7 +1836,7 @@
       },
       "operations:provide": {
         "title": "Siūlyti veiksmus",
-        "consequence": "Jo veiksmus gali vykdyti Automations, CLI, telefono programėlė ir kitur, naudotojai, kuriems tai leidžiama."
+        "consequence": "Jo veiksmus gali vykdyti Automations, telefono programėlė ir kitos vietos, jei tam turi leidimą."
       },
       "operations:invoke": {
         "title": "Vykdyti kitų priedų veiksmus",
@@ -2466,7 +2464,7 @@
       "allPluginsBeta": "Naudoti beta versijas visiems priedams",
       "allPluginsStable": "Visi priedai grįžta prie stabilios versijos",
       "backToStable": "Grįžti prie stabilios",
-      "betaIntro": "Beta versijos yra ankstyvosios kitos Termix versijos kopijos. Jos išleidžiamos antradieniais ir penktadieniais, kai yra ką naujo išbandyti. Jose gali būti klaidų, o jūsų atsiliepimai padeda pagerinti stabilias versijas.",
+      "betaIntro": "Beta versijos yra ankstyvosios kitos „Termix“ versijos kopijos. Jos išleidžiamos antradieniais, kai yra ką naujo išbandyti. Jose gali būti klaidų, o jūsų atsiliepimai padeda pagerinti stabilias versijas.",
       "betaProgram": "Beta programa",
       "copied": "Nukopijuota",
       "copy": "Kopijuoti",
@@ -2492,7 +2490,9 @@
       "termixBetasHint": "Praneškite apie naujas beta versijas, ne tik apie stabilias.",
       "thisVersion": "Ši versija",
       "waitingForStable": "Grįžta prie stabilios versijos. Liksite {{version}} versijoje, kol nebus naujesnė stabili versija.",
-      "allPlugins": "Priedų beta atnaujinimai"
+      "allPlugins": "Priedų beta atnaujinimai",
+      "askTitle": "Kaip sekasi su šia beta versija?",
+      "askBody": "Šią beta versiją naudojate jau kelias dienas. Jei kas nors sugedo arba atrodė neteisingai, praneškite mums prieš išleidžiant stabilą versiją."
     },
     "account": {
       "changePassword": "Keisti slaptažodį",
@@ -8463,9 +8463,6 @@
             "twoFaOn": "Įjungta",
             "twoFaOff": "Išjungta",
             "versionLabel": "Versija",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Atidarykite terminalus, vykdykite komandas ir perkelkite failus naudodami savo komandų eilutę.",
-            "cliLearnMore": "Sužinoti daugiau",
             "deleteAccount": "Ištrinti paskyrą",
             "deleteAccountDescription": "Visam laikui ištrinti paskyrą",
             "deleteButton": "Ištrinti",
@@ -8620,7 +8617,7 @@
         "openCredentialList": "Prijungimo duomenų sąrašo nustatymai",
         "updates": {
           "betaProgram": "Beta programa",
-          "betaIntro": "Beta versijos yra ankstyvosios kitos Termix versijos kopijos. Jos išleidžiamos antradieniais ir penktadieniais, kai yra ką naujo išbandyti. Jose gali būti klaidų, o jūsų atsiliepimai padeda pagerinti stabilias versijas.",
+          "betaIntro": "Beta versijos yra ankstyvosios kitos „Termix“ versijos kopijos. Jos išleidžiamos antradieniais, kai yra ką naujo išbandyti. Jose gali būti klaidų, o jūsų atsiliepimai padeda pagerinti stabilias versijas.",
           "termixBetas": "Termix beta versijos",
           "termixBetasHint": "Praneškite apie naujas beta versijas, ne tik apie stabilias.",
           "runningBetaBuild": "Naudojate beta versiją. Norėdami ją palikti, grįžkite prie stabilaus atvaizdo ar diegimo programos.",

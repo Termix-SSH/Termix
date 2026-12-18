@@ -988,7 +988,7 @@
       "noFactor": "Anda belum menetapkan faktor kedua. Tambah satu dalam Tetapan, kemudian cuba lagi.",
       "failed": "Itu tidak berjaya. Cuba lagi."
     },
-    "tagline": "Pengurusan pelayan berasaskan plugin dan hos sendiri.",
+    "tagline": "Sambung dan urus pelayan anda sendiri dari web, desktop dan telefon.",
     "loginTitle": "Selamat kembali",
     "registerTitle": "Cipta Akaun",
     "forgotPassword": "Lupa Kata Laluan?",
@@ -1269,8 +1269,6 @@
     "allowRegistrationDesc": "Benarkan pengguna baharu mendaftar sendiri dengan nama pengguna dan kata laluan",
     "apiKeyDeleteFailed": "Gagal memadam kunci API",
     "apiKeyNoExpiry": "Tiada tamat tempoh",
-    "apiKeysCliHint": "Gunakan kunci API dengan CLI Termix untuk mengurus pelayan dari terminal anda.",
-    "apiKeysCliLink": "Lihat dokumentasi CLI",
     "apiKeysDocsLink": "Lihat dokumentasi",
     "approveUser": "Luluskan",
     "assignRoleFailed": "Gagal menetapkan peranan",
@@ -1760,7 +1758,7 @@
       },
       "operations:provide": {
         "title": "Tawar tindakan",
-        "consequence": "Tindakannya boleh dijalankan dari Automasi, CLI, aplikasi telefon dan tempat lain, oleh orang yang dibenarkan menggunakannya."
+        "consequence": "Tindakannya boleh dijalankan dari Automasi, aplikasi telefon dan tempat lain, oleh orang yang dibenarkan menggunakannya."
       },
       "operations:invoke": {
         "title": "Jalankan tindakan plugin lain",
@@ -2307,7 +2305,7 @@
       "allPluginsBeta": "Gunakan beta untuk semua plugin",
       "allPluginsStable": "Semua plugin kembali ke stabil",
       "backToStable": "Kembali ke stabil",
-      "betaIntro": "Beta adalah binaan awal untuk versi Termix seterusnya. Ia dikeluarkan pada hari Selasa dan Jumaat apabila terdapat ciri baharu untuk dicuba. Ia mungkin mengandungi pepijat, dan maklum balas anda membantu menjadikan versi stabil lebih baik.",
+      "betaIntro": "Beta ialah binaan awal bagi versi Termix seterusnya. Ia dikeluarkan pada hari Selasa apabila ada perkara baru untuk dicuba. Ia mungkin mempunyai pepijat, dan maklum balas anda adalah apa yang menjadikan keluaran stabil lebih baik.",
       "betaProgram": "Program Beta",
       "copied": "Disalin",
       "copy": "Salin",
@@ -2333,7 +2331,9 @@
       "termixBetasHint": "Beritahu saya tentang beta baharu, bukan hanya pelepasan stabil.",
       "thisVersion": "Versi ini",
       "waitingForStable": "Kembali ke stabil. Kekal pada {{version}} sehingga pelepasan stabil yang lebih baharu tersedia.",
-      "allPlugins": "Kemas kini beta plugin"
+      "allPlugins": "Kemas kini beta plugin",
+      "askTitle": "Bagaimana beta ini berjalan?",
+      "askBody": "Anda telah menggunakan beta ini selama beberapa hari. Jika ada yang rosak atau terasa salah, beritahu kami sebelum keluaran stabil."
     },
     "account": {
       "changePassword": "Tukar Kata Laluan",
@@ -8034,9 +8034,6 @@
             "twoFaOn": "Hidup",
             "twoFaOff": "Mati",
             "versionLabel": "Versi",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Buka terminal, jalankan arahan dan alih fail dari shell anda sendiri.",
-            "cliLearnMore": "Ketahui Lebih Lanjut",
             "deleteAccount": "Padam Akaun",
             "deleteAccountDescription": "Padam akaun anda secara kekal",
             "deleteButton": "Padam",
@@ -8188,7 +8185,7 @@
         "openCredentialList": "Tetapan senarai kelayakan",
         "updates": {
           "betaProgram": "Program Beta",
-          "betaIntro": "Beta adalah binaan awal untuk versi Termix seterusnya. Ia dikeluarkan pada hari Selasa dan Jumaat apabila terdapat ciri baharu untuk dicuba. Ia mungkin mengandungi pepijat, dan maklum balas anda membantu menjadikan versi stabil lebih baik.",
+          "betaIntro": "Beta ialah binaan awal bagi versi Termix seterusnya. Ia dikeluarkan pada hari Selasa apabila ada perkara baru untuk dicuba. Ia mungkin mempunyai pepijat, dan maklum balas anda adalah apa yang menjadikan keluaran stabil lebih baik.",
           "termixBetas": "Beta Termix",
           "termixBetasHint": "Beritahu saya tentang beta baharu, bukan hanya pelepasan stabil.",
           "runningBetaBuild": "Anda sedang menjalankan binaan beta. Untuk keluar, tukar kembali ke imej atau pemasangan stabil.",

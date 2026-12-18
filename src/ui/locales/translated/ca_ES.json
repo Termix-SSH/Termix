@@ -1018,7 +1018,7 @@
       "noFactor": "No tens cap segon factor configurat. Afegeix-ne un a Configuració i torna-ho a provar.",
       "failed": "No ha funcionat. Torna-ho a provar."
     },
-    "tagline": "Gestió de servidors autoallotjada basada en plugins.",
+    "tagline": "Connecta't i gestiona els teus servidors des del web, l'escriptori i el mòbil.",
     "loginTitle": "Benvingut de nou",
     "registerTitle": "Crea un compte",
     "forgotPassword": "Has oblidat la contrasenya?",
@@ -1317,8 +1317,6 @@
     "allowRegistrationDesc": "Permetre que els nous usuaris es registrin ells mateixos amb un nom d'usuari i una contrasenya",
     "apiKeyDeleteFailed": "No s'ha pogut eliminar la clau API",
     "apiKeyNoExpiry": "Sense caducitat",
-    "apiKeysCliHint": "Utilitza una clau API amb la CLI de Termix per gestionar servidors des del teu terminal.",
-    "apiKeysCliLink": "Veure la documentació de la CLI",
     "apiKeysDocsLink": "Veure la documentació",
     "approveUser": "Aprova",
     "assignRoleFailed": "No s'ha pogut assignar el rol",
@@ -1812,7 +1810,7 @@
       },
       "operations:provide": {
         "title": "Ofereix accions",
-        "consequence": "Les seves accions es poden executar des d'Automatitzacions, la CLI, l'aplicació mòbil i altres llocs, per part de les persones autoritzades a utilitzar-les."
+        "consequence": "Les seves accions es poden executar des d'Automatitzacions, l'aplicació mòbil i altres llocs, per part de les persones autoritzades a utilitzar-les."
       },
       "operations:invoke": {
         "title": "Executa accions d'altres complements",
@@ -2413,7 +2411,7 @@
       "allPluginsBeta": "Utilitza versions beta per a tots els connectors",
       "allPluginsStable": "Tots els connectors tornen a la versió estable",
       "backToStable": "Torna a la versió estable",
-      "betaIntro": "Les versions beta són compilacions anticipades de la propera versió de Termix. Es publiquen els dimarts i divendres quan hi ha alguna cosa nova per provar. Poden tenir errors, i els teus comentaris són el que millora la versió estable.",
+      "betaIntro": "Les versions beta són compilacions anticipades de la propera versió de Termix. Es publiquen els dimarts quan hi ha alguna novetat per provar. Poden tenir errors, i els teus comentaris són el que millora la versió estable.",
       "betaProgram": "Programa beta",
       "copied": "Copiat",
       "copy": "Copia",
@@ -2439,7 +2437,9 @@
       "termixBetasHint": "Informa'm de les noves versions beta, no només de les versions estables.",
       "thisVersion": "Aquesta versió",
       "waitingForStable": "Tornat a la versió estable. Es manté a la {{version}} fins que hi hagi una versió estable més recent.",
-      "allPlugins": "Actualitzacions beta dels connectors"
+      "allPlugins": "Actualitzacions beta dels connectors",
+      "askTitle": "Com va aquesta versió beta?",
+      "askBody": "Has utilitzat aquesta versió beta durant uns quants dies. Si alguna cosa ha fallat o no ha anat bé, informa'ns abans de la publicació estable."
     },
     "account": {
       "changePassword": "Canvia la contrasenya",
@@ -8320,9 +8320,6 @@
             "twoFaOn": "Activat",
             "twoFaOff": "Desactivat",
             "versionLabel": "Versió",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Obre terminals, executa ordres i mou fitxers des del teu propi shell.",
-            "cliLearnMore": "Més informació",
             "deleteAccount": "Suprimeix el compte",
             "deleteAccountDescription": "Suprimeix el teu compte de manera permanent",
             "deleteButton": "Suprimeix",
@@ -8476,7 +8473,7 @@
         "openCredentialList": "Configuració de la llista de credencials",
         "updates": {
           "betaProgram": "Programa beta",
-          "betaIntro": "Les versions beta són compilacions anticipades de la propera versió de Termix. Es publiquen els dimarts i divendres quan hi ha alguna cosa nova per provar. Poden tenir errors, i els teus comentaris són el que millora la versió estable.",
+          "betaIntro": "Les versions beta són compilacions anticipades de la propera versió de Termix. Es publiquen els dimarts quan hi ha alguna novetat per provar. Poden tenir errors, i els teus comentaris són el que millora la versió estable.",
           "termixBetas": "Versions beta de Termix",
           "termixBetasHint": "Informa'm de les noves versions beta, no només de les versions estables.",
           "runningBetaBuild": "Estàs executant una compilació beta. Per sortir-ne, torna a una imatge o instal·lador estable.",

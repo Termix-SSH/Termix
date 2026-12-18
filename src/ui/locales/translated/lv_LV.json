@@ -1018,7 +1018,7 @@
       "noFactor": "Jums nav iestatīts otrais autentifikācijas faktors. Pieskaitiet to Iestatījumos un mēģiniet vēlreiz.",
       "failed": "Tas nestrādāja. Mēģiniet vēlreiz."
     },
-    "tagline": "Pašhostēta, ar spraudņiem balstīta servera pārvaldība.",
+    "tagline": "Savienojieties ar saviem serveriem un rūpējieties par tiem, izmantojot tīmekli, darbvirsmu vai tālruni.",
     "loginTitle": "Laipni lūgti atpakaļ",
     "registerTitle": "Izveidot kontu",
     "forgotPassword": "Aizmirsāt paroli?",
@@ -1317,8 +1317,6 @@
     "allowRegistrationDesc": "Ļaut jauniem lietotājiem pašiem reģistrēties, izmantojot lietotājvārdu un paroli",
     "apiKeyDeleteFailed": "Neizdevās dzēst API atslēgu",
     "apiKeyNoExpiry": "Nav derīguma termiņa",
-    "apiKeysCliHint": "Izmantojiet API atslēgu kopā ar Termix CLI, lai pārvaldītu serverus no termināļa.",
-    "apiKeysCliLink": "Apskatīt CLI dokumentāciju",
     "apiKeysDocsLink": "Apskatīt dokumentāciju",
     "approveUser": "Apstiprināt",
     "assignRoleFailed": "Neizdevās piešķirt lomu",
@@ -1812,7 +1810,7 @@
       },
       "operations:provide": {
         "title": "Piedāvāt darbības",
-        "consequence": "Tās darbības var izpildīt no Automatizācijām, komandrindas rīka, tālruņa lietotnes un citām vietām, personām, kurām ir atļauts tās izmantot."
+        "consequence": "Tās darbības var izpildīt no Automatizācijām, tālruņa lietotnes un citām vietām personas, kurām ir atļauts tās izmantot."
       },
       "operations:invoke": {
         "title": "Izpildīt citu spraudņu darbības",
@@ -2413,7 +2411,7 @@
       "allPluginsBeta": "Izmantot beta versijas visiem spraudņiem",
       "allPluginsStable": "Visi spraudņi atgriezti stabilajā",
       "backToStable": "Atgriezties stabilajā",
-      "betaIntro": "Beta versijas ir nākamās Termix versijas agrīnās izlases. Tās tiek izlaistas otrdienās un piektdienās, ja ir kaut kas jauns, ko izmēģināt. Tajās var būt kļūdas, un jūsu atsauksmes palīdz padarīt stabilo versiju labāku.",
+      "betaIntro": "Beta versijas ir nākamās Termix versijas agrīnās izlases. Tās tiek izlaistas otrdienās, kad ir kaut kas jauns, ko izmēģināt. Tajās var būt kļūdas, un jūsu atsauksmes padara stabilo versiju labāku.",
       "betaProgram": "Beta programma",
       "copied": "Kopēts",
       "copy": "Kopēt",
@@ -2439,7 +2437,9 @@
       "termixBetasHint": "Paziņo par jaunām beta versijām, ne tikai par stabilajām izlasēm.",
       "thisVersion": "Šī versija",
       "waitingForStable": "Atgriezies stabilajā. Paliek pie {{version}}, līdz stabilā izlase ir jaunāka.",
-      "allPlugins": "Spraudņu beta atjauninājumi"
+      "allPlugins": "Spraudņu beta atjauninājumi",
+      "askTitle": "Kā veicas šī beta versija?",
+      "askBody": "Šo beta versiju esat izmantojis jau dažas dienas. Ja kaut kas ir salūzis vai šķiet nepareizi, lūdzu, pastāstiet mums pirms stabilās versijas izlaišanas."
     },
     "account": {
       "changePassword": "Mainīt paroli",
@@ -8320,9 +8320,6 @@
             "twoFaOn": "Ieslēgts",
             "twoFaOff": "Izslēgts",
             "versionLabel": "Versija",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Atveriet termināļus, izpildiet komandas un pārvietojiet failus no sava apvalka.",
-            "cliLearnMore": "Uzzināt vairāk",
             "deleteAccount": "Dzēst kontu",
             "deleteAccountDescription": "Neatgriezeniski dzēst savu kontu",
             "deleteButton": "Dzēst",
@@ -8476,7 +8473,7 @@
         "openCredentialList": "Pieteikšanās datu saraksta iestatījumi",
         "updates": {
           "betaProgram": "Beta programma",
-          "betaIntro": "Beta versijas ir nākamās Termix versijas agrīnās izlases. Tās tiek izlaistas otrdienās un piektdienās, ja ir kaut kas jauns, ko izmēģināt. Tajās var būt kļūdas, un jūsu atsauksmes palīdz padarīt stabilo versiju labāku.",
+          "betaIntro": "Beta versijas ir nākamās Termix versijas agrīnās izlases. Tās tiek izlaistas otrdienās, kad ir kaut kas jauns, ko izmēģināt. Tajās var būt kļūdas, un jūsu atsauksmes padara stabilo versiju labāku.",
           "termixBetas": "Termix beta versijas",
           "termixBetasHint": "Paziņo par jaunām beta versijām, ne tikai par stabilajām izlasēm.",
           "runningBetaBuild": "Jūs izmantojat beta versiju. Lai to atstātu, pārslēdzieties atpakaļ uz stabilu attēlu vai instalētāju.",

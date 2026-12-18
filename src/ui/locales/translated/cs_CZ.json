@@ -1033,7 +1033,7 @@
       "noFactor": "Nemáte nastavený žádný druhý faktor. Přidejte ho v Nastavení a zkuste to znovu.",
       "failed": "To nefungovalo. Zkuste to znovu."
     },
-    "tagline": "Správa serverů s pluginy, kterou hostujete sami.",
+    "tagline": "Připojujte se ke svým vlastním serverům a spravujte je z webu, počítače i telefonu.",
     "loginTitle": "Vítejte zpět",
     "registerTitle": "Vytvořit účet",
     "forgotPassword": "Zapomněli jste heslo?",
@@ -1341,8 +1341,6 @@
     "allowRegistrationDesc": "Umožnit novým uživatelům registrovat se pomocí uživatelského jména a hesla",
     "apiKeyDeleteFailed": "Nepodařilo se smazat API klíč",
     "apiKeyNoExpiry": "Bez expirace",
-    "apiKeysCliHint": "Použijte API klíč s Termix CLI pro správu serverů z vašeho terminálu.",
-    "apiKeysCliLink": "Zobrazit dokumentaci CLI",
     "apiKeysDocsLink": "Zobrazit dokumentaci",
     "approveUser": "Schválit",
     "assignRoleFailed": "Nepodařilo se přiřadit roli",
@@ -1838,7 +1836,7 @@
       },
       "operations:provide": {
         "title": "Nabízet akce",
-        "consequence": "Jeho akce mohou spouštět povolení uživatelé z automatizací, příkazového řádku, mobilní aplikace a dalších míst."
+        "consequence": "Jeho akce mohou spouštět povolení uživatelé z Automatizací, mobilní aplikace a dalších míst."
       },
       "operations:invoke": {
         "title": "Spouštět akce jiných pluginů",
@@ -2466,7 +2464,7 @@
       "allPluginsBeta": "Používat bety pro všechny pluginy",
       "allPluginsStable": "Všechny pluginy zpět na stabilní",
       "backToStable": "Zpět na stabilní",
-      "betaIntro": "Bety jsou rané sestavy další verze Termixu. Vycházejí ve středy a v pátky, když je něco nového k vyzkoušení. Mohou obsahovat chyby a vaši zpětná vazba pomáhá zlepšit stabilní verzi.",
+      "betaIntro": "Beta verze jsou rané sestavy příští verze Termixu. Vycházejí v úterý, pokud je něco nového k vyzkoušení. Mohou obsahovat chyby a vaše zpětná vazba pomáhá zlepšit stabilní verzi.",
       "betaProgram": "Beta program",
       "copied": "Zkopírováno",
       "copy": "Kopírovat",
@@ -2492,7 +2490,9 @@
       "termixBetasHint": "Informuj mě o nových betách, nejen o stabilních verzích.",
       "thisVersion": "Tato verze",
       "waitingForStable": "Zpět na stabilní. Zůstává na {{version}}, dokud není stabilní verze novější.",
-      "allPlugins": "Beta aktualizace pluginů"
+      "allPlugins": "Beta aktualizace pluginů",
+      "askTitle": "Jak se vám tato beta verze líbí?",
+      "askBody": "Tuto beta verzi používáte již několik dní. Pokud něco nefungovalo nebo se chovalo divně, dejte nám vědět před vydáním stabilní verze."
     },
     "account": {
       "changePassword": "Změnit heslo",
@@ -8463,9 +8463,6 @@
             "twoFaOn": "Zapnuto",
             "twoFaOff": "Vypnuto",
             "versionLabel": "Verze",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Otevírejte terminály, spouštějte příkazy a přesouvejte soubory přímo z vašeho shellu.",
-            "cliLearnMore": "Zjistit více",
             "deleteAccount": "Smazat účet",
             "deleteAccountDescription": "Trvale smazat váš účet",
             "deleteButton": "Smazat",
@@ -8620,7 +8617,7 @@
         "openCredentialList": "Nastavení seznamu přihlašovacích údajů",
         "updates": {
           "betaProgram": "Beta program",
-          "betaIntro": "Bety jsou rané sestavy další verze Termixu. Vycházejí ve středy a v pátky, když je něco nového k vyzkoušení. Mohou obsahovat chyby a vaši zpětná vazba pomáhá zlepšit stabilní verzi.",
+          "betaIntro": "Beta verze jsou rané sestavy příští verze Termixu. Vycházejí v úterý, pokud je něco nového k vyzkoušení. Mohou obsahovat chyby a vaše zpětná vazba pomáhá zlepšit stabilní verzi.",
           "termixBetas": "Termix bety",
           "termixBetasHint": "Informuj mě o nových betách, nejen o stabilních verzích.",
           "runningBetaBuild": "Používáte beta sestavu. Pro návrat přepněte zpět na stabilní obraz nebo instalační program.",

@@ -988,7 +988,7 @@
       "noFactor": "您尚未设置第二因素。请在设置中添加一个，然后重试。",
       "failed": "验证失败。请重试。"
     },
-    "tagline": "自托管、基于插件的服务器管理。",
+    "tagline": "通过网页、桌面和手机连接并管理您自己的服务器。",
     "loginTitle": "欢迎回来",
     "registerTitle": "创建账户",
     "forgotPassword": "忘记密码？",
@@ -1269,8 +1269,6 @@
     "allowRegistrationDesc": "允许新用户通过用户名和密码自行注册",
     "apiKeyDeleteFailed": "删除 API 密钥失败",
     "apiKeyNoExpiry": "永不过期",
-    "apiKeysCliHint": "在 Termix CLI 中使用 API 密钥，以便从终端管理服务器",
-    "apiKeysCliLink": "查看 CLI 文档",
     "apiKeysDocsLink": "查看文档",
     "approveUser": "批准",
     "assignRoleFailed": "分配角色失败",
@@ -1760,7 +1758,7 @@
       },
       "operations:provide": {
         "title": "提供操作",
-        "consequence": "其操作可由自动化、CLI、手机应用及其他位置中获授权的用户执行。"
+        "consequence": "其操作可由获授权的人员在自动化流程、手机应用及其他位置运行。"
       },
       "operations:invoke": {
         "title": "运行其他插件的操作",
@@ -2307,7 +2305,7 @@
       "allPluginsBeta": "所有插件使用测试版",
       "allPluginsStable": "所有插件返回稳定版",
       "backToStable": "返回稳定版",
-      "betaIntro": "测试版是 Termix 下一版本的早期构建。当有新功能可供尝试时，它们会在周二和周五发布。测试版可能存在错误，您的反馈有助于完善稳定版。",
+      "betaIntro": "Beta 版是下一个 Termix 版本的早期构建。当有新功能可供尝试时，它们会在周二发布。它们可能存在错误，而您的反馈正是让稳定版变得更好的关键。",
       "betaProgram": "测试版计划",
       "copied": "已复制",
       "copy": "复制",
@@ -2333,7 +2331,9 @@
       "termixBetasHint": "通知我新的测试版，而不仅仅是稳定版。",
       "thisVersion": "当前版本",
       "waitingForStable": "已返回稳定版。在出现更新的稳定版之前，将保持 {{version}}。",
-      "allPlugins": "插件测试版更新"
+      "allPlugins": "插件测试版更新",
+      "askTitle": "这个 Beta 版体验如何？",
+      "askBody": "您已使用此 Beta 版几天了。如果有任何功能损坏或体验不佳，请在稳定版发布前告诉我们。"
     },
     "account": {
       "changePassword": "更改密码",
@@ -8034,9 +8034,6 @@
             "twoFaOn": "已开启",
             "twoFaOff": "已关闭",
             "versionLabel": "版本",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "从您自己的 Shell 中打开终端、运行命令和传输文件。",
-            "cliLearnMore": "了解更多",
             "deleteAccount": "删除账户",
             "deleteAccountDescription": "永久删除您的账户",
             "deleteButton": "删除",
@@ -8188,7 +8185,7 @@
         "openCredentialList": "凭据列表设置",
         "updates": {
           "betaProgram": "测试版计划",
-          "betaIntro": "测试版是 Termix 下一版本的早期构建。当有新功能可供尝试时，它们会在周二和周五发布。测试版可能存在错误，您的反馈有助于完善稳定版。",
+          "betaIntro": "Beta 版是下一个 Termix 版本的早期构建。当有新功能可供尝试时，它们会在周二发布。它们可能存在错误，而您的反馈正是让稳定版变得更好的关键。",
           "termixBetas": "Termix 测试版",
           "termixBetasHint": "通知我新的测试版，而不仅仅是稳定版。",
           "runningBetaBuild": "您正在运行测试版构建。要退出，请切换回稳定版镜像或安装程序。",

@@ -1003,7 +1003,7 @@
       "noFactor": "İkinci güvenlik adımınız ayarlanmamış. Ayarlar'dan ekleyin ve tekrar deneyin.",
       "failed": "Bu işlem başarısız oldu. Tekrar deneyin."
     },
-    "tagline": "Kendi kendine barındırılan, eklenti tabanlı sunucu yönetimi.",
+    "tagline": "Web, masaüstü ve telefondan kendi sunucularınıza bağlanın ve bakımını yapın.",
     "loginTitle": "Tekrar hoş geldiniz",
     "registerTitle": "Hesap Oluştur",
     "forgotPassword": "Şifrenizi mi unuttunuz?",
@@ -1293,8 +1293,6 @@
     "allowRegistrationDesc": "Yeni kullanıcıların kullanıcı adı ve şifre ile kendi kendine kayıt olmasına izin ver",
     "apiKeyDeleteFailed": "API anahtarı silinemedi",
     "apiKeyNoExpiry": "Süresiz",
-    "apiKeysCliHint": "Sunucuları terminalinizden yönetmek için Termix CLI ile bir API anahtarı kullanın.",
-    "apiKeysCliLink": "CLI belgelerine göz at",
     "apiKeysDocsLink": "Belgelere göz at",
     "approveUser": "Onayla",
     "assignRoleFailed": "Rol atanamadı",
@@ -1786,7 +1784,7 @@
       },
       "operations:provide": {
         "title": "İşlem sunma",
-        "consequence": "İzin verilen kişiler tarafından Otomasyonlar, CLI, telefon uygulaması ve diğer yerlerden çalıştırılabilir."
+        "consequence": "Eylemleri, kullanmasına izin verilen kişiler tarafından Otomasyonlar, telefon uygulaması ve diğer yerlerden çalıştırılabilir."
       },
       "operations:invoke": {
         "title": "Diğer eklentilerin işlemlerini çalıştır",
@@ -2360,7 +2358,7 @@
       "allPluginsBeta": "Tüm eklentiler için beta sürümlerini kullan",
       "allPluginsStable": "Tüm eklentiler kararlı sürüme döndü",
       "backToStable": "Kararlı sürüme dön",
-      "betaIntro": "Beta sürümleri, bir sonraki Termix sürümünün erken yapılarıdır. Denenecek yeni bir şey olduğunda Salı ve Cuma günleri yayınlanırlar. Hata içerebilirler ve geri bildirimleriniz kararlı sürümü daha iyi hale getirir.",
+      "betaIntro": "Beta sürümleri, bir sonraki Termix sürümünün erken derlemeleridir. Denenecek yeni bir şey olduğunda Salı günlerinde yayınlanırlar. Hatalar içerebilirler ve geri bildirimleriniz, kararlı sürümü daha iyi hale getiren şeydir.",
       "betaProgram": "Beta programı",
       "copied": "Kopyalandı",
       "copy": "Kopyala",
@@ -2386,7 +2384,9 @@
       "termixBetasHint": "Sadece kararlı sürümleri değil, yeni beta sürümlerini de bana bildir.",
       "thisVersion": "Bu sürüm",
       "waitingForStable": "Kararlı sürüme döndünüz. {{version}} sürümünde kalır, kararlı bir sürüm daha yeni olana kadar.",
-      "allPlugins": "Eklenti beta güncellemeleri"
+      "allPlugins": "Eklenti beta güncellemeleri",
+      "askTitle": "Bu beta sürüm nasıl gidiyor?",
+      "askBody": "Bu beta sürümü birkaç gündür kullanıyorsunuz. Kararlı sürüm çıkmadan önce herhangi bir şey bozulduysa veya yanlış hissettirdiyse bize bildirin."
     },
     "account": {
       "changePassword": "Şifreyi Değiştir",
@@ -8177,9 +8177,6 @@
             "twoFaOn": "Açık",
             "twoFaOff": "Kapalı",
             "versionLabel": "Sürüm",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Kendi kabuğunuzdan terminaller açın, komutlar çalıştırın ve dosyaları taşıyın.",
-            "cliLearnMore": "Daha Fazla Bilgi",
             "deleteAccount": "Hesabı Sil",
             "deleteAccountDescription": "Hesabınızı kalıcı olarak silin",
             "deleteButton": "Sil",
@@ -8332,7 +8329,7 @@
         "openCredentialList": "Kimlik bilgisi listesi ayarları",
         "updates": {
           "betaProgram": "Beta programı",
-          "betaIntro": "Beta sürümleri, bir sonraki Termix sürümünün erken yapılarıdır. Denenecek yeni bir şey olduğunda Salı ve Cuma günleri yayınlanırlar. Hata içerebilirler ve geri bildirimleriniz kararlı sürümü daha iyi hale getirir.",
+          "betaIntro": "Beta sürümleri, bir sonraki Termix sürümünün erken derlemeleridir. Denenecek yeni bir şey olduğunda Salı günlerinde yayınlanırlar. Hatalar içerebilirler ve geri bildirimleriniz, kararlı sürümü daha iyi hale getiren şeydir.",
           "termixBetas": "Termix beta sürümleri",
           "termixBetasHint": "Sadece kararlı sürümleri değil, yeni beta sürümlerini de bana bildir.",
           "runningBetaBuild": "Bir beta sürümü kullanıyorsunuz. Çıkmak için kararlı bir imaja veya yükleyiciye geri geçin.",

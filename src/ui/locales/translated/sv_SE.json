@@ -1003,7 +1003,7 @@
       "noFactor": "Du har ingen andra faktor konfigurerad. Lägg till en i Inställningar och försök igen.",
       "failed": "Det fungerade inte. Försök igen."
     },
-    "tagline": "Självhostad serverhantering med plugins.",
+    "tagline": "Anslut till och hantera dina egna servrar från webbläsare, skrivbord och mobil.",
     "loginTitle": "Välkommen tillbaka",
     "registerTitle": "Skapa konto",
     "forgotPassword": "Glömt lösenord?",
@@ -1293,8 +1293,6 @@
     "allowRegistrationDesc": "Låt nya användare registrera sig själva med användarnamn och lösenord",
     "apiKeyDeleteFailed": "Misslyckades med att ta bort API-nyckel",
     "apiKeyNoExpiry": "Inget utgångsdatum",
-    "apiKeysCliHint": "Använd en API-nyckel med Termix CLI för att hantera servrar från din terminal.",
-    "apiKeysCliLink": "Visa CLI-dokumentation",
     "apiKeysDocsLink": "Visa dokumentation",
     "approveUser": "Godkänn",
     "assignRoleFailed": "Kunde inte tilldela roll",
@@ -1786,7 +1784,7 @@
       },
       "operations:provide": {
         "title": "Erbjud åtgärder",
-        "consequence": "Dess åtgärder kan köras från automatiseringar, kommandoraden, mobilappen och andra platser, av personer som har tillstånd att använda dem."
+        "consequence": "Dess åtgärder kan köras från automatiseringar, mobilappen och andra platser av personer som har tillstånd att använda dem."
       },
       "operations:invoke": {
         "title": "Kör andra tilläggs åtgärder",
@@ -2360,7 +2358,7 @@
       "allPluginsBeta": "Använd beta-versioner för alla plugins",
       "allPluginsStable": "Alla plugins tillbaka till stabil version",
       "backToStable": "Tillbaka till stabil version",
-      "betaIntro": "Beta-versioner är tidiga versioner av nästa Termix-version. De släpps på tisdagar och fredagar när det finns något nytt att testa. De kan innehålla buggar, och din feedback är det som gör den stabila versionen bättre.",
+      "betaIntro": "Betaversioner är tidiga versioner av nästa Termix-version. De släpps på tisdagar när det finns något nytt att testa. De kan innehålla buggar, och din feedback är det som gör den stabila versionen bättre.",
       "betaProgram": "Betaprogram",
       "copied": "Kopierad",
       "copy": "Kopiera",
@@ -2386,7 +2384,9 @@
       "termixBetasHint": "Informera mig om nya beta-versioner, inte bara stabila versioner.",
       "thisVersion": "Den här versionen",
       "waitingForStable": "Tillbaka till stabil version. Stannar på {{version}} tills en stabil version är nyare.",
-      "allPlugins": "Plugin beta-uppdateringar"
+      "allPlugins": "Plugin beta-uppdateringar",
+      "askTitle": "Hur går det med den här betaversionen?",
+      "askBody": "Du har använt den här betaversionen i några dagar. Om något kraschade eller kändes fel, berätta för oss innan den stabila versionen släpps."
     },
     "account": {
       "changePassword": "Ändra lösenord",
@@ -8177,9 +8177,6 @@
             "twoFaOn": "På",
             "twoFaOff": "Av",
             "versionLabel": "Version",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Öppna terminaler, kör kommandon och flytta filer från din egen skal.",
-            "cliLearnMore": "Läs mer",
             "deleteAccount": "Ta bort konto",
             "deleteAccountDescription": "Ta bort ditt konto permanent",
             "deleteButton": "Ta bort",
@@ -8332,7 +8329,7 @@
         "openCredentialList": "Inställningar för lista över inloggningsuppgifter",
         "updates": {
           "betaProgram": "Betaprogram",
-          "betaIntro": "Beta-versioner är tidiga versioner av nästa Termix-version. De släpps på tisdagar och fredagar när det finns något nytt att testa. De kan innehålla buggar, och din feedback är det som gör den stabila versionen bättre.",
+          "betaIntro": "Betaversioner är tidiga versioner av nästa Termix-version. De släpps på tisdagar när det finns något nytt att testa. De kan innehålla buggar, och din feedback är det som gör den stabila versionen bättre.",
           "termixBetas": "Termix beta-versioner",
           "termixBetasHint": "Informera mig om nya beta-versioner, inte bara stabila versioner.",
           "runningBetaBuild": "Du kör en beta-version. För att avsluta, byt tillbaka till en stabil version eller installationsprogram.",

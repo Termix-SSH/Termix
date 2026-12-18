@@ -1018,7 +1018,7 @@
       "noFactor": "Nemate postavljen drugi faktor. Dodajte ga u postavkama, a zatim pokušajte ponovo.",
       "failed": "To nije uspjelo. Pokušajte ponovo."
     },
-    "tagline": "Upravljanje poslužiteljem s pluginima, samostalno hostano.",
+    "tagline": "Povežite se sa svojim poslužiteljima i brinite o njima putem weba, računala ili mobitela.",
     "loginTitle": "Dobrodošli natrag",
     "registerTitle": "Izradi račun",
     "forgotPassword": "Zaboravljena lozinka?",
@@ -1317,8 +1317,6 @@
     "allowRegistrationDesc": "Omogući novim korisnicima samostalnu registraciju s korisničkim imenom i lozinkom",
     "apiKeyDeleteFailed": "Brisanje API ključa nije uspjelo",
     "apiKeyNoExpiry": "Bez isteka",
-    "apiKeysCliHint": "Koristi API ključ s Termix CLI za upravljanje poslužiteljima iz terminala.",
-    "apiKeysCliLink": "Pogledaj dokumentaciju CLI",
     "apiKeysDocsLink": "Pogledaj dokumentaciju",
     "approveUser": "Odobri",
     "assignRoleFailed": "Neuspješno dodjeljivanje uloge",
@@ -1812,7 +1810,7 @@
       },
       "operations:provide": {
         "title": "Nudi radnje",
-        "consequence": "Njegove radnje mogu se pokretati iz Automatizacija, CLI sučelja, mobilne aplikacije i drugih mjesta, od strane korisnika koji imaju dopuštenje za njihovo korištenje."
+        "consequence": "Njegove radnje mogu pokrenuti Automacije, mobilna aplikacija i drugi dijelovi sustava, a to mogu učiniti samo korisnici kojima je to dopušteno."
       },
       "operations:invoke": {
         "title": "Pokreće radnje drugih pluginova",
@@ -2413,7 +2411,7 @@
       "allPluginsBeta": "Koristi beta verzije za sve dodatke",
       "allPluginsStable": "Svi dodatci natrag na stabilne",
       "backToStable": "Natrag na stabilnu",
-      "betaIntro": "Bete su rane verzije iduće Termix inačice. Objavljuju se utorkom i petkom kada ima novosti za probu. Mogu sadržavati greške, a vaša povratna informacija čini stabilnu inačicu boljom.",
+      "betaIntro": "Beta izdanja su rane verzije iduće Termix inačice. Objavljuju se u utorke kada ima novih značajki za testiranje. Mogu sadržavati greške, a vaša povratna informacija pomaže da stabilno izdanje bude bolje.",
       "betaProgram": "Beta program",
       "copied": "Kopirano",
       "copy": "Kopiraj",
@@ -2439,7 +2437,9 @@
       "termixBetasHint": "Obavijesti me o novim betama, ne samo o stabilnim inačicama.",
       "thisVersion": "Ova inačica",
       "waitingForStable": "Natrag na stabilnu. Ostaje na {{version}} dok se ne pojavi novija stabilna inačica.",
-      "allPlugins": "Beta ažuriranja dodataka"
+      "allPlugins": "Beta ažuriranja dodataka",
+      "askTitle": "Kako vam ide beta izdanje?",
+      "askBody": "Ovu beta verziju koristite već nekoliko dana. Ako je nešto prestalo raditi ili se činilo pogrešno, javite nam prije izlaska stabilne verzije."
     },
     "account": {
       "changePassword": "Promijeni lozinku",
@@ -8320,9 +8320,6 @@
             "twoFaOn": "Uključeno",
             "twoFaOff": "Isključeno",
             "versionLabel": "Verzija",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Otvorite terminale, pokrećite naredbe i pomičite datoteke iz vlastitog shella.",
-            "cliLearnMore": "Saznajte više",
             "deleteAccount": "Izbriši račun",
             "deleteAccountDescription": "Trajno izbrišite svoj račun",
             "deleteButton": "Izbriši",
@@ -8476,7 +8473,7 @@
         "openCredentialList": "Postavke popisa vjerodajnica",
         "updates": {
           "betaProgram": "Beta program",
-          "betaIntro": "Bete su rane verzije iduće Termix inačice. Objavljuju se utorkom i petkom kada ima novosti za probu. Mogu sadržavati greške, a vaša povratna informacija čini stabilnu inačicu boljom.",
+          "betaIntro": "Beta izdanja su rane verzije iduće Termix inačice. Objavljuju se u utorke kada ima novih značajki za testiranje. Mogu sadržavati greške, a vaša povratna informacija pomaže da stabilno izdanje bude bolje.",
           "termixBetas": "Termix bete",
           "termixBetasHint": "Obavijesti me o novim betama, ne samo o stabilnim inačicama.",
           "runningBetaBuild": "Pokrećete beta verziju. Da biste izašli, prebacite se natrag na stabilnu sliku ili instalacijski program.",

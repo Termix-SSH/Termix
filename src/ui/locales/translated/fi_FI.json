@@ -1003,7 +1003,7 @@
       "noFactor": "Sinulla ei ole toista todennustapaa määritettynä. Lisää se Asetuksista ja yritä uudelleen.",
       "failed": "Tämä ei onnistunut. Yritä uudelleen."
     },
-    "tagline": "Itse isännöity, liitännäispohjainen palvelinohjaus.",
+    "tagline": "Yhdistä palvelimiisi ja hallinnoi niitä selaimesta, työpöytäsovelluksesta ja puhelimesta.",
     "loginTitle": "Tervetuloa takaisin",
     "registerTitle": "Luo tili",
     "forgotPassword": "Unohditko salasanasi?",
@@ -1293,8 +1293,6 @@
     "allowRegistrationDesc": "Anna uusien käyttäjien rekisteröityä itse käyttäjänimellä ja salasanalla",
     "apiKeyDeleteFailed": "API-avaimen poistaminen epäonnistui",
     "apiKeyNoExpiry": "Ei vanhenemisaikaa",
-    "apiKeysCliHint": "Käytä API-avainta Termix CLI:n kanssa hallitaksesin palvelimia terminaalista.",
-    "apiKeysCliLink": "Näytä CLI-dokumentaatio",
     "apiKeysDocsLink": "Näytä dokumentaatio",
     "approveUser": "Hyväksy",
     "assignRoleFailed": "Roolin myöntäminen epäonnistui",
@@ -1786,7 +1784,7 @@
       },
       "operations:provide": {
         "title": "Tarjoa toimintoja",
-        "consequence": "Toimintoja voidaan suorittaa Automaatioissa, komentoriviltä, puhelinsovelluksesta ja muista paikoista käyttäjien toimesta, joilla on siihen oikeus."
+        "consequence": "Sen toimintoja voivat käyttää automaatioissa, puhelinsovelluksessa ja muissa paikoissa ne käyttäjät, joilla on siihen oikeus."
       },
       "operations:invoke": {
         "title": "Suorita muiden lisäosien toimintoja",
@@ -2360,7 +2358,7 @@
       "allPluginsBeta": "Käytä beta-versioita kaikille liitännäisille",
       "allPluginsStable": "Kaikki liitännäiset takaisin vakaaseen versioon",
       "backToStable": "Takaisin vakaaseen versioon",
-      "betaIntro": "Beta-versiot ovat seuraavan Termix-version ennakkorakennelmia. Ne julkaistaan tiistaisin ja perjantaisin, kun on jotain uutta kokeiltavaa. Niissä voi olla vikoja, ja palautesi auttaa parantamaan vakaita julkaisuja.",
+      "betaIntro": "Beta-julkaisut ovat seuraavan Termix-version ennakkoversioita. Ne julkaistaan tiistaisin, kun on jotain uutta kokeiltavaa. Niissä voi olla virheitä, ja palautesi auttaa parantamaan vakaata julkaisua.",
       "betaProgram": "Beta-ohjelma",
       "copied": "Kopioitu",
       "copy": "Kopioi",
@@ -2386,7 +2384,9 @@
       "termixBetasHint": "Ilmoita uusista beta-versioista, ei vain vakaista julkaisuista.",
       "thisVersion": "Tämä versio",
       "waitingForStable": "Takaisin vakaaseen versioon. Pysyy versiossa {{version}}, kunnes uusi vakaa julkaisu on saatavilla.",
-      "allPlugins": "Lisäosien beeta-päivitykset"
+      "allPlugins": "Lisäosien beeta-päivitykset",
+      "askTitle": "Miten beta-versio on toiminut?",
+      "askBody": "Olet käyttänyt tätä beta-versiota muutamia päiviä. Kerro meille, jos jotain rikkoutui tai tuntui vialliselta, ennen vakaata julkaisua."
     },
     "account": {
       "changePassword": "Vaihda salasana",
@@ -8177,9 +8177,6 @@
             "twoFaOn": "Päällä",
             "twoFaOff": "Pois päältä",
             "versionLabel": "Versio",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Avaa terminaaleja, suorita komentoja ja siirrä tiedostoja omasta shellistäsi.",
-            "cliLearnMore": "Lue lisää",
             "deleteAccount": "Poista tili",
             "deleteAccountDescription": "Poista tilisi pysyvästi",
             "deleteButton": "Poista",
@@ -8332,7 +8329,7 @@
         "openCredentialList": "Tunnusluettelon asetukset",
         "updates": {
           "betaProgram": "Beta-ohjelma",
-          "betaIntro": "Beta-versiot ovat seuraavan Termix-version ennakkorakennelmia. Ne julkaistaan tiistaisin ja perjantaisin, kun on jotain uutta kokeiltavaa. Niissä voi olla vikoja, ja palautesi auttaa parantamaan vakaita julkaisuja.",
+          "betaIntro": "Beta-julkaisut ovat seuraavan Termix-version ennakkoversioita. Ne julkaistaan tiistaisin, kun on jotain uutta kokeiltavaa. Niissä voi olla virheitä, ja palautesi auttaa parantamaan vakaata julkaisua.",
           "termixBetas": "Termixin beta-versiot",
           "termixBetasHint": "Ilmoita uusista beta-versioista, ei vain vakaista julkaisuista.",
           "runningBetaBuild": "Käytät beta-rakennelmaa. Poistuaksesi siirry takaisin vakaaseen kuvaan tai asennuspakettiin.",
