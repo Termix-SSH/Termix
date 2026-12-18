@@ -2386,7 +2386,9 @@
       "termixBetasHint": "Tell me about new betas, not only stable releases.",
       "thisVersion": "This version",
       "waitingForStable": "Back on stable. Stays on {{version}} until a stable release is newer.",
-      "allPlugins": "Plugin beta updates"
+      "allPlugins": "Plugin beta updates",
+      "askTitle": "How is this beta going?",
+      "askBody": "You have used this beta for a couple of days. If anything broke or felt wrong, tell us before the stable release."
     },
     "account": {
       "changePassword": "Change Password",
