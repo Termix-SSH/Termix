@@ -7,11 +7,13 @@
  *   TERMIX_API_KEY=... node scripts/ui-walk.mjs --url http://localhost:5173 \
  *     --api http://localhost:30001 --out /tmp/walk [--looks dark,light,stress] \
  *     [--sizes 1440x900,1024x700,390x844] [--only dashboard,settings] \
- *     [--host Testing] [--user test --pass test123] [--plugins]
+ *     [--host Testing] [--user test --pass test123] [--plugins] \
+ *     [--axe node_modules/axe-core/axe.min.js]
  *
  * The API key must belong to the walking user: the walk sets that user's
  * theme for each look and puts the old one back at the end. --plugins adds
- * every page under More pages > Plugin pages. Writes report.json and
+ * every page under More pages > Plugin pages. --axe runs that axe-core file
+ * on each screen. Text drawn over other text is an "overlap" fault. Writes report.json and
  * report.md to --out. Exit 1 when any screen has a fault or a page error.
  */
 import fs from "node:fs";
@@ -19,6 +21,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { analyzeBoxes, extractBoxes } from "./lib/borders-core.mjs";
+import { extractTextBoxes, findOverlaps } from "./lib/overlap-core.mjs";
 import { SCREENS } from "./ui-walk/screens.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -38,6 +41,7 @@ const ONLY = arg("--only", "");
 const HOST = arg("--host", "Testing");
 const USER = arg("--user", "test");
 const PASS = arg("--pass", "test123");
+const AXE = arg("--axe", "");
 const KEY = process.env.TERMIX_API_KEY;
 
 async function api(method, route, body) {
@@ -218,6 +222,7 @@ async function walkOne(browser, state, look, sizeText, screen) {
     hasTouch: phone,
     isMobile: phone,
     colorScheme: look === "light" ? "light" : "dark",
+    bypassCSP: Boolean(AXE),
   });
   const page = await context.newPage();
   const errors = [];
@@ -250,8 +255,35 @@ async function walkOne(browser, state, look, sizeText, screen) {
   let faults = [];
   try {
     faults = analyzeBoxes(await page.evaluate(extractBoxes));
+    faults.push(...findOverlaps(await page.evaluate(extractTextBoxes)));
   } catch (e) {
     faults = [{ kind: "checker", message: String(e.message || e) }];
+  }
+  let a11y;
+  if (AXE) {
+    try {
+      await page.addScriptTag({ path: AXE });
+      a11y = await page.evaluate(async () =>
+        (
+          await window.axe.run(document, { resultTypes: ["violations"] })
+        ).violations.map((v) => ({
+          id: v.id,
+          impact: v.impact,
+          help: v.help,
+          nodes: v.nodes.length,
+          targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
+        })),
+      );
+    } catch (e) {
+      a11y = [
+        {
+          id: "axe-failed",
+          impact: "minor",
+          help: String(e.message || e).slice(0, 200),
+          nodes: 0,
+        },
+      ];
+    }
   }
   const seen = new Set();
   faults = faults.filter((f) => {
@@ -269,6 +301,7 @@ async function walkOne(browser, state, look, sizeText, screen) {
     faults,
     errors,
     stepError,
+    a11y,
   };
 }
 
@@ -359,6 +392,8 @@ async function main() {
     for (const e of r.errors) lines.push(`- page error: ${e}`);
     for (const f of r.faults.slice(0, 30))
       lines.push(`- ${f.kind}: ${f.message}`);
+    for (const v of r.a11y ?? [])
+      lines.push(`- a11y ${v.impact}: ${v.id} (${v.nodes})`);
     lines.push("");
   }
   const failed = results.filter(
