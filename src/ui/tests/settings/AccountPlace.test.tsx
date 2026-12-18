@@ -58,6 +58,6 @@ it.each([false, true])(
     expect(Boolean(screen.queryByText("settings.account.newKey"))).toBe(
       isAdmin,
     );
-    expect(screen.getByText("admin.apiKeysCliLink")).toBeTruthy();
+    expect(screen.getByText("admin.apiKeysDocsLink")).toBeTruthy();
   },
 );

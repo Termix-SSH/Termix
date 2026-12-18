@@ -69,9 +69,7 @@ export function ServerApiKeys({ userId }: { userId: string }) {
       hint={
         <>
           {t("admin.apiKeysCount", { count: keys?.length ?? 0 })}{" "}
-          <DocsLink core="apiKeys">{t("admin.apiKeysDocsLink")}</DocsLink>{" "}
-          {t("admin.apiKeysCliHint")}{" "}
-          <DocsLink core="cli">{t("admin.apiKeysCliLink")}</DocsLink>
+          <DocsLink core="apiKeys">{t("admin.apiKeysDocsLink")}</DocsLink>
         </>
       }
       wide

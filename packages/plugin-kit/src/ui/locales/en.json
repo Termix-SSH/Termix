@@ -1276,7 +1276,7 @@
       },
       "operations:provide": {
         "title": "Offer actions",
-        "consequence": "Its actions can be run from Automations, the CLI, the phone app and other places, by people allowed to use them."
+        "consequence": "Its actions can be run from Automations, the phone app and other places, by people allowed to use them."
       },
       "operations:invoke": {
         "title": "Run other plugins' actions",

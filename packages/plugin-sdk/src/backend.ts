@@ -2802,7 +2802,7 @@ export interface PluginAuth {
   /**
    * A short-lived session for an existing user, for calling core's own HTTP
    * API as them from work with no request behind it, like a scheduled task
-   * driving the Termix CLI. The user's RBAC applies unchanged. Needs
+   * calling the API. The user's RBAC applies unchanged. Needs
    * users:impersonate, not auth:provide, and every call is audited.
    *
    * The session is marked with the plugin and purpose. It cannot change the

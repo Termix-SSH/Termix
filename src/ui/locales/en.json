@@ -1289,8 +1289,6 @@
     "allowRegistrationDesc": "Let new users self-register with a username and password",
     "apiKeyDeleteFailed": "Failed to delete API key",
     "apiKeyNoExpiry": "No expiry",
-    "apiKeysCliHint": "Use an API key with the Termix CLI to manage servers from your terminal.",
-    "apiKeysCliLink": "View CLI docs",
     "apiKeysDocsLink": "View docs",
     "approveUser": "Approve",
     "assignRoleFailed": "Failed to assign role",
@@ -1786,7 +1784,7 @@
       },
       "operations:provide": {
         "title": "Offer actions",
-        "consequence": "Its actions can be run from Automations, the CLI, the phone app and other places, by people allowed to use them."
+        "consequence": "Its actions can be run from Automations, the phone app and other places, by people allowed to use them."
       },
       "operations:invoke": {
         "title": "Run other plugins' actions",
@@ -8179,9 +8177,6 @@
             "twoFaOn": "On",
             "twoFaOff": "Off",
             "versionLabel": "Version",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Open terminals, run commands and move files from your own shell.",
-            "cliLearnMore": "Learn More",
             "deleteAccount": "Delete Account",
             "deleteAccountDescription": "Permanently delete your account",
             "deleteButton": "Delete",

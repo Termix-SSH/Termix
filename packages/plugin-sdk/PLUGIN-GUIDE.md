@@ -433,7 +433,7 @@ In a route the actor is the signed-in user, set by Termix. `ctx.currentActor()` 
 work with no request (a timer, an event) uses `ctx.asUser(userId, fn)`, which is audited and still applies
 that user's permissions.
 
-Background work that must call Termix's own HTTP API (the Termix CLI, say) asks for a session with
+Background work that must call Termix's own HTTP API asks for a session with
 `ctx.auth.issueUserToken(userId, { purpose, ttlSeconds })` and sends it as `Authorization: Bearer <token>`.
 It needs `users:impersonate` and `engine.api` `^1.3`, lasts 300 seconds by default and 900 at most, and is
 audited as `plugin_user_token_issued`. The user's permissions apply, and it is refused on routes that change

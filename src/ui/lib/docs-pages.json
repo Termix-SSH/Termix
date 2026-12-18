@@ -37,7 +37,6 @@
   "importExport": "guide/import-export",
   "plugins": "guide/plugins",
   "pluginCatalog": "plugins",
-  "cli": "cli",
   "develop": "develop",
   "communityRegistry": "develop/community-registry",
   "pluginApi2": "develop/backend#moving-from-api-1",

@@ -274,7 +274,7 @@ function ApiKeys({ info }: { info: UserInfo }) {
       hint={
         <>
           {t("settings.account.apiKeysHint")}{" "}
-          <DocsLink core="cli">{t("admin.apiKeysCliLink")}</DocsLink>
+          <DocsLink core="apiKeys">{t("admin.apiKeysDocsLink")}</DocsLink>
         </>
       }
       wide
