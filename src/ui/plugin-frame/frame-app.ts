@@ -26,7 +26,7 @@ import { iconToWire, isReactElement } from "./wire";
 import type { FrameRole, WireComponent } from "./protocol";
 import { addHook, removeHook, type HookSpec } from "./frame-hooks";
 import { getFrameState, subscribeFrameState } from "./frame-store";
-import { isElectron } from "@/lib/electron";
+import { frameApiFor } from "./frame-remote-api";
 
 /** A plugin component, keyed for the shell to ask for it again. */
 const components = new Map<string, ComponentType<Record<string, unknown>>>();
@@ -660,12 +660,7 @@ export function createFrameApp(host: FrameAppHost): {
     },
 
     api: host.api,
-    // As in the page: "remote" reaches the linked server in the desktop app,
-    // and anything else, or the web, is api itself.
-    apiFor: (origin) =>
-      origin === "remote" && host.remoteApi && isElectron()
-        ? host.remoteApi
-        : host.api,
+    apiFor: (origin) => frameApiFor(origin, host.api, host.remoteApi),
     fetch: host.fetch,
     wsUrl: host.wsUrl,
 

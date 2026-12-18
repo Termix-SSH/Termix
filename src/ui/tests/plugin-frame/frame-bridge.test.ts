@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createFrameApp } from "@/plugin-frame/frame-app";
 import { createFrameBridge } from "@/plugin-frame/frame-bridge";
 
@@ -24,6 +24,7 @@ describe("extensions inside a frame", () => {
       pluginId: "homepage",
       call: vi.fn(async () => null),
       getApi: vi.fn() as never,
+      remoteApi: {} as never,
       tabs: {} as never,
       foreign: {
         getExtension: vi.fn(() => undefined),
@@ -68,6 +69,7 @@ describe("host actions inside a frame", () => {
       pluginId: "terminal",
       call,
       getApi: vi.fn() as never,
+      remoteApi: {} as never,
       tabs: {} as never,
       foreign: {} as never,
     });
@@ -127,6 +129,7 @@ describe("host actions answered late", () => {
       pluginId: "operations-center",
       call,
       getApi: vi.fn() as never,
+      remoteApi: {} as never,
       tabs: {} as never,
       foreign: {} as never,
     });
@@ -166,5 +169,66 @@ describe("live work", () => {
     expect(liveWork()).toEqual([]);
     dispose();
     resetLiveTracking();
+  });
+});
+
+describe("the API client for a connection origin inside a frame", () => {
+  type TestWindow = Window & { IS_ELECTRON?: boolean };
+
+  afterEach(() => {
+    delete (window as TestWindow).IS_ELECTRON;
+  });
+
+  function frame() {
+    const local = { name: "local" };
+    const remote = { name: "remote" };
+    const getApi = vi.fn((id: string) => {
+      if (id !== "terminal")
+        throw new Error(`${id} is not this frame's plugin`);
+      return local;
+    });
+    const bridge = createFrameBridge({
+      pluginId: "terminal",
+      call: vi.fn(async () => null),
+      getApi: getApi as never,
+      remoteApi: remote as never,
+      tabs: {} as never,
+      foreign: {} as never,
+    });
+    const { app, dispose } = createFrameApp({
+      pluginId: "terminal",
+      role: "view",
+      manifest: { id: "terminal", name: "Terminal", contributes: {} } as never,
+      register: vi.fn(),
+      unregister: vi.fn(),
+      call: vi.fn(async () => null),
+      api: local as never,
+      remoteApi: remote as never,
+      fetch: vi.fn() as never,
+      wsUrl: vi.fn() as never,
+    });
+    return { local, remote, getApi, bridge, app, dispose };
+  }
+
+  it("sends usePluginApiFor('remote') to the linked server in the desktop app", () => {
+    (window as TestWindow).IS_ELECTRON = true;
+    const { local, remote, getApi, bridge, app, dispose } = frame();
+    expect(bridge.getApiFor("terminal", "remote")).toBe(remote);
+    expect(bridge.getApiFor("terminal", "local")).toBe(local);
+    expect(bridge.getApiFor("terminal", undefined)).toBe(local);
+    for (const origin of ["remote", "local", undefined]) {
+      expect(bridge.getApiFor("terminal", origin)).toBe(app.apiFor(origin));
+    }
+    expect(() => bridge.getApiFor("other", "remote")).toThrow(
+      "other is not this frame's plugin",
+    );
+    dispose();
+  });
+
+  it("keeps the plugin's own client on the web", () => {
+    const { local, bridge, app, dispose } = frame();
+    expect(bridge.getApiFor("terminal", "remote")).toBe(local);
+    expect(app.apiFor("remote")).toBe(local);
+    dispose();
   });
 });
