@@ -335,11 +335,20 @@ async function main() {
   if (!KEY) throw new Error("set TERMIX_API_KEY to the walking user's key");
   fs.mkdirSync(OUT, { recursive: true });
   const before = await api("GET", "/user-preferences/look");
-  const browser = await chromium.launch();
-  const state = await login(browser, parseSize("1440x900"));
+  // The Lab maps its test host names through AUDIT_BROWSER_ARGS.
+  const browser = await chromium.launch({
+    args: JSON.parse(process.env.AUDIT_BROWSER_ARGS ?? "[]"),
+  });
+  let state;
   let screens = SCREENS;
-  if (flag("--plugins"))
-    screens = screens.concat(await pluginScreens(browser, state));
+  try {
+    state = await login(browser, parseSize("1440x900"));
+    if (flag("--plugins"))
+      screens = screens.concat(await pluginScreens(browser, state));
+  } catch (error) {
+    await browser.close();
+    throw error;
+  }
   if (ONLY) {
     const want = ONLY.split(",");
     screens = screens.filter((s) => want.some((w) => s.id.startsWith(w)));
