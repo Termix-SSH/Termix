@@ -80,7 +80,7 @@
  */
 /* On macOS the traffic lights sit over the sidebar top when it is on the left. */
 :root:has(.termix-titlebar[data-platform="darwin"]):has([data-mac-sidebar]) {
-  --termix-titlebar-height: 0 !important;
+  --termix-titlebar-height: 0% !important;
 }
 body:has([data-mac-sidebar]) .termix-titlebar[data-platform="darwin"] {
   display: none;
