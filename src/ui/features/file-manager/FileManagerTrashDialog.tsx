@@ -13,7 +13,7 @@ import {
   updateSSHTrashRetention,
   type TrashItem,
 } from "./api/ssh-file-operations-api";
-import { docsUrl } from "./docs";
+import { docsUrl } from "@/lib/docs";
 
 import { kit } from "@/components/kit-looks";
 export function FileManagerTrashDialog({
@@ -105,7 +105,7 @@ export function FileManagerTrashDialog({
       <p className="text-small text-fg-dim">
         {t("fileManager.trashDescription", { days: retentionDays })}{" "}
         <a
-          href={docsUrl("", "trash")}
+          href={docsUrl("filesGuideTrash")}
           target="_blank"
           rel="noreferrer"
           className="text-accent hover:underline"

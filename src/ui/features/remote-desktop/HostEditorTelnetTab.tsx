@@ -5,7 +5,7 @@ import { Button } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { PasswordInput } from "@/components/password-input";
 import { Select2 } from "@/components/select2";
-import { docsUrl } from "./docs";
+import { docsUrl } from "@/lib/docs";
 import { GuacdProxyCard } from "./GuacdProxyCard";
 import {
   DocsLinkAction,
@@ -37,7 +37,12 @@ export function HostEditorTelnetTab({
       <SectionCard
         title={t("hosts.guac.connection")}
         icon={null}
-        action={<DocsLinkAction href={docsUrl()} label={t("hosts.docsLink")} />}
+        action={
+          <DocsLinkAction
+            href={docsUrl("remoteDesktop")}
+            label={t("hosts.docsLink")}
+          />
+        }
       >
         <div className="flex flex-col gap-3">
           <FormRow label={t("hosts.guac.telnetPort")}>
@@ -218,7 +223,7 @@ export function HostEditorTelnetTab({
             icon={null}
             action={
               <DocsLinkAction
-                href={docsUrl("", "recording")}
+                href={docsUrl("remoteDesktopRecording")}
                 label={t("hosts.docsLink")}
               />
             }

@@ -43,5 +43,17 @@
   "pluginApi2": "develop/backend#moving-from-api-1",
   "pluginRegistries": "guide/plugins#registries",
   "hostRegistry": "develop/registries",
-  "diagnostics": "guide/diagnostics"
+  "diagnostics": "guide/diagnostics",
+  "remoteDesktop": "plugins/remote-desktop",
+  "remoteDesktopRecording": "plugins/remote-desktop#recording",
+  "remoteDesktopWakeOnLan": "plugins/remote-desktop#wake-on-lan",
+  "singleSignOnAddAProvider": "plugins/sso#add-a-provider",
+  "singleSignOnOidcFields": "plugins/sso#oidc-fields",
+  "singleSignOn": "plugins/sso",
+  "snippetsGuideShare": "plugins/snippets#share",
+  "snippetsGuide": "plugins/snippets",
+  "terminalGuideSessionsThatSurvive": "plugins/ssh-terminal#sessions-that-survive",
+  "terminalGuideAppearance": "plugins/ssh-terminal/appearance",
+  "terminalGuideMacros": "plugins/ssh-terminal/macros",
+  "filesGuideTrash": "plugins/file-manager#trash"
 }

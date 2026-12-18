@@ -10,7 +10,7 @@ import {
   type FastScrollModifier,
   type HostTerminalSettings as HostTerminalValues,
 } from "../../../../types/ssh-terminal/terminal-settings";
-import { docsUrl } from "../docs";
+import { docsUrl } from "@/lib/docs";
 
 import { kit } from "@/components/kit-looks";
 export function TerminalBehaviorSettings({
@@ -55,7 +55,7 @@ export function TerminalBehaviorSettings({
             <>
               {t("hosts.enableAutoTmuxDesc")}{" "}
               <a
-                href={docsUrl("", "sessions-that-survive")}
+                href={docsUrl("terminalGuideSessionsThatSurvive")}
                 target="_blank"
                 rel="noreferrer"
                 className="text-accent hover:underline"
@@ -171,7 +171,7 @@ export function TerminalBehaviorSettings({
           <p className="text-small text-fg-dim">
             {t("hosts.localEchoDesc")}{" "}
             <a
-              href={docsUrl("appearance")}
+              href={docsUrl("terminalGuideAppearance")}
               target="_blank"
               rel="noreferrer"
               className="text-accent hover:underline"

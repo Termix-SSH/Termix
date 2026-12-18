@@ -18,14 +18,14 @@ import type {
   SnippetsApi,
 } from "./snippets-api";
 import { errorMessage, type Snippet, type SnippetAccessEntry } from "./types";
-import { docsUrl } from "./docs";
+import { docsUrl } from "@/lib/docs";
 
 export type ShareTarget =
   { kind: "snippet"; snippet: Snippet } | { kind: "folder"; name: string };
 
 const EXPIRY_HOURS = [0, 1, 24, 168, 720] as const;
 
-const DOCS_URL = docsUrl("", "share");
+const DOCS_URL = docsUrl("snippetsGuideShare");
 
 function accessName(entry: SnippetAccessEntry): string {
   return String(

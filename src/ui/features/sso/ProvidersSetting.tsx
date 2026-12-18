@@ -16,7 +16,7 @@ import {
   type SsoProviderInput,
   type SsoProviderType,
 } from "./sso-api";
-import { docsUrl } from "./docs";
+import { docsUrl } from "@/lib/docs";
 
 import { kit } from "@/components/kit-looks";
 const TYPE_LABELS: Record<SsoProviderType, string> = {
@@ -477,8 +477,8 @@ function ProviderDialog({
         <a
           href={
             simplified
-              ? docsUrl("", "add-a-provider")
-              : docsUrl("", "oidc-fields")
+              ? docsUrl("singleSignOnAddAProvider")
+              : docsUrl("singleSignOnOidcFields")
           }
           target="_blank"
           rel="noreferrer"
@@ -753,7 +753,7 @@ export function ProvidersSetting() {
     <div className={`flex flex-col gap-3 py-3 last:border-0 ${kit.lineBottom}`}>
       <span className="text-small text-fg-dim">
         <a
-          href={docsUrl()}
+          href={docsUrl("singleSignOn")}
           target="_blank"
           rel="noreferrer"
           className="text-accent hover:underline"

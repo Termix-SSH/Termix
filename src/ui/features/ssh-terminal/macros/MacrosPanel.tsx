@@ -44,7 +44,7 @@ import {
   inputSessionsSnapshot,
   subscribeInputSessions,
 } from "../session-registry";
-import { docsUrl } from "../docs";
+import { docsUrl } from "@/lib/docs";
 import { useOpenSettingsPage, rowActionProps } from "../panel-settings";
 
 import { kit } from "@/components/kit-looks";
@@ -303,7 +303,7 @@ export function MacrosPanel({
         </Button>
         <Button variant="outline" size="icon" asChild>
           <a
-            href={docsUrl("macros")}
+            href={docsUrl("terminalGuideMacros")}
             target="_blank"
             rel="noreferrer"
             title={t("hosts.docsLink")}

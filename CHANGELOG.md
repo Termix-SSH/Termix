@@ -49,6 +49,8 @@
 
 ### Changed
 
+- Built-in feature guides and API routes are grouped by feature in the docs
+
 - Docker starts with less memory and ships smaller web assets
 - A new Docker container answers in a few seconds on its first start instead of about 15
 - Busy terminals and simultaneous SFTP downloads use less memory

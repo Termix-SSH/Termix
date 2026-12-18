@@ -25,7 +25,7 @@ import { SearchBox } from "@/components/search-box";
 import { TreeList, type TreeNode } from "@/components/tree-list";
 import { ViewTabs } from "@/components/view-tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { docsUrl } from "./docs";
+import { docsUrl } from "@/lib/docs";
 import { FolderIcon } from "./folder-icons";
 import { RunOnHostsForm } from "./RunOnHostsForm";
 import { RunsView } from "./RunsView";
@@ -40,7 +40,7 @@ import { parseHostFilter, type Snippet, type SnippetFolder } from "./types";
 import { snippetsIn, useSnippetLibrary } from "./use-snippet-library";
 import { useSnippetRunner, type TargetHost } from "./use-snippet-runner";
 
-const DOCS_URL = docsUrl();
+const DOCS_URL = docsUrl("snippetsGuide");
 
 type View = "library" | "runs" | "secrets";
 
