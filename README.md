@@ -47,7 +47,7 @@ A stable version comes out once a month after at least a week of beta. Security 
 
 ## Plugins
 
-There are no official plugins any more, but anyone can write one from the [plugin template](https://github.com/Termix-SSH/Termix-Plugin-Template). Admins install them from the Plugins page, and the ones other people made are in the [community registry](https://github.com/Termix-SSH/Termix-Registry).
+There are no official plugins any more. Anyone can write one from the [plugin template](https://github.com/Termix-SSH/Termix-Plugin-Template) and list it in the [community registry](https://github.com/Termix-SSH/Termix-Registry), and admins install them from the Plugins page.
 
 ## Links
 
