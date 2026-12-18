@@ -176,4 +176,18 @@ describe("going back to 26.12 and updating again", () => {
     expect(fs.existsSync(path.join(dir, "db.sqlite.pages-wal.orphan"))).toBe(true);
     expect(fs.existsSync(path.join(dir, "db.sqlite.pages-shm.orphan"))).toBe(true);
   });
+
+  it("leaves a plain database that 26.12 can load into memory", async () => {
+    const old = new Database(path.join(dir, "db.sqlite"));
+    old.exec("CREATE TABLE hosts(name TEXT)");
+    old.prepare("INSERT INTO hosts VALUES (?)").run(marker);
+    old.close();
+    const opened = await openSqliteFile(dir, false);
+    expect(opened.db.pragma("journal_mode", { simple: true })).toBe("delete");
+    opened.db.prepare("INSERT INTO hosts VALUES (?)").run("made on 27.1");
+    const loaded = new Database(fs.readFileSync(path.join(dir, "db.sqlite")));
+    expect(names(loaded)).toEqual([marker, "made on 27.1"]);
+    loaded.close();
+    opened.db.close();
+  });
 });

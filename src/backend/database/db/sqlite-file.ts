@@ -274,7 +274,8 @@ export async function openSqliteFile(dir: string, encrypted: boolean) {
   const db = encrypted ? await openExisting(file, key) : new Database(file);
   try {
     db.pragma("temp_store = MEMORY");
-    db.pragma(`journal_mode = ${journalMode(dir)}`);
+    // 26.12 loads a plain db.sqlite into memory, which fails for a WAL file.
+    db.pragma(`journal_mode = ${encrypted ? journalMode(dir) : "DELETE"}`);
     db.pragma("synchronous = FULL");
     return { db, file, snapshot: converted ? snapshot : undefined, isNew: !existed && !converted };
   } catch (error) {
