@@ -141,7 +141,7 @@ describe("every homepage widget", () => {
         def.defaultConfig as Record<string, unknown>,
         { ...(def.defaultConfig as object), ...sampleConfig[def.id] },
       ]) {
-        const Widget = def.component as React.ComponentType<
+        const Widget = def.component as unknown as React.ComponentType<
           Record<string, unknown>
         >;
         const view = render(
@@ -162,7 +162,7 @@ describe("every homepage widget", () => {
 
   it("renders each edit form and takes changes", async () => {
     for (const def of defs) {
-      const Form = def.editFormComponent as
+      const Form = def.editFormComponent as unknown as
         React.ComponentType<Record<string, unknown>> | undefined;
       if (!Form) continue;
       const onChange = vi.fn();
