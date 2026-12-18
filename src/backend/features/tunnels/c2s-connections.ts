@@ -49,17 +49,8 @@ export function createC2SConnections(ctx: PluginContext) {
           connection.client.once("error", close);
         },
         () => {
+          // Every caller waits on this and reports why it failed.
           if (entries.get(key) === own) entries.delete(key);
-          for (const socket of own.sockets) {
-            if (socket.readyState === 1)
-              socket.send(
-                JSON.stringify({
-                  type: "error",
-                  error: "Endpoint SSH authentication failed",
-                }),
-              );
-            socket.close();
-          }
         },
       );
     }
