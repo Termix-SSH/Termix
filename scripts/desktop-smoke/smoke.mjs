@@ -404,6 +404,16 @@ if (ready) {
     await hostTable().waitFor();
   }
   await check("hosts-page", openHosts);
+  await check("shell-fills-window", async () => {
+    const gap = await page.evaluate(() => {
+      const shell = document.querySelector(".h-dvh");
+      return shell
+        ? window.innerHeight - shell.getBoundingClientRect().bottom
+        : null;
+    });
+    if (gap === null || Math.abs(gap) > 1)
+      throw new Error(`shell ends ${gap}px above the window bottom`);
+  });
   await check("add-host", async () => {
     const name = "smoke-" + randomUUID().slice(0, 8);
     await page
