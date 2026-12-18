@@ -515,8 +515,9 @@ export function TunnelsScreen({
     state = (
       <EmptyState
         icon={ArrowSwitchIcon}
-        title={t("screen.empty")}
-        hint={t(canAdd ? "screen.emptyHint" : "screen.noHosts")}
+        // Hints hide at the default verbosity, but a disabled Add needs its reason.
+        title={t(canAdd ? "screen.empty" : "screen.noHosts")}
+        hint={canAdd ? t("screen.emptyHint") : undefined}
       />
     );
   else

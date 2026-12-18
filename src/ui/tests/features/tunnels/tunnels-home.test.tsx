@@ -104,7 +104,7 @@ describe("generic Tunnels sections", () => {
     expect(providerApi.get).toHaveBeenCalledWith("/check");
     expect(tunnelApi.get).not.toHaveBeenCalledWith("/check");
     await act(() => provider.deactivate());
-    expect(await screen.findByText(locales.screen.empty)).toBeTruthy();
+    expect(await screen.findByText(locales.screen.noHosts)).toBeTruthy();
     expect(screen.queryByText("Provider translated")).toBeNull();
   });
   it("reveals the requested section again when a matching open tab is reused", async () => {

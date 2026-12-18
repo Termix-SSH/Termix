@@ -170,6 +170,24 @@ describe("tunnels table", () => {
     expect(screen.queryByText(/quiet/)).toBeNull();
   });
 
+  it("says why Add tunnel is off when no host has tunnels on", async () => {
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      api: stubApi([]),
+      hosts: [offHost],
+    });
+    rendered.renderTab("tunnel", {});
+    expect(await screen.findByText(locales.screen.noHosts)).toBeTruthy();
+    expect(
+      (
+        screen.getByRole("button", {
+          name: locales.screen.addTunnel,
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+  });
+
   it("only shows the host's tunnels when opened for a host", async () => {
     const api = {
       ...stubApi(),
