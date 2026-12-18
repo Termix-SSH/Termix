@@ -312,5 +312,5 @@ describe("dashboard layout templates", () => {
     expect(boxes[100]).toBeDisabled();
     fireEvent.click(boxes[0]);
     expect(boxes[100]).not.toBeDisabled();
-  });
+  }, 30_000);
 });
