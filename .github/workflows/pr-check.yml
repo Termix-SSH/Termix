@@ -186,6 +186,7 @@ jobs:
             string-width-cjs:string-width
             strip-ansi-cjs:strip-ansi
             wrap-ansi-cjs:wrap-ansi
+            better-sqlite3:better-sqlite3-multiple-ciphers
 
   # Fails on high severity zizmor findings in this repo's workflows.
   workflow-lint:
