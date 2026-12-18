@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import { SystemCrypto } from "../../utils/system-crypto.js";
 import { DatabaseFileEncryption } from "../../utils/database-file-encryption.js";
-import { assertDataDirIsNotMisconfigured } from "../../utils/data-dir-guard.js";
+import { assertDataDirIsNotMisconfigured, assertDataDirWritable } from "../../utils/data-dir-guard.js";
 import { DatabaseMigration } from "../../utils/database-migration.js";
 import { databaseLogger } from "../../utils/logger.js";
 
@@ -155,6 +155,7 @@ function publishDatabase(file: string, key: Buffer, legacy?: Buffer) {
 }
 
 export async function openSqliteFile(dir: string, encrypted: boolean) {
+  assertDataDirWritable(dir);
   const key = await SystemCrypto.getInstance().getDatabaseKey();
   const plain = path.join(dir, "db.sqlite");
   const snapshot = plain + ".encrypted";

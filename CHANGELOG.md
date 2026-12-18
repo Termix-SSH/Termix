@@ -150,6 +150,7 @@
 - termix-recover and npm run recover start again
 - Rows in the snippet host and share lists are valid buttons again, so screen readers no longer read their checkbox as a second control
 - A phone alert channel shows its type and hint instead of raw text
+- A data folder mounted read only now says so when Termix starts instead of showing a database error
 - A copy between hosts that loses its link part way no longer reports success with missing data
 - The dashboard no longer freezes when its saved layout differs from the one this browser last showed, like after arranging it on another device
 - Files no longer lists its short lived .termix-path-check file, and removes old ones a dropped connection left in the home folder

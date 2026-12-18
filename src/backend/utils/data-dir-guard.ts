@@ -85,3 +85,21 @@ export function assertDataDirIsNotMisconfigured(
       `or set ${ALLOW_EMPTY_DATA_DIR_ENV}=true to start with a new database anyway.`,
   );
 }
+
+/**
+ * Stops the start with a plain message when the data folder can't be written,
+ * like a volume mounted read only. SQLite would only say it can't open the file.
+ */
+export function assertDataDirWritable(dataDir: string): void {
+  try {
+    fs.accessSync(dataDir, fs.constants.W_OK);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT") return;
+    const why = code === "EROFS" ? " because it is mounted read only" : "";
+    throw new DataDirMisconfiguredError(
+      `Termix can't write to its data folder (${path.resolve(dataDir)})${why}. ` +
+        `The database lives there, so Termix can't start until the folder is writable. Nothing in it was changed.`,
+    );
+  }
+}

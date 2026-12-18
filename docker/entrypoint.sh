@@ -155,7 +155,7 @@ fi
 if [ -w /app/data ]; then
     echo "Data directory is writable"
 else
-    echo "WARNING: Data directory is not writable. Plugins that keep files (OPKSSH, recordings) may fail."
+    echo "ERROR: The data folder /app/data is not writable (read only mount or wrong owner). Termix keeps its database there and can't start until it can write to it."
     ls -ld /app/data
 fi
 
