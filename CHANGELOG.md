@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.12.2
+
+### Added
+
+- The Docker image also gets a 26.12 tag that follows the 26.12 patches
+
 ## 26.12.1
 
 ### Added

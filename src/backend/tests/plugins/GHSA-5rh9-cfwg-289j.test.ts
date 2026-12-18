@@ -19,7 +19,7 @@ beforeAll(() => {
 
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
 
-describe.skipIf(process.platform !== "linux")("GHSA-5rh9-cfwg-289j", () => {
+describe("GHSA-5rh9-cfwg-289j", () => {
   it.each(["/proc/self/environ", "/proc/self/cmdline", "/proc/1/environ"])(
     "refuses %s as a secret file",
     async (file) => {
