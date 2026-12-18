@@ -218,6 +218,32 @@ describe("mirrorPlugins", () => {
     expect(state.enabled.has(plugin.id)).toBe(false);
   });
 
+  it("skips a layout plugin an older server runs, without an update alert", async () => {
+    state.loaded.clear();
+    const retired = Object.assign(new Error("a layout"), {
+      name: "RetiredLookError",
+    });
+    state.officialMirror.mockRejectedValue(retired);
+    vi.mocked(remoteJson).mockResolvedValue({
+      plugins: [
+        {
+          id: "old-layout",
+          name: "Old Layout",
+          version: "1.0.0",
+          source: "bundled",
+          artifact: false,
+          enabled: true,
+          desktop: "mirror",
+          granted: [],
+        },
+      ],
+    });
+    await mirrorPlugins({} as never);
+    await mirrorPlugins({} as never);
+    expect(state.officialMirror).toHaveBeenCalledTimes(1);
+    expect(sendCoreAlert).not.toHaveBeenCalled();
+  });
+
   it("keeps the installed copy when the download fails", async () => {
     serverHas("1.1.0");
     state.fetch.mockResolvedValue({ ok: false, status: 502 });
