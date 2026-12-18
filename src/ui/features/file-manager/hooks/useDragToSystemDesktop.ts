@@ -72,7 +72,7 @@ export function useDragToSystemDesktop({ sshSessionId }: UseDragToSystemProps) {
 
   const createFileBlob = async (file: FileItem): Promise<Blob> => {
     const response = await downloadSSHFile(sshSessionId, file.path);
-    if (!response?.content) {
+    if (typeof response?.content !== "string") {
       throw new Error(`Unable to get content for file ${file.name}`);
     }
 
@@ -152,10 +152,6 @@ export function useDragToSystemDesktop({ sshSessionId }: UseDragToSystemProps) {
                 showSaveFilePicker?: (options: {
                   suggestedName: string;
                   startIn: string;
-                  types: Array<{
-                    description: string;
-                    accept: Record<string, string[]>;
-                  }>;
                 }) => Promise<{
                   createWritable?: () => Promise<{
                     write: (data: Blob) => Promise<void>;
@@ -167,22 +163,6 @@ export function useDragToSystemDesktop({ sshSessionId }: UseDragToSystemProps) {
             ).showSaveFilePicker!({
               suggestedName: fileName,
               startIn: "desktop",
-              types: [
-                {
-                  description: "Files",
-                  accept: {
-                    "*/*": [
-                      ".txt",
-                      ".jpg",
-                      ".png",
-                      ".pdf",
-                      ".zip",
-                      ".tar",
-                      ".gz",
-                    ],
-                  },
-                },
-              ],
             });
           } catch (error: unknown) {
             const err = error as { name?: string };

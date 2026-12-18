@@ -67,7 +67,7 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
 
         const response = await downloadSSHFile(sshSessionId, file.path);
 
-        if (!response?.content) {
+        if (typeof response?.content !== "string") {
           throw new Error("Unable to get file content");
         }
 
@@ -171,19 +171,21 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
           error: null,
         }));
 
-        const downloadPromises = fileList.map((file) =>
-          downloadSSHFile(sshSessionId, file.path),
+        const filesData = await Promise.all(
+          fileList.map(async (file) => {
+            const response = await downloadSSHFile(sshSessionId, file.path);
+            if (typeof response?.content !== "string") {
+              throw new Error("Unable to get file content");
+            }
+            return {
+              relativePath: file.name,
+              content: response.content,
+              encoding: "base64" as const,
+            };
+          }),
         );
-
-        const responses = await Promise.all(downloadPromises);
         setState((prev) => ({ ...prev, progress: 40 }));
-
         const folderName = `Files_${Date.now()}`;
-        const filesData = fileList.map((file, index) => ({
-          relativePath: file.name,
-          content: responses[index]?.content || "",
-          encoding: "base64" as const,
-        }));
 
         const tempResult = await window.electronAPI.createTempFolder({
           folderName,
