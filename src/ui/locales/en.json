@@ -2360,7 +2360,7 @@
       "allPluginsBeta": "Use betas for all plugins",
       "allPluginsStable": "All plugins back to stable",
       "backToStable": "Back to stable",
-      "betaIntro": "Betas are early builds of the next Termix version. They come out on Tuesdays and Fridays when there is something new to try. They can have bugs, and your feedback is what makes the stable release better.",
+      "betaIntro": "Betas are early builds of the next Termix version. They come out on Tuesdays when there is something new to try. They can have bugs, and your feedback is what makes the stable release better.",
       "betaProgram": "Beta program",
       "copied": "Copied",
       "copy": "Copy",
@@ -8333,7 +8333,7 @@
         "openCredentialList": "Credential list settings",
         "updates": {
           "betaProgram": "Beta program",
-          "betaIntro": "Betas are early builds of the next Termix version. They come out on Tuesdays and Fridays when there is something new to try. They can have bugs, and your feedback is what makes the stable release better.",
+          "betaIntro": "Betas are early builds of the next Termix version. They come out on Tuesdays when there is something new to try. They can have bugs, and your feedback is what makes the stable release better.",
           "termixBetas": "Termix betas",
           "termixBetasHint": "Tell me about new betas, not only stable releases.",
           "runningBetaBuild": "You are running a beta build. To leave, switch back to a stable image or installer.",
