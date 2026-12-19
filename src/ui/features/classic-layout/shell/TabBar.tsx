@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useRef,
   useEffect,
   useLayoutEffect,
@@ -59,6 +60,13 @@ import { PluginIcon } from "../plugin-icon";
 import { tabTitleMaxPx, useTabTitleWidth } from "./tab-title-width";
 
 import { kit } from "@/components/kit-looks";
+import { cn } from "@/lib/utils";
+import {
+  menuContentClass,
+  menuItemClass,
+  menuLabelClass,
+  menuSeparatorClass,
+} from "@/components/menu-styles";
 /** How far below the bar a dragged tab has to go before it drags into the view. */
 const DRAG_OUT_DISTANCE = 16;
 
@@ -751,7 +759,10 @@ export function TabBar({
           const savedHost = hosts?.find((h) => h.id === ctxTab.host?.id);
           const editableHost =
             savedHost && canOpenHostEditor(savedHost) ? savedHost : undefined;
-          const itemClass = `flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg disabled:opacity-50 disabled:pointer-events-none ${kit.hover}`;
+          const itemClass = cn(
+            menuItemClass,
+            "w-full text-left hover:bg-hover disabled:pointer-events-none disabled:text-fg-dim",
+          );
           const runSplit = (action: TabSplitAction) => {
             onSplitAction(action);
             setContextTabId(null);
@@ -773,45 +784,46 @@ export function TabBar({
                 maxHeight: window.innerHeight - Math.max(4, menuTop) - 8,
                 zIndex: 10000,
               }}
-              className={`py-1 min-w-menu max-w-sidebar overflow-y-auto ${kit.float}`}
+              role="menu"
+              className={cn(menuContentClass, "max-w-sidebar")}
             >
-              <div className="px-2 py-1 text-small font-strong text-fg-dim truncate max-w-menu">
-                {ctxTab.label}
+              <div className={menuLabelClass}>
+                <span className="truncate">{ctxTab.label}</span>
               </div>
-              <div className={`h-1 my-1 ${kit.lineFill}`} />
+              <div role="separator" className={menuSeparatorClass} />
               {isConnectionTab(ctxTab.type) && (
                 <button
-                  className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg ${kit.hover}`}
+                  className={itemClass}
                   onClick={() => {
                     onRefreshTab(contextTabId);
                     setContextTabId(null);
                   }}
                 >
-                  <SyncIcon className="size-3" />
+                  <SyncIcon />
                   {t("nav.refreshTab")}
                 </button>
               )}
               {onReconnectDisconnected && (
                 <button
-                  className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg ${kit.hover}`}
+                  className={itemClass}
                   onClick={() => {
                     onReconnectDisconnected();
                     setContextTabId(null);
                   }}
                 >
-                  <SyncIcon className="size-3" />
+                  <SyncIcon />
                   {t("nav.reconnectDisconnectedTerminals")}
                 </button>
               )}
               {editableHost && onEditHost && (
                 <button
-                  className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg ${kit.hover}`}
+                  className={itemClass}
                   onClick={() => {
                     onEditHost(editableHost);
                     setContextTabId(null);
                   }}
                 >
-                  <PencilIcon className="size-3" />
+                  <PencilIcon />
                   {t("hosts.editHostAction")}
                 </button>
               )}
@@ -822,21 +834,21 @@ export function TabBar({
                 context={() => [ctxTab.terminalRef?.current, ctxTab]}
                 renderItem={(contribution, invoke) => (
                   <button
-                    className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg ${kit.hover}`}
+                    className={itemClass}
                     onClick={() => {
                       invoke();
                       setContextTabId(null);
                     }}
                   >
                     {contribution.icon && (
-                      <PluginIcon icon={contribution.icon} className="size-3" />
+                      <PluginIcon icon={contribution.icon} />
                     )}
                     {t(contribution.titleKey)}
                   </button>
                 )}
               />
               <button
-                className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg ${kit.hover}`}
+                className={itemClass}
                 onClick={() => {
                   setRenameValue(ctxTab.label);
                   setRenamingTabId(contextTabId);
@@ -844,26 +856,26 @@ export function TabBar({
                   setContextPos(null);
                 }}
               >
-                <PencilIcon className="size-3" />
+                <PencilIcon />
                 {t("nav.renameTab")}
               </button>
               {isSplitTab(ctxTab) && (
                 <>
-                  <div className={`h-1 my-1 ${kit.lineFill}`} />
+                  <div role="separator" className={menuSeparatorClass} />
                   <button
                     className={itemClass}
                     onClick={() =>
                       runSplit({ kind: "unsplit", splitTabId: ctxTab.id })
                     }
                   >
-                    <UnfoldIcon className="size-3" />
+                    <UnfoldIcon />
                     {t("splitScreen.unsplit")}
                   </button>
                 </>
               )}
               {joinable && (
                 <>
-                  <div className={`h-1 my-1 ${kit.lineFill}`} />
+                  <div role="separator" className={menuSeparatorClass} />
                   <button
                     className={itemClass}
                     onClick={() =>
@@ -874,7 +886,7 @@ export function TabBar({
                       })
                     }
                   >
-                    <ColumnsIcon className="size-3" />
+                    <ColumnsIcon />
                     {t("splitScreen.splitRight")}
                   </button>
                   <button
@@ -887,19 +899,21 @@ export function TabBar({
                       })
                     }
                   >
-                    <RowsIcon className="size-3" />
+                    <RowsIcon />
                     {t("splitScreen.splitDown")}
                   </button>
                   {splits.map((split) => (
-                    <div key={split.id} className="flex flex-col">
-                      <div className={`h-1 my-1 ${kit.lineFill}`} />
-                      <div className="px-2 py-0 text-small font-strong text-fg-dim truncate">
-                        {t("splitScreen.addToSplit", { split: split.label })}
+                    <Fragment key={split.id}>
+                      <div role="separator" className={menuSeparatorClass} />
+                      <div className={menuLabelClass}>
+                        <span className="truncate">
+                          {t("splitScreen.addToSplit", { split: split.label })}
+                        </span>
                       </div>
                       {split.panes.map((pane) => (
                         <button
                           key={pane.id}
-                          className={`${itemClass} pl-4`}
+                          className={itemClass}
                           onClick={() =>
                             runSplit({
                               kind: "addToPane",
@@ -926,7 +940,7 @@ export function TabBar({
                       {(["right", "bottom"] as const).map((edge) => (
                         <button
                           key={edge}
-                          className={`${itemClass} pl-4`}
+                          className={itemClass}
                           disabled={split.full}
                           title={
                             split.full
@@ -942,25 +956,28 @@ export function TabBar({
                             })
                           }
                         >
-                          <PlusIcon className="size-3" />
+                          <PlusIcon />
                           {edge === "right"
                             ? t("splitScreen.newPaneRight")
                             : t("splitScreen.newPaneBelow")}
                         </button>
                       ))}
-                    </div>
+                    </Fragment>
                   ))}
                 </>
               )}
-              <div className={`h-1 my-1 ${kit.lineFill}`} />
+              <div role="separator" className={menuSeparatorClass} />
               <button
-                className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg text-error ${kit.hover}`}
+                className={cn(
+                  itemClass,
+                  "text-error hover:bg-error hover:text-content",
+                )}
                 onClick={() => {
                   onCloseTab(contextTabId);
                   setContextTabId(null);
                 }}
               >
-                <XIcon className="size-3" />
+                <XIcon />
                 {t("nav.close")}
               </button>
             </div>

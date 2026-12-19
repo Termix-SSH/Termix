@@ -18,7 +18,7 @@ export const menuIndicatorClass =
 export const menuLabelClass =
   "menu-label flex h-row items-center px-2 text-small text-fg-dim data-inset:pl-6";
 
-export const menuSeparatorClass = "-mx-1 my-1 line-t";
+export const menuSeparatorClass = "-mx-1 my-1 line-t first:hidden last:hidden";
 
 export const menuShortcutClass = "ml-auto pl-4 text-small text-fg-dim";
 

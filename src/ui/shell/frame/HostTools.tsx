@@ -167,7 +167,7 @@ export function HostTools({ side }: { side: boolean }) {
           })}
           {hostTabs.length > 1 && (
             <>
-              <DropdownMenuSeparator />
+              {others.length > 0 && <DropdownMenuSeparator />}
               {hostTabs.map((tab) => (
                 <DropdownMenuItem
                   key={tab.id}
@@ -178,7 +178,9 @@ export function HostTools({ side }: { side: boolean }) {
               ))}
             </>
           )}
-          <DropdownMenuSeparator />
+          {(others.length > 0 || hostTabs.length > 1) && (
+            <DropdownMenuSeparator />
+          )}
           <DropdownMenuItem
             onSelect={() =>
               tabs.connectHost(host, active.type, { forceNewTab: true })

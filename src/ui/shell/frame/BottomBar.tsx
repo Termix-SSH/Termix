@@ -25,6 +25,10 @@ import { subscribeTunnelStatuses } from "@/features/tunnels/api";
 import { getVersionInfo, releaseUrlFrom } from "@/api/system-status-api";
 import { withPluginContext } from "@/plugin-host/scope";
 import type { PluginHostRecord } from "@/app-api";
+import { menuSeparatorClass } from "@/components/menu-styles";
+
+/** Rows in a bottom bar popover: inside the padding, like menu items. */
+const POP_ROW = "rounded-control px-2";
 
 const Tunnels = withPluginContext(
   "tunnels",
@@ -176,29 +180,41 @@ export function BottomBar({ phone }: { phone: boolean }) {
                 : ""}
             </BarButton>
           </PopoverTrigger>
-          <PopoverContent align="start" side="top" aria-label={host.name}>
-            <div className="px-3 py-2">{host.ip}</div>
-            {since && (
-              <small>
-                {t("frame.connectedSince", {
-                  time: new Date(since).toLocaleTimeString(),
-                })}
-              </small>
-            )}
-            {connected && delay !== undefined && (
-              <small className="block px-3">
-                {t("frame.delay", { ms: delay })}
-              </small>
-            )}
+          <PopoverContent
+            align="start"
+            side="top"
+            aria-label={host.name}
+            className="p-1"
+          >
+            <div className="flex flex-col px-2 py-1 text-small text-fg-dim">
+              <span className="text-normal text-fg">{host.ip}</span>
+              {since && (
+                <span>
+                  {t("frame.connectedSince", {
+                    time: new Date(since).toLocaleTimeString(),
+                  })}
+                </span>
+              )}
+              {connected && delay !== undefined && (
+                <span>{t("frame.delay", { ms: delay })}</span>
+              )}
+            </div>
+            <div role="separator" className={menuSeparatorClass} />
             <NavRow
+              className={POP_ROW}
               label={t("frame.copyAddress")}
               onClick={() => void copyToClipboard(host.ip)}
             />
             {handle?.reconnect && (
-              <NavRow label={t("frame.reconnect")} onClick={handle.reconnect} />
+              <NavRow
+                className={POP_ROW}
+                label={t("frame.reconnect")}
+                onClick={handle.reconnect}
+              />
             )}
             {handle?.disconnect && connected && (
               <NavRow
+                className={POP_ROW}
                 label={t("frame.disconnect")}
                 onClick={handle.disconnect}
               />
@@ -232,11 +248,12 @@ export function BottomBar({ phone }: { phone: boolean }) {
               align="end"
               side="top"
               aria-label={t("frame.connectionsTitle")}
-              className="max-h-dialog overflow-y-auto"
+              className="max-h-dialog overflow-y-auto p-1"
             >
               {connectedTabs.map((tab) => (
                 <NavRow
                   key={tab.id}
+                  className={POP_ROW}
                   label={tab.customLabel ?? tab.label}
                   onClick={() => tabs.setActive(tab.id)}
                   end={
@@ -253,11 +270,14 @@ export function BottomBar({ phone }: { phone: boolean }) {
               {background.map(({ record, sessionId }) => (
                 <NavRow
                   key={record.id}
+                  className={POP_ROW}
                   label={t("frame.leftRunning", { name: record.label })}
                   onClick={() => reopen(record, sessionId)}
                 />
               ))}
+              <div role="separator" className={menuSeparatorClass} />
               <NavRow
+                className={POP_ROW}
                 label={t("frame.disconnectAll")}
                 onClick={() =>
                   connectedTabs.forEach((tab) =>

@@ -1,3 +1,5 @@
+import { menuItemClass } from "@/components/menu-styles";
+import { cn } from "@/lib/utils";
 import type { TranslateFn as TFunction } from "@/app-api";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
@@ -224,7 +226,11 @@ export function ContextMenuButton({
     <button
       type="button"
       disabled={disabled}
-      className="w-full px-3 py-2 text-left text-small hover:text-link disabled:cursor-not-allowed disabled:text-fg-dim disabled:hover:bg-transparent"
+      role="menuitem"
+      className={cn(
+        menuItemClass,
+        "w-full text-left hover:bg-hover disabled:pointer-events-none disabled:text-fg-dim",
+      )}
       onClick={(event) => {
         event.stopPropagation();
         if (!disabled) onClick();

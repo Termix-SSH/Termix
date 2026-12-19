@@ -1,3 +1,5 @@
+import { menuContentClass } from "@/components/menu-styles";
+import { cn } from "@/lib/utils";
 import { useSettings, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
@@ -543,7 +545,8 @@ export function SftpTransferTab() {
 
       {contextMenu && (
         <div
-          className={`fixed z-50 min-w-menu py-1 text-fg ${kit.float}`}
+          role="menu"
+          className={cn(menuContentClass, "fixed")}
           style={{ left: contextMenu.x, top: contextMenu.y }}
           onContextMenu={(event) => event.preventDefault()}
         >
