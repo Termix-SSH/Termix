@@ -17,6 +17,7 @@ import { FrameSidebar } from "./FrameSidebar";
 import { PhoneHeader } from "./SidebarFooter";
 import { HostTools } from "./HostTools";
 import { frontTab } from "./open-page";
+import { useClosePagesLeftBehind } from "./tab-places";
 import { warmLazyParts } from "@/lib/lazy-part";
 
 export function AppFrame() {
@@ -34,6 +35,7 @@ export function AppFrame() {
     if (previous.current !== tabs.activeId) setPhoneTree(false);
     previous.current = tabs.activeId;
   }, [tabs.activeId]);
+  useClosePagesLeftBehind(!layout.tabBar, tabs);
   const right = layout.sidebarSide === "right";
   const side = layout.toolRow === "left";
   const hasTool = !!frontTab(tabs.list, tabs.activeId)?.host;

@@ -12,7 +12,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
 }));
 vi.mock("@/shell/controller/ShellControllerProvider", () => ({
   useShellController: () => ({
-    hosts: { tree: null, loading: false, edit: vi.fn() },
+    hosts: { tree: null, list: [], loading: false, edit: vi.fn() },
     tabs: { list: [], activeId: null, connectHost: vi.fn() },
     callbacks: { openHostEditor: m.openHostEditor },
     regions: {

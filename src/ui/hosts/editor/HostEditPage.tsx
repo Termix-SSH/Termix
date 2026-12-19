@@ -23,7 +23,10 @@ export function useUnsavedGuard(tabId: string) {
       cancelLabel: t("hosts.keepEditing"),
     });
   }, [confirm, t]);
-  useEffect(() => registerTabCloseGuard(tabId, ask), [tabId, ask]);
+  useEffect(
+    () => registerTabCloseGuard(tabId, ask, () => dirty.current),
+    [tabId, ask],
+  );
   const setDirty = useCallback((value: boolean) => {
     dirty.current = value;
   }, []);

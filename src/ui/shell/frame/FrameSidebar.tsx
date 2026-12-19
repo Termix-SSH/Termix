@@ -33,6 +33,7 @@ import { useFindSections } from "./find";
 import { HostRowFrameContext } from "./host-row-frame";
 import { frontTab } from "./open-page";
 import { Footer } from "./SidebarFooter";
+import { OpenSessions, useOpenSessions } from "./OpenSessions";
 
 export function FrameSidebar({
   layout,
@@ -156,6 +157,7 @@ export function FrameSidebar({
     ],
   );
   const right = !isMobile && layout.sidebarSide === "right";
+  const sessions = useOpenSessions(!layout.tabBar);
   if (!isMobile && !left.open)
     return (
       <Pane
@@ -191,6 +193,7 @@ export function FrameSidebar({
             <ServerIcon />
           </IconButton>
         ))}
+        <OpenSessions sessions={sessions} compact />
         <div className="mt-auto">
           <Footer compact />
         </div>
@@ -243,6 +246,7 @@ export function FrameSidebar({
           <PinnedPages onNavigate={onNavigate} />
         </div>
       )}
+      {!query && <OpenSessions sessions={sessions} onNavigate={onNavigate} />}
       <ContextMenu>
         <ContextMenuTrigger asChild>
           <div
