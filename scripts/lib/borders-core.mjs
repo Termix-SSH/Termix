@@ -248,6 +248,8 @@ export function extractBoxes() {
       ),
       fillsWidth,
       fillsParent,
+      // Items of a joined button group: the group has the round ends.
+      inGroup: !!el.parentElement?.matches("[data-slot=button-group]"),
       rect: {
         left: rect.left,
         top: rect.top,
@@ -500,7 +502,7 @@ export function analyzeBoxes({ tokens, boxes, fields = [], menus = [] }) {
       }
     }
     const square = box.radius && box.radius.some((r) => r < 0.5);
-    if (square && !box.fillsParent) {
+    if (square && !box.fillsParent && !box.inGroup) {
       const sides = new Set(box.borders.map((b) => b.side));
       const closed = sides.size === 4;
       const float = box.layer === "float" && box.area === "float";

@@ -245,6 +245,19 @@ describe("check-borders analysis", () => {
     ).toEqual(["square-corner"]);
   });
 
+  it("allows square middle items of a joined button group", () => {
+    const all4 = ["top", "right", "bottom", "left"].map((s) => line(s));
+    const item = box([300, 100, 380, 128], {
+      bg: tokens.selected,
+      control: true,
+      borders: all4,
+      radius: [0, 0, 0, 0],
+    });
+    expect(kinds([item])).toEqual(["square-corner"]);
+    item.inGroup = true;
+    expect(kinds([item])).toEqual([]);
+  });
+
   it("allows square rows, edge to edge panes and boxes with no corner data", () => {
     const all4 = ["top", "right", "bottom", "left"].map((s) => line(s));
     // A selected row as wide as its list.
