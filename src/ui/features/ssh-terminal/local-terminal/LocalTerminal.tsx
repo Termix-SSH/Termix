@@ -45,6 +45,7 @@ import { loadRendererAddons } from "../terminal/terminal-renderers";
 import { peekTerminalClientSettings } from "../terminal-settings";
 
 import { kit } from "@/components/kit-looks";
+import { layoutDragging, onLayoutDragEnd } from "@/lib/layout-drag";
 export function LocalTerminal({
   instanceId,
   isVisible,
@@ -369,8 +370,11 @@ export function LocalTerminal({
 `);
       });
 
-    const observer = new ResizeObserver(() => fit());
+    const observer = new ResizeObserver(() => {
+      if (!layoutDragging()) fit();
+    });
     if (xtermRef.current) observer.observe(xtermRef.current);
+    const stopDragWatch = onLayoutDragEnd(fit);
     return () => {
       disposed = true;
       sessionReadyRef.current = false;
@@ -380,6 +384,7 @@ export function LocalTerminal({
       }
       terminal.attachCustomKeyEventHandler(() => true);
       observer.disconnect();
+      stopDragWatch();
       input.dispose();
       element?.removeEventListener("contextmenu", handleContextMenu);
       element?.removeEventListener("mouseup", handleSelectionMouseUp);

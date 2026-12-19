@@ -1,48 +1,91 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { beginLayoutDrag, endLayoutDrag } from "@/lib/layout-drag";
 
 /**
  * Drag to resize two panes. It sits on top of the line the pane already
- * draws and adds no line or gap of its own. Put it inside the pane whose
- * left or top line it moves; that pane needs `relative`.
+ * draws and adds no line or gap of its own; hover and drag show the accent
+ * over the line. Put it inside the pane whose left or top line it moves;
+ * that pane needs `relative`. Moves reach `onResize` at most once a frame,
+ * and terminals wait with their fit until the drag ends.
  */
 export function SplitHandle({
   orientation = "vertical",
   label,
+  title,
   onResize,
+  onResizeStart,
   onResizeEnd,
+  onDoubleClick,
   className,
 }: {
   /** Vertical: the line runs top to bottom between side by side panes. */
   orientation?: "vertical" | "horizontal";
   label: string;
+  /** Tooltip, like a hint that a double click resets the size. */
+  title?: string;
   /** Pixels moved since the last call; positive is right or down. */
   onResize: (delta: number) => void;
+  onResizeStart?: () => void;
   onResizeEnd?: () => void;
+  onDoubleClick?: () => void;
   className?: string;
 }) {
   const last = React.useRef<number | null>(null);
+  const pending = React.useRef(0);
+  const frame = React.useRef(0);
+  const [dragging, setDragging] = React.useState(false);
   const vertical = orientation === "vertical";
+  const resize = React.useRef(onResize);
+  resize.current = onResize;
+
+  const flush = () => {
+    frame.current = 0;
+    const delta = pending.current;
+    pending.current = 0;
+    if (delta !== 0) resize.current(delta);
+  };
+
+  const finish = () => {
+    if (last.current === null) return;
+    last.current = null;
+    if (frame.current) cancelAnimationFrame(frame.current);
+    flush();
+    setDragging(false);
+    endLayoutDrag();
+    onResizeEnd?.();
+  };
+
+  // A handle removed mid drag still ends it, so terminals fit again.
+  const finishRef = React.useRef(finish);
+  finishRef.current = finish;
+  React.useEffect(() => () => finishRef.current(), []);
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
     event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
     last.current = vertical ? event.clientX : event.clientY;
+    pending.current = 0;
+    setDragging(true);
+    beginLayoutDrag();
+    onResizeStart?.();
   };
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (last.current === null) return;
     const at = vertical ? event.clientX : event.clientY;
     const delta = at - last.current;
-    if (delta !== 0) {
-      last.current = at;
-      onResize(delta);
-    }
+    if (delta === 0) return;
+    last.current = at;
+    pending.current += delta;
+    if (!frame.current) frame.current = requestAnimationFrame(flush);
   };
   const stop = (event: React.PointerEvent<HTMLDivElement>) => {
     if (last.current === null) return;
-    last.current = null;
-    event.currentTarget.releasePointerCapture(event.pointerId);
-    onResizeEnd?.();
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    finish();
   };
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const back = vertical ? "ArrowLeft" : "ArrowUp";
@@ -60,20 +103,32 @@ export function SplitHandle({
       tabIndex={0}
       aria-label={label}
       aria-orientation={vertical ? "vertical" : "horizontal"}
+      title={title}
       data-slot="split-handle"
+      data-dragging={dragging || undefined}
       data-motion=""
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={stop}
       onPointerCancel={stop}
+      onLostPointerCapture={finish}
+      onDoubleClick={onDoubleClick}
       onKeyDown={onKeyDown}
       className={cn(
-        "absolute z-10 touch-none outline-none focus-visible:bg-focus",
+        "group/handle absolute z-10 flex touch-none justify-center outline-none",
         vertical
           ? "inset-y-0 -left-1 w-2 cursor-col-resize"
-          : "inset-x-0 -top-1 h-2 cursor-row-resize",
+          : "inset-x-0 -top-1 h-2 cursor-row-resize flex-col",
         className,
       )}
-    />
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none group-hover/handle:bg-accent group-focus-visible/handle:bg-focus group-data-dragging/handle:bg-accent",
+          vertical ? "h-full w-1" : "h-1 w-full",
+        )}
+      />
+    </div>
   );
 }

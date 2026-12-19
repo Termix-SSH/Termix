@@ -96,6 +96,7 @@ import {
   installWheel,
 } from "../../../../features/ssh-terminal/terminal/session/dom-events";
 import type { TerminalSession } from "../../../../features/ssh-terminal/terminal/session/terminal-session";
+import { beginLayoutDrag, endLayoutDrag } from "@/lib/layout-drag";
 
 type WheelHandler = (ev: WheelEvent) => boolean;
 
@@ -514,6 +515,22 @@ describe("installDomEvents", () => {
     observer.cb();
     f.session.props.isVisible = false;
     vi.advanceTimersByTime(60);
+    expect(f.session.performFit).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits with its fit while a pane line is dragged, then fits once", () => {
+    const f = setup();
+    const observer = observers[0];
+    beginLayoutDrag();
+    observer.cb();
+    observer.cb();
+    vi.advanceTimersByTime(60);
+    expect(f.session.performFit).not.toHaveBeenCalled();
+    endLayoutDrag();
+    expect(f.session.performFit).toHaveBeenCalledTimes(1);
+    f.session.props.isVisible = false;
+    beginLayoutDrag();
+    endLayoutDrag();
     expect(f.session.performFit).toHaveBeenCalledTimes(1);
   });
 
