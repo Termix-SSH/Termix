@@ -8,12 +8,10 @@ import type {
   HostDensity,
   HostRowFields,
   HostSidebarPreferences,
-  HostTrayTrigger,
 } from "@/types/host-sidebar-preferences";
 import {
   HOST_PAGE_TAB,
   hostToolsMode,
-  showsInBar,
 } from "@/features/classic-layout/sidebar/tree/host-bar-actions";
 import { stripedRows } from "@/features/classic-layout/sidebar/striped-rows";
 import { useHostSidebarPreferences } from "@/features/classic-layout/sidebar/tree/hooks/useHostSidebarPreferences";
@@ -189,49 +187,6 @@ export default function HostListPlace() {
         {toggle("hosts.striped", "stripedRows")}
         {toggle("hosts.folderPaths", "showFolderPaths")}
         {toggle("hosts.closeOnOpen", "closeOnOpen")}
-        <SettingRow
-          id="hosts.actions"
-          label={t("hosts.actionsVisibility")}
-          hint={t("hosts.actionsVisibilityDesc")}
-        >
-          <ToolbarSelect
-            value={display.trayTrigger}
-            label={t("hosts.actionsVisibility")}
-            onChange={(value) => set({ trayTrigger: value as HostTrayTrigger })}
-            options={[
-              { value: "always", label: t("hosts.actionsAlways") },
-              { value: "actionsOnly", label: t("hosts.actionsOnly") },
-              { value: "hover", label: t("hosts.actionsHover") },
-              { value: "click", label: t("hosts.actionsClick") },
-            ]}
-          />
-        </SettingRow>
-        {actions.length > 0 && !pageOnly && (
-          <SettingRow
-            id="hosts.barActions"
-            label={t("hosts.connectBarTitle")}
-            hint={`${t("hosts.connectBarDesc")} ${t("hostTools.perHostHint")}`}
-            wide
-          >
-            {actions.map((action) => (
-              <label
-                key={action.id}
-                className="flex h-row items-center justify-between gap-2 text-normal text-fg"
-              >
-                {t(action.titleKey)}
-                <Switch
-                  aria-label={t(action.titleKey)}
-                  checked={showsInBar(display.barActions, action)}
-                  onCheckedChange={(on) =>
-                    set({
-                      barActions: { ...display.barActions, [action.id]: on },
-                    })
-                  }
-                />
-              </label>
-            ))}
-          </SettingRow>
-        )}
       </Advanced>
     </PlaceBody>
   );

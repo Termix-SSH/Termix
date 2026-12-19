@@ -186,7 +186,7 @@ export const PLACES: PlaceDef[] = [
     entries: entries(
       "hosts",
       "density tags click clickOpens toolsMode doubleClick " +
-        "address! username! port! pin! shared! badges! striped! folderPaths! closeOnOpen! actions! barActions!",
+        "address! username! port! pin! shared! badges! striped! folderPaths! closeOnOpen!",
       {
         density: "hosts.displayDensity",
         click: "hostTools.existingTabBehavior|hosts.hostClickBehaviorDesc",
@@ -202,8 +202,6 @@ export const PLACES: PlaceDef[] = [
         striped: hostRow("stripedRows"),
         folderPaths: hostRow("showFolderPaths"),
         closeOnOpen: hostRow("closeOnOpen"),
-        actions: hostRow("actionsVisibility"),
-        barActions: "hosts.connectBarTitle|hosts.connectBarDesc",
       },
     ),
   },

@@ -21,7 +21,6 @@ import {
 } from "@/sidebar/host-protocols";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -85,7 +84,6 @@ import {
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import {
-  BrowserIcon,
   CheckIcon,
   ChevronRightIcon,
   CopyIcon,
@@ -1056,48 +1054,6 @@ export function HostItem({
                       );
                     })}
                   </DropdownMenuRadioGroup>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            )}
-            {!pageOnly && canChangeHostRows() && rowEntries.length > 0 && (
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <BrowserIcon className="size-icon mr-2" />
-                  {t("hostTools.rowButtons")}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  {rowEntries.map((entry) => {
-                    const Icon = pluginIcon(entry.icon);
-                    return (
-                      <DropdownMenuCheckboxItem
-                        key={entry.key}
-                        checked={entry.tray}
-                        onSelect={(e) => e.preventDefault()}
-                        onClick={(e) => e.stopPropagation()}
-                        onCheckedChange={(checked) =>
-                          changeHostRow(String(host.id), {
-                            bar: {
-                              ...rowPrefs?.bar,
-                              [entry.key]: checked === true,
-                            },
-                          })
-                        }
-                      >
-                        <Icon className="size-icon mr-2" />
-                        {entry.label}
-                      </DropdownMenuCheckboxItem>
-                    );
-                  })}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    disabled={!rowPrefs?.bar}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      changeHostRow(String(host.id), { bar: undefined });
-                    }}
-                  >
-                    {t("hostTools.useDefaultButtons")}
-                  </DropdownMenuItem>
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
             )}

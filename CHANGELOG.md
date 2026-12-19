@@ -176,6 +176,7 @@
 
 ### Removed
 
+- The Buttons on host rows setting and its per host menu. Buttons picked before stay on their rows
 - Tunnel gateways. Owners see a notice on the Tunnels page
 - The terminal toolbar and its Files, Docker, Stats and Tunnels panels. Image upload and tmux detach are in the terminal menu
 - The Community layouts and themes setting. Layouts and themes from other authors always stay in their sandbox

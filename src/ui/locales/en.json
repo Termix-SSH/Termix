@@ -649,8 +649,6 @@
     "customizeSidebarDescription": "Choose how the host list looks and behaves.",
     "customizeDensityTitle": "Density",
     "customizeBehaviorTitle": "Behavior",
-    "connectBarTitle": "Connect bar",
-    "connectBarDesc": "Choose which actions show as buttons on a host. Every action stays in the host's menu.",
     "customizeSortHint": "Sort order and grouping live in the sort and group menus in the toolbar.",
     "densityComfortableDesc": "More detail per host: address, tags, and resource usage.",
     "densityCompactDesc": "One line per host, for longer lists.",
@@ -660,12 +658,6 @@
     "displayDensityCompact": "Compact",
     "displayShowTags": "Show tags",
     "displayTrayOnClick": "Open actions on click (instead of hover)",
-    "actionsVisibility": "Host action display",
-    "actionsVisibilityDesc": "Choose when host actions expand. Select click to restore the former click-to-expand behavior.",
-    "actionsAlways": "Always visible",
-    "actionsOnly": "Connect only, rest on click",
-    "actionsHover": "Show on hover",
-    "actionsClick": "Click to expand/collapse",
     "openOnDoubleClick": "Open on double click",
     "openOnDoubleClickDesc": "Require a double click to open a host session instead of a single click",
     "closeOnOpen": "Hide sidebar after opening",
@@ -8516,7 +8508,6 @@
         "modeDesc": "Where Docker, Files and other tool buttons open. The host page keeps every tool for a host in one tab. With Only the host page, host rows have no connect buttons and a click opens the host's page.",
         "modeTab": "Their own tab",
         "modePage": "The host page",
-        "rowButtons": "Buttons on host rows",
         "modeOnly": "Only the host page",
         "clickOpens": "Tool to open",
         "hostClickSettings": "Clicking a host",
@@ -8526,8 +8517,6 @@
         "clickOpensDesc": "What a click on a host runs. Pick something else for one host from its menu.",
         "clickAuto": "The first way to connect",
         "useDefaultNamed": "Default ({{name}})",
-        "useDefaultButtons": "Use the default buttons",
-        "perHostHint": "To change them for one host, use Buttons on host rows in its menu.",
         "moreTools": "More tools",
         "more": "More"
       }
@@ -9070,8 +9059,7 @@
     "modeDesc": "Where Docker, Files and other tool buttons open. The host page keeps every tool for a host in one tab. With Only the host page, host rows have no connect buttons and a click opens the host's page.",
     "modeOnly": "Only the host page",
     "modePage": "The host page",
-    "modeTab": "Their own tab",
-    "perHostHint": "To change them for one host, use Buttons on host rows in its menu."
+    "modeTab": "Their own tab"
   },
   "hostEditor": {
     "tabTitle": "Edit host",
