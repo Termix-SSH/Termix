@@ -2,10 +2,13 @@ import * as React from "react";
 import { toast } from "sonner";
 import {
   AlertIcon,
+  CodeSquareIcon,
   CopyIcon,
+  DashboardIcon,
   FileDirectoryIcon,
   FileIcon,
   GearIcon,
+  KeyIcon,
   PencilIcon,
   PlusIcon,
   ServerIcon,
@@ -76,6 +79,10 @@ import { Textarea } from "@/components/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { TreeList, type TreeNode } from "@/components/tree-list";
 import { useConfirm } from "@/components/surface/surface-scope";
+import { NavRow } from "@/components/frame-kit";
+import { menuContentClass } from "@/components/menu-styles";
+import { PageMenuList } from "@/shell/frame/PageMenu";
+import type { PageDef } from "@/shell/frame/pages";
 import { LONG_TEXT, sampleHosts, type SampleHost } from "./sample-data";
 
 /** What the gallery opens on load, so a picture or a check can see it. */
@@ -797,6 +804,102 @@ export function SplitSection() {
             }
           />
           The other side
+        </Pane>
+      </div>
+    </Section>
+  );
+}
+
+const SAMPLE_PAGES: PageDef[] = [
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    icon: DashboardIcon,
+    group: "core",
+    tabType: "dashboard",
+  },
+  {
+    id: "hosts",
+    label: "Hosts",
+    icon: ServerIcon,
+    group: "core",
+    tabType: "hosts",
+  },
+  {
+    id: "credentials",
+    label: "Credentials",
+    icon: KeyIcon,
+    group: "core",
+    tabType: "credentials",
+  },
+  {
+    id: "snippets",
+    label: "Snippets",
+    icon: CodeSquareIcon,
+    group: "core",
+    tabType: "snippets",
+  },
+];
+
+/** The sidebar parts: the logo's page menu, pinned rows and the drag line. */
+export function SidebarSection() {
+  const [pinned, setPinned] = React.useState([
+    "dashboard",
+    "hosts",
+    "credentials",
+  ]);
+  const [active, setActive] = React.useState("dashboard");
+  const [height, setHeight] = React.useState(96);
+  const toggle = (id: string) =>
+    setPinned((list) =>
+      list.includes(id) ? list.filter((p) => p !== id) : [...list, id],
+    );
+  return (
+    <Section id="sidebar" title="Sidebar">
+      <div className="flex flex-wrap items-start gap-4">
+        <div className={menuContentClass}>
+          <PageMenuList
+            pages={SAMPLE_PAGES}
+            pinned={pinned}
+            locked={false}
+            activeType={active}
+            onOpen={setActive}
+            onTogglePin={toggle}
+          />
+        </div>
+        <Pane
+          area="frame"
+          className="flex h-list w-sidebar shrink-0 flex-col overflow-hidden rounded-card line-box"
+        >
+          <div
+            className="shrink-0 overflow-y-auto"
+            style={{ maxHeight: height }}
+          >
+            {pinned.map((id) => {
+              const page = SAMPLE_PAGES.find((p) => p.id === id);
+              if (!page?.icon) return null;
+              const Icon = page.icon;
+              return (
+                <NavRow
+                  key={id}
+                  icon={<Icon />}
+                  label={page.label}
+                  selected={active === page.tabType}
+                  onClick={() => setActive(page.tabType)}
+                />
+              );
+            })}
+          </div>
+          <div className="relative flex min-h-0 flex-1 flex-col">
+            <SplitHandle
+              orientation="horizontal"
+              label="Resize pinned pages"
+              onResize={(delta) =>
+                setHeight((h) => Math.max(32, Math.min(200, h + delta)))
+              }
+            />
+            <TreeSample folderBars />
+          </div>
         </Pane>
       </div>
     </Section>

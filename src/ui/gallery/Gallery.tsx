@@ -22,6 +22,7 @@ import {
   ListSection,
   MenuSection,
   Section,
+  SidebarSection,
   SplitSection,
   StateSection,
   StatusSection,
@@ -69,6 +70,7 @@ const SECTIONS = [
   { id: "forms", title: "Form sections and sub page" },
   { id: "states", title: "States" },
   { id: "split", title: "Split handle" },
+  { id: "sidebar", title: "Sidebar" },
   { id: "layout-full", title: "Layout: Full" },
   { id: "layout-table", title: "Layout: Table" },
   { id: "layout-list-detail", title: "Layout: List and detail" },
@@ -259,6 +261,7 @@ export default function Gallery() {
                   {shows("forms") && <FormSection />}
                   {shows("states") && <StateSection />}
                   {shows("split") && <SplitSection />}
+                  {shows("sidebar") && <SidebarSection />}
                   {(!only || only.startsWith("layout")) && (
                     <LayoutSections state={state} open={open} />
                   )}

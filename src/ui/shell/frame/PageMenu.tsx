@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useTranslation } from "@/app-api";
+import { useTranslation } from "react-i18next";
 import { IconButton } from "@/components/button";
 import { AppsIcon, PinIcon } from "@/components/icons";
 import {
@@ -20,6 +20,86 @@ import { Logo } from "./SidebarFooter";
 /** Over this many pages the menu gets a search box. */
 const SEARCH_FROM = 10;
 
+/** The page rows with their pin buttons, and a search box over 10 pages. */
+export function PageMenuList({
+  pages,
+  pinned,
+  locked,
+  activeType,
+  onOpen,
+  onTogglePin,
+}: {
+  pages: PageDef[];
+  pinned: string[];
+  locked: boolean;
+  activeType?: string;
+  onOpen: (id: string) => void;
+  onTogglePin: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  const [query, setQuery] = useState("");
+  const found = query.trim().toLowerCase();
+  const shown = found
+    ? pages.filter((page) => page.label.toLowerCase().includes(found))
+    : pages;
+  const row = (page: PageDef) => {
+    const Icon = page.icon ?? page.pluginIcon ?? AppsIcon;
+    const isPinned = pinned.includes(page.id);
+    return (
+      <div key={page.id} className="flex items-center gap-1">
+        <button
+          type="button"
+          data-selected={activeType === page.tabType || undefined}
+          className={cn(menuButtonClass, "min-w-0 flex-1")}
+          onClick={() => onOpen(page.id)}
+        >
+          <Icon className="size-icon shrink-0" />
+          <span className="truncate">{page.label}</span>
+        </button>
+        {!locked && (
+          <IconButton
+            label={t(isPinned ? "frame.unpin" : "frame.pin")}
+            aria-pressed={isPinned}
+            side="right"
+            className={isPinned ? "text-accent" : "text-fg-dim"}
+            onClick={() => onTogglePin(page.id)}
+          >
+            <PinIcon />
+          </IconButton>
+        )}
+      </div>
+    );
+  };
+  const core = shown.filter((page) => page.group === "core");
+  const plugin = shown.filter((page) => page.group === "plugin");
+  return (
+    <>
+      {pages.length > SEARCH_FROM && (
+        <div className={cn(menuSearchRowClass, "-mx-1 -mt-1 mb-1")}>
+          <SearchBox
+            value={query}
+            onChange={setQuery}
+            placeholder={t("frame.findPage")}
+            label={t("frame.findPage")}
+            onEnter={() => shown[0] && onOpen(shown[0].id)}
+          />
+        </div>
+      )}
+      {core.map(row)}
+      {plugin.length > 0 && (
+        <>
+          {core.length > 0 && <div className={menuSeparatorClass} />}
+          <div className={menuLabelClass}>{t("frame.pluginPages")}</div>
+          {plugin.map(row)}
+        </>
+      )}
+      {shown.length === 0 && (
+        <div className={menuLabelClass}>{t("frame.noPages")}</div>
+      )}
+    </>
+  );
+}
+
 /**
  * The logo button. It opens every page the user can reach, each with a pin
  * that keeps it at the top of the sidebar. Settings and New host have their
@@ -37,55 +117,8 @@ export function PageMenu({
   const pages = usePages();
   const { pinned, locked } = usePagePins();
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const found = query.trim().toLowerCase();
-  const shown = found
-    ? pages.filter((page) => page.label.toLowerCase().includes(found))
-    : pages;
-  const go = (id: string) => {
-    setOpen(false);
-    setQuery("");
-    callbacks.openRailView(id);
-    onNavigate?.();
-  };
-  const row = (page: PageDef) => {
-    const Icon = page.icon ?? page.pluginIcon ?? AppsIcon;
-    const isPinned = pinned.includes(page.id);
-    return (
-      <div key={page.id} className="flex items-center gap-1">
-        <button
-          type="button"
-          data-selected={tabs.active?.type === page.tabType || undefined}
-          className={cn(menuButtonClass, "min-w-0 flex-1")}
-          onClick={() => go(page.id)}
-        >
-          <Icon className="size-icon shrink-0" />
-          <span className="truncate">{page.label}</span>
-        </button>
-        {!locked && (
-          <IconButton
-            label={t(isPinned ? "frame.unpin" : "frame.pin")}
-            aria-pressed={isPinned}
-            side="right"
-            className={isPinned ? "text-accent" : "text-fg-dim"}
-            onClick={() => togglePinnedPage(page.id, pinned)}
-          >
-            <PinIcon />
-          </IconButton>
-        )}
-      </div>
-    );
-  };
-  const core = shown.filter((page) => page.group === "core");
-  const plugin = shown.filter((page) => page.group === "plugin");
   return (
-    <Popover
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (!next) setQuery("");
-      }}
-    >
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <IconButton label={t("frame.pagesMenu")} aria-haspopup="dialog">
           <Logo />
@@ -100,28 +133,18 @@ export function PageMenu({
           "w-auto max-h-(--radix-popover-content-available-height) min-w-sidebar",
         )}
       >
-        {pages.length > SEARCH_FROM && (
-          <div className={cn(menuSearchRowClass, "-mx-1 -mt-1 mb-1")}>
-            <SearchBox
-              value={query}
-              onChange={setQuery}
-              placeholder={t("frame.findPage")}
-              label={t("frame.findPage")}
-              onEnter={() => shown[0] && go(shown[0].id)}
-            />
-          </div>
-        )}
-        {core.map(row)}
-        {plugin.length > 0 && (
-          <>
-            {core.length > 0 && <div className={menuSeparatorClass} />}
-            <div className={menuLabelClass}>{t("frame.pluginPages")}</div>
-            {plugin.map(row)}
-          </>
-        )}
-        {shown.length === 0 && (
-          <div className={menuLabelClass}>{t("frame.noPages")}</div>
-        )}
+        <PageMenuList
+          pages={pages}
+          pinned={pinned}
+          locked={locked}
+          activeType={tabs.active?.type}
+          onOpen={(id) => {
+            setOpen(false);
+            callbacks.openRailView(id);
+            onNavigate?.();
+          }}
+          onTogglePin={(id) => togglePinnedPage(id, pinned)}
+        />
       </PopoverContent>
     </Popover>
   );
