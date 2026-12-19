@@ -28,6 +28,7 @@
   --color-content: var(--tmx-content);
   --color-frame: var(--tmx-frame);
   --color-field: var(--tmx-field);
+  --color-group: var(--tmx-group);
   --color-fg: var(--tmx-fg);
   --color-fg-dim: var(--tmx-fg-dim);
   --color-selected: var(--tmx-selected);

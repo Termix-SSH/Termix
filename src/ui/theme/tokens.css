@@ -9,6 +9,7 @@
   --tmx-selected: #2a3d64;
   --tmx-selected-fg: #ffffff;
   --tmx-hover: #393b40;
+  --tmx-group: #313337;
   --tmx-primary: #4a4d55;
   --tmx-primary-fg: #ffffff;
   --tmx-accent: #3574f0;
@@ -74,6 +75,7 @@
   --tmx-selected: #d4e2ff;
   --tmx-selected-fg: #000000;
   --tmx-hover: #e6e8ed;
+  --tmx-group: #eff0f4;
   --tmx-primary: #e3e5ea;
   --tmx-primary-fg: #17181a;
   --tmx-link: #315fbd;

@@ -205,7 +205,7 @@ export function TreeList({
               }}
               className={cn(
                 "group flex h-row min-w-0 cursor-default select-none items-center gap-1 pr-2 text-normal text-fg outline-none hover:bg-hover focus-visible:bg-hover pointer-coarse:min-h-touch",
-                bar && "bg-hover font-strong",
+                bar && "bg-group font-strong",
                 "data-drop-target:bg-selected data-drop-target:text-selected-fg",
                 "data-selected:bg-selected data-selected:text-selected-fg",
                 "[&_svg]:size-icon [&_svg]:shrink-0",

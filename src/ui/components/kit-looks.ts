@@ -51,6 +51,8 @@ export const kit = {
   content: "bg-content",
   frame: "bg-frame",
   hoverFill: "bg-hover",
+  /** Open folder bars and striped rows, so hover still stands out. */
+  groupFill: "bg-group",
   selected: "bg-selected",
   accentFill: "bg-accent",
   lineFill: "bg-line",

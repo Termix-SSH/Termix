@@ -275,13 +275,13 @@ export function FolderItem({
             }
           }}
           onClick={() => !query && onToggleFolder(folderPath)}
-          className={`group/folder @container/frow flex items-center gap-2 w-full pl-2 pr-2 py-1 text-left ${
+          className={`group/folder @container/frow flex h-row items-center gap-2 w-full pl-2 pr-2 text-left pointer-coarse:h-auto pointer-coarse:min-h-touch ${
             canDragFolder
               ? "cursor-grab active:cursor-grabbing"
               : "cursor-pointer"
-          } ${
-            isOpen ? kit.hoverFill : kit.hover
-          } ${stripeIndex % 2 === 1 && !isOpen ? kit.hoverFill : ""} ${dragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
+          } ${kit.hover} ${
+            isOpen || stripeIndex % 2 === 1 ? kit.groupFill : ""
+          } ${dragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
         >
           {canDragFolder && (
             <GrabberIcon className="size-3 shrink-0 text-fg-dim group-hover/folder:text-fg-dim" />
@@ -344,7 +344,7 @@ export function FolderItem({
                 </TooltipProvider>
               )}
               <span
-                className={`flex items-center gap-1 text-small tabular-nums shrink-0 ml-1 px-1 py-0 ${kit.hoverFill}`}
+                className={`flex items-center gap-1 rounded-pill text-small tabular-nums shrink-0 ml-1 px-1 py-0 ${kit.hoverFill}`}
               >
                 {online > 0 && (
                   <span className="text-fg font-strong">{online}</span>

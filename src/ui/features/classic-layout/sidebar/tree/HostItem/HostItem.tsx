@@ -1406,7 +1406,11 @@ export function HostItem({
       className={`group relative flex items-stretch select-none ${kit.hover} ${
         canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
       } ${
-        selected ? kit.selected : stripeIndex % 2 === 1 ? kit.hoverFill : ""
+        selected
+          ? kit.selected
+          : stripeIndex % 2 === 1 && !isMenuOpen
+            ? kit.groupFill
+            : ""
       } ${frame?.searchHostId === host.id ? `text-selected-fg ${kit.selected}` : ""} ${isMenuOpen ? kit.hoverFill : ""} ${parentDragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
       onMouseDown={(e) => {
         // Middle-click always opens a new tab, matching browser tab behavior.
