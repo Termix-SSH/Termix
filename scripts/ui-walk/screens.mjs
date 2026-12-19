@@ -67,10 +67,7 @@ export const SCREENS = [
   },
   {
     id: "all-hosts",
-    run: async (h) => {
-      if (h.phone) return h.morePage("All hosts");
-      await h.click("All hosts");
-    },
+    run: (h) => h.morePage("Hosts"),
   },
   { id: "tunnels", run: (h) => h.morePage("Tunnels") },
   { id: "snippets", run: (h) => h.morePage("Snippets") },

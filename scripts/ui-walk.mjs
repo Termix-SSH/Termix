@@ -12,7 +12,7 @@
  *
  * The API key must belong to the walking user: the walk sets that user's
  * theme for each look and puts the old one back at the end. --plugins adds
- * every page under More pages > Plugin pages. --axe runs that axe-core file
+ * every page under the Pages menu > Plugin pages. --axe runs that axe-core file
  * on each screen. Text drawn over other text is an "overlap" fault. Writes report.json and
  * report.md to --out. Exit 1 when any screen has a fault or a page error.
  */
@@ -130,17 +130,10 @@ function helpers(page, phone) {
       await page.locator("aside").first().waitFor();
     },
     async moreMenu() {
-      if (phone)
-        await page
-          .locator("header")
-          .getByRole("button", { name: "More pages" })
-          .click();
-      else
-        await page
-          .locator("aside")
-          .getByText("More pages", { exact: true })
-          .first()
-          .click();
+      await page
+        .getByRole("button", { name: "Pages", exact: true })
+        .first()
+        .click();
     },
     async find(query, option) {
       await h.sidebar();
@@ -319,7 +312,7 @@ async function pluginScreens(browser, state) {
   const page = await context.newPage();
   const h = helpers(page, false);
   await h.home();
-  await page.getByText("More pages").first().click();
+  await h.moreMenu();
   await settle(page, 300);
   const names = await page.evaluate(() => {
     const float = document.querySelector("[data-area=float]");

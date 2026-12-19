@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Logs in to a running Termix and records what the page costs: frames after
 // login, JS heap, core requests, time to dashboard, the JS the first visit
-// downloads, the All hosts click and the backend's memory.
+// downloads, the Hosts click and the backend's memory.
 // The top level numbers are the warm load (a reload with caches full); the
 // first load after login is under "cold".
 //
@@ -276,7 +276,7 @@ async function main() {
   if (args["server-budget"]) {
     const clicked = Date.now();
     await page
-      .getByRole("button", { name: "All hosts", exact: true })
+      .getByRole("button", { name: "Hosts", exact: true })
       .first()
       .click();
     await page.getByText("bench-001", { exact: true }).first().waitFor();

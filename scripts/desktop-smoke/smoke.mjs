@@ -395,10 +395,10 @@ if (ready) {
       ),
     );
   });
-  const hostTable = () => page.locator("table[aria-label='All hosts']");
+  const hostTable = () => page.locator("table[aria-label='Hosts']");
   async function openHosts() {
     await page
-      .getByRole("button", { name: /^All hosts$/ })
+      .getByRole("button", { name: /^Hosts$/ })
       .first()
       .click();
     await hostTable().waitFor();
