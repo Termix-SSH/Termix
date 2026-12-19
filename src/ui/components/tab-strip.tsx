@@ -76,7 +76,7 @@ export function TabStrip({
         data-slot="tab-strip-tab"
         data-state={active ? "active" : "inactive"}
         onClick={() => onTabChange(tab.id)}
-        className={`flex items-center gap-1 px-3 ${
+        className={`flex items-center gap-1 rounded-control px-3 ${
           variant === "secondary" ? "py-1 text-small" : "py-2 text-small"
         } font-strong whitespace-nowrap shrink-0 ${
           active ? "bg-selected text-selected-fg" : "text-fg-dim hover:text-fg"
@@ -121,7 +121,7 @@ export function TabStrip({
         </button>
       )}
       <div ref={ref} className="min-w-0 flex-1 overflow-x-auto scrollbar-none">
-        <div data-slot="tab-strip-list" className="flex min-w-max">
+        <div data-slot="tab-strip-list" className="flex min-w-max gap-1 px-1">
           {tabs.map(renderTab)}
         </div>
       </div>
