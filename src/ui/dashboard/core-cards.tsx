@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { DataSlot } from "@/components/data-view/DataSlot";
 import { VersionBadge } from "@/components/version-badge";
@@ -160,6 +161,21 @@ function HostLine({
 }) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
+  const identity = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(
+    () => typeof IntersectionObserver === "undefined",
+  );
+  useEffect(() => {
+    if (seen || !showSlots || !identity.current) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setSeen(true);
+        observer.disconnect();
+      }
+    });
+    observer.observe(identity.current);
+    return () => observer.disconnect();
+  }, [seen, showSlots]);
   const status = statusLoading ? "unknown" : (host.status ?? "unknown");
   const context = {
     hostId: Number(host.id),
@@ -171,7 +187,10 @@ function HostLine({
       onClick={() => onOpen(host)}
       className="h-auto min-h-row flex-wrap gap-y-1 py-1 pointer-coarse:h-auto pointer-coarse:min-h-touch"
     >
-      <div className="flex min-w-0 flex-auto basis-form-label items-center gap-2">
+      <div
+        ref={identity}
+        className="flex min-w-0 flex-auto basis-form-label items-center gap-2"
+      >
         <StatusDot
           tone={
             status === "online" ? "ok" : status === "offline" ? "bad" : "idle"
@@ -183,7 +202,7 @@ function HostLine({
           {hostAddress(host)}
         </span>
       </div>
-      {showSlots && !isMobile && (
+      {seen && showSlots && !isMobile && (
         <DataSlot
           className="max-w-full flex-wrap"
           slotId="dashboard.hostRow"
@@ -191,7 +210,7 @@ function HostLine({
           context={context}
         />
       )}
-      {showSlots && !statusLoading && (
+      {seen && showSlots && !statusLoading && (
         <DataSlot
           slotId="dashboard.hostRowBadge"
           rowKey={host.id}
