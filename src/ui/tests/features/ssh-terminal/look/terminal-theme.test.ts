@@ -11,11 +11,24 @@ describe("resolveTermixThemeColors", () => {
     );
   });
 
-  it("keeps the dark selection color with dark UI themes", () => {
+  it("follows a preset's own terminal colors", () => {
     const colors = resolveTermixThemeColors("termix", "dracula");
     expect(colors.background).toBe("#282a36");
     expect(colors.selectionBackground).toBe(
+      TERMINAL_THEMES.dracula.colors.selectionBackground,
+    );
+    expect(colors.red).toBe(TERMINAL_THEMES.dracula.colors.red);
+  });
+
+  it("keeps the dark colors for a preset without its own palette", () => {
+    const colors = resolveTermixThemeColors("termix", "high-contrast-dark");
+    expect(colors.selectionBackground).toBe(
       TERMINAL_THEMES.termixDark.colors.selectionBackground,
     );
+  });
+
+  it("keeps a scheme the user picked over the preset", () => {
+    const colors = resolveTermixThemeColors("nord", "dracula");
+    expect(colors.background).toBe(TERMINAL_THEMES.nord.colors.background);
   });
 });

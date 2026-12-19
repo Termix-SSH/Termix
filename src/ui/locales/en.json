@@ -1599,7 +1599,20 @@
     "defaultThemeHint": "The theme people see until they pick their own.",
     "theme": {
       "dark": "Dark",
-      "light": "Light"
+      "light": "Light",
+      "catppuccin": "Catppuccin",
+      "dracula": "Dracula",
+      "gruvbox": "Gruvbox",
+      "nord": "Nord",
+      "one-dark": "One Dark",
+      "solarized": "Solarized",
+      "tokyo-night": "Tokyo Night",
+      "high-contrast-dark": "High contrast dark",
+      "high-contrast-light": "High contrast light",
+      "colorblind-dark": "Colorblind dark",
+      "colorblind-light": "Colorblind light",
+      "original-dark": "Original dark",
+      "original-light": "Original light"
     }
   },
   "themeEditor": {
@@ -1691,7 +1704,9 @@
       "weight-strong": "Strong weight: main buttons, heads",
       "line-height": "Line height",
       "shadow-menu": "Menus, popovers and tooltips",
-      "shadow-dialog": "Dialogs"
+      "shadow-dialog": "Dialogs",
+      "field": "Inputs, selects and text areas",
+      "group": "Open folder bars and striped rows"
     }
   },
   "plugins": {

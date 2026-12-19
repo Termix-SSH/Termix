@@ -65,12 +65,15 @@ describe("ThemeProvider", () => {
     expect(classes()).toEqual(["dark"]);
   });
 
-  it("shows an old theme as the built-in one it was closest to", () => {
+  it("shows an old theme as its preset", () => {
     mount();
     act(() => api!.setTheme("high-contrast-light"));
     expect(classes()).toEqual(["light"]);
-    expect(api!.theme).toBe("light");
+    expect(api!.theme).toBe("high-contrast-light");
     act(() => api!.setTheme("gruvbox"));
     expect(classes()).toEqual(["dark"]);
+    expect(
+      document.documentElement.style.getPropertyValue("--tmx-content"),
+    ).toBe("#282828");
   });
 });

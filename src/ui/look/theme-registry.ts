@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import type { LookResponse } from "@/api/look-api";
 import { TOKENS_BY_NAME } from "@/theme/tokens";
 import type { ThemeBase, ThemeFile } from "@/theme/theme-file";
+import { THEME_PRESETS } from "@/theme/presets";
 import { getLookState, useLookState } from "./theme-choice";
 
 /** Follows the OS between Dark and Light. Not a real theme. */
@@ -26,22 +27,9 @@ export interface ThemeDef {
   /** Only the tokens this theme changes from its base. */
   tokens: ThemeFile["tokens"];
   swatch: ThemeSwatch;
+  /** The terminal scheme a preset brings; the Termix terminal theme follows it. */
+  terminal?: string;
 }
-
-/** Themes from before 27.1 and the built in one each now shows as. */
-export const OLD_THEME_MODES: Readonly<Record<string, ThemeBase>> = {
-  dracula: "dark",
-  catppuccin: "dark",
-  nord: "dark",
-  solarized: "dark",
-  "tokyo-night": "dark",
-  "one-dark": "dark",
-  gruvbox: "dark",
-  "high-contrast-dark": "dark",
-  "high-contrast-light": "light",
-  "colorblind-dark": "dark",
-  "colorblind-light": "light",
-};
 
 function tokenValue(
   base: ThemeBase,
@@ -73,10 +61,22 @@ function builtin(id: ThemeBase): ThemeDef {
   };
 }
 
-/** The only two built in themes. Their values are the token defaults. */
+/**
+ * Dark and Light (the token defaults), then the presets. The preset ids are
+ * the 26.12 theme ids, so someone who used Dracula gets Dracula back.
+ */
 export const BUILTIN_THEMES: readonly ThemeDef[] = [
   builtin("dark"),
   builtin("light"),
+  ...THEME_PRESETS.map(({ id, theme, terminal }) => ({
+    id,
+    label: `looks.theme.${id}`,
+    builtin: true,
+    mode: theme.base,
+    tokens: theme.tokens,
+    swatch: swatchFor(theme.base, theme.tokens),
+    terminal,
+  })),
 ];
 
 function fromFile(id: string, theme: ThemeFile): ThemeDef {
@@ -118,17 +118,12 @@ function systemMode(): ThemeBase {
     : "light";
 }
 
-/**
- * The theme to show for a saved id: itself, the built in one an old theme
- * became, or System when it is gone (an admin removed it).
- */
+/** The theme to show for a saved id, or System when it is gone. */
 export function effectiveThemeId(
   id: string,
   look: LookResponse | null = getLookState().response,
 ): string {
   if (id === SYSTEM_THEME) return id;
-  const old = OLD_THEME_MODES[id];
-  if (old) return old;
   return getTheme(id, look) ? id : SYSTEM_THEME;
 }
 

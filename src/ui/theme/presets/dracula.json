@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Dracula",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#282a36",
+    "frame": "#2f3241",
+    "field": "#21222c",
+    "group": "#363949",
+    "hover": "#3a3d4e",
+    "line": "#4a4d61",
+    "fg": "#f8f8f2",
+    "fg-dim": "#bcc3e0",
+    "selected": "#45396e",
+    "selected-fg": "#ffffff",
+    "primary": "#5a6898",
+    "primary-fg": "#ffffff",
+    "accent": "#bd93f9",
+    "accent-fg": "#282a36",
+    "link": "#8be9fd",
+    "ok": "#50fa7b",
+    "warn": "#f1fa8c",
+    "error": "#ff8f8f",
+    "focus": "#bd93f9",
+    "scrollbar": "#5a5e7a"
+  }
+}
