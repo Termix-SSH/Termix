@@ -221,7 +221,10 @@ describe("InlineView", () => {
     );
     fireEvent.click(screen.getByText("open"));
     const opener = screen.getByText("open");
-    act(() => opener.focus());
+    await act(async () => {
+      opener.focus();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
     const root = screen
       .getByText("folder form")
       .closest("[data-slot='sub-page']");

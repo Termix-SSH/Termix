@@ -502,31 +502,42 @@ export function InlineView({
   }, [onBeforeClose, onOpenChange]);
   useBrowserBack(open, () => void requestClose());
 
-  // Focus moves into the view so Escape works at once.
+  // Focus moves into the view so Escape works at once. It is hidden until
+  // the scope makes it the top view, and a hidden box can't take focus.
   const rootRef = useRef<HTMLDivElement>(null);
+  const top = !scope || scope.topView === id;
   useEffect(() => {
     const root = rootRef.current;
-    if (open && root && !root.contains(document.activeElement))
+    if (open && top && root && !root.contains(document.activeElement))
       root.focus({ preventScroll: true });
-  }, [open]);
+  }, [open, top]);
   // The page under it never keeps focus, even when a closing menu hands it
   // back to the button that opened this view.
-  const top = !scope || scope.topView === id;
   useEffect(() => {
     const surface = overlay?.parentElement;
     if (!open || !top || !overlay || !surface) return;
+    // The covered page sits before the overlay; prompts come after it.
+    const covered = (node: Node | null) =>
+      !!node &&
+      !!(
+        overlay.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING
+      );
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const onFocusIn = (event: FocusEvent) => {
-      // The covered page sits before the overlay; prompts come after it.
-      const target = event.target as Node | null;
-      if (
-        target &&
-        overlay.compareDocumentPosition(target) &
-          Node.DOCUMENT_POSITION_PRECEDING
-      )
-        rootRef.current?.focus({ preventScroll: true });
+      if (!covered(event.target as Node | null)) return;
+      // Wait a tick, so the page's own focus handlers (like a tooltip) run
+      // first and then see the blur.
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (covered(document.activeElement))
+          rootRef.current?.focus({ preventScroll: true });
+      }, 0);
     };
     surface.addEventListener("focusin", onFocusIn);
-    return () => surface.removeEventListener("focusin", onFocusIn);
+    return () => {
+      clearTimeout(timer);
+      surface.removeEventListener("focusin", onFocusIn);
+    };
   }, [open, top, overlay]);
 
   if (!open) return null;

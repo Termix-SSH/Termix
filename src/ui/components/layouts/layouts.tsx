@@ -1,4 +1,4 @@
-import { SubPageHeader } from "@/components/sub-page";
+import { SubPageHeader, useBrowserBack } from "@/components/sub-page";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { XIcon } from "@/components/icons";
@@ -109,6 +109,9 @@ export function ListDetailLayout({
   className?: string;
 }) {
   const isMobile = useIsMobile();
+  // On a phone the item is a sub page: Back, Escape and browser back.
+  const phoneDetail = isMobile && !!showDetail && !!onBack;
+  useBrowserBack(phoneDetail, () => onBack?.());
   const listPane = (
     <Pane
       as="nav"
@@ -125,10 +128,19 @@ export function ListDetailLayout({
     <Pane
       edge={isMobile ? "none" : "left"}
       className="flex min-h-0 min-w-0 flex-1 flex-col"
+      onKeyDown={
+        phoneDetail
+          ? (event: React.KeyboardEvent) => {
+              if (event.key !== "Escape" || event.defaultPrevented) return;
+              event.stopPropagation();
+              onBack?.();
+            }
+          : undefined
+      }
     >
-      {isMobile && onBack && <SubPageHeader onBack={onBack} />}
+      {phoneDetail && <SubPageHeader onBack={() => onBack?.()} />}
       <Pane
-        edge={isMobile && onBack ? "top" : "none"}
+        edge={phoneDetail ? "top" : "none"}
         className="min-h-0 flex-1 overflow-y-auto"
       >
         {detail}
