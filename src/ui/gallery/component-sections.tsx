@@ -760,13 +760,13 @@ export function StateSection() {
   return (
     <Section id="states" title="Empty, loading and error">
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="line-box">
+        <div className="rounded-card line-box">
           <EmptyState icon={ServerIcon} title="No hosts yet" />
         </div>
-        <div className="line-box">
+        <div className="rounded-card line-box">
           <LoadingState />
         </div>
-        <div className="flex flex-col gap-2 p-3 line-box">
+        <div className="flex flex-col gap-2 rounded-card p-3 line-box">
           <ErrorLine>Could not load hosts: the server said 500</ErrorLine>
           <div>
             <Button>
