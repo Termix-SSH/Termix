@@ -157,6 +157,7 @@
 - The desktop app no longer asks a made up address every few seconds for tunnel status when no server is linked
 - Closing a local terminal in the Windows desktop app no longer logs an unhandled error
 - A checked copy between hosts no longer logs an uncaught error when its connection closes right after
+- The desktop plugin sandbox helper uses serde_json 1.0.157, which fixes three known parsing bugs
 
 ### Removed
 
