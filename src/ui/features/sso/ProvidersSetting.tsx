@@ -140,7 +140,7 @@ function Field({
     <div className="flex flex-col gap-1 min-w-0">
       <label className="text-small font-strong">
         {label}
-        {required && <span className="text-accent ml-1">*</span>}
+        {required && <span className="text-link ml-1">*</span>}
       </label>
       {children}
       {hint && <p className="text-small text-fg-dim">{hint}</p>}
@@ -682,7 +682,7 @@ function ProviderDialog({
         </Button>
         <Button
           variant="outline"
-          className={`text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
+          className={`text-link hover:text-link ${kit.pickedColor} ${kit.hoverSelected}`}
           onClick={save}
           disabled={saving}
         >
@@ -828,7 +828,7 @@ export function ProvidersSetting() {
       <Button
         variant="outline"
         size="sm"
-        className={`self-start text-small text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
+        className={`self-start text-small text-link hover:text-link ${kit.pickedColor} ${kit.hoverSelected}`}
         onClick={() => {
           setEditing(null);
           setDialogOpen(true);

@@ -302,7 +302,7 @@ export function TotpEnrollment() {
                 copyToClipboard(secret);
                 toast.info(t("enrollment.secretCopied"));
               }}
-              className="text-fg-dim hover:text-accent shrink-0"
+              className="text-fg-dim hover:text-link shrink-0"
             >
               <CopyIcon className="size-icon" />
             </button>

@@ -213,7 +213,7 @@ export function ListRowAction({
       className={cn(
         "flex size-6 items-center justify-center hover:bg-hover disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-icon",
         tone === "brand"
-          ? "text-accent hover:text-accent"
+          ? "text-link hover:text-link"
           : tone === "destructive"
             ? "text-fg-dim hover:text-error"
             : "text-fg-dim hover:text-fg",
@@ -323,7 +323,7 @@ export function ListRowFolder({
           <span
             className={cn(
               "flex shrink-0 [&_svg]:size-4",
-              open ? "text-accent" : "text-fg-dim",
+              open ? "text-link" : "text-fg-dim",
             )}
           >
             {icon}

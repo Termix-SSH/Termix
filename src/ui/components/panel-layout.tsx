@@ -235,7 +235,7 @@ export function PanelShell({
           </div>
         )}
         <div className="flex min-w-0 flex-1 items-center gap-2 px-3">
-          {icon && <span className="shrink-0 text-accent">{icon}</span>}
+          {icon && <span className="shrink-0 text-link">{icon}</span>}
           <span className="peer/title truncate text-medium font-strong has-[>[data-slot=segmented]]:overflow-x-auto">
             {title}
           </span>
@@ -318,7 +318,7 @@ export function RefreshButton({
       title={text}
       aria-label={text}
       className={cn(
-        "flex size-control shrink-0 items-center justify-center text-accent hover:bg-hover disabled:opacity-60",
+        "flex size-control shrink-0 items-center justify-center text-link hover:bg-hover disabled:opacity-60",
         className,
       )}
     >
@@ -501,7 +501,7 @@ export function Segmented<T extends string>({
             className={cn(
               "flex h-full items-center justify-center gap-1 px-2 text-small font-strong focus-visible:relative focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-focus",
               i > 0 && "border-l border-line",
-              active ? "bg-selected text-accent" : "text-fg-dim hover:text-fg",
+              active ? "bg-selected text-link" : "text-fg-dim hover:text-fg",
             )}
           >
             {option.icon}
@@ -627,7 +627,7 @@ function ToggleButton({
       className={cn(
         "flex aspect-square h-full items-center justify-center focus-visible:relative focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-focus",
         bordered && "border-l border-line",
-        active ? "bg-selected text-accent" : "text-fg-dim hover:text-fg",
+        active ? "bg-selected text-link" : "text-fg-dim hover:text-fg",
       )}
     >
       {children}

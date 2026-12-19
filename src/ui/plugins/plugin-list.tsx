@@ -278,16 +278,13 @@ export function FacetGroup<T extends string>({
         className={cn(
           "flex w-full items-center gap-2 px-2 py-1 text-left text-small",
           active
-            ? `text-accent ${kit.selected}`
+            ? `text-link ${kit.selected}`
             : `text-fg-dim hover:text-fg ${kit.hover}`,
-          count === 0 && !active && "opacity-50",
         )}
       >
         <span className="min-w-0 flex-1 truncate">{label}</span>
         {count !== undefined && (
-          <span className="shrink-0 text-small tabular-nums opacity-70">
-            {count}
-          </span>
+          <span className="shrink-0 text-small tabular-nums">{count}</span>
         )}
       </button>
     );
@@ -430,7 +427,7 @@ export function ActiveFilters({
           key={chip.key}
           type="button"
           onClick={() => onFacets({ ...facets, [chip.key]: null })}
-          className={`flex items-center gap-1 px-1 py-0 text-small text-accent ${kit.selected} ${kit.pickedBox} ${kit.hoverSelected}`}
+          className={`flex items-center gap-1 px-1 py-0 text-small text-link ${kit.selected} ${kit.pickedBox} ${kit.hoverSelected}`}
           aria-label={t("plugins.manager.filters.remove", {
             name: chip.label,
           })}
@@ -546,7 +543,7 @@ export function FilteredLayout({
       variant="outline"
       className={cn(
         "gap-1 @3xl:hidden",
-        activeCount > 0 && `text-accent ${kit.pickedColor}`,
+        activeCount > 0 && `text-link ${kit.pickedColor}`,
       )}
       aria-expanded={open}
       onClick={() => setOpen((v) => !v)}
@@ -596,7 +593,7 @@ export function CardHead({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span
           className={cn(
-            "truncate text-normal font-strong group-hover/open:text-accent",
+            "truncate text-normal font-strong group-hover/open:text-link",
             muted && "text-fg-dim",
           )}
         >

@@ -384,7 +384,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                                   )}
                                 {file.type === "link" && file.linkTarget && (
                                   <p
-                                    className="text-small text-accent mt-0 truncate w-full text-center"
+                                    className="text-small text-link mt-0 truncate w-full text-center"
                                     title={file.linkTarget}
                                   >
                                     → {file.linkTarget}
@@ -523,7 +523,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                             >
                               {file.name}
                               {file.type === "link" && file.linkTarget && (
-                                <span className="text-accent ml-1 normal-case font-normal">
+                                <span className="text-link ml-1 normal-case font-normal">
                                   → {file.linkTarget}
                                 </span>
                               )}
@@ -617,7 +617,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
               className={`text-center p-6 flex flex-col items-center gap-4 ${kit.hoverFill} ${kit.pickedBox}`}
             >
               <UploadIcon className="size-touch text-accent" />
-              <p className="text-small font-strong text-accent">
+              <p className="text-small font-strong text-link">
                 {dragState.type === "local"
                   ? t("fileManager.dropToUploadHere")
                   : t("fileManager.dragFilesToUpload")}

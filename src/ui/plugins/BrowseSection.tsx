@@ -356,7 +356,7 @@ export function BrowseAction({
     >
       <DocsLink href={plugin.docs} variant="icon" className="size-6" />
       {plugin.installed ? (
-        <span className="flex shrink-0 items-center gap-1 text-small font-strong text-accent">
+        <span className="flex shrink-0 items-center gap-1 text-small font-strong text-link">
           <CheckIcon className="size-3" />
           {t("plugins.manager.installedBadge")}
         </span>
@@ -375,7 +375,7 @@ export function BrowseAction({
           size="xs"
           disabled={busy || manager.managedByServer || !plugin.latestVersion}
           onClick={() => manager.requestInstall(plugin)}
-          className="text-accent hover:text-accent"
+          className="text-link hover:text-link"
         >
           {t("plugins.manager.install")}
         </Button>

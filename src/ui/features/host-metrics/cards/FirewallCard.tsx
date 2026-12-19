@@ -26,7 +26,7 @@ export function FirewallCard({ metrics }: { metrics: ServerMetrics | null }) {
           <div className="flex items-center gap-2">
             <span
               className={`text-small font-strong ${
-                fw.status === "active" ? "text-accent" : "text-fg-dim"
+                fw.status === "active" ? "text-link" : "text-fg-dim"
               }`}
             >
               {fw.status === "inactive"

@@ -453,7 +453,7 @@ export function HostShareModal({
 
           <Button
             variant="outline"
-            className={`h-control shrink-0 text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
+            className={`h-control shrink-0 text-link hover:text-link ${kit.pickedColor} ${kit.hoverSelected}`}
             disabled={
               selectedCount === 0 ||
               submitting ||
@@ -611,7 +611,7 @@ export function HostShareModal({
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <button
-                            className={`px-1 py-0 text-small font-strong text-accent ${kit.selected} ${kit.pickedBox} ${kit.hoverSelected}`}
+                            className={`px-1 py-0 text-small font-strong text-link ${kit.selected} ${kit.pickedBox} ${kit.hoverSelected}`}
                           >
                             {t(
                               `hosts.sharing.levels.${record.permissionLevel ?? "connect"}.label`,

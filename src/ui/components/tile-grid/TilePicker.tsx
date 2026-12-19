@@ -148,7 +148,7 @@ export function TilePicker({
                 className={cn(
                   "h-icon border px-1 text-small",
                   kind === k
-                    ? "border-accent text-accent"
+                    ? "border-accent text-link"
                     : "border-line text-fg-dim hover:text-fg",
                 )}
               >

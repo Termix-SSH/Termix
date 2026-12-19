@@ -176,7 +176,7 @@ function PaneHeader({
           <button
             type="button"
             className={`flex min-w-0 items-center gap-1 px-1 py-0 ${kit.hover} ${
-              focused ? "text-accent" : "text-fg"
+              focused ? "text-link" : "text-fg"
             }`}
             title={t("splitScreen.showHere")}
           >
@@ -248,7 +248,7 @@ function PaneHeader({
             {panes.length > 1 && (
               <button
                 type="button"
-                className={`${buttonClass} ${zoomed ? "text-accent" : ""}`}
+                className={`${buttonClass} ${zoomed ? "text-link" : ""}`}
                 title={zoomed ? t("splitScreen.unzoom") : t("splitScreen.zoom")}
                 aria-label={
                   zoomed ? t("splitScreen.unzoom") : t("splitScreen.zoom")
@@ -514,7 +514,7 @@ function MobilePaneStrip({ ctx }: { ctx: PaneContext }) {
             type="button"
             onClick={() => ctx.actions.focusPane(pane.id)}
             className={`flex min-w-0 max-w-form-label shrink-0 items-center gap-1 px-3 text-small ${kit.lineRight} ${
-              active ? `text-accent ${kit.selected}` : "text-fg-dim"
+              active ? `text-link ${kit.selected}` : "text-fg-dim"
             }`}
           >
             <span className="font-mono text-small">{index}</span>

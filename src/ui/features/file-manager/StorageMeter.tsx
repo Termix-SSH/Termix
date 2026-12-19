@@ -74,7 +74,7 @@ export function StorageMeter({
             {selectedMount ?? t("fileManager.disk")}
           </span>
         )}
-        <span className="shrink-0 text-accent">
+        <span className="shrink-0 text-link">
           {storage.percent}% {t("fileManager.used")}
         </span>
       </div>

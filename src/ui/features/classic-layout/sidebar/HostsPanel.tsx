@@ -434,7 +434,7 @@ export function HostsPanel({
                   title={t("hosts.exitSelectionTitle")}
                   aria-label={t("hosts.exitSelectionTitle")}
                   onClick={toggleSelectionMode}
-                  className={`flex items-center justify-center size-control shrink-0 text-accent ${kit.selected}`}
+                  className={`flex items-center justify-center size-control shrink-0 text-link ${kit.selected}`}
                 >
                   <ChecklistIcon className="size-icon" />
                 </button>
@@ -569,7 +569,7 @@ export function HostsPanel({
                     <>
                       <DropdownMenuItem
                         onClick={handleFilterClear}
-                        className="flex items-center gap-1 text-accent"
+                        className="flex items-center gap-1 text-link"
                       >
                         <XIcon className="size-3 shrink-0" />
                         {t("hosts.filterClearAll")}
@@ -688,7 +688,7 @@ export function HostsPanel({
                       <StackIcon className="size-icon shrink-0" />
                       {t("hosts.groupBy")}
                       {groupKey !== "folder" && (
-                        <span className="ml-auto text-accent">
+                        <span className="ml-auto text-link">
                           {t(
                             `hosts.GroupBy${groupKey.charAt(0).toUpperCase() + groupKey.slice(1)}`,
                           )}
@@ -752,7 +752,7 @@ export function HostsPanel({
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={toggleSelectionMode}
-                    className={selectionMode ? "text-accent" : ""}
+                    className={selectionMode ? "text-link" : ""}
                   >
                     <ChecklistIcon className="size-icon mr-2" />
                     {selectionMode
@@ -838,7 +838,7 @@ export function HostsPanel({
                   }
                   title={t("hosts.addHost")}
                   aria-label={t("hosts.addHost")}
-                  className={`flex items-center justify-center h-control w-control text-accent ${kit.hoverSelected}`}
+                  className={`flex items-center justify-center h-control w-control text-link ${kit.hoverSelected}`}
                 >
                   <PlusIcon className="size-icon shrink-0" />
                 </button>

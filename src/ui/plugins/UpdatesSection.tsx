@@ -56,7 +56,7 @@ export function UpdatesSection({
           <Button
             variant="outline"
             size="sm"
-            className={`gap-1 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+            className={`gap-1 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
             disabled={manager.busy.size > 0 || manager.managedByServer}
             onClick={() => void manager.updateAll()}
           >
@@ -100,7 +100,7 @@ export function UpdateRow({
             <button
               type="button"
               onClick={onOpen}
-              className="truncate text-normal font-strong hover:text-accent"
+              className="truncate text-normal font-strong hover:text-link"
             >
               {plugin.name}
             </button>
@@ -125,7 +125,7 @@ export function UpdateRow({
               href={notes.releaseNotesUrl}
               target="_blank"
               rel="noreferrer"
-              className="w-fit text-small text-fg-dim hover:text-accent"
+              className="w-fit text-small text-fg-dim hover:text-link"
             >
               {t("plugins.manager.releaseNotes")}
             </a>
@@ -152,7 +152,7 @@ export function UpdateRow({
               size="xs"
               disabled={busy || manager.managedByServer}
               onClick={() => void manager.requestUpdate(plugin)}
-              className={`text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+              className={`text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
             >
               {gated
                 ? t("plugins.manager.review")

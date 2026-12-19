@@ -1240,7 +1240,7 @@ export function HostItem({
           <Tooltip>
             <TooltipTrigger asChild>
               <span
-                className={`flex items-center gap-1 text-small px-1 py-0 text-accent shrink-0 ${kit.selected} ${kit.pickedBox}`}
+                className={`flex items-center gap-1 text-small px-1 py-0 text-link shrink-0 ${kit.selected} ${kit.pickedBox}`}
               >
                 <PeopleIcon className="size-3" />
                 {t("hosts.sharing.sharedBadge")}

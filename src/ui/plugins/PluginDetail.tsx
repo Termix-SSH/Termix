@@ -154,7 +154,7 @@ export function PluginDetail({
               <Button
                 variant="outline"
                 size="sm"
-                className={`gap-1 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+                className={`gap-1 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
                 disabled={busy || locked}
                 onClick={() => void manager.requestUpdate(plugin)}
               >
@@ -242,7 +242,7 @@ export function PluginDetail({
             <Button
               variant="outline"
               size="sm"
-              className={`gap-1 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+              className={`gap-1 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
               disabled={busy || locked || !plugin.latestVersion}
               onClick={() => manager.requestInstall(plugin)}
             >
@@ -328,7 +328,7 @@ export function PluginDetail({
                         {v.name}
                       </code>
                       {v.required && (
-                        <span className="text-small font-strong text-accent">
+                        <span className="text-small font-strong text-link">
                           {t("plugins.manager.envRequired")}
                         </span>
                       )}

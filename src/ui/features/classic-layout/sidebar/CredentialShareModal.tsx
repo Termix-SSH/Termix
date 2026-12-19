@@ -289,7 +289,7 @@ export function CredentialShareModal({
             <button
               key={tab}
               onClick={() => setTargetTab(tab)}
-              className={`flex-1 flex items-center justify-center gap-1 px-2 py-1 text-small font-strong ${kit.lineBox} ${targetTab === tab ? `text-accent ${kit.selected} ${kit.pickedColor}` : `text-fg-dim hover:text-fg ${kit.lineColor}`}`}
+              className={`flex-1 flex items-center justify-center gap-1 px-2 py-1 text-small font-strong ${kit.lineBox} ${targetTab === tab ? `text-link ${kit.selected} ${kit.pickedColor}` : `text-fg-dim hover:text-fg ${kit.lineColor}`}`}
             >
               {tab === "user" ? (
                 <PersonIcon className="size-3 shrink-0" />
@@ -341,7 +341,7 @@ export function CredentialShareModal({
                         return next;
                       })
                     }
-                    className={`flex items-center gap-2 px-2 py-1 text-small text-left last:border-0 shrink-0 ${kit.lineBottom} ${isSelected ? `text-accent ${kit.selected}` : kit.hover}`}
+                    className={`flex items-center gap-2 px-2 py-1 text-small text-left last:border-0 shrink-0 ${kit.lineBottom} ${isSelected ? `text-link ${kit.selected}` : kit.hover}`}
                   >
                     <div
                       className={`size-icon flex items-center justify-center shrink-0 ${kit.lineBox} ${isSelected ? `${kit.accentFill} ${kit.pickedColor}` : `${kit.content} ${kit.lineColor}`}`}
@@ -375,7 +375,7 @@ export function CredentialShareModal({
                         return next;
                       })
                     }
-                    className={`flex items-center gap-2 px-2 py-1 text-small text-left last:border-0 shrink-0 ${kit.lineBottom} ${isSelected ? `text-accent ${kit.selected}` : kit.hover}`}
+                    className={`flex items-center gap-2 px-2 py-1 text-small text-left last:border-0 shrink-0 ${kit.lineBottom} ${isSelected ? `text-link ${kit.selected}` : kit.hover}`}
                   >
                     <div
                       className={`size-icon flex items-center justify-center shrink-0 ${kit.lineBox} ${isSelected ? `${kit.accentFill} ${kit.pickedColor}` : `${kit.content} ${kit.lineColor}`}`}
@@ -446,7 +446,7 @@ export function CredentialShareModal({
 
           <Button
             variant="outline"
-            className={`h-control shrink-0 text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
+            className={`h-control shrink-0 text-link hover:text-link ${kit.pickedColor} ${kit.hoverSelected}`}
             disabled={
               selectedCount === 0 ||
               submitting ||
@@ -521,7 +521,7 @@ export function CredentialShareModal({
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <button
-                          className={`px-1 py-0 text-small font-strong text-accent ${kit.selected} ${kit.pickedBox} ${kit.hoverSelected}`}
+                          className={`px-1 py-0 text-small font-strong text-link ${kit.selected} ${kit.pickedBox} ${kit.hoverSelected}`}
                         >
                           {t(LEVEL_KEYS[recordLevel].label)}
                         </button>

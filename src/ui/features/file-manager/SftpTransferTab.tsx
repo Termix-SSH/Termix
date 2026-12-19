@@ -490,7 +490,7 @@ export function SftpTransferTab() {
           </Label>
           <Button
             variant="ghost"
-            className="text-accent hover:text-accent"
+            className="text-link hover:text-link"
             disabled={!canTransfer}
             onClick={() => void transferSelection()}
           >
@@ -640,7 +640,7 @@ export function SftpTransferTab() {
             <Button
               variant="outline"
               size="sm"
-              className={`text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
+              className={`text-link ${kit.pickedColor} ${kit.hoverSelected}`}
               onClick={() => void handleNameDialogSubmit()}
             >
               {t("sftpTransfer.save")}

@@ -69,7 +69,7 @@ function Release({
         <span className="text-small font-strong">{row.version}</span>
         {row.version === installedVersion && (
           <span
-            className={`px-1 py-0 text-small font-strong text-accent ${kit.selected} ${kit.pickedBox}`}
+            className={`px-1 py-0 text-small font-strong text-link ${kit.selected} ${kit.pickedBox}`}
           >
             {t("plugins.manager.installedBadge")}
           </span>
@@ -110,7 +110,7 @@ function Release({
         <button
           type="button"
           onClick={() => setFull(true)}
-          className="w-fit text-small text-fg-dim hover:text-accent"
+          className="w-fit text-small text-fg-dim hover:text-link"
         >
           {t("plugins.manager.showMoreChanges", { count: hidden })}
         </button>
@@ -128,7 +128,7 @@ function Release({
             href={releaseNotesHref}
             target="_blank"
             rel="noreferrer"
-            className="w-fit text-small text-fg-dim hover:text-accent"
+            className="w-fit text-small text-fg-dim hover:text-link"
           >
             {t("plugins.manager.viewRelease")}
           </a>

@@ -352,7 +352,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
                 onClick={() => connect(action)}
                 className={`flex h-control w-full items-center justify-center gap-1 text-small font-strong disabled:pointer-events-none disabled:opacity-50 ${kit.lineBox} ${
                   index === 0
-                    ? `text-accent ${kit.pickedColor} ${kit.hoverSelected}`
+                    ? `text-link ${kit.pickedColor} ${kit.hoverSelected}`
                     : `text-fg ${kit.lineColor} ${kit.hover}`
                 }`}
               >

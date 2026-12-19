@@ -232,7 +232,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
             <Button
               variant="outline"
               size="sm"
-              className={`h-control text-small px-2 text-accent ${kit.pickedColor}`}
+              className={`h-control text-small px-2 text-link ${kit.pickedColor}`}
               onClick={addExcludedMount}
             >
               <PlusIcon className="size-3 mr-1" /> {t("hosts.addExcludedMount")}

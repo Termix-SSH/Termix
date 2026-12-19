@@ -73,7 +73,7 @@ export function SplitLayoutMenu({
         <Button
           variant="ghost"
           size="icon"
-          className={`h-full w-touch rounded-none ${activeIsSplit ? "text-accent" : "text-fg-dim hover:text-fg"}`}
+          className={`h-full w-touch rounded-none ${activeIsSplit ? "text-link" : "text-fg-dim hover:text-fg"}`}
           title={t("splitScreen.title")}
           aria-label={t("splitScreen.title")}
         >
@@ -113,7 +113,7 @@ export function SplitLayoutMenu({
           {SPLIT_PRESETS.map((preset) => (
             <DropdownMenuItem
               key={preset.id}
-              className="flex h-touch items-center justify-center p-1 text-fg-dim focus:text-accent"
+              className="flex h-touch items-center justify-center p-1 text-fg-dim focus:text-link"
               title={t(preset.titleKey)}
               aria-label={t(preset.titleKey)}
               onSelect={() => onPreset(preset.id)}

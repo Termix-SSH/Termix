@@ -67,7 +67,11 @@ function SearchLinksWidget({
                 className={`flex items-center gap-1 px-2 py-1 text-small font-strong ${kit.lineBox}`}
                 style={
                   isActive
-                    ? { background: accent, borderColor: accent, color: "var(--tmx-accent-fg)" }
+                    ? {
+                        background: accent,
+                        borderColor: accent,
+                        color: "var(--tmx-accent-fg)",
+                      }
                     : {
                         borderColor: `${accent}50`,
                         color: "var(--text-primary, currentColor)",
@@ -100,7 +104,7 @@ function SearchLinksWidget({
             />
             <button
               type="submit"
-              className="text-small font-strong text-accent hover:opacity-80"
+              className="text-small font-strong text-link hover:opacity-80"
             >
               {t("homepage.searchGo")}
             </button>

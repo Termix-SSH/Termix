@@ -12,10 +12,10 @@
   --tmx-primary-fg: #ffffff;
   --tmx-accent: #3574f0;
   --tmx-accent-fg: #ffffff;
-  --tmx-link: #6b9bfa;
+  --tmx-link: #7fa9fb;
   --tmx-ok: #6fb978;
   --tmx-warn: #f2c55c;
-  --tmx-error: #f2767b;
+  --tmx-error: #f4868b;
   --tmx-focus: #3574f0;
   --tmx-overlay: #00000099;
   --tmx-scrollbar: #5a5d63;
@@ -75,9 +75,9 @@
   --tmx-primary: #e3e5ea;
   --tmx-primary-fg: #17181a;
   --tmx-link: #315fbd;
-  --tmx-ok: #1d7a35;
+  --tmx-ok: #1c7633;
   --tmx-warn: #8a6100;
-  --tmx-error: #c9353b;
+  --tmx-error: #bd3237;
   --tmx-overlay: #0000004d;
   --tmx-scrollbar: #c4c7ce;
   --tmx-line: #d3d5db;

@@ -330,7 +330,7 @@ export function InstalledCard({
           <Button
             variant="outline"
             size="xs"
-            className={`gap-1 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+            className={`gap-1 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
             disabled={busy || locked}
             onClick={() => void manager.requestUpdate(plugin)}
           >
@@ -406,7 +406,7 @@ export function InstalledRowActions({
           size="icon-xs"
           title={updateLabel}
           aria-label={updateLabel}
-          className={`text-accent hover:text-accent ${kit.hoverSelected}`}
+          className={`text-link hover:text-link ${kit.hoverSelected}`}
           disabled={busy || locked}
           onClick={() => void manager.requestUpdate(plugin)}
         >

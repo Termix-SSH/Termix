@@ -111,7 +111,7 @@ export function CompressDialog({
                 onClick={() => setFormat(f)}
                 className={`py-2 text-small font-strong ${kit.lineBox} ${
                   format === f
-                    ? `text-accent ${kit.selected} ${kit.pickedColor}`
+                    ? `text-link ${kit.selected} ${kit.pickedColor}`
                     : `text-fg-dim hover:text-fg ${kit.lineColor} ${kit.hover}`
                 }`}
               >

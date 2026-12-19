@@ -163,7 +163,7 @@ export function FolderMetadataDialog({
       <div className="flex flex-col gap-4 mt-1">
         <div className="flex flex-col gap-1">
           <label className="text-small font-strong">
-            {t("hosts.folderNameLabel")} <span className="text-accent">*</span>
+            {t("hosts.folderNameLabel")} <span className="text-link">*</span>
           </label>
           <Input
             ref={nameRef}
@@ -281,7 +281,7 @@ export function FolderMetadataDialog({
         </Button>
         <Button
           variant="outline"
-          className={`text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
+          className={`text-link hover:text-link ${kit.pickedColor} ${kit.hoverSelected}`}
           onClick={handleSubmit}
           disabled={!name.trim() || isDuplicate}
         >

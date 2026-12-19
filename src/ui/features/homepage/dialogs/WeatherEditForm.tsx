@@ -35,7 +35,7 @@ export function WeatherEditForm({
               onClick={() => onChange({ ...config, unit: u })}
               className={`flex-1 h-control text-small ${
                 config.unit === u
-                  ? `text-accent ${kit.selected}`
+                  ? `text-link ${kit.selected}`
                   : `text-fg-dim hover:text-fg ${kit.hover}`
               }`}
             >

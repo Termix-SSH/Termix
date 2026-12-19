@@ -104,7 +104,7 @@ export function LinkTreeEditForm({
               ))}
               <button
                 onClick={() => addLink(si)}
-                className="flex items-center gap-1 text-small text-accent hover:opacity-80 mt-0 self-start"
+                className="flex items-center gap-1 text-small text-link hover:opacity-80 mt-0 self-start"
               >
                 <PlusIcon size={12} /> {t("homepage.addLink")}
               </button>

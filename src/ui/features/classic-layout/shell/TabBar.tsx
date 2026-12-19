@@ -695,7 +695,7 @@ export function TabBar({
               <Button
                 variant="ghost"
                 size="icon"
-                className={`h-full w-touch rounded-none ${rightDockOpen ? "text-accent" : "text-fg-dim hover:text-fg"}`}
+                className={`h-full w-touch rounded-none ${rightDockOpen ? "text-link" : "text-fg-dim hover:text-fg"}`}
                 title={t("nav.viewMenu")}
                 aria-label={t("nav.viewMenu")}
               >
@@ -735,7 +735,7 @@ export function TabBar({
           onClick={() => setOpen(true)}
           title={t("nav.showTabBar")}
           aria-label={t("nav.showTabBar")}
-          className={`flex items-center justify-center w-full h-6 text-fg-dim hover:text-accent shrink-0 ${kit.frame} ${kit.lineBottom} ${kit.hoverSelected}`}
+          className={`flex items-center justify-center w-full h-6 text-fg-dim hover:text-link shrink-0 ${kit.frame} ${kit.lineBottom} ${kit.hoverSelected}`}
         >
           <ChevronDownIcon className="size-icon" />
         </button>

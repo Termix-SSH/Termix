@@ -169,7 +169,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                     >
                       <button
                         type="button"
-                        className={`min-w-0 flex-1 text-left px-3 py-2 hover:text-accent ${kit.hoverSelected}`}
+                        className={`min-w-0 flex-1 text-left px-3 py-2 hover:text-link ${kit.hoverSelected}`}
                         onClick={() =>
                           handleSelectDestination(selectedHost.id, entry.path)
                         }
@@ -228,7 +228,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                       <button
                         key={recent.id}
                         type="button"
-                        className={`w-full min-w-0 text-left px-3 py-2 hover:text-accent ${kit.hoverSelected} ${i < recents.length - 1 ? kit.lineBottom : ""}`}
+                        className={`w-full min-w-0 text-left px-3 py-2 hover:text-link ${kit.hoverSelected} ${i < recents.length - 1 ? kit.lineBottom : ""}`}
                         title={`${hostName(recent.destHostId)}:${recent.destPathLabel || recent.destPath}`}
                         onClick={() =>
                           handleSelectDestination(
@@ -300,7 +300,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                         <button
                           key={entry.path}
                           type="button"
-                          className={`flex w-full items-center gap-2 px-3 py-2 text-small hover:text-accent ${kit.hoverSelected} ${i < browseEntries.length - 1 ? kit.lineBottom : ""}`}
+                          className={`flex w-full items-center gap-2 px-3 py-2 text-small hover:text-link ${kit.hoverSelected} ${i < browseEntries.length - 1 ? kit.lineBottom : ""}`}
                           onClick={() => handleBrowseInto(entry.path)}
                         >
                           <FileDirectoryIcon className="size-icon shrink-0 text-warn" />
@@ -338,7 +338,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
             {selectedHost && destPath.trim() && (
               <button
                 type="button"
-                className={`flex items-center gap-1 self-start text-small font-strong text-fg-dim hover:text-accent px-2 py-1 ${kit.lineBox} ${kit.hoverSelected} ${kit.hoverPicked}`}
+                className={`flex items-center gap-1 self-start text-small font-strong text-fg-dim hover:text-link px-2 py-1 ${kit.lineBox} ${kit.hoverSelected} ${kit.hoverPicked}`}
                 onClick={() => void handleAddShortcut()}
               >
                 <BookmarkIcon className="size-3" />

@@ -15,7 +15,7 @@ export function UptimeCard({ metrics }: { metrics: ServerMetrics | null }) {
       icon={<ClockIcon className="size-icon" />}
     >
       <div className="flex h-full flex-col justify-center gap-2">
-        <span className="text-title font-strong text-accent md:text-title">
+        <span className="text-title font-strong text-link md:text-title">
           {uptime?.formatted ?? "N/A"}
         </span>
         {settings.showDetails !== false && uptime?.seconds != null && (

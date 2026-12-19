@@ -29,7 +29,7 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
       <button
         type="button"
         onClick={() => setSort(s)}
-        className={"font-strong " + (sort === s ? "text-accent" : "")}
+        className={"font-strong " + (sort === s ? "text-link" : "")}
       >
         {text}
       </button>
@@ -54,7 +54,7 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
           )}
           {procs?.running != null && (
             <span>
-              <span className="font-strong text-accent">{procs.running}</span>{" "}
+              <span className="font-strong text-link">{procs.running}</span>{" "}
               <span className="text-fg-dim">
                 {t("hostMetrics.processesRunning")}
               </span>
@@ -88,7 +88,7 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
           onClick={() => setTree((v) => !v)}
           className={
             `h-control shrink-0 px-2 text-small font-strong ${kit.lineBox} ` +
-            (tree ? "text-accent" : "text-fg-dim")
+            (tree ? "text-link" : "text-fg-dim")
           }
         >
           {t("hostMetrics.processesTree")}
@@ -121,7 +121,7 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
             {rows.map(({ proc: p, depth }) => (
               <tr key={p.pid}>
                 <td className="text-fg-dim">{p.pid}</td>
-                <td className={p.state === "R" ? "text-accent" : "text-fg-dim"}>
+                <td className={p.state === "R" ? "text-link" : "text-fg-dim"}>
                   {p.state ?? ""}
                 </td>
                 <td className="text-right">{p.cpu}</td>

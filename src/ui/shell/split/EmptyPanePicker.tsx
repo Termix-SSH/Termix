@@ -51,7 +51,7 @@ function HostActionButton({
       type="button"
       title={title}
       aria-label={`${host.name}: ${title}`}
-      className={`flex size-6 shrink-0 items-center justify-center text-fg-dim hover:text-accent ${kit.hoverSelected}`}
+      className={`flex size-6 shrink-0 items-center justify-center text-fg-dim hover:text-link ${kit.hoverSelected}`}
       onClick={items.length > 1 ? undefined : () => onPick({ action })}
     >
       <Icon className="size-icon" />
@@ -105,7 +105,7 @@ function HostActionRow({
               type="button"
               title={t("common.moreActions")}
               aria-label={`${host.name}: ${t("common.moreActions")}`}
-              className={`flex size-6 shrink-0 items-center justify-center text-fg-dim hover:text-accent ${kit.hoverSelected}`}
+              className={`flex size-6 shrink-0 items-center justify-center text-fg-dim hover:text-link ${kit.hoverSelected}`}
             >
               <KebabHorizontalIcon className="size-icon" />
             </button>
@@ -216,7 +216,7 @@ export function EmptyPanePicker({
                 <button
                   key={tab.id}
                   type="button"
-                  className={`flex items-center gap-2 px-2 py-1 text-left text-small hover:text-accent ${kit.lineBottom} ${kit.noLineLast} ${kit.hoverSelected}`}
+                  className={`flex items-center gap-2 px-2 py-1 text-left text-small hover:text-link ${kit.lineBottom} ${kit.noLineLast} ${kit.hoverSelected}`}
                   onClick={() => onPickTab(tab.id)}
                 >
                   <span className="shrink-0 text-fg-dim">
@@ -241,7 +241,7 @@ export function EmptyPanePicker({
                   <button
                     key={option.type}
                     type="button"
-                    className={`flex items-center gap-1 px-2 py-1 text-small hover:text-accent ${kit.lineBox} ${kit.hoverSelected} ${kit.hoverPicked}`}
+                    className={`flex items-center gap-1 px-2 py-1 text-small hover:text-link ${kit.lineBox} ${kit.hoverSelected} ${kit.hoverPicked}`}
                     onClick={() => onOpenType(option.type)}
                   >
                     {Icon && <Icon className="size-icon" />}
@@ -288,7 +288,7 @@ export function EmptyPanePicker({
                     <button
                       type="button"
                       disabled={!primary}
-                      className="flex min-w-0 flex-1 flex-col items-start text-left text-small enabled:hover:text-accent disabled:opacity-60"
+                      className="flex min-w-0 flex-1 flex-col items-start text-left text-small enabled:hover:text-link disabled:opacity-60"
                       onClick={() =>
                         primary && onPickHost(host, { action: primary })
                       }

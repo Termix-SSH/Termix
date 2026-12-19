@@ -287,7 +287,7 @@ export function LocalFileContextMenu({
               type="button"
               className={cn(
                 "w-full px-3 min-h-control py-1 text-left text-small font-strong flex items-center justify-between gap-3 rounded-none cursor-pointer",
-                `hover:text-accent ${kit.hoverSelected}`,
+                `hover:text-link ${kit.hoverSelected}`,
                 item.disabled &&
                   "opacity-40 cursor-not-allowed hover:bg-transparent hover:text-current",
                 item.danger && "text-error hover:text-error",

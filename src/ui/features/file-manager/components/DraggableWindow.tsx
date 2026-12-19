@@ -290,7 +290,7 @@ export function DraggableWindow({
         onDoubleClick={handleTitleDoubleClick}
       >
         <div className="flex items-center gap-3 flex-1 overflow-hidden">
-          <span className="text-small font-strong text-accent shrink-0">
+          <span className="text-small font-strong text-link shrink-0">
             {label ?? t("fileManager.editor")}
           </span>
           <div className={`h-4 w-1 shrink-0 ${kit.hoverFill}`} />
@@ -304,7 +304,7 @@ export function DraggableWindow({
 
           {onMinimize && (
             <button
-              className={`size-6 flex items-center justify-center rounded-none hover:text-accent text-fg-dim ${kit.hoverSelected}`}
+              className={`size-6 flex items-center justify-center rounded-none hover:text-link text-fg-dim ${kit.hoverSelected}`}
               onClick={(e) => {
                 e.stopPropagation();
                 onMinimize();
@@ -318,7 +318,7 @@ export function DraggableWindow({
 
           {onMaximize && (
             <button
-              className={`size-6 flex items-center justify-center rounded-none hover:text-accent text-fg-dim ${kit.hoverSelected}`}
+              className={`size-6 flex items-center justify-center rounded-none hover:text-link text-fg-dim ${kit.hoverSelected}`}
               onClick={(e) => {
                 e.stopPropagation();
                 onMaximize();
@@ -337,7 +337,7 @@ export function DraggableWindow({
           )}
 
           <button
-            className={`size-6 flex items-center justify-center rounded-none hover:text-accent text-fg-dim ${kit.hoverSelected}`}
+            className={`size-6 flex items-center justify-center rounded-none hover:text-link text-fg-dim ${kit.hoverSelected}`}
             onClick={(e) => {
               e.stopPropagation();
               onClose();

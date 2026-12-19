@@ -258,7 +258,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
       >
         <button
           type="button"
-          className="flex items-center gap-1 hover:text-accent text-left min-w-0"
+          className="flex items-center gap-1 hover:text-link text-left min-w-0"
           onClick={() => toggleSort("name")}
         >
           <span className="truncate">{t("fileManager.name")}</span>
@@ -269,7 +269,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             <ColumnResizeHandle {...columns.getHandleProps("modified")} />
             <button
               type="button"
-              className="flex items-center gap-1 hover:text-accent text-left min-w-0 flex-1"
+              className="flex items-center gap-1 hover:text-link text-left min-w-0 flex-1"
               onClick={() => toggleSort("modified")}
             >
               <span className="truncate">{t("fileManager.modified")}</span>
@@ -282,7 +282,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             <ColumnResizeHandle {...columns.getHandleProps("size")} />
             <button
               type="button"
-              className="flex items-center gap-1 justify-end hover:text-accent min-w-0 flex-1"
+              className="flex items-center gap-1 justify-end hover:text-link min-w-0 flex-1"
               onClick={() => toggleSort("size")}
             >
               <span className="truncate">{t("fileManager.size")}</span>
@@ -295,7 +295,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             <ColumnResizeHandle {...columns.getHandleProps("kind")} />
             <button
               type="button"
-              className="flex items-center gap-1 hover:text-accent text-left min-w-0 flex-1"
+              className="flex items-center gap-1 hover:text-link text-left min-w-0 flex-1"
               onClick={() => toggleSort("kind")}
             >
               <span className="truncate">{t("fileManager.kind")}</span>
@@ -480,7 +480,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                         <span className="font-strong truncate">
                           {entry.name}
                           {entry.type === "link" && entry.linkTarget && (
-                            <span className="text-accent ml-1 font-normal">
+                            <span className="text-link ml-1 font-normal">
                               → {entry.linkTarget}
                             </span>
                           )}
@@ -523,7 +523,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             className={`text-center p-6 flex flex-col items-center gap-3 ${kit.hoverFill} ${kit.pickedBox}`}
           >
             <DownloadIcon className="size-action-row text-accent" />
-            <p className="text-small font-strong text-accent">
+            <p className="text-small font-strong text-link">
               {t("fileManager.dropToDownloadHere")}
             </p>
           </div>

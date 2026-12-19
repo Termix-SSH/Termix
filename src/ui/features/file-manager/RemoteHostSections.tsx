@@ -93,7 +93,7 @@ function ProtocolLogin({
               onClick={() => setLogin({ authType: m })}
               className={`px-3 py-1 text-small font-strong ${kit.lineBox} ${
                 login.authType === m
-                  ? `text-accent ${kit.selected} ${kit.pickedColor}`
+                  ? `text-link ${kit.selected} ${kit.pickedColor}`
                   : `text-fg-dim hover:text-fg ${kit.lineColor}`
               }`}
             >

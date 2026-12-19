@@ -78,7 +78,7 @@ function SearchBarWidget({
         {query.trim() && (
           <button
             type="submit"
-            className="shrink-0 text-small font-strong text-accent hover:opacity-80"
+            className="shrink-0 text-small font-strong text-link hover:opacity-80"
           >
             {t("homepage.searchGo")}
           </button>

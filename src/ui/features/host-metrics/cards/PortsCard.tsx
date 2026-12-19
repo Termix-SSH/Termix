@@ -21,7 +21,7 @@ function PortRow({ port }: { port: ListeningPort }) {
     <div
       className={`grid ${settings.showDetails === false ? "grid-cols-[3.5rem_3rem_1fr]" : "grid-cols-[3.5rem_3rem_1fr_4rem]"} gap-2 overflow-hidden py-1 font-mono text-small last:border-0 ${kit.lineBottom}`}
     >
-      <span className="truncate font-strong text-accent">{port.localPort}</span>
+      <span className="truncate font-strong text-link">{port.localPort}</span>
       <span className="truncate text-fg-dim">
         {port.protocol.toUpperCase()}
       </span>

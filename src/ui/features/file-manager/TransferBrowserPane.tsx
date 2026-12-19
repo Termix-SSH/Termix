@@ -150,7 +150,7 @@ function FileRow({
   return (
     <div
       className={`grid grid-cols-[minmax(0,2fr)_1fr_1fr] items-center text-small ${
-        selected ? "text-accent font-strong" : "text-fg"
+        selected ? "text-link font-strong" : "text-fg"
       }`}
       draggable={draggable}
       onDragStart={(event) => {
@@ -198,7 +198,7 @@ function FileRow({
         {entry.type === "directory" && onOpen ? (
           <button
             type="button"
-            className="font-strong hover:text-accent"
+            className="font-strong hover:text-link"
             onClick={onOpen}
           >
             {t("sftpTransfer.open")}
@@ -224,7 +224,7 @@ export function ContextMenuButton({
     <button
       type="button"
       disabled={disabled}
-      className="w-full px-3 py-2 text-left text-small hover:text-accent disabled:cursor-not-allowed disabled:text-fg-dim disabled:hover:bg-transparent"
+      className="w-full px-3 py-2 text-left text-small hover:text-link disabled:cursor-not-allowed disabled:text-fg-dim disabled:hover:bg-transparent"
       onClick={(event) => {
         event.stopPropagation();
         if (!disabled) onClick();
@@ -363,7 +363,7 @@ export function RemotePane({
   return (
     <section
       className={`flex min-h-0 flex-1 flex-col ${
-        acceptsDrop ? "text-accent" : ""
+        acceptsDrop ? "text-link" : ""
       }`}
       onDragOver={(event) => {
         if (!acceptsDrop) return;

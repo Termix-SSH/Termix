@@ -1058,7 +1058,7 @@ export function SidebarTree({
                 <Button
                   size="sm"
                   variant="outline"
-                  className={`h-control text-small text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
+                  className={`h-control text-small text-link hover:text-link ${kit.pickedColor} ${kit.hoverSelected}`}
                   onClick={() =>
                     window.dispatchEvent(
                       new CustomEvent("host-manager:add-host"),

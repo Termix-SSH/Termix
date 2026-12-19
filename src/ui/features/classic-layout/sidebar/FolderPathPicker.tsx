@@ -160,7 +160,7 @@ export function FolderPathPicker({
             <button
               type="button"
               onClick={() => commit(normalizedQuery)}
-              className={`flex items-center gap-2 w-full px-2 py-1 text-small text-accent ${kit.hover}`}
+              className={`flex items-center gap-2 w-full px-2 py-1 text-small text-link ${kit.hover}`}
             >
               <FileDirectoryIcon className="size-icon shrink-0" />
               <span className="truncate">

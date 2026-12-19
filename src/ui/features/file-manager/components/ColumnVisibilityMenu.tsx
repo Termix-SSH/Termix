@@ -86,7 +86,7 @@ export function ColumnVisibilityMenu({
             disabled={disabled}
             className={cn(
               "w-full px-3 min-h-control py-1 text-left text-small font-strong flex items-center gap-2 rounded-none cursor-pointer",
-              `hover:text-accent ${kit.hoverSelected}`,
+              `hover:text-link ${kit.hoverSelected}`,
               disabled &&
                 "opacity-40 cursor-not-allowed hover:bg-transparent hover:text-current",
             )}

@@ -290,7 +290,7 @@ export function FileViewer({
                   size="sm"
                   onClick={handleSave}
                   disabled={isSaving}
-                  className={`flex items-center gap-2 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+                  className={`flex items-center gap-2 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
                 >
                   <CheckIcon className="w-4 h-4" />
                   {t("common.save")}
@@ -380,7 +380,7 @@ export function FileViewer({
                     variant="outline"
                     size="sm"
                     onClick={handleConfirmOpenAsText}
-                    className={`flex items-center gap-2 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+                    className={`flex items-center gap-2 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
                   >
                     <FileIcon className="w-4 h-4" />
                     {t("fileManager.openAsText")}
