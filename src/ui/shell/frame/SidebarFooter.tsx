@@ -32,6 +32,7 @@ import { ComponentSlot } from "../ActionSlot";
 import { useShellController } from "../controller/ShellControllerProvider";
 import { useLayout } from "../layout/use-layout";
 import { BellButton } from "./BellButton";
+import { JobsIndicator } from "@/jobs/JobsButton";
 import { PageMenu } from "./PageMenu";
 
 /** Picks a theme without opening Settings. Hidden with only one theme. */
@@ -80,7 +81,8 @@ export function Footer({ compact = false }: { compact?: boolean }) {
   const alerts = useRailItems().find(
     (item) => item.id === "alerts" && !item.hidden,
   );
-  const right = useLayout().sidebarSide === "right";
+  const layout = useLayout();
+  const right = layout.sidebarSide === "right";
   // The arrow points the way the sidebar moves.
   const hideIcon = right ? <SidebarCollapseIcon /> : <SidebarExpandIcon />;
   const showIcon = right ? <SidebarExpandIcon /> : <SidebarCollapseIcon />;
@@ -141,6 +143,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           <ThemeChoice />
         </DropdownMenuContent>
       </DropdownMenu>
+      {!isMobile && layout.bottomBar === "off" && <JobsIndicator />}
       {alerts && <BellButton item={alerts} />}
       {!isMobile && (
         <>

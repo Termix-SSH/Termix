@@ -123,6 +123,29 @@ describe("BottomBar", () => {
     expect(button.closest("button")?.dataset.tone).toBeUndefined();
   });
 
+  it("opens one menu look: facts in a column, then actions with icons", async () => {
+    terminal("t1", 12);
+    m.handles.t1.reconnect = vi.fn();
+    m.activeId = "t1";
+    render(<BottomBar phone={false} />);
+    fireEvent.click(await screen.findByText(/frame\.delayMs/));
+    const menu = await screen.findByRole("dialog", { name: "nas" });
+    expect(menu.dataset.slot).toBe("bar-menu");
+    const facts = [...menu.querySelectorAll("dt")].map((d) => d.textContent);
+    expect(facts).toEqual(["frame.address", "frame.since", "frame.delayLabel"]);
+    expect(menu.querySelector("dd")?.textContent).toBe("10.0.0.5");
+    const items = [...menu.querySelectorAll("button")];
+    expect(items.map((b) => b.textContent)).toEqual([
+      "frame.copyAddress",
+      "frame.reconnect",
+      "frame.disconnect",
+    ]);
+    for (const item of items)
+      expect(item.firstElementChild?.tagName.toLowerCase()).toBe("svg");
+    fireEvent.click(items[2]);
+    expect(m.handles.t1.disconnect).toHaveBeenCalled();
+  });
+
   it("turns yellow when slow and red when lost", async () => {
     terminal("t1", 900);
     m.activeId = "t1";

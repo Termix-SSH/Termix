@@ -8,6 +8,7 @@ import {
 import { IconButton } from "@/components/button";
 import { PlayIcon, SquareIcon } from "@/components/icons";
 import { ListRow } from "@/components/list";
+import { BarMenuEntry } from "@/components/bar-menu";
 import { LoadingState } from "@/components/loading-state";
 import { StatusDot } from "@/components/status";
 import {
@@ -35,11 +36,14 @@ export function TunnelList({
   showHost,
   isVisible,
   empty,
+  menu = false,
 }: {
   hosts: PluginHostRecord[];
   showHost: boolean;
   isVisible: boolean;
   empty: React.ReactNode;
+  /** Rows in the menu look, for the bottom bar. */
+  menu?: boolean;
 }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -79,30 +83,44 @@ export function TunnelList({
         const running = isActive(state);
         const ends = tunnelEnds(row, allHosts);
         const label = running ? t("tunnels.stop") : t("tunnels.start");
+        const icon = (
+          <StatusDot
+            tone={STATE_TONES[state]}
+            title={t(STATE_TEXT_KEYS[state])}
+          />
+        );
+        const detail = showHost ? row.host?.name : t(STATE_TEXT_KEYS[state]);
+        const button = (
+          <IconButton
+            label={label}
+            disabled={acting === row.key}
+            busy={acting === row.key}
+            onClick={(event) => {
+              event.stopPropagation();
+              void toggle(row, running);
+            }}
+          >
+            {running ? <SquareIcon /> : <PlayIcon />}
+          </IconButton>
+        );
+        const title = tunnelTitle(row.tunnel, ends);
+        if (menu)
+          return (
+            <BarMenuEntry
+              key={row.key}
+              icon={icon}
+              title={title}
+              detail={detail}
+              actions={button}
+            />
+          );
         return (
           <ListRow
             key={row.key}
-            icon={
-              <StatusDot
-                tone={STATE_TONES[state]}
-                title={t(STATE_TEXT_KEYS[state])}
-              />
-            }
-            title={tunnelTitle(row.tunnel, ends)}
-            detail={showHost ? row.host?.name : t(STATE_TEXT_KEYS[state])}
-            end={
-              <IconButton
-                label={label}
-                disabled={acting === row.key}
-                busy={acting === row.key}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  void toggle(row, running);
-                }}
-              >
-                {running ? <SquareIcon /> : <PlayIcon />}
-              </IconButton>
-            }
+            icon={icon}
+            title={title}
+            detail={detail}
+            end={button}
           />
         );
       })}
