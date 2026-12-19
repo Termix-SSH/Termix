@@ -18,6 +18,7 @@ import {
   ButtonSection,
   DialogSection,
   FieldSection,
+  FormSection,
   ListSection,
   MenuSection,
   Section,
@@ -64,6 +65,7 @@ const SECTIONS = [
   { id: "status", title: "Badges and meters" },
   { id: "table", title: "Table" },
   { id: "lists", title: "Trees and lists" },
+  { id: "forms", title: "Form sections and sub page" },
   { id: "states", title: "States" },
   { id: "split", title: "Split handle" },
   { id: "layout-full", title: "Layout: Full" },
@@ -253,6 +255,7 @@ export default function Gallery() {
                   {shows("status") && <StatusSection />}
                   {shows("table") && <TableSection />}
                   {shows("lists") && <ListSection />}
+                  {shows("forms") && <FormSection />}
                   {shows("states") && <StateSection />}
                   {shows("split") && <SplitSection />}
                   {(!only || only.startsWith("layout")) && (

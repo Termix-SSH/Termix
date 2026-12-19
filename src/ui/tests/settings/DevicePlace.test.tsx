@@ -18,6 +18,9 @@ vi.mock("@/components/section-card", () => ({
       {children}
     </label>
   ),
+  AdvancedBlock: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
   FakeSwitch: ({
     checked,
     disabled,

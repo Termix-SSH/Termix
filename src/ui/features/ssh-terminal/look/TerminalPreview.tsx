@@ -35,7 +35,7 @@ export function TerminalPreview({
   const fontFallback = resolveTerminalFontFamily(fontFamily);
 
   return (
-    <div className={`overflow-hidden ${kit.lineBox}`}>
+    <div className={`overflow-hidden rounded-card ${kit.lineBox}`}>
       <div
         data-check-bg="skip"
         className="p-3"

@@ -14,7 +14,7 @@ type Form = Record<string, unknown>;
 
 /** The switch on the setting row labelled with this key. */
 function switchFor(label: string): HTMLElement {
-  const row = screen.getByText(label).closest("div.justify-between")!;
+  const row = screen.getByText(label).closest("[data-slot='form-row']")!;
   return row.querySelector("button")!;
 }
 

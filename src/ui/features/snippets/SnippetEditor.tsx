@@ -75,7 +75,6 @@ export function SnippetEditor({
 
   return (
     <InlineView
-      stacked
       open
       onOpenChange={(open) => !open && onBack()}
       title={t(snippet ? "editSnippetTitle" : "createSnippetTitle")}

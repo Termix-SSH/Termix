@@ -39,7 +39,7 @@ describe("TileWall", () => {
         </MetricCard>
       </TileWall>,
     );
-    expect(cardOf("CPU")).not.toHaveClass("border");
+    expect(cardOf("CPU")).not.toHaveClass("line-box");
   });
 
   it("uses column classes in place of size", () => {
@@ -136,8 +136,7 @@ describe("cards outside a tile layout", () => {
       </SectionCard>,
     );
     const card = cardOf("Shell");
-    expect(card).toHaveClass("border");
-    expect(card).not.toHaveClass("bg-content");
+    expect(card).toHaveClass("line-box", "rounded-card", "bg-frame");
   });
 
   it("drop the border inside a TileColumn", () => {
@@ -150,6 +149,6 @@ describe("cards outside a tile layout", () => {
         </div>
       </TileColumn>,
     );
-    expect(cardOf("Nested")).not.toHaveClass("border");
+    expect(cardOf("Nested")).not.toHaveClass("line-box");
   });
 });

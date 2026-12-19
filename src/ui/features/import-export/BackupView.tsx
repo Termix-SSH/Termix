@@ -190,7 +190,6 @@ export function BackupView({
 
   return (
     <InlineView
-      stacked
       open
       onOpenChange={(open) => !open && onClose()}
       icon={<UploadIcon className="size-icon" />}

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { FormRow, SectionHeading } from "@/components/form-row";
 import { Switch } from "@/components/switch";
 import { RowLabelContext } from "@/components/row-label";
-import { ChevronDownIcon, ChevronRightIcon } from "@/components/icons";
+import { AdvancedBlock } from "@/components/section-card";
 import { LoadingState } from "@/components/loading-state";
 import { cn } from "@/lib/utils";
 import { isAdminHoldTicket } from "@/api/user-management-api";
@@ -130,27 +130,9 @@ export function PlaceBody({ children }: { children: React.ReactNode }) {
   return <div className="flex flex-col gap-6 p-4">{body}</div>;
 }
 
-/**
- * Settings few people change. It stays in the page while closed, so search
- * can find a row inside and open it.
- */
+/** Settings few people change, in their own block. */
 export function Advanced({ children }: { children: React.ReactNode }) {
-  const { t } = useTranslation();
-  const [open, setOpen] = React.useState(false);
-  return (
-    <details
-      data-advanced=""
-      open={open}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-      className="flex flex-col gap-3"
-    >
-      <summary className="flex h-control w-fit cursor-pointer list-none items-center gap-1 rounded-control px-2 text-normal text-fg-dim hover:text-fg [&::-webkit-details-marker]:hidden [&_svg]:size-icon">
-        {open ? <ChevronDownIcon /> : <ChevronRightIcon />}
-        {t("settings.advanced")}
-      </summary>
-      <div className="flex flex-col gap-3 pt-3">{children}</div>
-    </details>
-  );
+  return <AdvancedBlock>{children}</AdvancedBlock>;
 }
 
 /** Shows `Saved` style errors for a change the server refused or held. */

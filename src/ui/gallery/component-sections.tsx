@@ -14,7 +14,7 @@ import {
   TrashIcon,
 } from "@/components/icons";
 import { Badge } from "@/components/badge";
-import { Button, IconButton } from "@/components/button";
+import { Button, ButtonGroup, IconButton } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import {
   ContextMenu,
@@ -45,10 +45,22 @@ import {
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { EmptyState } from "@/components/empty-state";
-import { ErrorLine, FormRow, SectionHeading } from "@/components/form-row";
+import {
+  ErrorLine,
+  FormFooter,
+  FormRow,
+  SectionHeading,
+} from "@/components/form-row";
 import { Input } from "@/components/input";
 import { KeyHint } from "@/components/kbd";
-import { ListRow } from "@/components/list";
+import { List, ListGroup, ListRow } from "@/components/list";
+import {
+  AdvancedBlock,
+  SectionCard,
+  SectionColumns,
+  SettingRow,
+} from "@/components/section-card";
+import { SubPage } from "@/components/sub-page";
 import { LoadingState } from "@/components/loading-state";
 import { Meter } from "@/components/meter";
 import { Pane, StatusBar, StatusBarItem, ToolRow } from "@/components/pane";
@@ -621,17 +633,21 @@ export function TreeSample({ folderBars = false }: { folderBars?: boolean }) {
 
 export function ListSection() {
   const [selected, setSelected] = React.useState("web-01");
+  const [open, setOpen] = React.useState(true);
   const rows = ["web-01", "db-01", "cache-01"];
   return (
     <Section id="lists" title="Tree and list rows">
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="line-box">
+        <div className="overflow-hidden rounded-card line-box">
           <TreeSample />
         </div>
-        <Pane area="frame" className="line-box py-1">
+        <Pane
+          area="frame"
+          className="overflow-hidden rounded-card line-box py-1"
+        >
           <TreeSample folderBars />
         </Pane>
-        <div className="line-box">
+        <List label="Hosts">
           {rows.map((name) => (
             <ListRow
               key={name}
@@ -650,6 +666,90 @@ export function ListSection() {
             detail={LONG_TEXT}
             menu={rowActions("long")}
           />
+        </List>
+        <List label="Snippets">
+          <ListGroup
+            title="Deploy"
+            count={2}
+            open={open}
+            onToggle={() => setOpen(!open)}
+          >
+            <ListRow title="Restart nginx" menu={rowActions("nginx")} />
+            <ListRow title="Pull and build" menu={rowActions("build")} />
+          </ListGroup>
+          <ListRow title="Disk usage" menu={rowActions("disk")} />
+        </List>
+      </div>
+    </Section>
+  );
+}
+
+export function FormSection() {
+  const [kind, setKind] = React.useState<"ssh" | "rdp" | "vnc">("ssh");
+  return (
+    <Section id="forms" title="Form sections and sub page">
+      <div className="flex flex-col gap-4">
+        <div className="flex h-dialog flex-col overflow-hidden line-box">
+          <SubPage
+            onBack={() => toast("Back")}
+            title="Add host"
+            history={false}
+            actions={<Button variant="primary">Save and connect</Button>}
+            footer={
+              <FormFooter
+                onCancel={() => toast("Cancel")}
+                onSave={() => toast("Save")}
+                dirty
+              />
+            }
+          >
+            <div className="p-3">
+              <SectionColumns
+                side={
+                  <SectionCard title="Extras">
+                    <SettingRow label="Pin to top" description="Shown first">
+                      <Switch aria-label="Pin to top" />
+                    </SettingRow>
+                    <AdvancedBlock>
+                      <FormRow label="Run first">
+                        <Input placeholder="tmux new -As main" />
+                      </FormRow>
+                    </AdvancedBlock>
+                  </SectionCard>
+                }
+              >
+                <SectionCard
+                  title="Where it is"
+                  actions={<Button variant="ghost">Test</Button>}
+                  help={{ href: "https://docs.termix.site" }}
+                >
+                  <FormRow label="Address" hint="A name or an IP">
+                    <Input placeholder="10.0.0.10" />
+                  </FormRow>
+                  <FormRow label="Connect with">
+                    <ButtonGroup<"ssh" | "rdp" | "vnc">
+                      label="Connect with"
+                      value={kind}
+                      onChange={setKind}
+                      items={[
+                        { value: "ssh", label: "SSH" },
+                        { value: "rdp", label: "RDP" },
+                        { value: "vnc", label: "VNC" },
+                      ]}
+                    />
+                  </FormRow>
+                  <FormRow label="Port" error="Use a number from 1 to 65535">
+                    <Input defaultValue="0" />
+                  </FormRow>
+                </SectionCard>
+                <SectionCard title="Sign in">
+                  <FormRow label="Username">
+                    <Input placeholder="root" />
+                  </FormRow>
+                </SectionCard>
+              </SectionColumns>
+            </div>
+          </SubPage>
         </div>
       </div>
     </Section>

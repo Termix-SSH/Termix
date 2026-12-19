@@ -2,6 +2,7 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { AlertIcon, TrashIcon } from "@/components/icons";
 import { Button } from "@/components/button";
+import { Pane } from "@/components/pane";
 import { cn } from "@/lib/utils";
 
 /** A short line in the error color, under the thing it is about. */
@@ -66,7 +67,7 @@ export function FormRow({
       <div className="flex flex-col gap-1 @md:flex-row @md:gap-3">
         <label
           htmlFor={single ? autoId : htmlFor}
-          className="text-normal text-fg @md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:justify-end @md:self-start @md:text-right"
+          className="text-normal text-fg @md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:justify-end @md:self-start @md:text-right @md:text-fg-dim"
         >
           {label}
         </label>
@@ -209,5 +210,31 @@ export function FormFooter({
         </Button>
       )}
     </div>
+  );
+}
+
+/**
+ * Save and Cancel pinned to the bottom of a long form while it scrolls.
+ * Put it last in the scrolling box.
+ */
+export function StickyFooter({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Pane
+      as="footer"
+      edge="top"
+      data-slot="sticky-footer"
+      className={cn(
+        "sticky bottom-0 z-10 flex shrink-0 items-center gap-2 px-3 py-2",
+        className,
+      )}
+    >
+      {children}
+    </Pane>
   );
 }

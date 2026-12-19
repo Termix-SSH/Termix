@@ -139,7 +139,6 @@ export function AppImportView({
 
   return (
     <InlineView
-      stacked
       open
       onOpenChange={(open) => !open && onClose()}
       icon={<UploadIcon className="size-icon" />}

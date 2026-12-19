@@ -5,7 +5,6 @@ import { ErrorLine, FormActions } from "@/components/form-row";
 import { AlertIcon, LockIcon, PeopleIcon } from "@/components/icons";
 import { ListDetailLayout } from "@/components/layouts/layouts";
 import { ListRow } from "@/components/list";
-import { FlatSectionsContext } from "@/components/section-card";
 import { HostDataItems } from "@/components/data-view/DataSlot";
 import { HostDefaultsContext } from "@/lib/host-defaults-context";
 import { useConfirm } from "@/components/surface/surface-scope";
@@ -259,7 +258,7 @@ function HostEditBody({
   );
 
   const detail = group ? (
-    <FlatSectionsContext.Provider value>
+    <>
       {banner && <div className="px-4 pt-4">{banner}</div>}
       <Notices host={host} state={state} />
       <fieldset
@@ -272,7 +271,7 @@ function HostEditBody({
           {group.sections.map((section) => renderSection(section.id))}
         </SectionBody>
       </fieldset>
-    </FlatSectionsContext.Provider>
+    </>
   ) : null;
 
   return (

@@ -7,7 +7,6 @@ import { FormRow } from "@/components/form-row";
 import { ServerIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { ShortFormLayout } from "@/components/layouts/layouts";
-import { FlatSectionsContext } from "@/components/section-card";
 import { HostDefaultsContext } from "@/lib/host-defaults-context";
 import {
   MANAGE_REQUEST_EVENT,
@@ -218,7 +217,7 @@ function ShortForm({
         />
       </FormRow>
       <HostDefaultsContext.Provider value={state.defaults}>
-        <FlatSectionsContext.Provider value>
+        <>
           {ssh ? (
             <LoginSection
               state={state}
@@ -246,7 +245,7 @@ function ShortForm({
               );
             })
           )}
-        </FlatSectionsContext.Provider>
+        </>
       </HostDefaultsContext.Provider>
       <HostTestLine result={test.result} />
     </ShortFormLayout>
