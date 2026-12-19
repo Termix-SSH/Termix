@@ -3,6 +3,7 @@
 :root {
   --tmx-content: #1e1f22;
   --tmx-frame: #2b2d30;
+  --tmx-field: #161719;
   --tmx-fg: #dfe1e5;
   --tmx-fg-dim: #a8abb3;
   --tmx-selected: #2a3d64;
@@ -67,6 +68,7 @@
 :root.light {
   --tmx-content: #ffffff;
   --tmx-frame: #f7f8fa;
+  --tmx-field: #eef0f3;
   --tmx-fg: #17181a;
   --tmx-fg-dim: #5f636d;
   --tmx-selected: #d4e2ff;

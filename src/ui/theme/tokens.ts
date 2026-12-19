@@ -85,6 +85,12 @@ export const TOKENS: readonly TokenDef[] = [
     "#f7f8fa",
     "Frame background: sidebar, top bar, bottom bar, menus, dialogs",
   ),
+  color(
+    "field",
+    "#161719",
+    "#eef0f3",
+    "Inputs, selects and text areas: differs from every area under them",
+  ),
   color("fg", "#dfe1e5", "#17181a", "Text"),
   color(
     "fg-dim",

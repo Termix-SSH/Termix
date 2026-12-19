@@ -27,6 +27,8 @@ export const TEXT_PAIRS: readonly (readonly [string, string])[] = [
   ["fg-dim", "content"],
   ["fg-dim", "frame"],
   ["fg-dim", "hover"],
+  ["fg", "field"],
+  ["fg-dim", "field"],
   ["link", "content"],
   ["link", "frame"],
   ["link", "hover"],
