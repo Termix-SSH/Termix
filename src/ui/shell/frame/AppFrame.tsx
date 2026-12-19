@@ -19,10 +19,11 @@ import { HostTools } from "./HostTools";
 import { frontTab } from "./open-page";
 import { useClosePagesLeftBehind } from "./tab-places";
 import { warmLazyParts } from "@/lib/lazy-part";
+import { useBarJobs } from "@/jobs/use-bar-jobs";
 
 export function AppFrame() {
   const shell = useShellController();
-  const { tabs, hosts, isMobile } = shell;
+  const { tabs, isMobile } = shell;
   const saved = useLayout();
   const layout = isMobile ? defaultLayout() : saved;
   const [phoneTree, setPhoneTree] = useState(true);
@@ -35,12 +36,33 @@ export function AppFrame() {
     if (previous.current !== tabs.activeId) setPhoneTree(false);
     previous.current = tabs.activeId;
   }, [tabs.activeId]);
-  useClosePagesLeftBehind(!layout.tabBar, tabs);
+  useClosePagesLeftBehind(layout.tabBar === "off", tabs);
+  const { busy } = useBarJobs(isMobile);
+  const bottomBar =
+    layout.bottomBar === "always" || (layout.bottomBar === "busy" && busy);
   const right = layout.sidebarSide === "right";
   const side = layout.toolRow === "left";
   const hasTool =
     !!shell.split.active || !!frontTab(tabs.list, tabs.activeId)?.host;
   const tree = isMobile && phoneTree;
+  const tabBar = (
+    <TabBar
+      bottom={layout.tabBar === "bottom"}
+      tabs={tabs.topLevel}
+      activeTabId={tabs.activeId}
+      activeSplitFull={shell.split.activeFull}
+      onSetActiveTab={tabs.setActive}
+      onCloseTab={tabs.close}
+      onRefreshTab={tabs.refresh}
+      onReorderTabs={tabs.reorder}
+      onSplitAction={shell.split.handleAction}
+      onRenameTab={tabs.rename}
+      isAppFullscreen={shell.fullscreen.active}
+      onToggleAppFullscreen={shell.fullscreen.toggle}
+      showTabNumbers={tabs.showNumbers}
+      targetTab={tabs.targetTerminal}
+    />
+  );
   return (
     <Pane className="flex h-dvh w-screen flex-col overflow-hidden">
       <InterfaceDefaultsSync />
@@ -73,23 +95,7 @@ export function AppFrame() {
         >
           <SurfaceScope kind="tab" className="overflow-hidden">
             <ShellConfirmCapture />
-            {layout.tabBar && (
-              <TabBar
-                tabs={tabs.topLevel}
-                activeTabId={tabs.activeId}
-                activeSplitFull={shell.split.activeFull}
-                onSetActiveTab={tabs.setActive}
-                onCloseTab={tabs.close}
-                onRefreshTab={tabs.refresh}
-                onReorderTabs={tabs.reorder}
-                onSplitAction={shell.split.handleAction}
-                onRenameTab={tabs.rename}
-                isAppFullscreen={shell.fullscreen.active}
-                onToggleAppFullscreen={shell.fullscreen.toggle}
-                showTabNumbers={tabs.showNumbers}
-                targetTab={tabs.targetTerminal}
-              />
-            )}
+            {layout.tabBar === "top" && tabBar}
             <div
               className={
                 "flex min-h-0 flex-1 " + (side ? "flex-row" : "flex-col")
@@ -103,11 +109,12 @@ export function AppFrame() {
                 <TabStage />
               </Pane>
             </div>
+            {layout.tabBar === "bottom" && tabBar}
           </SurfaceScope>
         </Pane>
         <ComponentSlot slotId="shell.rightEdge" />
       </div>
-      {layout.bottomBar && <BottomBar phone={isMobile} />}
+      {bottomBar && <BottomBar phone={isMobile} />}
       <FindOverlay />
     </Pane>
   );

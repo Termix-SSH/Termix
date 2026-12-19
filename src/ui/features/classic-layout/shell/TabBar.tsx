@@ -54,6 +54,13 @@ const TAB_BAR_ACTIONS_SLOT = "tabbar.actions";
 /** How far below the bar a dragged tab has to go before it drags into the view. */
 const DRAG_OUT_DISTANCE = 16;
 
+/** Whether a pointer left the bar toward the page, above or below it. */
+function outOfBar(y: number, bar: DOMRect, bottom: boolean): boolean {
+  return bottom
+    ? y < bar.top - DRAG_OUT_DISTANCE
+    : y > bar.bottom + DRAG_OUT_DISTANCE;
+}
+
 /** The tab's number for the Alt+number keys, when numbers are on. */
 function tabNumber(tabs: Tab[], index: number): number {
   return tabs.slice(0, index).filter((t) => t.type !== "dashboard").length + 1;
@@ -102,7 +109,10 @@ export function TabBar({
   onToggleRightDock,
   showTabNumbers,
   targetTab,
+  bottom = false,
 }: {
+  /** The bar sits under the page: tabs hang down, the line goes on top. */
+  bottom?: boolean;
   tabs: Tab[];
   activeTabId: string;
   /** The active tab is a split with no room for another pane. */
@@ -176,12 +186,9 @@ export function TabBar({
 
       const barRect = tabBarRef.current.getBoundingClientRect();
 
-      // Dragged down out of the bar: the tab heads for the view to be split.
+      // Dragged out of the bar: the tab heads for the view to be split.
       const dragged = tabs.find((t) => t.id === d.id);
-      if (
-        canJoinSplit(dragged) &&
-        e.clientY > barRect.bottom + DRAG_OUT_DISTANCE
-      ) {
+      if (canJoinSplit(dragged) && outOfBar(e.clientY, barRect, bottom)) {
         didDrag.current = true;
         if (isSplitDragging()) moveSplitDrag(e.clientX, e.clientY);
         else
@@ -275,7 +282,7 @@ export function TabBar({
       window.removeEventListener("pointercancel", onPointerCancel);
       window.removeEventListener("lostpointercapture", onPointerCancel);
     };
-  }, [dragTabId, tabs, onReorderTabs]);
+  }, [dragTabId, tabs, onReorderTabs, bottom]);
 
   useEffect(() => {
     if (renamingTabId) {
@@ -352,14 +359,19 @@ export function TabBar({
         className={cn(
           "flex min-w-0 items-stretch",
           kit.frame,
-          open ? cn("h-touch", kit.lineBottom) : "h-0 overflow-hidden",
+          open
+            ? cn("h-touch", bottom ? kit.lineTop : kit.lineBottom)
+            : "h-0 overflow-hidden",
         )}
       >
         <div
           ref={tabBarRef}
           role="tablist"
           aria-label={t("nav.allTabs")}
-          className="@container relative flex min-w-0 flex-1 items-stretch gap-1 overflow-x-auto overlap-b px-1 scrollbar-none"
+          className={cn(
+            "@container relative flex min-w-0 flex-1 items-stretch gap-1 overflow-x-auto px-1 scrollbar-none",
+            bottom ? "overlap-t" : "overlap-b",
+          )}
         >
           {tabs.map((tab, index) => {
             const active = tab.id === activeTabId;
@@ -399,6 +411,7 @@ export function TabBar({
                   title={dashboard ? t("nav.dashboard") : tab.label}
                   aria-label={dashboard ? t("nav.dashboard") : undefined}
                   active={active}
+                  bottom={bottom}
                   tools={dashboard || renaming ? undefined : toolsOf(tab)}
                   onClose={
                     dashboard || renaming ? undefined : () => onCloseTab(tab.id)
@@ -520,10 +533,14 @@ export function TabBar({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <IconButton label={t("nav.allTabs")}>
-                <ChevronDownIcon />
+                {bottom ? <ChevronUpIcon /> : <ChevronDownIcon />}
               </IconButton>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-list">
+            <DropdownMenuContent
+              align="end"
+              side={bottom ? "top" : "bottom"}
+              className="w-list"
+            >
               {tabs.map((tab, index) => (
                 <DropdownMenuItem
                   key={tab.id}
@@ -596,7 +613,7 @@ export function TabBar({
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onSelect={() => setOpen((o) => !o)}>
-                <ChevronUpIcon />
+                {bottom ? <ChevronDownIcon /> : <ChevronUpIcon />}
                 {t("nav.hideTabBar")}
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -612,11 +629,11 @@ export function TabBar({
           className={cn(
             "flex h-6 w-full shrink-0 items-center justify-center text-fg-dim hover:text-fg [&_svg]:size-icon",
             kit.frame,
-            kit.lineBottom,
+            bottom ? kit.lineTop : kit.lineBottom,
             kit.hover,
           )}
         >
-          <ChevronDownIcon />
+          {bottom ? <ChevronUpIcon /> : <ChevronDownIcon />}
         </button>
       )}
     </div>

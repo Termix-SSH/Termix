@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { useToolDrag } from "./tool-drag";
 import { useTranslation } from "@/app-api";
-import { IconButton } from "@/components/button";
-import { ToolTab, NavRow, RowEndButton } from "@/components/frame-kit";
+import { Button, IconButton } from "@/components/button";
+import { ToolTab } from "@/components/frame-kit";
 import { Pane, ToolRow } from "@/components/pane";
 import {
   CodeSquareIcon,
@@ -87,10 +87,8 @@ export function HostTools({ side }: { side: boolean }) {
   // the panes never jump and the split menu stays in reach.
   const splitOnly = split.active ? (
     side ? (
-      <Pane className="flex w-list shrink-0 flex-col">
-        <div className="flex h-tool-row items-center gap-1 px-2">
-          {splitMenu}
-        </div>
+      <Pane className="flex w-list shrink-0 flex-col p-2">
+        <div className="flex items-center gap-1">{splitMenu}</div>
       </Pane>
     ) : (
       <ToolRow>
@@ -135,26 +133,11 @@ export function HostTools({ side }: { side: boolean }) {
   const extraTab = (tab: Tab, index: number, icon: ReactNode) => {
     const label = toolTabLabel(tab, host, typeTitle(tab), index);
     const close = () => void tabs.close(tab.id);
-    return side ? (
-      <WithTabMenu key={tab.id} tab={tab}>
-        <NavRow
-          {...drag(tab)}
-          depth={1}
-          icon={icon}
-          selected={active.id === tab.id}
-          label={label}
-          onClick={() => show(tab)}
-          end={
-            <RowEndButton always label={closeLabel} onClick={close}>
-              <XIcon />
-            </RowEndButton>
-          }
-        />
-      </WithTabMenu>
-    ) : (
+    return (
       <WithTabMenu key={tab.id} tab={tab}>
         <ToolTab
           {...drag(tab)}
+          stacked={side}
           icon={icon}
           active={active.id === tab.id}
           onClick={() => show(tab)}
@@ -167,26 +150,17 @@ export function HostTools({ side }: { side: boolean }) {
     );
   };
   const toolButtons = layout.tools.map((slot) => (
-    <div key={slot.type} className={side ? "flex flex-col" : "contents"}>
+    <div key={slot.type} className={side ? "flex flex-col gap-1" : "contents"}>
       <WithTabMenu tab={slot.open}>
-        {side ? (
-          <NavRow
-            {...drag(slot.open)}
-            icon={iconOf(slot)}
-            label={titleOf(slot)}
-            selected={!!slot.open && active.id === slot.open.id}
-            onClick={() => select(slot)}
-          />
-        ) : (
-          <ToolTab
-            {...drag(slot.open)}
-            icon={iconOf(slot)}
-            active={!!slot.open && active.id === slot.open.id}
-            onClick={() => select(slot)}
-          >
-            {titleOf(slot)}
-          </ToolTab>
-        )}
+        <ToolTab
+          {...drag(slot.open)}
+          stacked={side}
+          icon={iconOf(slot)}
+          active={!!slot.open && active.id === slot.open.id}
+          onClick={() => select(slot)}
+        >
+          {titleOf(slot)}
+        </ToolTab>
       </WithTabMenu>
       {slot.extra.map((tab, i) => extraTab(tab, i + 2, iconOf(slot)))}
     </div>
@@ -202,7 +176,10 @@ export function HostTools({ side }: { side: boolean }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         {side ? (
-          <NavRow icon={<KebabHorizontalIcon />} label={t("frame.moreTools")} />
+          <Button variant="ghost" className="w-full justify-start gap-2 px-3">
+            <KebabHorizontalIcon />
+            {t("frame.moreTools")}
+          </Button>
         ) : (
           <IconButton label={t("frame.moreTools")}>
             <KebabHorizontalIcon />
@@ -258,7 +235,7 @@ export function HostTools({ side }: { side: boolean }) {
     <div
       className={
         side
-          ? "flex h-tool-row items-center gap-1 px-2"
+          ? "flex flex-wrap items-center gap-1"
           : "ml-auto flex items-center gap-1 pl-2"
       }
     >
@@ -310,9 +287,16 @@ export function HostTools({ side }: { side: boolean }) {
   );
   if (side)
     return (
-      <Pane className="flex w-list shrink-0 flex-col overflow-y-auto">
-        {toolButtons}
-        {looseButtons}
+      <Pane className="flex w-list shrink-0 flex-col gap-1 overflow-y-auto p-2">
+        <div
+          role="tablist"
+          aria-label={t("frame.tools")}
+          aria-orientation="vertical"
+          className="flex flex-col gap-1"
+        >
+          {toolButtons}
+          {looseButtons}
+        </div>
         {more}
         {buttons}
       </Pane>

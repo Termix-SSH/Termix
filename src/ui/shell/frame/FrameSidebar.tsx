@@ -140,7 +140,7 @@ export function FrameSidebar({
           await latest.current.tabs.close(tab.id);
       },
       openCount: (hostId: string) => openByHost.get(hostId)?.length ?? 0,
-      showClose: !layout.tabBar,
+      showClose: layout.tabBar === "off",
       openInTree: layout.openInTree,
       osLogos: layout.osLogos,
       pluginBadges: layout.pluginBadges,
@@ -157,7 +157,7 @@ export function FrameSidebar({
     ],
   );
   const right = !isMobile && layout.sidebarSide === "right";
-  const sessions = useOpenSessions(!layout.tabBar);
+  const sessions = useOpenSessions(layout.tabBar === "off");
   if (!isMobile && !left.open)
     return (
       <Pane

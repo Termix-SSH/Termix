@@ -1,6 +1,8 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/button";
+import { Button, ButtonGroup } from "@/components/button";
+import { FormRow } from "@/components/form-row";
+import { LayoutPreview } from "@/components/layout-preview";
 import { Switch } from "@/components/switch";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { listHostActions } from "@/sidebar/host-contributions";
@@ -67,13 +69,7 @@ export default function LayoutPlace() {
   }, [t, tabTypes]);
 
   const layoutSwitch = (
-    key:
-      | "tabBar"
-      | "openInTree"
-      | "bottomBar"
-      | "osLogos"
-      | "pluginBadges"
-      | "hostMenuButton",
+    key: "openInTree" | "osLogos" | "pluginBadges" | "hostMenuButton",
   ) => (
     <SettingRow
       id={`layout.${key}`}
@@ -98,38 +94,78 @@ export default function LayoutPlace() {
           </Button>
         }
       >
-        {layoutSwitch("tabBar")}
-        <SettingRow
-          id="layout.toolRow"
-          label={t("frame.layout.toolRow")}
-          hint={t("frame.layout.toolRowDesc")}
-        >
-          <ToolbarSelect
-            label={t("frame.layout.toolRow")}
-            value={layout.toolRow}
-            onChange={(value) => setLayout({ toolRow: value })}
-            options={[
-              { value: "top", label: t("frame.layout.toolRowTop") },
-              { value: "left", label: t("frame.layout.toolRowLeft") },
-            ]}
+        <FormRow label={t("frame.layout.preview")}>
+          <LayoutPreview
+            layout={layout}
+            label={t("frame.layout.previewLabel", {
+              sidebar: t(`frame.layout.${layout.sidebarSide}`),
+              tabBar: t(`frame.layout.tabBar_${layout.tabBar}`),
+              tools: t(`frame.layout.toolRow_${layout.toolRow}`),
+              bottomBar: t(`frame.layout.bottomBar_${layout.bottomBar}`),
+            })}
           />
-        </SettingRow>
+        </FormRow>
         <SettingRow
           id="layout.sidebarSide"
           label={t("frame.layout.sidebarSide")}
           hint={t("frame.layout.sidebarSideDesc")}
         >
-          <ToolbarSelect
+          <ButtonGroup
             label={t("frame.layout.sidebarSide")}
             value={layout.sidebarSide}
             onChange={(value) => setLayout({ sidebarSide: value })}
-            options={[
-              { value: "left", label: t("frame.layout.left") },
-              { value: "right", label: t("frame.layout.right") },
-            ]}
+            items={(["left", "right"] as const).map((value) => ({
+              value,
+              label: t(`frame.layout.${value}`),
+            }))}
           />
         </SettingRow>
-        {layoutSwitch("bottomBar")}
+        <SettingRow
+          id="layout.tabBar"
+          label={t("frame.layout.tabBar")}
+          hint={t("frame.layout.tabBarDesc")}
+        >
+          <ButtonGroup
+            label={t("frame.layout.tabBar")}
+            value={layout.tabBar}
+            onChange={(value) => setLayout({ tabBar: value })}
+            items={(["off", "top", "bottom"] as const).map((value) => ({
+              value,
+              label: t(`frame.layout.tabBar_${value}`),
+            }))}
+          />
+        </SettingRow>
+        <SettingRow
+          id="layout.toolRow"
+          label={t("frame.layout.toolRow")}
+          hint={t("frame.layout.toolRowDesc")}
+        >
+          <ButtonGroup
+            label={t("frame.layout.toolRow")}
+            value={layout.toolRow}
+            onChange={(value) => setLayout({ toolRow: value })}
+            items={(["top", "left"] as const).map((value) => ({
+              value,
+              label: t(`frame.layout.toolRow_${value}`),
+            }))}
+          />
+        </SettingRow>
+        <SettingRow
+          id="layout.bottomBar"
+          label={t("frame.layout.bottomBar")}
+          hint={t("frame.layout.bottomBarDesc")}
+        >
+          <ButtonGroup
+            label={t("frame.layout.bottomBar")}
+            value={layout.bottomBar}
+            onChange={(value) => setLayout({ bottomBar: value })}
+            items={(["always", "busy", "off"] as const).map((value) => ({
+              value,
+              label: t(`frame.layout.bottomBar_${value}`),
+            }))}
+          />
+        </SettingRow>
+        <Muted>{t("frame.layout.phoneNote")}</Muted>
         <Advanced>
           <PagePins />
           <InterfacePresetSettings />
@@ -137,7 +173,6 @@ export default function LayoutPlace() {
           {layoutSwitch("pluginBadges")}
           {layoutSwitch("hostMenuButton")}
         </Advanced>
-        <Muted>{t("frame.layout.phoneNote")}</Muted>
       </Block>
       <Block title={t("settings.layout.tabs")}>
         <SettingRow

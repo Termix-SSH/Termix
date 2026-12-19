@@ -163,7 +163,7 @@ it("saves the layout across reads and resets it without changing pinned pages", 
     pinnedPages: ["dashboard", "example"],
   });
   await put({ preset: "simple" });
-  expect((await get()).layout).toEqual({ toolRow: "left", tabBar: true });
+  expect((await get()).layout).toEqual({ toolRow: "left", tabBar: "top" });
   await put({ layout: {} });
   const reset = await get();
   expect(reset.layout).toBeUndefined();

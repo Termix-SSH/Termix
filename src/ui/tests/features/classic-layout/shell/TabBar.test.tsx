@@ -118,6 +118,21 @@ describe("TabBar workspace continuity", () => {
     expect(active()[0].className).toContain("rounded-t-control");
   });
 
+  it("hangs tabs from the top line when the bar sits under the page", () => {
+    const { getAllByRole, getByRole } = render(
+      <TabBar {...props({ activeTabId: "terminal-1", bottom: true })} />,
+    );
+    const front = getAllByRole("tab").find(
+      (tab) => tab.getAttribute("aria-selected") === "true",
+    )!;
+    expect(front.className).toContain("rounded-b-control");
+    expect(front.className).toContain("tab-mark-bottom");
+    expect(front.className).not.toContain("tab-mark-top");
+    const bar = getByRole("tablist").parentElement!;
+    expect(bar.className).toContain("line-t");
+    expect(bar.className).not.toContain("line-b");
+  });
+
   it("gives every tab an icon and every closable tab a close button", () => {
     const pages = [
       ...tabs,

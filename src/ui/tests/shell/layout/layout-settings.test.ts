@@ -9,12 +9,12 @@ import {
 describe("layout settings", () => {
   it("defaults to layout A", () => {
     expect(defaultLayout()).toEqual({
-      tabBar: false,
+      tabBar: "off",
       toolRow: "top",
       sidebarSide: "left",
       pinnedPages: true,
       openInTree: true,
-      bottomBar: true,
+      bottomBar: "always",
       osLogos: true,
       pluginBadges: true,
       hostMenuButton: true,
@@ -51,7 +51,7 @@ describe("layout settings", () => {
         sidebarSide: "middle",
         osLogos: "hide",
       }),
-    ).toEqual({ tabBar: true, osLogos: false });
+    ).toEqual({ tabBar: "top", osLogos: false });
   });
 
   it("maps old values and words to current ones", () => {
@@ -67,7 +67,7 @@ describe("layout settings", () => {
       toolRow: "left",
       sidebarSide: "right",
       pageList: "button",
-      bottomBar: false,
+      bottomBar: "off",
       pinnedPages: false,
     });
   });
@@ -83,8 +83,29 @@ describe("layout settings", () => {
   });
 
   it("resolves a stored layout over the defaults", () => {
-    expect(resolveLayout({ tabBar: true }).tabBar).toBe(true);
+    expect(resolveLayout({ tabBar: "bottom" }).tabBar).toBe("bottom");
     expect(resolveLayout(undefined)).toEqual(defaultLayout());
+  });
+
+  it("moves the old tab bar and bottom bar switches to the new choices", () => {
+    expect(sanitizeLayout({ tabBar: true, bottomBar: false })).toEqual({
+      tabBar: "top",
+      bottomBar: "off",
+    });
+    expect(sanitizeLayout({ tabBar: "on", bottomBar: 1 })).toEqual({
+      tabBar: "top",
+    });
+    expect(sanitizeLayout({ tabBar: 0, bottomBar: "hide" })).toEqual({
+      bottomBar: "off",
+    });
+    expect(sanitizeLayout({ tabBar: "bottom", bottomBar: "auto" })).toEqual({
+      tabBar: "bottom",
+      bottomBar: "busy",
+    });
+    expect(sanitizeLayout({ tabBar: "left", bottomBar: "sometimes" })).toBe(
+      undefined,
+    );
+    expect(sanitizeLayout({ toolRow: true })).toBeUndefined();
   });
 
   it("cleans pinned pages", () => {

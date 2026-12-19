@@ -57,17 +57,17 @@ describe("layout store", () => {
         "credentials",
       ]),
     );
-    expect(result.current.layout.tabBar).toBe(false);
+    expect(result.current.layout.tabBar).toBe("off");
     expect(result.current.set).toBe(false);
   });
 
   it("applies a change at once and saves only what differs", async () => {
     loadLayout("ada");
     const { result } = renderHook(() => useLayout());
-    act(() => setLayout({ tabBar: true, toolRow: "top" }));
-    expect(result.current.tabBar).toBe(true);
+    act(() => setLayout({ tabBar: "bottom", toolRow: "top" }));
+    expect(result.current.tabBar).toBe("bottom");
     await waitFor(() =>
-      expect(api.saved).toContainEqual({ layout: { tabBar: true } }),
+      expect(api.saved).toContainEqual({ layout: { tabBar: "bottom" } }),
     );
   });
 
@@ -89,10 +89,11 @@ describe("layout store", () => {
         encodeURIComponent("") +
         ":" +
         encodeURIComponent("ada"),
-      JSON.stringify({ layout: { bottomBar: false } }),
+      JSON.stringify({ layout: { bottomBar: false, tabBar: true } }),
     );
     loadLayout("ada");
-    expect(getLayout().bottomBar).toBe(false);
+    expect(getLayout().bottomBar).toBe("off");
+    expect(getLayout().tabBar).toBe("top");
   });
 
   it("tries a failed save again", async () => {
@@ -171,8 +172,8 @@ describe("layout store", () => {
 
   it("forgets the last account on sign out", async () => {
     loadLayout("ada");
-    act(() => setLayout({ tabBar: true }));
+    act(() => setLayout({ tabBar: "top" }));
     resetLayoutStore();
-    expect(getLayout().tabBar).toBe(false);
+    expect(getLayout().tabBar).toBe("off");
   });
 });

@@ -54,12 +54,12 @@ vi.mock("@/settings/context", () => ({
 }));
 vi.mock("@/shell/layout/use-layout", () => ({
   useLayout: () => ({
-    tabBar: true,
+    tabBar: "top",
     toolRow: "top",
     sidebarSide: "left",
     pageList: "list",
     pinnedPages: true,
-    bottomBar: true,
+    bottomBar: "always",
     osLogos: true,
     pluginBadges: true,
     hostMenuButton: true,
@@ -136,4 +136,28 @@ it("no longer offers the page list and pinned pages switches", () => {
   render(<LayoutPlace />);
   expect(screen.queryByLabelText("frame.layout.pageList")).toBeNull();
   expect(screen.queryByText("frame.layout.pinnedPagesDesc")).toBeNull();
+});
+
+it("sets each window choice and shows it in the preview", () => {
+  render(<LayoutPlace />);
+  const preview = screen.getByRole("img", {
+    name: "frame.layout.previewLabel",
+  });
+  expect(preview.querySelector("[data-part=tab-bar]")).toBeTruthy();
+  expect(preview.querySelector("[data-part=bottom-bar]")).toBeTruthy();
+  const pick = (group: string, choice: string) =>
+    fireEvent.click(
+      screen
+        .getByRole("radiogroup", { name: `frame.layout.${group}` })
+        .querySelector(`[data-value="${choice}"]`)!,
+    );
+  pick("sidebarSide", "right");
+  expect(layoutApi.setLayout).toHaveBeenCalledWith({ sidebarSide: "right" });
+  pick("tabBar", "bottom");
+  expect(layoutApi.setLayout).toHaveBeenCalledWith({ tabBar: "bottom" });
+  pick("toolRow", "left");
+  expect(layoutApi.setLayout).toHaveBeenCalledWith({ toolRow: "left" });
+  pick("bottomBar", "busy");
+  expect(layoutApi.setLayout).toHaveBeenCalledWith({ bottomBar: "busy" });
+  expect(screen.getByText("frame.layout.phoneNote")).toBeTruthy();
 });

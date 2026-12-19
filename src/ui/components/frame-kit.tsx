@@ -151,6 +151,8 @@ type ToolTabProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   closeLabel?: string;
   /** Only the icon, with the label as its tooltip, for a pane's own row. */
   compact?: boolean;
+  /** Full width, for the tool list beside the page. */
+  stacked?: boolean;
 };
 
 /**
@@ -166,6 +168,7 @@ export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
       onClose,
       closeLabel,
       compact = false,
+      stacked = false,
       className,
       children,
       ...props
@@ -203,6 +206,7 @@ export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
     }
     const pill = cn(
       "inline-flex h-control shrink-0 items-center rounded-control text-normal pointer-coarse:min-h-touch",
+      stacked && "w-full",
       active
         ? "bg-hover font-strong text-fg"
         : "text-fg-dim hover:bg-hover hover:text-fg",
@@ -216,6 +220,8 @@ export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
         className={cn(
           "inline-flex h-full min-w-0 items-center gap-2 rounded-control outline-none focus-visible:bg-hover [&_svg]:size-icon [&_svg]:shrink-0",
           onClose ? "pl-3 pr-1" : cn(pill, "px-3"),
+          stacked && "justify-start",
+          stacked && onClose && "flex-1",
           className,
         )}
         {...props}
@@ -254,6 +260,8 @@ type BarTabProps = Omit<React.HTMLAttributes<HTMLDivElement>, "title"> & {
   onClose?: () => void;
   closeLabel?: string;
   labelStyle?: React.CSSProperties;
+  /** The bar sits under the page, so the tab hangs from its top line. */
+  bottom?: boolean;
 };
 
 /**
@@ -272,6 +280,7 @@ export const BarTab = React.forwardRef<HTMLDivElement, BarTabProps>(
       onClose,
       closeLabel,
       labelStyle,
+      bottom = false,
       className,
       children,
       ...props
@@ -285,9 +294,13 @@ export const BarTab = React.forwardRef<HTMLDivElement, BarTabProps>(
         tabIndex={active ? 0 : -1}
         aria-selected={active}
         className={cn(
-          "group/tab relative mt-1 flex min-w-0 max-w-tab shrink-0 cursor-default select-none items-center gap-2 self-stretch rounded-t-control px-3 text-normal outline-none focus-visible:bg-hover md:max-w-none [&>svg]:size-icon [&>svg]:shrink-0",
+          "group/tab relative flex min-w-0 max-w-tab shrink-0 cursor-default select-none items-center gap-2 self-stretch px-3 text-normal outline-none focus-visible:bg-hover md:max-w-none [&>svg]:size-icon [&>svg]:shrink-0",
+          bottom ? "mb-1 rounded-b-control" : "mt-1 rounded-t-control",
           active
-            ? "tab-mark-top bg-content text-fg"
+            ? cn(
+                bottom ? "tab-mark-bottom" : "tab-mark-top",
+                "bg-content text-fg",
+              )
             : "text-fg-dim hover:bg-hover hover:text-fg",
           onClose && "pr-2",
           className,

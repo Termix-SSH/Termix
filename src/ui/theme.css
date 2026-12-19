@@ -121,6 +121,9 @@
 @utility overlap-b {
   margin-bottom: calc(-1 * var(--tmx-line-width));
 }
+@utility overlap-t {
+  margin-top: calc(-1 * var(--tmx-line-width));
+}
 @utility overlap-r {
   margin-right: calc(-1 * var(--tmx-line-width));
 }
@@ -154,6 +157,11 @@
 /* The window tab in front: the accent along its top. */
 @utility tab-mark-top {
   box-shadow: inset 0 calc(2 * var(--tmx-line-width)) 0 var(--tmx-accent);
+}
+
+/* The same mark when the tab bar sits under the page. */
+@utility tab-mark-bottom {
+  box-shadow: inset 0 calc(-2 * var(--tmx-line-width)) 0 var(--tmx-accent);
 }
 
 @utility clip-menu-top {

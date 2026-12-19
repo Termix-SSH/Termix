@@ -168,6 +168,21 @@ describe("HostTools row", () => {
     expect(m.close).toHaveBeenCalledWith("t2");
   });
 
+  it("stacks the same round tool pills in the left list", () => {
+    render(<HostTools side />);
+    const list = row();
+    expect(list.getAttribute("aria-orientation")).toBe("vertical");
+    const tabs = within(list).getAllByRole("tab");
+    expect(tabs).toHaveLength(9);
+    for (const tab of tabs) {
+      expect(tab.dataset.slot).toBe("tool-tab");
+      expect(tab.className).toContain("rounded-control");
+    }
+    expect(
+      within(list).getAllByRole("button", { name: "nav.close" }),
+    ).toHaveLength(2);
+  });
+
   it("gives a terminal tab the terminal menu with its side lists", () => {
     render(<HostTools side={false} />);
     const slot = screen.getByTestId("slot-terminal.tools");

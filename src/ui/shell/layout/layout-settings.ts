@@ -16,6 +16,8 @@ interface ChoiceOption<T extends string> {
   default: T;
   /** Values older builds or hand edits used, mapped to a current one. */
   old?: Record<string, T>;
+  /** Was an on and off switch once: what on and off mean now. */
+  wasSwitch?: { on: T; off: T };
 }
 
 interface IdOption {
@@ -31,7 +33,12 @@ interface NumberOption {
 }
 
 export const LAYOUT_SCHEMA = {
-  tabBar: { kind: "boolean", default: false } as BooleanOption,
+  tabBar: {
+    kind: "choice",
+    choices: ["off", "top", "bottom"],
+    default: "off",
+    wasSwitch: { on: "top", off: "off" },
+  } as ChoiceOption<"off" | "top" | "bottom">,
   toolRow: {
     kind: "choice",
     choices: ["top", "left"],
@@ -47,7 +54,14 @@ export const LAYOUT_SCHEMA = {
   /** Read so old saves load; pins always show now. */
   pinnedPages: { kind: "boolean", default: true } as BooleanOption,
   openInTree: { kind: "boolean", default: true } as BooleanOption,
-  bottomBar: { kind: "boolean", default: true } as BooleanOption,
+  /** Always, only while a job runs or needs a look, or never. */
+  bottomBar: {
+    kind: "choice",
+    choices: ["always", "busy", "off"],
+    default: "always",
+    old: { auto: "busy", jobs: "busy", running: "busy" },
+    wasSwitch: { on: "always", off: "off" },
+  } as ChoiceOption<"always" | "busy" | "off">,
   osLogos: { kind: "boolean", default: true } as BooleanOption,
   pluginBadges: { kind: "boolean", default: true } as BooleanOption,
   hostMenuButton: { kind: "boolean", default: true } as BooleanOption,
@@ -74,12 +88,12 @@ export const LAYOUT_SCHEMA = {
 export type LayoutKey = keyof typeof LAYOUT_SCHEMA;
 
 export interface LayoutSettings {
-  tabBar: boolean;
+  tabBar: "off" | "top" | "bottom";
   toolRow: "top" | "left";
   sidebarSide: "left" | "right";
   pinnedPages: boolean;
   openInTree: boolean;
-  bottomBar: boolean;
+  bottomBar: "always" | "busy" | "off";
   osLogos: boolean;
   pluginBadges: boolean;
   hostMenuButton: boolean;
@@ -117,10 +131,15 @@ function readValue(key: LayoutKey, value: unknown): unknown {
     return undefined;
   }
   if (option.kind === "choice") {
+    const was = (option as ChoiceOption<string>).wasSwitch;
+    if (was && (typeof value === "boolean" || typeof value === "number"))
+      return value ? was.on : was.off;
     if (typeof value !== "string") return undefined;
     const text = value.trim().toLowerCase();
     const choices = option.choices as readonly string[];
     if (choices.includes(text)) return text;
+    if (was && TRUE.has(text)) return was.on;
+    if (was && FALSE.has(text)) return was.off;
     return option.old && Object.hasOwn(option.old, text)
       ? option.old[text]
       : undefined;
