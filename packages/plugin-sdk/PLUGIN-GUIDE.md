@@ -165,7 +165,7 @@ Unknown fields are refused at every level, so a typo fails validation. The schem
 
 | Field                                  | Notes                                                                                                               |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `id`                                   | Lowercase, starts with a letter, 2 to 40 characters, letters, numbers and dashes. Can't be an official plugin's id. |
+| `id`                                   | Lowercase, starts with a letter, 2 to 40 characters, letters, numbers and dashes. Can't be a built-in feature's id. |
 | `version`                              | Semver. Betas are `X.Y.Z-beta.N`.                                                                                   |
 | `category`                             | One of: Terminal, Files & Transfer, Infrastructure, Monitoring, Networking, Access & Security, Productivity.        |
 | `icon`                                 | A [Lucide](https://lucide.dev/icons/) icon name, like `Hand`.                                                       |
@@ -187,7 +187,7 @@ Unknown fields are refused at every level, so a typo fails validation. The schem
 ### Mobile app
 
 `contributes.mobile` says how the plugin shows in the Termix mobile app. Leave it out and the app treats the
-plugin as having nothing to show (official plugins are mapped by the app itself).
+plugin as having nothing to show (built-in features are mapped by the app itself).
 
 ```json
 "mobile": { "mode": "webview", "views": ["hello"], "sizes": ["phone", "tablet"] }
@@ -1550,7 +1550,7 @@ Every field is in `scripts/authz/authz.schema.json` in the core repo. Run it loc
 to your plugin, after `npm run build:backend:core` there and `npm run build` here:
 
 ```bash
-node ../Termix/scripts/authz/run.mjs --no-core --plugin . --local-plugin . --local-plugins ../Plugins
+node ../Termix/scripts/authz/run.mjs --no-core --plugin . --local-plugin .
 ```
 
 ## Running it on a server
@@ -1629,7 +1629,7 @@ Before you submit:
 
 - The repo is public with an open source license, made from the template or using its `release.yml`.
 - `npm test`, `npm run typecheck`, `npm run validate` and `npm run build` pass.
-- The `id` isn't used by an official plugin or another submission.
+- The `id` isn't used by a built-in feature, an old official plugin or another submission.
 - `name`, `description`, `author`, `repository` (your repo) and `docs` (or a README that explains use) are
   set.
 
@@ -1661,7 +1661,7 @@ Reviewers check that:
 - Capabilities and permissions are the fewest needed.
 - `package.json` scripts and dependencies don't fetch or run anything unexpected at install or build.
 - Secrets are only used for what the plugin is for.
-- The name and icon don't pretend to be an official plugin.
+- The name and icon don't pretend to be part of Termix.
 
 Every version needs its own PR that adds it to the top of `versions`. Releases are immutable, so a fix
 is always a new version. Admins see the plugin once they turn on the community
@@ -1791,13 +1791,13 @@ An update that adds a capability waits for an admin to approve it.
 - A string typed straight into JSX instead of `t()`.
 - Forgetting `await ctx.db.persist()` after a write.
 - Frontend changes not showing during `dev`: reload the page.
-- An id clash with an official plugin: dev installs and registry submissions are refused.
+- An id clash with a built-in feature: dev installs and registry submissions are refused.
 
 ## Where to look next
 
 - Docs: https://docs.termix.site/develop
-- Official plugins are all open source and built the same way. Plugin-Workspaces is a small one to start
-  from, Plugin-Docker runs commands on hosts, Plugin-Snippets offers a service, Plugin-Automations uses
+- The old official plugins are frozen but open source and built the same way. Plugin-Workspaces is a small
+  one to start from, Plugin-Docker runs commands on hosts, Plugin-Snippets offers a service, Plugin-Automations uses
   services, Plugin-SSO and Plugin-TOTP add sign in, Plugin-Vault adds an SSH auth type and
   Plugin-Remote-Desktop adds a protocol. All at https://github.com/Termix-SSH.
 - Help: the Discord at https://discord.gg/jVQGdvHDrf. SDK bugs go in
