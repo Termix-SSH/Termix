@@ -60,6 +60,7 @@ export function extractBoxes() {
     "scrollbar",
     "line",
     "field",
+    "group",
   ];
   const tokens = {
     lineWidth: parseFloat(getComputedStyle(probe).borderTopWidth),
@@ -462,6 +463,7 @@ export function analyzeBoxes({ tokens, boxes, fields = [], menus = [] }) {
     "scrollbar",
     "overlay",
     "field",
+    "group",
   ]
     .map((name) => tokens[name])
     .filter((c) => c && c[3] > 0);

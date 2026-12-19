@@ -21,6 +21,7 @@ const tokens = {
   link: [107, 155, 250, 1] as Color,
   scrollbar: [90, 93, 99, 1] as Color,
   overlay: [0, 0, 0, 0.6] as Color,
+  group: [49, 51, 55, 1] as Color,
 };
 const VIEW = { left: 0, top: 0, right: 1000, bottom: 800 };
 
@@ -155,6 +156,10 @@ describe("check-borders analysis", () => {
         }),
       ]),
     ).toEqual([]);
+  });
+
+  it("takes the group color as a theme background", () => {
+    expect(kinds([box([0, 0, 10, 10], { bg: tokens.group })])).toEqual([]);
   });
 
   it("fails a line that stops short of a corner", () => {
