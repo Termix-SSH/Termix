@@ -88,8 +88,9 @@ jobs:
           private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
           owner: Termix-SSH
           repositories: Termix,Mobile
+          # The CI app has no issues permission. The blocker search only reads
+          # public repos, which needs none.
           permission-contents: read
-          permission-issues: read
 
       - name: Resolve channel and mode
         id: mode
