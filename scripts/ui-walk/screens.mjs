@@ -151,7 +151,7 @@ export const SCREENS = [
     run: async (h) => {
       await openSettings(h);
       await h.page
-        .getByRole("listbox")
+        .getByRole("group", { name: "Places", exact: true })
         .getByText(place, { exact: true })
         .first()
         .click();

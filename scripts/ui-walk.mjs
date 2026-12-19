@@ -264,14 +264,20 @@ async function walkOne(browser, state, look, sizeText, screen) {
     try {
       await page.addScriptTag({ path: AXE });
       a11y = await page.evaluate(async () =>
+        // Terminal surfaces draw the user's terminal theme, not ours.
         (
-          await window.axe.run(document, { resultTypes: ["violations"] })
+          await window.axe.run(
+            { exclude: [["[data-check-bg=skip]"]] },
+            { resultTypes: ["violations"] },
+          )
         ).violations.map((v) => ({
           id: v.id,
           impact: v.impact,
           help: v.help,
           nodes: v.nodes.length,
           targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
+          why: v.nodes[0]?.failureSummary?.slice(0, 300),
+          html: v.nodes[0]?.html?.slice(0, 300),
         })),
       );
     } catch (e) {
