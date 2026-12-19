@@ -187,7 +187,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                 </span>
               )}
               <button
-                className="text-fg-dim opacity-0 hover:text-error group-hover:opacity-100"
+                className="text-fg-dim hover:text-error"
                 onClick={() =>
                   patch({
                     monitoredMounts: monitoredMounts.filter(
@@ -247,7 +247,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                 {mount}
               </span>
               <button
-                className="text-fg-dim hover:text-error opacity-0 group-hover:opacity-100"
+                className="text-fg-dim hover:text-error"
                 onClick={() =>
                   patch({
                     excludedMounts: excludedMounts.filter(
