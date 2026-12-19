@@ -1,7 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
-import { Kbd, KbdKey } from "@/components/kbd";
 import { LoadingState } from "@/components/loading-state";
 import { cn } from "@/lib/utils";
 import {
@@ -40,6 +39,7 @@ const AudioPreview = lazy(loadAudioPreview);
 
 import type { FileViewerProps } from "./file-viewer-types";
 import { getFileType } from "./file-kind";
+import { FileViewerShortcuts } from "./FileViewerShortcuts";
 
 import { kit } from "@/components/kit-looks";
 function PreviewFallback({ label }: { label: string }) {
@@ -338,183 +338,7 @@ export function FileViewer({
       </div>
 
       {showKeyboardShortcuts && isEditable && (
-        <div className={`flex-shrink-0 p-4 ${kit.hoverFill} ${kit.lineBottom}`}>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-normal font-strong">
-              {t("fileManager.keyboardShortcuts")}
-            </h3>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowKeyboardShortcuts(false)}
-              className="h-6 w-6 p-0"
-              title={t("common.close")}
-              aria-label={t("common.close")}
-            >
-              ×
-            </Button>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-small">
-            <div className="space-y-2">
-              <h4 className="font-strong text-fg-dim">
-                {t("fileManager.searchAndReplace")}
-              </h4>
-              <div className="space-y-1">
-                <div className="flex justify-between">
-                  <span>{t("fileManager.search")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+F
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.replace")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+H
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.findNext")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      F3
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.findPrevious")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Shift+F3
-                    </KbdKey>
-                  </Kbd>
-                </div>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <h4 className="font-strong text-fg-dim">
-                {t("fileManager.editing")}
-              </h4>
-              <div className="space-y-1">
-                <div className="flex justify-between">
-                  <span>{t("fileManager.save")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+S
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.selectAll")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+A
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.undo")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+Z
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.redo")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+Y
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.toggleComment")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+/
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.autoComplete")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+Space
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.moveLineUp")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Alt+↑
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.moveLineDown")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Alt+↓
-                    </KbdKey>
-                  </Kbd>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <FileViewerShortcuts onClose={() => setShowKeyboardShortcuts(false)} />
       )}
 
       <div className="flex-1 overflow-hidden">
