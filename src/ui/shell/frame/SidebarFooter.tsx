@@ -1,4 +1,5 @@
 import { useTranslation } from "@/app-api";
+import { kit } from "@/components/kit-looks";
 import { Button, IconButton } from "@/components/button";
 import { Pane } from "@/components/pane";
 import {
@@ -96,7 +97,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           {named ? (
             <Button
               variant="ghost"
-              className="min-w-0 flex-1 justify-start data-[state=open]:bg-hover"
+              className={`min-w-0 flex-1 justify-start ${kit.openHover}`}
             >
               <PersonIcon />
               <span className="min-w-0 flex-1 truncate text-left">
@@ -107,7 +108,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           ) : (
             <IconButton
               label={t("frame.accountMenu", { name: username })}
-              className="data-[state=open]:bg-hover"
+              className={kit.openHover}
             >
               <PersonIcon />
             </IconButton>
