@@ -38,6 +38,7 @@
 - Old official plugins show in a No longer maintained group on the Plugins page and still install. A note from the registry, like a known problem, shows on the plugin's page
 - When a community developer takes over an old official plugin, its page says New maintainer with a Switch button. Switching installs their version and keeps the plugin's data, settings and permissions, and Switch back returns to the official copy
 - Browse has a Turn on link for community plugins while they are off
+- Pick an accent color in Look from a few swatches or any color. It colors controls, the sidebar logo and the browser tab icon, and a color picked in 26.12 comes back
 - A page, card or panel of a plugin made for an older Termix says it needs an update, with a button to its page on the Plugins page
 - A plugin page that never starts says it is not responding, with a Reload button
 - Add host is one short form with the type, address, port, name, user and login. Paste a command like ssh user@host -p 2222 into the address to fill it in, Test the login before saving, or Save and connect. More options opens every setting
@@ -53,6 +54,7 @@
 
 ### Changed
 
+- The browser tab icon has rounded corners
 - The host tool row shows every tool the host has turned on, including RDP, VNC and Telnet, as round buttons. A second terminal or an opened file shows there too, with a close button, and right click gives the same menu as a tab
 - More tools only lists this host's actions, with no repeated host entries, no opened files and no Open file manager when Files is in the row
 - Picking a host tool inside a split pane changes only that pane, and the split stays
@@ -82,7 +84,7 @@
 - Files opens documents in tabs and checks for changes on disk before saving. The editor supports UTF-8, UTF-16 and Latin-1
 - The bottom bar shows file counts, free space and transfer progress. SFTP copies between hosts can pause and resume
 - Settings is one tab with a search box and about 20 places in two groups, You and Server. Rare settings sit under Advanced, and people only see places they can open
-- Look has a theme editor: copy a theme, change any color, corner or spacing and see it at once, then export or import it. Admins can share a theme with everyone and set the server default
+- Look has a theme editor: Make your own theme from this one opens every color, line, corner, size and font in groups with a search, a preview and a reset for each, and changes show at once. Save it as your theme, export or import it. Admins can share a theme with everyone and set the server default
 - Single sign-on providers under Server, Login have a Test button
 - Settings from old plugins each have their own page in the Plugins group
 - Users and roles appear in one search list when sharing hosts and folders
@@ -129,7 +131,7 @@
 - Plugin screens run on their own frozen set of parts, so changes to the app's own screens don't change how they look or work
 - Plugin screens take the app's colors from one list of theme colors
 - The app has one built-in layout: the sidebar, tabs, settings and dashboard. People who picked the Original, Host, Terminal, Simple or Wall Display layout get it on their next login. Their saved dashboard, host row settings, open folders and sidebar width come with them
-- A new look: Dark and Light themes that follow the system, the system font, GitHub's icons and one clear line wherever two areas meet. A saved theme choice becomes Dark or Light, whichever is closer, and terminal color schemes are unchanged
+- A new look: Dark and Light themes that follow the system, the system font, GitHub's icons and one clear line wherever two areas meet. The 13 older themes (Catppuccin, Dracula, Gruvbox, Nord, One Dark, Solarized, Tokyo Night, high contrast, colorblind and the original look) are presets on the new look, a saved choice keeps its theme, and the terminal takes the theme's colors unless you picked a scheme
 - Menus, dialogs, tabs, tooltips and hover colors show at once, with no animations. Spinners only show when something takes longer than a moment
 - New logo colors to match the new look
 - The Homepage is part of the dashboard: one page and one grid with the dashboard cards and the Homepage widgets. Saved Homepage widgets show under the saved dashboard cards, and plugin widgets and cards keep working
@@ -202,7 +204,7 @@
 - The plugin picker in onboarding and the bundled plugin tiers. Plugins are added on the Plugins page
 - The Manage tab. Hosts, credentials and host defaults each have their own page
 - Credential list settings and drag to reorder credentials. The Credentials page sorts by any column and always shows tags
-- The accent color and interface font choices. Make an own theme in Look to change them
+- The interface font choice. Make an own theme in Look to change it
 
 ## 26.12.1
 

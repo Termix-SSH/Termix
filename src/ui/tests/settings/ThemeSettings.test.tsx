@@ -9,6 +9,8 @@ const m = vi.hoisted(() => ({
   addServer: vi.fn(async (_id: string, _theme: unknown) => {}),
   removeServer: vi.fn(async (_id: string) => {}),
   chooseTheme: vi.fn(),
+  chooseAccent: vi.fn(),
+  accent: null as string | null,
   confirm: vi.fn(async () => true),
   current: "dark",
   isAdmin: true,
@@ -59,12 +61,45 @@ vi.mock("@/look/theme-registry", async (importOriginal) => {
 });
 vi.mock("@/look/use-look-theme", () => ({
   useChooseTheme: () => m.chooseTheme,
+  chooseAccent: m.chooseAccent,
 }));
 vi.mock("@/components/theme-provider", () => ({
-  useTheme: () => ({ theme: m.current }),
+  useTheme: () => ({ theme: m.current, accent: m.accent }),
 }));
 vi.mock("@/components/surface/surface-scope", () => ({
   useConfirm: () => m.confirm,
+  InlineView: (p: {
+    open: boolean;
+    title: string;
+    footer: ReactNode;
+    children: ReactNode;
+  }) =>
+    p.open ? (
+      <section aria-label={p.title}>
+        {p.children}
+        {p.footer}
+      </section>
+    ) : null,
+}));
+vi.mock("@/components/select", () => ({
+  Select: (p: {
+    value: string;
+    onValueChange: (v: string) => void;
+    options: { value: string; label: string; group?: string }[];
+    "aria-label": string;
+  }) => (
+    <select
+      aria-label={p["aria-label"]}
+      value={p.value}
+      onChange={(e) => p.onValueChange(e.target.value)}
+    >
+      {p.options.map((o) => (
+        <option key={o.value} value={o.value} data-group={o.group}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  ),
 }));
 vi.mock("@/settings/context", () => ({
   useSettings: () => ({ isAdmin: m.isAdmin }),
@@ -146,6 +181,8 @@ beforeEach(() => {
   m.addServer.mockReset().mockResolvedValue(undefined);
   m.removeServer.mockReset().mockResolvedValue(undefined);
   m.chooseTheme.mockReset();
+  m.chooseAccent.mockReset();
+  m.accent = null;
   m.confirm.mockReset().mockResolvedValue(true);
   m.toast.success.mockReset();
   m.toast.error.mockReset();
@@ -195,30 +232,65 @@ describe("ThemeSettings", () => {
     await waitFor(() => expect(m.toast.error).toHaveBeenCalled());
   });
 
-  it("copies a theme, needs a name, then saves it with the density", async () => {
+  it("lists System, the built in themes and groups them", () => {
     render(<ThemeSettings />);
-    fireEvent.change(screen.getByLabelText("settings.look.copyFrom"), {
-      target: { value: "light" },
-    });
-    fireEvent.click(screen.getByText("settings.look.copy"));
+    const select = screen.getByLabelText("settings.look.theme");
+    const options = Array.from(select.querySelectorAll("option"));
+    expect(options.map((o) => o.value)).toEqual(["system", "dark", "light"]);
+    expect(options[1].dataset.group).toBe("settings.look.groupBuiltIn");
+  });
+
+  it("makes a theme from the shown one, needs a name, then saves it", async () => {
+    m.current = "light";
+    render(<ThemeSettings />);
+    fireEvent.click(screen.getByText("settings.look.makeOwn"));
     expect(screen.getByText(/^editing/)).toBeTruthy();
+    expect(screen.getByLabelText("themeEditor.title")).toBeTruthy();
 
     fireEvent.click(screen.getByText("roomy"));
-    fireEvent.click(screen.getByText("common.save"));
+    fireEvent.click(screen.getByText("settings.look.saveOwn"));
     await waitFor(() => expect(m.chooseOwn).toHaveBeenCalledTimes(2));
     expect(m.chooseOwn.mock.calls[0][0]).toMatchObject({
       theme: { base: "light", tokens: { accent: "#123456" } },
     });
     expect(m.chooseOwn.mock.calls[1][0]).toEqual({ density: "roomy" });
     expect(m.chooseTheme).toHaveBeenCalledWith("own");
+    expect(m.confirm).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.queryByText(/^editing/)).toBeNull());
 
-    fireEvent.click(screen.getByText("settings.look.copy"));
+    fireEvent.click(screen.getByText("settings.look.makeOwn"));
     fireEvent.click(screen.getByText("clear name"));
-    fireEvent.click(screen.getByText("common.save"));
+    fireEvent.click(screen.getByText("settings.look.saveOwn"));
     expect(m.toast.error).toHaveBeenCalled();
     fireEvent.click(screen.getByText("common.cancel"));
     expect(screen.queryByText(/^editing/)).toBeNull();
+  });
+
+  it("asks before a new theme replaces the own one", async () => {
+    m.response = { density: "normal", own: OWN, defaults: { theme: null } };
+    m.confirm.mockResolvedValue(false);
+    render(<ThemeSettings />);
+    fireEvent.click(screen.getByText("settings.look.makeOwn"));
+    fireEvent.click(screen.getByText("settings.look.saveOwn"));
+    await waitFor(() => expect(m.confirm).toHaveBeenCalled());
+    expect(m.chooseOwn).not.toHaveBeenCalled();
+    m.confirm.mockResolvedValue(true);
+    fireEvent.click(screen.getByText("settings.look.saveOwn"));
+    await waitFor(() => expect(m.chooseOwn).toHaveBeenCalled());
+  });
+
+  it("edits the own theme when it is shown", () => {
+    m.response = { density: "normal", own: OWN, defaults: { theme: null } };
+    m.current = "own";
+    render(<ThemeSettings />);
+    fireEvent.click(screen.getByText("settings.look.editOwn"));
+    expect(screen.getByText("editing Mine")).toBeTruthy();
+  });
+
+  it("picks an accent color", () => {
+    render(<ThemeSettings />);
+    fireEvent.click(screen.getAllByRole("radio", { name: "accent.swatch" })[1]);
+    expect(m.chooseAccent).toHaveBeenCalledWith("#6d5bd0");
   });
 
   it("imports a theme file and shows a bad file", async () => {

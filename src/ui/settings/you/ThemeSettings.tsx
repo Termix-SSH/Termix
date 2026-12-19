@@ -3,14 +3,16 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { ListRow } from "@/components/list";
-import { FormActions } from "@/components/form-row";
+import { AccentPicker, ThemeSwatch } from "@/components/look-controls";
 import { ToolbarSelect } from "@/components/panel-layout";
+import { Select, type SelectOption } from "@/components/select";
 import { ThemeEditor } from "@/components/theme-editor";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import {
-  CopyIcon,
+  DeviceDesktopIcon,
   PaintbrushIcon,
   PencilIcon,
+  PeopleIcon,
   TrashIcon,
   UploadIcon,
 } from "@/components/icons";
@@ -26,18 +28,18 @@ import {
   OWN_THEME,
   SYSTEM_THEME,
   effectiveThemeId,
+  resolveTheme,
   themeLabel,
   useThemes,
   type ThemeDef,
 } from "@/look/theme-registry";
-import { useChooseTheme } from "@/look/use-look-theme";
+import { chooseAccent, useChooseTheme } from "@/look/use-look-theme";
 import {
   THEME_FORMAT,
   parseThemeFile,
   type ThemeFile,
 } from "@/theme/theme-file";
-import type { Density } from "@/theme/tokens";
-import { ErrorLine } from "@/components/form-row";
+import { TOKENS_BY_NAME, type Density } from "@/theme/tokens";
 import { SettingRow } from "../parts";
 import { useSettings } from "../context";
 
@@ -61,36 +63,65 @@ export function copyTheme(source: ThemeDef, name: string): ThemeFile {
   };
 }
 
-/** Which theme you see, and your own theme made from a copy. */
+/** The theme's own accent, for the default accent swatch. */
+function themeAccent(theme: ThemeDef): string {
+  const own = theme.tokens.accent;
+  if (typeof own === "string") return own.slice(0, 7);
+  return String(TOKENS_BY_NAME.get("accent")![theme.mode]);
+}
+
+/** Built in, yours, then shared, each with its colors. */
+function useThemeOptions(themes: ThemeDef[]): SelectOption[] {
+  const { t } = useTranslation();
+  const group = (theme: ThemeDef) =>
+    theme.builtin
+      ? t("settings.look.groupBuiltIn")
+      : theme.id === OWN_THEME
+        ? t("settings.look.groupYours")
+        : t("settings.look.groupShared");
+  return [
+    {
+      value: SYSTEM_THEME,
+      label: t("settings.look.system"),
+      group: t("settings.look.groupBuiltIn"),
+      icon: <DeviceDesktopIcon />,
+    },
+    ...themes.map((theme) => ({
+      value: theme.id,
+      label: themeLabel(theme, t),
+      group: group(theme),
+      icon: <ThemeSwatch swatch={theme.swatch} />,
+    })),
+  ];
+}
+
+/**
+ * Which theme you see, its accent color, and your own theme: made from the
+ * theme you see, edited token by token in a sub page, or imported.
+ */
 export function ThemeSettings() {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const { isAdmin } = useSettings();
   const look = useLookState().response;
   const themes = useThemes();
-  const { theme: current } = useTheme();
+  const { theme: current, accent } = useTheme();
   const chooseTheme = useChooseTheme();
   const [draft, setDraft] = React.useState<ThemeFile | null>(null);
   const [density, setDensity] = React.useState<Density>(
     look?.density ?? "normal",
   );
-  const [copyFrom, setCopyFrom] = React.useState<string>("dark");
   const [importError, setImportError] = React.useState<string | null>(null);
   const fileRef = React.useRef<HTMLInputElement>(null);
   const own = look?.own ?? null;
   const shown = effectiveThemeId(current);
+  const options = useThemeOptions(themes);
+  const shownTheme =
+    themes.find((theme) => theme.id === shown) ?? resolveTheme(shown, look);
 
   React.useEffect(() => {
     if (look?.density) setDensity(look.density);
   }, [look?.density]);
-
-  const options = [
-    { value: SYSTEM_THEME, label: t("settings.look.system") },
-    ...themes.map((theme) => ({
-      value: theme.id,
-      label: themeLabel(theme, t),
-    })),
-  ];
 
   const saveOwn = async (theme: ThemeFile | null) => {
     try {
@@ -111,12 +142,15 @@ export function ThemeSettings() {
     );
   };
 
-  const startCopy = () => {
-    const source = themes.find((theme) => theme.id === copyFrom) ?? themes[0];
+  const startEditing = () => {
+    if (shown === OWN_THEME && own) {
+      setDraft(own);
+      return;
+    }
     setDraft(
       copyTheme(
-        source,
-        t("settings.look.copyName", { name: themeLabel(source, t) }),
+        shownTheme,
+        t("settings.look.copyName", { name: themeLabel(shownTheme, t) }),
       ),
     );
   };
@@ -150,44 +184,24 @@ export function ThemeSettings() {
     }
   };
 
-  if (draft) {
-    return (
-      <SettingRow
-        id="look.ownTheme"
-        label={t("settings.look.ownTheme")}
-        hint={t("settings.look.editorHint")}
-        wide
-      >
-        <ThemeEditor
-          value={draft}
-          onChange={setDraft}
-          density={density}
-          onDensityChange={setDensity}
-          live
-        />
-        <FormActions>
-          <Button
-            variant="primary"
-            onClick={async () => {
-              if (!draft.name.trim()) {
-                toast.error(t("settings.look.nameNeeded"));
-                return;
-              }
-              const saved = await saveOwn(draft);
-              if (saved && density !== (look?.density ?? "normal"))
-                saveDensity(density);
-              if (saved) setDraft(null);
-            }}
-          >
-            {t("common.save")}
-          </Button>
-          <Button variant="ghost" onClick={() => setDraft(null)}>
-            {t("common.cancel")}
-          </Button>
-        </FormActions>
-      </SettingRow>
-    );
-  }
+  const saveDraft = async () => {
+    if (!draft) return;
+    if (!draft.name.trim()) {
+      toast.error(t("settings.look.nameNeeded"));
+      return;
+    }
+    // One own theme: saving a new one over it asks first.
+    if (own && draft !== own && shown !== OWN_THEME) {
+      const ok = await confirm({
+        title: t("settings.look.replaceOwnConfirm", { name: own.name }),
+        confirmLabel: t("settings.look.replace"),
+      });
+      if (!ok) return;
+    }
+    const saved = await saveOwn(draft);
+    if (saved && density !== (look?.density ?? "normal")) saveDensity(density);
+    if (saved) setDraft(null);
+  };
 
   return (
     <>
@@ -196,11 +210,33 @@ export function ThemeSettings() {
         label={t("settings.look.theme")}
         hint={t("settings.look.themeHint")}
       >
-        <ToolbarSelect
-          value={options.some((o) => o.value === shown) ? shown : SYSTEM_THEME}
-          onChange={chooseTheme}
-          label={t("settings.look.theme")}
-          options={options}
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            value={
+              options.some((o) => o.value === shown) ? shown : SYSTEM_THEME
+            }
+            onValueChange={chooseTheme}
+            aria-label={t("settings.look.theme")}
+            options={options}
+            className="w-auto min-w-0 flex-1"
+          />
+          <Button onClick={startEditing}>
+            <PaintbrushIcon />
+            {shown === OWN_THEME && own
+              ? t("settings.look.editOwn")
+              : t("settings.look.makeOwn")}
+          </Button>
+        </div>
+      </SettingRow>
+      <SettingRow
+        id="look.accent"
+        label={t("accent.label")}
+        hint={t("accent.hint")}
+      >
+        <AccentPicker
+          value={accent}
+          onChange={chooseAccent}
+          themeAccent={themeAccent(shownTheme)}
         />
       </SettingRow>
       <SettingRow
@@ -223,12 +259,18 @@ export function ThemeSettings() {
                 icon: <PencilIcon />,
                 onSelect: () => setDraft(own),
               },
+              {
+                id: "import",
+                label: t("themeEditor.import"),
+                icon: <UploadIcon />,
+                onSelect: () => fileRef.current?.click(),
+              },
               ...(isAdmin
                 ? [
                     {
                       id: "share",
                       label: t("settings.look.share"),
-                      icon: <UploadIcon />,
+                      icon: <PeopleIcon />,
                       onSelect: () => void share(),
                     },
                   ]
@@ -245,21 +287,6 @@ export function ThemeSettings() {
           />
         ) : (
           <div className="flex flex-wrap items-center gap-2">
-            <ToolbarSelect
-              value={copyFrom}
-              onChange={setCopyFrom}
-              label={t("settings.look.copyFrom")}
-              options={themes
-                .filter((theme) => theme.id !== OWN_THEME)
-                .map((theme) => ({
-                  value: theme.id,
-                  label: themeLabel(theme, t),
-                }))}
-            />
-            <Button onClick={startCopy}>
-              <CopyIcon />
-              {t("settings.look.copy")}
-            </Button>
             <Button onClick={() => fileRef.current?.click()}>
               <UploadIcon />
               {t("themeEditor.import")}
@@ -277,7 +304,6 @@ export function ThemeSettings() {
             if (file) void importFile(file);
           }}
         />
-        {importError && <ErrorLine>{importError}</ErrorLine>}
       </SettingRow>
       <SettingRow id="look.density" label={t("themeEditor.density")}>
         <ToolbarSelect
@@ -290,6 +316,35 @@ export function ThemeSettings() {
           }))}
         />
       </SettingRow>
+      <InlineView
+        open={!!draft}
+        onOpenChange={(open) => {
+          if (!open) setDraft(null);
+        }}
+        title={t("themeEditor.title")}
+        icon={<PaintbrushIcon />}
+        status={draft?.name}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDraft(null)}>
+              {t("common.cancel")}
+            </Button>
+            <Button variant="primary" onClick={() => void saveDraft()}>
+              {t("settings.look.saveOwn")}
+            </Button>
+          </>
+        }
+      >
+        {draft && (
+          <ThemeEditor
+            value={draft}
+            onChange={setDraft}
+            density={density}
+            onDensityChange={setDensity}
+            live
+          />
+        )}
+      </InlineView>
     </>
   );
 }

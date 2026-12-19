@@ -78,22 +78,45 @@ describe("ThemeEditor", () => {
       target: { value: "Night" },
     });
     expect(lastTheme().name).toBe("Night");
-    const [base, density] = screen.getAllByTestId("select");
-    fireEvent.change(base, { target: { value: "light" } });
+    fireEvent.click(screen.getByRole("radio", { name: "looks.theme.light" }));
     expect(lastTheme().base).toBe("light");
-    fireEvent.change(density, { target: { value: "compact" } });
+    fireEvent.change(screen.getByTestId("select"), {
+      target: { value: "compact" },
+    });
     expect(onDensityChange).toHaveBeenCalledWith("compact");
   });
 
-  it("sets a length token and drops it again at the default", () => {
+  it("groups tokens by area and filters them with the search", () => {
     render(<ThemeEditor value={EMPTY_THEME} onChange={onChange} />);
-    const input = screen.getByLabelText("radius-control");
+    for (const group of ["colors", "lines", "corners", "spacing", "sizes"]) {
+      expect(screen.getByText(`themeEditor.groups.${group}`)).toBeTruthy();
+    }
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "radius" } });
+    expect(document.getElementById("token-radius-card")).toBeTruthy();
+    expect(document.getElementById("token-content")).toBeNull();
+    expect(screen.queryByText("themeEditor.groups.colors")).toBeNull();
+    fireEvent.change(search, { target: { value: "nothing like this" } });
+    expect(screen.getByText("themeEditor.noMatch")).toBeTruthy();
+  });
+
+  it("sets a length token on Enter and drops it again at the default", () => {
+    render(<ThemeEditor value={EMPTY_THEME} onChange={onChange} />);
+    const input = document.getElementById(
+      "token-radius-control",
+    ) as HTMLInputElement;
     fireEvent.change(input, { target: { value: "8" } });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, { key: "Enter" });
     expect(lastTheme().tokens).toEqual({ "radius-control": 8 });
     fireEvent.change(input, { target: { value: "6" } });
+    fireEvent.blur(input);
     expect(lastTheme().tokens).toEqual({});
+    onChange.mockReset();
     fireEvent.change(input, { target: { value: "" } });
-    expect(lastTheme().tokens).toEqual({});
+    fireEvent.blur(input);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(input.value).toBe("6");
   });
 
   it("ignores a bad value and keeps fonts until the field loses focus", () => {
@@ -101,7 +124,6 @@ describe("ThemeEditor", () => {
     const text = document.getElementById("token-content") as HTMLInputElement;
     fireEvent.change(text, { target: { value: "not a color" } });
     expect(onChange).not.toHaveBeenCalled();
-    expect(text.value).toBe("#1e1f22");
 
     const font = document.getElementById("token-font-ui") as HTMLInputElement;
     fireEvent.change(font, { target: { value: "Inter, sans-serif" } });
@@ -113,17 +135,21 @@ describe("ThemeEditor", () => {
   it("picks a color, resets one token and resets all", () => {
     const value: ThemeFile = { ...EMPTY_THEME, tokens: { accent: "#ff0000" } };
     render(<ThemeEditor value={value} onChange={onChange} />);
+    expect(screen.getByText("themeEditor.changedCount")).toBeTruthy();
     fireEvent.change(
       screen.getByLabelText("content", { selector: "input[type=color]" }),
-      {
-        target: { value: "#000000" },
-      },
+      { target: { value: "#000000" } },
     );
     expect(lastTheme().tokens).toEqual({
       accent: "#ff0000",
       content: "#000000",
     });
-    fireEvent.click(screen.getByRole("button", { name: "themeEditor.reset" }));
+    const resets = screen.getAllByRole("button", {
+      name: "themeEditor.resetToken",
+    });
+    const enabled = resets.filter((b) => !(b as HTMLButtonElement).disabled);
+    expect(enabled).toHaveLength(1);
+    fireEvent.click(enabled[0]);
     expect(lastTheme().tokens).toEqual({});
     fireEvent.click(
       screen.getByRole("button", { name: "themeEditor.resetAll" }),
@@ -131,18 +157,20 @@ describe("ThemeEditor", () => {
     expect(lastTheme().tokens).toEqual({});
   });
 
-  it("warns about text that is hard to read and saves", () => {
-    const onSave = vi.fn();
-    const value: ThemeFile = {
-      ...EMPTY_THEME,
-      tokens: { fg: "#1e1f22" },
-    };
-    render(<ThemeEditor value={value} onChange={onChange} onSave={onSave} />);
+  it("warns about text that is hard to read", () => {
+    const value: ThemeFile = { ...EMPTY_THEME, tokens: { fg: "#1e1f22" } };
+    render(<ThemeEditor value={value} onChange={onChange} />);
+    expect(screen.getByText("themeEditor.lowContrastCount")).toBeTruthy();
     expect(
-      screen.getAllByText("themeEditor.lowContrast").length,
+      screen.getAllByText(/themeEditor\.lowContrast$/).length,
     ).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
-    expect(onSave).toHaveBeenCalledWith(value);
+  });
+
+  it("draws a preview of the main parts", () => {
+    render(<ThemeEditor value={EMPTY_THEME} onChange={onChange} />);
+    expect(screen.getByText("themeEditor.preview")).toBeTruthy();
+    expect(screen.getByText("themeEditor.sample.main")).toBeTruthy();
+    expect(screen.getByText("themeEditor.sample.selected")).toBeTruthy();
   });
 
   it("imports a theme file and shows import errors", async () => {
