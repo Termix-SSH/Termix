@@ -18,6 +18,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { newestDevBranch } from "./lib/dev-branch.mjs";
+import { HARNESS } from "./lib/plugin-source.mjs";
 
 const INDEX =
   "https://raw.githubusercontent.com/Termix-SSH/Termix-Registry/main/official/index.json";
@@ -30,7 +31,6 @@ if (!pluginDir || !outDir) {
 }
 
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-const HARNESS = ["login-security"];
 // Core's own run also needs an operation to run (alerts).
 const CORE_SEED = [...HARNESS, "alerts"];
 const builtIn = createRequire(import.meta.url)(

@@ -12,6 +12,7 @@
 // --only <text,...> entries whose key contains the text, --keep keeps the
 // temp data dir, --report <file> writes the failures as JSON, --seed-only
 // stops after seeding.
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -27,6 +28,7 @@ import {
 import { openSocket } from "./lib/client.mjs";
 import { coverage, loadTable, runMatrix, runSeed } from "./lib/matrix.mjs";
 import { scanCore } from "./lib/inventory.mjs";
+import { pluginSource } from "./lib/plugin-source.mjs";
 
 const coreDir = path.resolve(import.meta.dirname, "../..");
 const args = process.argv.slice(2);
@@ -156,15 +158,31 @@ async function main() {
   }
 
   const workspace = createWorkspace();
-  const staged =
-    values("--local-plugins").length + values("--local-plugin").length > 0;
-  const pluginsDir = staged
-    ? stageLocal(
-        values("--local-plugins"),
-        values("--local-plugin"),
+  const source = pluginSource({
+    coreDir,
+    local: values("--local-plugins"),
+    localOne: values("--local-plugin"),
+    plugins: value("--plugins"),
+  });
+  if (source.seed) {
+    log("the seed plugins are not built, building them from source");
+    execFileSync(
+      process.execPath,
+      [
+        path.join(coreDir, "scripts/authz/stage-deps.mjs"),
+        "--seed",
+        source.seed,
+      ],
+      { stdio: "inherit" },
+    );
+  }
+  const pluginsDir = source.dir
+    ? source.dir
+    : stageLocal(
+        source.seed ? [source.seed] : source.local,
+        source.localOne ?? [],
         workspace.workDir,
-      )
-    : path.resolve(value("--plugins") ?? path.join(coreDir, "dist/plugins"));
+      );
   const ssh = await startFakeSsh({ username: "authz", password: PASSWORD });
   let server;
   let failures = [];
