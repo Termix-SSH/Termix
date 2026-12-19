@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ColumnsIcon, RowsIcon, SidebarExpandIcon } from "@/components/icons";
-import { Button } from "@/components/button";
+import { IconButton } from "@/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -70,21 +70,14 @@ export function SplitLayoutMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={`h-full w-touch rounded-none ${activeIsSplit ? "text-link" : "text-fg-dim hover:text-fg"}`}
-          title={t("splitScreen.title")}
-          aria-label={t("splitScreen.title")}
+        <IconButton
+          label={t("splitScreen.title")}
+          className={activeIsSplit ? "text-link hover:text-link" : undefined}
         >
-          <SidebarExpandIcon className="size-4" />
-        </Button>
+          <SidebarExpandIcon />
+        </IconButton>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        sideOffset={1}
-        className={`w-sidebar clip-menu-top p-1 ${kit.noLineTop}`}
-      >
+      <DropdownMenuContent align="end" className="w-sidebar">
         <DropdownMenuItem
           disabled={!canAddPane}
           title={fullTitle}

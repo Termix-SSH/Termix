@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { KebabHorizontalIcon } from "@/components/icons";
+import { ToolsIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import {
   DropdownMenu,
@@ -61,7 +61,7 @@ export function TabBarToolsButton({
           )}
           data-broadcasting={broadcasting || undefined}
         >
-          <KebabHorizontalIcon />
+          <ToolsIcon />
           {watchCount > 0 && (
             <span
               aria-hidden="true"

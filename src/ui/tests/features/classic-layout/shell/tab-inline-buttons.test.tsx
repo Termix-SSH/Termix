@@ -55,7 +55,6 @@ describe("tab inline buttons", () => {
       <TabBar
         tabs={tabs}
         activeTabId="terminal-1"
-        splits={[]}
         activeSplitFull={false}
         onSetActiveTab={() => {}}
         onCloseTab={() => {}}
@@ -95,7 +94,6 @@ describe("tab inline buttons", () => {
       <TabBar
         tabs={[target]}
         activeTabId="terminal-1"
-        splits={[]}
         activeSplitFull={false}
         onSetActiveTab={() => {}}
         onCloseTab={() => {}}

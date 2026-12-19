@@ -74,17 +74,13 @@ export function AppFrame() {
               <TabBar
                 tabs={tabs.topLevel}
                 activeTabId={tabs.activeId}
-                splits={shell.split.summaries}
                 activeSplitFull={shell.split.activeFull}
                 onSetActiveTab={tabs.setActive}
                 onCloseTab={tabs.close}
                 onRefreshTab={tabs.refresh}
-                onReconnectDisconnected={tabs.reconnectAll}
                 onReorderTabs={tabs.reorder}
                 onSplitAction={shell.split.handleAction}
                 onRenameTab={tabs.rename}
-                hosts={hosts.list}
-                onEditHost={hosts.edit}
                 isAppFullscreen={shell.fullscreen.active}
                 onToggleAppFullscreen={shell.fullscreen.toggle}
                 showTabNumbers={tabs.showNumbers}

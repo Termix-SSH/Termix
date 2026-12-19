@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { XIcon } from "@/components/icons";
 
 /**
  * The parts the app frame is made of: sidebar rows, the buttons in the tool
@@ -124,41 +125,169 @@ export function RowEndButton({
 }
 
 /**
- * A tool in the host tool row. The one in front has the accent mark. Put the
- * tabs in a tablist; `plain` is for a list that also holds other rows.
+ * The label twice: the bold copy is hidden and only holds the width, so a
+ * tab never grows when it turns bold.
  */
-export const ToolTab = React.forwardRef<
-  HTMLButtonElement,
-  React.ButtonHTMLAttributes<HTMLButtonElement> & {
-    icon?: React.ReactNode;
-    active?: boolean;
-    plain?: boolean;
-  }
->(function ToolTab(
-  { icon, active = false, plain = false, className, children, ...props },
-  ref,
-) {
+function SteadyLabel({ children }: { children: React.ReactNode }) {
   return (
-    <button
-      ref={ref}
-      type="button"
-      role={plain ? undefined : "tab"}
-      aria-selected={plain ? undefined : active}
-      aria-current={plain && active ? "page" : undefined}
-      data-slot="tool-tab"
-      data-state={active ? "active" : "inactive"}
-      className={cn(
-        "inline-flex h-full shrink-0 items-center gap-2 px-3 text-normal text-fg-dim outline-none hover:bg-hover hover:text-fg focus-visible:bg-hover [&_svg]:size-icon [&_svg]:shrink-0",
-        active && "tab-mark text-fg",
-        className,
-      )}
-      {...props}
-    >
-      {icon}
-      {children}
-    </button>
+    <span className="grid min-w-0">
+      <span className="col-start-1 row-start-1 truncate">{children}</span>
+      <span
+        aria-hidden
+        className="invisible col-start-1 row-start-1 truncate font-strong"
+      >
+        {children}
+      </span>
+    </span>
   );
-});
+}
+
+type ToolTabProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  icon?: React.ReactNode;
+  active?: boolean;
+  /** Shows a close button, for tools opened a second time. */
+  onClose?: () => void;
+  closeLabel?: string;
+};
+
+/**
+ * A tool in the host tool row: a rounded pill, filled and bold when it is
+ * the one in front. Put the tabs in a tablist.
+ */
+export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
+  function ToolTab(
+    {
+      icon,
+      active = false,
+      onClose,
+      closeLabel,
+      className,
+      children,
+      ...props
+    },
+    ref,
+  ) {
+    const pill = cn(
+      "inline-flex h-control shrink-0 items-center rounded-control text-normal pointer-coarse:min-h-touch",
+      active
+        ? "bg-hover font-strong text-fg"
+        : "text-fg-dim hover:bg-hover hover:text-fg",
+    );
+    const button = (
+      <button
+        ref={ref}
+        type="button"
+        role="tab"
+        aria-selected={active}
+        className={cn(
+          "inline-flex h-full min-w-0 items-center gap-2 rounded-control outline-none focus-visible:bg-hover [&_svg]:size-icon [&_svg]:shrink-0",
+          onClose ? "pl-3 pr-1" : cn(pill, "px-3"),
+          className,
+        )}
+        {...props}
+        // After the props, so a menu trigger around it keeps these.
+        data-slot="tool-tab"
+        data-active={active || undefined}
+      >
+        {icon}
+        <SteadyLabel>{children}</SteadyLabel>
+      </button>
+    );
+    if (!onClose) return button;
+    return (
+      <span
+        data-slot="tool-tab-group"
+        data-active={active || undefined}
+        className={cn(pill, "pr-2")}
+      >
+        {button}
+        <RowEndButton always label={closeLabel ?? ""} onClick={onClose}>
+          <XIcon />
+        </RowEndButton>
+      </span>
+    );
+  },
+);
+
+type BarTabProps = Omit<React.HTMLAttributes<HTMLDivElement>, "title"> & {
+  icon: React.ReactNode;
+  label?: React.ReactNode;
+  /** Full label for the tooltip when it is cut off. */
+  title?: string;
+  active?: boolean;
+  /** Small buttons before the close button. */
+  tools?: React.ReactNode;
+  onClose?: () => void;
+  closeLabel?: string;
+  labelStyle?: React.CSSProperties;
+};
+
+/**
+ * A tab in the window tab bar. The one in front has the page color, rounded
+ * top corners and the accent along its top. Every close button sits at the
+ * same place at the tab's end.
+ */
+export const BarTab = React.forwardRef<HTMLDivElement, BarTabProps>(
+  function BarTab(
+    {
+      icon,
+      label,
+      title,
+      active = false,
+      tools,
+      onClose,
+      closeLabel,
+      labelStyle,
+      className,
+      children,
+      ...props
+    },
+    ref,
+  ) {
+    return (
+      <div
+        ref={ref}
+        role="tab"
+        tabIndex={active ? 0 : -1}
+        aria-selected={active}
+        className={cn(
+          "group/tab relative mt-1 flex min-w-0 max-w-tab shrink-0 cursor-default select-none items-center gap-2 self-stretch rounded-t-control px-3 text-normal outline-none focus-visible:bg-hover md:max-w-none [&>svg]:size-icon [&>svg]:shrink-0",
+          active
+            ? "tab-mark-top bg-content text-fg"
+            : "text-fg-dim hover:bg-hover hover:text-fg",
+          onClose && "pr-2",
+          className,
+        )}
+        {...props}
+        data-slot="bar-tab"
+        data-active={active || undefined}
+      >
+        {icon}
+        {label !== undefined && (
+          <span className="min-w-0 truncate" style={labelStyle} title={title}>
+            {label}
+          </span>
+        )}
+        {children}
+        {(tools || onClose) && (
+          <span className="flex shrink-0 items-center gap-1">
+            {tools}
+            {onClose && (
+              <RowEndButton
+                always
+                label={closeLabel ?? ""}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={onClose}
+              >
+                <XIcon />
+              </RowEndButton>
+            )}
+          </span>
+        )}
+      </div>
+    );
+  },
+);
 
 /** A button in the bottom bar. Only buttons change color on hover. */
 export const BarButton = React.forwardRef<

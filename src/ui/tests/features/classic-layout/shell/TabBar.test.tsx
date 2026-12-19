@@ -7,8 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { type Host, type Tab } from "@/types/ui-types";
-import { type SplitSummary } from "@/shell/split/split-tabs";
+import { type Tab } from "@/types/ui-types";
 
 vi.mock("react-i18next", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
@@ -53,6 +52,18 @@ vi.mock("@/app-api", async (importOriginal) => {
   return merged;
 });
 
+vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+  useShellController: () => ({
+    tabs: {
+      refresh: vi.fn(),
+      reconnectAll: vi.fn(),
+      close: vi.fn(),
+      handleFor: () => undefined,
+    },
+    hosts: { list: [], edit: vi.fn() },
+    split: { handleAction: vi.fn(), summaries: [] },
+  }),
+}));
 vi.mock("@/lib/electron", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   isElectron: () => true,
@@ -78,7 +89,6 @@ function props(
   return {
     tabs,
     activeTabId: "dashboard",
-    splits: [],
     activeSplitFull: false,
     onSetActiveTab: () => {},
     onCloseTab: () => {},
@@ -92,55 +102,45 @@ function props(
 }
 
 describe("TabBar workspace continuity", () => {
-  it("keeps one shared indicator on the active workspace", () => {
-    const { container, rerender } = render(<TabBar {...props()} />);
-    expect(
-      container.querySelector('[data-tab-indicator="dashboard"]'),
-    ).toBeTruthy();
+  it("marks only the tab in front", () => {
+    const { getAllByRole, rerender } = render(<TabBar {...props()} />);
+    const active = () =>
+      getAllByRole("tab").filter(
+        (tab) => tab.getAttribute("aria-selected") === "true",
+      );
+    expect(active()).toHaveLength(1);
+    expect(active()[0].getAttribute("aria-label")).toBe("nav.dashboard");
 
     rerender(<TabBar {...props({ activeTabId: "terminal-1" })} />);
 
-    expect(container.querySelectorAll("[data-tab-indicator]")).toHaveLength(1);
-    expect(
-      container.querySelector('[data-tab-indicator="terminal-1"]'),
-    ).toBeTruthy();
+    expect(active()).toHaveLength(1);
+    expect(active()[0].textContent).toContain("web-01");
+    expect(active()[0].className).toContain("rounded-t-control");
   });
 
-  it("resizes the indicator when a tab grows on its own", () => {
-    const callbacks: (() => void)[] = [];
-    const fire = () => callbacks.forEach((cb) => cb());
-    const observed: Element[] = [];
-    class FakeObserver {
-      constructor(cb: () => void) {
-        callbacks.push(cb);
-      }
-      observe(el: Element) {
-        observed.push(el);
-      }
-      disconnect() {}
+  it("gives every tab an icon and every closable tab a close button", () => {
+    const pages = [
+      ...tabs,
+      { id: "c", type: "credentials", label: "Credentials" },
+      { id: "x", type: "some-unknown-page", label: "Mystery" },
+    ] as Tab[];
+    const { getAllByRole } = render(<TabBar {...props({ tabs: pages })} />);
+    for (const tab of getAllByRole("tab")) {
+      expect(tab.querySelector("svg")).toBeTruthy();
+      if (tab.getAttribute("aria-label") === "nav.dashboard") continue;
+      expect(within(tab).getByLabelText("nav.close")).toBeTruthy();
     }
-    vi.stubGlobal("ResizeObserver", FakeObserver);
-    try {
-      const { container } = render(
-        <TabBar {...props({ activeTabId: "terminal-1" })} />,
-      );
-      const indicator = () =>
-        container.querySelector<HTMLElement>("[data-tab-indicator]")!;
-      const tabEl = observed
-        .filter((el) => el.textContent?.includes("web-01"))
-        .at(-1);
-      expect(tabEl).toBeTruthy();
+  });
 
-      Object.defineProperty(tabEl, "offsetWidth", {
-        configurable: true,
-        value: 140,
-      });
-      act(() => fire());
-
-      expect(indicator().style.width).toBe("140px");
-    } finally {
-      vi.unstubAllGlobals();
-    }
+  it("closes a tab from its close button without selecting it", () => {
+    const onCloseTab = vi.fn();
+    const onSetActiveTab = vi.fn();
+    const { getByLabelText } = render(
+      <TabBar {...props({ onCloseTab, onSetActiveTab })} />,
+    );
+    fireEvent.click(getByLabelText("nav.close"));
+    expect(onCloseTab).toHaveBeenCalledWith("terminal-1");
+    expect(onSetActiveTab).not.toHaveBeenCalled();
   });
 
   it("activates a workspace immediately when its tab is clicked", () => {
@@ -222,159 +222,22 @@ describe("TabBar long tab titles", () => {
   });
 });
 
-describe("TabBar split menu", () => {
-  const split: SplitSummary = {
-    id: "split-1",
-    label: "Split 1",
-    full: false,
-    panes: [
-      { id: "p1", index: 1, tabId: "terminal-9", label: "db-01" },
-      { id: "p2", index: 2, tabId: null, label: null },
-    ],
-  };
-
-  function openMenu(overrides: Partial<ComponentProps<typeof TabBar>> = {}) {
-    const onSplitAction = vi.fn();
-    const view = render(<TabBar {...props({ onSplitAction, ...overrides })} />);
+describe("TabBar right click menu", () => {
+  it("opens the shared tab menu and renames in place", () => {
+    const onRenameTab = vi.fn();
+    const view = render(<TabBar {...props({ onRenameTab })} />);
     fireEvent.contextMenu(view.getByText("web-01"));
-    return { ...view, onSplitAction };
-  }
-
-  it("splits the clicked tab right or down", () => {
-    const { getByText, onSplitAction } = openMenu();
-    fireEvent.click(getByText("splitScreen.splitDown"));
-    expect(onSplitAction).toHaveBeenCalledWith({
-      kind: "split",
-      tabId: "terminal-1",
-      edge: "bottom",
-    });
+    expect(view.getByText("splitScreen.splitRight")).toBeTruthy();
+    fireEvent.click(view.getByText("nav.renameTab"));
+    const input = view.getByLabelText("nav.renameTab") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "db" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(onRenameTab).toHaveBeenCalledWith("terminal-1", "db");
   });
 
-  it("lists every pane of every split, so the target is always clear", () => {
-    const { getByText, onSplitAction } = openMenu({ splits: [split] });
-
-    expect(
-      getByText('splitScreen.addToSplit:{"split":"Split 1"}'),
-    ).toBeTruthy();
-    expect(
-      getByText('splitScreen.paneItem:{"index":1,"label":"db-01"}'),
-    ).toBeTruthy();
-    fireEvent.click(getByText('splitScreen.paneEmptyItem:{"index":2}'));
-
-    expect(onSplitAction).toHaveBeenCalledWith({
-      kind: "addToPane",
-      tabId: "terminal-1",
-      splitTabId: "split-1",
-      paneId: "p2",
-    });
-  });
-
-  it("adds a new pane to an existing split", () => {
-    const { getByText, onSplitAction } = openMenu({ splits: [split] });
-    fireEvent.click(getByText("splitScreen.newPaneBelow"));
-    expect(onSplitAction).toHaveBeenCalledWith({
-      kind: "addPane",
-      tabId: "terminal-1",
-      splitTabId: "split-1",
-      edge: "bottom",
-    });
-  });
-
-  it("disables new panes on a full split", () => {
-    const { getByText } = openMenu({ splits: [{ ...split, full: true }] });
-    expect(
-      (
-        getByText("splitScreen.newPaneRight").closest(
-          "button",
-        ) as HTMLButtonElement
-      ).disabled,
-    ).toBe(true);
-  });
-
-  it("offers unsplit on a split tab instead of splitting it", () => {
-    const splitTab = {
-      id: "split-1",
-      type: "split-screen",
-      label: "Split 1",
-      split: {
-        root: { kind: "pane", id: "p1", tabId: null },
-        focusedPaneId: "p1",
-      },
-    } as Tab;
-    const onSplitAction = vi.fn();
-    const { getByText, queryByText } = render(
-      <TabBar {...props({ tabs: [...tabs, splitTab], onSplitAction })} />,
-    );
-    fireEvent.contextMenu(getByText("Split 1"));
-
-    expect(queryByText("splitScreen.splitRight")).toBeNull();
-    fireEvent.click(getByText("splitScreen.unsplit"));
-    expect(onSplitAction).toHaveBeenCalledWith({
-      kind: "unsplit",
-      splitTabId: "split-1",
-    });
-  });
-});
-
-describe("bulk reconnect menu", () => {
-  it("offers the workspace action from a non-session tab and closes the menu", () => {
-    const onReconnectDisconnected = vi.fn();
-    const filesTab = {
-      id: "files",
-      type: "file_manager",
-      label: "Files",
-    } as Tab;
-    const view = render(
-      <TabBar
-        {...props({ tabs: [...tabs, filesTab], onReconnectDisconnected })}
-      />,
-    );
-    fireEvent.contextMenu(view.getByText("Files"));
-    fireEvent.click(view.getByText("nav.reconnectDisconnectedTerminals"));
-    expect(onReconnectDisconnected).toHaveBeenCalledOnce();
-    expect(view.queryByText("nav.reconnectDisconnectedTerminals")).toBeNull();
-  });
-});
-
-describe("TabBar edit host", () => {
-  const host = { id: "7", name: "web-01" } as unknown as Host;
-  const hostTab = { ...tabs[1], host } as Tab;
-
-  function openMenu(overrides: Partial<ComponentProps<typeof TabBar>> = {}) {
-    const onEditHost = vi.fn();
-    const view = render(
-      <TabBar
-        {...props({ tabs: [tabs[0], hostTab], onEditHost, ...overrides })}
-      />,
-    );
-    fireEvent.contextMenu(view.getByText("web-01"));
-    return { ...view, onEditHost };
-  }
-
-  it("dismisses the menu on a second right click without running the action", () => {
-    const { getByText, queryByText, onEditHost } = openMenu({ hosts: [host] });
-    expect(fireEvent.contextMenu(getByText("hosts.editHostAction"))).toBe(
-      false,
-    );
-    expect(queryByText("hosts.editHostAction")).toBeNull();
-    expect(onEditHost).not.toHaveBeenCalled();
-  });
-
-  it("opens the saved host's editor from the tab menu", () => {
-    const saved = { ...host, name: "web-01 (renamed)" };
-    const { getByText, onEditHost } = openMenu({ hosts: [saved] });
-    fireEvent.click(getByText("hosts.editHostAction"));
-    expect(onEditHost).toHaveBeenCalledWith(saved);
-  });
-
-  it("hides it when the tab's host is not a saved host", () => {
-    const { queryByText } = openMenu({ hosts: [] });
-    expect(queryByText("hosts.editHostAction")).toBeNull();
-  });
-
-  it("hides it on a shared host the user cannot edit", () => {
-    const shared = { ...host, isShared: true, permissionLevel: "connect" };
-    const { queryByText } = openMenu({ hosts: [shared as Host] });
-    expect(queryByText("hosts.editHostAction")).toBeNull();
+  it("gives the dashboard tab no menu", () => {
+    const view = render(<TabBar {...props()} />);
+    fireEvent.contextMenu(view.getByLabelText("nav.dashboard"));
+    expect(view.queryByText("nav.close")).toBeNull();
   });
 });

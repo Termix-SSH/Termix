@@ -80,6 +80,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { TreeList, type TreeNode } from "@/components/tree-list";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { NavRow } from "@/components/frame-kit";
+import { WindowTabsSample } from "./tab-samples";
 import { menuContentClass } from "@/components/menu-styles";
 import { PageMenuList } from "@/shell/frame/PageMenu";
 import type { PageDef } from "@/shell/frame/pages";
@@ -418,6 +419,7 @@ export function DialogSection({ open }: { open: GalleryOpen }) {
 export function TabsSection() {
   return (
     <Section id="tabs" title="Tabs and tool row">
+      <WindowTabsSample />
       <div className="line-box">
         <ToolRow>
           <IconButton label="New">

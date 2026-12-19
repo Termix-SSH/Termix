@@ -1,12 +1,26 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 
 const m = vi.hoisted(() => {
   const host = { id: "9", name: "Testing" };
+  const tool = (id: string, tabType: string) => ({
+    id,
+    titleKey: id,
+    icon: () => <svg data-testid={`${id}-icon`} />,
+    kind: "open",
+    tabType,
+    when: () => true,
+  });
   return {
     target: vi.fn(),
+    close: vi.fn(),
     host,
-    tabs: [{ id: "t1", type: "terminal", host, label: "Testing" }],
+    tool,
+    tabs: [
+      { id: "t1", type: "terminal", host, label: "Testing" },
+      { id: "t2", type: "terminal", host, label: "Testing (password)" },
+      { id: "e1", type: "file-editor", host, label: "notes.txt" },
+    ] as Array<Record<string, unknown>>,
   };
 });
 
@@ -22,10 +36,17 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
       setActive: vi.fn(),
       connectHost: vi.fn(),
       refresh: vi.fn(),
+      reconnectAll: vi.fn(),
+      close: m.close,
       open: vi.fn(),
       handleFor: () => ({}),
     },
-    split: { active: null, activeFull: false, handleAction: vi.fn() },
+    split: {
+      active: null,
+      activeFull: false,
+      handleAction: vi.fn(),
+      summaries: [],
+    },
     hosts: { edit: vi.fn(), list: [m.host] },
     callbacks: { openRailView: vi.fn() },
   }),
@@ -40,14 +61,13 @@ vi.mock("@/sidebar/host-contributions", () => ({
       icon: () => null,
       items: () => [{ id: "status", label: "Status", run: m.target }],
     },
-    {
-      id: "packages",
-      titleKey: "Packages",
-      icon: () => <svg data-testid="packages-icon" />,
-      kind: "open",
-      tabType: "packages",
-      when: () => true,
-    },
+    m.tool("Packages", "packages"),
+    m.tool("Files", "files"),
+    m.tool("Telnet", "telnet"),
+    m.tool("VNC", "vnc"),
+    m.tool("RDP", "rdp"),
+    m.tool("Terminal", "terminal"),
+    m.tool("Terminal again", "terminal"),
   ],
   runHostAction: vi.fn(),
 }));
@@ -64,11 +84,16 @@ vi.mock("@/shell/ActionSlot", () => ({
   }) =>
     slotId === "tab.menu" && renderItem ? (
       <>
-        {renderItem(
-          { actionId: "terminal.duplicateTab", titleKey: "dupe" },
-          () => {},
-        )}
-        {renderItem({ actionId: "share.start", titleKey: "Share" }, () => {})}
+        {[
+          ["terminal.duplicateTab", "dupe"],
+          ["snippets.togglePanel", "Snippets panel"],
+          ["file-manager.openFromTab", "Open File Manager"],
+          ["share.start", "Share"],
+        ].map(([actionId, titleKey]) => (
+          <span key={actionId}>
+            {renderItem({ actionId, titleKey }, () => {})}
+          </span>
+        ))}
       </>
     ) : null,
   ComponentSlot: ({
@@ -94,49 +119,55 @@ vi.mock("@/shell/frame/open-page", () => ({
 vi.mock("@/hosts/editor/host-permissions", () => ({
   canOpenHostEditor: () => true,
 }));
+vi.mock("@/shell/tab-registry", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getTabType: (type: string) =>
+    type === "terminal" ? { titleKey: "Terminal" } : undefined,
+}));
 
 import { HostTools } from "@/shell/frame/HostTools";
 
 function openMore() {
   fireEvent.pointerDown(
     screen.getByRole("button", { name: "frame.moreTools" }),
-    {
-      button: 0,
-      ctrlKey: false,
-    },
+    { button: 0, ctrlKey: false },
   );
 }
 
-describe("HostTools more menu", () => {
-  it("lists other tools with icons and one Duplicate tab", () => {
+const row = () => screen.getByRole("tablist", { name: "frame.tools" });
+
+describe("HostTools row", () => {
+  it("shows a tool for every protocol the host has on, in a set order", () => {
     render(<HostTools side={false} />);
-    openMore();
-    expect(screen.getByRole("menuitem", { name: "Packages" })).toBeTruthy();
-    expect(screen.getByTestId("packages-icon")).toBeTruthy();
-    expect(
-      screen.getAllByRole("menuitem", { name: /frame.duplicateTab/ }),
-    ).toHaveLength(1);
-    expect(screen.queryByRole("menuitem", { name: "dupe" })).toBeNull();
-    expect(screen.getByRole("menuitem", { name: "Share" })).toBeTruthy();
+    // Labels are drawn twice, the bold copy only holds the width.
+    const names = within(row())
+      .getAllByRole("tab")
+      .map((tab) => tab.textContent!.slice(0, tab.textContent!.length / 2));
+    expect(names).toEqual([
+      "frame.overview",
+      "Terminal",
+      "Terminal 2",
+      "RDP",
+      "VNC",
+      "Telnet",
+      "Files",
+      "Packages",
+      "notes.txt",
+    ]);
   });
 
-  it("runs a plugin tool with one target from More tools", () => {
+  it("shows a second terminal and an opened file as tabs with a close", () => {
     render(<HostTools side={false} />);
-    openMore();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Status page" }));
-    expect(m.target).toHaveBeenCalledWith(m.host, expect.anything());
+    const closes = within(row()).getAllByRole("button", { name: "nav.close" });
+    expect(closes).toHaveLength(2);
+    fireEvent.click(closes[0]);
+    expect(m.close).toHaveBeenCalledWith("t2");
   });
 
   it("gives a terminal tab the terminal menu with its side lists", () => {
     render(<HostTools side={false} />);
     const slot = screen.getByTestId("slot-terminal.tools");
     expect(slot.getAttribute("data-lists")).toBe("1");
-  });
-
-  it("lists this host's tabs only when it has more than one", () => {
-    render(<HostTools side={false} />);
-    openMore();
-    expect(screen.queryByRole("menuitem", { name: "Testing" })).toBeNull();
   });
 
   it("shows no host tools for a plugin session on a made up host", () => {
@@ -148,5 +179,50 @@ describe("HostTools more menu", () => {
     } finally {
       m.tabs.shift();
     }
+  });
+});
+
+describe("HostTools more menu", () => {
+  it("holds only host actions and tab actions, once each", () => {
+    render(<HostTools side={false} />);
+    openMore();
+    const items = screen.getAllByRole("menuitem").map((i) => i.textContent);
+    expect(items).toEqual([
+      "Status page",
+      "frame.duplicateTab",
+      "frame.reconnect",
+      "Share",
+      "frame.closeTool",
+    ]);
+  });
+
+  it("has no repeated host items, no tool tabs and no file items", () => {
+    render(<HostTools side={false} />);
+    openMore();
+    for (const name of [
+      "Testing",
+      "Testing (password)",
+      "notes.txt",
+      "Packages",
+      "RDP",
+      "Open File Manager",
+      "dupe",
+      "Snippets panel",
+    ])
+      expect(screen.queryByRole("menuitem", { name })).toBeNull();
+  });
+
+  it("starts the menu with an item, not an empty strip", () => {
+    render(<HostTools side={false} />);
+    openMore();
+    const menu = screen.getByRole("menu");
+    expect(menu.firstElementChild?.getAttribute("role")).toBe("menuitem");
+  });
+
+  it("runs a plugin tool with one target", () => {
+    render(<HostTools side={false} />);
+    openMore();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Status page" }));
+    expect(m.target).toHaveBeenCalledWith(m.host, expect.anything());
   });
 });
