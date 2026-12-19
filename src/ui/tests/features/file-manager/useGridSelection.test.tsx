@@ -184,6 +184,24 @@ describe("drag selection", () => {
     ).toEqual(["f0"]);
   });
 
+  it("drops the drag finish timer on unmount", () => {
+    vi.useFakeTimers();
+    const { hook, grid } = setup();
+    act(() =>
+      hook.result.current.handleMouseDown(
+        mouse(grid, { clientX: 10, clientY: 10 }),
+      ),
+    );
+    act(() =>
+      hook.result.current.handleMouseUp(
+        mouse(grid, { clientX: 90, clientY: 90 }),
+      ),
+    );
+    expect(vi.getTimerCount()).toBe(1);
+    hook.unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("ends a drag from anywhere on the page", () => {
     vi.useFakeTimers();
     const { hook, grid, onSelectionChange } = setup();
