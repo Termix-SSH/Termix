@@ -1,6 +1,7 @@
+import { SubPageHeader } from "@/components/sub-page";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeftIcon, XIcon } from "@/components/icons";
+import { XIcon } from "@/components/icons";
 import { IconButton } from "@/components/button";
 import { ActionRow, Pane } from "@/components/pane";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -107,7 +108,6 @@ export function ListDetailLayout({
   onBack?: () => void;
   className?: string;
 }) {
-  const { t } = useTranslation();
   const isMobile = useIsMobile();
   const listPane = (
     <Pane
@@ -126,13 +126,7 @@ export function ListDetailLayout({
       edge={isMobile ? "none" : "left"}
       className="flex min-h-0 min-w-0 flex-1 flex-col"
     >
-      {isMobile && onBack && (
-        <div className="flex h-tool-row shrink-0 items-center px-1">
-          <IconButton label={t("common.back")} onClick={onBack}>
-            <ArrowLeftIcon />
-          </IconButton>
-        </div>
-      )}
+      {isMobile && onBack && <SubPageHeader onBack={onBack} />}
       <Pane
         edge={isMobile && onBack ? "top" : "none"}
         className="min-h-0 flex-1 overflow-y-auto"

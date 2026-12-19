@@ -1,3 +1,4 @@
+import { SubPageHeader } from "@/components/sub-page";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -11,7 +12,6 @@ import {
   TrashIcon,
 } from "@/components/icons";
 import { ListRow } from "@/components/list";
-import { BackButton } from "@/components/panel-layout";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
   adminDeleteUserCredential,
@@ -76,13 +76,18 @@ export function UserData({
   if (editor) {
     const close = () => setEditor(null);
     return (
-      <div className="flex flex-col gap-3">
-        <div className="flex h-control items-center gap-2">
-          <BackButton onClick={close} />
-          <span className="text-normal font-strong">
-            {t("admin.manageEditorBack", { username: user.username })}
-          </span>
-        </div>
+      <div
+        className="flex flex-col gap-3"
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || event.defaultPrevented) return;
+          event.stopPropagation();
+          close();
+        }}
+      >
+        <SubPageHeader
+          onBack={close}
+          title={t("admin.manageEditorBack", { username: user.username })}
+        />
         {editor.kind === "host" ? (
           <HostEditView
             key={editor.host ? editor.host.id : "new-host"}

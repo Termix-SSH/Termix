@@ -16,7 +16,12 @@ import { DocsLink } from "@/components/docs-link";
 import { useInSeamlessTile } from "@/components/tile-grid/context";
 import { FooterClosed } from "@/components/tile-grid/edge";
 import { Select } from "@/components/select";
-import { AddButton, ButtonGroup, IconButton } from "@/components/button";
+import {
+  AddButton,
+  Button,
+  ButtonGroup,
+  IconButton,
+} from "@/components/button";
 import { SearchBox } from "@/components/search-box";
 
 /** One spacing rhythm for every panel and tab. */
@@ -26,7 +31,7 @@ export const PANEL = {
   gap: "gap-2",
   band: "px-3 py-2",
   cardHead: "px-3 py-2",
-  header: "h-touch",
+  header: "h-action-row pointer-coarse:h-touch",
 } as const;
 
 /** Makes every control in a toolbar row the same 32px height. */
@@ -213,9 +218,7 @@ export function PanelShell({
         className={`flex ${PANEL.header} shrink-0 flex-row items-center border-b border-line`}
       >
         {leading && (
-          <div className="flex h-full shrink-0 border-r border-line">
-            {leading}
-          </div>
+          <div className="flex shrink-0 items-center pl-2">{leading}</div>
         )}
         <div className="flex min-w-0 flex-1 items-center gap-2 px-3">
           {icon && <span className="shrink-0 text-link">{icon}</span>}
@@ -259,20 +262,15 @@ export function BackButton({
   className?: string;
 }) {
   const { t } = useTranslation();
-  const text = label ?? t("common.back");
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
       onClick={onClick}
-      title={text}
-      aria-label={text}
-      className={cn(
-        "flex h-full w-touch shrink-0 items-center justify-center text-fg-dim hover:bg-hover hover:text-fg focus-visible:ring-1 focus-visible:ring-focus",
-        className,
-      )}
+      className={cn("shrink-0 px-2", className)}
     >
-      <ArrowLeftIcon className="size-4" />
-    </button>
+      <ArrowLeftIcon />
+      {label ?? t("common.back")}
+    </Button>
   );
 }
 

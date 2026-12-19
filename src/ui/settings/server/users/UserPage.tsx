@@ -1,3 +1,4 @@
+import { SubPageHeader, useSubPage } from "@/components/sub-page";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -6,7 +7,7 @@ import { Button, IconButton } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { DeviceDesktopIcon, SyncIcon, TrashIcon } from "@/components/icons";
 import { ListRow } from "@/components/list";
-import { BackButton, ToolbarSelect } from "@/components/panel-layout";
+import { ToolbarSelect } from "@/components/panel-layout";
 import { TabStrip } from "@/components/tab-strip";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -210,6 +211,7 @@ export function UserPage({
   const canManage = isAdmin || has("admin.users.manage");
   const canManageSessions = isAdmin || has("admin.sessions.manage");
   const [tab, setTab] = React.useState("account");
+  const subPage = useSubPage(onBack);
   const unlocked = user.dataUnlocked !== false;
   const pluginTabs = useActionSlot("admin.userTabs").filter(
     (entry) => entry.kind === "component" && entry.component,
@@ -245,12 +247,12 @@ export function UserPage({
   const PluginView = pluginTab?.component;
 
   return (
-    <div className="flex min-h-0 flex-col">
-      <div className="flex h-control items-center gap-2 px-2">
-        <BackButton onClick={onBack} label={t("admin.backToUsers")} />
-        <span className="truncate text-normal font-strong">
-          {user.displayName || user.username}
-        </span>
+    <div {...subPage} className="flex min-h-0 flex-col outline-none">
+      <SubPageHeader
+        onBack={onBack}
+        backLabel={t("admin.backToUsers")}
+        title={user.displayName || user.username}
+      >
         {user.isAdmin && (
           <Badge variant="accent">{t("admin.adminBadge")}</Badge>
         )}
@@ -264,7 +266,7 @@ export function UserPage({
         {!unlocked && (
           <Badge variant="warn">{t("admin.dataLockedBadge")}</Badge>
         )}
-      </div>
+      </SubPageHeader>
       <TabStrip
         variant="secondary"
         tabs={tabs}

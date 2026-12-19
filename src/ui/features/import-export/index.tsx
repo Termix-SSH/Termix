@@ -33,9 +33,11 @@ export function activate(app: TermixApp): void {
   const show = (view: View | null) => {
     current = view;
     for (const listener of listeners) listener(view);
+    // The views open inside the All hosts tab, so bring it up.
+    if (view) app.tabs.openSingletonTab("hosts");
   };
 
-  function ImportExportOverlay() {
+  function ImportExportViews() {
     const [view, setView] = useState<View | null>(current);
     const [hosts, setHosts] = useState<SSHHostWithStatus[]>([]);
 
@@ -58,14 +60,7 @@ export function activate(app: TermixApp): void {
     }, [view]);
 
     if (!view) return null;
-    // The shell only shows the overlay frame while it sees a dialog or this
-    // marker; an InlineView draws into the scope's layer and has neither.
-    return (
-      <>
-        <span data-overlay="" hidden />
-        <OverlayView view={view} hosts={hosts} />
-      </>
-    );
+    return <OverlayView view={view} hosts={hosts} />;
   }
 
   function OverlayView({
@@ -111,11 +106,11 @@ export function activate(app: TermixApp): void {
     }
   }
 
-  app.registerSlotContribution("shell.overlay", {
+  app.registerSlotContribution("hosts.view", {
     actionId: "import-export.overlay",
     titleKey: "hosts.importExportBtn",
     kind: "component",
-    component: ImportExportOverlay as ComponentType<Record<string, unknown>>,
+    component: ImportExportViews as ComponentType<Record<string, unknown>>,
   });
 
   // Actions carry the permission, so the menu hides everything from users

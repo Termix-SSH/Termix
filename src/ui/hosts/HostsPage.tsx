@@ -484,6 +484,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
           onDelete={() => void remove([menu.host])}
         />
       )}
+      <ComponentSlot slotId="hosts.view" />
       {share && (
         <HostShareModal
           extraHosts={shareQueue}

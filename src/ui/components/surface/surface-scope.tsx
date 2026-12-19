@@ -16,7 +16,9 @@ import { ForeignOccluder } from "@/components/foreign/ForeignSlot";
 import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import { BackButton, PanelShell } from "@/components/panel-layout";
+import { PanelShell } from "@/components/panel-layout";
+import { Pane } from "@/components/pane";
+import { SubPageHeader, useBrowserBack } from "@/components/sub-page";
 import { TileColumn } from "@/components/tile-grid/TileColumn";
 import {
   PROMPT_BUTTON,
@@ -505,6 +507,34 @@ export function InlineView({
     if (onBeforeClose && !(await onBeforeClose())) return;
     onOpenChange(false);
   }, [onBeforeClose, onOpenChange]);
+  useBrowserBack(open, () => void requestClose());
+
+  // Focus moves into the view so Escape works at once.
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = rootRef.current;
+    if (open && root && !root.contains(document.activeElement))
+      root.focus({ preventScroll: true });
+  }, [open]);
+  // The page under it never keeps focus, even when a closing menu hands it
+  // back to the button that opened this view.
+  const top = !scope || scope.topView === id;
+  useEffect(() => {
+    const surface = overlay?.parentElement;
+    if (!open || !top || !overlay || !surface) return;
+    const onFocusIn = (event: FocusEvent) => {
+      // The covered page sits before the overlay; prompts come after it.
+      const target = event.target as Node | null;
+      if (
+        target &&
+        overlay.compareDocumentPosition(target) &
+          Node.DOCUMENT_POSITION_PRECEDING
+      )
+        rootRef.current?.focus({ preventScroll: true });
+    };
+    surface.addEventListener("focusin", onFocusIn);
+    return () => surface.removeEventListener("focusin", onFocusIn);
+  }, [open, top, overlay]);
 
   if (!open) return null;
 
@@ -512,9 +542,12 @@ export function InlineView({
   // showing something, so the shell draws that frame over the page.
   const view = (
     <div
+      ref={rootRef}
+      tabIndex={-1}
       data-overlay=""
+      data-slot="sub-page"
       className={cn(
-        "absolute inset-0 flex flex-col",
+        "absolute inset-0 flex flex-col bg-content outline-none",
         scope && scope.topView !== id && "hidden",
       )}
       onKeyDown={(e) => {
@@ -524,34 +557,39 @@ export function InlineView({
         }
       }}
     >
-      <PanelShell
-        leading={<BackButton onClick={() => void requestClose()} />}
+      <SubPageHeader
+        onBack={() => void requestClose()}
         icon={icon}
         title={title}
         status={status}
         actions={actions}
-        toolbar={toolbar}
-        footer={footer}
-        scroll={scroll}
-      >
-        {bare ? (
-          children
-        ) : stacked ? (
-          <TileColumn className={cn("w-full", className)}>
-            {children}
-          </TileColumn>
-        ) : (
-          <div
-            className={cn(
-              "flex w-full flex-col gap-3 p-3",
-              !scroll && "min-h-0 flex-1",
-              className,
-            )}
-          >
-            {children}
-          </div>
-        )}
-      </PanelShell>
+      />
+      <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
+        <PanelShell
+          chrome={false}
+          toolbar={toolbar}
+          footer={footer}
+          scroll={scroll}
+        >
+          {bare ? (
+            children
+          ) : stacked ? (
+            <TileColumn className={cn("w-full", className)}>
+              {children}
+            </TileColumn>
+          ) : (
+            <div
+              className={cn(
+                "flex w-full flex-col gap-3 p-3",
+                !scroll && "min-h-0 flex-1",
+                className,
+              )}
+            >
+              {children}
+            </div>
+          )}
+        </PanelShell>
+      </Pane>
     </div>
   );
 

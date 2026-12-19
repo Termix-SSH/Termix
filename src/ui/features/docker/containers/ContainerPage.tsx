@@ -1,8 +1,8 @@
 import React from "react";
 import { useTranslation } from "@/app-api";
-import { Button, IconButton } from "@/components/button";
-import { ArrowLeftIcon } from "@/components/icons";
-import { ActionRow, Pane } from "@/components/pane";
+import { Button } from "@/components/button";
+import { SubPageHeader, useSubPage } from "@/components/sub-page";
+import { Pane } from "@/components/pane";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton } from "@/components/row-actions";
 import { StatusBadge } from "@/components/status";
@@ -37,21 +37,16 @@ export function ContainerPage({
   const isMobile = useIsMobile();
   const { run, busy } = useContainerActions(sessionId, onRefresh);
 
-  const back = (
-    <IconButton label={t("docker.backToList")} onClick={onBack}>
-      <ArrowLeftIcon />
-    </IconButton>
-  );
+  const subPage = useSubPage(onBack);
 
   if (!container) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col">
-        <ActionRow>
-          {back}
+      <div {...subPage} className="flex min-h-0 flex-1 flex-col outline-none">
+        <SubPageHeader onBack={onBack} backLabel={t("docker.backToList")}>
           <span className="text-normal text-fg-dim">
             {t("docker.containerNotFound")}
           </span>
-        </ActionRow>
+        </SubPageHeader>
       </div>
     );
   }
@@ -67,9 +62,14 @@ export function ContainerPage({
   ];
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <ActionRow
-        end={
+    <div
+      {...subPage}
+      className="flex min-h-0 min-w-0 flex-1 flex-col outline-none"
+    >
+      <SubPageHeader
+        onBack={onBack}
+        backLabel={t("docker.backToList")}
+        actions={
           <>
             <Button
               disabled={!!working || paused}
@@ -120,7 +120,6 @@ export function ContainerPage({
           </>
         }
       >
-        {back}
         <span className="min-w-0 truncate text-normal text-fg" title={name}>
           {name}
         </span>
@@ -144,7 +143,7 @@ export function ContainerPage({
             tabs={pages}
           />
         )}
-      </ActionRow>
+      </SubPageHeader>
       <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
         {tab === "logs" && (
           <LogViewer

@@ -1,10 +1,10 @@
 import React from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
-import { Button, IconButton } from "@/components/button";
+import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import { ArrowLeftIcon } from "@/components/icons";
 import { LoadingState } from "@/components/loading-state";
+import { SubPageHeader, useSubPage } from "@/components/sub-page";
 import { ActionRow, Pane } from "@/components/pane";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton, type RowAction } from "@/components/row-actions";
@@ -238,21 +238,16 @@ export function StackDetail({
     }
   };
 
-  const back = (
-    <IconButton label={t("docker.backToList")} onClick={onBack}>
-      <ArrowLeftIcon />
-    </IconButton>
-  );
+  const subPage = useSubPage(onBack);
 
   if (missing) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col">
-        <ActionRow>
-          {back}
+      <div {...subPage} className="flex min-h-0 flex-1 flex-col outline-none">
+        <SubPageHeader onBack={onBack} backLabel={t("docker.backToList")}>
           <span className="text-normal text-fg-dim">
             {t("docker.stacks.notFound")}
           </span>
-        </ActionRow>
+        </SubPageHeader>
       </div>
     );
   }
@@ -352,9 +347,14 @@ export function StackDetail({
   const editing = tab === "compose" || tab === "env";
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <ActionRow
-        end={
+    <div
+      {...subPage}
+      className="flex min-h-0 min-w-0 flex-1 flex-col outline-none"
+    >
+      <SubPageHeader
+        onBack={onBack}
+        backLabel={t("docker.backToList")}
+        actions={
           <>
             <Button
               variant="primary"
@@ -368,13 +368,12 @@ export function StackDetail({
           </>
         }
       >
-        {back}
         <span className="min-w-0 truncate text-normal text-fg" title={name}>
           {name}
         </span>
         {data && !isMobile && <StackStateBadge state={data.state} />}
         {tabRow}
-      </ActionRow>
+      </SubPageHeader>
       <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
         {!data ? (
           <LoadingState />

@@ -147,17 +147,24 @@ export function extractBoxes() {
   const covers = [...document.querySelectorAll("[data-overlay]")]
     .filter((el) => !el.closest(".hidden") && el.getClientRects().length)
     .map((el) => ({ el, rect: el.getBoundingClientRect() }));
-  const covered = (el, rect) =>
-    covers.some(
+  const covered = (el, rect) => {
+    // Only the part a scroll box shows can poke out from under a view.
+    const clip = scrollOf(el)?.rect;
+    const left = clip ? Math.max(rect.left, clip.left) : rect.left;
+    const right = clip ? Math.min(rect.right, clip.right) : rect.right;
+    const top = clip ? Math.max(rect.top, clip.top) : rect.top;
+    const bottom = clip ? Math.min(rect.bottom, clip.bottom) : rect.bottom;
+    return covers.some(
       (c) =>
         !c.el.contains(el) &&
         !el.contains(c.el) &&
         c.el.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING &&
-        rect.left >= c.rect.left - 1 &&
-        rect.right <= c.rect.right + 1 &&
-        rect.top >= c.rect.top - 1 &&
-        rect.bottom <= c.rect.bottom + 1,
+        left >= c.rect.left - 1 &&
+        right <= c.rect.right + 1 &&
+        top >= c.rect.top - 1 &&
+        bottom <= c.rect.bottom + 1,
     );
+  };
 
   const boxes = [];
   const all = document.body.querySelectorAll("*");
