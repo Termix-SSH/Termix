@@ -54,6 +54,17 @@ describe("DataView", () => {
     expect(grid.style.gridTemplateColumns).toMatch(/\/ 3|33\.33/);
   });
 
+  it("gives the list table rows, headers and cells for screen readers", () => {
+    renderView("list");
+    expect(screen.getByRole("table")).toBeTruthy();
+    expect(screen.getAllByRole("row")).toHaveLength(3);
+    expect(screen.getByRole("columnheader").textContent).toBe("Name");
+    expect(screen.getAllByRole("cell").map((c) => c.textContent)).toEqual([
+      "alpha",
+      "beta",
+    ]);
+  });
+
   it("renders a header and clickable rows in list mode", () => {
     const onRowClick = vi.fn();
     renderView("list", onRowClick);

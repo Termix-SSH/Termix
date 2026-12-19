@@ -167,6 +167,7 @@ export function DataView<T>({
         role="table"
       >
         <div
+          role="row"
           className={cn(
             LIST_GRID_CLASS,
             "sticky top-0 z-10 items-center border-b border-line bg-content text-small font-strong text-fg-dim",
@@ -175,6 +176,7 @@ export function DataView<T>({
           {listColumns.map((column) => (
             <span
               key={column.key}
+              role="columnheader"
               className={cn(
                 "truncate py-2",
                 column.align === "end" && "text-right",
@@ -186,12 +188,13 @@ export function DataView<T>({
           ))}
         </div>
 
-        <div>
+        <div role="rowgroup">
           {items.map((item) => {
             const active = isRowActive?.(item) ?? false;
             return (
               <div
                 key={getKey(item)}
+                role="row"
                 onClick={onRowClick ? () => onRowClick(item) : undefined}
                 className={cn(
                   LIST_GRID_CLASS,
@@ -204,6 +207,7 @@ export function DataView<T>({
                 {listColumns.map((column) => (
                   <div
                     key={column.key}
+                    role="cell"
                     className={cn(
                       "min-w-0 truncate",
                       column.align === "end" && "text-right",
