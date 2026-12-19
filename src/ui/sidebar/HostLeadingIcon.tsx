@@ -5,6 +5,9 @@ import {
   type IconGlyphSize,
 } from "@/components/data-view/DataValues";
 import type { DataValue } from "@/components/data-view/data-value";
+import { OsLogo } from "@/components/os-logo";
+import { osLogoId, useHostOs } from "@/hosts/host-os";
+import { cn } from "@/lib/utils";
 import { hostIconsFor, useHostIcons } from "./host-contributions";
 
 type IconValue = Extract<DataValue, { shape: "icon" }>;
@@ -12,9 +15,8 @@ type IconValue = Extract<DataValue, { shape: "icon" }>;
 const SHAPES = ["icon"] as const;
 
 /**
- * The icon a plugin gives a host, for a layout to draw left of the host's
- * name. The first plugin by order with an answer wins. Shows `fallback`
- * (or nothing) when no plugin has one.
+ * The icon left of a host's name: the first plugin icon by order, else the
+ * logo of the OS the host last reported, else `fallback` (or nothing).
  */
 export function HostLeadingIcon({
   host,
@@ -28,6 +30,8 @@ export function HostLeadingIcon({
   fallback?: ReactNode;
 }) {
   const items = hostIconsFor(useHostIcons(), host);
+  const os = useHostOs(host.id);
+  const logo = osLogoId(os);
   const [answers, setAnswers] = useState<Record<string, IconValue | null>>({});
   const context = useMemo(() => ({ host }), [host]);
   const row = String(host.id);
@@ -70,6 +74,12 @@ export function HostLeadingIcon({
       })}
       {winner ? (
         <IconGlyph value={winner} size={size} className={className} />
+      ) : logo ? (
+        <OsLogo
+          id={logo}
+          label={os ?? undefined}
+          className={cn(size === "large" && "size-4", className)}
+        />
       ) : (
         fallback
       )}

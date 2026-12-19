@@ -101,6 +101,7 @@ import {
   PeopleIcon,
   PinIcon,
   PlusCircleIcon,
+  ServerIcon,
   ShareAndroidIcon,
   SidebarExpandIcon,
   TerminalIcon,
@@ -1491,7 +1492,12 @@ export function HostItem({
         <LeadingIcon
           host={host}
           size="large"
-          className={`ml-2 self-center ${dimmed ? "opacity-40" : ""}`}
+          className={`ml-2 self-center text-fg-dim ${dimmed ? "opacity-40" : ""}`}
+          fallback={
+            <ServerIcon
+              className={`ml-2 size-4 shrink-0 self-center text-fg-dim ${dimmed ? "opacity-40" : ""}`}
+            />
+          }
         />
       )}
       <div
@@ -1529,7 +1535,15 @@ export function HostItem({
             </div>
           )}
           {isCompact && showOsLogo && (
-            <LeadingIcon host={host} className={dimmed ? "opacity-40" : ""} />
+            <LeadingIcon
+              host={host}
+              className={`text-fg-dim ${dimmed ? "opacity-40" : ""}`}
+              fallback={
+                <ServerIcon
+                  className={`size-icon shrink-0 text-fg-dim ${dimmed ? "opacity-40" : ""}`}
+                />
+              }
+            />
           )}
           <TooltipProvider delayDuration={300}>
             {/* Hidden while the host menu is open so it never covers it. */}
