@@ -131,6 +131,12 @@
 - The GitHub bug form is shorter, and the idea form only takes small improvements. Larger ideas belong in a community plugin
 - Screen readers name every list, tool tab, slider, switch, meter and menu, and rows with their own buttons no longer read as one big button
 - Links, open hosts and selected rows use colors that are easier to read
+- Every list uses one row style with the same height. Row buttons are always shown and the row menu matches the right click menu, with no rows that open on hover
+- Host rows all have one height and show free root disk and failed units on one line. Grouped hosts have a box per folder that selects the whole folder
+- Table headers show a line between columns you can resize, and the last row keeps its bottom line
+- Pages opened from a screen (import, snippet editor and share, snippet runs, X11 apps, container and stack pages, the user page) open inside the tab with Back, and Escape or the browser back button goes back
+- Import from another app, file import, export and backup open inside All hosts, with the sidebar still showing
+- Forms use rounded section cards with a label column and the hint under each field. Advanced settings sit in their own block you click to open
 
 ### Fixed
 
