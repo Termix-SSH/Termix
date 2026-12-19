@@ -10,12 +10,10 @@
 - More tools shows the targets a plugin offers for that host
 - The active tab in Settings uses the selection color and shares the line under the tab row
 - Opening a plugin from More pages shows its connection picker when the plugin also has a session tab with the same name
-
 - Open the bell to read recent alerts or mark them read. The Alerts page has history, rules and channels
 - Remote desktop settings can test the connection to guacd
 - GUACD_TUNNEL_PEERS lists extra addresses an external guacd connects from, for setups behind NAT or a proxy
 - The jobs list shows host imports and exports, backups, restores, the first sync, plugin installs and updates, and desktop update downloads
-
 - All hosts has a searchable table with folder groups, column choices and stats for visible rows
 - Select several hosts to add a tag or move them to a folder
 - Host Overview shows container state, activity, sharing details and editable notes
@@ -50,15 +48,12 @@
 ### Changed
 
 - Built-in feature guides and API routes are grouped by feature in the docs
-
 - Docker starts with less memory and ships smaller web assets
 - A new Docker container answers in a few seconds on its first start instead of about 15
 - Busy terminals and simultaneous SFTP downloads use less memory
 - Settings opens the plugin list and After the update page in place
 - The installed plugin list shows name, maker, status, memory and actions, with the description on the plugin's page
-
 - Plugin pages follow the colors, font and corner size from Look
-
 - The Status bar, Counters bar and Busiest hosts dashboard cards are now one Fleet card, and Host status is the All hosts view of Pinned and recent hosts. Saved dashboards get the new card in the same spot
 - A new Stats page starts with CPU, memory, disk and network charts on top, then processes, then system facts. Saved Stats layouts stay as they are
 - Stats charts place points by their time and show a gap where samples stopped, and new points no longer slide in
@@ -137,11 +132,8 @@
 ### Fixed
 
 - Saving remote files to the desktop keeps empty files and accepts any file extension
-
 - The boot list in a host journal shows when each boot ended
-
 - Screen readers announce the alert count and the selected host list on the dashboard
-
 - Copy password on a host with SSH off copies the password saved for its other protocol
 - Receiving a file with sz in a terminal saves the completed download
 - Scrolling a host list with hundreds of hosts no longer stutters
