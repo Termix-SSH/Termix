@@ -1,4 +1,4 @@
-import { Button } from "@/components/button";
+import { AddButton } from "@/components/button";
 import {
   HostDefaultBadge,
   useIsDefaultsEditor,
@@ -10,7 +10,6 @@ import { useTranslation, type HostEditorSectionProps } from "@/app-api";
 import {
   DashboardIcon,
   DatabaseIcon,
-  PlusIcon,
   ServerIcon,
   TrashIcon,
 } from "@/components/icons";
@@ -168,15 +167,11 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                 }
               }}
             />
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-control px-2 text-small"
+            <AddButton
+              className="px-2"
               onClick={addMonitoredMount}
-            >
-              <PlusIcon className="mr-1 size-3" />{" "}
-              {t("hosts.addMonitoredMount")}
-            </Button>
+              label={t("hosts.addMonitoredMount")}
+            />
           </div>
           {monitoredMounts.map((entry) => (
             <div
@@ -229,14 +224,11 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                 }
               }}
             />
-            <Button
-              variant="outline"
-              size="sm"
-              className={`h-control text-small px-2 text-link ${kit.pickedColor}`}
+            <AddButton
+              className="px-2"
               onClick={addExcludedMount}
-            >
-              <PlusIcon className="size-3 mr-1" /> {t("hosts.addExcludedMount")}
-            </Button>
+              label={t("hosts.addExcludedMount")}
+            />
           </div>
           {excludedMounts.length === 0 && (
             <div className="flex flex-col items-center justify-center py-4 text-fg-dim gap-1">

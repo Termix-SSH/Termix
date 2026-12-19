@@ -4,10 +4,10 @@ import {
   useTranslation,
   type DashboardCardProps,
 } from "@/app-api";
-import { Button } from "@/components/button";
+import { Button, AddButton } from "@/components/button";
 import { Input } from "@/components/input";
 import { StatusDot } from "@/components/status";
-import { LinkIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { LinkIcon, TrashIcon } from "@/components/icons";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { createPluginApi } from "@/lib/plugin-transport";
 import type { ServiceLinkRecord } from "./types.js";
@@ -244,10 +244,10 @@ export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
         </form>
       ) : (
         <div className="flex shrink-0 px-1 py-1">
-          <Button variant="ghost" onClick={() => setAdding(true)}>
-            <PlusIcon />
-            {t("dashboardTab.serviceLinksAddLink")}
-          </Button>
+          <AddButton
+            onClick={() => setAdding(true)}
+            label={t("dashboardTab.serviceLinksAddLink")}
+          />
         </div>
       )}
     </div>

@@ -7,13 +7,12 @@ import {
   useTranslation,
   type PluginHostRecord,
 } from "@/app-api";
-import { Button, IconButton } from "@/components/button";
+import { IconButton, AddButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import {
   ArrowSwitchIcon,
   PencilIcon,
   PlayIcon,
-  PlusIcon,
   SquareIcon,
   TrashIcon,
   ZapIcon,
@@ -527,15 +526,13 @@ export function TunnelsScreen({
     <TableLayout
       actions={
         <>
-          <Button
+          <AddButton
             variant="primary"
             disabled={!canAdd}
-            aria-label={isMobile ? t("screen.addTunnel") : undefined}
             onClick={() => setOverlay({ kind: "edit", row: null })}
-          >
-            <PlusIcon />
-            {!isMobile && t("screen.addTunnel")}
-          </Button>
+            label={t("screen.addTunnel")}
+            compact={isMobile}
+          />
           {tabs}
         </>
       }

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Button } from "@/components/button";
+import { Button, AddButton } from "@/components/button";
 import { Badge } from "@/components/badge";
 import { Input } from "@/components/input";
 import { KeyHint } from "@/components/kbd";
@@ -9,7 +9,7 @@ import { ListRow } from "@/components/list-row";
 import { FormActions, FormRow } from "@/components/form-row";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { useConfirm } from "@/components/surface/surface-scope";
-import { KeyIcon, PencilIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { KeyIcon, PencilIcon, TrashIcon } from "@/components/icons";
 import {
   getUserPreferences,
   parseCustomKeybindings,
@@ -355,7 +355,7 @@ export default function ShortcutsPlace() {
       <Block
         title={t("settings.shortcuts.custom")}
         actions={
-          <Button
+          <AddButton
             onClick={() =>
               setDraft({
                 id: null,
@@ -363,10 +363,8 @@ export default function ShortcutsPlace() {
                 action: { type: actions[0]?.id ?? "" },
               })
             }
-          >
-            <PlusIcon />
-            {t("settings.shortcuts.add")}
-          </Button>
+            label={t("settings.shortcuts.add")}
+          />
         }
       >
         <SettingRow

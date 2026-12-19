@@ -1,7 +1,7 @@
 import { useCardSettings } from "../card-settings";
 import { useMemo, useState } from "react";
 import { MetricCard } from "@/components/metric-card";
-import { PanelSearch } from "@/components/panel-layout";
+import { SearchBox } from "@/components/search-box";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { CpuIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
@@ -76,11 +76,11 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
         </div>
       )}
       <div className="mb-2 flex items-center gap-1">
-        <PanelSearch
+        <SearchBox
           value={query}
           onChange={setQuery}
           placeholder={t("hostMetrics.processesSearch")}
-          fill
+          className="min-w-0 flex-1"
         />
         <button
           type="button"

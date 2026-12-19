@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/button";
+import { SearchBox } from "@/components/search-box";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { Input } from "@/components/input";
 import {
@@ -8,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import {
   getCredentialAccess,
   getRoles,
@@ -29,7 +30,6 @@ import {
   ChecklistIcon,
   PeopleIcon,
   PersonIcon,
-  SearchIcon,
   ShareAndroidIcon,
   ShieldIcon,
   XIcon,
@@ -309,15 +309,11 @@ export function CredentialShareModal({
           ))}
         </div>
 
-        <div className="relative">
-          <SearchIcon className="absolute left-2 top-1/2 -translate-y-1/2 size-icon text-fg-dim" />
-          <Input
-            placeholder={t("hosts.sharing.searchPlaceholder")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-6"
-          />
-        </div>
+        <SearchBox
+          placeholder={t("hosts.sharing.searchPlaceholder")}
+          value={search}
+          onChange={setSearch}
+        />
 
         <div
           className={`flex flex-col h-compact-list overflow-y-auto ${kit.lineBox}`}
@@ -399,19 +395,19 @@ export function CredentialShareModal({
             <span className="text-small font-strong text-fg-dim">
               {t("hosts.sharing.permissionLevelLabel")}
             </span>
-            <Select2
+            <Select
               value={permissionLevel}
               onChange={(e) =>
                 setPermissionLevel(e.target.value as CredentialPermissionLevel)
               }
-              className={`h-control w-full px-2 text-small ${kit.content} ${kit.lineBox} ${kit.hover}`}
+              className="w-full"
             >
               {PERMISSION_LEVELS.map((level) => (
                 <option key={level} value={level}>
                   {t(LEVEL_KEYS[level].label)}
                 </option>
               ))}
-            </Select2>
+            </Select>
           </div>
 
           <DropdownMenu>

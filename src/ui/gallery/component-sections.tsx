@@ -54,13 +54,7 @@ import { Meter } from "@/components/meter";
 import { Pane, StatusBar, StatusBarItem, ToolRow } from "@/components/pane";
 import type { RowAction } from "@/components/row-actions";
 import { SearchBox } from "@/components/search-box";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
 import { ProgressBar, Spinner } from "@/components/spinner";
 import { SplitHandle } from "@/components/split-handle";
 import { Switch } from "@/components/switch";
@@ -225,19 +219,17 @@ export function FieldSection({ open }: { open: GalleryOpen }) {
           <Textarea id="g-notes" defaultValue={"Two lines of text\nin a box"} />
         </FormRow>
         <FormRow label="Auth">
-          <Select defaultValue="key" defaultOpen={open === "select"}>
-            <SelectTrigger aria-label="Auth" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="password">Password</SelectItem>
-              <SelectItem value="key">Key</SelectItem>
-              <SelectItem value="agent">Agent</SelectItem>
-              <SelectItem value="off" disabled>
-                Not here
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <Select
+            aria-label="Auth"
+            defaultValue="key"
+            defaultOpen={open === "select"}
+            options={[
+              { value: "password", label: "Password" },
+              { value: "key", label: "Key" },
+              { value: "agent", label: "Agent" },
+              { value: "off", label: "Not here", disabled: true },
+            ]}
+          />
         </FormRow>
         <FormRow label="Search">
           <SearchBox

@@ -15,13 +15,7 @@ import { PasswordInput } from "@/components/password-input";
 import { Button } from "@/components/button";
 import { RowLabelContext } from "@/components/row-label";
 import { FakeSwitch, SettingRow } from "@/components/section-card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
 import { pluginKey } from "@/lib/plugin-i18n";
 import { DefaultsOnly, HostDefaultBadge } from "@/lib/host-defaults-context";
 import { isRedactedSecret, type PluginSettingsField } from "@/api/plugins-api";
@@ -202,18 +196,12 @@ export function FieldControl({
           disabled={readOnly}
           value={typeof value === "string" ? value : ""}
           onValueChange={(next) => setValue(field.key, next)}
-        >
-          <SelectTrigger className="h-control w-full min-w-0 text-normal">
-            <SelectValue placeholder={placeholder} />
-          </SelectTrigger>
-          <SelectContent>
-            {(field.options ?? []).map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {label(option.labelKey)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          placeholder={placeholder}
+          options={(field.options ?? []).map((option) => ({
+            value: option.value,
+            label: label(option.labelKey),
+          }))}
+        />
       );
 
     case "multiselect": {

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { CopyIcon, PencilIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { CopyIcon, PencilIcon, TrashIcon } from "@/components/icons";
 import { toast } from "sonner";
-import { Button } from "@/components/button";
+import { Button, AddButton } from "@/components/button";
 import { FakeSwitch, SettingRow } from "@/components/section-card";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { Textarea } from "@/components/textarea";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useConfirm, InlineView } from "@/components/surface/surface-scope";
@@ -498,7 +498,7 @@ function ProviderDialog({
               />
             </Field>
             <Field label={t("providers.type")}>
-              <Select2
+              <Select
                 value={type}
                 disabled={isEdit}
                 onChange={(e) => setType(e.target.value as SsoProviderType)}
@@ -511,7 +511,7 @@ function ProviderDialog({
                     </option>
                   ),
                 )}
-              </Select2>
+              </Select>
             </Field>
           </div>
           <div className={`px-3 ${kit.lineBox}`}>
@@ -825,18 +825,14 @@ export function ProvidersSetting() {
           ))}
         </div>
       )}
-      <Button
-        variant="outline"
-        size="sm"
-        className={`self-start text-small text-link hover:text-link ${kit.pickedColor} ${kit.hoverSelected}`}
+      <AddButton
+        className="self-start"
         onClick={() => {
           setEditing(null);
           setDialogOpen(true);
         }}
-      >
-        <PlusIcon className="size-3" />
-        {t("providers.add")}
-      </Button>
+        label={t("providers.add")}
+      />
       <ProviderDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}

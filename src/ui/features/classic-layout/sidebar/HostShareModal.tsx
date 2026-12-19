@@ -6,6 +6,7 @@ import {
   getRoles,
   type ShareTarget,
 } from "@/api/rbac-api";
+import { SearchBox } from "@/components/search-box";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
@@ -26,7 +27,7 @@ import {
   type AccessRecord,
 } from "@/main-axios";
 import { type SharePermissionLevel, type Host } from "@/types/ui-types";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { DocsLink } from "@/components/docs-link";
 import { roleLabel } from "@/lib/role-label";
 import { useTranslation } from "@/app-api";
@@ -35,7 +36,6 @@ import {
   ChecklistIcon,
   PeopleIcon,
   PersonIcon,
-  SearchIcon,
   ShareAndroidIcon,
   ShieldIcon,
   XIcon,
@@ -331,15 +331,11 @@ export function HostShareModal({
           <DocsLink core="sharing">{t("hosts.docsLink")}</DocsLink>
         </div>
 
-        <div className="relative">
-          <SearchIcon className="absolute left-2 top-1/2 -translate-y-1/2 size-icon text-fg-dim" />
-          <Input
-            placeholder={t("hosts.sharing.searchPlaceholder")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-6"
-          />
-        </div>
+        <SearchBox
+          placeholder={t("hosts.sharing.searchPlaceholder")}
+          value={search}
+          onChange={setSearch}
+        />
 
         <div
           className="flex max-h-list flex-col overflow-y-auto"
@@ -406,19 +402,19 @@ export function HostShareModal({
             <span className="text-small font-strong text-fg-dim">
               {t("hosts.sharing.permissionLevelLabel")}
             </span>
-            <Select2
+            <Select
               value={permissionLevel}
               onChange={(e) =>
                 setPermissionLevel(e.target.value as SharePermissionLevel)
               }
-              className={`h-control w-full px-2 text-small ${kit.content} ${kit.lineBox} ${kit.hover}`}
+              className="w-full"
             >
               {PERMISSION_LEVELS.map((level) => (
                 <option key={level} value={level}>
                   {t(`hosts.sharing.levels.${level}.label`)}
                 </option>
               ))}
-            </Select2>
+            </Select>
           </div>
 
           <DropdownMenu>

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ShortFormLayout } from "@/components/layouts/layouts";
 import { Pane } from "@/components/pane";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { ReportLink } from "@/diagnostics/ReportLink";
 import { useBranding } from "@/contexts/BrandingContext";
 import {
@@ -23,7 +23,7 @@ function LanguagePicker() {
       .catch(() => {});
   };
   return (
-    <Select2
+    <Select
       value={language}
       onChange={(e) => change(e.target.value)}
       aria-label={t("common.language")}
@@ -36,7 +36,7 @@ function LanguagePicker() {
           {lang.label}
         </option>
       ))}
-    </Select2>
+    </Select>
   );
 }
 

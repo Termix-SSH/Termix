@@ -165,31 +165,27 @@ function AddStepMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          size="sm"
-          variant="outline"
-          className={`rounded-none ${compact ? "h-control text-small" : "h-control w-full text-small"}`}
-        >
-          <PlusIcon className="mr-1 size-3" />
+        <Button className={compact ? undefined : "w-full"}>
+          <PlusIcon />
           {t("macros.addStep")}
-          <ChevronDownIcon className="ml-1 size-3" />
+          <ChevronDownIcon />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-side-list rounded-none">
+      <DropdownMenuContent align="start" className="w-side-list">
         {STEP_TYPES.map((type) => {
           const Icon = STEP_ICONS[type];
           return (
             <DropdownMenuItem
               key={type}
-              className="flex-col items-start gap-1 rounded-none"
+              className="h-auto py-1"
               onSelect={() => onAdd(type)}
             >
-              <span className="flex items-center gap-2 text-small font-strong">
-                <Icon className="size-icon" />
-                {t(`macros.stepTypes.${type}.label`)}
-              </span>
-              <span className="pl-4 text-small text-fg-dim">
-                {t(`macros.stepTypes.${type}.help`)}
+              <Icon />
+              <span className="flex min-w-0 flex-col">
+                <span>{t(`macros.stepTypes.${type}.label`)}</span>
+                <span className="text-small text-fg-dim">
+                  {t(`macros.stepTypes.${type}.help`)}
+                </span>
               </span>
             </DropdownMenuItem>
           );

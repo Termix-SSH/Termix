@@ -5,7 +5,7 @@ import { Field } from "@/components/form-fields";
 import { FormFooter } from "@/components/list-kit";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Input } from "@/components/input";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { useTranslation } from "@/app-api";
 import { SlidersIcon } from "@/components/icons";
 import {
@@ -178,7 +178,7 @@ export function CardSettingsView({
         {(CARD_SETTINGS[id] ?? []).map((key) =>
           key === "chartSize" ? (
             <Field key={key} label={text(key)}>
-              <Select2
+              <Select
                 aria-label={text(key)}
                 value={draft.chartSize ?? "regular"}
                 onChange={(event) =>
@@ -194,7 +194,7 @@ export function CardSettingsView({
                     {text(value)}
                   </option>
                 ))}
-              </Select2>
+              </Select>
             </Field>
           ) : (
             <label

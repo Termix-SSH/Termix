@@ -226,3 +226,14 @@ html.fs-xl {
   background-color: var(--tmx-selected);
   color: inherit;
 }
+
+/*
+ * Menus keep one icon column. When any item starts with an icon, items and
+ * labels without one start where the icon's text starts.
+ */
+.menu-box:has(.menu-item > svg:first-child, .menu-item > .menu-icon:first-child)
+  :is(.menu-item, .menu-label):not(
+    :has(> svg:first-child, > .menu-icon:first-child)
+  ) {
+  padding-left: calc(2 * var(--tmx-space-2) + var(--tmx-icon));
+}

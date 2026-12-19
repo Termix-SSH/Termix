@@ -2,14 +2,8 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Badge } from "@/components/badge";
-import { Button, IconButton } from "@/components/button";
-import {
-  GearIcon,
-  PersonIcon,
-  PlusIcon,
-  SyncIcon,
-  TrashIcon,
-} from "@/components/icons";
+import { Button, IconButton, AddButton } from "@/components/button";
+import { GearIcon, PersonIcon, SyncIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { ListRow } from "@/components/list-row";
 import { PasswordInput } from "@/components/password-input";
@@ -161,10 +155,11 @@ export function UserList({
     >
       <div className="flex flex-wrap items-center gap-2">
         {canManage && (
-          <Button variant="primary" onClick={() => setCreating(true)}>
-            <PlusIcon />
-            {t("admin.createUser")}
-          </Button>
+          <AddButton
+            variant="primary"
+            onClick={() => setCreating(true)}
+            label={t("admin.createUser")}
+          />
         )}
         <div className="min-w-0 flex-1">
           <SearchBox

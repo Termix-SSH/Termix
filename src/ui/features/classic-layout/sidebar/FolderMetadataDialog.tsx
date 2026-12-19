@@ -1,4 +1,4 @@
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
@@ -224,10 +224,10 @@ export function FolderMetadataDialog({
           <label className="text-small font-strong">
             {t("hosts.folderCredential")}
           </label>
-          <Select2
+          <Select
             value={credentialId}
             onChange={(e) => setCredentialId(e.target.value)}
-            className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+            className="w-full"
           >
             <option value="">{t("hosts.folderCredentialNone")}</option>
             {credentials.map((c) => (
@@ -235,7 +235,7 @@ export function FolderMetadataDialog({
                 {c.username ? `${c.name} (${c.username})` : c.name}
               </option>
             ))}
-          </Select2>
+          </Select>
           <p className="text-small text-fg-dim">
             {t("hosts.folderCredentialHint")}
           </p>

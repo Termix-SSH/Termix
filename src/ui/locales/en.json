@@ -2762,7 +2762,8 @@
       "next": "Next",
       "page": "Page {{page}}",
       "pageOf": "Page {{page}} of {{pages}}"
-    }
+    },
+    "view": "View"
   },
   "fields": {
     "secretSaved": "Saved. Type to replace it."

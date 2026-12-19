@@ -7,7 +7,7 @@ import { Button } from "@/components/button";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { HostDefaultBadge } from "@/lib/host-defaults-context";
 import { Input } from "@/components/input";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import {
   Tooltip,
@@ -183,7 +183,7 @@ export function HostTerminalSettings({
                   {t("hosts.colorTheme")}
                   <HostDefaultBadge settingKey="theme" />
                 </label>
-                <Select2
+                <Select
                   value={form.theme}
                   onChange={(e) => {
                     const newTheme = e.target.value;
@@ -195,7 +195,7 @@ export function HostTerminalSettings({
                       });
                     }
                   }}
-                  className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                  className="w-full"
                 >
                   {Object.entries(TERMINAL_THEMES)
                     .filter(
@@ -206,7 +206,7 @@ export function HostTerminalSettings({
                         {theme.name}
                       </option>
                     ))}
-                </Select2>
+                </Select>
               </div>
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-1">
@@ -225,7 +225,7 @@ export function HostTerminalSettings({
                     </Tooltip>
                   </TooltipProvider>
                 </div>
-                <Select2
+                <Select
                   value={isCustomFont ? CUSTOM_FONT_OPTION : form.fontFamily}
                   onChange={(e) => {
                     if (e.target.value === CUSTOM_FONT_OPTION) {
@@ -236,7 +236,7 @@ export function HostTerminalSettings({
                       setField("fontFamily", e.target.value);
                     }
                   }}
-                  className={`flex h-control w-full px-3 py-1 text-small outline-none font-mono ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                  className="w-full font-mono"
                 >
                   {TERMINAL_FONTS.map((f) => (
                     <option key={f.value} value={f.value}>
@@ -246,7 +246,7 @@ export function HostTerminalSettings({
                   <option value={CUSTOM_FONT_OPTION}>
                     {t("hosts.fontFamilyCustomOption")}
                   </option>
-                </Select2>
+                </Select>
                 {isCustomFont && (
                   <Input
                     value={form.fontFamily}
@@ -282,19 +282,19 @@ export function HostTerminalSettings({
                       {t("hosts.cursorStyleLabel")}
                       <HostDefaultBadge settingKey="cursorStyle" />
                     </label>
-                    <Select2
+                    <Select
                       value={form.cursorStyle}
                       onChange={(e) =>
                         setField("cursorStyle", e.target.value as CursorStyle)
                       }
-                      className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                      className="w-full"
                     >
                       {CURSOR_STYLES.map((s) => (
                         <option key={s.value} value={s.value}>
                           {t(s.labelKey)}
                         </option>
                       ))}
-                    </Select2>
+                    </Select>
                   </div>
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center justify-between">
@@ -358,26 +358,26 @@ export function HostTerminalSettings({
                       {t("hosts.bellStyleLabel")}
                       <HostDefaultBadge settingKey="bellStyle" />
                     </label>
-                    <Select2
+                    <Select
                       value={form.bellStyle}
                       onChange={(e) =>
                         setField("bellStyle", e.target.value as BellStyle)
                       }
-                      className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                      className="w-full"
                     >
                       {BELL_STYLES.map((b) => (
                         <option key={b.value} value={b.value}>
                           {t(b.labelKey)}
                         </option>
                       ))}
-                    </Select2>
+                    </Select>
                   </div>
                   <div className="flex flex-col gap-1">
                     <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
                       {t("hosts.backspaceModeLabel")}
                       <HostDefaultBadge settingKey="backspaceMode" />
                     </label>
-                    <Select2
+                    <Select
                       value={form.backspaceMode}
                       onChange={(e) =>
                         setField(
@@ -385,7 +385,7 @@ export function HostTerminalSettings({
                           e.target.value as BackspaceMode,
                         )
                       }
-                      className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                      className="w-full"
                     >
                       <option value="normal">
                         {t("hosts.backspaceModeNormal")}
@@ -393,7 +393,7 @@ export function HostTerminalSettings({
                       <option value="control-h">
                         {t("hosts.backspaceModeControlH")}
                       </option>
-                    </Select2>
+                    </Select>
                   </div>
                 </>
               )}

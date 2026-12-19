@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
-import { Button } from "@/components/button";
+import { Button, AddButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import { AlertIcon, BroadcastIcon, PlusIcon } from "@/components/icons";
+import { AlertIcon, BroadcastIcon } from "@/components/icons";
 import { ListDetailLayout } from "@/components/layouts/layouts";
 import { FormFooter } from "@/components/list-kit";
 import { ListRow } from "@/components/list-row";
@@ -214,14 +214,12 @@ export function ChannelsView({
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ActionRow end={end}>
         {tabs}
-        <Button
+        <AddButton
           variant="primary"
-          aria-label={isMobile ? t("channels.add") : undefined}
           onClick={() => setSelected("new")}
-        >
-          <PlusIcon />
-          {!isMobile && t("channels.add")}
-        </Button>
+          label={t("channels.add")}
+          compact={isMobile}
+        />
       </ActionRow>
       <Pane edge="top" className="flex min-h-0 flex-1">
         <ListDetailLayout

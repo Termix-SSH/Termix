@@ -10,13 +10,7 @@ import {
   SectionHeading,
 } from "@/components/form-row";
 import { Pane } from "@/components/pane";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
 import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 import { lowContrastPairs } from "@/theme/contrast";
@@ -224,39 +218,24 @@ export function ThemeEditor({
             onValueChange={(base) =>
               onChange({ ...value, base: base as ThemeBase })
             }
-          >
-            <SelectTrigger
-              aria-label={t("themeEditor.base")}
-              className="w-full"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="dark">{t("looks.theme.dark")}</SelectItem>
-              <SelectItem value="light">{t("looks.theme.light")}</SelectItem>
-            </SelectContent>
-          </Select>
+            aria-label={t("themeEditor.base")}
+            options={[
+              { value: "dark", label: t("looks.theme.dark") },
+              { value: "light", label: t("looks.theme.light") },
+            ]}
+          />
         </FormRow>
         {onDensityChange && (
           <FormRow label={t("themeEditor.density")}>
             <Select
               value={density}
               onValueChange={(next) => onDensityChange(next as Density)}
-            >
-              <SelectTrigger
-                aria-label={t("themeEditor.density")}
-                className="w-full"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {DENSITIES.map((entry) => (
-                  <SelectItem key={entry} value={entry}>
-                    {t(`themeEditor.densities.${entry}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              aria-label={t("themeEditor.density")}
+              options={DENSITIES.map((entry) => ({
+                value: entry,
+                label: t(`themeEditor.densities.${entry}`),
+              }))}
+            />
           </FormRow>
         )}
         <FormActions>

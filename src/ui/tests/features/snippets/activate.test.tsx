@@ -181,8 +181,8 @@ describe("the host editor's Snippets tab", () => {
       form = patch(form);
     };
     rendered.renderHostEditorSection("snippets", { form, updateForm });
-    // Core's Select2 keeps a hidden native select that drives onChange.
-    await screen.findByRole("button", { name: "Startup Snippet" });
+    // The core Select keeps a hidden native select that drives onChange.
+    await screen.findByRole("combobox", { name: "Startup Snippet" });
     const deployOption = await screen.findByRole("option", {
       name: "Deploy",
       hidden: true,

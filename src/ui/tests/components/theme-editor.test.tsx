@@ -6,42 +6,29 @@ const theme = vi.hoisted(() => ({ setLookPreview: vi.fn() }));
 vi.mock("@/components/theme-provider", () => ({
   useTheme: () => theme,
 }));
-vi.mock("@/components/select", () => {
-  const Select = ({
+vi.mock("@/components/select", () => ({
+  Select: ({
     value,
     onValueChange,
-    children,
+    options,
   }: {
     value: string;
     onValueChange: (v: string) => void;
-    children: React.ReactNode;
+    options: { value: string; label: string }[];
   }) => (
     <select
       data-testid="select"
       value={value}
       onChange={(e) => onValueChange(e.target.value)}
     >
-      {children}
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
     </select>
-  );
-  const Pass = ({ children }: { children?: React.ReactNode }) => (
-    <>{children}</>
-  );
-  const SelectItem = ({
-    value,
-    children,
-  }: {
-    value: string;
-    children: React.ReactNode;
-  }) => <option value={value}>{children}</option>;
-  return {
-    Select,
-    SelectContent: Pass,
-    SelectTrigger: () => null,
-    SelectValue: () => null,
-    SelectItem,
-  };
-});
+  ),
+}));
 
 import { EMPTY_THEME, ThemeEditor } from "@/components/theme-editor";
 import { serializeThemeFile, type ThemeFile } from "@/theme/theme-file";

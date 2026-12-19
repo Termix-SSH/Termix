@@ -1,7 +1,8 @@
 import { RefreshIcon } from "@/components/spinner";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertIcon, SearchIcon } from "@/components/icons";
+import { AlertIcon } from "@/components/icons";
+import { SearchBox } from "@/components/search-box";
 import { Button } from "@/components/button";
 import { MetricCard } from "@/components/metric-card";
 
@@ -98,15 +99,12 @@ export function ManagerSearch({
   const { t } = useTranslation();
   return (
     <div className="mb-2 flex items-center gap-1">
-      <div className="relative flex-1">
-        <SearchIcon className="pointer-events-none absolute left-2 top-1/2 size-3 -translate-y-1/2 text-fg-dim" />
-        <input
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder ?? t("managerCard.filter")}
-          className="h-control w-full border border-line bg-frame pl-6 pr-2 text-small outline-none focus:ring-1 focus:ring-focus"
-        />
-      </div>
+      <SearchBox
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder ?? t("managerCard.filter")}
+        className="flex-1"
+      />
       {count != null && (
         <span className="shrink-0 text-small tabular-nums text-fg-dim">
           {count}

@@ -2,11 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import {
   CheckIcon,
   PersonIcon,
-  PlusIcon,
   TrashIcon,
   UnfoldIcon,
 } from "@/components/icons";
-import { Button, IconButton } from "@/components/button";
+import { IconButton, AddButton } from "@/components/button";
 import { ListRow } from "@/components/list-row";
 import { Pane } from "@/components/pane";
 import { StatusDot } from "@/components/status";
@@ -102,10 +101,7 @@ function AccountList({
         </div>
       </Pane>
       <Pane edge="top" className="flex h-action-row shrink-0 items-center px-2">
-        <Button variant="ghost" onClick={onAdd}>
-          <PlusIcon />
-          {addLabel}
-        </Button>
+        <AddButton onClick={onAdd} label={addLabel} />
       </Pane>
     </div>
   );

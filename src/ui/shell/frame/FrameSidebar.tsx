@@ -7,10 +7,10 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "@/app-api";
-import { IconButton } from "@/components/button";
+import { AddButton, IconButton } from "@/components/button";
 import { SearchBox } from "@/components/search-box";
 import { Pane } from "@/components/pane";
-import { PlusIcon, SearchIcon, ServerIcon } from "@/components/icons";
+import { SearchIcon, ServerIcon } from "@/components/icons";
 import {
   ContextMenu,
   ContextMenuTrigger,
@@ -197,15 +197,14 @@ export function FrameSidebar({
           onKeyDown={keys.onKeyDown}
         />
         {policy.manualCreate && (
-          <IconButton
+          <AddButton
+            compact
             label={t("frame.addHost")}
             onClick={() => {
               callbacks.openHostEditor?.();
               onNavigate();
             }}
-          >
-            <PlusIcon />
-          </IconButton>
+          />
         )}
       </div>
       {!query && !isMobile && (

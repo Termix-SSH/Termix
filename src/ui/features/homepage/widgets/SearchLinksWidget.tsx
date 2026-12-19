@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { SearchIcon } from "@/components/icons";
+import { Button } from "@/components/button";
+import { SearchBox } from "@/components/search-box";
 import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type {
@@ -91,23 +93,19 @@ function SearchLinksWidget({
               e.preventDefault();
               handleOpen(shortcuts[activeIdx]);
             }}
-            className={`flex items-center gap-1 px-2 py-1 ${kit.lineBox}`}
+            className="flex items-center gap-2"
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <input
+            <SearchBox
               autoFocus
-              type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={setQuery}
               placeholder={t("homepage.searchQueryPlaceholder")}
-              className="flex-1 bg-transparent text-small text-fg placeholder:text-fg-dim outline-none border-none"
+              className="flex-1"
             />
-            <button
-              type="submit"
-              className="text-small font-strong text-link hover:opacity-80"
-            >
+            <Button type="submit" className="shrink-0">
               {t("homepage.searchGo")}
-            </button>
+            </Button>
           </form>
         )}
       </div>

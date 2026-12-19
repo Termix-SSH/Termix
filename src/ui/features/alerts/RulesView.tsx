@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
-import { Button } from "@/components/button";
+import { AddButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import { PlusIcon, ZapIcon } from "@/components/icons";
+import { ZapIcon } from "@/components/icons";
 import { ListDetailLayout } from "@/components/layouts/layouts";
 import { FormFooter } from "@/components/list-kit";
 import { ListRow } from "@/components/list-row";
@@ -218,16 +218,14 @@ export function RulesView({
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ActionRow end={end}>
         {tabs}
-        <Button
+        <AddButton
           variant="primary"
           disabled={channels.length === 0}
           title={channels.length === 0 ? t("rules.needChannel") : undefined}
-          aria-label={isMobile ? t("rules.add") : undefined}
           onClick={() => pick("new")}
-        >
-          <PlusIcon />
-          {!isMobile && t("rules.add")}
-        </Button>
+          label={t("rules.add")}
+          compact={isMobile}
+        />
       </ActionRow>
       <Pane edge="top" className="flex min-h-0 flex-1">
         <ListDetailLayout

@@ -1,7 +1,7 @@
 import { useTranslation } from "@/app-api";
-import { PlusIcon, TrashIcon } from "@/components/icons";
+import { TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { Button } from "@/components/button";
+import { AddButton } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 
 import type {
@@ -102,23 +102,20 @@ export function LinkTreeEditForm({
                   </button>
                 </div>
               ))}
-              <button
+              <AddButton
+                variant="ghost"
+                className="self-start"
                 onClick={() => addLink(si)}
-                className="flex items-center gap-1 text-small text-link hover:opacity-80 mt-0 self-start"
-              >
-                <PlusIcon size={12} /> {t("homepage.addLink")}
-              </button>
+                label={t("homepage.addLink")}
+              />
             </div>
           </div>
         ))}
-        <Button
-          variant="outline"
-          size="sm"
+        <AddButton
           onClick={addSection}
-          className="mt-1 h-control text-small gap-1"
-        >
-          <PlusIcon size={12} /> {t("homepage.addSection")}
-        </Button>
+          className="mt-1"
+          label={t("homepage.addSection")}
+        />
       </div>
       <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox

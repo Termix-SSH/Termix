@@ -1,14 +1,14 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Button } from "@/components/button";
+import { Button, AddButton } from "@/components/button";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
 import { Badge } from "@/components/badge";
 import { DocsLink } from "@/components/docs-link";
 import { ListRow } from "@/components/list-row";
 import { FormActions, FormRow } from "@/components/form-row";
-import { KeyIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { KeyIcon, TrashIcon } from "@/components/icons";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
   changePassword,
@@ -320,10 +320,10 @@ function ApiKeys({ info }: { info: UserInfo }) {
           />
         ) : (
           <div>
-            <Button onClick={() => setAdding(true)}>
-              <PlusIcon />
-              {t("settings.account.newKey")}
-            </Button>
+            <AddButton
+              onClick={() => setAdding(true)}
+              label={t("settings.account.newKey")}
+            />
           </div>
         ))}
     </SettingRow>

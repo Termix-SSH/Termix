@@ -1,4 +1,4 @@
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import {
   useTranslation,
   type KeybindingAction,
@@ -28,7 +28,7 @@ export function RunSnippetEditor({
       <label className="text-small text-fg-dim">
         {t("keybindings.snippetLabel")}
       </label>
-      <Select2
+      <Select
         aria-label={t("keybindings.snippetLabel")}
         value={snippetIdOf(action)}
         onChange={(e) =>
@@ -45,7 +45,7 @@ export function RunSnippetEditor({
             {snippet.name}
           </option>
         ))}
-      </Select2>
+      </Select>
     </div>
   );
 }

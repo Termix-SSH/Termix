@@ -1,5 +1,6 @@
 import { RefreshIcon } from "@/components/spinner";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { SearchBox } from "@/components/search-box";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ChevronLeftIcon,
@@ -390,12 +391,11 @@ export function FileManagerToolbar({
           currentPath={currentPath}
           className="flex min-w-control flex-1 items-center gap-1 overflow-hidden font-mono"
         />
-        <Input
-          ref={searchInputRef}
+        <SearchBox
+          inputRef={searchInputRef}
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={setSearchQuery}
           placeholder={t("fileManager.searchFiles")}
-          aria-label={t("fileManager.searchFiles")}
           className="min-w-control flex-1"
         />
         {protocolSwitch}

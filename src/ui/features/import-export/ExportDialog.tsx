@@ -1,15 +1,14 @@
 import { asLocalJob } from "@/jobs";
 import { InlineView } from "@/components/surface/surface-scope";
+import { SearchBox } from "@/components/search-box";
 import { FormFooter } from "@/components/list-kit";
 import { getErrorMessage } from "@/lib/error-message";
 import { usePluginStore } from "@/plugin-host/plugin-store";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
-import { Input } from "@/components/input";
 import { type SSHHostWithStatus } from "@/main-axios";
 import { useTranslation, type PluginApiClient } from "@/app-api";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { SearchIcon } from "@/components/icons";
 import { toast } from "sonner";
 import {
   buildExportPayload,
@@ -251,16 +250,12 @@ export function ExportDialog({
               {t("hosts.export.scopeSelected")}
             </Button>
           </div>
-          <div className="relative">
-            <SearchIcon className="size-icon absolute left-2 top-1/2 -translate-y-1/2 text-fg-dim" />
-            <Input
-              className="pl-6 h-control text-small"
-              placeholder={t("hosts.export.searchHosts")}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              disabled={scope === "all"}
-            />
-          </div>
+          <SearchBox
+            placeholder={t("hosts.export.searchHosts")}
+            value={search}
+            onChange={setSearch}
+            disabled={scope === "all"}
+          />
           <div className="flex-1 min-h-0 overflow-y-auto max-h-side-list flex flex-col gap-1 pr-1">
             {visibleHosts.map((host) => {
               const key = hostKey(host as unknown as Record<string, unknown>);

@@ -86,12 +86,12 @@ function ContextMenuCheckboxItem({
       className={cn(menuCheckItemClass, className)}
       {...props}
     >
+      {children}
       <span className={menuIndicatorClass}>
         <ContextMenuPrimitive.ItemIndicator>
           <CheckIcon />
         </ContextMenuPrimitive.ItemIndicator>
       </span>
-      {children}
     </ContextMenuPrimitive.CheckboxItem>
   );
 }

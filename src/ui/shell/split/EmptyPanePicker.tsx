@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { KebabHorizontalIcon, SearchIcon, XIcon } from "@/components/icons";
-import { Input } from "@/components/input";
+import { SearchBox } from "@/components/search-box";
+import { KebabHorizontalIcon, XIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import {
   DropdownMenu,
@@ -257,16 +257,12 @@ export function EmptyPanePicker({
           <span className="text-small font-strong text-fg-dim">
             {t("splitScreen.hosts")}
           </span>
-          <div className="relative">
-            <SearchIcon className="pointer-events-none absolute left-2 top-1/2 size-icon -translate-y-1/2 text-fg-dim" />
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t("splitScreen.searchHosts")}
-              aria-label={t("splitScreen.searchHosts")}
-              className="h-control rounded-none pl-6 text-small"
-            />
-          </div>
+          <SearchBox
+            value={query}
+            onChange={setQuery}
+            placeholder={t("splitScreen.searchHosts")}
+            aria-label={t("splitScreen.searchHosts")}
+          />
           {shownHosts.length === 0 ? (
             <span className="text-small text-fg-dim">
               {t("splitScreen.noHosts")}

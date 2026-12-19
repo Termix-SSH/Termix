@@ -1,6 +1,6 @@
 import { RefreshIcon } from "@/components/spinner";
 /* eslint-disable react-refresh/only-export-components */
-import { Children, Fragment, isValidElement, useRef } from "react";
+import { Children, Fragment, isValidElement } from "react";
 import type React from "react";
 import {
   AppsIcon,
@@ -8,8 +8,6 @@ import {
   ColumnsIcon,
   ListUnorderedIcon,
   RowsIcon,
-  SearchIcon,
-  XIcon,
 } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -17,14 +15,9 @@ import { Separator } from "@/components/separator";
 import { DocsLink } from "@/components/docs-link";
 import { useInSeamlessTile } from "@/components/tile-grid/context";
 import { FooterClosed } from "@/components/tile-grid/edge";
-import { AddButton } from "@/components/list-kit";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
+import { AddButton, ButtonGroup, IconButton } from "@/components/button";
+import { SearchBox } from "@/components/search-box";
 
 /** One spacing rhythm for every panel and tab. */
 export const PANEL = {
@@ -65,21 +58,11 @@ export function ToolbarSelect<T extends string>({
       value={value}
       onValueChange={(next) => onChange(next as T)}
       disabled={disabled}
-    >
-      <SelectTrigger
-        aria-label={label}
-        className={cn("h-control w-auto shrink-0 text-small", className)}
-      >
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent className={contentClassName}>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+      aria-label={label}
+      options={options}
+      className={cn("w-auto shrink-0", className)}
+      contentClassName={contentClassName}
+    />
   );
 }
 
@@ -363,11 +346,11 @@ export function PanelToolbar({
       )}
     >
       <div className="flex min-w-0 items-center gap-1">
-        <PanelSearch
+        <SearchBox
           value={search}
           onChange={onSearchChange}
           placeholder={searchPlaceholder}
-          fill
+          className="flex-1"
         />
         {children}
         {onAdd && <AddButton compact label={addLabel} onClick={onAdd} />}
@@ -377,95 +360,12 @@ export function PanelToolbar({
   );
 }
 
-export function PanelSearch({
-  value,
-  onChange,
-  placeholder,
-  fill,
-  autoFocus,
-  disabled,
-  title,
-  onEnter,
-  inputRef,
-  className,
-}: {
-  value: string;
-  onChange: (next: string) => void;
-  placeholder?: string;
-  /** Takes the whole toolbar, for panels where search is the only control. */
-  fill?: boolean;
-  autoFocus?: boolean;
-  disabled?: boolean;
-  title?: string;
-  /** Runs on Enter, for searches that query a server. */
-  onEnter?: () => void;
-  inputRef?: React.Ref<HTMLInputElement>;
-  className?: string;
-}) {
-  const { t } = useTranslation();
-  const localRef = useRef<HTMLInputElement>(null);
-  const text = placeholder ?? t("common.search");
-  return (
-    <div
-      className={cn(
-        "relative",
-        fill ? "w-full min-w-0 flex-1" : "w-form-label md:w-list",
-        className,
-      )}
-    >
-      <SearchIcon className="pointer-events-none absolute left-2 top-1/2 size-icon -translate-y-1/2 text-fg-dim" />
-      <input
-        ref={(el) => {
-          localRef.current = el;
-          if (typeof inputRef === "function") inputRef(el);
-          else if (inputRef)
-            (
-              inputRef as React.MutableRefObject<HTMLInputElement | null>
-            ).current = el;
-        }}
-        type="text"
-        value={value}
-        autoFocus={autoFocus}
-        disabled={disabled}
-        title={title}
-        aria-label={text}
-        placeholder={text}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Escape" && value) {
-            e.stopPropagation();
-            onChange("");
-          }
-          if (e.key === "Enter" && onEnter) {
-            e.preventDefault();
-            onEnter();
-          }
-        }}
-        className="h-control w-full min-w-0 border border-line bg-content pl-6 pr-6 text-small outline-none placeholder:text-fg-dim focus-visible:border-focus focus-visible:ring-1 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
-      />
-      {value && (
-        <button
-          type="button"
-          aria-label={t("panel.clearSearch")}
-          title={t("panel.clearSearch")}
-          onClick={() => {
-            onChange("");
-            localRef.current?.focus();
-          }}
-          className="absolute right-1 top-1/2 flex size-icon -translate-y-1/2 items-center justify-center text-fg-dim hover:text-fg"
-        >
-          <XIcon className="size-3" />
-        </button>
-      )}
-    </div>
-  );
-}
-
-/** Square segmented control. */
+/** A one choice control; the shared ButtonGroup under its older name. */
 export function Segmented<T extends string>({
   value,
   onChange,
   options,
+  label,
   className,
 }: {
   value: T;
@@ -477,44 +377,17 @@ export function Segmented<T extends string>({
     count?: number;
     title?: string;
   }[];
+  label?: string;
   className?: string;
 }) {
   return (
-    <div
-      role="radiogroup"
-      data-slot="segmented"
-      className={cn(
-        "flex h-control w-fit shrink-0 items-center border border-line bg-frame",
-        className,
-      )}
-    >
-      {options.map((option, i) => {
-        const active = option.value === value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            title={option.title ?? option.label}
-            onClick={() => onChange(option.value)}
-            className={cn(
-              "flex h-full items-center justify-center gap-1 px-2 text-small font-strong focus-visible:relative focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-focus",
-              i > 0 && "border-l border-line",
-              active ? "bg-selected text-link" : "text-fg-dim hover:text-fg",
-            )}
-          >
-            {option.icon}
-            {option.label}
-            {option.count !== undefined && (
-              <span className="text-small tabular-nums opacity-60">
-                {option.count}
-              </span>
-            )}
-          </button>
-        );
-      })}
-    </div>
+    <ButtonGroup
+      value={value}
+      onChange={onChange}
+      items={options}
+      label={label}
+      className={className}
+    />
   );
 }
 
@@ -537,40 +410,40 @@ export function ViewToggle({
 }) {
   const { t } = useTranslation();
   const toggle = (
-    <div
-      data-slot="view-toggle"
-      className="flex h-control items-center border border-line bg-frame"
-    >
-      <ToggleButton
-        active={view === "grid"}
-        onClick={() => onView("grid")}
-        title={t("panel.gridView")}
-      >
-        <AppsIcon className="size-4" />
-      </ToggleButton>
-      <ToggleButton
-        active={view === "list"}
-        onClick={() => onView("list")}
-        title={t("panel.listView")}
-        bordered
-      >
-        <ListUnorderedIcon className="size-4" />
-      </ToggleButton>
+    <div data-slot="view-toggle" className="flex items-center gap-1">
+      <ButtonGroup
+        value={view}
+        onChange={onView}
+        label={t("panel.view")}
+        items={[
+          {
+            value: "grid",
+            label: t("panel.gridView"),
+            icon: <AppsIcon />,
+            iconOnly: true,
+          },
+          {
+            value: "list",
+            label: t("panel.listView"),
+            icon: <ListUnorderedIcon />,
+            iconOnly: true,
+          },
+        ]}
+      />
       {density && onDensity && (
-        <ToggleButton
-          active={density === "compact"}
-          onClick={() =>
-            onDensity(density === "compact" ? "comfortable" : "compact")
-          }
-          title={
+        <IconButton
+          label={
             density === "compact"
               ? t("panel.comfortableRows")
               : t("panel.compactRows")
           }
-          bordered
+          aria-pressed={density === "compact"}
+          onClick={() =>
+            onDensity(density === "compact" ? "comfortable" : "compact")
+          }
         >
-          <RowsIcon className="size-4" />
-        </ToggleButton>
+          <RowsIcon />
+        </IconButton>
       )}
     </div>
   );
@@ -579,59 +452,23 @@ export function ViewToggle({
 
   return (
     <div className="flex items-center gap-2">
-      <Select value={columns} onValueChange={(v) => onColumns(v as GridSize)}>
-        <SelectTrigger
-          size="sm"
-          className="w-auto gap-1 text-small"
-          title={t("panel.columns.title")}
-          aria-label={t("panel.columns.title")}
-        >
-          <ColumnsIcon className="size-icon text-fg-dim" />
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {GRID_SIZES.map((size) => (
-            <SelectItem key={size} value={size} className="text-small">
-              {size === "auto"
-                ? t("panel.columns.auto")
-                : t("panel.columns.count", { count: Number(size) })}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <Select
+        value={columns}
+        onValueChange={(v) => onColumns(v as GridSize)}
+        title={t("panel.columns.title")}
+        aria-label={t("panel.columns.title")}
+        icon={<ColumnsIcon />}
+        className="w-auto"
+        options={GRID_SIZES.map((size) => ({
+          value: size,
+          label:
+            size === "auto"
+              ? t("panel.columns.auto")
+              : t("panel.columns.count", { count: Number(size) }),
+        }))}
+      />
       {toggle}
     </div>
-  );
-}
-
-function ToggleButton({
-  active,
-  onClick,
-  title,
-  bordered,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  title: string;
-  bordered?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={title}
-      aria-label={title}
-      aria-pressed={active}
-      className={cn(
-        "flex aspect-square h-full items-center justify-center focus-visible:relative focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-focus",
-        bordered && "border-l border-line",
-        active ? "bg-selected text-link" : "text-fg-dim hover:text-fg",
-      )}
-    >
-      {children}
-    </button>
   );
 }
 

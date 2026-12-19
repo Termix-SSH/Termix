@@ -2,7 +2,7 @@ import { ZapIcon } from "@/components/icons";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { HostDefaultBadge } from "@/lib/host-defaults-context";
 import { Input } from "@/components/input";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { useTranslation } from "@/app-api";
 import { FAST_SCROLL_MODIFIERS } from "../look/terminal-themes";
@@ -158,17 +158,17 @@ export function TerminalBehaviorSettings({
             {t("hosts.localEchoLabel")}
             <HostDefaultBadge settingKey="localEcho" />
           </label>
-          <Select2
+          <Select
             value={form.localEcho}
             onChange={(e) =>
               setField("localEcho", e.target.value as "off" | "auto" | "on")
             }
-            className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+            className="w-full"
           >
             <option value="off">{t("hosts.localEchoOff")}</option>
             <option value="auto">{t("hosts.localEchoAuto")}</option>
             <option value="on">{t("hosts.localEchoOn")}</option>
-          </Select2>
+          </Select>
           <p className="text-small text-fg-dim">
             {t("hosts.localEchoDesc")}{" "}
             <a
@@ -186,7 +186,7 @@ export function TerminalBehaviorSettings({
             {t("hosts.linkClickBehaviorLabel")}
             <HostDefaultBadge settingKey="linkClickBehavior" />
           </label>
-          <Select2
+          <Select
             value={form.linkClickBehavior}
             onChange={(e) =>
               setField(
@@ -194,7 +194,7 @@ export function TerminalBehaviorSettings({
                 e.target.value as "confirm" | "direct" | "modifier",
               )
             }
-            className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+            className="w-full"
           >
             <option value="confirm">
               {t("hosts.linkClickBehaviorConfirm")}
@@ -203,7 +203,7 @@ export function TerminalBehaviorSettings({
             <option value="modifier">
               {t("hosts.linkClickBehaviorModifier")}
             </option>
-          </Select2>
+          </Select>
           <p className="text-small text-fg-dim">
             {t("hosts.linkClickBehaviorDesc")}
           </p>
@@ -216,7 +216,7 @@ export function TerminalBehaviorSettings({
               {t("hosts.fastScrollModifierLabel")}
               <HostDefaultBadge settingKey="fastScrollModifier" />
             </label>
-            <Select2
+            <Select
               value={form.fastScrollModifier}
               onChange={(e) =>
                 setField(
@@ -224,14 +224,14 @@ export function TerminalBehaviorSettings({
                   e.target.value as FastScrollModifier,
                 )
               }
-              className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+              className="w-full"
             >
               {FAST_SCROLL_MODIFIERS.map((m) => (
                 <option key={m.value} value={m.value}>
                   {t(m.labelKey)}
                 </option>
               ))}
-            </Select2>
+            </Select>
           </div>
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between">

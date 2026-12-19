@@ -11,7 +11,8 @@ import { Pane } from "@/components/pane";
 import { copyToClipboard } from "@/lib/clipboard";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import { Facts, PanelSearch } from "@/components/panel-layout";
+import { Facts } from "@/components/panel-layout";
+import { SearchBox } from "@/components/search-box";
 import { ListRow, ListRowAction, PanelList } from "@/components/list-kit";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
@@ -124,11 +125,11 @@ export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
     <Pane className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-col gap-1 px-3 py-2">
         <div className="flex items-center gap-2">
-          <PanelSearch
+          <SearchBox
             value={search}
             onChange={setSearch}
             placeholder={t("history.searchPlaceholder")}
-            fill
+            className="min-w-0 flex-1"
           />
           <Button
             variant="outline"

@@ -1,13 +1,7 @@
 import * as React from "react";
 import { Button } from "@/components/button";
 import { Pane, StatusBar, StatusBarItem } from "@/components/pane";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { ThemeEditor } from "@/components/theme-editor";
 import { useTheme } from "@/components/theme-provider";
@@ -132,18 +126,14 @@ function OptionSelect<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <Select value={value} onValueChange={(next) => onChange(next as T)}>
-      <SelectTrigger aria-label={label} data-gallery={label.toLowerCase()}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option} value={option}>
-            {option}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <Select
+      value={value}
+      onValueChange={(next) => onChange(next as T)}
+      aria-label={label}
+      data-gallery={label.toLowerCase()}
+      className="w-auto"
+      options={options.map((option) => ({ value: option, label: option }))}
+    />
   );
 }
 

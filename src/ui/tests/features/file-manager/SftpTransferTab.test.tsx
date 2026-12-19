@@ -61,12 +61,12 @@ vi.mock("@/app-api", async (importOriginal) => ({
   }),
 }));
 
-// Core's Select2 is a popover; the plugin SDK test build used a plain select.
-vi.mock("@/components/select2", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/components/select2")>();
+// The core Select is a popover; the plugin SDK test build used a plain select.
+vi.mock("@/components/select", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/select")>();
   return {
     ...actual,
-    Select2: ({
+    Select: ({
       children,
       ...props
     }: React.SelectHTMLAttributes<HTMLSelectElement>) => (

@@ -22,13 +22,7 @@ import { Facts } from "@/components/panel-layout";
 import { TileStack } from "@/components/tile-grid/TileStack";
 import { TileWall } from "@/components/tile-grid/TileWall";
 import { FakeSwitch, SectionCard } from "@/components/section-card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
 import {
   getPluginData,
   type PluginDataSummary,
@@ -392,30 +386,24 @@ export function PluginDetail({
                     : t("plugins.manager.versionPickHint")}
                 </span>
                 <div className="flex items-center gap-2">
-                  <Select value={picked} onValueChange={setPicked}>
-                    <SelectTrigger size="sm" className="flex-1 text-small">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {compatible.map((v) => (
-                        <SelectItem
-                          key={v.version}
-                          value={v.version}
-                          className="text-small"
-                        >
-                          {v.version === plugin.latestVersion
-                            ? t("plugins.manager.latestVersion", {
+                  <Select
+                    value={picked}
+                    onValueChange={setPicked}
+                    className="flex-1"
+                    options={compatible.map((v) => ({
+                      value: v.version,
+                      label:
+                        v.version === plugin.latestVersion
+                          ? t("plugins.manager.latestVersion", {
+                              version: v.version,
+                            })
+                          : v.prerelease
+                            ? t("plugins.manager.beta.versionLabel", {
                                 version: v.version,
                               })
-                            : v.prerelease
-                              ? t("plugins.manager.beta.versionLabel", {
-                                  version: v.version,
-                                })
-                              : v.version}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                            : v.version,
+                    }))}
+                  />
                   <Button
                     size="sm"
                     variant="outline"

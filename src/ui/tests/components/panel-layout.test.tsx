@@ -8,7 +8,6 @@ vi.mock("react-i18next", () => ({
 
 import {
   Facts,
-  PanelSearch,
   PanelShell,
   PanelToolbar,
   Segmented,
@@ -21,26 +20,6 @@ import { TileColumn } from "@/components/tile-grid/TileColumn";
 import { TileStack } from "@/components/tile-grid/TileStack";
 
 afterEach(cleanup);
-
-describe("PanelSearch", () => {
-  it("clears with the button and with Esc", () => {
-    const onChange = vi.fn();
-    const { rerender } = render(
-      <PanelSearch value="web" onChange={onChange} />,
-    );
-    fireEvent.click(screen.getByLabelText("panel.clearSearch"));
-    expect(onChange).toHaveBeenLastCalledWith("");
-
-    rerender(<PanelSearch value="db" onChange={onChange} />);
-    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });
-    expect(onChange).toHaveBeenCalledTimes(2);
-  });
-
-  it("hides the clear button while empty", () => {
-    render(<PanelSearch value="" onChange={() => {}} />);
-    expect(screen.queryByLabelText("panel.clearSearch")).toBeNull();
-  });
-});
 
 describe("PanelToolbar", () => {
   it("puts search, the panel's buttons and an icon add button on one row", () => {
@@ -59,8 +38,8 @@ describe("PanelToolbar", () => {
     const add = screen.getByLabelText("New snippet");
     expect(add.textContent).toBe("");
     const row = screen
-      .getByRole("textbox")
-      .closest(".relative")!.parentElement!;
+      .getByRole("searchbox")
+      .closest("[data-slot=search-box]")!.parentElement!;
     expect(row.contains(screen.getByText("sort"))).toBe(true);
     expect(row.contains(add)).toBe(true);
     expect(row.contains(screen.getByText("target"))).toBe(false);

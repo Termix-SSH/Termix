@@ -1,22 +1,13 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { Button, IconButton } from "@/components/button";
+import { Button, IconButton, AddButton } from "@/components/button";
 import { Badge } from "@/components/badge";
 import { FormRow } from "@/components/form-row";
 import { PlusIcon, XIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
 import { Switch } from "@/components/switch";
 import { DefaultsOnly, HostDefaultBadge } from "@/lib/host-defaults-context";
-
-/** Radix selects can't hold an empty value, so "" travels as this. */
-const EMPTY = "__empty__";
 
 export interface ChoiceOption {
   value: string;
@@ -43,24 +34,14 @@ export function Choice({
 }) {
   return (
     <Select
-      value={value === "" ? EMPTY : value}
-      onValueChange={(next) => onChange(next === EMPTY ? "" : next)}
+      id={id}
+      aria-label={label}
+      value={value}
+      onValueChange={onChange}
+      options={options}
       disabled={disabled}
-    >
-      <SelectTrigger id={id} aria-label={label} className="w-full">
-        <SelectValue placeholder={placeholder} />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem
-            key={option.value || EMPTY}
-            value={option.value === "" ? EMPTY : option.value}
-          >
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+      placeholder={placeholder}
+    />
   );
 }
 
@@ -218,10 +199,10 @@ export function RowList<T>({
         </div>
       ))}
       <div>
-        <Button onClick={() => onChange([...items, make()])}>
-          <PlusIcon />
-          {addLabel}
-        </Button>
+        <AddButton
+          onClick={() => onChange([...items, make()])}
+          label={addLabel}
+        />
       </div>
     </div>
   );

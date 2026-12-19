@@ -1,7 +1,7 @@
 import { useTranslation } from "@/app-api";
-import { PlusIcon, TrashIcon } from "@/components/icons";
+import { TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { Button } from "@/components/button";
+import { AddButton } from "@/components/button";
 
 import type {
   SearchLinksConfig,
@@ -68,14 +68,11 @@ export function SearchLinksEditForm({
             />
           </div>
         ))}
-        <Button
-          variant="outline"
-          size="sm"
+        <AddButton
           onClick={add}
-          className="mt-1 h-control text-small gap-1"
-        >
-          <PlusIcon size={12} /> {t("homepage.addSearchShortcut")}
-        </Button>
+          className="mt-1"
+          label={t("homepage.addSearchShortcut")}
+        />
       </div>
     </div>
   );

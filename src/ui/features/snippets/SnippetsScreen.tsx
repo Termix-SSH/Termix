@@ -6,7 +6,7 @@ import {
   useTranslation,
   type PanelProps,
 } from "@/app-api";
-import { Button } from "@/components/button";
+import { AddButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import {
   CodeSquareIcon,
@@ -409,14 +409,12 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
         view === "library" ? (
           <>
             {canCreate && (
-              <Button
+              <AddButton
                 variant="primary"
-                aria-label={isMobile ? t("newSnippet") : undefined}
                 onClick={() => setOverlay({ kind: "edit", snippet: null })}
-              >
-                <PlusIcon />
-                {!isMobile && t("newSnippet")}
-              </Button>
+                label={t("newSnippet")}
+                compact={isMobile}
+              />
             )}
             <RowMenuButton actions={menu} />
           </>
@@ -467,7 +465,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
       <div className="flex min-h-0 flex-1 flex-col">
         <ActionRow end={<RowMenuButton actions={actions.slice(1)} />}>
           {canCreate && (
-            <Button
+            <AddButton
               variant="primary"
               onClick={() =>
                 setOverlay({
@@ -476,10 +474,8 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
                   folder: selectedFolder,
                 })
               }
-            >
-              <PlusIcon />
-              {t("addSnippetHere")}
-            </Button>
+              label={t("addSnippetHere")}
+            />
           )}
         </ActionRow>
         <Pane edge="top" className="flex flex-col gap-2 p-4">

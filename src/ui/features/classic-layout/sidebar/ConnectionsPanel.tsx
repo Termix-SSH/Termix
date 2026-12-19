@@ -11,12 +11,8 @@ import { tabIcon } from "@/shell/tabUtils";
 import { getSessionTimeoutMinutes } from "@/api/open-tabs-api";
 import { type Tab, type TabType } from "@/types/ui-types";
 import { EmptyState } from "@/components/empty-state";
-import {
-  Facts,
-  GroupHeading,
-  PanelSearch,
-  ToolbarBand,
-} from "@/components/panel-layout";
+import { Facts, GroupHeading, ToolbarBand } from "@/components/panel-layout";
+import { SearchBox } from "@/components/search-box";
 import { ListBadge, ListRow, ListRowAction } from "@/components/list-kit";
 import { usePageVisibleInterval } from "@/hooks/use-page-visible-interval";
 import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
@@ -406,11 +402,11 @@ export function ConnectionsPanel({
   return (
     <div className="flex flex-col">
       <ToolbarBand>
-        <PanelSearch
+        <SearchBox
           value={search}
           onChange={setSearch}
           placeholder={t("connections.search")}
-          fill
+          className="min-w-0 flex-1"
         />
       </ToolbarBand>
 

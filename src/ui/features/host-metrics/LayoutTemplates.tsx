@@ -4,7 +4,7 @@ import { Checkbox } from "@/components/checkbox";
 import { EmptyState } from "@/components/empty-state";
 import { FormFooter, ListRow, PanelList } from "@/components/list-kit";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { Field } from "@/components/form-fields";
 import { Input } from "@/components/input";
 import { CopyIcon, TrashIcon } from "@/components/icons";
@@ -269,7 +269,7 @@ export function LayoutTemplates({
               htmlFor={`${fieldId}-template`}
               className="min-w-0 flex-1"
             >
-              <Select2
+              <Select
                 id={`${fieldId}-template`}
                 aria-label={text("template")}
                 value={templateId}
@@ -285,7 +285,7 @@ export function LayoutTemplates({
                     {item.name}
                   </option>
                 ))}
-              </Select2>
+              </Select>
             </Field>
             <Button
               variant="ghost"

@@ -46,9 +46,9 @@ vi.mock("@/app-api", () => ({
     },
   }),
 }));
-vi.mock("@/components/select2", async (original) => ({
+vi.mock("@/components/select", async (original) => ({
   ...(await original<object>()),
-  Select2: ({
+  Select: ({
     children,
     ...props
   }: React.SelectHTMLAttributes<HTMLSelectElement>) => (

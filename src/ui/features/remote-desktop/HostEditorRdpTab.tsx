@@ -4,7 +4,7 @@ import { Input } from "@/components/input";
 import { Button } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { PasswordInput } from "@/components/password-input";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { docsUrl } from "@/lib/docs";
 import { GuacdProxyCard } from "./GuacdProxyCard";
 import {
@@ -104,7 +104,7 @@ export function HostEditorRdpTab({
               credentials &&
               credentials.length > 0 ? (
                 <FormRow label={t("hosts.guac.storedCredential")}>
-                  <Select2
+                  <Select
                     value={form.rdpCredentialId}
                     onChange={(e) =>
                       setField("rdpCredentialId", e.target.value)
@@ -116,7 +116,7 @@ export function HostEditorRdpTab({
                         {c.username ? `${c.name} (${c.username})` : c.name}
                       </option>
                     ))}
-                  </Select2>
+                  </Select>
                 </FormRow>
               ) : (
                 <>
@@ -165,7 +165,7 @@ export function HostEditorRdpTab({
           <SectionCard title={t("hosts.guac.connectionSettings")} icon={null}>
             <div className="flex flex-col gap-3">
               <FormRow label={t("hosts.guac.securityMode")}>
-                <Select2
+                <Select
                   value={form.security ?? "any"}
                   onChange={(e) => setField("security", e.target.value)}
                 >
@@ -177,7 +177,7 @@ export function HostEditorRdpTab({
                   <option value="tls">TLS</option>
                   <option value="vmconnect">VMConnect</option>
                   <option value="rdp">RDP</option>
-                </Select2>
+                </Select>
               </FormRow>
               <SettingRow
                 label={t("hosts.guac.ignoreCertificate")}
@@ -218,7 +218,7 @@ export function HostEditorRdpTab({
           <SectionCard title={t("hosts.guac.displaySettings")} icon={null}>
             <div className="flex flex-col gap-3">
               <FormRow label={t("hosts.guac.colorDepth")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["color-depth"] ?? "auto"}
                   onChange={(e) => setGuacField("color-depth", e.target.value)}
                 >
@@ -227,7 +227,7 @@ export function HostEditorRdpTab({
                   <option value="16">{t("hosts.guac.options.color16")}</option>
                   <option value="24">{t("hosts.guac.options.color24")}</option>
                   <option value="32">{t("hosts.guac.options.color32")}</option>
-                </Select2>
+                </Select>
               </FormRow>
               <div className="flex flex-col gap-3">
                 <FormRow label={t("hosts.guac.width")}>
@@ -265,7 +265,7 @@ export function HostEditorRdpTab({
                 />
               </FormRow>
               <FormRow label={t("hosts.guac.resizeMethod")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["resize-method"] ?? "auto"}
                   onChange={(e) =>
                     setGuacField("resize-method", e.target.value)
@@ -278,7 +278,7 @@ export function HostEditorRdpTab({
                   <option value="reconnect">
                     {t("hosts.guac.options.reconnect")}
                   </option>
-                </Select2>
+                </Select>
               </FormRow>
               <SettingRow
                 label={t("hosts.guac.forceLossless")}
@@ -499,7 +499,7 @@ export function HostEditorRdpTab({
                 />
               </FormRow>
               <FormRow label={t("hosts.guac.serverLayout")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["server-layout"] ?? "auto"}
                   onChange={(e) =>
                     setGuacField("server-layout", e.target.value)
@@ -529,7 +529,7 @@ export function HostEditorRdpTab({
                   <option value="failsafe">
                     {t("hosts.guac.options.failsafe")}
                   </option>
-                </Select2>
+                </Select>
               </FormRow>
               <FormRow label={t("hosts.guac.timezone")}>
                 <Input
@@ -630,7 +630,7 @@ export function HostEditorRdpTab({
           <SectionCard title={t("hosts.guac.clipboard")} icon={null}>
             <div className="flex flex-col gap-3">
               <FormRow label={t("hosts.guac.normalizeLineEndings")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["normalize-clipboard"] ?? "auto"}
                   onChange={(e) =>
                     setGuacField("normalize-clipboard", e.target.value)
@@ -644,7 +644,7 @@ export function HostEditorRdpTab({
                   <option value="windows">
                     {t("hosts.guac.options.windows")}
                   </option>
-                </Select2>
+                </Select>
               </FormRow>
               <SettingRow
                 label={t("hosts.guac.disableCopy")}

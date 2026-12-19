@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SearchBox } from "@/components/search-box";
 import {
   BeakerIcon,
   BookmarkIcon,
@@ -31,7 +32,6 @@ import {
   PersonIcon,
   PulseIcon,
   RocketIcon,
-  SearchIcon,
   ServerIcon,
   ShieldCheckIcon,
   ShieldIcon,
@@ -199,15 +199,11 @@ export function IconPicker({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-2 px-2 h-control bg-content border border-line rounded-none">
-        <SearchIcon className="size-3 text-fg-dim shrink-0" />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("hosts.iconSearchPlaceholder")}
-          className="flex-1 text-small bg-transparent outline-none placeholder:text-fg-dim text-fg min-w-0"
-        />
-      </div>
+      <SearchBox
+        value={query}
+        onChange={setQuery}
+        placeholder={t("hosts.iconSearchPlaceholder")}
+      />
       <div className="grid grid-cols-8 gap-1 max-h-form-label overflow-y-auto pr-1">
         {filtered.map((id) => (
           <button

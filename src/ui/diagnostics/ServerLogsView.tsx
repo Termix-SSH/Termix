@@ -2,11 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DownloadIcon, PauseIcon, PlayIcon } from "@/components/icons";
 import { Button } from "@/components/button";
-import {
-  PanelSearch,
-  ToolbarBand,
-  ToolbarSelect,
-} from "@/components/panel-layout";
+import { ToolbarBand, ToolbarSelect } from "@/components/panel-layout";
+import { SearchBox } from "@/components/search-box";
 import { LoadingState } from "@/components/loading-state";
 import { DIAGNOSTICS_MENU_CLASS } from "./open-diagnostics";
 import { cn } from "@/lib/utils";
@@ -113,10 +110,11 @@ export function ServerLogsView() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ToolbarBand>
-        <PanelSearch
+        <SearchBox
           value={search}
           onChange={setSearch}
           placeholder={t("diagnostics.logsSearch")}
+          className="w-form-label md:w-list"
         />
         <ToolbarSelect
           contentClassName={DIAGNOSTICS_MENU_CLASS}

@@ -1,10 +1,15 @@
+import {
+  menuCheckItemClass,
+  menuContentClass,
+  menuIndicatorClass,
+  menuLabelClass,
+} from "@/components/menu-styles";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CheckIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { cn } from "@/lib/utils";
 import type { ResizableColumns } from "../hooks/useResizableColumns.ts";
 
-import { kit } from "@/components/kit-looks";
 interface ColumnVisibilityMenuProps {
   x: number;
   y: number;
@@ -67,12 +72,10 @@ export function ColumnVisibilityMenu({
       ref={menuRef}
       data-context-menu
       data-testid="column-visibility-menu"
-      className={`fixed rounded-none min-w-menu z-[99995] py-1 ${kit.content} ${kit.floatShadow} ${kit.lineBox}`}
+      className={cn(menuContentClass, "fixed z-[99995]")}
       style={{ left: position.x, top: position.y }}
     >
-      <div className="px-3 pt-1 pb-1 text-small font-strong text-fg-dim">
-        {t("fileManager.columns")}
-      </div>
+      <div className={menuLabelClass}>{t("fileManager.columns")}</div>
       {columns.columns.map((column) => {
         const visible = columns.isVisible(column.key);
         // Keep at least one optional column so the header stays meaningful.
@@ -85,19 +88,19 @@ export function ColumnVisibilityMenu({
             aria-checked={visible}
             disabled={disabled}
             className={cn(
-              "w-full px-3 min-h-control py-1 text-left text-small font-strong flex items-center gap-2 rounded-none cursor-pointer",
-              `hover:text-link ${kit.hoverSelected}`,
-              disabled &&
-                "opacity-40 cursor-not-allowed hover:bg-transparent hover:text-current",
+              menuCheckItemClass,
+              "w-full text-left hover:bg-hover disabled:text-fg-dim",
             )}
             onClick={() => {
               if (!disabled) columns.toggleColumn(column.key);
             }}
           >
-            <span className="size-icon flex items-center justify-center text-accent">
-              {visible && <CheckIcon className="size-icon" />}
-            </span>
             <span className="flex-1">{t(column.labelKey)}</span>
+            {visible && (
+              <span className={menuIndicatorClass}>
+                <CheckIcon />
+              </span>
+            )}
           </button>
         );
       })}

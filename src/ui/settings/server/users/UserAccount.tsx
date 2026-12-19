@@ -3,7 +3,7 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Badge } from "@/components/badge";
-import { Button } from "@/components/button";
+import { Button, AddButton } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { ListRow } from "@/components/list-row";
@@ -444,10 +444,11 @@ function Keys({ user }: { user: AdminUser }) {
           onDone={() => setAdding(false)}
         />
       ) : (
-        <Button className="w-fit" onClick={() => setAdding(true)}>
-          <PlusIcon />
-          {t("admin.createKey")}
-        </Button>
+        <AddButton
+          className="w-fit"
+          onClick={() => setAdding(true)}
+          label={t("admin.createKey")}
+        />
       )}
       {keys.length === 0 && <Muted>{t("admin.noApiKeysForUser")}</Muted>}
       <div className="flex flex-col">

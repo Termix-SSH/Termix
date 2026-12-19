@@ -7,7 +7,7 @@ import {
   type CompanionDefaults,
   type CompanionProps,
 } from "@/app-api";
-import { Button, IconButton } from "@/components/button";
+import { AddButton, Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import {
   CodeSquareIcon,
@@ -15,7 +15,6 @@ import {
   NoteIcon,
   PencilIcon,
   PlayIcon,
-  PlusIcon,
   TerminalIcon,
   TrashIcon,
 } from "@/components/icons";
@@ -273,12 +272,11 @@ export function SnippetsCompanion({ tab, host, isVisible }: CompanionProps) {
           </PopoverContent>
         </Popover>
         {canCreate && (
-          <IconButton
+          <AddButton
+            compact
             label={t("newSnippet")}
             onClick={() => setEditing({ snippet: null })}
-          >
-            <PlusIcon />
-          </IconButton>
+          />
         )}
       </ActionRow>
       {picked.size > 0 && (

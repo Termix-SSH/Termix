@@ -1,7 +1,7 @@
 import type { TranslateFn as TFunction } from "@/app-api";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import {
   FileIcon,
   FileDirectoryIcon as Folder,
@@ -397,7 +397,7 @@ export function RemotePane({
       </ToolRow>
 
       <Pane edge="top" className="grid gap-2 px-3 py-2">
-        <Select2
+        <Select
           value={pane.hostId}
           onChange={(event) => {
             const host = hosts.find(
@@ -405,7 +405,7 @@ export function RemotePane({
             );
             if (host) void connect(host);
           }}
-          className="h-control w-full px-2 text-small"
+          className="w-full"
         >
           <option value="" disabled>
             {t("sftpTransfer.selectHost")}
@@ -415,7 +415,7 @@ export function RemotePane({
               {host.name || host.ip}
             </option>
           ))}
-        </Select2>
+        </Select>
         <div className="flex items-center gap-2">
           <Input
             aria-label={t("fileManager.path")}

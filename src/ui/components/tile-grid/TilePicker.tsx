@@ -1,11 +1,11 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { SearchBox } from "@/components/search-box";
 import {
   CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   PlusIcon,
-  SearchIcon,
   XIcon,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
@@ -128,16 +128,11 @@ export function TilePicker({
         )}
       </div>
       <div className="flex shrink-0 flex-col gap-2 border-b border-line p-2">
-        <label className="flex h-control items-center gap-1 border border-line bg-content px-2">
-          <SearchIcon className="size-3 shrink-0 text-fg-dim" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("tileGrid.search")}
-            aria-label={t("tileGrid.search")}
-            className="min-w-0 flex-1 bg-transparent text-small outline-none"
-          />
-        </label>
+        <SearchBox
+          value={query}
+          onChange={setQuery}
+          placeholder={t("tileGrid.search")}
+        />
         {kinds.length > 1 && (
           <div className="flex flex-wrap gap-1">
             {[null, ...kinds].map((k) => (

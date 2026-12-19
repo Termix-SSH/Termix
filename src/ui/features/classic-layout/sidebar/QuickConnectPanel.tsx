@@ -12,7 +12,7 @@ import {
   quickConnectTargets,
 } from "@/sidebar/quick-connect-host";
 import { useHostProtocols } from "@/sidebar/host-protocols";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useSshAuthEditors } from "@/plugin-host/auth-registry";
 import {
@@ -34,8 +34,6 @@ import { kit } from "@/components/kit-looks";
 const INLINE_AUTH_TYPES = new Set(["password", "key", "credential"]);
 
 const LABEL_CLASS = "text-small font-strong text-fg-dim";
-const SELECT_CLASS = `flex h-control w-full px-2 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`;
-
 interface QuickConnectPanelProps {
   onConnect: (host: Host, type: string) => void;
 }
@@ -194,10 +192,9 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
         <GroupHeading title={t("newUi.sidebar.quickConnect.where")} />
         <div className="grid grid-cols-[1fr_5rem] gap-2">
           <Field label={t("newUi.sidebar.quickConnect.protocolLabel")}>
-            <Select2
+            <Select
               value={protocol}
               onChange={(e) => switchProtocol(e.target.value)}
-              className={SELECT_CLASS}
             >
               <option value="ssh">
                 {t("newUi.sidebar.quickConnect.sshProtocol")}
@@ -207,7 +204,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
                   {t(entry.titleKey)}
                 </option>
               ))}
-            </Select2>
+            </Select>
           </Field>
           <Field label={t("newUi.sidebar.quickConnect.portLabel")}>
             <Input
@@ -249,20 +246,19 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
         </Field>
         {!isDesktop && authOptions.length > 0 && (
           <Field label={t("newUi.sidebar.quickConnect.authLabel")}>
-            <Select2
+            <Select
               value={authType}
               onChange={(e) => {
                 setAuthType(e.target.value);
                 setAuthFields({});
               }}
-              className={SELECT_CLASS}
             >
               {authOptions.map((option) => (
                 <option key={option.type} value={option.type}>
                   {t(option.editorTitleKey ?? option.labelKey)}
                 </option>
               ))}
-            </Select2>
+            </Select>
           </Field>
         )}
         {(isDesktop || authType === "password") && (
@@ -301,7 +297,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
         )}
         {!isDesktop && authType === "credential" && (
           <Field label={t("newUi.sidebar.quickConnect.credentialLabel")}>
-            <Select2
+            <Select
               value={credentialId}
               onChange={(e) => {
                 const newId = e.target.value;
@@ -309,7 +305,6 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
                 const cred = credentials.find((c) => c.id === newId);
                 if (cred?.username) setUsername(cred.username);
               }}
-              className={SELECT_CLASS}
             >
               <option value="">
                 {t("newUi.sidebar.quickConnect.credentialPlaceholder")}
@@ -319,7 +314,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
                   {c.username ? `${c.name} (${c.username})` : c.name}
                 </option>
               ))}
-            </Select2>
+            </Select>
           </Field>
         )}
         {!isDesktop && AuthEditor && (

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { usePluginApi, useTranslation } from "@/app-api";
-import { Button } from "@/components/button";
+import { Button, AddButton } from "@/components/button";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
 import {
@@ -10,7 +10,7 @@ import {
   FormRow,
   SectionHeading,
 } from "@/components/form-row";
-import { KeyIcon, PencilIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { KeyIcon, PencilIcon, TrashIcon } from "@/components/icons";
 import { ListRow } from "@/components/list-row";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { isSecretName } from "../../../types/snippets/variables.js";
@@ -109,10 +109,10 @@ export function SnippetSecretsSection() {
         description={t("secrets.description", { example: "{{NAME}}" })}
         actions={
           !draft && (
-            <Button onClick={() => setDraft(EMPTY)}>
-              <PlusIcon />
-              {t("secrets.add")}
-            </Button>
+            <AddButton
+              onClick={() => setDraft(EMPTY)}
+              label={t("secrets.add")}
+            />
           )
         }
       />

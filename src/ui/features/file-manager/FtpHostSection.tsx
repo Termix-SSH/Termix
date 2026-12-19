@@ -7,7 +7,7 @@ import {
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { GlobeIcon, ShieldIcon } from "@/components/icons";
 
 import { kit } from "@/components/kit-looks";
@@ -25,8 +25,6 @@ const EMPTY: HostProtocolAuthForm = {
 };
 
 const LABEL = "text-small font-strong text-fg-dim";
-const SELECT = `flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`;
-
 export function FtpHostSection(props: HostEditorSectionProps) {
   const { t } = useTranslation();
   const mine =
@@ -79,15 +77,14 @@ export function FtpHostSection(props: HostEditorSectionProps) {
           </div>
           <div className="flex flex-col gap-1">
             <label className={LABEL}>{t("ftp.security")}</label>
-            <Select2
+            <Select
               value={secure}
               onChange={(e) => setSetting("ftpSecure", e.target.value)}
-              className={SELECT}
             >
               <option value="none">{t("ftp.securityNone")}</option>
               <option value="explicit">{t("ftp.securityExplicit")}</option>
               <option value="implicit">{t("ftp.securityImplicit")}</option>
-            </Select2>
+            </Select>
           </div>
           {secure !== "none" && (
             <SettingRow
@@ -125,10 +122,9 @@ export function FtpHostSection(props: HostEditorSectionProps) {
             ))}
           </div>
           {login.authType === "credential" ? (
-            <Select2
+            <Select
               value={login.credentialId}
               onChange={(e) => setLogin({ credentialId: e.target.value })}
-              className={SELECT}
             >
               <option value="">{t("ftp.selectCredential")}</option>
               {credentials.map((c) => (
@@ -136,7 +132,7 @@ export function FtpHostSection(props: HostEditorSectionProps) {
                   {c.username ? `${c.name} (${c.username})` : c.name}
                 </option>
               ))}
-            </Select2>
+            </Select>
           ) : login.authType === "none" ? (
             <p className="text-small text-fg-dim">{t("ftp.anonymousNote")}</p>
           ) : (

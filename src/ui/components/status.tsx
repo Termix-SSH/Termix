@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { ListBadge } from "@/components/list-kit";
+import { Badge } from "@/components/badge";
 
 export type StatusTone = "ok" | "warn" | "bad" | "info" | "idle";
 
@@ -14,11 +14,11 @@ const DOT: Record<StatusTone, string> = {
 };
 
 const BADGE = {
-  ok: "success",
-  warn: "warning",
-  bad: "destructive",
-  info: "brand",
-  idle: "muted",
+  ok: "ok",
+  warn: "warn",
+  bad: "error",
+  info: "accent",
+  idle: "neutral",
 } as const;
 
 // Common state words, so most callers only pass the state.
@@ -118,8 +118,8 @@ export function StatusBadge({
 }) {
   const resolved = tone ?? statusTone(state);
   return (
-    <ListBadge tone={BADGE[resolved]} className={className}>
+    <Badge variant={BADGE[resolved]} className={className}>
       {children ?? state}
-    </ListBadge>
+    </Badge>
   );
 }

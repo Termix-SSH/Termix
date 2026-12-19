@@ -1,13 +1,12 @@
 import { SmoothSparkline as Sparkline } from "../SmoothCharts";
-import { Button } from "@/components/button";
-import { Select2 } from "@/components/select2";
+import { Button, AddButton } from "@/components/button";
+import { Select } from "@/components/select";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertIcon,
   CheckCircleIcon,
   PencilIcon,
   PlayIcon,
-  PlusIcon,
   PulseIcon,
   TrashIcon,
   XCircleIcon,
@@ -252,7 +251,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                   placeholder={t("hostMetrics.managers.healthName")}
                   className={`h-control flex-1 px-2 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                 />
-                <Select2
+                <Select
                   value={c.type}
                   onChange={(e) => {
                     const type = e.target.value as HealthCheck["type"];
@@ -263,14 +262,13 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                         : { type },
                     );
                   }}
-                  className={`h-control px-1 text-small ${kit.content} ${kit.lineBox}`}
                 >
                   <option value="tcp">TCP</option>
                   <option value="http">HTTP</option>
                   <option value="script">
                     {t("hostMetrics.managers.healthScript")}
                   </option>
-                </Select2>
+                </Select>
                 <button
                   onClick={() =>
                     setDraft((d) => d.filter((x) => x.id !== c.id))
@@ -292,14 +290,13 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                     className={`min-h-touch resize-y px-2 py-1 font-mono text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
                   />
                   <div className="flex flex-wrap items-center gap-1">
-                    <Select2
+                    <Select
                       value={c.kind ?? "status"}
                       onChange={(e) =>
                         updateDraft(c.id, {
                           kind: e.target.value as ScriptKind,
                         })
                       }
-                      className={`h-control px-1 text-small ${kit.content} ${kit.lineBox}`}
                     >
                       <option value="status">
                         {t("hostMetrics.managers.healthKindStatus")}
@@ -310,7 +307,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                       <option value="text">
                         {t("hostMetrics.managers.healthKindText")}
                       </option>
-                    </Select2>
+                    </Select>
                     {c.kind === "number" && (
                       <>
                         <input
@@ -406,25 +403,21 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
               </label>
             </div>
           ))}
-          <Button
-            variant="ghost"
-            size="sm"
+          <AddButton
             className="self-start"
             onClick={() => setDraft((d) => [...d, newCheck()])}
-          >
-            <PlusIcon className="size-3" />
-            {t("hostMetrics.managers.healthAddCheck")}
-          </Button>
+            label={t("hostMetrics.managers.healthAddCheck")}
+          />
         </div>
       ) : (data?.checks?.length ?? 0) === 0 ? (
         <div className="flex flex-col items-center gap-2 py-6 text-center">
           <span className="text-small text-fg-dim">
             {t("hostMetrics.managers.noHealthChecks")}
           </span>
-          <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
-            <PlusIcon className="size-3" />
-            {t("hostMetrics.managers.healthAddCheck")}
-          </Button>
+          <AddButton
+            onClick={() => setEditing(true)}
+            label={t("hostMetrics.managers.healthAddCheck")}
+          />
         </div>
       ) : (
         <div className="flex flex-col gap-3">

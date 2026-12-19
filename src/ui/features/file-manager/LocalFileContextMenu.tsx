@@ -14,10 +14,14 @@ import {
   UploadIcon,
 } from "@/components/icons";
 import { useTranslation } from "@/app-api";
-import { Kbd, KbdKey, KbdSeparator } from "@/components/kbd";
+import {
+  menuContentClass,
+  menuItemClass,
+  menuSeparatorClass,
+  menuShortcutClass,
+} from "@/components/menu-styles";
 import type { LocalFileEntry } from "./local-types";
 
-import { kit } from "@/components/kit-looks";
 const VIEWPORT_PADDING = 16;
 
 interface LocalFileContextMenuProps {
@@ -239,21 +243,6 @@ export function LocalFileContextMenu({
     });
   }
 
-  const renderShortcut = (shortcut: string) => {
-    const keys = shortcut.split("+");
-    if (keys.length === 1) return <Kbd>{keys[0]}</Kbd>;
-    return (
-      <Kbd>
-        {keys.map((key, index) => (
-          <React.Fragment key={`${key}-${index}`}>
-            <KbdKey>{key}</KbdKey>
-            {index < keys.length - 1 && <KbdSeparator />}
-          </React.Fragment>
-        ))}
-      </Kbd>
-    );
-  };
-
   if (!isVisible && !isMounted) return null;
 
   return (
@@ -265,7 +254,7 @@ export function LocalFileContextMenu({
         ref={menuRef}
         data-context-menu
         data-testid="local-file-context-menu"
-        className={`fixed rounded-none min-w-list max-w-side-list z-[99995] overflow-x-hidden overflow-y-auto py-1 ${kit.content} ${kit.floatShadow} ${kit.lineBox}`}
+        className={cn(menuContentClass, "fixed z-[99995] max-w-side-list")}
         style={{
           left: menuPosition.x,
           top: menuPosition.y,
@@ -275,10 +264,7 @@ export function LocalFileContextMenu({
         {menuItems.map((item, index) => {
           if (item.separator) {
             return (
-              <div
-                key={`separator-${index}`}
-                className={`my-1 ${kit.lineTop}`}
-              />
+              <div key={`separator-${index}`} className={menuSeparatorClass} />
             );
           }
           return (
@@ -286,11 +272,9 @@ export function LocalFileContextMenu({
               key={`${item.label}-${index}`}
               type="button"
               className={cn(
-                "w-full px-3 min-h-control py-1 text-left text-small font-strong flex items-center justify-between gap-3 rounded-none cursor-pointer",
-                `hover:text-link ${kit.hoverSelected}`,
-                item.disabled &&
-                  "opacity-40 cursor-not-allowed hover:bg-transparent hover:text-current",
-                item.danger && "text-error hover:text-error",
+                menuItemClass,
+                "w-full text-left hover:bg-hover disabled:text-fg-dim",
+                item.danger && "text-error hover:bg-error hover:text-content",
               )}
               onClick={() => {
                 if (item.disabled) return;
@@ -299,14 +283,10 @@ export function LocalFileContextMenu({
               }}
               disabled={item.disabled}
             >
-              <div className="flex items-center gap-2 flex-1 min-w-0">
-                <div className="flex-shrink-0 text-fg-dim">{item.icon}</div>
-                <span className="flex-1">{item.label}</span>
-              </div>
+              {item.icon}
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
               {item.shortcut && (
-                <div className="ml-auto flex-shrink-0 opacity-50">
-                  {renderShortcut(item.shortcut)}
-                </div>
+                <span className={menuShortcutClass}>{item.shortcut}</span>
               )}
             </button>
           );

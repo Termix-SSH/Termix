@@ -1,8 +1,8 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Button, IconButton } from "@/components/button";
-import { CopyIcon, LinkIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { Button, IconButton, AddButton } from "@/components/button";
+import { CopyIcon, LinkIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { ListRow } from "@/components/list-row";
 import { Facts, ToolbarSelect } from "@/components/panel-layout";
@@ -193,10 +193,11 @@ export function Invites({
       wide
     >
       {canManage && !creating && (
-        <Button className="w-fit" onClick={() => setCreating(true)}>
-          <PlusIcon />
-          {t("admin.inviteCreate")}
-        </Button>
+        <AddButton
+          className="w-fit"
+          onClick={() => setCreating(true)}
+          label={t("admin.inviteCreate")}
+        />
       )}
       {creating && (
         <NewInvite

@@ -1,9 +1,10 @@
 import { useId, useState } from "react";
 import type React from "react";
-import { ChevronRightIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { ChevronRightIcon, TrashIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
+import { Badge } from "@/components/badge";
 import { useStatusColorScheme } from "@/hooks/use-status-color-scheme";
 
 export type ListRowTone =
@@ -226,6 +227,15 @@ export function ListRowAction({
 }
 
 /** Small uppercase chip for a ListRow's badges. */
+const BADGE_TONE = {
+  muted: "neutral",
+  brand: "accent",
+  warning: "warn",
+  destructive: "error",
+  success: "ok",
+} as const;
+
+/** The shared Badge under its older list name. */
 export function ListBadge({
   tone = "muted",
   className,
@@ -236,19 +246,9 @@ export function ListBadge({
   children: React.ReactNode;
 }) {
   return (
-    <span
-      className={cn(
-        "inline-flex w-fit shrink-0 items-center gap-1 border px-1 py-0 text-small [&_svg]:size-3",
-        tone === "brand" && "border-accent bg-selected text-selected-fg",
-        tone === "warning" && "border-line text-warn",
-        tone === "destructive" && "border-error text-error",
-        tone === "success" && "border-line text-ok",
-        tone === "muted" && "border-line bg-hover text-fg-dim",
-        className,
-      )}
-    >
+    <Badge variant={BADGE_TONE[tone]} className={className}>
       {children}
-    </span>
+    </Badge>
   );
 }
 
@@ -356,42 +356,6 @@ export function ListRowFolder({
         </div>
       )}
     </div>
-  );
-}
-
-/** The one "add" button, placed beside a panel's search box. */
-export function AddButton({
-  label,
-  compact,
-  className,
-  ...rest
-}: {
-  label?: string;
-  /** Icon only, for tight toolbars. */
-  compact?: boolean;
-  className?: string;
-} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
-    ref?: React.Ref<HTMLButtonElement>;
-  }) {
-  const { t } = useTranslation();
-  const text = label ?? t("common.new");
-  return (
-    <Button
-      data-add-button=""
-      variant="outline"
-      size={compact ? "icon" : "default"}
-      title={text}
-      aria-label={text}
-      {...rest}
-      className={cn(
-        "shrink-0 border-accent text-link hover:bg-selected hover:text-link dark:border-accent dark:bg-transparent dark:hover:bg-selected",
-        className,
-      )}
-    >
-      {/* Whole pixels so the plus sits centered; the root font is 14px. */}
-      <PlusIcon className="size-3" />
-      {!compact && <span>{text}</span>}
-    </Button>
   );
 }
 

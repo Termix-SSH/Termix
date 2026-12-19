@@ -1,10 +1,13 @@
 import { useMemo, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { SearchBox } from "@/components/search-box";
+import { menuItemClass } from "@/components/menu-styles";
+import { cn } from "@/lib/utils";
+import { fieldClass, fieldHeightClass } from "@/components/control-styles";
 import { type Host } from "@/types/ui-types";
 import { useTranslation } from "@/app-api";
-import { SearchIcon, ServerIcon, UnfoldIcon, XIcon } from "@/components/icons";
+import { ServerIcon, UnfoldIcon, XIcon } from "@/components/icons";
 
-import { kit } from "@/components/kit-looks";
 /**
  * Walks parentHostId to collect every descendant id of `hostId`, so a host
  * can never be assigned under its own descendant (which would form a cycle).
@@ -87,7 +90,11 @@ export function HostParentPicker({
         <PopoverTrigger asChild>
           <button
             type="button"
-            className={`flex items-center gap-1 h-control w-full min-w-0 rounded-none px-2 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.hoverFocusLine} ${kit.focusRing} ${kit.focusLine}`}
+            className={cn(
+              fieldClass,
+              fieldHeightClass,
+              "flex items-center gap-1",
+            )}
           >
             {selected ? (
               <span className="flex items-center gap-1 min-w-0 flex-1">
@@ -120,32 +127,28 @@ export function HostParentPicker({
         align="start"
         sideOffset={4}
         collisionPadding={8}
-        className={`w-max min-w-(--radix-popover-trigger-width) max-w-form-width max-h-(--radix-popover-content-available-height) p-0 rounded-none flex flex-col overflow-hidden ${kit.floatShadow}`}
+        className="menu-box flex w-max min-w-(--radix-popover-trigger-width) max-w-form-width max-h-(--radix-popover-content-available-height) flex-col overflow-hidden p-0"
       >
-        <div
-          className={`flex items-center gap-2 px-2 h-control shrink-0 ${kit.lineBottom}`}
-        >
-          <SearchIcon className="size-3 shrink-0 text-fg-dim" />
-          <input
+        <div className="shrink-0 p-1 line-b">
+          <SearchBox
             autoFocus
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && filtered.length > 0) {
-                e.preventDefault();
-                commit(filtered[0].id);
-              }
+            onChange={setSearch}
+            onEnter={() => {
+              if (filtered.length > 0) commit(filtered[0].id);
             }}
             placeholder={t("hosts.parentHostPickerSearch")}
-            className="flex-1 text-small bg-transparent outline-none placeholder:text-fg-dim text-fg min-w-0"
           />
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto py-1">
+        <div className="flex-1 min-h-0 overflow-y-auto p-1">
           {value && (
             <button
               type="button"
               onClick={() => commit("")}
-              className={`flex items-center gap-2 w-full px-2 py-1 text-small text-fg-dim hover:text-fg ${kit.hover}`}
+              className={cn(
+                menuItemClass,
+                "w-full text-left text-fg-dim hover:bg-hover",
+              )}
             >
               <XIcon className="size-icon shrink-0" />
               {t("hosts.parentHostPickerNone")}
@@ -156,9 +159,12 @@ export function HostParentPicker({
               key={h.id}
               type="button"
               onClick={() => commit(h.id)}
-              className={`flex items-center gap-2 w-full px-2 py-1 text-small hover:text-fg ${kit.hover} ${
-                h.id === value ? `text-fg ${kit.hoverFill}` : "text-fg"
-              }`}
+              className={cn(
+                menuItemClass,
+                "w-full text-left hover:bg-hover",
+                h.id === value &&
+                  "bg-selected text-selected-fg hover:bg-selected",
+              )}
             >
               <ServerIcon className="size-icon shrink-0 text-fg-dim" />
               <span className="truncate flex-1 min-w-0">{h.name || h.ip}</span>

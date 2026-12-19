@@ -5,8 +5,8 @@ import { LibraryIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { FakeSwitch } from "@/components/section-card";
 import { PANEL } from "@/components/panel-layout";
+import { AddButton } from "@/components/button";
 import {
-  AddButton,
   FormFooter,
   ListBadge,
   ListRow,

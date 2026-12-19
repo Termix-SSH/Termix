@@ -114,12 +114,12 @@ function DropdownMenuCheckboxItem({
       checked={checked}
       {...props}
     >
+      {children}
       <span className={menuIndicatorClass}>
         <DropdownMenuPrimitive.ItemIndicator>
           <CheckIcon />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
-      {children}
     </DropdownMenuPrimitive.CheckboxItem>
   );
 }
@@ -150,12 +150,12 @@ function DropdownMenuRadioItem({
       className={cn(menuCheckItemClass, className)}
       {...props}
     >
+      {children}
       <span className={menuIndicatorClass}>
         <DropdownMenuPrimitive.ItemIndicator>
           <CheckIcon />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
-      {children}
     </DropdownMenuPrimitive.RadioItem>
   );
 }

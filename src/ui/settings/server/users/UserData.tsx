@@ -1,11 +1,10 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Button, IconButton } from "@/components/button";
+import { IconButton, AddButton } from "@/components/button";
 import {
   KeyIcon,
   PencilIcon,
-  PlusIcon,
   ServerIcon,
   SyncIcon,
   TerminalIcon,
@@ -159,7 +158,7 @@ export function UserData({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Button
+        <AddButton
           variant="primary"
           onClick={() =>
             setEditor(
@@ -168,12 +167,12 @@ export function UserData({
                 : { kind: "credential", credential: null },
             )
           }
-        >
-          <PlusIcon />
-          {isHosts
-            ? t("admin.addHostForUser")
-            : t("admin.addCredentialForUser")}
-        </Button>
+          label={
+            isHosts
+              ? t("admin.addHostForUser")
+              : t("admin.addCredentialForUser")
+          }
+        />
         <span className="flex-1 text-small text-fg-dim">
           {isHosts
             ? t("admin.hostsCount", { count: hosts.length })

@@ -2,9 +2,9 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Badge } from "@/components/badge";
-import { Button } from "@/components/button";
+import { AddButton } from "@/components/button";
 import { DocsLink } from "@/components/docs-link";
-import { KeyIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { KeyIcon, TrashIcon } from "@/components/icons";
 import { ListRow } from "@/components/list-row";
 import { Facts } from "@/components/panel-layout";
 import { useConfirm } from "@/components/surface/surface-scope";
@@ -82,10 +82,11 @@ export function ServerApiKeys({ userId }: { userId: string }) {
           onDone={() => setUsers(null)}
         />
       ) : (
-        <Button className="w-fit" onClick={startNew}>
-          <PlusIcon />
-          {t("settings.account.newKey")}
-        </Button>
+        <AddButton
+          className="w-fit"
+          onClick={startNew}
+          label={t("settings.account.newKey")}
+        />
       )}
       {keys?.length === 0 && <Muted>{t("settings.nothingHere")}</Muted>}
       <div className="flex flex-col">

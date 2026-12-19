@@ -1,5 +1,6 @@
 import { lazyPart } from "@/lib/lazy-part";
 import { RefreshIcon } from "@/components/spinner";
+import { SearchBox } from "@/components/search-box";
 import {
   enabledHostProtocols,
   useHostProtocols,
@@ -7,7 +8,7 @@ import {
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { usePluginHostSections } from "@/settings/HostPluginSections";
-import { Button } from "@/components/button";
+import { AddButton, Button } from "@/components/button";
 import { Pane } from "@/components/pane";
 import {
   DropdownMenu,
@@ -51,8 +52,6 @@ import {
   FoldIcon,
   GrabberIcon,
   KebabHorizontalIcon,
-  PlusIcon,
-  SearchIcon,
   SlidersIcon,
   StackIcon,
   UnfoldIcon,
@@ -402,28 +401,12 @@ export function HostsPanel({
           className="flex items-center px-2 py-1 shrink-0 gap-1"
         >
           {query === undefined && (
-            <div
-              className={`flex flex-1 min-w-0 items-center gap-2 px-2 h-control rounded-none ${kit.hoverFill} ${kit.lineBox}`}
-            >
-              <SearchIcon className="size-3 text-fg-dim shrink-0" />
-              <input
-                value={hostSearch}
-                onChange={(e) => setHostSearch(e.target.value)}
-                placeholder={t("hosts.searchHosts")}
-                className="flex-1 text-small bg-transparent outline-none placeholder:text-fg-dim text-fg min-w-0"
-              />
-              {hostSearch && (
-                <button
-                  type="button"
-                  title={t("panel.clearSearch")}
-                  aria-label={t("panel.clearSearch")}
-                  onClick={() => setHostSearch("")}
-                  className="text-fg-dim hover:text-fg-dim"
-                >
-                  <XIcon className="size-3" />
-                </button>
-              )}
-            </div>
+            <SearchBox
+              value={hostSearch}
+              onChange={setHostSearch}
+              placeholder={t("hosts.searchHosts")}
+              className="flex-1"
+            />
           )}
 
           <div className="flex items-center gap-1 shrink-0">
@@ -830,18 +813,15 @@ export function HostsPanel({
               <div
                 className={`flex items-center shrink-0 ${kit.pickedBox} ${hostPolicy.manualCreate ? "" : "hidden"}`}
               >
-                <button
+                <AddButton
+                  compact
+                  label={t("hosts.addHost")}
                   onClick={() =>
                     window.dispatchEvent(
                       new CustomEvent("host-manager:add-host"),
                     )
                   }
-                  title={t("hosts.addHost")}
-                  aria-label={t("hosts.addHost")}
-                  className={`flex items-center justify-center h-control w-control text-link ${kit.hoverSelected}`}
-                >
-                  <PlusIcon className="size-icon shrink-0" />
-                </button>
+                />
               </div>
             )}
           </div>

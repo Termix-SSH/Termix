@@ -1,7 +1,7 @@
 import { useCardSettings } from "../card-settings";
 import { StatRow } from "@/components/charts";
 import { MetricCard } from "@/components/metric-card";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { FlameIcon } from "@/components/icons";
 import { useSettings, useTranslation } from "@/app-api";
@@ -68,10 +68,9 @@ export function TemperatureCard({
         {sensors.length > 1 && (
           <label className="flex flex-col gap-1 text-small text-fg-dim">
             <span>{t("hostMetrics.primaryTemperatureSensor")}</span>
-            <Select2
+            <Select
               value={preferredSensor?.label ?? ""}
               onChange={(event) => chooseSensor(event.target.value)}
-              className={`h-control px-2 text-small text-fg outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
             >
               <option value="">{t("hostMetrics.highestTemperature")}</option>
               {sensors.map((sensor) => (
@@ -79,7 +78,7 @@ export function TemperatureCard({
                   {sensor.label}
                 </option>
               ))}
-            </Select2>
+            </Select>
           </label>
         )}
 

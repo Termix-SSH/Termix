@@ -8,7 +8,7 @@ import {
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { GlobeIcon, ShieldIcon } from "@/components/icons";
 
 import { kit } from "@/components/kit-looks";
@@ -26,8 +26,6 @@ const EMPTY: HostProtocolAuthForm = {
 };
 
 const LABEL = "text-small font-strong text-fg-dim";
-const SELECT = `flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`;
-
 /** This plugin's settings on the host form, and a setter for one key. */
 function useHostSettings(props: HostEditorSectionProps) {
   const mine =
@@ -102,10 +100,9 @@ function ProtocolLogin({
           ))}
         </div>
         {login.authType === "credential" ? (
-          <Select2
+          <Select
             value={login.credentialId}
             onChange={(e) => setLogin({ credentialId: e.target.value })}
-            className={SELECT}
           >
             <option value="">{t("ftp.selectCredential")}</option>
             {credentials.map((c) => (
@@ -113,7 +110,7 @@ function ProtocolLogin({
                 {c.username ? `${c.name} (${c.username})` : c.name}
               </option>
             ))}
-          </Select2>
+          </Select>
         ) : login.authType === "none" ? (
           <p className="text-small text-fg-dim">{t(anonymousNoteKey)}</p>
         ) : (

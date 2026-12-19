@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   PencilIcon,
-  PlusIcon,
   SyncIcon,
   TerminalIcon,
   TrashIcon,
 } from "@/components/icons";
 import { toast } from "sonner";
 import { usePluginApi, useTranslation, type PluginApiClient } from "@/app-api";
-import { Button, IconButton } from "@/components/button";
+import { IconButton, AddButton } from "@/components/button";
 import { ActionRow, Pane } from "@/components/pane";
 import { FormFooter, ListRow, ListRowAction } from "@/components/list-kit";
 import { Input } from "@/components/input";
@@ -142,16 +141,14 @@ export function AdminUserSnippets({
           </>
         }
       >
-        <Button
+        <AddButton
           variant="primary"
           onClick={() => {
             setForm({ name: "", content: "", folder: "" });
             setEditing("new");
           }}
-        >
-          <PlusIcon />
-          {t("admin.add")}
-        </Button>
+          label={t("admin.add")}
+        />
       </ActionRow>
       {editing && (
         <Pane edge="top" className="flex flex-col gap-2 py-3">

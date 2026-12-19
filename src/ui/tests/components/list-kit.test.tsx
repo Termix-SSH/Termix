@@ -6,7 +6,6 @@ vi.mock("react-i18next", () => ({
 }));
 
 import {
-  AddButton,
   FormFooter,
   ListRow,
   ListRowAction,
@@ -126,16 +125,6 @@ describe("PanelList", () => {
       </PanelList>,
     );
     expect(screen.queryByText("empty")).toBeNull();
-  });
-});
-
-describe("AddButton", () => {
-  it("defaults its label and hides it when compact", () => {
-    const { rerender } = render(<AddButton />);
-    expect(screen.getByText("common.new")).toBeTruthy();
-    rerender(<AddButton compact label="Add host" />);
-    expect(screen.queryByText("Add host")).toBeNull();
-    expect(screen.getByLabelText("Add host")).toBeTruthy();
   });
 });
 

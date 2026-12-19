@@ -1,23 +1,16 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SearchBox } from "@/components/search-box";
 import {
   AlertIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   FilterIcon,
-  SearchIcon,
   SortDescIcon,
   XIcon,
 } from "@/components/icons";
 import { Button } from "@/components/button";
-import { Input } from "@/components/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
 import { FakeSwitch } from "@/components/section-card";
 import {
   Facts,
@@ -71,25 +64,19 @@ export function SortSelect({
   const { t } = useTranslation();
   const keys: SortKey[] = ["popular", "name", "updated", "category"];
   return (
-    <Select value={value} onValueChange={(v) => onChange(v as SortKey)}>
-      <SelectTrigger
-        size="sm"
-        className="w-auto gap-1 text-small"
-        aria-label={t("plugins.manager.sortLabel", {
-          value: t(`plugins.manager.sort.${value}`),
-        })}
-      >
-        <SortDescIcon className="size-icon text-fg-dim" />
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {keys.map((key) => (
-          <SelectItem key={key} value={key} className="text-small">
-            {t(`plugins.manager.sort.${key}`)}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <Select
+      value={value}
+      onValueChange={(v) => onChange(v as SortKey)}
+      className="w-auto"
+      icon={<SortDescIcon />}
+      aria-label={t("plugins.manager.sortLabel", {
+        value: t(`plugins.manager.sort.${value}`),
+      })}
+      options={keys.map((key) => ({
+        value: key,
+        label: t(`plugins.manager.sort.${key}`),
+      }))}
+    />
   );
 }
 
@@ -108,15 +95,12 @@ export function Toolbar({
     <div
       className={`flex flex-wrap items-center gap-2 px-3 py-2 ${kit.lineBottom}`}
     >
-      <div className="relative min-w-form-label max-w-dialog flex-1">
-        <SearchIcon className="pointer-events-none absolute left-2 top-1/2 size-icon -translate-y-1/2 text-fg-dim" />
-        <Input
-          value={query}
-          onChange={(e) => onQuery(e.target.value)}
-          placeholder={placeholder}
-          className="h-control pl-6 text-small"
-        />
-      </div>
+      <SearchBox
+        value={query}
+        onChange={onQuery}
+        placeholder={placeholder}
+        className="min-w-form-label max-w-dialog flex-1"
+      />
       {children}
     </div>
   );
@@ -477,22 +461,16 @@ export function Pager({
         })}
       </span>
       <div className="ml-auto flex items-center gap-1">
-        <Select value={size} onValueChange={(v) => onSize(v as PageSize)}>
-          <SelectTrigger
-            size="sm"
-            className="w-auto text-small"
-            aria-label={t("plugins.manager.pager.perPageLabel")}
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {PAGE_SIZES.map((n) => (
-              <SelectItem key={n} value={n} className="text-small">
-                {t("plugins.manager.pager.perPage", { count: Number(n) })}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Select
+          value={size}
+          onValueChange={(v) => onSize(v as PageSize)}
+          className="w-auto"
+          aria-label={t("plugins.manager.pager.perPageLabel")}
+          options={PAGE_SIZES.map((n) => ({
+            value: n,
+            label: t("plugins.manager.pager.perPage", { count: Number(n) }),
+          }))}
+        />
         <Button
           variant="outline"
           size="icon-sm"

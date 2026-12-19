@@ -7,7 +7,7 @@ import { PluginIcon } from "@/lib/plugin-icon";
 import { pluginName } from "@/lib/plugin-i18n";
 import { usePluginHostSections } from "@/settings/HostPluginSections";
 import { useAreaPreferences } from "@/contexts/UiPreferencesContext";
-import { Button } from "@/components/button";
+import { AddButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import {
   DropdownMenu,
@@ -49,7 +49,6 @@ import {
   ChevronDownIcon,
   DownloadIcon,
   FileDirectoryOpenFillIcon,
-  PlusIcon,
   ServerIcon,
   TerminalIcon,
   UndoIcon,
@@ -1055,19 +1054,14 @@ export function SidebarTree({
             hint={query ? undefined : t("hosts.noHostsYetHint")}
             action={
               query || !hostPolicy.manualCreate ? undefined : (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className={`h-control text-small text-link hover:text-link ${kit.pickedColor} ${kit.hoverSelected}`}
+                <AddButton
                   onClick={() =>
                     window.dispatchEvent(
                       new CustomEvent("host-manager:add-host"),
                     )
                   }
-                >
-                  <PlusIcon className="size-3" />
-                  {t("hosts.addHost")}
-                </Button>
+                  label={t("hosts.addHost")}
+                />
               )
             }
           />

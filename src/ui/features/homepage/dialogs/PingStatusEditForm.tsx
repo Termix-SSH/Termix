@@ -1,7 +1,7 @@
 import { useTranslation } from "@/app-api";
-import { PlusIcon, TrashIcon } from "@/components/icons";
+import { TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { Button } from "@/components/button";
+import { AddButton } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 
 import type {
@@ -53,14 +53,11 @@ export function PingStatusEditForm({
             </button>
           </div>
         ))}
-        <Button
-          variant="outline"
-          size="sm"
+        <AddButton
           onClick={addUrl}
-          className="mt-1 h-control text-small gap-1"
-        >
-          <PlusIcon size={12} /> {t("homepage.addPingUrl")}
-        </Button>
+          className="mt-1"
+          label={t("homepage.addPingUrl")}
+        />
       </div>
 
       <div className="flex flex-col gap-1">

@@ -3,13 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
 import { SettingRow, FakeSwitch } from "@/components/section-card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
 import { cn } from "@/lib/utils";
 
 /** Label + control + optional hint, the shape every field shares. */
@@ -211,33 +205,16 @@ export function SelectField<T extends string>({
   className?: string;
   placeholder?: string;
 }) {
-  // Radix treats "" as no selection, so empty options get a stand-in value.
-  const EMPTY = "__empty__";
   return (
     <Field label={label} hint={hint} error={error} className={className}>
       <Select
-        value={value === ("" as T) ? EMPTY : value}
+        value={value}
         disabled={disabled}
-        onValueChange={(next) => onChange((next === EMPTY ? "" : next) as T)}
-      >
-        <SelectTrigger
-          aria-invalid={!!error}
-          className="h-control w-full text-small"
-        >
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem
-              key={option.value}
-              value={option.value === "" ? EMPTY : option.value}
-              className="text-small"
-            >
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+        aria-invalid={!!error}
+        placeholder={placeholder}
+        onValueChange={(next) => onChange(next as T)}
+        options={options}
+      />
     </Field>
   );
 }

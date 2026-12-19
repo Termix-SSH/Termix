@@ -1,7 +1,7 @@
 import { useCardSettings } from "../card-settings";
 import { MetricCard } from "@/components/metric-card";
-import { PanelSearch } from "@/components/panel-layout";
-import { Select2 } from "@/components/select2";
+import { SearchBox } from "@/components/search-box";
+import { Select } from "@/components/select";
 import {
   type ServerMetrics,
   type ListeningPort,
@@ -65,21 +65,21 @@ export function PortsCard({ metrics }: { metrics: ServerMetrics | null }) {
       scroll
     >
       <div className="mb-2 flex items-center gap-1">
-        <PanelSearch
+        <SearchBox
           value={query}
           onChange={setQuery}
           placeholder={t("hostMetrics.ports.search")}
-          fill
+          className="min-w-0 flex-1"
         />
-        <Select2
+        <Select
           value={proto}
           onChange={(e) => setProto(e.target.value as "all" | "tcp" | "udp")}
-          className={`h-control w-compact-list shrink-0 px-2 text-small ${kit.content} ${kit.lineBox}`}
+          className="w-compact-list shrink-0"
         >
           <option value="all">{t("hostMetrics.ports.allProtocols")}</option>
           <option value="tcp">TCP</option>
           <option value="udp">UDP</option>
-        </Select2>
+        </Select>
         <span className="shrink-0 text-small tabular-nums text-fg-dim">
           {filtered.length}
         </span>

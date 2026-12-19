@@ -2,7 +2,7 @@ import { Input } from "@/components/input";
 import { Label } from "@/components/label";
 import { FormFooter } from "@/components/list-kit";
 import { LoadingState } from "@/components/loading-state";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { InlineView } from "@/components/surface/surface-scope";
 import {
   ArrowSwitchIcon,
@@ -121,10 +121,10 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                 {t("transfer.selectDestinationHost")}
               </Label>
               <div className="relative">
-                <Select2
+                <Select
                   value={selectedHostId}
                   onChange={(e) => handleHostChange(e.target.value)}
-                  className={`w-full appearance-none px-2 py-1 text-small text-fg outline-none pr-6 ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                  className="w-full"
                 >
                   <option value="" disabled>
                     {t("transfer.selectDestinationHost")}
@@ -134,7 +134,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                       {host.name || host.ip}
                     </option>
                   ))}
-                </Select2>
+                </Select>
               </div>
               {selectedHost && (
                 <p
@@ -354,21 +354,21 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                     {t("transfer.methodLabel")}
                   </Label>
                   <div className="relative">
-                    <Select2
+                    <Select
                       value={methodPreference}
                       onChange={(e) =>
                         setMethodPreference(
                           e.target.value as TransferMethodPreference,
                         )
                       }
-                      className={`w-full appearance-none px-2 py-1 text-small text-fg outline-none pr-6 ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                      className="w-full"
                     >
                       <option value="auto">{t("transfer.methodAuto")}</option>
                       <option value="tar">{t("transfer.methodTar")}</option>
                       <option value="item_sftp">
                         {t("transfer.methodItemSftp")}
                       </option>
-                    </Select2>
+                    </Select>
                   </div>
                   <p className="text-small text-fg-dim">
                     {methodPreference === "auto"
@@ -384,10 +384,10 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                     {t("transfer.parallelSegmentsLabel")}
                   </Label>
                   <div className="relative">
-                    <Select2
+                    <Select
                       value={parallelSegmentCount}
                       onChange={(e) => setParallelSegmentCount(e.target.value)}
-                      className={`w-full appearance-none px-2 py-1 text-small text-fg outline-none pr-6 ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                      className="w-full"
                     >
                       <option value="auto">{t("transfer.methodAuto")}</option>
                       {[1, 2, 3, 4].map((n) => (
@@ -395,7 +395,7 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                           {t("transfer.parallelSegmentsOption", { count: n })}
                         </option>
                       ))}
-                    </Select2>
+                    </Select>
                   </div>
                   <p className="text-small text-fg-dim">
                     {t("transfer.parallelSegmentsHint")}

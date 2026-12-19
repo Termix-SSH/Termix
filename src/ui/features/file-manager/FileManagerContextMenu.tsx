@@ -23,12 +23,12 @@ import {
   UploadIcon,
 } from "@/components/icons";
 import { useTranslation } from "@/app-api";
-import { Kbd, KbdKey, KbdSeparator } from "@/components/kbd";
 
 import { PointMenu } from "@/components/point-menu";
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
 } from "@/components/dropdown-menu";
 
 interface FileItem {
@@ -486,23 +486,6 @@ export function FileManagerContextMenu({
     return index > 0 && index < filteredMenuItems.length - 1;
   });
 
-  const renderShortcut = (shortcut: string) => {
-    const keys = shortcut.split("+");
-    if (keys.length === 1) {
-      return <Kbd>{keys[0]}</Kbd>;
-    }
-    return (
-      <Kbd>
-        {keys.map((key, index) => (
-          <React.Fragment key={index}>
-            <KbdKey>{key}</KbdKey>
-            {index < keys.length - 1 && <KbdSeparator />}
-          </React.Fragment>
-        ))}
-      </Kbd>
-    );
-  };
-
   return (
     <PointMenu x={x} y={y} onClose={onClose}>
       {finalMenuItems.map((item, index) =>
@@ -518,7 +501,7 @@ export function FileManagerContextMenu({
             {item.icon}
             {item.label}
             {item.shortcut && (
-              <span className="ml-auto">{renderShortcut(item.shortcut)}</span>
+              <DropdownMenuShortcut>{item.shortcut}</DropdownMenuShortcut>
             )}
           </DropdownMenuItem>
         ),

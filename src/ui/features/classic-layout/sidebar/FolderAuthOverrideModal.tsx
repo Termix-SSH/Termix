@@ -1,5 +1,5 @@
 import * as sdkUi from "@/main-axios";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { FormFooter } from "@/components/list-kit";
 import { InlineView } from "@/components/surface/surface-scope";
 import { getCredentials } from "@/api/credentials-api";
@@ -185,11 +185,11 @@ export function FolderAuthOverrideModal({
             >
               {t("hosts.sharing.authOverrideCredentialLabel")}
             </label>
-            <Select2
+            <Select
               id={`folder-login-${folder}`}
               value={selectedId}
               onChange={(event) => setSelectedId(event.target.value)}
-              className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+              className="w-full"
             >
               <option value="">{t("sharing.folderLogin.none")}</option>
               {credentials.map((credential) => (
@@ -199,7 +199,7 @@ export function FolderAuthOverrideModal({
                     : credential.name}
                 </option>
               ))}
-            </Select2>
+            </Select>
             {credentials.length === 0 && (
               <p className="text-small text-fg-dim">
                 {t("hosts.sharing.authOverrideNoCredentials")}

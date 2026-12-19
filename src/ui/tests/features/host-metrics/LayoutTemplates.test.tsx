@@ -44,9 +44,9 @@ vi.mock("@/components/surface/surface-scope", async (original) => ({
   ...(await original<object>()),
   useConfirm: () => mocks.confirm,
 }));
-vi.mock("@/components/select2", async (original) => ({
+vi.mock("@/components/select", async (original) => ({
   ...(await original<object>()),
-  Select2: ({
+  Select: ({
     children,
     ...props
   }: React.SelectHTMLAttributes<HTMLSelectElement>) => (

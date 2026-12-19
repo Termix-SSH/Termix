@@ -4,7 +4,7 @@ import { Input } from "@/components/input";
 import { Button } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { PasswordInput } from "@/components/password-input";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { docsUrl } from "@/lib/docs";
 import { GuacdProxyCard } from "./GuacdProxyCard";
 import {
@@ -80,7 +80,7 @@ export function HostEditorTelnetTab({
           credentials &&
           credentials.length > 0 ? (
             <FormRow label={t("hosts.guac.storedCredential")}>
-              <Select2
+              <Select
                 value={form.telnetCredentialId}
                 onChange={(e) => setField("telnetCredentialId", e.target.value)}
               >
@@ -90,7 +90,7 @@ export function HostEditorTelnetTab({
                     {c.username ? `${c.name} (${c.username})` : c.name}
                   </option>
                 ))}
-              </Select2>
+              </Select>
             </FormRow>
           ) : (
             <div className="flex flex-col gap-3">
@@ -153,7 +153,7 @@ export function HostEditorTelnetTab({
           <SectionCard title={t("hosts.guac.terminalSettings")} icon={null}>
             <div className="flex flex-col gap-3">
               <FormRow label={t("hosts.guac.terminalType")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["terminal-type"] ?? "auto"}
                   onChange={(e) =>
                     setGuacField("terminal-type", e.target.value)
@@ -164,7 +164,7 @@ export function HostEditorTelnetTab({
                   <option value="xterm-256color">xterm-256color</option>
                   <option value="vt100">VT100</option>
                   <option value="vt220">VT220</option>
-                </Select2>
+                </Select>
               </FormRow>
               <FormRow label={t("hosts.guac.fontName")}>
                 <Input
@@ -186,7 +186,7 @@ export function HostEditorTelnetTab({
                 />
               </FormRow>
               <FormRow label={t("hosts.guac.colorScheme")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["color-scheme"] ?? "auto"}
                   onChange={(e) => setGuacField("color-scheme", e.target.value)}
                 >
@@ -203,17 +203,17 @@ export function HostEditorTelnetTab({
                   <option value="green-black">
                     {t("hosts.guac.options.greenOnBlack")}
                   </option>
-                </Select2>
+                </Select>
               </FormRow>
               <FormRow label={t("hosts.guac.backspaceKey")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["backspace"] ?? "auto"}
                   onChange={(e) => setGuacField("backspace", e.target.value)}
                 >
                   <option value="auto">{t("hosts.guac.options.auto")}</option>
                   <option value="127">DEL (127)</option>
                   <option value="8">BS (8)</option>
-                </Select2>
+                </Select>
               </FormRow>
             </div>
           </SectionCard>

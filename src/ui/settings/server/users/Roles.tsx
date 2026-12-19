@@ -2,9 +2,9 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Badge } from "@/components/badge";
-import { Button } from "@/components/button";
+import { Button, AddButton } from "@/components/button";
 import { Input } from "@/components/input";
-import { KeyIcon, PeopleIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { KeyIcon, PeopleIcon, TrashIcon } from "@/components/icons";
 import { ListRow } from "@/components/list-row";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
@@ -180,10 +180,11 @@ export function Roles({
           }}
         />
       ) : (
-        <Button className="w-fit" onClick={() => setCreating(true)}>
-          <PlusIcon />
-          {t("admin.createRole")}
-        </Button>
+        <AddButton
+          className="w-fit"
+          onClick={() => setCreating(true)}
+          label={t("admin.createRole")}
+        />
       )}
       <div className="flex flex-col">
         {roles.map((role) => {
