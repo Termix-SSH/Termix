@@ -129,7 +129,7 @@ function HotList({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex min-w-0 flex-col gap-1 px-2 py-1 md:row-span-2">
+    <div className="flex min-w-0 flex-col gap-1 px-2 py-1 @2xl:row-span-2">
       <span className="text-small text-fg-dim">{label}</span>
       {spots.length === 0 ? (
         <span className="text-small text-fg-dim">
@@ -183,8 +183,9 @@ export function FleetCard({
     : checked.filter((host) => host.status === "offline").length;
   const openStats = (host: Host) => onOpenTab(host, "host-metrics" as TabType);
   return (
-    <div className="h-full min-h-0 overflow-y-auto p-2">
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-[auto_auto_auto_1fr_1fr] md:grid-rows-[auto_1fr]">
+    <div className="@container h-full min-h-0 overflow-y-auto p-2">
+      {/* Goes by the card width: the edit panel can make it narrow on a wide screen. */}
+      <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-[auto_auto_auto_1fr_1fr] @2xl:grid-rows-[auto_1fr]">
         <Count
           label={t("dashboard.fleet.online")}
           value={online}
@@ -214,7 +215,7 @@ export function FleetCard({
           onOpen={openStats}
         />
         {/* Sits under the counts, beside the hot lists, so three hot hosts fit. */}
-        <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 self-end px-2 text-small text-fg-dim md:col-span-3">
+        <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 self-end px-2 text-small text-fg-dim @2xl:col-span-3">
           <span className="inline-flex items-center gap-1">
             Termix {server.version || "-"}
             <VersionBadge

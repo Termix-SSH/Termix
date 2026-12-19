@@ -20,6 +20,8 @@
   --container-*: initial;
   --default-border-width: var(--tmx-line-width);
   --container-sm: 22rem;
+  --container-md: 28rem;
+  --container-2xl: 42rem;
   --container-3xl: 48rem;
   --container-5xl: 64rem;
 

@@ -27,8 +27,10 @@ describe("FleetCard", () => {
     );
     const line = screen.getByText("dashboard.fleet.databaseOk").parentElement!;
     const grid = line.parentElement!;
-    expect(grid.className).toContain("md:grid-rows-[auto_1fr]");
-    expect(line.className).toContain("md:col-span-3");
+    expect(grid.className).toContain("@2xl:grid-rows-[auto_1fr]");
+    expect(line.className).toContain("@2xl:col-span-3");
     expect(grid.parentElement!.className).toContain("overflow-y-auto");
+    // The card width picks the layout, since the edit panel narrows it.
+    expect(grid.parentElement!.className).toContain("@container");
   });
 });

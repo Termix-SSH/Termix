@@ -64,7 +64,7 @@ export function FormRow({
       <div className="flex flex-col gap-1 @md:flex-row @md:gap-3">
         <label
           htmlFor={single ? autoId : htmlFor}
-          className="text-normal text-fg @md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:justify-end @md:text-right"
+          className="text-normal text-fg @md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:justify-end @md:self-start @md:text-right"
         >
           {label}
         </label>
