@@ -37,7 +37,11 @@ vi.mock("@/shell/frame/pages", () => ({
   usePages: () => [],
   usePagePins: () => ({ pinned: [] }),
 }));
-vi.mock("@/shell/frame/PageList", () => ({ PageList: () => null }));
+vi.mock("@/shell/frame/PageMenu", () => ({ PageMenu: () => null }));
+vi.mock("@/shell/frame/PinnedPages", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shell/frame/PinnedPages")>()),
+  PinnedPages: () => null,
+}));
 vi.mock("@/shell/frame/SidebarFooter", () => ({
   Footer: () => null,
   Logo: () => null,

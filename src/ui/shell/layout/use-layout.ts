@@ -3,7 +3,8 @@ import { useSyncExternalStore } from "react";
 import { getUiPreferences, saveUiPreferences } from "@/api/ui-preferences-api";
 import { setFirstToolPreference } from "@/sidebar/host-contributions";
 import {
-  DEFAULT_PINNED_PAGES,
+  DEFAULT_PAGE_PINS,
+  moveOldPins,
   resolveLayout,
   sanitizeLayout,
   sanitizePinnedPages,
@@ -34,11 +35,16 @@ interface State {
   pinnedSet: boolean;
 }
 
-function readCache(): Partial<{
+interface Cached {
   layout: unknown;
+  /** Pins in the current shape. */
+  pins: unknown;
+  /** Pins from builds where Hosts was fixed at the top. */
   pinned: unknown;
   dirty: Changes;
-}> {
+}
+
+function readCache(): Partial<Cached> {
   try {
     const raw = localStorage.getItem(cacheKey);
     return raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
@@ -47,18 +53,29 @@ function readCache(): Partial<{
   }
 }
 
-function build(layout: unknown, pinned: unknown): State {
+/** Saved pins, or older pins moved to the current shape. */
+export function readPins(
+  pins: unknown,
+  oldPins: unknown,
+): string[] | undefined {
+  const saved = sanitizePinnedPages(pins);
+  if (saved) return saved;
+  const old = sanitizePinnedPages(oldPins);
+  return old && moveOldPins(old);
+}
+
+function build(layout: unknown, pins?: unknown, oldPins?: unknown): State {
   const stored = sanitizeLayout(layout) ?? {};
-  const saved = sanitizePinnedPages(pinned);
+  const saved = readPins(pins, oldPins);
   return {
     stored,
     layout: resolveLayout(stored),
-    pinned: saved ?? [...DEFAULT_PINNED_PAGES],
+    pinned: saved ?? [...DEFAULT_PAGE_PINS],
     pinnedSet: saved !== undefined,
   };
 }
 
-let state: State = build(undefined, undefined);
+let state: State = build(undefined);
 const listeners = new Set<() => void>();
 
 function publish(next: State) {
@@ -73,7 +90,7 @@ function cache() {
       cacheKey,
       JSON.stringify({
         layout: state.stored,
-        pinned: state.pinnedSet ? state.pinned : undefined,
+        pins: state.pinnedSet ? state.pinned : undefined,
         dirty,
       }),
     );
@@ -89,7 +106,7 @@ async function flush() {
   const snapshot = state;
   const body: Parameters<typeof saveUiPreferences>[0] = {};
   if (patch.layout) body.layout = snapshot.stored;
-  if (patch.pinned) body.pinnedPages = snapshot.pinned;
+  if (patch.pinned) body.pagePins = snapshot.pinned;
   saving = true;
   try {
     await saveUiPreferences(body);
@@ -130,7 +147,7 @@ export function loadLayout(username: string) {
   saving = false;
   const cached = readCache();
   dirty = cached.dirty ?? {};
-  publish(build(cached.layout, cached.pinned));
+  publish(build(cached.layout, cached.pins, cached.pinned));
 
   const refresh = async () => {
     if (document.visibilityState === "hidden") return;
@@ -142,13 +159,13 @@ export function loadLayout(username: string) {
     try {
       const prefs = await getUiPreferences();
       if (revision !== at || cacheKey !== key) return;
-      const next = build(prefs.layout, prefs.pinnedPages);
+      const next = build(prefs.layout, prefs.pagePins, prefs.pinnedPages);
       publish(next);
       localStorage.setItem(
         key,
         JSON.stringify({
           layout: next.stored,
-          pinned: next.pinnedSet ? next.pinned : undefined,
+          pins: next.pinnedSet ? next.pinned : undefined,
         }),
       );
     } catch {
@@ -159,7 +176,7 @@ export function loadLayout(username: string) {
     if (event.key !== key) return;
     revision++;
     const cached = readCache();
-    publish(build(cached.layout, cached.pinned));
+    publish(build(cached.layout, cached.pins, cached.pinned));
   };
   void refresh();
   document.addEventListener("visibilitychange", refresh);
@@ -171,7 +188,7 @@ export function loadLayout(username: string) {
     generation++;
     cacheKey = "";
     revision++;
-    publish(build(undefined, undefined));
+    publish(build(undefined));
     detach = () => {};
   };
   return detach;
@@ -243,5 +260,5 @@ export function togglePinnedPage(
 /** For tests. */
 export function resetLayoutStore(): void {
   detach();
-  publish(build(undefined, undefined));
+  publish(build(undefined));
 }

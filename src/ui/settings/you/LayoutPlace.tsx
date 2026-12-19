@@ -8,6 +8,7 @@ import { useTabTypes } from "@/shell/tab-registry";
 import { resetLayout, setLayout, useLayout } from "@/shell/layout/use-layout";
 import { InterfacePresetSettings } from "./InterfacePresetSettings";
 import { PagePins } from "./PagePins";
+import { usePages } from "@/shell/frame/pages";
 import { EveryoneDefaults } from "./EveryoneDefaults";
 import {
   TAB_TITLE_WIDTHS,
@@ -35,6 +36,12 @@ export default function LayoutPlace() {
   const { isAdmin, userPrefs, onPrefsChange } = useSettings();
   const layout = useLayout();
   const tabTypes = useTabTypes();
+  const pages = usePages();
+  const openTo = userPrefs?.reopenTabsOnLogin
+    ? "last"
+    : pages.some((page) => page.id === layout.startPage)
+      ? layout.startPage
+      : "dashboard";
   const cloud = userPrefs?.storageMode === "cloud";
   const [confirmClose, setConfirmClose] = useLocalSwitch("confirmTabClose");
   const [tabNumbers, setTabNumbers] = useLocalSwitch(
@@ -62,7 +69,6 @@ export default function LayoutPlace() {
   const layoutSwitch = (
     key:
       | "tabBar"
-      | "pinnedPages"
       | "openInTree"
       | "bottomBar"
       | "osLogos"
@@ -123,22 +129,6 @@ export default function LayoutPlace() {
             ]}
           />
         </SettingRow>
-        <SettingRow
-          id="layout.pageList"
-          label={t("frame.layout.pageList")}
-          hint={t("frame.layout.pageListDesc")}
-        >
-          <ToolbarSelect
-            label={t("frame.layout.pageList")}
-            value={layout.pageList}
-            onChange={(value) => setLayout({ pageList: value })}
-            options={[
-              { value: "list", label: t("frame.layout.pageListList") },
-              { value: "button", label: t("frame.layout.pageListButton") },
-            ]}
-          />
-        </SettingRow>
-        {layoutSwitch("pinnedPages")}
         {layoutSwitch("bottomBar")}
         <Advanced>
           <PagePins />
@@ -157,17 +147,17 @@ export default function LayoutPlace() {
         >
           <ToolbarSelect
             label={t("settings.layout.firstPage")}
-            value={userPrefs?.reopenTabsOnLogin ? "last" : "dashboard"}
+            value={openTo}
             onChange={(value) => {
               const reopen = value === "last";
-              onPrefsChange?.({ reopenTabsOnLogin: reopen });
-              savePrefs({ reopenTabsOnLogin: reopen });
+              if (!!userPrefs?.reopenTabsOnLogin !== reopen) {
+                onPrefsChange?.({ reopenTabsOnLogin: reopen });
+                savePrefs({ reopenTabsOnLogin: reopen });
+              }
+              if (!reopen) setLayout({ startPage: value });
             }}
             options={[
-              {
-                value: "dashboard",
-                label: t("settings.layout.firstDashboard"),
-              },
+              ...pages.map((page) => ({ value: page.id, label: page.label })),
               { value: "last", label: t("settings.layout.firstLastTabs") },
             ]}
           />

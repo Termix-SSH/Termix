@@ -169,3 +169,11 @@ it("saves the layout across reads and resets it without changing pinned pages", 
   expect(reset.layout).toBeUndefined();
   expect(reset.pinnedPages).toEqual(["dashboard", "example"]);
 });
+
+it("keeps page pins next to the old pinned pages", async () => {
+  await put({ pinnedPages: ["dashboard"] });
+  await put({ pagePins: ["hosts", "hosts", "bad id", "dashboard"] });
+  const prefs = await get();
+  expect(prefs.pagePins).toEqual(["hosts", "dashboard"]);
+  expect(prefs.pinnedPages).toEqual(["dashboard"]);
+});

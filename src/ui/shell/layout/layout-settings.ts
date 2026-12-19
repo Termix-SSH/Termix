@@ -23,6 +23,13 @@ interface IdOption {
   default: string;
 }
 
+interface NumberOption {
+  kind: "number";
+  default: number;
+  min: number;
+  max: number;
+}
+
 export const LAYOUT_SCHEMA = {
   tabBar: { kind: "boolean", default: false } as BooleanOption,
   toolRow: {
@@ -37,12 +44,14 @@ export const LAYOUT_SCHEMA = {
     default: "left",
     old: { start: "left", end: "right" },
   } as ChoiceOption<"left" | "right">,
+  /** Read so old saves load; pins always show now. */
   pinnedPages: { kind: "boolean", default: true } as BooleanOption,
   openInTree: { kind: "boolean", default: true } as BooleanOption,
   bottomBar: { kind: "boolean", default: true } as BooleanOption,
   osLogos: { kind: "boolean", default: true } as BooleanOption,
   pluginBadges: { kind: "boolean", default: true } as BooleanOption,
   hostMenuButton: { kind: "boolean", default: true } as BooleanOption,
+  /** Read so old saves load; the logo menu holds every page now. */
   pageList: {
     kind: "choice",
     choices: ["list", "button"],
@@ -51,6 +60,15 @@ export const LAYOUT_SCHEMA = {
   } as ChoiceOption<"list" | "button">,
   /** The tool a click on a host opens. Empty means the host's own default. */
   firstTool: { kind: "id", default: "" } as IdOption,
+  /** The page opened after sign in, when tabs are not reopened. */
+  startPage: { kind: "id", default: "dashboard" } as IdOption,
+  /** Most px the pinned pages take before they scroll. 0 fits them all. */
+  pinnedHeight: {
+    kind: "number",
+    default: 0,
+    min: 0,
+    max: 2000,
+  } as NumberOption,
 };
 
 export type LayoutKey = keyof typeof LAYOUT_SCHEMA;
@@ -67,6 +85,8 @@ export interface LayoutSettings {
   hostMenuButton: boolean;
   pageList: "list" | "button";
   firstTool: string;
+  startPage: string;
+  pinnedHeight: number;
 }
 
 /** What is saved: only the keys that differ from the default. */
@@ -105,6 +125,11 @@ function readValue(key: LayoutKey, value: unknown): unknown {
       ? option.old[text]
       : undefined;
   }
+  if (option.kind === "number") {
+    const n = typeof value === "string" ? Number(value) : value;
+    if (typeof n !== "number" || !Number.isFinite(n)) return undefined;
+    return Math.min(option.max, Math.max(option.min, Math.round(n)));
+  }
   if (typeof value !== "string") return undefined;
   const text = value.trim();
   return text === "" || ID.test(text) ? text : undefined;
@@ -136,28 +161,24 @@ export function resolveLayout(
   return { ...defaultLayout(), ...(sanitizeLayout(stored) ?? {}) };
 }
 
-/** Pages the 26.12 rail always showed; old rail pins keep them. */
-export const ALWAYS_PINNED_BEFORE = [
-  "dashboard",
-  "credentials",
-  "connections",
-  "quick-connect",
-  "plugins",
-];
+/** Pinned at the top of the sidebar until the user picks their own. */
+export const DEFAULT_PAGE_PINS = ["dashboard", "hosts", "credentials"];
+
+/** Puts the default pins first, then the given ones, each once. */
+export function withDefaultPins(ids: string[]): string[] {
+  return [...new Set([...DEFAULT_PAGE_PINS, ...ids])];
+}
 
 /**
- * Page ids pinned under All hosts until the user picks their own: what the
- * 26.12 rail showed by default, so each stays one click away.
+ * Pins saved before Hosts could be pinned. All hosts sat fixed at the top
+ * then, so it goes right after Dashboard, or first.
  */
-export const DEFAULT_PINNED_PAGES = [
-  "dashboard",
-  "snippets",
-  "credentials",
-  "connections",
-  "quick-connect",
-  "plugins",
-  "local-terminal",
-];
+export function moveOldPins(old: string[]): string[] {
+  if (old.includes("hosts")) return old;
+  const next = [...old];
+  next.splice(old.indexOf("dashboard") + 1, 0, "hosts");
+  return next;
+}
 const MAX_PINNED = 40;
 
 export function sanitizePinnedPages(input: unknown): string[] | undefined {

@@ -20,6 +20,25 @@ describe("layout settings", () => {
       hostMenuButton: true,
       pageList: "list",
       firstTool: "",
+      startPage: "dashboard",
+      pinnedHeight: 0,
+    });
+  });
+
+  it("reads numbers in range and drops bad ones", () => {
+    expect(sanitizeLayout({ pinnedHeight: 120.4 })).toEqual({
+      pinnedHeight: 120,
+    });
+    expect(sanitizeLayout({ pinnedHeight: "300" })).toEqual({
+      pinnedHeight: 300,
+    });
+    expect(sanitizeLayout({ pinnedHeight: 99999 })).toEqual({
+      pinnedHeight: 2000,
+    });
+    expect(sanitizeLayout({ pinnedHeight: -5 })).toBeUndefined();
+    expect(sanitizeLayout({ pinnedHeight: "tall" })).toBeUndefined();
+    expect(sanitizeLayout({ startPage: "credentials" })).toEqual({
+      startPage: "credentials",
     });
   });
 

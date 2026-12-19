@@ -64,6 +64,8 @@ import {
 } from "@/plugins/open-plugins";
 import type { OpenTabOptions, RestoreTarget } from "./types";
 import { useTabHistory } from "./use-tab-history";
+import { startPageToOpen } from "./start-page";
+import { getLayout } from "@/shell/layout/use-layout";
 
 const PENDING_TARGET_MS = 60_000;
 
@@ -312,6 +314,7 @@ export function useTabs({
   // On load: always read saved tabs from DB so background sessions are preserved across refreshes.
   // If reopenTabsOnLogin is on, also restore them as open tabs in the tab bar.
   const tabRestoreAttemptedRef = useRef(false);
+  const tabsRestoredRef = useRef(false);
   useEffect(() => {
     // Waits for plugins too, so a plugin's saved tabs come back as themselves.
     if (!hostsLoaded || !userPrefsLoaded || !pluginsSettled) return;
@@ -387,6 +390,7 @@ export function useTabs({
                 return newTabs.length > 0 ? [...prev, ...newTabs] : prev;
               });
               setActiveTabId(restoredTabs[0].id);
+              tabsRestoredRef.current = true;
             }
             // Restored tabs are in the tab bar, not in background records
           }
@@ -777,6 +781,20 @@ export function useTabs({
 
   const openSingletonTabRef = useRef(openSingletonTab);
   openSingletonTabRef.current = openSingletonTab;
+
+  // Settings > Layout > Open to: the page shown after sign in.
+  const startPageDoneRef = useRef(false);
+  useEffect(() => {
+    if (!tabsReady || startPageDoneRef.current) return;
+    startPageDoneRef.current = true;
+    const page = startPageToOpen(
+      getLayout().startPage,
+      activeTabId,
+      tabsRestoredRef.current,
+    );
+    if (page) openSingletonTabRef.current(page as TabType);
+    // Runs once, when the tabs are first ready.
+  }, [tabsReady]);
 
   useEffect(() => {
     const handler = () => openSingletonTabRef.current("plugins");

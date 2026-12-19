@@ -31,6 +31,27 @@ vi.mock("@/components/panel-layout", () => ({
 }));
 vi.mock("@/sidebar/host-contributions", () => ({ listHostActions: () => [] }));
 vi.mock("@/shell/tab-registry", () => ({ useTabTypes: () => [] }));
+const layoutApi = vi.hoisted(() => ({ setLayout: vi.fn() }));
+const prefs = vi.hoisted(() => ({
+  userPrefs: { reopenTabsOnLogin: false } as Record<string, unknown>,
+  savePrefs: vi.fn(),
+  onPrefsChange: vi.fn(),
+}));
+vi.mock("@/shell/frame/pages", () => ({
+  usePages: () => [
+    { id: "dashboard", label: "Dashboard" },
+    { id: "hosts", label: "Hosts" },
+    { id: "credentials", label: "Credentials" },
+  ],
+}));
+vi.mock("@/settings/context", () => ({
+  useSettings: () => ({
+    isAdmin: false,
+    userPrefs: prefs.userPrefs,
+    onPrefsChange: prefs.onPrefsChange,
+  }),
+  savePrefs: prefs.savePrefs,
+}));
 vi.mock("@/shell/layout/use-layout", () => ({
   useLayout: () => ({
     tabBar: true,
@@ -44,8 +65,9 @@ vi.mock("@/shell/layout/use-layout", () => ({
     hostMenuButton: true,
     openInTree: false,
     firstTool: "",
+    startPage: "credentials",
   }),
-  setLayout: vi.fn(),
+  setLayout: layoutApi.setLayout,
   resetLayout: vi.fn(),
 }));
 vi.mock("@/settings/you/InterfacePresetSettings", () => ({
@@ -61,6 +83,8 @@ import LayoutPlace from "@/settings/you/LayoutPlace";
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  vi.clearAllMocks();
+  prefs.userPrefs = { reopenTabsOnLogin: false };
 });
 
 const LABEL = "features.classic-layout.newUi.sidebar.userProfile.tabTitleWidth";
@@ -78,4 +102,38 @@ it("keeps the tab title width setting and saves a new choice", () => {
   expect((screen.getByLabelText(LABEL) as HTMLSelectElement).value).toBe(
     "small",
   );
+});
+
+it("opens to a chosen page or the last open tabs", () => {
+  render(<LayoutPlace />);
+  const select = screen.getByLabelText(
+    "settings.layout.firstPage",
+  ) as HTMLSelectElement;
+  expect(select.value).toBe("credentials");
+  expect([...select.options].map((o) => o.value)).toEqual([
+    "dashboard",
+    "hosts",
+    "credentials",
+    "last",
+  ]);
+  fireEvent.change(select, { target: { value: "hosts" } });
+  expect(layoutApi.setLayout).toHaveBeenCalledWith({ startPage: "hosts" });
+  expect(prefs.savePrefs).not.toHaveBeenCalled();
+  fireEvent.change(select, { target: { value: "last" } });
+  expect(prefs.savePrefs).toHaveBeenCalledWith({ reopenTabsOnLogin: true });
+});
+
+it("shows Restore open tabs when the old setting is on", () => {
+  prefs.userPrefs = { reopenTabsOnLogin: true };
+  render(<LayoutPlace />);
+  expect(
+    (screen.getByLabelText("settings.layout.firstPage") as HTMLSelectElement)
+      .value,
+  ).toBe("last");
+});
+
+it("no longer offers the page list and pinned pages switches", () => {
+  render(<LayoutPlace />);
+  expect(screen.queryByLabelText("frame.layout.pageList")).toBeNull();
+  expect(screen.queryByText("frame.layout.pinnedPagesDesc")).toBeNull();
 });

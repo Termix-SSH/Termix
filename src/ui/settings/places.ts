@@ -151,7 +151,7 @@ export const PLACES: PlaceDef[] = [
     docs: "interfaceSettings",
     entries: entries(
       "layout",
-      "tabBar toolRow sidebarSide pageList pinnedPages bottomBar firstPage firstTool " +
+      "tabBar toolRow sidebarSide bottomBar firstPage firstTool " +
         "pages! preset! osLogos! pluginBadges! hostMenuButton! openInTree! confirmTabClose! showTabNumbers! tabTitleWidth! " +
         "everyoneDefaults@ everyonePreset@ everyoneLock@ everyonePages@",
       {
@@ -160,8 +160,6 @@ export const PLACES: PlaceDef[] = [
         tabBar: frame("tabBar"),
         toolRow: frame("toolRow"),
         sidebarSide: frame("sidebarSide"),
-        pageList: frame("pageList"),
-        pinnedPages: frame("pinnedPages"),
         bottomBar: frame("bottomBar"),
         firstTool: frame("firstTool"),
         osLogos: frame("osLogos"),

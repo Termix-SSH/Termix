@@ -14,12 +14,13 @@
 - Remote desktop settings can test the connection to guacd
 - GUACD_TUNNEL_PEERS lists extra addresses an external guacd connects from, for setups behind NAT or a proxy
 - The jobs list shows host imports and exports, backups, restores, the first sync, plugin installs and updates, and desktop update downloads
-- All hosts has a searchable table with folder groups, column choices and stats for visible rows
+- Hosts has a searchable table with folder groups, column choices and stats for visible rows
 - Select several hosts to add a tag or move them to a folder
 - Host Overview shows container state, activity, sharing details and editable notes
 - Share several hosts with the same people or roles in one form
-- Pin pages to the sidebar and drag them into the order you want. Settings under Layout control where the sidebar, tabs and host tools appear
-- The sidebar starts with the pages the old rail showed: Dashboard, Snippets, Credentials, Connections, Quick Connect and Plugins. Pages you pinned to the rail stay pinned
+- Click the logo to see every page and pin the ones you want at the top of the sidebar, then drag them into order. Drag the line under the pins to set how much room they take. Settings under Layout control where the sidebar, tabs and host tools appear
+- The sidebar starts with Dashboard, Hosts and Credentials pinned. Pages you pinned to the old rail stay pinned, and opening a page no longer adds it to the sidebar
+- Settings, Layout, Open to picks the page shown after sign in: any page, or the tabs you had open
 - Find anything searches hosts, settings, snippets and plugin commands from the sidebar or the keyboard
 - A menu button at the end of each host row opens the same menu as right click. Layout settings can hide it
 - The bottom bar shows the host in front with its delay, file transfers, jobs, tunnels, open connections and when an update is ready
@@ -121,7 +122,7 @@
 - Host defaults for the server, for you and for a folder open as their own page
 - The Host stats and Docker screens load only when you open them, so the app starts faster
 - The hosts page shows about twice as fast after sign in or a reload. Each screen loads its code and English text only when you open it, and the host list loads while the app starts
-- With hundreds of hosts, a host going online or offline redraws only its own row, and typing in Find or opening All hosts no longer stalls
+- With hundreds of hosts, a host going online or offline redraws only its own row, and typing in Find or opening Hosts no longer stalls
 - The app sends fewer requests while it starts
 - The desktop app opens its window while its local server starts, and its first start takes about half as long
 - The app says sign in, sign out and folder the same way on every screen
@@ -135,7 +136,7 @@
 - Host rows all have one height and show free root disk and failed units on one line. Grouped hosts have a box per folder that selects the whole folder
 - Table headers show a line between columns you can resize, and the last row keeps its bottom line
 - Pages opened from a screen (import, snippet editor and share, snippet runs, X11 apps, container and stack pages, the user page) open inside the tab with Back, and Escape or the browser back button goes back
-- Import from another app, file import, export and backup open inside All hosts, with the sidebar still showing
+- Import from another app, file import, export and backup open inside Hosts, with the sidebar still showing
 - Forms use rounded section cards with a label column and the hint under each field. Advanced settings sit in their own block you click to open
 - Dashboard, Overview and host stats cards share one card: a rounded box with one header, its buttons at the right and any bottom buttons pinned to the bottom
 - Cards keep their lines while you drag or resize them, and the add tiles list runs the full height of the page

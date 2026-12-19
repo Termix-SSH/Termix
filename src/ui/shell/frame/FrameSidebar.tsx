@@ -11,6 +11,7 @@ import { AddButton, IconButton } from "@/components/button";
 import { SearchBox } from "@/components/search-box";
 import { Pane } from "@/components/pane";
 import { SearchIcon, ServerIcon } from "@/components/icons";
+import { SplitHandle } from "@/components/split-handle";
 import {
   ContextMenu,
   ContextMenuTrigger,
@@ -20,16 +21,18 @@ import {
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { HostsPanel } from "@/features/classic-layout/sidebar/HostsPanel";
 import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy";
-import { rem } from "@/lib/rem";
+import { rem, remScale } from "@/lib/rem";
 import { useShellController } from "../controller/ShellControllerProvider";
 import type { LayoutSettings } from "../layout/layout-settings";
+import { setLayout } from "../layout/use-layout";
 import { usePagePins, usePages } from "./pages";
-import { PageList } from "./PageList";
+import { PageMenu } from "./PageMenu";
+import { clampPinnedHeight, PinnedPages } from "./PinnedPages";
 import { FindList, useFindKeys } from "./FindList";
 import { useFindSections } from "./find";
 import { HostRowFrameContext } from "./host-row-frame";
 import { frontTab } from "./open-page";
-import { Footer, Logo } from "./SidebarFooter";
+import { Footer } from "./SidebarFooter";
 
 export function FrameSidebar({
   layout,
@@ -50,6 +53,28 @@ export function FrameSidebar({
   const pages = usePages();
   const { pinned } = usePagePins();
   const policy = useHostPolicy();
+  const aside = useRef<HTMLElement>(null);
+  const pinBox = useRef<HTMLDivElement>(null);
+  // While dragging, the height lives here; it is saved once on release.
+  const [dragHeight, setDragHeight] = useState<number | null>(null);
+  const pinnedHeight = dragHeight ?? layout.pinnedHeight;
+  const resizePinned = (delta: number) => {
+    const box = pinBox.current;
+    if (!box) return;
+    const scale = remScale();
+    // The host tree keeps room for its toolbar and a few rows.
+    const room = (aside.current?.clientHeight ?? 0) - 160 * scale;
+    const next = clampPinnedHeight(
+      box.getBoundingClientRect().height + delta,
+      box.scrollHeight,
+      room,
+    );
+    setDragHeight(next / scale);
+  };
+  const savePinnedHeight = () => {
+    if (dragHeight !== null) setLayout({ pinnedHeight: dragHeight });
+    setDragHeight(null);
+  };
   const [folder, setFolder] = useState<string>();
   const [query, setQuery] = useState("");
   // The box updates at once; the 500 row tree filters after.
@@ -139,31 +164,24 @@ export function FrameSidebar({
         edge={right ? "left" : "none"}
         className="flex w-touch shrink-0 flex-col items-center gap-1 overflow-y-auto py-2"
       >
-        <Logo />
+        <PageMenu side="right" />
         <IconButton label={t("frame.findAnything")} onClick={palette.open}>
           <SearchIcon />
         </IconButton>
-        <IconButton
-          label={t("frame.allHosts")}
-          onClick={() => callbacks.openRailView("hosts")}
-        >
-          <ServerIcon />
-        </IconButton>
-        {layout.pinnedPages &&
-          pinned.map((id) => {
-            const page = pages.find((p) => p.id === id);
-            if (!page) return null;
-            const Icon = page.icon ?? page.pluginIcon ?? ServerIcon;
-            return (
-              <IconButton
-                key={id}
-                label={page.label}
-                onClick={() => callbacks.openRailView(id)}
-              >
-                <Icon />
-              </IconButton>
-            );
-          })}
+        {pinned.map((id) => {
+          const page = pages.find((p) => p.id === id);
+          if (!page) return null;
+          const Icon = page.icon ?? page.pluginIcon ?? ServerIcon;
+          return (
+            <IconButton
+              key={id}
+              label={page.label}
+              onClick={() => callbacks.openRailView(id)}
+            >
+              <Icon />
+            </IconButton>
+          );
+        })}
         {[...openByHost].map(([id, group]) => (
           <IconButton
             key={id}
@@ -180,6 +198,7 @@ export function FrameSidebar({
     );
   return (
     <Pane
+      ref={aside}
       as="aside"
       area="frame"
       edge={right ? "left" : isMobile ? "top" : "none"}
@@ -188,7 +207,7 @@ export function FrameSidebar({
     >
       {!isMobile && !right && <div data-mac-sidebar="" className="hidden" />}
       <div className="flex h-tool-row shrink-0 items-center gap-2 px-2 pointer-coarse:h-auto pointer-coarse:min-h-tool-row pointer-coarse:py-2">
-        {!isMobile && <Logo />}
+        {!isMobile && <PageMenu />}
         <SearchBox
           value={query}
           onChange={setQuery}
@@ -207,20 +226,27 @@ export function FrameSidebar({
           />
         )}
       </div>
-      {!query && !isMobile && (
-        <div className="max-h-2/5 shrink-0 overflow-y-auto">
-          <PageList
-            onlyMenu={layout.pageList === "button"}
-            showOpen={layout.openInTree}
-            showPinned={layout.pinnedPages}
-            showClose={!layout.tabBar}
-          />
+      {!query && pinned.length > 0 && (
+        <div
+          ref={pinBox}
+          data-testid="pinned-pages"
+          className={
+            "shrink-0 overflow-y-auto" +
+            (pinnedHeight > 0 && !isMobile ? "" : " max-h-2/5")
+          }
+          style={
+            pinnedHeight > 0 && !isMobile
+              ? { maxHeight: rem(pinnedHeight) }
+              : undefined
+          }
+        >
+          <PinnedPages onNavigate={onNavigate} />
         </div>
       )}
       <ContextMenu>
         <ContextMenuTrigger asChild>
           <div
-            className="flex min-h-0 flex-1 flex-col"
+            className="relative flex min-h-0 flex-1 flex-col"
             onContextMenu={(e) =>
               setFolder(
                 (e.target as Element).closest<HTMLElement>("[data-folder-path]")
@@ -228,6 +254,14 @@ export function FrameSidebar({
               )
             }
           >
+            {!query && !isMobile && pinned.length > 0 && (
+              <SplitHandle
+                orientation="horizontal"
+                label={t("frame.resizePinned")}
+                onResize={resizePinned}
+                onResizeEnd={savePinnedHeight}
+              />
+            )}
             <HostRowFrameContext.Provider value={frame}>
               <SurfaceScope
                 kind="panel"

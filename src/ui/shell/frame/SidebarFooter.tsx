@@ -1,8 +1,9 @@
 import { useTranslation } from "@/app-api";
-import { IconButton } from "@/components/button";
+import { Button, IconButton } from "@/components/button";
 import { Pane } from "@/components/pane";
 import {
   ArrowLeftIcon,
+  ChevronUpIcon,
   GearIcon,
   PersonIcon,
   SearchIcon,
@@ -28,8 +29,9 @@ import { useThemeOptions } from "@/settings/appearance/appearance-controls";
 import { useRailItems } from "@/sidebar/rail-items";
 import { ComponentSlot } from "../ActionSlot";
 import { useShellController } from "../controller/ShellControllerProvider";
+import { useLayout } from "../layout/use-layout";
 import { BellButton } from "./BellButton";
-import { PageList } from "./PageList";
+import { PageMenu } from "./PageMenu";
 
 /** Picks a theme without opening Settings. Hidden with only one theme. */
 export function ThemeChoice() {
@@ -77,6 +79,11 @@ export function Footer({ compact = false }: { compact?: boolean }) {
   const alerts = useRailItems().find(
     (item) => item.id === "alerts" && !item.hidden,
   );
+  const right = useLayout().sidebarSide === "right";
+  // The arrow points the way the sidebar moves.
+  const hideIcon = right ? <SidebarCollapseIcon /> : <SidebarExpandIcon />;
+  const showIcon = right ? <SidebarExpandIcon /> : <SidebarCollapseIcon />;
+  const named = !compact && !isMobile;
   return (
     <div
       className={
@@ -86,15 +93,25 @@ export function Footer({ compact = false }: { compact?: boolean }) {
       {/* Not modal, so the page behind stays readable while focus can reach it. */}
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <button
-            className="flex h-touch min-w-0 flex-1 items-center gap-2 px-2"
-            aria-label={username}
-          >
-            <PersonIcon />
-            {!compact && !isMobile && (
-              <span className="truncate">{username}</span>
-            )}
-          </button>
+          {named ? (
+            <Button
+              variant="ghost"
+              className="min-w-0 flex-1 justify-start data-[state=open]:bg-hover"
+            >
+              <PersonIcon />
+              <span className="min-w-0 flex-1 truncate text-left">
+                {username}
+              </span>
+              <ChevronUpIcon className="text-fg-dim" />
+            </Button>
+          ) : (
+            <IconButton
+              label={t("frame.accountMenu", { name: username })}
+              className="data-[state=open]:bg-hover"
+            >
+              <PersonIcon />
+            </IconButton>
+          )}
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuItem
@@ -136,7 +153,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
             label={t(left.open ? "frame.hideSidebar" : "frame.showSidebar")}
             onClick={() => left.setOpen(!left.open)}
           >
-            {left.open ? <SidebarCollapseIcon /> : <SidebarExpandIcon />}
+            {left.open ? hideIcon : showIcon}
           </IconButton>
         </>
       )}
@@ -172,24 +189,19 @@ export function PhoneHeader({
       as="header"
       className="flex h-touch items-center gap-1 px-2"
     >
-      <PageList
-        onlyMenu
-        onNavigate={navigate}
-        logo={
-          <button aria-label={t("frame.morePages")}>
-            <Logo />
-          </button>
-        }
-      />
+      <PageMenu onNavigate={navigate} />
       {!tree && (
         <IconButton label={t("common.back")} onClick={back}>
           <ArrowLeftIcon />
         </IconButton>
       )}
       <div className="flex-1" />
-      <IconButton label={t("frame.findAnything")} onClick={palette.open}>
-        <SearchIcon />
-      </IconButton>
+      {/* The host list has its own search box. */}
+      {!tree && (
+        <IconButton label={t("frame.findAnything")} onClick={palette.open}>
+          <SearchIcon />
+        </IconButton>
+      )}
       <Footer />
     </Pane>
   );

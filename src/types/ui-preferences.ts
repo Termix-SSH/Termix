@@ -122,8 +122,10 @@ export interface UiPreferences {
   look?: UserLook;
   /** The frame choices from Settings > Layout that differ from the default. */
   layout?: StoredLayout;
-  /** Pages pinned in the sidebar, in order. Missing means only the dashboard. */
+  /** Pins from before Hosts could be pinned. Read once, never written. */
   pinnedPages?: string[];
+  /** Pages pinned at the top of the sidebar, in order. Missing means the defaults. */
+  pagePins?: string[];
 }
 
 const PRESET_VALUES: UiPreset[] = ["simple", "balanced", "advanced", "custom"];
@@ -428,6 +430,7 @@ export function sanitizeUiPreferences(input: unknown): UiPreferences {
     ...withLook(sanitizeUserLook(obj.look)),
     ...withLayout(sanitizeLayout(obj.layout)),
     ...withPinned(sanitizePinnedPages(obj.pinnedPages)),
+    ...withPagePins(sanitizePinnedPages(obj.pagePins)),
   };
 }
 
@@ -439,6 +442,10 @@ function withLayout(layout: StoredLayout | undefined): {
 
 function withPinned(pinned: string[] | undefined): { pinnedPages?: string[] } {
   return pinned ? { pinnedPages: pinned } : {};
+}
+
+function withPagePins(pins: string[] | undefined): { pagePins?: string[] } {
+  return pins ? { pagePins: pins } : {};
 }
 
 function withLook(look: UserLook | undefined): { look?: UserLook } {
