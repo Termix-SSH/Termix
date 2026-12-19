@@ -53,15 +53,23 @@ vi.mock("@/main-axios", async (importOriginal) => ({
 }));
 vi.mock("@/api/host-defaults-api", () => ({ resetHostToDefaults }));
 vi.mock("sonner", () => ({ toast }));
+const tabsApi = vi.hoisted(() => ({ openSingletonTab: vi.fn() }));
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTranslation: () => translation,
+  useTabs: () => tabsApi,
 }));
 vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => confirm,
 }));
 vi.mock("@/hosts/duplicate-host", () => ({ duplicateHost }));
+const shareRequest = vi.hoisted(() => ({ current: null as unknown }));
+vi.mock("@/hosts/share-request", () => ({
+  requestShare: (request: unknown) => {
+    shareRequest.current = request;
+  },
+}));
 vi.mock("@/lib/host-connection-tabs", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   resolveHostTabType: (host: Host) =>
@@ -626,13 +634,10 @@ describe("SidebarTree folders and parents", () => {
     );
     expect(onOpenTab).toHaveBeenCalledTimes(1);
     act(() => row("folder:Prod").onShareFolder(row("folder:Prod").folder));
-    expect((await screen.findByTestId("share-modal")).textContent).toContain(
-      "Prod",
-    );
-    fireEvent.click(screen.getByText("close-share"));
-    expect(screen.queryByTestId("share-modal")).toBeNull();
+    expect(shareRequest.current).toEqual({ folder: "Prod" });
+    expect(tabsApi.openSingletonTab).toHaveBeenCalledWith("hosts");
     act(() => row("folder:Prod").onShareFolder({ name: "Raw", children: [] }));
-    expect(screen.getByTestId("share-modal").textContent).toContain("Raw");
+    expect(shareRequest.current).toEqual({ folder: "Raw" });
   });
 });
 

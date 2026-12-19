@@ -45,6 +45,7 @@ import { canDeleteHost, canShareHost } from "@/hosts/editor/host-permissions";
 import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy";
 import type { Host } from "@/types/ui-types";
 import { cn } from "@/lib/utils";
+import { clearShareRequest, useShareRequest } from "./share-request";
 
 const HostShareModal = lazyPart(() =>
   import("@/features/classic-layout/sidebar/HostShareModal").then(
@@ -138,6 +139,8 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(new Set<string>());
   const [share, setShare] = useState<Host | null>(null);
+  // Share picked in the sidebar shows here, where it has room.
+  const requested = useShareRequest();
   const [group, setGroup] = useState(
     () => localStorage.getItem("termix.hosts.group") === "1",
   );
@@ -494,6 +497,14 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
             setShare(null);
             setShareQueue([]);
           }}
+        />
+      )}
+      {!share && requested && (
+        <HostShareModal
+          host={"host" in requested ? requested.host : null}
+          folder={"folder" in requested ? requested.folder : undefined}
+          open
+          onClose={clearShareRequest}
         />
       )}
     </TableLayout>

@@ -78,12 +78,22 @@ vi.mock("@/features/classic-layout/sidebar/tree/HostItem/HostItem", () => ({
   HostItem: () => <div>row menu</div>,
 }));
 vi.mock("@/features/classic-layout/sidebar/HostShareModal", () => ({
-  HostShareModal: () => null,
+  HostShareModal: (props: {
+    host: Host | null;
+    folder?: string;
+    onClose: () => void;
+  }) => (
+    <div data-testid="share-view">
+      {props.host?.name ?? props.folder}
+      <button onClick={props.onClose}>close share</button>
+    </div>
+  ),
 }));
 
 import { HostsPage } from "@/hosts/HostsPage";
 import { filterHosts, statSort } from "@/hosts/host-columns";
 import { registerHostStats } from "@/hosts/host-stats";
+import { clearShareRequest, requestShare } from "@/hosts/share-request";
 
 const host = (id: number, extra: Partial<Host> = {}) =>
   ({
@@ -118,6 +128,7 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 afterEach(() => {
+  act(() => clearShareRequest());
   cleanup();
   vi.unstubAllGlobals();
 });
@@ -160,6 +171,22 @@ describe("HostsPage", () => {
       "79",
     ]);
     expect(filterHosts(m.list, "odd")).toHaveLength(250);
+  });
+
+  it("shows a share picked in the sidebar as its own view", async () => {
+    m.list = [host(1)];
+    render(<HostsPage />);
+    expect(screen.queryByTestId("share-view")).toBeNull();
+    act(() => requestShare({ host: m.list[0] }));
+    expect((await screen.findByTestId("share-view")).textContent).toContain(
+      "host001",
+    );
+    fireEvent.click(screen.getByText("close share"));
+    expect(screen.queryByTestId("share-view")).toBeNull();
+    act(() => requestShare({ folder: "odd" }));
+    expect((await screen.findByTestId("share-view")).textContent).toContain(
+      "odd",
+    );
   });
 
   it("opens a host on Enter or double click", () => {

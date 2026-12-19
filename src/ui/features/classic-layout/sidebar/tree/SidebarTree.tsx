@@ -33,7 +33,8 @@ import {
 } from "@/types/host-sidebar-preferences";
 import { resolveHostTabType } from "@/lib/host-connection-tabs";
 import { LoadingState } from "@/components/loading-state";
-import { useTranslation } from "@/app-api";
+import { useTabs, useTranslation } from "@/app-api";
+import { requestShare } from "@/hosts/share-request";
 import { useHostSpeedSearch } from "./hooks/useHostSpeedSearch";
 import {
   memo,
@@ -86,9 +87,6 @@ import { kit } from "@/components/kit-looks";
 
 const FolderMetadataDialog = lazyPart(() =>
   import("../FolderMetadataDialog").then((m) => m.FolderMetadataDialog),
-);
-const HostShareModal = lazyPart(() =>
-  import("../HostShareModal").then((m) => m.HostShareModal),
 );
 export function SidebarTree({
   children,
@@ -226,9 +224,7 @@ export function SidebarTree({
     folder?: HostFolder;
     parent?: string;
   } | null>(null);
-  const [shareFolderTarget, setShareFolderTarget] = useState<string | null>(
-    null,
-  );
+  const tabs = useTabs();
   // Tracks the single item being dragged in manual sort mode, separate from
   // draggedHostIds (which drives multi-select folder-assignment drops).
   const [draggedReorderKey, setDraggedReorderKey] = useState<string | null>(
@@ -1119,9 +1115,10 @@ export function SidebarTree({
                       onManageFolder={handleManageFolder}
                       onDeleteFolder={handleDeleteFolder}
                       onOpenAllSessions={handleOpenAllSessions}
-                      onShareFolder={(folder) =>
-                        setShareFolderTarget(folder.path ?? folder.name)
-                      }
+                      onShareFolder={(folder) => {
+                        requestShare({ folder: folder.path ?? folder.name });
+                        tabs.openSingletonTab("hosts");
+                      }}
                       onMoveHostsToFolder={handleMoveHostsToFolder}
                       onMoveFolderInto={
                         draggedReorderKey?.startsWith("folder:") && arrangeMode
@@ -1527,15 +1524,6 @@ export function SidebarTree({
           }
           onOpenChange={(v) => !v && setFolderDialog(null)}
           onSubmit={handleSaveFolderMetadata}
-        />
-      )}
-
-      {shareFolderTarget !== null && (
-        <HostShareModal
-          open
-          onClose={() => setShareFolderTarget(null)}
-          host={null}
-          folder={shareFolderTarget}
         />
       )}
     </div>

@@ -1,4 +1,3 @@
-import { lazyPart } from "@/lib/lazy-part";
 import { RefreshIcon } from "@/components/spinner";
 import { SearchBox } from "@/components/search-box";
 import {
@@ -34,6 +33,7 @@ import {
   invokeAction,
   useSettings,
   useSlotContributions,
+  useTabs,
   useTranslation,
 } from "@/app-api";
 import {
@@ -71,10 +71,8 @@ import { slotMenuItems } from "./slot-menu-items";
 import { pluginIcon } from "../plugin-icon";
 
 import { kit } from "@/components/kit-looks";
+import { requestShare } from "@/hosts/share-request";
 
-const HostShareModal = lazyPart(() =>
-  import("./HostShareModal").then((m) => m.HostShareModal),
-);
 type FilterState = HostSidebarFilterState;
 
 const DEFAULT_FILTERS: FilterState = {
@@ -263,7 +261,7 @@ export function HostsPanel({
   const [selectionMode, setSelectionMode] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [rawHosts, setRawHosts] = useState<SSHHostWithStatus[]>([]);
-  const [shareModalHost, setShareModalHost] = useState<Host | null>(null);
+  const tabs = useTabs();
   const { preferences: sidebarPrefs, update: updateSidebarPrefs } =
     useHostSidebarPreferences();
   useEffect(() => {
@@ -849,7 +847,10 @@ export function HostsPanel({
               if (sidebarPrefs.display.closeOnOpen) onCloseSidebar?.();
             }}
             onEditHost={onEditHost}
-            onShareHost={(host) => setShareModalHost(host)}
+            onShareHost={(host) => {
+              requestShare({ host });
+              tabs.openSingletonTab("hosts");
+            }}
             query={(query ?? hostSearch).trim().toLowerCase()}
             selectionMode={selectionMode}
             onToggleSelectionMode={toggleSelectionMode}
@@ -865,14 +866,6 @@ export function HostsPanel({
             hostClickBehavior={sidebarPrefs.display.hostClickBehavior}
           />
         </div>
-      )}
-
-      {shareModalHost !== null && (
-        <HostShareModal
-          open
-          onClose={() => setShareModalHost(null)}
-          host={shareModalHost}
-        />
       )}
 
       {/* Plugins mount their own host-list dialogs here. */}
