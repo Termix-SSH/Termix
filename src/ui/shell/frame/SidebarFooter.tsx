@@ -83,7 +83,8 @@ export function Footer({ compact = false }: { compact?: boolean }) {
         compact ? "flex flex-col items-center" : "flex items-center gap-1 px-1"
       }
     >
-      <DropdownMenu>
+      {/* Not modal, so the page behind stays readable while focus can reach it. */}
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <button
             className="flex h-touch min-w-0 flex-1 items-center gap-2 px-2"

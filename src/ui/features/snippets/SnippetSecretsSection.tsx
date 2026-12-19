@@ -120,7 +120,7 @@ export function SnippetSecretsSection() {
         <p className="text-normal text-fg-dim">{t("secrets.empty")}</p>
       )}
       {secrets.length > 0 && (
-        <div role="listbox" aria-label={t("secrets.title")}>
+        <div role="group" aria-label={t("secrets.title")}>
           {secrets.map((secret) => (
             <ListRow
               key={secret.id}

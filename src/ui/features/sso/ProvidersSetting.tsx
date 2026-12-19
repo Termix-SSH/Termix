@@ -482,7 +482,7 @@ function ProviderDialog({
           }
           target="_blank"
           rel="noreferrer"
-          className="text-accent hover:underline"
+          className="text-link hover:underline"
         >
           {t("providers.docsLink")}
         </a>
@@ -756,7 +756,7 @@ export function ProvidersSetting() {
           href={docsUrl("singleSignOn")}
           target="_blank"
           rel="noreferrer"
-          className="text-accent hover:underline"
+          className="text-link hover:underline"
         >
           {t("providers.docsLink")}
         </a>
@@ -794,6 +794,7 @@ export function ProvidersSetting() {
                   {t("providers.test")}
                 </Button>
                 <FakeSwitch
+                  aria-label={t("providers.enabled")}
                   checked={provider.enabled}
                   onChange={() => void toggleEnabled(provider)}
                 />

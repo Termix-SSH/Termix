@@ -52,8 +52,7 @@ export function HostChecklist({
       />
       <Pane
         edge="none"
-        role="listbox"
-        aria-multiselectable
+        role="group"
         aria-label={label}
         className="flex max-h-list flex-col overflow-y-auto"
       >

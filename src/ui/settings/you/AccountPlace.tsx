@@ -280,7 +280,7 @@ function ApiKeys({ info }: { info: UserInfo }) {
       wide
     >
       {keys?.length ? (
-        <div role="listbox" aria-label={t("settings.account.apiKeys")}>
+        <div role="group" aria-label={t("settings.account.apiKeys")}>
           {keys.map((key) => (
             <ListRow
               key={key.id}

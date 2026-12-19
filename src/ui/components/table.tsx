@@ -317,7 +317,6 @@ export function Table<T>({
       <table
         aria-label={label}
         aria-rowcount={sorted.length + 1}
-        aria-multiselectable={selectable || undefined}
         className="w-full table-fixed border-separate border-spacing-0 text-normal text-fg"
         style={{
           minWidth: extraCols

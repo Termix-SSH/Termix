@@ -45,7 +45,7 @@ export function HostTunnelsSection({
                 href={docsUrl("tunnelsGuide")}
                 target="_blank"
                 rel="noreferrer"
-                className="text-accent hover:underline"
+                className="text-link hover:underline"
               >
                 {t("hosts.docsLink")}
               </a>

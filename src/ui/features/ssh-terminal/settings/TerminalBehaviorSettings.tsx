@@ -41,6 +41,7 @@ export function TerminalBehaviorSettings({
             </span>
           </div>
           <Slider
+            aria-label={t("hosts.scrollbackBufferLabel")}
             min={1000}
             max={100000}
             step={1000}
@@ -58,7 +59,7 @@ export function TerminalBehaviorSettings({
                 href={docsUrl("terminalGuideSessionsThatSurvive")}
                 target="_blank"
                 rel="noreferrer"
-                className="text-accent hover:underline"
+                className="text-link hover:underline"
               >
                 {t("hosts.docsLink")}
               </a>
@@ -174,7 +175,7 @@ export function TerminalBehaviorSettings({
               href={docsUrl("terminalGuideAppearance")}
               target="_blank"
               rel="noreferrer"
-              className="text-accent hover:underline"
+              className="text-link hover:underline"
             >
               {t("hosts.docsLink")}
             </a>
@@ -243,6 +244,7 @@ export function TerminalBehaviorSettings({
               </span>
             </div>
             <Slider
+              aria-label={t("hosts.fastScrollSensitivityLabel")}
               min={1}
               max={10}
               step={1}

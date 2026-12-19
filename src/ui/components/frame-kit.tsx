@@ -39,10 +39,14 @@ export const NavRow = React.forwardRef<HTMLDivElement, NavRowProps>(
     },
     ref,
   ) {
+    const labelId = React.useId();
+    // A button may not hold other buttons, so a row with end buttons is a
+    // group named by its label. Enter and Space still open it.
     return (
       <div
         ref={ref}
-        role="button"
+        role={end ? "group" : "button"}
+        aria-labelledby={end ? labelId : undefined}
         tabIndex={0}
         title={title}
         aria-current={selected ? "page" : undefined}
@@ -70,7 +74,9 @@ export const NavRow = React.forwardRef<HTMLDivElement, NavRowProps>(
         {...props}
       >
         {icon}
-        <span className="min-w-0 flex-1 truncate">{label}</span>
+        <span id={labelId} className="min-w-0 flex-1 truncate">
+          {label}
+        </span>
         {end}
       </div>
     );
@@ -117,23 +123,28 @@ export function RowEndButton({
   );
 }
 
-/** A tool in the host tool row. The one in front has the accent mark. */
+/**
+ * A tool in the host tool row. The one in front has the accent mark. Put the
+ * tabs in a tablist; `plain` is for a list that also holds other rows.
+ */
 export const ToolTab = React.forwardRef<
   HTMLButtonElement,
   React.ButtonHTMLAttributes<HTMLButtonElement> & {
     icon?: React.ReactNode;
     active?: boolean;
+    plain?: boolean;
   }
 >(function ToolTab(
-  { icon, active = false, className, children, ...props },
+  { icon, active = false, plain = false, className, children, ...props },
   ref,
 ) {
   return (
     <button
       ref={ref}
       type="button"
-      role="tab"
-      aria-selected={active}
+      role={plain ? undefined : "tab"}
+      aria-selected={plain ? undefined : active}
+      aria-current={plain && active ? "page" : undefined}
       data-slot="tool-tab"
       data-state={active ? "active" : "inactive"}
       className={cn(

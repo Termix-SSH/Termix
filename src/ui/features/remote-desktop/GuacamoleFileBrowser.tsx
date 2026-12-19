@@ -164,7 +164,7 @@ export function GuacamoleFileBrowser({
       </ToolRow>
       <Pane
         edge="top"
-        role="listbox"
+        role="group"
         aria-label={t("remoteDesktop.files.title")}
         className="min-h-0 flex-1 overflow-y-auto"
       >

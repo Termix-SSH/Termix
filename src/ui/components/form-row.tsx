@@ -45,19 +45,31 @@ export function FormRow({
   className?: string;
   children: React.ReactNode;
 }) {
+  const autoId = React.useId();
+  // With one control and no htmlFor, the label names that control.
+  const single =
+    !htmlFor &&
+    React.isValidElement<{ id?: string }>(children) &&
+    children.type !== React.Fragment &&
+    !children.props.id;
+  const control = single
+    ? React.cloneElement(children as React.ReactElement<{ id?: string }>, {
+        id: autoId,
+      })
+    : children;
   // Rows stack when the form is narrow, like in a side list, not only on
   // small screens.
   return (
     <div data-slot="form-row" className={cn("@container", className)}>
       <div className="flex flex-col gap-1 @md:flex-row @md:gap-3">
         <label
-          htmlFor={htmlFor}
+          htmlFor={single ? autoId : htmlFor}
           className="text-normal text-fg @md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:justify-end @md:text-right"
         >
           {label}
         </label>
         <div className="flex min-w-0 flex-1 flex-col gap-1 @md:max-w-form-width">
-          {children}
+          {control}
           {hint && !error && (
             <span className="text-small text-fg-dim">{hint}</span>
           )}

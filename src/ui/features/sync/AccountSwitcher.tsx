@@ -69,7 +69,7 @@ function AccountList({
         {t("accounts.title")}
       </div>
       <Pane edge="top" className="max-h-side-list overflow-y-auto">
-        <div role="listbox" aria-label={t("accounts.title")}>
+        <div role="group" aria-label={t("accounts.title")}>
           {rows.map((row) => (
             <ListRow
               key={row.id}
@@ -124,7 +124,7 @@ function Shell({
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
-        <IconButton label={t("accounts.switch")}>
+        <IconButton role="menuitem" label={t("accounts.switch")}>
           <UnfoldIcon />
         </IconButton>
       </PopoverTrigger>

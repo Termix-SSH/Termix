@@ -418,6 +418,7 @@ export function RemotePane({
         </Select2>
         <div className="flex items-center gap-2">
           <Input
+            aria-label={t("fileManager.path")}
             value={pane.path}
             onChange={(event) =>
               setPane((current) => ({ ...current, path: event.target.value }))

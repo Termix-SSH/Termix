@@ -672,6 +672,7 @@ export function HostItem({
   const position = menuAnchor ?? contextMenuPosition;
   const rowMenu = (
     <DropdownMenu
+      modal={false}
       open={isMenuOpen}
       onOpenChange={(open) => {
         if (!open) setContextMenuPosition(null);
@@ -1533,7 +1534,7 @@ export function HostItem({
                 <span
                   data-open={markOpen || undefined}
                   data-offline={dimmed || undefined}
-                  className={`${tokens.nameTextSize} font-strong truncate ${markOpen ? "text-accent" : dimmed ? "text-fg-dim" : "text-fg"} `}
+                  className={`${tokens.nameTextSize} font-strong truncate ${markOpen ? "text-link" : dimmed ? "text-fg-dim" : "text-fg"} `}
                 >
                   {host.name}
                 </span>

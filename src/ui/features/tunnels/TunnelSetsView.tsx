@@ -69,7 +69,7 @@ export function TunnelSetsView({
         {client.presets.length === 0 ? (
           <p className="text-small text-fg-dim">{t("screen.noSets")}</p>
         ) : (
-          <div role="listbox" aria-label={t("screen.savedSets")}>
+          <div role="group" aria-label={t("screen.savedSets")}>
             {client.presets.map((preset) =>
               renaming?.preset.id === preset.id ? (
                 <div key={preset.id} className="flex items-center gap-2 py-1">

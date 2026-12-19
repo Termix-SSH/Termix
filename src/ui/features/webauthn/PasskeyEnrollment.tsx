@@ -100,7 +100,7 @@ export function PasskeyEnrollment() {
       <Button
         variant="outline"
         size="sm"
-        className={`h-control text-small text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
+        className={`h-control text-small text-fg ${kit.pickedColor} ${kit.hoverSelected}`}
         onClick={add}
         disabled={loading}
       >

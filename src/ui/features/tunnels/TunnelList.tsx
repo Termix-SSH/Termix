@@ -73,7 +73,7 @@ export function TunnelList({
   if (rows.length === 0) return <>{empty}</>;
 
   return (
-    <div role="listbox" aria-label={t("nav.tunnels")} className="flex flex-col">
+    <div role="group" aria-label={t("nav.tunnels")} className="flex flex-col">
       {rows.map((row) => {
         const state = tunnelState(statuses[row.key]);
         const running = isActive(state);

@@ -31,7 +31,7 @@ describe("Edit host sections", () => {
       },
     );
     rendered.renderPanel("editor");
-    const list = await screen.findByRole("listbox", {
+    const list = await screen.findByRole("group", {
       name: /Host settings|hostEditor.parts/,
     });
     expect(list.textContent).not.toContain("late");

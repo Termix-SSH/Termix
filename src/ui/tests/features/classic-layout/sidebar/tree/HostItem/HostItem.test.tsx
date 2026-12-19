@@ -970,7 +970,7 @@ describe("HostItem open mark", () => {
     renderOpen({});
     const name = screen.getByText("web-01");
     expect(name.getAttribute("data-open")).toBe("true");
-    expect(name.className).toContain("text-accent");
+    expect(name.className).toContain("text-link");
     expect(screen.queryByTestId("host-open-mark")).toBeNull();
   });
 

@@ -15,7 +15,7 @@ import {
   TooltipTrigger,
 } from "@/components/tooltip";
 import { useTranslation } from "@/app-api";
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   CheckIcon,
   ChevronRightIcon,
@@ -149,6 +149,7 @@ export function FolderItem({
   const online = collectAllHosts(folder.children).filter(
     (h) => statusCheckEnabled(h) && getStatus(Number(h.id)) === "online",
   ).length;
+  const nameId = useId();
   const [dragOver, setDragOver] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const reorderEdge = isReorderHovered ? reorderHoverEdge : null;
@@ -193,9 +194,11 @@ export function FolderItem({
       style={depth > 0 ? { paddingLeft: rem(depth * 12) } : undefined}
     >
       <div className="relative">
-        {/* A div, not a button: the folder actions inside are buttons. */}
+        {/* A group named by the folder, not a button: the folder actions
+            inside are buttons. Enter and Space still open it. */}
         <div
-          role="button"
+          role="group"
+          aria-labelledby={nameId}
           tabIndex={0}
           data-folder-path={isGroup ? undefined : folderPath}
           aria-expanded={isOpen}
@@ -313,7 +316,7 @@ export function FolderItem({
           />
           {
             <>
-              <span className="min-w-0 flex-1 truncate">
+              <span id={nameId} className="min-w-0 flex-1 truncate">
                 {breadcrumb && (
                   <span className="text-small text-fg-dim truncate mr-1">
                     {breadcrumb} /

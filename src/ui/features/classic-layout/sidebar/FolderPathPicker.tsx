@@ -74,58 +74,52 @@ export function FolderPathPicker({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          className={`flex items-center gap-1 h-control w-full min-w-0 rounded-none px-2 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.hoverFocusLine} ${kit.focusRing} ${kit.focusLine}`}
-        >
-          {segments.length > 0 ? (
-            <span className="flex items-center gap-1 min-w-0 flex-1">
-              <FolderIconEl
-                icon={folderMeta?.get(value)?.icon ?? "folder"}
-                className="size-icon shrink-0"
-                style={{ color: folderMeta?.get(value)?.color }}
-              />
-              <span className="flex items-center min-w-0 truncate">
-                {segments.map((seg, i) => (
-                  <span key={i} className="flex items-center min-w-0">
-                    {i > 0 && (
-                      <ChevronRightIcon className="size-3 shrink-0 text-fg-dim" />
-                    )}
-                    <span className="truncate">{seg}</span>
-                  </span>
-                ))}
+      <div className="relative min-w-0">
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            className={`flex items-center gap-1 h-control w-full min-w-0 rounded-none px-2 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.hoverFocusLine} ${kit.focusRing} ${kit.focusLine}`}
+          >
+            {segments.length > 0 ? (
+              <span className="flex items-center gap-1 min-w-0 flex-1">
+                <FolderIconEl
+                  icon={folderMeta?.get(value)?.icon ?? "folder"}
+                  className="size-icon shrink-0"
+                  style={{ color: folderMeta?.get(value)?.color }}
+                />
+                <span className="flex items-center min-w-0 truncate">
+                  {segments.map((seg, i) => (
+                    <span key={i} className="flex items-center min-w-0">
+                      {i > 0 && (
+                        <ChevronRightIcon className="size-3 shrink-0 text-fg-dim" />
+                      )}
+                      <span className="truncate">{seg}</span>
+                    </span>
+                  ))}
+                </span>
               </span>
-            </span>
-          ) : (
-            <span className="flex-1 text-left text-fg-dim">
-              {t("hosts.folderPickerPlaceholder")}
-            </span>
-          )}
-          {value && (
-            <span
-              role="button"
-              tabIndex={0}
-              aria-label={t("manage.clearChoice")}
-              title={t("manage.clearChoice")}
-              onClick={(e) => {
-                e.stopPropagation();
-                onChange("");
-              }}
-              onKeyDown={(e) => {
-                if (e.key !== "Enter" && e.key !== " ") return;
-                e.preventDefault();
-                e.stopPropagation();
-                onChange("");
-              }}
-              className="shrink-0 text-fg-dim hover:text-fg"
-            >
-              <XIcon className="size-3" />
-            </span>
-          )}
-          <UnfoldIcon className="size-3 shrink-0 text-fg-dim" />
-        </button>
-      </PopoverTrigger>
+            ) : (
+              <span className="flex-1 text-left text-fg-dim">
+                {t("hosts.folderPickerPlaceholder")}
+              </span>
+            )}
+            {value && <span className="size-3 shrink-0" />}
+            <UnfoldIcon className="size-3 shrink-0 text-fg-dim" />
+          </button>
+        </PopoverTrigger>
+        {/* Beside the picker, not in it: a button may not hold another one. */}
+        {value && (
+          <button
+            type="button"
+            aria-label={t("manage.clearChoice")}
+            title={t("manage.clearChoice")}
+            onClick={() => onChange("")}
+            className="absolute right-6 top-1/2 -translate-y-1/2 text-fg-dim hover:text-fg"
+          >
+            <XIcon className="size-3" />
+          </button>
+        )}
+      </div>
       <PopoverContent
         align="start"
         sideOffset={4}

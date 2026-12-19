@@ -9,7 +9,8 @@ import {
 
 /**
  * One row in a list: an icon, a title, dim detail text, and actions that
- * are always visible (never only on hover). Selected rows take the selected
+ * are always visible (never only on hover). Put rows in a role="group" with
+ * a name. Selected rows take the selected
  * color and their dim text turns to the selected text color.
  */
 export function ListRow({
@@ -36,11 +37,15 @@ export function ListRow({
   onOpen?: () => void;
   className?: string;
 }) {
+  const titleId = React.useId();
+  // A group, not an option: the row holds its own menu button, and an option
+  // may not hold anything you can click.
   return (
     <RowContextMenu actions={actions}>
       <div
-        role="option"
-        aria-selected={selected}
+        role="group"
+        aria-labelledby={titleId}
+        aria-current={selected || undefined}
         tabIndex={0}
         data-slot="list-row"
         data-selected={selected || undefined}
@@ -66,7 +71,9 @@ export function ListRow({
         )}
       >
         {icon}
-        <span className="min-w-0 flex-1 truncate">{title}</span>
+        <span id={titleId} className="min-w-0 flex-1 truncate">
+          {title}
+        </span>
         {detail && (
           <span className="min-w-0 max-w-1/2 truncate text-fg-dim group-data-selected:text-selected-fg">
             {detail}

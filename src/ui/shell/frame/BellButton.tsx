@@ -44,6 +44,7 @@ export function BellButton({ item }: { item: RailItemDef }) {
       <PopoverContent
         side="top"
         align="start"
+        aria-label={label}
         className="p-0"
         onClick={(event) => {
           const target = event.target as Element;

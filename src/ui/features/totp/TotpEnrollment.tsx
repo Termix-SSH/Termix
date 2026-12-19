@@ -17,7 +17,7 @@ interface SetupResponse {
   additional?: boolean;
 }
 
-const accentButton = `text-small text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`;
+const accentButton = `text-small text-fg ${kit.pickedColor} ${kit.hoverSelected}`;
 const destructiveButton = `text-small text-error hover:text-error ${kit.errorColor}`;
 const box = `p-3 flex flex-col gap-3 ${kit.hoverFill} ${kit.lineBox}`;
 const boxTitle = "text-small font-strong text-fg-dim";
@@ -146,7 +146,7 @@ export function TotpEnrollment() {
               href={docsUrl("totpGuide")}
               target="_blank"
               rel="noreferrer"
-              className="text-small text-accent hover:underline"
+              className="text-small text-link hover:underline"
             >
               {t("enrollment.docs")}
             </a>

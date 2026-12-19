@@ -407,7 +407,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     <TableLayout
       places={
         folders.length > 0 && (
-          <div role="listbox" aria-label={t("hostsPage.folder")}>
+          <div role="group" aria-label={t("hostsPage.folder")}>
             <ListRow
               title={t("credentials.allCredentials")}
               selected={folder === null}

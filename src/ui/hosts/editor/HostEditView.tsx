@@ -235,7 +235,7 @@ function HostEditBody({
       : [];
 
   const list = (
-    <div role="listbox" aria-label={t("hostEditor.parts")}>
+    <div role="group" aria-label={t("hostEditor.parts")}>
       {groups.map((item) => (
         <ListRow
           key={item.id}

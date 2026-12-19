@@ -293,7 +293,7 @@ export function LinkServerDialog({
                 <span className="text-small text-fg-dim">
                   {t("sync.wizard.savedServers")}
                 </span>
-                <div role="listbox" aria-label={t("sync.wizard.savedServers")}>
+                <div role="group" aria-label={t("sync.wizard.savedServers")}>
                   {savedUrls.map((url) => (
                     <ListRow
                       key={url}

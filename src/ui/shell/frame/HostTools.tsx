@@ -65,44 +65,52 @@ export function HostTools({ side }: { side: boolean }) {
   const hostTabs = tabs.list.filter((tab) => tab.host?.id === host.id);
   const tools = (
     <>
-      <ToolTab
-        {...drag(openTool("host-overview"))}
-        className={side ? "h-row" : undefined}
-        active={active.type === "host-overview"}
-        icon={<DashboardIcon />}
-        onClick={() => tabs.open(host, "host-overview")}
+      <div
+        role={side ? undefined : "tablist"}
+        aria-label={side ? undefined : t("frame.tools")}
+        className="contents"
       >
-        {t("frame.overview")}
-      </ToolTab>
-      {primary.map((action) => (
-        <div key={action.id} className={side ? "flex flex-col" : "contents"}>
-          <ToolTab
-            {...drag(openTool(action.tabType))}
-            className={side ? "h-row" : undefined}
-            icon={<action.icon />}
-            active={active.type === action.tabType}
-            onClick={() => select(action)}
-          >
-            {t(action.titleKey)}
-          </ToolTab>
-          {side &&
-            tabs.list
-              .filter(
-                (tab) =>
-                  tab.type === action.tabType && tab.host?.id === host.id,
-              )
-              .map((tab) => (
-                <NavRow
-                  {...drag(tab)}
-                  key={tab.id}
-                  depth={1}
-                  selected={active.id === tab.id}
-                  label={tab.customLabel ?? tab.label}
-                  onClick={() => tabs.setActive(tab.id)}
-                />
-              ))}
-        </div>
-      ))}
+        <ToolTab
+          {...drag(openTool("host-overview"))}
+          plain={side}
+          className={side ? "h-row" : undefined}
+          active={active.type === "host-overview"}
+          icon={<DashboardIcon />}
+          onClick={() => tabs.open(host, "host-overview")}
+        >
+          {t("frame.overview")}
+        </ToolTab>
+        {primary.map((action) => (
+          <div key={action.id} className={side ? "flex flex-col" : "contents"}>
+            <ToolTab
+              {...drag(openTool(action.tabType))}
+              plain={side}
+              className={side ? "h-row" : undefined}
+              icon={<action.icon />}
+              active={active.type === action.tabType}
+              onClick={() => select(action)}
+            >
+              {t(action.titleKey)}
+            </ToolTab>
+            {side &&
+              tabs.list
+                .filter(
+                  (tab) =>
+                    tab.type === action.tabType && tab.host?.id === host.id,
+                )
+                .map((tab) => (
+                  <NavRow
+                    {...drag(tab)}
+                    key={tab.id}
+                    depth={1}
+                    selected={active.id === tab.id}
+                    label={tab.customLabel ?? tab.label}
+                    onClick={() => tabs.setActive(tab.id)}
+                  />
+                ))}
+          </div>
+        ))}
+      </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           {side ? (

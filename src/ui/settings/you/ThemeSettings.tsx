@@ -333,7 +333,7 @@ export function ServerThemeSettings() {
         hint={t("settings.look.serverThemesHint")}
       >
         {shared.length ? (
-          <div role="listbox" aria-label={t("settings.look.serverThemes")}>
+          <div role="group" aria-label={t("settings.look.serverThemes")}>
             {shared.map((entry) => (
               <ListRow
                 key={entry.id}

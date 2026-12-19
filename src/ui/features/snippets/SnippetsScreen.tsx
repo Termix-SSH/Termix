@@ -411,6 +411,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
             {canCreate && (
               <Button
                 variant="primary"
+                aria-label={isMobile ? t("newSnippet") : undefined}
                 onClick={() => setOverlay({ kind: "edit", snippet: null })}
               >
                 <PlusIcon />

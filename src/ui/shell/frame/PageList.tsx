@@ -165,6 +165,7 @@ export function PageList({
         </PopoverTrigger>
         <PopoverContent
           align="start"
+          aria-label={t("frame.morePages")}
           className="max-h-(--radix-popover-content-available-height) overflow-y-auto p-1"
         >
           {onlyMenu && all}

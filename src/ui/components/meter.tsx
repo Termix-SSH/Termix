@@ -24,23 +24,34 @@ const FILL = {
 export function Meter({
   percent,
   label,
+  name,
   value,
   className,
 }: {
   percent: number | null;
   label?: string;
+  /**
+   * What a screen reader hears when there is no label. Without either, or
+   * without a value, the bar is only decoration next to text that says it.
+   */
+  name?: string;
   /** Text for the value, like "3.1 of 8 GB". Defaults to the percent. */
   value?: string;
   className?: string;
 }) {
   const clamped = percent === null ? 0 : Math.min(100, Math.max(0, percent));
+  const spoken = label ?? name;
   const bar = (
     <div
-      role="meter"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={percent === null ? undefined : Math.round(clamped)}
+      {...(spoken && percent !== null
+        ? {
+            role: "meter",
+            "aria-label": spoken,
+            "aria-valuemin": 0,
+            "aria-valuemax": 100,
+            "aria-valuenow": Math.round(clamped),
+          }
+        : { "aria-hidden": true })}
       data-slot="meter"
       className={cn(
         "h-1 w-full overflow-hidden rounded-pill bg-hover",

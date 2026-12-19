@@ -292,7 +292,7 @@ export default function ShortcutsPlace() {
           label={t("settings.shortcuts.defaults")}
           wide
         >
-          <div role="listbox" aria-label={t("settings.shortcuts.defaults")}>
+          <div role="group" aria-label={t("settings.shortcuts.defaults")}>
             {defaults.map((def) => {
               const override = bindings.find(
                 (b) => b.overridesDefaultId === def.id,
@@ -375,7 +375,7 @@ export default function ShortcutsPlace() {
           wide
         >
           {custom.length ? (
-            <div role="listbox" aria-label={t("settings.shortcuts.custom")}>
+            <div role="group" aria-label={t("settings.shortcuts.custom")}>
               {custom.map((binding) => {
                 const Summary = byId.get(binding.action.type)?.summary;
                 return (

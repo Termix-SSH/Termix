@@ -163,7 +163,7 @@ export function ChannelsView({
   ) : channels.length === 0 ? (
     <EmptyState icon={BroadcastIcon} title={t("channels.empty")} />
   ) : (
-    <div role="listbox" aria-label={t("sections.channels")}>
+    <div role="group" aria-label={t("sections.channels")}>
       {channels.map((channel) => (
         <ListRow
           key={channel.id}

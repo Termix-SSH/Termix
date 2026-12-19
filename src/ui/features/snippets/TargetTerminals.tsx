@@ -113,8 +113,7 @@ export function TargetTerminals({
         </Button>
       </div>
       <div
-        role="listbox"
-        aria-multiselectable
+        role="group"
         aria-label={t("targetTerminals")}
         className="flex max-h-list flex-col overflow-y-auto"
       >

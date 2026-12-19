@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type React from "react";
 import { ChevronRightIcon, PlusIcon, TrashIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
@@ -89,6 +89,7 @@ export function ListRow({
   selected?: boolean;
   /** Keeps the tray open, like while its menu is showing. */
   active?: boolean;
+  /** Title in dim text, like a session left running in the background. */
   dimmed?: boolean;
   /** Sits between the stripe and the text, like a drag handle. */
   leading?: React.ReactNode;
@@ -105,10 +106,19 @@ export function ListRow({
   "title" | "onClick" | "children"
 >) {
   const stripes = useStatusColorScheme() === "status" ? STRIPE : ACCENT_STRIPE;
+  const titleId = useId();
+  // A button may not hold other buttons, so a clickable row with its own
+  // buttons is a group named by its title. Enter and Space still open it.
+  const holdsButtons = Boolean(actions || trailing);
   return (
     <div
       {...rest}
-      role={onClick ? "button" : rest.role}
+      role={onClick ? (holdsButtons ? "group" : "button") : rest.role}
+      aria-labelledby={
+        onClick && holdsButtons
+          ? (rest["aria-labelledby"] ?? titleId)
+          : rest["aria-labelledby"]
+      }
       tabIndex={onClick ? 0 : rest.tabIndex}
       onClick={onClick}
       onKeyDown={(e) => {
@@ -125,7 +135,6 @@ export function ListRow({
         "group/row relative flex items-stretch select-none border-b border-line hover:bg-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-focus",
         onClick && "cursor-pointer",
         selected ? "bg-selected hover:bg-selected" : active && "bg-hover",
-        dimmed && "opacity-60",
         className,
       )}
     >
@@ -144,7 +153,13 @@ export function ListRow({
               {icon}
             </span>
           )}
-          <span className="truncate text-normal font-strong text-fg">
+          <span
+            id={titleId}
+            className={cn(
+              "truncate text-normal font-strong",
+              dimmed ? "text-fg-dim" : "text-fg",
+            )}
+          >
             {title}
           </span>
           {badges}
@@ -224,7 +239,7 @@ export function ListBadge({
     <span
       className={cn(
         "inline-flex w-fit shrink-0 items-center gap-1 border px-1 py-0 text-small [&_svg]:size-3",
-        tone === "brand" && "border-accent bg-selected text-accent",
+        tone === "brand" && "border-accent bg-selected text-selected-fg",
         tone === "warning" && "border-line text-warn",
         tone === "destructive" && "border-error text-error",
         tone === "success" && "border-line text-ok",
@@ -369,7 +384,7 @@ export function AddButton({
       aria-label={text}
       {...rest}
       className={cn(
-        "shrink-0 border-accent text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected",
+        "shrink-0 border-accent text-link hover:bg-selected hover:text-link dark:border-accent dark:bg-transparent dark:hover:bg-selected",
         className,
       )}
     >
@@ -447,7 +462,7 @@ export function FormFooter({
           variant="outline"
           onClick={onSave}
           disabled={disabled || saving}
-          className="border-accent px-6 text-accent hover:bg-selected hover:text-accent dark:border-accent dark:bg-transparent dark:hover:bg-selected"
+          className="border-accent px-6 text-link hover:bg-selected hover:text-link dark:border-accent dark:bg-transparent dark:hover:bg-selected"
         >
           {saving ? t("common.saving") : (saveLabel ?? t("common.save"))}
         </Button>

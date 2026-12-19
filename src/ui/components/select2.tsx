@@ -191,12 +191,14 @@ function Select2({
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            aria-label={t("common.search")}
             placeholder={t("common.search")}
             className="h-control w-full bg-frame text-normal text-fg outline-none placeholder:text-fg-dim"
           />
         </div>
         <div
           role="listbox"
+          aria-label={ariaLabel ?? placeholder ?? t("common.selectOption")}
           className="max-h-dialog overflow-y-auto p-1 thin-scrollbar"
         >
           {filteredOptions.length === 0 ? (

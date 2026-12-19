@@ -41,13 +41,30 @@ describe("ListRow", () => {
         }
       />,
     );
-    const row = screen.getByRole("button", { name: /web/ });
+    // A row with its own buttons is a group named by its title.
+    const row = screen.getByRole("group", { name: "web" });
     fireEvent.keyDown(row, { key: "Enter" });
     expect(onClick).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByLabelText("Edit"));
     expect(onAction).toHaveBeenCalledTimes(1);
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("is a plain button when it holds no buttons", () => {
+    const onClick = vi.fn();
+    render(<ListRow title="db" onClick={onClick} />);
+    fireEvent.keyDown(screen.getByRole("button", { name: "db" }), {
+      key: " ",
+    });
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a dimmed row with dim title text, not see through", () => {
+    const { container } = render(<ListRow title="old" dimmed />);
+    const row = container.firstElementChild as HTMLElement;
+    expect(row.className).not.toContain("opacity-");
+    expect(screen.getByText("old").className).toContain("text-fg-dim");
   });
 
   it("keeps the tray visible while active", () => {

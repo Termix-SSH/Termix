@@ -140,7 +140,7 @@ export function X11AppsView({
         {data.apps.length === 0 ? (
           <p className="text-small text-fg-dim">{t("x11.empty")}</p>
         ) : (
-          <div role="listbox" aria-label={t("x11.programs")}>
+          <div role="group" aria-label={t("x11.programs")}>
             {data.apps.map((app) => {
               const last = app.output.trim().split("\n").pop();
               return (

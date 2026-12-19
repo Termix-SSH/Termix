@@ -283,8 +283,14 @@ function HostLine({
       )}
       {sample && status === "online" && !isMobile && (
         <span className="flex w-1/5 shrink-0 flex-col gap-1">
-          <Meter percent={sample.cpu.percent ?? null} />
-          <Meter percent={sample.memory.percent ?? null} />
+          <Meter
+            percent={sample.cpu.percent ?? null}
+            name={t("hostsPage.cpu")}
+          />
+          <Meter
+            percent={sample.memory.percent ?? null}
+            name={t("hostsPage.memory")}
+          />
         </span>
       )}
       {showSlots && !statusLoading && (

@@ -267,8 +267,7 @@ export function SnippetShareView({
             placeholder={t("shareSearchPlaceholder")}
           />
           <div
-            role="listbox"
-            aria-multiselectable
+            role="group"
             aria-label={t(tab === "user" ? "usersTab" : "rolesTab")}
             className="flex max-h-list flex-col overflow-y-auto"
           >

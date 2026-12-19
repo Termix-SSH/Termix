@@ -267,6 +267,7 @@ export function HostTerminalSettings({
                   </span>
                 </div>
                 <Slider
+                  aria-label={t("hosts.fontSizeLabel")}
                   min={TERMINAL_FONT_ZOOM_MIN}
                   max={TERMINAL_FONT_ZOOM_MAX}
                   step={1}
@@ -306,6 +307,7 @@ export function HostTerminalSettings({
                       </span>
                     </div>
                     <Slider
+                      aria-label={t("hosts.letterSpacingPx")}
                       min={-2}
                       max={10}
                       step={0.5}
@@ -324,6 +326,7 @@ export function HostTerminalSettings({
                       </span>
                     </div>
                     <Slider
+                      aria-label={t("hosts.paddingPx")}
                       min={0}
                       max={MAX_TERMINAL_PADDING}
                       step={1}
@@ -342,6 +345,7 @@ export function HostTerminalSettings({
                       </span>
                     </div>
                     <Slider
+                      aria-label={t("hosts.lineHeightLabel")}
                       min={1.0}
                       max={2.0}
                       step={0.1}
@@ -713,6 +717,7 @@ export function HostTerminalSettings({
                     </span>
                   </div>
                   <Slider
+                    aria-label={t("hosts.backgroundImageOpacityLabel")}
                     min={0.05}
                     max={1}
                     step={0.05}

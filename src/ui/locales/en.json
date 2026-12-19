@@ -8971,6 +8971,7 @@
     "allHosts": "All hosts",
     "overview": "Overview",
     "moreTools": "More tools",
+    "tools": "Tools",
     "snippets": "Snippets",
     "duplicateTab": "Duplicate tab",
     "pin": "Pin to the sidebar",
@@ -9012,6 +9013,7 @@
     "offline_other": ", {{count}} offline",
     "connections_one": "{{count}} connected host",
     "connections_other": "{{count}} connected hosts",
+    "connectionsTitle": "Open connections",
     "tunnels_one": "{{count}} active tunnel",
     "tunnels_other": "{{count}} active tunnels",
     "layout": {

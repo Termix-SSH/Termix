@@ -128,6 +128,8 @@
 - Send beta feedback opens one short form: version, what happened, what you expected, and a diagnostics report
 - The app, desktop and store descriptions say what Termix is for now: connect to and look after your own servers from web, desktop and phone
 - The GitHub bug form is shorter, and the idea form only takes small improvements. Larger ideas belong in a community plugin
+- Screen readers name every list, tool tab, slider, switch, meter and menu, and rows with their own buttons no longer read as one big button
+- Links, open hosts and selected rows use colors that are easier to read
 
 ### Fixed
 

@@ -164,7 +164,7 @@ export function RulesView({
       title={channels.length === 0 ? t("rules.needChannel") : t("rules.empty")}
     />
   ) : (
-    <div role="listbox" aria-label={t("sections.rules")}>
+    <div role="group" aria-label={t("sections.rules")}>
       {rules.map((rule) => (
         <ListRow
           key={rule.id}

@@ -75,6 +75,7 @@ export function JobsButton({ phone = false }: { phone?: boolean }) {
       <PopoverContent
         side="top"
         align="end"
+        aria-label={label}
         className="max-h-dialog overflow-y-auto"
       >
         {error && <p role="alert">{t("frame.jobActionFailed")}</p>}

@@ -169,7 +169,7 @@ export function SettingsPage(props: SettingsPageProps) {
 
   const list = query.trim() ? (
     hits.length ? (
-      <div role="listbox" aria-label={t("settings.results")}>
+      <div role="group" aria-label={t("settings.results")}>
         {hits.map((hit) => (
           <ListRow
             key={`${hit.place}/${hit.entry.id}`}
@@ -185,7 +185,7 @@ export function SettingsPage(props: SettingsPageProps) {
       </p>
     )
   ) : (
-    <div role="listbox" aria-label={t("settings.places")}>
+    <div role="group" aria-label={t("settings.places")}>
       {GROUPS.map((group) => {
         const rows =
           group === "plugins"

@@ -53,7 +53,11 @@ function RunningTunnels() {
       <PopoverTrigger asChild>
         <BarButton>{t("frame.tunnels", { count })}</BarButton>
       </PopoverTrigger>
-      <PopoverContent side="top" className="max-h-dialog overflow-auto">
+      <PopoverContent
+        side="top"
+        aria-label={t("frame.tunnels", { count })}
+        className="max-h-dialog overflow-auto"
+      >
         <Suspense>
           <Tunnels
             hosts={hosts.list as unknown as PluginHostRecord[]}
@@ -172,7 +176,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
                 : ""}
             </BarButton>
           </PopoverTrigger>
-          <PopoverContent align="start" side="top">
+          <PopoverContent align="start" side="top" aria-label={host.name}>
             <div className="px-3 py-2">{host.ip}</div>
             {since && (
               <small>
@@ -227,6 +231,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
             <PopoverContent
               align="end"
               side="top"
+              aria-label={t("frame.connectionsTitle")}
               className="max-h-dialog overflow-y-auto"
             >
               {connectedTabs.map((tab) => (
