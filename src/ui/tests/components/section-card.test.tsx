@@ -2,8 +2,10 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 import { FormRow, StickyFooter } from "@/components/form-row";
+import { Input } from "@/components/input";
 import {
   AdvancedBlock,
+  FakeSwitch,
   SectionCard,
   SectionColumns,
   SettingRow,
@@ -126,5 +128,49 @@ describe("StickyFooter", () => {
     const footer = screen.getByText("Save").parentElement as HTMLElement;
     expect(footer).toHaveClass("sticky", "bottom-0");
     expect(footer.dataset.edge).toBe("top");
+  });
+});
+describe("FakeSwitch", () => {
+  it("takes its name from the setting row around it", () => {
+    render(
+      <SettingRow label="Enable tunnels">
+        <FakeSwitch />
+      </SettingRow>,
+    );
+    expect(screen.getByRole("switch", { name: "Enable tunnels" })).toBeTruthy();
+  });
+
+  it("prefers its own label", () => {
+    render(
+      <SettingRow label="Row">
+        <FakeSwitch aria-label="Own name" />
+      </SettingRow>,
+    );
+    expect(screen.getByRole("switch", { name: "Own name" })).toBeTruthy();
+  });
+});
+
+describe("Input", () => {
+  it("takes its name from the setting row around it", () => {
+    render(
+      <SettingRow label="Check interval">
+        <Input type="number" />
+      </SettingRow>,
+    );
+    expect(
+      screen.getByRole("spinbutton", { name: "Check interval" }),
+    ).toBeTruthy();
+  });
+
+  it("keeps its own label", () => {
+    render(
+      <SettingRow label="Row">
+        <label htmlFor="port">Port</label>
+        <Input id="port" />
+        <Input aria-label="Own name" />
+      </SettingRow>,
+    );
+    expect(screen.getByRole("textbox", { name: "Port" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Own name" })).toBeTruthy();
   });
 });
