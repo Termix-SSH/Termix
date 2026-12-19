@@ -634,3 +634,89 @@ describe("useSplit palette and hotkeys", () => {
     expect(shell!.split.focusedPaneId).toBe(panes()[0].id);
   });
 });
+
+describe("useSplit host tools in a pane", () => {
+  const host = { id: 5, name: "web" } as never;
+  function registerTools() {
+    for (const id of ["term", "files", "stats"]) {
+      registerTabType({ id, titleKey: "nav.notes", component: () => null });
+    }
+  }
+  function openHostTab(type: string): string {
+    let id = "";
+    act(() => {
+      id = shell!.tabs.open(host, type, undefined, { forceNewTab: true });
+    });
+    return id;
+  }
+  async function hostSplit() {
+    registerTools();
+    await ready();
+    const term = openHostTab("term");
+    const files = openHostTab("files");
+    act(() =>
+      shell!.split.handleAction({ kind: "split", tabId: term, edge: "right" }),
+    );
+    const id = activeSplit().id;
+    const empty = panes().find((p) => !p.tabId)!;
+    act(() => shell!.split.emptyPane.pickTab(id, empty.id, files));
+    expect(panes().map((p) => p.tabId)).toEqual([term, files]);
+    return { id, term, files };
+  }
+
+  it("switches only the picked pane and keeps the split", async () => {
+    const { id, term, files } = await hostSplit();
+    const [left, right] = panes();
+    act(() => shell!.split.showTool(left.id, host, { type: "stats" }));
+    await waitFor(() =>
+      expect(
+        shell!.tabs.list.find((t) => t.id === panes()[0].tabId)?.type,
+      ).toBe("stats"),
+    );
+    expect(shell!.tabs.activeId).toBe(id);
+    expect(panes().map((p) => p.id)).toEqual([left.id, right.id]);
+    expect(panes()[1].tabId).toBe(files);
+    expect(activeSplit().split.focusedPaneId).toBe(left.id);
+    // The terminal that was in the pane stays open, out of the split.
+    const old = shell!.tabs.list.find((t) => t.id === term);
+    expect(old?.parentSplitTabId).toBeUndefined();
+
+    // Picking the terminal again brings the same session back.
+    act(() => shell!.split.showTool(left.id, host, { type: "term" }));
+    expect(panes().map((p) => p.tabId)).toEqual([term, files]);
+    expect(shell!.tabs.activeId).toBe(id);
+    expect(shell!.tabs.list.filter((t) => t.type === "term")).toHaveLength(1);
+  });
+
+  it("focuses a pane that already shows the picked tab", async () => {
+    const { id, files } = await hostSplit();
+    const [left, right] = panes();
+    act(() => shell!.split.viewActions(id).focusPane(left.id));
+    act(() => shell!.split.showTool(left.id, host, { tabId: files }));
+    expect(activeSplit().split.focusedPaneId).toBe(right.id);
+    act(() => shell!.split.showTool(left.id, host, { type: "term" }));
+    expect(activeSplit().split.focusedPaneId).toBe(left.id);
+    expect(panes()).toHaveLength(2);
+  });
+
+  it("aims what the main row opens at the focused pane", async () => {
+    const { id, term } = await hostSplit();
+    const [left, right] = panes();
+    act(() => shell!.split.viewActions(id).focusPane(right.id));
+    act(() => shell!.split.aimFocusedPane());
+    const stats = openHostTab("stats");
+    expect(shell!.tabs.activeId).toBe(id);
+    expect(panes().map((p) => p.tabId)).toEqual([term, stats]);
+    expect(panes()[0].id).toBe(left.id);
+  });
+
+  it("does nothing when the front tab is not a split", async () => {
+    registerTools();
+    await ready();
+    const term = openHostTab("term");
+    act(() => shell!.split.showTool("pane", host, { type: "stats" }));
+    act(() => shell!.split.aimFocusedPane());
+    expect(shell!.tabs.activeId).toBe(term);
+    expect(shell!.tabs.list.some((t) => t.type === "stats")).toBe(false);
+  });
+});

@@ -942,6 +942,8 @@
     "dropHere": "Drop to show here",
     "paneActions": "Pane actions",
     "dividerHint": "Drag to resize. Double-click to even out.",
+    "resize": "Resize panes",
+    "paneTools": "Tools in pane {{index}}",
     "shortcuts": "Shortcuts",
     "shortcutNavigate": "Move between panes",
     "presets": {

@@ -38,7 +38,8 @@ export function AppFrame() {
   useClosePagesLeftBehind(!layout.tabBar, tabs);
   const right = layout.sidebarSide === "right";
   const side = layout.toolRow === "left";
-  const hasTool = !!frontTab(tabs.list, tabs.activeId)?.host;
+  const hasTool =
+    !!shell.split.active || !!frontTab(tabs.list, tabs.activeId)?.host;
   const tree = isMobile && phoneTree;
   return (
     <Pane className="flex h-dvh w-screen flex-col overflow-hidden">

@@ -251,11 +251,17 @@ html.fs-xl {
     :is(
       [data-slot="button"],
       [data-slot="docs-link"],
-      [data-slot="select-trigger"]
+      [data-slot="select-trigger"],
+      [data-slot="tool-tab"][data-compact]
     ) {
     height: calc(var(--tmx-row) - 2 * var(--tmx-space-1));
   }
-  .card-head :is([data-size="icon"], [data-slot="docs-link"]) {
+  .card-head
+    :is(
+      [data-size="icon"],
+      [data-slot="docs-link"],
+      [data-slot="tool-tab"][data-compact]
+    ) {
     width: calc(var(--tmx-row) - 2 * var(--tmx-space-1));
   }
 }

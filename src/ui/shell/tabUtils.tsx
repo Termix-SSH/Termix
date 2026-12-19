@@ -4,7 +4,7 @@ import {
   GearIcon,
   PlugIcon,
   ServerIcon,
-  SidebarExpandIcon,
+  SplitViewIcon,
 } from "@/components/icons";
 import { lazy, memo, Suspense, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
@@ -94,7 +94,7 @@ export function tabIconComponent(
   type: TabType,
 ): ComponentType<{ className?: string }> {
   if (type === "user-profile" || type === "admin-settings") return GearIcon;
-  if (type === "split-screen") return SidebarExpandIcon;
+  if (type === "split-screen") return SplitViewIcon;
   if (type === "plugins") return PlugIcon;
   const page = pageIcon(type);
   if (page) return page;

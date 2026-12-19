@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { SplitView } from "@/shell/split/SplitView";
 import { SplitDropOverlay } from "@/shell/split/SplitDropOverlay";
 import { EmptyPanePicker } from "@/shell/split/EmptyPanePicker";
+import { PaneTools } from "@/shell/split/PaneTools";
 import {
   useShellController,
   useTabStageStore,
@@ -55,6 +56,9 @@ export function TabStage({ className }: { className?: string }) {
                 }
                 onClosePane={() => empty.closePane(activeSplit.id, paneId)}
               />
+            )}
+            renderPaneTools={(paneId, paneIndex, tab) => (
+              <PaneTools paneId={paneId} paneIndex={paneIndex} tab={tab} />
             )}
           />
         </div>

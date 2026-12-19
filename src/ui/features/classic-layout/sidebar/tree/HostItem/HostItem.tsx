@@ -101,7 +101,7 @@ import {
   PlusCircleIcon,
   ServerIcon,
   ShareAndroidIcon,
-  SidebarExpandIcon,
+  SplitViewIcon,
   TerminalIcon,
   ThreeBarsIcon,
   TrashIcon,
@@ -818,7 +818,7 @@ export function HostItem({
           (splitTargets.canStartSplit || splitTargets.splits.length > 0) && (
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
-                <SidebarExpandIcon className="size-icon mr-2" />
+                <SplitViewIcon className="size-icon mr-2" />
                 {t("splitScreen.openInSplit")}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="max-w-side-list">

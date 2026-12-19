@@ -19,8 +19,6 @@ export const kit = {
   lineRightWide: "lg:line-r",
   /** A line after each shown tab bar button. */
   shownBarLineRight: "[&>[data-bar-shown]]:line-r",
-  /** A small outline drawn in the text color, for layout pictures. */
-  thumbBox: "border border-current",
   linesBetweenX: "divide-x divide-line",
   noLineLast: "last:border-b-0",
   noLineTop: "border-t-0",
@@ -31,6 +29,8 @@ export const kit = {
   pickedBox: "border border-accent",
   pickedLeft: "border-l border-accent",
   pickedBottom: "tab-mark",
+  /** The accent along the top of the one in front, like the active bar tab. */
+  pickedTop: "tab-mark-top",
   pickedColor: "border-accent",
   errorBox: "border border-error",
   errorBottom: "border-b border-error",

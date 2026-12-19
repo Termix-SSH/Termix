@@ -16,6 +16,15 @@ const m = vi.hoisted(() => {
     close: vi.fn(),
     host,
     tool,
+    split: {
+      active: null as null | { id: string },
+      focusedPaneId: null as null | string,
+      activeFull: false,
+      handleAction: vi.fn(),
+      summaries: [],
+      showTool: vi.fn(),
+      aimFocusedPane: vi.fn(),
+    },
     tabs: [
       { id: "t1", type: "terminal", host, label: "Testing" },
       { id: "t2", type: "terminal", host, label: "Testing (password)" },
@@ -41,12 +50,7 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
       open: vi.fn(),
       handleFor: () => ({}),
     },
-    split: {
-      active: null,
-      activeFull: false,
-      handleAction: vi.fn(),
-      summaries: [],
-    },
+    split: m.split,
     hosts: { edit: vi.fn(), list: [m.host] },
     callbacks: { openRailView: vi.fn() },
   }),
@@ -110,7 +114,7 @@ vi.mock("@/shell/terminal-side-list", () => ({
   toggleCompanion: vi.fn(),
 }));
 vi.mock("@/shell/split/SplitLayoutMenu", () => ({
-  SplitLayoutMenu: () => null,
+  SplitLayoutMenu: () => <span data-testid="split-menu" />,
 }));
 vi.mock("@/shell/frame/tool-drag", () => ({ useToolDrag: () => () => ({}) }));
 vi.mock("@/shell/frame/open-page", () => ({
@@ -224,5 +228,68 @@ describe("HostTools more menu", () => {
     openMore();
     fireEvent.click(screen.getByRole("menuitem", { name: "Status page" }));
     expect(m.target).toHaveBeenCalledWith(m.host, expect.anything());
+  });
+});
+
+describe("HostTools in a split", () => {
+  function inSplit(run: () => void) {
+    m.split.active = { id: "split-1" };
+    m.split.focusedPaneId = "p1";
+    try {
+      run();
+    } finally {
+      m.split.active = null;
+      m.split.focusedPaneId = null;
+      m.split.showTool.mockClear();
+      m.split.aimFocusedPane.mockClear();
+    }
+  }
+
+  it("shows a picked tool in the focused pane", () =>
+    inSplit(() => {
+      render(<HostTools side={false} />);
+      fireEvent.click(within(row()).getByRole("tab", { name: /^Files/ }));
+      expect(m.split.showTool).toHaveBeenCalledWith(
+        "p1",
+        m.host,
+        { type: "files" },
+        expect.objectContaining({ id: "Files" }),
+      );
+      fireEvent.click(within(row()).getByRole("tab", { name: /^notes\.txt/ }));
+      expect(m.split.showTool).toHaveBeenCalledWith("p1", m.host, {
+        tabId: "e1",
+      });
+    }));
+
+  it("aims what a More item opens at the focused pane", () =>
+    inSplit(() => {
+      render(<HostTools side={false} />);
+      openMore();
+      fireEvent.click(screen.getByRole("menuitem", { name: "Status page" }));
+      expect(m.split.aimFocusedPane).toHaveBeenCalled();
+      expect(m.target).toHaveBeenCalled();
+    }));
+
+  it("keeps a row with the split menu when the focused pane has no host", () =>
+    inSplit(() => {
+      const saved = m.tabs.splice(0, m.tabs.length);
+      try {
+        render(<HostTools side={false} />);
+        expect(screen.getByRole("toolbar")).toBeTruthy();
+        expect(screen.getByTestId("split-menu")).toBeTruthy();
+        expect(screen.queryByRole("tablist")).toBeNull();
+      } finally {
+        m.tabs.push(...saved);
+      }
+    }));
+
+  it("shows nothing for a hostless tab outside a split", () => {
+    const saved = m.tabs.splice(0, m.tabs.length);
+    try {
+      const { container } = render(<HostTools side={false} />);
+      expect(container.innerHTML).toBe("");
+    } finally {
+      m.tabs.push(...saved);
+    }
   });
 });

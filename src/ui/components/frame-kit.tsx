@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { XIcon } from "@/components/icons";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 
 /**
  * The parts the app frame is made of: sidebar rows, the buttons in the tool
@@ -148,11 +149,14 @@ type ToolTabProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   /** Shows a close button, for tools opened a second time. */
   onClose?: () => void;
   closeLabel?: string;
+  /** Only the icon, with the label as its tooltip, for a pane's own row. */
+  compact?: boolean;
 };
 
 /**
  * A tool in the host tool row: a rounded pill, filled and bold when it is
- * the one in front. Put the tabs in a tablist.
+ * the one in front. Put the tabs in a tablist. The compact one is a square
+ * icon pill for tight rows like a split pane's header.
  */
 export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
   function ToolTab(
@@ -161,12 +165,42 @@ export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
       active = false,
       onClose,
       closeLabel,
+      compact = false,
       className,
       children,
       ...props
     },
     ref,
   ) {
+    if (compact) {
+      return (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              ref={ref}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              aria-label={typeof children === "string" ? children : undefined}
+              className={cn(
+                "inline-flex size-control shrink-0 items-center justify-center rounded-control outline-none focus-visible:bg-hover pointer-coarse:size-touch [&_svg]:size-icon [&_svg]:shrink-0",
+                active
+                  ? "bg-hover text-fg"
+                  : "text-fg-dim hover:bg-hover hover:text-fg",
+                className,
+              )}
+              {...props}
+              data-slot="tool-tab"
+              data-compact=""
+              data-active={active || undefined}
+            >
+              {icon}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>{children}</TooltipContent>
+        </Tooltip>
+      );
+    }
     const pill = cn(
       "inline-flex h-control shrink-0 items-center rounded-control text-normal pointer-coarse:min-h-touch",
       active

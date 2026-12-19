@@ -75,23 +75,56 @@ export function HostTools({ side }: { side: boolean }) {
   const active = frontTab(tabs.list, tabs.activeId);
   const host = active?.host;
   const drag = useToolDrag(tabs.list);
-  if (!active || !host) return null;
+  const splitMenu = (
+    <SplitLayoutMenu
+      activeIsSplit={!!split.active}
+      canAddPane={!split.activeFull}
+      onSplit={(edge) => split.handleAction({ kind: "splitActive", edge })}
+      onPreset={(presetId) => split.handleAction({ kind: "preset", presetId })}
+    />
+  );
+  // A split keeps its row while an empty or hostless pane is focused, so
+  // the panes never jump and the split menu stays in reach.
+  const splitOnly = split.active ? (
+    side ? (
+      <Pane className="flex w-list shrink-0 flex-col">
+        <div className="flex h-tool-row items-center gap-1 px-2">
+          {splitMenu}
+        </div>
+      </Pane>
+    ) : (
+      <ToolRow>
+        <div className="ml-auto flex items-center gap-1 pl-2">{splitMenu}</div>
+      </ToolRow>
+    )
+  ) : null;
+  if (!active || !host) return splitOnly;
   const actions = hostActionsFor(all, host);
   // A plugin session on a made up host (a serial port) has no host tools.
   const hostTab =
     active.type === "host-overview" ||
     actions.some((a) => a.tabType === active.type) ||
     hosts.list.some((h) => h.id === host.id);
-  if (!hostTab) return null;
+  if (!hostTab) return splitOnly;
   const hostTabs = tabs.list.filter((tab) => tab.host?.id === host.id);
   const layout = hostToolLayout(actions, hostTabs);
   const closeLabel = t("nav.close");
+  // In a split the row acts on the focused pane, so the split stays.
+  const paneId = split.active ? split.focusedPaneId : null;
+  const aim = () => {
+    if (paneId) split.aimFocusedPane();
+  };
   const titleOf = (slot: ToolSlot) =>
     slot.action ? t(slot.action.titleKey) : t("frame.overview");
   const select = (slot: ToolSlot) => {
-    if (slot.open) tabs.setActive(slot.open.id);
+    if (paneId) split.showTool(paneId, host, { type: slot.type }, slot.action);
+    else if (slot.open) tabs.setActive(slot.open.id);
     else if (slot.action) runHostAction(slot.action, host, callbacks);
     else tabs.open(host, "host-overview");
+  };
+  const show = (tab: Tab) => {
+    if (paneId) split.showTool(paneId, host, { tabId: tab.id });
+    else tabs.setActive(tab.id);
   };
   const iconOf = (slot: ToolSlot) =>
     slot.action ? <slot.action.icon /> : <DashboardIcon />;
@@ -110,7 +143,7 @@ export function HostTools({ side }: { side: boolean }) {
           icon={icon}
           selected={active.id === tab.id}
           label={label}
-          onClick={() => tabs.setActive(tab.id)}
+          onClick={() => show(tab)}
           end={
             <RowEndButton always label={closeLabel} onClick={close}>
               <XIcon />
@@ -124,7 +157,7 @@ export function HostTools({ side }: { side: boolean }) {
           {...drag(tab)}
           icon={icon}
           active={active.id === tab.id}
-          onClick={() => tabs.setActive(tab.id)}
+          onClick={() => show(tab)}
           onClose={close}
           closeLabel={closeLabel}
         >
@@ -177,12 +210,13 @@ export function HostTools({ side }: { side: boolean }) {
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <MoreActions host={host} actions={layout.more} />
+        <MoreActions host={host} actions={layout.more} aim={aim} />
         {layout.more.length > 0 && <DropdownMenuSeparator />}
         <DropdownMenuItem
-          onSelect={() =>
-            tabs.connectHost(host, active.type, { forceNewTab: true })
-          }
+          onSelect={() => {
+            aim();
+            tabs.connectHost(host, active.type, { forceNewTab: true });
+          }}
         >
           <CopyIcon />
           {t("frame.duplicateTab")}
@@ -197,7 +231,12 @@ export function HostTools({ side }: { side: boolean }) {
           context={() => [tabs.handleFor(active.id), active]}
           renderItem={(item, invoke) =>
             hiddenMoreItem(item.actionId, layout) ? null : (
-              <DropdownMenuItem onSelect={invoke}>
+              <DropdownMenuItem
+                onSelect={() => {
+                  aim();
+                  invoke();
+                }}
+              >
                 {item.icon && <item.icon />}
                 {t(item.titleKey)}
               </DropdownMenuItem>
@@ -248,14 +287,7 @@ export function HostTools({ side }: { side: boolean }) {
           }}
         />
       )}
-      <SplitLayoutMenu
-        activeIsSplit={!!split.active}
-        canAddPane={!split.activeFull}
-        onSplit={(edge) => split.handleAction({ kind: "splitActive", edge })}
-        onPreset={(presetId) =>
-          split.handleAction({ kind: "preset", presetId })
-        }
-      />
+      {splitMenu}
       <IconButton
         label={t("frame.snippets")}
         onClick={() =>
@@ -305,9 +337,12 @@ export function HostTools({ side }: { side: boolean }) {
 function MoreActions({
   host,
   actions,
+  aim,
 }: {
   host: Host;
   actions: ReturnType<typeof hostToolLayout>["more"];
+  /** Sends what the item opens to the focused pane of a split. */
+  aim: () => void;
 }) {
   const { t } = useTranslation();
   const { callbacks } = useShellController();
@@ -325,7 +360,10 @@ function MoreActions({
             {items.map((item) => (
               <DropdownMenuItem
                 key={item.id}
-                onSelect={() => item.run(host, callbacks)}
+                onSelect={() => {
+                  aim();
+                  item.run(host, callbacks);
+                }}
               >
                 {item.label}
               </DropdownMenuItem>
@@ -336,11 +374,11 @@ function MoreActions({
     return (
       <DropdownMenuItem
         key={action.id}
-        onSelect={() =>
-          items.length
-            ? items[0].run(host, callbacks)
-            : runHostAction(action, host, callbacks)
-        }
+        onSelect={() => {
+          aim();
+          if (items.length) items[0].run(host, callbacks);
+          else runHostAction(action, host, callbacks);
+        }}
       >
         <action.icon />
         {label}

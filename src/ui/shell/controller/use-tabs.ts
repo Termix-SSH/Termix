@@ -184,16 +184,24 @@ export function useTabs({
     paneId: string;
     at: number;
     fresh: boolean;
+    /** How long the aim holds, for clicks that may not open a tab at all. */
+    ttl: number;
   } | null>(null);
   // Set while a saved layout is applied, so its tabs stay where it puts them.
   const suppressPaneTargetRef = useRef(false);
 
-  function targetPane(splitTabId: string, paneId: string, fresh = false) {
+  function targetPane(
+    splitTabId: string,
+    paneId: string,
+    fresh = false,
+    ttl = PENDING_TARGET_MS,
+  ) {
     pendingPaneTargetRef.current = {
       splitTabId,
       paneId,
       at: Date.now(),
       fresh,
+      ttl,
     };
   }
 
@@ -214,7 +222,7 @@ export function useTabs({
     const existing = current.find((tab) => tab.id === tabId);
 
     let target: { splitTabId: string; paneId: string } | null = null;
-    if (pending && Date.now() - pending.at < PENDING_TARGET_MS) {
+    if (pending && Date.now() - pending.at < pending.ttl) {
       const split = current.find((tab) => tab.id === pending.splitTabId);
       if (
         pending.fresh ||
