@@ -45,7 +45,7 @@ export function BellButton({ item }: { item: RailItemDef }) {
         side="top"
         align="start"
         aria-label={label}
-        className="p-0"
+        className="overflow-hidden p-0"
         onClick={(event) => {
           const target = event.target as Element;
           if (

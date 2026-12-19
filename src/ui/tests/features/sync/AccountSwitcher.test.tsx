@@ -37,36 +37,23 @@ vi.mock("@/features/sync/follow-active", () => ({
 vi.mock("@/components/surface/surface-scope", () => ({
   useConfirm: () => mocks.confirm,
 }));
-vi.mock("@/components/popover", () => ({
-  Popover: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  PopoverTrigger: ({ children }: { children: ReactNode }) => (
-    <div>{children}</div>
-  ),
-  PopoverContent: ({ children }: { children: ReactNode }) => (
-    <div>{children}</div>
-  ),
-}));
-vi.mock("@/components/list", () => ({
-  ListRow: (p: {
-    title: string;
-    detail: string;
-    end: ReactNode;
-    onSelect?: () => void;
-    menu?: { id: string; label: string; onSelect: () => void }[];
-  }) => (
-    <div>
-      <button aria-label={`row ${p.title}`} onClick={p.onSelect}>
-        {p.title} {p.detail}
-      </button>
-      {p.end}
-      {p.menu?.map((a) => (
-        <button key={a.id} onClick={a.onSelect}>
-          {a.label}
-        </button>
-      ))}
-    </div>
-  ),
-}));
+vi.mock("@/components/dropdown-menu", () => {
+  const Box = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
+  return {
+    DropdownMenuSub: Box,
+    DropdownMenuSubTrigger: Box,
+    DropdownMenuSubContent: Box,
+    DropdownMenuLabel: Box,
+    DropdownMenuSeparator: () => <hr />,
+    DropdownMenuItem: (p: { children?: ReactNode; onSelect?: () => void }) => (
+      <button onClick={() => p.onSelect?.()}>{p.children}</button>
+    ),
+  };
+});
+
+/** An account row: its button starts with the account's name. */
+const row = (name: string) =>
+  screen.getByRole("button", { name: new RegExp(`^${name}`) });
 
 import { AccountSwitcher } from "@/features/sync/AccountSwitcher";
 
@@ -93,9 +80,9 @@ describe("account switcher on the web", () => {
     });
     mocks.api.post.mockResolvedValue({ data: {} });
     render(<AccountSwitcher />);
-    expect(screen.getByLabelText("row alice")).toBeTruthy();
-    await waitFor(() => expect(screen.getByLabelText("row bob")).toBeTruthy());
-    fireEvent.click(screen.getByLabelText("row bob"));
+    expect(row("alice")).toBeTruthy();
+    await waitFor(() => expect(row("bob")).toBeTruthy());
+    fireEvent.click(row("bob"));
     await waitFor(() => expect(mocks.reload).toHaveBeenCalled());
     expect(mocks.api.post).toHaveBeenCalledWith("/web/accounts/switch", {
       userId: "u2",
@@ -138,9 +125,9 @@ describe("account switcher on the web", () => {
     await waitFor(() =>
       expect(mocks.api.post).toHaveBeenCalledWith("/web/accounts/attach"),
     );
-    await waitFor(() => expect(screen.getByLabelText("row bob")).toBeTruthy());
+    await waitFor(() => expect(row("bob")).toBeTruthy());
     mocks.api.post.mockRejectedValueOnce(new Error("gone"));
-    fireEvent.click(screen.getByLabelText("row bob"));
+    fireEvent.click(row("bob"));
     await waitFor(() => expect(mocks.toast.error).toHaveBeenCalledWith("gone"));
     mocks.api.post.mockRejectedValueOnce("odd");
     fireEvent.click(screen.getByText("accounts.addAccount"));
@@ -152,7 +139,7 @@ describe("account switcher on the web", () => {
     mocks.api.get.mockRejectedValue(new Error("down"));
     render(<AccountSwitcher />);
     await waitFor(() => expect(mocks.api.get).toHaveBeenCalled());
-    expect(screen.queryByLabelText("row alice")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^alice/ })).toBeNull();
   });
 });
 
@@ -193,13 +180,13 @@ describe("account switcher on the desktop", () => {
   it("switches, adds and removes linked servers", async () => {
     mocks.api.get.mockResolvedValue({ data: { accounts } });
     render(<AccountSwitcher />);
-    await waitFor(() => expect(screen.getByLabelText("row Home")).toBeTruthy());
+    await waitFor(() => expect(row("Home")).toBeTruthy());
     expect(screen.getByText(/accounts\.thisDevice/)).toBeTruthy();
     expect(screen.getByText(/carol \| https:\/\/work/)).toBeTruthy();
     expect(screen.getByText(/dan \|/)).toBeTruthy();
 
     mocks.api.post.mockResolvedValueOnce({ data: { token: "t1" } });
-    fireEvent.click(screen.getByLabelText("row Home"));
+    fireEvent.click(row("Home"));
     await waitFor(() => expect(mocks.reload).toHaveBeenCalledWith("t1"));
 
     mocks.api.post

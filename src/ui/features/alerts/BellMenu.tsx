@@ -6,6 +6,8 @@ import { LoadingState } from "@/components/loading-state";
 import { EmptyState } from "@/components/empty-state";
 import { Pane } from "@/components/pane";
 import { Card } from "@/components/card";
+import { menuButtonClass } from "@/components/menu-styles";
+import { cn } from "@/lib/utils";
 import type { AlertItem } from "../../../types/alerts/types.js";
 import { timeAgo } from "./format";
 import { SeverityIcon } from "./severity";
@@ -55,7 +57,7 @@ export function BellMenu({
       ) : items.length === 0 ? (
         <EmptyState icon={BellIcon} title={t("inbox.empty")} />
       ) : (
-        <ul aria-label={t("nav.alerts")}>
+        <ul aria-label={t("nav.alerts")} className="p-1">
           {items.map((item) => {
             const actions = [
               {
@@ -67,12 +69,12 @@ export function BellMenu({
             ];
             return (
               <RowContextMenu key={item.id} actions={actions}>
-                <li data-slot="list-row" className="flex items-center px-2">
+                <li data-slot="list-row" className="flex items-center gap-1">
                   <button
                     type="button"
                     data-menu-close
                     onClick={() => open(item)}
-                    className="flex h-row min-w-0 flex-1 items-center gap-2 text-left pointer-coarse:min-h-touch"
+                    className={cn(menuButtonClass, "min-w-0 flex-1")}
                   >
                     <SeverityIcon severity={item.severity} />
                     <span
@@ -133,10 +135,11 @@ export function BellMenu({
       <div className="flex h-tool-row shrink-0 items-center px-3 font-strong">
         {t("nav.alerts")}
       </div>
-      <Pane edge="top" className="min-h-0 flex-1 overflow-y-auto">
+      <Pane area="float" edge="top" className="min-h-0 flex-1 overflow-y-auto">
         {list}
       </Pane>
       <Pane
+        area="float"
         edge="top"
         className="flex h-action-row shrink-0 items-center justify-between gap-2 px-2 pointer-coarse:h-auto pointer-coarse:min-h-action-row pointer-coarse:py-1"
       >
