@@ -29,6 +29,7 @@ import {
   useTabTypes,
   type TabShellCallbacks,
 } from "@/shell/tab-registry";
+import { pluginsBooted } from "@/plugin-host/loader";
 import { usePluginStore } from "@/plugin-host/plugin-store";
 import { setShellCallbacks } from "@/plugin-host/shell-bridge";
 import {
@@ -93,7 +94,24 @@ export function ShellControllerProvider({
   useRailItems();
   usePanels();
   useTabTypes();
-  const { settled: pluginsSettled } = usePluginStore();
+  const { settled } = usePluginStore();
+  const [pluginsSettled, setPluginsSettled] = useState(false);
+  useEffect(() => {
+    if (!settled) return;
+    // Saved tabs can depend on types registered by a background frame.
+    let current = true;
+    const ready = () => {
+      if (current) setPluginsSettled(true);
+    };
+    const timer = window.setTimeout(ready, 15_000);
+    void pluginsBooted()
+      .then(ready, ready)
+      .finally(() => window.clearTimeout(timer));
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [settled]);
   const isMobile = useIsMobile();
   const [stageStore] = useState(createTabStageStore);
   // The root confirm, for questions the shell itself asks (closing a tab).

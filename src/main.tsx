@@ -74,6 +74,14 @@ let loadedSession: AppSession | null = null;
 const loadSession = () =>
   import("@/boot/app-session").then((session) => (loadedSession = session));
 
+/**
+ * Fetches the session and shell code side by side. A stored session starts
+ * this while it is still being checked, so the code is there when it passes.
+ */
+function warmSignedInApp(): Promise<unknown> {
+  return Promise.all([loadSession(), SignedInApp.preload()]);
+}
+
 type Phase = "verifying" | "login" | "loading" | "factor-setup" | "app";
 
 type LogoutOptions = { manual?: boolean };
@@ -159,16 +167,15 @@ function App() {
 
   async function loadAndOpen(restriction?: string | null) {
     setPhase("loading");
-    const session = await loadSession();
     try {
       const [preferences] = await Promise.all([
-        session.loadApp(),
+        loadSession().then((session) => session.loadApp()),
         SignedInApp.preload(),
       ]);
       setPreferences(preferences);
     } catch (error) {
       // The login page shows why the local server stopped.
-      if (error instanceof session.EmbeddedServerGone) {
+      if (loadedSession && error instanceof loadedSession.EmbeddedServerGone) {
         setPhase("login");
         return;
       }
@@ -180,6 +187,7 @@ function App() {
   // Checks a stored session before anything else loads.
   useEffect(() => {
     if (phase !== "verifying") return;
+    void warmSignedInApp().catch(() => {});
     appReadyPromise
       .then(() => getUserInfo())
       .then(async (info) => {
