@@ -23,7 +23,6 @@ import {
   MenuSection,
   Section,
   SidebarSection,
-  SplitSection,
   StateSection,
   StatusSection,
   TableSection,
@@ -32,6 +31,7 @@ import {
 } from "./component-sections";
 import { ControlSection } from "./control-sections";
 import { LayoutSections, type LayoutState } from "./layout-sections";
+import { SplitSection } from "./split-samples";
 
 /**
  * Every part of the kit in each state, for people and for
@@ -69,7 +69,7 @@ const SECTIONS = [
   { id: "lists", title: "Trees and lists" },
   { id: "forms", title: "Form sections and sub page" },
   { id: "states", title: "States" },
-  { id: "split", title: "Split handle" },
+  { id: "split", title: "Split screen" },
   { id: "sidebar", title: "Sidebar" },
   { id: "layout-full", title: "Layout: Full" },
   { id: "layout-table", title: "Layout: Table" },
@@ -260,7 +260,7 @@ export default function Gallery() {
                   {shows("lists") && <ListSection />}
                   {shows("forms") && <FormSection />}
                   {shows("states") && <StateSection />}
-                  {shows("split") && <SplitSection />}
+                  {shows("split") && <SplitSection open={open} />}
                   {shows("sidebar") && <SidebarSection />}
                   {(!only || only.startsWith("layout")) && (
                     <LayoutSections state={state} open={open} />

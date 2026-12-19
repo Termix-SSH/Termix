@@ -790,28 +790,6 @@ export function StateSection() {
   );
 }
 
-export function SplitSection() {
-  const [left, setLeft] = React.useState(240);
-  return (
-    <Section id="split" title="Split handle">
-      <div className="flex h-list line-box">
-        <Pane className="shrink-0 p-3" style={{ width: left }}>
-          Drag the line or focus it and use the arrow keys.
-        </Pane>
-        <Pane edge="left" className="relative min-w-0 flex-1 p-3">
-          <SplitHandle
-            label="Resize"
-            onResize={(delta) =>
-              setLeft((width) => Math.max(120, Math.min(480, width + delta)))
-            }
-          />
-          The other side
-        </Pane>
-      </div>
-    </Section>
-  );
-}
-
 const SAMPLE_PAGES: PageDef[] = [
   {
     id: "dashboard",
