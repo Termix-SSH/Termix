@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="base.css" />
+    <style>
+      .menu {
+        position: fixed;
+        left: 300px;
+        top: 100px;
+        width: 180px;
+        padding: 4px;
+        border: var(--tmx-line-width) solid var(--tmx-line);
+        border-radius: 6px;
+        background: var(--tmx-frame);
+      }
+      .item { display: flex; gap: 8px; height: 28px; align-items: center; }
+      .icon { width: 16px; height: 16px; }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="body">
+        <nav class="side" data-area="frame">Hosts</nav>
+        <main class="main" data-area="content">
+          <div class="actions" data-area="content">Add host</div>
+        </main>
+      </div>
+      <footer class="status" data-area="frame">Ready</footer>
+    </div>
+    <div class="menu" role="menu" data-area="float">
+      <div class="item" role="menuitem"><span class="icon"></span>Rename</div>
+      <div class="item" role="menuitem">Copy path</div>
+    </div>
+  </body>
+</html>

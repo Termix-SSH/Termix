@@ -44,7 +44,7 @@ export type LayoutState = "full" | "empty" | "loading" | "error";
 function Frame({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="flex min-h-0 flex-col overflow-hidden line-box"
+      className="flex min-h-0 flex-col overflow-hidden rounded-card line-box"
       style={{ height: "calc(var(--tmx-row) * 15)" }}
     >
       {children}

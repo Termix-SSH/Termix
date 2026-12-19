@@ -5,7 +5,9 @@
  * is not the line token or a state, another line width, two lines within
  * 3 px, a line stopping short of a corner, an area on the wrong background,
  * two neighboring areas with no line between them, a float without its box
- * line, and shadows used as lines or outside menus and dialogs.
+ * line, shadows used as lines or outside menus and dialogs, square corners
+ * on a boxed part, a float or a filled control, a field on its own
+ * background color, and menu labels that don't line up.
  *
  *   node scripts/check-borders.mjs --url <url> [--size 1440x900] [--zoom 1.25]
  *   node scripts/check-borders.mjs --gallery http://localhost:5173
@@ -206,6 +208,9 @@ async function selfTest(browser) {
     "black-line.html": "line-color",
     "double-line.html": "double-line",
     "missing-line.html": "missing-line",
+    "square-box.html": "square-corner",
+    "flat-field.html": "field-background",
+    "menu-align.html": "menu-align",
   };
   let ok = true;
   for (const [file, kind] of Object.entries(expect)) {
