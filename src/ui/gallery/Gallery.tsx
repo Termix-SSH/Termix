@@ -32,6 +32,7 @@ import {
 import { ControlSection } from "./control-sections";
 import { LayoutSections, type LayoutState } from "./layout-sections";
 import { SplitSection } from "./split-samples";
+import { BarSection } from "./bar-samples";
 
 /**
  * Every part of the kit in each state, for people and for
@@ -70,6 +71,7 @@ const SECTIONS = [
   { id: "forms", title: "Form sections and sub page" },
   { id: "states", title: "States" },
   { id: "split", title: "Split screen" },
+  { id: "bar", title: "Layout preview and bottom bar" },
   { id: "sidebar", title: "Sidebar" },
   { id: "layout-full", title: "Layout: Full" },
   { id: "layout-table", title: "Layout: Table" },
@@ -261,6 +263,7 @@ export default function Gallery() {
                   {shows("forms") && <FormSection />}
                   {shows("states") && <StateSection />}
                   {shows("split") && <SplitSection open={open} />}
+                  {shows("bar") && <BarSection open={open} />}
                   {shows("sidebar") && <SidebarSection />}
                   {(!only || only.startsWith("layout")) && (
                     <LayoutSections state={state} open={open} />

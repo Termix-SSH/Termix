@@ -21,6 +21,9 @@
 - Click the logo to see every page and pin the ones you want at the top of the sidebar, then drag them into order. Drag the line under the pins to set how much room they take. Settings under Layout control where the sidebar, tabs and host tools appear
 - The sidebar starts with Dashboard, Hosts and Credentials pinned. Pages you pinned to the old rail stay pinned, and opening a page no longer adds it to the sidebar
 - Settings, Layout, Open to picks the page shown after sign in: any page, or the tabs you had open
+- Settings, Layout shows a small live picture of the app that changes as you pick options
+- The tab bar can sit at the top or the bottom of the window
+- The bottom bar can show always, only while something runs, or never. With it off, running jobs show next to the bell in the sidebar
 - Hosts in the sidebar show their system logo (Ubuntu, Debian, Windows and more) once Termix has read their stats, or a server icon
 - Find anything searches hosts, settings, snippets and plugin commands from the sidebar or the keyboard
 - A menu button at the end of each host row opens the same menu as right click. Layout settings can hide it
@@ -56,6 +59,8 @@
 - The split button matches the buttons next to it, and the split menu shows each layout as a round button with a clean drawing
 - An empty split pane lists open tabs, new tabs and hosts in round sections with icons, a host search and each host's actions
 - Dragging the line between split panes follows the pointer smoothly, and terminals refit once you let go
+- Bottom bar menus share one look, with icons and the host facts lined up in rows
+- Host tools shown as a list on the left use the same round buttons as the tool row
 - Split panes have one thin line between them, round buttons and a pane menu to split, swap, move or close
 - The tab bar has round tabs with an icon on every tab, close buttons that line up and one line under it. The tab list and right click menus look like the other menus
 - With the tab bar off, pages close when you leave them unless they have unsaved changes, and local terminals, quick connect sessions, splits and unsaved pages are listed above the host tree with a close button, so no tab stays open out of sight
