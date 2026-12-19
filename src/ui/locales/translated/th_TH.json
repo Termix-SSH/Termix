@@ -8817,6 +8817,7 @@
     "allHosts": "โฮสต์ทั้งหมด",
     "overview": "ภาพรวม",
     "moreTools": "เครื่องมือเพิ่มเติม",
+    "tools": "เครื่องมือ",
     "snippets": "สเนปเป็ต",
     "duplicateTab": "คัดลอกแท็บ",
     "pin": "ปักหมุดที่แถบด้านข้าง",
@@ -8855,6 +8856,7 @@
     "hosts_other": "โฮสต์ {{count}} ตัว",
     "offline_other": ", ออฟไลน์ {{count}} ตัว",
     "connections_other": "โฮสต์ที่เชื่อมต่อ {{count}} ตัว",
+    "connectionsTitle": "การเชื่อมต่อที่เปิดอยู่",
     "tunnels_other": "อุโมงค์ที่ใช้งานอยู่ {{count}} ตัว",
     "layout": {
       "title": "เลย์เอาต์",

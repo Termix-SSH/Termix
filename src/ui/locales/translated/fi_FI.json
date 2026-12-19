@@ -8972,6 +8972,7 @@
     "allHosts": "Kaikki isäntäpalvelimet",
     "overview": "Yleiskatsaus",
     "moreTools": "Lisää työkaluja",
+    "tools": "Työkalut",
     "snippets": "Koodinpätkät",
     "duplicateTab": "Monista välilehti",
     "pin": "Kiinnitä sivupalkkiin",
@@ -9013,6 +9014,7 @@
     "offline_other": ", {{count}} offline",
     "connections_one": "{{count}} yhteydessä oleva isäntäpalvelin",
     "connections_other": "{{count}} yhteydessä olevaa isäntäpalvelinta",
+    "connectionsTitle": "Avoinna olevat yhteydet",
     "tunnels_one": "{{count}} aktiivinen tunneli",
     "tunnels_other": "{{count}} aktiivista tunnelia",
     "layout": {

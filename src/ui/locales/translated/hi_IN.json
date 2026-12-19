@@ -8972,6 +8972,7 @@
     "allHosts": "सभी होस्ट",
     "overview": "अवलोकन",
     "moreTools": "अधिक उपकरण",
+    "tools": "उपकरण",
     "snippets": "स्निपेट्स",
     "duplicateTab": "टैब की प्रतिलिपि बनाएं",
     "pin": "साइडबार पर पिन करें",
@@ -9013,6 +9014,7 @@
     "offline_other": ", {{count}} ऑफ़लाइन",
     "connections_one": "{{count}} कनेक्टेड होस्ट",
     "connections_other": "{{count}} कनेक्टेड होस्ट",
+    "connectionsTitle": "खुले कनेक्शन",
     "tunnels_one": "{{count}} सक्रिय टनल",
     "tunnels_other": "{{count}} सक्रिय टनल",
     "layout": {

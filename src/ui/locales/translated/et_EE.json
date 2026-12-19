@@ -8972,6 +8972,7 @@
     "allHosts": "Kõik pered",
     "overview": "Ülevaade",
     "moreTools": "Rohkem tööriistu",
+    "tools": "Tööriistad",
     "snippets": "Lõigud",
     "duplicateTab": "Kloonige vahekaart",
     "pin": "Kinnita külgribale",
@@ -9013,6 +9014,7 @@
     "offline_other": ", {{count}} offline",
     "connections_one": "{{count}} ühendatud peremees",
     "connections_other": "{{count}} ühendatud peremeest",
+    "connectionsTitle": "Avald ühendused",
     "tunnels_one": "{{count}} aktiivne tunnel",
     "tunnels_other": "{{count}} aktiivset tunnelit",
     "layout": {

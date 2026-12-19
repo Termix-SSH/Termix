@@ -8972,6 +8972,7 @@
     "allHosts": "সব হোস্ট",
     "overview": "সংক্ষিপ্ত বিবরণ",
     "moreTools": "আরও টুলস",
+    "tools": "টুলস",
     "snippets": "স্নিপেটস",
     "duplicateTab": "ট্যাব ডুপ্লিকেট করুন",
     "pin": "সাইডবারে পিন করুন",
@@ -9013,6 +9014,7 @@
     "offline_other": ", {{count}} অফলাইন",
     "connections_one": "{{count}} সংযুক্ত হোস্ট",
     "connections_other": "{{count}} সংযুক্ত হোস্ট",
+    "connectionsTitle": "খোলা সংযোগ",
     "tunnels_one": "{{count}} সক্রিয় টানেল",
     "tunnels_other": "{{count}} সক্রিয় টানেল",
     "layout": {

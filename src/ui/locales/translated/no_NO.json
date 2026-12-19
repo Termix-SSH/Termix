@@ -8972,6 +8972,7 @@
     "allHosts": "Alle vertene",
     "overview": "Oversikt",
     "moreTools": "Flere verktøy",
+    "tools": "Verktøy",
     "snippets": "Snippets",
     "duplicateTab": "Dupliser fane",
     "pin": "Fest til sidefeltet",
@@ -9013,6 +9014,7 @@
     "offline_other": ", {{count}} frakoblet",
     "connections_one": "{{count}} tilkoblet vert",
     "connections_other": "{{count}} tilkoblede vertene",
+    "connectionsTitle": "Åpne tilkoblinger",
     "tunnels_one": "{{count}} aktiv tunnel",
     "tunnels_other": "{{count}} aktive tunneler",
     "layout": {

@@ -8972,6 +8972,7 @@
     "allHosts": "Alle gasheerbedieners",
     "overview": "Oorsig",
     "moreTools": "Meer hulpmiddels",
+    "tools": "Nutsinstrumente",
     "snippets": "Kodesnitte",
     "duplicateTab": "Dupliseer tabblad",
     "pin": "Speld aan die sybalk vas",
@@ -9013,6 +9014,7 @@
     "offline_other": ", {{count}} aflyn",
     "connections_one": "{{count}} verbonden gasheerbediener",
     "connections_other": "{{count}} verbonden gasheerbedieners",
+    "connectionsTitle": "Oop verbindings",
     "tunnels_one": "{{count}} aktiewe tunnel",
     "tunnels_other": "{{count}} aktiewe tunnels",
     "layout": {

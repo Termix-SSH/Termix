@@ -8972,6 +8972,7 @@
     "allHosts": "Alla värdar",
     "overview": "Översikt",
     "moreTools": "Fler verktyg",
+    "tools": "Verktyg",
     "snippets": "Snippets",
     "duplicateTab": "Duplicera flik",
     "pin": "Fäst i sidofältet",
@@ -9013,6 +9014,7 @@
     "offline_other": ", {{count}} offline",
     "connections_one": "{{count}} ansluten värd",
     "connections_other": "{{count}} anslutna värdar",
+    "connectionsTitle": "Öppna anslutningar",
     "tunnels_one": "{{count}} aktiv tunnel",
     "tunnels_other": "{{count}} aktiva tunnlar",
     "layout": {

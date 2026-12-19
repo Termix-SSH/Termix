@@ -8972,6 +8972,7 @@
     "allHosts": "Всички хостове",
     "overview": "Преглед",
     "moreTools": "Още инструменти",
+    "tools": "Инструменти",
     "snippets": "Снипети",
     "duplicateTab": "Дублирай раздела",
     "pin": "Закачи в страничната лента",
@@ -9013,6 +9014,7 @@
     "offline_other": ", {{count}} офлайн",
     "connections_one": "{{count}} свързан хост",
     "connections_other": "{{count}} свързани хоста",
+    "connectionsTitle": "Отворени връзки",
     "tunnels_one": "{{count}} активен тунел",
     "tunnels_other": "{{count}} активни тунела",
     "layout": {

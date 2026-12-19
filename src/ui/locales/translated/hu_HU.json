@@ -8972,6 +8972,7 @@
     "allHosts": "Összes gazdagép",
     "overview": "Áttekintés",
     "moreTools": "További eszközök",
+    "tools": "Eszközök",
     "snippets": "Kódvázlatok",
     "duplicateTab": "Fül duplikálása",
     "pin": "Rögzítés az oldalsávhoz",
@@ -9013,6 +9014,7 @@
     "offline_other": ", {{count}} offline",
     "connections_one": "{{count}} csatlakoztatott gazdagép",
     "connections_other": "{{count}} csatlakoztatott gazdagép",
+    "connectionsTitle": "Nyitott kapcsolatok",
     "tunnels_one": "{{count}} aktív alagút",
     "tunnels_other": "{{count}} aktív alagút",
     "layout": {

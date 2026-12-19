@@ -8817,6 +8817,7 @@
     "allHosts": "すべてのホスト",
     "overview": "概要",
     "moreTools": "その他のツール",
+    "tools": "ツール",
     "snippets": "スニペット",
     "duplicateTab": "タブを複製",
     "pin": "サイドバーにピン留め",
@@ -8855,6 +8856,7 @@
     "hosts_other": "{{count}} 台のホスト",
     "offline_other": "、{{count}} 台オフライン",
     "connections_other": "{{count}} 台のホストに接続中",
+    "connectionsTitle": "接続中",
     "tunnels_other": "{{count}} 個のアクティブなトンネル",
     "layout": {
       "title": "レイアウト",

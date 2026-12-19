@@ -8972,6 +8972,7 @@
     "allHosts": "Tüm sunucular",
     "overview": "Genel bakış",
     "moreTools": "Diğer araçlar",
+    "tools": "Araçlar",
     "snippets": "Kod parçaları",
     "duplicateTab": "Sekmeyi çoğalt",
     "pin": "Kenar çubuğuna sabitle",
@@ -9013,6 +9014,7 @@
     "offline_other": ", {{count}} çevrimdışı",
     "connections_one": "{{count}} bağlı sunucu",
     "connections_other": "{{count}} bağlı sunucu",
+    "connectionsTitle": "Açık bağlantılar",
     "tunnels_one": "{{count}} aktif tünel",
     "tunnels_other": "{{count}} aktif tünel",
     "layout": {

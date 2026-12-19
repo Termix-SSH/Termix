@@ -8817,6 +8817,7 @@
     "allHosts": "所有主機",
     "overview": "總覽",
     "moreTools": "更多工具",
+    "tools": "工具",
     "snippets": "程式碼片段",
     "duplicateTab": "複製分頁",
     "pin": "固定至側邊欄",
@@ -8855,6 +8856,7 @@
     "hosts_other": "{{count}} 個主機",
     "offline_other": "，{{count}} 個離線",
     "connections_other": "{{count}} 個已連線主機",
+    "connectionsTitle": "已開啟的連線",
     "tunnels_other": "{{count}} 個活躍隧道",
     "layout": {
       "title": "版面配置",

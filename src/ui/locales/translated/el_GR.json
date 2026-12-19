@@ -8972,6 +8972,7 @@
     "allHosts": "Όλοι οι hosts",
     "overview": "Επισκόπηση",
     "moreTools": "Περισσότερα εργαλεία",
+    "tools": "Εργαλεία",
     "snippets": "Αποσπάσματα",
     "duplicateTab": "Αντιγραφή καρτέλας",
     "pin": "Στερέωση στη πλευρική γραμμή",
@@ -9013,6 +9014,7 @@
     "offline_other": ", {{count}} εκτός σύνδεσης",
     "connections_one": "{{count}} συνδεδεμένος host",
     "connections_other": "{{count}} συνδεδεμένοι hosts",
+    "connectionsTitle": "Ανοιγόμενες συνδέσεις",
     "tunnels_one": "{{count}} ενεργό σήραγγα",
     "tunnels_other": "{{count}} ενεργές σήραγγες",
     "layout": {

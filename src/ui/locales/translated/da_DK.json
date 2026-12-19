@@ -8972,6 +8972,7 @@
     "allHosts": "Alle værter",
     "overview": "Oversigt",
     "moreTools": "Flere værktøjer",
+    "tools": "Værktøjer",
     "snippets": "Snippets",
     "duplicateTab": "Duplikér fane",
     "pin": "Fastgør til sidebjælken",
@@ -9013,6 +9014,7 @@
     "offline_other": ", {{count}} offline",
     "connections_one": "{{count}} forbundet vært",
     "connections_other": "{{count}} forbundne værter",
+    "connectionsTitle": "Åbne forbindelser",
     "tunnels_one": "{{count}} aktiv tunnel",
     "tunnels_other": "{{count}} aktive tunneler",
     "layout": {

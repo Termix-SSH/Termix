@@ -8972,6 +8972,7 @@
     "allHosts": "Alle Hosts",
     "overview": "Übersicht",
     "moreTools": "Weitere Tools",
+    "tools": "Werkzeuge",
     "snippets": "Snippets",
     "duplicateTab": "Tab duplizieren",
     "pin": "An Seitenleiste anheften",
@@ -9013,6 +9014,7 @@
     "offline_other": ", {{count}} offline",
     "connections_one": "{{count}} verbundener Host",
     "connections_other": "{{count}} verbundene Hosts",
+    "connectionsTitle": "Offene Verbindungen",
     "tunnels_one": "{{count}} aktiver Tunnel",
     "tunnels_other": "{{count}} aktive Tunnel",
     "layout": {

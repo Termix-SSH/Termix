@@ -8817,6 +8817,7 @@
     "allHosts": "所有主机",
     "overview": "概览",
     "moreTools": "更多工具",
+    "tools": "工具",
     "snippets": "代码片段",
     "duplicateTab": "复制标签页",
     "pin": "固定到侧边栏",
@@ -8855,6 +8856,7 @@
     "hosts_other": "{{count}} 台主机",
     "offline_other": "，{{count}} 台离线",
     "connections_other": "{{count}} 个已连接的主机",
+    "connectionsTitle": "已打开的连接",
     "tunnels_other": "{{count}} 个活动隧道",
     "layout": {
       "title": "布局",

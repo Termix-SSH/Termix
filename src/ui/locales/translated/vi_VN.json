@@ -8817,6 +8817,7 @@
     "allHosts": "Tất cả máy chủ",
     "overview": "Tổng quan",
     "moreTools": "Thêm công cụ",
+    "tools": "Công cụ",
     "snippets": "Mảnh lệnh",
     "duplicateTab": "Nhân bản tab",
     "pin": "Ghim vào thanh bên",
@@ -8855,6 +8856,7 @@
     "hosts_other": "{{count}} máy chủ",
     "offline_other": ", {{count}} ngoại tuyến",
     "connections_other": "{{count}} máy chủ đang kết nối",
+    "connectionsTitle": "Kết nối đang mở",
     "tunnels_other": "{{count}} đường hầm đang hoạt động",
     "layout": {
       "title": "Bố cục",

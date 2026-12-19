@@ -8817,6 +8817,7 @@
     "allHosts": "Semua host",
     "overview": "Ringkasan",
     "moreTools": "Lebih banyak alat",
+    "tools": "Alat",
     "snippets": "Potongan kode",
     "duplicateTab": "Duplikat tab",
     "pin": "Sematkan ke bilah sisi",
@@ -8855,6 +8856,7 @@
     "hosts_other": "{{count}} host",
     "offline_other": ", {{count}} offline",
     "connections_other": "{{count}} host terhubung",
+    "connectionsTitle": "Koneksi terbuka",
     "tunnels_other": "{{count}} tunnel aktif",
     "layout": {
       "title": "Tata Letak",

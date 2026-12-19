@@ -8817,6 +8817,7 @@
     "allHosts": "Semua hos",
     "overview": "Gambaran keseluruhan",
     "moreTools": "Lebih banyak alat",
+    "tools": "Alat",
     "snippets": "Potongan kod",
     "duplicateTab": "Duplikat tab",
     "pin": "Pin ke bar sisi",
@@ -8855,6 +8856,7 @@
     "hosts_other": "{{count}} hos",
     "offline_other": ", {{count}} luar talian",
     "connections_other": "{{count}} hos disambungkan",
+    "connectionsTitle": "Sambungan terbuka",
     "tunnels_other": "{{count}} terowong aktif",
     "layout": {
       "title": "Susun atur",

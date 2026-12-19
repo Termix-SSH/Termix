@@ -8972,6 +8972,7 @@
     "allHosts": "Alle hosts",
     "overview": "Overzicht",
     "moreTools": "Meer hulpmiddelen",
+    "tools": "Tools",
     "snippets": "Codefragmenten",
     "duplicateTab": "Tabblad dupliceren",
     "pin": "Vastmaken aan zijbalk",
@@ -9013,6 +9014,7 @@
     "offline_other": ", {{count}} offline",
     "connections_one": "{{count}} verbonden host",
     "connections_other": "{{count}} verbonden hosts",
+    "connectionsTitle": "Open verbindingen",
     "tunnels_one": "{{count}} actieve tunnel",
     "tunnels_other": "{{count}} actieve tunnels",
     "layout": {

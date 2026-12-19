@@ -8817,6 +8817,7 @@
     "allHosts": "모든 호스트",
     "overview": "개요",
     "moreTools": "기타 도구",
+    "tools": "도구",
     "snippets": "스니펫",
     "duplicateTab": "탭 복제",
     "pin": "사이드바에 고정",
@@ -8855,6 +8856,7 @@
     "hosts_other": "{{count}}개 호스트",
     "offline_other": ", {{count}}개 오프라인",
     "connections_other": "{{count}}개 호스트 연결됨",
+    "connectionsTitle": "연결된 세션",
     "tunnels_other": "{{count}}개 활성 터널",
     "layout": {
       "title": "레이아웃",
