@@ -17,9 +17,9 @@ import {
 } from "@testing-library/react";
 import { useState } from "react";
 import "@testing-library/jest-dom/vitest";
-import { TileGrid } from "../../../components/tile-grid/TileGrid";
-import { MetricCard } from "../../../components/metric-card";
-import type { TileSlot } from "../../../components/tile-grid/layout";
+import { GridCanvas as TileGrid } from "../../../components/card-grid/grid";
+import { Card } from "../../../components/card";
+import type { TileSlot } from "../../../components/card-grid/layout";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -231,7 +231,7 @@ describe("TileGrid", () => {
     expect(changed.mock.calls[0][0]).toHaveLength(2);
   });
 
-  it("draws each line between edge to edge tiles once", () => {
+  it("leaves a gap between cards and draws no lines of its own", () => {
     render(
       <TileGrid
         slots={[
@@ -245,48 +245,36 @@ describe("TileGrid", () => {
         renderTile={(id) => <div>{id}</div>}
       />,
     );
-    // Whole px tiles that touch, with no lines of their own.
-    expect(position(tile("memory")).x).toBe(404);
-    expect(parseFloat(tile("cpu").style.width)).toBe(404);
-    expect(parseFloat(tile("cpu").style.height)).toBe(100);
-    expect(tile("cpu").querySelector(".tg-card")!.className).not.toMatch(
-      /(^| )border/,
-    );
-    const vertical = [
-      ...document.querySelectorAll<HTMLElement>("[data-tg-line].border-l"),
-    ].map((el) => [
-      parseFloat(el.style.left),
-      parseFloat(el.style.top),
-      parseFloat(el.style.height),
-    ]);
-    // One line down the middle, as tall as the taller side, and one on the
-    // open right edge of the middle tile. Drawn as borders so they are as
-    // thin as other lines at any display scaling.
-    expect(vertical).toEqual([
-      [404, 0, 301],
-      [808, 0, 301],
-    ]);
+    expect(position(tile("memory")).x).toBe(4 * PITCH);
+    expect(parseFloat(tile("cpu").style.width)).toBe(4 * PITCH - 12);
+    // The card under cpu starts one gap below it.
+    expect(position(tile("disk")).y).toBe(100 + 12);
+    expect(document.querySelector("[data-tg-line]")).toBeNull();
   });
 
-  it("gives metric cards the tile look only in an edge to edge grid", () => {
-    const card = (gap?: number) =>
-      render(
-        <TileGrid
-          slots={[{ id: "cpu", x: 0, y: 0, w: 4, h: null }]}
-          gap={gap}
-          editMode={false}
-          tileLabel={(id) => id}
-          onChange={() => {}}
-          renderTile={() => (
-            <MetricCard title="CPU" icon={null}>
-              x
-            </MetricCard>
-          )}
-        />,
-      ).container.querySelector(".tg-content > div")!.className;
-    expect(card()).not.toContain("bg-content");
-    cleanup();
-    expect(card(12)).toContain("border border-line");
+  it("keeps the card's own box while it is resized", () => {
+    render(
+      <TileGrid
+        slots={[{ id: "cpu", x: 0, y: 0, w: 4, h: 200 }]}
+        editMode
+        tileLabel={(id) => id}
+        onChange={() => {}}
+        renderTile={() => (
+          <Card title="CPU" className="h-full">
+            x
+          </Card>
+        )}
+      />,
+    );
+    const handle = screen.getAllByRole("separator")[0];
+    pointer(handle, "pointerDown", 4 * PITCH, 100);
+    pointer(window, "pointerMove", 4 * PITCH + 37, 100);
+    // The tile follows the pointer to the px, and its box goes with it.
+    expect(parseFloat(tile("cpu").style.width)).toBe(4 * PITCH - 12 + 37);
+    const box = tile("cpu").querySelector<HTMLElement>("[data-slot=card]")!;
+    expect(box.className).toContain("rounded-card");
+    expect(box.className).toContain("line-box");
+    pointer(window, "pointerUp", 4 * PITCH + 37, 100);
   });
 
   it("stacks cards with no edit controls on narrow screens", () => {

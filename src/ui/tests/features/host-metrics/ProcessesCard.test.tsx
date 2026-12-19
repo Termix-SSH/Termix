@@ -6,10 +6,8 @@ import type { ServerMetrics } from "../../../../types/host-metrics/metrics";
 vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (k: string) => k }),
 }));
-vi.mock("@/components/metric-card", () => ({
-  MetricCard: ({ children }: { children: React.ReactNode }) => (
-    <div>{children}</div>
-  ),
+vi.mock("@/components/card", () => ({
+  Card: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("@/components/panel-layout", () => ({
   PanelSearch: ({

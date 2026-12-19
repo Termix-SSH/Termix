@@ -1,5 +1,5 @@
 import { useCardSettings } from "../card-settings";
-import { MetricCard } from "@/components/metric-card";
+import { Card } from "@/components/card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { ShieldCheckIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
@@ -13,7 +13,7 @@ export function FirewallCard({ metrics }: { metrics: ServerMetrics | null }) {
     fw?.chains?.reduce((sum, c) => sum + (c.rules?.length ?? 0), 0) ?? 0;
 
   return (
-    <MetricCard
+    <Card
       title={t("hostMetrics.firewall.title")}
       icon={<ShieldCheckIcon className="size-icon" />}
     >
@@ -51,6 +51,6 @@ export function FirewallCard({ metrics }: { metrics: ServerMetrics | null }) {
           )}
         </div>
       )}
-    </MetricCard>
+    </Card>
   );
 }

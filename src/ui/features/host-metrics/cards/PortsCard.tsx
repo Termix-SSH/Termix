@@ -1,5 +1,5 @@
 import { useCardSettings } from "../card-settings";
-import { MetricCard } from "@/components/metric-card";
+import { Card } from "@/components/card";
 import { SearchBox } from "@/components/search-box";
 import { Select } from "@/components/select";
 import {
@@ -59,10 +59,10 @@ export function PortsCard({ metrics }: { metrics: ServerMetrics | null }) {
   }, [ports, query, proto]);
 
   return (
-    <MetricCard
+    <Card
       title={t("hostMetrics.ports.title")}
       icon={<PlugIcon className="size-icon" />}
-      scroll
+      maxBodyHeight={360}
     >
       <div className="mb-2 flex items-center gap-1">
         <SearchBox
@@ -108,6 +108,6 @@ export function PortsCard({ metrics }: { metrics: ServerMetrics | null }) {
           ))
         )}
       </div>
-    </MetricCard>
+    </Card>
   );
 }

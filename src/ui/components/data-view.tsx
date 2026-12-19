@@ -1,8 +1,7 @@
 import type React from "react";
 import { cn } from "@/lib/utils";
-import { TileWall } from "@/components/tile-grid/TileWall";
-import { BottomEdge } from "@/components/tile-grid/edge";
 import {
+  gridSizeStyle,
   type GridSize,
   type PanelDensity,
   type PanelViewMode,
@@ -135,18 +134,20 @@ export function DataView<T>({
 
   if (view === "grid") {
     return (
-      <TileWall
-        size={size}
-        minWidth={minCardWidth ?? 320}
-        gridClassName={size ? undefined : gridClass(columns)}
-        className={className}
+      <div
+        className={cn("grid gap-3 p-3", !size && gridClass(columns), className)}
+        style={
+          size
+            ? gridSizeStyle(size, minCardWidth ?? 320, "var(--tmx-space-3)")
+            : undefined
+        }
       >
         {items.map((item) => (
-          <div key={getKey(item)} className="flex flex-col *:flex-1">
+          <div key={getKey(item)} className="flex min-w-0 flex-col *:flex-1">
             {renderCard(item)}
           </div>
         ))}
-      </TileWall>
+      </div>
     );
   }
 
@@ -154,7 +155,7 @@ export function DataView<T>({
   const rowHeight = density === "compact" ? "min-h-control" : "min-h-control";
 
   return (
-    <BottomEdge>
+    <div className="min-w-0">
       <div
         className={cn("@container", className)}
         style={
@@ -222,6 +223,6 @@ export function DataView<T>({
           })}
         </div>
       </div>
-    </BottomEdge>
+    </div>
   );
 }

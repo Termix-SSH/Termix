@@ -5,7 +5,6 @@ import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
 import { FakeSwitch } from "@/components/section-card";
 import { PANEL } from "@/components/panel-layout";
-import { TileStack } from "@/components/tile-grid/TileStack";
 import { PluginIconBox } from "./plugin-bits";
 import { type PluginEntry } from "./plugin-model";
 import { type PluginsManager } from "./use-plugins-manager";
@@ -45,7 +44,7 @@ export function UpdatesSection({
   }
 
   return (
-    <TileStack>
+    <div className={`flex flex-col ${kit.lineBottom} ${kit.linesBetween}`}>
       {plain.length > 0 && (
         <div className="flex items-center gap-3 px-3 py-2">
           <span className="flex-1 text-small text-fg-dim">
@@ -73,7 +72,7 @@ export function UpdatesSection({
           onOpen={() => onOpen(p.id)}
         />
       ))}
-    </TileStack>
+    </div>
   );
 }
 

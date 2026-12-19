@@ -1,5 +1,5 @@
 import { useCardSettings } from "../card-settings";
-import { MetricCard } from "@/components/metric-card";
+import { Card } from "@/components/card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { ClockIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
@@ -10,7 +10,7 @@ export function UptimeCard({ metrics }: { metrics: ServerMetrics | null }) {
   const uptime = metrics?.uptime;
 
   return (
-    <MetricCard
+    <Card
       title={t("hostMetrics.uptime")}
       icon={<ClockIcon className="size-icon" />}
     >
@@ -25,6 +25,6 @@ export function UptimeCard({ metrics }: { metrics: ServerMetrics | null }) {
           </span>
         )}
       </div>
-    </MetricCard>
+    </Card>
   );
 }

@@ -178,8 +178,8 @@ export function ListDetailLayout({
 }
 
 /**
- * d. Cards: one action row, then cards on the shared grid. On a phone the
- * grid is one column.
+ * d. Cards: one action row, then the card grid (components/card-grid), which
+ * scrolls on its own. On a phone the grid is one column.
  */
 export function CardsLayout({
   actions,
@@ -198,30 +198,9 @@ export function CardsLayout({
       className={cn("flex min-h-0 min-w-0 flex-1 flex-col", className)}
     >
       <ActionRow end={end}>{actions}</ActionRow>
-      <Pane edge="top" className="min-h-0 flex-1 overflow-y-auto p-4">
+      <Pane edge="top" className="flex min-h-0 min-w-0 flex-1 flex-col">
         {children}
       </Pane>
-    </div>
-  );
-}
-
-/** The shared card grid: as many side list wide columns as fit. */
-export function CardGrid({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn("grid gap-4", className)}
-      style={{
-        gridTemplateColumns:
-          "repeat(auto-fill, minmax(min(100%, var(--tmx-side-list)), 1fr))",
-      }}
-    >
-      {children}
     </div>
   );
 }

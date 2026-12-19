@@ -56,6 +56,7 @@ vi.mock("@/hooks/use-permissions", () => ({
 vi.mock("@/hooks/use-action-slot", () => ({ useActionSlot: () => m.tiles }));
 vi.mock("@/components/foreign/ForeignSlot", () => ({
   ForeignSlot: ({ of: Of }: { of: () => React.ReactNode }) => <Of />,
+  ForeignInteractive: ({ children }: { children: React.ReactNode }) => children,
 }));
 vi.mock("@/lib/ServerStatusContext", () => ({
   useHostStatus: () => m.status,

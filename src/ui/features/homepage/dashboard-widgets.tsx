@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SlidersIcon } from "@/components/icons";
-import { TileFrame } from "@/components/tile-grid/TileFrame";
-import type { TilePickerEntry } from "@/components/tile-grid/TilePicker";
+import { Card } from "@/components/card";
+import { columnsFor, type CardPickerEntry } from "@/components/card-grid";
 import { PluginViewPlaceholder } from "@/plugin-host/PluginViewPlaceholder";
 import { withPluginContext } from "@/plugin-host/scope";
 import {
@@ -13,7 +13,6 @@ import {
   saveHomepageLayout,
   updateHomepageItem,
 } from "./api";
-import { columnsFor } from "./grid-layout";
 import { homepageLayoutFromCards, type DashboardCard } from "./dashboard-merge";
 import { WidgetEditDialog } from "./dialogs/WidgetEditDialog";
 import { getWidgetType, useWidgetTypes } from "./widgets/WidgetRegistry";
@@ -73,10 +72,7 @@ const WidgetTile = withPluginContext(
     useWidgetTypes();
     const Widget = getWidgetType(widget.typeId)?.component;
     return (
-      <TileFrame
-        bare
-        bodyClassName={editing ? "overflow-hidden pt-6" : "overflow-hidden"}
-      >
+      <Card flush className={editing ? "relative h-full pt-6" : "h-full"}>
         {editing && (
           <button
             type="button"
@@ -98,7 +94,7 @@ const WidgetTile = withPluginContext(
         ) : (
           <PluginViewPlaceholder kind="card" viewId={widget.typeId} compact />
         )}
-      </TileFrame>
+      </Card>
     );
   },
 );
@@ -247,7 +243,7 @@ export function useHomepageWidgets() {
         .filter(
           (type) => type.category === category && !MERGED_TYPES.has(type.id),
         )
-        .map((type): TilePickerEntry => ({
+        .map((type): CardPickerEntry => ({
           id: entryId(type.id),
           title: typeLabel(type.id, type.name),
           description: t(`homepage.widgets.${type.id}.description`, {

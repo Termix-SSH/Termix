@@ -22,13 +22,14 @@ import {
   useRegisteredDashboardCards,
 } from "@/dashboard/dashboard-cards-registry";
 import { useServerStatusMeta } from "@/lib/ServerStatusContext";
-import {
-  TileFrame,
-  type TilePickerEntry,
-  type TileSlot,
-} from "@/components/tile-grid";
 import { useTranslation } from "react-i18next";
-import { CardGrid, handleLayoutHistoryKeyDown } from "@/components/card-grid";
+import { Card } from "@/components/card";
+import {
+  CardGrid,
+  handleLayoutHistoryKeyDown,
+  type CardPickerEntry,
+  type TileSlot,
+} from "@/components/card-grid";
 import { useUndoStack } from "@/components/card-grid/undo-stack";
 import { ChevronDownIcon, KebabHorizontalIcon } from "@/components/icons";
 import { toast } from "sonner";
@@ -556,10 +557,10 @@ export function DashboardPage({
     applyGrid(next);
   };
 
-  const pickerEntries = useMemo((): TilePickerEntry[] => {
+  const pickerEntries = useMemo((): CardPickerEntry[] => {
     const placedIds = new Set(shown.map((card) => card.id));
     const fromPlugins = t("dashboardTab.fromPlugins");
-    const out: TilePickerEntry[] = CORE_CARDS.map((id) => ({
+    const out: CardPickerEntry[] = CORE_CARDS.map((id) => ({
       id,
       title: labels[id] ?? id,
       group: t("dashboard.title"),
@@ -619,7 +620,7 @@ export function DashboardPage({
     ]);
   };
 
-  const handleAdd = (picked: TilePickerEntry) => {
+  const handleAdd = (picked: CardPickerEntry) => {
     const [cardId, entryKey] = picked.id.split(ENTRY_SEP);
     if (cardId === HOMEPAGE_CARD) {
       void addWidget(entryKey);
@@ -692,24 +693,28 @@ export function DashboardPage({
     const itemId = homepageItemId(card);
     if (itemId !== null) return homepage.render(itemId, editMode);
     const registered = getRegisteredDashboardCard(card.id);
+    // A card that draws its own header still gets the box, never a title.
     const bare =
       !editMode &&
       !CORE_CARDS.includes(card.id) &&
       registered?.frame !== "framed";
     return (
-      <TileFrame
+      <Card
+        className="h-full"
+        flush
         title={
-          card.title ??
-          // The picker beside it already says which hosts show.
-          (card.id === "hosts" && !editMode
-            ? t("nav.hosts")
-            : (labels[card.id] ?? card.id))
+          bare
+            ? undefined
+            : (card.title ??
+              // The picker beside it already says which hosts show.
+              (card.id === "hosts" && !editMode
+                ? t("nav.hosts")
+                : (labels[card.id] ?? card.id)))
         }
-        bare={bare}
-        actions={cardActions(card)}
+        actions={bare ? undefined : cardActions(card)}
       >
         {renderCard(card)}
-      </TileFrame>
+      </Card>
     );
   };
 
@@ -787,13 +792,9 @@ export function DashboardPage({
           <Button onClick={startEditing}>{t("dashboard.edit.start")}</Button>
         )}
       </ActionRow>
-      <Pane
-        ref={viewRef}
-        edge="top"
-        className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto"
-      >
+      <Pane edge="top" className="flex min-h-0 min-w-0 flex-1 flex-col">
         {editMode && isMobile ? (
-          <div className="p-3">
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">
             <PhoneCardList
               slots={slots}
               label={tileLabel}
@@ -813,6 +814,7 @@ export function DashboardPage({
             onAdd={handleAdd}
             addLabel={t("dashboard.edit.addCard")}
             empty={t("dashboardTab.dropHere")}
+            scrollRef={viewRef}
           />
         )}
       </Pane>

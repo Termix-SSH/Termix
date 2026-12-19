@@ -25,7 +25,7 @@ import { SearchBox } from "@/components/search-box";
 import { Select, type SelectOption } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { StatusBadge } from "@/components/status";
-import { TileFrame } from "@/components/tile-grid/TileFrame";
+import { Card } from "@/components/card";
 import { Section, type GalleryOpen } from "./component-sections";
 
 const REGIONS: SelectOption[] = [
@@ -164,8 +164,9 @@ export function ControlSection({ open }: { open: GalleryOpen }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <div className="h-list w-side-list rounded-card line-box">
-          <TileFrame
+        <div className="h-list w-side-list">
+          <Card
+            className="h-full"
             title="Card header"
             icon={<ServerIcon />}
             actions={
@@ -176,7 +177,7 @@ export function ControlSection({ open }: { open: GalleryOpen }) {
             }
           >
             <EmptyState title="Nothing here yet" />
-          </TileFrame>
+          </Card>
         </div>
       </div>
     </Section>

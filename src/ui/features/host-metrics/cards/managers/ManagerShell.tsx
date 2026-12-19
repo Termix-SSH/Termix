@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { AlertIcon } from "@/components/icons";
 import { SearchBox } from "@/components/search-box";
 import { Button, IconButton } from "@/components/button";
-import { MetricCard } from "@/components/metric-card";
+import { Card } from "@/components/card";
 
 interface ManagerCardError {
   message: string;
@@ -35,11 +35,11 @@ export function ManagerCardShell({
 }) {
   const { t } = useTranslation();
   return (
-    <MetricCard
+    <Card
       title={title}
       icon={icon}
-      scroll
-      action={
+      maxBodyHeight={360}
+      actions={
         <div className="flex items-center gap-1">
           {headerExtra}
           <IconButton label={t("managerCard.refresh")} onClick={onRefresh}>
@@ -66,7 +66,7 @@ export function ManagerCardShell({
       ) : (
         children
       )}
-    </MetricCard>
+    </Card>
   );
 }
 

@@ -12,7 +12,6 @@ import {
 } from "@/ssh/connection-log/ConnectionLogContext";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { runAdaptivePolling } from "@/lib/adaptive-polling";
-import { type GridCardCatalogEntry } from "@/components/card-grid/types";
 import { readHostMetricsSettings } from "../../../types/host-metrics/stats-widgets.js";
 import {
   defaultLayoutFromWidgets,
@@ -40,7 +39,10 @@ import { HostMetricsGrid } from "./HostMetricsGrid";
 import { emptyHistories, pushLive } from "./live-history";
 import { LayoutTemplates } from "./LayoutTemplates";
 import { DataTransfer } from "./DataTransfer";
-import { handleLayoutHistoryKeyDown } from "@/components/card-grid";
+import {
+  handleLayoutHistoryKeyDown,
+  type GridCardCatalogEntry,
+} from "@/components/card-grid";
 import {
   CARD_DEFINITIONS,
   IMPLEMENTED_CARD_IDS,
@@ -642,7 +644,7 @@ function HostMetricsInner({
     >
       <HistoryRangeProvider hostId={hostId ?? null}>
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {!totpRequired &&
               (connectionStatus === "connected" || showOffline) && (
                 <ActionRow
@@ -733,17 +735,15 @@ function HostMetricsInner({
               )}
 
             {showCards && (
-              <div>
-                <HostMetricsGrid
-                  key={hostId}
-                  layout={gridLayout}
-                  editMode={editMode && isVisible}
-                  renderCard={renderCard}
-                  cardCatalog={cardCatalog}
-                  cardLabel={cardLabel}
-                  onChange={setLayout}
-                />
-              </div>
+              <HostMetricsGrid
+                key={hostId}
+                layout={gridLayout}
+                editMode={editMode && isVisible}
+                renderCard={renderCard}
+                cardCatalog={cardCatalog}
+                cardLabel={cardLabel}
+                onChange={setLayout}
+              />
             )}
           </div>
 

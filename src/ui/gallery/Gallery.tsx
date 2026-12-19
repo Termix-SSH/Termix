@@ -38,7 +38,7 @@ import { LayoutSections, type LayoutState } from "./layout-sections";
  *
  * URL options: look=dark|light|stress|edited, density=compact|normal|roomy,
  * state=full|empty|loading|error (the layouts), open=menu|dialog|confirm|
- * select|tooltip|toast|side, only=<section id>.
+ * select|tooltip|toast|side|edit, only=<section id>.
  */
 
 type Look = "dark" | "light" | "stress" | "edited";
@@ -53,6 +53,7 @@ const OPENS: Exclude<GalleryOpen, null>[] = [
   "tooltip",
   "toast",
   "side",
+  "edit",
 ];
 
 const SECTIONS = [

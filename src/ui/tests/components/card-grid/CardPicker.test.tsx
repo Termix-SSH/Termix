@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
-  TilePicker,
-  type TilePickerEntry,
-} from "../../../components/tile-grid/TilePicker";
+  CardPicker,
+  type CardPickerEntry,
+} from "../../../components/card-grid/CardPicker";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -11,17 +11,17 @@ vi.mock("react-i18next", () => ({
 
 afterEach(cleanup);
 
-const entry = (group: string, title: string): TilePickerEntry => ({
+const entry = (group: string, title: string): CardPickerEntry => ({
   id: `${group}-${title}`,
   title,
   group,
   kind: "card",
 });
 
-describe("TilePicker", () => {
+describe("CardPicker", () => {
   it("keeps a few groups open", () => {
     render(
-      <TilePicker
+      <CardPicker
         entries={[entry("Docker", "Containers"), entry("Alerts", "Firing")]}
         onAdd={() => {}}
       />,
@@ -33,7 +33,7 @@ describe("TilePicker", () => {
   it("folds every group when there are many, and opens one on click", () => {
     const groups = ["A", "B", "C", "D", "E"];
     render(
-      <TilePicker
+      <CardPicker
         entries={groups.map((group) => entry(group, `${group} card`))}
         onAdd={() => {}}
       />,
@@ -48,7 +48,7 @@ describe("TilePicker", () => {
   it("shows every match while searching", () => {
     const groups = ["A", "B", "C", "D", "E"];
     render(
-      <TilePicker
+      <CardPicker
         entries={groups.map((group) => entry(group, `${group} card`))}
         onAdd={() => {}}
       />,

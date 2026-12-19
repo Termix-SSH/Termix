@@ -1,7 +1,7 @@
 import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { DiskPerformance } from "./PerformanceDetails";
 import { useCardSettings, chartHeight } from "../card-settings";
-import { MetricCard } from "@/components/metric-card";
+import { Card } from "@/components/card";
 import { type LineChartSeries } from "@/components/charts/LineChart";
 import { LoadingState } from "@/components/loading-state";
 import { LiveUsage } from "./LiveUsage";
@@ -75,11 +75,11 @@ export function DiskCard({
   const timestamps = rows?.map((r) => r.ts) ?? [];
 
   return (
-    <MetricCard
-      scroll={activeTab === "live"}
+    <Card
+      maxBodyHeight={activeTab === "live" ? 360 : undefined}
       title={t("hostMetrics.diskUsage")}
       icon={<DatabaseIcon className="size-icon" />}
-      action={
+      actions={
         <div className="flex items-center gap-1">
           {activeTab === "live" && (
             <FilesystemPicker
@@ -148,6 +148,6 @@ export function DiskCard({
           </>
         )}
       </div>
-    </MetricCard>
+    </Card>
   );
 }

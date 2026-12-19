@@ -1,8 +1,9 @@
 import { ServerIcon } from "@/components/icons";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { TabProps } from "@/app-api";
-import { CardGrid, CardsLayout } from "@/components/layouts/layouts";
+import { CardsLayout } from "@/components/layouts/layouts";
+import { CardGrid, type TileSlot } from "@/components/card-grid";
 import type { ServerMetrics } from "../../types/host-metrics/metrics";
 import { cachedHostStats } from "./host-stats";
 import { Card } from "@/components/card";
@@ -53,25 +54,51 @@ function Containers({ hostId, open }: { hostId: number; open: () => void }) {
     return () => controller.abort();
   }, [hostId, refresh]);
   return (
-    <Card>
-      <h2>{t("hostsPage.containers")}</h2>
-      {items?.slice(0, 5).map((c) => (
-        <div className="flex justify-between gap-2" key={c.name}>
-          <span>{c.name}</span>
-          <span>{c.state}</span>
-        </div>
-      ))}
-      {items?.length === 0 && t("hostsPage.noContainers")}
-      {!items && (
-        <Button busy={busy} onClick={() => setRefresh((n) => n + 1)}>
-          {t("hostsPage.showContainers")}
+    <Card
+      className="h-full"
+      title={t("hostsPage.containers")}
+      footer={
+        <Button variant="link" onClick={open}>
+          {t("hostsPage.openDocker")}
         </Button>
-      )}
-      <Button variant="link" onClick={open}>
-        {t("hostsPage.openDocker")}
-      </Button>
+      }
+    >
+      <div className="flex flex-col gap-1">
+        {items?.slice(0, 5).map((c) => (
+          <div className="flex justify-between gap-2" key={c.name}>
+            <span className="truncate">{c.name}</span>
+            <span className="text-fg-dim">{c.state}</span>
+          </div>
+        ))}
+        {items?.length === 0 && (
+          <span className="text-fg-dim">{t("hostsPage.noContainers")}</span>
+        )}
+        {!items && (
+          <Button
+            className="self-start"
+            busy={busy}
+            onClick={() => setRefresh((n) => n + 1)}
+          >
+            {t("hostsPage.showContainers")}
+          </Button>
+        )}
+      </div>
     </Card>
   );
+}
+
+/** Every Overview card is the same size until S19 lets people shape it. */
+const OVERVIEW_CARD = { w: 4, h: 300 };
+
+function overviewSlots(ids: string[]): TileSlot[] {
+  const perRow = 12 / OVERVIEW_CARD.w;
+  return ids.map((id, index) => ({
+    id,
+    x: (index % perRow) * OVERVIEW_CARD.w,
+    y: Math.floor(index / perRow),
+    w: OVERVIEW_CARD.w,
+    h: OVERVIEW_CARD.h,
+  }));
 }
 
 function HostCards({ host }: { host: Host }) {
@@ -218,6 +245,112 @@ function HostCards({ host }: { host: Host }) {
         t("hosts.sharing.levels." + host.permissionLevel + ".label"),
     ],
   ];
+  const cards = new Map<string, ReactNode>();
+  if (actions.some((a) => a.tabType === "docker"))
+    cards.set(
+      "containers",
+      <Containers hostId={id} open={() => tabs.open(host, "docker")} />,
+    );
+  cards.set(
+    "activity",
+    <Card className="h-full" title={t("hostsPage.activity")}>
+      {recent.length ? (
+        <div className="flex flex-col gap-1">
+          {recent.map((a, i) => (
+            <div key={i} className="flex justify-between gap-2">
+              <span className="truncate">{a.title}</span>
+              <time className="shrink-0 text-fg-dim" dateTime={a.at}>
+                {new Date(a.at).toLocaleString()}
+              </time>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <span className="text-fg-dim">{t("dashboard.noRecentActivity")}</span>
+      )}
+    </Card>,
+  );
+  cards.set(
+    "details",
+    <Card className="h-full" title={t("hostsPage.details")}>
+      <dl className="flex flex-col gap-1">
+        {details
+          .filter(([, v]) => v)
+          .map(([label, v]) => (
+            <div key={label} className="flex justify-between gap-2">
+              <dt className="text-fg-dim">{label}</dt>
+              <dd className="min-w-0 truncate text-right">{v}</dd>
+            </div>
+          ))}
+      </dl>
+    </Card>,
+  );
+  cards.set(
+    "notes",
+    <Card
+      className="h-full"
+      title={t("hostsPage.notes")}
+      actions={
+        draft === null && !host.sharedCopy && canEditHost(host) ? (
+          <Button variant="ghost" onClick={() => setDraft(host.notes || "")}>
+            {t("common.edit")}
+          </Button>
+        ) : undefined
+      }
+      footer={
+        draft === null ? undefined : (
+          <>
+            <Button disabled={saving} onClick={() => setDraft(null)}>
+              {t("common.cancel")}
+            </Button>
+            <Button variant="primary" busy={saving} onClick={() => void save()}>
+              {t("common.save")}
+            </Button>
+          </>
+        )
+      }
+    >
+      {draft === null ? (
+        <p className="whitespace-pre-wrap">{host.notes}</p>
+      ) : (
+        <Textarea
+          className="min-h-0 flex-1"
+          aria-label={t("hostsPage.notes")}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+        />
+      )}
+    </Card>,
+  );
+  if (liveTiles.length > 0 && !live)
+    cards.set(
+      "live",
+      <Card className="h-full" title={t("hostsPage.liveCards")}>
+        <div className="flex flex-col items-start gap-2">
+          <p className="text-fg-dim">{t("hostsPage.liveCardsHint")}</p>
+          <Button onClick={() => setLive(true)}>
+            {t("hostsPage.showLiveCards")}
+          </Button>
+        </div>
+      </Card>,
+    );
+  for (const tile of tiles) {
+    if (!live && liveTiles.includes(tile)) continue;
+    cards.set(
+      `tile:${tile.actionId}`,
+      <Card className="h-full" flush title={t(tile.titleKey)}>
+        <ForeignSlot
+          of={tile.component}
+          props={{ hostId: id, host, isVisible: true }}
+        />
+      </Card>,
+    );
+  }
+  const cardIds = [...cards.keys()].join(",");
+  const slots = useMemo(
+    () => overviewSlots(cardIds ? cardIds.split(",") : []),
+    [cardIds],
+  );
   return (
     <CardsLayout
       actions={
@@ -255,84 +388,13 @@ function HostCards({ host }: { host: Host }) {
         )
       }
     >
-      <CardGrid>
-        {actions.some((a) => a.tabType === "docker") && (
-          <Containers hostId={id} open={() => tabs.open(host, "docker")} />
-        )}
-        <Card>
-          <h2>{t("hostsPage.activity")}</h2>
-          {recent.length
-            ? recent.map((a, i) => (
-                <div key={i} className="flex justify-between gap-2">
-                  <span>{a.title}</span>
-                  <time dateTime={a.at}>{new Date(a.at).toLocaleString()}</time>
-                </div>
-              ))
-            : t("dashboard.noRecentActivity")}
-        </Card>
-        <Card>
-          <h2>{t("hostsPage.details")}</h2>
-          <dl>
-            {details
-              .filter(([, v]) => v)
-              .map(([label, v]) => (
-                <div key={label} className="flex justify-between gap-2">
-                  <dt>{label}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-          </dl>
-        </Card>
-        <Card>
-          <h2>{t("hostsPage.notes")}</h2>
-          {draft === null ? (
-            <>
-              <p className="whitespace-pre-wrap">{host.notes}</p>
-              {!host.sharedCopy && canEditHost(host) && (
-                <Button onClick={() => setDraft(host.notes || "")}>
-                  {t("common.edit")}
-                </Button>
-              )}
-            </>
-          ) : (
-            <>
-              <Textarea
-                aria-label={t("hostsPage.notes")}
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-              />
-              <div className="flex gap-2">
-                <Button busy={saving} onClick={() => void save()}>
-                  {t("common.save")}
-                </Button>
-                <Button disabled={saving} onClick={() => setDraft(null)}>
-                  {t("common.cancel")}
-                </Button>
-              </div>
-            </>
-          )}
-        </Card>
-        {liveTiles.length > 0 && !live && (
-          <Card>
-            <h2>{t("hostsPage.liveCards")}</h2>
-            <p className="text-fg-dim">{t("hostsPage.liveCardsHint")}</p>
-            <Button onClick={() => setLive(true)}>
-              {t("hostsPage.showLiveCards")}
-            </Button>
-          </Card>
-        )}
-        {tiles
-          .filter((tile) => live || !liveTiles.includes(tile))
-          .map((tile) => (
-            <Card key={tile.actionId}>
-              <h2>{t(tile.titleKey)}</h2>
-              <ForeignSlot
-                of={tile.component}
-                props={{ hostId: id, host, isVisible: true }}
-              />
-            </Card>
-          ))}
-      </CardGrid>
+      <CardGrid
+        slots={slots}
+        editMode={false}
+        renderCard={(cardId) => cards.get(cardId) ?? null}
+        cardLabel={(cardId) => cardId}
+        onChange={() => {}}
+      />
       {share && (
         <HostShareModal host={host} open onClose={() => setShare(false)} />
       )}

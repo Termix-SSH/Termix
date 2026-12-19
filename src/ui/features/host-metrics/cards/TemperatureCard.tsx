@@ -1,6 +1,6 @@
 import { useCardSettings } from "../card-settings";
 import { StatRow } from "@/components/charts";
-import { MetricCard } from "@/components/metric-card";
+import { Card } from "@/components/card";
 import { Select } from "@/components/select";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { FlameIcon } from "@/components/icons";
@@ -51,11 +51,10 @@ export function TemperatureCard({
   };
 
   return (
-    <MetricCard
+    <Card
       title={t("hostMetrics.temperature")}
       icon={<FlameIcon className="size-icon" />}
-      scroll={sensors.length > 4}
-      scrollMax={220}
+      maxBodyHeight={sensors.length > 4 ? 220 : undefined}
     >
       <div className="flex flex-col gap-3">
         <div>
@@ -96,6 +95,6 @@ export function TemperatureCard({
             </div>
           ))}
       </div>
-    </MetricCard>
+    </Card>
   );
 }

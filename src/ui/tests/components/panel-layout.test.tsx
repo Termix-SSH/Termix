@@ -16,8 +16,6 @@ import {
   ViewToggle,
   gridSizeStyle,
 } from "@/components/panel-layout";
-import { TileColumn } from "@/components/tile-grid/TileColumn";
-import { TileStack } from "@/components/tile-grid/TileStack";
 
 afterEach(cleanup);
 
@@ -226,30 +224,6 @@ describe("toolbar sizing", () => {
       />,
     );
     expect(screen.getByRole("radiogroup").className).toContain("w-fit");
-  });
-
-  it("clips the last tile line when a footer is pinned", () => {
-    const { container } = render(
-      <PanelShell title="Form" footer={<span>save</span>}>
-        <TileColumn>
-          <div>field</div>
-        </TileColumn>
-      </PanelShell>,
-    );
-    expect(container.querySelector(".overlap-b")).toBeTruthy();
-  });
-});
-
-describe("ToolbarBand in a tile stack", () => {
-  it("leaves the line under it to the stack", () => {
-    render(
-      <TileStack>
-        <ToolbarBand>inside</ToolbarBand>
-      </TileStack>,
-    );
-    expect(screen.getByText("inside").parentElement!.className).toContain(
-      "[&>[data-slot=toolbar-band]]:border-b-0",
-    );
   });
 });
 

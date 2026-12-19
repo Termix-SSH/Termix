@@ -49,7 +49,8 @@ describe("DataView", () => {
     );
     const grid = container.querySelector(".grid") as HTMLElement;
     expect(grid.className).not.toContain("md:grid-cols-2");
-    expect(grid.className).not.toContain("gap-");
+    // Cards stand apart with a gap; each draws its own box.
+    expect(grid.className).toContain("gap-3");
     // jsdom 31 folds the calc, so "/ 3" reads as "33.33...%"
     expect(grid.style.gridTemplateColumns).toMatch(/\/ 3|33\.33/);
   });

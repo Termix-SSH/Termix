@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  gridLines,
   sanitizeTiles,
   settleTiles,
   tileBottom,
   tileBoxes,
   tilesFromBoxes,
-} from "../../../components/tile-grid/layout";
+} from "../../../components/card-grid/layout";
 
 describe("tile grid layout", () => {
   it("settles tiles under the ones above them in the same columns", () => {
@@ -69,63 +68,6 @@ describe("tile grid layout", () => {
     ).toEqual([
       { id: "a", x: 6, y: 0, w: 6, h: 48 },
       { id: "b", x: 0, y: 10, w: 2, h: null },
-    ]);
-  });
-});
-
-describe("gridLines", () => {
-  it("draws a shared edge once, as long as the longer side", () => {
-    const lines = gridLines(
-      [
-        { l: 0, t: 0, r: 100, b: 50 },
-        { l: 100, t: 0, r: 200, b: 120 },
-      ],
-      200,
-    );
-    expect(lines.filter((line) => line.w === 1)).toEqual([
-      { x: 100, y: 0, w: 1, h: 121 },
-    ]);
-    expect(lines.filter((line) => line.h === 1)).toEqual([
-      { x: 0, y: 50, w: 101, h: 1 },
-      { x: 100, y: 120, w: 100, h: 1 },
-    ]);
-  });
-
-  it("leaves out the outer left, top and right edges and keeps bottoms", () => {
-    expect(gridLines([{ l: 0, t: 0, r: 200, b: 80 }], 200)).toEqual([
-      { x: 0, y: 80, w: 200, h: 1 },
-    ]);
-  });
-
-  it("drops the very bottom line when the grid runs to the bottom of the screen", () => {
-    const lines = gridLines(
-      [
-        { l: 0, t: 0, r: 100, b: 50 },
-        { l: 100, t: 0, r: 200, b: 120 },
-      ],
-      200,
-      true,
-    );
-    // The shorter column still gets its bottom line.
-    expect(lines.filter((line) => line.h === 1)).toEqual([
-      { x: 0, y: 50, w: 101, h: 1 },
-    ]);
-    expect(lines.filter((line) => line.w === 1)).toEqual([
-      { x: 100, y: 0, w: 1, h: 120 },
-    ]);
-  });
-
-  it("joins rows into one line across tiles", () => {
-    const lines = gridLines(
-      [
-        { l: 0, t: 0, r: 100, b: 50 },
-        { l: 100, t: 0, r: 200, b: 50 },
-        { l: 0, t: 50, r: 200, b: 90 },
-      ],
-      200,
-    );
-    expect(lines.filter((line) => line.h === 1 && line.y === 50)).toEqual([
-      { x: 0, y: 50, w: 200, h: 1 },
     ]);
   });
 });

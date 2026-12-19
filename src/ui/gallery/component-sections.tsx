@@ -87,6 +87,7 @@ export type GalleryOpen =
   | "tooltip"
   | "toast"
   | "side"
+  | "edit"
   | null;
 
 export function Section({

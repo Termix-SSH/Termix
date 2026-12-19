@@ -1,4 +1,4 @@
-import { settleTiles } from "@/components/tile-grid/layout";
+import { CARD_GAP, settleTiles } from "@/components/card-grid/layout";
 /**
  * The dashboard layout as the user's saved UI preferences keep it, so it
  * follows them to every browser instead of living in one. Preferences hold
@@ -234,7 +234,10 @@ export function defaultGrid(registered: string[], room = 0): GridCard[] {
     y += 180;
   }
   const links = has(LINKS_CARD) ? LINKS_HEIGHT : 0;
-  const h = Math.max(ROW_HEIGHT, room - y - links);
+  // The view's padding and the gap between rows take room too.
+  const rows = cards.length + 1 + (links ? 1 : 0);
+  const gaps = room > 0 ? (rows + 1) * CARD_GAP : 0;
+  const h = Math.max(ROW_HEIGHT, room - y - links - gaps);
   const row = ["hosts", ...(has(ALERTS_CARD) ? [ALERTS_CARD] : [])];
   row.push("recent_activity");
   const w = 12 / row.length;

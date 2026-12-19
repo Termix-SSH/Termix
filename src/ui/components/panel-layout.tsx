@@ -13,8 +13,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/separator";
 import { DocsLink } from "@/components/docs-link";
-import { useInSeamlessTile } from "@/components/tile-grid/context";
-import { FooterClosed } from "@/components/tile-grid/edge";
+import { useInCard } from "@/components/card";
 import { Select } from "@/components/select";
 import {
   AddButton,
@@ -173,7 +172,7 @@ export function PanelShell({
         className,
       )}
     >
-      <FooterClosed closed={!!footer}>{children}</FooterClosed>
+      {children}
     </div>
   );
 
@@ -521,12 +520,12 @@ export function GroupHeading({
   title: string;
   count?: number;
   action?: React.ReactNode;
-  /** No rule after the title. The default inside a tile layout. */
+  /** No rule after the title. The default inside a card. */
   plain?: boolean;
   className?: string;
 }) {
-  const tiled = useInSeamlessTile();
-  const noRule = plain ?? tiled;
+  const inCard = useInCard();
+  const noRule = plain ?? inCard;
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <span className="text-small font-strong text-fg-dim">{title}</span>

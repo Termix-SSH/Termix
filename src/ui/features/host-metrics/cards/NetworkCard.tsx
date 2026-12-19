@@ -1,7 +1,7 @@
 import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { NetworkPerformance } from "./PerformanceDetails";
 import { useCardSettings, chartHeight } from "../card-settings";
-import { MetricCard } from "@/components/metric-card";
+import { Card } from "@/components/card";
 import { type LineChartSeries } from "@/components/charts/LineChart";
 import { LoadingState } from "@/components/loading-state";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
@@ -110,10 +110,10 @@ export function NetworkCard({
   };
 
   return (
-    <MetricCard
+    <Card
       title={t("hostMetrics.networkInterfaces")}
       icon={<GlobeIcon className="size-icon" />}
-      scroll={activeTab === "live"}
+      maxBodyHeight={activeTab === "live" ? 360 : undefined}
     >
       {activeTab === "live" &&
         (interfaces.length === 0 ? (
@@ -189,6 +189,6 @@ export function NetworkCard({
           )}
         </>
       )}
-    </MetricCard>
+    </Card>
   );
 }

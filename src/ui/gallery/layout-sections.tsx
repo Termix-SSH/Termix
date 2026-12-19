@@ -4,7 +4,6 @@ import {
   DownloadIcon,
   FilterIcon,
   GearIcon,
-  HomeIcon,
   KeyIcon,
   PersonIcon,
   PlusIcon,
@@ -13,13 +12,10 @@ import {
   TerminalIcon,
 } from "@/components/icons";
 import { Button, IconButton } from "@/components/button";
-import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorLine, FormRow, SectionHeading } from "@/components/form-row";
 import { Input } from "@/components/input";
 import {
-  CardGrid,
-  CardsLayout,
   FullLayout,
   ListDetailLayout,
   ShortFormLayout,
@@ -28,9 +24,9 @@ import {
 } from "@/components/layouts/layouts";
 import { ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
-import { Meter } from "@/components/meter";
 import { SearchBox } from "@/components/search-box";
 import { Switch } from "@/components/switch";
+import { CardsSample } from "./card-sections";
 import {
   HostTable,
   Section,
@@ -227,45 +223,6 @@ function ListDetailSample({ state }: { state: LayoutState }) {
   );
 }
 
-function CardsSample({ state }: { state: LayoutState }) {
-  const cards = [
-    { name: "CPU", percent: 23 },
-    { name: "Memory", percent: 71 },
-    { name: "Disk", percent: 94 },
-    { name: "Swap", percent: 4 },
-  ];
-  return (
-    <CardsLayout
-      actions={
-        <Button variant="primary">
-          <PlusIcon />
-          Add widget
-        </Button>
-      }
-      end={
-        <IconButton label="Refresh">
-          <SyncIcon />
-        </IconButton>
-      }
-    >
-      {stateBody(
-        state,
-        "stats",
-        <CardGrid>
-          {cards.map((card) => (
-            <Card key={card.name} className="flex flex-col gap-2">
-              <span className="font-strong">{card.name}</span>
-              <span className="text-title">{card.percent}%</span>
-              <Meter percent={card.percent} label={card.name} />
-            </Card>
-          ))}
-        </CardGrid>,
-        <EmptyState icon={HomeIcon} title="No widgets yet" />,
-      )}
-    </CardsLayout>
-  );
-}
-
 function ShortFormSample({ state }: { state: LayoutState }) {
   return (
     <ShortFormLayout
@@ -317,7 +274,7 @@ export function LayoutSections({
       </Section>
       <Section id="layout-cards" title="Layout d. Cards">
         <Frame>
-          <CardsSample state={state} />
+          <CardsSample state={state} open={open} />
         </Frame>
       </Section>
       <Section id="layout-short-form" title="Layout e. Short form">

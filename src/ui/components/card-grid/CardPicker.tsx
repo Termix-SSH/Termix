@@ -11,23 +11,23 @@ import {
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
-export type TileKind =
+export type CardKind =
   "card" | "signal" | "action" | "session" | "resource" | "chart";
 
-export interface TilePickerEntry {
+export interface CardPickerEntry {
   /** Tile id the grid gets when this entry is added. */
   id: string;
   title: string;
   description?: string;
   /** Group heading, usually the plugin name. */
   group: string;
-  kind: TileKind;
+  kind: CardKind;
   icon?: ReactNode;
   /** Already on the grid; shown checked and not added twice. */
   placed?: boolean;
 }
 
-const KINDS: TileKind[] = [
+const KINDS: CardKind[] = [
   "card",
   "chart",
   "signal",
@@ -35,7 +35,7 @@ const KINDS: TileKind[] = [
   "resource",
   "session",
 ];
-const KIND_LABELS: Record<TileKind | "all", string> = {
+const KIND_LABELS: Record<CardKind | "all", string> = {
   all: "tileGrid.kind.all",
   card: "tileGrid.kind.card",
   chart: "tileGrid.kind.chart",
@@ -52,20 +52,20 @@ const KIND_LABELS: Record<TileKind | "all", string> = {
  */
 const FOLD_ABOVE_GROUPS = 4;
 
-export function TilePicker({
+export function CardPicker({
   entries,
   onAdd,
   onClose,
   className,
 }: {
-  entries: TilePickerEntry[];
-  onAdd: (entry: TilePickerEntry) => void;
+  entries: CardPickerEntry[];
+  onAdd: (entry: CardPickerEntry) => void;
   onClose?: () => void;
   className?: string;
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
-  const [kind, setKind] = useState<TileKind | null>(null);
+  const [kind, setKind] = useState<CardKind | null>(null);
   // Groups the user flipped from their default. With many groups they start
   // folded, so the list reads as app names first.
   const [folded, setFolded] = useState<Set<string>>(() => new Set());
@@ -86,7 +86,7 @@ export function TilePicker({
           entry.group.toLowerCase().includes(needle) ||
           entry.description?.toLowerCase().includes(needle)),
     );
-    const map = new Map<string, TilePickerEntry[]>();
+    const map = new Map<string, CardPickerEntry[]>();
     for (const entry of shown) {
       const list = map.get(entry.group) ?? [];
       list.push(entry);
@@ -107,7 +107,7 @@ export function TilePicker({
   return (
     <div
       className={cn(
-        "flex h-full w-side-list shrink-0 flex-col border-l border-line bg-content",
+        "flex min-h-0 w-side-list shrink-0 flex-col border-l border-line bg-content",
         className,
       )}
     >
@@ -133,7 +133,7 @@ export function TilePicker({
           placeholder={t("tileGrid.search")}
         />
         {kinds.length > 1 && (
-          <ButtonGroup<TileKind | "all">
+          <ButtonGroup<CardKind | "all">
             label={t("tileGrid.filterKind")}
             className="w-full [&>*]:grow"
             value={kind ?? "all"}

@@ -14,6 +14,7 @@ import { GrabberIcon, SlidersIcon, XIcon } from "@/components/icons";
 import { remScale } from "@/lib/rem";
 import { cn } from "@/lib/utils";
 import {
+  CARD_GAP,
   MAX_TILE_HEIGHT,
   MIN_TILE_COLUMNS,
   MIN_TILE_HEIGHT,
@@ -26,10 +27,20 @@ import {
   type TileBox,
   type TileSlot,
 } from "./layout";
-import { SeamlessTileContext } from "./context";
-import { gridLines } from "./layout";
-import { offScreen, scrollParent } from "./edge";
 import { ForeignInteractive } from "@/components/foreign/ForeignSlot";
+
+/** True while the element sits in a hidden page (display none). */
+function offScreen(element: HTMLElement) {
+  return element.checkVisibility?.() === false;
+}
+
+function scrollParent(element: HTMLElement | null) {
+  for (let node = element?.parentElement; node; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node);
+    if (overflowY === "auto" || overflowY === "scroll") return node;
+  }
+  return null;
+}
 
 type Edge = "left" | "right" | "bottom" | "corner";
 interface Proposal {
@@ -59,6 +70,7 @@ const styles = `
 .tg-grid[data-edit-mode="true"] .tg-tile:not([data-active]) { cursor: grab; }
 [data-tg-drop-preview] {
   position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; box-sizing: border-box;
+  border-radius: var(--tmx-radius-card);
   background: var(--tmx-selected);
   border: var(--tmx-line-width) dashed var(--tmx-accent);
 }
@@ -72,7 +84,7 @@ const styles = `
 .tg-edge-corner { bottom: 0; right: 0; width: var(--tmx-space-4); height: var(--tmx-space-4); cursor: nwse-resize; }
 .tg-edge-corner::after { content: ""; width: var(--tmx-space-2); height: var(--tmx-space-2); border-right: var(--tmx-line-width) solid var(--tmx-line); border-bottom: var(--tmx-line-width) solid var(--tmx-line); }
 .tg-handle:focus-visible { outline: var(--tmx-line-width) solid var(--tmx-focus); }
-.tg-card[data-fixed-height="true"] { height: 100%; }
+.tg-card { height: 100%; }
 .tg-card[data-fixed-height="true"] > .tg-content { overflow: hidden; }
 .tg-card[data-fixed-height="true"] > .tg-content > * { height: 100%; }
 `;
@@ -96,7 +108,7 @@ interface TileGridProps {
   onChange: (slots: TileSlot[]) => void;
   /** Shows a settings button on each tile while editing. */
   onSettings?: (id: string) => void;
-  /** Space between tiles in px. 0 draws tiles edge to edge with shared borders, like the dashboard. */
+  /** Space between cards in unscaled px. */
   gap?: number;
   /** Below this width tiles stack in one column and editing is off. */
   stackBelow?: number;
@@ -111,14 +123,14 @@ interface TileGridProps {
  * A 12 column grid of tiles the user can drag and resize. Tiles keep their
  * column and settle upward, so a layout never has holes it did not ask for.
  */
-export function TileGrid({
+export function GridCanvas({
   slots,
   editMode,
   renderTile,
   tileLabel,
   onChange,
   onSettings,
-  gap = 0,
+  gap = CARD_GAP,
   stackBelow = 640,
   minColumns = MIN_TILE_COLUMNS,
   minHeight = MIN_TILE_HEIGHT,
@@ -129,11 +141,6 @@ export function TileGrid({
   const root = useRef<HTMLDivElement>(null);
   const gridEl = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
-  // Whether the grid reaches the bottom of the view it scrolls in. Then its
-  // last row meets the bottom of the screen and needs no line under it.
-  const [overflows, setOverflows] = useState(false);
-  const overflowsRef = useRef(overflows);
-  overflowsRef.current = overflows;
   const [heights, setHeights] = useState<Record<string, number>>({});
   const [active, setActive] = useState<Interaction | null>(null);
   const cancel = useRef<(() => void) | null>(null);
@@ -141,12 +148,10 @@ export function TileGrid({
   heightsRef.current = heights;
 
   const scale = remScale();
-  const seamless = gap <= 0;
-  // Edge to edge tiles draw no lines of their own. The grid works out every
-  // line between them and draws each once, so a line is never doubled at any
-  // display scaling and a taller neighbour still gets its edge.
-  const inset = seamless ? 0 : gap * scale;
-  const settleGap = seamless ? 0 : gap;
+  // Each card draws its own box, so the lines move with it while it is
+  // dragged or resized.
+  const inset = gap * scale;
+  const settleGap = gap;
   const pitch = (width + inset) / TILE_COLUMNS;
   const stacked = width > 0 && width < stackBelow;
   const editing = editMode && !stacked;
@@ -155,11 +160,6 @@ export function TileGrid({
     () => settleTiles(tileBoxes(slots, heights), settleGap),
     [slots, heights, settleGap],
   );
-  // Parents often pass a new slots array on every render; this only changes
-  // when a box really moves, so the overflow check below stays quiet.
-  const placement = settled
-    .map((b) => `${b.id},${b.x},${b.y},${b.w},${b.h}`)
-    .join(";");
   const preview = useMemo(
     () =>
       active
@@ -205,31 +205,6 @@ export function TileGrid({
       window.removeEventListener("resize", update);
     };
   }, [stacked]);
-
-  useLayoutEffect(() => {
-    const element = root.current;
-    const scroller = seamless ? scrollParent(element) : null;
-    if (!element || !scroller) {
-      setOverflows(false);
-      return;
-    }
-    // Where the grid's last row ends inside the scrolled content, without the
-    // kept bottom line's px, so adding or dropping that line never flips it.
-    const update = () => {
-      if (offScreen(element)) return;
-      const end =
-        element.getBoundingClientRect().bottom -
-        scroller.getBoundingClientRect().top +
-        scroller.scrollTop -
-        (overflowsRef.current ? 0 : 1);
-      setOverflows(end >= scroller.clientHeight - 0.5);
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(scroller);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [seamless, placement, width]);
 
   // An outside change (undo, reset, host switch) ends any drag in progress.
   useEffect(() => () => cancel.current?.(), [slots, editing]);
@@ -510,71 +485,45 @@ export function TileGrid({
 
   if (stacked) {
     return (
-      <SeamlessTileContext.Provider value={seamless}>
-        <div
-          ref={root}
-          className={cn("flex flex-col", !seamless && "gap-3", className)}
-        >
-          {[...settled]
-            .sort((a, b) => a.y - b.y || a.x - b.x)
-            .map((box) => {
-              // A tile with a set height keeps it, so a part that fills its
-              // box (a chart, another plugin's widget) still has one.
-              const slot = slots.find((entry) => entry.id === box.id);
-              const h = slot?.h;
-              return (
-                <div
-                  key={box.id}
-                  className={cn(
-                    "flex w-full min-w-0 flex-col",
-                    seamless && "border-b border-line",
-                  )}
-                  style={
-                    h == null
-                      ? undefined
-                      : slot?.grow
-                        ? { minHeight: h * scale }
-                        : { height: h * scale }
-                  }
-                >
-                  {content.get(box.id)}
-                </div>
-              );
-            })}
-        </div>
-      </SeamlessTileContext.Provider>
+      <div
+        ref={root}
+        className={cn("flex flex-col", className)}
+        style={{ gap: inset }}
+      >
+        {[...settled]
+          .sort((a, b) => a.y - b.y || a.x - b.x)
+          .map((box) => {
+            // A tile with a set height keeps it, so a part that fills its
+            // box (a chart, another plugin's widget) still has one.
+            const slot = slots.find((entry) => entry.id === box.id);
+            const h = slot?.h;
+            return (
+              <div
+                key={box.id}
+                className="flex w-full min-w-0 flex-col *:flex-1"
+                style={
+                  h == null
+                    ? undefined
+                    : slot?.grow
+                      ? { minHeight: h * scale }
+                      : { height: h * scale }
+                }
+              >
+                {content.get(box.id)}
+              </div>
+            );
+          })}
+      </div>
     );
   }
 
   const activeBox = active ? boxById.get(active.id) : undefined;
-  // Edge to edge tiles sit on whole px so the lines between them are crisp.
-  const snap = (value: number) => (seamless ? Math.round(value) : value);
-  const leftOf = (box: TileBox) => snap(box.x * pitch);
-  const widthOf = (box: TileBox) =>
-    seamless
-      ? snap((box.x + box.w) * pitch) - snap(box.x * pitch)
-      : box.w * pitch - inset;
-  const bottom = tileBottom(preview, settleGap) * scale;
-  // A kept bottom line sits one px under the last row.
-  const height = Math.max(
-    0,
-    seamless ? snap(bottom) + (overflows ? 0 : 1) : bottom - inset,
-  );
-  const lines = seamless
-    ? gridLines(
-        preview.map((box) => ({
-          l: leftOf(box),
-          t: snap(box.y * scale),
-          r: leftOf(box) + widthOf(box),
-          b: snap((box.y + box.h) * scale),
-        })),
-        snap(width),
-        overflows,
-      )
-    : [];
+  const leftOf = (box: TileBox) => box.x * pitch;
+  const widthOf = (box: TileBox) => box.w * pitch - inset;
+  const height = Math.max(0, tileBottom(preview, settleGap) * scale - inset);
 
   return (
-    <SeamlessTileContext.Provider value={seamless}>
+    <>
       {/* While editing, other plugins' views let the drag through. */}
       <ForeignInteractive interactive={!editing}>
         <div ref={root} className={className}>
@@ -585,31 +534,12 @@ export function TileGrid({
             style={{ height }}
           >
             <style>{styles}</style>
-            {lines.map((line) => (
-              <div
-                key={`${line.x},${line.y},${line.w},${line.h}`}
-                data-tg-line
-                aria-hidden="true"
-                // A real border, so it is as thin as every other line at any
-                // display scaling; a 1 px fill rounds up to two screen px.
-                className={cn(
-                  "pointer-events-none absolute z-[25] border-line",
-                  line.w === 1 ? "border-l" : "border-t",
-                )}
-                style={{
-                  left: line.x,
-                  top: line.y,
-                  width: line.w === 1 ? 0 : line.w,
-                  height: line.h === 1 ? 0 : line.h,
-                }}
-              />
-            ))}
             {activeBox && (
               <div
                 data-tg-drop-preview={activeBox.id}
                 aria-hidden="true"
                 style={{
-                  transform: `translate(${leftOf(activeBox)}px, ${snap(activeBox.y * scale)}px)`,
+                  transform: `translate(${leftOf(activeBox)}px, ${activeBox.y * scale}px)`,
                   width: widthOf(activeBox),
                   height: activeBox.h * scale,
                 }}
@@ -620,11 +550,9 @@ export function TileGrid({
               const frame = active?.id === slot.id ? active.frame : null;
               const tileHeight = frame
                 ? frame.height
-                : seamless
-                  ? snap((box.y + box.h) * scale) - snap(box.y * scale)
-                  : slot.h != null
-                    ? slot.h * scale
-                    : undefined;
+                : slot.h != null
+                  ? slot.h * scale
+                  : undefined;
               return (
                 <Tile
                   key={slot.id}
@@ -634,12 +562,11 @@ export function TileGrid({
                   editMode={editing}
                   active={active?.id === slot.id ? active.kind : undefined}
                   left={frame ? frame.left : leftOf(box)}
-                  top={frame ? frame.top : snap(box.y * scale)}
+                  top={frame ? frame.top : box.y * scale}
                   width={frame ? frame.width : widthOf(box)}
                   height={tileHeight}
                   measure={slot.h == null}
                   scale={scale}
-                  seamless={seamless}
                   minColumns={minColumns}
                   minHeight={minHeight}
                   onHeight={reportHeight}
@@ -659,13 +586,13 @@ export function TileGrid({
             })}
           </div>
           {editing && slots.length === 0 && (
-            <div className="flex items-center justify-center border border-dashed border-line py-6 text-small text-fg-dim">
+            <div className="flex items-center justify-center rounded-card border border-dashed border-line py-6 text-small text-fg-dim">
               {empty ?? t("tileGrid.empty")}
             </div>
           )}
         </div>
       </ForeignInteractive>
-    </SeamlessTileContext.Provider>
+    </>
   );
 }
 
@@ -681,7 +608,6 @@ function Tile({
   height,
   measure,
   scale,
-  seamless,
   minColumns,
   minHeight,
   onHeight,
@@ -704,7 +630,6 @@ function Tile({
   /** The tile has no height of its own and reports its content's. */
   measure: boolean;
   scale: number;
-  seamless: boolean;
   minColumns: number;
   minHeight: number;
   onHeight: (id: string, height: number) => void;
@@ -717,24 +642,22 @@ function Tile({
 }) {
   const { t } = useTranslation();
   const card = useRef<HTMLDivElement>(null);
-  const body = useRef<HTMLDivElement>(null);
   const fixed = !measure;
 
   // Tiles with no height of their own report their content's so the grid can
-  // place them. Edge to edge, that is rounded up to a whole px.
+  // place them.
   useLayoutEffect(() => {
-    const element = seamless ? body.current : card.current;
+    const element = card.current;
     if (!element || fixed) return;
     const report = () => {
       if (offScreen(element)) return;
-      const own = element.getBoundingClientRect().height;
-      onHeight(id, (seamless ? Math.ceil(own) : own) / scale);
+      onHeight(id, element.getBoundingClientRect().height / scale);
     };
     report();
     const observer = new ResizeObserver(report);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [id, fixed, scale, seamless, onHeight]);
+  }, [id, fixed, scale, onHeight]);
 
   const button =
     "flex size-6 items-center justify-center rounded-control bg-content text-fg-dim hover:bg-hover hover:text-fg";
@@ -754,24 +677,18 @@ function Tile({
       <div
         ref={card}
         className={cn(
-          "tg-card relative flex min-h-0 min-w-0 flex-col",
-          seamless && "min-h-full",
+          "tg-card relative flex min-w-0 flex-col",
+          fixed && "min-h-0",
         )}
         data-tg-card={id}
         data-fixed-height={fixed}
       >
-        <div
-          ref={body}
-          className={cn(
-            "tg-content min-h-0",
-            seamless && measure ? "flex-none" : "flex-1",
-          )}
-        >
+        <div className="tg-content flex min-h-0 flex-1 flex-col *:flex-1">
           {children}
         </div>
         {editMode && (
           <>
-            <div className="pointer-events-none absolute inset-0 z-10 outline-1 outline-dashed outline-accent -outline-offset-1" />
+            <div className="pointer-events-none absolute inset-0 z-10 rounded-card outline-1 outline-dashed outline-accent -outline-offset-1" />
             <div className="absolute top-1 right-1 z-20 flex items-center gap-1">
               <button
                 type="button"

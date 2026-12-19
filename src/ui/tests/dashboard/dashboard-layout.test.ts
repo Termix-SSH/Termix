@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CARD_GAP } from "@/components/card-grid/layout";
 import {
   autoSlots,
   decodeGrid,
@@ -146,8 +147,9 @@ describe("default dashboard grid", () => {
   });
 
   it("grows the host row so the dashboard reaches the bottom of the view", () => {
-    expect(end(defaultGrid([], 1200))).toBe(1200);
-    expect(end(defaultGrid(["service_links"], 1300))).toBe(1300);
+    // The view's padding above and below and the gap between rows take room.
+    expect(end(defaultGrid([], 1200))).toBe(1200 - 3 * CARD_GAP);
+    expect(end(defaultGrid(["service_links"], 1300))).toBe(1300 - 4 * CARD_GAP);
     expect(end(defaultGrid([], 300))).toBe(end(defaultGrid([])));
   });
 });

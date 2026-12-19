@@ -147,6 +147,7 @@ const GALLERY_OPENS = [
   "tooltip",
   "toast",
   "side",
+  "edit",
 ];
 const GALLERY_SIZES = ["1440x900", "1024x700", "390x844"];
 

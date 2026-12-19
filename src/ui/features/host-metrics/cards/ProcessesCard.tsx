@@ -1,6 +1,6 @@
 import { useCardSettings } from "../card-settings";
 import { useMemo, useState } from "react";
-import { MetricCard } from "@/components/metric-card";
+import { Card } from "@/components/card";
 import { SearchBox } from "@/components/search-box";
 import { Button } from "@/components/button";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
@@ -38,10 +38,10 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
   );
 
   return (
-    <MetricCard
+    <Card
       title={t("hostMetrics.processes")}
       icon={<CpuIcon className="size-icon" />}
-      scroll
+      maxBodyHeight={360}
     >
       {settings.showDetails !== false && (
         <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-small">
@@ -130,6 +130,6 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
           </tbody>
         </table>
       )}
-    </MetricCard>
+    </Card>
   );
 }

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronDownIcon, ChevronRightIcon } from "@/components/icons";
 import { DocsLink } from "@/components/docs-link";
 import { RowLabelContext, useRowLabel } from "@/components/row-label";
-import { useInSeamlessTile } from "@/components/tile-grid/context";
+import { Card } from "@/components/card";
 import type { DocsPage } from "@/lib/docs";
 import { cn } from "@/lib/utils";
 import type React from "react";
@@ -14,8 +14,8 @@ const InCardContext = createContext(false);
 
 /**
  * The one form section: a rounded box in the frame color with a header
- * (title, actions, help button) and its rows under a line. Inside an edge
- * to edge tile layout the layout draws the lines, so the box is left out.
+ * (title, actions, help button) and its rows under a line. It is a Card, so
+ * inside another card it draws no second box.
  */
 export function SectionCard({
   title,
@@ -45,50 +45,34 @@ export function SectionCard({
   /** Lets settings search jump to this card. */
   rowId?: string;
 }) {
-  const tiled = useInSeamlessTile();
-  const end = (
-    <>
-      {actions}
-      {action}
-      {help && <DocsLink {...help} />}
-    </>
-  );
-  const hasEnd = Boolean(actions || action || help);
   return (
-    <section
-      data-tile-card=""
+    <Card
+      as="section"
       data-slot="section-card"
       data-setting-row={rowId}
-      className={cn(
-        "flex min-w-0 flex-col",
-        !tiled && "overflow-hidden rounded-card line-box bg-frame",
-        className,
-      )}
+      title={title}
+      titleAs="h2"
+      icon={icon ?? undefined}
+      actions={
+        actions || action || help ? (
+          <>
+            {actions}
+            {action}
+            {help && <DocsLink {...help} />}
+          </>
+        ) : undefined
+      }
+      footer={footer}
+      scroll={false}
+      flush
+      className={className}
     >
-      <div className="card-head flex h-row shrink-0 items-center gap-2 line-b px-3 pointer-coarse:h-touch">
-        {icon && (
-          <span className="flex shrink-0 text-fg-dim [&_svg]:size-icon">
-            {icon}
-          </span>
-        )}
-        <h2 className="min-w-0 flex-1 truncate text-normal font-strong text-fg">
-          {title}
-        </h2>
-        {hasEnd && (
-          <div className="flex shrink-0 items-center gap-1">{end}</div>
-        )}
-      </div>
       <InCardContext.Provider value>
         <div className={cn("flex flex-col gap-3 p-3", bodyClassName)}>
           {children}
         </div>
       </InCardContext.Provider>
-      {footer && (
-        <div className="flex shrink-0 items-center justify-end gap-2 line-t px-3 py-2">
-          {footer}
-        </div>
-      )}
-    </section>
+    </Card>
   );
 }
 
