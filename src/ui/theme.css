@@ -273,3 +273,10 @@ html.fs-xl {
     width: calc(var(--tmx-row) - 2 * var(--tmx-space-1));
   }
 }
+
+/* Dashboard cards inherit the user's status colors, including native widgets. */
+[data-status-colors="accent"] {
+  --tmx-ok: var(--tmx-accent);
+  --tmx-warn: var(--tmx-fg-dim);
+  --tmx-error: var(--tmx-fg-dim);
+}

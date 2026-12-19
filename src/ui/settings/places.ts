@@ -389,6 +389,13 @@ export const PLACES: PlaceDef[] = [
           "admin.credentialStorage|admin.credentialStorageDesc",
       },
     ),
+    fields: [
+      {
+        feature: "homepage",
+        scope: "admin",
+        headingKey: "settings.security.dashboardAccess",
+      },
+    ],
   },
   {
     id: "connections",
@@ -448,12 +455,6 @@ export const PLACES: PlaceDef[] = [
         scope: "admin",
         headingKey: "settings.connections.status",
         advanced: ["intervalSeconds"],
-      },
-      {
-        feature: "homepage",
-        scope: "admin",
-        headingKey: "settings.connections.dashboard",
-        advanced: ["privateEndpoints", "privateCertificateAuthority"],
       },
     ],
   },

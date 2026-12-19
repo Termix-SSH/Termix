@@ -16,7 +16,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
 
 import SecurityPlace from "@/settings/server/SecurityPlace";
 vi.mock("@/settings/context", () => ({
-  useSettings: () => ({ isAdmin: true }),
+  useSettings: () => ({ isAdmin: true, viewer: { isAdmin: true } }),
 }));
 vi.mock("@/settings/server/AuditLog", () => ({ AuditLog: () => null }));
 vi.mock("@/settings/server/Sessions", () => ({ Sessions: () => null }));

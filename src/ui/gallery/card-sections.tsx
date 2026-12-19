@@ -1,6 +1,6 @@
 import * as React from "react";
 import { HomeIcon, ServerIcon, SyncIcon } from "@/components/icons";
-import { AddButton, Button, IconButton } from "@/components/button";
+import { Button, IconButton } from "@/components/button";
 import { Card } from "@/components/card";
 import { CardGrid, type TileSlot } from "@/components/card-grid";
 import { EmptyState } from "@/components/empty-state";
@@ -63,11 +63,10 @@ function renderCard(id: string) {
   return (
     <Card
       title="Alerts"
-      actions={<AddButton compact label="Add rule" />}
-      footer={
+      actions={
         <>
           <Button variant="ghost">Mark all read</Button>
-          <Button>Open alerts</Button>
+          <Button variant="ghost">Open alerts</Button>
         </>
       }
     >

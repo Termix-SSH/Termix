@@ -11,6 +11,7 @@ import {
 import { usePermissions } from "@/hooks/use-permissions";
 import { useSettings } from "../context";
 import { Block, Muted, PlaceBody, ServerSwitch } from "../parts";
+import { PlaceFields } from "../PlaceFields";
 import { AuditLog } from "./AuditLog";
 import { Sessions } from "./Sessions";
 import { ServerApiKeys } from "./ServerApiKeys";
@@ -85,6 +86,7 @@ export default function SecurityPlace() {
               save={(on) => updateCredentialStorage(on)}
             />
           </Block>
+          <PlaceFields place="security" />
         </>
       )}
     </PlaceBody>

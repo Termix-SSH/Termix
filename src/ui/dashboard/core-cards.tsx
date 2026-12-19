@@ -1,8 +1,6 @@
-import { useEffect, useState } from "react";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { DataSlot } from "@/components/data-view/DataSlot";
 import { VersionBadge } from "@/components/version-badge";
-import { Meter } from "@/components/meter";
 import { StatusDot } from "@/components/status";
 import { RowButton } from "@/components/list";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -13,13 +11,17 @@ import {
   listHostActions,
 } from "@/sidebar/host-contributions";
 import { getDefaultConnectionTab } from "@/lib/host-connection-tabs";
-import { createPluginApi } from "@/lib/plugin-transport";
 import { parseServerTime } from "@/lib/server-time";
-import { cachedHostStats } from "@/hosts/host-stats";
 import { type RecentActivityItem } from "@/api/dashboard-api";
 import { type Host, type TabType } from "@/types/ui-types";
 import { useTranslation } from "react-i18next";
-import { GearIcon, KeyIcon, PersonIcon, PlusIcon } from "@/components/icons";
+import {
+  GearIcon,
+  HistoryIcon,
+  KeyIcon,
+  PersonIcon,
+  PlusIcon,
+} from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 export type VersionStatus =
@@ -30,55 +32,8 @@ export interface ServerFacts {
   versionStatus: VersionStatus;
   releaseUrl: string;
   uptime: string;
+  activeTerminals?: number;
   database: "healthy" | "error";
-}
-
-interface SummaryRow {
-  hostId: number;
-  cpu: number | null;
-  memory: number | null;
-}
-
-const HOT = 75;
-const HOT_LIMIT = 3;
-const SUMMARY_MS = 60_000;
-
-/** The newest stats of every host, in one request, while the card shows. */
-function useSummary(isVisible: boolean): SummaryRow[] {
-  const [rows, setRows] = useState<SummaryRow[]>([]);
-  useEffect(() => {
-    if (!isVisible) return;
-    let stop = false;
-    const load = () => {
-      if (document.visibilityState === "hidden") return;
-      createPluginApi("host-metrics")
-        .get<SummaryRow[]>("/metrics/summary")
-        .then((res) => {
-          if (!stop && Array.isArray(res.data)) setRows(res.data);
-        })
-        .catch(() => {});
-    };
-    load();
-    const timer = setInterval(load, SUMMARY_MS);
-    return () => {
-      stop = true;
-      clearInterval(timer);
-    };
-  }, [isVisible]);
-  return rows;
-}
-
-function hotSpots(
-  rows: SummaryRow[],
-  hosts: Host[],
-  key: "cpu" | "memory",
-): { host: Host; value: number }[] {
-  const byId = new Map(hosts.map((host) => [Number(host.id), host]));
-  return rows
-    .filter((row) => (row[key] ?? 0) >= HOT && byId.has(row.hostId))
-    .sort((a, b) => (b[key] ?? 0) - (a[key] ?? 0))
-    .slice(0, HOT_LIMIT)
-    .map((row) => ({ host: byId.get(row.hostId)!, value: row[key]! }));
 }
 
 function Count({
@@ -118,74 +73,29 @@ function Count({
   );
 }
 
-function HotList({
-  label,
-  spots,
-  onOpen,
-}: {
-  label: string;
-  spots: { host: Host; value: number }[];
-  onOpen: (host: Host) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex min-w-0 flex-col gap-1 px-2 py-1 @2xl:row-span-2">
-      <span className="text-small text-fg-dim">{label}</span>
-      {spots.length === 0 ? (
-        <span className="text-small text-fg-dim">
-          {t("dashboard.fleet.calm")}
-        </span>
-      ) : (
-        spots.map(({ host, value }) => (
-          <button
-            key={host.id}
-            type="button"
-            onClick={() => onOpen(host)}
-            className="grid min-w-0 grid-cols-[1fr_auto] items-center gap-2 text-left text-small hover:text-link"
-          >
-            <span className="truncate">{host.name || host.ip}</span>
-            <span className="font-mono">{Math.round(value)}%</span>
-          </button>
-        ))
-      )}
-    </div>
-  );
-}
-
-/**
- * Fleet numbers: hosts on and off, the hosts running hot on CPU and memory,
- * and one line about this server. Took the place of the status strip, the
- * counters strip and Busiest hosts.
- */
 export function FleetCard({
   hosts,
   credentialCount,
   server,
-  isVisible,
   statusLoading,
   onOpenSingletonTab,
-  onOpenTab,
 }: {
   hosts: Host[];
   credentialCount: number;
   server: ServerFacts;
-  isVisible: boolean;
   statusLoading?: boolean;
   onOpenSingletonTab: (type: TabType) => void;
-  onOpenTab: (host: Host, type: TabType) => void;
 }) {
   const { t } = useTranslation();
-  const rows = useSummary(isVisible);
   const checked = hosts.filter((host) => host.statusCheckEnabled !== false);
   const online = checked.filter((host) => host.status === "online").length;
   const offline = statusLoading
     ? 0
     : checked.filter((host) => host.status === "offline").length;
-  const openStats = (host: Host) => onOpenTab(host, "host-metrics" as TabType);
   return (
     <div className="@container h-full min-h-0 overflow-y-auto p-2">
       {/* Goes by the card width: the edit panel can make it narrow on a wide screen. */}
-      <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-[auto_auto_auto_1fr_1fr] @2xl:grid-rows-[auto_1fr]">
+      <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-[auto_auto_auto_1fr]">
         <Count
           label={t("dashboard.fleet.online")}
           value={online}
@@ -204,18 +114,7 @@ export function FleetCard({
           value={credentialCount}
           onClick={() => onOpenSingletonTab("credentials" as TabType)}
         />
-        <HotList
-          label={t("dashboard.fleet.cpuHot")}
-          spots={hotSpots(rows, hosts, "cpu")}
-          onOpen={openStats}
-        />
-        <HotList
-          label={t("dashboard.fleet.memoryHot")}
-          spots={hotSpots(rows, hosts, "memory")}
-          onOpen={openStats}
-        />
-        {/* Sits under the counts, beside the hot lists, so three hot hosts fit. */}
-        <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 self-end px-2 text-small text-fg-dim @2xl:col-span-3">
+        <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-2 text-small text-fg-dim @2xl:col-span-1">
           <span className="inline-flex items-center gap-1">
             Termix {server.version || "-"}
             <VersionBadge
@@ -230,6 +129,11 @@ export function FleetCard({
             {server.database === "healthy"
               ? t("dashboard.fleet.databaseOk")
               : t("dashboard.fleet.databaseError")}
+          </span>
+          <span>
+            {t("dashboard.fleet.activeTerminals", {
+              total: server.activeTerminals ?? "-",
+            })}
           </span>
           {/* Counters other features add, like running tunnels. */}
           <ComponentSlot slotId="dashboard.counters" />
@@ -257,42 +161,35 @@ function HostLine({
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const status = statusLoading ? "unknown" : (host.status ?? "unknown");
-  const sample = cachedHostStats(Number(host.id));
   const context = {
     hostId: Number(host.id),
     host,
     online: status === "online",
   };
   return (
-    <RowButton onClick={() => onOpen(host)}>
-      <StatusDot
-        tone={
-          status === "online" ? "ok" : status === "offline" ? "bad" : "idle"
-        }
-        title={t(`hostsPage.${status}`)}
-      />
-      <span className="min-w-0 truncate">{host.name || host.ip}</span>
-      <span className="min-w-0 flex-1 truncate font-mono text-small text-fg-dim">
-        {hostAddress(host)}
-      </span>
+    <RowButton
+      onClick={() => onOpen(host)}
+      className="h-auto min-h-row flex-wrap gap-y-1 py-1 pointer-coarse:h-auto pointer-coarse:min-h-touch"
+    >
+      <div className="flex min-w-0 flex-auto basis-form-label items-center gap-2">
+        <StatusDot
+          tone={
+            status === "online" ? "ok" : status === "offline" ? "bad" : "idle"
+          }
+          title={t(`hostsPage.${status}`)}
+        />
+        <span className="min-w-0 truncate">{host.name || host.ip}</span>
+        <span className="min-w-0 flex-1 truncate font-mono text-small text-fg-dim">
+          {hostAddress(host)}
+        </span>
+      </div>
       {showSlots && !isMobile && (
         <DataSlot
+          className="max-w-full flex-wrap"
           slotId="dashboard.hostRow"
           rowKey={host.id}
           context={context}
         />
-      )}
-      {sample && status === "online" && !isMobile && (
-        <span className="flex w-1/5 shrink-0 flex-col gap-1">
-          <Meter
-            percent={sample.cpu.percent ?? null}
-            name={t("hostsPage.cpu")}
-          />
-          <Meter
-            percent={sample.memory.percent ?? null}
-            name={t("hostsPage.memory")}
-          />
-        </span>
       )}
       {showSlots && !statusLoading && (
         <DataSlot
@@ -347,10 +244,7 @@ export function HostsCard({
   onOpenTab: (host: Host, type: TabType) => void;
 }) {
   const { t } = useTranslation();
-  const list =
-    show === "all"
-      ? hosts.filter((host) => host.statusCheckEnabled !== false)
-      : pinnedAndRecent(hosts, activity);
+  const list = show === "all" ? hosts : pinnedAndRecent(hosts, activity);
   const connect = (host: Host) => {
     const type = getDefaultConnectionTab(host);
     if (type) onOpenTab(host, type);
@@ -417,11 +311,13 @@ export function RecentActivityList({
       {activity.map((item) => {
         const host = hosts.find((h) => h.id === String(item.hostId));
         const target = activityTarget(item.type);
+        const Icon = target?.icon ?? HistoryIcon;
         const open = () => {
           if (host && target) onOpenTab(host, target.tab);
         };
         return (
           <RowButton key={item.id} onClick={open}>
+            <Icon className="size-icon shrink-0 text-fg-dim" />
             <span className="min-w-0 truncate">{item.hostName}</span>
             <span className="min-w-0 flex-1 truncate text-small text-fg-dim">
               {target?.labelKey

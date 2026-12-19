@@ -1,6 +1,6 @@
 import { useTabs, useTranslation } from "@/app-api";
-import { Button } from "@/components/button";
-import { BellIcon, CheckIcon } from "@/components/icons";
+import { Button, IconButton } from "@/components/button";
+import { BellIcon, CheckIcon, ArrowRightIcon } from "@/components/icons";
 import { RowContextMenu, RowMenuButton } from "@/components/row-actions";
 import { LoadingState } from "@/components/loading-state";
 import { EmptyState } from "@/components/empty-state";
@@ -122,8 +122,19 @@ export function BellMenu({
         flush
         className="min-h-0 flex-1"
         data-testid="alerts-bell-menu"
-        footer={
-          <div className="flex flex-1 justify-between gap-2">{footer}</div>
+        actions={
+          <>
+            <IconButton
+              label={t("inbox.markAllRead")}
+              disabled={!unread}
+              onClick={() => void setRead("all", true).catch(() => {})}
+            >
+              <CheckIcon />
+            </IconButton>
+            <IconButton label={t("bell.openPage")} onClick={onOpenPage}>
+              <ArrowRightIcon />
+            </IconButton>
+          </>
         }
       >
         {list}

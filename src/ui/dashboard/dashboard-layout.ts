@@ -223,14 +223,26 @@ const LINKS_HEIGHT = 152;
  * side, then their links. `room` is the height of the view: the middle row
  * grows to fill it, so the dashboard reaches the bottom of the screen.
  */
-export function defaultGrid(registered: string[], room = 0): GridCard[] {
+export function defaultGrid(
+  registered: string[],
+  room = 0,
+  previous = false,
+): GridCard[] {
   const has = (id: string) => registered.includes(id);
+  const height = previous ? FLEET_HEIGHT : 104;
   const cards: GridCard[] = [
-    { key: "fleet_0", id: "fleet", x: 0, y: 0, w: 12, h: FLEET_HEIGHT },
+    { key: "fleet_0", id: "fleet", x: 0, y: 0, w: 12, h: height },
   ];
-  let y = FLEET_HEIGHT;
-  for (const id of AUTO_FIRST_CARDS.filter(has)) {
-    cards.push({ key: `${id}_auto`, id, x: 0, y, w: 12, h: 180 });
+  let y = height;
+  if (previous && has("attention")) {
+    cards.push({
+      key: "attention_auto",
+      id: "attention",
+      x: 0,
+      y,
+      w: 12,
+      h: 180,
+    });
     y += 180;
   }
   const links = has(LINKS_CARD) ? LINKS_HEIGHT : 0;

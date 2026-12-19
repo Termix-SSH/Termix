@@ -1205,6 +1205,7 @@
       "remove": "Remove"
     },
     "fleet": {
+      "activeTerminals": "Active terminals: {{total}}",
       "online": "Online",
       "offline": "Offline",
       "cpuHot": "CPU hot spots",
@@ -2711,6 +2712,7 @@
     "results": "Search results",
     "saveFailed": "Could not save changes.",
     "security": {
+      "dashboardAccess": "Dashboard widget network access",
       "server": "Server"
     },
     "terminal": {

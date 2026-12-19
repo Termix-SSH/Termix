@@ -132,10 +132,12 @@ describe("default dashboard grid", () => {
     expect(links).toMatchObject({ x: 0, w: 12, y: end(grid.slice(0, 4)) });
   });
 
-  it("puts Needs attention under the fleet numbers", () => {
-    const grid = defaultGrid(["attention"]);
-    expect(grid[1]).toMatchObject({ id: "attention", x: 0, w: 12 });
-    expect(grid[2].y).toBe(grid[1].y + (grid[1].h ?? 0));
+  it("leaves Needs attention and Clock for the card picker", () => {
+    expect(defaultGrid(["attention", "clock"]).map((card) => card.id)).toEqual([
+      "fleet",
+      "hosts",
+      "recent_activity",
+    ]);
   });
 
   it("keeps every card inside the 12 columns", () => {

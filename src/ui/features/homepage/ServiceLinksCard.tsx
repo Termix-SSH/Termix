@@ -105,6 +105,7 @@ export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
   const confirm = useConfirm();
   const api = usePluginApi();
   const [links, setLinks] = useState<ServiceLinkRecord[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [adding, setAdding] = useState(false);
   const [label, setLabel] = useState("");
   const [url, setUrl] = useState("");
@@ -114,10 +115,19 @@ export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
 
   useEffect(() => {
     if (!isVisible) return;
+    let current = true;
     api
       .get<ServiceLinkRecord[]>("/service-links")
-      .then((res) => setLinks(res.data))
-      .catch(() => {});
+      .then((res) => {
+        if (current) setLinks(res.data);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (current) setLoaded(true);
+      });
+    return () => {
+      current = false;
+    };
     // The api client is stable for the card's life.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isVisible]);
@@ -159,9 +169,10 @@ export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
   return (
     <Card
       flush
+      loading={!loaded}
       className="min-h-0 flex-1"
       actions={
-        adding ? undefined : (
+        adding || !loaded ? undefined : (
           <AddButton
             compact
             onClick={() => setAdding(true)}

@@ -43,7 +43,7 @@
 - A plugin page that never starts says it is not responding, with a Reload button
 - Add host is one short form with the type, address, port, name, user and login. Paste a command like ssh user@host -p 2222 into the address to fill it in, Test the login before saving, or Save and connect. More options opens every setting
 - The Credentials page lists every credential with its kind, user and how many hosts use it. It can make a new Ed25519, RSA or ECDSA key and put a public key on a host
-- The dashboard starts with Fleet numbers (hosts on and off, CPU and memory hot spots, server facts), Pinned and recent hosts, Alerts, Recent activity and Your links. Saved dashboards keep their own cards
+- The dashboard starts with Fleet numbers (hosts on and off, server facts and active terminals), All hosts, Alerts, Recent activity and Your links. Saved dashboards keep their own cards
 - Edit on the dashboard and on Stats turns on dragging, resizing, adding and removing cards, with Undo and Redo, until Done. On a phone the dashboard edits as a list with Up, Down and Remove
 - Your links show each site's icon and whether it answers
 - Stats has one time range for every chart, with Live, 1h, 6h, 24h and 7d next to Edit and Refresh
@@ -161,6 +161,10 @@
 - Forms use rounded section cards with a label column and the hint under each field. Advanced settings sit in their own block you click to open
 - Dashboard, Overview and host stats cards share one card: a rounded box with one header, its buttons at the right and any bottom buttons pinned to the bottom
 - Cards keep their lines while you drag or resize them, and the add tiles list runs the full height of the page
+- Dashboard cards follow Real status colors. Alerts and Your links have their actions in the header, and recent activity shows each tool icon
+- Allowed private hosts and the trusted certificate authority for dashboard widgets are under Settings, Security
+- Sign in shows the app logo, centers provider buttons and shows notices as toasts. The diagnostics report is still available from its shortcut and URL
+- The shell opens while community plugins start. Saved tabs wait for their plugins
 - Dashboard cards show loading inside their own box until their data is there
 - Live cards on the host Overview have one header instead of two
 

@@ -1,3 +1,4 @@
+import { useStatusColorScheme } from "@/hooks/use-status-color-scheme";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/button";
@@ -214,6 +215,7 @@ export function DashboardPage({
     const ids = registeredIds.split(",");
     return [
       defaultGrid(ids),
+      defaultGrid(ids, 0, true),
       legacyDefaultGrid([]),
       legacyDefaultGrid(ids),
       gridFromColumns(OLD_DEFAULT_SLOTS),
@@ -323,18 +325,16 @@ export function DashboardPage({
   const { initialLoadComplete } = useServerStatusMeta();
   const statusLoading = !initialLoadComplete;
   const checksOff = useStatusChecksOff();
-  const [hostSort, setHostSort] = useState<SortKey>(() => {
+  function hostSortFor(card: GridCard): SortKey {
     try {
-      const saved = localStorage.getItem(SORT_KEY) as SortKey;
-      return saved in HOST_SORTS ? saved : "default";
+      const sort = card.config?.sort ?? localStorage.getItem(SORT_KEY);
+      if (typeof sort === "string" && Object.hasOwn(HOST_SORTS, sort))
+        return sort as SortKey;
     } catch {
-      return "default";
+      // Storage may be unavailable.
     }
-  });
-  const sortedHosts = sortHostTree(
-    { name: "", children: checksOff ? [] : data.hosts },
-    hostSort,
-  ).children as Host[];
+    return "default";
+  }
 
   const clearActivity = async () => {
     const ok = await confirm({
@@ -369,7 +369,7 @@ export function DashboardPage({
   const cardActions = (card: GridCard) => {
     if (editMode) return undefined;
     if (card.id === "hosts") {
-      const show = card.config?.show === "all" ? "all" : "pinned";
+      const show = card.config?.show === "pinned" ? "pinned" : "all";
       const sorts = Object.keys(HOST_SORTS) as SortKey[];
       return (
         <DropdownMenu>
@@ -405,10 +405,9 @@ export function DashboardPage({
                   {t("dashboard.hosts.sort")}
                 </DropdownMenuLabel>
                 <DropdownMenuRadioGroup
-                  value={hostSort}
+                  value={hostSortFor(card)}
                   onValueChange={(value) => {
-                    setHostSort(value as SortKey);
-                    writeLocal(SORT_KEY, value);
+                    setConfig(card.key, { ...card.config, sort: value });
                   }}
                 >
                   {sorts.map((key) => (
@@ -440,19 +439,24 @@ export function DashboardPage({
             hosts={data.hosts}
             credentialCount={data.credentialCount}
             server={data.server}
-            isVisible={isVisible}
             statusLoading={statusLoading}
             onOpenSingletonTab={onOpenSingletonTab}
-            onOpenTab={onOpenTab}
           />
         );
       case "hosts":
         return (
           <HostsCard
-            hosts={card.config?.show === "all" ? sortedHosts : data.hosts}
+            hosts={
+              card.config?.show === "pinned"
+                ? data.hosts
+                : (sortHostTree(
+                    { name: "", children: data.hosts },
+                    hostSortFor(card),
+                  ).children as Host[])
+            }
             activity={data.activity}
-            show={card.config?.show === "all" ? "all" : "pinned"}
-            statusLoading={statusLoading}
+            show={card.config?.show === "pinned" ? "pinned" : "all"}
+            statusLoading={statusLoading || checksOff}
             isVisible={isVisible}
             onOpenTab={onOpenTab}
           />
@@ -715,7 +719,9 @@ export function DashboardPage({
         loading={
           card.id === "recent_activity"
             ? !data.loaded.activity
-            : (card.id === "fleet" || card.id === "hosts") && !data.loaded.hosts
+            : card.id === "fleet"
+              ? !data.loaded.fleet || !data.loaded.hosts
+              : card.id === "hosts" && !data.loaded.hosts
         }
       >
         {renderCard(card)}
@@ -724,10 +730,12 @@ export function DashboardPage({
   };
 
   const help = useHelpLinks();
+  const statusScheme = useStatusColorScheme();
 
   return (
     <div
       data-layout="cards"
+      data-status-colors={statusScheme}
       className="flex min-h-0 min-w-0 flex-1 flex-col"
       tabIndex={-1}
       onKeyDown={(event) =>
