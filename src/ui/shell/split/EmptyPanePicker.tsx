@@ -1,27 +1,40 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SearchBox } from "@/components/search-box";
-import { KebabHorizontalIcon, XIcon } from "@/components/icons";
-import { Button } from "@/components/button";
+import {
+  AppsIcon,
+  PlusIcon,
+  ServerIcon,
+  StackIcon,
+  XIcon,
+} from "@/components/icons";
+import { Button, IconButton } from "@/components/button";
+import { Card } from "@/components/card";
+import { List, ListRow } from "@/components/list";
+import type { RowAction } from "@/components/row-actions";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
+import { kit } from "@/components/kit-looks";
+import { address } from "@/hosts/host-columns";
+import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
 import { tabIcon } from "@/shell/tabUtils";
+import { getTabType } from "@/shell/tab-registry";
 import {
   hostActionsFor,
   useHostActions,
   type HostActionDef,
 } from "@/sidebar/host-contributions";
 import type { Host, Tab } from "@/types/ui-types";
+import { tabLabel } from "./PaneHeader";
 
-import { kit } from "@/components/kit-looks";
 /** Hosts listed before a search narrows them down. */
 const HOST_LIMIT = 60;
-/** Tool icons shown on a host row; the rest sit in its More menu. */
-const INLINE_ACTIONS = 6;
+/** Tool buttons shown on a host row; all of them sit in its menu too. */
+const INLINE_ACTIONS = 4;
 
 export interface NewTabOption {
   type: string;
@@ -46,27 +59,31 @@ function HostActionButton({
   const Icon = action.icon;
   const title = action.label?.(host) ?? t(action.titleKey);
   const items = action.items?.(host) ?? [];
-  const button = (
-    <button
-      type="button"
-      title={title}
-      aria-label={`${host.name}: ${title}`}
-      className={`flex size-6 shrink-0 items-center justify-center text-fg-dim hover:text-link ${kit.hoverSelected}`}
-      onClick={items.length > 1 ? undefined : () => onPick({ action })}
-    >
-      <Icon className="size-icon" />
-    </button>
-  );
-  if (items.length <= 1) return button;
+  if (items.length <= 1) {
+    return (
+      <IconButton
+        label={title}
+        aria-label={`${host.name}: ${title}`}
+        onClick={() => onPick({ action })}
+      >
+        <Icon />
+      </IconButton>
+    );
+  }
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>
+      <DropdownMenuTrigger asChild>
+        <IconButton label={title} aria-label={`${host.name}: ${title}`}>
+          <Icon />
+        </IconButton>
+      </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-menu">
         {items.map((item) => (
           <DropdownMenuItem
             key={item.id}
             onSelect={() => onPick({ action, item })}
           >
+            <Icon />
             {item.label}
           </DropdownMenuItem>
         ))}
@@ -75,72 +92,33 @@ function HostActionButton({
   );
 }
 
-function HostActionRow({
-  host,
-  actions,
-  onPick,
-}: {
-  host: Host;
-  actions: HostActionDef[];
-  onPick: (target: PickHostTarget) => void;
-}) {
-  const { t } = useTranslation();
-  const fits = actions.length <= INLINE_ACTIONS;
-  const shown = fits ? actions : actions.slice(0, INLINE_ACTIONS - 1);
-  const rest = fits ? [] : actions.slice(INLINE_ACTIONS - 1);
-  return (
-    <div className="flex shrink-0 items-center">
-      {shown.map((action) => (
-        <HostActionButton
-          key={action.id}
-          host={host}
-          action={action}
-          onPick={onPick}
-        />
-      ))}
-      {rest.length > 0 && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              title={t("common.moreActions")}
-              aria-label={`${host.name}: ${t("common.moreActions")}`}
-              className={`flex size-6 shrink-0 items-center justify-center text-fg-dim hover:text-link ${kit.hoverSelected}`}
-            >
-              <KebabHorizontalIcon className="size-icon" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-menu">
-            {rest.flatMap((action) => {
-              const Icon = action.icon;
-              const title = action.label?.(host) ?? t(action.titleKey);
-              const items = action.items?.(host) ?? [];
-              if (items.length <= 1) {
-                return [
-                  <DropdownMenuItem
-                    key={action.id}
-                    onSelect={() => onPick({ action })}
-                  >
-                    <Icon className="size-icon" />
-                    {title}
-                  </DropdownMenuItem>,
-                ];
-              }
-              return items.map((item) => (
-                <DropdownMenuItem
-                  key={`${action.id}:${item.id}`}
-                  onSelect={() => onPick({ action, item })}
-                >
-                  <Icon className="size-icon" />
-                  {title}: {item.label}
-                </DropdownMenuItem>
-              ));
-            })}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
-    </div>
-  );
+/** Every way to open a host, for its row menu and right click menu. */
+function hostMenu(
+  host: Host,
+  actions: HostActionDef[],
+  title: (action: HostActionDef) => string,
+  onPick: (target: PickHostTarget) => void,
+): RowAction[] {
+  return actions.flatMap((action) => {
+    const Icon = action.icon;
+    const items = action.items?.(host) ?? [];
+    if (items.length <= 1) {
+      return [
+        {
+          id: action.id,
+          label: title(action),
+          icon: <Icon />,
+          onSelect: () => onPick({ action }),
+        },
+      ];
+    }
+    return items.map((item) => ({
+      id: `${action.id}:${item.id}`,
+      label: `${title(action)}: ${item.label}`,
+      icon: <Icon />,
+      onSelect: () => onPick({ action, item }),
+    }));
+  });
 }
 
 /**
@@ -148,7 +126,6 @@ function HostActionRow({
  * and every host with the ways to open it. Picking anything fills this pane.
  */
 export function EmptyPanePicker({
-  paneIndex,
   freeTabs,
   hosts,
   newTabOptions,
@@ -157,7 +134,6 @@ export function EmptyPanePicker({
   onOpenType,
   onClosePane,
 }: {
-  paneIndex: number;
   freeTabs: Tab[];
   hosts: Host[];
   newTabOptions: NewTabOption[];
@@ -184,140 +160,130 @@ export function EmptyPanePicker({
       .slice(0, HOST_LIMIT);
   }, [hosts, query]);
 
+  const actionTitle = (host: Host) => (action: HostActionDef) =>
+    action.label?.(host) ?? t(action.titleKey);
+  // Two tools of one host share its name, so the tool tells them apart.
+  const toolName = (tab: Tab) => {
+    const key = getTabType(tab.type)?.titleKey;
+    return key ? t(key) : undefined;
+  };
+  const emptyText = (text: string) => (
+    <p className="p-3 text-small text-fg-dim">{text}</p>
+  );
+
   return (
     <div
-      className={`flex size-full justify-center overflow-y-auto p-4 ${kit.content}`}
+      className={`flex size-full justify-center overflow-y-auto p-3 ${kit.content}`}
       data-split-empty-pane
     >
-      <div className="flex w-full max-w-dialog flex-col gap-4 self-start">
-        <div className="flex flex-col gap-1">
-          <span className="text-normal font-strong text-fg">
-            {t("splitScreen.emptyTitle")}
-            <span className="ml-2 text-small font-normal text-fg-dim">
-              {t("splitScreen.paneNumber", { index: paneIndex })}
-            </span>
-          </span>
-          <span className="text-small text-fg-dim">
+      <div className="flex w-full max-w-dialog flex-col gap-3 self-start">
+        {/* The pane header above already names the pane. */}
+        <div className="flex items-start gap-2">
+          <p className="min-w-0 flex-1 text-small text-fg-dim">
             {t("splitScreen.emptyHint")}
-          </span>
+          </p>
+          <Button variant="ghost" onClick={onClosePane}>
+            <XIcon />
+            {t("splitScreen.closePane")}
+          </Button>
         </div>
 
-        <section className="flex flex-col gap-1">
-          <span className="text-small font-strong text-fg-dim">
-            {t("splitScreen.openTabs")}
-          </span>
-          {freeTabs.length === 0 ? (
-            <span className="text-small text-fg-dim">
-              {t("splitScreen.noOpenTabs")}
-            </span>
-          ) : (
-            <div className={`flex flex-col ${kit.lineBox}`}>
-              {freeTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  className={`flex items-center gap-2 px-2 py-1 text-left text-small hover:text-link ${kit.lineBottom} ${kit.noLineLast} ${kit.hoverSelected}`}
-                  onClick={() => onPickTab(tab.id)}
-                >
-                  <span className="shrink-0 text-fg-dim">
-                    {tabIcon(tab.type)}
-                  </span>
-                  <span className="truncate">{tab.label}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
+        <Card
+          title={t("splitScreen.openTabs")}
+          icon={<StackIcon />}
+          flush
+          scroll={false}
+        >
+          <List
+            label={t("splitScreen.openTabs")}
+            empty={emptyText(t("splitScreen.noOpenTabs"))}
+          >
+            {freeTabs.map((tab) => (
+              <ListRow
+                key={tab.id}
+                icon={tabIcon(tab.type)}
+                title={tabLabel(tab)}
+                detail={tab.host ? toolName(tab) : undefined}
+                onSelect={() => onPickTab(tab.id)}
+              />
+            ))}
+          </List>
+        </Card>
 
         {newTabOptions.length > 0 && (
-          <section className="flex flex-col gap-1">
-            <span className="text-small font-strong text-fg-dim">
-              {t("splitScreen.newSession")}
-            </span>
-            <div className="flex flex-wrap gap-1">
-              {newTabOptions.map((option) => {
-                const Icon = option.icon;
-                return (
-                  <button
-                    key={option.type}
-                    type="button"
-                    className={`flex items-center gap-1 px-2 py-1 text-small hover:text-link ${kit.lineBox} ${kit.hoverSelected} ${kit.hoverPicked}`}
-                    onClick={() => onOpenType(option.type)}
-                  >
-                    {Icon && <Icon className="size-icon" />}
-                    {option.label}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+          <Card
+            title={t("splitScreen.newSession")}
+            icon={<PlusIcon />}
+            bodyClassName="flex-row flex-wrap gap-2"
+            scroll={false}
+          >
+            {newTabOptions.map((option) => {
+              const Icon = option.icon ?? AppsIcon;
+              return (
+                <Button
+                  key={option.type}
+                  onClick={() => onOpenType(option.type)}
+                >
+                  <Icon />
+                  {option.label}
+                </Button>
+              );
+            })}
+          </Card>
         )}
 
-        <section className="flex flex-col gap-1">
-          <span className="text-small font-strong text-fg-dim">
-            {t("splitScreen.hosts")}
-          </span>
-          <SearchBox
-            value={query}
-            onChange={setQuery}
-            placeholder={t("splitScreen.searchHosts")}
-            aria-label={t("splitScreen.searchHosts")}
-          />
-          {shownHosts.length === 0 ? (
-            <span className="text-small text-fg-dim">
-              {t("splitScreen.noHosts")}
-            </span>
-          ) : (
-            <div className={`flex flex-col ${kit.lineBox}`}>
-              {shownHosts.map((host) => {
-                const actions = hostActionsFor(allActions, host);
-                const connect = actions
-                  .filter((action) => action.kind === "connect")
-                  .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
-                const open = actions.filter((action) => action.kind === "open");
-                const primary = connect[0];
-                return (
-                  <div
-                    key={host.id}
-                    className={`flex items-center gap-2 px-2 py-1 ${kit.lineBottom} ${kit.noLineLast}`}
-                  >
-                    <button
-                      type="button"
-                      disabled={!primary}
-                      className="flex min-w-0 flex-1 flex-col items-start text-left text-small enabled:hover:text-link disabled:opacity-60"
-                      onClick={() =>
-                        primary && onPickHost(host, { action: primary })
-                      }
-                    >
-                      <span className="w-full truncate font-strong">
-                        {host.name}
-                      </span>
-                      <span className="w-full truncate text-small text-fg-dim">
-                        {host.username ? `${host.username}@` : ""}
-                        {host.ip}
-                      </span>
-                    </button>
-                    <HostActionRow
-                      host={host}
-                      actions={[...connect, ...open]}
-                      onPick={(target) => onPickHost(host, target)}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        <Button
-          variant="ghost"
-          size="sm"
-          className="self-start rounded-none text-small text-fg-dim"
-          onClick={onClosePane}
+        <Card
+          title={t("splitScreen.hosts")}
+          icon={<ServerIcon />}
+          flush
+          scroll={false}
         >
-          <XIcon className="size-3" />
-          {t("splitScreen.closePane")}
-        </Button>
+          <div className={`p-2 ${kit.lineBottom}`}>
+            <SearchBox
+              value={query}
+              onChange={setQuery}
+              placeholder={t("splitScreen.searchHosts")}
+              aria-label={t("splitScreen.searchHosts")}
+            />
+          </div>
+          <List
+            label={t("splitScreen.hosts")}
+            empty={emptyText(t("splitScreen.noHosts"))}
+          >
+            {shownHosts.map((host) => {
+              const actions = hostActionsFor(allActions, host);
+              const connect = actions
+                .filter((action) => action.kind === "connect")
+                .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
+              const open = actions.filter((action) => action.kind === "open");
+              const all = [...connect, ...open];
+              const primary = connect[0];
+              const pick = (target: PickHostTarget) => onPickHost(host, target);
+              return (
+                <ListRow
+                  key={host.id}
+                  icon={
+                    <HostLeadingIcon host={host} fallback={<ServerIcon />} />
+                  }
+                  title={host.name || address(host)}
+                  detail={host.name ? address(host) : undefined}
+                  onSelect={
+                    primary ? () => pick({ action: primary }) : undefined
+                  }
+                  actions={all.slice(0, INLINE_ACTIONS).map((action) => (
+                    <HostActionButton
+                      key={action.id}
+                      host={host}
+                      action={action}
+                      onPick={pick}
+                    />
+                  ))}
+                  menu={hostMenu(host, all, actionTitle(host), pick)}
+                />
+              );
+            })}
+          </List>
+        </Card>
       </div>
     </div>
   );

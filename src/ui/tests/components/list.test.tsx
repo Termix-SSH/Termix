@@ -7,6 +7,7 @@ vi.mock("react-i18next", () => ({
 
 import { List, ListGroup, ListRow, ListRowAction } from "@/components/list";
 import { FormFooter } from "@/components/form-row";
+import { Card } from "@/components/card";
 
 afterEach(cleanup);
 
@@ -161,6 +162,36 @@ describe("List", () => {
     );
     // A boxed list: the box draws the last line.
     expect(list.className).toContain("rounded-card");
+    expect(list.className).toContain("line-box");
+  });
+});
+
+describe("List in a card", () => {
+  it("uses the box of a flush card and drops its own", () => {
+    const { container } = render(
+      <Card title="Tabs" flush>
+        <List label="tabs">
+          <ListRow title="one" />
+        </List>
+      </Card>,
+    );
+    const list = container.querySelector("[data-slot=list]") as HTMLElement;
+    expect(list.getAttribute("data-bare")).toBe("true");
+    expect(list.className).not.toContain("line-box");
+    expect(list.className).not.toContain("rounded-card");
+    expect(list.className).toContain("last-child]:border-b-0");
+  });
+
+  it("keeps its own box in a padded card", () => {
+    const { container } = render(
+      <Card title="Tabs">
+        <List label="tabs">
+          <ListRow title="one" />
+        </List>
+      </Card>,
+    );
+    const list = container.querySelector("[data-slot=list]") as HTMLElement;
+    expect(list.getAttribute("data-bare")).toBeNull();
     expect(list.className).toContain("line-box");
   });
 });

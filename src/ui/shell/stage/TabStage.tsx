@@ -39,9 +39,8 @@ export function TabStage({ className }: { className?: string }) {
             isMobile={shell.isMobile}
             actions={shell.split.viewActions(activeSplit.id)}
             onPaneContentRef={store.setPaneEl}
-            renderEmptyPane={(paneId, paneIndex) => (
+            renderEmptyPane={(paneId) => (
               <EmptyPanePicker
-                paneIndex={paneIndex}
                 freeTabs={empty.freeTabs}
                 hosts={shell.hosts.list}
                 newTabOptions={empty.newTabOptions}

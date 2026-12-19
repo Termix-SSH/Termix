@@ -10,6 +10,8 @@ interface CardContextValue {
   header: boolean;
   /** Where an inner card puts its header actions. */
   actions: HTMLElement | null;
+  /** The body has no padding, so a list in it runs to the card's lines. */
+  flush: boolean;
 }
 
 const CardContext = React.createContext<CardContextValue | null>(null);
@@ -17,6 +19,11 @@ const CardContext = React.createContext<CardContextValue | null>(null);
 /** True inside a Card, which already draws the box. */
 export function useInCard(): boolean {
   return React.useContext(CardContext) !== null;
+}
+
+/** True inside a flush Card, so a list there draws no box of its own. */
+export function useFlushCard(): boolean {
+  return React.useContext(CardContext)?.flush ?? false;
 }
 
 /** Ends a card context, for a part that opens its own page inside a card. */
@@ -95,8 +102,8 @@ export function Card({
   const Frame = as;
   const frame = !nested && cardFrameClass;
   const context = React.useMemo<CardContextValue>(
-    () => ({ header: ownHeader, actions: ownHeader ? slot : null }),
-    [ownHeader, slot],
+    () => ({ header: ownHeader, actions: ownHeader ? slot : null, flush }),
+    [ownHeader, slot, flush],
   );
 
   // A card with only a body keeps the old simple look: padded children.

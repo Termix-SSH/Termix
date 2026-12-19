@@ -10,12 +10,13 @@ import {
   type RowAction,
 } from "@/components/row-actions";
 import { useStatusColorScheme } from "@/hooks/use-status-color-scheme";
+import { useFlushCard } from "@/components/card";
 
 /**
  * The one list for one-column rows. Every row is one row high; extra facts
  * sit at the right of the row, never on a second line. A list that fills
- * its pane runs edge to edge and keeps the line under its last row. Any
- * other list is a rounded box.
+ * its pane runs edge to edge and keeps the line under its last row. A list
+ * in a flush card uses the card's box. Any other list is a rounded box.
  */
 export function List({
   label,
@@ -33,19 +34,25 @@ export function List({
   className?: string;
   children?: React.ReactNode;
 }) {
+  const inFlushCard = useFlushCard();
   const hasRows = React.Children.toArray(children).some(Boolean);
   if (!hasRows && empty === undefined) return null;
+  const lastLine =
+    "[&>[data-slot=list-row]:last-child]:border-b-0 [&>[data-slot=list-group]:last-child]:border-b-0";
   return (
     <div
       role="group"
       aria-label={label}
       data-slot="list"
       data-fill={fill || undefined}
+      data-bare={(!fill && inFlushCard) || undefined}
       className={cn(
         "flex min-w-0 flex-col",
         fill
           ? "min-h-0 flex-1 overflow-y-auto thin-scrollbar"
-          : "overflow-hidden rounded-card line-box [&>[data-slot=list-row]:last-child]:border-b-0 [&>[data-slot=list-group]:last-child]:border-b-0",
+          : inFlushCard
+            ? lastLine
+            : cn("overflow-hidden rounded-card line-box", lastLine),
         className,
       )}
     >
