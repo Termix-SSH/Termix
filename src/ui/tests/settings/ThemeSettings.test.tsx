@@ -104,18 +104,18 @@ vi.mock("@/components/panel-layout", () => ({
     </select>
   ),
 }));
-vi.mock("@/components/list-row", () => ({
+vi.mock("@/components/list", () => ({
   ListRow: (p: {
     title: string;
     onSelect?: () => void;
-    actions?: { id: string; label: string; onSelect: () => void }[];
+    menu?: { id: string; label: string; onSelect: () => void }[];
     end?: ReactNode;
   }) => (
     <div>
       <button aria-label={`row ${p.title}`} onClick={p.onSelect}>
         {p.title}
       </button>
-      {p.actions?.map((a) => (
+      {p.menu?.map((a) => (
         <button key={a.id} onClick={a.onSelect}>
           {a.label}
         </button>

@@ -6,7 +6,7 @@ import { Badge } from "@/components/badge";
 import { Button, AddButton } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { PasswordInput } from "@/components/password-input";
 import { Switch } from "@/components/switch";
 import { KeyIcon, PlusIcon, TrashIcon } from "@/components/icons";
@@ -458,7 +458,7 @@ function Keys({ user }: { user: AdminUser }) {
             icon={<KeyIcon />}
             title={key.name}
             detail={`${key.tokenPrefix}...`}
-            actions={[
+            menu={[
               {
                 id: "revoke",
                 label: t("admin.revokeKey"),

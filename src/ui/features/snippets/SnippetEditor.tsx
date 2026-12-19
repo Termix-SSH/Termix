@@ -3,7 +3,7 @@ import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
-import { FormFooter } from "@/components/list-kit";
+import { FormFooter } from "@/components/form-row";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Textarea } from "@/components/textarea";

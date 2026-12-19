@@ -11,7 +11,7 @@ import {
   SectionHeading,
 } from "@/components/form-row";
 import { KeyIcon, PencilIcon, TrashIcon } from "@/components/icons";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { isSecretName } from "../../../types/snippets/variables.js";
 import { createSnippetsApi, type SnippetSecret } from "./snippets-api";
@@ -128,7 +128,7 @@ export function SnippetSecretsSection() {
               title={<span className="font-mono">{`{{${secret.name}}}`}</span>}
               detail={secret.description ?? undefined}
               onOpen={() => editRow(secret)}
-              actions={[
+              menu={[
                 {
                   id: "edit",
                   label: t("secrets.edit"),

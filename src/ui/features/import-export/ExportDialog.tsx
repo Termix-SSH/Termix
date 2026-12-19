@@ -1,7 +1,7 @@
 import { asLocalJob } from "@/jobs";
 import { InlineView } from "@/components/surface/surface-scope";
 import { SearchBox } from "@/components/search-box";
-import { FormFooter } from "@/components/list-kit";
+import { FormFooter } from "@/components/form-row";
 import { getErrorMessage } from "@/lib/error-message";
 import { usePluginStore } from "@/plugin-host/plugin-store";
 import { Button, ButtonGroup } from "@/components/button";

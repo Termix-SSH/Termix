@@ -7,7 +7,7 @@ import {
 } from "@/app-api";
 import { IconButton } from "@/components/button";
 import { PlayIcon, SquareIcon } from "@/components/icons";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { StatusDot } from "@/components/status";
 import {

@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/badge";
 import { IconButton } from "@/components/button";
 import { DeviceDesktopIcon, SyncIcon, TrashIcon } from "@/components/icons";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { Facts } from "@/components/panel-layout";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
@@ -95,7 +95,7 @@ export function Sessions({ userId }: { userId?: string }) {
                 <Badge variant="accent">{t("admin.youBadge")}</Badge>
               ) : undefined
             }
-            actions={[
+            menu={[
               {
                 id: "revoke",
                 label: t("admin.revokeSession"),

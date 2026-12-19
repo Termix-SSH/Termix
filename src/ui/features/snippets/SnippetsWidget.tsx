@@ -3,7 +3,7 @@ import { CopyIcon, ZapIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
-import { ListRow, ListRowAction, PanelList } from "@/components/list-kit";
+import { List, ListRow, ListRowAction } from "@/components/list";
 import { WidgetTitle } from "@/lib/widget-title";
 import { LoadingState } from "@/components/loading-state";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -51,7 +51,8 @@ function SnippetsWidget({
       {!snippets ? (
         <LoadingState compact label={t("widget.loading")} />
       ) : (
-        <PanelList
+        <List
+          fill
           empty={
             <p className="p-3 text-small text-fg-dim">{t("widget.empty")}</p>
           }
@@ -70,7 +71,7 @@ function SnippetsWidget({
               }
             />
           ))}
-        </PanelList>
+        </List>
       )}
     </div>
   );

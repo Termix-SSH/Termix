@@ -4,7 +4,7 @@ import { DataSlot } from "@/components/data-view/DataSlot";
 import { VersionBadge } from "@/components/version-badge";
 import { Meter } from "@/components/meter";
 import { StatusDot } from "@/components/status";
-import { RowButton } from "@/components/list-row";
+import { RowButton } from "@/components/list";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { activityTarget } from "@/lib/activity-types";
 import {

@@ -7,7 +7,7 @@ import { ErrorLine, FormRow } from "@/components/form-row";
 import { ContainerIcon, SyncIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { TableLayout } from "@/components/layouts/layouts";
-import { FormFooter } from "@/components/list-kit";
+import { FormFooter } from "@/components/form-row";
 import { LoadingState } from "@/components/loading-state";
 import { Pane } from "@/components/pane";
 import { ToolbarSelect } from "@/components/panel-layout";

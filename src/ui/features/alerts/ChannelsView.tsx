@@ -5,8 +5,8 @@ import { Button, AddButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { AlertIcon, BroadcastIcon } from "@/components/icons";
 import { ListDetailLayout } from "@/components/layouts/layouts";
-import { FormFooter } from "@/components/list-kit";
-import { ListRow } from "@/components/list-row";
+import { FormFooter } from "@/components/form-row";
+import { ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane } from "@/components/pane";
 import { useConfirm } from "@/components/surface/surface-scope";
@@ -183,7 +183,7 @@ export function ChannelsView({
           }
           selected={channel.id === selected}
           onSelect={() => setSelected(channel.id)}
-          actions={[
+          menu={[
             {
               id: "test",
               label: t("channels.test"),

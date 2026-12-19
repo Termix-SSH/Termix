@@ -48,7 +48,7 @@ import { EmptyState } from "@/components/empty-state";
 import { ErrorLine, FormRow, SectionHeading } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { KeyHint } from "@/components/kbd";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { Meter } from "@/components/meter";
 import { Pane, StatusBar, StatusBarItem, ToolRow } from "@/components/pane";
@@ -640,7 +640,7 @@ export function ListSection() {
               detail="deploy@10.0.0.2"
               end={<Badge variant="ok">online</Badge>}
               selected={selected === name}
-              actions={rowActions(name)}
+              menu={rowActions(name)}
               onSelect={() => setSelected(name)}
             />
           ))}
@@ -648,7 +648,7 @@ export function ListSection() {
             icon={<AlertIcon />}
             title={LONG_TEXT}
             detail={LONG_TEXT}
-            actions={rowActions("long")}
+            menu={rowActions("long")}
           />
         </div>
       </div>

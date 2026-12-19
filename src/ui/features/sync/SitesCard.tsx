@@ -6,7 +6,7 @@ import {
   useTranslation,
   type DashboardCardProps,
 } from "@/app-api";
-import { ListRow, PanelList } from "@/components/list-kit";
+import { List, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 
 interface Overview {
@@ -44,7 +44,8 @@ export function SitesCard({ isVisible }: DashboardCardProps) {
     return <LoadingState compact label={t("card.loading")} />;
   }
   return (
-    <PanelList
+    <List
+      fill
       empty={<p className="p-3 text-small text-fg-dim">{t("card.empty")}</p>}
     >
       {overview.sites > 0 && (
@@ -61,6 +62,6 @@ export function SitesCard({ isVisible }: DashboardCardProps) {
           })}
         />
       )}
-    </PanelList>
+    </List>
   );
 }

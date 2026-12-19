@@ -3,7 +3,7 @@ import { useTranslation, type PluginHostRecord } from "@/app-api";
 import { Button, ButtonGroup } from "@/components/button";
 import { ErrorLine, FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
-import { FormFooter } from "@/components/list-kit";
+import { FormFooter } from "@/components/form-row";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { Switch } from "@/components/switch";

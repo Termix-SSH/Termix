@@ -24,7 +24,7 @@ import {
 } from "@/components/icons";
 import { Input } from "@/components/input";
 import { TableLayout } from "@/components/layouts/layouts";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import type { RowAction } from "@/components/row-actions";
 import { SearchBox } from "@/components/search-box";
@@ -421,7 +421,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
                 end={list.filter((item) => item.folder === name).length}
                 selected={folder === name}
                 onSelect={() => setFolder(name)}
-                actions={[
+                menu={[
                   {
                     id: "rename",
                     label: t("credentials.renameFolder"),

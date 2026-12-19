@@ -15,7 +15,7 @@ import {
 } from "@/components/icons";
 import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane, ToolRow } from "@/components/pane";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import {
   downloadFile,
   listDirectory,

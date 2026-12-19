@@ -5,7 +5,7 @@ import { Button, AddButton } from "@/components/button";
 import { Badge } from "@/components/badge";
 import { Input } from "@/components/input";
 import { KeyHint } from "@/components/kbd";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { FormActions, FormRow } from "@/components/form-row";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { useConfirm } from "@/components/surface/surface-scope";
@@ -318,7 +318,7 @@ export default function ShortcutsPlace() {
                       action: override?.action ?? { type: def.id },
                     })
                   }
-                  actions={[
+                  menu={[
                     {
                       id: "edit",
                       label: t("settings.shortcuts.change"),
@@ -402,7 +402,7 @@ export default function ShortcutsPlace() {
                         action: { ...binding.action },
                       })
                     }
-                    actions={[
+                    menu={[
                       {
                         id: "edit",
                         label: t("settings.shortcuts.change"),

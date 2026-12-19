@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "@/app-api";
 import { FormRow } from "@/components/form-row";
-import { FormFooter } from "@/components/list-kit";
+import { FormFooter } from "@/components/form-row";
 import { InlineView } from "@/components/surface/surface-scope";
 import { HostChecklist } from "./HostChecklist";
 import type { Snippet } from "./types";

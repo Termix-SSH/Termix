@@ -1,6 +1,6 @@
 import { Input } from "@/components/input";
 import { Label } from "@/components/label";
-import { FormFooter } from "@/components/list-kit";
+import { FormFooter } from "@/components/form-row";
 import { LoadingState } from "@/components/loading-state";
 import { Select } from "@/components/select";
 import { InlineView } from "@/components/surface/surface-scope";

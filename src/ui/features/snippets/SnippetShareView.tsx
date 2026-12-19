@@ -6,7 +6,7 @@ import { PeopleIcon, PersonIcon, ShieldCheckIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { ErrorLine, FormRow, SectionHeading } from "@/components/form-row";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { SearchBox } from "@/components/search-box";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";

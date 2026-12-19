@@ -4,7 +4,7 @@ import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { ChevronDownIcon, ChevronRightIcon, XIcon } from "@/components/icons";
 import { ErrorLine, FormRow } from "@/components/form-row";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/button";
@@ -300,7 +300,7 @@ export function LinkServerDialog({
                       title={<span className="font-mono">{url}</span>}
                       selected={target.serverUrl === url}
                       onSelect={() => setTarget({ ...target, serverUrl: url })}
-                      actions={[
+                      menu={[
                         {
                           id: "forget",
                           label: t("sync.wizard.removeServer"),

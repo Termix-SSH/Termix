@@ -1,5 +1,5 @@
 import { Select } from "@/components/select";
-import { FormFooter } from "@/components/list-kit";
+import { FormFooter } from "@/components/form-row";
 import { InlineView } from "@/components/surface/surface-scope";
 import { getCredentials } from "@/api/credentials-api";
 import {

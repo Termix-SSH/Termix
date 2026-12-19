@@ -22,13 +22,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Facts } from "@/components/panel-layout";
-import {
-  FormFooter,
-  ListBadge,
-  ListRow,
-  ListRowAction,
-  PanelList,
-} from "@/components/list-kit";
+import { List, ListBadge, ListRow, ListRowAction } from "@/components/list";
+import { FormFooter } from "@/components/form-row";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { TextAreaField, TextField } from "@/components/form-fields";
 import { PanelToolbar as Toolbar } from "@/components/panel-layout";
@@ -44,7 +39,7 @@ import {
   inputSessionsSnapshot,
   subscribeInputSessions,
 } from "../session-registry";
-import { useOpenSettingsPage, rowActionProps } from "../panel-settings";
+import { useOpenSettingsPage } from "../panel-settings";
 
 import { kit } from "@/components/kit-looks";
 function getErrorMessage(error: unknown): string {
@@ -67,7 +62,6 @@ export function MacrosPanel({
   const [draft, setDraft] = useState<TerminalMacro | null>(null);
   const [search, setSearch] = useState("");
   const openSettingsPage = useOpenSettingsPage();
-  const alwaysShowActions = settings.values.macrosAlwaysShowActions === true;
   const editing = draft !== null;
   useEffect(() => {
     if (active) setEditing?.(editing);
@@ -303,7 +297,8 @@ export function MacrosPanel({
         <DocsLink core="terminalGuideMacros" />
       </Toolbar>
 
-      <PanelList
+      <List
+        fill
         empty={
           <EmptyState
             icon={CodeIcon}
@@ -337,8 +332,7 @@ export function MacrosPanel({
                   <ListBadge tone="success">{t("macros.running")}</ListBadge>
                 ) : undefined
               }
-              {...rowActionProps(
-                alwaysShowActions,
+              actions={
                 <>
                   <ListRowAction
                     label={isRunning ? t("macros.stop") : t("macros.run")}
@@ -356,12 +350,12 @@ export function MacrosPanel({
                   >
                     <TrashIcon />
                   </ListRowAction>
-                </>,
-              )}
+                </>
+              }
             />
           );
         })}
-      </PanelList>
+      </List>
 
       <InlineView
         open={!!draft}

@@ -5,7 +5,7 @@ import { Badge } from "@/components/badge";
 import { AddButton } from "@/components/button";
 import { DocsLink } from "@/components/docs-link";
 import { KeyIcon, TrashIcon } from "@/components/icons";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { Facts } from "@/components/panel-layout";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
@@ -115,7 +115,7 @@ export function ServerApiKeys({ userId }: { userId: string }) {
                 <Badge variant="error">{t("admin.revokedBadge")}</Badge>
               )
             }
-            actions={[
+            menu={[
               {
                 id: "revoke",
                 label: t("admin.revokeKey"),

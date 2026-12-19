@@ -6,7 +6,7 @@ import {
   UnfoldIcon,
 } from "@/components/icons";
 import { IconButton, AddButton } from "@/components/button";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { Pane } from "@/components/pane";
 import { StatusDot } from "@/components/status";
 import { toast } from "sonner";
@@ -83,7 +83,7 @@ function AccountList({
                 </>
               }
               onSelect={row.active ? undefined : () => onPick(row.id)}
-              actions={
+              menu={
                 row.active
                   ? undefined
                   : [

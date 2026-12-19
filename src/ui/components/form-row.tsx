@@ -1,5 +1,7 @@
 import * as React from "react";
-import { AlertIcon } from "@/components/icons";
+import { useTranslation } from "react-i18next";
+import { AlertIcon, TrashIcon } from "@/components/icons";
+import { Button } from "@/components/button";
 import { cn } from "@/lib/utils";
 
 /** A short line in the error color, under the thing it is about. */
@@ -135,6 +137,76 @@ export function SectionHeading({
       </div>
       {actions && (
         <div className="flex shrink-0 items-center gap-2">{actions}</div>
+      )}
+    </div>
+  );
+}
+
+/** The one Save bar, for a PanelShell or InlineView footer. */
+export function FormFooter({
+  onCancel,
+  onSave,
+  saveLabel,
+  cancelLabel,
+  saving,
+  dirty,
+  status,
+  disabled,
+  onDelete,
+  deleteLabel,
+  extra,
+  saveType = "button",
+  form,
+}: {
+  onCancel?: () => void;
+  onSave?: () => void;
+  saveLabel?: string;
+  cancelLabel?: string;
+  saving?: boolean;
+  /** Shows the unsaved changes note. */
+  dirty?: boolean;
+  /** Replaces the unsaved note, like an error count. */
+  status?: React.ReactNode;
+  disabled?: boolean;
+  onDelete?: () => void;
+  deleteLabel?: string;
+  /** More buttons, placed before Save. */
+  extra?: React.ReactNode;
+  saveType?: "button" | "submit";
+  /** Id of the form a submit Save belongs to. */
+  form?: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex w-full min-w-0 items-center gap-2">
+      {onDelete && (
+        <Button variant="danger" onClick={onDelete} disabled={saving}>
+          <TrashIcon />
+          {deleteLabel ?? t("common.delete")}
+        </Button>
+      )}
+      <div className="min-w-0 flex-1 truncate text-small">
+        {status ??
+          (dirty && (
+            <span className="text-warn">{t("common.unsavedChanges")}</span>
+          ))}
+      </div>
+      {onCancel && (
+        <Button variant="ghost" onClick={onCancel} disabled={saving}>
+          {cancelLabel ?? t("common.cancel")}
+        </Button>
+      )}
+      {extra}
+      {(onSave || saveType === "submit") && (
+        <Button
+          type={saveType}
+          form={form}
+          variant="primary"
+          onClick={onSave}
+          disabled={disabled || saving}
+        >
+          {saving ? t("common.saving") : (saveLabel ?? t("common.save"))}
+        </Button>
       )}
     </div>
   );

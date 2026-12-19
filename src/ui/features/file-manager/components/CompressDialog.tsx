@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Input } from "@/components/input";
 import { Label } from "@/components/label";
 import { InlineView } from "@/components/surface/surface-scope";
-import { FormFooter } from "@/components/list-kit";
+import { FormFooter } from "@/components/form-row";
 import { PackageIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 

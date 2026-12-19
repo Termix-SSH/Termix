@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { invokeAction, useShell, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import type { RunTarget } from "./use-snippet-runner";
 
 export interface OpenTerminal {

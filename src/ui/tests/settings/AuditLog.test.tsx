@@ -35,7 +35,7 @@ vi.mock("@/components/panel-layout", () => ({
     </select>
   ),
 }));
-vi.mock("@/components/list-row", () => ({
+vi.mock("@/components/list", () => ({
   ListRow: (p: {
     title: string;
     detail: ReactNode;

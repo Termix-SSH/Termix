@@ -6,12 +6,8 @@ import { Input } from "@/components/input";
 import { FakeSwitch } from "@/components/section-card";
 import { PANEL } from "@/components/panel-layout";
 import { AddButton } from "@/components/button";
-import {
-  FormFooter,
-  ListBadge,
-  ListRow,
-  ListRowAction,
-} from "@/components/list-kit";
+import { ListBadge, ListRow, ListRowAction } from "@/components/list";
+import { FormFooter } from "@/components/form-row";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { DocsLink } from "@/components/docs-link";
 import {

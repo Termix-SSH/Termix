@@ -2,7 +2,7 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { FormActions } from "@/components/form-row";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { ThemeEditor } from "@/components/theme-editor";
@@ -216,7 +216,7 @@ export function ThemeSettings() {
             detail={t(`looks.theme.${own.base}`)}
             selected={shown === OWN_THEME}
             onSelect={() => chooseTheme(OWN_THEME)}
-            actions={[
+            menu={[
               {
                 id: "edit",
                 label: t("settings.look.edit"),
@@ -340,7 +340,7 @@ export function ServerThemeSettings() {
                 icon={<PaintbrushIcon />}
                 title={entry.theme.name}
                 detail={t(`looks.theme.${entry.theme.base}`)}
-                actions={[
+                menu={[
                   {
                     id: "remove",
                     label: t("common.delete"),

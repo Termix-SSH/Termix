@@ -6,7 +6,7 @@ import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
 import { Badge } from "@/components/badge";
 import { DocsLink } from "@/components/docs-link";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { FormActions, FormRow } from "@/components/form-row";
 import { KeyIcon, TrashIcon } from "@/components/icons";
 import { useConfirm } from "@/components/surface/surface-scope";
@@ -294,7 +294,7 @@ function ApiKeys({ info }: { info: UserInfo }) {
                     })
                   : t("settings.account.keyNoExpiry"),
               ].join(" | ")}
-              actions={[
+              menu={[
                 {
                   id: "revoke",
                   label: t("settings.account.revokeKey"),

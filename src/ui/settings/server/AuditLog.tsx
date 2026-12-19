@@ -9,7 +9,7 @@ import {
   XIcon,
 } from "@/components/icons";
 import { Input } from "@/components/input";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { Facts, ToolbarSelect } from "@/components/panel-layout";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import {

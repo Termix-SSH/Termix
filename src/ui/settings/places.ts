@@ -228,7 +228,6 @@ export const PLACES: PlaceDef[] = [
         advanced: [
           "foldersCollapsed",
           "showCommands",
-          "alwaysShowActions",
           "companionAutoOpen",
           "companionSide",
           "companionSize",

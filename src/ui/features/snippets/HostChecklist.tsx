@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useHosts, useTranslation } from "@/app-api";
 import { Checkbox } from "@/components/checkbox";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { Pane } from "@/components/pane";
 import { SearchBox } from "@/components/search-box";
 

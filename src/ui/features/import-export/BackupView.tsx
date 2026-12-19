@@ -4,7 +4,8 @@ import { HistoryIcon, PackageIcon, UploadIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { useTranslation, type PluginApiClient } from "@/app-api";
 import { Button } from "@/components/button";
-import { FormFooter, ListRow, PanelList } from "@/components/list-kit";
+import { List, ListRow } from "@/components/list";
+import { FormFooter } from "@/components/form-row";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { Input } from "@/components/input";
 import { LoadingState } from "@/components/loading-state";
@@ -340,7 +341,8 @@ export function BackupView({
                 {!files ? (
                   <LoadingState compact />
                 ) : (
-                  <PanelList
+                  <List
+                    fill
                     empty={
                       <p className="px-3 py-2 text-small text-fg-dim">
                         {t("backup.noFiles")}
@@ -364,7 +366,7 @@ export function BackupView({
                         }
                       />
                     ))}
-                  </PanelList>
+                  </List>
                 )}
               </div>
             </SectionCard>

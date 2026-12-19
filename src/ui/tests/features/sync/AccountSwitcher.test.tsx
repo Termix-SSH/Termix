@@ -46,20 +46,20 @@ vi.mock("@/components/popover", () => ({
     <div>{children}</div>
   ),
 }));
-vi.mock("@/components/list-row", () => ({
+vi.mock("@/components/list", () => ({
   ListRow: (p: {
     title: string;
     detail: string;
     end: ReactNode;
     onSelect?: () => void;
-    actions?: { id: string; label: string; onSelect: () => void }[];
+    menu?: { id: string; label: string; onSelect: () => void }[];
   }) => (
     <div>
       <button aria-label={`row ${p.title}`} onClick={p.onSelect}>
         {p.title} {p.detail}
       </button>
       {p.end}
-      {p.actions?.map((a) => (
+      {p.menu?.map((a) => (
         <button key={a.id} onClick={a.onSelect}>
           {a.label}
         </button>

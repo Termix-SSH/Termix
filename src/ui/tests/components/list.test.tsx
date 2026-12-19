@@ -5,13 +5,8 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-import {
-  FormFooter,
-  ListRow,
-  ListRowAction,
-  ListRowFolder,
-  PanelList,
-} from "@/components/list-kit";
+import { List, ListGroup, ListRow, ListRowAction } from "@/components/list";
+import { FormFooter } from "@/components/form-row";
 
 afterEach(cleanup);
 
@@ -66,11 +61,12 @@ describe("ListRow", () => {
     expect(screen.getByText("old").className).toContain("text-fg-dim");
   });
 
-  it("keeps the tray visible while active", () => {
+  it("is one row high, with its buttons always visible", () => {
     render(
       <ListRow
         title="a"
-        active
+        detail="second fact"
+        end={<span>48%</span>}
         actions={
           <ListRowAction label="More">
             <span />
@@ -78,18 +74,37 @@ describe("ListRow", () => {
         }
       />,
     );
+    const row = screen.getByRole("group", { name: "a" });
+    expect(row.className).toContain("h-row");
+    expect(row.className).toContain("items-center");
     const tray = screen.getByLabelText("More").parentElement as HTMLElement;
-    expect(tray.className).toMatch(/(^| )flex( |$)/);
-    expect(tray.className).not.toContain("hidden");
+    expect(tray.className).not.toMatch(/hidden|group-hover|opacity-0/);
+    expect(screen.getByText("second fact").parentElement).toBe(row);
+  });
+
+  it("fills the row menu and the right click menu with the same items", async () => {
+    const remove = vi.fn();
+    render(
+      <ListRow
+        title="host"
+        menu={[{ id: "rm", label: "Remove", onSelect: remove }]}
+      />,
+    );
+    fireEvent.contextMenu(screen.getByRole("group", { name: "host" }));
+    const items = await screen.findAllByRole("menuitem");
+    expect(items.map((item) => item.textContent)).toEqual(["Remove"]);
+    fireEvent.click(items[0]);
+    expect(remove).toHaveBeenCalled();
+    expect(screen.getByLabelText("common.moreActions")).toBeTruthy();
   });
 });
 
-describe("ListRowFolder", () => {
+describe("ListGroup", () => {
   it("toggles and shows the empty text when open with no items", () => {
     const onToggle = vi.fn();
     const { rerender } = render(
-      <ListRowFolder
-        name="Prod"
+      <ListGroup
+        title="Prod"
         count={0}
         open={false}
         onToggle={onToggle}
@@ -101,8 +116,8 @@ describe("ListRowFolder", () => {
     expect(screen.queryByText("Nothing here")).toBeNull();
 
     rerender(
-      <ListRowFolder
-        name="Prod"
+      <ListGroup
+        title="Prod"
         count={0}
         open
         onToggle={onToggle}
@@ -113,18 +128,40 @@ describe("ListRowFolder", () => {
   });
 });
 
-describe("PanelList", () => {
+describe("List", () => {
   it("shows the empty slot only without rows", () => {
     const { rerender } = render(
-      <PanelList empty={<span>empty</span>}>{[false, null]}</PanelList>,
+      <List fill empty={<span>empty</span>}>
+        {[false, null]}
+      </List>,
     );
     expect(screen.getByText("empty")).toBeTruthy();
     rerender(
-      <PanelList empty={<span>empty</span>}>
+      <List fill empty={<span>empty</span>}>
         <ListRow title="row" />
-      </PanelList>,
+      </List>,
     );
     expect(screen.queryByText("empty")).toBeNull();
+  });
+
+  it("keeps the line under the last row when it fills its pane", () => {
+    const { container, rerender } = render(
+      <List fill>
+        <ListRow title="one" />
+        <ListRow title="two" />
+      </List>,
+    );
+    const list = container.firstElementChild as HTMLElement;
+    expect(list.className).not.toContain("last-child]:border-b-0");
+    for (const row of list.children) expect(row.className).toContain("line-b");
+    rerender(
+      <List>
+        <ListRow title="one" />
+      </List>,
+    );
+    // A boxed list: the box draws the last line.
+    expect(list.className).toContain("rounded-card");
+    expect(list.className).toContain("line-box");
   });
 });
 

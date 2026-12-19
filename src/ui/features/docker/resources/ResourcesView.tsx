@@ -1,7 +1,7 @@
 import React from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
-import { FormFooter } from "@/components/list-kit";
+import { FormFooter } from "@/components/form-row";
 import { Button, IconButton } from "@/components/button";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { EmptyState } from "@/components/empty-state";

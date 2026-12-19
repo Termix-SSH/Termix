@@ -1,6 +1,6 @@
 import { Button, IconButton } from "@/components/button";
 import { ArrowDownIcon, ArrowUpIcon, HistoryIcon } from "@/components/icons";
-import { ListRow, PanelList } from "@/components/list-kit";
+import { List, ListRow } from "@/components/list";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import {
   HostDefaultBadge,
@@ -137,7 +137,7 @@ export function HostToolbarCard({
                   {t("settings.host.toolbarButtons.reset")}
                 </Button>
               </div>
-              <PanelList>
+              <List fill>
                 {ordered.map((item, index) => {
                   const Icon = item.icon;
                   const visible = !hidden.has(item.id);
@@ -175,7 +175,7 @@ export function HostToolbarCard({
                     />
                   );
                 })}
-              </PanelList>
+              </List>
             </div>
           </HostDefaultField>
         </>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowSwitchIcon } from "@/components/icons";
-import { RowButton } from "@/components/list-row";
+import { RowButton } from "@/components/list";
 import { useTranslation } from "@/app-api";
 import { getTunnelStatuses } from "./api";
 

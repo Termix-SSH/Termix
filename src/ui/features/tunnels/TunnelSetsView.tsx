@@ -3,7 +3,7 @@ import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { FormRow, SectionHeading } from "@/components/form-row";
 import { Input } from "@/components/input";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import type { C2STunnelPreset } from "../../../types/tunnels/types";
 import type { ClientTunnels } from "./use-client-tunnels";
@@ -114,7 +114,7 @@ export function TunnelSetsView({
                       {t("screen.loadSet")}
                     </Button>
                   }
-                  actions={[
+                  menu={[
                     {
                       id: "load",
                       label: t("screen.loadSet"),

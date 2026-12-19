@@ -5,7 +5,7 @@ import { Input } from "@/components/input";
 import { Checkbox } from "@/components/checkbox";
 import { LoadingState } from "@/components/loading-state";
 import { FormRow } from "@/components/form-row";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { Pane } from "@/components/pane";
 import { SeverityIcon } from "./severity";
 import type { AlertItem } from "../../../types/alerts/types.js";
@@ -103,7 +103,7 @@ export function createAlertFeedWidget(api: AlertsApi, store: AlertsStore) {
                     </span>
                   }
                   detail={timeAgo(item.createdAt, language)}
-                  actions={
+                  menu={
                     item.readAt
                       ? undefined
                       : [

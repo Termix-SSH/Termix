@@ -10,7 +10,8 @@ import {
 import { toast } from "sonner";
 import { useTranslation, type PluginApiClient } from "@/app-api";
 import { Button } from "@/components/button";
-import { FormFooter, ListRow, PanelList } from "@/components/list-kit";
+import { List, ListRow } from "@/components/list";
+import { FormFooter } from "@/components/form-row";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Input } from "@/components/input";
 import { LoadingState } from "@/components/loading-state";
@@ -275,7 +276,8 @@ export function AppImportView({
               checked={overwrite}
               onChange={setOverwrite}
             />
-            <PanelList
+            <List
+              fill
               empty={
                 <p className="px-3 py-2 text-small text-fg-dim">
                   {t("hosts.importNoHosts")}
@@ -304,7 +306,7 @@ export function AppImportView({
                     .join(" | ")}
                 />
               ))}
-            </PanelList>
+            </List>
           </div>
         </SectionCard>
       )}
@@ -314,7 +316,7 @@ export function AppImportView({
           title={t("appImport.notImported", { count: preview.skipped.length })}
           icon={<AlertIcon />}
         >
-          <PanelList>
+          <List fill>
             {preview.skipped.map((entry, index) => (
               <ListRow
                 key={`${entry.name}/${index}`}
@@ -322,7 +324,7 @@ export function AppImportView({
                 meta={skipText(entry)}
               />
             ))}
-          </PanelList>
+          </List>
         </SectionCard>
       )}
 

@@ -41,7 +41,7 @@ it("leaves user management when another settings place is selected", async () =>
   expect(screen.getByText("managing bob")).toBeTruthy();
 
   await userEvent.click(
-    screen.getByRole("group", { name: "settings.place.security" }),
+    screen.getByRole("button", { name: "settings.place.security" }),
   );
   expect(screen.getByText("sessions section")).toBeTruthy();
   expect(screen.queryByText("managing bob")).toBeNull();

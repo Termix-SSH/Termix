@@ -7,7 +7,7 @@ import {
   type TileSlot,
 } from "@/components/tile-grid/layout";
 import { SectionHeading } from "@/components/form-row";
-import { RowButton } from "@/components/list-row";
+import { RowButton } from "@/components/list";
 
 /** Cards in the order a phone shows them, top to bottom. */
 export function readingOrder(slots: TileSlot[]): TileSlot[] {

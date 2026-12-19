@@ -26,7 +26,7 @@ import {
   SideList,
   TableLayout,
 } from "@/components/layouts/layouts";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { Meter } from "@/components/meter";
 import { SearchBox } from "@/components/search-box";

@@ -10,7 +10,7 @@ import {
   TerminalIcon,
   TrashIcon,
 } from "@/components/icons";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { BackButton } from "@/components/panel-layout";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
@@ -197,7 +197,7 @@ export function UserData({
                 title={host.name || host.ip}
                 detail={`${host.username ? `${host.username}@` : ""}${host.ip}:${host.port}`}
                 onOpen={() => setEditor({ kind: "host", host })}
-                actions={[
+                menu={[
                   ...(onOpenHostTab
                     ? [
                         {
@@ -231,7 +231,7 @@ export function UserData({
                 title={credential.name}
                 detail={credential.username}
                 onOpen={() => setEditor({ kind: "credential", credential })}
-                actions={[
+                menu={[
                   {
                     id: "edit",
                     label: t("common.edit"),

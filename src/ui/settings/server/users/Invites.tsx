@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button, IconButton, AddButton } from "@/components/button";
 import { CopyIcon, LinkIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { Facts, ToolbarSelect } from "@/components/panel-layout";
 import { Switch } from "@/components/switch";
 import { useConfirm } from "@/components/surface/surface-scope";
@@ -243,7 +243,7 @@ export function Invites({
                 {invite.createdBy}
               </Facts>
             }
-            actions={
+            menu={
               canManage && invite.state === "active"
                 ? [
                     {

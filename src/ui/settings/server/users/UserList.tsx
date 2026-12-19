@@ -5,7 +5,7 @@ import { Badge } from "@/components/badge";
 import { Button, IconButton, AddButton } from "@/components/button";
 import { GearIcon, PersonIcon, SyncIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { PasswordInput } from "@/components/password-input";
 import { SearchBox } from "@/components/search-box";
 import { ToolbarSelect } from "@/components/panel-layout";
@@ -219,7 +219,7 @@ export function UserList({
                 <Badge>{t(authLabel(user))}</Badge>
               </>
             }
-            actions={[
+            menu={[
               {
                 id: "manage",
                 label: t("admin.manageUserData"),

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button, IconButton } from "@/components/button";
 import { DownloadIcon, SyncIcon } from "@/components/icons";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { Facts, ToolbarSelect } from "@/components/panel-layout";
 import { getUserList, type Role } from "@/main-axios";
 import { roleLabel } from "@/lib/role-label";

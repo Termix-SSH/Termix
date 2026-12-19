@@ -130,6 +130,8 @@ export const manifest: PluginManifest = {
           labelKey: "settings.alwaysShowActions.label",
           descriptionKey: "settings.alwaysShowActions.description",
           default: true,
+          // Row buttons are always shown now; kept so old values survive.
+          hidden: true,
         },
         {
           key: "confirmExecution",

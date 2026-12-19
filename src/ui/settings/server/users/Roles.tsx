@@ -5,7 +5,7 @@ import { Badge } from "@/components/badge";
 import { Button, AddButton } from "@/components/button";
 import { Input } from "@/components/input";
 import { KeyIcon, PeopleIcon, TrashIcon } from "@/components/icons";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
   createRole,
@@ -212,7 +212,7 @@ export function Roles({
                     </Badge>
                   </>
                 }
-                actions={[
+                menu={[
                   {
                     id: "permissions",
                     label: t("admin.rolePermissions.editAction"),

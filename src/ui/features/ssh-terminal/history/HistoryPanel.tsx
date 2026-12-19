@@ -13,21 +13,16 @@ import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Facts } from "@/components/panel-layout";
 import { SearchBox } from "@/components/search-box";
-import { ListRow, ListRowAction, PanelList } from "@/components/list-kit";
+import { List, ListRow, ListRowAction } from "@/components/list";
 import { useConfirm } from "@/components/surface/surface-scope";
-import {
-  usePluginApi,
-  useSettings,
-  useTranslation,
-  type PanelProps,
-} from "@/app-api";
+import { usePluginApi, useTranslation, type PanelProps } from "@/app-api";
 import {
   clearCommandHistory,
   deleteCommandFromHistory,
   getCommandHistory,
   hostSetting,
 } from "../terminal-api";
-import { useOpenSettingsPage, rowActionProps } from "../panel-settings";
+import { useOpenSettingsPage } from "../panel-settings";
 
 /** Command history for the terminal the user is working in. */
 export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
@@ -37,8 +32,6 @@ export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
   const [search, setSearch] = useState("");
   const [commands, setCommands] = useState<string[]>([]);
   const openSettingsPage = useOpenSettingsPage();
-  const settings = useSettings("user");
-  const alwaysShowActions = settings.values.historyAlwaysShowActions === true;
 
   const activeTab = targetTab;
   const activeIsTerminal = !!activeTab;
@@ -160,7 +153,7 @@ export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
           <span>{t("history.commandCount", { count: filtered.length })}</span>
         </Facts>
       </div>
-      <PanelList empty={<EmptyState title={t("history.noHistoryEntries")} />}>
+      <List fill empty={<EmptyState title={t("history.noHistoryEntries")} />}>
         {filtered.map((cmd, i) => (
           <ListRow
             key={i}
@@ -173,8 +166,7 @@ export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
             title={
               <span className="font-mono text-small font-normal">{cmd}</span>
             }
-            {...rowActionProps(
-              alwaysShowActions,
+            actions={
               <>
                 <ListRowAction
                   label={t("common.copy")}
@@ -189,11 +181,11 @@ export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
                 >
                   <Trash2 />
                 </ListRowAction>
-              </>,
-            )}
+              </>
+            }
           />
         ))}
-      </PanelList>
+      </List>
     </Pane>
   );
 }

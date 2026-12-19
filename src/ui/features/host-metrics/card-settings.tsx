@@ -2,7 +2,7 @@ import { createContext, useContext, useState } from "react";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { Field } from "@/components/form-fields";
-import { FormFooter } from "@/components/list-kit";
+import { FormFooter } from "@/components/form-row";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Input } from "@/components/input";
 import { Select } from "@/components/select";

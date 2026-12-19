@@ -5,7 +5,7 @@ import { Badge } from "@/components/badge";
 import { Button, IconButton } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { DeviceDesktopIcon, SyncIcon, TrashIcon } from "@/components/icons";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { BackButton, ToolbarSelect } from "@/components/panel-layout";
 import { TabStrip } from "@/components/tab-strip";
 import { useConfirm } from "@/components/surface/surface-scope";
@@ -84,7 +84,7 @@ function UserSessions({ user }: { user: AdminUser }) {
             icon={<DeviceDesktopIcon />}
             title={session.deviceInfo}
             detail={t("admin.sessionActive", { time: session.lastActiveAt })}
-            actions={[
+            menu={[
               {
                 id: "revoke",
                 label: t("admin.revokeSession"),

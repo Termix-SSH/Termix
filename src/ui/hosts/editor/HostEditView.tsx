@@ -4,7 +4,7 @@ import { Button } from "@/components/button";
 import { ErrorLine, FormActions } from "@/components/form-row";
 import { AlertIcon, LockIcon, PeopleIcon } from "@/components/icons";
 import { ListDetailLayout } from "@/components/layouts/layouts";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { FlatSectionsContext } from "@/components/section-card";
 import { HostDataItems } from "@/components/data-view/DataSlot";
 import { HostDefaultsContext } from "@/lib/host-defaults-context";

@@ -6,7 +6,6 @@ describe("readSnippetSettings", () => {
     expect(readSnippetSettings({})).toEqual({
       foldersCollapsed: true,
       showCommands: true,
-      alwaysShowActions: true,
       confirmExecution: false,
       fillSudoPassword: false,
     });
@@ -17,14 +16,12 @@ describe("readSnippetSettings", () => {
       readSnippetSettings({
         foldersCollapsed: false,
         showCommands: false,
-        alwaysShowActions: false,
         confirmExecution: true,
         fillSudoPassword: true,
       }),
     ).toEqual({
       foldersCollapsed: false,
       showCommands: false,
-      alwaysShowActions: false,
       confirmExecution: true,
       fillSudoPassword: true,
     });

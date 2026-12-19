@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { UploadIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { GroupHeading, PANEL } from "@/components/panel-layout";
-import { ListBadge, ListRow } from "@/components/list-kit";
+import { ListBadge, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import {
   getAfterUpdate,

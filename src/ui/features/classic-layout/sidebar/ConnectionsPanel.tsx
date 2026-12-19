@@ -13,7 +13,7 @@ import { type Tab, type TabType } from "@/types/ui-types";
 import { EmptyState } from "@/components/empty-state";
 import { Facts, GroupHeading, ToolbarBand } from "@/components/panel-layout";
 import { SearchBox } from "@/components/search-box";
-import { ListBadge, ListRow, ListRowAction } from "@/components/list-kit";
+import { ListBadge, ListRow, ListRowAction } from "@/components/list";
 import { usePageVisibleInterval } from "@/hooks/use-page-visible-interval";
 import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useTranslation } from "@/app-api";

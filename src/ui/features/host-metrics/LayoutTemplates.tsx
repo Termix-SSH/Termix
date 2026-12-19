@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { EmptyState } from "@/components/empty-state";
-import { FormFooter, ListRow, PanelList } from "@/components/list-kit";
+import { List, ListRow } from "@/components/list";
+import { FormFooter } from "@/components/form-row";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { Select } from "@/components/select";
 import { Field } from "@/components/form-fields";
@@ -308,7 +309,7 @@ export function LayoutTemplates({
                   count: template.layout.slots.length,
                 })}
               </p>
-              <PanelList>
+              <List fill>
                 {[...template.layout.slots]
                   .sort((a, b) => a.order - b.order)
                   .map((slot) => (
@@ -343,7 +344,7 @@ export function LayoutTemplates({
                       }
                     />
                   ))}
-              </PanelList>
+              </List>
             </section>
           )}
           <Field label={text("search")} htmlFor={`${fieldId}-search`}>
@@ -385,7 +386,8 @@ export function LayoutTemplates({
               {text("clear")}
             </Button>
           </div>
-          <PanelList
+          <List
+            fill
             className={`max-h-sidebar overflow-auto ${kit.lineBox}`}
             empty={<EmptyState title={text("noHosts")} />}
           >
@@ -415,7 +417,7 @@ export function LayoutTemplates({
                 }
               />
             ))}
-          </PanelList>
+          </List>
           <p className="text-small text-fg-dim">{text("behavior")}</p>
           {results && (
             <section aria-label={text("results")}>
@@ -425,7 +427,7 @@ export function LayoutTemplates({
                   failed: results.filter((result) => result.error).length,
                 })}
               </p>
-              <PanelList>
+              <List fill>
                 {results.map((result) => (
                   <ListRow
                     key={result.hostId}
@@ -443,7 +445,7 @@ export function LayoutTemplates({
                     }
                   />
                 ))}
-              </PanelList>
+              </List>
             </section>
           )}
         </>
