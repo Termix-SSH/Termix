@@ -12,17 +12,34 @@ one in every state, in dark and light, with a theme editor to try values.
 - Default sizes: tool row 38, action row 40, table head and rows 30, controls 28, status bar 24, sidebar 250, side
   list 320, list 220, icons 16, touch targets 44 on a phone.
 - Type: the system font, one monospace for terminals, code, paths and ids. Sentence case, no all caps.
-- Icons: Octicons from `icons.ts`. Lucide is only for old plugin manifests in the plugin area.
+- Icons: Octicons from `icons.ts`, one icon per meaning. Lucide is only for old plugin manifests in the plugin area.
+- Themes: Dark and Light plus a few presets. Every preset has to pass the contrast check in `src/ui/theme/contrast.ts`.
+
+## Corners
+
+- Rounded with `rounded-control`: buttons, inputs, search boxes, selects, text areas, switches, sliders and their
+  handles, menu items, tool and tab pills. In a button group or segmented control the first and last item round
+  their outer corners.
+- Rounded with `rounded-card`: menus, popovers, dialogs, toasts, tooltips, cards, section cards, and every box or
+  panel inside content (lists in a box, previews, log blocks, the Advanced block, the empty pane picker).
+- Rounded with `rounded-pill`: badges, state pills, counts and tags.
+- Square: only parts that run edge to edge in the window. Sidebar, tab bar, tool row, action row, status bar, split
+  panes, the side list, a table or list that fills its pane, and table and list rows.
 
 ## Lines and backgrounds
 
 - Where two areas meet there is exactly one line, in the line color and width. `Pane` draws it on its top or left
-  (`edge`), the table draws its own rows. Nothing else sets a border.
+  (`edge`), the table and list draw their own rows, cards draw their own box. Nothing else sets a border, and nothing
+  is boxed twice.
 - The only other border colors are focus, error and the active tab's accent.
-- Two backgrounds: frame (tab bar, sidebar, status bar) and content (everything else). Say which with `area` on
-  `Pane`. Rows and toolbars are told apart by lines, never by a shade.
+- Two areas: frame (tab bar, sidebar, status bar) and content (everything else). Say which with `area` on `Pane`.
+  Rows and toolbars are told apart by lines, never by a shade.
+- Cards and section cards use the frame color with a line around them. The Advanced block inside a section card uses
+  the content color.
+- Inputs, search boxes, selects and text areas use `bg-field`, which differs from every area under it.
 - Menus, dialogs and toasts float: frame color, a line all around, and the only parts with a shadow.
-- Hover, normal buttons and folder bars use the hover color. Selected rows use the selected color.
+- Hover, normal buttons and folder bars use the hover color. Selected rows use the selected color. A hover fills its
+  own area and never covers the lines around it.
 
 ## Layouts
 
@@ -30,11 +47,41 @@ Every screen is one of five, from `layouts/layouts.tsx`:
 
 - `FullLayout`: content fills the area. Terminal, remote desktop, editors and viewers.
 - `TableLayout`: one action row, then a table edge to edge.
-- `ListDetailLayout`: a list at the left, the item at the right, Save pinned at the bottom.
-- `CardsLayout`: one action row, then cards on the shared grid.
+- `ListDetailLayout`: a list at the left, the item at the right as section cards, Save pinned at the bottom.
+- `CardsLayout`: one action row, then cards on the shared grid. Dashboard, Host Metrics and a host's Overview can all
+  be edited and dragged.
 - `ShortFormLayout`: one narrow centered column. Login, first run, Add host.
 
 On top of those only: `SideList`, menus, small dialogs, confirms and toasts. No page titles.
+
+## Cards
+
+- `Card` has one header: icon and title once, actions at the right. Then the body, and an optional footer pinned to
+  the bottom. Never a second box inside it.
+- Every card grid is `CardGrid`.
+
+## Forms and settings
+
+- Each group of fields is a `SectionCard`: a header row with the title and optional actions at the right, then rows.
+- Each row is a `FormRow`: a fixed label column (`form-label`) and the field beside it. On a phone the label goes
+  above the field.
+- Advanced fields go in their own block inside the same card, full width with its own background. Never indented.
+- Save and Cancel are pinned at the bottom (`FormActions`).
+
+## Sub pages
+
+- Import, editors, share, copy to host, run on hosts and other pages opened from a screen open inside their tab with
+  `InlineView`: a header row with Back, the title and actions at the right.
+- Nothing covers the sidebar or the frame. Full screen is only for pop-out windows.
+
+## Buttons, links and menus
+
+- One main button per screen. At most two ways to do a thing.
+- One add button (`AddButton`): icon and text in an action row, icon only with a tooltip in a tight header. Always the
+  same icon.
+- Docs links are the small help button (`DocsLink`) in the action row or a section header, never loose text.
+- Row actions are always visible. Every row has a right click menu with the same items as its row menu button.
+- All menus share `menu-styles.ts`. When any item has an icon, every item keeps the icon column so the labels line up.
 
 ## Motion
 
@@ -48,9 +95,7 @@ bars, live data, things being dragged and the terminal cursor move. With reduced
 
 ## Other rules
 
-- One main button per screen. At most two ways to do a thing.
-- No setting without a reason.
-- Every row has a right click menu with the same items as its row menu button.
+- No setting without a reason. A setting whose feature is off is not shown.
 - On a phone nothing is hover only, and touch targets are at least 44.
 - Shortcuts never take Ctrl+B, Ctrl+K, Ctrl+R, Ctrl+W or other shell keys while a terminal has focus.
 - All text goes through `t()`.
@@ -60,6 +105,9 @@ bars, live data, things being dragged and the terminal cursor move. With reduced
 - `node scripts/check-ui-drift.cjs` (in `npm run lint`) fails on raw values, default scales, arbitrary values,
   uppercase, Lucide outside the plugin area, borders and shadows outside this folder, and any animation. There is no
   allowlist: any fault fails.
-- `node scripts/check-borders.mjs --url <page> --scroll` reads the lines a page really draws and fails on a wrong
-  color or width, double lines, gaps at corners, missing lines and wrong backgrounds. `--gallery <dev url>` runs the
-  whole gallery, `--self-test` checks the checker.
+- `node scripts/check-borders.mjs --url <page> --scroll` reads what a page really draws and fails on a wrong line
+  color or width, double lines, gaps at corners, missing lines, wrong backgrounds, square corners on boxed parts,
+  floats and filled controls, fields on the color under them, and menu labels that don't line up. `--gallery <dev
+url>` runs the whole gallery, `--self-test` checks the checker.
+- Some rules have no tool yet and are checked in review: the add button look, docs link placement, sub pages staying
+  in their tab, one header per card, hover inside its area and the section card form layout.
