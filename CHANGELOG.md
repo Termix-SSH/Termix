@@ -162,6 +162,7 @@
 - Files no longer lists its short lived .termix-path-check file, and removes old ones a dropped connection left in the home folder
 - The desktop app no longer asks a made up address every few seconds for tunnel status when no server is linked
 - Closing a local terminal in the Windows desktop app no longer logs an unhandled error
+- A checked copy between hosts no longer logs an uncaught error when its connection closes right after
 
 ### Removed
 
