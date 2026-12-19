@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/brand-logo";
 import * as React from "react";
 import {
   AccentPicker,
@@ -75,7 +76,8 @@ export function LookSamples() {
       </Labeled>
       <Labeled label="Logo in an accent">
         <div className="flex items-center gap-2">
-          {[null, ...ACCENT_SWATCHES.slice(1, 5)].map((swatch) => (
+          <BrandLogo />
+          {ACCENT_SWATCHES.slice(1, 5).map((swatch) => (
             <img
               key={swatch ?? "default"}
               alt=""

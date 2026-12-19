@@ -12,7 +12,7 @@ import {
   KeyIcon,
   PasskeyFillIcon,
 } from "@/components/icons";
-import { ErrorLine } from "@/components/form-row";
+import { ErrorLine, FormRow } from "@/components/form-row";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { pluginKey } from "@/lib/plugin-i18n";
@@ -59,8 +59,7 @@ function FieldInputs({
   return (
     <>
       {fields.map((field, index) => (
-        <label key={field.name} className="flex flex-col gap-1">
-          <span className="text-normal text-fg">{text(field.labelKey)}</span>
+        <FormRow key={field.name} label={text(field.labelKey)}>
           <Input
             type={field.type === "password" ? "password" : "text"}
             autoComplete={
@@ -72,7 +71,7 @@ function FieldInputs({
             disabled={disabled}
             autoFocus={index === 0}
           />
-        </label>
+        </FormRow>
       ))}
     </>
   );
@@ -172,11 +171,9 @@ function FormMethod({
               type="button"
               aria-expanded={expanded}
               onClick={() => setOpen(expanded ? null : instance.id)}
-              className="w-full justify-between"
+              className="w-full"
             >
-              <span>
-                {t("auth.loginWithProvider", { name: instance.label })}
-              </span>
+              {t("auth.loginWithProvider", { name: instance.label })}
               {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
             </Button>
             {expanded && (

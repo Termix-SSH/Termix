@@ -25,9 +25,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { useTheme } from "@/components/theme-provider";
-import { brandIconHref, useBranding } from "@/contexts/BrandingContext";
+import { BrandLogo } from "@/components/brand-logo";
 import { APP_VERSION } from "@/lib/app-version";
-import { getBasePath } from "@/lib/base-path";
 import { useChooseTheme } from "@/look/use-look-theme";
 import { useThemeOptions } from "@/settings/appearance/appearance-controls";
 import { useRailItems } from "@/sidebar/rail-items";
@@ -179,15 +178,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
 
 /** The custom logo, else the Termix mark in the picked accent. */
 export function Logo() {
-  const { appName, logo } = useBranding();
-  const { accent } = useTheme();
-  return (
-    <img
-      alt={appName}
-      src={logo || brandIconHref(accent) || getBasePath() + "/icon.svg"}
-      className="size-control"
-    />
-  );
+  return <BrandLogo />;
 }
 
 export function PhoneHeader({
