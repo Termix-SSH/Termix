@@ -49,6 +49,10 @@
 
 ### Changed
 
+- The host tool row shows every tool the host has turned on, including RDP, VNC and Telnet, as round buttons. A second terminal or an opened file shows there too, with a close button, and right click gives the same menu as a tab
+- More tools only lists this host's actions, with no repeated host entries, no opened files and no Open file manager when Files is in the row
+- The tab bar has round tabs with an icon on every tab, close buttons that line up and one line under it. The tab list and right click menus look like the other menus
+- With the tab bar off, pages close when you leave them unless they have unsaved changes, and local terminals, quick connect sessions, splits and unsaved pages are listed above the host tree with a close button, so no tab stays open out of sight
 - Open folders and striped rows in the host tree have their own color, so the hover color stands out from them, and folders keep their height on hover
 - Share in the sidebar opens the share form on the Hosts page
 - The account switcher and the alerts panel look like the other menus, with clear text and round corners
