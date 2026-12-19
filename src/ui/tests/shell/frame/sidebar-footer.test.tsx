@@ -104,7 +104,7 @@ describe("sidebar footer", () => {
   it("opens account settings, logs out and picks a theme", async () => {
     render(<Footer />);
     openAccount();
-    fireEvent.click(await screen.findByText("settings.account"));
+    fireEvent.click(await screen.findByText("settings.place.account"));
     expect(m.openSingleton).toHaveBeenCalledWith(
       "settings",
       undefined,
@@ -122,7 +122,7 @@ describe("sidebar footer", () => {
     m.themes = [{ id: "system", label: "System" }];
     render(<Footer />);
     openAccount();
-    await screen.findByText("settings.account");
+    await screen.findByText("settings.place.account");
     expect(screen.queryByText("common.logout")).toBeNull();
     expect(screen.queryByText("nav.theme")).toBeNull();
   });

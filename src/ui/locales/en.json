@@ -270,7 +270,8 @@
     "selectGroup": "Select all in {{name}}",
     "resizeColumn": "Resize column",
     "next": "Next",
-    "previous": "Previous"
+    "previous": "Previous",
+    "logout": "Sign out"
   },
   "firstRun": {
     "label": "First run",
@@ -348,7 +349,8 @@
     "manage": "Manage",
     "plugins": "Plugins",
     "moveUp": "Move up",
-    "moveDown": "Move down"
+    "moveDown": "Move down",
+    "theme": "Theme"
   },
   "hosts": {
     "hosts": "Hosts",

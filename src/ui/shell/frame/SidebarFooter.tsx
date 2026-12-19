@@ -125,7 +125,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
               })
             }
           >
-            {t("settings.account")}
+            {t("settings.place.account")}
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() =>
