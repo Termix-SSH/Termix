@@ -157,6 +157,9 @@ export function ConnectionLogPanel({
 
       <Pane
         edge="top"
+        tabIndex={0}
+        role="region"
+        aria-label={t("sshAuth.connectionLogTitle")}
         className="thin-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
       >
         {logs.length === 0 ? (
