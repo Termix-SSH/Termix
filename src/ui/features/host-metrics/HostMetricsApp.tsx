@@ -1,4 +1,4 @@
-import { FullScreenAppWrapper } from "@/components/FullScreenAppWrapper";
+import { StandaloneWindow } from "@/components/standalone-window";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import React from "react";
 import { useTranslation } from "@/app-api";
@@ -11,7 +11,7 @@ interface HostMetricsAppProps {
 const HostMetricsApp: React.FC<HostMetricsAppProps> = ({ hostId }) => {
   const { t } = useTranslation();
   return (
-    <FullScreenAppWrapper hostId={hostId}>
+    <StandaloneWindow hostId={hostId}>
       {(hostConfig, phase) => {
         if (phase === "loading") {
           return (
@@ -43,7 +43,7 @@ const HostMetricsApp: React.FC<HostMetricsAppProps> = ({ hostId }) => {
           />
         );
       }}
-    </FullScreenAppWrapper>
+    </StandaloneWindow>
   );
 };
 

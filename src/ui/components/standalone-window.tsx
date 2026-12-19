@@ -14,17 +14,18 @@ import { getEmbeddedServerFailure } from "@/lib/embedded-server-status.ts";
 import { useTranslation } from "react-i18next";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen.tsx";
 
-type FullScreenAppPhase = "loading" | "not-found" | "ready";
+type StandaloneWindowPhase = "loading" | "not-found" | "ready";
 
-interface FullScreenAppWrapperProps {
+interface StandaloneWindowProps {
   hostId?: string;
   children: (
     hostConfig: SSHHost | null,
-    phase: FullScreenAppPhase,
+    phase: StandaloneWindowPhase,
   ) => React.ReactNode;
 }
 
-export const FullScreenAppWrapper: React.FC<FullScreenAppWrapperProps> = ({
+/** Wraps a pop-out window (`?view=`): signs in and loads the host. */
+export const StandaloneWindow: React.FC<StandaloneWindowProps> = ({
   hostId,
   children,
 }) => {
@@ -183,7 +184,7 @@ export const FullScreenAppWrapper: React.FC<FullScreenAppWrapperProps> = ({
     );
   }
 
-  const phase: FullScreenAppPhase = loading
+  const phase: StandaloneWindowPhase = loading
     ? "loading"
     : !hostConfig && hostId
       ? "not-found"

@@ -46,17 +46,17 @@ vi.mock("@/components/connection/ConnectionScreen.tsx", () => ({
   ),
 }));
 
-import { FullScreenAppWrapper } from "@/components/FullScreenAppWrapper";
+import { StandaloneWindow } from "@/components/standalone-window";
 
 function show(hostId?: string) {
   return render(
-    <FullScreenAppWrapper hostId={hostId}>
+    <StandaloneWindow hostId={hostId}>
       {(host, phase) => (
         <div>
           phase:{phase} host:{host?.name ?? "none"}
         </div>
       )}
-    </FullScreenAppWrapper>,
+    </StandaloneWindow>,
   );
 }
 

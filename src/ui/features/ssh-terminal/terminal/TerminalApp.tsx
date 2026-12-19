@@ -2,7 +2,7 @@ import React from "react";
 import { Terminal } from "./Terminal";
 import { tmuxAttachCommand } from "./tmux-attach-command";
 import { CommandHistoryProvider } from "./command-history/CommandHistoryContext";
-import { FullScreenAppWrapper } from "@/components/FullScreenAppWrapper";
+import { StandaloneWindow } from "@/components/standalone-window";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { useTranslation } from "@/app-api";
 
@@ -15,7 +15,7 @@ interface TerminalAppProps {
 const TerminalApp: React.FC<TerminalAppProps> = ({ hostId, tmuxSession }) => {
   const { t } = useTranslation();
   return (
-    <FullScreenAppWrapper hostId={hostId}>
+    <StandaloneWindow hostId={hostId}>
       {(hostConfig, phase) => {
         if (phase === "loading") {
           return (
@@ -61,7 +61,7 @@ const TerminalApp: React.FC<TerminalAppProps> = ({ hostId, tmuxSession }) => {
           </CommandHistoryProvider>
         );
       }}
-    </FullScreenAppWrapper>
+    </StandaloneWindow>
   );
 };
 
