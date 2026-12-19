@@ -17,6 +17,8 @@ import { useHostMetricsApi } from "../../host-metrics-api";
 import { useManagerData, extractError } from "./useManagerData";
 import { ManagerCardShell } from "@/components/manager-card";
 
+import { fieldClass, fieldHeightClass } from "@/components/control-styles";
+import { cn } from "@/lib/utils";
 import { kit } from "@/components/kit-looks";
 type ScriptKind = "status" | "number" | "text";
 
@@ -51,7 +53,7 @@ interface HistoryRow {
   detail?: string | null;
 }
 
-const inputClass = `h-control px-1 text-small outline-none rounded-control bg-field ${kit.lineBox} ${kit.focusRing}`;
+const inputClass = cn(fieldClass, fieldHeightClass);
 
 function optionalNumber(value: string): number | null {
   if (value.trim() === "") return null;
@@ -236,7 +238,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
               max={1440}
               value={intervalMinutes}
               onChange={(e) => setIntervalMinutes(Number(e.target.value))}
-              className={`h-control w-short-field px-1 text-small outline-none rounded-control bg-field ${kit.lineBox} ${kit.focusRing}`}
+              className={cn(fieldClass, "h-control w-short-field")}
             />
           </label>
           {draft.map((c) => (
@@ -249,7 +251,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                   value={c.name}
                   onChange={(e) => updateDraft(c.id, { name: e.target.value })}
                   placeholder={t("hostMetrics.managers.healthName")}
-                  className={`h-control flex-1 px-2 text-small outline-none rounded-control bg-field ${kit.lineBox} ${kit.focusRing}`}
+                  className={cn(fieldClass, "h-control flex-1")}
                 />
                 <Select
                   value={c.type}
@@ -287,7 +289,10 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                     }
                     placeholder={t("hostMetrics.managers.healthCommand")}
                     rows={2}
-                    className={`min-h-touch resize-y px-2 py-1 font-mono text-small outline-none rounded-control bg-field ${kit.lineBox} ${kit.focusRing}`}
+                    className={cn(
+                      fieldClass,
+                      "min-h-touch resize-y py-1 font-mono",
+                    )}
                   />
                   <div className="flex flex-wrap items-center gap-1">
                     <Select
@@ -367,7 +372,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                       updateDraft(c.id, { target: e.target.value })
                     }
                     placeholder={t("hostMetrics.managers.healthTarget")}
-                    className={`h-control flex-1 px-2 font-mono text-small outline-none rounded-control bg-field ${kit.lineBox} ${kit.focusRing}`}
+                    className={cn(fieldClass, "h-control flex-1 font-mono")}
                   />
                   {c.type === "tcp" ? (
                     <input
@@ -377,7 +382,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                         updateDraft(c.id, { port: Number(e.target.value) })
                       }
                       placeholder={t("hostMetrics.ports.port")}
-                      className={`h-control w-short-field px-1 text-small outline-none rounded-control bg-field ${kit.lineBox} ${kit.focusRing}`}
+                      className={cn(fieldClass, "h-control w-short-field")}
                     />
                   ) : (
                     <input
@@ -386,7 +391,10 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                         updateDraft(c.id, { path: e.target.value })
                       }
                       placeholder="/health"
-                      className={`h-control w-compact-list px-1 font-mono text-small outline-none rounded-control bg-field ${kit.lineBox} ${kit.focusRing}`}
+                      className={cn(
+                        fieldClass,
+                        "h-control w-compact-list font-mono",
+                      )}
                     />
                   )}
                 </div>

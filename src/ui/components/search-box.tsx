@@ -85,7 +85,7 @@ export function SearchBox({
           }
           onKeyDown?.(event);
         }}
-        className="h-full min-w-0 flex-1 bg-field text-normal text-fg outline-none placeholder:text-fg-dim disabled:cursor-not-allowed [&::-webkit-search-cancel-button]:hidden"
+        className="h-full min-w-0 flex-1 bg-transparent text-normal text-fg outline-none placeholder:text-fg-dim disabled:cursor-not-allowed [&::-webkit-search-cancel-button]:hidden"
       />
       {value && !disabled && (
         <button

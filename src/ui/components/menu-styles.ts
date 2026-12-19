@@ -22,6 +22,18 @@ export const menuSeparatorClass = "-mx-1 my-1 line-t first:hidden last:hidden";
 
 export const menuShortcutClass = "ml-auto pl-4 text-small text-fg-dim";
 
+/**
+ * A plain button drawn as a menu item, for hand made lists that are not
+ * Radix menus (pickers, point menus). Set `data-selected` on the picked one.
+ */
+export const menuButtonClass = `${menuItemClass} w-full text-left hover:bg-hover focus-visible:bg-hover disabled:pointer-events-none disabled:text-fg-dim data-selected:bg-selected data-selected:text-selected-fg`;
+
+/** The danger item, like Close or Delete, as a plain button. */
+export const menuDangerButtonClass = `${menuButtonClass} text-error hover:bg-error hover:text-content`;
+
+/** The search row at the top of a picker list. */
+export const menuSearchRowClass = "shrink-0 p-1 line-b";
+
 /** A popover holding a form or text, not a list: the menu box with room. */
 export const popoverContentClass =
   "z-50 w-side-list rounded-card line-box bg-frame p-3 text-normal text-fg shadow-menu outline-none";

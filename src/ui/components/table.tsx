@@ -344,7 +344,7 @@ export function Table<T>({
         <thead className="sticky top-0 z-10 bg-content">
           <tr className="h-table-head">
             {selectable && (
-              <th className="line-b px-3 text-left">
+              <th className="line-b px-3 text-left align-middle">
                 <Checkbox
                   aria-label={t("common.selectAll", {
                     defaultValue: "Select all",
@@ -471,7 +471,7 @@ export function Table<T>({
                   className="group h-row cursor-default outline-none hover:bg-hover focus-visible:bg-hover data-selected:bg-selected data-selected:text-selected-fg"
                 >
                   {selectable && (
-                    <td className={cn(line, "px-3")}>
+                    <td className={cn(line, "px-3 align-middle")}>
                       <Checkbox
                         aria-label={t("common.selectRow", {
                           defaultValue: "Select row",

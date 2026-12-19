@@ -1,5 +1,5 @@
 import {
-  menuCheckItemClass,
+  menuButtonClass,
   menuContentClass,
   menuIndicatorClass,
   menuLabelClass,
@@ -87,10 +87,7 @@ export function ColumnVisibilityMenu({
             role="menuitemcheckbox"
             aria-checked={visible}
             disabled={disabled}
-            className={cn(
-              menuCheckItemClass,
-              "w-full text-left hover:bg-hover disabled:text-fg-dim",
-            )}
+            className={cn(menuButtonClass, "pr-6")}
             onClick={() => {
               if (!disabled) columns.toggleColumn(column.key);
             }}

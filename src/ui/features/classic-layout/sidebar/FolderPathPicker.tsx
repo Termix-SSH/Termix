@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { SearchBox } from "@/components/search-box";
-import { menuItemClass } from "@/components/menu-styles";
+import { menuButtonClass, menuSearchRowClass } from "@/components/menu-styles";
 import { cn } from "@/lib/utils";
 import { fieldClass, fieldHeightClass } from "@/components/control-styles";
 import { FolderIconEl } from "@/components/folder-style";
@@ -132,7 +132,7 @@ export function FolderPathPicker({
         collisionPadding={8}
         className="menu-box flex w-max min-w-(--radix-popover-trigger-width) max-w-form-width max-h-(--radix-popover-content-available-height) flex-col overflow-hidden p-0"
       >
-        <div className="shrink-0 p-1 line-b">
+        <div className={menuSearchRowClass}>
           <SearchBox
             autoFocus
             value={search}
@@ -149,10 +149,7 @@ export function FolderPathPicker({
             <button
               type="button"
               onClick={() => commit("")}
-              className={cn(
-                menuItemClass,
-                "w-full text-left text-fg-dim hover:bg-hover",
-              )}
+              className={cn(menuButtonClass, "text-fg-dim")}
             >
               <XIcon className="size-icon shrink-0" />
               {t("hosts.folderPickerNone")}
@@ -162,10 +159,7 @@ export function FolderPathPicker({
             <button
               type="button"
               onClick={() => commit(normalizedQuery)}
-              className={cn(
-                menuItemClass,
-                "w-full text-left text-link hover:bg-hover",
-              )}
+              className={cn(menuButtonClass, "text-link")}
             >
               <FileDirectoryIcon className="size-icon shrink-0" />
               <span className="truncate">
@@ -181,12 +175,8 @@ export function FolderPathPicker({
                 key={p}
                 type="button"
                 onClick={() => commit(p)}
-                className={cn(
-                  menuItemClass,
-                  "w-full text-left hover:bg-hover",
-                  p === value &&
-                    "bg-selected text-selected-fg hover:bg-selected",
-                )}
+                data-selected={p === value || undefined}
+                className={menuButtonClass}
               >
                 <FolderIconEl
                   icon={meta?.icon ?? "folder"}

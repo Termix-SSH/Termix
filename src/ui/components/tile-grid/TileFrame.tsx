@@ -33,7 +33,7 @@ export function TileFrame({
       )}
     >
       {!bare && (title || icon || actions) && (
-        <div className="flex h-row shrink-0 items-center gap-2 line-b px-3 pointer-coarse:h-auto pointer-coarse:min-h-row pointer-coarse:py-1">
+        <div className="card-head flex h-row shrink-0 items-center gap-2 line-b px-3 pointer-coarse:h-auto pointer-coarse:min-h-row pointer-coarse:py-1">
           {icon && (
             <span className="flex shrink-0 text-fg-dim [&_svg]:size-icon">
               {icon}

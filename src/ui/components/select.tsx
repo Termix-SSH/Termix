@@ -228,6 +228,7 @@ function Select({
         disabled={disabled}
         required={required}
         aria-hidden="true"
+        data-check-borders="skip"
         className="sr-only"
         tabIndex={-1}
         onChange={(event) => pick(event.target.value)}

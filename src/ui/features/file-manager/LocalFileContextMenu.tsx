@@ -15,8 +15,9 @@ import {
 } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import {
+  menuButtonClass,
   menuContentClass,
-  menuItemClass,
+  menuDangerButtonClass,
   menuSeparatorClass,
   menuShortcutClass,
 } from "@/components/menu-styles";
@@ -271,11 +272,7 @@ export function LocalFileContextMenu({
             <button
               key={`${item.label}-${index}`}
               type="button"
-              className={cn(
-                menuItemClass,
-                "w-full text-left hover:bg-hover disabled:text-fg-dim",
-                item.danger && "text-error hover:bg-error hover:text-content",
-              )}
+              className={item.danger ? menuDangerButtonClass : menuButtonClass}
               onClick={() => {
                 if (item.disabled) return;
                 item.action?.();

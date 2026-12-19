@@ -176,13 +176,7 @@ export const FullScreenAppWrapper: React.FC<FullScreenAppWrapperProps> = ({
             style={{ backgroundColor: "var(--tmx-content)" }}
           >
             <LoginPage onLogin={handleAuthSuccess} />
-            <Toaster
-              position="bottom-right"
-              richColors={false}
-              closeButton
-              duration={5000}
-              offset={20}
-            />
+            <Toaster position="bottom-right" closeButton duration={5000} />
           </div>
         </>
       </TabProvider>

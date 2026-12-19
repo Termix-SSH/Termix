@@ -237,3 +237,19 @@ html.fs-xl {
   ) {
   padding-left: calc(2 * var(--tmx-space-2) + var(--tmx-icon));
 }
+
+/* Buttons in a card header stay inside its lines, so their hover never
+   touches them. Touch screens keep the full touch size. */
+@media (pointer: fine) {
+  .card-head
+    :is(
+      [data-slot="button"],
+      [data-slot="docs-link"],
+      [data-slot="select-trigger"]
+    ) {
+    height: calc(var(--tmx-row) - 2 * var(--tmx-space-1));
+  }
+  .card-head :is([data-size="icon"], [data-slot="docs-link"]) {
+    width: calc(var(--tmx-row) - 2 * var(--tmx-space-1));
+  }
+}

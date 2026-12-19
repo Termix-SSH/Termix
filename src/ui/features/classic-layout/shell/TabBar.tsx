@@ -62,8 +62,9 @@ import { tabTitleMaxPx, useTabTitleWidth } from "./tab-title-width";
 import { kit } from "@/components/kit-looks";
 import { cn } from "@/lib/utils";
 import {
+  menuButtonClass,
   menuContentClass,
-  menuItemClass,
+  menuDangerButtonClass,
   menuLabelClass,
   menuSeparatorClass,
 } from "@/components/menu-styles";
@@ -759,10 +760,7 @@ export function TabBar({
           const savedHost = hosts?.find((h) => h.id === ctxTab.host?.id);
           const editableHost =
             savedHost && canOpenHostEditor(savedHost) ? savedHost : undefined;
-          const itemClass = cn(
-            menuItemClass,
-            "w-full text-left hover:bg-hover disabled:pointer-events-none disabled:text-fg-dim",
-          );
+          const itemClass = menuButtonClass;
           const runSplit = (action: TabSplitAction) => {
             onSplitAction(action);
             setContextTabId(null);
@@ -968,10 +966,7 @@ export function TabBar({
               )}
               <div role="separator" className={menuSeparatorClass} />
               <button
-                className={cn(
-                  itemClass,
-                  "text-error hover:bg-error hover:text-content",
-                )}
+                className={menuDangerButtonClass}
                 onClick={() => {
                   onCloseTab(contextTabId);
                   setContextTabId(null);

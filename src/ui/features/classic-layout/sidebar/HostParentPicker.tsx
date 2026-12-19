@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { SearchBox } from "@/components/search-box";
-import { menuItemClass } from "@/components/menu-styles";
+import { menuButtonClass, menuSearchRowClass } from "@/components/menu-styles";
 import { cn } from "@/lib/utils";
 import { fieldClass, fieldHeightClass } from "@/components/control-styles";
 import { type Host } from "@/types/ui-types";
@@ -129,7 +129,7 @@ export function HostParentPicker({
         collisionPadding={8}
         className="menu-box flex w-max min-w-(--radix-popover-trigger-width) max-w-form-width max-h-(--radix-popover-content-available-height) flex-col overflow-hidden p-0"
       >
-        <div className="shrink-0 p-1 line-b">
+        <div className={menuSearchRowClass}>
           <SearchBox
             autoFocus
             value={search}
@@ -145,10 +145,7 @@ export function HostParentPicker({
             <button
               type="button"
               onClick={() => commit("")}
-              className={cn(
-                menuItemClass,
-                "w-full text-left text-fg-dim hover:bg-hover",
-              )}
+              className={cn(menuButtonClass, "text-fg-dim")}
             >
               <XIcon className="size-icon shrink-0" />
               {t("hosts.parentHostPickerNone")}
@@ -159,12 +156,8 @@ export function HostParentPicker({
               key={h.id}
               type="button"
               onClick={() => commit(h.id)}
-              className={cn(
-                menuItemClass,
-                "w-full text-left hover:bg-hover",
-                h.id === value &&
-                  "bg-selected text-selected-fg hover:bg-selected",
-              )}
+              data-selected={h.id === value || undefined}
+              className={menuButtonClass}
             >
               <ServerIcon className="size-icon shrink-0 text-fg-dim" />
               <span className="truncate flex-1 min-w-0">{h.name || h.ip}</span>

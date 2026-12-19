@@ -28,6 +28,7 @@ import {
   TabsSection,
   type GalleryOpen,
 } from "./component-sections";
+import { ControlSection } from "./control-sections";
 import { LayoutSections, type LayoutState } from "./layout-sections";
 
 /**
@@ -56,6 +57,7 @@ const OPENS: Exclude<GalleryOpen, null>[] = [
 const SECTIONS = [
   { id: "buttons", title: "Buttons" },
   { id: "fields", title: "Fields" },
+  { id: "controls", title: "Controls" },
   { id: "menus", title: "Menus" },
   { id: "dialogs", title: "Dialogs" },
   { id: "tabs", title: "Tabs and rows" },
@@ -244,6 +246,7 @@ export default function Gallery() {
                 <div className="flex flex-col">
                   {shows("buttons") && <ButtonSection />}
                   {shows("fields") && <FieldSection open={open} />}
+                  {shows("controls") && <ControlSection open={open} />}
                   {shows("menus") && <MenuSection open={open} />}
                   {shows("dialogs") && <DialogSection open={open} />}
                   {shows("tabs") && <TabsSection />}
