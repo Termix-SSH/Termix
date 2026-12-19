@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertIcon } from "@/components/icons";
 import { SearchBox } from "@/components/search-box";
-import { Button } from "@/components/button";
+import { Button, IconButton } from "@/components/button";
 import { MetricCard } from "@/components/metric-card";
 
 interface ManagerCardError {
@@ -42,14 +42,9 @@ export function ManagerCardShell({
       action={
         <div className="flex items-center gap-1">
           {headerExtra}
-          <button
-            onClick={onRefresh}
-            className="flex size-6 items-center justify-center text-fg-dim hover:text-fg"
-            title={t("managerCard.refresh")}
-            aria-label={t("managerCard.refresh")}
-          >
-            <RefreshIcon busy={Boolean(loading)} className="size-3" />
-          </button>
+          <IconButton label={t("managerCard.refresh")} onClick={onRefresh}>
+            <RefreshIcon busy={Boolean(loading)} />
+          </IconButton>
         </div>
       }
     >
@@ -62,14 +57,7 @@ export function ManagerCardShell({
               {t("managerCard.sudoHint")}
             </span>
           )}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onRefresh}
-            className="mt-1"
-          >
-            {t("managerCard.retry")}
-          </Button>
+          <Button onClick={onRefresh}>{t("managerCard.retry")}</Button>
         </div>
       ) : empty ? (
         <div className="flex items-center justify-center py-6 text-small text-fg-dim">

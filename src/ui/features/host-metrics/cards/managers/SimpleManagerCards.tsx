@@ -3,8 +3,7 @@ import { useMemo, useState } from "react";
 import { CpuIcon, DatabaseIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { useManagerData } from "./useManagerData";
-import { ManagerCardShell } from "@/components/manager-card";
-import { ManagerSearch } from "@/components/manager-card";
+import { ManagerCardShell, ManagerSearch } from "./ManagerShell";
 
 interface MemProc {
   pid: number;

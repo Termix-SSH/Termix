@@ -15,7 +15,7 @@ import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { useHostMetricsApi } from "../../host-metrics-api";
 import { useManagerData, extractError } from "./useManagerData";
-import { ManagerCardShell } from "@/components/manager-card";
+import { ManagerCardShell } from "./ManagerShell";
 
 import { fieldClass, fieldHeightClass } from "@/components/control-styles";
 import { cn } from "@/lib/utils";
