@@ -150,6 +150,12 @@ const GALLERY_OPENS = [
   "edit",
 ];
 const GALLERY_SIZES = ["1440x900", "1024x700", "390x844"];
+// The built-in theme presets, by their file names.
+const PRESETS = fs
+  .readdirSync(path.join(here, "../src/ui/theme/presets"))
+  .filter((name) => name.endsWith(".json"))
+  .map((name) => name.slice(0, -5))
+  .sort();
 
 /** Every look, size and open part of the gallery, plus zoom and states. */
 function galleryRuns(base) {
@@ -190,6 +196,16 @@ function galleryRuns(base) {
           extraWait: state === "loading" ? 400 : 0,
         });
       }
+    }
+  }
+  for (const preset of PRESETS) {
+    for (const size of ["1440x900", "390x844"]) {
+      runs.push({
+        label: `preset ${preset} ${size}`,
+        url: url(`look=${preset}`),
+        size: parseSize(size),
+        scroll: true,
+      });
     }
   }
   for (const density of ["compact", "roomy"]) {

@@ -13,7 +13,8 @@ one in every state, in dark and light, with a theme editor to try values.
   list 320, list 220, icons 16, touch targets 44 on a phone.
 - Type: the system font, one monospace for terminals, code, paths and ids. Sentence case, no all caps.
 - Icons: Octicons from `icons.ts`, one icon per meaning. Lucide is only for old plugin manifests in the plugin area.
-- Themes: Dark and Light plus a few presets. Every preset has to pass the contrast check in `src/ui/theme/contrast.ts`.
+- Themes: Dark and Light plus 13 presets in `src/ui/theme/presets/`. Every preset has to pass the contrast check in
+  `src/ui/theme/contrast.ts`. The gallery shows any of them with `?gallery&look=<preset id>`.
 
 ## Corners
 

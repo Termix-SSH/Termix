@@ -14,6 +14,8 @@ import {
 } from "@/theme/theme-file";
 import { DENSITIES, type Density } from "@/theme/tokens";
 import stressFile from "@/theme/test-themes/stress.json";
+import { THEME_PRESETS } from "@/theme/presets";
+import { LookSamples } from "./look-samples";
 import {
   ButtonSection,
   DialogSection,
@@ -38,14 +40,20 @@ import { BarSection } from "./bar-samples";
  * Every part of the kit in each state, for people and for
  * scripts/check-borders.mjs. Dev only (/?gallery), never in a build.
  *
- * URL options: look=dark|light|stress|edited, density=compact|normal|roomy,
+ * URL options: look=dark|light|stress|edited|<preset id>, density=compact|normal|roomy,
  * state=full|empty|loading|error (the layouts), open=menu|dialog|confirm|
  * select|tooltip|toast|side|edit, only=<section id>.
  */
 
-type Look = "dark" | "light" | "stress" | "edited";
+type Look = string;
 
-const LOOKS: Look[] = ["dark", "light", "stress", "edited"];
+const LOOKS: Look[] = [
+  "dark",
+  "light",
+  "stress",
+  "edited",
+  ...THEME_PRESETS.map((preset) => preset.id),
+];
 const STATES: LayoutState[] = ["full", "empty", "loading", "error"];
 const OPENS: Exclude<GalleryOpen, null>[] = [
   "menu",
@@ -78,7 +86,7 @@ const SECTIONS = [
   { id: "layout-list-detail", title: "Layout: List and detail" },
   { id: "layout-cards", title: "Layout: Cards" },
   { id: "layout-short-form", title: "Layout: Short form" },
-  { id: "editor", title: "Theme editor" },
+  { id: "editor", title: "Themes, accent and editor" },
 ];
 
 function pick<T extends string>(
@@ -172,7 +180,12 @@ export default function Gallery() {
   const stress = React.useMemo(stressTheme, []);
 
   React.useLayoutEffect(() => {
-    const file = look === "stress" ? stress : look === "edited" ? edited : null;
+    const file =
+      look === "stress"
+        ? stress
+        : look === "edited"
+          ? edited
+          : (THEME_PRESETS.find((preset) => preset.id === look)?.theme ?? null);
     setLookPreview({
       theme: file
         ? { base: file.base, tokens: file.tokens }
@@ -269,13 +282,13 @@ export default function Gallery() {
                     <LayoutSections state={state} open={open} />
                   )}
                   {shows("editor") && (
-                    <Section id="editor" title="Theme editor">
+                    <Section id="editor" title="Themes, accent and editor">
+                      <LookSamples />
                       <p className="text-fg-dim">
                         Changes show on the whole page at once while Look is
                         edited.
                       </p>
                       <ThemeEditor
-                        className="line-box"
                         value={edited}
                         live={false}
                         density={density}
