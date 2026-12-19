@@ -137,6 +137,10 @@
 - Pages opened from a screen (import, snippet editor and share, snippet runs, X11 apps, container and stack pages, the user page) open inside the tab with Back, and Escape or the browser back button goes back
 - Import from another app, file import, export and backup open inside All hosts, with the sidebar still showing
 - Forms use rounded section cards with a label column and the hint under each field. Advanced settings sit in their own block you click to open
+- Dashboard, Overview and host stats cards share one card: a rounded box with one header, its buttons at the right and any bottom buttons pinned to the bottom
+- Cards keep their lines while you drag or resize them, and the add tiles list runs the full height of the page
+- Dashboard cards show loading inside their own box until their data is there
+- Live cards on the host Overview have one header instead of two
 
 ### Fixed
 

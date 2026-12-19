@@ -712,6 +712,11 @@ export function DashboardPage({
                 : (labels[card.id] ?? card.id)))
         }
         actions={bare ? undefined : cardActions(card)}
+        loading={
+          card.id === "recent_activity"
+            ? !data.loaded.activity
+            : (card.id === "fleet" || card.id === "hosts") && !data.loaded.hosts
+        }
       >
         {renderCard(card)}
       </Card>

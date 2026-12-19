@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { appendTile } from "@/components/tile-grid";
+import { appendTile } from "@/components/card-grid/layout";
 import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
 import { getSSHHosts, releaseUrlFrom, getUserInfo } from "@/main-axios";
 import {
@@ -82,6 +82,10 @@ export function useDashboardData(isVisible: boolean) {
   });
   const [credentialCount, setCredentialCount] = useState(0);
   const [activity, setActivity] = useState<RecentActivityItem[]>([]);
+  // Cards show a loading state until their first answer, ok or not.
+  const [loaded, setLoaded] = useState({ hosts: false, activity: false });
+  const markLoaded = (key: "hosts" | "activity") =>
+    setLoaded((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
 
   useEffect(() => {
     let mounted = true;
@@ -92,7 +96,9 @@ export function useDashboardData(isVisible: boolean) {
       getSSHHosts()
         .catch(() => [])
         .then((raw) => {
-          if (mounted) setHosts(raw.map(sshHostToHost));
+          if (!mounted) return;
+          setHosts(raw.map(sshHostToHost));
+          markLoaded("hosts");
         });
     void loadHosts();
     getUserInfo()
@@ -129,7 +135,10 @@ export function useDashboardData(isVisible: boolean) {
       .then((items) => {
         if (mounted) setActivity(items);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) markLoaded("activity");
+      });
     getCredentials()
       .then((res) => {
         if (!mounted) return;
@@ -155,5 +164,13 @@ export function useDashboardData(isVisible: boolean) {
     };
   }, [isVisible]);
 
-  return { hosts, isAdmin, server, credentialCount, activity, setActivity };
+  return {
+    hosts,
+    isAdmin,
+    server,
+    credentialCount,
+    activity,
+    setActivity,
+    loaded,
+  };
 }
