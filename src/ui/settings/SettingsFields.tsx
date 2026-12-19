@@ -122,7 +122,7 @@ export function SettingsFieldRow({
           </span>
           {error && (
             <span
-              className={`text-small font-strong text-warn px-1 shrink-0 ${kit.lineBox}`}
+              className={`rounded-pill px-2 text-small font-strong text-warn shrink-0 ${kit.lineBox}`}
             >
               {t("common.error")}
             </span>

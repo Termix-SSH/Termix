@@ -1,3 +1,4 @@
+import { DocsLink } from "@/components/docs-link";
 import { ZapIcon } from "@/components/icons";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { HostDefaultBadge } from "@/lib/host-defaults-context";
@@ -10,7 +11,6 @@ import {
   type FastScrollModifier,
   type HostTerminalSettings as HostTerminalValues,
 } from "../../../../types/ssh-terminal/terminal-settings";
-import { docsUrl } from "@/lib/docs";
 
 import { kit } from "@/components/kit-looks";
 export function TerminalBehaviorSettings({
@@ -55,14 +55,9 @@ export function TerminalBehaviorSettings({
           description={
             <>
               {t("hosts.enableAutoTmuxDesc")}{" "}
-              <a
-                href={docsUrl("terminalGuideSessionsThatSurvive")}
-                target="_blank"
-                rel="noreferrer"
-                className="text-link hover:underline"
-              >
+              <DocsLink core="terminalGuideSessionsThatSurvive">
                 {t("hosts.docsLink")}
-              </a>
+              </DocsLink>
             </>
           }
         >
@@ -171,14 +166,9 @@ export function TerminalBehaviorSettings({
           </Select>
           <p className="text-small text-fg-dim">
             {t("hosts.localEchoDesc")}{" "}
-            <a
-              href={docsUrl("terminalGuideAppearance")}
-              target="_blank"
-              rel="noreferrer"
-              className="text-link hover:underline"
-            >
+            <DocsLink core="terminalGuideAppearance">
               {t("hosts.docsLink")}
-            </a>
+            </DocsLink>
           </p>
         </div>
         <div className="flex flex-col gap-1">

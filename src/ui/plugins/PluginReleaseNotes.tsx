@@ -76,7 +76,7 @@ function Release({
         )}
         {!row.compatible && (
           <span
-            className={`px-1 py-0 text-small font-strong text-warn ${kit.lineBox}`}
+            className={`rounded-pill px-2 text-small font-strong text-warn ${kit.lineBox}`}
           >
             {t("plugins.manager.incompatible")}
           </span>

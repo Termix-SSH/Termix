@@ -1,7 +1,7 @@
+import { DocsLink } from "@/components/docs-link";
 import { useTranslation, type HostEditorSectionProps } from "@/app-api";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { ArrowSwitchIcon } from "@/components/icons";
-import { docsUrl } from "@/lib/docs";
 
 type PluginSettingsForm = Record<string, Record<string, unknown>>;
 
@@ -41,14 +41,7 @@ export function HostTunnelsSection({
           description={
             <>
               {t("hosts.enableTunnelingDesc")}{" "}
-              <a
-                href={docsUrl("tunnelsGuide")}
-                target="_blank"
-                rel="noreferrer"
-                className="text-link hover:underline"
-              >
-                {t("hosts.docsLink")}
-              </a>
+              <DocsLink core="tunnelsGuide">{t("hosts.docsLink")}</DocsLink>
             </>
           }
         >

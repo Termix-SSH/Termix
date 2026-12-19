@@ -1,3 +1,4 @@
+import { DocsLink } from "@/components/docs-link";
 import { useEffect, useState } from "react";
 import { CheckCircleIcon, CopyIcon, XIcon } from "@/components/icons";
 import { toast } from "sonner";
@@ -6,7 +7,6 @@ import { Input } from "@/components/input";
 import { copyToClipboard } from "@/lib/clipboard";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { apiErrorMessage } from "./totp-input";
-import { docsUrl } from "@/lib/docs";
 
 import { kit } from "@/components/kit-looks";
 type Step = "idle" | "setup" | "verify" | "backup";
@@ -142,14 +142,7 @@ export function TotpEnrollment() {
             <span className="text-small font-strong">
               {t("enrollment.title")}
             </span>
-            <a
-              href={docsUrl("totpGuide")}
-              target="_blank"
-              rel="noreferrer"
-              className="text-small text-link hover:underline"
-            >
-              {t("enrollment.docs")}
-            </a>
+            <DocsLink core="totpGuide" label={t("enrollment.docs")} />
           </div>
           <span className="text-small text-fg-dim">
             {enabled ? t("enrollment.on") : t("enrollment.off")}

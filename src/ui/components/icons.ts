@@ -108,6 +108,7 @@ export {
   PlusCircleIcon,
   PlusIcon,
   PulseIcon,
+  QuestionIcon,
   RocketIcon,
   RowsIcon,
   RssIcon,

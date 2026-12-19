@@ -1,3 +1,4 @@
+import { DocsLink } from "@/components/docs-link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { CopyIcon, PencilIcon, TrashIcon } from "@/components/icons";
 import { toast } from "sonner";
@@ -16,7 +17,6 @@ import {
   type SsoProviderInput,
   type SsoProviderType,
 } from "./sso-api";
-import { docsUrl } from "@/lib/docs";
 
 import { kit } from "@/components/kit-looks";
 const TYPE_LABELS: Record<SsoProviderType, string> = {
@@ -474,18 +474,13 @@ function ProviderDialog({
     >
       <p className="text-small text-fg-dim">
         {t("providers.dialogDesc")}{" "}
-        <a
-          href={
-            simplified
-              ? docsUrl("singleSignOnAddAProvider")
-              : docsUrl("singleSignOnOidcFields")
+        <DocsLink
+          core={
+            simplified ? "singleSignOnAddAProvider" : "singleSignOnOidcFields"
           }
-          target="_blank"
-          rel="noreferrer"
-          className="text-link hover:underline"
         >
           {t("providers.docsLink")}
-        </a>
+        </DocsLink>
       </p>
       <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 flex flex-col gap-6">
         <Section title={t("providers.sectionGeneral")}>
@@ -752,14 +747,7 @@ export function ProvidersSetting() {
   return (
     <div className={`flex flex-col gap-3 py-3 last:border-0 ${kit.lineBottom}`}>
       <span className="text-small text-fg-dim">
-        <a
-          href={docsUrl("singleSignOn")}
-          target="_blank"
-          rel="noreferrer"
-          className="text-link hover:underline"
-        >
-          {t("providers.docsLink")}
-        </a>
+        <DocsLink core="singleSignOn">{t("providers.docsLink")}</DocsLink>
       </span>
       {providers.length === 0 ? (
         <span className="text-small text-fg-dim">{t("providers.none")}</span>

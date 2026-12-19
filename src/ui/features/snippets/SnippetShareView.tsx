@@ -1,3 +1,4 @@
+import { DocsLink } from "@/components/docs-link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
@@ -18,14 +19,11 @@ import type {
   SnippetsApi,
 } from "./snippets-api";
 import { errorMessage, type Snippet, type SnippetAccessEntry } from "./types";
-import { docsUrl } from "@/lib/docs";
 
 export type ShareTarget =
   { kind: "snippet"; snippet: Snippet } | { kind: "folder"; name: string };
 
 const EXPIRY_HOURS = [0, 1, 24, 168, 720] as const;
-
-const DOCS_URL = docsUrl("snippetsGuideShare");
 
 function accessName(entry: SnippetAccessEntry): string {
   return String(
@@ -230,13 +228,7 @@ export function SnippetShareView({
           ? t("shareSnippetTitle", { name: target.snippet.name })
           : t("shareFolderTitle", { name: target.name })
       }
-      actions={
-        <Button variant="link" asChild>
-          <a href={DOCS_URL} target="_blank" rel="noreferrer">
-            {t("docsLink")}
-          </a>
-        </Button>
-      }
+      actions={<DocsLink core="snippetsGuideShare" label={t("docsLink")} />}
     >
       <div className="flex flex-col gap-3 p-4">
         {loadError && <ErrorLine>{t("shareLoadFailed")}</ErrorLine>}

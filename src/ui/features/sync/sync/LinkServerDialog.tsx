@@ -447,7 +447,8 @@ export function LinkServerDialog({
     >
       {!wide && (
         <p className="text-small text-fg-dim">
-          {description} {step === "server" && <DocsLink core="desktopSync" />}
+          {description}{" "}
+          {step === "server" && <DocsLink core="desktopSync" variant="text" />}
         </p>
       )}
       {content}

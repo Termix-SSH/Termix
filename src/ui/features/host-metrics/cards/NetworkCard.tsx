@@ -141,7 +141,7 @@ export function NetworkCard({
                     </span>
                   </div>
                   <span
-                    className={`px-1 py-0 text-small font-strong text-fg-dim ${kit.lineBox}`}
+                    className={`rounded-pill px-2 text-small font-strong text-fg-dim ${kit.lineBox}`}
                   >
                     {iface.state}
                   </span>

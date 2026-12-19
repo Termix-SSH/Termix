@@ -1,3 +1,4 @@
+import { DocsLink } from "@/components/docs-link";
 import { useCallback, useEffect, useState } from "react";
 import { TrashIcon, UndoIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
@@ -13,7 +14,6 @@ import {
   updateSSHTrashRetention,
   type TrashItem,
 } from "./api/ssh-file-operations-api";
-import { docsUrl } from "@/lib/docs";
 
 import { kit } from "@/components/kit-looks";
 export function FileManagerTrashDialog({
@@ -104,14 +104,7 @@ export function FileManagerTrashDialog({
     >
       <p className="text-small text-fg-dim">
         {t("fileManager.trashDescription", { days: retentionDays })}{" "}
-        <a
-          href={docsUrl("filesGuideTrash")}
-          target="_blank"
-          rel="noreferrer"
-          className="text-link hover:underline"
-        >
-          {t("hosts.docsLink")}
-        </a>
+        <DocsLink core="filesGuideTrash">{t("hosts.docsLink")}</DocsLink>
       </p>
       {canManageRetention && (
         <div

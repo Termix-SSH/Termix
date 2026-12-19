@@ -1,3 +1,4 @@
+import { Badge } from "@/components/badge";
 import { DefaultsOnly, HostDefaultBadge } from "@/lib/host-defaults-context";
 import { createContext, useContext, useId, useState } from "react";
 import { RowLabelContext, useRowLabel } from "@/components/row-label";
@@ -134,11 +135,7 @@ export function SettingRow({
             <span id={labelId} className="text-normal font-strong">
               {label}
             </span>
-            {badge && (
-              <span className="text-small font-strong text-warn border border-line px-1 shrink-0">
-                {badge}
-              </span>
-            )}
+            {badge && <Badge variant="warn">{badge}</Badge>}
             {defaultKey && <HostDefaultBadge settingKey={defaultKey} />}
           </div>
           {description && (

@@ -1,3 +1,4 @@
+import { DocsLink } from "@/components/docs-link";
 import { StepList } from "./MacroStepList";
 import { id } from "./macro-id";
 import {
@@ -11,7 +12,6 @@ import {
 import { useSettings, useTranslation, type PanelProps } from "@/app-api";
 import {
   CodeIcon,
-  LinkExternalIcon,
   PlayIcon,
   SlidersIcon,
   SquareIcon,
@@ -44,7 +44,6 @@ import {
   inputSessionsSnapshot,
   subscribeInputSessions,
 } from "../session-registry";
-import { docsUrl } from "@/lib/docs";
 import { useOpenSettingsPage, rowActionProps } from "../panel-settings";
 
 import { kit } from "@/components/kit-looks";
@@ -301,17 +300,7 @@ export function MacrosPanel({
         >
           <SlidersIcon className="size-icon" />
         </Button>
-        <Button variant="outline" size="icon" asChild>
-          <a
-            href={docsUrl("terminalGuideMacros")}
-            target="_blank"
-            rel="noreferrer"
-            title={t("hosts.docsLink")}
-            aria-label={t("hosts.docsLink")}
-          >
-            <LinkExternalIcon className="size-icon" />
-          </a>
-        </Button>
+        <DocsLink core="terminalGuideMacros" />
       </Toolbar>
 
       <PanelList

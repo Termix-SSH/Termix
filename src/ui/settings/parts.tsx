@@ -11,6 +11,8 @@ import { LoadingState } from "@/components/loading-state";
 import { cn } from "@/lib/utils";
 import { isAdminHoldTicket } from "@/api/user-management-api";
 import { anchorOf } from "./places";
+import { DocsLink } from "@/components/docs-link";
+import type { DocsPage } from "@/lib/docs";
 
 /**
  * One setting: label at the left, control at the right. The anchor lets
@@ -86,9 +88,46 @@ export function Block({
   );
 }
 
-/** The detail side of a place: blocks stacked with room between them. */
+/** The docs page of the open place, shown as a help icon in its header. */
+export const PlaceDocsContext = React.createContext<{
+  core?: DocsPage;
+  href?: string | null;
+} | null>(null);
+
+/**
+ * The detail side of a place: blocks stacked with room between them. The
+ * place's docs link goes in the first block's header, or at the top right
+ * when the place starts with something else.
+ */
 export function PlaceBody({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col gap-6 p-4">{children}</div>;
+  const docs = React.useContext(PlaceDocsContext);
+  let body = children;
+  if (docs && (docs.core || docs.href)) {
+    const link = <DocsLink core={docs.core} href={docs.href} />;
+    const items = React.Children.toArray(children);
+    const index = items.findIndex(React.isValidElement);
+    const first = items[index] as
+      React.ReactElement<React.ComponentProps<typeof Block>> | undefined;
+    if (first && first.type === Block && first.props.title) {
+      items[index] = React.cloneElement(first, {
+        actions: (
+          <>
+            {first.props.actions}
+            {link}
+          </>
+        ),
+      });
+      body = items;
+    } else {
+      body = (
+        <>
+          <div className="-mb-4 flex justify-end">{link}</div>
+          {children}
+        </>
+      );
+    }
+  }
+  return <div className="flex flex-col gap-6 p-4">{body}</div>;
 }
 
 /**

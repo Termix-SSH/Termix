@@ -1,3 +1,4 @@
+import { DocsLink } from "@/components/docs-link";
 import type { RemoteDesktopForm, RemoteFormSetField } from "./remote-form";
 
 export type HostEditorForm = RemoteDesktopForm;
@@ -13,14 +14,5 @@ export function DocsLinkAction({
   href: string;
   label: string;
 }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="text-small text-link hover:underline"
-    >
-      {label}
-    </a>
-  );
+  return <DocsLink href={href} label={label} />;
 }

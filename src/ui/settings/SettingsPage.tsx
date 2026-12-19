@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { ListDetailLayout } from "@/components/layouts/layouts";
 import { ListRow } from "@/components/list-row";
 import { SearchBox } from "@/components/search-box";
-import { DocsLink, usePluginDocsUrl } from "@/components/docs-link";
+import { usePluginDocsUrl } from "@/components/docs-link";
+import { PlaceDocsContext } from "./parts";
 import { EmptyState } from "@/components/empty-state";
 import { LoadingState } from "@/components/loading-state";
 import { PluginIcon } from "@/lib/plugin-icon";
@@ -227,21 +228,27 @@ export function SettingsPage(props: SettingsPageProps) {
 
   const View = plugin ? null : PLACE_VIEWS[placeId];
   const docs = usePluginDocsUrl(plugin?.id);
+  const placeCore = getPlace(placeId)?.docs;
+  const placeDocs = React.useMemo(
+    () => ({ core: placeCore, href: docs }),
+    [placeCore, docs],
+  );
   const detail = (
     <div
       ref={detailRef}
       className={placeId === "plugins" ? "h-full min-h-0" : "min-h-0"}
     >
-      <React.Suspense fallback={<LoadingState label={t("common.loading")} />}>
-        {plugin ? (
-          <PluginPlace key={plugin.id} plugin={plugin} />
-        ) : View ? (
-          <View key={placeId} />
-        ) : (
-          <EmptyState title={t("settings.nothingHere")} />
-        )}
-      </React.Suspense>
-      <DocsLink core={getPlace(placeId)?.docs} href={docs} className="mx-4" />
+      <PlaceDocsContext.Provider value={placeDocs}>
+        <React.Suspense fallback={<LoadingState label={t("common.loading")} />}>
+          {plugin ? (
+            <PluginPlace key={plugin.id} plugin={plugin} />
+          ) : View ? (
+            <View key={placeId} />
+          ) : (
+            <EmptyState title={t("settings.nothingHere")} />
+          )}
+        </React.Suspense>
+      </PlaceDocsContext.Provider>
     </div>
   );
 

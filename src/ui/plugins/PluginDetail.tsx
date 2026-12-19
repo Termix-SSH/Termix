@@ -362,7 +362,7 @@ export function PluginDetail({
                   {contributions.map((c) => (
                     <span
                       key={c.kind}
-                      className={`px-1 py-0 text-small text-fg-dim ${kit.lineBox}`}
+                      className={`rounded-pill px-2 text-small text-fg-dim ${kit.lineBox}`}
                     >
                       {t(`plugins.manager.contributes.${c.kind}`, {
                         count: c.count,

@@ -324,7 +324,7 @@ function Part({
           style={pluginColorStyle(value.color, iconOnly ? "icon" : variant)}
           className={cn(
             "inline-flex shrink-0 items-center gap-1 text-small font-strong",
-            iconOnly ? "px-0" : "border px-1 py-0",
+            iconOnly ? "px-0" : "rounded-pill border px-2",
             !value.color &&
               (iconOnly
                 ? TEXT[value.tone ?? "default"]
