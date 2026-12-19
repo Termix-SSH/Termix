@@ -302,7 +302,7 @@ async function main() {
     if (flag("--keep")) log(`kept ${workspace.workDir}`);
     else {
       workspace.cleanup();
-      if (staged) fs.rmSync(pluginsDir, { recursive: true, force: true });
+      if (!source.dir) fs.rmSync(pluginsDir, { recursive: true, force: true });
     }
   }
 
