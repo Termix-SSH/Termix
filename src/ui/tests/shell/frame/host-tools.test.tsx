@@ -26,7 +26,7 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
       handleFor: () => ({}),
     },
     split: { active: null, activeFull: false, handleAction: vi.fn() },
-    hosts: { edit: vi.fn() },
+    hosts: { edit: vi.fn(), list: [m.host] },
     callbacks: { openRailView: vi.fn() },
   }),
 }));
@@ -137,5 +137,16 @@ describe("HostTools more menu", () => {
     render(<HostTools side={false} />);
     openMore();
     expect(screen.queryByRole("menuitem", { name: "Testing" })).toBeNull();
+  });
+
+  it("shows no host tools for a plugin session on a made up host", () => {
+    const fake = { id: "serial-1", name: "/dev/ttyUSB0 (9600)" };
+    m.tabs.unshift({ id: "s1", type: "serial", host: fake, label: "Serial" });
+    try {
+      const { container } = render(<HostTools side={false} />);
+      expect(container.innerHTML).toBe("");
+    } finally {
+      m.tabs.shift();
+    }
   });
 });

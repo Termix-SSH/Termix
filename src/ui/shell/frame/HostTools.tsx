@@ -53,6 +53,12 @@ export function HostTools({ side }: { side: boolean }) {
       : tabs.list.find((tab) => tab.host?.id === host?.id && tab.type === type);
   if (!active || !host) return null;
   const actions = hostActionsFor(all, host);
+  // A plugin session on a made up host (a serial port) has no host tools.
+  const hostTab =
+    active.type === "host-overview" ||
+    actions.some((a) => a.tabType === active.type) ||
+    hosts.list.some((h) => h.id === host.id);
+  if (!hostTab) return null;
   const select = (action: HostActionDef) => {
     const open = openTool(action.tabType);
     if (open) tabs.setActive(open.id);
