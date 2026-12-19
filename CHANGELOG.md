@@ -46,11 +46,17 @@
 - The desktop app opens where you last closed it, at the same size and on the same screen
 - Beta builds ask once, two days in, how the beta is going, with a link to send feedback
 - The Docker image also gets a tag for its release line, like 27.1, that follows that line's patches
+- Each split screen pane has its own small tool row, and the main tool row works on the pane you are in
 
 ### Changed
 
 - The host tool row shows every tool the host has turned on, including RDP, VNC and Telnet, as round buttons. A second terminal or an opened file shows there too, with a close button, and right click gives the same menu as a tab
 - More tools only lists this host's actions, with no repeated host entries, no opened files and no Open file manager when Files is in the row
+- Picking a host tool inside a split pane changes only that pane, and the split stays
+- The split button matches the buttons next to it, and the split menu shows each layout as a round button with a clean drawing
+- An empty split pane lists open tabs, new tabs and hosts in round sections with icons, a host search and each host's actions
+- Dragging the line between split panes follows the pointer smoothly, and terminals refit once you let go
+- Split panes have one thin line between them, round buttons and a pane menu to split, swap, move or close
 - The tab bar has round tabs with an icon on every tab, close buttons that line up and one line under it. The tab list and right click menus look like the other menus
 - With the tab bar off, pages close when you leave them unless they have unsaved changes, and local terminals, quick connect sessions, splits and unsaved pages are listed above the host tree with a close button, so no tab stays open out of sight
 - Open folders and striped rows in the host tree have their own color, so the hover color stands out from them, and folders keep their height on hover
