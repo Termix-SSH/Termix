@@ -99,6 +99,7 @@ function RowStatsSlot({ host }: { host: Host }) {
         statColumns: true,
         online,
       }}
+      layout="inline"
     />
   );
 }

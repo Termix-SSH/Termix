@@ -267,6 +267,7 @@
     "moreActions": "More actions",
     "selectAll": "Select all",
     "selectRow": "Select row",
+    "selectGroup": "Select all in {{name}}",
     "resizeColumn": "Resize column",
     "next": "Next",
     "previous": "Previous"

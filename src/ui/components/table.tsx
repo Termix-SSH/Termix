@@ -189,6 +189,29 @@ export function Table<T>({
   };
 
   const keys = React.useMemo(() => sorted.map(rowKey), [sorted, rowKey]);
+  const groupKeys = React.useMemo(() => {
+    const map = new Map<string, string[]>();
+    if (!groupBy) return map;
+    sorted.forEach((row, index) => {
+      const name = groupBy(row);
+      const list = map.get(name);
+      if (list) list.push(keys[index]);
+      else map.set(name, [keys[index]]);
+    });
+    return map;
+  }, [sorted, keys, groupBy]);
+
+  const toggleGroup = (name: string) => {
+    if (!selectable) return;
+    const members = groupKeys.get(name) ?? [];
+    const next = new Set(selected);
+    const all = members.every((key) => next.has(key));
+    for (const key of members) {
+      if (all) next.delete(key);
+      else next.add(key);
+    }
+    onSelectedChange!(next);
+  };
 
   const select = (
     index: number,
@@ -402,8 +425,10 @@ export function Table<T>({
                       })}
                       data-motion=""
                       onPointerDown={(event) => startResize(event, column)}
-                      className="absolute inset-y-0 -right-1 z-10 w-2 cursor-col-resize touch-none"
-                    />
+                      className="absolute inset-y-0 -right-1 z-10 flex w-2 cursor-col-resize touch-none justify-center"
+                    >
+                      <span aria-hidden className="h-full line-l" />
+                    </span>
                   )}
                 </th>
               );
@@ -426,21 +451,60 @@ export function Table<T>({
           const beginsGroup =
             groupBy &&
             (index === 0 || groupBy(row) !== groupBy(sorted[index - 1]));
-          const line = index > 0 && !beginsGroup ? "line-t" : "";
+          const line = cn(
+            index > 0 && !beginsGroup && "line-t",
+            index === sorted.length - 1 && "line-b",
+          );
+          const groupName = beginsGroup && groupBy ? groupBy(row) : null;
+          const members =
+            groupName === null ? [] : (groupKeys.get(groupName) ?? []);
+          const groupAll =
+            selectable &&
+            members.length > 0 &&
+            members.every((member) => selected!.has(member));
+          const groupSome =
+            selectable && members.some((member) => selected!.has(member));
           return (
             <tbody
               key={key}
               data-index={index}
               ref={virtual ? virtualizer.measureElement : undefined}
             >
-              {beginsGroup && groupBy && (
-                <tr className="h-row bg-content">
+              {groupName !== null && (
+                <tr data-slot="table-group" className="h-row bg-content">
+                  {selectable && (
+                    <td className={cn(index > 0 && "line-t", "line-b px-3")}>
+                      <div className="flex h-row items-center">
+                        <Checkbox
+                          aria-label={t("common.selectGroup", {
+                            name: groupName,
+                          })}
+                          checked={
+                            groupAll
+                              ? true
+                              : groupSome
+                                ? "indeterminate"
+                                : false
+                          }
+                          onCheckedChange={() => toggleGroup(groupName)}
+                        />
+                      </div>
+                    </td>
+                  )}
                   <th
                     scope="rowgroup"
-                    colSpan={colSpan}
-                    className="line-b px-3 text-left"
+                    colSpan={colSpan - (selectable ? 1 : 0)}
+                    className={cn(
+                      index > 0 && "line-t",
+                      "line-b px-3 text-left font-strong",
+                    )}
                   >
-                    {groupBy(row)}
+                    <div className="flex h-row min-w-0 items-center gap-2">
+                      <span className="truncate">{groupName}</span>
+                      <span className="shrink-0 font-normal text-fg-dim tabular-nums">
+                        {members.length}
+                      </span>
+                    </div>
                   </th>
                 </tr>
               )}
@@ -472,14 +536,16 @@ export function Table<T>({
                 >
                   {selectable && (
                     <td className={cn(line, "px-3 align-middle")}>
-                      <Checkbox
-                        aria-label={t("common.selectRow", {
-                          defaultValue: "Select row",
-                        })}
-                        checked={isSelected}
-                        onClick={(event) => event.stopPropagation()}
-                        onCheckedChange={() => toggleOne(index)}
-                      />
+                      <div className="flex h-row items-center">
+                        <Checkbox
+                          aria-label={t("common.selectRow", {
+                            defaultValue: "Select row",
+                          })}
+                          checked={isSelected}
+                          onClick={(event) => event.stopPropagation()}
+                          onCheckedChange={() => toggleOne(index)}
+                        />
+                      </div>
                     </td>
                   )}
                   {columns.map((column) => (
@@ -494,7 +560,16 @@ export function Table<T>({
                           "text-fg-dim group-data-selected:text-selected-fg",
                       )}
                     >
-                      {column.cell(row)}
+                      <div
+                        className={cn(
+                          "flex h-row min-w-0 items-center overflow-hidden",
+                          column.align === "end" && "justify-end",
+                        )}
+                      >
+                        <div className="min-w-0 truncate">
+                          {column.cell(row)}
+                        </div>
+                      </div>
                     </td>
                   ))}
                   {(rowActions || onRowMenu) && (
@@ -504,21 +579,23 @@ export function Table<T>({
                         "px-1 text-right pointer-coarse:px-0",
                       )}
                     >
-                      {onRowMenu && (
-                        <IconButton
-                          label={t("common.moreActions")}
-                          onDoubleClick={(event) => event.stopPropagation()}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            const rect =
-                              event.currentTarget.getBoundingClientRect();
-                            onRowMenu(row, { x: rect.left, y: rect.bottom });
-                          }}
-                        >
-                          <KebabHorizontalIcon />
-                        </IconButton>
-                      )}
-                      {actions && <RowMenuButton actions={actions} />}
+                      <div className="flex h-row items-center justify-end">
+                        {onRowMenu && (
+                          <IconButton
+                            label={t("common.moreActions")}
+                            onDoubleClick={(event) => event.stopPropagation()}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              const rect =
+                                event.currentTarget.getBoundingClientRect();
+                              onRowMenu(row, { x: rect.left, y: rect.bottom });
+                            }}
+                          >
+                            <KebabHorizontalIcon />
+                          </IconButton>
+                        )}
+                        {actions && <RowMenuButton actions={actions} />}
+                      </div>
                     </td>
                   )}
                 </tr>

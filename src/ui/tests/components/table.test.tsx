@@ -71,3 +71,78 @@ it("counts the row menu column in the table's smallest width", () => {
     "calc(272px + 1 * max(var(--spacing-action-row), var(--spacing-touch)))",
   );
 });
+
+it("keeps every row at one height, whatever a cell holds", () => {
+  const tall = [
+    {
+      id: "name",
+      header: "Name",
+      cell: (row: string) => (
+        <div>
+          <div>{row}</div>
+          <div>second line</div>
+        </div>
+      ),
+    },
+  ];
+  render(<Table {...props} columns={tall} />);
+  for (const cell of screen.getAllByRole("cell")) {
+    const box = cell.firstElementChild as HTMLElement;
+    expect(box.className).toContain("h-row");
+    expect(box.className).toContain("overflow-hidden");
+    expect(box.className).toContain("items-center");
+  }
+});
+
+it("draws a line under the last row and above every folder after the first", () => {
+  render(<Table {...props} groupBy={(row) => row[0]} />);
+  const bodies = screen.getAllByRole("row").slice(1);
+  const last = bodies[bodies.length - 1];
+  for (const cell of last.querySelectorAll("td"))
+    expect(cell.className).toContain("line-b");
+  const folders = screen.getAllByRole("rowheader");
+  expect(folders.map((f) => f.textContent)).toEqual(["a1", "b2"]);
+  expect(folders[0].className).not.toContain("line-t");
+  expect(folders[1].className).toContain("line-t");
+  expect(folders[1].className).toContain("line-b");
+});
+
+it("selects a whole folder from its checkbox", () => {
+  const change = vi.fn();
+  const { rerender } = render(
+    <Table
+      {...props}
+      groupBy={(row) => row[0]}
+      selected={new Set()}
+      onSelectedChange={change}
+    />,
+  );
+  // Folders sort by name: a first, then b.
+  const boxes = screen.getAllByRole("checkbox", { name: "common.selectGroup" });
+  fireEvent.click(boxes[0]);
+  expect([...change.mock.calls[0][0]]).toEqual(["a1"]);
+  fireEvent.click(boxes[1]);
+  expect([...change.mock.calls[1][0]].sort()).toEqual(["b1", "b2"]);
+  rerender(
+    <Table
+      {...props}
+      groupBy={(row) => row[0]}
+      selected={new Set(["b1", "b2"])}
+      onSelectedChange={change}
+    />,
+  );
+  fireEvent.click(
+    screen.getAllByRole("checkbox", { name: "common.selectGroup" })[1],
+  );
+  expect([...change.mock.calls[2][0]]).toEqual([]);
+});
+
+it("shows a visible line between resizable column heads", () => {
+  const two = [
+    { id: "name", header: "Name", cell: keyOf },
+    { id: "other", header: "Other", cell: keyOf },
+  ];
+  render(<Table {...props} columns={two} />);
+  const handle = screen.getByRole("separator", { name: "common.resizeColumn" });
+  expect(handle.querySelector(".line-l")).not.toBeNull();
+});
