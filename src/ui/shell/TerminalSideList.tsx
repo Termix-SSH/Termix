@@ -14,6 +14,7 @@ import {
   MoveToStartIcon,
   XIcon,
 } from "@/components/icons";
+import { ButtonGroup, IconButton } from "@/components/button";
 import { Pane } from "@/components/pane";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { cn } from "@/lib/utils";
@@ -297,46 +298,31 @@ function CompanionLayout({
                 />
               )}
               <div className="flex items-center gap-1 h-tool-row px-2 flex-shrink-0">
-                <div
-                  role="tablist"
-                  className="flex min-w-0 flex-1 overflow-x-auto"
-                >
-                  {defs.map((item) => (
-                    <button
-                      type="button"
-                      role="tab"
-                      key={item.id}
-                      aria-selected={def.id === item.id}
-                      className={`shrink-0 whitespace-nowrap px-1 text-small ${kit.ariaSelectedHover}`}
-                      onClick={() =>
-                        patchCompanionState(key, {
-                          openId: item.id,
-                          seen: true,
-                        })
-                      }
-                    >
-                      {item.titleKey ? t(item.titleKey) : item.id}
-                    </button>
-                  ))}
+                <div className="min-w-0 flex-1 overflow-x-auto">
+                  <ButtonGroup
+                    label={t("companion.switch")}
+                    className="min-w-full [&>*]:grow"
+                    value={def.id}
+                    onChange={(id) =>
+                      patchCompanionState(key, { openId: id, seen: true })
+                    }
+                    items={defs.map((item) => ({
+                      value: item.id,
+                      label: item.titleKey ? t(item.titleKey) : item.id,
+                    }))}
+                  />
                 </div>
                 {!isMobile && (
-                  <button
-                    type="button"
-                    className="p-1 text-fg-dim hover:text-fg"
-                    title={t("companion.moveSide")}
+                  <IconButton
+                    label={t("companion.moveSide")}
                     onClick={() => setSide(side === "right" ? "left" : "right")}
                   >
-                    <SideIcon className="size-icon" />
-                  </button>
+                    <SideIcon />
+                  </IconButton>
                 )}
-                <button
-                  type="button"
-                  className="p-1 text-fg-dim hover:text-fg"
-                  title={t("companion.close")}
-                  onClick={close}
-                >
-                  <XIcon className="size-icon" />
-                </button>
+                <IconButton label={t("companion.close")} onClick={close}>
+                  <XIcon />
+                </IconButton>
               </div>
               <Pane edge="top" className="flex-1 overflow-hidden">
                 <SurfaceScope className="h-full">

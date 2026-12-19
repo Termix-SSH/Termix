@@ -1,3 +1,4 @@
+import { Button } from "@/components/button";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
@@ -29,7 +30,6 @@ import {
 } from "./host-defaults/quick-connect-defaults";
 import { PluginIcon } from "../plugin-icon";
 
-import { kit } from "@/components/kit-looks";
 // Core types Quick Connect draws its own fields for.
 const INLINE_AUTH_TYPES = new Set(["password", "key", "credential"]);
 
@@ -340,22 +340,18 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
             </p>
           ) : (
             targets.map((action, index) => (
-              <button
+              <Button
                 key={action.id}
-                type="button"
+                variant={index === 0 ? "primary" : "normal"}
                 disabled={!host.trim()}
                 onClick={() => connect(action)}
-                className={`flex h-control w-full items-center justify-center gap-1 text-small font-strong disabled:pointer-events-none disabled:opacity-50 ${kit.lineBox} ${
-                  index === 0
-                    ? `text-link ${kit.pickedColor} ${kit.hoverSelected}`
-                    : `text-fg ${kit.lineColor} ${kit.hover}`
-                }`}
+                className="w-full"
               >
-                <PluginIcon icon={action.icon} className="size-icon" />
+                <PluginIcon icon={action.icon} />
                 {t("newUi.sidebar.quickConnect.connectToAction", {
                   name: t(action.titleKey),
                 })}
-              </button>
+              </Button>
             ))
           )}
         </div>

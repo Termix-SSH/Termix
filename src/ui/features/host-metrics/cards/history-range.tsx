@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "@/app-api";
-import { Button } from "@/components/button";
+import { ButtonGroup } from "@/components/button";
 import { type MetricsHistoryRow, useHostMetricsApi } from "../host-metrics-api";
 
 export type HistoryTab = "live" | "1h" | "6h" | "24h" | "7d";
@@ -104,21 +104,14 @@ export function HistoryRangeTabs() {
   const { t } = useTranslation();
   const { range, setRange } = useHistoryRange();
   return (
-    <div
-      role="group"
-      aria-label={t("hostMetrics.timeRange")}
-      className="flex items-center gap-1"
-    >
-      {TABS.map((tab) => (
-        <Button
-          key={tab}
-          variant="ghost"
-          aria-pressed={range === tab}
-          onClick={() => setRange(tab)}
-        >
-          {tab === "live" ? t("hostMetrics.tabLive") : tab}
-        </Button>
-      ))}
-    </div>
+    <ButtonGroup
+      label={t("hostMetrics.timeRange")}
+      value={range}
+      onChange={setRange}
+      items={TABS.map((tab) => ({
+        value: tab,
+        label: tab === "live" ? t("hostMetrics.tabLive") : tab,
+      }))}
+    />
   );
 }

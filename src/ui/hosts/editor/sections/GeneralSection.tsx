@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getHostTags } from "@/api/host-tags-api";
-import { Button } from "@/components/button";
+import { Button, ButtonGroup } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { Textarea } from "@/components/textarea";
@@ -35,11 +35,7 @@ export function TypeToggles({ state }: { state: HostFormState }) {
           : undefined
       }
     >
-      <div
-        role="group"
-        aria-label={t("hostEditor.types")}
-        className="flex flex-wrap gap-2"
-      >
+      <ButtonGroup label={t("hostEditor.types")}>
         {types.map((type) => (
           <Button
             key={type.key}
@@ -51,7 +47,7 @@ export function TypeToggles({ state }: { state: HostFormState }) {
             {type.label}
           </Button>
         ))}
-      </div>
+      </ButtonGroup>
     </FormRow>
   );
 }

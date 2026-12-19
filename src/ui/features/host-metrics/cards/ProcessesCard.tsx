@@ -2,6 +2,7 @@ import { useCardSettings } from "../card-settings";
 import { useMemo, useState } from "react";
 import { MetricCard } from "@/components/metric-card";
 import { SearchBox } from "@/components/search-box";
+import { Button } from "@/components/button";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { CpuIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
@@ -82,17 +83,9 @@ export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
           placeholder={t("hostMetrics.processesSearch")}
           className="min-w-0 flex-1"
         />
-        <button
-          type="button"
-          aria-pressed={tree}
-          onClick={() => setTree((v) => !v)}
-          className={
-            `h-control shrink-0 px-2 text-small font-strong ${kit.lineBox} ` +
-            (tree ? "text-link" : "text-fg-dim")
-          }
-        >
+        <Button aria-pressed={tree} onClick={() => setTree((v) => !v)}>
           {t("hostMetrics.processesTree")}
-        </button>
+        </Button>
       </div>
       {!top || top.length === 0 ? (
         <span className="text-small text-fg-dim">

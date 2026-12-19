@@ -1,7 +1,7 @@
 import { HOST_PROTOCOL_SECRET_KEPT, useTranslation } from "@/app-api";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { Input } from "@/components/input";
-import { Button } from "@/components/button";
+import { Button, ButtonGroup } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { PasswordInput } from "@/components/password-input";
 import { Select } from "@/components/select";
@@ -60,7 +60,7 @@ export function HostEditorTelnetTab({
         <div className="flex flex-col gap-3">
           {credentials && credentials.length > 0 && (
             <FormRow label={t("hosts.guac.authMethod")}>
-              <div className="flex flex-wrap gap-2">
+              <ButtonGroup>
                 {(["direct", "credential"] as const).map((m) => (
                   <Button
                     key={m}
@@ -73,7 +73,7 @@ export function HostEditorTelnetTab({
                     )}
                   </Button>
                 ))}
-              </div>
+              </ButtonGroup>
             </FormRow>
           )}
           {form.telnetAuthType === "credential" &&

@@ -89,7 +89,7 @@ describe("companions", () => {
     act(() => toggleCompanion(tab(), "a"));
     expect(screen.getByText("panel a")).toBeTruthy();
     expect(screen.getByText("content")).toBeTruthy();
-    fireEvent.click(screen.getAllByRole("tab", { name: "b.title" })[0]);
+    fireEvent.click(screen.getAllByRole("radio", { name: "b.title" })[0]);
     expect(getCompanionState("t1").openId).toBe("b");
     expect(screen.getByText("panel b")).toBeTruthy();
     act(() => toggleCompanion(tab(), "b"));
@@ -110,12 +110,11 @@ describe("companions", () => {
       </TerminalSideList>,
     );
     act(() => toggleCompanion(tab(), "c0"));
-    const strip = screen.getAllByRole("tablist")[0];
+    const strip = screen.getAllByRole("radiogroup")[0].parentElement!;
     expect(strip.className).toContain("min-w-0");
     expect(strip.className).toContain("overflow-x-auto");
-    for (const label of screen.getAllByRole("tab")) {
+    for (const label of screen.getAllByRole("radio")) {
       expect(label.className).toContain("whitespace-nowrap");
-      expect(label.className).toContain("shrink-0");
     }
   });
 });

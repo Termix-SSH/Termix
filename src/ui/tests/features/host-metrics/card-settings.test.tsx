@@ -356,7 +356,7 @@ describe("saved presentation options", () => {
           "data-height",
           id === "disk" ? "120" : "165",
         );
-      fireEvent.click(screen.getByRole("button", { name: "1h" }));
+      fireEvent.click(screen.getByRole("radio", { name: "1h" }));
       await waitFor(() =>
         expect(screen.getByTestId("linechart")).toHaveAttribute(
           "data-height",

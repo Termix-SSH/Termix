@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SearchBox } from "@/components/search-box";
+import { ButtonGroup, IconButton } from "@/components/button";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -116,15 +117,13 @@ export function TilePicker({
           {t("tileGrid.addTiles")}
         </span>
         {onClose && (
-          <button
-            type="button"
+          <IconButton
+            label={t("tileGrid.closePicker")}
             onClick={onClose}
-            className="ml-auto text-fg-dim hover:text-fg"
-            title={t("tileGrid.closePicker")}
-            aria-label={t("tileGrid.closePicker")}
+            className="ml-auto"
           >
-            <XIcon className="size-icon" />
-          </button>
+            <XIcon />
+          </IconButton>
         )}
       </div>
       <div className="flex shrink-0 flex-col gap-2 border-b border-line p-2">
@@ -134,23 +133,16 @@ export function TilePicker({
           placeholder={t("tileGrid.search")}
         />
         {kinds.length > 1 && (
-          <div className="flex flex-wrap gap-1">
-            {[null, ...kinds].map((k) => (
-              <button
-                key={k ?? "all"}
-                type="button"
-                onClick={() => setKind(k)}
-                className={cn(
-                  "h-icon border px-1 text-small",
-                  kind === k
-                    ? "border-accent text-link"
-                    : "border-line text-fg-dim hover:text-fg",
-                )}
-              >
-                {t(KIND_LABELS[k ?? "all"])}
-              </button>
-            ))}
-          </div>
+          <ButtonGroup<TileKind | "all">
+            label={t("tileGrid.filterKind")}
+            className="w-full [&>*]:grow"
+            value={kind ?? "all"}
+            onChange={(next) => setKind(next === "all" ? null : next)}
+            items={(["all", ...kinds] as const).map((k) => ({
+              value: k,
+              label: t(KIND_LABELS[k]),
+            }))}
+          />
         )}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto thin-scrollbar">

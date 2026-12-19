@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Button, IconButton } from "@/components/button";
+import { Button, ButtonGroup, IconButton } from "@/components/button";
 import { FormActions, FormRow } from "@/components/form-row";
 import { PencilIcon, UploadIcon } from "@/components/icons";
 import { Input } from "@/components/input";
@@ -286,10 +286,12 @@ export function LoginSection({
         <div
           role="radiogroup"
           aria-label={t("hosts.authenticationMethod")}
-          className="flex flex-wrap gap-2"
+          className="flex flex-wrap items-center gap-2"
         >
-          {coreMethods.map(methodButton)}
-          {otherMethods.includes(method) && methodButton(method)}
+          <ButtonGroup>
+            {coreMethods.map(methodButton)}
+            {otherMethods.includes(method) && methodButton(method)}
+          </ButtonGroup>
           {otherMethods.filter((type) => type !== method).length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

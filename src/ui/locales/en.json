@@ -319,7 +319,8 @@
   "companion": {
     "close": "Close panel",
     "moveSide": "Move panel",
-    "resize": "Resize panel"
+    "resize": "Resize panel",
+    "switch": "Side list"
   },
   "nav": {
     "home": "Home",
@@ -2814,7 +2815,8 @@
       "session": "Sessions"
     },
     "reset": "Reset",
-    "done": "Done"
+    "done": "Done",
+    "filterKind": "Kind"
   },
   "diagnostics": {
     "title": "Diagnostics",

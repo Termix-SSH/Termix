@@ -1,3 +1,4 @@
+import { Button, ButtonGroup } from "@/components/button";
 import type { ReactNode } from "react";
 import {
   HOST_PROTOCOL_SECRET_KEPT,
@@ -11,7 +12,6 @@ import { PasswordInput } from "@/components/password-input";
 import { Select } from "@/components/select";
 import { GlobeIcon, ShieldIcon } from "@/components/icons";
 
-import { kit } from "@/components/kit-looks";
 const PLUGIN_ID = "file-manager";
 
 type Bag = Record<string, Record<string, unknown>>;
@@ -82,23 +82,17 @@ function ProtocolLogin({
       icon={<ShieldIcon className="size-icon" />}
     >
       <div className="flex flex-col gap-4 py-3">
-        <div className="flex gap-2">
+        <ButtonGroup>
           {(["direct", "credential", "none"] as const).map((m) => (
-            <button
+            <Button
               key={m}
-              type="button"
               aria-pressed={login.authType === m}
               onClick={() => setLogin({ authType: m })}
-              className={`px-3 py-1 text-small font-strong ${kit.lineBox} ${
-                login.authType === m
-                  ? `text-link ${kit.selected} ${kit.pickedColor}`
-                  : `text-fg-dim hover:text-fg ${kit.lineColor}`
-              }`}
             >
               {t(`ftp.auth.${m}`)}
-            </button>
+            </Button>
           ))}
-        </div>
+        </ButtonGroup>
         {login.authType === "credential" ? (
           <Select
             value={login.credentialId}

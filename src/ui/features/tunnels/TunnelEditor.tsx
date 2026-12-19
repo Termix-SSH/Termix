@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation, type PluginHostRecord } from "@/app-api";
-import { Button } from "@/components/button";
+import { Button, ButtonGroup } from "@/components/button";
 import { ErrorLine, FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { FormFooter } from "@/components/list-kit";
@@ -196,21 +196,15 @@ export function TunnelEditor({
           label={t("screen.fieldKind")}
           hint={t(KINDS.find((kind) => kind.mode === draft.mode)!.hint)}
         >
-          <div
-            role="group"
-            aria-label={t("screen.fieldKind")}
-            className="flex flex-wrap gap-1"
-          >
-            {KINDS.map((kind) => (
-              <Button
-                key={kind.mode}
-                aria-pressed={draft.mode === kind.mode}
-                onClick={() => set("mode", kind.mode)}
-              >
-                {t(kind.label)}
-              </Button>
-            ))}
-          </div>
+          <ButtonGroup
+            label={t("screen.fieldKind")}
+            value={draft.mode}
+            onChange={(mode) => set("mode", mode)}
+            items={KINDS.map((kind) => ({
+              value: kind.mode,
+              label: t(kind.label),
+            }))}
+          />
         </FormRow>
         <FormRow label={t("screen.fieldHost")}>
           <ToolbarSelect

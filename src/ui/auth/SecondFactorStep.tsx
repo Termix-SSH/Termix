@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/button";
+import { Button, ButtonGroup } from "@/components/button";
 import {
   challengeSecondFactor,
   type SecondFactorRef,
@@ -141,22 +141,15 @@ export function SecondFactorStep({
   return (
     <div className="flex flex-col gap-3">
       {factors.length > 1 && (
-        <div
-          role="radiogroup"
-          aria-label={t("auth.secondFactorChoice")}
-          className="flex flex-wrap gap-2"
-        >
-          {factors.map((entry) => (
-            <Button
-              key={entry.id}
-              role="radio"
-              aria-checked={entry.id === current}
-              onClick={() => setPicked(entry.id)}
-            >
-              {label(entry)}
-            </Button>
-          ))}
-        </div>
+        <ButtonGroup
+          label={t("auth.secondFactorChoice")}
+          value={current}
+          onChange={setPicked}
+          items={factors.map((entry) => ({
+            value: entry.id,
+            label: label(entry),
+          }))}
+        />
       )}
       {body}
     </div>

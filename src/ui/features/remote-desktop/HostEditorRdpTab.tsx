@@ -1,7 +1,7 @@
 import { HOST_PROTOCOL_SECRET_KEPT, useTranslation } from "@/app-api";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { Input } from "@/components/input";
-import { Button } from "@/components/button";
+import { Button, ButtonGroup } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { PasswordInput } from "@/components/password-input";
 import { Select } from "@/components/select";
@@ -71,7 +71,7 @@ export function HostEditorRdpTab({
       <SectionCard title={t("hosts.guac.authentication")} icon={null}>
         <div className="flex flex-col gap-3">
           <FormRow label={t("hosts.guac.authMethod")}>
-            <div className="flex flex-wrap gap-2">
+            <ButtonGroup>
               {(
                 [
                   "direct",
@@ -92,7 +92,7 @@ export function HostEditorRdpTab({
                   )}
                 </Button>
               ))}
-            </div>
+            </ButtonGroup>
           </FormRow>
           {form.rdpAuthType === "none" ? (
             <p className="text-small text-fg-dim">

@@ -267,7 +267,7 @@ describe("tunnel form", () => {
       screen.getByRole("button", { name: locales.screen.addTunnel }),
     );
     fireEvent.click(
-      await screen.findByRole("button", { name: locales.screen.kindRemote }),
+      await screen.findByRole("radio", { name: locales.screen.kindRemote }),
     );
     fireEvent.change(screen.getByLabelText(locales.screen.listenAddress), {
       target: { value: "" },

@@ -4,7 +4,7 @@ import { SearchBox } from "@/components/search-box";
 import { FormFooter } from "@/components/list-kit";
 import { getErrorMessage } from "@/lib/error-message";
 import { usePluginStore } from "@/plugin-host/plugin-store";
-import { Button } from "@/components/button";
+import { Button, ButtonGroup } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { type SSHHostWithStatus } from "@/main-axios";
 import { useTranslation, type PluginApiClient } from "@/app-api";
@@ -236,7 +236,7 @@ export function ExportDialog({
           <div className="text-small text-fg-dim">
             {t("hosts.export.scope")}
           </div>
-          <div className="flex gap-1">
+          <ButtonGroup label={t("hosts.export.scope")}>
             <Button
               aria-pressed={scope === "all"}
               onClick={() => setScope("all")}
@@ -249,7 +249,7 @@ export function ExportDialog({
             >
               {t("hosts.export.scopeSelected")}
             </Button>
-          </div>
+          </ButtonGroup>
           <SearchBox
             placeholder={t("hosts.export.searchHosts")}
             value={search}
