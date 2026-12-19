@@ -136,10 +136,11 @@ export const PLACES: PlaceDef[] = [
     docs: "appearance",
     entries: entries(
       "look",
-      "theme ownTheme density fontSize language statusColors serverDefault@ serverThemes@ appName@! tagline@! logo@!",
+      "theme accent ownTheme density fontSize language statusColors serverDefault@ serverThemes@ appName@! tagline@! logo@!",
       {
+        accent: "accent.label|accent.hint",
         density: "themeEditor.density",
-        ownTheme: "settings.look.ownTheme|settings.look.editorHint",
+        ownTheme: "settings.look.ownTheme|settings.look.ownThemeHint",
       },
     ),
   },

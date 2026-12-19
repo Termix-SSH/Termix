@@ -45,7 +45,8 @@ describe("DefaultThemeSettings", () => {
     look.choose.mockResolvedValue(undefined);
     const { container } = render(<ServerThemeSettings />);
     const select = container.querySelector("select")!;
-    expect(screen.getAllByRole("option", { hidden: true }).length).toBe(3);
+    // System, Dark, Light and the 13 presets.
+    expect(screen.getAllByRole("option", { hidden: true }).length).toBe(16);
     fireEvent.change(select, { target: { value: "light" } });
     expect(look.choose).toHaveBeenCalledWith("light");
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
