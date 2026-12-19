@@ -21,7 +21,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { analyzeBoxes, extractBoxes } from "./lib/borders-core.mjs";
-import { extractTextBoxes, findOverlaps } from "./lib/overlap-core.mjs";
+import { findOverlaps, textBoxesScript } from "./lib/overlap-core.mjs";
 import { SCREENS } from "./ui-walk/screens.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -255,7 +255,7 @@ async function walkOne(browser, state, look, sizeText, screen) {
   let faults = [];
   try {
     faults = analyzeBoxes(await page.evaluate(extractBoxes));
-    faults.push(...findOverlaps(await page.evaluate(extractTextBoxes)));
+    faults.push(...findOverlaps(await page.evaluate(textBoxesScript)));
   } catch (e) {
     faults = [{ kind: "checker", message: String(e.message || e) }];
   }
