@@ -4,7 +4,7 @@ import { join } from "node:path";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../../../backend/plugins/sdk/testing";
 import type { Host, Tab } from "@/types/ui-types";
 import { hasFeatureFrontend, importFeatureFrontend } from "@/features";
 import { AppsIcon } from "@/components/icons";
