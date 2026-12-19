@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
 import { ThemeProvider, useTheme } from "@/components/theme-provider";
+import { setAccent } from "@/theme/accent";
 
 let api: ReturnType<typeof useTheme> | null = null;
 function Capture() {
@@ -75,5 +76,16 @@ describe("ThemeProvider", () => {
     expect(
       document.documentElement.style.getPropertyValue("--tmx-content"),
     ).toBe("#282828");
+  });
+
+  it("puts the picked accent over the theme", () => {
+    mount();
+    act(() => setAccent("#e5484d"));
+    const style = document.documentElement.style;
+    expect(style.getPropertyValue("--tmx-accent")).toBe("#e5484d");
+    expect(style.getPropertyValue("--tmx-focus")).toBe("#e5484d");
+    expect(api!.accent).toBe("#e5484d");
+    act(() => setAccent(null));
+    expect(style.getPropertyValue("--tmx-accent")).toBe("");
   });
 });

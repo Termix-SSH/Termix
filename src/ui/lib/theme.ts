@@ -1,3 +1,4 @@
+import { setAccent } from "@/theme/accent";
 import type {
   DashboardCardConfig,
   FontSizeId,
@@ -31,12 +32,11 @@ export const DASHBOARD_CARDS: DashboardCardConfig[] = [
   },
 ];
 
-/**
- * The accent comes from the theme since 27.1. This only clears the color
- * older builds put on the page; the theme editor replaces the picker.
- */
-export function applyAccentColor(_colorValue: string) {
+/** Shows a saved accent color over the theme (Settings, Look). */
+export function applyAccentColor(colorValue: string | null) {
+  // Builds before 27.1 put it on the page as their own variable.
   document.documentElement.style.removeProperty("--accent-brand");
+  setAccent(colorValue);
 }
 
 export const FONT_SIZES: { id: FontSizeId; label: string }[] = [

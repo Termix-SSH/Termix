@@ -1,8 +1,8 @@
 /**
  * Makes every logo file in public/ from one drawing: icon.svg,
  * icon-square.svg, the PNG sizes, icon.ico, favicon.ico, icon.icns, the tray
- * template and banner.png. The colors are the dark theme's accent and
- * background from src/ui/theme/tokens.ts, so the logo follows the theme.
+ * template and banner.png. The drawing is src/ui/theme/brand-mark.ts and the
+ * colors are the dark theme's accent and background from tokens.ts.
  *   node scripts/generate-icons.mjs
  */
 import sharp from "sharp";
@@ -29,25 +29,18 @@ const ACCENT = token("accent");
 const OLD_BG = "#141513";
 const OLD_ACCENT = "#f59145";
 
-/** The T with the prompt and cursor. Same shapes since 2.0. */
-export function logoSvg({ bg = BG, accent = ACCENT, radius = 0 } = {}) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024"${radius ? ` rx="${radius}"` : ""} fill="${bg}"/>
-  <rect x="227" y="244" width="570" height="92" rx="46" fill="#ffffff"/>
-  <path d="M474 336H550V786A38 38 0 0 1 474 786V572.2L542 545V447L474 419.8ZM498 647.5V761.5H550V647.5Z" fill="#ffffff" fill-rule="evenodd"/>
-  <path d="M306 387.2L510 468.8V523.2L306 604.8V547.5L435.5 496L306 444.5Z" fill="${accent}"/>
-  <rect x="530.5" y="679.5" width="213" height="50" fill="${accent}"/>
-</svg>
-`;
-}
+const { brandMarkSvg } = await import(join(root, "src/ui/theme/brand-mark.ts"));
+const logoSvg = ({ bg = BG, accent = ACCENT, radius = 0 } = {}) =>
+  brandMarkSvg({ bg, accent, radius });
 
 mkdirSync(iconsDir, { recursive: true });
 writeFileSync(join(publicDir, "icon.svg"), logoSvg({ radius: 225 }));
 writeFileSync(join(publicDir, "icon-square.svg"), logoSvg());
 
 const svgBuffer = readFileSync(join(publicDir, "icon-square.svg"));
-const render = (size) =>
-  sharp(svgBuffer, { density: 72 * Math.max(1, size / 1024) })
+const roundBuffer = readFileSync(join(publicDir, "icon.svg"));
+const render = (size, svg = svgBuffer) =>
+  sharp(svg, { density: 72 * Math.max(1, size / 1024) })
     .resize(size, size)
     .png({ compressionLevel: 9 })
     .toBuffer();
@@ -64,11 +57,13 @@ writeFileSync(join(publicDir, "icon.png"), png[1024]);
 writeFileSync(join(publicDir, "full-icon.png"), png[1024]);
 writeFileSync(join(publicDir, "icon-mac.png"), png[512]);
 
+// The browser tab icon is rounded like icon.svg; app icons stay square.
+const faviconSizes = [16, 32, 48];
 writeFileSync(
   join(publicDir, "favicon.ico"),
   buildIco(
-    [16, 32, 48].map((s) => png[s]),
-    [16, 32, 48],
+    await Promise.all(faviconSizes.map((s) => render(s, roundBuffer))),
+    faviconSizes,
   ),
 );
 const winSizes = [16, 24, 32, 48, 64, 128, 256];

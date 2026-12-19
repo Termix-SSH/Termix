@@ -112,8 +112,14 @@ describe("sidebar footer", () => {
       expect.objectContaining({ section: "account" }),
     );
     openAccount();
-    expect(await screen.findByText("Dark")).toBeTruthy();
-    fireEvent.click(screen.getByText("common.logout"));
+    const themes = (await screen.findByText("nav.theme")).closest(
+      "[role=menuitem]",
+    ) as HTMLElement;
+    expect(themes.textContent).toContain("System");
+    fireEvent.keyDown(themes, { key: "ArrowRight" });
+    expect(themes.getAttribute("aria-expanded")).toBe("true");
+    openAccount();
+    fireEvent.click(await screen.findByText("common.logout"));
     expect(m.logout).toHaveBeenCalledWith({ manual: true });
   });
 

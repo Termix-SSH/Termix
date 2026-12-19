@@ -6,6 +6,7 @@ import {
   ArrowLeftIcon,
   ChevronUpIcon,
   GearIcon,
+  PaintbrushIcon,
   PersonIcon,
   SearchIcon,
   SidebarCollapseIcon,
@@ -15,14 +16,16 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { useTheme } from "@/components/theme-provider";
-import { useBranding } from "@/contexts/BrandingContext";
+import { brandIconHref, useBranding } from "@/contexts/BrandingContext";
 import { APP_VERSION } from "@/lib/app-version";
 import { getBasePath } from "@/lib/base-path";
 import { useChooseTheme } from "@/look/use-look-theme";
@@ -42,20 +45,29 @@ export function ThemeChoice() {
   const chooseTheme = useChooseTheme();
   const options = useThemeOptions();
   if (options.length < 2) return null;
+  const current = options.find((option) => option.id === theme);
   return (
     <>
       <DropdownMenuSeparator />
-      <DropdownMenuLabel>{t("nav.theme")}</DropdownMenuLabel>
-      <DropdownMenuRadioGroup
-        value={theme}
-        onValueChange={(id) => chooseTheme(id)}
-      >
-        {options.map((option) => (
-          <DropdownMenuRadioItem key={option.id} value={option.id}>
-            {option.label}
-          </DropdownMenuRadioItem>
-        ))}
-      </DropdownMenuRadioGroup>
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
+          <PaintbrushIcon />
+          <span className="flex-1">{t("nav.theme")}</span>
+          {current && <span className="text-fg-dim">{current.label}</span>}
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          <DropdownMenuRadioGroup
+            value={theme}
+            onValueChange={(id) => chooseTheme(id)}
+          >
+            {options.map((option) => (
+              <DropdownMenuRadioItem key={option.id} value={option.id}>
+                {option.label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
     </>
   );
 }
@@ -165,12 +177,14 @@ export function Footer({ compact = false }: { compact?: boolean }) {
   );
 }
 
+/** The custom logo, else the Termix mark in the picked accent. */
 export function Logo() {
   const { appName, logo } = useBranding();
+  const { accent } = useTheme();
   return (
     <img
       alt={appName}
-      src={logo || getBasePath() + "/icon.svg"}
+      src={logo || brandIconHref(accent) || getBasePath() + "/icon.svg"}
       className="size-control"
     />
   );

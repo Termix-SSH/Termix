@@ -55,8 +55,11 @@ function applyCloudPreferences(
   const cloudTheme = prefs.themeId ?? prefs.theme;
   if (cloudTheme) setTheme(cloudTheme as ThemeId);
   if (prefs.fontSize) applyFontSize(prefs.fontSize as FontSizeId);
-  if (prefs.accentColor) {
-    localStorage.setItem("termix-accent", prefs.accentColor);
+  // The synced profile says the accent, also when it was cleared.
+  if (prefs.accentColor !== undefined) {
+    if (prefs.accentColor)
+      localStorage.setItem("termix-accent", prefs.accentColor);
+    else localStorage.removeItem("termix-accent");
     applyAccentColor(prefs.accentColor);
   }
   const preferredLanguage = loginLanguage ?? prefs.language;

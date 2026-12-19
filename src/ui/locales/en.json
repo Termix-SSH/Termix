@@ -9151,5 +9151,12 @@
       "keepOnDevice": "Keep on this device only",
       "keepOnDeviceDesc": "The password or key never syncs to the server. Use it as a device login on shared hosts."
     }
+  },
+  "accent": {
+    "label": "Accent color",
+    "hint": "Colors the active tab mark, checked boxes, progress, the logo and the browser tab icon.",
+    "themeDefault": "Theme default",
+    "swatch": "{{color}}",
+    "custom": "Custom color"
   }
 }
