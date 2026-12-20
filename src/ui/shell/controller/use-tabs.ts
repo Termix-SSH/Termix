@@ -403,8 +403,16 @@ export function useTabs({
             // Restored tabs are in the tab bar, not in background records
           }
         } else {
-          // Not restoring to tab bar, keep as background records for ConnectionsPanel
-          setBackgroundTabRecords(savedTabs as OpenTabRecord[]);
+          // Keep the sessions still running on the server to reopen. The rest
+          // can never come back, so forget them or they pile up per reload.
+          const open = new Set(tabsRef.current.map((tab) => tab.instanceId));
+          const running: OpenTabRecord[] = [];
+          for (const saved of savedTabs as OpenTabRecord[]) {
+            if (sessionByInstanceId.has(saved.id)) running.push(saved);
+            else if (!open.has(saved.id))
+              deleteOpenTab(saved.id).catch(() => {});
+          }
+          setBackgroundTabRecords(running);
         }
       } catch {
         // silently fail
