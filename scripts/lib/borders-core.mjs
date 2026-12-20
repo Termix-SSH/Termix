@@ -274,6 +274,7 @@ export function extractBoxes() {
       borders,
       shadows,
       scroll: scrollOf(el),
+      stickyHead: !!el.closest("thead.sticky"),
       skipBg: !!el.closest(
         "[data-check-bg=skip], img, video, input[type=color]",
       ),
@@ -398,6 +399,15 @@ function byChance(a, b) {
     [b, a],
   ]) {
     const s = inner.box.scroll;
+    if (
+      inner.o === "h" &&
+      s?.y &&
+      !s.atStartY &&
+      s.id === outer.box.scroll?.id &&
+      outer.box.stickyHead &&
+      !inner.box.stickyHead
+    )
+      return true;
     if (!s || s.id === outer.box.scroll?.id) continue;
     const h = inner.o === "h";
     if (!(h ? s.y : s.x)) continue;
