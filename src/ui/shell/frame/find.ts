@@ -244,11 +244,14 @@ export function useFindSections(
 
     const pageItems: FindItem[] = [
       { id: "hosts", label: t("frame.allHosts"), icon: ServerIcon },
-      ...pages.map((page) => ({
-        id: page.id,
-        label: page.label,
-        icon: (page.icon ?? pluginIcon(page.pluginIcon)) as IconComponent,
-      })),
+      // Hosts is a page too now; list it once.
+      ...pages
+        .filter((page) => page.id !== "hosts")
+        .map((page) => ({
+          id: page.id,
+          label: page.label,
+          icon: (page.icon ?? pluginIcon(page.pluginIcon)) as IconComponent,
+        })),
     ]
       .filter((page) => matches(page.label))
       .map((page) => ({
