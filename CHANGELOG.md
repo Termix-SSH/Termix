@@ -112,6 +112,7 @@
 - The Docker image uses less disk space. OPKSSH downloads its verified helper on first use
 - There is one desktop installer per platform. Full installs update to it by themselves
 - The terminal fills its pane with no toolbar or frame
+- Every row in the terminal Tools menu has an icon, and the Send key rows have none, so the labels line up
 - Terminal, files, host metrics, Docker and remote desktop share one connection screen: the host, where it is (resolving, connecting, signing in, opening), Retry, Edit host, Cancel or Close, and the connection log. Common failures like a refused port read the same in every tool
 - Password, two-step, host key and passphrase prompts open inside the terminal pane
 - The terminal menu has search, split, snippets, macros, history, broadcast, watch rules, font size, clear, reconnect and file upload. Broadcast marks every terminal that receives your typing

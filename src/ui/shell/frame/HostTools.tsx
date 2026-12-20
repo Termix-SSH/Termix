@@ -261,6 +261,7 @@ export function HostTools({ side }: { side: boolean }) {
             lists: sideLists.map((def) => ({
               id: def.id,
               label: def.titleKey ? t(def.titleKey) : def.id,
+              icon: def.icon,
               open: () => toggleCompanion(active, def.id),
             })),
             onSplit: split.activeFull

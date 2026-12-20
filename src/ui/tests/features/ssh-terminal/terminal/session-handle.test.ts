@@ -189,6 +189,8 @@ describe("extraTools", () => {
       "detachTmux",
       "plugin.run",
     ]);
+    // The tools menu lines up an icon on every row.
+    expect(tools.every((tool) => !!tool.icon)).toBe(true);
     const run = (key: string) => tools.find((tool) => tool.key === key)!.run();
     run("zoomIn");
     run("zoomOut");
