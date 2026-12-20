@@ -55,6 +55,7 @@ import {
   SectionHeading,
 } from "@/components/form-row";
 import { Input } from "@/components/input";
+import { FormPageSample } from "./form-page-sample";
 import { KeyHint } from "@/components/kbd";
 import { List, ListGroup, ListRow } from "@/components/list";
 import {
@@ -702,7 +703,7 @@ export function FormSection() {
   return (
     <Section id="forms" title="Form sections and sub page">
       <div className="flex flex-col gap-4">
-        <div className="flex h-dialog flex-col overflow-hidden line-box">
+        <div className="flex h-dialog flex-col overflow-hidden rounded-card line-box">
           <SubPage
             onBack={() => toast("Back")}
             title="Add host"
@@ -764,6 +765,7 @@ export function FormSection() {
             </div>
           </SubPage>
         </div>
+        <FormPageSample />
       </div>
     </Section>
   );

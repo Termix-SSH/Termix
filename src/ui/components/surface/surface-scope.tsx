@@ -450,6 +450,7 @@ export function InlineView({
   icon,
   status,
   actions,
+  header,
   toolbar,
   footer,
   width = true,
@@ -465,6 +466,8 @@ export function InlineView({
   icon?: React.ReactNode;
   status?: React.ReactNode;
   actions?: React.ReactNode;
+  /** Replaces the Back row, like a form's action row. */
+  header?: React.ReactNode;
   toolbar?: React.ReactNode;
   /** Pinned under the body, usually Cancel and Save. */
   footer?: React.ReactNode;
@@ -561,13 +564,15 @@ export function InlineView({
         }
       }}
     >
-      <SubPageHeader
-        onBack={() => void requestClose()}
-        icon={icon}
-        title={title}
-        status={status}
-        actions={actions}
-      />
+      {header ?? (
+        <SubPageHeader
+          onBack={() => void requestClose()}
+          icon={icon}
+          title={title}
+          status={status}
+          actions={actions}
+        />
+      )}
       <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
         <PanelShell
           chrome={false}
