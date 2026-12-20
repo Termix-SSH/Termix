@@ -49,6 +49,18 @@ function setup(orientation?: "vertical" | "horizontal") {
 }
 
 describe("SplitHandle", () => {
+  it("reports the divider position as a percentage of its track", () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: HTMLElement) {
+        return this.getAttribute("role") === "separator"
+          ? new DOMRect(196, 0, 8, 600)
+          : new DOMRect(0, 0, 800, 600);
+      },
+    );
+    const { handle } = setup();
+    expect(handle.getAttribute("aria-valuenow")).toBe("25");
+  });
+
   it("sends moves at most once a frame, summed", () => {
     const { handle, onResize, onResizeStart } = setup();
     fireEvent.pointerDown(handle, { button: 0, clientX: 100, pointerId: 1 });

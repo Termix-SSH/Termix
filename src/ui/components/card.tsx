@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
 import { LoadingState } from "@/components/loading-state";
+import { useFocusableWhileScrolling } from "@/lib/scroll-focus";
 
 interface CardContextValue {
   /** The outer card shows a header, so an inner one leaves its own out. */
@@ -109,8 +110,12 @@ export function Card({
     [ownHeader, slot, flush],
   );
 
+  const simple = !ownHeader && footer == null && toolbar == null && !nested;
+  const body = React.useRef<HTMLDivElement>(null);
+  useFocusableWhileScrolling(body, scroll && !simple);
+
   // A card with only a body keeps the old simple look: padded children.
-  if (!ownHeader && footer == null && toolbar == null && !nested) {
+  if (simple) {
     const plain = loading || error != null || empty != null;
     return (
       <Frame
@@ -197,6 +202,7 @@ export function Card({
         </div>
       )}
       <div
+        ref={body}
         data-slot="card-body"
         className={cn(
           "flex min-h-0 flex-1 flex-col",

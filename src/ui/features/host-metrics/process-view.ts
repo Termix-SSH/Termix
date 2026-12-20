@@ -107,8 +107,4 @@ export const loadColor = (pct: number | null) =>
 
 /** Same thresholds as loadColor, as a text colour for the gauge arc. */
 export const loadTextColor = (pct: number | null) =>
-  pct == null || pct < 50
-    ? "text-accent"
-    : pct < 80
-      ? "text-warn"
-      : "text-error";
+  pct == null || pct < 50 ? "text-link" : pct < 80 ? "text-warn" : "text-error";

@@ -329,7 +329,9 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
           },
           {
             key: "zoomReset",
-            label: t("remoteDesktop.toolbar.resetZoom"),
+            label: t("remoteDesktop.toolbar.resetZoomFrom", {
+              zoom: `${Math.round(zoom * 100)}%`,
+            }),
             cap: `${Math.round(zoom * 100)}%`,
             run: () => displayRef.current?.resetZoom(),
           },

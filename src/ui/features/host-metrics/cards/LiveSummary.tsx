@@ -37,7 +37,7 @@ export function LiveSummary({
         domain={domain}
         height={48}
         showLastDot={false}
-        colorClassName={tone ?? "text-accent"}
+        colorClassName={tone ?? "text-link"}
       />
     </div>
   );

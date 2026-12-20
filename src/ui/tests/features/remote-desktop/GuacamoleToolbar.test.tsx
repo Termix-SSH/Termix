@@ -143,7 +143,7 @@ describe("GuacamoleToolbar", () => {
       getByRole("button", { name: "remoteDesktop.toolbar.zoomIn" }),
     );
     fireEvent.click(
-      getByRole("button", { name: "remoteDesktop.toolbar.resetZoom" }),
+      getByRole("button", { name: "remoteDesktop.toolbar.resetZoomFrom" }),
     );
     expect(ref.current!.zoomOut).toHaveBeenCalledOnce();
     expect(ref.current!.zoomIn).toHaveBeenCalledOnce();

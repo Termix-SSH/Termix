@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 import { FormRow, StickyFooter } from "@/components/form-row";
@@ -187,6 +193,32 @@ describe("Input", () => {
     );
     expect(screen.getByRole("textbox", { name: "Port" })).toBeTruthy();
     expect(screen.getByRole("textbox", { name: "Own name" })).toBeTruthy();
+  });
+});
+
+describe("Card scrolling", () => {
+  it("is a tab stop only while its body overflows", async () => {
+    const size = (name: string, value: () => number) =>
+      vi
+        .spyOn(HTMLElement.prototype, name as "scrollHeight", "get")
+        .mockImplementation(value);
+    let content = 100;
+    size("clientHeight", () => 100);
+    size("scrollHeight", () => content);
+    const card = (rows: number) => (
+      <Card title="Activity">
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i}>row {i}</div>
+        ))}
+      </Card>
+    );
+    const view = render(card(1));
+    const body = document.querySelector("[data-slot=card-body]")!;
+    expect(body).not.toHaveAttribute("tabindex");
+    content = 400;
+    view.rerender(card(2));
+    await waitFor(() => expect(body).toHaveAttribute("tabindex", "0"));
+    vi.restoreAllMocks();
   });
 });
 
