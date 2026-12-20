@@ -78,7 +78,6 @@ import { Table, type TableColumn } from "@/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/tabs";
 import { Textarea } from "@/components/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
-import { TreeList, type TreeNode } from "@/components/tree-list";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { NavRow } from "@/components/frame-kit";
 import { WindowTabsSample } from "./tab-samples";
@@ -589,59 +588,53 @@ export function TableSection() {
   );
 }
 
-const TREE: TreeNode[] = [
-  {
-    id: "prod",
-    label: "Production",
-    icon: <FileDirectoryIcon />,
-    detail: "3",
-    children: [
-      {
-        id: "web-01",
-        label: "web-01",
-        icon: <ServerIcon />,
-        actions: rowActions("web-01"),
-      },
-      {
-        id: "db-01",
-        label: "db-01",
-        icon: <ServerIcon />,
-        actions: rowActions("db-01"),
-      },
-      {
-        id: "long",
-        label: LONG_TEXT,
-        icon: <ServerIcon />,
-        actions: rowActions("long"),
-      },
-    ],
-  },
-  {
-    id: "lab",
-    label: "Lab",
-    icon: <FileDirectoryIcon />,
-    detail: "1",
-    children: [{ id: "pi", label: "pi", icon: <ServerIcon /> }],
-  },
-  { id: "notes", label: "readme.md", icon: <FileIcon /> },
+const TREE_GROUPS = [
+  { id: "prod", label: "Production", hosts: ["web-01", "db-01", LONG_TEXT] },
+  { id: "lab", label: "Lab", hosts: ["pi"] },
 ];
 
-export function TreeSample({ folderBars = false }: { folderBars?: boolean }) {
-  const [expanded, setExpanded] = React.useState<Set<string>>(
-    () => new Set(["prod"]),
-  );
-  const [selectedId, setSelectedId] = React.useState<string | null>("web-01");
+/** A folder list like the side lists, on the shared List parts. */
+export function TreeSample() {
+  const [open, setOpen] = React.useState<Set<string>>(() => new Set(["prod"]));
+  const [selected, setSelected] = React.useState("web-01");
+  const toggle = (id: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   return (
-    <TreeList
-      label="Hosts"
-      nodes={TREE}
-      expanded={expanded}
-      onExpandedChange={setExpanded}
-      selectedId={selectedId}
-      onSelect={(node) => setSelectedId(node.id)}
-      onOpen={(node) => toast(`Open ${node.id}`)}
-      folderBars={folderBars}
-    />
+    <List label="Hosts" fill>
+      {TREE_GROUPS.map((group) => (
+        <ListGroup
+          key={group.id}
+          title={group.label}
+          icon={<FileDirectoryIcon />}
+          count={group.hosts.length}
+          open={open.has(group.id)}
+          onToggle={() => toggle(group.id)}
+        >
+          {group.hosts.map((name) => (
+            <ListRow
+              key={name}
+              icon={<ServerIcon />}
+              title={name}
+              selected={selected === name}
+              menu={rowActions(name)}
+              onSelect={() => setSelected(name)}
+              onOpen={() => toast(`Open ${name}`)}
+            />
+          ))}
+        </ListGroup>
+      ))}
+      <ListRow
+        icon={<FileIcon />}
+        title="readme.md"
+        selected={selected === "notes"}
+        onSelect={() => setSelected("notes")}
+      />
+    </List>
   );
 }
 
@@ -659,7 +652,7 @@ export function ListSection() {
           area="frame"
           className="overflow-hidden rounded-card line-box py-1"
         >
-          <TreeSample folderBars />
+          <TreeSample />
         </Pane>
         <List label="Hosts">
           {rows.map((name) => (
@@ -883,7 +876,7 @@ export function SidebarSection() {
                 setHeight((h) => Math.max(32, Math.min(200, h + delta)))
               }
             />
-            <TreeSample folderBars />
+            <TreeSample />
           </div>
         </Pane>
       </div>
