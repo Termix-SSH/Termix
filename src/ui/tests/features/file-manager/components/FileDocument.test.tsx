@@ -3,7 +3,7 @@ import React from "react";
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
-import { FileWindow } from "@/features/file-manager/components/FileWindow";
+import { FileDocument } from "@/features/file-manager/components/FileDocument";
 import type { FileItem, SSHHost } from "@/features/file-manager/host-types";
 
 const api = vi.hoisted(() => ({
@@ -26,19 +26,6 @@ vi.mock("sonner", () => ({
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/app-api")>()),
   useTranslation: () => ({ t: (key: string) => key }),
-}));
-vi.mock("@/features/file-manager/components/WindowManager", () => ({
-  useWindowManager: () => ({
-    windows: [{ id: "w" }],
-    closeWindow: vi.fn(),
-    maximizeWindow: vi.fn(),
-    focusWindow: vi.fn(),
-  }),
-}));
-vi.mock("@/features/file-manager/components/DraggableWindow", () => ({
-  DraggableWindow: ({ children }: { children: React.ReactNode }) => (
-    <>{children}</>
-  ),
 }));
 vi.mock("@/features/file-manager/SudoPasswordDialog", () => ({
   SudoPasswordDialog: () => null,
@@ -72,8 +59,8 @@ afterEach(() => {
 
 async function open() {
   render(
-    <FileWindow
-      windowId="w"
+    <FileDocument
+      onClose={() => {}}
       file={{ ...file }}
       sshSessionId="s"
       sshHost={host}
@@ -82,7 +69,31 @@ async function open() {
   await waitFor(() => expect(viewer?.savedContent).toBe("hello"));
 }
 
-describe("FileWindow", () => {
+describe("FileDocument", () => {
+  it("ignores a missing file response after leaving the editor", async () => {
+    let rejectRead!: (error: Error) => void;
+    const pending = new Promise<never>((_, reject) => {
+      rejectRead = reject;
+    });
+    api.readSSHFile.mockReturnValueOnce(pending);
+    const close = vi.fn();
+    const missing = vi.fn();
+    const { unmount } = render(
+      <FileDocument
+        file={file}
+        sshSessionId="s"
+        sshHost={host}
+        onClose={close}
+        onFileNotFound={missing}
+      />,
+    );
+    await waitFor(() => expect(api.readSSHFile).toHaveBeenCalled());
+    unmount();
+    await act(async () => rejectRead(new Error("File not found")));
+    expect(close).not.toHaveBeenCalled();
+    expect(missing).not.toHaveBeenCalled();
+  });
+
   it("treats an emptied file as a change", async () => {
     await open();
     act(() => viewer!.onContentChange(""));
@@ -112,7 +123,7 @@ describe("FileWindow", () => {
   });
 });
 
-describe("FileWindow in a desktop frame", () => {
+describe("FileDocument in a desktop frame", () => {
   afterEach(() => {
     delete (window as { IS_ELECTRON?: boolean }).IS_ELECTRON;
   });

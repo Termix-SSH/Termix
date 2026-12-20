@@ -4,7 +4,7 @@ import { type LogEntry } from "@/types/connection-log";
 export interface FileManagerProps {
   initialHost?: SSHHost | null;
   initialFilePath?: string;
-  onOpenFileTab?: (file: FileItem) => void;
+  tabId?: string;
   initialPath?: string;
   onClose?: () => void;
   onOpenTerminalTab?: (path?: string) => void;

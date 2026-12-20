@@ -16,7 +16,7 @@ import {
   folderState,
   groupHosts,
   HostPickerView,
-} from "@/features/snippets/HostPicker";
+} from "@/components/host-picker";
 
 const HOSTS = [
   { id: "1", name: "web-01", ip: "10.0.0.11", folder: "Production" },

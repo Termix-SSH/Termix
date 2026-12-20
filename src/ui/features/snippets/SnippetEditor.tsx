@@ -7,7 +7,7 @@ import { Input } from "@/components/input";
 import { SectionCard, SectionColumns } from "@/components/section-card";
 import { Select } from "@/components/select";
 import { Textarea } from "@/components/textarea";
-import { HostPicker } from "./HostPicker";
+import { HostPicker } from "@/components/host-picker";
 import { parseHostFilter, type Snippet } from "./types";
 import { extractSecretNames } from "../../../types/snippets/variables.js";
 

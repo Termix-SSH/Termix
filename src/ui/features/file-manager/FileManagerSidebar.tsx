@@ -3,6 +3,7 @@ import { DropdownMenuItem } from "@/components/dropdown-menu";
 import { PointMenu } from "@/components/point-menu";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
+  HomeIcon,
   FileDirectoryIcon,
   FileIcon,
   PinIcon,
@@ -25,7 +26,7 @@ import {
   removePinnedFile,
   removeRecentFile,
 } from "./api/file-manager-data-api";
-import { listSSHFiles } from "./api/ssh-file-operations-api";
+import { listSSHFiles, resolveSSHPath } from "./api/ssh-file-operations-api";
 import FolderTree from "./components/FolderTree";
 import { mountForPath, type DiskFilesystem } from "./disk-info";
 import { isFolderLike } from "./file-list";
@@ -91,6 +92,18 @@ export function FileManagerSidebar({
   const { t } = useTranslation();
   const confirm = useConfirm();
 
+  const [homePath, setHomePath] = useState("~");
+  useEffect(() => {
+    let current = true;
+    setHomePath("~");
+    if (sshSessionId)
+      void resolveSSHPath(sshSessionId, "~").then((path) => {
+        if (current) setHomePath(path);
+      });
+    return () => {
+      current = false;
+    };
+  }, [sshSessionId]);
   const [recentItems, setRecentItems] = useState<SidebarItem[]>([]);
   const [pinnedItems, setPinnedItems] = useState<SidebarItem[]>([]);
   const [shortcuts, setShortcuts] = useState<SidebarItem[]>([]);
@@ -543,7 +556,7 @@ export function FileManagerSidebar({
       item.type === "shortcut"
         ? item.path
         : item.path.substring(0, item.path.lastIndexOf("/")) || "/";
-    const isActive = currentPath === dirPath;
+    const isActive = item.type === "shortcut" && currentPath === dirPath;
 
     return (
       <button
@@ -582,10 +595,13 @@ export function FileManagerSidebar({
   const storageFilesystems = diskInfo?.filesystems ?? [];
   const places = [
     { path: "~", label: t("fileManager.home") },
-    { path: "/", label: "/" },
+    { path: "/", label: t("fileManager.root") },
     ...storageFilesystems
       .filter((disk) => disk.mount !== "/")
-      .map((disk) => ({ path: disk.mount, label: disk.mount })),
+      .map((disk) => ({
+        path: disk.mount,
+        label: disk.mount.split("/").filter(Boolean).pop() || disk.mount,
+      })),
   ];
   const pathFs = mountForPath(storageFilesystems, currentPath);
   const activeStorageMount =
@@ -615,16 +631,28 @@ export function FileManagerSidebar({
       <div className="flex h-full flex-col overflow-hidden">
         <div className="flex-1 overflow-y-auto thin-scrollbar">
           <nav aria-label={t("fileManager.places")} className="flex flex-col">
+            <div className={sectionTitle}>{t("fileManager.places")}</div>
             {places.map(({ path, label }) => (
               <button
                 key={path}
                 type="button"
-                data-selected={currentPath === path || undefined}
+                data-selected={
+                  currentPath === (path === "~" ? homePath : path) || undefined
+                }
                 className={placeRow}
-                onClick={() => onPathChange(path)}
+                onClick={() => onPathChange(path === "~" ? homePath : path)}
               >
-                <FileDirectoryIcon className={placeIcon} />
+                {path === "~" ? (
+                  <HomeIcon className={placeIcon} />
+                ) : (
+                  <FileDirectoryIcon className={placeIcon} />
+                )}
                 <span className="min-w-0 flex-1 truncate">{label}</span>
+                {path !== "~" && (
+                  <span className="max-w-1/2 truncate text-small text-fg-dim group-data-selected:text-selected-fg">
+                    {path}
+                  </span>
+                )}
               </button>
             ))}
           </nav>

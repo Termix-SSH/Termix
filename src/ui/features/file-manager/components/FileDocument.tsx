@@ -11,7 +11,7 @@ import {
   setSudoPassword,
   writeSSHFile,
 } from "../api/ssh-file-operations-api";
-import type { SSHHost } from "../host-types";
+import type { FileItem, SSHHost } from "../host-types";
 import { isEditLocked, useEditLocked } from "../lib/edit-lock";
 import { runDownloadJob } from "../lib/file-jobs";
 import { subscribeLocalEvents } from "../lib/local-events";
@@ -32,41 +32,19 @@ import {
 } from "../lib/editor-encoding";
 import { FileViewer } from "./FileViewer.tsx";
 
-interface FileItem {
-  name: string;
-  type: "file" | "directory" | "link";
-  path: string;
-  size?: number;
-  modified?: string;
-  permissions?: string;
-  owner?: string;
-  group?: string;
-}
-
-interface FileWindowProps {
-  windowId: string;
-  file: FileItem;
-  sshSessionId: string;
-  sshHost: SSHHost;
-  initialX?: number;
-  initialY?: number;
-  onFileNotFound?: (file: FileItem) => void;
-}
-
 export function FileDocument({
   file,
   sshSessionId,
   sshHost,
   onFileNotFound,
   onClose,
-  onMediaDimensionsChange,
   onDirtyChange,
-}: Pick<
-  FileWindowProps,
-  "file" | "sshSessionId" | "sshHost" | "onFileNotFound"
-> & {
+}: {
+  file: FileItem;
+  sshSessionId: string;
+  sshHost: SSHHost;
+  onFileNotFound?: (file: FileItem) => void;
   onClose: () => void;
-  onMediaDimensionsChange?: (size: { width: number; height: number }) => void;
   onDirtyChange?: (dirty: boolean) => void;
 }) {
   const { t } = useTranslation();
@@ -142,6 +120,7 @@ export function FileDocument({
   };
 
   useEffect(() => {
+    let active = true;
     const loadFileContent = async () => {
       if (file.type !== "file") return;
 
@@ -151,6 +130,7 @@ export function FileDocument({
         await ensureSSHConnection();
 
         const response = await readSSHFile(sshSessionId, file.path);
+        if (!active) return;
         const fileContent = displayRead(response);
 
         setContent(fileContent);
@@ -205,6 +185,7 @@ export function FileDocument({
         const extension = file.name.split(".").pop()?.toLowerCase();
         setIsEditable(textFile && !mediaExtensions.includes(extension || ""));
       } catch (error: unknown) {
+        if (!active) return;
         const err = error as {
           message?: string;
           isFileNotFound?: boolean;
@@ -268,11 +249,14 @@ export function FileDocument({
           }
         }
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     };
 
-    loadFileContent();
+    void loadFileContent();
+    return () => {
+      active = false;
+    };
   }, [file, sshSessionId, sshHost]);
 
   const handleRevert = async () => {
@@ -608,7 +592,6 @@ export function FileDocument({
             ? handleChooseExternalEditor
             : undefined
         }
-        onMediaDimensionsChange={onMediaDimensionsChange}
       />
       <SudoPasswordDialog
         open={sudoSaveContent !== null}

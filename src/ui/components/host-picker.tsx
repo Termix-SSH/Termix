@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useHosts } from "@/app-api";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
-import { FileDirectoryIcon } from "@/components/icons";
+import { FileDirectoryIcon, ServerIcon } from "@/components/icons";
 import { List, ListGroup, ListRow } from "@/components/list";
 import { SearchBox } from "@/components/search-box";
 
@@ -62,6 +62,7 @@ interface HostPickerProps {
   value: number[];
   onChange: (ids: number[]) => void;
   label: string;
+  single?: boolean;
 }
 
 /** The host picker over the signed in user's hosts. */
@@ -79,6 +80,7 @@ export function HostPickerView({
   value,
   onChange,
   label,
+  single = false,
 }: HostPickerProps & {
   hosts: Array<{ id: string; name: string; ip: string; folder?: string }>;
 }) {
@@ -105,7 +107,8 @@ export function HostPickerView({
     }
     onChange([...next]);
   };
-  const toggle = (id: number) => setMany([id], !picked.has(id));
+  const toggle = (id: number) =>
+    single ? onChange([id]) : setMany([id], !picked.has(id));
   const searching = search.trim() !== "";
 
   const row = (host: PickerHost, nested: boolean) => {
@@ -116,7 +119,13 @@ export function HostPickerView({
         selected={checked}
         onSelect={() => toggle(host.id)}
         className={nested ? "pl-6" : undefined}
-        icon={<Checkbox checked={checked} tabIndex={-1} aria-hidden />}
+        icon={
+          single ? (
+            <ServerIcon />
+          ) : (
+            <Checkbox checked={checked} tabIndex={-1} aria-hidden />
+          )
+        }
         title={host.name || host.ip}
         detail={host.name ? <span className="font-mono">{host.ip}</span> : null}
       />
@@ -130,32 +139,34 @@ export function HostPickerView({
         onChange={setSearch}
         placeholder={t("searchHosts")}
       />
-      <div className="flex min-w-0 items-center gap-1">
-        <span
-          aria-live="polite"
-          className="min-w-0 flex-1 truncate text-small text-fg-dim"
-        >
-          {t("picker.count", { count: picked.size, total: hosts.length })}
-        </span>
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={
-            shownIds.length === 0 || shownIds.every((id) => picked.has(id))
-          }
-          onClick={() => setMany(shownIds, true)}
-        >
-          {t(searching ? "picker.selectShown" : "picker.selectAll")}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={picked.size === 0}
-          onClick={() => onChange([])}
-        >
-          {t("clearTargetHosts")}
-        </Button>
-      </div>
+      {!single && (
+        <div className="flex min-w-0 items-center gap-1">
+          <span
+            aria-live="polite"
+            className="min-w-0 flex-1 truncate text-small text-fg-dim"
+          >
+            {t("picker.count", { count: picked.size, total: hosts.length })}
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={
+              shownIds.length === 0 || shownIds.every((id) => picked.has(id))
+            }
+            onClick={() => setMany(shownIds, true)}
+          >
+            {t(searching ? "picker.selectShown" : "picker.selectAll")}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={picked.size === 0}
+            onClick={() => onChange([])}
+          >
+            {t("clearTargetHosts")}
+          </Button>
+        </div>
+      )}
       <List
         label={label}
         className="max-h-dialog overflow-y-auto"
@@ -176,11 +187,13 @@ export function HostPickerView({
               title={group.folder}
               icon={
                 <span className="flex items-center gap-2">
-                  <Checkbox
-                    checked={state}
-                    aria-label={t("picker.folder", { name: group.folder })}
-                    onCheckedChange={() => setMany(ids, state !== true)}
-                  />
+                  {!single && (
+                    <Checkbox
+                      checked={state}
+                      aria-label={t("picker.folder", { name: group.folder })}
+                      onCheckedChange={() => setMany(ids, state !== true)}
+                    />
+                  )}
                   <FileDirectoryIcon />
                 </span>
               }

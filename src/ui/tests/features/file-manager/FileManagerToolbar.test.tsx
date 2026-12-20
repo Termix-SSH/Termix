@@ -107,13 +107,15 @@ describe("toolbar menus", () => {
       ctrlKey: false,
     });
 
-  it("creates files and folders directly", () => {
+  it("creates files and folders from New", async () => {
     toolbar();
+    open("fileManager.new");
     fireEvent.click(
-      screen.getByRole("button", { name: "fileManager.newFile" }),
+      await screen.findByRole("menuitem", { name: "fileManager.newFile" }),
     );
+    open("fileManager.new");
     fireEvent.click(
-      screen.getByRole("button", { name: "fileManager.newFolder" }),
+      await screen.findByRole("menuitem", { name: "fileManager.newFolder" }),
     );
     expect(props.handleCreateNewFile).toHaveBeenCalledOnce();
     expect(props.handleCreateNewFolder).toHaveBeenCalledOnce();
@@ -174,7 +176,7 @@ describe("FileManagerToolbar edit lock", () => {
       screen.getByRole("button", { name: "fileManager.upload" }),
     ).toBeDisabled();
     expect(
-      screen.getByRole("button", { name: "fileManager.newFile" }),
+      screen.getByRole("button", { name: "fileManager.new" }),
     ).toBeDisabled();
   });
 });

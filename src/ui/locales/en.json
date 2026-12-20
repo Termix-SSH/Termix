@@ -4178,6 +4178,7 @@
         "label": "File Manager"
       },
       "fileManager": {
+        "openFiles": "Open files",
         "nameConflictTitle": "Item already exists",
         "nameConflictDescription": "An item named \"{{name}}\" already exists in this folder.",
         "nameConflictHint": "Overwrite cannot be undone. Uploaded and copied folders merge and replace files inside. Moving onto an existing folder or replacing a different item type is refused; choose Keep both instead.",

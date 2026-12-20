@@ -4,10 +4,6 @@ import { usePaneWidth } from "@/features/file-manager/hooks/usePaneWidth";
 
 const KEY = "test:pane-width";
 
-function mouse(type: string, clientX: number) {
-  document.dispatchEvent(new MouseEvent(type, { clientX, bubbles: true }));
-}
-
 const opts = { storageKey: KEY, defaultWidth: 224, minWidth: 160 };
 
 describe("usePaneWidth", () => {
@@ -23,20 +19,11 @@ describe("usePaneWidth", () => {
 
   it("follows the drag, clamps to the minimum, and persists on release", () => {
     const { result } = renderHook(() => usePaneWidth(opts));
-    act(() => {
-      result.current.startResize({
-        clientX: 400,
-        preventDefault() {},
-        stopPropagation() {},
-      } as unknown as React.MouseEvent);
-    });
-    expect(result.current.isResizing).toBe(true);
-    act(() => mouse("mousemove", 460));
+    act(() => result.current.resize(60));
     expect(result.current.width).toBe(284);
-    act(() => mouse("mousemove", 100));
+    act(() => result.current.resize(-360));
     expect(result.current.width).toBe(160);
-    act(() => mouse("mouseup", 100));
-    expect(result.current.isResizing).toBe(false);
+    act(() => result.current.finishResize());
     expect(localStorage.getItem(KEY)).toBe("160");
   });
 

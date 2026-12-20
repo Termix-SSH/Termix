@@ -1,6 +1,8 @@
 import { Input } from "@/components/input";
 import { Label } from "@/components/label";
-import { FormFooter } from "@/components/form-row";
+import { HostPickerView } from "@/components/host-picker";
+import { SectionCard } from "@/components/section-card";
+import { FormRow, FormFooter } from "@/components/form-row";
 import { LoadingState } from "@/components/loading-state";
 import { Select } from "@/components/select";
 import { InlineView } from "@/components/surface/surface-scope";
@@ -115,27 +117,19 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
           </div>
         ) : (
           <>
-            {/* Destination host */}
-            <div className="flex flex-col gap-1">
-              <Label className="text-small font-strong text-fg-dim">
-                {t("transfer.selectDestinationHost")}
-              </Label>
-              <div className="relative">
-                <Select
-                  value={selectedHostId}
-                  onChange={(e) => handleHostChange(e.target.value)}
-                  className="w-full"
-                >
-                  <option value="" disabled>
-                    {t("transfer.selectDestinationHost")}
-                  </option>
-                  {availableHosts.map((host) => (
-                    <option key={host.id} value={host.id.toString()}>
-                      {host.name || host.ip}
-                    </option>
-                  ))}
-                </Select>
-              </div>
+            <SectionCard title={t("transfer.selectDestinationHost")}>
+              <HostPickerView
+                single
+                label={t("transfer.selectDestinationHost")}
+                hosts={availableHosts.map((host) => ({
+                  id: String(host.id),
+                  name: host.name ?? "",
+                  ip: host.ip,
+                  folder: host.folder,
+                }))}
+                value={selectedHostId ? [Number(selectedHostId)] : []}
+                onChange={(ids) => handleHostChange(String(ids[0]))}
+              />
               {selectedHost && (
                 <p
                   className={`text-small font-strong ${
@@ -152,200 +146,201 @@ export function TransferToHostDialog(props: TransferToHostDialogProps) {
                     : ""}
                 </p>
               )}
-            </div>
-
-            {/* Shortcuts */}
-            {selectedHost && shortcuts.length > 0 && (
-              <div className="flex flex-col gap-1">
-                <Label className="text-small font-strong text-fg-dim flex items-center gap-1">
-                  <BookmarkIcon className="size-3" />
-                  {t("fileManager.folderShortcuts")}
-                </Label>
-                <div className={kit.lineBox}>
-                  {shortcuts.map((entry, i) => (
-                    <div
-                      key={entry.id}
-                      className={`flex min-w-0 items-stretch ${i < shortcuts.length - 1 ? kit.lineBottom : ""}`}
-                    >
-                      <button
-                        type="button"
-                        className={`min-w-0 flex-1 text-left px-3 py-2 hover:text-link ${kit.hoverSelected}`}
-                        onClick={() =>
-                          handleSelectDestination(selectedHost.id, entry.path)
-                        }
-                      >
-                        <span className="block truncate text-small font-strong">
-                          {entry.name}
-                        </span>
-                        <span
-                          className="block truncate text-small text-fg-dim font-mono"
-                          title={entry.path}
-                        >
-                          {formatTruncatedDestination(
-                            selectedHost.name || selectedHost.ip,
-                            entry.path,
-                          )}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        className={`shrink-0 px-3 text-fg-dim hover:text-error ${kit.lineLeft}`}
-                        title={t("fileManager.removeShortcut")}
-                        aria-label={t("fileManager.removeShortcut")}
-                        onClick={() => void handleRemoveShortcut(entry.path)}
-                      >
-                        <TrashIcon className="size-icon" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Recent destinations */}
-            {recents.length > 0 && (
-              <div className="flex flex-col gap-1">
-                <button
-                  type="button"
-                  className="flex items-center gap-1 text-small font-strong text-fg-dim hover:text-fg"
-                  onClick={() => setRecentsCollapsed((prev) => !prev)}
-                  aria-expanded={!recentsCollapsed}
-                >
-                  {recentsCollapsed ? (
-                    <ChevronRightIcon className="size-3 shrink-0" />
-                  ) : (
-                    <ChevronDownIcon className="size-3 shrink-0" />
-                  )}
-                  <ClockIcon className="size-3 shrink-0" />
-                  {t("transfer.recentDestinations")}
-                  <span className="font-normal normal-case">
-                    ({recents.length})
-                  </span>
-                </button>
-                {!recentsCollapsed && (
+            </SectionCard>
+            <SectionCard title={t("transfer.destinationPath")}>
+              {/* Shortcuts */}
+              {selectedHost && shortcuts.length > 0 && (
+                <div className="flex flex-col gap-1">
+                  <Label className="text-small font-strong text-fg-dim flex items-center gap-1">
+                    <BookmarkIcon className="size-3" />
+                    {t("fileManager.folderShortcuts")}
+                  </Label>
                   <div className={kit.lineBox}>
-                    {recents.map((recent, i) => (
-                      <button
-                        key={recent.id}
-                        type="button"
-                        className={`w-full min-w-0 text-left px-3 py-2 hover:text-link ${kit.hoverSelected} ${i < recents.length - 1 ? kit.lineBottom : ""}`}
-                        title={`${hostName(recent.destHostId)}:${recent.destPathLabel || recent.destPath}`}
-                        onClick={() =>
-                          handleSelectDestination(
-                            recent.destHostId,
-                            recent.destPath,
-                          )
-                        }
+                    {shortcuts.map((entry, i) => (
+                      <div
+                        key={entry.id}
+                        className={`flex min-w-0 items-stretch ${i < shortcuts.length - 1 ? kit.lineBottom : ""}`}
                       >
-                        <span className="block truncate text-small font-strong">
-                          {formatTruncatedDestination(
-                            hostName(recent.destHostId),
-                            recent.destPathLabel || recent.destPath,
-                          )}
-                        </span>
-                      </button>
+                        <button
+                          type="button"
+                          className={`min-w-0 flex-1 text-left px-3 py-2 hover:text-link ${kit.hoverSelected}`}
+                          onClick={() =>
+                            handleSelectDestination(selectedHost.id, entry.path)
+                          }
+                        >
+                          <span className="block truncate text-small font-strong">
+                            {entry.name}
+                          </span>
+                          <span
+                            className="block truncate text-small text-fg-dim font-mono"
+                            title={entry.path}
+                          >
+                            {formatTruncatedDestination(
+                              selectedHost.name || selectedHost.ip,
+                              entry.path,
+                            )}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          className={`shrink-0 px-3 text-fg-dim hover:text-error ${kit.lineLeft}`}
+                          title={t("fileManager.removeShortcut")}
+                          aria-label={t("fileManager.removeShortcut")}
+                          onClick={() => void handleRemoveShortcut(entry.path)}
+                        >
+                          <TrashIcon className="size-icon" />
+                        </button>
+                      </div>
                     ))}
                   </div>
-                )}
-              </div>
-            )}
+                </div>
+              )}
 
-            {/* Folder browser */}
-            {selectedHost && isHostReady && (
-              <div className="flex flex-col gap-1">
-                <Label className="text-small font-strong text-fg-dim">
-                  {t("transfer.browseFolders")}
-                </Label>
-                <div className={kit.lineBox}>
-                  <div
-                    className={`flex min-w-0 items-center gap-2 px-2 py-1 ${kit.lineBottom}`}
+              {/* Recent destinations */}
+              {recents.length > 0 && (
+                <div className="flex flex-col gap-1">
+                  <button
+                    type="button"
+                    className="flex items-center gap-1 text-small font-strong text-fg-dim hover:text-fg"
+                    onClick={() => setRecentsCollapsed((prev) => !prev)}
+                    aria-expanded={!recentsCollapsed}
                   >
-                    <button
-                      type="button"
-                      className="flex items-center gap-1 text-small font-strong text-fg-dim hover:text-fg disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
-                      disabled={browsePath === "/"}
-                      onClick={handleBrowseUp}
-                    >
-                      <ChevronUpIcon className="size-icon" />
-                      {t("transfer.goUp")}
-                    </button>
-                    <span
-                      className="min-w-0 flex-1 truncate text-small font-mono text-fg-dim"
-                      title={browsePath}
-                    >
-                      {formatBrowsePathLabel(browsePath)}
-                    </span>
-                  </div>
-                  <div className="max-h-form-label overflow-y-auto overflow-x-hidden">
-                    {browseLoading ? (
-                      <LoadingState
-                        compact
-                        label={t("fileManager.connecting")}
-                        className="px-3 py-2"
-                      />
-                    ) : browseStatus === "not_found" ? (
-                      <p className="text-small text-fg-dim px-3 py-2">
-                        {t("transfer.browsePathWillBeCreated")}
-                      </p>
-                    ) : browseStatus === "error" ? (
-                      <p className="text-small text-warn px-3 py-2">
-                        {t("transfer.browsePathError")}
-                      </p>
-                    ) : browseEntries.length === 0 ? (
-                      <p className="text-small text-fg-dim px-3 py-2">
-                        {t("fileManager.emptyFolder")}
-                      </p>
+                    {recentsCollapsed ? (
+                      <ChevronRightIcon className="size-3 shrink-0" />
                     ) : (
-                      browseEntries.map((entry, i) => (
-                        <button
-                          key={entry.path}
-                          type="button"
-                          className={`flex w-full items-center gap-2 px-3 py-2 text-small hover:text-link ${kit.hoverSelected} ${i < browseEntries.length - 1 ? kit.lineBottom : ""}`}
-                          onClick={() => handleBrowseInto(entry.path)}
-                        >
-                          <FileDirectoryIcon className="size-icon shrink-0 text-warn" />
-                          <span className="truncate">{entry.name}</span>
-                        </button>
-                      ))
+                      <ChevronDownIcon className="size-3 shrink-0" />
                     )}
+                    <ClockIcon className="size-3 shrink-0" />
+                    {t("transfer.recentDestinations")}
+                    <span className="font-normal normal-case">
+                      ({recents.length})
+                    </span>
+                  </button>
+                  {!recentsCollapsed && (
+                    <div className={kit.lineBox}>
+                      {recents.map((recent, i) => (
+                        <button
+                          key={recent.id}
+                          type="button"
+                          className={`w-full min-w-0 text-left px-3 py-2 hover:text-link ${kit.hoverSelected} ${i < recents.length - 1 ? kit.lineBottom : ""}`}
+                          title={`${hostName(recent.destHostId)}:${recent.destPathLabel || recent.destPath}`}
+                          onClick={() =>
+                            handleSelectDestination(
+                              recent.destHostId,
+                              recent.destPath,
+                            )
+                          }
+                        >
+                          <span className="block truncate text-small font-strong">
+                            {formatTruncatedDestination(
+                              hostName(recent.destHostId),
+                              recent.destPathLabel || recent.destPath,
+                            )}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Folder browser */}
+              {selectedHost && isHostReady && (
+                <div className="flex flex-col gap-1">
+                  <Label className="text-small font-strong text-fg-dim">
+                    {t("transfer.browseFolders")}
+                  </Label>
+                  <div className={kit.lineBox}>
+                    <div
+                      className={`flex min-w-0 items-center gap-2 px-2 py-1 ${kit.lineBottom}`}
+                    >
+                      <button
+                        type="button"
+                        className="flex items-center gap-1 text-small font-strong text-fg-dim hover:text-fg disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                        disabled={browsePath === "/"}
+                        onClick={handleBrowseUp}
+                      >
+                        <ChevronUpIcon className="size-icon" />
+                        {t("transfer.goUp")}
+                      </button>
+                      <span
+                        className="min-w-0 flex-1 truncate text-small font-mono text-fg-dim"
+                        title={browsePath}
+                      >
+                        {formatBrowsePathLabel(browsePath)}
+                      </span>
+                    </div>
+                    <div className="max-h-form-label overflow-y-auto overflow-x-hidden">
+                      {browseLoading ? (
+                        <LoadingState
+                          compact
+                          label={t("fileManager.connecting")}
+                          className="px-3 py-2"
+                        />
+                      ) : browseStatus === "not_found" ? (
+                        <p className="text-small text-fg-dim px-3 py-2">
+                          {t("transfer.browsePathWillBeCreated")}
+                        </p>
+                      ) : browseStatus === "error" ? (
+                        <p className="text-small text-warn px-3 py-2">
+                          {t("transfer.browsePathError")}
+                        </p>
+                      ) : browseEntries.length === 0 ? (
+                        <p className="text-small text-fg-dim px-3 py-2">
+                          {t("fileManager.emptyFolder")}
+                        </p>
+                      ) : (
+                        browseEntries.map((entry, i) => (
+                          <button
+                            key={entry.path}
+                            type="button"
+                            className={`flex w-full items-center gap-2 px-3 py-2 text-small hover:text-link ${kit.hoverSelected} ${i < browseEntries.length - 1 ? kit.lineBottom : ""}`}
+                            onClick={() => handleBrowseInto(entry.path)}
+                          >
+                            <FileDirectoryIcon className="size-icon shrink-0 text-warn" />
+                            <span className="truncate">{entry.name}</span>
+                          </button>
+                        ))
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
-
-            {/* Destination path input */}
-            <div className="flex flex-col gap-1">
-              <Label className="text-small font-strong text-fg-dim">
-                {t("transfer.destinationPath")}
-              </Label>
-              <Input
-                ref={destPathInputRef}
-                value={destPath}
-                onChange={(e) => setDestPath(e.target.value)}
-                onKeyDown={handleDestPathKeyDown}
-                placeholder="/home/user"
-                disabled={!selectedHost}
-                className={`rounded-none font-mono text-small ${kit.hoverFill} ${kit.lineColor}`}
-              />
-              {isArchiveTransfer && (
-                <p className="text-small text-fg-dim">
-                  {t("transfer.destMustBeDirectory")}
-                </p>
               )}
-            </div>
 
-            {/* Bookmark button */}
-            {selectedHost && destPath.trim() && (
-              <button
-                type="button"
-                className={`flex items-center gap-1 self-start text-small font-strong text-fg-dim hover:text-link px-2 py-1 ${kit.lineBox} ${kit.hoverSelected} ${kit.hoverPicked}`}
-                onClick={() => void handleAddShortcut()}
+              {/* Destination path input */}
+              <FormRow
+                label={t("transfer.destinationPath")}
+                htmlFor="transfer-path"
               >
-                <BookmarkIcon className="size-3" />
-                {t("fileManager.addToShortcuts")}
-              </button>
-            )}
+                <Input
+                  id="transfer-path"
+                  ref={destPathInputRef}
+                  value={destPath}
+                  onChange={(e) => setDestPath(e.target.value)}
+                  onKeyDown={handleDestPathKeyDown}
+                  placeholder="/home/user"
+                  disabled={!selectedHost}
+                  className={`font-mono text-small`}
+                />
+                {isArchiveTransfer && (
+                  <p className="text-small text-fg-dim">
+                    {t("transfer.destMustBeDirectory")}
+                  </p>
+                )}
+              </FormRow>
 
+              {/* Bookmark button */}
+              {selectedHost && destPath.trim() && (
+                <button
+                  type="button"
+                  className={`flex items-center gap-1 self-start text-small font-strong text-fg-dim hover:text-link px-2 py-1 ${kit.lineBox} ${kit.hoverSelected} ${kit.hoverPicked}`}
+                  onClick={() => void handleAddShortcut()}
+                >
+                  <BookmarkIcon className="size-3" />
+                  {t("fileManager.addToShortcuts")}
+                </button>
+              )}
+            </SectionCard>
             {/* Transfer method + parallel lanes (archive transfers only) */}
             {isArchiveTransfer && (
               <>

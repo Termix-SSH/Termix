@@ -94,7 +94,7 @@ function Breadcrumb({
   }, [currentPath]);
   return (
     <>
-      <FileDirectoryIcon className="size-icon text-fg-dim shrink-0" />
+      <FileDirectoryIcon className="mr-2 size-icon text-fg-dim shrink-0" />
       <div
         ref={scrollRef}
         className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-none text-small whitespace-nowrap"
@@ -177,7 +177,7 @@ function PathBar({
   if (isEditing) {
     return (
       <div className={className}>
-        <FileDirectoryIcon className="size-icon text-fg-dim shrink-0" />
+        <FileDirectoryIcon className="mr-2 size-icon text-fg-dim shrink-0" />
         <Input
           aria-label={t("fileManager.path")}
           ref={inputRef}
@@ -323,14 +323,24 @@ export function FileManagerToolbar({
   );
   const actions = (
     <>
-      <Button onClick={handleCreateNewFile} disabled={editLocked}>
-        <FileIcon />
-        {t("fileManager.newFile")}
-      </Button>
-      <Button onClick={handleCreateNewFolder} disabled={editLocked}>
-        <FileDirectoryIcon />
-        {t("fileManager.newFolder")}
-      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button disabled={editLocked}>
+            <FileIcon />
+            {t("fileManager.new")}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem onSelect={handleCreateNewFile}>
+            <FileIcon />
+            {t("fileManager.newFile")}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={handleCreateNewFolder}>
+            <FileDirectoryIcon />
+            {t("fileManager.newFolder")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <Button
         onClick={() => uploadInputRef.current?.click()}
         disabled={editLocked}

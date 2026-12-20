@@ -105,8 +105,8 @@
 - The Status bar, Counters bar and Busiest hosts dashboard cards are now one Fleet card, and Host status is the All hosts view of Pinned and recent hosts. Saved dashboards get the new card in the same spot
 - A new Stats page starts with CPU, memory, disk and network charts on top, then processes, then system facts. Saved Stats layouts stay as they are
 - Stats charts place points by their time and show a gap where samples stopped, and new points no longer slide in
-- Files has buttons for New file, New folder and Upload. Use the arrow keys to select files or type a name to jump
-- Files opens documents in tabs and checks for changes on disk before saving. The editor supports UTF-8, UTF-16 and Latin-1
+- Files groups New file and New folder in the New menu and keeps Upload beside it. Use the arrow keys to select files or type a name to jump
+- Documents open inside Files. Use Back to return to the list or the picker to switch files. Files asks before discarding edits and checks for changes on disk before saving. The editor supports UTF-8, UTF-16 and Latin-1
 - The bottom bar shows file counts, free space and transfer progress. SFTP copies between hosts can pause and resume
 - Settings is one tab with a search box and about 20 places in two groups, You and Server. Rare settings sit under Advanced, and people only see places they can open
 - Look has a theme editor: Make your own theme from this one opens every color, line, corner, size and font in groups with a search, a preview and a reset for each, and changes show at once. Save it as your theme, export or import it. Admins can share a theme with everyone and set the server default

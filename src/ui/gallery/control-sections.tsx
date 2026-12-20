@@ -26,7 +26,7 @@ import { Select, type SelectOption } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { StatusBadge } from "@/components/status";
 import { Card } from "@/components/card";
-import { HostPickerView } from "@/features/snippets/HostPicker";
+import { HostPickerView } from "@/components/host-picker";
 import { featureStrings } from "@/i18n/i18n";
 import { Section, type GalleryOpen } from "./component-sections";
 
@@ -63,6 +63,7 @@ export function ControlSection({ open }: { open: GalleryOpen }) {
   const [query, setQuery] = React.useState("");
   const [volume, setVolume] = React.useState([40]);
   const [password, setPassword] = React.useState("hunter2");
+  const [destination, setDestination] = React.useState<number[]>([]);
   const [picked, setPicked] = React.useState<number[]>([1, 5]);
   // Feature strings load when a feature starts; the gallery starts none.
   const [, setStrings] = React.useState(false);
@@ -194,6 +195,13 @@ export function ControlSection({ open }: { open: GalleryOpen }) {
             value={picked}
             onChange={setPicked}
             label="Hosts to run on"
+          />
+          <HostPickerView
+            single
+            hosts={PICKER_HOSTS}
+            value={destination}
+            onChange={setDestination}
+            label="Destination host"
           />
         </div>
         <div className="h-list w-side-list">

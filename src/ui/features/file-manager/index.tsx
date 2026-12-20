@@ -54,8 +54,6 @@ const FileManagerWidget = lazy(() =>
   })),
 );
 
-const FileEditorTab = lazy(() => import("./FileEditorTab"));
-
 function FilesTab({ tab, host, sshHost, isVisible, shell }: TabProps) {
   const data = tab.data as
     { initialFilePath?: string; initialPath?: string } | undefined;
@@ -66,15 +64,7 @@ function FilesTab({ tab, host, sshHost, isVisible, shell }: TabProps) {
         initialFilePath={data?.initialFilePath}
         initialPath={data?.initialPath}
         isVisible={isVisible}
-        onOpenFileTab={
-          host
-            ? (file) =>
-                shell.openTab(host, "file-editor", {
-                  label: file.name,
-                  data: { path: file.path },
-                })
-            : undefined
-        }
+        tabId={tab.id}
         onOpenTerminalTab={
           host
             ? (path) => void invokeAction("terminal.open", host, { path })
@@ -147,22 +137,6 @@ export function activate(app: TermixApp): void {
     // stored string), so recent-activity entries resolve to this tab.
     activityTypes: ["file_manager"],
   });
-
-  app.registerTab(
-    "file-editor",
-    (props) => (
-      <Suspense fallback={null}>
-        <FileEditorTab {...props} />
-      </Suspense>
-    ),
-    {
-      icon: SearchIcon,
-      titleKey: "fileManager.editor",
-      requiresHost: true,
-      inLayouts: false,
-      persistent: false,
-    },
-  );
 
   app.registerTab("sftp", SftpTab as unknown as ComponentType<TabProps>, {
     icon: ArrowSwitchIcon,
