@@ -27,6 +27,7 @@ import { Slider } from "@/components/slider";
 import { StatusBadge } from "@/components/status";
 import { Card } from "@/components/card";
 import { HostPickerView } from "@/features/snippets/HostPicker";
+import { featureStrings } from "@/i18n/i18n";
 import { Section, type GalleryOpen } from "./component-sections";
 
 const PICKER_HOSTS = [
@@ -63,6 +64,11 @@ export function ControlSection({ open }: { open: GalleryOpen }) {
   const [volume, setVolume] = React.useState([40]);
   const [password, setPassword] = React.useState("hunter2");
   const [picked, setPicked] = React.useState<number[]>([1, 5]);
+  // Feature strings load when a feature starts; the gallery starts none.
+  const [, setStrings] = React.useState(false);
+  React.useEffect(() => {
+    void featureStrings("snippets", "en").then(() => setStrings(true));
+  }, []);
   return (
     <Section id="controls" title="Controls">
       <div className="flex flex-wrap items-center gap-2">
