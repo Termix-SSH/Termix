@@ -87,6 +87,7 @@ export function ListRow({
   menu,
   tone = "none",
   color,
+  navigation = false,
   selected = false,
   active = false,
   dimmed = false,
@@ -119,6 +120,7 @@ export function ListRow({
   tone?: ListTone;
   /** A dot in this color, like a group's own color. */
   color?: string;
+  navigation?: boolean;
   selected?: boolean;
   /** Shows the hover color, like while its menu is open. */
   active?: boolean;
@@ -174,7 +176,8 @@ export function ListRow({
           }
         }}
         className={cn(
-          "group flex h-row min-w-0 shrink-0 select-none items-center gap-2 line-b px-2 text-normal text-fg outline-none pointer-coarse:h-touch",
+          navigation ? "rounded-control" : "line-b",
+          "group flex h-row min-w-0 shrink-0 select-none items-center gap-2 px-2 text-normal text-fg outline-none pointer-coarse:h-touch",
           clickable ? "cursor-pointer" : "cursor-default",
           "hover:bg-hover focus-visible:bg-hover",
           active && "bg-hover",

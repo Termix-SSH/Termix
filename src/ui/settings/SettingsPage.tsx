@@ -4,9 +4,8 @@ import { ListDetailLayout } from "@/components/layouts/layouts";
 import { ListRow } from "@/components/list";
 import { SearchBox } from "@/components/search-box";
 import { usePluginDocsUrl } from "@/components/docs-link";
-import { PlaceDocsContext } from "./parts";
+import { Block, PlaceBody, PlaceLoading, PlaceDocsContext } from "./parts";
 import { EmptyState } from "@/components/empty-state";
-import { LoadingState } from "@/components/loading-state";
 import { PluginIcon } from "@/lib/plugin-icon";
 import { pluginName } from "@/lib/plugin-i18n";
 import { isElectron } from "@/lib/electron";
@@ -28,7 +27,7 @@ import {
 import { resolveSection } from "./old-ids";
 import { searchItems, searchSettings, type SearchItem } from "./search";
 import { SettingsContext, type SettingsContextValue } from "./context";
-import { PLACE_VIEWS, PluginPlace } from "./place-views";
+import { viewFor, warmPlace, PluginPlace } from "./place-views";
 
 export interface SettingsPageProps {
   section?: string;
@@ -79,6 +78,16 @@ export function SettingsPage(props: SettingsPageProps) {
   );
 
   const places = PLACES.filter((place) => canSeePlace(place, viewer));
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => {
+      for (const place of PLACES.filter((place) =>
+        canSeePlace(place, viewer),
+      )) {
+        void warmPlace(place.id)?.catch(() => {});
+      }
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [viewer]);
   const pluginPages = plugins
     .filter((plugin) => !plugin.builtIn && hasSettingsPage(plugin, isAdmin))
     .sort((a, b) => {
@@ -186,7 +195,7 @@ export function SettingsPage(props: SettingsPageProps) {
       </p>
     )
   ) : (
-    <div role="group" aria-label={t("settings.places")}>
+    <div role="group" className="px-2" aria-label={t("settings.places")}>
       {GROUPS.map((group) => {
         const rows =
           group === "plugins"
@@ -214,6 +223,7 @@ export function SettingsPage(props: SettingsPageProps) {
             {rows.map((row) => (
               <ListRow
                 key={row.id}
+                navigation
                 icon={row.icon}
                 title={row.label}
                 selected={row.id === placeId}
@@ -226,7 +236,7 @@ export function SettingsPage(props: SettingsPageProps) {
     </div>
   );
 
-  const View = plugin ? null : PLACE_VIEWS[placeId];
+  const View = plugin ? null : viewFor(placeId);
   const docs = usePluginDocsUrl(plugin?.id);
   const placeCore = getPlace(placeId)?.docs;
   const placeDocs = React.useMemo(
@@ -235,11 +245,20 @@ export function SettingsPage(props: SettingsPageProps) {
   );
   const detail = (
     <div
+      data-settings-detail={placeId}
       ref={detailRef}
       className={placeId === "plugins" ? "h-full min-h-0" : "min-h-0"}
     >
       <PlaceDocsContext.Provider value={placeDocs}>
-        <React.Suspense fallback={<LoadingState label={t("common.loading")} />}>
+        <React.Suspense
+          fallback={
+            <PlaceBody>
+              <Block title={placeLabel(placeId)}>
+                <PlaceLoading />
+              </Block>
+            </PlaceBody>
+          }
+        >
           {plugin ? (
             <PluginPlace key={plugin.id} plugin={plugin} />
           ) : View ? (

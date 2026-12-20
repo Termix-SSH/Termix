@@ -197,6 +197,7 @@ function ListDetailSample({ state }: { state: LayoutState }) {
         ).map((entry) => (
           <ListRow
             key={entry.id}
+            navigation
             icon={entry.icon}
             title={entry.label}
             selected={entry.id === chosen}

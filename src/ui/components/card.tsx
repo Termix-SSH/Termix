@@ -176,6 +176,7 @@ export function Card({
             </Title>
           )}
           <span
+            data-slot="card-actions"
             ref={setSlot}
             className="flex shrink-0 items-center gap-1 empty:hidden"
           >

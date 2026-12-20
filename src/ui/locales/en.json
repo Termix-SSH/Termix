@@ -1417,6 +1417,7 @@
     "logLevel": "Log Level",
     "logLevelUpdateFailed": "Failed to update log level",
     "manageApiKeys": "API Keys",
+    "managingUserData": "Managing {{username}}'s data",
     "manageEditorBack": "Back to {{username}}'s data",
     "manageTabAccess": "Access",
     "manageTabAccount": "Account",

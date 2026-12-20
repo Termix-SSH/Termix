@@ -1,7 +1,6 @@
 import { DocsLink } from "@/components/docs-link";
 import { ZapIcon } from "@/components/icons";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
-import { HostDefaultBadge } from "@/lib/host-defaults-context";
 import { Input } from "@/components/input";
 import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
@@ -12,7 +11,6 @@ import {
   type HostTerminalSettings as HostTerminalValues,
 } from "../../../../types/ssh-terminal/terminal-settings";
 
-import { kit } from "@/components/kit-looks";
 export function TerminalBehaviorSettings({
   form,
   setField,
@@ -27,15 +25,26 @@ export function TerminalBehaviorSettings({
   return (
     <SectionCard
       title={t("hosts.behaviorAndAdvanced")}
+      actions={
+        <>
+          <DocsLink
+            core="terminalGuideSessionsThatSurvive"
+            label={t("hosts.enableAutoTmux")}
+          />
+          <DocsLink
+            core="terminalGuideAppearance"
+            label={t("hosts.localEchoLabel")}
+          />
+        </>
+      }
       icon={<ZapIcon className="size-icon" />}
     >
       <div className="flex flex-col gap-4 py-3">
-        <div className="flex flex-col gap-1">
+        <SettingRow
+          label={t("hosts.scrollbackBufferLabel")}
+          defaultKey="scrollback"
+        >
           <div className="flex items-center justify-between">
-            <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-              {t("hosts.scrollbackBufferLabel")}
-              <HostDefaultBadge settingKey="scrollback" />
-            </label>
             <span className="text-small text-fg-dim tabular-nums">
               {form.scrollback.toLocaleString()} {t("hosts.scrollbackMaxLines")}
             </span>
@@ -48,18 +57,11 @@ export function TerminalBehaviorSettings({
             value={[form.scrollback]}
             onValueChange={([v]) => setField("scrollback", v)}
           />
-        </div>
+        </SettingRow>
         <SettingRow
           label={t("hosts.enableAutoTmux")}
           defaultKey="autoTmux"
-          description={
-            <>
-              {t("hosts.enableAutoTmuxDesc")}{" "}
-              <DocsLink core="terminalGuideSessionsThatSurvive">
-                {t("hosts.docsLink")}
-              </DocsLink>
-            </>
-          }
+          description={t("hosts.enableAutoTmuxDesc")}
         >
           <FakeSwitch
             checked={form.autoTmux}
@@ -148,11 +150,11 @@ export function TerminalBehaviorSettings({
             onChange={(v) => setField("suPasswordAutoFill", v)}
           />
         </SettingRow>
-        <div className="flex flex-col gap-1">
-          <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-            {t("hosts.localEchoLabel")}
-            <HostDefaultBadge settingKey="localEcho" />
-          </label>
+        <SettingRow
+          label={t("hosts.localEchoLabel")}
+          defaultKey="localEcho"
+          description={t("hosts.localEchoDesc")}
+        >
           <Select
             value={form.localEcho}
             onChange={(e) =>
@@ -164,18 +166,12 @@ export function TerminalBehaviorSettings({
             <option value="auto">{t("hosts.localEchoAuto")}</option>
             <option value="on">{t("hosts.localEchoOn")}</option>
           </Select>
-          <p className="text-small text-fg-dim">
-            {t("hosts.localEchoDesc")}{" "}
-            <DocsLink core="terminalGuideAppearance">
-              {t("hosts.docsLink")}
-            </DocsLink>
-          </p>
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-            {t("hosts.linkClickBehaviorLabel")}
-            <HostDefaultBadge settingKey="linkClickBehavior" />
-          </label>
+        </SettingRow>
+        <SettingRow
+          label={t("hosts.linkClickBehaviorLabel")}
+          defaultKey="linkClickBehavior"
+          description={t("hosts.linkClickBehaviorDesc")}
+        >
           <Select
             value={form.linkClickBehavior}
             onChange={(e) =>
@@ -194,18 +190,12 @@ export function TerminalBehaviorSettings({
               {t("hosts.linkClickBehaviorModifier")}
             </option>
           </Select>
-          <p className="text-small text-fg-dim">
-            {t("hosts.linkClickBehaviorDesc")}
-          </p>
-        </div>
-        <div
-          className={`grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 ${kit.lineTop}`}
-        >
-          <div className="flex flex-col gap-1">
-            <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-              {t("hosts.fastScrollModifierLabel")}
-              <HostDefaultBadge settingKey="fastScrollModifier" />
-            </label>
+        </SettingRow>
+        <div className="flex flex-col gap-3">
+          <SettingRow
+            label={t("hosts.fastScrollModifierLabel")}
+            defaultKey="fastScrollModifier"
+          >
             <Select
               value={form.fastScrollModifier}
               onChange={(e) =>
@@ -222,13 +212,12 @@ export function TerminalBehaviorSettings({
                 </option>
               ))}
             </Select>
-          </div>
-          <div className="flex flex-col gap-1">
+          </SettingRow>
+          <SettingRow
+            label={t("hosts.fastScrollSensitivityLabel")}
+            defaultKey="fastScrollSensitivity"
+          >
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                {t("hosts.fastScrollSensitivityLabel")}
-                <HostDefaultBadge settingKey="fastScrollSensitivity" />
-              </label>
               <span className="text-small text-fg-dim tabular-nums">
                 {form.fastScrollSensitivity}
               </span>
@@ -241,20 +230,19 @@ export function TerminalBehaviorSettings({
               value={[form.fastScrollSensitivity]}
               onValueChange={([v]) => setField("fastScrollSensitivity", v)}
             />
-          </div>
+          </SettingRow>
         </div>
         {form.autoMosh && (
-          <div className="flex flex-col gap-1">
-            <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-              {t("hosts.moshCommandLabel")}
-              <HostDefaultBadge settingKey="moshCommand" />
-            </label>
+          <SettingRow
+            label={t("hosts.moshCommandLabel")}
+            defaultKey="moshCommand"
+          >
             <Input
               placeholder="mosh"
               value={form.moshCommand}
               onChange={(e) => setField("moshCommand", e.target.value)}
             />
-          </div>
+          </SettingRow>
         )}
       </div>
     </SectionCard>

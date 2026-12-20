@@ -86,11 +86,13 @@ export function UserList({
   canManage,
   onOpen,
   version,
+  children,
 }: {
   canManage: boolean;
   onOpen: (user: AdminUser) => void;
   /** Bumped by the parent to load again after a change elsewhere. */
   version: number;
+  children?: React.ReactNode;
 }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
@@ -246,6 +248,7 @@ export function UserList({
         pages={Math.max(1, Math.ceil(total / PAGE_SIZE))}
         onPage={setPage}
       />
+      {children}
     </SettingRow>
   );
 }

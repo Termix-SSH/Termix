@@ -181,6 +181,11 @@ describe("UserPage", () => {
     }
 
     await waitFor(() => expect(api.getUserRoles).toHaveBeenCalledWith("u2"));
+    expect(
+      screen
+        .getByText("admin.manageTabHosts")
+        .closest("[data-slot=sub-page-header]"),
+    ).toBeNull();
     await userEvent.click(screen.getByText("admin.manageTabHosts"));
     await waitFor(() =>
       expect(api.adminGetUserHosts).toHaveBeenCalledWith("u2"),

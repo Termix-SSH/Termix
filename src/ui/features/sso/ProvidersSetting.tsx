@@ -1,3 +1,4 @@
+import { List, ListRow } from "@/components/list";
 import { DocsLink } from "@/components/docs-link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { CopyIcon, PencilIcon, TrashIcon } from "@/components/icons";
@@ -160,9 +161,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function RedirectUri({ uri }: { uri: string }) {
   const { t } = useTranslation();
   return (
-    <div
-      className={`flex items-center gap-1 min-w-0 ${kit.hoverFill} ${kit.lineBox}`}
-    >
+    <div className="flex min-w-0 items-center gap-1">
       <code className="flex-1 min-w-0 truncate text-small font-mono text-fg-dim px-2 py-1">
         {uri}
       </code>
@@ -745,74 +744,64 @@ export function ProvidersSetting() {
   if (providers === null) return null;
 
   return (
-    <div className={`flex flex-col gap-3 py-3 last:border-0 ${kit.lineBottom}`}>
-      <span className="text-small text-fg-dim">
-        <DocsLink core="singleSignOn">{t("providers.docsLink")}</DocsLink>
-      </span>
-      {providers.length === 0 ? (
-        <span className="text-small text-fg-dim">{t("providers.none")}</span>
-      ) : (
-        <div className="flex flex-col gap-2">
-          {providers.map((provider) => (
-            <div
-              key={provider.id}
-              className={`flex flex-col gap-2 p-3 ${kit.content} ${kit.lineBox}`}
-            >
-              <div className="flex items-center gap-2">
-                <div className="flex-1 min-w-0 flex items-center gap-1">
-                  <span className="text-normal font-strong truncate">
-                    {provider.name}
-                  </span>
-                  <span
-                    className={`text-small px-1 py-0 text-fg-dim font-mono shrink-0 ${kit.hoverFill}`}
+    <div className="flex flex-col gap-3">
+      <List
+        empty={
+          <span className="text-small text-fg-dim">{t("providers.none")}</span>
+        }
+      >
+        {providers.map((provider) => (
+          <div key={provider.id}>
+            <ListRow
+              title={provider.name}
+              detail={TYPE_LABELS[provider.type] ?? provider.type}
+              actions={
+                <>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      void api.test(provider.id).then(
+                        () => toast.success(t("providers.testPassed")),
+                        () => toast.error(t("providers.testFailed")),
+                      )
+                    }
                   >
-                    {TYPE_LABELS[provider.type] ?? provider.type}
-                  </span>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() =>
-                    void api.test(provider.id).then(
-                      () => toast.success(t("providers.testPassed")),
-                      () => toast.error(t("providers.testFailed")),
-                    )
-                  }
-                >
-                  {t("providers.test")}
-                </Button>
-                <FakeSwitch
-                  aria-label={t("providers.enabled")}
-                  checked={provider.enabled}
-                  onChange={() => void toggleEnabled(provider)}
-                />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-control w-control p-0 text-fg-dim hover:text-fg"
-                  onClick={() => {
-                    setEditing(provider);
-                    setDialogOpen(true);
-                  }}
-                  title={t("providers.edit")}
-                >
-                  <PencilIcon className="size-3" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-control w-control p-0 text-fg-dim hover:text-error"
-                  onClick={() => void remove(provider)}
-                  title={t("providers.delete")}
-                >
-                  <TrashIcon className="size-3" />
-                </Button>
-              </div>
-              <RedirectUri uri={provider.redirectUri} />
-            </div>
-          ))}
-        </div>
-      )}
+                    {t("providers.test")}
+                  </Button>
+                  <FakeSwitch
+                    aria-label={t("providers.enabled")}
+                    checked={provider.enabled}
+                    onChange={() => void toggleEnabled(provider)}
+                  />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-control w-control p-0 text-fg-dim hover:text-fg"
+                    onClick={() => {
+                      setEditing(provider);
+                      setDialogOpen(true);
+                    }}
+                    title={t("providers.edit")}
+                  >
+                    <PencilIcon className="size-3" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-control w-control p-0 text-fg-dim hover:text-error"
+                    onClick={() => void remove(provider)}
+                    title={t("providers.delete")}
+                  >
+                    <TrashIcon className="size-3" />
+                  </Button>
+                </>
+              }
+            />
+            <RedirectUri uri={provider.redirectUri} />
+          </div>
+        ))}
+      </List>
       <AddButton
         className="self-start"
         onClick={() => {

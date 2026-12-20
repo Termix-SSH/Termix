@@ -97,11 +97,7 @@ export function TabStrip({
   return (
     <div
       data-slot="tab-strip"
-      className={cn(
-        "flex min-w-0 items-center",
-        variant === "secondary" && "border-t border-line",
-        className,
-      )}
+      className={cn("flex min-w-0 items-center", className)}
     >
       {overflow && (
         <button

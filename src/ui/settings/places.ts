@@ -59,6 +59,7 @@ export interface PlacedFields {
   advanced?: string[];
   /** The heading above them, when the place has more than one block. */
   headingKey?: string;
+  docs?: DocsPage;
 }
 
 export interface PlaceDef {
@@ -309,7 +310,7 @@ export const PLACES: PlaceDef[] = [
     docs: "users",
     entries: entries(
       "users",
-      "list invites roles accessReview adminHostAccess@!",
+      "list invites roles accessReview adminHostAccess@",
       {
         list: "admin.sectionUsers",
         invites: "admin.sectionInvites|admin.invitesDescription",
@@ -346,6 +347,7 @@ export const PLACES: PlaceDef[] = [
         feature: "sso",
         scope: "admin",
         headingKey: "settings.login.sso",
+        docs: "singleSignOn",
         advanced: ["silentLoginDefault", "allowSelfLink"],
       },
       {
@@ -361,7 +363,7 @@ export const PLACES: PlaceDef[] = [
     group: "server",
     icon: MailIcon,
     audience: "admin",
-    entries: entries("email", "privateHosts!", {
+    entries: entries("email", "privateHosts", {
       privateHosts:
         "admin.notificationPrivateEndpoints|admin.notificationPrivateEndpointsDesc",
     }),

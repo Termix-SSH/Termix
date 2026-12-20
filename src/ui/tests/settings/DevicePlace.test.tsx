@@ -5,7 +5,8 @@ vi.mock("@/lib/electron", () => ({
   localBackendPort: () => 30001,
   isElectron: () => true,
 }));
-vi.mock("@/components/section-card", () => ({
+vi.mock("@/components/section-card", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   SettingRow: ({
     label,
     children,

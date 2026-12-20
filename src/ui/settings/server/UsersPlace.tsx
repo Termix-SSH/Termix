@@ -5,7 +5,7 @@ import type { Role } from "@/main-axios";
 import { usePermissions } from "@/hooks/use-permissions";
 import { hasUserAdminApi, requireUserAdminApi } from "../user-admin-api";
 import { useSettings } from "../context";
-import { Advanced, Block, PlaceBody, ServerSwitch } from "../parts";
+import { PlaceBody, ServerSwitch } from "../parts";
 import { AccessReview } from "./users/AccessReview";
 import { Invites } from "./users/Invites";
 import { Roles } from "./users/Roles";
@@ -59,7 +59,21 @@ export default function UsersPlace() {
             canManage={isAdmin || has("admin.users.manage")}
             onOpen={setOpen}
             version={version}
-          />
+          >
+            {isAdmin && bypass && (
+              <ServerSwitch
+                id="users.adminHostAccess"
+                label={t("admin.adminHostBypass")}
+                hint={t("admin.adminHostBypassDesc")}
+                load={() =>
+                  requireUserAdminApi()
+                    .getAdminHostBypass()
+                    .then((answer) => answer.enabled)
+                }
+                save={(on) => requireUserAdminApi().updateAdminHostBypass(on)}
+              />
+            )}
+          </UserList>
           <Invites
             roles={roles}
             canManage={isAdmin || has("admin.users.manage")}
@@ -71,23 +85,6 @@ export default function UsersPlace() {
         <Roles roles={roles} setRoles={setRoles} reload={loadRoles} />
       )}
       {canViewUsers && <AccessReview roles={roles} />}
-      {isAdmin && bypass && (
-        <Block>
-          <Advanced>
-            <ServerSwitch
-              id="users.adminHostAccess"
-              label={t("admin.adminHostBypass")}
-              hint={t("admin.adminHostBypassDesc")}
-              load={() =>
-                requireUserAdminApi()
-                  .getAdminHostBypass()
-                  .then((answer) => answer.enabled)
-              }
-              save={(on) => requireUserAdminApi().updateAdminHostBypass(on)}
-            />
-          </Advanced>
-        </Block>
-      )}
     </PlaceBody>
   );
 }

@@ -62,6 +62,7 @@ export interface HostEditViewProps {
   cancelAsks?: boolean;
   /** Opened over a list in the same tab: Escape and back cancel. */
   subPage?: boolean;
+  title?: string;
   onEditCredential?: (credentialId: string) => void;
   /** Text above the form, like what a defaults level is. */
   banner?: React.ReactNode;
@@ -138,6 +139,7 @@ function HostEditBody({
   onCancel,
   cancelAsks = true,
   subPage = false,
+  title,
   onEditCredential,
   banner,
   state,
@@ -321,6 +323,7 @@ function HostEditBody({
     <HostDefaultsContext.Provider value={state.defaults}>
       <ToolSwitchesContext.Provider value={switches}>
         <FormPage
+          title={title}
           actions={actions}
           status={status}
           end={end}

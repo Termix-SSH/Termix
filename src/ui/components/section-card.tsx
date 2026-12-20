@@ -64,14 +64,10 @@ export function SectionCard({
       }
       footer={footer}
       scroll={false}
-      flush
+      bodyClassName={cn("gap-3", bodyClassName)}
       className={className}
     >
-      <InCardContext.Provider value>
-        <div className={cn("flex flex-col gap-3 p-3", bodyClassName)}>
-          {children}
-        </div>
-      </InCardContext.Provider>
+      <InCardContext.Provider value>{children}</InCardContext.Provider>
     </Card>
   );
 }

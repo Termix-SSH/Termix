@@ -177,12 +177,8 @@ export function HostTerminalSettings({
                 customThemeColors={form.customThemeColors ?? undefined}
               />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex flex-col gap-1">
-                <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                  {t("hosts.colorTheme")}
-                  <HostDefaultBadge settingKey="theme" />
-                </label>
+            <div className="flex flex-col gap-3">
+              <SettingRow label={t("hosts.colorTheme")} defaultKey="theme">
                 <Select
                   value={form.theme}
                   onChange={(e) => {
@@ -207,13 +203,12 @@ export function HostTerminalSettings({
                       </option>
                     ))}
                 </Select>
-              </div>
-              <div className="flex flex-col gap-1">
+              </SettingRow>
+              <SettingRow
+                label={t("hosts.fontFamilyLabel")}
+                defaultKey="fontFamily"
+              >
                 <div className="flex items-center gap-1">
-                  <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                    {t("hosts.fontFamilyLabel")}
-                    <HostDefaultBadge settingKey="fontFamily" />
-                  </label>
                   <TooltipProvider delayDuration={200}>
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -255,13 +250,12 @@ export function HostTerminalSettings({
                     className="h-control text-small font-mono"
                   />
                 )}
-              </div>
-              <div className="flex flex-col gap-1">
+              </SettingRow>
+              <SettingRow
+                label={t("hosts.fontSizeLabel")}
+                defaultKey="fontSize"
+              >
                 <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                    {t("hosts.fontSizeLabel")}
-                    <HostDefaultBadge settingKey="fontSize" />
-                  </label>
                   <span className="text-small text-fg-dim tabular-nums">
                     {form.fontSize}px
                   </span>
@@ -274,14 +268,13 @@ export function HostTerminalSettings({
                   value={[form.fontSize]}
                   onValueChange={([v]) => setField("fontSize", v)}
                 />
-              </div>
+              </SettingRow>
               {advanced && (
                 <>
-                  <div className="flex flex-col gap-1">
-                    <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                      {t("hosts.cursorStyleLabel")}
-                      <HostDefaultBadge settingKey="cursorStyle" />
-                    </label>
+                  <SettingRow
+                    label={t("hosts.cursorStyleLabel")}
+                    defaultKey="cursorStyle"
+                  >
                     <Select
                       value={form.cursorStyle}
                       onChange={(e) =>
@@ -295,13 +288,12 @@ export function HostTerminalSettings({
                         </option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="flex flex-col gap-1">
+                  </SettingRow>
+                  <SettingRow
+                    label={t("hosts.letterSpacingPx")}
+                    defaultKey="letterSpacing"
+                  >
                     <div className="flex items-center justify-between">
-                      <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                        {t("hosts.letterSpacingPx")}
-                        <HostDefaultBadge settingKey="letterSpacing" />
-                      </label>
                       <span className="text-small text-fg-dim tabular-nums">
                         {form.letterSpacing}px
                       </span>
@@ -314,13 +306,9 @@ export function HostTerminalSettings({
                       value={[form.letterSpacing]}
                       onValueChange={([v]) => setField("letterSpacing", v)}
                     />
-                  </div>
-                  <div className="flex flex-col gap-1">
+                  </SettingRow>
+                  <SettingRow label={t("hosts.paddingPx")} defaultKey="padding">
                     <div className="flex items-center justify-between">
-                      <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                        {t("hosts.paddingPx")}
-                        <HostDefaultBadge settingKey="padding" />
-                      </label>
                       <span className="text-small text-fg-dim tabular-nums">
                         {form.padding}px
                       </span>
@@ -333,13 +321,12 @@ export function HostTerminalSettings({
                       value={[form.padding]}
                       onValueChange={([v]) => setField("padding", v)}
                     />
-                  </div>
-                  <div className="flex flex-col gap-1">
+                  </SettingRow>
+                  <SettingRow
+                    label={t("hosts.lineHeightLabel")}
+                    defaultKey="lineHeight"
+                  >
                     <div className="flex items-center justify-between">
-                      <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                        {t("hosts.lineHeightLabel")}
-                        <HostDefaultBadge settingKey="lineHeight" />
-                      </label>
                       <span className="text-small text-fg-dim tabular-nums">
                         {form.lineHeight.toFixed(1)}
                       </span>
@@ -352,12 +339,11 @@ export function HostTerminalSettings({
                       value={[form.lineHeight]}
                       onValueChange={([v]) => setField("lineHeight", v)}
                     />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                      {t("hosts.bellStyleLabel")}
-                      <HostDefaultBadge settingKey="bellStyle" />
-                    </label>
+                  </SettingRow>
+                  <SettingRow
+                    label={t("hosts.bellStyleLabel")}
+                    defaultKey="bellStyle"
+                  >
                     <Select
                       value={form.bellStyle}
                       onChange={(e) =>
@@ -371,12 +357,11 @@ export function HostTerminalSettings({
                         </option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                      {t("hosts.backspaceModeLabel")}
-                      <HostDefaultBadge settingKey="backspaceMode" />
-                    </label>
+                  </SettingRow>
+                  <SettingRow
+                    label={t("hosts.backspaceModeLabel")}
+                    defaultKey="backspaceMode"
+                  >
                     <Select
                       value={form.backspaceMode}
                       onChange={(e) =>
@@ -394,7 +379,7 @@ export function HostTerminalSettings({
                         {t("hosts.backspaceModeControlH")}
                       </option>
                     </Select>
-                  </div>
+                  </SettingRow>
                 </>
               )}
             </div>
@@ -689,22 +674,19 @@ export function HostTerminalSettings({
                   ))}
                 </div>
               )}
-              <div className="flex flex-col gap-1">
-                <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                  {t("hosts.backgroundImageLabel")}
-                  <HostDefaultBadge settingKey="backgroundImage" />
-                </label>
-                <p className="text-small text-fg-dim">
-                  {t("hosts.backgroundImageDesc")}
-                </p>
-                <input
+              <SettingRow
+                label={t("hosts.backgroundImageLabel")}
+                defaultKey="backgroundImage"
+                description={t("hosts.backgroundImageDesc")}
+              >
+                <Input
                   type="url"
                   value={form.backgroundImage}
                   onChange={(e) => setField("backgroundImage", e.target.value)}
                   placeholder="https://example.com/image.jpg"
-                  className={`flex h-control w-full px-3 py-1 text-small outline-none font-mono ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                  className="w-full font-mono"
                 />
-              </div>
+              </SettingRow>
               {form.backgroundImage && (
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center justify-between">

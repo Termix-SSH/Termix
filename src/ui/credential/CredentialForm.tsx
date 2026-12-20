@@ -70,6 +70,7 @@ export interface CredentialFormProps {
   onDirtyChange?: (dirty: boolean) => void;
   /** Opened over the list in the same tab: Escape and back cancel. */
   subPage?: boolean;
+  title?: string;
   onDone: (
     saved: Record<string, unknown> | null,
     options?: { savedAsNew?: boolean },
@@ -85,6 +86,7 @@ export function CredentialForm({
   forHost,
   onDirtyChange,
   subPage = false,
+  title,
   onDone,
 }: CredentialFormProps) {
   const { t } = useTranslation();
@@ -251,9 +253,10 @@ export function CredentialForm({
   return (
     <FormPage
       title={
-        credential
+        title ??
+        (credential
           ? t("credentials.editTitle", { name: credential.name })
-          : t("credentials.addCredential")
+          : t("credentials.addCredential"))
       }
       subPage={subPage}
       onCancel={() => onDone(null)}

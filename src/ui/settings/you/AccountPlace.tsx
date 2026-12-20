@@ -5,7 +5,6 @@ import { Button, AddButton } from "@/components/button";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
 import { Badge } from "@/components/badge";
-import { DocsLink } from "@/components/docs-link";
 import { ListRow } from "@/components/list";
 import { FormActions, FormRow } from "@/components/form-row";
 import { KeyIcon, TrashIcon } from "@/components/icons";
@@ -222,17 +221,23 @@ function SignInMethods() {
   });
   return (
     <>
-      {entries.map((entry) => {
-        const Enrollment = entry.enrollment!;
-        const id =
-          ENROLLMENT_SETTING[entry.pluginId ?? entry.id] ??
-          `account:${entry.pluginId ?? entry.id}`;
-        return (
-          <SettingRow key={id} id={id} label={t(entry.titleKey)} wide>
-            <Enrollment />
-          </SettingRow>
-        );
-      })}
+      {entries
+        .sort(
+          (a, b) =>
+            t(a.titleKey).localeCompare(t(b.titleKey)) ||
+            a.id.localeCompare(b.id),
+        )
+        .map((entry) => {
+          const Enrollment = entry.enrollment!;
+          const id =
+            ENROLLMENT_SETTING[entry.pluginId ?? entry.id] ??
+            `account:${entry.pluginId ?? entry.id}`;
+          return (
+            <SettingRow key={id} id={id} label={t(entry.titleKey)} wide>
+              <Enrollment />
+            </SettingRow>
+          );
+        })}
     </>
   );
 }
@@ -271,12 +276,8 @@ function ApiKeys({ info }: { info: UserInfo }) {
     <SettingRow
       id="account.apiKeys"
       label={t("settings.account.apiKeys")}
-      hint={
-        <>
-          {t("settings.account.apiKeysHint")}{" "}
-          <DocsLink core="apiKeys">{t("admin.apiKeysDocsLink")}</DocsLink>
-        </>
-      }
+      hint={t("settings.account.apiKeysHint")}
+      help="apiKeys"
       wide
     >
       {keys?.length ? (

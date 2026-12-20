@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 import { FormRow, StickyFooter } from "@/components/form-row";
+import { List, ListRow } from "@/components/list";
 import { Input } from "@/components/input";
 import {
   AdvancedBlock,
@@ -33,6 +34,19 @@ describe("SectionCard", () => {
     expect(head).toHaveClass("line-b");
     expect(head.textContent).toContain("Test");
     expect(screen.getByLabelText("Address")).toBeTruthy();
+  });
+
+  it("keeps a list rounded inside its padded body", () => {
+    render(
+      <SectionCard title="Providers">
+        <List label="Providers">
+          <ListRow title="Example" />
+        </List>
+      </SectionCard>,
+    );
+    expect(screen.getByRole("group", { name: "Providers" })).toHaveClass(
+      "rounded-card",
+    );
   });
 
   it("puts the label in the label column with the hint under the field", () => {
