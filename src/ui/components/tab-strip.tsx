@@ -117,7 +117,7 @@ export function TabStrip({
         </button>
       )}
       <div ref={ref} className="min-w-0 flex-1 overflow-x-auto scrollbar-none">
-        <div data-slot="tab-strip-list" className="flex min-w-max gap-1 px-1">
+        <div data-slot="tab-strip-list" className="flex min-w-max gap-1">
           {tabs.map(renderTab)}
         </div>
       </div>

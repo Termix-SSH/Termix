@@ -179,7 +179,7 @@ export function PanelShell({
   const bands = (
     <>
       {tabs && (
-        <div className={`shrink-0 border-b border-line px-1 ${TOOLBAR_FIT}`}>
+        <div className={`shrink-0 border-b border-line ${TOOLBAR_FIT}`}>
           {tabs}
         </div>
       )}
