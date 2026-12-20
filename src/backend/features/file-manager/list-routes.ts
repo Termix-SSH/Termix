@@ -81,7 +81,7 @@ export function registerFileListingRoutes(
     const sendJson = ({ status, body }: ListingResult) => {
       if (closed || res.destroyed || res.writableEnded || res.headersSent)
         return;
-      return res.status(status).json(body);
+      return res.status(status).json(status >= 500 ? {} : body);
     };
 
     if (!sessionId) {

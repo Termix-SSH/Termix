@@ -259,7 +259,7 @@ describe("webdav routes", () => {
   it("refuses a wrong password", async () => {
     const res = await call("POST", "/connect", { sessionId: "bad", hostId: 8 });
     expect(res.status).toBe(502);
-    expect(res.body.error).toMatch(/login was refused/);
+    expect(res.body).toEqual({});
   });
 
   it("creates, lists, reads, renames and deletes", async () => {

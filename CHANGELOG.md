@@ -58,6 +58,8 @@
 
 ### Changed
 
+- Files shows a general message when a remote file service fails
+
 - The terminal side list resizes with the same drag line as split panes, and a double click resets its width
 - Terminal setting sliders show their value at the end of the bar, and every terminal setting row lines up in one label column
 - Plugins shows upgrade results in Installed, asks once about Community and groups custom registries under Advanced
