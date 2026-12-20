@@ -49,6 +49,7 @@ import { createPluginSchedule } from "../../../plugins/schedule.js";
 import { createPluginRouter, getPluginRouter } from "../../../plugins/http.js";
 import { DisposableBag } from "../../../plugins/disposables.js";
 import { getSpawner, setSpawner } from "../../../plugins/sandbox/spawn.js";
+import { getActor, runAsActor } from "../../../plugins/actor.js";
 
 /** Core's own timers, as a plugin ctx has them. */
 function realSchedule(onError: (error: unknown) => void = () => {}) {
@@ -418,6 +419,40 @@ describe("supervisor", () => {
       ["room-net", "ready"],
       ["room-next", "ready"],
     ]);
+    await supervisor.shutdown();
+  }, 30_000);
+
+  it("starts activation without the waking caller's actor", async () => {
+    const actors: Array<string | null> = [];
+    const supervisor = new SandboxSupervisor(config());
+    await supervisor.register(
+      spec(
+        "actorwake",
+        plugin(
+          "actorwake",
+          `import { AsyncResource } from "node:async_hooks";
+          export async function activate(ctx) {
+            await ctx.report(null);
+            const resource = new AsyncResource("actorwake-capture");
+            setTimeout(() => resource.runInAsyncScope(() => {
+              void ctx.report(null);
+            }), 20);
+          }`,
+        ),
+        {
+          report: () => {
+            actors.push(getActor() ?? null);
+          },
+        },
+      ),
+    );
+
+    const woke = await runAsActor("user-1", "request", () =>
+      supervisor.wake("actorwake"),
+    );
+    expect(woke).toBe(true);
+    await until(() => actors.length === 2);
+    expect(actors).toEqual([null, null]);
     await supervisor.shutdown();
   }, 30_000);
 

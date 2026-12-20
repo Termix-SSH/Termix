@@ -78,6 +78,10 @@ export function runAsActor<T>(
   );
 }
 
+export function runWithoutActor<T>(fn: () => T): T {
+  return storage.exit(fn);
+}
+
 export function getActorTrail(): ActorTrail {
   const store = storage.getStore();
   return {
