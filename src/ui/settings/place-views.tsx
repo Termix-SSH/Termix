@@ -19,22 +19,16 @@ function fieldsPlace(place: string): React.ComponentType {
 }
 
 function lazyPlace(load: () => Promise<{ default: React.ComponentType }>) {
-  let loaded: React.ComponentType | undefined;
   let pending: ReturnType<typeof load> | undefined;
   function warm() {
-    pending ??= load()
-      .then((module) => {
-        loaded = module.default;
-        return module;
-      })
-      .catch((error) => {
-        pending = undefined;
-        throw error;
-      });
+    pending ??= load().catch((error) => {
+      pending = undefined;
+      throw error;
+    });
     return pending;
   }
   function View() {
-    const Component = loaded ?? React.use(warm()).default;
+    const Component = React.use(warm()).default;
     return <Component />;
   }
   return { View, warm };

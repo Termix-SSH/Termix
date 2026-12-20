@@ -59,6 +59,7 @@
 
 ### Changed
 
+- Settings opens cleanly while a section is still loading
 - Dashboard layout editing keeps the card controls clear, and host menu icons line up
 - Screen readers announce divider positions and remote desktop zoom, and Dashboard status text has better contrast
 - Labels, buttons and badges use sentence case everywhere
