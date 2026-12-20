@@ -259,6 +259,16 @@ export function FrameSidebar({
           <PinnedPages onNavigate={onNavigate} />
         </Pane>
       )}
+      {!query && !isMobile && pinned.length > 0 && (
+        <div className="relative shrink-0">
+          <SplitHandle
+            orientation="horizontal"
+            label={t("frame.resizePinned")}
+            onResize={resizePinned}
+            onResizeEnd={savePinnedHeight}
+          />
+        </div>
+      )}
       {!query && <OpenSessions sessions={sessions} onNavigate={onNavigate} />}
       <ContextMenu>
         <ContextMenuTrigger asChild>
@@ -271,14 +281,6 @@ export function FrameSidebar({
               )
             }
           >
-            {!query && !isMobile && pinned.length > 0 && (
-              <SplitHandle
-                orientation="horizontal"
-                label={t("frame.resizePinned")}
-                onResize={resizePinned}
-                onResizeEnd={savePinnedHeight}
-              />
-            )}
             <HostRowFrameContext.Provider value={frame}>
               <SurfaceScope
                 kind="panel"

@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { useTranslation } from "@/app-api";
 import { IconButton } from "@/components/button";
-import { FrameRule, NavRow, RowEndButton } from "@/components/frame-kit";
+import { NavRow, RowEndButton } from "@/components/frame-kit";
+import { Pane } from "@/components/pane";
 import { XIcon } from "@/components/icons";
 import type { Tab } from "@/types/ui-types";
 import { useShellController } from "../controller/ShellControllerProvider";
@@ -51,13 +52,14 @@ export function OpenSessions({
       </IconButton>
     ));
   return (
-    <div
+    <Pane
+      area="frame"
+      edge="top"
       data-testid="open-sessions"
       aria-label={t("frame.openSessions")}
       role="group"
-      className="shrink-0"
+      className="max-h-2/5 shrink-0 overflow-y-auto"
     >
-      <FrameRule />
       {sessions.map((tab) => (
         <NavRow
           key={tab.id}
@@ -77,6 +79,6 @@ export function OpenSessions({
           }
         />
       ))}
-    </div>
+    </Pane>
   );
 }

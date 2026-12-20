@@ -20,10 +20,25 @@ import type { AlertsStore } from "@/features/alerts/store";
 
 afterEach(cleanup);
 
-it("draws the list and footer inside the menu, not as floats of their own", () => {
+it("uses one rounded list inside the menu", () => {
   render(<BellMenu store={{} as AlertsStore} onOpenPage={() => {}} />);
   const menu = screen.getByTestId("alerts-bell-menu");
-  // The popover is the float; a float inside it would draw a second outline.
+  const list = screen.getByRole("group", { name: "nav.alerts" });
+  expect(list.getAttribute("data-slot")).toBe("list");
+  expect(list.classList.contains("rounded-card")).toBe(true);
+  const open = screen.getByRole("button", { name: "bell.openPage" });
+  expect(
+    open.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
   expect(menu.querySelector("[data-area=float]")).toBeNull();
-  expect(menu.querySelectorAll("[data-area=frame]")).toHaveLength(2);
+  expect(menu.querySelector("[data-area=frame]")).toBeNull();
+});
+
+it("keeps the dashboard list flush with its card", () => {
+  render(
+    <BellMenu store={{} as AlertsStore} onOpenPage={() => {}} title={false} />,
+  );
+  const list = screen.getByRole("group", { name: "nav.alerts" });
+  expect(list.getAttribute("data-bare")).toBe("true");
+  expect(list.classList.contains("rounded-card")).toBe(false);
 });
