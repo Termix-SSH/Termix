@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SSHHostWithStatus } from "@/main-axios";
-import { sshHostToHost } from "@/sidebar/HostManagerData";
+import { mapCredentials, sshHostToHost } from "@/sidebar/HostManagerData";
 
 describe("sshHostToHost", () => {
   it.each(["local", "remote"] as const)(
@@ -60,5 +60,20 @@ describe("sshHostToHost", () => {
     } as SSHHostWithStatus);
 
     expect(host.pluginSettings).toEqual({});
+  });
+});
+
+describe("mapCredentials", () => {
+  it("normalizes a null username from the credentials API for sidebar search", () => {
+    const [credential] = mapCredentials([
+      {
+        id: 1,
+        name: "key only",
+        username: null,
+        authType: "key",
+      },
+    ]);
+
+    expect(credential.username.toLowerCase()).toBe("");
   });
 });
