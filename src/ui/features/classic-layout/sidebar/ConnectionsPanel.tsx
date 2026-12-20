@@ -179,11 +179,7 @@ function ConnectionRow({
       active={editing}
       dimmed={faded || isDragging}
       onClick={!editing ? onSwitch : undefined}
-      className={cn(
-        "relative",
-        dropTarget &&
-          "before:absolute before:inset-x-0 before:top-0 before:z-20 before:h-1 before:bg-accent",
-      )}
+      className={cn(dropTarget && kit.pickedTop)}
       icon={icon}
       title={
         editing ? (
