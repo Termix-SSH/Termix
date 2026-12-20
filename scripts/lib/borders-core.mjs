@@ -572,6 +572,10 @@ export function analyzeBoxes({ tokens, boxes, fields = [], menus = [] }) {
       if (v.box === h.box || v.box.layer !== h.box.layer) continue;
       // Lines in different scroll boxes only meet by chance.
       if ((v.box.scroll?.id ?? -1) !== (h.box.scroll?.id ?? -1)) continue;
+      // So do a sticky header and what scrolls under it.
+      const s = v.box.scroll;
+      if (s?.y && !s.atStartY && !!v.box.stickyHead !== !!h.box.stickyHead)
+        continue;
       // A vertical line that stops just short of a horizontal one.
       if (v.pos >= h.from - 0.5 && v.pos + v.width <= h.to + 0.5) {
         const above = v.from - (h.pos + h.width);

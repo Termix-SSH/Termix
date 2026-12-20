@@ -217,6 +217,26 @@ describe("check-borders analysis", () => {
     expect(check(false)).not.toContain("double-line");
   });
 
+  it("lets a badge's sides pass under a sticky header while scrolled", () => {
+    const check = (atStartY: boolean) => {
+      const scroll = { id: 1, y: true, atStartY, rect: VIEW };
+      return kinds([
+        box([0, 0, 500, 30], {
+          stickyHead: true,
+          scroll,
+          borders: [line("bottom")],
+        }),
+        box([100, 31.6, 160, 50], {
+          scroll,
+          borders: [line("top"), line("bottom"), line("left"), line("right")],
+          radius: [4, 4, 4, 4],
+        }),
+      ]);
+    };
+    expect(check(true).length).toBeGreaterThan(0);
+    expect(check(false)).toEqual([]);
+  });
+
   it("skips a box scrolled out of view but for a sliver", () => {
     const list = { left: 0, top: 0, right: 1000, bottom: 700 };
     const badge = box([900, 699.7, 960, 720], {
