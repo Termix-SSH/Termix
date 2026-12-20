@@ -76,6 +76,7 @@ type FileManagerToolbarProps = {
   compact?: boolean;
   /** Picks SFTP, FTP, WebDAV or SMB when a host has more than one. */
   protocolSwitch?: React.ReactNode;
+  openFiles?: React.ReactNode;
   /** Guard against misclicks: blocks changes, browsing still works. */
   editLocked?: boolean;
   onToggleEditLock?: () => void;
@@ -264,6 +265,7 @@ export function FileManagerToolbar({
   editLocked = false,
   onToggleEditLock,
   protocolSwitch,
+  openFiles,
 }: FileManagerToolbarProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobile = useIsMobile();
@@ -422,6 +424,7 @@ export function FileManagerToolbar({
           className="min-w-control flex-1"
         />
         {protocolSwitch}
+        {openFiles}
         {!mobile && actions}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

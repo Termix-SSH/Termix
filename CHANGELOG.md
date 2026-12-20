@@ -59,6 +59,7 @@
 
 ### Changed
 
+- Files keeps the open files picker in the toolbar after returning to the list
 - Settings opens cleanly while a section is still loading
 - Dashboard layout editing keeps the card controls clear, and host menu icons line up
 - Screen readers announce divider positions and remote desktop zoom, and Dashboard status text has better contrast

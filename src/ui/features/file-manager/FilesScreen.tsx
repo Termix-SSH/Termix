@@ -327,58 +327,54 @@ function FileManagerContent(props: FileManagerProps) {
   const dropped =
     !!sshSessionId && (isReconnecting || hasConnectionError || retryingDrop);
 
+  const openFiles = documents.length > 0 && (
+    <ToolbarSelect
+      value={active?.path ?? ""}
+      label={t("fileManager.openFiles")}
+      onChange={(path) =>
+        void showDocument(documents.find((file) => file.path === path) ?? null)
+      }
+      options={[
+        { value: "", label: t("fileManager.openFiles") },
+        ...documents.map((file) => ({
+          value: file.path,
+          label: file.path,
+        })),
+      ]}
+    />
+  );
+
   return (
     <div
       ref={paneRootRef}
       className="h-full flex flex-col relative overflow-hidden isolate"
     >
-      {documents.length > 0 && (
+      {active && (
         <ActionRow
           end={
             <>
-              <ToolbarSelect
-                value={active?.path ?? ""}
-                label={t("fileManager.openFiles")}
-                onChange={(path) =>
-                  void showDocument(
-                    documents.find((file) => file.path === path) ?? null,
-                  )
-                }
-                options={[
-                  { value: "", label: t("fileManager.openFiles") },
-                  ...documents.map((file) => ({
-                    value: file.path,
-                    label: file.path,
-                  })),
-                ]}
-              />
-              {active && (
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  aria-label={t("common.close")}
-                  onClick={() => void closeDocument()}
-                >
-                  <XIcon />
-                </Button>
-              )}
+              {openFiles}
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label={t("common.close")}
+                onClick={() => void closeDocument()}
+              >
+                <XIcon />
+              </Button>
             </>
           }
         >
-          {active && (
-            <>
-              <Button onClick={() => void showDocument(null)}>
-                <ArrowLeftIcon />
-                {t("common.back")}
-              </Button>
-              <span
-                className="min-w-0 truncate font-mono text-small"
-                title={active.path}
-              >
-                {active.path}
-              </span>
-            </>
-          )}
+          <Button onClick={() => void showDocument(null)}>
+            <ArrowLeftIcon />
+            {t("common.back")}
+          </Button>
+          <span
+            className="min-w-0 truncate font-mono text-small"
+            title={active.path}
+          >
+            {active.path}
+          </span>
         </ActionRow>
       )}
       {active && sshSessionId ? (
@@ -428,6 +424,7 @@ function FileManagerContent(props: FileManagerProps) {
             handleRefreshDirectory={handleRefreshDirectory}
             handleDeleteFiles={handleDeleteFiles}
             handleCopyFiles={isFtp ? undefined : handleCopyFiles}
+            openFiles={openFiles}
             protocolSwitch={
               protocolOptions.length > 1 && protocol ? (
                 <ToolbarSelect<FileProtocol>

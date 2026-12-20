@@ -297,6 +297,7 @@ it.each([true, false])(
     mocks.confirm.mockResolvedValueOnce(true);
     await act(async () => fireEvent.click(screen.getByText("common.back")));
     expect(screen.queryByText("Document body")).toBeNull();
+    expect(toolbar().openFiles).toBeTruthy();
   },
 );
 
