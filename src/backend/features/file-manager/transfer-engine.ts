@@ -398,6 +398,8 @@ async function finalizeStreamTransferIfDestAtSize(
   extra: Partial<TransferProgress> = {},
   verify?: () => Promise<void>,
 ): Promise<boolean> {
+  const progress = activeTransfers.get(transferId);
+  if (progress?.moveRequested && !progress.sourceDeleted) return false;
   try {
     const destSize = await probeDestResumeOffset(
       destSftp,
@@ -710,6 +712,7 @@ function checkHungTransfers(): void {
       continue;
 
     if (
+      !progress.moveRequested &&
       progress.method === "stream" &&
       progress.totalBytes &&
       progress.totalBytes > 0 &&
@@ -961,6 +964,8 @@ async function verifyTransferredFile(
   });
 }
 
+class SourceCleanupError extends Error {}
+
 async function deleteSourcePathsAfterSuccess(
   deps: HostTransferDeps,
   transferId: string,
@@ -968,7 +973,14 @@ async function deleteSourcePathsAfterSuccess(
   sourcePaths: string[],
 ): Promise<number> {
   const deleteStart = Date.now();
-  await deleteSourcePaths(deps, sourceSession, sourcePaths);
+  try {
+    const sourceSftp = await deps.getSessionSftp(sourceSession);
+    for (const path of sourcePaths) await deletePathSftp(sourceSftp, path);
+  } catch (cause) {
+    throw new SourceCleanupError("Could not finish removing the source", {
+      cause,
+    });
+  }
   const sourceDeleteMs = elapsedMs(deleteStart);
   updateTransfer(transferId, {
     sourceDeleted: true,
@@ -2249,7 +2261,11 @@ async function tryAdaptiveDirectTransfer(
       },
     });
   } catch (error) {
-    if (error instanceof TransferCancelledError) throw error;
+    if (
+      error instanceof TransferCancelledError ||
+      error instanceof SourceCleanupError
+    )
+      throw error;
     pluginCtx().log.warn(
       `Direct transfer failed, falling back to relay: ${transferId} (${getErrorMessage(error, "Direct transfer failed")})`,
     );
@@ -2398,21 +2414,6 @@ async function cleanupDestItems(
     const target = joinPath(destDir, name);
     try {
       await deletePathSftp(destSftp, target);
-    } catch {
-      /* best effort */
-    }
-  }
-}
-
-async function deleteSourcePaths(
-  deps: HostTransferDeps,
-  sourceSession: SSHSessionLike,
-  sourcePaths: string[],
-): Promise<void> {
-  const sourceSftp = await deps.getSessionSftp(sourceSession);
-  for (const path of sourcePaths) {
-    try {
-      await deletePathSftp(sourceSftp, path);
     } catch {
       /* best effort */
     }

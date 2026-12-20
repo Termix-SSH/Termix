@@ -58,6 +58,8 @@
 
 ### Changed
 
+- Moving files between hosts finishes only after the source is removed
+
 - Files shows a general message when a remote file service fails
 
 - The terminal side list resizes with the same drag line as split panes, and a double click resets its width
