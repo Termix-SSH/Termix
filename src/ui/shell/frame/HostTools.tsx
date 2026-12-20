@@ -65,7 +65,7 @@ function WithTabMenu({ tab, children }: { tab?: Tab; children: ReactNode }) {
     <ContextMenu>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
       <ContextMenuContent>
-        <TabMenuItems tab={tab} menu="context" />
+        <TabMenuItems tab={tab} menu="context" hostTool />
       </ContextMenuContent>
     </ContextMenu>
   );
@@ -185,8 +185,8 @@ export function HostTools({ side }: { side: boolean }) {
       <DropdownMenuTrigger asChild>
         {side ? (
           <Button variant="ghost" className="w-full justify-start gap-2 px-3">
-            <KebabHorizontalIcon />
-            {t("frame.moreTools")}
+            <KebabHorizontalIcon className="self-center" />
+            <span>{t("frame.moreTools")}</span>
           </Button>
         ) : (
           <IconButton label={t("frame.moreTools")}>

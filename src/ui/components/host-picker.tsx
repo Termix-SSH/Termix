@@ -176,7 +176,7 @@ export function HostPickerView({
       )}
       <List
         label={label}
-        className="max-h-dialog overflow-y-auto"
+        className="max-h-dialog overflow-y-auto bg-field"
         empty={
           <div className="flex h-row items-center px-2 text-small text-fg-dim">
             {t("features.snippets.picker.noMatches")}

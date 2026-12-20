@@ -56,6 +56,13 @@
 
 ### Changed
 
+- Terminal history refreshes when commands are saved, and the History and Macros headers are simpler
+- Host filters apply together without losing changes while preferences load
+- Split views only show the tools in their own pane headers
+- Host tool menus can open another tab of the same tool
+- The bottom tab bar keeps its dragged tab aligned with the content edge
+- Open sync takes web admins to the server settings and only opens account sync in the desktop app
+- The host picker and usage report preview have their own background
 - The sidebar logo opens the page menu with a corner arrow and dims on hover
 - Hosts can use a custom icon, and more operating systems have automatic logos
 - Host Overview keeps its cards loaded while another tool is open

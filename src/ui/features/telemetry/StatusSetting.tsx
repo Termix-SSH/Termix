@@ -7,6 +7,7 @@ import {
 } from "@/app-api";
 import { Button } from "@/components/button";
 
+import { CodePreview } from "@/components/pane";
 import { FormRow } from "@/components/form-row";
 export interface TelemetryStatus {
   enabled: boolean;
@@ -86,9 +87,7 @@ export function StatusSetting({ running }: SettingsComponentProps) {
         {preview !== null && (
           <>
             <span className={muted}>{t("status.previewDescription")}</span>
-            <pre className="max-h-form-width overflow-auto text-small">
-              {JSON.stringify(preview, null, 2)}
-            </pre>
+            <CodePreview>{JSON.stringify(preview, null, 2)}</CodePreview>
           </>
         )}
       </div>

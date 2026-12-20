@@ -6,6 +6,7 @@ const m = vi.hoisted(() => ({
   activeId: "",
   list: [] as Record<string, unknown>[],
   busy: false,
+  split: false,
 }));
 
 vi.mock("@/shell/controller/ShellControllerProvider", () => ({
@@ -13,7 +14,11 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
   useShellController: () => ({
     isMobile: m.isMobile,
     hosts: { list: [] },
-    split: { summaries: [], activeFull: false },
+    split: {
+      summaries: [],
+      activeFull: false,
+      active: m.split ? { id: "split" } : null,
+    },
     fullscreen: { active: false },
     tabs: { list: m.list, topLevel: m.list, activeId: m.activeId },
   }),
@@ -70,6 +75,7 @@ beforeEach(() => {
   m.activeId = "";
   m.list = [];
   m.busy = false;
+  m.split = false;
   localStorage.clear();
   loadLayout("ada");
 });
@@ -106,6 +112,13 @@ describe("AppFrame", () => {
     act(() => resetLayout());
     expect(screen.queryByTestId("tab-bar")).toBeNull();
     expect(screen.getByTestId("bottom-bar")).toBeTruthy();
+  });
+
+  it("leaves the main tool row out of split view", () => {
+    m.split = true;
+    render(<AppFrame />);
+    expect(screen.queryByTestId("host-tools")).toBeNull();
+    expect(screen.getByTestId("stage")).toBeTruthy();
   });
 
   it("puts the tab bar above or under the page", () => {

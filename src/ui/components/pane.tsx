@@ -159,3 +159,19 @@ export function StatusBarItem({
     />
   );
 }
+
+/** Read-only code and report text in a field-colored box. */
+export function CodePreview({
+  className,
+  ...props
+}: React.ComponentProps<"pre">) {
+  return (
+    <pre
+      className={cn(
+        "max-h-form-width overflow-auto rounded-card bg-field p-3 font-mono text-small",
+        className,
+      )}
+      {...props}
+    />
+  );
+}

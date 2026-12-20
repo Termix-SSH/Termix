@@ -227,7 +227,7 @@ describe("MacrosPanel", () => {
   it("asks once, then runs in the open terminal", async () => {
     withTerminal();
     show();
-    expect(screen.getByText(/web-1/)).toBeTruthy();
+    expect(screen.queryByText(/web-1/)).toBeNull();
     await act(async () => {
       fireEvent.click(screen.getByLabelText("macros.run"));
     });

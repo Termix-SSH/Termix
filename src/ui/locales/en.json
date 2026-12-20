@@ -9161,6 +9161,7 @@
     "tools": "Tools",
     "snippets": "Snippets",
     "duplicateTab": "Duplicate tab",
+    "newToolTab": "New {{tool}} tab",
     "closeTool": "Close tool",
     "openSessions": "Open sessions",
     "pin": "Pin to the sidebar",

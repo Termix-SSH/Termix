@@ -15,7 +15,6 @@ import {
   PlayIcon,
   GearIcon,
   SquareIcon,
-  TerminalIcon,
   TrashIcon,
 } from "@/components/icons";
 import { toast } from "sonner";
@@ -298,14 +297,6 @@ export function MacrosPanel({
         onAdd={createMacro}
         addLabel={t("macros.create")}
         addText={placement !== undefined}
-        below={
-          <div className="flex min-w-0 items-center gap-1 text-small text-fg-dim">
-            <TerminalIcon className="size-3 shrink-0" />
-            <span className="truncate">
-              {t("macros.target")}: {targetLabel}
-            </span>
-          </div>
-        }
       >
         <IconButton
           label={t("macros.settingsTitle")}
@@ -313,7 +304,7 @@ export function MacrosPanel({
         >
           <GearIcon />
         </IconButton>
-        <DocsLink core="terminalGuideMacros" />
+        {placement !== undefined && <DocsLink core="terminalGuideMacros" />}
       </Toolbar>
 
       <List

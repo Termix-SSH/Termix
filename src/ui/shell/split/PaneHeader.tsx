@@ -70,6 +70,7 @@ export interface PaneContext {
     paneIndex: number,
     tab: Tab,
   ) => React.ReactNode;
+  renderPaneLayout?: (paneId: string) => React.ReactNode;
   setResizing: (resizing: boolean) => void;
 }
 
@@ -294,8 +295,7 @@ export function PaneHeader({
   const index = paneIndexById.get(pane.id) ?? 0;
   const zoomed = splitTab.split.zoomedPaneId === pane.id;
   const drag = useRef<{ x: number; y: number; started: boolean } | null>(null);
-  const tools =
-    tab && !ctx.isMobile ? ctx.renderPaneTools?.(pane.id, index, tab) : null;
+  const tools = tab ? ctx.renderPaneTools?.(pane.id, index, tab) : null;
 
   function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || ctx.isMobile || !tab) return;
@@ -354,7 +354,7 @@ export function PaneHeader({
       onPointerCancel={() => finishDrag(false)}
       onLostPointerCapture={() => finishDrag(false)}
       className={cn(
-        "card-head flex h-row shrink-0 items-center gap-1 px-1 text-small select-none pointer-coarse:h-touch",
+        "card-head flex h-tool-row shrink-0 items-center gap-1 px-1 text-small select-none pointer-coarse:h-touch",
         kit.content,
         kit.lineBottom,
         focused && ctx.paneCount > 1 && kit.pickedTop,
@@ -367,6 +367,7 @@ export function PaneHeader({
       <div className="flex h-full min-w-0 flex-1 flex-wrap items-center gap-1 overflow-hidden py-1 pointer-coarse:py-0">
         {tools}
       </div>
+      {focused && ctx.renderPaneLayout?.(pane.id)}
       {!ctx.isMobile && ctx.paneCount > 1 && (
         <IconButton
           label={zoomed ? t("splitScreen.unzoom") : t("splitScreen.zoom")}

@@ -508,7 +508,10 @@ export function TabBar({
                     zIndex: 9999,
                   }}
                   className={cn(
-                    "mt-1 flex items-center gap-2 rounded-t-control px-3 text-normal text-fg [&>svg]:size-icon",
+                    "flex items-center gap-2 px-3 text-normal text-fg [&>svg]:size-icon",
+                    bottom
+                      ? "mb-1 rounded-b-control"
+                      : "mt-1 rounded-t-control",
                     kit.content,
                     kit.floatShadow,
                   )}

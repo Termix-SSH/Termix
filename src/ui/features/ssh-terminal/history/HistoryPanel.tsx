@@ -10,7 +10,7 @@ import { getSessionHandle } from "../session-registry";
 import { copyToClipboard } from "@/lib/clipboard";
 import { IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import { Facts, PanelToolbar } from "@/components/panel-layout";
+import { PanelToolbar } from "@/components/panel-layout";
 import { Select } from "@/components/select";
 import { List, ListRow, ListRowAction } from "@/components/list";
 import { useConfirm } from "@/components/surface/surface-scope";
@@ -25,6 +25,7 @@ import {
   deleteCommandFromHistory,
   getCommandHistory,
   hostSetting,
+  subscribeCommandHistory,
 } from "../terminal-api";
 import { useOpenSettingsPage } from "../panel-settings";
 
@@ -63,17 +64,23 @@ export function HistoryPanel({
       setCommands([]);
       return;
     }
-    // A slow answer for the last host must not replace this one's list.
     let cancelled = false;
-    getCommandHistory(api, hostId)
-      .then((list) => {
-        if (!cancelled) setCommands(list);
-      })
-      .catch(() => {
-        if (!cancelled) setCommands([]);
-      });
+    let request = 0;
+    const refresh = () => {
+      const current = ++request;
+      void getCommandHistory(api, hostId)
+        .then((list) => {
+          if (!cancelled && current === request) setCommands(list);
+        })
+        .catch(() => {
+          if (!cancelled && current === request) setCommands([]);
+        });
+    };
+    const unsubscribe = subscribeCommandHistory(hostId, refresh);
+    refresh();
     return () => {
       cancelled = true;
+      unsubscribe();
     };
   }, [api, hostId, trackingEnabled]);
 
@@ -141,20 +148,6 @@ export function HistoryPanel({
     />
   ) : null;
 
-  const facts = host ? (
-    <Facts className="text-small text-fg-dim">
-      {!canPick && (
-        <span className="flex items-center gap-1">
-          <Terminal className="size-icon text-accent" />
-          {targetTab?.label}
-        </span>
-      )}
-      {trackingEnabled && (
-        <span>{t("history.commandCount", { count: filtered.length })}</span>
-      )}
-    </Facts>
-  ) : null;
-
   let empty: React.ReactNode;
   if (!host)
     empty = (
@@ -182,14 +175,7 @@ export function HistoryPanel({
         search={search}
         onSearchChange={setSearch}
         searchPlaceholder={t("history.searchPlaceholder")}
-        below={
-          picker || facts ? (
-            <div className="flex min-w-0 items-center gap-3">
-              {picker}
-              {facts}
-            </div>
-          ) : undefined
-        }
+        below={picker}
       >
         <IconButton
           label={t("history.clearAll")}

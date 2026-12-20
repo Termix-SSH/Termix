@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({
   t: (key: string) => key,
   get: vi.fn(async (_url: string) => ({ data: ["ls -la", "uptime"] })),
   del: vi.fn(async () => ({})),
+  post: vi.fn(async () => ({})),
   copy: vi.fn(async () => true),
   api: {} as Record<string, unknown>,
   openTab: vi.fn(),
@@ -37,6 +38,7 @@ vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
 vi.mock("@/lib/clipboard", () => ({ copyToClipboard: h.copy }));
 vi.mock("sonner", () => ({ toast: h.toast }));
 
+import { saveCommandToHistory } from "@/features/ssh-terminal/terminal-api";
 import { HistoryPanel } from "@/features/ssh-terminal/history/HistoryPanel";
 import { registerSession } from "@/features/ssh-terminal/session-registry";
 import type { TerminalHandle } from "@/features/ssh-terminal/terminal/terminal-types";
@@ -46,7 +48,7 @@ let stop: (() => void) | null = null;
 const paste = vi.fn();
 
 beforeEach(() => {
-  h.api = { get: h.get, delete: h.del };
+  h.api = { get: h.get, delete: h.del, post: h.post };
   stop = registerSession({ id: "tab-1", hostId: 1, label: "web-1" }, {
     paste,
     focus: vi.fn(),
@@ -76,6 +78,16 @@ describe("HistoryPanel", () => {
     expect(screen.queryByRole("combobox")).toBeNull();
     fireEvent.click(screen.getByText("uptime"));
     expect(paste).toHaveBeenCalledWith("uptime", { mirror: true });
+  });
+
+  it("refreshes when a command is saved while the panel is open", async () => {
+    render(<HistoryPanel targetTab={tab} />);
+    await settle();
+    h.get.mockResolvedValueOnce({ data: ["whoami", "ls -la", "uptime"] });
+    await act(async () => {
+      await saveCommandToHistory(h.api as never, 1, "whoami");
+    });
+    expect(screen.getByText("whoami")).toBeTruthy();
   });
 
   it("filters by search", async () => {
@@ -118,6 +130,7 @@ describe("HistoryPanel", () => {
   it("clears the whole history and opens settings", async () => {
     render(<HistoryPanel targetTab={tab} />);
     await settle();
+    h.get.mockResolvedValueOnce({ data: [] });
     fireEvent.click(screen.getByLabelText("history.clearAll"));
     await settle();
     expect(h.del).toHaveBeenCalled();
