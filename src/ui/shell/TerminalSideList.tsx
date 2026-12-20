@@ -158,9 +158,13 @@ function CompanionLayout({
   const side: CompanionSide = isMobile
     ? "bottom"
     : (state.side ?? layout.side ?? activeDefaults?.side ?? "right");
+  // One size for every list, so switching lists never jumps the width.
+  const sharedSize = defs
+    .map((def) => defaults[def.id]?.size)
+    .find((size) => size !== undefined);
   const baseSize =
     state.size ??
-    activeDefaults?.size ??
+    sharedSize ??
     (side === "bottom" ? DEFAULT_BOTTOM_SIZE : undefined);
 
   const setSide = useCallback(

@@ -134,6 +134,11 @@
 - The Snippets page has folders on the left and the picked snippet on the right, with Runs and Secrets beside them. Drag a snippet to reorder it or move it to a folder
 - Running a snippet on many hosts is one job in the bottom bar, and each host's result and output stay under Runs
 - The snippets list beside a terminal shows folders, adds and edits snippets in place, and can send a snippet to several picked terminals
+- Creating, editing and sharing a snippet opens beside the list instead of a full page
+- Target hosts and Run on hosts use one host picker with search, folders with a box that picks the whole folder, and a count. Run on hosts shows a summary of the command and hosts before it starts
+- Macros open in a form with Details and Steps. Add step is a menu of step types with an icon and a short hint each
+- The terminal tool row has a Side list button, and Ctrl+Shift+L opens or closes History, Macros and Snippets beside the terminal. The shortcut is in the App Shortcuts list
+- History, Macros and Snippets beside a terminal use the same rows, search and add button as their pages, and keep one width when you switch between them
 - Host stats open directly in the app: live CPU, memory, disk, network and GPU cards, history, health checks and the card grid. Saved layouts and templates are kept
 - Alerts are available on every install: email, webhook, Discord, Telegram, ntfy and mobile push channels, rules and history. Saved channels and paired phones are kept
 - Host import and export is available on every install: files from Termix, SSH config, Termius, MobaXterm, PuTTY, SecureCRT and mRemoteNG, exports and scheduled S3 backups. Backup settings are kept

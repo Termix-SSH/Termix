@@ -14,6 +14,8 @@ const m = vi.hoisted(() => {
   return {
     target: vi.fn(),
     close: vi.fn(),
+    toggle: vi.fn(),
+    sideOpen: null as null | string,
     host,
     tool,
     split: {
@@ -111,7 +113,9 @@ vi.mock("@/shell/ActionSlot", () => ({
 vi.mock("@/shell/terminal-side-list", () => ({
   useCompanionDefs: () => [{ id: "snippets.snippets", titleKey: "Snippets" }],
   companionApplies: () => true,
-  toggleCompanion: vi.fn(),
+  companionKey: (tab: { id: string }) => tab.id,
+  useCompanionState: () => ({ openId: m.sideOpen, seen: true }),
+  toggleCompanion: m.toggle,
 }));
 vi.mock("@/shell/split/SplitLayoutMenu", () => ({
   SplitLayoutMenu: () => <span data-testid="split-menu" />,
@@ -187,6 +191,27 @@ describe("HostTools row", () => {
     render(<HostTools side={false} />);
     const slot = screen.getByTestId("slot-terminal.tools");
     expect(slot.getAttribute("data-lists")).toBe("1");
+  });
+
+  it("opens the side list from a labeled button with its shortcut", () => {
+    m.toggle.mockClear();
+    render(<HostTools side={false} />);
+    const button = screen.getByRole("button", { name: "frame.sideList" });
+    expect(button.getAttribute("aria-keyshortcuts")).toBe("Control+Shift+L");
+    expect(button.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(button);
+    expect(m.toggle).toHaveBeenCalledWith(m.tabs[0]);
+  });
+
+  it("marks the side list button pressed while a list is open", () => {
+    m.sideOpen = "history";
+    try {
+      render(<HostTools side={false} />);
+      const button = screen.getByRole("button", { name: "frame.sideList" });
+      expect(button.getAttribute("aria-pressed")).toBe("true");
+    } finally {
+      m.sideOpen = null;
+    }
   });
 
   it("shows no host tools for a plugin session on a made up host", () => {

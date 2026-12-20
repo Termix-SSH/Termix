@@ -96,6 +96,43 @@ describe("companions", () => {
     expect(getCompanionState("t1").openId).toBeNull();
   });
 
+  it("switches between History, Macros and Snippets at one width", () => {
+    const list = (id: string, size?: number) =>
+      registerCompanionDef({
+        id,
+        titleKey: `${id}.title`,
+        component: () => <div>{id} list</div>,
+        Defaults: size
+          ? ({ onValue }) => {
+              onValue({ size });
+              return null;
+            }
+          : undefined,
+      });
+    list("history");
+    list("macros");
+    list("snippets", 360);
+    render(
+      <TerminalSideList tab={tab()} isVisible>
+        <div>content</div>
+      </TerminalSideList>,
+    );
+    act(() => toggleCompanion(tab(), "history"));
+    const width = () =>
+      (
+        screen
+          .getByText(`${getCompanionState("t1").openId} list`)
+          .closest("[data-surface], div[style]") as HTMLElement | null
+      )?.closest("div[style]") as HTMLElement;
+    expect(width().style.width).toBe("360px");
+    for (const id of ["macros", "snippets", "history"]) {
+      fireEvent.click(screen.getAllByRole("radio", { name: `${id}.title` })[0]);
+      expect(getCompanionState("t1").openId).toBe(id);
+      expect(screen.getByText(`${id} list`)).toBeTruthy();
+      expect(width().style.width).toBe("360px");
+    }
+  });
+
   it("scrolls the tab strip instead of growing past the list", () => {
     for (let i = 0; i < 30; i++) {
       registerCompanionDef({

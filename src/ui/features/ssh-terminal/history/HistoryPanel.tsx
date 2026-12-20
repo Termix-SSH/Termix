@@ -8,7 +8,7 @@ import {
 } from "@/components/icons";
 import { getSessionHandle } from "../session-registry";
 import { copyToClipboard } from "@/lib/clipboard";
-import { Button } from "@/components/button";
+import { IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Facts, PanelToolbar } from "@/components/panel-layout";
 import { Select } from "@/components/select";
@@ -191,25 +191,19 @@ export function HistoryPanel({
           ) : undefined
         }
       >
-        <Button
-          variant="outline"
-          size="icon"
-          title={t("history.clearAll")}
-          aria-label={t("history.clearAll")}
+        <IconButton
+          label={t("history.clearAll")}
           disabled={!hostId || commands.length === 0}
           onClick={() => void handleClearAll()}
         >
-          <Trash2 className="size-icon" />
-        </Button>
-        <Button
-          variant="outline"
-          size="icon"
-          title={t("history.settingsTitle")}
-          aria-label={t("history.settingsTitle")}
+          <Trash2 />
+        </IconButton>
+        <IconButton
+          label={t("history.settingsTitle")}
           onClick={() => openSettingsPage()}
         >
-          <SlidersHorizontal className="size-icon" />
-        </Button>
+          <SlidersHorizontal />
+        </IconButton>
       </PanelToolbar>
       <List fill label={t("history.title")} empty={empty}>
         {filtered.map((cmd, i) => (
