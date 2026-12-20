@@ -252,6 +252,24 @@ describe("TileGrid", () => {
     expect(document.querySelector("[data-tg-line]")).toBeNull();
   });
 
+  it("shows card actions only outside layout editing", () => {
+    const grid = (editMode: boolean) => (
+      <TileGrid
+        slots={three}
+        editMode={editMode}
+        tileLabel={(id) => id}
+        onChange={() => {}}
+        renderTile={(id) => (
+          <Card title={id} actions={<button>Filter {id}</button>} />
+        )}
+      />
+    );
+    const view = render(grid(true));
+    expect(screen.getByText("Filter cpu")).not.toBeVisible();
+    view.rerender(grid(false));
+    expect(screen.getByText("Filter cpu")).toBeVisible();
+  });
+
   it("keeps the card's own box while it is resized", () => {
     render(
       <TileGrid

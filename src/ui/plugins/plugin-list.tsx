@@ -227,6 +227,8 @@ export function NameCell({
               {plugin.author}
             </span>
           )}
+          <AdoptionLine plugin={plugin} manager={manager} />
+          {children}
         </div>
         {plugin.unverified && <UnverifiedBadge />}
         <SourceBadge
@@ -235,8 +237,6 @@ export function NameCell({
         />
         {plugin.isBeta && <BetaBadge />}
       </div>
-      <AdoptionLine plugin={plugin} manager={manager} />
-      {children}
     </div>
   );
 }

@@ -130,7 +130,7 @@ export function AuditLog() {
   const filtered = Object.keys(NO_FILTERS).some(
     (key) => filters[key as keyof Filters] !== NO_FILTERS[key as keyof Filters],
   );
-  const all = { value: ALL, label: t("admin.auditLogFilterAll") };
+  const any = (key: string) => ({ value: ALL, label: t(key) });
 
   return (
     <SettingRow
@@ -145,7 +145,7 @@ export function AuditLog() {
           value={filters.userId}
           onChange={set("userId")}
           options={[
-            all,
+            any("admin.accessAnyUser"),
             ...users.map((user) => ({ value: user.id, label: user.name })),
           ]}
         />
@@ -154,7 +154,7 @@ export function AuditLog() {
           value={filters.action}
           onChange={set("action")}
           options={[
-            all,
+            any("admin.auditLogAnyAction"),
             ...actions.map((action) => ({
               value: action,
               label: action.replace(/_/g, " "),
@@ -166,7 +166,7 @@ export function AuditLog() {
           value={filters.resourceType}
           onChange={set("resourceType")}
           options={[
-            all,
+            any("admin.auditLogAnyResource"),
             ...RESOURCE_TYPES.map((type) => ({ value: type, label: type })),
           ]}
         />
@@ -175,7 +175,7 @@ export function AuditLog() {
           value={filters.success}
           onChange={set("success")}
           options={[
-            all,
+            any("admin.auditLogAnyStatus"),
             { value: "true", label: t("admin.auditLogSuccess") },
             { value: "false", label: t("admin.auditLogFailed") },
           ]}

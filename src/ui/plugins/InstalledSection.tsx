@@ -51,6 +51,8 @@ import {
 } from "./plugin-list-state";
 
 import { kit } from "@/components/kit-looks";
+import { cn } from "@/lib/utils";
+
 export function InstalledSection({
   afterUpdate,
   onRestore,
@@ -100,17 +102,25 @@ export function InstalledSection({
       key: "name",
       header: t("plugins.manager.table.name"),
       width: "minmax(0,1fr)",
-      cell: (p) => (
-        <NameCell manager={manager} plugin={p} muted={p.status !== "running"}>
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="@3xl:hidden text-fg-dim">v{p.version}</span>
-            <span className="@3xl:hidden">
-              <StatusCell plugin={p} />
-            </span>
-            {recoveryBadge(p)}
-          </div>
-        </NameCell>
-      ),
+      cell: (p) => {
+        const recovery = recoveryBadge(p);
+        return (
+          <NameCell manager={manager} plugin={p} muted={p.status !== "running"}>
+            <div
+              className={cn(
+                "flex flex-wrap items-center gap-1 pt-1",
+                !recovery && "@3xl:hidden",
+              )}
+            >
+              <span className="@3xl:hidden text-fg-dim">v{p.version}</span>
+              <span className="@3xl:hidden">
+                <StatusCell plugin={p} />
+              </span>
+              {recovery}
+            </div>
+          </NameCell>
+        );
+      },
     },
     {
       key: "version",

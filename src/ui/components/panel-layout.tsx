@@ -309,7 +309,8 @@ export function RefreshButton({
 
 /**
  * A sidebar panel's toolbar on one row: search, the panel's own icon
- * buttons, then an icon only add button. `below` holds anything that needs
+ * buttons, then an icon only add button. On a full page the labeled add
+ * button comes first, like every other action row. `below` holds anything that needs
  * its own line, like a target picker.
  */
 export function PanelToolbar({
@@ -346,6 +347,14 @@ export function PanelToolbar({
       )}
     >
       <div className="flex min-w-0 items-center gap-1">
+        {onAdd && addText && (
+          <AddButton
+            variant="primary"
+            label={addLabel}
+            onClick={onAdd}
+            className="mr-1"
+          />
+        )}
         <SearchBox
           value={search}
           onChange={onSearchChange}
@@ -353,12 +362,9 @@ export function PanelToolbar({
           className="flex-1"
         />
         {children}
-        {onAdd &&
-          (addText ? (
-            <AddButton variant="primary" label={addLabel} onClick={onAdd} />
-          ) : (
-            <AddButton compact label={addLabel} onClick={onAdd} />
-          ))}
+        {onAdd && !addText && (
+          <AddButton compact label={addLabel} onClick={onAdd} />
+        )}
       </div>
       {below}
     </div>

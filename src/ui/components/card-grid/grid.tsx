@@ -67,6 +67,7 @@ const styles = `
 .tg-tile { position: absolute; left: 0; top: 0; min-width: 0; display: flex; flex-direction: column; }
 .tg-tile[data-active] { z-index: 40; }
 .tg-tile[data-active="move"] { opacity: 0.85; cursor: grabbing; }
+.tg-grid[data-edit-mode="true"] [data-slot="card-actions"] { display: none; }
 .tg-grid[data-edit-mode="true"] .tg-tile { user-select: none; }
 .tg-grid[data-edit-mode="true"] .tg-tile:not([data-active]) { cursor: grab; }
 [data-tg-drop-preview] {

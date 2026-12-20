@@ -137,16 +137,11 @@ export function TotpEnrollment() {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <span className="text-small font-strong">
-              {t("enrollment.title")}
-            </span>
-            <DocsLink core="totpGuide" label={t("enrollment.docs")} />
-          </div>
+        <div className="flex items-center gap-2">
           <span className="text-small text-fg-dim">
             {enabled ? t("enrollment.on") : t("enrollment.off")}
           </span>
+          <DocsLink core="totpGuide" label={t("enrollment.docs")} />
         </div>
         {enabled ? (
           <div className="ml-3 flex shrink-0 gap-2">

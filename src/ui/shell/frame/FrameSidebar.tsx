@@ -59,6 +59,7 @@ export function FrameSidebar({
   // While dragging, the height lives here; it is saved once on release.
   const [dragHeight, setDragHeight] = useState<number | null>(null);
   const pinnedHeight = dragHeight ?? layout.pinnedHeight;
+  const pendingHeight = useRef<number | null>(null);
   const resizePinned = (delta: number) => {
     const box = pinBox.current;
     if (!box) return;
@@ -70,10 +71,13 @@ export function FrameSidebar({
       box.scrollHeight,
       room,
     );
-    setDragHeight(next / scale);
+    pendingHeight.current = next / scale;
+    setDragHeight(pendingHeight.current);
   };
   const savePinnedHeight = () => {
-    if (dragHeight !== null) setLayout({ pinnedHeight: dragHeight });
+    if (pendingHeight.current !== null)
+      setLayout({ pinnedHeight: pendingHeight.current });
+    pendingHeight.current = null;
     setDragHeight(null);
   };
   const [folder, setFolder] = useState<string>();

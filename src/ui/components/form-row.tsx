@@ -71,7 +71,7 @@ export function FormRow({
         >
           {label}
         </label>
-        <div className="flex min-w-0 flex-1 flex-col gap-1 @md:max-w-form-width">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 @md:max-w-form-width [&>[data-slot=button]]:self-start">
           {control}
           {hint && !error && (
             <span className="text-small text-fg-dim">{hint}</span>
