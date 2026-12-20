@@ -42,6 +42,8 @@ type CardProps = Omit<React.ComponentProps<"div">, "title"> & {
   icon?: React.ReactNode;
   /** Buttons, menus and filters at the right of the header. */
   actions?: React.ReactNode;
+  /** A row under the header for search and filters, with a line under it. */
+  toolbar?: React.ReactNode;
   /** A row pinned to the bottom of the card, under a line. */
   footer?: React.ReactNode;
   onTitleClick?: () => void;
@@ -76,6 +78,7 @@ export function Card({
   title,
   icon,
   actions,
+  toolbar,
   footer,
   onTitleClick,
   titleAs = "span",
@@ -107,7 +110,7 @@ export function Card({
   );
 
   // A card with only a body keeps the old simple look: padded children.
-  if (!ownHeader && footer == null && !nested) {
+  if (!ownHeader && footer == null && toolbar == null && !nested) {
     const plain = loading || error != null || empty != null;
     return (
       <Frame
@@ -185,6 +188,14 @@ export function Card({
         </div>
       )}
       {movedActions}
+      {toolbar != null && (
+        <div
+          data-slot="card-toolbar"
+          className="flex min-h-row shrink-0 items-center gap-2 line-b px-3 py-2"
+        >
+          {toolbar}
+        </div>
+      )}
       <div
         data-slot="card-body"
         className={cn(

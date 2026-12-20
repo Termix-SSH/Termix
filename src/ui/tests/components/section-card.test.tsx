@@ -4,6 +4,7 @@ import "@testing-library/jest-dom/vitest";
 import { FormRow, StickyFooter } from "@/components/form-row";
 import { List, ListRow } from "@/components/list";
 import { Input } from "@/components/input";
+import { Card } from "@/components/card";
 import {
   AdvancedBlock,
   FakeSwitch,
@@ -186,5 +187,32 @@ describe("Input", () => {
     );
     expect(screen.getByRole("textbox", { name: "Port" })).toBeTruthy();
     expect(screen.getByRole("textbox", { name: "Own name" })).toBeTruthy();
+  });
+});
+
+describe("Card toolbar", () => {
+  it("puts a row under the header with a line, above the body", () => {
+    render(
+      <Card title="Processes" toolbar={<input aria-label="Search" />}>
+        <div>rows</div>
+      </Card>,
+    );
+    const bar = document.querySelector("[data-slot=card-toolbar]")!;
+    expect(bar).toContainElement(screen.getByLabelText("Search"));
+    expect(bar.className).toContain("line-b");
+    const body = document.querySelector("[data-slot=card-body]")!;
+    expect(
+      bar.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("gives a body only card a toolbar too", () => {
+    render(
+      <Card toolbar={<span>filters</span>}>
+        <div>rows</div>
+      </Card>,
+    );
+    expect(document.querySelector("[data-slot=card-toolbar]")).not.toBeNull();
+    expect(document.querySelector("[data-slot=card-body]")).not.toBeNull();
   });
 });

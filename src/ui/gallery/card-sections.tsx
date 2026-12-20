@@ -9,6 +9,8 @@ import { LoadingState } from "@/components/loading-state";
 import { Meter } from "@/components/meter";
 import { Facts, StatStrip } from "@/components/facts";
 import { StatusDot } from "@/components/status";
+import { SearchBox } from "@/components/search-box";
+import { Table, type TableColumn } from "@/components/table";
 import { LiveSummary } from "@/features/host-metrics/cards/LiveSummary";
 import type { GalleryOpen } from "./component-sections";
 
@@ -24,8 +26,91 @@ const START: TileSlot[] = [
   { id: "summary", x: 0, y: 2, w: 4, h: 200 },
   { id: "facts", x: 4, y: 2, w: 4, h: 200 },
   { id: "live", x: 8, y: 2, w: 4, h: 200 },
-  { id: "alerts", x: 0, y: 3, w: 12, h: null },
+  { id: "table", x: 0, y: 3, w: 8, h: 260 },
+  { id: "alerts", x: 8, y: 3, w: 4, h: null },
 ];
+
+interface SampleRow {
+  pid: number;
+  cpu: number;
+  command: string;
+}
+
+const ROWS: SampleRow[] = [
+  {
+    pid: 812,
+    cpu: 12.4,
+    command: "/usr/sbin/nginx -g daemon off; master_process on;",
+  },
+  { pid: 1033, cpu: 3.1, command: "node /srv/app/server.js --port 3000" },
+  { pid: 1, cpu: 0.2, command: "/sbin/init" },
+  {
+    pid: 977,
+    cpu: 0,
+    command:
+      "/usr/lib/postgresql/16/bin/postgres -D /var/lib/postgresql/16/main",
+  },
+];
+
+const COLUMNS: TableColumn<SampleRow>[] = [
+  {
+    id: "pid",
+    header: "PID",
+    cell: (r) => r.pid,
+    sortValue: (r) => r.pid,
+    width: 72,
+    align: "end",
+    mono: true,
+  },
+  {
+    id: "cpu",
+    header: "CPU %",
+    cell: (r) => r.cpu.toFixed(1),
+    sortValue: (r) => r.cpu,
+    width: 88,
+    align: "end",
+    mono: true,
+  },
+  {
+    id: "command",
+    header: "Command",
+    cell: (r) => r.command,
+    sortValue: (r) => r.command,
+    mono: true,
+  },
+];
+
+function TableCard() {
+  const [query, setQuery] = React.useState("");
+  const rows = ROWS.filter((r) => r.command.includes(query));
+  return (
+    <Card
+      className="h-full"
+      title="Processes"
+      toolbar={
+        <SearchBox
+          value={query}
+          onChange={setQuery}
+          placeholder="Search processes"
+          className="min-w-0 flex-1"
+        />
+      }
+      flush
+      scroll={false}
+    >
+      <Table
+        label="Processes"
+        columns={COLUMNS}
+        rows={rows}
+        rowKey={(r) => String(r.pid)}
+        rowActions={() => [
+          { id: "copy", label: "Copy PID", onSelect: () => {} },
+        ]}
+        state={<div className="p-6 text-center text-fg-dim">No match</div>}
+      />
+    </Card>
+  );
+}
 
 const LIVE_POINTS = [12, 18, 15, 30, 26, 22, 35, 28];
 
@@ -94,6 +179,7 @@ function renderCard(id: string) {
         />
       </Card>
     );
+  if (id === "table") return <TableCard />;
   if (id === "loading")
     return <Card className="h-full" title="Loading card" loading />;
   if (id === "empty")
