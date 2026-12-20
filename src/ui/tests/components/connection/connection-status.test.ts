@@ -1,0 +1,130 @@
+import { describe, it, expect, vi } from "vitest";
+import {
+  connectionReason,
+  connectionReasonCode,
+  connectionStage,
+  connectionTarget,
+  editHostAction,
+} from "../../../components/connection/connection-status";
+import type { LogEntry } from "@/types/connection-log";
+
+function line(stage: string, type: LogEntry["type"] = "info"): LogEntry {
+  return {
+    id: stage,
+    timestamp: new Date(0),
+    type,
+    stage: stage as LogEntry["stage"],
+    message: stage,
+  };
+}
+
+describe("connectionStage", () => {
+  it("reads the newest stage it knows, for every tool", () => {
+    expect(connectionStage([line("dns")])).toBe("resolving");
+    expect(connectionStage([line("dns"), line("tcp")])).toBe("connecting");
+    expect(connectionStage([line("tcp"), line("auth")])).toBe("signingIn");
+    expect(connectionStage([line("auth"), line("connected")])).toBe("opening");
+    expect(connectionStage([line("guac_token")])).toBe("connecting");
+    expect(connectionStage([line("guac_ready")])).toBe("opening");
+    expect(connectionStage([line("docker_connecting")])).toBe("connecting");
+    expect(connectionStage([line("validation")])).toBe("opening");
+    expect(connectionStage([line("stats_connecting")])).toBe("connecting");
+  });
+
+  it("skips stages it does not know", () => {
+    expect(connectionStage([line("auth"), line("error", "error")])).toBe(
+      "signingIn",
+    );
+    expect(connectionStage([line("error")])).toBeNull();
+    expect(connectionStage([])).toBeNull();
+    expect(connectionStage(undefined)).toBeNull();
+  });
+});
+
+describe("connectionReason", () => {
+  it("drops the prefixes each tool adds", () => {
+    expect(
+      connectionReason("Failed to connect to SSH: connect ECONNREFUSED"),
+    ).toBe("Connect ECONNREFUSED");
+    expect(connectionReason("SSH connection failed: Timed out")).toBe(
+      "Timed out",
+    );
+    expect(connectionReason("Connection error: Error: socket hang up")).toBe(
+      "Socket hang up",
+    );
+    expect(connectionReason("Connection failed: refused")).toBe("Refused");
+  });
+
+  it("keeps other text and handles empty input", () => {
+    expect(
+      connectionReason("All configured authentication methods failed"),
+    ).toBe("All configured authentication methods failed");
+    expect(connectionReason("  ")).toBe("");
+    expect(connectionReason(null)).toBe("");
+    expect(connectionReason(undefined)).toBe("");
+  });
+});
+
+describe("connectionReasonCode", () => {
+  it("names the common failures every tool hits", () => {
+    expect(
+      connectionReasonCode(["SSH error: Connection refused. Check the port"]),
+    ).toBe("refused");
+    expect(connectionReasonCode(["connect ECONNREFUSED 10.0.0.5:22"])).toBe(
+      "refused",
+    );
+    expect(
+      connectionReasonCode(["All configured authentication methods failed"]),
+    ).toBe("auth");
+    expect(connectionReasonCode(["getaddrinfo ENOTFOUND web-1"])).toBe(
+      "notFound",
+    );
+    expect(connectionReasonCode(["connect EHOSTUNREACH"])).toBe("unreachable");
+    expect(
+      connectionReasonCode(["Timed out while waiting for handshake"]),
+    ).toBe("timeout");
+    expect(connectionReasonCode(["read ECONNRESET"])).toBe("reset");
+    expect(
+      connectionReasonCode(["Handshake failed: no matching cipher found"]),
+    ).toBe("algorithms");
+  });
+
+  it("reads the texts in order and skips empty ones", () => {
+    expect(
+      connectionReasonCode([null, "", "Connection failed", "read ECONNRESET"]),
+    ).toBe("reset");
+    expect(connectionReasonCode(["Connection failed"])).toBeNull();
+    expect(connectionReasonCode([])).toBeNull();
+  });
+});
+
+describe("connectionTarget", () => {
+  it("writes user@host:port with what it has", () => {
+    expect(
+      connectionTarget({ ip: "10.0.0.5", username: "root", port: 22 }),
+    ).toBe("root@10.0.0.5:22");
+    expect(connectionTarget({ ip: "10.0.0.5" })).toBe("10.0.0.5");
+    expect(connectionTarget({ ip: "", username: "root" })).toBeUndefined();
+  });
+});
+
+describe("editHostAction", () => {
+  it("opens the editor of a saved host", () => {
+    const editHost = vi.fn();
+    editHostAction({ editHost }, "12")?.();
+    editHostAction({ editHost }, 7)?.();
+    expect(editHost.mock.calls).toEqual([[12], [7]]);
+  });
+
+  it("gives nothing for quick connect hosts or a shell without the editor", () => {
+    const editHost = vi.fn();
+    expect(editHostAction({ editHost }, "quick-connect-1")).toBeUndefined();
+    expect(editHostAction({ editHost }, 0)).toBeUndefined();
+    expect(editHostAction({ editHost }, undefined)).toBeUndefined();
+    expect(editHostAction({}, 3)).toBeUndefined();
+    expect(editHostAction(null, 3)).toBeUndefined();
+    expect(
+      editHostAction({ editHost }, "99999999999999999999"),
+    ).toBeUndefined();
+  });
+});

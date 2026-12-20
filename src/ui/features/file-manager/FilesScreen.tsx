@@ -1,7 +1,7 @@
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Button } from "@/components/button";
-import { ConnectionLogPanel } from "@/components/connection/ConnectionLogPanel";
+import { useState } from "react";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
+import { connectionTarget } from "@/components/connection/connection-status";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { Pane } from "@/components/pane";
 import { cn } from "@/lib/utils";
@@ -49,6 +49,8 @@ const LOCAL_PANE_MIN_WIDTH = 300;
 const SIDEBAR_MIN_WIDTH = 160;
 function FileManagerContent(props: FileManagerProps) {
   const mobile = useIsMobile();
+  // Retry after a drop keeps the connection screen up until it settles.
+  const [retryingDrop, setRetryingDrop] = useState(false);
   const stateActions = useFilesState(props);
   const sessionActions = useFilesSession(stateActions);
   const directoryActions = useFilesDirectory(stateActions, sessionActions);
@@ -283,12 +285,9 @@ function FileManagerContent(props: FileManagerProps) {
                 ? "error"
                 : connectRetry.status
           }
+          host={currentHost.name || currentHost.ip}
           message={t("fileManager.connecting")}
-          detail={
-            currentHost.ip
-              ? `${currentHost.username ? `${currentHost.username}@` : ""}${currentHost.ip}${currentHost.port ? `:${currentHost.port}` : ""}`
-              : undefined
-          }
+          detail={connectionTarget(currentHost)}
           errorDetail={lastConnectionError}
           attempt={hostKeyChanged ? 0 : connectRetry.attempt}
           maxAttempts={connectRetry.maxAttempts}
@@ -300,11 +299,16 @@ function FileManagerContent(props: FileManagerProps) {
             }
             connectRetry.retryNow();
           }}
-          logPosition={hasConnectionError ? "top" : "bottom"}
+          onEditHost={props.onEditHost}
         />
       </div>
     );
   }
+
+  // The session dropped: the same screen covers the stale list until it is
+  // back, retrying on its own first.
+  const dropped =
+    !!sshSessionId && (isReconnecting || hasConnectionError || retryingDrop);
 
   return (
     <div
@@ -364,14 +368,6 @@ function FileManagerContent(props: FileManagerProps) {
           compact={compact}
         />
 
-        {sshSessionId && (isReconnecting || hasConnectionError) && (
-          <div role="status" className="flex items-center gap-2 px-3">
-            <span>{lastConnectionError || t("fileManager.connecting")}</span>
-            <Button disabled={isReconnecting} onClick={handleRefreshDirectory}>
-              {t("common.reconnect")}
-            </Button>
-          </div>
-        )}
         <Pane
           edge="top"
           ref={panesRowRef}
@@ -689,12 +685,24 @@ function FileManagerContent(props: FileManagerProps) {
           }}
         />
       )}
-      <ConnectionLogPanel
-        isConnecting={isReconnecting || isLoading}
-        isConnected={!!sshSessionId && !isReconnecting}
-        hasConnectionError={hasConnectionError}
-        position={hasConnectionError ? "top" : "bottom"}
-      />
+      {dropped && (
+        <ConnectionScreen
+          status={
+            isReconnecting || retryingDrop ? "connecting" : "disconnected"
+          }
+          host={currentHost.name || currentHost.ip}
+          detail={connectionTarget(currentHost)}
+          errorDetail={lastConnectionError}
+          disconnectedMessage={t("connection.lost")}
+          onManualRetry={() => {
+            setRetryingDrop(true);
+            void Promise.resolve(initializeSSHConnection()).finally(() =>
+              setRetryingDrop(false),
+            );
+          }}
+          onEditHost={props.onEditHost}
+        />
+      )}
     </div>
   );
 }

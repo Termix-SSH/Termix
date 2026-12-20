@@ -1,13 +1,19 @@
-import { Spinner, useDelayedBusy } from "@/components/spinner";
-import React from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "@/lib/utils.ts";
-import { Button } from "@/components/button.tsx";
-import { SyncIcon, XIcon } from "@/components/icons";
-import { ConnectionLogPanel } from "@/components/connection/ConnectionLogPanel.tsx";
-import { useOptionalConnectionLog } from "@/ssh/connection-log/ConnectionLogContext.tsx";
-import { useSurfaceClose } from "@/components/surface/surface-scope.tsx";
-import type { ConnectionStatus } from "@/components/connection/connection-status.ts";
+import { Spinner, useDelayedBusy } from "@/components/spinner";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/button";
+import { PencilIcon, SyncIcon } from "@/components/icons";
+import { AdvancedBlock, SectionCard } from "@/components/section-card";
+import { ConnectionLog } from "@/components/connection/ConnectionLog";
+import { useOptionalConnectionLog } from "@/ssh/connection-log/ConnectionLogContext";
+import { useSurfaceClose } from "@/components/surface/surface-scope";
+import {
+  connectionReason,
+  connectionReasonCode,
+  connectionStage,
+  type ConnectionStatus,
+} from "@/components/connection/connection-status";
 
 interface ConnectionUnavailable {
   title: string;
@@ -16,47 +22,59 @@ interface ConnectionUnavailable {
   action?: React.ReactNode;
 }
 
-interface ConnectionScreenProps {
+export interface ConnectionScreenProps {
   status: ConnectionStatus;
-  /** Headline while connecting. */
+  /** The host's name, the card's title. */
+  host?: string;
+  /** What it is doing while no log line says more, or the title without a host. */
   message?: string;
-  /** Second line under the headline, usually user@host:port. */
+  /** The line under the title, usually user@host:port. */
   detail?: string;
   /** The reason it failed. Falls back to the last error in the log. */
   errorDetail?: string | null;
   /** Shown instead of a failure when the feature cannot run here. */
   unavailable?: ConnectionUnavailable | null;
   backgroundColor?: string;
+  /**
+   * Over a live view (a terminal that dropped, a remote screen): only the
+   * card covers it, so the output around it can still be read.
+   */
+  overlay?: boolean;
   attempt?: number;
   maxAttempts?: number;
   nextRetryInMs?: number | null;
   onManualRetry?: () => void;
-  /** Headline when it was up and dropped. */
+  onEditHost?: () => void;
+  /** Headline when it was up and dropped, like connection.lost. */
   disconnectedMessage?: string;
   /** Overrides closing the tab this sits in. False hides the button. */
   onClose?: (() => void) | false;
   extraActions?: React.ReactNode;
-  logPosition?: "top" | "bottom";
   emptyState?: React.ReactNode;
   className?: string;
 }
 
-/** The one screen every connection shows until it is up. */
+/**
+ * The one screen every connection shows until it is up: the host, where the
+ * connection is, Retry, Edit host, Cancel or Close, and the connection log.
+ */
 export function ConnectionScreen({
   status,
+  host,
   message,
   detail,
   errorDetail,
   unavailable,
   backgroundColor,
+  overlay = false,
   attempt = 0,
   maxAttempts = 0,
   nextRetryInMs = null,
   onManualRetry,
+  onEditHost,
   disconnectedMessage,
   onClose,
   extraActions,
-  logPosition = "bottom",
   emptyState,
   className,
 }: ConnectionScreenProps) {
@@ -64,166 +82,189 @@ export function ConnectionScreen({
   const surfaceClose = useSurfaceClose();
   const logs = useOptionalConnectionLog()?.logs;
   const close = onClose === false ? null : (onClose ?? surfaceClose);
-
-  if (status === "connected" && !emptyState && !unavailable) {
-    return null;
-  }
-
+  const up = status === "connected" && !unavailable;
   const connecting = status === "connecting" && !unavailable;
-  const failed = status === "error" || status === "disconnected";
+  const failed =
+    !unavailable && (status === "error" || status === "disconnected");
   const retrying =
     status === "error" && attempt > 0 && !!nextRetryInMs && nextRetryInMs > 0;
-  const stopped = failed || !!unavailable;
-  const showRetryButton = stopped && !!onManualRetry;
-  const showClose = stopped && !!close;
-  const reason =
-    errorDetail ||
-    [...(logs ?? [])].reverse().find((entry) => entry.type === "error")
-      ?.message ||
-    null;
-  const showLog = !emptyState && (status !== "connected" || !!unavailable);
+  const busy = connecting || retrying;
+  // A quick connection never shows the card.
+  const shown = useDelayedBusy(connecting) || !connecting;
+  const [logOpen, setLogOpen] = useState<boolean | null>(null);
 
-  let headline = message;
+  if (up && !emptyState) return null;
+
+  const errors = [...(logs ?? [])]
+    .reverse()
+    .filter((entry) => entry.type === "error")
+    .map((entry) => entry.message);
+  const code = connectionReasonCode([errorDetail, ...errors]);
+  const reason = code
+    ? t(`connection.reason.${code}`)
+    : connectionReason(errorDetail || errors[0]);
+  const stage = connectionStage(logs);
+
+  let headline: string;
   if (unavailable) headline = unavailable.title;
   else if (retrying) headline = t("connection.failedRetrying");
   else if (status === "disconnected" && disconnectedMessage)
     headline = disconnectedMessage;
   else if (failed) headline = t("connection.failed");
+  else if (stage) headline = t(`connection.stage.${stage}`);
+  else headline = message || t("connection.stage.connecting");
 
-  const showCountdown = attempt > 0 && (connecting || retrying);
+  const title = host || (unavailable ? unavailable.title : message) || headline;
+  const showHeadline = headline !== title;
+  const stopped = failed || !!unavailable;
+  const showCountdown = attempt > 0 && busy;
+  const showLog = !unavailable && (!!logs?.length || connecting || failed);
 
   return (
     <div
       role="status"
       aria-live="polite"
       data-status={unavailable ? "unavailable" : status}
-      className={cn("absolute inset-0 z-[100] flex flex-col", className)}
-      style={{ backgroundColor: backgroundColor || "var(--tmx-content)" }}
+      data-check-bg={overlay ? "skip" : undefined}
+      className={cn(
+        "absolute inset-0 z-[100] flex flex-col overflow-auto p-6",
+        overlay && "pointer-events-none",
+        className,
+      )}
+      style={{
+        backgroundColor: overlay
+          ? undefined
+          : backgroundColor || "var(--tmx-content)",
+      }}
     >
-      <div className="flex min-h-0 flex-1 items-center justify-center p-6">
-        {emptyState ? (
-          emptyState
-        ) : (
-          <div className="flex max-w-dialog flex-col items-center gap-3 text-center">
-            <ConnectionMark
-              state={
-                unavailable
-                  ? "unavailable"
-                  : connecting || retrying
-                    ? "busy"
-                    : "failed"
-              }
-            />
-
-            <div className="space-y-1">
-              {headline && (
-                <p className="text-normal font-strong text-fg">{headline}</p>
-              )}
-              {detail && (
-                <p className="font-mono text-small text-fg-dim">{detail}</p>
-              )}
-              {unavailable?.hint && (
-                <p className="text-small text-fg-dim">{unavailable.hint}</p>
-              )}
-              {failed && !unavailable && reason && (
-                <p className="line-clamp-3 text-small text-error">{reason}</p>
-              )}
-              {showCountdown && (
-                <p className="text-small tabular-nums text-fg-dim">
-                  {nextRetryInMs && nextRetryInMs > 0
-                    ? t("connection.retryingIn", {
-                        seconds: Math.ceil(nextRetryInMs / 1000),
-                        attempt,
-                        max: maxAttempts,
-                      })
-                    : t("connection.retryingNow", {
-                        attempt,
-                        max: maxAttempts,
-                      })}
-                </p>
-              )}
-            </div>
-
-            {(showRetryButton ||
-              showClose ||
-              (stopped && extraActions) ||
-              unavailable?.action) && (
-              <div className="flex flex-wrap justify-center gap-2 pt-0">
-                {showRetryButton && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={onManualRetry}
-                    className="gap-2 font-strong"
-                  >
-                    <SyncIcon className="size-icon" />
-                    {retrying
-                      ? t("connection.retryNow")
-                      : t("connection.reconnect")}
-                  </Button>
+      {emptyState ? (
+        <div className="m-auto">{emptyState}</div>
+      ) : (
+        shown && (
+          <SectionCard
+            className="pointer-events-auto m-auto w-dialog max-w-full shrink-0"
+            icon={
+              <ConnectionMark
+                state={unavailable ? "unavailable" : busy ? "busy" : "failed"}
+              />
+            }
+            title={title}
+          >
+            {(detail ||
+              showHeadline ||
+              (failed && reason) ||
+              showCountdown ||
+              unavailable?.hint) && (
+              <div className="flex flex-col gap-1">
+                {detail && (
+                  <p className="truncate font-mono text-small text-fg-dim">
+                    {detail}
+                  </p>
                 )}
-                {unavailable?.action}
-                {stopped && extraActions}
-                {showClose && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={close}
-                    className="gap-2 font-strong"
-                  >
-                    <XIcon className="size-icon" />
-                    {t("connection.close")}
-                  </Button>
+                {showHeadline && (
+                  <p className="text-normal text-fg">{headline}</p>
+                )}
+                {unavailable?.hint && (
+                  <p className="text-small text-fg-dim">{unavailable.hint}</p>
+                )}
+                {failed && reason && (
+                  <p className="line-clamp-3 break-words text-small text-error">
+                    {reason}
+                  </p>
+                )}
+                {showCountdown && (
+                  <p className="text-small tabular-nums text-fg-dim">
+                    {nextRetryInMs && nextRetryInMs > 0
+                      ? t("connection.retryingIn", {
+                          seconds: Math.ceil(nextRetryInMs / 1000),
+                          attempt,
+                          max: maxAttempts,
+                        })
+                      : t("connection.retryingNow", {
+                          attempt,
+                          max: maxAttempts,
+                        })}
+                  </p>
                 )}
               </div>
             )}
-          </div>
-        )}
-      </div>
 
-      {showLog && (
-        <ConnectionLogPanel
-          isConnecting={connecting}
-          isConnected={false}
-          hasConnectionError={stopped}
-          position={logPosition}
-        />
+            <div className="flex flex-wrap items-center gap-2">
+              {stopped && onManualRetry && (
+                <Button variant="primary" onClick={onManualRetry}>
+                  <SyncIcon />
+                  {retrying
+                    ? t("connection.retryNow")
+                    : status === "disconnected"
+                      ? t("connection.reconnect")
+                      : t("connection.retry")}
+                </Button>
+              )}
+              {unavailable?.action}
+              {stopped && onEditHost && (
+                <Button onClick={onEditHost}>
+                  <PencilIcon />
+                  {t("connection.editHost")}
+                </Button>
+              )}
+              {stopped && extraActions}
+              {close && (
+                <Button variant="ghost" className="ml-auto" onClick={close}>
+                  {stopped ? t("connection.close") : t("connection.cancel")}
+                </Button>
+              )}
+            </div>
+
+            {showLog && (
+              <AdvancedBlock
+                title={
+                  <span className="flex min-w-0 flex-1 items-center gap-2">
+                    {t("connection.logTitle")}
+                    {!!logs?.length && (
+                      <span className="tabular-nums text-small font-normal text-fg-dim">
+                        {logs.length}
+                      </span>
+                    )}
+                  </span>
+                }
+                open={logOpen ?? failed}
+                onOpenChange={setLogOpen}
+              >
+                <ConnectionLog logs={logs ?? []} waiting={connecting} />
+              </AdvancedBlock>
+            )}
+          </SectionCard>
+        )
       )}
     </div>
   );
 }
 
-/** A thin arc while working, a still ring with a dot once it stops. */
+/** A spinner while working, a still ring with a dot once it stops. */
 function ConnectionMark({
   state,
 }: {
   state: "busy" | "failed" | "unavailable";
 }) {
-  const pending = useDelayedBusy(state === "busy");
-  if (state === "busy")
-    return (
-      <span aria-hidden="true" className="size-control">
-        {pending && <Spinner decorative className="size-control" />}
-      </span>
-    );
+  if (state === "busy") return <Spinner decorative />;
   return (
-    <div className="relative size-control" aria-hidden="true">
-      <svg viewBox="0 0 36 36" className="size-full">
+    <span className="relative flex size-icon" aria-hidden="true">
+      <svg viewBox="0 0 16 16" className="size-full">
         <circle
-          cx="18"
-          cy="18"
-          r="15"
+          cx="8"
+          cy="8"
+          r="6.5"
           fill="none"
-          strokeWidth="2"
+          strokeWidth="1.5"
           className="stroke-line"
         />
       </svg>
       <span
         className={cn(
-          "absolute inset-0 m-auto size-2 rounded-pill",
+          "absolute inset-0 m-auto size-1 rounded-pill",
           state === "failed" ? "bg-error" : "bg-fg-dim",
         )}
       />
-    </div>
+    </span>
   );
 }

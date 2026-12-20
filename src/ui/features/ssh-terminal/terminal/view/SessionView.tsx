@@ -11,7 +11,7 @@ import { themeColorsFor } from "../session/terminal-options";
 import type { useTerminalSession } from "./use-terminal-session";
 import type { SessionProps } from "../session/session-types";
 import { useSessionState } from "./use-session-state";
-import { ConnectionLine } from "./ConnectionLine";
+import { TerminalConnection } from "./TerminalConnection";
 import { BroadcastMark, SessionOverlays } from "./SessionOverlays";
 import { SessionPrompts } from "./SessionPrompts";
 
@@ -92,7 +92,7 @@ export function SessionView({
             if (!props.splitScreen) session.term?.focus();
           }}
         />
-        <ConnectionLine
+        <TerminalConnection
           session={session}
           onClose={props.onClose}
           onEditHost={props.onEditHost}

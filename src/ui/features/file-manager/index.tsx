@@ -1,4 +1,5 @@
 import { lazyPart } from "@/lib/lazy-part";
+import { editHostAction } from "@/components/connection/connection-status";
 import { canOpenFiles } from "./host-settings";
 import { lazy, Suspense, type ComponentType } from "react";
 import {
@@ -79,6 +80,7 @@ function FilesTab({ tab, host, sshHost, isVisible, shell }: TabProps) {
             ? (path) => void invokeAction("terminal.open", host, { path })
             : undefined
         }
+        onEditHost={editHostAction(shell, host?.id)}
       />
     </Suspense>
   );

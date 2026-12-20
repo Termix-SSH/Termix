@@ -64,16 +64,16 @@ vi.mock(
     }),
   }),
 );
-vi.mock("@/features/remote-desktop/RemoteStatusLine.tsx", () => ({
-  RemoteStatusLine: ({
-    failed,
-    onReconnect,
+vi.mock("@/components/connection/ConnectionScreen", () => ({
+  ConnectionScreen: ({
+    status,
+    onManualRetry,
   }: {
-    failed: boolean;
-    onReconnect?: () => void;
+    status: string;
+    onManualRetry?: () => void;
   }) => (
-    <button onClick={onReconnect}>
-      {failed ? "disconnected" : "connecting"}
+    <button onClick={onManualRetry}>
+      {status === "connecting" ? "connecting" : "disconnected"}
     </button>
   ),
 }));

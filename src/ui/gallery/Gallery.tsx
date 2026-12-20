@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ConnectionSection } from "./connection-samples";
 import { Button } from "@/components/button";
 import { Pane, StatusBar, StatusBarItem } from "@/components/pane";
 import { Select } from "@/components/select";
@@ -78,6 +79,7 @@ const SECTIONS = [
   { id: "lists", title: "Trees and lists" },
   { id: "forms", title: "Form sections and sub page" },
   { id: "states", title: "States" },
+  { id: "connection", title: "Connection screen" },
   { id: "split", title: "Split screen" },
   { id: "bar", title: "Layout preview and bottom bar" },
   { id: "sidebar", title: "Sidebar" },
@@ -276,6 +278,7 @@ export default function Gallery() {
                   {shows("lists") && <ListSection />}
                   {shows("forms") && <FormSection />}
                   {shows("states") && <StateSection />}
+                  {shows("connection") && <ConnectionSection />}
                   {shows("split") && <SplitSection open={open} />}
                   {shows("bar") && <BarSection open={open} />}
                   {shows("sidebar") && <SidebarSection />}

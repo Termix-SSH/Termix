@@ -59,7 +59,30 @@
     "retryNow": "Retry now",
     "log": "Log",
     "logEmpty": "Nothing logged yet",
-    "copyLog": "Copy log"
+    "copyLog": "Copy log",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "editHost": "Edit host",
+    "lost": "Connection lost",
+    "logTitle": "Connection log",
+    "logWaiting": "Waiting for the first log line",
+    "logCopied": "Connection log copied",
+    "logCopyFailed": "Could not copy the connection log",
+    "stage": {
+      "resolving": "Resolving address",
+      "connecting": "Connecting",
+      "signingIn": "Signing in",
+      "opening": "Opening session"
+    },
+    "reason": {
+      "auth": "Sign in failed. Check the username, password or key.",
+      "refused": "Connection refused. Check the port and that the service is running.",
+      "timeout": "Timed out. Check the network and that the host is up.",
+      "notFound": "Could not find this address. Check the host name.",
+      "unreachable": "Network unreachable. Check the network and routing.",
+      "reset": "The connection was reset by the network or the host.",
+      "algorithms": "The server offers no algorithm Termix can use. For older servers, turn on Allow Legacy Algorithms in the host settings."
+    }
   },
   "credentials": {
     "folders": "Folders",

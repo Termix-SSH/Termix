@@ -110,13 +110,6 @@ vi.mock(
     useConnectionLog: () => ({ addLog: vi.fn(), clearLogs: vi.fn() }),
   }),
 );
-vi.mock(
-  "@/components/connection/ConnectionLogPanel",
-  async (importOriginal) => ({
-    ...(await importOriginal<object>()),
-    ConnectionLogPanel: () => null,
-  }),
-);
 vi.mock("@/components/connection/ConnectionScreen", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ConnectionScreen: () => null,

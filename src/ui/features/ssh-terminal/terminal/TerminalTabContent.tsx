@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useRef } from "react";
+import { editHostAction } from "@/components/connection/connection-status";
 import { useThemePreview } from "../look/theme-preview";
 import { TerminalIcon } from "@/components/icons";
 import type { TerminalHandle, TerminalHostConfig } from "./Terminal";
@@ -66,12 +67,6 @@ export function TerminalTabContent({
 }: TabProps) {
   const tab = tabRecord as unknown as TerminalTabRecord;
   const host = hostRecord as unknown as Host | undefined;
-  // Saved shell hosts use string IDs; quick-connect hosts are not editable.
-  const savedHostId = /^[1-9]\d*$/.test(String(host?.id))
-    ? Number(host?.id)
-    : NaN;
-  // editHost is on the shell from Termix 26.10.6.
-  const editHost = (shell as { editHost?: (hostId: number) => void }).editHost;
   const { t } = useTranslation();
   const previewTerminalTheme = useThemePreview();
   const isMobile = useIsMobile();
@@ -164,11 +159,7 @@ export function TerminalTabContent({
                   ? () => shell.saveQuickConnect!(tabRecord, hostRecord!)
                   : undefined
               }
-              onEditHost={
-                editHost && Number.isSafeInteger(savedHostId)
-                  ? () => editHost(savedHostId)
-                  : undefined
-              }
+              onEditHost={editHostAction(shell, host?.id)}
               host={host}
               onOpenTab={(type) => shell.openTab(hostRecord!, type)}
               isFocusedPane={isFocusedPane}

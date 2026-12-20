@@ -59,8 +59,10 @@ import { describeUploadError } from "./guacamole-filesystem.ts";
 import { canUploadToRdpDrive } from "./guacamole-file-drop.ts";
 import { needsRdpCredentialPrompt } from "./rdp-credential-prompt";
 import { MAX_AUTO_RECONNECTS } from "./tunnel-watch";
-import { RemoteStatusLine } from "./RemoteStatusLine.tsx";
+import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { Pane } from "@/components/pane";
+import { Button } from "@/components/button";
+import { ShieldIcon } from "@/components/icons";
 import { RemoteLoginPrompt, type PromptedLogin } from "./RemoteLoginPrompt.tsx";
 import { useSessionFullscreen } from "./use-session-fullscreen.ts";
 
@@ -71,6 +73,8 @@ interface GuacamoleAppProps {
   isVisible?: boolean;
   /** A quick-connect host: never saved, so the token is minted from its fields. */
   quickConnectHost?: GuacamoleQuickHost;
+  /** Opens the host editor from the connection screen. */
+  onEditHost?: () => void;
 }
 
 /**
@@ -142,7 +146,7 @@ export interface GuacamoleAppHandle {
 
 const GuacamoleApp = React.forwardRef<GuacamoleAppHandle, GuacamoleAppProps>(
   function GuacamoleApp(
-    { hostId, tabId, protocol, isVisible = true, quickConnectHost },
+    { hostId, tabId, protocol, isVisible = true, quickConnectHost, onEditHost },
     ref,
   ) {
     const { t } = useTranslation();
@@ -164,9 +168,12 @@ const GuacamoleApp = React.forwardRef<GuacamoleAppHandle, GuacamoleAppProps>(
     if (loading || !hostConfig || !hostId) {
       return (
         <Pane className="relative h-full w-full">
-          <RemoteStatusLine
-            failed={!loading}
-            text={t(loading ? "common.loading" : "remoteDesktop.hostNotFound")}
+          <ConnectionScreen
+            status={loading ? "connecting" : "error"}
+            message={t("common.loading")}
+            unavailable={
+              loading ? null : { title: t("remoteDesktop.hostNotFound") }
+            }
           />
         </Pane>
       );
@@ -181,6 +188,7 @@ const GuacamoleApp = React.forwardRef<GuacamoleAppHandle, GuacamoleAppProps>(
           tabId={tabId}
           protocol={protocol}
           isVisible={isVisible}
+          onEditHost={quickConnectHost ? undefined : onEditHost}
           ref={ref}
         />
       </ConnectionLogProvider>
@@ -195,13 +203,14 @@ interface GuacamoleAppInnerProps {
   tabId?: string;
   protocol?: "rdp" | "vnc" | "ard" | "telnet";
   isVisible: boolean;
+  onEditHost?: () => void;
 }
 
 const GuacamoleAppInner = React.forwardRef<
   GuacamoleAppHandle,
   GuacamoleAppInnerProps
 >(function GuacamoleAppInner(
-  { hostId, hostConfig, hostName, tabId, protocol, isVisible },
+  { hostId, hostConfig, hostName, tabId, protocol, isVisible, onEditHost },
   ref,
 ) {
   const { t } = useTranslation();
@@ -547,14 +556,8 @@ const GuacamoleAppInner = React.forwardRef<
   ).toUpperCase();
   const target = [hostConfig.username, hostConfig.ip].filter(Boolean).join("@");
   const connectingText = t("remoteDesktop.connecting", { type: typeLabel });
-  const retryText =
-    tokenRetry.nextRetryInMs !== null
-      ? t("connection.retryingIn", {
-          seconds: Math.ceil(tokenRetry.nextRetryInMs / 1000),
-          attempt: tokenRetry.attempt,
-          max: tokenRetry.maxAttempts,
-        })
-      : null;
+  const detail = target ? `${typeLabel} | ${target}` : typeLabel;
+  const closeTab = tabId ? () => tabsApi.closeTab(tabId) : undefined;
 
   if (promptOpen) {
     return (
@@ -573,37 +576,39 @@ const GuacamoleAppInner = React.forwardRef<
   }
 
   if (error || !token) {
-    const stillTrying = !!error && retryText !== null;
     return (
       <Pane className="relative h-full w-full">
-        <RemoteStatusLine
-          failed={!!error && !stillTrying}
-          text={
-            error
-              ? stillTrying
-                ? `${error} | ${retryText}`
-                : error
-              : connectingText
-          }
-          title={target ? `${connectingText} ${target}` : undefined}
-          onReconnect={() => {
+        <ConnectionScreen
+          status={error ? "error" : "connecting"}
+          host={hostName}
+          message={connectingText}
+          detail={detail}
+          errorDetail={error}
+          attempt={tokenRetry.attempt}
+          maxAttempts={tokenRetry.maxAttempts}
+          nextRetryInMs={tokenRetry.nextRetryInMs}
+          onManualRetry={() => {
             setAccessTab(null);
             handleReconnect();
           }}
-          action={
-            accessTab
-              ? {
-                  label: t(
-                    accessVerify
-                      ? "remoteDesktop.verifyAccess"
-                      : "remoteDesktop.requestAccess",
-                  ),
-                  run: () =>
-                    tabsApi.openSingletonTab(accessTab, { data: { hostId } }),
+          onEditHost={accessTab ? undefined : onEditHost}
+          onClose={closeTab}
+          extraActions={
+            accessTab ? (
+              <Button
+                onClick={() =>
+                  tabsApi.openSingletonTab(accessTab, { data: { hostId } })
                 }
-              : undefined
+              >
+                <ShieldIcon />
+                {t(
+                  accessVerify
+                    ? "remoteDesktop.verifyAccess"
+                    : "remoteDesktop.requestAccess",
+                )}
+              </Button>
+            ) : undefined
           }
-          onClose={tabId ? () => tabsApi.closeTab(tabId) : undefined}
         />
       </Pane>
     );
@@ -695,12 +700,16 @@ const GuacamoleAppInner = React.forwardRef<
       >
         <div className="relative min-h-0 min-w-0 flex-1">
           {(!isDisplayReady || connectionError) && (
-            <RemoteStatusLine
-              failed={!!connectionError}
-              text={connectionError ?? connectingText}
-              title={target ? `${connectingText} ${target}` : undefined}
-              onReconnect={handleReconnect}
-              onClose={tabId ? () => tabsApi.closeTab(tabId) : undefined}
+            <ConnectionScreen
+              overlay
+              status={connectionError ? "error" : "connecting"}
+              host={hostName}
+              message={connectingText}
+              detail={detail}
+              errorDetail={connectionError}
+              onManualRetry={handleReconnect}
+              onEditHost={onEditHost}
+              onClose={closeTab}
             />
           )}
           <GuacamoleDisplay

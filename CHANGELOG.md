@@ -111,7 +111,8 @@
 - There is one Docker image. The -full and -minimal tags (like latest-full) now point at it, so compose files need no change
 - The Docker image uses less disk space. OPKSSH downloads its verified helper on first use
 - There is one desktop installer per platform. Full installs update to it by themselves
-- The terminal fills its pane with no toolbar or frame. Connection progress is one line over the shell that opens into the log, and a dropped connection shows Reconnect there
+- The terminal fills its pane with no toolbar or frame
+- Terminal, files, host metrics, Docker and remote desktop share one connection screen: the host, where it is (resolving, connecting, signing in, opening), Retry, Edit host, Cancel or Close, and the connection log. Common failures like a refused port read the same in every tool
 - Password, two-step, host key and passphrase prompts open inside the terminal pane
 - The terminal menu has search, split, snippets, macros, history, broadcast, watch rules, font size, clear, reconnect and file upload. Broadcast marks every terminal that receives your typing
 - Terminal settings in Settings show a live preview
@@ -123,7 +124,7 @@
 - Remote desktop opens directly in the app: RDP, VNC and Telnet with clipboard, audio, drives and resize. Saved connections, recording settings and guest links are kept
 - The remote desktop picture fills its pane under one thin bar. Keys like Esc, Tab, function keys and sticky Ctrl, Alt and Shift sit in a Keys menu, and full screen hides the bar until the pointer reaches the top edge
 - A remote session's picture quality and sound can be changed from the bar, which reconnects the session
-- Remote desktop connection progress and a lost connection are one line over the picture with Reconnect and the log. A host that asks for a login shows the form inside the pane
+- A remote desktop host that asks for a login shows the form inside the pane
 - Docker opens directly in the app: containers, images, volumes, networks, stacks, logs, stats and a container shell. Host settings and dashboard cards are kept
 - Docker shows every container in one table with state, image, ports, CPU and memory, and Start, Stop, Restart, Logs and Shell on each row. Containers, Stacks, Images, Volumes and Networks sit in one small row of views
 - Docker logs follow as they come and can be searched. The stack editor is the same text editor as Files

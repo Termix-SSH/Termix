@@ -16,6 +16,8 @@ export interface FileManagerProps {
   externalPath?: { path: string; nonce: number };
   /** Called with every folder the view lands in. */
   onPathChange?: (path: string) => void;
+  /** Opens the host editor from the connection screen. */
+  onEditHost?: () => void;
 }
 
 type ConnectionLogPayload = Omit<LogEntry, "id" | "timestamp">;
