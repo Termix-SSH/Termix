@@ -58,6 +58,7 @@
 
 - The Connections page groups open and background sessions as plain lists. Each row has a close button and a menu with Show or Reconnect, Rename and Close, also on right click
 - X11 apps opens as a page in the Tunnels tab with a Start a program form and a Programs list with state pills
+- The History page has a host picker, so any host's command history can be read without an open terminal
 - Add and edit credential and tunnel use the same form look as a host, with Save and Cancel on top and problems shown under their field
 - Choice buttons that do not fit scroll sideways instead of being cut off
 - Feature settings put their label in the label column like every other setting
