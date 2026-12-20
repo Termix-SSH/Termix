@@ -277,12 +277,13 @@ export function HostTools({ side }: { side: boolean }) {
           <TooltipTrigger asChild>
             <Button
               variant="ghost"
+              size="icon"
+              aria-label={t("frame.sideList")}
               aria-pressed={sideList.openId !== null}
               aria-keyshortcuts="Control+Shift+L"
               onClick={() => toggleCompanion(active)}
             >
               <SidebarExpandIcon />
-              <span>{t("frame.sideList")}</span>
             </Button>
           </TooltipTrigger>
           <TooltipContent>{t("frame.sideListHint")}</TooltipContent>

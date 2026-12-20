@@ -2,7 +2,7 @@ import { SectionCard } from "@/components/section-card";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { useCallback, useEffect, useState } from "react";
-import { TrashIcon, UndoIcon } from "@/components/icons";
+import { FileIcon, TrashIcon, UndoIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
@@ -17,7 +17,8 @@ import {
   type TrashItem,
 } from "./api/ssh-file-operations-api";
 
-import { Table } from "@/components/table";
+import { List, ListRow } from "@/components/list";
+import { kit } from "@/components/kit-looks";
 import { EmptyState } from "@/components/empty-state";
 export function FileManagerTrashDialog({
   open,
@@ -149,67 +150,10 @@ export function FileManagerTrashDialog({
           </FormRow>
         )}
 
-        <Table<TrashItem>
-          rows={items}
-          rowKey={(item) => String(item.id)}
+        <List
           label={t("fileManager.trash")}
-          columns={[
-            {
-              id: "name",
-              header: t("fileManager.name"),
-              cell: (item) => item.name,
-              sortValue: (item) => item.name,
-            },
-            {
-              id: "path",
-              header: t("fileManager.path"),
-              cell: (item) => item.originalPath,
-              mono: true,
-            },
-            {
-              id: "deleted",
-              header: t("fileManager.trashDeletedAt"),
-              cell: (item) => new Date(item.deletedAt).toLocaleString(),
-              sortValue: (item) => item.deletedAt,
-            },
-            {
-              id: "actions",
-              header: "",
-              width: 250,
-              cell: (item) => (
-                <span className="flex gap-1">
-                  <Button size="sm" onClick={() => void restore(item)}>
-                    <UndoIcon />
-                    {t("fileManager.trashRestore")}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="danger"
-                    onClick={() => void remove(item)}
-                  >
-                    <TrashIcon />
-                    {t("fileManager.trashDeletePermanently")}
-                  </Button>
-                </span>
-              ),
-            },
-          ]}
-          rowActions={(item) => [
-            {
-              id: "restore",
-              label: t("fileManager.trashRestore"),
-              icon: <UndoIcon />,
-              onSelect: () => void restore(item),
-            },
-            {
-              id: "delete",
-              label: t("fileManager.trashDeletePermanently"),
-              icon: <TrashIcon />,
-              danger: true,
-              onSelect: () => void remove(item),
-            },
-          ]}
-          state={
+          className={kit.field}
+          empty={
             loading ? (
               <LoadingState />
             ) : (
@@ -219,7 +163,61 @@ export function FileManagerTrashDialog({
               />
             )
           }
-        />
+        >
+          {items.map((item) => (
+            <ListRow
+              key={item.id}
+              className="h-auto min-h-row py-2 pointer-coarse:h-auto pointer-coarse:min-h-touch"
+              icon={<FileIcon />}
+              title={
+                <>
+                  <span className="block truncate" title={item.name}>
+                    {item.name}
+                  </span>
+                  <span className="flex flex-wrap gap-x-3 text-small text-fg-dim">
+                    <span
+                      className="truncate font-mono"
+                      title={item.originalPath}
+                    >
+                      {item.originalPath}
+                    </span>
+                    <time
+                      dateTime={item.deletedAt}
+                      title={t("fileManager.trashDeletedAt")}
+                    >
+                      {new Date(item.deletedAt).toLocaleString()}
+                    </time>
+                  </span>
+                </>
+              }
+              actions={
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => void restore(item)}
+                >
+                  <UndoIcon />
+                  {t("fileManager.trashRestore")}
+                </Button>
+              }
+              menu={[
+                {
+                  id: "restore",
+                  label: t("fileManager.trashRestore"),
+                  icon: <UndoIcon />,
+                  onSelect: () => void restore(item),
+                },
+                {
+                  id: "delete",
+                  label: t("fileManager.trashDeletePermanently"),
+                  icon: <TrashIcon />,
+                  danger: true,
+                  onSelect: () => void remove(item),
+                },
+              ]}
+            />
+          ))}
+        </List>
 
         <div className="flex shrink-0 justify-end">
           <Button

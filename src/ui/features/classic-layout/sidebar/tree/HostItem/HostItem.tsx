@@ -1434,7 +1434,7 @@ export function HostItem({
       {showStatusStripes && (
         <div
           data-locking={statusLocking}
-          className={`host-status-stripe w-1 shrink-0 ${inFront ? "invisible" : getStatusClasses(availability, statusScheme, "stripe", statusLoading)}`}
+          className={`host-status-stripe w-1 shrink-0 ${getStatusClasses(availability, statusScheme, "stripe", statusLoading)}`}
         />
       )}
 

@@ -974,7 +974,7 @@ describe("HostItem open mark", () => {
     expect(screen.queryByTestId("host-open-mark")).toBeNull();
   });
 
-  it("marks the host in front with the row background alone", () => {
+  it("marks the active row and keeps its connection status stripe", () => {
     renderOpen({ frontHostId: baseHost.id, openInTree: false });
     const name = screen.getByText("web-01");
     const row = name.closest("[data-host-id]")!;
@@ -982,7 +982,7 @@ describe("HostItem open mark", () => {
     expect(row.classList.contains("bg-selected")).toBe(true);
     expect(
       row.querySelector(".host-status-stripe")?.classList.contains("invisible"),
-    ).toBe(true);
+    ).toBe(false);
     expect(name.classList.contains("text-link")).toBe(false);
   });
 

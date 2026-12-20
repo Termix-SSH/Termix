@@ -199,6 +199,7 @@ describe("HostTools row", () => {
     m.toggle.mockClear();
     render(<HostTools side={false} />);
     const button = screen.getByRole("button", { name: "frame.sideList" });
+    expect(button.textContent).toBe("");
     expect(button.getAttribute("aria-keyshortcuts")).toBe("Control+Shift+L");
     expect(button.getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(button);

@@ -60,6 +60,15 @@ function show(sessionId: string | null = "s1") {
   );
 }
 
+function deleteFile(name: string) {
+  fireEvent.contextMenu(screen.getByText(name));
+  fireEvent.click(
+    screen.getByRole("menuitem", {
+      name: "fileManager.trashDeletePermanently",
+    }),
+  );
+}
+
 beforeEach(() => {
   for (const fn of [m.get, m.restore, m.remove, m.empty, m.retention])
     fn.mockReset().mockResolvedValue(undefined);
@@ -78,14 +87,19 @@ describe("FileManagerTrashDialog", () => {
   it("lists trash, restores and deletes items", async () => {
     show();
     expect(await screen.findByText("a.txt")).toBeTruthy();
-    expect(screen.getByText("/home/b.txt")).toBeTruthy();
+    const path = screen.getByText("/home/b.txt");
+    const list = screen.getByRole("group", { name: "fileManager.trash" });
+    expect(list.classList.contains("bg-field")).toBe(true);
+    expect(
+      path.closest("[data-slot=list-row]")?.querySelector("time")?.dateTime,
+    ).toBe(items[1].deletedAt);
 
     fireEvent.click(screen.getAllByText("fileManager.trashRestore")[0]);
     await waitFor(() => expect(screen.queryByText("a.txt")).toBeNull());
     expect(m.restore).toHaveBeenCalledWith("s1", "1");
     expect(onChanged).toHaveBeenCalled();
 
-    fireEvent.click(screen.getByText("fileManager.trashDeletePermanently"));
+    deleteFile("b.txt");
     await waitFor(() => expect(screen.queryByText("b.txt")).toBeNull());
     expect(m.remove).toHaveBeenCalledWith("s1", "2");
     expect(screen.getByText("fileManager.trashEmpty")).toBeTruthy();
@@ -95,17 +109,13 @@ describe("FileManagerTrashDialog", () => {
     m.confirm.mockResolvedValue(false);
     show();
     await screen.findByText("a.txt");
-    fireEvent.click(
-      screen.getAllByText("fileManager.trashDeletePermanently")[0],
-    );
+    deleteFile("a.txt");
     await waitFor(() => expect(m.confirm).toHaveBeenCalled());
     expect(m.remove).not.toHaveBeenCalled();
 
     m.confirm.mockResolvedValue(true);
     m.remove.mockRejectedValue(new Error("x"));
-    fireEvent.click(
-      screen.getAllByText("fileManager.trashDeletePermanently")[0],
-    );
+    deleteFile("a.txt");
     await waitFor(() =>
       expect(m.toast.error).toHaveBeenCalledWith(
         "fileManager.trashDeleteFailed",
