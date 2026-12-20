@@ -84,9 +84,7 @@ export function HostPickerView({
 }: HostPickerProps & {
   hosts: Array<{ id: string; name: string; ip: string; folder?: string }>;
 }) {
-  const { t: tr } = useTranslation();
-  const t = (key: string, options?: Record<string, unknown>) =>
-    tr(`features.snippets.${key}`, options);
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [closed, setClosed] = useState<Set<string>>(() => new Set());
   const picked = useMemo(() => new Set(value), [value]);
@@ -95,7 +93,9 @@ export function HostPickerView({
 
   if (hosts.length === 0) {
     return (
-      <span className="text-small text-fg-dim">{t("noHostsAvailable")}</span>
+      <span className="text-small text-fg-dim">
+        {t("features.snippets.noHostsAvailable")}
+      </span>
     );
   }
 
@@ -137,7 +137,7 @@ export function HostPickerView({
       <SearchBox
         value={search}
         onChange={setSearch}
-        placeholder={t("searchHosts")}
+        placeholder={t("features.snippets.searchHosts")}
       />
       {!single && (
         <div className="flex min-w-0 items-center gap-1">
@@ -145,7 +145,10 @@ export function HostPickerView({
             aria-live="polite"
             className="min-w-0 flex-1 truncate text-small text-fg-dim"
           >
-            {t("picker.count", { count: picked.size, total: hosts.length })}
+            {t("features.snippets.picker.count", {
+              count: picked.size,
+              total: hosts.length,
+            })}
           </span>
           <Button
             variant="ghost"
@@ -155,7 +158,11 @@ export function HostPickerView({
             }
             onClick={() => setMany(shownIds, true)}
           >
-            {t(searching ? "picker.selectShown" : "picker.selectAll")}
+            {t(
+              searching
+                ? "features.snippets.picker.selectShown"
+                : "features.snippets.picker.selectAll",
+            )}
           </Button>
           <Button
             variant="ghost"
@@ -163,7 +170,7 @@ export function HostPickerView({
             disabled={picked.size === 0}
             onClick={() => onChange([])}
           >
-            {t("clearTargetHosts")}
+            {t("features.snippets.clearTargetHosts")}
           </Button>
         </div>
       )}
@@ -172,7 +179,7 @@ export function HostPickerView({
         className="max-h-dialog overflow-y-auto"
         empty={
           <div className="flex h-row items-center px-2 text-small text-fg-dim">
-            {t("picker.noMatches")}
+            {t("features.snippets.picker.noMatches")}
           </div>
         }
       >
@@ -190,7 +197,9 @@ export function HostPickerView({
                   {!single && (
                     <Checkbox
                       checked={state}
-                      aria-label={t("picker.folder", { name: group.folder })}
+                      aria-label={t("features.snippets.picker.folder", {
+                        name: group.folder,
+                      })}
                       onCheckedChange={() => setMany(ids, state !== true)}
                     />
                   )}
