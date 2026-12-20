@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import {
   gridSizeStyle,
@@ -126,6 +127,7 @@ export function DataView<T>({
   empty: React.ReactNode;
   className?: string;
 }) {
+  const { t } = useTranslation();
   if (items.length === 0) {
     return (
       <div className="flex flex-1 items-center justify-center">{empty}</div>
@@ -184,7 +186,11 @@ export function DataView<T>({
                 columnVisibility(column.hideBelow),
               )}
             >
-              {column.header}
+              {column.header === "" ? (
+                <span className="sr-only">{t("common.actions")}</span>
+              ) : (
+                column.header
+              )}
             </span>
           ))}
         </div>
@@ -199,7 +205,7 @@ export function DataView<T>({
                 onClick={onRowClick ? () => onRowClick(item) : undefined}
                 className={cn(
                   LIST_GRID_CLASS,
-                  "items-center border-b border-line text-small last:border-line",
+                  "items-center border-b border-line py-1 text-small last:border-line",
                   rowHeight,
                   onRowClick && "cursor-pointer",
                   active ? "bg-selected" : "hover:bg-hover",

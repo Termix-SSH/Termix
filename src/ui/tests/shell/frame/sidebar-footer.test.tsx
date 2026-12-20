@@ -173,4 +173,23 @@ describe("sidebar footer", () => {
     ).toBeNull();
     expect(screen.queryByRole("button", { name: "nav.settings" })).toBeNull();
   });
+
+  it("puts Settings in the account menu on a phone only", async () => {
+    m.isMobile = true;
+    const { unmount } = render(<Footer />);
+    fireEvent.pointerDown(
+      screen.getByRole("button", { name: "frame.accountMenu" }),
+      { button: 0, ctrlKey: false },
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "nav.settings" }),
+    );
+    expect(m.openSingleton).toHaveBeenCalledWith("settings");
+    unmount();
+    m.isMobile = false;
+    render(<Footer />);
+    openAccount();
+    await screen.findByText("settings.place.account");
+    expect(screen.queryByRole("menuitem", { name: "nav.settings" })).toBeNull();
+  });
 });

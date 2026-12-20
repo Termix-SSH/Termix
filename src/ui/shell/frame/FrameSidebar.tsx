@@ -167,6 +167,7 @@ export function FrameSidebar({
       <Pane
         as="aside"
         area="frame"
+        aria-label={t("common.sidebar")}
         edge={right ? "left" : "none"}
         className="flex w-touch shrink-0 flex-col items-center gap-1 overflow-y-auto py-2"
       >
@@ -208,6 +209,7 @@ export function FrameSidebar({
       ref={aside}
       as="aside"
       area="frame"
+      aria-label={t("common.sidebar")}
       edge={right ? "left" : isMobile ? "top" : "none"}
       className="relative flex shrink-0 flex-col overflow-hidden"
       style={isMobile ? { flex: 1 } : { width: rem(left.width) }}

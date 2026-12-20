@@ -128,6 +128,12 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent>
+          {/* A phone has no Settings button beside this menu. */}
+          {isMobile && (
+            <DropdownMenuItem onSelect={() => tabs.openSingleton("settings")}>
+              {t("nav.settings")}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem
             onSelect={() =>
               tabs.openSingleton("settings", undefined, undefined, {

@@ -67,6 +67,8 @@
 - Plugin rows show their badges under the name
 - Settings Shortcuts shows each list once with the keys drawn as keys, and audit log filters say what they filter
 - Card bodies that scroll can be reached with the keyboard
+- On a phone the account menu opens Settings, and screen readers name icon only table columns and the sidebars
+- The alerts menu draws one outline, and list rows keep their badges clear of the line below
 - Remote desktop groups keyboard and display controls in a compact toolbar with disconnect and reconnect
 - Docker container and stack details open in place, with state pills, usage meters and image pulls in the jobs bar
 - VNC sessions can copy text from TigerVNC to the local clipboard

@@ -437,6 +437,8 @@ export function Table<T>({
                       {active === "asc" && <TriangleUpIcon />}
                       {active === "desc" && <TriangleDownIcon />}
                     </button>
+                  ) : column.header === "" ? (
+                    <span className="sr-only">{t("common.actions")}</span>
                   ) : (
                     <span className="block truncate">{column.header}</span>
                   )}

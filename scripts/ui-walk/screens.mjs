@@ -30,8 +30,17 @@ const SETTINGS_PLACES = [
 const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 async function openSettings(h) {
-  if (h.phone) await h.morePage("Settings");
-  else
+  if (h.phone) {
+    // A phone opens Settings from the account menu.
+    await h.page
+      .locator("header")
+      .getByRole("button", { name: /account|test/i })
+      .last()
+      .click();
+    await h.page
+      .getByRole("menuitem", { name: "Settings", exact: true })
+      .click();
+  } else
     await h.page.locator("aside button[aria-label=Settings]").first().click();
   await h.page.waitForTimeout(1200);
 }
@@ -77,7 +86,6 @@ export const SCREENS = [
   { id: "macros", run: (h) => h.morePage("Macros") },
   { id: "sftp", run: (h) => h.morePage("SFTP") },
   { id: "history", run: (h) => h.morePage("History") },
-  { id: "homepage", run: (h) => h.morePage("Homepage") },
   {
     id: "more-pages-menu",
     run: async (h) => {

@@ -547,6 +547,7 @@ export function FilteredLayout({
   return (
     <div className="@container flex min-h-0 flex-1">
       <aside
+        aria-label={t("plugins.manager.filters.button")}
         className={`hidden w-menu shrink-0 overflow-y-auto thin-scrollbar @3xl:block ${kit.lineRight}`}
       >
         {rail}

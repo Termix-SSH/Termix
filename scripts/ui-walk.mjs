@@ -164,6 +164,12 @@ function helpers(page, phone) {
       await box.click();
       await box.fill(name);
       await settle(page, 400);
+      const exact = page.getByText(name, { exact: true });
+      // Touch shows every row's tray, so use the tray of this host's row.
+      const row = page
+        .locator("aside [data-host-id]")
+        .filter({ has: exact })
+        .first();
       await page
         .locator("aside")
         .getByText(name, { exact: true })
@@ -171,8 +177,7 @@ function helpers(page, phone) {
         .click();
       // On touch a host with several protocols opens its tray first.
       if (phone && (await page.locator("aside").first().isVisible()))
-        await page
-          .locator("aside")
+        await row
           .getByTitle(/^(Terminal|RDP)$/)
           .first()
           .click();

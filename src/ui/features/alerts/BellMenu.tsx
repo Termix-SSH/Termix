@@ -146,11 +146,11 @@ export function BellMenu({
       <div className="flex h-tool-row shrink-0 items-center px-3 font-strong">
         {t("nav.alerts")}
       </div>
-      <Pane area="float" edge="top" className="min-h-0 flex-1 overflow-y-auto">
+      <Pane area="frame" edge="top" className="min-h-0 flex-1 overflow-y-auto">
         {list}
       </Pane>
       <Pane
-        area="float"
+        area="frame"
         edge="top"
         className="flex h-action-row shrink-0 items-center justify-between gap-2 px-2 pointer-coarse:h-auto pointer-coarse:min-h-action-row pointer-coarse:py-1"
       >

@@ -274,7 +274,7 @@ export function extractBoxes() {
       borders,
       shadows,
       scroll: scrollOf(el),
-      stickyHead: !!el.closest("thead.sticky"),
+      stickyHead: !!el.closest("thead.sticky, [role=row].sticky"),
       skipBg: !!el.closest(
         "[data-check-bg=skip], img, video, input[type=color]",
       ),

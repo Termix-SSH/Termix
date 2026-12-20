@@ -73,6 +73,20 @@ it("counts the row menu column in the table's smallest width", () => {
   );
 });
 
+it("names an empty header for screen readers", () => {
+  const wide = [
+    { id: "name", header: "Name", cell: keyOf },
+    { id: "go", header: "", cell: keyOf },
+  ];
+  render(<Table {...props} columns={wide} />);
+  const headers = screen.getAllByRole("columnheader");
+  expect(headers.map((header) => header.textContent)).toEqual([
+    "Name",
+    "common.actions",
+  ]);
+  expect(headers[1].querySelector(".sr-only")).not.toBeNull();
+});
+
 it("keeps every row at one height, whatever a cell holds", () => {
   const tall = [
     {

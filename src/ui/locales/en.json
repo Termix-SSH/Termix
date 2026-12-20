@@ -252,6 +252,7 @@
     "updateLinkLabel": "Update available. Open the release notes on GitHub"
   },
   "common": {
+    "actions": "Actions",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "scrollTabsLeft": "Scroll tabs left",

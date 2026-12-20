@@ -66,6 +66,25 @@ describe("DataView", () => {
     ]);
   });
 
+  it("names an empty header for screen readers", () => {
+    render(
+      <DataView
+        items={items}
+        view="list"
+        getKey={(item) => item.id}
+        renderCard={() => null}
+        columns={{ base: 1 }}
+        listColumns={[
+          { key: "name", header: "Name", width: "1fr", cell: (i) => i.name },
+          { key: "menu", header: "", width: "auto", cell: () => null },
+        ]}
+        empty={null}
+      />,
+    );
+    const headers = screen.getAllByRole("columnheader");
+    expect(headers[1].querySelector(".sr-only")?.textContent).toBeTruthy();
+  });
+
   it("renders a header and clickable rows in list mode", () => {
     const onRowClick = vi.fn();
     renderView("list", onRowClick);
