@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { XIcon } from "@/components/icons";
 import { IconButton } from "@/components/button";
 import { ActionRow, Pane } from "@/components/pane";
+import { FormStackContext } from "@/components/form-row";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
@@ -239,7 +240,7 @@ export function ShortFormLayout({
     >
       <div className="my-auto flex w-form-width max-w-full flex-col gap-4 py-6">
         {header}
-        {children}
+        <FormStackContext.Provider value>{children}</FormStackContext.Provider>
         {footer && (
           <div className="flex items-center justify-end gap-2">{footer}</div>
         )}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IconButton } from "@/components/button";
-import { AppsIcon, PinIcon } from "@/components/icons";
+import { Button, IconButton } from "@/components/button";
+import { AppsIcon, PinIcon, TriangleDownIcon } from "@/components/icons";
 import {
   menuButtonClass,
   menuContentClass,
@@ -120,9 +120,16 @@ export function PageMenu({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <IconButton label={t("frame.pagesMenu")} aria-haspopup="dialog">
+        <Button
+          aria-label={t("frame.pagesMenu")}
+          title={t("frame.pagesMenu")}
+          aria-haspopup="dialog"
+          size={side === "right" ? "icon" : "normal"}
+          className={side === "right" ? undefined : "px-1"}
+        >
           <Logo />
-        </IconButton>
+          {side !== "right" && <TriangleDownIcon className="text-fg-dim" />}
+        </Button>
       </PopoverTrigger>
       <PopoverContent
         side={side}

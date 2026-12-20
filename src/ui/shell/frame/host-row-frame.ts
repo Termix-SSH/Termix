@@ -13,6 +13,8 @@ export interface HostRowFrame {
   /** Mark open hosts in the tree. */
   openInTree: boolean;
   searchHostId?: string;
+  /** The host whose tool is in front, marked so people know which one they use. */
+  frontHostId?: string;
   osLogos: boolean;
   pluginBadges: boolean;
   /** A button at the row end that opens the host menu. */

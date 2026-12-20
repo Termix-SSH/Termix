@@ -6,9 +6,11 @@ import {
   ArrowLeftIcon,
   ChevronUpIcon,
   GearIcon,
+  MegaphoneIcon,
   PaintbrushIcon,
   PersonIcon,
   SearchIcon,
+  SignOutIcon,
   SidebarCollapseIcon,
   SidebarExpandIcon,
 } from "@/components/icons";
@@ -131,6 +133,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           {/* A phone has no Settings button beside this menu. */}
           {isMobile && (
             <DropdownMenuItem onSelect={() => tabs.openSingleton("settings")}>
+              <GearIcon />
               {t("nav.settings")}
             </DropdownMenuItem>
           )}
@@ -142,6 +145,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
               })
             }
           >
+            <PersonIcon />
             {t("settings.place.account")}
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -149,11 +153,13 @@ export function Footer({ compact = false }: { compact?: boolean }) {
               window.open(whatsNewUrl(), "_blank", "noopener,noreferrer")
             }
           >
+            <MegaphoneIcon />
             {t("frame.whatsNew")}
           </DropdownMenuItem>
           <ComponentSlot slotId="shell.accountSwitcher" />
           {!isElectron && (
             <DropdownMenuItem onSelect={() => logout({ manual: true })}>
+              <SignOutIcon />
               {t("common.logout")}
             </DropdownMenuItem>
           )}

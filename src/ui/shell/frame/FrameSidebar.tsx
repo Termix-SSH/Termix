@@ -129,6 +129,7 @@ export function FrameSidebar({
   const frame = useMemo(
     () => ({
       searchHostId,
+      frontHostId,
       activate: (hostId: string) => {
         const group = openByHost.get(hostId);
         const tab =
@@ -152,6 +153,7 @@ export function FrameSidebar({
     }),
     [
       searchHostId,
+      frontHostId,
       openByHost,
       layout.tabBar,
       layout.openInTree,
@@ -236,8 +238,10 @@ export function FrameSidebar({
         )}
       </div>
       {!query && pinned.length > 0 && (
-        <div
+        <Pane
           ref={pinBox}
+          area="frame"
+          edge="top"
           data-testid="pinned-pages"
           className={
             "shrink-0 overflow-y-auto" +
@@ -250,7 +254,7 @@ export function FrameSidebar({
           }
         >
           <PinnedPages onNavigate={onNavigate} />
-        </div>
+        </Pane>
       )}
       {!query && <OpenSessions sessions={sessions} onNavigate={onNavigate} />}
       <ContextMenu>

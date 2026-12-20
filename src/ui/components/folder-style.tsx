@@ -136,6 +136,16 @@ function isValidHex(value: string): boolean {
   return HEX_RE.test(value.trim());
 }
 
+/** The accent color right now, for the color input when no color is set. */
+function accentHex(): string {
+  if (typeof document === "undefined") return DEFAULT_FOLDER_COLOR;
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue("--color-accent")
+    .trim();
+  return isValidHex(value) ? value : DEFAULT_FOLDER_COLOR;
+}
+
+/** An empty value means the accent color, which follows the theme. */
 export function HexColorPicker({
   value,
   onChange,
@@ -143,36 +153,47 @@ export function HexColorPicker({
   value: string;
   onChange: (hex: string) => void;
 }) {
-  const safe = isValidHex(value) ? value : DEFAULT_FOLDER_COLOR;
+  const { t } = useTranslation();
+  const safe = isValidHex(value) ? value : accentHex();
+  const swatch = (picked: boolean) =>
+    `size-6 rounded-control border ${
+      picked
+        ? "ring-2 ring-offset-1 ring-offset-background ring-focus"
+        : "opacity-80 hover:opacity-100"
+    }`;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
         <input
           type="color"
           value={safe}
+          aria-label={t("hosts.folderColor")}
           onChange={(e) => onChange(e.target.value)}
           className="h-control w-action-row shrink-0 cursor-pointer rounded-control border border-line bg-transparent p-0"
         />
         <Input
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={DEFAULT_FOLDER_COLOR}
+          placeholder={t("hosts.folderAccentColor")}
           className="font-mono"
           maxLength={7}
         />
       </div>
       <div className="flex flex-wrap gap-1">
+        <button
+          type="button"
+          onClick={() => onChange("")}
+          aria-label={t("hosts.folderAccentColor")}
+          title={t("hosts.folderAccentColor")}
+          className={`${swatch(!value)} bg-accent`}
+        />
         {SUGGESTED_FOLDER_COLORS.map((c) => (
           <button
             key={c}
             type="button"
             onClick={() => onChange(c)}
             aria-label={c}
-            className={`size-6 rounded-control border ${
-              value.toLowerCase() === c.toLowerCase()
-                ? "ring-2 ring-offset-1 ring-offset-background ring-focus"
-                : "opacity-80 hover:opacity-100"
-            }`}
+            className={swatch(value.toLowerCase() === c.toLowerCase())}
             style={{ backgroundColor: c }}
           />
         ))}

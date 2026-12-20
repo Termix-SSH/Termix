@@ -332,6 +332,7 @@ export function HostItem({
   }>();
   const frame = useHostRowFrame();
   const openCount = frame?.openCount(host.id) ?? 0;
+  const inFront = openCount > 0 && frame?.frontHostId === host.id;
   // An open host's name takes the accent color; the row draws no dots.
   const markOpen =
     openCount > 0 && !!frame?.openInTree && frame.searchHostId !== host.id;
@@ -1368,7 +1369,7 @@ export function HostItem({
           : stripeIndex % 2 === 1 && !isMenuOpen
             ? kit.groupFill
             : ""
-      } ${frame?.searchHostId === host.id ? `text-selected-fg ${kit.selected}` : ""} ${isMenuOpen ? kit.hoverFill : ""} ${parentDragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
+      } ${frame?.searchHostId === host.id || (inFront && !selected) ? `text-selected-fg ${kit.selected}` : ""} ${isMenuOpen ? kit.hoverFill : ""} ${parentDragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
       onMouseDown={(e) => {
         // Middle-click always opens a new tab, matching browser tab behavior.
         if (e.button === 1 && !selectionMode && !isTouchOnly) {
@@ -1508,7 +1509,7 @@ export function HostItem({
                 <span
                   data-open={markOpen || undefined}
                   data-offline={dimmed || undefined}
-                  className={`${tokens.nameTextSize} font-strong truncate ${markOpen ? "text-link" : dimmed ? "text-fg-dim" : "text-fg"} `}
+                  className={`${tokens.nameTextSize} font-strong truncate ${inFront ? "text-selected-fg" : markOpen ? "text-link" : dimmed ? "text-fg-dim" : "text-fg"} `}
                 >
                   {host.name}
                 </span>

@@ -104,6 +104,13 @@
 - Homepage link, grid and folder widgets use round tiles with a solid accent mark, and their settings use the shared switches and buttons
 - File editor windows, folder and terminal color pickers and the host row buttons in the sidebar have round corners
 - A tool tab with a close button closes with the Delete key, and long joined button rows like Auth method scroll inside their card on phones
+- View tabs on every page (Docker, Tunnels, Snippets, Alerts, Plugins, users, diagnostics, the host form) use the shared button group
+- The SSH login prompt uses one title, the button group for password or key, and plain fields
+- Diagnostics no longer reports old layout and theme plugins, which never run
+- Sign in and other short forms put labels above their fields
+- The logo button looks like a button with a small arrow, a line sits under the sidebar search row, and every account menu item has an icon
+- The host you are using is marked in the sidebar, apart from other open hosts
+- New and edit folder open in a dialog instead of inside the sidebar, and folders use the accent color unless you pick one
 - Search boxes, selects, button groups, menus, badges, add buttons and help links look the same on every screen. Menus have an icon column and docs links sit in page headers
 - Built-in feature guides and API routes are grouped by feature in the docs
 - Docker starts with less memory and ships smaller web assets

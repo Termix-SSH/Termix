@@ -657,6 +657,7 @@
     "folderNestingHint": "Use / to separate levels and create nested folders.",
     "folderNameDuplicate": "A folder with this name already exists here.",
     "folderColor": "Color",
+    "folderAccentColor": "Accent color",
     "folderIcon": "Icon",
     "folderCredential": "Credential",
     "folderCredentialNone": "No credential assigned",

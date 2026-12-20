@@ -17,12 +17,14 @@ import {
 import { EmptyState } from "@/components/empty-state";
 import {
   CopyIcon,
+  DuplicateIcon,
   FileDirectoryIcon,
   TerminalIcon,
   KeyIcon,
   LockIcon,
   PencilIcon,
   PeopleIcon,
+  PlugIcon,
   TrashIcon,
 } from "@/components/icons";
 import { TableLayout } from "@/components/layouts/layouts";
@@ -273,6 +275,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
       actions.push({
         id: plugin.actionId,
         label: t(plugin.titleKey),
+        icon: <PlugIcon />,
         onSelect: () => {
           void invokeAction(plugin.actionId, {
             id: item.id,
@@ -286,6 +289,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
         {
           id: "clone",
           label: t("credentials.cloneCredentialAction"),
+          icon: <DuplicateIcon />,
           separator: true,
           onSelect: () => void clone(item),
         },
