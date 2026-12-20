@@ -131,13 +131,14 @@ export class SSHHostKeyVerifier {
 
           // An unsaved host (Quick Connect) has no row to keep the key in. The
           // user checks it once, and the server remembers it until it stops.
+          // Files has no socket to ask on, so it uses the key a terminal took.
+          const seenKey = hostId ? "" : quickConnectKeyId(userId, ip, port);
+          const seen = hostId ? undefined : quickConnectKeys.get(seenKey);
+          if (seen?.fingerprint === fingerprint) {
+            verify(true);
+            return;
+          }
           if (!hostId && ws) {
-            const seenKey = quickConnectKeyId(userId, ip, port);
-            const seen = quickConnectKeys.get(seenKey);
-            if (seen?.fingerprint === fingerprint) {
-              verify(true);
-              return;
-            }
             const accepted = seen
               ? await this.promptUserForChangedKey(
                   ws,
