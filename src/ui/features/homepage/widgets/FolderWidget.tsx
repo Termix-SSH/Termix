@@ -1,3 +1,4 @@
+import { accentMark } from "./accent-mark";
 import { FileDirectoryIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import type { FolderConfig, WidgetComponentProps } from "../types.js";
@@ -10,10 +11,7 @@ function FolderWidget({ widget, config }: WidgetComponentProps<FolderConfig>) {
   return (
     <div
       className="w-full h-full flex flex-col"
-      style={{
-        background: `${accentColor}10`,
-        borderTop: `var(--tmx-line-width) solid ${accentColor}60`,
-      }}
+      style={accentMark(accentColor)}
     >
       <div className="flex items-center gap-1 px-2 py-1 select-none">
         <FileDirectoryIcon size={16} fill={accentColor} className="shrink-0" />

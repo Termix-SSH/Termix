@@ -1,3 +1,4 @@
+import { ButtonGroup } from "@/components/button";
 import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import { Checkbox } from "@/components/checkbox";
@@ -7,12 +8,11 @@ import type {
   WidgetEditFormProps,
 } from "../types.js";
 
-import { kit } from "@/components/kit-looks";
 const ENGINES: { id: SearchEngine; label: string }[] = [
   { id: "google", label: "Google" },
   { id: "duckduckgo", label: "DuckDuckGo" },
   { id: "bing", label: "Bing" },
-  { id: "custom", label: "Custom" },
+  { id: "custom", label: "homepage.engineCustom" },
 ];
 
 export function SearchBarEditForm({
@@ -26,18 +26,12 @@ export function SearchBarEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.searchEngine")}
         </label>
-        <div className="flex flex-wrap gap-1">
-          {ENGINES.map((e) => (
-            <button
-              key={e.id}
-              type="button"
-              onClick={() => onChange({ ...config, engine: e.id })}
-              className={`px-2 py-0 text-small ${kit.lineBox} ${config.engine === e.id ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
-            >
-              {e.label}
-            </button>
-          ))}
-        </div>
+        <ButtonGroup<SearchEngine>
+          label={t("homepage.searchEngine")}
+          value={config.engine}
+          onChange={(next) => onChange({ ...config, engine: next })}
+          items={ENGINES.map((e) => ({ value: e.id, label: t(e.label) }))}
+        />
       </div>
 
       {config.engine === "custom" && (

@@ -101,6 +101,7 @@
 - Open folders and striped rows in the host tree have their own color, so the hover color stands out from them, and folders keep their height on hover
 - Share in the sidebar opens the share form on the Hosts page
 - The account switcher and the alerts panel look like the other menus, with clear text and round corners
+- Homepage link, grid and folder widgets use round tiles with a solid accent mark, and their settings use the shared switches and buttons
 - Search boxes, selects, button groups, menus, badges, add buttons and help links look the same on every screen. Menus have an icon column and docs links sit in page headers
 - Built-in feature guides and API routes are grouped by feature in the docs
 - Docker starts with less memory and ships smaller web assets

@@ -1,9 +1,9 @@
+import { ButtonGroup } from "@/components/button";
 import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import { Checkbox } from "@/components/checkbox";
 import type { DashboardLinksConfig, WidgetEditFormProps } from "../types.js";
 
-import { kit } from "@/components/kit-looks";
 export function DashboardLinksEditForm({
   config,
   onChange,
@@ -15,18 +15,18 @@ export function DashboardLinksEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.columns")}
         </label>
-        <div className="flex gap-1">
-          {([1, 2, 3] as const).map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => onChange({ ...config, columns: c })}
-              className={`px-3 py-0 text-small ${kit.lineBox} ${config.columns === c ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
+        <ButtonGroup<"1" | "2" | "3">
+          label={t("homepage.columns")}
+          value={String(config.columns) as "1" | "2" | "3"}
+          onChange={(next) =>
+            onChange({ ...config, columns: Number(next) as 1 | 2 | 3 })
+          }
+          items={[
+            { value: "1", label: "1" },
+            { value: "2", label: "2" },
+            { value: "3", label: "3" },
+          ]}
+        />
       </div>
 
       <div className="flex flex-col gap-1">

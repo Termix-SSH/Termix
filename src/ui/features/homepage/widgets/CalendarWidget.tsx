@@ -127,7 +127,7 @@ function CalendarWidget({
                   style={
                     isToday
                       ? { background: accent, color: "var(--tmx-accent-fg)" }
-                      : { color: "var(--text-primary, currentColor)" }
+                      : undefined
                   }
                 >
                   {day}
