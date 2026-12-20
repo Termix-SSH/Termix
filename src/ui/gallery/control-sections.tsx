@@ -189,7 +189,7 @@ export function ControlSection({ open }: { open: GalleryOpen }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <div className="w-side-list">
+        <div className="flex w-side-list flex-col gap-3">
           <HostPickerView
             hosts={PICKER_HOSTS}
             value={picked}
