@@ -52,11 +52,10 @@ export function FleetCount({
   tone?: "ok" | "error";
   onClick?: () => void;
 }) {
-  return (
-    <RowButton
-      onClick={() => onClick?.()}
-      className="h-auto shrink-0 flex-col items-start gap-1 rounded-control px-2 py-1"
-    >
+  const className =
+    "flex h-auto min-h-touch flex-auto flex-col items-start justify-center gap-1 rounded-control px-2 py-1 pointer-coarse:h-auto";
+  const content = (
+    <>
       <span className="flex items-baseline gap-1">
         <span
           className={cn(
@@ -72,7 +71,14 @@ export function FleetCount({
         )}
       </span>
       <span className="truncate text-small text-fg-dim">{label}</span>
+    </>
+  );
+  return onClick ? (
+    <RowButton onClick={onClick} className={className}>
+      {content}
     </RowButton>
+  ) : (
+    <div className={className}>{content}</div>
   );
 }
 
@@ -96,7 +102,7 @@ export function FleetCard({
     ? 0
     : checked.filter((host) => host.status === "offline").length;
   return (
-    <div className="flex h-full min-h-0 flex-wrap items-center justify-between gap-2 overflow-y-auto p-2">
+    <div className="flex h-full min-h-0 flex-wrap items-stretch gap-2 overflow-y-auto p-2">
       <FleetCount
         label={t("dashboard.fleet.online")}
         value={online}
@@ -124,7 +130,7 @@ export function FleetCard({
       {/* Counts other features add, like running tunnels. */}
       <ComponentSlot slotId="dashboard.counters" />
       <StatStrip
-        className="contents [&>div]:flex-col-reverse [&>div]:gap-1 [&>div]:px-2 [&>div]:py-1 [&_dd]:text-title"
+        className="contents [&>div]:flex-auto [&>div]:flex-col-reverse [&>div]:justify-center [&>div]:gap-1 [&>div]:px-2 [&>div]:py-1 [&_dd]:text-title"
         stats={[
           {
             key: "version",
@@ -406,16 +412,21 @@ export function QuickActions({
   ];
   return (
     // A wide card lays the actions out side by side instead of a short stack.
-    <div className="@container h-full min-h-0 overflow-y-auto p-2">
-      <div className="grid grid-cols-1 gap-1 @md:grid-cols-2 @3xl:grid-cols-4">
+    <div className="@container h-full min-h-0 overflow-y-auto p-1">
+      <div
+        className={cn(
+          "grid min-h-full auto-rows-fr grid-cols-2 gap-1",
+          isAdmin ? "@3xl:grid-cols-4" : "@3xl:grid-cols-3",
+        )}
+      >
         {actions.map(({ icon: Icon, label, onClick }) => (
           <RowButton
             key={label}
             onClick={onClick}
-            className="rounded-control [&_svg]:size-icon [&_svg]:text-fg-dim"
+            className="h-auto min-h-touch flex-col justify-center gap-1 rounded-control p-1 text-center pointer-coarse:h-auto [&_svg]:size-6 [&_svg]:shrink-0 [&_svg]:text-fg-dim @3xl:[&_svg]:size-tool-row"
           >
             <Icon />
-            <span className="truncate">{label}</span>
+            <span className="min-w-0">{label}</span>
           </RowButton>
         ))}
       </div>
