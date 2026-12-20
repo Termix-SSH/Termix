@@ -42,6 +42,8 @@ export interface SSHHost {
   pluginSettings?: Record<string, Record<string, unknown>>;
   /** A Quick Connect host's login for FTP, WebDAV or SMB; never saved. */
   quickConnectLogin?: QuickConnectLogin;
+  /** A Quick Connect tab's own id, since it has no saved row id. */
+  quickConnectId?: string;
 }
 
 export interface FileItem {

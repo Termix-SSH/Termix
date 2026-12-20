@@ -8,7 +8,7 @@ import {
   listSSHFiles,
 } from "./api/ssh-file-operations-api";
 import type { SSHConnectionError } from "./file-manager-types.ts";
-import { canOpenFiles } from "./host-settings";
+import { canOpenFiles, filesSessionId } from "./host-settings";
 import { needsUsername } from "./lib/ask-username";
 import { getErrorMessage } from "./lib/error-message";
 import { asHttpError } from "./lib/http-error";
@@ -215,7 +215,7 @@ export function useFilesSession(
       return;
     }
 
-    if (needsUsername(currentHost.id.toString(), currentHost.username)) {
+    if (needsUsername(filesSessionId(currentHost), currentHost.username)) {
       setIsLoading(false);
       setAskingUsername(true);
       return;
@@ -229,7 +229,7 @@ export function useFilesSession(
       setHasConnectionError(false);
       clearLogs();
 
-      const sessionId = currentHost.id.toString();
+      const sessionId = filesSessionId(currentHost);
 
       const result = await connectSSH(sessionId, {
         hostId: currentHost.id,
@@ -321,7 +321,7 @@ export function useFilesSession(
         });
         if (sshError.requires_totp) {
           setTotpRequired(true);
-          setTotpSessionId(sshError.sessionId || currentHost.id.toString());
+          setTotpSessionId(sshError.sessionId || filesSessionId(currentHost));
           setTotpPrompt(
             sshError.prompt || t("fileManager.verificationCodePrompt"),
           );
@@ -331,7 +331,7 @@ export function useFilesSession(
         if (sshError.requires_browser_sign_in) {
           setBrowserSignInRequired(true);
           setBrowserSignInSessionId(
-            sshError.sessionId || currentHost.id.toString(),
+            sshError.sessionId || filesSessionId(currentHost),
           );
           setBrowserSignInUrl(sshError.url || "");
           setBrowserSignInCode(sshError.code || "N/A");

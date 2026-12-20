@@ -3,8 +3,11 @@ import type { SSHHost } from "@/types";
 
 /** The shell's Host in the SSHHost shape the connection surfaces take. */
 export function hostToSSHHost(h: Host): SSHHost {
+  const id = parseInt(h.id, 10);
   return {
-    id: parseInt(h.id, 10),
+    id,
+    // An unsaved host keeps its own id so its sessions stay apart.
+    ...(Number.isNaN(id) ? { quickConnectId: h.id } : {}),
     name: h.name,
     ip: h.ip,
     port: h.port,

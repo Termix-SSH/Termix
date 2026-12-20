@@ -86,3 +86,11 @@ export function fileProtocol(
 export function canOpenFiles(host: object | null | undefined): boolean {
   return availableProtocols(host).length > 0;
 }
+
+/** The files session for a host: its id, or a Quick Connect tab's own id. */
+export function filesSessionId(host: {
+  id: number;
+  quickConnectId?: string;
+}): string {
+  return host.quickConnectId ?? String(host.id);
+}

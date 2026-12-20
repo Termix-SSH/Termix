@@ -21,7 +21,7 @@ import { TransferToHostDialog } from "./components/TransferToHostDialog.tsx";
 import { WindowManager } from "./components/WindowManager.tsx";
 import { mountForPath } from "./disk-info";
 import type { FileManagerProps } from "./file-manager-types.ts";
-import { fileProtocol } from "./host-settings";
+import { fileProtocol, filesSessionId } from "./host-settings";
 import { rememberUsername, setAskedUsername } from "./lib/ask-username";
 import { setEditLocked } from "./lib/edit-lock";
 import { invalidateCachedFileList } from "./lib/file-list-request-cache";
@@ -682,7 +682,7 @@ function FileManagerContent(props: FileManagerProps) {
             setHasConnectionError(true);
           }}
           onSubmit={(name) => {
-            setAskedUsername(currentHost.id.toString(), name);
+            setAskedUsername(filesSessionId(currentHost), name);
             rememberUsername(currentHost.id, name);
             setAskingUsername(false);
             void initializeSSHConnection();
