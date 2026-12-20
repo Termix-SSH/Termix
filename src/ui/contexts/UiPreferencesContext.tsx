@@ -28,6 +28,7 @@ import {
   type UiPreset,
 } from "@/types/ui-preferences";
 import { mergeSeen } from "@/types/onboarding";
+import type { OverviewLayouts } from "@/types/overview-layout";
 
 const SAVE_DEBOUNCE_MS = 500;
 const LS_KEY = "uiPreferences";
@@ -83,6 +84,8 @@ interface UiPreferencesContextValue {
     presets: UiPluginPresets | undefined,
   ) => Record<string, unknown>;
   setPluginOverride: (pluginId: string, key: string, value: unknown) => void;
+  /** Replaces the host Overview layouts. Undefined goes back to the default. */
+  setOverview: (overview: OverviewLayouts | undefined) => void;
 }
 
 const UiPreferencesContext = createContext<UiPreferencesContextValue | null>(
@@ -291,6 +294,15 @@ export function UiPreferencesProvider({
     applyLocal((prev) => ({ ...prev, overrides: {} }), { overrides: null });
   }, [applyLocal]);
 
+  const setOverview = useCallback(
+    (overview: OverviewLayouts | undefined) => {
+      applyLocal((prev) => ({ ...prev, overview }), {
+        overview: overview ?? null,
+      });
+    },
+    [applyLocal],
+  );
+
   const markOnboardingSeen = useCallback(
     (
       seen: Record<string, number>,
@@ -342,6 +354,7 @@ export function UiPreferencesProvider({
           key as never,
           value as never,
         ),
+      setOverview,
     }),
     [
       preferences,
@@ -352,6 +365,7 @@ export function UiPreferencesProvider({
       clearAllOverrides,
       markOnboardingSeen,
       flush,
+      setOverview,
     ],
   );
 
