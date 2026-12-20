@@ -181,10 +181,9 @@ describe("ShellControllerProvider", () => {
         "live",
       ]),
     );
-    expect(api.deleteOpenTab.mock.calls.map((call) => call[0])).toEqual([
-      "dead",
-      "page",
-    ]);
+    expect(
+      api.deleteOpenTab.mock.calls.map((call) => (call as unknown[])[0]),
+    ).toEqual(["dead", "page"]);
     expect(shell!.tabs.list.map((tab) => tab.id)).toEqual(["dashboard"]);
   });
 
