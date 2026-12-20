@@ -6940,9 +6940,11 @@
           "port": "Port",
           "address": "Address",
           "process": "Process",
-          "search": "Search ports...",
+          "search": "Search ports",
           "allProtocols": "All",
-          "noData": "No listening ports data"
+          "noData": "No listening ports data",
+          "noMatch": "No matching ports",
+          "filter": "Protocol"
         },
         "firewall": {
           "title": "Firewall",
@@ -6971,6 +6973,8 @@
           "showFailedLogins": "Show failed logins",
           "defaults": "Reset presentation settings",
           "sizeHint": "Width is in grid columns, out of 12. Leave the height empty to fit the content.",
+          "size": "Size",
+          "display": "Display",
           "widthColumns": "Width in columns",
           "height": "Height in px",
           "auto": "Automatic",
@@ -7020,6 +7024,9 @@
           "open": "Dashboard Templates",
           "emptyHint": "Save the current dashboard layout above, then choose hosts to apply it to.",
           "title": "Dashboard layout templates",
+          "saveSection": "Save as template",
+          "applySection": "Apply a template",
+          "hostsSection": "Hosts",
           "name": "Template name",
           "create": "Save current layout as template",
           "createHint": "Copies this dashboard's cards ({{count}}), order, dimensions, columns and presentation settings.",
@@ -7188,7 +7195,31 @@
           "interfaces_one": "{{count}} interface up",
           "interfaces_other": "{{count}} interfaces up"
         },
-        "timeRange": "Time range"
+        "timeRange": "Time range",
+        "processesList": "List",
+        "processesView": "Process view",
+        "processesPid": "PID",
+        "processesCpu": "CPU %",
+        "processesMem": "Mem %",
+        "processesSummary": "{{total}} processes | {{running}} running",
+        "process": {
+          "copyPid": "Copy process id",
+          "copyName": "Copy name",
+          "copied": "Copied",
+          "signal": {
+            "TERM": "Stop (TERM)",
+            "KILL": "Force stop (KILL)",
+            "HUP": "Hang up (HUP)",
+            "INT": "Interrupt (INT)",
+            "STOP": "Pause (STOP)",
+            "CONT": "Resume (CONT)"
+          },
+          "confirmTitle": "Send {{signal}} to {{name}}?",
+          "confirmBody": "Process {{pid}} on this host gets the {{signal}} signal as your login user.",
+          "send": "Send",
+          "sent": "Sent {{signal}} to {{name}}",
+          "failed": "Could not signal {{name}}"
+        }
       },
       "metricsHistory": {
         "download": "RX",

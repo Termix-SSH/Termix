@@ -1,3 +1,4 @@
+import { readHostMetricsSettings } from "../../../../types/host-metrics/stats-widgets.js";
 import { describe, it, expect } from "vitest";
 import {
   deriveEnabledWidgets,
@@ -64,29 +65,48 @@ describe("defaultLayoutFromWidgets", () => {
       expect(row.reduce((sum, slot) => sum + slot.w!, 0)).toBe(12);
       expect(new Set(row.map((slot) => slot.height)).size).toBe(1);
     }
-    expect(rows.size).toBe(5);
+    expect(rows.size).toBe(3);
   });
 
-  it("puts the four charts on top, then processes, then system facts", () => {
-    const layout = defaultLayoutFromWidgets([...METRIC_CARD_IDS]);
+  it("shows a few big cards by default: usage and system on top, then the lists", () => {
+    const layout = defaultLayoutFromWidgets(
+      readHostMetricsSettings({}).enabledWidgets,
+    );
     const at = (id: string) => layout.slots.find((s) => s.id === id)!;
-    expect(["cpu", "memory", "disk", "network"].map((id) => at(id).y)).toEqual([
+    expect(layout.slots.map((s) => s.id)).toEqual([
+      "cpu",
+      "memory",
+      "disk",
+      "system",
+      "processes",
+      "ports",
+      "network",
+    ]);
+    expect(["cpu", "memory", "disk", "system"].map((id) => at(id).y)).toEqual([
       0, 0, 0, 0,
     ]);
-    expect(["cpu", "memory", "disk", "network"].map((id) => at(id).w)).toEqual([
-      3, 3, 3, 3,
-    ]);
-    expect(at("processes")).toMatchObject({ x: 0, w: 12 });
+    expect(at("processes")).toMatchObject({ x: 0, w: 5 });
     expect(at("processes").y).toBeGreaterThan(0);
-    expect(at("system").y).toBeGreaterThan(at("processes").y!);
+    // The two default rows fit a 1440x900 screen.
+    const bottom = Math.max(...layout.slots.map((s) => s.y! + s.height!));
+    expect(bottom).toBeLessThanOrEqual(760);
+  });
+
+  it("leaves the other cards for the add list, but keeps swap and GPU a host turned on", () => {
+    const layout = defaultLayoutFromWidgets([...METRIC_CARD_IDS]);
+    const ids = layout.slots.map((s) => s.id);
+    for (const id of ["uptime", "login_stats", "firewall", "temperature"])
+      expect(ids).not.toContain(id);
+    expect(ids).toContain("swap");
+    expect(ids).toContain("gpu");
   });
 
   it("widens the rest of a row when a card is off", () => {
-    const layout = defaultLayoutFromWidgets(["cpu", "disk", "uptime"]);
+    const layout = defaultLayoutFromWidgets(["cpu", "disk", "processes"]);
     expect(layout.slots.map((s) => [s.id, s.x, s.w])).toEqual([
       ["cpu", 0, 6],
       ["disk", 6, 6],
-      ["uptime", 0, 12],
+      ["processes", 0, 12],
     ]);
   });
 
@@ -110,11 +130,11 @@ describe("defaultLayoutFromWidgets", () => {
   });
 
   it("round-trips: deriveEnabledWidgets(defaultLayout) === input order", () => {
-    const layout = defaultLayoutFromWidgets(["ports", "cpu", "firewall"]);
+    const layout = defaultLayoutFromWidgets(["ports", "cpu", "network"]);
     expect(deriveEnabledWidgets(layout.slots)).toEqual([
       "cpu",
+      "network",
       "ports",
-      "firewall",
     ]);
   });
 });
