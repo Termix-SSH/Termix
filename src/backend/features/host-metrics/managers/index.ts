@@ -5,6 +5,7 @@ import type { ManagerRoutesDeps } from "./types.js";
 import { registerSimpleReadRoutes } from "./simple-reads.js";
 import { registerHealthRoutes } from "./health.js";
 import { registerLiveRoutes } from "./live.js";
+import { registerProcessSignalRoutes } from "./process-signal.js";
 
 /**
  * Registers the platform probe and every manager route under
@@ -44,4 +45,5 @@ export function registerManagerRoutes(
   registerSimpleReadRoutes(app, deps);
   registerHealthRoutes(app, deps);
   registerLiveRoutes(app, deps);
+  registerProcessSignalRoutes(app, deps);
 }
