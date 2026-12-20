@@ -156,7 +156,9 @@ vi.mock("@/features/file-manager/FileManagerDialogs", () => ({
   FileManagerDialogs: mocks.dialogs,
 }));
 vi.mock("@/features/file-manager/FileManagerSidebar", () => ({
-  FileManagerSidebar: () => null,
+  FileManagerSidebar: ({ onOpenTrash }: { onOpenTrash?: () => void }) => (
+    <button onClick={onOpenTrash}>Open trash</button>
+  ),
 }));
 vi.mock("@/features/file-manager/FileManagerContextMenu", () => ({
   FileManagerContextMenu: () => null,
@@ -165,7 +167,8 @@ vi.mock("@/features/file-manager/LocalFilePane", () => ({
   LocalFilePane: () => null,
 }));
 vi.mock("@/features/file-manager/FileManagerTrashDialog", () => ({
-  FileManagerTrashDialog: () => null,
+  FileManagerTrashDialog: ({ open }: { open: boolean }) =>
+    open ? <p>Trash contents</p> : null,
 }));
 vi.mock("@/features/file-manager/components/TransferToHostDialog", () => ({
   TransferToHostDialog: () => null,
@@ -262,6 +265,17 @@ it.each([
   expect(toast.success).toHaveBeenCalledWith(
     `fileManager.itemRenamedSuccessfully:${label}`,
   );
+});
+
+it("closes mobile Places when opening Trash", async () => {
+  render(<FileManager initialHost={host} />);
+  await tick();
+  act(() => toolbar().setMobileSidebarOpen(() => true));
+  const places = screen.getByText("Open trash");
+  expect(places.closest(".fixed")).toBeTruthy();
+  fireEvent.click(places);
+  expect(screen.getByText("Trash contents")).toBeTruthy();
+  expect(places.closest(".fixed")).toBeNull();
 });
 
 it.each([true, false])(

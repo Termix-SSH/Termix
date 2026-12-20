@@ -483,7 +483,10 @@ function FileManagerContent(props: FileManagerProps) {
                     navigateTo(path);
                     setMobileSidebarOpen(false);
                   }}
-                  onFileOpen={handleSidebarFileOpen}
+                  onFileOpen={(item) => {
+                    setMobileSidebarOpen(false);
+                    void handleSidebarFileOpen(item);
+                  }}
                   onItemContextMenu={handleSidebarItemContextMenu}
                   onTogglePin={(item, pinned) => {
                     const file = {
@@ -495,7 +498,14 @@ function FileManagerContent(props: FileManagerProps) {
                   }}
                   sshSessionId={sshSessionId}
                   refreshTrigger={sidebarRefreshTrigger}
-                  onOpenTrash={isFtp ? undefined : () => setTrashOpen(true)}
+                  onOpenTrash={
+                    isFtp
+                      ? undefined
+                      : () => {
+                          setMobileSidebarOpen(false);
+                          setTrashOpen(true);
+                        }
+                  }
                   diskInfo={diskInfo ?? undefined}
                 />
               </Pane>

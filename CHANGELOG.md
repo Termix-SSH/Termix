@@ -58,6 +58,8 @@
 
 ### Changed
 
+- Places closes when opening a file or Trash on a phone
+
 - Moving files between hosts finishes only after the source is removed
 
 - Files shows a general message when a remote file service fails
