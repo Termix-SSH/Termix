@@ -144,7 +144,7 @@ export function UiPreferencesProvider({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const flush = useCallback((): Promise<void> => {
+  const flush = useCallback((keepalive = false): Promise<void> => {
     if (saveTimer.current) {
       clearTimeout(saveTimer.current);
       saveTimer.current = null;
@@ -154,7 +154,10 @@ export function UiPreferencesProvider({
     if (Object.keys(body).length === 0) return Promise.resolve();
     return getUserPreferences()
       .then((prefs) => {
-        if (prefs.storageMode === "cloud") return saveUiPreferences(body);
+        if (prefs.storageMode === "cloud")
+          return keepalive
+            ? saveUiPreferences(body, true)
+            : saveUiPreferences(body);
         // The server copy replaces the cache on load, so onboarding has to
         // reach it even in local mode or it reruns every time.
         if (body.onboarding)
@@ -167,9 +170,12 @@ export function UiPreferencesProvider({
       });
   }, []);
 
-  // A pending edit must not be lost when the provider goes away.
+  // A pending edit must not be lost when the provider or the page goes away.
   useEffect(() => {
+    const onPageHide = () => void flush(true);
+    window.addEventListener("pagehide", onPageHide);
     return () => {
+      window.removeEventListener("pagehide", onPageHide);
       void flush();
     };
   }, [flush]);
@@ -345,7 +351,7 @@ export function UiPreferencesProvider({
       clearArea,
       clearAllOverrides,
       markOnboardingSeen,
-      flushNow: flush,
+      flushNow: () => flush(),
       resolvePlugin: (pluginId, presets) =>
         resolvePluginArea(preferences, pluginId, presets),
       setPluginOverride: (pluginId, key, value) =>
