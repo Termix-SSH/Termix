@@ -354,6 +354,7 @@
     "close": "Close panel",
     "moveSide": "Move panel",
     "resize": "Resize panel",
+    "resizeHint": "Drag to resize. Double-click to reset.",
     "switch": "Side list"
   },
   "nav": {

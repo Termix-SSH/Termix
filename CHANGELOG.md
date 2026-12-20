@@ -56,6 +56,7 @@
 
 ### Changed
 
+- The terminal side list resizes with the same drag line as split panes, and a double click resets its width
 - Plugins shows upgrade results in Installed, asks once about Community and groups custom registries under Advanced
 
 - Settings groups controls in labeled cards, shows loading rows when a place opens and hides settings for stopped plugins

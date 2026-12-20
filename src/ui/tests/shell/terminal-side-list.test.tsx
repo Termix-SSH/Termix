@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { Tab } from "@/types/ui-types";
 import {
@@ -131,6 +131,35 @@ describe("companions", () => {
       expect(screen.getByText(`${id} list`)).toBeTruthy();
       expect(width().style.width).toBe("360px");
     }
+  });
+
+  it("resizes with the shared handle and saves the size once", () => {
+    registerCompanionDef({
+      id: "a",
+      titleKey: "a.title",
+      component: () => <div>panel a</div>,
+    });
+    const box = vi
+      .spyOn(Element.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: Element) {
+        const width = this.hasAttribute("data-side-list-open") ? 300 : 1000;
+        return { width, height: 600 } as DOMRect;
+      });
+    render(
+      <TerminalSideList tab={tab()} isVisible>
+        <div>content</div>
+      </TerminalSideList>,
+    );
+    act(() => toggleCompanion(tab(), "a"));
+    const handle = screen.getByRole("separator", { name: "companion.resize" });
+    expect(handle.dataset.slot).toBe("split-handle");
+    fireEvent.keyDown(handle, { key: "ArrowLeft" });
+    expect(getCompanionState("t1").size).toBe(310);
+    fireEvent.keyDown(handle, { key: "ArrowRight", shiftKey: true });
+    expect(getCompanionState("t1").size).toBe(260);
+    fireEvent.doubleClick(handle);
+    expect(getCompanionState("t1").size).toBeUndefined();
+    box.mockRestore();
   });
 
   it("scrolls the tab strip instead of growing past the list", () => {

@@ -16,6 +16,7 @@ import {
 } from "@/components/icons";
 import { ButtonGroup, IconButton } from "@/components/button";
 import { Pane } from "@/components/pane";
+import { SplitHandle } from "@/components/split-handle";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -35,7 +36,6 @@ import {
   type CompanionSide,
 } from "./terminal-side-list";
 
-import { kit } from "@/components/kit-looks";
 const DEFAULT_BOTTOM_SIZE = 280;
 const MIN_SIZE = 200;
 
@@ -110,7 +110,9 @@ function CompanionLayout({
   const [defaults, setDefaults] = useState<Record<string, CompanionDefaults>>(
     {},
   );
-  const [dragging, setDragging] = useState(false);
+  // The size while a drag runs; it is saved once the drag ends.
+  const [dragSize, setDragSize] = useState<number | null>(null);
+  const drag = useRef<{ size: number; max: number } | null>(null);
   // A companion stays mounted once opened, so it keeps its place and session.
   const [mounted, setMounted] = useState<Set<string>>(new Set());
   const rootRef = useRef<HTMLDivElement>(null);
@@ -176,51 +178,32 @@ function CompanionLayout({
     [key],
   );
 
-  const dragCleanupRef = useRef<((commit?: boolean) => void) | null>(null);
-
-  useEffect(() => {
-    return () => {
-      dragCleanupRef.current?.(false);
-    };
-  }, []);
-
-  const startResize = (event: React.MouseEvent) => {
-    event.preventDefault();
+  const startResize = () => {
     const root = rootRef.current;
-    if (!root) return;
-    dragCleanupRef.current?.(false);
-    const rect = root.getBoundingClientRect();
-    const total = side === "bottom" ? rect.height : rect.width;
-    const max = Math.max(MIN_SIZE, total - MIN_SIZE);
-    setDragging(true);
-    let active = true;
-    const move = (e: MouseEvent) => {
-      const raw =
-        side === "right"
-          ? rect.right - e.clientX
-          : side === "left"
-            ? e.clientX - rect.left
-            : rect.bottom - e.clientY;
-      patchCompanionState(key, {
-        size: Math.round(Math.min(max, Math.max(MIN_SIZE, raw))),
-      });
+    const pane = root?.querySelector<HTMLElement>("[data-side-list-open]");
+    if (!root || !pane) return;
+    const outer = root.getBoundingClientRect();
+    const box = pane.getBoundingClientRect();
+    const tall = side === "bottom";
+    drag.current = {
+      size: tall ? box.height : box.width,
+      max: Math.max(MIN_SIZE, (tall ? outer.height : outer.width) - MIN_SIZE),
     };
-    const cleanup = (commit = true) => {
-      if (!active) return;
-      active = false;
-      window.removeEventListener("mousemove", move);
-      window.removeEventListener("mouseup", onEnd);
-      window.removeEventListener("blur", onEnd);
-      if (dragCleanupRef.current === cleanup) {
-        dragCleanupRef.current = null;
-      }
-      if (commit) setDragging(false);
-    };
-    const onEnd = () => cleanup(true);
-    dragCleanupRef.current = cleanup;
-    window.addEventListener("mousemove", move);
-    window.addEventListener("mouseup", onEnd);
-    window.addEventListener("blur", onEnd);
+  };
+  const sizeOf = (d: { size: number; max: number }) =>
+    Math.round(Math.min(d.max, Math.max(MIN_SIZE, d.size)));
+  const resize = (delta: number) => {
+    if (!drag.current) startResize();
+    const d = drag.current;
+    if (!d) return;
+    d.size += side === "left" ? delta : -delta;
+    setDragSize(sizeOf(d));
+  };
+  const endResize = () => {
+    const d = drag.current;
+    drag.current = null;
+    setDragSize(null);
+    if (d) patchCompanionState(key, { size: sizeOf(d) });
   };
 
   const getHandle = useCallback(
@@ -236,7 +219,7 @@ function CompanionLayout({
   );
 
   const vertical = side === "bottom";
-  const clamped = baseSize;
+  const clamped = dragSize ?? baseSize;
   const paneStyle = isMobile
     ? { height: "50%" }
     : vertical
@@ -276,6 +259,7 @@ function CompanionLayout({
           return (
             <Pane
               key={def.id}
+              data-side-list-open={open || undefined}
               edge={vertical ? "top" : side === "right" ? "left" : "none"}
               className={cn(
                 "relative shrink-0 flex-col",
@@ -285,20 +269,18 @@ function CompanionLayout({
               )}
               style={paneStyle}
             >
-              {!isMobile && (
-                <div
-                  role="separator"
-                  aria-label={t("companion.resize")}
-                  onMouseDown={startResize}
-                  className={cn(
-                    "absolute z-10",
-                    vertical
-                      ? "inset-x-0 -top-1 h-2 cursor-row-resize"
-                      : side === "left"
-                        ? "inset-y-0 -right-1 w-2 cursor-col-resize"
-                        : "inset-y-0 -left-1 w-2 cursor-col-resize",
-                    dragging && kit.hoverFill,
-                  )}
+              {!isMobile && open && (
+                <SplitHandle
+                  orientation={vertical ? "horizontal" : "vertical"}
+                  label={t("companion.resize")}
+                  title={t("companion.resizeHint")}
+                  onResizeStart={startResize}
+                  onResize={resize}
+                  onResizeEnd={endResize}
+                  onDoubleClick={() =>
+                    patchCompanionState(key, { size: undefined })
+                  }
+                  className={side === "left" ? "left-auto -right-1" : undefined}
                 />
               )}
               <div className="flex items-center gap-1 h-tool-row px-2 flex-shrink-0">
