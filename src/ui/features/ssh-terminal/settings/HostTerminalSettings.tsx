@@ -472,7 +472,7 @@ export function HostTerminalSettings({
                           [key]: e.target.value,
                         })
                       }
-                      className={`h-control w-action-row cursor-pointer p-0 ${kit.content} ${kit.lineBox}`}
+                      className={`h-control w-action-row cursor-pointer rounded-control p-0 ${kit.content} ${kit.lineBox}`}
                     />
                     <span className="text-small font-mono text-fg-dim w-short-field tabular-nums">
                       {form.customThemeColors?.[key] ??
@@ -526,7 +526,7 @@ export function HostTerminalSettings({
                             [key]: e.target.value,
                           })
                         }
-                        className={`h-control w-action-row cursor-pointer p-0 ${kit.content} ${kit.lineBox}`}
+                        className={`h-control w-action-row cursor-pointer rounded-control p-0 ${kit.content} ${kit.lineBox}`}
                       />
                       <span className="text-small font-mono text-fg-dim w-short-field tabular-nums">
                         {form.customThemeColors?.[key] ??
