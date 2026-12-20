@@ -85,6 +85,8 @@ async function main() {
           },
         ),
       );
+      // A run that stopped part way leaves a clone behind that git refuses.
+      fs.rmSync(target, { recursive: true, force: true });
       run("git", [
         "clone",
         "--depth",
