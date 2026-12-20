@@ -115,6 +115,7 @@
 - Quick actions spread out when the card is wide, and the Add tiles list is plain text with a line under every group
 - Every card on a settings page and in the host form has a header icon, and the empty Tunnels group is gone from the host form
 - Memory, GPU and process cards have their own icons instead of the CPU one
+- Every Docker container and stack menu item has an icon, the theme editor search is a normal width, and the file list's .. row looks like the other rows
 - Search boxes, selects, button groups, menus, badges, add buttons and help links look the same on every screen. Menus have an icon column and docs links sit in page headers
 - Built-in feature guides and API routes are grouped by feature in the docs
 - Docker starts with less memory and ships smaller web assets

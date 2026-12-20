@@ -1,4 +1,14 @@
 import React from "react";
+import {
+  DownloadIcon,
+  MoveToBottomIcon,
+  PauseIcon,
+  PlayIcon,
+  RocketIcon,
+  SquareIcon,
+  SyncIcon,
+  TrashIcon,
+} from "@/components/icons";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
@@ -278,36 +288,42 @@ export function StackDetail({
     {
       id: "restart",
       label: t("docker.restart"),
+      icon: <SyncIcon />,
       disabled: isBusy,
       onSelect: () => void run("restart"),
     },
     {
       id: "stop",
       label: t("docker.stop"),
+      icon: <SquareIcon />,
       disabled: isBusy,
       onSelect: () => void run("stop"),
     },
     {
       id: paused ? "unpause" : "pause",
       label: paused ? t("docker.resume") : t("docker.pause"),
+      icon: paused ? <PlayIcon /> : <PauseIcon />,
       disabled: isBusy,
       onSelect: () => void run(paused ? "unpause" : "pause"),
     },
     {
       id: "redeploy",
       label: t("docker.stacks.redeploy"),
+      icon: <RocketIcon />,
       disabled: isBusy,
       onSelect: () => void run("redeploy"),
     },
     {
       id: "pull",
       label: t("docker.stacks.pull"),
+      icon: <DownloadIcon />,
       disabled: isBusy,
       onSelect: () => void run("pull"),
     },
     {
       id: "down",
       label: t("docker.stacks.down"),
+      icon: <MoveToBottomIcon />,
       disabled: isBusy,
       separator: true,
       onSelect: () => void ask("down"),
@@ -315,6 +331,7 @@ export function StackDetail({
     {
       id: "destroy",
       label: t("docker.stacks.destroy"),
+      icon: <TrashIcon />,
       danger: true,
       disabled: isBusy,
       onSelect: () => void ask("destroy"),

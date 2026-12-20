@@ -140,8 +140,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
         title={t("fileManager.goToParentFolder")}
         style={{ gridTemplateColumns: listColumns.gridTemplateColumns }}
         className={cn(
-          `grid gap-2 items-center cursor-pointer rounded-control select-none text-small ${kit.hover}`,
-          compact ? "px-3 py-1" : "px-3 py-2",
+          `grid h-row gap-2 px-3 items-center cursor-pointer select-none text-normal ${kit.hover}`,
           isParentTarget && `${kit.selected} ${kit.dropBox} ${kit.pickedColor}`,
         )}
         {...parentEntryHandlers}

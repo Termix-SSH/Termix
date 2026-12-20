@@ -414,6 +414,7 @@ export function ThemeEditor({
           onChange={setQuery}
           placeholder={t("themeEditor.search")}
           label={t("themeEditor.search")}
+          className="w-form-width max-w-full"
         />
         {groups.length === 0 && <EmptyState title={t("themeEditor.noMatch")} />}
         {groups.map(({ group, label, defs }) => (

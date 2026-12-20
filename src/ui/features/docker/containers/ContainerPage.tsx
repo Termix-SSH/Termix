@@ -1,4 +1,5 @@
 import React from "react";
+import { PauseIcon, PlayIcon, SyncIcon, TrashIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { SubPage } from "@/components/sub-page";
@@ -85,6 +86,7 @@ export function ContainerPage({
                     {
                       id: "restart",
                       label: t("docker.restart"),
+                      icon: <SyncIcon />,
                       disabled: !!working || !running,
                       onSelect: () => void run(container, "restart"),
                     },
@@ -93,6 +95,7 @@ export function ContainerPage({
               {
                 id: paused ? "unpause" : "pause",
                 label: paused ? t("docker.resume") : t("docker.pause"),
+                icon: paused ? <PlayIcon /> : <PauseIcon />,
                 disabled: !!working || (!running && !paused),
                 onSelect: () =>
                   void run(container, paused ? "unpause" : "pause"),
@@ -100,6 +103,7 @@ export function ContainerPage({
               {
                 id: "remove",
                 label: t("docker.remove"),
+                icon: <TrashIcon />,
                 danger: true,
                 separator: true,
                 disabled: !!working,

@@ -6,6 +6,7 @@ import {
   ContainerIcon,
   CopyIcon,
   ListUnorderedIcon,
+  PauseIcon,
   PlayIcon,
   PulseIcon,
   SquareIcon,
@@ -148,6 +149,7 @@ export function ContainersView({
       {
         id: paused ? "unpause" : "pause",
         label: paused ? t("docker.resume") : t("docker.pause"),
+        icon: paused ? <PlayIcon /> : <PauseIcon />,
         disabled: !running && !paused,
         onSelect: () => void run(container, paused ? "unpause" : "pause"),
       },
