@@ -225,9 +225,10 @@ export function Invites({
           </div>
         </div>
       )}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {invites.map((invite) => (
           <ListRow
+            boxed
             key={invite.id}
             icon={<LinkIcon />}
             title={invite.note || t("admin.inviteUntitled")}

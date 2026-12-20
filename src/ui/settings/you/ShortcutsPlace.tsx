@@ -295,13 +295,18 @@ export default function ShortcutsPlace() {
         hint={t("settings.shortcuts.intro")}
         wide
       >
-        <div role="group" aria-label={t("settings.shortcuts.defaults")}>
+        <div
+          className="flex flex-col gap-2"
+          role="group"
+          aria-label={t("settings.shortcuts.defaults")}
+        >
           {defaults.map((def) => {
             const override = bindings.find(
               (b) => b.overridesDefaultId === def.id,
             );
             return (
               <ListRow
+                boxed
                 key={def.id}
                 icon={<KeyIcon />}
                 title={t(def.descriptionKey)}
@@ -371,11 +376,16 @@ export default function ShortcutsPlace() {
           label={t("settings.shortcuts.add")}
         />
         {custom.length ? (
-          <div role="group" aria-label={t("settings.shortcuts.custom")}>
+          <div
+            className="flex flex-col gap-2"
+            role="group"
+            aria-label={t("settings.shortcuts.custom")}
+          >
             {custom.map((binding) => {
               const Summary = byId.get(binding.action.type)?.summary;
               return (
                 <ListRow
+                  boxed
                   key={binding.id}
                   icon={<KeyIcon />}
                   title={

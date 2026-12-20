@@ -36,6 +36,7 @@ vi.mock("@/components/panel-layout", () => ({
   ),
 }));
 vi.mock("@/components/list", () => ({
+  ListCard: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   ListRow: (p: {
     title: string;
     detail: ReactNode;

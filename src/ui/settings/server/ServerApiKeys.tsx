@@ -84,9 +84,10 @@ export function ServerApiKeys({ userId }: { userId: string }) {
         />
       )}
       {keys?.length === 0 && <Muted>{t("settings.nothingHere")}</Muted>}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {keys?.map((key) => (
           <ListRow
+            boxed
             key={key.id}
             icon={<KeyIcon />}
             title={key.name}

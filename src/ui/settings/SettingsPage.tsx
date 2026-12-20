@@ -28,7 +28,7 @@ import {
 import { resolveSection } from "./old-ids";
 import { searchItems, searchSettings, type SearchItem } from "./search";
 import { SettingsContext, type SettingsContextValue } from "./context";
-import { viewFor, warmPlace, PluginPlace } from "./place-views";
+import { viewFor, PluginPlace } from "./place-views";
 
 export interface SettingsPageProps {
   section?: string;
@@ -79,16 +79,6 @@ export function SettingsPage(props: SettingsPageProps) {
   );
 
   const places = PLACES.filter((place) => canSeePlace(place, viewer));
-  React.useEffect(() => {
-    const timer = window.setTimeout(() => {
-      for (const place of PLACES.filter((place) =>
-        canSeePlace(place, viewer),
-      )) {
-        void warmPlace(place.id)?.catch(() => {});
-      }
-    }, 100);
-    return () => window.clearTimeout(timer);
-  }, [viewer]);
   const pluginPages = plugins
     .filter((plugin) => !plugin.builtIn && hasSettingsPage(plugin, isAdmin))
     .sort((a, b) => {

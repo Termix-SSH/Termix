@@ -185,10 +185,11 @@ export function UserData({
       {loaded && !isHosts && credentials.length === 0 && (
         <Muted>{t("admin.noCredentialsForUser")}</Muted>
       )}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {isHosts
           ? hosts.map((host) => (
               <ListRow
+                boxed
                 key={host.id}
                 icon={<ServerIcon />}
                 title={host.name || host.ip}
@@ -223,6 +224,7 @@ export function UserData({
             ))
           : credentials.map((credential) => (
               <ListRow
+                boxed
                 key={credential.id}
                 icon={<KeyIcon />}
                 title={credential.name}

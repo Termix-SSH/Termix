@@ -451,9 +451,10 @@ function Keys({ user }: { user: AdminUser }) {
         />
       )}
       {keys.length === 0 && <Muted>{t("admin.noApiKeysForUser")}</Muted>}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {keys.map((key) => (
           <ListRow
+            boxed
             key={key.id}
             icon={<KeyIcon />}
             title={key.name}

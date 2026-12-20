@@ -281,9 +281,14 @@ function ApiKeys({ info }: { info: UserInfo }) {
       wide
     >
       {keys?.length ? (
-        <div role="group" aria-label={t("settings.account.apiKeys")}>
+        <div
+          className="flex flex-col gap-2"
+          role="group"
+          aria-label={t("settings.account.apiKeys")}
+        >
           {keys.map((key) => (
             <ListRow
+              boxed
               key={key.id}
               icon={<KeyIcon />}
               title={key.name}

@@ -198,9 +198,10 @@ export function UserList({
       {users.length === 0 && (
         <Muted>{search ? t("admin.noUsersMatch") : t("admin.noUsers")}</Muted>
       )}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {users.map((user) => (
           <ListRow
+            boxed
             key={user.id}
             icon={<PersonIcon />}
             title={user.displayName || user.username}

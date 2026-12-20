@@ -247,6 +247,7 @@ export function ThemeSettings() {
       >
         {own ? (
           <ListRow
+            boxed
             icon={<PaintbrushIcon />}
             title={own.name}
             detail={t(`looks.theme.${own.base}`)}
@@ -388,9 +389,14 @@ export function ServerThemeSettings() {
         hint={t("settings.look.serverThemesHint")}
       >
         {shared.length ? (
-          <div role="group" aria-label={t("settings.look.serverThemes")}>
+          <div
+            className="flex flex-col gap-2"
+            role="group"
+            aria-label={t("settings.look.serverThemes")}
+          >
             {shared.map((entry) => (
               <ListRow
+                boxed
                 key={entry.id}
                 icon={<PaintbrushIcon />}
                 title={entry.theme.name}

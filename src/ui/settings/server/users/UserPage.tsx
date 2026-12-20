@@ -78,9 +78,10 @@ function UserSessions({ user }: { user: AdminUser }) {
       }
     >
       {sessions?.length === 0 && <Muted>{t("admin.noSessionsForUser")}</Muted>}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {sessions?.map((session) => (
           <ListRow
+            boxed
             key={session.id}
             icon={<DeviceDesktopIcon />}
             title={session.deviceInfo}

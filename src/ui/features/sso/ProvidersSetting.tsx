@@ -1,4 +1,4 @@
-import { List, ListRow } from "@/components/list";
+import { List, ListCard, ListRow } from "@/components/list";
 import { DocsLink } from "@/components/docs-link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { CopyIcon, PencilIcon, TrashIcon } from "@/components/icons";
@@ -746,12 +746,13 @@ export function ProvidersSetting() {
   return (
     <div className="flex flex-col gap-3">
       <List
+        separated
         empty={
           <span className="text-small text-fg-dim">{t("providers.none")}</span>
         }
       >
         {providers.map((provider) => (
-          <div key={provider.id}>
+          <ListCard key={provider.id}>
             <ListRow
               title={provider.name}
               detail={TYPE_LABELS[provider.type] ?? provider.type}
@@ -799,7 +800,7 @@ export function ProvidersSetting() {
               }
             />
             <RedirectUri uri={provider.redirectUri} />
-          </div>
+          </ListCard>
         ))}
       </List>
       <AddButton

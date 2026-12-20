@@ -56,6 +56,8 @@
 
 ### Changed
 
+- Settings loads pages on demand and shows 25 sessions at a time
+- Settings lists have separate rounded rows and clearer audit log and SSO details
 - Fleet spreads all counts, version, uptime and database across one responsive row
 - The card picker shows every card in one compact row with searchable descriptions
 - The shell keeps its context through development hot reloads and diagnostics records caught React errors
