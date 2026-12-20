@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button } from "@/components/button.tsx";
+import { Button, ButtonGroup } from "@/components/button.tsx";
 import { PasswordInput } from "@/components/password-input.tsx";
 import { Label } from "@/components/label.tsx";
 import { PanePrompt } from "@/components/surface/surface-scope";
@@ -7,13 +7,7 @@ import {
   PROMPT_BUTTON,
   PROMPT_PRIMARY_BUTTON,
 } from "@/components/surface/prompt-styles";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/tabs.tsx";
-import { AlertIcon, ShieldCheckIcon, UploadIcon } from "@/components/icons";
+import { KeyIcon, UploadIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { Textarea } from "@/components/textarea";
 
@@ -122,82 +116,66 @@ export function SSHAuthDialog({
     }
   };
 
+  const field = (label: string, input: React.ReactNode, hint?: string) => (
+    <div className="flex flex-col gap-1">
+      <Label className="text-small text-fg-dim">{label}</Label>
+      {input}
+      {hint && <p className="text-small text-fg-dim">{hint}</p>}
+    </div>
+  );
+
   return (
     <PanePrompt
       open
       layer="connection"
       backgroundColor={backgroundColor}
-      icon={<ShieldCheckIcon className="size-icon" />}
-      title={t("auth.sshAuthenticationRequired")}
-      description={<span className="font-mono">{hostDisplay}</span>}
+      icon={<KeyIcon className="size-icon" />}
+      title={getReasonMessage()}
+      description={
+        <div className="flex flex-col gap-1">
+          <span className={reason === "auth_failed" ? "text-error" : undefined}>
+            {getReasonDescription()}
+          </span>
+          <span className="truncate font-mono text-small">{hostDisplay}</span>
+        </div>
+      }
     >
-      <form onSubmit={handleSubmit}>
-        <div className="flex flex-col gap-3">
-          <div className="flex items-start gap-3">
-            <AlertIcon
-              className={`size-icon shrink-0 mt-1 ${reason === "auth_failed" ? "text-error" : "text-accent"}`}
-            />
-            <div>
-              <p
-                className={`text-normal font-strong ${reason === "auth_failed" ? "text-error" : ""}`}
-              >
-                {getReasonMessage()}
-              </p>
-              <p
-                className={`text-small mt-1 ${reason === "auth_failed" ? "text-error" : "text-fg-dim"}`}
-              >
-                {getReasonDescription()}
-              </p>
-            </div>
-          </div>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <ButtonGroup<"password" | "key">
+          tabs
+          label={t("auth.sshAuthenticationRequired")}
+          value={authTab}
+          onChange={setAuthTab}
+          className="w-full [&>*]:flex-1"
+          items={[
+            { value: "password", label: t("credentials.password") },
+            { value: "key", label: t("credentials.sshKey") },
+          ]}
+        />
 
-          <Tabs
-            value={authTab}
-            onValueChange={(v) => setAuthTab(v as "password" | "key")}
-          >
-            <TabsList className="w-full">
-              <TabsTrigger
-                value="password"
-                className="flex-1 text-small font-strong"
-              >
-                {t("credentials.password")}
-              </TabsTrigger>
-              <TabsTrigger
-                value="key"
-                className="flex-1 text-small font-strong"
-              >
-                {t("credentials.sshKey")}
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="password" className="mt-3 flex flex-col gap-2">
-              <Label className="text-small text-fg-dim">
-                {t("credentials.password")}
-              </Label>
-              <PasswordInput
-                placeholder={t("placeholders.enterPassword")}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoFocus
-                className="text-small"
-              />
-              <p className="text-small text-fg-dim">
-                {t("auth.sshPasswordDescription")}
-              </p>
-            </TabsContent>
-
-            <TabsContent value="key" className="mt-3 flex flex-col gap-3">
-              <div className="flex flex-col gap-2">
-                <Label className="text-small text-fg-dim">
-                  {t("credentials.sshPrivateKey")}
-                </Label>
+        {authTab === "password" ? (
+          field(
+            t("credentials.password"),
+            <PasswordInput
+              placeholder={t("placeholders.enterPassword")}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoFocus
+            />,
+            t("auth.sshPasswordDescription"),
+          )
+        ) : (
+          <>
+            {field(
+              t("credentials.sshPrivateKey"),
+              <>
                 <div className="relative">
                   <input
                     id="key-upload"
                     type="file"
                     accept="*,.pem,.key,.ppk,.txt"
                     onChange={handleKeyFileUpload}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                   />
                   <Button type="button" className="w-full justify-start">
                     <UploadIcon />
@@ -211,42 +189,33 @@ export function SSHAuthDialog({
                   value={sshKey}
                   onChange={(e) => setSshKey(e.target.value)}
                   placeholder={t("placeholders.pastePrivateKey")}
-                  rows={8}
+                  rows={6}
                   spellCheck={false}
                   className="resize-none font-mono text-small"
                 />
-              </div>
+              </>,
+            )}
+            {field(
+              `${t("credentials.keyPassword")} (${t("common.optional")})`,
+              <PasswordInput
+                placeholder={t("placeholders.keyPassword")}
+                value={keyPassword}
+                onChange={(e) => setKeyPassword(e.target.value)}
+              />,
+              t("auth.sshKeyPasswordDescription"),
+            )}
+            {field(
+              `${t("credentials.password")} (${t("common.optional")})`,
+              <PasswordInput
+                placeholder={t("placeholders.enterPassword")}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />,
+            )}
+          </>
+        )}
 
-              <div className="flex flex-col gap-2">
-                <Label className="text-small text-fg-dim">
-                  {t("credentials.keyPassword")} ({t("common.optional")})
-                </Label>
-                <PasswordInput
-                  placeholder={t("placeholders.keyPassword")}
-                  value={keyPassword}
-                  onChange={(e) => setKeyPassword(e.target.value)}
-                  className="text-small"
-                />
-                <p className="text-small text-fg-dim">
-                  {t("auth.sshKeyPasswordDescription")}
-                </p>
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label className="text-small text-fg-dim">
-                  {t("credentials.password")} ({t("common.optional")})
-                </Label>
-                <PasswordInput
-                  placeholder={t("placeholders.enterPassword")}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="text-small"
-                />
-              </div>
-            </TabsContent>
-          </Tabs>
-        </div>
-
-        <div className="flex justify-end gap-2 pt-3">
+        <div className="flex justify-end gap-2">
           <button
             type="button"
             onClick={onCancel}

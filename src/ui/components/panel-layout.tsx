@@ -153,7 +153,7 @@ export function PanelShell({
   leading?: React.ReactNode;
   actions?: React.ReactNode;
   toolbar?: React.ReactNode;
-  /** A full-bleed tab strip in place of a toolbar. */
+  /** A row of view tabs (a button group) in place of a toolbar. */
   tabs?: React.ReactNode;
   /** A bar pinned under the body, like Cancel and Save. */
   footer?: React.ReactNode;
@@ -179,7 +179,9 @@ export function PanelShell({
   const bands = (
     <>
       {tabs && (
-        <div className={`shrink-0 border-b border-line ${TOOLBAR_FIT}`}>
+        <div
+          className={`flex shrink-0 items-center border-b border-line ${PANEL.band} ${TOOLBAR_FIT}`}
+        >
           {tabs}
         </div>
       )}

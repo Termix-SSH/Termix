@@ -83,7 +83,7 @@ describe("Edit host sections", () => {
     expect((fields as HTMLFieldSetElement).disabled).toBe(true);
     // The tool buttons still open, the fields inside stay locked.
     const tab = document.querySelector<HTMLButtonElement>(
-      '[data-slot="tab-strip-tab"]',
+      '[data-slot="tab-strip"] [role="tab"]',
     );
     expect(tab?.disabled).toBe(false);
     act(() => tab!.click());

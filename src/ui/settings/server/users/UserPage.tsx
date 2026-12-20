@@ -269,13 +269,8 @@ export function UserPage({
         </>
       }
     >
-      <TabStrip
-        variant="secondary"
-        tabs={tabs}
-        activeTab={tab}
-        onTabChange={setTab}
-      />
       <PlaceBody>
+        <TabStrip tabs={tabs} activeTab={tab} onTabChange={setTab} />
         {tab === "account" && (
           <UserAccount
             user={user}
