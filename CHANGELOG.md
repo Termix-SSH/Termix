@@ -55,6 +55,7 @@
 - Each split screen pane has its own small tool row, and the main tool row works on the pane you are in
 - Quick Connect offers every protocol a saved host can use: SSH, RDP, VNC, Telnet, and files over FTP, WebDAV and SMB, with each protocol's own options like the SMB share
 - Quick Connect looks like the host form, with Connection and Authentication cards and its connect buttons on top
+- Host Metrics can send a process TERM, KILL, HUP, INT, STOP or CONT from its row menu, after asking first
 
 ### Changed
 
@@ -204,6 +205,11 @@
 - Dashboard cards show loading inside their own box until their data is there
 - Live cards on the host Overview have one header instead of two. They show the number big with a small chart and are on by default
 - Host Overview shows status, address, system, CPU, memory, disk, network, activity, notes and tool buttons by default. Share host moved into the button row
+- Host Metrics starts with fewer, bigger cards: CPU, memory, disk, system, processes, listening ports and network. Old saved layouts still load
+- Processes and listening ports use the shared table with a search row, sort by clicking a column, and long text shows in full on hover
+- Processes switch between a list and a tree from a button group. Network interfaces are a plain list
+- On medium width screens, small dashboard and Host Metrics cards take half a row instead of a narrow quarter
+- Host Metrics card settings and layout templates use section cards with a label column and switches
 
 ### Fixed
 
