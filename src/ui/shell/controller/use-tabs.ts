@@ -865,7 +865,11 @@ export function useTabs({
   function doCloseTab(id: string) {
     const tabToClose = tabs.find((t) => t.id === id);
     if (tabToClose?.terminalRef?.current?.disconnect) {
-      tabToClose.terminalRef.current.disconnect();
+      try {
+        tabToClose.terminalRef.current.disconnect();
+      } catch (error) {
+        console.error("Could not disconnect the closing tab", error);
+      }
     }
     if (tabToClose?.instanceId && isPersistentTabType(tabToClose.type)) {
       deleteOpenTab(tabToClose.instanceId).catch(() => {});
@@ -930,7 +934,7 @@ export function useTabs({
     const tab = tabsRef.current.find((t) => t.id === id);
     const guard = tab?.terminalRef?.current?.confirmClose;
     if (guard && !(await guard())) return;
-    if (!(await canCloseTab(id))) return;
+    if (!(await canCloseTab(id, confirmRef.current ?? undefined))) return;
     const confirmEnabled = localStorage.getItem("confirmTabClose") === "true";
     const connected =
       !!tab &&

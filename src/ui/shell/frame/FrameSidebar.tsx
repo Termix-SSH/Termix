@@ -31,6 +31,7 @@ import { clampPinnedHeight, PinnedPages } from "./PinnedPages";
 import { FindList, useFindKeys } from "./FindList";
 import { useFindSections } from "./find";
 import { HostRowFrameContext } from "./host-row-frame";
+import { hasTabCloseGuard } from "../tab-close-guards";
 import { frontTab } from "./open-page";
 import { Footer } from "./SidebarFooter";
 import { OpenSessions, useOpenSessions } from "./OpenSessions";
@@ -141,8 +142,10 @@ export function FrameSidebar({
         return true;
       },
       close: async (hostId: string) => {
-        for (const tab of openByHost.get(hostId) ?? [])
+        for (const tab of openByHost.get(hostId) ?? []) {
+          if (hasTabCloseGuard(tab.id)) latest.current.onNavigate();
           await latest.current.tabs.close(tab.id);
+        }
       },
       openCount: (hostId: string) => openByHost.get(hostId)?.length ?? 0,
       showClose: layout.tabBar === "off",

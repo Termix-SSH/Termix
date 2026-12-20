@@ -11,9 +11,9 @@ export function useFileDocuments(tabId?: string) {
   const [active, setActive] = useState<FileItem | null>(null);
   const dirty = useRef(false);
   const confirmLeave = useCallback(
-    () =>
+    (showConfirm = confirm) =>
       !dirty.current ||
-      confirm({
+      showConfirm({
         title: t("fileManager.discardEdits"),
         confirmLabel: t("hostEditor.discard"),
         destructive: true,

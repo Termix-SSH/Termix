@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import "@/diagnostics/install-page";
+import { addError } from "@/diagnostics/store";
 import { prepareClientCacheVersion } from "@/lib/client-cache-version";
 import {
   TitleBar,
@@ -349,7 +350,22 @@ function RootApp() {
 installElectronWheelZoomGuard();
 
 prepareClientCacheVersion().finally(() => {
-  createRoot(document.getElementById("root")!).render(
+  createRoot(document.getElementById("root")!, {
+    onCaughtError: (error, info) => {
+      addError({
+        kind: "react",
+        source: "page",
+        message: error instanceof Error ? error.message : String(error),
+        stack: [
+          error instanceof Error ? error.stack : undefined,
+          info.componentStack,
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      });
+      console.error(error, info.componentStack);
+    },
+  }).render(
     <StrictMode>
       <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
         <BrandingProvider>

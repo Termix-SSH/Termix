@@ -544,20 +544,17 @@ export function HostsPanel({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="start"
-                  className="text-small min-w-menu"
+                  className="text-small w-menu"
                 >
-                  {filterActive && (
-                    <>
-                      <DropdownMenuItem
-                        onClick={handleFilterClear}
-                        className="flex items-center gap-1 text-link"
-                      >
-                        <XIcon className="size-3 shrink-0" />
-                        {t("hosts.filterClearAll")}
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                    </>
-                  )}
+                  <DropdownMenuItem
+                    disabled={!filterActive}
+                    onSelect={handleFilterClear}
+                    className="text-link"
+                  >
+                    <XIcon />
+                    {t("hosts.filterClearAll")}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuLabel>
                     {t("hosts.filterStatusGroup")}
                   </DropdownMenuLabel>

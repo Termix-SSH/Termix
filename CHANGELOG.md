@@ -56,6 +56,9 @@
 
 ### Changed
 
+- The shell keeps its context through development hot reloads and diagnostics records caught React errors
+- Host filter menus keep their size and position while filters change
+- Closing a host can show unsaved changes from a hidden tab
 - Terminal history refreshes when commands are saved, and the History and Macros headers are simpler
 - Host filters apply together without losing changes while preferences load
 - Split views only show the tools in their own pane headers
