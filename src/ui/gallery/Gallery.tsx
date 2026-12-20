@@ -83,6 +83,7 @@ const SECTIONS = [
   { id: "sidebar", title: "Sidebar" },
   { id: "layout-full", title: "Layout: Full" },
   { id: "layout-table", title: "Layout: Table" },
+  { id: "layout-table-phone", title: "Layout: Table, phone rows" },
   { id: "layout-list-detail", title: "Layout: List and detail" },
   { id: "layout-cards", title: "Layout: Cards" },
   { id: "layout-short-form", title: "Layout: Short form" },

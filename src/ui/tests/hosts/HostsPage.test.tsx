@@ -216,7 +216,7 @@ describe("HostsPage", () => {
     fireEvent.click(boxes[2]);
     openMenu("hostsPage.selected:2");
     fireEvent.click(await screen.findByText("hostsPage.move"));
-    fireEvent.change(screen.getByRole("textbox"), {
+    fireEvent.change(screen.getByLabelText("hostsPage.moveCount:2"), {
       target: { value: "web" },
     });
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
@@ -236,13 +236,66 @@ describe("HostsPage", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "common.selectAll" }));
     openMenu("hostsPage.selected:2");
     fireEvent.click(await screen.findByText("hostsPage.addTag"));
-    fireEvent.change(screen.getByRole("textbox"), {
+    fireEvent.change(screen.getByLabelText("hostsPage.addTagCount:2"), {
       target: { value: "prod" },
     });
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
     await waitFor(() =>
       expect(m.bulk).toHaveBeenCalledWith([1, 2], { addTags: ["prod"] }),
     );
+  });
+
+  it("selects a whole folder from its box and acts on those hosts", async () => {
+    localStorage.setItem("termix.hosts.group", "1");
+    m.list = [host(1), host(2), host(3), host(4), host(5)];
+    render(<HostsPage />);
+    expect(
+      screen.getAllByRole("checkbox", { name: "common.selectGroup" }),
+    ).toHaveLength(2);
+    // "No folder" sorts before "odd", so the second box is the odd folder.
+    const odd = screen.getAllByRole("checkbox", {
+      name: "common.selectGroup",
+    })[1];
+    fireEvent.click(odd);
+    expect(screen.getByRole("button", { name: "hostsPage.selected:3" }));
+    openMenu("hostsPage.selected:3");
+    fireEvent.click(await screen.findByText("hostsPage.move"));
+    const field = screen.getByLabelText("hostsPage.moveCount:3");
+    fireEvent.change(field, { target: { value: "web" } });
+    fireEvent.submit(field.closest("form")!);
+    await waitFor(() =>
+      expect(m.bulk).toHaveBeenCalledWith([1, 3, 5], { folder: "web" }),
+    );
+    // A second click on the folder box clears it again.
+    fireEvent.click(odd);
+    expect(
+      screen.queryByRole("button", { name: /hostsPage.selected/ }),
+    ).toBeNull();
+  });
+
+  it("cancels a bulk step with Escape and moves to no folder when empty", async () => {
+    m.list = [host(1), host(2)];
+    render(<HostsPage />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "common.selectAll" }));
+    openMenu("hostsPage.selected:2");
+    fireEvent.click(await screen.findByText("hostsPage.move"));
+    fireEvent.keyDown(screen.getByLabelText("hostsPage.moveCount:2"), {
+      key: "Escape",
+    });
+    expect(screen.queryByLabelText("hostsPage.moveCount:2")).toBeNull();
+    openMenu("hostsPage.selected:2");
+    fireEvent.click(await screen.findByText("hostsPage.move"));
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() =>
+      expect(m.bulk).toHaveBeenCalledWith([1, 2], { folder: "" }),
+    );
+  });
+
+  it("offers Add host in the empty state", () => {
+    render(<HostsPage />);
+    expect(
+      screen.getAllByRole("button", { name: "hosts.addHost" }).length,
+    ).toBe(2);
   });
 
   it("keeps folder grouping and hidden columns between visits", async () => {

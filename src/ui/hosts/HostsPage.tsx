@@ -1,5 +1,13 @@
 import { lazyPart } from "@/lib/lazy-part";
-import { ServerIcon } from "@/components/icons";
+import {
+  DownloadIcon,
+  FileDirectoryIcon,
+  PeopleIcon,
+  PlugIcon,
+  ServerIcon,
+  TagIcon,
+  TrashIcon,
+} from "@/components/icons";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useHostStatus } from "@/lib/ServerStatusContext";
@@ -19,7 +27,9 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { Table, type TableColumn } from "@/components/table";
 import { TableLayout } from "@/components/layouts/layouts";
 import { SearchBox } from "@/components/search-box";
-import { Button } from "@/components/button";
+import { AddButton, Button } from "@/components/button";
+import { ActionBandForm } from "@/components/action-band";
+import { DocsLink } from "@/components/docs-link";
 import { EmptyState } from "@/components/empty-state";
 import { LoadingState } from "@/components/loading-state";
 import { DataSlot } from "@/components/data-view/DataSlot";
@@ -29,6 +39,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuCheckboxItem,
+  DropdownMenuSeparator,
 } from "@/components/dropdown-menu";
 import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
 import { HostItem } from "@/features/classic-layout/sidebar/tree/HostItem/HostItem";
@@ -37,7 +48,6 @@ import { ActionSlot, ComponentSlot } from "@/shell/ActionSlot";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { bulkUpdateSSHHosts, deleteSSHHost } from "@/main-axios";
 import { useConfirm } from "@/components/surface/surface-scope";
-import { Input } from "@/components/input";
 import { toast } from "sonner";
 import { requestManage } from "@/manage/manage-requests";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -116,9 +126,9 @@ function StatCell({
   if (field === "uptime") return stats?.uptime?.formatted || lastSeen(host);
   const percent = stats?.[field]?.percent ?? null;
   return (
-    <div className="flex items-center gap-2">
-      <Meter percent={percent} />
-      <span className="font-mono">
+    <div className="flex min-w-0 items-center gap-2">
+      <Meter percent={percent} className="min-w-0 flex-1" />
+      <span className="shrink-0 font-mono">
         {percent === null ? "-" : Math.round(percent) + "%"}
       </span>
     </div>
@@ -223,9 +233,10 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     {
       id: "name",
       header: t("hostsPage.name"),
+      width: 180,
       sortValue: nameOf,
       cell: (h) => (
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <HostLeadingIcon
             host={h}
             fallback={<ServerIcon className="size-icon shrink-0" />}
@@ -233,8 +244,9 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
           <NameCell host={h}>
             {nameOf(h)}
             {mobile && (
-              <div className="truncate text-small text-fg-dim">
-                {address(h)}
+              <div className="flex min-w-0 gap-2 text-small text-fg-dim">
+                <span className="min-w-0 truncate font-mono">{address(h)}</span>
+                {h.folder && <span className="shrink-0">{h.folder}</span>}
               </div>
             )}
           </NameCell>
@@ -244,6 +256,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     {
       id: "address",
       header: t("hostsPage.address"),
+      width: 160,
       sortValue: address,
       cell: address,
       mono: true,
@@ -251,13 +264,21 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     {
       id: "folder",
       header: t("hostsPage.folder"),
+      width: 120,
       sortValue: folder,
       cell: folder,
     },
-    { id: "tags", header: t("hostsPage.tags"), sortValue: tags, cell: tags },
+    {
+      id: "tags",
+      header: t("hostsPage.tags"),
+      width: 100,
+      sortValue: tags,
+      cell: tags,
+    },
     ...(["cpu", "memory", "disk", "uptime"] as const).map((field) => ({
       id: field,
       header: t("hostsPage." + field),
+      width: 90,
       sortValue: (host: Host) => statSort(host, field),
       cell: (host: Host) => (
         <StatusStatCell
@@ -275,33 +296,47 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     {
       id: "stats",
       header: t("hostsPage.stats"),
+      minWidth: 190,
       cell: (h) => isVisible && visible.has(h.id) && <RowStatsSlot host={h} />,
     },
   ];
+  const addHost = () => requestManage({ kind: "host", hostId: null });
+  const folders = [
+    ...new Set(hosts.list.map((h) => h.folder).filter(Boolean)),
+  ].sort((a, b) => a.localeCompare(b));
   return (
     <TableLayout
       actions={
         <>
           {policy.manualCreate && (
-            <Button
+            <AddButton
               variant="primary"
-              onClick={() => requestManage({ kind: "host", hostId: null })}
-            >
-              {t("hosts.addHost")}
-            </Button>
+              label={t("hosts.addHost")}
+              onClick={addHost}
+            />
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button>{t("hostsPage.import")}</Button>
+              <Button>{t("hostsPage.importExport")}</Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <ActionSlot
                 slotId="hosts.importMenu"
-                renderItem={(item, invoke) => (
-                  <DropdownMenuItem onSelect={invoke}>
-                    {t(item.titleKey)}
-                  </DropdownMenuItem>
-                )}
+                renderItem={(item, invoke) => {
+                  const Icon = item.icon;
+                  return (
+                    <>
+                      {/* Export and backup follow the imports. */}
+                      {item.actionId === "import-export.export" && (
+                        <DropdownMenuSeparator />
+                      )}
+                      <DropdownMenuItem onSelect={invoke}>
+                        {Icon && <Icon />}
+                        {t(item.titleKey)}
+                      </DropdownMenuItem>
+                    </>
+                  );
+                }}
               />
               <ComponentSlot
                 slotId="hosts.importMenu"
@@ -320,18 +355,18 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
                 <DropdownMenuItem
                   onSelect={() => chosen.forEach((h) => tabs.connectHost(h))}
                 >
+                  <PlugIcon />
                   {t("common.connect")}
                 </DropdownMenuItem>
                 {chosen.every(canDeleteHost) && (
                   <>
                     <DropdownMenuItem onSelect={() => editSelected("folder")}>
+                      <FileDirectoryIcon />
                       {t("hostsPage.move")}
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => editSelected("tag")}>
+                      <TagIcon />
                       {t("hostsPage.addTag")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => void remove(chosen)}>
-                      {t("common.delete")}
                     </DropdownMenuItem>
                   </>
                 )}
@@ -342,18 +377,35 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
                       setShareQueue(chosen.slice(1));
                     }}
                   >
+                    <PeopleIcon />
                     {t("hosts.shareHost")}
                   </DropdownMenuItem>
                 )}
                 <ActionSlot
                   slotId="hosts.selectionActions"
                   context={() => [chosen.map(keyOf)]}
-                  renderItem={(item, invoke) => (
-                    <DropdownMenuItem onSelect={invoke}>
-                      {t(item.titleKey)}
-                    </DropdownMenuItem>
-                  )}
+                  renderItem={(item, invoke) => {
+                    const Icon = item.icon ?? DownloadIcon;
+                    return (
+                      <DropdownMenuItem onSelect={invoke}>
+                        <Icon />
+                        {t(item.titleKey)}
+                      </DropdownMenuItem>
+                    );
+                  }}
                 />
+                {chosen.every(canDeleteHost) && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onSelect={() => void remove(chosen)}
+                    >
+                      <TrashIcon />
+                      {t("common.delete")}
+                    </DropdownMenuItem>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           )}
@@ -374,6 +426,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
             </Button>
           )}
           <SearchBox value={query} onChange={setQuery} />
+          <DocsLink core="hosts" />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button>{t("hostsPage.view")}</Button>
@@ -411,37 +464,29 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
           </DropdownMenu>
         </>
       }
-    >
-      {change && (
-        <form
-          className="flex items-center gap-2 p-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void save();
-          }}
-        >
-          <label>
-            {t(
-              change.field === "folder" ? "hostsPage.folder" : "hostsPage.tags",
+      band={
+        change && (
+          <ActionBandForm
+            label={t(
+              change.field === "folder"
+                ? "hostsPage.moveCount"
+                : "hostsPage.addTagCount",
+              { count: change.ids.length },
             )}
-            <Input
-              autoFocus
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-            />
-          </label>
-          <Button
-            type="submit"
+            placeholder={
+              change.field === "folder" ? t("hostsPage.noFolder") : undefined
+            }
+            suggestions={change.field === "folder" ? folders : undefined}
+            value={value}
+            onChange={setValue}
             busy={busy}
-            disabled={change.field === "tag" && !value.trim()}
-          >
-            {t("common.save")}
-          </Button>
-          <Button type="button" disabled={busy} onClick={() => setChange(null)}>
-            {t("common.cancel")}
-          </Button>
-        </form>
-      )}
+            canSave={change.field === "folder" || !!value.trim()}
+            onSave={() => void save()}
+            onCancel={() => setChange(null)}
+          />
+        )
+      }
+    >
       <Table
         columns={
           mobile
@@ -450,6 +495,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
         }
         rows={rows}
         rowKey={keyOf}
+        tall={mobile}
         label={t("frame.allHosts")}
         groupBy={group ? folder : undefined}
         selected={selected}
@@ -463,8 +509,15 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
             <LoadingState />
           ) : (
             <EmptyState
+              icon={ServerIcon}
               title={t(query ? "hostsPage.noMatch" : "hostsPage.empty")}
               hint={query ? undefined : t("hostsPage.emptyHint")}
+              action={
+                !query &&
+                policy.manualCreate && (
+                  <AddButton label={t("hosts.addHost")} onClick={addHost} />
+                )
+              }
             />
           )
         }

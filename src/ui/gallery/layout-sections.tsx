@@ -11,7 +11,8 @@ import {
   SyncIcon,
   TerminalIcon,
 } from "@/components/icons";
-import { Button, IconButton } from "@/components/button";
+import { ActionBandForm } from "@/components/action-band";
+import { AddButton, Button, IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorLine, FormRow, SectionHeading } from "@/components/form-row";
 import { Input } from "@/components/input";
@@ -117,6 +118,8 @@ function FullSample({
 
 function TableSample({ state }: { state: LayoutState }) {
   const [filter, setFilter] = React.useState("");
+  const [moving, setMoving] = React.useState(true);
+  const [folder, setFolder] = React.useState("");
   const tableState =
     state === "full"
       ? undefined
@@ -124,10 +127,30 @@ function TableSample({ state }: { state: LayoutState }) {
           state,
           "hosts",
           null,
-          <EmptyState icon={ServerIcon} title="No hosts yet" />,
+          <EmptyState
+            icon={ServerIcon}
+            title="No hosts yet"
+            action={<AddButton label="Add host" />}
+          />,
         );
   return (
     <TableLayout
+      band={
+        moving && (
+          <ActionBandForm
+            label="Move 1 host to folder"
+            value={folder}
+            onChange={setFolder}
+            suggestions={["Production", "Staging"]}
+            placeholder="No folder"
+            onSave={() => {
+              toast(`Moved to ${folder || "no folder"}`);
+              setMoving(false);
+            }}
+            onCancel={() => setMoving(false)}
+          />
+        )
+      }
       actions={
         <>
           <Button variant="primary">
@@ -136,8 +159,9 @@ function TableSample({ state }: { state: LayoutState }) {
           </Button>
           <Button>
             <DownloadIcon />
-            Import
+            Import and export
           </Button>
+          <Button onClick={() => setMoving(true)}>Move to folder</Button>
         </>
       }
       end={
@@ -266,6 +290,11 @@ export function LayoutSections({
         <Frame>
           <TableSample state={state} />
         </Frame>
+      </Section>
+      <Section id="layout-table-phone" title="Layout b. Table, phone rows">
+        <div className="flex h-side-list w-form-width max-w-full flex-col overflow-hidden rounded-card line-box">
+          <HostTable count={8} tall />
+        </div>
       </Section>
       <Section id="layout-list-detail" title="Layout c. List and detail">
         <Frame>

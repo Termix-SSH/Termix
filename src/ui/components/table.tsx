@@ -74,6 +74,7 @@ export function Table<T>({
   onVisibleRowsChange,
   onRowOpen,
   openOnClick = false,
+  tall = false,
   state,
   className,
 }: {
@@ -93,6 +94,8 @@ export function Table<T>({
   /** Double click or Enter. */
   openOnClick?: boolean;
   onRowOpen?: (row: T) => void;
+  /** Rows a touch target high, for two lines of text on a phone. */
+  tall?: boolean;
   /** Shown under the head in place of rows: empty, loading or an error. */
   state?: React.ReactNode;
   className?: string;
@@ -131,7 +134,14 @@ export function Table<T>({
 
   const virtual = sorted.length > VIRTUAL_FROM;
   // Read once per render: reading styles per row cost 2 style reads x 500 rows.
-  const rowPx = virtual ? remToPx(scrollRef.current, "--tmx-row", 30) + 1 : 0;
+  const rowPx = virtual
+    ? remToPx(
+        scrollRef.current,
+        tall ? "--tmx-touch" : "--tmx-row",
+        tall ? 44 : 30,
+      ) + 1
+    : 0;
+  const rowHeight = tall ? "h-touch" : "h-row";
   const virtualizer = useVirtualizer({
     count: virtual ? sorted.length : 0,
     getScrollElement: () => scrollRef.current,
@@ -532,11 +542,14 @@ export function Table<T>({
                     if (selectable && !isSelected) select(index);
                   }}
                   onKeyDown={(event) => onRowKeyDown(event, index)}
-                  className="group h-row cursor-default outline-none hover:bg-hover focus-visible:bg-hover data-selected:bg-selected data-selected:text-selected-fg"
+                  className={cn(
+                    "group cursor-default outline-none hover:bg-hover focus-visible:bg-hover data-selected:bg-selected data-selected:text-selected-fg",
+                    rowHeight,
+                  )}
                 >
                   {selectable && (
                     <td className={cn(line, "px-3 align-middle")}>
-                      <div className="flex h-row items-center">
+                      <div className={cn("flex items-center", rowHeight)}>
                         <Checkbox
                           aria-label={t("common.selectRow", {
                             defaultValue: "Select row",
@@ -562,11 +575,12 @@ export function Table<T>({
                     >
                       <div
                         className={cn(
-                          "flex h-row min-w-0 items-center overflow-hidden",
+                          "flex min-w-0 items-center overflow-hidden",
+                          rowHeight,
                           column.align === "end" && "justify-end",
                         )}
                       >
-                        <div className="min-w-0 truncate">
+                        <div className="min-w-0 flex-1 truncate">
                           {column.cell(row)}
                         </div>
                       </div>
@@ -579,7 +593,12 @@ export function Table<T>({
                         "px-1 text-right pointer-coarse:px-0",
                       )}
                     >
-                      <div className="flex h-row items-center justify-end">
+                      <div
+                        className={cn(
+                          "flex items-center justify-end",
+                          rowHeight,
+                        )}
+                      >
                         {onRowMenu && (
                           <IconButton
                             label={t("common.moreActions")}

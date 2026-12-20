@@ -43,12 +43,15 @@ export function TableLayout({
   actions,
   end,
   places,
+  band,
   children,
   className,
 }: {
   actions?: React.ReactNode;
   end?: React.ReactNode;
   places?: React.ReactNode;
+  /** A short step under the action row, like "Move 3 hosts to folder". */
+  band?: React.ReactNode;
   /** The table, or an empty, loading or error state. */
   children: React.ReactNode;
   className?: string;
@@ -57,6 +60,15 @@ export function TableLayout({
   const main = (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ActionRow end={end}>{actions}</ActionRow>
+      {band && (
+        <Pane
+          edge="top"
+          data-slot="action-band"
+          className="flex min-h-action-row shrink-0 flex-wrap items-center gap-2 px-3 py-1"
+        >
+          {band}
+        </Pane>
+      )}
       <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
         {children}
       </Pane>

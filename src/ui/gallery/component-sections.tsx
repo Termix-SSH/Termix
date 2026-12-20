@@ -546,10 +546,12 @@ export function HostTable({
   count,
   state,
   className,
+  tall,
 }: {
   count: number;
   state?: React.ReactNode;
   className?: string;
+  tall?: boolean;
 }) {
   const rows = React.useMemo(() => sampleHosts(count), [count]);
   const [selected, setSelected] = React.useState<Set<string>>(
@@ -567,6 +569,7 @@ export function HostTable({
       onRowOpen={(row) => toast(`Open ${row.name}`)}
       state={state}
       className={className}
+      tall={tall}
     />
   );
 }

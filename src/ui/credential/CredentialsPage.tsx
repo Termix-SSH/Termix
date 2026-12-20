@@ -2,13 +2,16 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import type { TabProps } from "@/app-api";
-import { Button } from "@/components/button";
+import { AddButton, Button } from "@/components/button";
+import { ActionBandForm } from "@/components/action-band";
+import { DocsLink } from "@/components/docs-link";
 import { DataSlot } from "@/components/data-view/DataSlot";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { EmptyState } from "@/components/empty-state";
@@ -22,7 +25,6 @@ import {
   PeopleIcon,
   TrashIcon,
 } from "@/components/icons";
-import { Input } from "@/components/input";
 import { TableLayout } from "@/components/layouts/layouts";
 import { ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
@@ -32,7 +34,6 @@ import { Table, type TableColumn } from "@/components/table";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { useActionSlot } from "@/hooks/use-action-slot";
 import { copyToClipboard } from "@/lib/clipboard";
-import { docsUrl } from "@/lib/docs";
 import {
   applyCredentialToHost,
   deleteCredential,
@@ -310,6 +311,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     {
       id: "name",
       header: t("credentials.columnName"),
+      width: 260,
       sortValue: (item) => item.name.toLocaleLowerCase(),
       cell: (item) => (
         <div className="flex min-w-0 items-center gap-2">
@@ -318,8 +320,29 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
           ) : (
             <LockIcon className="size-icon shrink-0" />
           )}
-          <span className="min-w-0 truncate">{item.name}</span>
-          {item.tags.length > 0 && (
+          {mobile ? (
+            <div className="min-w-0 flex-1">
+              <div className="truncate">{item.name}</div>
+              <div className="flex min-w-0 gap-2 text-small text-fg-dim">
+                <span className="shrink-0">
+                  {t(`credentials.kind.${kindOf(item)}`)}
+                </span>
+                {item.username && (
+                  <span className="min-w-0 truncate font-mono">
+                    {item.username}
+                  </span>
+                )}
+                <span className="shrink-0">
+                  {t("credentials.hostCount", {
+                    count: usedBy.get(item.id) ?? 0,
+                  })}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <span className="min-w-0 truncate">{item.name}</span>
+          )}
+          {!mobile && item.tags.length > 0 && (
             <span className="min-w-0 truncate text-small text-fg-dim">
               {item.tags.join(", ")}
             </span>
@@ -345,12 +368,14 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     {
       id: "kind",
       header: t("credentials.columnKind"),
+      width: 140,
       sortValue: (item) => kindOf(item),
       cell: (item) => t(`credentials.kind.${kindOf(item)}`),
     },
     {
       id: "user",
       header: t("credentials.columnUser"),
+      width: 180,
       sortValue: (item) => item.username,
       cell: (item) => item.username || "-",
       mono: true,
@@ -358,6 +383,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     {
       id: "used",
       header: t("credentials.columnUsedBy"),
+      width: 120,
       align: "end",
       sortValue: (item) => usedBy.get(item.id) ?? 0,
       cell: (item) =>
@@ -436,9 +462,11 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
       }
       actions={
         <>
-          <Button variant="primary" onClick={() => edit(null)}>
-            {t("credentials.addCredential")}
-          </Button>
+          <AddButton
+            variant="primary"
+            label={t("credentials.addCredential")}
+            onClick={() => edit(null)}
+          />
           {chosen.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -452,9 +480,15 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
                     setMove({ ids: chosen.map((item) => item.id), value: "" })
                   }
                 >
+                  <FileDirectoryIcon />
                   {t("hostsPage.move")}
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => void remove(chosen)}>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  onSelect={() => void remove(chosen)}
+                >
+                  <TrashIcon />
                   {t("common.delete")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -482,67 +516,42 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
               >
                 {t("hostsPage.group")}
               </DropdownMenuCheckboxItem>
-              <DropdownMenuItem
-                onSelect={() =>
-                  window.open(
-                    docsUrl("credentials"),
-                    "_blank",
-                    "noopener,noreferrer",
-                  )
-                }
-              >
-                {t("common.docs")}
-              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          <DocsLink core="credentials" />
         </>
       }
-    >
-      {(move || rename) && (
-        <form
-          className="flex items-end gap-2 p-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void (move ? saveMove() : saveRename());
-          }}
-        >
-          <label className="flex flex-col gap-1 text-normal text-fg">
-            {t(move ? "hostsPage.folder" : "credentials.renameFolder")}
-            <Input
-              autoFocus
-              list="credential-folders"
-              value={move ? move.value : (rename?.value ?? "")}
-              onChange={(event) =>
-                move
-                  ? setMove({ ...move, value: event.target.value })
-                  : setRename(
-                      rename && { ...rename, value: event.target.value },
-                    )
-              }
-            />
-          </label>
-          <datalist id="credential-folders">
-            {folders.map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
-          <Button type="submit">{t("common.save")}</Button>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => {
+      band={
+        (move || rename) && (
+          <ActionBandForm
+            label={
+              move
+                ? t("credentials.moveCount", { count: move.ids.length })
+                : t("credentials.renameFolderNamed", { name: rename!.from })
+            }
+            placeholder={move ? t("hostsPage.noFolder") : undefined}
+            suggestions={move ? folders : undefined}
+            value={move ? move.value : (rename?.value ?? "")}
+            onChange={(value) =>
+              move
+                ? setMove({ ...move, value })
+                : setRename(rename && { ...rename, value })
+            }
+            canSave={!!move || !!rename?.value.trim()}
+            onSave={() => void (move ? saveMove() : saveRename())}
+            onCancel={() => {
               setMove(null);
               setRename(null);
             }}
-          >
-            {t("common.cancel")}
-          </Button>
-        </form>
-      )}
+          />
+        )
+      }
+    >
       <Table
         columns={mobile ? columns.slice(0, 1) : columns}
         rows={rows}
         rowKey={(item) => item.id}
+        tall={mobile}
         openOnClick={mobile}
         label={t("nav.credentials")}
         groupBy={
@@ -566,6 +575,14 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
                   : "credentials.noCredentialsFound",
               )}
               hint={query ? undefined : t("credentials.emptyHint")}
+              action={
+                !query && (
+                  <AddButton
+                    label={t("credentials.addCredential")}
+                    onClick={() => edit(null)}
+                  />
+                )
+              }
             />
           )
         }
