@@ -407,6 +407,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
         folders={folders}
         hosts={hosts.list}
         onDirtyChange={guard.setDirty}
+        subPage
         onDone={async (saved, options) => {
           guard.setDirty(false);
           const host = editing.forHost;
