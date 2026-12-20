@@ -17,6 +17,8 @@ interface SparklineProps {
   showLastDot?: boolean;
   /** Internal coordinate height; the SVG scales to its container. */
   height?: number;
+  /** No box of its own, for a chart that sits straight in a card. */
+  bare?: boolean;
 }
 
 /**
@@ -30,6 +32,7 @@ export function Sparkline({
   colorClassName = "text-accent",
   showLastDot = true,
   height = 56,
+  bare = false,
 }: SparklineProps) {
   const { hasData, coords, linePath, areaPath } = sparklineGeometry(
     data,
@@ -41,7 +44,8 @@ export function Sparkline({
   return (
     <div
       className={cn(
-        "relative w-full overflow-hidden line-box bg-content",
+        "relative w-full overflow-hidden",
+        !bare && "line-box bg-content",
         colorClassName,
         className,
       )}

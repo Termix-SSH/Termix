@@ -1,404 +1,313 @@
-import { ServerIcon } from "@/components/icons";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { TabProps } from "@/app-api";
-import { CardsLayout } from "@/components/layouts/layouts";
-import { CardGrid, type TileSlot } from "@/components/card-grid";
-import type { ServerMetrics } from "../../types/host-metrics/metrics";
-import { cachedHostStats } from "./host-stats";
+import { ActionRow, Pane } from "@/components/pane";
+import {
+  CardGrid,
+  appendTile,
+  handleLayoutHistoryKeyDown,
+  type CardPickerEntry,
+  type TileSlot,
+} from "@/components/card-grid";
+import { useUndoStack } from "@/components/card-grid/undo-stack";
 import { Card } from "@/components/card";
 import { Button } from "@/components/button";
-import { Textarea } from "@/components/textarea";
+import { Switch } from "@/components/switch";
+import { PeopleIcon } from "@/components/icons";
 import { ForeignSlot } from "@/components/foreign/ForeignSlot";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { PhoneCardList } from "@/dashboard/PhoneCardList";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useActionSlot } from "@/hooks/use-action-slot";
-import { usePermissions } from "@/hooks/use-permissions";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
-import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
 import { useHostStatus, useServerStatus } from "@/lib/ServerStatusContext";
 import { useHostActions, hostActionsFor } from "@/sidebar/host-contributions";
-import { canEditHost, canShareHost } from "@/hosts/editor/host-permissions";
+import { canEditHost } from "@/hosts/editor/host-permissions";
 import { HostShareModal } from "@/features/classic-layout/sidebar/HostShareModal";
-import { getRecentActivity } from "@/api/dashboard-api";
-import { getHostAccess } from "@/api/rbac-api";
-import { getCredentials } from "@/api/credentials-api";
-import { mapCredentials } from "@/sidebar/HostManagerData";
-import { activityTarget } from "@/lib/activity-types";
-import { createPluginApi } from "@/lib/plugin-transport";
-import { invalidateHostsAndStatusCaches } from "@/lib/hosts-request-cache";
-import { sshHostApi } from "@/main-axios";
-import { useAppJobs } from "@/jobs";
-import { jobTitle } from "@/jobs/job-text";
 import type { Host } from "@/types/ui-types";
-import type { AlertItem } from "../../types/alerts/types";
-import { toast } from "sonner";
+import {
+  ActivityCard,
+  ContainersCard,
+  DetailsCard,
+  NotesCard,
+  StatusCard,
+  ToolsCard,
+} from "./overview/OverviewCards";
+import {
+  useOverviewData,
+  useOverviewSample,
+} from "./overview/use-overview-data";
+import { useOverviewLayout } from "./overview/use-overview-layout";
+import { overviewCardSize, tileCardId } from "./overview/overview-layout";
 
-type Container = { name: string; state: string };
-function Containers({ hostId, open }: { hostId: number; open: () => void }) {
-  const { t } = useTranslation();
-  const [items, setItems] = useState<Container[] | null>(null);
-  const [refresh, setRefresh] = useState(0);
-  const [busy, setBusy] = useState(true);
-  useEffect(() => {
-    const controller = new AbortController();
-    setBusy(true);
-    createPluginApi("docker")
-      .get<{ items: Container[] | null }>("/tree", {
-        params: { hostId, ...(!refresh && { cached: 1 }) },
-        signal: controller.signal,
-      })
-      .then(({ data }) => setItems(data.items))
-      .catch(() => {})
-      .finally(() => {
-        if (!controller.signal.aborted) setBusy(false);
-      });
-    return () => controller.abort();
-  }, [hostId, refresh]);
-  return (
-    <Card
-      className="h-full"
-      title={t("hostsPage.containers")}
-      footer={
-        <Button variant="link" onClick={open}>
-          {t("hostsPage.openDocker")}
-        </Button>
-      }
-    >
-      <div className="flex flex-col gap-1">
-        {items?.slice(0, 5).map((c) => (
-          <div className="flex justify-between gap-2" key={c.name}>
-            <span className="truncate">{c.name}</span>
-            <span className="text-fg-dim">{c.state}</span>
-          </div>
-        ))}
-        {items?.length === 0 && (
-          <span className="text-fg-dim">{t("hostsPage.noContainers")}</span>
-        )}
-        {!items && (
-          <Button
-            className="self-start"
-            busy={busy}
-            onClick={() => setRefresh((n) => n + 1)}
-          >
-            {t("hostsPage.showContainers")}
-          </Button>
-        )}
-      </div>
-    </Card>
-  );
-}
-
-/** Every Overview card is the same size until S19 lets people shape it. */
-const OVERVIEW_CARD = { w: 4, h: 300 };
-
-function overviewSlots(ids: string[]): TileSlot[] {
-  const perRow = 12 / OVERVIEW_CARD.w;
-  return ids.map((id, index) => ({
-    id,
-    x: (index % perRow) * OVERVIEW_CARD.w,
-    y: Math.floor(index / perRow),
-    w: OVERVIEW_CARD.w,
-    h: OVERVIEW_CARD.h,
-  }));
+interface OverviewCard {
+  label: string;
+  /** Group in the add list. */
+  group: string;
+  kind: CardPickerEntry["kind"];
+  node: ReactNode;
 }
 
 function HostCards({ host }: { host: Host }) {
   const { t } = useTranslation();
-  const { hosts, tabs } = useShellController();
+  const confirm = useConfirm();
+  const isMobile = useIsMobile();
+  const { hosts, tabs, callbacks } = useShellController();
   const id = Number(host.id);
-  const [sample, setSample] = useState(() => cachedHostStats(id));
-  const { has } = usePermissions();
-  const mayReadMetrics = has("host-metrics.use");
-  useEffect(() => {
-    if (!mayReadMetrics) return;
-    let live = true;
-    void createPluginApi("host-metrics")
-      .get<ServerMetrics | null>(`/metrics/${id}`)
-      .then(({ data }) => {
-        if (live) setSample(data);
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [id, mayReadMetrics]);
+  const sample = useOverviewSample(id);
   const keyChanged =
     useServerStatus().statuses.get(id)?.reason === "host_key_changed";
   const status = useHostStatus(id, host.statusCheckEnabled);
   const actions = hostActionsFor(useHostActions(), host);
   const [share, setShare] = useState(false);
-  const [access, setAccess] = useState<string[]>([]);
-  const [credential, setCredential] = useState("");
-  const [draft, setDraft] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [activity, setActivity] = useState<{ title: string; at: string }[]>([]);
-  const [alerts, setAlerts] = useState<AlertItem[]>([]);
+  const data = useOverviewData(host, share);
   const tiles = useActionSlot("host-page.tiles", { host, hostId: id }).filter(
     (item) =>
       item.kind === "component" && item.component && item.pluginId !== "docker",
   );
-  const [live, setLive] = useState(false);
-  // Only tiles known to read saved data draw at once; the rest may reach the host.
-  const liveTiles = tiles.filter((tile) => tile.pluginId !== "tunnels");
-  const jobs = useAppJobs().filter((job) => job.hostIds.includes(id));
-  const mayShare = canShareHost(host);
-  useEffect(() => {
-    let live = true;
-    if (mayShare && !share)
-      void getHostAccess(id, host.syncId)
-        .then((data) => {
-          if (live)
-            setAccess(
-              data.accessList.map(
-                (r) => r.username || r.roleDisplayName || r.roleName || "",
-              ),
-            );
-        })
-        .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [id, host.syncId, mayShare, share]);
-  useEffect(() => {
-    let live = true;
-    if (host.credentialId)
-      void getCredentials()
-        .then((data) => {
-          if (live)
-            setCredential(
-              mapCredentials(data).find((c) => c.id === host.credentialId)
-                ?.name || "",
-            );
-        })
-        .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [host.credentialId]);
-  useEffect(() => {
-    let live = true;
-    void getRecentActivity(100)
-      .then((data) => {
-        if (live)
-          setActivity(
-            data
-              .filter((a) => Number(a.hostId) === id)
-              .map((a) => ({
-                at: a.timestamp,
-                title: t(activityTarget(a.type)?.labelKey || a.type),
-              })),
-          );
-      })
-      .catch(() => {});
-    if (has("alerts.use"))
-      void createPluginApi("alerts")
-        .get<{ items: AlertItem[] }>("/items", { params: { limit: 50 } })
-        .then(({ data }) => {
-          if (live)
-            setAlerts(
-              data.items.filter((a) => Number(a.context?.hostId) === id),
-            );
-        })
-        .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [id, t, has]);
-  const recent = [
-    ...activity,
-    ...jobs.map((j) => ({ at: j.startedAt, title: jobTitle(t, j) })),
-    ...alerts.map((a) => ({ at: a.createdAt, title: a.title })),
-  ]
-    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
-    .slice(0, 10);
-  const save = async () => {
-    if (saving || draft === null) return;
-    setSaving(true);
-    try {
-      await sshHostApi.patch(`/db/host/${id}/notes`, { notes: draft });
-      invalidateHostsAndStatusCaches();
-      await hosts.reload();
-      setDraft(null);
-    } catch {
-      toast.error(t("hostsPage.saveFailed"));
-    } finally {
-      setSaving(false);
-    }
-  };
-  const details = [
-    [t("hostsPage.address"), host.ip + ":" + host.port],
-    [t("hostsPage.user"), host.username],
-    [t("hostsPage.credential"), credential],
-    [
-      t("hostsPage.jump"),
-      host.jumpHosts
-        ?.map(
-          (j) => hosts.list.find((h) => h.id === j.hostId)?.name || j.hostId,
-        )
-        .join(", "),
-    ],
-    [t("hostsPage.tags"), host.tags?.join(", ")],
-    [t("hostsPage.shared"), access.join(", ")],
-    [t("hostsPage.owner"), host.ownerUsername],
-    [
-      t("hostsPage.access"),
-      host.permissionLevel &&
-        t("hosts.sharing.levels." + host.permissionLevel + ".label"),
-    ],
-  ];
-  const cards = new Map<string, ReactNode>();
-  if (actions.some((a) => a.tabType === "docker"))
-    cards.set(
-      "containers",
-      <Containers hostId={id} open={() => tabs.open(host, "docker")} />,
-    );
-  cards.set(
-    "activity",
-    <Card className="h-full" title={t("hostsPage.activity")}>
-      {recent.length ? (
-        <div className="flex flex-col gap-1">
-          {recent.map((a, i) => (
-            <div key={i} className="flex justify-between gap-2">
-              <span className="truncate">{a.title}</span>
-              <time className="shrink-0 text-fg-dim" dateTime={a.at}>
-                {new Date(a.at).toLocaleString()}
-              </time>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <span className="text-fg-dim">{t("dashboard.noRecentActivity")}</span>
-      )}
-    </Card>,
+
+  const [editMode, setEditMode] = useState(false);
+  const overviewGroup = t("frame.overview");
+  const cards = new Map<string, OverviewCard>();
+  const core = (cardId: string, label: string, node: ReactNode) =>
+    cards.set(cardId, { label, group: overviewGroup, kind: "card", node });
+  core(
+    "status",
+    t("hostsPage.statusLabel"),
+    <StatusCard
+      host={host}
+      sample={sample}
+      status={status}
+      keyChanged={keyChanged}
+    />,
   );
-  cards.set(
+  core(
     "details",
-    <Card className="h-full" title={t("hostsPage.details")}>
-      <dl className="flex flex-col gap-1">
-        {details
-          .filter(([, v]) => v)
-          .map(([label, v]) => (
-            <div key={label} className="flex justify-between gap-2">
-              <dt className="text-fg-dim">{label}</dt>
-              <dd className="min-w-0 truncate text-right">{v}</dd>
-            </div>
-          ))}
-      </dl>
-    </Card>,
+    t("hostsPage.details"),
+    <DetailsCard
+      host={host}
+      credential={data.credential}
+      access={data.access}
+      jumpNames={
+        host.jumpHosts
+          ?.map(
+            (j) => hosts.list.find((h) => h.id === j.hostId)?.name || j.hostId,
+          )
+          .join(", ") ?? ""
+      }
+      onEdit={
+        !editMode && canEditHost(host) && callbacks.editHost
+          ? () => callbacks.editHost?.(id)
+          : undefined
+      }
+    />,
   );
-  cards.set(
+  core(
+    "tools",
+    t("hostsPage.tools"),
+    <ToolsCard host={host} actions={actions} shell={callbacks} />,
+  );
+  core(
+    "activity",
+    t("hostsPage.activity"),
+    <ActivityCard events={data.recent} />,
+  );
+  core(
     "notes",
-    <Card
-      className="h-full"
-      title={t("hostsPage.notes")}
-      actions={
-        draft === null && !host.sharedCopy && canEditHost(host) ? (
-          <Button variant="ghost" onClick={() => setDraft(host.notes || "")}>
-            {t("common.edit")}
-          </Button>
-        ) : undefined
-      }
-      footer={
-        draft === null ? undefined : (
-          <>
-            <Button disabled={saving} onClick={() => setDraft(null)}>
-              {t("common.cancel")}
-            </Button>
-            <Button variant="primary" busy={saving} onClick={() => void save()}>
-              {t("common.save")}
-            </Button>
-          </>
-        )
-      }
-    >
-      {draft === null ? (
-        <p className="whitespace-pre-wrap">{host.notes}</p>
-      ) : (
-        <Textarea
-          className="min-h-0 flex-1"
-          aria-label={t("hostsPage.notes")}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-        />
-      )}
-    </Card>,
+    t("hostsPage.notes"),
+    <NotesCard host={host} reload={hosts.reload} editing={editMode} />,
   );
-  if (liveTiles.length > 0 && !live)
-    cards.set(
-      "live",
-      <Card className="h-full" title={t("hostsPage.liveCards")}>
-        <div className="flex flex-col items-start gap-2">
-          <p className="text-fg-dim">{t("hostsPage.liveCardsHint")}</p>
-          <Button onClick={() => setLive(true)}>
-            {t("hostsPage.showLiveCards")}
-          </Button>
-        </div>
-      </Card>,
+  if (actions.some((a) => a.tabType === "docker"))
+    core(
+      "containers",
+      t("hostsPage.containers"),
+      <ContainersCard
+        hostId={id}
+        open={() => tabs.open(host, "docker")}
+        editing={editMode}
+      />,
     );
   for (const tile of tiles) {
-    if (!live && liveTiles.includes(tile)) continue;
-    cards.set(
-      `tile:${tile.actionId}`,
-      <Card className="h-full" flush title={t(tile.titleKey)}>
-        <ForeignSlot
-          of={tile.component}
-          props={{ hostId: id, host, isVisible: true }}
-        />
-      </Card>,
-    );
-  }
-  const cardIds = [...cards.keys()].join(",");
-  const slots = useMemo(
-    () => overviewSlots(cardIds ? cardIds.split(",") : []),
-    [cardIds],
-  );
-  return (
-    <CardsLayout
-      actions={
-        <>
-          <HostLeadingIcon
-            host={host}
-            fallback={<ServerIcon className="size-icon shrink-0" />}
+    const title = t(tile.titleKey);
+    cards.set(tileCardId(tile.actionId), {
+      label: title,
+      group: t("hostsPage.liveGroup"),
+      kind: tile.pluginId === "host-metrics" ? "chart" : "card",
+      node: (
+        <Card className="h-full" flush title={title}>
+          <ForeignSlot
+            of={tile.component}
+            props={{ hostId: id, host, isVisible: true }}
           />
-          <strong>{host.name || host.ip}</strong>
-          <span>
-            {[
-              keyChanged
-                ? t("hostKey.keyChangedWarning")
-                : t("hostsPage." + (status || "unknown")),
-              sample?.uptime?.formatted,
-              sample?.system?.os,
-              sample?.cpu.load &&
-                t("hostsPage.load", { load: sample.cpu.load.join(" ") }),
-            ]
-              .filter(Boolean)
-              .join(" | ")}
-          </span>
-          {host.lock && (
-            <span>
-              {[host.lock.pluginName, host.lock.note]
-                .filter(Boolean)
-                .join(" | ")}
-            </span>
-          )}
-        </>
-      }
-      end={
-        mayShare && (
-          <Button onClick={() => setShare(true)}>{t("hosts.shareHost")}</Button>
-        )
+        </Card>
+      ),
+    });
+  }
+
+  const available = [...cards.keys()];
+  const layout = useOverviewLayout(host.id, available);
+  const history = useUndoStack<TileSlot[]>();
+  const slotsRef = useRef(layout.slots);
+  slotsRef.current = layout.slots;
+
+  const change = (next: TileSlot[]) => {
+    history.record(slotsRef.current);
+    layout.save(next);
+  };
+  const step = (direction: "undo" | "redo") => {
+    const next =
+      direction === "undo"
+        ? history.undo(slotsRef.current)
+        : history.redo(slotsRef.current);
+    if (next) layout.save(next);
+  };
+  const add = (entry: CardPickerEntry) => {
+    const size = overviewCardSize(entry.id);
+    change(appendTile(slotsRef.current, { id: entry.id, ...size }));
+  };
+  const reset = async () => {
+    const ok = await confirm({
+      title: t(
+        layout.own
+          ? "hostsPage.overviewResetOwn"
+          : "hostsPage.overviewResetShared",
+      ),
+      confirmLabel: t("tileGrid.reset"),
+    });
+    if (!ok) return;
+    history.record(slotsRef.current);
+    layout.reset();
+  };
+  const setOwn = async (on: boolean) => {
+    if (!on) {
+      const ok = await confirm({
+        title: t("hostsPage.overviewUseShared"),
+        description: t("hostsPage.overviewUseSharedHint"),
+        confirmLabel: t("hostsPage.overviewUseSharedConfirm"),
+      });
+      if (!ok) return;
+    }
+    history.clear();
+    layout.setOwn(on);
+  };
+
+  const pickerEntries: CardPickerEntry[] = available.map((cardId) => {
+    const card = cards.get(cardId)!;
+    return {
+      id: cardId,
+      title: card.label,
+      group: card.group,
+      kind: card.kind,
+      placed: layout.slots.some((slot) => slot.id === cardId),
+    };
+  });
+  const label = (cardId: string) => cards.get(cardId)?.label ?? cardId;
+
+  return (
+    <div
+      data-layout="cards"
+      className="flex min-h-0 min-w-0 flex-1 flex-col"
+      tabIndex={-1}
+      onKeyDown={(event) =>
+        handleLayoutHistoryKeyDown(event, {
+          editMode,
+          isVisible: true,
+          canUndo: history.canUndo,
+          canRedo: history.canRedo,
+          undo: () => step("undo"),
+          redo: () => step("redo"),
+        })
       }
     >
-      <CardGrid
-        slots={slots}
-        editMode={false}
-        renderCard={(cardId) => cards.get(cardId) ?? null}
-        cardLabel={(cardId) => cardId}
-        onChange={() => {}}
-      />
+      <ActionRow
+        end={
+          editMode ? (
+            <span className="hidden truncate text-small text-fg-dim lg:inline">
+              {t("dashboard.edit.hint")}
+            </span>
+          ) : (
+            data.mayShare && (
+              <Button onClick={() => setShare(true)}>
+                <PeopleIcon />
+                {t("hosts.shareHost")}
+              </Button>
+            )
+          )
+        }
+      >
+        {editMode ? (
+          <>
+            <Button variant="primary" onClick={() => setEditMode(false)}>
+              {t("tileGrid.done")}
+            </Button>
+            <Button
+              disabled={!history.canUndo}
+              aria-keyshortcuts="Control+Z Meta+Z"
+              onClick={() => step("undo")}
+            >
+              {t("dashboard.edit.undo")}
+            </Button>
+            <Button
+              disabled={!history.canRedo}
+              aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z"
+              onClick={() => step("redo")}
+            >
+              {t("dashboard.edit.redo")}
+            </Button>
+            <Button variant="ghost" onClick={() => void reset()}>
+              {t("tileGrid.reset")}
+            </Button>
+            <label className="flex items-center gap-2 pl-2">
+              <Switch
+                checked={layout.own}
+                onCheckedChange={(on) => void setOwn(on)}
+                aria-label={t("hostsPage.onlyThisHost")}
+              />
+              <span className="whitespace-nowrap">
+                {t("hostsPage.onlyThisHost")}
+              </span>
+            </label>
+          </>
+        ) : (
+          <Button
+            onClick={() => {
+              history.clear();
+              setEditMode(true);
+            }}
+          >
+            {t("dashboard.edit.start")}
+          </Button>
+        )}
+      </ActionRow>
+      <Pane edge="top" className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {editMode && isMobile ? (
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">
+            <PhoneCardList
+              slots={layout.slots}
+              label={label}
+              onChange={change}
+              entries={pickerEntries}
+              onAdd={add}
+            />
+          </div>
+        ) : (
+          <CardGrid
+            slots={layout.slots}
+            editMode={editMode}
+            renderCard={(cardId) => cards.get(cardId)?.node ?? null}
+            cardLabel={label}
+            onChange={change}
+            pickerEntries={pickerEntries}
+            onAdd={add}
+            addLabel={t("dashboard.edit.addCard")}
+            empty={t("hostsPage.overviewEmpty")}
+          />
+        )}
+      </Pane>
       {share && (
         <HostShareModal host={host} open onClose={() => setShare(false)} />
       )}
-    </CardsLayout>
+    </div>
   );
 }
 

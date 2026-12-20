@@ -17,6 +17,8 @@
 - Hosts has a searchable table with folder groups, column choices and stats for visible rows
 - Select several hosts to add a tag or move them to a folder
 - Host Overview shows container state, activity, sharing details and editable notes
+- Edit the host Overview like the dashboard: add, remove, move and resize cards. One layout applies to every host, Only this host gives a host its own, and Reset goes back to the default
+- Host Overview cards for temperature and SSH logins
 - Share several hosts with the same people or roles in one form
 - Click the logo to see every page and pin the ones you want at the top of the sidebar, then drag them into order. Drag the line under the pins to set how much room they take. Settings under Layout control where the sidebar, tabs and host tools appear
 - The sidebar starts with Dashboard, Hosts and Credentials pinned. Pages you pinned to the old rail stay pinned, and opening a page no longer adds it to the sidebar
@@ -192,7 +194,8 @@
 - Sign in shows the app logo, centers provider buttons and shows notices as toasts. The diagnostics report is still available from its shortcut and URL
 - The shell opens while community plugins start. Saved tabs wait for their plugins
 - Dashboard cards show loading inside their own box until their data is there
-- Live cards on the host Overview have one header instead of two
+- Live cards on the host Overview have one header instead of two. They show the number big with a small chart and are on by default
+- Host Overview shows status, address, system, CPU, memory, disk, network, activity, notes and tool buttons by default. Share host moved into the button row
 
 ### Fixed
 
