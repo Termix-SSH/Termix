@@ -141,6 +141,16 @@ describe("backup routes", () => {
     return { status: response.status, body: await response.json() };
   }
 
+  it("reads a plain provider list, as core's ctx gives it", async () => {
+    await start();
+    // Core answers synchronously; .catch on the result used to throw.
+    mock.ctx.services.providers = ((service: string) =>
+      service === "object-storage.files" ? [""] : []) as never;
+    const res = await request("GET", "/backup");
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ available: true });
+  });
+
   it("says when Object Storage is missing", async () => {
     await start(false);
     const res = await request("GET", "/backup");

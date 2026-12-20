@@ -122,9 +122,18 @@ export function backupFiles(
 export function createBackups(ctx: PluginContext) {
   const keyOf = (userId: string) => `${KEY_PREFIX}${userId}`;
 
+  // Core's providers() answers with a plain list, the SDK mock with a
+  // promise, so it is awaited inside a try instead of chained.
+  async function providerCount(): Promise<number> {
+    try {
+      return (await ctx.services.providers(SERVICE)).length;
+    } catch {
+      return 0;
+    }
+  }
+
   async function files(): Promise<ObjectStorageFiles> {
-    const providers = await ctx.services.providers(SERVICE).catch(() => []);
-    if (providers.length === 0) {
+    if ((await providerCount()) === 0) {
       throw new BackupError(
         "Install and turn on the Object Storage plugin to back up to a bucket",
         409,
@@ -134,7 +143,7 @@ export function createBackups(ctx: PluginContext) {
   }
 
   async function available(): Promise<boolean> {
-    return (await ctx.services.providers(SERVICE).catch(() => [])).length > 0;
+    return (await providerCount()) > 0;
   }
 
   async function read(userId: string): Promise<BackupConfig | null> {
