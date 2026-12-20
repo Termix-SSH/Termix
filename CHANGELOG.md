@@ -9,7 +9,7 @@
 - A card or tab a running plugin does not offer right now no longer says the plugin was removed
 - More tools shows the targets a plugin offers for that host
 - The active tab in Settings uses the selection color and shares the line under the tab row
-- Opening a plugin from More pages shows its connection picker when the plugin also has a session tab with the same name
+- Opening a plugin from the Pages menu shows its connection picker when the plugin also has a session tab with the same name
 - Open the bell to read recent alerts or mark them read. The Alerts page has history, rules and channels
 - Remote desktop settings can test the connection to guacd
 - GUACD_TUNNEL_PEERS lists extra addresses an external guacd connects from, for setups behind NAT or a proxy
@@ -34,8 +34,8 @@
 - The plugin SDK lists everything plugins can rely on, and nothing on that list is removed or changed without 6 months notice
 - Admins can require two-step login for everyone. People without a second factor set one up right after they sign in. Single sign-on logins are included only when second factors run after external logins
 - Plugins that were on before the update and hold data come back by themselves from the official registry, signed and with the same permissions. Sign in plugins come first, and the login page says when one is still coming back
-- An After the update page on the Plugins page lists what moved into Termix, what came back, what stayed off with a Turn on button, and what could not come back with the reason and Retry
-- Servers without internet can bring old plugins back with the termix-old-plugins.tar file from the release, put in the data folder or picked on the After the update page
+- After an update, Installed on the Plugins page lists what moved into Termix, what came back, what stayed off with a Turn on button, and what could not come back with the reason and Retry
+- Servers without internet can bring old plugins back with the termix-old-plugins.tar file from the release, put in the data folder or picked in Installed on the Plugins page
 - Before an update, SQLite installs keep one copy of the database named after the old version for 30 days. Postgres and MySQL installs log a reminder to take a dump first
 - Old official plugins show in a No longer maintained group on the Plugins page and still install. A note from the registry, like a known problem, shows on the plugin's page
 - When a community developer takes over an old official plugin, its page says New maintainer with a Switch button. Switching installs their version and keeps the plugin's data, settings and permissions, and Switch back returns to the official copy
@@ -59,22 +59,24 @@
 
 ### Changed
 
+- Dashboard layout editing keeps the card controls clear, and host menu icons line up
+- Screen readers announce divider positions and remote desktop zoom, and Dashboard status text has better contrast
+- Labels, buttons and badges use sentence case everywhere
+- Tooltips open when the keyboard reaches a button, not when focus comes back after a click
+- Search boxes no longer end in dots, buttons in setting rows keep their own width, and full pages put the add button first
+- Plugin rows show their badges under the name
+- Settings Shortcuts shows each list once with the keys drawn as keys, and audit log filters say what they filter
+- Card bodies that scroll can be reached with the keyboard
 - Remote desktop groups keyboard and display controls in a compact toolbar with disconnect and reconnect
 - Docker container and stack details open in place, with state pills, usage meters and image pulls in the jobs bar
 - VNC sessions can copy text from TigerVNC to the local clipboard
-
 - Places closes when opening a file or Trash on a phone
-
 - Moving files between hosts finishes only after the source is removed
-
 - Files shows a general message when a remote file service fails
-
 - The terminal side list resizes with the same drag line as split panes, and a double click resets its width
 - Terminal setting sliders show their value at the end of the bar, and every terminal setting row lines up in one label column
 - Plugins shows upgrade results in Installed, asks once about Community and groups custom registries under Advanced
-
 - Settings groups controls in labeled cards, shows loading rows when a place opens and hides settings for stopped plugins
-
 - The Connections page groups open and background sessions as plain lists. Each row has a close button and a menu with Show or Reconnect, Rename and Close, also on right click
 - X11 apps opens as a page in the Tunnels tab with a Start a program form and a Programs list with state pills
 - The History page has a host picker, so any host's command history can be read without an open terminal
@@ -106,7 +108,7 @@
 - Docker starts with less memory and ships smaller web assets
 - A new Docker container answers in a few seconds on its first start instead of about 15
 - Busy terminals and simultaneous SFTP downloads use less memory
-- Settings opens the plugin list and After the update page in place
+- Settings opens the plugin list in place
 - The installed plugin list shows name, maker, status, memory and actions, with the description on the plugin's page
 - Plugin pages follow the colors, font and corner size from Look
 - The Status bar, Counters bar and Busiest hosts dashboard cards are now one Fleet card, and Host status is the All hosts view of Pinned and recent hosts. Saved dashboards get the new card in the same spot

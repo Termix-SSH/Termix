@@ -327,7 +327,7 @@ if (ready) {
   });
   await check("find", async () => {
     try {
-      await findResult("Local Terminal");
+      await findResult("Local terminal");
     } finally {
       await page.keyboard.press("Escape");
     }
@@ -335,12 +335,12 @@ if (ready) {
   let titles = [];
   const onPages = await check("pages-local-terminal", async () => {
     titles = await pageLabels();
-    assert(titles.includes("Local Terminal"), "Pages: " + titles.join(", "));
+    assert(titles.includes("Local terminal"), "Pages: " + titles.join(", "));
   });
   await check("local-terminal", async () => {
     // Still test the shell from Find when the page list lacks it.
-    if (onPages) await openPage("Local Terminal");
-    else await (await findResult("Local Terminal")).click();
+    if (onPages) await openPage("Local terminal");
+    else await (await findResult("Local terminal")).click();
     const marker = "termix" + randomUUID().replaceAll("-", "");
     const frame = await until(async () => {
       // The built-in terminal draws in the page, plugin terminals in a frame.

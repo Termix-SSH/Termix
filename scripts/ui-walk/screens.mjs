@@ -73,7 +73,7 @@ export const SCREENS = [
   { id: "snippets", run: (h) => h.morePage("Snippets") },
   { id: "credentials", run: (h) => h.morePage("Credentials") },
   { id: "connections", run: (h) => h.morePage("Connections") },
-  { id: "quick-connect", run: (h) => h.morePage("Quick Connect") },
+  { id: "quick-connect", run: (h) => h.morePage("Quick connect") },
   { id: "macros", run: (h) => h.morePage("Macros") },
   { id: "sftp", run: (h) => h.morePage("SFTP") },
   { id: "history", run: (h) => h.morePage("History") },
@@ -190,7 +190,7 @@ export const SCREENS = [
     id: "host-stats",
     run: async (h) => {
       await h.openHost();
-      await h.tool("Host Metrics");
+      await h.tool("Host metrics");
     },
     wait: 2500,
   },

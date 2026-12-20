@@ -182,7 +182,7 @@ describe("the host editor's Snippets tab", () => {
     };
     rendered.renderHostEditorSection("snippets", { form, updateForm });
     // The core Select keeps a hidden native select that drives onChange.
-    await screen.findByRole("combobox", { name: "Startup Snippet" });
+    await screen.findByRole("combobox", { name: "Startup snippet" });
     const deployOption = await screen.findByRole("option", {
       name: "Deploy",
       hidden: true,
