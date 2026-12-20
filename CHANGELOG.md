@@ -5,6 +5,7 @@
 ### Added
 
 - The plugin SDK can request a host's saved password for a specific protocol instead of SSH.
+- The Docker image also gets a 26.12 tag that follows the 26.12 patches
 
 ## 26.12.1
 
