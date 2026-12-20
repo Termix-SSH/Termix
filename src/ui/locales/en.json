@@ -2532,7 +2532,8 @@
         "previousTab": "Previous tab",
         "jumpTab": "Jump to tab",
         "previousView": "Back to the previous sidebar view",
-        "fullscreen": "Toggle fullscreen"
+        "fullscreen": "Toggle fullscreen",
+        "sideList": "Open or close the terminal side list"
       },
       "intro": "Bind keys to actions in the terminal and the app, or change the built-in shortcuts.",
       "keys": "Key combination",
@@ -3814,7 +3815,7 @@
         "failed": "Macro failed",
         "timedOut": "Timed out waiting for {{pattern}}",
         "needTerminal": "Open and connect a terminal first",
-        "noSteps": "This macro has no steps yet. Add one below.",
+        "noSteps": "Add a step to send keys, wait for text, pause or branch.",
         "addStep": "Add step",
         "removeStep": "Remove step",
         "confirmRunTitle": "Run this macro?",
@@ -3874,7 +3875,10 @@
         },
         "seconds": "seconds",
         "search": "Search macros",
-        "settingsTitle": "Macro settings"
+        "settingsTitle": "Macro settings",
+        "details": "Details",
+        "steps": "Steps",
+        "noStepsTitle": "No steps yet"
       },
       "errors": {
         "remoteServerRequired": "Remote server required. Connect a remote server in Settings to use this connection type."
@@ -6233,7 +6237,30 @@
         }
       },
       "runsInTerminals_one": "Runs in {{count}} picked terminal",
-      "runsInTerminals_other": "Runs in {{count}} picked terminals"
+      "runsInTerminals_other": "Runs in {{count}} picked terminals",
+      "nameRequired": "Give the snippet a name",
+      "contentRequired": "Add the command or note text",
+      "fixErrors_one": "Fix {{count}} problem before saving",
+      "fixErrors_other": "Fix {{count}} problems before saving",
+      "snippetSection": "Snippet",
+      "shareTo": "Users and roles",
+      "picker": {
+        "count_one": "{{count}} of {{total}} picked",
+        "count_other": "{{count}} of {{total}} picked",
+        "selectAll": "Select all",
+        "selectShown": "Select shown",
+        "noMatches": "No hosts match",
+        "folder": "All hosts in {{name}}"
+      },
+      "summary": {
+        "title": "Summary",
+        "runs": "Runs this command",
+        "on_one": "On {{count}} host",
+        "on_other": "On {{count}} hosts",
+        "none": "No hosts picked yet",
+        "more_one": "and {{count}} more",
+        "more_other": "and {{count}} more"
+      }
     },
     "tunnels": {
       "hosts": {
@@ -9140,7 +9167,9 @@
     },
     "delayMs": "{{ms}} ms",
     "updateReady": "Update ready",
-    "whatsNew": "What's new"
+    "whatsNew": "What's new",
+    "sideList": "Side list",
+    "sideListHint": "History, macros and snippets beside the terminal (Ctrl+Shift+L)"
   },
   "hostTools": {
     "connectFromDesktop": "Connect from (desktop)",

@@ -26,7 +26,16 @@ import { Select, type SelectOption } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { StatusBadge } from "@/components/status";
 import { Card } from "@/components/card";
+import { HostPickerView } from "@/features/snippets/HostPicker";
 import { Section, type GalleryOpen } from "./component-sections";
+
+const PICKER_HOSTS = [
+  { id: "1", name: "web-01", ip: "10.0.0.11", folder: "Production" },
+  { id: "2", name: "web-02", ip: "10.0.0.12", folder: "Production" },
+  { id: "3", name: "db-01", ip: "10.0.0.21", folder: "Production" },
+  { id: "4", name: "pi", ip: "192.168.1.40", folder: "Lab" },
+  { id: "5", name: "nas", ip: "192.168.1.10" },
+];
 
 const REGIONS: SelectOption[] = [
   ...["Frankfurt", "Helsinki", "Nuremberg", "Falkenstein"].map((label) => ({
@@ -53,6 +62,7 @@ export function ControlSection({ open }: { open: GalleryOpen }) {
   const [query, setQuery] = React.useState("");
   const [volume, setVolume] = React.useState([40]);
   const [password, setPassword] = React.useState("hunter2");
+  const [picked, setPicked] = React.useState<number[]>([1, 5]);
   return (
     <Section id="controls" title="Controls">
       <div className="flex flex-wrap items-center gap-2">
@@ -164,6 +174,14 @@ export function ControlSection({ open }: { open: GalleryOpen }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <div className="w-side-list">
+          <HostPickerView
+            hosts={PICKER_HOSTS}
+            value={picked}
+            onChange={setPicked}
+            label="Hosts to run on"
+          />
+        </div>
         <div className="h-list w-side-list">
           <Card
             className="h-full"

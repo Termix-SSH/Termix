@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   invokeAction,
   usePermission,
@@ -7,7 +7,7 @@ import {
   type CompanionDefaults,
   type CompanionProps,
 } from "@/app-api";
-import { AddButton, Button } from "@/components/button";
+import { AddButton, Button, IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import {
   CodeSquareIcon,
@@ -19,13 +19,10 @@ import {
   TrashIcon,
 } from "@/components/icons";
 import { LoadingState } from "@/components/loading-state";
-import { ActionRow, Pane } from "@/components/pane";
+import { PanelToolbar } from "@/components/panel-layout";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import type { RowAction } from "@/components/row-actions";
-import { SearchBox } from "@/components/search-box";
-import { TreeList, type TreeNode } from "@/components/tree-list";
 import type { SnippetHostContext } from "../../../types/snippets/variables.js";
-import { FolderIcon } from "./folder-icons";
 import { readSnippetSettings } from "./settings";
 import { SnippetEditor } from "./SnippetEditor";
 import {
@@ -35,7 +32,8 @@ import {
   type OpenTerminal,
 } from "./TargetTerminals";
 import type { Snippet } from "./types";
-import { snippetsIn, useSnippetLibrary } from "./use-snippet-library";
+import { SnippetList } from "./SnippetList";
+import { useSnippetLibrary } from "./use-snippet-library";
 import { useSnippetRunner } from "./use-snippet-runner";
 
 /** Starting state of the panel, from the user's settings. */
@@ -48,17 +46,6 @@ export function useSnippetsCompanionDefaults(): CompanionDefaults {
     size: typeof values.companionSize === "number" ? values.companionSize : 320,
     edgeButton: values.companionEdgeButton !== false,
   };
-}
-
-const folderKey = (name: string) => `f:${name}`;
-const snippetKey = (snippet: Snippet) => `s:${snippet.id}`;
-
-function matches(snippet: Snippet, query: string): boolean {
-  return (
-    snippet.name.toLowerCase().includes(query) ||
-    snippet.content.toLowerCase().includes(query) ||
-    (snippet.folder ?? "").toLowerCase().includes(query)
-  );
 }
 
 /** Lists open terminals while the picker is open, so picking one is live. */
@@ -164,142 +151,20 @@ export function SnippetsCompanion({ tab, host, isVisible }: CompanionProps) {
   };
 
   const query = search.trim().toLowerCase();
-  const nodes = useMemo((): TreeNode[] => {
-    const visible = query
-      ? snippets.filter((snippet) => matches(snippet, query))
-      : snippets;
-    const leaf = (snippet: Snippet): TreeNode => ({
-      id: snippetKey(snippet),
-      label: snippet.name,
-      icon: snippet.isNote ? <NoteIcon /> : <CodeSquareIcon />,
-      detail: display.showCommands ? snippet.content.split("\n")[0] : undefined,
-      actions: actionsFor(snippet),
-    });
-    const groups = folderNames
-      .map((name) => ({ name, items: snippetsIn(visible, name) }))
-      .filter((group) => group.items.length > 0)
-      .map((group) => {
-        const meta = folders.find((folder) => folder.name === group.name);
-        return {
-          id: folderKey(group.name),
-          label: group.name,
-          icon: (
-            <FolderIcon
-              icon={meta?.icon}
-              style={meta?.color ? { color: meta.color } : undefined}
-            />
-          ),
-          detail: String(group.items.length),
-          children: group.items.map(leaf),
-        };
-      });
-    return [...snippetsIn(visible, null).map(leaf), ...groups];
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [snippets, folders, folderNames, query, display.showCommands, picked]);
-
   if (!canView) return null;
 
   const openFolders =
-    expanded ??
-    new Set(display.foldersCollapsed ? [] : folderNames.map(folderKey));
-  const shownExpanded = query
-    ? new Set(folderNames.map(folderKey))
-    : openFolders;
-  const byKey = new Map(
-    snippets.map((snippet) => [snippetKey(snippet), snippet]),
-  );
+    expanded ?? new Set(display.foldersCollapsed ? [] : folderNames);
+  const toggleFolder = (name: string) => {
+    const next = new Set(openFolders);
+    if (next.has(name)) next.delete(name);
+    else next.add(name);
+    setExpanded(next);
+  };
 
-  let body: React.ReactNode;
-  if (library.loading && snippets.length === 0) {
-    body = <LoadingState label={t("loading")} />;
-  } else if (nodes.length === 0) {
-    body = (
-      <EmptyState
-        icon={CodeSquareIcon}
-        title={t(snippets.length ? "noSearchResults" : "emptyTitle")}
-      />
-    );
-  } else {
-    body = (
-      <TreeList
-        label={t("nav.snippets")}
-        nodes={nodes}
-        expanded={shownExpanded}
-        onExpandedChange={setExpanded}
-        onSelect={(node) => {
-          const snippet = byKey.get(node.id);
-          if (snippet) void run(snippet);
-        }}
-        canDrag={(node) => canEdit && !byKey.get(node.id)?.isShared}
-        onDropNode={(sourceId, target) => {
-          const moved = byKey.get(sourceId);
-          if (!moved) return;
-          if (target.id.startsWith("f:")) {
-            void library.placeSnippet(moved, target.id.slice(2), null);
-            return;
-          }
-          const before = byKey.get(target.id);
-          if (before)
-            void library.placeSnippet(moved, before.folder ?? null, before.id);
-        }}
-      />
-    );
-  }
-
-  return (
-    <div className="flex h-full min-h-0 flex-col">
-      <ActionRow className="px-2">
-        <SearchBox
-          value={search}
-          onChange={setSearch}
-          placeholder={t("searchPlaceholder")}
-          className="min-w-0 flex-1"
-        />
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              variant="ghost"
-              aria-pressed={picked.size > 0}
-              size="icon"
-              aria-label={t("targetTerminals")}
-              title={t("targetTerminals")}
-            >
-              <TerminalIcon />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent align="end">
-            <TerminalPicker picked={picked} onChange={setPicked} />
-          </PopoverContent>
-        </Popover>
-        {canCreate && (
-          <AddButton
-            compact
-            label={t("newSnippet")}
-            onClick={() => setEditing({ snippet: null })}
-          />
-        )}
-      </ActionRow>
-      {picked.size > 0 && (
-        <Pane
-          edge="top"
-          className="flex h-row shrink-0 items-center gap-2 px-3 text-small text-fg-dim"
-        >
-          <span className="min-w-0 flex-1 truncate">
-            {t("runsInTerminals", { count: picked.size })}
-          </span>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setPicked(new Set())}
-          >
-            {t("selectNone")}
-          </Button>
-        </Pane>
-      )}
-      <Pane edge="top" className="min-h-0 flex-1 overflow-y-auto">
-        {body}
-      </Pane>
-      {editing && (
+  if (editing) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
         <SnippetEditor
           snippet={editing.snippet}
           folderNames={folderNames}
@@ -310,6 +175,83 @@ export function SnippetsCompanion({ tab, host, isVisible }: CompanionProps) {
             setEditing(null);
             return true;
           }}
+        />
+        {runner.dialog}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <PanelToolbar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t("searchPlaceholder")}
+        onAdd={canCreate ? () => setEditing({ snippet: null }) : undefined}
+        addLabel={t("newSnippet")}
+        below={
+          picked.size > 0 ? (
+            <div className="flex min-w-0 items-center gap-2 text-small text-fg-dim">
+              <span className="min-w-0 flex-1 truncate">
+                {t("runsInTerminals", { count: picked.size })}
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setPicked(new Set())}
+              >
+                {t("selectNone")}
+              </Button>
+            </div>
+          ) : undefined
+        }
+      >
+        <Popover>
+          <PopoverTrigger asChild>
+            <IconButton
+              aria-pressed={picked.size > 0}
+              label={t("targetTerminals")}
+            >
+              <TerminalIcon />
+            </IconButton>
+          </PopoverTrigger>
+          <PopoverContent align="end">
+            <TerminalPicker picked={picked} onChange={setPicked} />
+          </PopoverContent>
+        </Popover>
+      </PanelToolbar>
+      {library.loading && snippets.length === 0 ? (
+        <LoadingState label={t("loading")} />
+      ) : (
+        <SnippetList
+          hideEmpty
+          snippets={snippets}
+          folders={folders}
+          folderNames={folderNames}
+          query={query}
+          openFolders={openFolders}
+          onToggleFolder={toggleFolder}
+          onSelect={(snippet) => void run(snippet)}
+          actionsFor={actionsFor}
+          showCommands={display.showCommands}
+          canDrag={(snippet) => canEdit && !snippet.isShared}
+          onPlace={(snippet, folder, beforeId) =>
+            void library.placeSnippet(snippet, folder, beforeId)
+          }
+          empty={
+            <EmptyState
+              icon={CodeSquareIcon}
+              title={t(query ? "noSearchResults" : "emptyTitle")}
+              action={
+                !query && canCreate ? (
+                  <AddButton
+                    label={t("newSnippet")}
+                    onClick={() => setEditing({ snippet: null })}
+                  />
+                ) : undefined
+              }
+            />
+          }
         />
       )}
       {runner.dialog}
