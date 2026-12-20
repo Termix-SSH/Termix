@@ -166,10 +166,14 @@ describe("HostTools row", () => {
 
   it("shows a second terminal and an opened file as tabs with a close", () => {
     render(<HostTools side={false} />);
-    const closes = within(row()).getAllByRole("button", { name: "nav.close" });
+    const closes = within(row()).getAllByTitle("nav.close");
     expect(closes).toHaveLength(2);
     fireEvent.click(closes[0]);
     expect(m.close).toHaveBeenCalledWith("t2");
+    m.close.mockClear();
+    const tab = closes[1].parentElement!.querySelector("[role=tab]")!;
+    fireEvent.keyDown(tab, { key: "Delete" });
+    expect(m.close).toHaveBeenCalledTimes(1);
   });
 
   it("stacks the same round tool pills in the left list", () => {
@@ -182,9 +186,7 @@ describe("HostTools row", () => {
       expect(tab.dataset.slot).toBe("tool-tab");
       expect(tab.className).toContain("rounded-control");
     }
-    expect(
-      within(list).getAllByRole("button", { name: "nav.close" }),
-    ).toHaveLength(2);
+    expect(within(list).getAllByTitle("nav.close")).toHaveLength(2);
   });
 
   it("gives a terminal tab the terminal menu with its side lists", () => {

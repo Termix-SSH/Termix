@@ -100,5 +100,8 @@ describe("ButtonGroup", () => {
     const group = screen.getByRole("group", { name: "Connect" });
     expect(group.getAttribute("data-slot")).toBe("button-group");
     expect(screen.getAllByRole("button")).toHaveLength(2);
+    // A long group scrolls inside its box instead of running past it.
+    expect(group.className).toContain("max-w-full");
+    expect(group.className).toContain("overflow-x-auto");
   });
 });

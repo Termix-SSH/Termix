@@ -217,7 +217,7 @@ function ButtonGroup<T extends string>(
         aria-label={props.label}
         data-slot="button-group"
         className={cn(
-          "inline-flex w-fit shrink-0 items-stretch [&>*]:rounded-none [&>*:first-child]:rounded-l-control [&>*:last-child]:rounded-r-control [&>*:not(:first-child)]:border-l-0",
+          "inline-flex w-fit max-w-full shrink-0 items-stretch overflow-x-auto scrollbar-none [&>*]:rounded-none [&>*:first-child]:rounded-l-control [&>*:last-child]:rounded-r-control [&>*:not(:first-child)]:border-l-0",
           props.className,
         )}
       >

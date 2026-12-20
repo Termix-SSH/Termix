@@ -225,6 +225,14 @@ export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
           className,
         )}
         {...props}
+        aria-keyshortcuts={onClose ? "Delete" : props["aria-keyshortcuts"]}
+        onKeyDown={(event) => {
+          props.onKeyDown?.(event);
+          if (onClose && event.key === "Delete" && !event.defaultPrevented) {
+            event.preventDefault();
+            onClose();
+          }
+        }}
         // After the props, so a menu trigger around it keeps these.
         data-slot="tool-tab"
         data-active={active || undefined}
@@ -241,7 +249,15 @@ export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
         className={cn(pill, "pr-2")}
       >
         {button}
-        <RowEndButton always label={closeLabel ?? ""} onClick={onClose}>
+        {/* A tab list may only hold tabs, so screen readers and the
+            keyboard close the tab with Delete instead. */}
+        <RowEndButton
+          always
+          label={closeLabel ?? ""}
+          onClick={onClose}
+          aria-hidden
+          tabIndex={-1}
+        >
           <XIcon />
         </RowEndButton>
       </span>

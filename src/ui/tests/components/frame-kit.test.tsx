@@ -43,3 +43,35 @@ describe("ToolTab compact", () => {
     expect(tab.textContent).toContain("Docker");
   });
 });
+
+describe("ToolTab with a close button", () => {
+  it("keeps only tabs in the tab list and closes on Delete", () => {
+    const onClose = vi.fn();
+    const onKeyDown = vi.fn();
+    render(
+      <div role="tablist">
+        <ToolTab
+          icon={<svg />}
+          onClose={onClose}
+          closeLabel="Close Edit"
+          onKeyDown={onKeyDown}
+        >
+          Edit
+        </ToolTab>
+      </div>,
+    );
+    const tab = screen.getByRole("tab", { name: "Edit" });
+    expect(tab.getAttribute("aria-keyshortcuts")).toBe("Delete");
+    expect(screen.queryByRole("button", { name: "Close Edit" })).toBeNull();
+    const close = screen.getByTitle("Close Edit");
+    expect(close.getAttribute("aria-hidden")).toBe("true");
+    expect(close.getAttribute("tabindex")).toBe("-1");
+    fireEvent.keyDown(tab, { key: "Enter" });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(tab, { key: "Delete" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onKeyDown).toHaveBeenCalledTimes(2);
+    fireEvent.click(close);
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+});
