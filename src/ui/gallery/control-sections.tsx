@@ -1,5 +1,6 @@
 import * as React from "react";
 import { AddButton, Button, ButtonGroup } from "@/components/button";
+import { ActionRow } from "@/components/pane";
 import { Badge } from "@/components/badge";
 import { DocsLink } from "@/components/docs-link";
 import {
@@ -72,6 +73,10 @@ export function ControlSection({ open }: { open: GalleryOpen }) {
   }, []);
   return (
     <Section id="controls" title="Controls">
+      <ActionRow floating className="self-start" aria-label="Floating toolbar">
+        <Button onClick={() => setView("cards")}>Cards</Button>
+        <Button onClick={() => setView("status")}>Status</Button>
+      </ActionRow>
       <div className="flex flex-wrap items-center gap-2">
         <ButtonGroup<"cards" | "status" | "actions">
           label="Show"

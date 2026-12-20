@@ -93,19 +93,27 @@ export function ToolRow({
 export function ActionRow({
   edge = "none",
   end,
+  floating = false,
   className,
   children,
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & {
   edge?: PaneEdge;
   end?: React.ReactNode;
+  /**
+   * A small rounded box over a live view (a remote screen in full screen)
+   * instead of a row across the pane.
+   */
+  floating?: boolean;
 }) {
   return (
     <Pane
       role="toolbar"
-      edge={edge}
+      area={floating ? "float" : "content"}
+      edge={floating ? "none" : edge}
       className={cn(
         "flex h-action-row shrink-0 items-center gap-2 overflow-x-auto px-3 scrollbar-none pointer-coarse:h-auto pointer-coarse:min-h-action-row pointer-coarse:py-1",
+        floating && "max-w-full rounded-card line-box px-2 shadow-menu",
         className,
       )}
       {...props}

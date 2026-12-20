@@ -103,7 +103,9 @@ vi.mock("@/features/remote-desktop/GuacamoleDisplay.tsx", () => ({
   ),
 }));
 vi.mock("@/features/remote-desktop/GuacamoleToolbar.tsx", () => ({
-  GuacamoleToolbar: () => null,
+  GuacamoleToolbar: ({ onDisconnect }: { onDisconnect?: () => void }) => (
+    <button onClick={onDisconnect}>End session</button>
+  ),
 }));
 vi.mock("@/features/remote-desktop/GuacamoleFileBrowser.tsx", () => ({
   GuacamoleFileBrowser: () => null,
@@ -163,5 +165,18 @@ describe("RDP automatic reconnection", () => {
     await connect("vnc");
     fireEvent.click(screen.getByText("Lose session"));
     await waitFor(() => expect(state.retry).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe("Disconnect from the toolbar", () => {
+  it("ends the session until Reconnect, with no automatic retry", async () => {
+    await connect();
+    fireEvent.click(screen.getByText("End session"));
+    const reconnect = await screen.findByText("disconnected");
+    expect(screen.queryByTestId("display")).toBeNull();
+    expect(state.retry).not.toHaveBeenCalled();
+    fireEvent.click(reconnect);
+    await waitFor(() => expect(state.token).toHaveBeenCalledTimes(2));
+    expect(await screen.findByTestId("display")).toBeTruthy();
   });
 });

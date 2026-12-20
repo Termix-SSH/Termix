@@ -43,7 +43,9 @@ function TooltipContent({
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Content>) {
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal
+      container={globalThis.document?.fullscreenElement as HTMLElement | null}
+    >
       <TooltipPrimitive.Content
         ref={useForeignOccluder(ref)}
         data-slot="tooltip-content"

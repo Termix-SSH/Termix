@@ -234,6 +234,8 @@ const GuacamoleAppInner = React.forwardRef<
   const tabsApi = useTabs();
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [isDisplayReady, setIsDisplayReady] = useState(false);
+  // The user ended the session; it stays down until Reconnect.
+  const [ended, setEnded] = useState(false);
   const [touchMode, setTouchMode] = useState<GuacamoleTouchMode | null>(() =>
     typeof window !== "undefined" &&
     (navigator.maxTouchPoints > 0 || "ontouchstart" in window)
@@ -327,9 +329,10 @@ const GuacamoleAppInner = React.forwardRef<
 
   // Assigned below, once handleReconnect exists; the shell's tab refresh calls it.
   const reconnectRef = useRef<() => void>(() => {});
+  const disconnectRef = useRef<() => void>(() => {});
 
   useImperativeHandle(ref, () => ({
-    disconnect: () => displayRef.current?.disconnect(),
+    disconnect: () => disconnectRef.current(),
     isConnected: () => displayRef.current?.isConnected() === true,
     paste: (text) => displayRef.current?.paste(text),
     reconnect: () => reconnectRef.current(),
@@ -496,6 +499,7 @@ const GuacamoleAppInner = React.forwardRef<
   }, [hostId, protocol, needsCredentialPrompt, promptedCredentials, choices]);
 
   const handleReconnect = useCallback(() => {
+    setEnded(false);
     setConnectionError(null);
     setError(null);
     setToken(null);
@@ -511,6 +515,13 @@ const GuacamoleAppInner = React.forwardRef<
   }, [needsCredentialPrompt, clearLogs]);
 
   reconnectRef.current = handleReconnect;
+
+  const disconnectSession = useCallback(() => {
+    displayRef.current?.disconnect();
+    setIsDisplayReady(false);
+    setEnded(true);
+  }, []);
+  disconnectRef.current = disconnectSession;
 
   // A session lost while the tab was hidden comes back on its own (issue #104).
   const autoReconnects = useRef(0);
@@ -575,6 +586,22 @@ const GuacamoleAppInner = React.forwardRef<
     );
   }
 
+  if (ended) {
+    return (
+      <Pane className="relative h-full w-full">
+        <ConnectionScreen
+          status="disconnected"
+          host={hostName}
+          detail={detail}
+          disconnectedMessage={t("remoteDesktop.disconnected")}
+          onManualRetry={handleReconnect}
+          onEditHost={onEditHost}
+          onClose={closeTab}
+        />
+      </Pane>
+    );
+  }
+
   if (error || !token) {
     return (
       <Pane className="relative h-full w-full">
@@ -621,11 +648,16 @@ const GuacamoleAppInner = React.forwardRef<
 
   const toolbarSettings = hostConfig.toolbar ?? DEFAULT_TOOLBAR_SETTINGS;
   const showToolbar = hostConfig.showToolbar !== false;
+  // In full screen the bar floats over the picture and shows only while the
+  // pointer is at the top edge or on the bar.
+  const floatingBar = screen.fullscreen && showToolbar;
   const toolbar = (
     <>
       {showToolbar && (
         <GuacamoleToolbar
           displayRef={displayRef}
+          floating={floatingBar}
+          onDisconnect={disconnectSession}
           protocol={resolvedProtocol}
           touchMode={touchMode}
           hasFilesystem={filesystem !== null}
@@ -665,9 +697,6 @@ const GuacamoleAppInner = React.forwardRef<
     </>
   );
 
-  // In full screen the bar floats over the picture and shows only while the
-  // pointer is at the top edge or on the bar.
-  const floatingBar = screen.fullscreen && showToolbar;
   return (
     <Pane ref={rootRef} className="relative flex h-full w-full flex-col">
       {floatingBar ? (
@@ -679,12 +708,7 @@ const GuacamoleAppInner = React.forwardRef<
             onClick={() => screen.setRevealed(true)}
           />
           {screen.revealed && (
-            <div
-              className="absolute inset-x-0 top-0 z-50"
-              onPointerLeave={() => screen.setRevealed(false)}
-            >
-              {toolbar}
-            </div>
+            <div className="absolute inset-x-0 top-0 z-50 p-2">{toolbar}</div>
           )}
         </>
       ) : (
@@ -695,6 +719,11 @@ const GuacamoleAppInner = React.forwardRef<
           showToolbar && !floatingBar && toolbarSettings.position === "top"
             ? "top"
             : "none"
+        }
+        onPointerMove={
+          floatingBar && screen.revealed
+            ? () => screen.setRevealed(false)
+            : undefined
         }
         className="flex min-h-0 w-full flex-1"
       >

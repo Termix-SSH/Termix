@@ -4846,6 +4846,7 @@
         "negotiating": "Negotiating {{type}} handshake...",
         "reconnectingAfterLost": "The connection dropped while the tab was hidden. Reconnecting...",
         "connectionLost": "The connection dropped and could not come back. Reconnect to try again.",
+        "disconnected": "You ended this session.",
         "sessionReady": "{{type}} session ready",
         "connectionError": "Connection error",
         "clipboardWaiting": "Text copied in the session. Click or press a key here to put it on your clipboard. Open Termix over HTTPS to copy right away.",
@@ -4959,7 +4960,8 @@
           "sound": "Sound",
           "choicesReconnect": "Changing these reconnects the session",
           "fullScreen": "Full screen",
-          "exitFullScreen": "Leave full screen"
+          "exitFullScreen": "Leave full screen",
+          "disconnect": "Disconnect"
         },
         "disabled": "Remote Desktop is turned off. An admin can turn it on in Settings.",
         "retiredProtocol": "Termix no longer supports this connection type. The host and its other connections still work."
