@@ -2364,6 +2364,7 @@
         "stopsWhenIdle": "Stops when idle"
       },
       "afterUpdate": {
+        "title": "After the update",
         "intro": "Termix {{version}} came with plugins. This version ships none. The ones you used come back by themselves, the rest stay off. Nothing was deleted.",
         "introNoVersion": "Older versions of Termix came with plugins. This version ships none. The ones you used come back by themselves, the rest stay off. Nothing was deleted.",
         "failed": "Could not come back",
@@ -4390,6 +4391,7 @@
         "movingToTrash": "Moving to Trash: {{done}} / {{total}}. Wait until it finishes before pasting or uploading.",
         "trash": "Trash",
         "trashDescription": "Deleted items are retained for {{days}} day(s) on this host.",
+        "trashDeletedAt": "Deleted at",
         "trashLoadFailed": "Failed to load Trash",
         "trashEmpty": "Trash is empty",
         "trashRestore": "Restore",
@@ -5633,8 +5635,9 @@
         "updates": {
           "badge": "Update",
           "update": "Update container",
+          "updateAll": "Update all",
           "check": "Check for updates",
-          "available": "{{count}} updates available. Check again",
+          "available": "{{count}} updates available",
           "found": "{{count}} images have updates",
           "none": "All images are up to date",
           "checkFailed": "Could not check for updates",
@@ -6411,6 +6414,8 @@
         "localSaveError": "Failed to save local client tunnels",
         "localSaved": "Client tunnels saved",
         "manualControlError": "Failed to update tunnel state.",
+        "starting": "Starting",
+        "stopping": "Stopping",
         "maxRetries": "Max retries",
         "mode": "Mode",
         "nextRetryIn": "Next retry in {{seconds}} seconds",

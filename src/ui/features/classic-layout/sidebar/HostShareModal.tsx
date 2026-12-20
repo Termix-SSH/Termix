@@ -6,6 +6,8 @@ import {
   getRoles,
   type ShareTarget,
 } from "@/api/rbac-api";
+import { SectionCard } from "@/components/section-card";
+import { List, ListCard, ListRow } from "@/components/list";
 import { SearchBox } from "@/components/search-box";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { Button } from "@/components/button";
@@ -28,7 +30,6 @@ import {
 } from "@/main-axios";
 import { type SharePermissionLevel, type Host } from "@/types/ui-types";
 import { Select } from "@/components/select";
-import { DocsLink } from "@/components/docs-link";
 import { roleLabel } from "@/lib/role-label";
 import { useTranslation } from "@/app-api";
 import {
@@ -310,7 +311,6 @@ export function HostShareModal({
             ? t("hostsPage.shareSelected", { count: 1 + extraHosts!.length })
             : t("hosts.shareHostTitle", { name: host?.name ?? "" })
       }
-      bare
     >
       {sharingLoadError && (
         <div
@@ -321,32 +321,26 @@ export function HostShareModal({
         </div>
       )}
 
-      {/* Share form: fixed, non-scrolling */}
-      <div className={`flex flex-col gap-2 p-3 shrink-0 ${kit.lineBottom}`}>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 text-small font-strong text-fg-dim">
-            <PeopleIcon className="size-icon" />
-            {t("hosts.sharing.shareWithSection")}
-          </div>
-          <DocsLink core="sharing">{t("hosts.docsLink")}</DocsLink>
-        </div>
-
+      <SectionCard
+        title={t("hosts.sharing.shareWithSection")}
+        icon={<PeopleIcon />}
+        help={{ core: "sharing" }}
+      >
         <SearchBox
           placeholder={t("hosts.sharing.searchPlaceholder")}
           value={search}
           onChange={setSearch}
         />
 
-        <div
-          className="flex max-h-list flex-col overflow-y-auto"
-          role="group"
-          aria-label={t("hosts.sharing.shareWithSection")}
-        >
-          {!filteredUsers.length && !filteredRoles.length && (
+        <List
+          className="max-h-list overflow-y-auto"
+          label={t("hosts.sharing.shareWithSection")}
+          empty={
             <span className="p-2 text-fg-dim">
               {t("hosts.sharing.noMatches")}
             </span>
-          )}
+          }
+        >
           {[
             ...filteredUsers.map((user) => ({
               id: user.id,
@@ -364,11 +358,14 @@ export function HostShareModal({
                 ? selectedUserIds.has(target.id)
                 : selectedRoleIds.has(target.id);
             return (
-              <button
+              <ListRow
                 key={target.kind + target.id}
+                selected={selected}
                 aria-pressed={selected}
-                className={`flex h-row shrink-0 items-center gap-2 px-2 aria-pressed:text-selected-fg ${kit.hover} ${kit.pressedSelected}`}
-                onClick={() => {
+                title={target.label}
+                icon={target.kind === "user" ? <PersonIcon /> : <ShieldIcon />}
+                badges={selected ? <CheckIcon /> : undefined}
+                onSelect={() => {
                   if (target.kind === "user")
                     setSelectedUserIds((previous) =>
                       toggleTarget(previous, target.id),
@@ -378,24 +375,10 @@ export function HostShareModal({
                       toggleTarget(previous, target.id),
                     );
                 }}
-              >
-                {target.kind === "user" ? (
-                  <PersonIcon
-                    aria-label={t("hosts.sharing.usersTab")}
-                    className="size-icon"
-                  />
-                ) : (
-                  <ShieldIcon
-                    aria-label={t("hosts.sharing.rolesTab")}
-                    className="size-icon"
-                  />
-                )}
-                {target.label}
-                {selected && <CheckIcon className="size-icon" />}
-              </button>
+              />
             );
           })}
-        </div>
+        </List>
 
         <div className="flex flex-wrap items-end gap-2">
           <div className="flex flex-col gap-1 basis-full min-w-0">
@@ -417,39 +400,25 @@ export function HostShareModal({
             </Select>
           </div>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="flex flex-col gap-1 shrink-0">
-                <span className="text-small font-strong text-fg-dim text-left">
-                  {t("hosts.sharing.expiryLabel")}
-                </span>
-                <span
-                  className={`h-control flex items-center justify-center px-2 text-small whitespace-nowrap ${kit.lineBox} ${kit.hover}`}
-                >
-                  {t(`hosts.sharing.expiry.${expiryPreset}`)}
-                </span>
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="text-small">
-              {EXPIRY_PRESETS.map((preset) => (
-                <DropdownMenuItem
-                  key={preset.key}
-                  onClick={() => setExpiryPreset(preset.key)}
-                >
-                  {expiryPreset === preset.key ? (
-                    <CheckIcon className="size-3 mr-1" />
-                  ) : (
-                    <span className="size-3 mr-1" />
-                  )}
-                  {t(`hosts.sharing.expiry.${preset.key}`)}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="flex flex-col gap-1 shrink-0">
+            <span className="text-small text-fg-dim">
+              {t("hosts.sharing.expiryLabel")}
+            </span>
+            <Select
+              value={expiryPreset}
+              onValueChange={(next) =>
+                setExpiryPreset(next as typeof expiryPreset)
+              }
+              options={EXPIRY_PRESETS.map((preset) => ({
+                value: preset.key,
+                label: t(`hosts.sharing.expiry.${preset.key}`),
+              }))}
+            />
+          </div>
 
           <Button
-            variant="outline"
-            className={`h-control shrink-0 text-link hover:text-link ${kit.pickedColor} ${kit.hoverSelected}`}
+            variant="primary"
+            busy={submitting}
             disabled={
               selectedCount === 0 ||
               submitting ||
@@ -478,7 +447,7 @@ export function HostShareModal({
             className="number-plain [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
           />
         )}
-      </div>
+      </SectionCard>
 
       {/* Folder share summary */}
       {isFolderShare && folderShareSummary && (
@@ -564,17 +533,11 @@ export function HostShareModal({
 
       {/* Current access: takes remaining space, scrolls independently */}
       {!isFolderShare && !bulk && (
-        <div className="flex flex-col flex-1 min-h-0">
-          <div
-            className={`flex items-center gap-1 px-3 py-2 shrink-0 text-small font-strong text-fg-dim ${kit.lineBottom}`}
-          >
-            <ChecklistIcon className="size-icon" />
-            {t("hosts.sharing.currentAccess")}
-            {accessList.length > 0 && (
-              <span className="text-fg-dim">({accessList.length})</span>
-            )}
-          </div>
-          <div className="flex-1 min-h-0 overflow-y-auto">
+        <SectionCard
+          title={t("hosts.sharing.currentAccess")}
+          icon={<ChecklistIcon />}
+        >
+          <div className="flex flex-col gap-2">
             {accessList.length === 0 && (
               <div className="px-3 py-6 text-small text-fg-dim text-center">
                 {t("hosts.sharing.noAccessEntries")}
@@ -584,9 +547,9 @@ export function HostShareModal({
               const expired =
                 record.expiresAt && new Date(record.expiresAt) < new Date();
               return (
-                <div
+                <ListCard
                   key={record.id}
-                  className={`flex flex-col gap-1 px-3 py-2 last:border-0 text-small ${kit.lineBottom}`}
+                  className="flex flex-col gap-1 px-3 py-2 text-small"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1 min-w-0">
@@ -606,13 +569,11 @@ export function HostShareModal({
                     <div className="flex items-center gap-1 shrink-0">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <button
-                            className={`px-1 py-0 text-small font-strong text-link ${kit.selected} ${kit.pickedBox} ${kit.hoverSelected}`}
-                          >
+                          <Button size="sm">
                             {t(
                               `hosts.sharing.levels.${record.permissionLevel ?? "connect"}.label`,
                             )}
-                          </button>
+                          </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="text-small">
                           {PERMISSION_LEVELS.map((level) => (
@@ -633,7 +594,7 @@ export function HostShareModal({
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-6 text-small px-2 text-error"
+                        className="text-error"
                         onClick={async () => {
                           const ok = await confirm({
                             title: t("sharing.revokeConfirm", {
@@ -665,7 +626,7 @@ export function HostShareModal({
                       </Button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 text-small text-fg-dim pl-4">
+                  <div className="flex flex-wrap items-center gap-3 text-small text-fg-dim pl-4">
                     <span>
                       {t("hosts.sharing.grantedBy")}:{" "}
                       <span className="text-fg">
@@ -690,11 +651,11 @@ export function HostShareModal({
                       )}
                     </span>
                   </div>
-                </div>
+                </ListCard>
               );
             })}
           </div>
-        </div>
+        </SectionCard>
       )}
     </InlineView>
   );

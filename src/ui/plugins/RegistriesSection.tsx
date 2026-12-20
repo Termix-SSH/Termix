@@ -154,7 +154,10 @@ export function RegistriesSection({
     <div className={`flex flex-col ${PANEL.gap} ${PANEL.body}`}>
       {state && (
         <>
-          <SectionCard title={t("plugins.manager.tabs.registries")}>
+          <SectionCard
+            title={t("plugins.manager.tabs.registries")}
+            icon={<LibraryIcon />}
+          >
             <ListRow
               icon={<LibraryIcon />}
               tone={state.community.enabled ? "brand" : "muted"}
@@ -169,15 +172,12 @@ export function RegistriesSection({
                   onChange={(next) => void toggle("community", next)}
                 />
               }
-            >
-              <span className="text-small text-fg-dim">
-                {t("plugins.manager.registries.communityHint")}{" "}
-                <DocsLink core="communityRegistry" className="text-small">
-                  {t("plugins.manager.communitySubmit")}
-                </DocsLink>
-              </span>
-              {state.community.enabled && errorLine("community")}
-            </ListRow>
+            ></ListRow>
+            <p className="text-small text-fg-dim">
+              {t("plugins.manager.registries.communityHint")}
+            </p>
+            <DocsLink core="communityRegistry" className="self-start" />
+            {state.community.enabled && errorLine("community")}
           </SectionCard>
           <AdvancedBlock>
             {advanced}
@@ -194,6 +194,7 @@ export function RegistriesSection({
             </div>
             {state.custom.map((entry) => (
               <ListRow
+                boxed
                 key={entry.id}
                 icon={<LibraryIcon />}
                 tone={entry.enabled ? "warning" : "muted"}

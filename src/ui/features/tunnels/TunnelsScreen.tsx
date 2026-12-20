@@ -29,18 +29,12 @@ import { ViewTabs } from "@/components/view-tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Pane } from "@/components/pane";
 import type { TunnelConnection } from "../../../types/tunnels/types";
-import {
-  cancelTunnel,
-  connectTunnel,
-  disconnectTunnel,
-  subscribeTunnelStatuses,
-  type TunnelStatusMap,
-} from "./api";
+import { useTunnelActions } from "./use-tunnel-actions";
 import { getTunnelMode } from "./c2s-tunnel-config-utils";
 import { docsUrl } from "@/lib/docs";
 import { GatewayNotice } from "./GatewayNotice";
 import { useGatewayNotice } from "./use-gateway-notice";
-import { connectRequestFor, hostTunnelsEnabled } from "./host-tunnels";
+import { hostTunnelsEnabled } from "./host-tunnels";
 import { useSavedTunnels } from "./saved-tunnels";
 import { TunnelEditor } from "./TunnelEditor";
 import type { TunnelDraft } from "./tunnel-draft";
@@ -106,15 +100,15 @@ export function TunnelsScreen({
   const client = useClientTunnels();
   const extensions = tunnelViews(useExtensions("tunnels.views"));
   const [view, setView] = useState(() => requestedView ?? storedView());
-  const [statuses, setStatuses] = useState<TunnelStatusMap>({});
-  const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const { statuses, pending, run: runServer } = useTunnelActions();
+  const [clientActions, setClientActions] = useState<
+    Record<string, "start" | "stop" | "cancel">
+  >({});
   const [search, setSearch] = useState("");
   const [stateFilter, setStateFilter] = useState<StateFilter>(ALL);
   const [hostFilter, setHostFilter] = useState(given ? String(given.id) : ALL);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const notice = useGatewayNotice();
-
-  useEffect(() => subscribeTunnelStatuses(setStatuses), []);
 
   const hostId = given?.id;
   const hostName = given ? given.name || given.ip : "";
@@ -165,7 +159,9 @@ export function TunnelsScreen({
       row.place === "client" ? client.statuses[row.key] : statuses[row.key],
     );
   const busyOf = (row: TunnelRow) =>
-    row.place === "client" ? !!client.busy[row.key] : !!busy[row.key];
+    row.place === "client"
+      ? !!client.busy[row.key] || !!clientActions[row.key]
+      : !!pending[row.key];
   const endsOf = (row: TunnelRow) => tunnelEnds(row, hosts);
 
   const needle = search.trim().toLowerCase();
@@ -187,22 +183,20 @@ export function TunnelsScreen({
 
   const run = async (row: TunnelRow, action: "start" | "stop" | "cancel") => {
     if (row.place === "client") {
-      await (action === "start"
-        ? client.start(row.index)
-        : client.stop(row.index));
-      return;
-    }
-    if (!row.host) return;
-    setBusy((current) => ({ ...current, [row.key]: true }));
-    try {
-      if (action === "start")
-        await connectTunnel(connectRequestFor(row.host, row.index, row.tunnel));
-      else if (action === "stop") await disconnectTunnel(row.key);
-      else await cancelTunnel(row.key);
-    } catch {
-      toast.error(t("tunnels.manualControlError"));
-    } finally {
-      setBusy((current) => ({ ...current, [row.key]: false }));
+      setClientActions((prev) => ({ ...prev, [row.key]: action }));
+      try {
+        await (action === "start"
+          ? client.start(row.index)
+          : client.stop(row.index));
+      } finally {
+        setClientActions((prev) => {
+          const next = { ...prev };
+          delete next[row.key];
+          return next;
+        });
+      }
+    } else {
+      await runServer(row, action);
     }
   };
 
@@ -399,8 +393,16 @@ export function TunnelsScreen({
             : statuses[row.key]?.reason;
         return (
           <span title={reason}>
-            <StatusBadge tone={STATE_TONES[state]}>
-              {busyOf(row) ? t("tunnels.working") : t(STATE_TEXT_KEYS[state])}
+            <StatusBadge tone={busyOf(row) ? "info" : STATE_TONES[state]}>
+              {busyOf(row)
+                ? t(
+                    (row.place === "client"
+                      ? clientActions[row.key]
+                      : pending[row.key]) === "start"
+                      ? "tunnels.starting"
+                      : "tunnels.stopping",
+                  )
+                : t(STATE_TEXT_KEYS[state])}
             </StatusBadge>
           </span>
         );

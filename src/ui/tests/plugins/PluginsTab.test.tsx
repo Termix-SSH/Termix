@@ -194,12 +194,11 @@ describe("PluginsTab", () => {
         selector: '[data-slot="badge"]',
       }),
     ).toBeTruthy();
-    expect(
-      screen.getByText("After the update | 1 came back, 0 failed"),
-    ).toBeTruthy();
-    expect(
-      screen.queryByRole("button", { name: "After the update" }),
-    ).toBeNull();
+    const recovery = await screen.findByRole("tab", {
+      name: "After the update",
+    });
+    fireEvent.click(recovery);
+    expect(await screen.findByText("Came back")).toBeTruthy();
     expect(getRegistries).not.toHaveBeenCalled();
   });
 

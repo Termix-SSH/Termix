@@ -35,7 +35,13 @@ import { pluginPageIds, searchItems, searchSettings } from "@/settings/search";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { pluginName } from "@/lib/plugin-i18n";
-import { GearIcon, PlusIcon, ServerIcon } from "@/components/icons";
+import {
+  GearIcon,
+  KeyIcon,
+  PlusIcon,
+  ServerIcon,
+  ShieldIcon,
+} from "@/components/icons";
 import { usePages } from "./pages";
 import { openPageWith } from "./open-page";
 
@@ -210,7 +216,7 @@ export function useFindSections(
       {
         id: "credential",
         label: t("commandPalette.addCredential"),
-        icon: PlusIcon,
+        icon: KeyIcon,
         run: () => requestManage({ kind: "credential", credentialId: null }),
       },
       {
@@ -224,7 +230,7 @@ export function useFindSections(
             {
               id: "admin",
               label: t("commandPalette.adminSettings"),
-              icon: GearIcon,
+              icon: ShieldIcon,
               run: () =>
                 tabs.openSingleton("settings", undefined, undefined, {
                   section: "login",
@@ -308,7 +314,7 @@ export function useFindSections(
       }
     }
 
-    if (searching) {
+    if (searching || withHosts) {
       for (const group of paletteGroups) {
         const items = filterPaletteItems(groupItems[group.id] ?? [], needle);
         if (!items.length) continue;

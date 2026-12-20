@@ -10,6 +10,7 @@ import {
   SortDescIcon,
   XIcon,
 } from "@/components/icons";
+import { List, ListRow } from "@/components/list";
 import { Button } from "@/components/button";
 import { Select } from "@/components/select";
 import { FakeSwitch } from "@/components/section-card";
@@ -119,18 +120,9 @@ export function Group({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col">
-      <GroupHeading
-        plain
-        title={title}
-        count={count}
-        className={`px-3 py-1 ${kit.lineBottom}`}
-      />
-      {hint && (
-        <p className={`px-3 py-1 text-small text-fg-dim ${kit.lineBottom}`}>
-          {hint}
-        </p>
-      )}
+    <section className="flex flex-col gap-2 py-2">
+      <GroupHeading plain title={title} count={count} className="px-1 py-1" />
+      {hint && <p className="px-1 py-1 text-small text-fg-dim">{hint}</p>}
       {children}
     </section>
   );
@@ -173,6 +165,7 @@ export function PluginCollection({
       <DataView
         items={plugins}
         view="list"
+        framed
         getKey={(p) => p.id}
         renderCard={renderCard}
         columns={{}}
@@ -266,30 +259,28 @@ export function FacetGroup<T extends string>({
   const row = (key: T | null, label: string, count?: number) => {
     const active = value === key;
     return (
-      <button
+      <ListRow
         key={key ?? "__all"}
-        type="button"
+        role="button"
         aria-pressed={active}
-        onClick={() => onChange(key)}
-        className={cn(
-          "flex w-full items-center gap-2 px-2 py-1 text-left text-small",
-          active
-            ? `text-link ${kit.selected}`
-            : `text-fg-dim hover:text-fg ${kit.hover}`,
-        )}
-      >
-        <span className="min-w-0 flex-1 truncate">{label}</span>
-        {count !== undefined && (
-          <span className="shrink-0 text-small tabular-nums">{count}</span>
-        )}
-      </button>
+        selected={active}
+        title={label}
+        onSelect={() => onChange(key)}
+        end={
+          count === undefined ? undefined : (
+            <span className="text-small tabular-nums">{count}</span>
+          )
+        }
+      />
     );
   };
   return (
     <div className="flex flex-col gap-1">
       <span className="px-2 pb-1 text-small text-fg-dim">{title}</span>
-      {row(null, allLabel)}
-      {options.map((o) => row(o.value, o.label, o.count))}
+      <List label={title}>
+        {row(null, allLabel)}
+        {options.map((o) => row(o.value, o.label, o.count))}
+      </List>
     </div>
   );
 }
@@ -332,7 +323,7 @@ export function FilterRail({
         }))
       : [];
   return (
-    <div className="flex flex-col gap-4 py-3">
+    <div className="flex flex-col gap-3 p-3">
       <FacetGroup
         title={t("plugins.manager.filters.type")}
         allLabel={t("plugins.manager.filters.allTypes")}

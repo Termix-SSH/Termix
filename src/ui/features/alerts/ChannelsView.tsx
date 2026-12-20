@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/empty-state";
 import { AlertIcon, BroadcastIcon } from "@/components/icons";
 import { ListDetailLayout } from "@/components/layouts/layouts";
 import { FormFooter } from "@/components/form-row";
-import { ListRow } from "@/components/list";
+import { List, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane } from "@/components/pane";
 import { useConfirm } from "@/components/surface/surface-scope";
@@ -163,7 +163,7 @@ export function ChannelsView({
   ) : channels.length === 0 ? (
     <EmptyState icon={BroadcastIcon} title={t("channels.empty")} />
   ) : (
-    <div role="group" aria-label={t("sections.channels")}>
+    <List className="m-2" label={t("sections.channels")}>
       {channels.map((channel) => (
         <ListRow
           key={channel.id}
@@ -207,7 +207,7 @@ export function ChannelsView({
           ]}
         />
       ))}
-    </div>
+    </List>
   );
 
   return (

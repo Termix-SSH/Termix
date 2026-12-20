@@ -1,6 +1,4 @@
 import type { AfterUpdateView } from "@/api/plugins-after-update-api";
-import { AfterUpdateSection } from "./AfterUpdate";
-import { AdvancedBlock } from "@/components/section-card";
 import { StatusBadge } from "@/components/status";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -55,7 +53,6 @@ import { cn } from "@/lib/utils";
 
 export function InstalledSection({
   afterUpdate,
-  onRestore,
   plugins,
   manager,
   query,
@@ -65,7 +62,6 @@ export function InstalledSection({
   layoutControls,
 }: {
   afterUpdate: AfterUpdateView | null;
-  onRestore: () => Promise<void>;
   plugins: PluginEntry[];
   manager: PluginsManager;
   query: string;
@@ -211,19 +207,6 @@ export function InstalledSection({
             </div>
           </Toolbar>
 
-          {afterUpdate && (
-            <AdvancedBlock
-              className="my-2"
-              title={t("plugins.manager.recoverySummary", {
-                restored: afterUpdate.plugins.filter((p) => p.status === "back")
-                  .length,
-                failed: afterUpdate.plugins.filter((p) => p.status === "failed")
-                  .length,
-              })}
-            >
-              <AfterUpdateSection view={afterUpdate} onChanged={onRestore} />
-            </AdvancedBlock>
-          )}
           <PluginMemorySummary report={memory} />
 
           {activeFacets(facets) > 0 && (

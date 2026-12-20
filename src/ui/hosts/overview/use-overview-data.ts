@@ -24,8 +24,11 @@ const READ_TRIES = 12;
 const READ_RETRY_MS = 5000;
 
 /** The latest stats sample for a host: the live store first, then one read. */
-export function useOverviewSample(id: number): ServerMetrics | null {
-  const live = useHostStats(id);
+export function useOverviewSample(
+  id: number,
+  isVisible = true,
+): ServerMetrics | null {
+  const live = useHostStats(isVisible ? id : null);
   const [read, setRead] = useState(() => cachedHostStats(id));
   const mayRead = usePermissions().has("host-metrics.use");
   useEffect(() => {

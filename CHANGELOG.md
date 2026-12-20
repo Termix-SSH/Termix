@@ -56,6 +56,15 @@
 
 ### Changed
 
+- Docker can update a container from its name and update all available containers, with a quieter update count
+- Tunnels show starting or stopping until the server confirms their state
+- Snippet secrets and runs use shared table and form layouts
+- Files combines Places with shortcuts and uses a table for Trash
+- Host sharing uses separate recipient and access cards
+- Plugins groups upgrade recovery in an After update tab and uses shared lists and filters
+- Find anything is centered and shows registered commands when opened
+- Alerts rules and channels use rounded lists
+- Hidden Overview tabs keep their data without subscribing to live metrics
 - Settings loads pages on demand and shows 25 sessions at a time
 - Settings lists have separate rounded rows and clearer audit log and SSO details
 - Fleet spreads all counts, version, uptime and database across one responsive row

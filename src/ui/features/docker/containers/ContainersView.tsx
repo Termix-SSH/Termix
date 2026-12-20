@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "@/app-api";
-import { IconButton } from "@/components/button";
+import { Button, IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import {
   ContainerIcon,
@@ -75,6 +75,9 @@ export function ContainersView({
   const docker = useDockerApi();
   const isMobile = useIsMobile();
   const updates = useUpdates();
+  const outdated = containers.filter(
+    (container) => updates.statusOf(container.image)?.status === "update",
+  );
   const { run, busy } = useContainerActions(sessionId, onRefresh);
   const [search, setSearch] = React.useState("");
   const [state, setState] = React.useState<string>("all");
@@ -159,7 +162,7 @@ export function ContainersView({
               id: "update",
               label: t("docker.updates.update"),
               icon: <UploadIcon />,
-              disabled: updates.updating.has(container.id),
+              disabled: updates.updating.size > 0,
               onSelect: () => updates.update(container),
             },
           ]
@@ -190,7 +193,7 @@ export function ContainersView({
       cell: (item) => (
         <span className="flex min-w-0 items-center gap-2">
           <span className="truncate">{containerName(item)}</span>
-          <UpdateBadge image={item.image} />
+          <UpdateBadge container={item} />
         </span>
       ),
     },
@@ -331,6 +334,26 @@ export function ContainersView({
       actions={nav}
       end={
         <>
+          {outdated.length > 0 && (
+            <>
+              <span className="text-small text-fg-dim whitespace-nowrap">
+                {t("docker.updates.available", { count: outdated.length })}
+              </span>
+              <Button
+                disabled={updates.updating.size > 0}
+                onClick={() => updates.updateAll(outdated)}
+              >
+                {t("docker.updates.updateAll")}
+              </Button>
+            </>
+          )}
+          <IconButton
+            label={t("docker.updates.check")}
+            disabled={updates.checking}
+            onClick={() => void updates.check(true)}
+          >
+            <UploadIcon />
+          </IconButton>
           <SearchBox
             value={search}
             onChange={setSearch}
@@ -368,7 +391,7 @@ export function ContainersView({
             <ListRow
               key={item.id}
               title={containerName(item)}
-              badges={<UpdateBadge image={item.image} />}
+              badges={<UpdateBadge container={item} />}
               end={
                 <ContainerStateBadge state={item.state} title={item.status}>
                   {busy[item.id] ? t("docker.working") : undefined}

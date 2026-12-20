@@ -133,7 +133,11 @@ export function ListDetailLayout({
         isMobile ? "flex-1" : "w-list shrink-0",
       )}
     >
-      {listHeader && <div className="shrink-0 p-2">{listHeader}</div>}
+      {listHeader && (
+        <Pane edge="none" className="shrink-0 p-2 line-b">
+          {listHeader}
+        </Pane>
+      )}
       <div className="min-h-0 flex-1 overflow-y-auto">{list}</div>
     </Pane>
   );

@@ -17,7 +17,8 @@ import {
   type TrashItem,
 } from "./api/ssh-file-operations-api";
 
-import { kit } from "@/components/kit-looks";
+import { Table } from "@/components/table";
+import { EmptyState } from "@/components/empty-state";
 export function FileManagerTrashDialog({
   open,
   onOpenChange,
@@ -148,58 +149,77 @@ export function FileManagerTrashDialog({
           </FormRow>
         )}
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          {loading ? (
-            <LoadingState label={t("common.loading")} />
-          ) : items.length === 0 ? (
-            <div className="p-6 text-center text-normal text-fg-dim">
-              {t("fileManager.trashEmpty")}
-            </div>
-          ) : (
-            items.map((item) => (
-              <div
-                key={item.id}
-                className={`flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:gap-3 ${kit.lineBottom} ${kit.noLineLast}`}
-              >
-                <TrashIcon className="size-4 shrink-0 text-fg-dim" />
-                <div className="min-w-0 flex-1">
-                  <div
-                    className="truncate text-normal font-strong"
-                    title={item.name}
-                  >
-                    {item.name}
-                  </div>
-                  <div
-                    className="truncate text-small text-fg-dim"
-                    title={item.originalPath}
-                  >
-                    {item.originalPath}
-                  </div>
-                  <div className="text-small text-fg-dim">
-                    {new Date(item.deletedAt).toLocaleString()}
-                  </div>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => void restore(item)}
-                  >
-                    <UndoIcon className="mr-1 size-icon" />
+        <Table<TrashItem>
+          rows={items}
+          rowKey={(item) => String(item.id)}
+          label={t("fileManager.trash")}
+          columns={[
+            {
+              id: "name",
+              header: t("fileManager.name"),
+              cell: (item) => item.name,
+              sortValue: (item) => item.name,
+            },
+            {
+              id: "path",
+              header: t("fileManager.path"),
+              cell: (item) => item.originalPath,
+              mono: true,
+            },
+            {
+              id: "deleted",
+              header: t("fileManager.trashDeletedAt"),
+              cell: (item) => new Date(item.deletedAt).toLocaleString(),
+              sortValue: (item) => item.deletedAt,
+            },
+            {
+              id: "actions",
+              header: "",
+              width: 250,
+              cell: (item) => (
+                <span className="flex gap-1">
+                  <Button size="sm" onClick={() => void restore(item)}>
+                    <UndoIcon />
                     {t("fileManager.trashRestore")}
                   </Button>
                   <Button
                     size="sm"
-                    variant="destructive"
+                    variant="danger"
                     onClick={() => void remove(item)}
                   >
+                    <TrashIcon />
                     {t("fileManager.trashDeletePermanently")}
                   </Button>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
+                </span>
+              ),
+            },
+          ]}
+          rowActions={(item) => [
+            {
+              id: "restore",
+              label: t("fileManager.trashRestore"),
+              icon: <UndoIcon />,
+              onSelect: () => void restore(item),
+            },
+            {
+              id: "delete",
+              label: t("fileManager.trashDeletePermanently"),
+              icon: <TrashIcon />,
+              danger: true,
+              onSelect: () => void remove(item),
+            },
+          ]}
+          state={
+            loading ? (
+              <LoadingState />
+            ) : (
+              <EmptyState
+                icon={TrashIcon}
+                title={t("fileManager.trashEmpty")}
+              />
+            )
+          }
+        />
 
         <div className="flex shrink-0 justify-end">
           <Button

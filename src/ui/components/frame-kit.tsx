@@ -388,7 +388,7 @@ export function OverlayBox({
 }) {
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-overlay px-4 pt-tab-bar"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -398,7 +398,7 @@ export function OverlayBox({
         aria-label={label}
         data-area="float"
         className={cn(
-          "mt-tab-bar flex max-h-dialog w-full max-w-dialog flex-col overflow-hidden rounded-card line-box bg-frame text-fg shadow-dialog",
+          "flex max-h-dialog w-full max-w-dialog flex-col overflow-hidden rounded-card line-box bg-frame text-fg shadow-dialog",
           className,
         )}
         {...props}

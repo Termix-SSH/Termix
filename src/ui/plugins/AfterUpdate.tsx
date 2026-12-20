@@ -169,7 +169,7 @@ export function AfterUpdateSection({
   };
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-2 p-2">
       <p className={`${PANEL.body} text-small text-fg-dim`}>
         {view.fromVersion
           ? t("plugins.manager.afterUpdate.intro", {
@@ -182,7 +182,7 @@ export function AfterUpdateSection({
         const entries = view.plugins.filter((p) => p.status === group.status);
         if (entries.length === 0) return null;
         return (
-          <section key={group.status} className="flex flex-col">
+          <section key={group.status} className="flex flex-col gap-2 p-2">
             <GroupHeading
               className="px-3 pt-3 pb-1"
               title={t(`plugins.manager.afterUpdate.${group.title}`)}
@@ -195,6 +195,7 @@ export function AfterUpdateSection({
             )}
             {entries.map((entry) => (
               <ListRow
+                boxed
                 key={entry.id}
                 title={entry.name}
                 tone={
@@ -218,7 +219,7 @@ export function AfterUpdateSection({
       })}
 
       {view.builtIn.length > 0 && (
-        <section className="flex flex-col">
+        <section className="flex flex-col gap-2 p-2">
           <GroupHeading
             className="px-3 pt-3 pb-1"
             title={t("plugins.manager.afterUpdate.builtIn")}
@@ -228,12 +229,12 @@ export function AfterUpdateSection({
             {t("plugins.manager.afterUpdate.builtInHint")}
           </p>
           {view.builtIn.map((feature) => (
-            <ListRow key={feature.id} title={feature.name} tone="brand" />
+            <ListRow boxed key={feature.id} title={feature.name} tone="brand" />
           ))}
         </section>
       )}
 
-      <section className="flex flex-col">
+      <section className="flex flex-col gap-2 p-2">
         <GroupHeading
           className="px-3 pt-3 pb-1"
           title={t("plugins.manager.afterUpdate.fileTitle")}

@@ -472,14 +472,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
       />
     );
   } else if (view === "secrets") {
-    body = (
-      <>
-        {topRow}
-        <Pane edge="top" className="min-h-0 flex-1 overflow-y-auto p-4">
-          <SnippetSecretsSection />
-        </Pane>
-      </>
-    );
+    body = <SnippetSecretsSection nav={nav} />;
   } else {
     body = (
       <>

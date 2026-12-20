@@ -6,6 +6,7 @@ import {
   GlobeIcon,
   LibraryIcon,
   PlugIcon,
+  HistoryIcon,
 } from "@/components/icons";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -21,7 +22,7 @@ import { InlineView, SurfaceScope } from "@/components/surface/surface-scope";
 import { RegistriesSection } from "./RegistriesSection";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useCommunityWelcome } from "./use-community-welcome";
-import { useAfterUpdate } from "./AfterUpdate";
+import { AfterUpdateSection, useAfterUpdate } from "./AfterUpdate";
 import { usePluginUpdateCheck } from "./plugin-memory";
 import { PluginConsentPrompt } from "./PluginConsentPrompt";
 import { PluginDetail } from "./PluginDetail";
@@ -35,7 +36,7 @@ import { BrowseSection } from "./BrowseSection";
 import { UpdatesSection } from "./UpdatesSection";
 import { type Layout, useStoredChoice } from "./plugin-list-state";
 
-type Section = "installed" | "browse" | "updates" | "registries";
+type Section = "installed" | "browse" | "updates" | "registries" | "recovery";
 
 export function PluginsTab({ advanced }: { advanced?: React.ReactNode } = {}) {
   return (
@@ -124,6 +125,17 @@ function PluginsTabBody({ advanced }: { advanced?: React.ReactNode }) {
       icon: <LibraryIcon className="size-3" />,
     },
   ];
+
+  if (afterUpdate.view || section === "recovery") {
+    tabs.push({
+      id: "recovery",
+      label: t("plugins.manager.afterUpdate.title"),
+      icon: <HistoryIcon className="size-3" />,
+      count:
+        afterUpdate.view?.plugins.filter((p) => p.status === "failed").length ||
+        undefined,
+    });
+  }
 
   return (
     <>
@@ -225,10 +237,6 @@ function PluginsTabBody({ advanced }: { advanced?: React.ReactNode }) {
           ) : section === "installed" ? (
             <InstalledSection
               afterUpdate={afterUpdate.view}
-              onRestore={async () => {
-                await afterUpdate.reload();
-                await manager.reload();
-              }}
               plugins={installed}
               manager={manager}
               query={query}
@@ -255,6 +263,18 @@ function PluginsTabBody({ advanced }: { advanced?: React.ReactNode }) {
                   manager={manager}
                   onOpen={setDetailId}
                 />
+              ) : section === "recovery" ? (
+                afterUpdate.view ? (
+                  <AfterUpdateSection
+                    view={afterUpdate.view}
+                    onChanged={async () => {
+                      await afterUpdate.reload();
+                      await manager.reload();
+                    }}
+                  />
+                ) : (
+                  <EmptyState title={t("plugins.manager.noneInstalled")} />
+                )
               ) : (
                 <RegistriesSection manager={manager} advanced={advanced} />
               )}

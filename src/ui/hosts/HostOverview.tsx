@@ -54,7 +54,7 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
   const isMobile = useIsMobile();
   const { hosts, tabs, callbacks } = useShellController();
   const id = Number(host.id);
-  const sample = useOverviewSample(id);
+  const sample = useOverviewSample(id, isVisible);
   const keyChanged =
     useServerStatus().statuses.get(id)?.reason === "host_key_changed";
   const status = useHostStatus(id, host.statusCheckEnabled);

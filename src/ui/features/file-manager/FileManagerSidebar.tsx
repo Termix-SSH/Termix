@@ -630,8 +630,13 @@ export function FileManagerSidebar({
     <>
       <div className="flex h-full flex-col overflow-hidden">
         <div className="flex-1 overflow-y-auto thin-scrollbar">
-          <nav aria-label={t("fileManager.places")} className="flex flex-col">
-            <div className={sectionTitle}>{t("fileManager.places")}</div>
+          <nav
+            aria-label={t("fileManager.folderShortcuts")}
+            className="flex flex-col"
+          >
+            <div className={sectionTitle}>
+              {t("fileManager.folderShortcuts")}
+            </div>
             {places.map(({ path, label }) => (
               <button
                 key={path}
@@ -655,20 +660,18 @@ export function FileManagerSidebar({
                 )}
               </button>
             ))}
+            {shortcuts.map((item) =>
+              renderQuickAccessItem(
+                item,
+                <FileDirectoryIcon className={placeIcon} />,
+              ),
+            )}
           </nav>
           {renderSection(t("fileManager.recent"), recentItems, (item) =>
             renderQuickAccessItem(item, <FileIcon className={placeIcon} />),
           )}
-
           {renderSection(t("fileManager.pinned"), pinnedItems, (item) =>
             renderQuickAccessItem(item, <PinIcon className={placeIcon} />),
-          )}
-
-          {renderSection(t("fileManager.folderShortcuts"), shortcuts, (item) =>
-            renderQuickAccessItem(
-              item,
-              <FileDirectoryIcon className={placeIcon} />,
-            ),
           )}
 
           <div>
