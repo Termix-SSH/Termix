@@ -151,7 +151,7 @@ export function HexColorPicker({
           type="color"
           value={safe}
           onChange={(e) => onChange(e.target.value)}
-          className="h-control w-action-row shrink-0 cursor-pointer rounded-none border border-line bg-transparent p-0"
+          className="h-control w-action-row shrink-0 cursor-pointer rounded-control border border-line bg-transparent p-0"
         />
         <Input
           value={value}
@@ -167,7 +167,8 @@ export function HexColorPicker({
             key={c}
             type="button"
             onClick={() => onChange(c)}
-            className={`size-6 rounded-none border ${
+            aria-label={c}
+            className={`size-6 rounded-control border ${
               value.toLowerCase() === c.toLowerCase()
                 ? "ring-2 ring-offset-1 ring-offset-background ring-focus"
                 : "opacity-80 hover:opacity-100"

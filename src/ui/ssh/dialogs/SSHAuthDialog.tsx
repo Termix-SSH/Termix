@@ -158,13 +158,13 @@ export function SSHAuthDialog({
             <TabsList className="w-full">
               <TabsTrigger
                 value="password"
-                className="flex-1 rounded-none text-small font-strong"
+                className="flex-1 text-small font-strong"
               >
                 {t("credentials.password")}
               </TabsTrigger>
               <TabsTrigger
                 value="key"
-                className="flex-1 rounded-none text-small font-strong"
+                className="flex-1 text-small font-strong"
               >
                 {t("credentials.sshKey")}
               </TabsTrigger>

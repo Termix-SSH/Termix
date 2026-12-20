@@ -461,7 +461,7 @@ export function HostItem({
   const depthStyle =
     depth > 0 ? ({ paddingLeft: rem(depth * 12) } as const) : undefined;
 
-  const trayButtonClass = `flex items-center justify-center ${isCompact ? "size-4" : "size-6"} text-fg-dim hover:text-fg ${kit.hover}`;
+  const trayButtonClass = `flex items-center justify-center ${isCompact ? "size-4" : "size-6"} rounded-control text-fg-dim hover:text-fg ${kit.hover}`;
 
   const availableActions: TabType[] = pluginActions.flatMap((action) =>
     action.tabType ? [action.tabType] : [],
