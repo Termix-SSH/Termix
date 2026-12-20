@@ -98,7 +98,7 @@ export function UserData({
               close();
               void loadHosts();
             }}
-            onDiscard={close}
+            onCancel={close}
           />
         ) : (
           <CredentialForm

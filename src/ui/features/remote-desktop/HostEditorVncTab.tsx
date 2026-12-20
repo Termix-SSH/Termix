@@ -21,6 +21,7 @@ import {
  */
 export function HostEditorVncTab({
   advanced = true,
+  basic = true,
   variant = "vnc",
   form,
   setField,
@@ -31,6 +32,8 @@ export function HostEditorVncTab({
 }: {
   /** False in the simple host editor: connection and login only. */
   advanced?: boolean;
+  /** False to leave out the connection and login cards shown elsewhere. */
+  basic?: boolean;
   variant?: "vnc" | "ard";
   form: HostEditorForm;
   setField: HostEditorSetField;
@@ -49,111 +52,117 @@ export function HostEditorVncTab({
 
   return (
     <>
-      <SectionCard
-        title={t("hosts.guac.connection")}
-        icon={null}
-        action={
-          <DocsLinkAction
-            href={docsUrl("remoteDesktop")}
-            label={t("hosts.docsLink")}
-          />
-        }
-      >
-        <div className="flex flex-col gap-3">
-          <FormRow label={t(ard ? "hosts.guac.ardPort" : "hosts.guac.vncPort")}>
-            <Input
-              type="number"
-              placeholder="5900"
-              value={form[portKey]}
-              onChange={(e) => setField(portKey, Number(e.target.value))}
-            />
-          </FormRow>
-        </div>
-      </SectionCard>
-      <GuacdProxyCard hostId={hostId} setGuacField={setGuacField} />
-
-      <SectionCard title={t("hosts.guac.authentication")} icon={null}>
-        <div className="flex flex-col gap-3">
-          {credentials && credentials.length > 0 && (
-            <FormRow label={t("hosts.guac.authMethod")}>
-              <ButtonGroup>
-                {(["direct", "credential"] as const).map((m) => (
-                  <Button
-                    key={m}
-                    type="button"
-                    aria-pressed={form[authTypeKey] === m}
-                    onClick={() => setField(authTypeKey, m)}
-                  >
-                    {t(
-                      `hosts.guac.authType${m.charAt(0).toUpperCase() + m.slice(1)}`,
-                    )}
-                  </Button>
-                ))}
-              </ButtonGroup>
-            </FormRow>
-          )}
-          {form[authTypeKey] === "credential" &&
-          credentials &&
-          credentials.length > 0 ? (
-            <FormRow label={t("hosts.guac.storedCredential")}>
-              <Select
-                value={form[credentialKey]}
-                onChange={(e) => setField(credentialKey, e.target.value)}
-              >
-                <option value="">{t("hosts.guac.selectCredential")}</option>
-                {credentials.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </Select>
-            </FormRow>
-          ) : (
+      {basic && (
+        <>
+          <SectionCard
+            title={t("hosts.guac.connection")}
+            icon={null}
+            action={
+              <DocsLinkAction
+                href={docsUrl("remoteDesktop")}
+                label={t("hosts.docsLink")}
+              />
+            }
+          >
             <div className="flex flex-col gap-3">
               <FormRow
-                label={t(
-                  ard ? "hosts.guac.ardPassword" : "hosts.guac.vncPassword",
-                )}
-              >
-                <PasswordInput
-                  placeholder={
-                    form[passwordKey] === HOST_PROTOCOL_SECRET_KEPT
-                      ? t("hosts.guac.passwordSaved")
-                      : "••••••••"
-                  }
-                  value={
-                    form[passwordKey] === HOST_PROTOCOL_SECRET_KEPT
-                      ? ""
-                      : form[passwordKey]
-                  }
-                  onFocus={() => {
-                    if (form[passwordKey] === HOST_PROTOCOL_SECRET_KEPT)
-                      setField(passwordKey, "");
-                  }}
-                  onChange={(e) => setField(passwordKey, e.target.value)}
-                />
-              </FormRow>
-              <FormRow
-                label={t(
-                  ard
-                    ? "hosts.guac.ardUsername"
-                    : "hosts.guac.vncUsernameOptional",
-                )}
+                label={t(ard ? "hosts.guac.ardPort" : "hosts.guac.vncPort")}
               >
                 <Input
-                  placeholder={t(
-                    ard
-                      ? "hosts.guac.ardLeaveBlank"
-                      : "hosts.guac.vncLeaveBlank",
-                  )}
-                  value={form[userKey]}
-                  onChange={(e) => setField(userKey, e.target.value)}
+                  type="number"
+                  placeholder="5900"
+                  value={form[portKey]}
+                  onChange={(e) => setField(portKey, Number(e.target.value))}
                 />
               </FormRow>
             </div>
-          )}
-        </div>
-      </SectionCard>
+          </SectionCard>
+          <GuacdProxyCard hostId={hostId} setGuacField={setGuacField} />
+
+          <SectionCard title={t("hosts.guac.authentication")} icon={null}>
+            <div className="flex flex-col gap-3">
+              {credentials && credentials.length > 0 && (
+                <FormRow label={t("hosts.guac.authMethod")}>
+                  <ButtonGroup>
+                    {(["direct", "credential"] as const).map((m) => (
+                      <Button
+                        key={m}
+                        type="button"
+                        aria-pressed={form[authTypeKey] === m}
+                        onClick={() => setField(authTypeKey, m)}
+                      >
+                        {t(
+                          `hosts.guac.authType${m.charAt(0).toUpperCase() + m.slice(1)}`,
+                        )}
+                      </Button>
+                    ))}
+                  </ButtonGroup>
+                </FormRow>
+              )}
+              {form[authTypeKey] === "credential" &&
+              credentials &&
+              credentials.length > 0 ? (
+                <FormRow label={t("hosts.guac.storedCredential")}>
+                  <Select
+                    value={form[credentialKey]}
+                    onChange={(e) => setField(credentialKey, e.target.value)}
+                  >
+                    <option value="">{t("hosts.guac.selectCredential")}</option>
+                    {credentials.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </Select>
+                </FormRow>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  <FormRow
+                    label={t(
+                      ard ? "hosts.guac.ardPassword" : "hosts.guac.vncPassword",
+                    )}
+                  >
+                    <PasswordInput
+                      placeholder={
+                        form[passwordKey] === HOST_PROTOCOL_SECRET_KEPT
+                          ? t("hosts.guac.passwordSaved")
+                          : "••••••••"
+                      }
+                      value={
+                        form[passwordKey] === HOST_PROTOCOL_SECRET_KEPT
+                          ? ""
+                          : form[passwordKey]
+                      }
+                      onFocus={() => {
+                        if (form[passwordKey] === HOST_PROTOCOL_SECRET_KEPT)
+                          setField(passwordKey, "");
+                      }}
+                      onChange={(e) => setField(passwordKey, e.target.value)}
+                    />
+                  </FormRow>
+                  <FormRow
+                    label={t(
+                      ard
+                        ? "hosts.guac.ardUsername"
+                        : "hosts.guac.vncUsernameOptional",
+                    )}
+                  >
+                    <Input
+                      placeholder={t(
+                        ard
+                          ? "hosts.guac.ardLeaveBlank"
+                          : "hosts.guac.vncLeaveBlank",
+                      )}
+                      value={form[userKey]}
+                      onChange={(e) => setField(userKey, e.target.value)}
+                    />
+                  </FormRow>
+                </div>
+              )}
+            </div>
+          </SectionCard>
+        </>
+      )}
 
       {advanced && (
         <>

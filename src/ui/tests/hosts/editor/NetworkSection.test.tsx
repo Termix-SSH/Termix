@@ -79,7 +79,7 @@ function Harness({
   } as unknown as HostFormState;
   if (part === "session") return <SshSessionFields state={state} />;
   if (part === "status") return <StatusCheckFields state={state} />;
-  return <NetworkSection state={state} hosts={hosts} host={hosts[0]} />;
+  return <NetworkSection state={state} hosts={hosts} />;
 }
 
 beforeEach(() => {
@@ -91,20 +91,6 @@ function input(label: string, index = 0) {
 }
 
 describe("NetworkSection", () => {
-  it("adds a jump host from the other hosts", () => {
-    render(<Harness />);
-    expect(screen.getByText("hosts.noJumpHosts")).toBeTruthy();
-    fireEvent.click(screen.getByText("hosts.addJumpBtn"));
-    const select = screen.getByLabelText("hostEditor.jumpNumber");
-    expect(
-      [...(select as HTMLSelectElement).options].map((o) => o.textContent),
-    ).toEqual(["hosts.selectAServer", "10.0.0.2", "bastion"]);
-    fireEvent.change(select, { target: { value: "3" } });
-    expect(latest.jumpHosts).toEqual([{ hostId: "3" }]);
-    fireEvent.click(screen.getByLabelText("common.remove"));
-    expect(latest.jumpHosts).toEqual([]);
-  });
-
   it("fills a single proxy and shows the path", () => {
     render(
       <Harness

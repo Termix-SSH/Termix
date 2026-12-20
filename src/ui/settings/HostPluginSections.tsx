@@ -19,6 +19,7 @@ import { pluginName } from "@/lib/plugin-i18n";
 import { type PluginSummary } from "@/api/plugins-api";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { usePluginScope } from "@/plugin-host/scope";
+import { useToolSwitchShown } from "@/hosts/editor/tool-switch-context";
 import { SettingsFieldRow } from "./SettingsFields";
 import { hasVisibleFields, isFieldShown } from "./settings-fields-util";
 
@@ -132,6 +133,7 @@ function HostPluginSection({
 }) {
   const { t } = useTranslation();
   const host = plugin.contributes?.settings?.host;
+  const switchShown = useToolSwitchShown(plugin.id, host?.enableKey ?? "");
   if (!host) return null;
   const shown = { ...hostFieldDefaults(plugin), ...values };
 
@@ -155,7 +157,7 @@ function HostPluginSection({
         </div>
       )}
 
-      {enableKey && (
+      {enableKey && !switchShown && (
         <SettingsFieldRow
           pluginId={plugin.id}
           field={{
@@ -169,6 +171,10 @@ function HostPluginSection({
           running={running}
           defaultKey={`${plugin.id}.${enableKey}`}
         />
+      )}
+
+      {switchShown && !enabled && (
+        <p className="text-normal text-fg-dim">{t("hostEditor.toolOff")}</p>
       )}
 
       {enabled &&

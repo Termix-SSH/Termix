@@ -210,7 +210,8 @@
       "key": "Key",
       "certificate": "Certificate"
     },
-    "deployNewKey": "The host key is not trusted yet. Connect to the host once to check it, then try again."
+    "deployNewKey": "The host key is not trusted yet. Connect to the host once to check it, then try again.",
+    "sectionGeneral": "General"
   },
   "versionCheck": {
     "updateLinkLabel": "Update available. Open the release notes on GitHub"
@@ -2832,7 +2833,13 @@
     "moreOptions": "More options",
     "proxyPathTarget": "target",
     "cannotBeUndone": "This cannot be undone.",
-    "hostCopyName": "{{name}} (copy)"
+    "hostCopyName": "{{name}} (copy)",
+    "errorAddressRequired": "An address is required.",
+    "errorPortRange": "Use a port between 1 and 65535.",
+    "ipFamilyPreferIpv4": "Prefer IPv4",
+    "ipFamilyPreferIpv6": "Prefer IPv6",
+    "ipFamilyIpv4": "IPv4 only",
+    "ipFamilyIpv6": "IPv6 only"
   },
   "rbac": {
     "roles": {
@@ -6543,7 +6550,9 @@
         "renameSet": "Rename",
         "noSets": "No saved sets",
         "setCount_one": "{{count}} tunnel",
-        "setCount_other": "{{count}} tunnels"
+        "setCount_other": "{{count}} tunnels",
+        "sectionTunnel": "Tunnel",
+        "sectionRetry": "Startup and retries"
       }
     },
     "alerts": {
@@ -9187,9 +9196,32 @@
       "docker": "Docker",
       "stats": "Stats",
       "tunnels": "Tunnels",
-      "network": "Jump hosts and proxy",
+      "network": "Network",
       "sharing": "Sharing"
-    }
+    },
+    "whereItIs": "Connection",
+    "sshCommand": "SSH command",
+    "sshCommandBad": "That does not look like an ssh command.",
+    "sshCommandPlaceholder": "ssh user@host -p 22",
+    "address": "IP or hostname",
+    "name": "Friendly name",
+    "namePlaceholder": "Same as the IP or hostname",
+    "connectWith": "Protocol",
+    "moreTypes": "More protocols",
+    "signIn": "Authentication",
+    "signInWith": "Auth method",
+    "moreSignIn": "Advanced authentication",
+    "toolsOnHost": "Enabled tools",
+    "toolOff": "This tool is off for this host. Turn it on under Enabled tools.",
+    "extras": "General",
+    "goThrough": "Jump hosts",
+    "goThroughOrder": "Connects through the jump hosts from top to bottom.",
+    "goThroughNothing": "None",
+    "addHop": "Add jump host",
+    "shareWith": "Sharing",
+    "notes": "Private notes",
+    "pinToTop": "Pin to top",
+    "moreSettings": "Advanced settings"
   },
   "sharing": {
     "deviceLogin": {

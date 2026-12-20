@@ -16,6 +16,7 @@ import {
 
 export function HostEditorRdpTab({
   advanced = true,
+  basic = true,
   form,
   setField,
   setGuacField,
@@ -25,6 +26,8 @@ export function HostEditorRdpTab({
 }: {
   /** False in the simple host editor: connection and login only. */
   advanced?: boolean;
+  /** False to leave out the connection and login cards shown elsewhere. */
+  basic?: boolean;
   form: HostEditorForm;
   setField: HostEditorSetField;
   setGuacField: GuacFieldSetter;
@@ -36,129 +39,137 @@ export function HostEditorRdpTab({
 
   return (
     <>
-      <SectionCard
-        title={t("hosts.guac.connection")}
-        icon={null}
-        action={
-          <DocsLinkAction
-            href={docsUrl("remoteDesktop")}
-            label={t("hosts.docsLink")}
-          />
-        }
-      >
-        <div className="flex flex-col gap-3">
-          <FormRow label={t("hosts.guac.rdpPort")}>
-            <Input
-              type="number"
-              placeholder="3389"
-              value={form.rdpPort}
-              onChange={(e) => setField("rdpPort", Number(e.target.value))}
-            />
-          </FormRow>
-          <SettingRow
-            label={t("settings.host.rdpAutoReconnect.label")}
-            description={t("settings.host.rdpAutoReconnect.description")}
+      {basic && (
+        <>
+          <SectionCard
+            title={t("hosts.guac.connection")}
+            icon={null}
+            action={
+              <DocsLinkAction
+                href={docsUrl("remoteDesktop")}
+                label={t("hosts.docsLink")}
+              />
+            }
           >
-            <FakeSwitch
-              checked={form.rdpAutoReconnect}
-              onChange={(value) => setField("rdpAutoReconnect", value)}
-            />
-          </SettingRow>
-        </div>
-      </SectionCard>
-      <GuacdProxyCard hostId={hostId} setGuacField={setGuacField} />
-
-      <SectionCard title={t("hosts.guac.authentication")} icon={null}>
-        <div className="flex flex-col gap-3">
-          <FormRow label={t("hosts.guac.authMethod")}>
-            <ButtonGroup>
-              {(
-                [
-                  "direct",
-                  ...(credentials && credentials.length > 0
-                    ? (["credential"] as const)
-                    : []),
-                  "none",
-                ] as const
-              ).map((m) => (
-                <Button
-                  key={m}
-                  type="button"
-                  aria-pressed={form.rdpAuthType === m}
-                  onClick={() => setField("rdpAuthType", m)}
-                >
-                  {t(
-                    `hosts.guac.authType${m.charAt(0).toUpperCase() + m.slice(1)}`,
-                  )}
-                </Button>
-              ))}
-            </ButtonGroup>
-          </FormRow>
-          {form.rdpAuthType === "none" ? (
-            <p className="text-small text-fg-dim">
-              {t("hosts.guac.authTypeNoneDesc")}
-            </p>
-          ) : (
             <div className="flex flex-col gap-3">
-              {form.rdpAuthType === "credential" &&
-              credentials &&
-              credentials.length > 0 ? (
-                <FormRow label={t("hosts.guac.storedCredential")}>
-                  <Select
-                    value={form.rdpCredentialId}
-                    onChange={(e) =>
-                      setField("rdpCredentialId", e.target.value)
-                    }
-                  >
-                    <option value="">{t("hosts.guac.selectCredential")}</option>
-                    {credentials.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.username ? `${c.name} (${c.username})` : c.name}
-                      </option>
-                    ))}
-                  </Select>
-                </FormRow>
-              ) : (
-                <>
-                  <FormRow label={t("hosts.guac.username")}>
-                    <Input
-                      placeholder="Administrator"
-                      value={form.rdpUser}
-                      onChange={(e) => setField("rdpUser", e.target.value)}
-                    />
-                  </FormRow>
-                  <FormRow label={t("hosts.guac.password")}>
-                    <PasswordInput
-                      placeholder={
-                        form.rdpPassword === HOST_PROTOCOL_SECRET_KEPT
-                          ? t("hosts.guac.passwordSaved")
-                          : "••••••••"
-                      }
-                      value={
-                        form.rdpPassword === HOST_PROTOCOL_SECRET_KEPT
-                          ? ""
-                          : form.rdpPassword
-                      }
-                      onFocus={() => {
-                        if (form.rdpPassword === HOST_PROTOCOL_SECRET_KEPT)
-                          setField("rdpPassword", "");
-                      }}
-                      onChange={(e) => setField("rdpPassword", e.target.value)}
-                    />
-                  </FormRow>
-                </>
-              )}
-              <FormRow label={t("hosts.guac.domain")}>
+              <FormRow label={t("hosts.guac.rdpPort")}>
                 <Input
-                  placeholder="WORKGROUP"
-                  value={form.domain}
-                  onChange={(e) => setField("domain", e.target.value)}
+                  type="number"
+                  placeholder="3389"
+                  value={form.rdpPort}
+                  onChange={(e) => setField("rdpPort", Number(e.target.value))}
                 />
               </FormRow>
+              <SettingRow
+                label={t("settings.host.rdpAutoReconnect.label")}
+                description={t("settings.host.rdpAutoReconnect.description")}
+              >
+                <FakeSwitch
+                  checked={form.rdpAutoReconnect}
+                  onChange={(value) => setField("rdpAutoReconnect", value)}
+                />
+              </SettingRow>
             </div>
-          )}
-        </div>
-      </SectionCard>
+          </SectionCard>
+          <GuacdProxyCard hostId={hostId} setGuacField={setGuacField} />
+
+          <SectionCard title={t("hosts.guac.authentication")} icon={null}>
+            <div className="flex flex-col gap-3">
+              <FormRow label={t("hosts.guac.authMethod")}>
+                <ButtonGroup>
+                  {(
+                    [
+                      "direct",
+                      ...(credentials && credentials.length > 0
+                        ? (["credential"] as const)
+                        : []),
+                      "none",
+                    ] as const
+                  ).map((m) => (
+                    <Button
+                      key={m}
+                      type="button"
+                      aria-pressed={form.rdpAuthType === m}
+                      onClick={() => setField("rdpAuthType", m)}
+                    >
+                      {t(
+                        `hosts.guac.authType${m.charAt(0).toUpperCase() + m.slice(1)}`,
+                      )}
+                    </Button>
+                  ))}
+                </ButtonGroup>
+              </FormRow>
+              {form.rdpAuthType === "none" ? (
+                <p className="text-small text-fg-dim">
+                  {t("hosts.guac.authTypeNoneDesc")}
+                </p>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {form.rdpAuthType === "credential" &&
+                  credentials &&
+                  credentials.length > 0 ? (
+                    <FormRow label={t("hosts.guac.storedCredential")}>
+                      <Select
+                        value={form.rdpCredentialId}
+                        onChange={(e) =>
+                          setField("rdpCredentialId", e.target.value)
+                        }
+                      >
+                        <option value="">
+                          {t("hosts.guac.selectCredential")}
+                        </option>
+                        {credentials.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.username ? `${c.name} (${c.username})` : c.name}
+                          </option>
+                        ))}
+                      </Select>
+                    </FormRow>
+                  ) : (
+                    <>
+                      <FormRow label={t("hosts.guac.username")}>
+                        <Input
+                          placeholder="Administrator"
+                          value={form.rdpUser}
+                          onChange={(e) => setField("rdpUser", e.target.value)}
+                        />
+                      </FormRow>
+                      <FormRow label={t("hosts.guac.password")}>
+                        <PasswordInput
+                          placeholder={
+                            form.rdpPassword === HOST_PROTOCOL_SECRET_KEPT
+                              ? t("hosts.guac.passwordSaved")
+                              : "••••••••"
+                          }
+                          value={
+                            form.rdpPassword === HOST_PROTOCOL_SECRET_KEPT
+                              ? ""
+                              : form.rdpPassword
+                          }
+                          onFocus={() => {
+                            if (form.rdpPassword === HOST_PROTOCOL_SECRET_KEPT)
+                              setField("rdpPassword", "");
+                          }}
+                          onChange={(e) =>
+                            setField("rdpPassword", e.target.value)
+                          }
+                        />
+                      </FormRow>
+                    </>
+                  )}
+                  <FormRow label={t("hosts.guac.domain")}>
+                    <Input
+                      placeholder="WORKGROUP"
+                      value={form.domain}
+                      onChange={(e) => setField("domain", e.target.value)}
+                    />
+                  </FormRow>
+                </div>
+              )}
+            </div>
+          </SectionCard>
+        </>
+      )}
 
       {advanced && (
         <>

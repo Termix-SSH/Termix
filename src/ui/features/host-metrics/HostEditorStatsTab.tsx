@@ -17,6 +17,7 @@ import {
 import { readHostMetricsSettings } from "../../../types/host-metrics/stats-widgets.js";
 
 import { kit } from "@/components/kit-looks";
+import { useToolSwitchShown } from "@/hosts/editor/tool-switch-context";
 const PLUGIN_ID = "host-metrics";
 
 type PluginSettingsBag = Record<string, Record<string, unknown>>;
@@ -28,6 +29,7 @@ type PluginSettingsBag = Record<string, Record<string, unknown>>;
  */
 export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
   const { t } = useTranslation();
+  const switchShown = useToolSwitchShown("host-metrics", "metricsEnabled");
   const [newMount, setNewMount] = useState("");
   const [newMonitoredPath, setNewMonitoredPath] = useState("");
   const [newMonitoredLabel, setNewMonitoredLabel] = useState("");
@@ -80,16 +82,24 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
         icon={<ServerIcon className="size-icon" />}
       >
         <div className="flex flex-col gap-0 py-1">
-          <SettingRow
-            label={t("hosts.enableMetricsLabel")}
-            description={t("hosts.enableMetricsDesc")}
-            defaultKey="metricsEnabled"
-          >
-            <FakeSwitch
-              checked={settings.metricsEnabled}
-              onChange={(v) => patch({ metricsEnabled: v })}
-            />
-          </SettingRow>
+          {switchShown ? (
+            !settings.metricsEnabled && (
+              <p className="text-normal text-fg-dim">
+                {t("hostEditor.toolOff")}
+              </p>
+            )
+          ) : (
+            <SettingRow
+              label={t("hosts.enableMetricsLabel")}
+              description={t("hosts.enableMetricsDesc")}
+              defaultKey="metricsEnabled"
+            >
+              <FakeSwitch
+                checked={settings.metricsEnabled}
+                onChange={(v) => patch({ metricsEnabled: v })}
+              />
+            </SettingRow>
+          )}
           {settings.metricsEnabled && (
             <SettingRow
               label={t("hosts.useGlobalMetrics")}

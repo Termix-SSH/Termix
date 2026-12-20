@@ -16,6 +16,7 @@ import {
 
 export function HostEditorTelnetTab({
   advanced = true,
+  basic = true,
   form,
   setField,
   setGuacField,
@@ -24,6 +25,8 @@ export function HostEditorTelnetTab({
 }: {
   /** False in the simple host editor: connection and login only. */
   advanced?: boolean;
+  /** False to leave out the connection and login cards shown elsewhere. */
+  basic?: boolean;
   form: HostEditorForm;
   setField: HostEditorSetField;
   setGuacField: GuacFieldSetter;
@@ -34,96 +37,106 @@ export function HostEditorTelnetTab({
 
   return (
     <>
-      <SectionCard
-        title={t("hosts.guac.connection")}
-        icon={null}
-        action={
-          <DocsLinkAction
-            href={docsUrl("remoteDesktop")}
-            label={t("hosts.docsLink")}
-          />
-        }
-      >
-        <div className="flex flex-col gap-3">
-          <FormRow label={t("hosts.guac.telnetPort")}>
-            <Input
-              type="number"
-              placeholder="23"
-              value={form.telnetPort}
-              onChange={(e) => setField("telnetPort", Number(e.target.value))}
-            />
-          </FormRow>
-        </div>
-      </SectionCard>
-      <GuacdProxyCard hostId={hostId} setGuacField={setGuacField} />
-      <SectionCard title={t("hosts.guac.authentication")} icon={null}>
-        <div className="flex flex-col gap-3">
-          {credentials && credentials.length > 0 && (
-            <FormRow label={t("hosts.guac.authMethod")}>
-              <ButtonGroup>
-                {(["direct", "credential"] as const).map((m) => (
-                  <Button
-                    key={m}
-                    type="button"
-                    aria-pressed={form.telnetAuthType === m}
-                    onClick={() => setField("telnetAuthType", m)}
-                  >
-                    {t(
-                      `hosts.guac.authType${m.charAt(0).toUpperCase() + m.slice(1)}`,
-                    )}
-                  </Button>
-                ))}
-              </ButtonGroup>
-            </FormRow>
-          )}
-          {form.telnetAuthType === "credential" &&
-          credentials &&
-          credentials.length > 0 ? (
-            <FormRow label={t("hosts.guac.storedCredential")}>
-              <Select
-                value={form.telnetCredentialId}
-                onChange={(e) => setField("telnetCredentialId", e.target.value)}
-              >
-                <option value="">{t("hosts.guac.selectCredential")}</option>
-                {credentials.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.username ? `${c.name} (${c.username})` : c.name}
-                  </option>
-                ))}
-              </Select>
-            </FormRow>
-          ) : (
+      {basic && (
+        <>
+          <SectionCard
+            title={t("hosts.guac.connection")}
+            icon={null}
+            action={
+              <DocsLinkAction
+                href={docsUrl("remoteDesktop")}
+                label={t("hosts.docsLink")}
+              />
+            }
+          >
             <div className="flex flex-col gap-3">
-              <FormRow label={t("hosts.guac.username")}>
+              <FormRow label={t("hosts.guac.telnetPort")}>
                 <Input
-                  placeholder="admin"
-                  value={form.telnetUser}
-                  onChange={(e) => setField("telnetUser", e.target.value)}
-                />
-              </FormRow>
-              <FormRow label={t("hosts.guac.password")}>
-                <PasswordInput
-                  placeholder={
-                    form.telnetPassword === HOST_PROTOCOL_SECRET_KEPT
-                      ? t("hosts.guac.passwordSaved")
-                      : "••••••••"
+                  type="number"
+                  placeholder="23"
+                  value={form.telnetPort}
+                  onChange={(e) =>
+                    setField("telnetPort", Number(e.target.value))
                   }
-                  value={
-                    form.telnetPassword === HOST_PROTOCOL_SECRET_KEPT
-                      ? ""
-                      : form.telnetPassword
-                  }
-                  onFocus={() => {
-                    if (form.telnetPassword === HOST_PROTOCOL_SECRET_KEPT)
-                      setField("telnetPassword", "");
-                  }}
-                  onChange={(e) => setField("telnetPassword", e.target.value)}
                 />
               </FormRow>
             </div>
-          )}
-        </div>
-      </SectionCard>
+          </SectionCard>
+          <GuacdProxyCard hostId={hostId} setGuacField={setGuacField} />
+          <SectionCard title={t("hosts.guac.authentication")} icon={null}>
+            <div className="flex flex-col gap-3">
+              {credentials && credentials.length > 0 && (
+                <FormRow label={t("hosts.guac.authMethod")}>
+                  <ButtonGroup>
+                    {(["direct", "credential"] as const).map((m) => (
+                      <Button
+                        key={m}
+                        type="button"
+                        aria-pressed={form.telnetAuthType === m}
+                        onClick={() => setField("telnetAuthType", m)}
+                      >
+                        {t(
+                          `hosts.guac.authType${m.charAt(0).toUpperCase() + m.slice(1)}`,
+                        )}
+                      </Button>
+                    ))}
+                  </ButtonGroup>
+                </FormRow>
+              )}
+              {form.telnetAuthType === "credential" &&
+              credentials &&
+              credentials.length > 0 ? (
+                <FormRow label={t("hosts.guac.storedCredential")}>
+                  <Select
+                    value={form.telnetCredentialId}
+                    onChange={(e) =>
+                      setField("telnetCredentialId", e.target.value)
+                    }
+                  >
+                    <option value="">{t("hosts.guac.selectCredential")}</option>
+                    {credentials.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.username ? `${c.name} (${c.username})` : c.name}
+                      </option>
+                    ))}
+                  </Select>
+                </FormRow>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  <FormRow label={t("hosts.guac.username")}>
+                    <Input
+                      placeholder="admin"
+                      value={form.telnetUser}
+                      onChange={(e) => setField("telnetUser", e.target.value)}
+                    />
+                  </FormRow>
+                  <FormRow label={t("hosts.guac.password")}>
+                    <PasswordInput
+                      placeholder={
+                        form.telnetPassword === HOST_PROTOCOL_SECRET_KEPT
+                          ? t("hosts.guac.passwordSaved")
+                          : "••••••••"
+                      }
+                      value={
+                        form.telnetPassword === HOST_PROTOCOL_SECRET_KEPT
+                          ? ""
+                          : form.telnetPassword
+                      }
+                      onFocus={() => {
+                        if (form.telnetPassword === HOST_PROTOCOL_SECRET_KEPT)
+                          setField("telnetPassword", "");
+                      }}
+                      onChange={(e) =>
+                        setField("telnetPassword", e.target.value)
+                      }
+                    />
+                  </FormRow>
+                </div>
+              )}
+            </div>
+          </SectionCard>
+        </>
+      )}
 
       {advanced && (
         <>

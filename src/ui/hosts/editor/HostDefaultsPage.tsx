@@ -89,7 +89,7 @@ export function HostDefaultsPage({ tab }: TabProps) {
       defaultsTarget={target}
       onDirtyChange={setDirty}
       onSaved={() => setDirty(false)}
-      onDiscard={() => {
+      onCancel={() => {
         setDirty(false);
         setRound((n) => n + 1);
       }}

@@ -31,10 +31,10 @@ describe("Edit host sections", () => {
       },
     );
     rendered.renderPanel("editor");
-    const list = await screen.findByRole("group", {
-      name: /Host settings|hostEditor.parts/,
-    });
-    expect(list.textContent).not.toContain("late");
+    await screen.findByRole("button", { name: /^(Save|common.save)$/ });
+    const strip = () =>
+      document.querySelector('[data-slot="tab-strip"]')?.textContent ?? "";
+    expect(strip()).not.toContain("late");
     act(() => {
       dispose = app!.registerHostEditorSection({
         id: "late",
@@ -43,7 +43,7 @@ describe("Edit host sections", () => {
         component: () => null,
       } as never);
     });
-    expect(list.textContent).toContain("late");
+    expect(strip()).toContain("late");
   });
 
   it("shows a locked host read only with who manages it", async () => {
@@ -79,7 +79,15 @@ describe("Edit host sections", () => {
     expect(await screen.findByText(/Hosts Config/)).toBeTruthy();
     expect(screen.getByText("From hosts.yaml")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Save/ })).toBeNull();
-    const fields = document.querySelector("fieldset[data-host-editor-group]");
+    const fields = document.querySelector('[data-slot="form-page"] fieldset');
     expect((fields as HTMLFieldSetElement).disabled).toBe(true);
+    // The tool buttons still open, the fields inside stay locked.
+    const tab = document.querySelector<HTMLButtonElement>(
+      '[data-slot="tab-strip-tab"]',
+    );
+    expect(tab?.disabled).toBe(false);
+    act(() => tab!.click());
+    const group = document.querySelector("fieldset[data-host-editor-group]");
+    expect((group as HTMLFieldSetElement).disabled).toBe(true);
   });
 });

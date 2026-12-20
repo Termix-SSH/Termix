@@ -208,11 +208,6 @@ export function RowList<T>({
   );
 }
 
-/** The column every section of the editor draws its rows in. */
-export function SectionBody({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col gap-4 p-4">{children}</div>;
-}
-
 /** Tags as chips, an input that adds on space or Enter, and suggestions. */
 export function TagEditor({
   tags,

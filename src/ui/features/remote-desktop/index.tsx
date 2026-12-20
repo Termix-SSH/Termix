@@ -251,6 +251,11 @@ function isAdvanced(props: HostEditorSectionProps): boolean {
   return (props as { advanced?: boolean }).advanced !== false;
 }
 
+// Core's host editor shows the connection and login cards on their own.
+function isBasic(props: HostEditorSectionProps): boolean {
+  return (props as { part?: string }).part !== "rest";
+}
+
 function RdpSection(props: HostEditorSectionProps) {
   const { form, setField, setGuacField } = remoteDesktopForm(props);
   const macAddress = useWakeOnLanMac(props.host?.id);
@@ -258,6 +263,7 @@ function RdpSection(props: HostEditorSectionProps) {
     <>
       <HostEditorRdpTab
         advanced={isAdvanced(props)}
+        basic={isBasic(props)}
         form={form}
         setField={setField}
         setGuacField={setGuacField}
@@ -266,7 +272,7 @@ function RdpSection(props: HostEditorSectionProps) {
         credentials={props.credentials as never}
       />
       {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      <SectionNotes />
+      {isAdvanced(props) && <SectionNotes />}
     </>
   );
 }
@@ -278,6 +284,7 @@ function VncSection(props: HostEditorSectionProps) {
     <>
       <HostEditorVncTab
         advanced={isAdvanced(props)}
+        basic={isBasic(props)}
         form={form}
         setField={setField}
         setGuacField={setGuacField}
@@ -286,7 +293,7 @@ function VncSection(props: HostEditorSectionProps) {
         credentials={props.credentials as never}
       />
       {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      <SectionNotes />
+      {isAdvanced(props) && <SectionNotes />}
     </>
   );
 }
@@ -298,6 +305,7 @@ function ArdSection(props: HostEditorSectionProps) {
     <>
       <HostEditorVncTab
         advanced={isAdvanced(props)}
+        basic={isBasic(props)}
         variant="ard"
         form={form}
         setField={setField}
@@ -307,7 +315,7 @@ function ArdSection(props: HostEditorSectionProps) {
         credentials={props.credentials as never}
       />
       {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      <SectionNotes />
+      {isAdvanced(props) && <SectionNotes />}
     </>
   );
 }
@@ -318,6 +326,7 @@ function TelnetSection(props: HostEditorSectionProps) {
     <>
       <HostEditorTelnetTab
         advanced={isAdvanced(props)}
+        basic={isBasic(props)}
         form={form}
         setField={setField}
         setGuacField={setGuacField}
@@ -325,7 +334,7 @@ function TelnetSection(props: HostEditorSectionProps) {
         credentials={props.credentials as never}
       />
       {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      <SectionNotes />
+      {isAdvanced(props) && <SectionNotes />}
     </>
   );
 }

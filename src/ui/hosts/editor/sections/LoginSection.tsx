@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button, ButtonGroup, IconButton } from "@/components/button";
 import { FormActions, FormRow } from "@/components/form-row";
+import { AdvancedBlock } from "@/components/section-card";
 import { PencilIcon, UploadIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
@@ -91,7 +92,7 @@ export interface LoginSectionProps {
   credentials: CredentialOption[];
   adminTargetUserId?: string;
   onEditCredential?: (credentialId: string) => void;
-  /** Add host: only what is needed to reach the host. */
+  /** First run: only what is needed to reach the host. */
   compact?: boolean;
 }
 
@@ -270,6 +271,37 @@ export function LoginSection({
     </Button>
   );
 
+  const quickForm = (
+    <FormRow
+      label={t("hosts.friendlyNameLabel")}
+      htmlFor={`${ids}-quick`}
+      hint={t("hosts.createCredentialFromHostDesc")}
+    >
+      <Input
+        id={`${ids}-quick`}
+        autoFocus
+        placeholder={t("placeholders.credentialName")}
+        value={quickName ?? ""}
+        onChange={(event) => setQuickName(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") void quickCreate();
+        }}
+      />
+      <div className="flex gap-2">
+        <Button busy={quickBusy} onClick={() => void quickCreate()}>
+          {t("hosts.addCredentialBtn")}
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={quickBusy}
+          onClick={() => setQuickName(null)}
+        >
+          {t("hosts.cancelBtn")}
+        </Button>
+      </div>
+    </FormRow>
+  );
+
   const usernameLocked =
     method === "credential" &&
     !!selectedCredential?.username &&
@@ -278,14 +310,14 @@ export function LoginSection({
   return (
     <>
       <Field
-        label={t("hosts.authenticationMethod")}
+        label={t("hostEditor.signInWith")}
         settingKey="core.auth"
         hint={lockLogin ? t("hosts.sharing.ownerOnlyControl") : undefined}
         error={missingNotice}
       >
         <div
           role="radiogroup"
-          aria-label={t("hosts.authenticationMethod")}
+          aria-label={t("hostEditor.signInWith")}
           className="flex flex-wrap items-center gap-2"
         >
           <ButtonGroup>
@@ -424,36 +456,6 @@ export function LoginSection({
               onChange={(value) => setField("keyPassword", value)}
             />
           </FormRow>
-          {!compact && (
-            <>
-              <FormRow
-                label={t("hostEditor.passwordOptional")}
-                htmlFor={`${ids}-keypw`}
-              >
-                <SecretInput
-                  id={`${ids}-keypw`}
-                  value={form.password}
-                  saved="existing_password"
-                  savedLabel={t("hosts.passwordSaved")}
-                  onChange={(value) => setField("password", value)}
-                />
-              </FormRow>
-              <FormRow label={t("hosts.keyTypeLabel")}>
-                <Choice
-                  label={t("hosts.keyTypeLabel")}
-                  value={form.keyType}
-                  onChange={(value) => setField("keyType", value)}
-                  options={KEY_TYPES.map((type) => ({
-                    value: type,
-                    label:
-                      type === "auto"
-                        ? t("hosts.keyTypeAuto")
-                        : KEY_TYPE_NAMES[type],
-                  }))}
-                />
-              </FormRow>
-            </>
-          )}
         </>
       )}
 
@@ -509,22 +511,6 @@ export function LoginSection({
               }}
             />
           )}
-          <HostOnly>
-            {!compact && (
-              <FormRow
-                label={t("hostEditor.passwordOptional")}
-                htmlFor={`${ids}-credpw`}
-              >
-                <SecretInput
-                  id={`${ids}-credpw`}
-                  value={form.password}
-                  saved="existing_password"
-                  savedLabel={t("hosts.passwordSaved")}
-                  onChange={(value) => setField("password", value)}
-                />
-              </FormRow>
-            )}
-          </HostOnly>
         </>
       )}
 
@@ -580,48 +566,64 @@ export function LoginSection({
         </>
       )}
 
-      {canQuickCreate && !compact && quickName === null && (
-        <FormActions>
-          <Button
-            onClick={() => setQuickName(form.name || form.username || "")}
-          >
-            {t("hosts.createCredentialFromHostBtn")}
-          </Button>
-        </FormActions>
-      )}
-      {quickName !== null && (
-        <FormRow
-          label={t("hosts.friendlyNameLabel")}
-          htmlFor={`${ids}-quick`}
-          hint={t("hosts.createCredentialFromHostDesc")}
-        >
-          <Input
-            id={`${ids}-quick`}
-            autoFocus
-            placeholder={t("placeholders.credentialName")}
-            value={quickName}
-            onChange={(event) => setQuickName(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") void quickCreate();
-            }}
-          />
-          <div className="flex gap-2">
-            <Button busy={quickBusy} onClick={() => void quickCreate()}>
-              {t("hosts.addCredentialBtn")}
-            </Button>
-            <Button
-              variant="ghost"
-              disabled={quickBusy}
-              onClick={() => setQuickName(null)}
-            >
-              {t("hosts.cancelBtn")}
-            </Button>
-          </div>
-        </FormRow>
-      )}
-
       {!compact && (
-        <>
+        <AdvancedBlock title={t("hostEditor.moreSignIn")}>
+          {method === "key" && (
+            <>
+              <FormRow
+                label={t("hostEditor.passwordOptional")}
+                htmlFor={`${ids}-keypw`}
+              >
+                <SecretInput
+                  id={`${ids}-keypw`}
+                  value={form.password}
+                  saved="existing_password"
+                  savedLabel={t("hosts.passwordSaved")}
+                  onChange={(value) => setField("password", value)}
+                />
+              </FormRow>
+              <FormRow label={t("hosts.keyTypeLabel")}>
+                <Choice
+                  label={t("hosts.keyTypeLabel")}
+                  value={form.keyType}
+                  onChange={(value) => setField("keyType", value)}
+                  options={KEY_TYPES.map((type) => ({
+                    value: type,
+                    label:
+                      type === "auto"
+                        ? t("hosts.keyTypeAuto")
+                        : KEY_TYPE_NAMES[type],
+                  }))}
+                />
+              </FormRow>
+            </>
+          )}
+          {method === "credential" && (
+            <HostOnly>
+              <FormRow
+                label={t("hostEditor.passwordOptional")}
+                htmlFor={`${ids}-credpw`}
+              >
+                <SecretInput
+                  id={`${ids}-credpw`}
+                  value={form.password}
+                  saved="existing_password"
+                  savedLabel={t("hosts.passwordSaved")}
+                  onChange={(value) => setField("password", value)}
+                />
+              </FormRow>
+            </HostOnly>
+          )}
+          {canQuickCreate && quickName === null && (
+            <FormActions>
+              <Button
+                onClick={() => setQuickName(form.name || form.username || "")}
+              >
+                {t("hosts.createCredentialFromHostBtn")}
+              </Button>
+            </FormActions>
+          )}
+          {quickName !== null && quickForm}
           <HostOnly>
             <SwitchField
               label={t("hosts.shareSshAuthLabel")}
@@ -652,7 +654,7 @@ export function LoginSection({
               />
             </FormRow>
           </HostOnly>
-        </>
+        </AdvancedBlock>
       )}
     </>
   );

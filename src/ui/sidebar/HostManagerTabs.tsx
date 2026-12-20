@@ -28,6 +28,8 @@ export interface HostEditorSectionRenderProps {
   mode?: "host" | "defaults";
   /** False in the simple host editor. */
   advanced?: boolean;
+  /** "rest" when the connection and login part already shows above. */
+  part?: "all" | "rest";
 }
 
 /**
