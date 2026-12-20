@@ -20,6 +20,7 @@ import {
   MIN_TILE_HEIGHT,
   TILE_COLUMNS,
   clampTileColumns,
+  flowTiles,
   settleTiles,
   tileBottom,
   tileBoxes,
@@ -112,6 +113,8 @@ interface TileGridProps {
   gap?: number;
   /** Below this width tiles stack in one column and editing is off. */
   stackBelow?: number;
+  /** Below this width, outside edit mode, small tiles take half a row. */
+  halfBelow?: number;
   minColumns?: number;
   minHeight?: number;
   /** Shown while editing an empty grid. */
@@ -132,6 +135,7 @@ export function GridCanvas({
   onSettings,
   gap = CARD_GAP,
   stackBelow = 640,
+  halfBelow = 1000,
   minColumns = MIN_TILE_COLUMNS,
   minHeight = MIN_TILE_HEIGHT,
   empty,
@@ -155,6 +159,7 @@ export function GridCanvas({
   const pitch = (width + inset) / TILE_COLUMNS;
   const stacked = width > 0 && width < stackBelow;
   const editing = editMode && !stacked;
+  const halved = !editing && !stacked && width > 0 && width < halfBelow;
 
   const settled = useMemo(
     () => settleTiles(tileBoxes(slots, heights), settleGap),
@@ -173,9 +178,13 @@ export function GridCanvas({
         : settled,
     [active, settled, heights, settleGap],
   );
+  const shown = useMemo(
+    () => (halved ? flowTiles(preview, settleGap) : preview),
+    [halved, preview, settleGap],
+  );
   const boxById = useMemo(
-    () => new Map(preview.map((box) => [box.id, box])),
-    [preview],
+    () => new Map(shown.map((box) => [box.id, box])),
+    [shown],
   );
   // Same elements across pointer moves, so tiles only re-render on new data.
   const content = useMemo(
@@ -520,7 +529,7 @@ export function GridCanvas({
   const activeBox = active ? boxById.get(active.id) : undefined;
   const leftOf = (box: TileBox) => box.x * pitch;
   const widthOf = (box: TileBox) => box.w * pitch - inset;
-  const height = Math.max(0, tileBottom(preview, settleGap) * scale - inset);
+  const height = Math.max(0, tileBottom(shown, settleGap) * scale - inset);
 
   return (
     <>

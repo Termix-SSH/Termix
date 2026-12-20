@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  flowTiles,
   sanitizeTiles,
   settleTiles,
   tileBottom,
@@ -68,6 +69,37 @@ describe("tile grid layout", () => {
     ).toEqual([
       { id: "a", x: 6, y: 0, w: 6, h: 48 },
       { id: "b", x: 0, y: 10, w: 2, h: null },
+    ]);
+  });
+
+  it("flows small cards two to a row and wide ones on their own", () => {
+    const boxes = flowTiles(
+      [
+        { id: "cpu", x: 0, y: 0, w: 3, h: 100 },
+        { id: "mem", x: 3, y: 0, w: 3, h: 120 },
+        { id: "disk", x: 6, y: 0, w: 3, h: 90 },
+        { id: "procs", x: 0, y: 200, w: 8, h: 300 },
+        { id: "ports", x: 8, y: 200, w: 4, h: 300 },
+      ],
+      10,
+    );
+    const at = Object.fromEntries(boxes.map((box) => [box.id, box]));
+    expect([at.cpu.x, at.cpu.w, at.cpu.y]).toEqual([0, 6, 0]);
+    expect([at.mem.x, at.mem.w, at.mem.y]).toEqual([6, 6, 0]);
+    // The last one of a row fills it.
+    expect([at.disk.x, at.disk.w, at.disk.y]).toEqual([0, 12, 130]);
+    expect([at.procs.x, at.procs.w, at.procs.y]).toEqual([0, 12, 230]);
+    expect([at.ports.x, at.ports.w, at.ports.y]).toEqual([0, 12, 540]);
+  });
+
+  it("keeps half width cards side by side", () => {
+    const boxes = flowTiles([
+      { id: "a", x: 0, y: 0, w: 6, h: 10 },
+      { id: "b", x: 6, y: 0, w: 6, h: 10 },
+    ]);
+    expect(boxes.map((box) => [box.x, box.w, box.y])).toEqual([
+      [0, 6, 0],
+      [6, 6, 0],
     ]);
   });
 });
