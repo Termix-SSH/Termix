@@ -253,7 +253,7 @@ function ButtonGroup<T extends string>(
       aria-label={label}
       data-slot="button-group"
       className={cn(
-        "inline-flex h-control w-fit shrink-0 items-stretch overflow-hidden rounded-control line-box bg-hover pointer-coarse:min-h-touch",
+        "inline-flex h-control w-fit max-w-full shrink-0 items-stretch overflow-x-auto scrollbar-none rounded-control line-box bg-hover pointer-coarse:min-h-touch",
         className,
       )}
     >
@@ -274,7 +274,7 @@ function ButtonGroup<T extends string>(
             onClick={() => onChange(item.value)}
             onKeyDown={(event) => move(event, index)}
             className={cn(
-              "inline-flex items-center justify-center gap-1 whitespace-nowrap text-normal outline-none focus-visible:bg-hover focus-visible:text-fg disabled:text-fg-dim [&_svg]:size-icon [&_svg]:shrink-0",
+              "inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap text-normal outline-none focus-visible:bg-hover focus-visible:text-fg disabled:text-fg-dim [&_svg]:size-icon [&_svg]:shrink-0",
               item.iconOnly ? "aspect-square" : "px-3",
               index > 0 && "line-l",
               active
