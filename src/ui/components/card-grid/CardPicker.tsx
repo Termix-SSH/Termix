@@ -185,15 +185,10 @@ export function CardPicker({
                         disabled={entry.placed}
                         onClick={() => onAdd(entry)}
                         title={entry.description}
-                        className="flex w-full items-center gap-2 px-3 py-1 text-left text-small hover:bg-hover disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent"
+                        className="flex h-control w-full items-center gap-2 px-3 text-left text-small hover:bg-hover disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent"
                       >
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate">{entry.title}</span>
-                          {entry.description && (
-                            <span className="block truncate text-small text-fg-dim">
-                              {entry.description}
-                            </span>
-                          )}
+                        <span className="min-w-0 flex-1 truncate">
+                          {entry.title}
                         </span>
                         {entry.placed ? (
                           <CheckIcon className="size-3 shrink-0 text-accent" />

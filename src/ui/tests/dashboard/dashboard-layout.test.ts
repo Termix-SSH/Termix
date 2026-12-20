@@ -113,7 +113,7 @@ describe("default dashboard grid", () => {
       "hosts",
       "recent_activity",
     ]);
-    expect(grid[0]).toMatchObject({ x: 0, y: 0, w: 12 });
+    expect(grid[0]).toMatchObject({ x: 0, y: 0, w: 12, h: 104 });
     expect(grid[1]).toMatchObject({ x: 0, w: 6 });
     expect(grid[2]).toMatchObject({ x: 6, w: 6, y: grid[1].y });
   });
@@ -200,6 +200,12 @@ describe("merged cards in saved layouts", () => {
       ["fleet", 0, 200],
       ["recent_activity", 200, 300],
     ]);
+  });
+
+  it("makes room for wrapped fleet readings on a narrow dashboard", () => {
+    const grid = defaultGrid([], 0, false, 150);
+    expect(grid[0].h).toBe(150);
+    expect(grid[1].y).toBe(150);
   });
 
   it("keeps an existing fleet card and drops the old ones", () => {

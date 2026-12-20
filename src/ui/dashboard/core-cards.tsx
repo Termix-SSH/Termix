@@ -3,7 +3,6 @@ import { ComponentSlot } from "@/shell/ActionSlot";
 import { DataSlot } from "@/components/data-view/DataSlot";
 import { VersionBadge } from "@/components/version-badge";
 import { StatStrip } from "@/components/facts";
-import { Separator } from "@/components/separator";
 import { StatusDot } from "@/components/status";
 import { RowButton } from "@/components/list";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -56,7 +55,7 @@ export function FleetCount({
   return (
     <RowButton
       onClick={() => onClick?.()}
-      className="h-auto flex-col items-start gap-1 rounded-control px-2 py-1"
+      className="h-auto shrink-0 flex-col items-start gap-1 rounded-control px-2 py-1"
     >
       <span className="flex items-baseline gap-1">
         <span
@@ -97,38 +96,35 @@ export function FleetCard({
     ? 0
     : checked.filter((host) => host.status === "offline").length;
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2 overflow-y-auto p-2">
-      <div className="flex flex-wrap gap-2">
+    <div className="flex h-full min-h-0 flex-wrap items-center justify-between gap-2 overflow-y-auto p-2">
+      <FleetCount
+        label={t("dashboard.fleet.online")}
+        value={online}
+        of={checked.length}
+        tone="ok"
+        onClick={() => onOpenSingletonTab("hosts" as TabType)}
+      />
+      <FleetCount
+        label={t("dashboard.fleet.offline")}
+        value={offline}
+        tone="error"
+        onClick={() => onOpenSingletonTab("hosts" as TabType)}
+      />
+      <FleetCount
+        label={t("dashboard.totalCredentials")}
+        value={credentialCount}
+        onClick={() => onOpenSingletonTab("credentials" as TabType)}
+      />
+      {server.activeTerminals !== undefined && (
         <FleetCount
-          label={t("dashboard.fleet.online")}
-          value={online}
-          of={checked.length}
-          tone="ok"
-          onClick={() => onOpenSingletonTab("hosts" as TabType)}
+          label={t("dashboard.fleet.terminals")}
+          value={server.activeTerminals}
         />
-        <FleetCount
-          label={t("dashboard.fleet.offline")}
-          value={offline}
-          tone="error"
-          onClick={() => onOpenSingletonTab("hosts" as TabType)}
-        />
-        <FleetCount
-          label={t("dashboard.totalCredentials")}
-          value={credentialCount}
-          onClick={() => onOpenSingletonTab("credentials" as TabType)}
-        />
-        {server.activeTerminals !== undefined && (
-          <FleetCount
-            label={t("dashboard.fleet.terminals")}
-            value={server.activeTerminals}
-          />
-        )}
-        {/* Counts other features add, like running tunnels. */}
-        <ComponentSlot slotId="dashboard.counters" />
-      </div>
-      <Separator />
+      )}
+      {/* Counts other features add, like running tunnels. */}
+      <ComponentSlot slotId="dashboard.counters" />
       <StatStrip
-        className="px-2"
+        className="contents [&>div]:flex-col-reverse [&>div]:gap-1 [&>div]:px-2 [&>div]:py-1 [&_dd]:text-title"
         stats={[
           {
             key: "version",

@@ -9,7 +9,7 @@ vi.mock("@/shell/ActionSlot", () => ({ ComponentSlot: () => null }));
 import { FleetCard } from "@/dashboard/core-cards";
 
 describe("FleetCard", () => {
-  it("shows every count in one row and the server facts under it", () => {
+  it("shows every count and the server facts in one responsive row", () => {
     render(
       <FleetCard
         hosts={[]}

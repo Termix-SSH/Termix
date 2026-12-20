@@ -56,6 +56,8 @@
 
 ### Changed
 
+- Fleet spreads all counts, version, uptime and database across one responsive row
+- The card picker shows every card in one compact row with searchable descriptions
 - The shell keeps its context through development hot reloads and diagnostics records caught React errors
 - Host filter menus keep their size and position while filters change
 - Closing a host can show unsaved changes from a hidden tab
