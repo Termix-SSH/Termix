@@ -31,11 +31,13 @@ export function BrandMenuButton({
       )}
       {...props}
     >
-      <BrandLogo className="group-hover:opacity-75 group-active:opacity-60 group-aria-expanded:opacity-60" />
-      <TriangleDownIcon
-        aria-hidden
-        className="pointer-events-none absolute bottom-0 right-0 size-3 text-fg"
-      />
+      <span className="relative size-control shrink-0">
+        <BrandLogo className="group-hover:opacity-75 group-active:opacity-60 group-aria-expanded:opacity-60" />
+        <TriangleDownIcon
+          aria-hidden
+          className="pointer-events-none absolute -bottom-2 -right-2 size-icon text-fg"
+        />
+      </span>
     </button>
   );
 }
