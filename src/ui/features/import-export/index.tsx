@@ -1,6 +1,6 @@
 import { lazyPart } from "@/lib/lazy-part";
 import { useEffect, useState, type ComponentType } from "react";
-import { DownloadIcon, UploadIcon } from "@/components/icons";
+import { CloudIcon, DownloadIcon, UploadIcon } from "@/components/icons";
 import { notifyHostsChanged, type TermixApp } from "@/app-api";
 import { getSSHHosts, type SSHHostWithStatus } from "@/main-axios";
 
@@ -155,7 +155,7 @@ export function activate(app: TermixApp): void {
     {
       id: "import-export.backup",
       titleKey: "backup.menuItem",
-      icon: UploadIcon,
+      icon: CloudIcon,
       view: () => ({ type: "backup" }),
     },
   ];

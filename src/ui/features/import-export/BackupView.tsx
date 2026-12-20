@@ -1,11 +1,18 @@
 import { asLocalJob } from "@/jobs";
 import { useCallback, useEffect, useState } from "react";
-import { HistoryIcon, PackageIcon, UploadIcon } from "@/components/icons";
+import {
+  ClockIcon,
+  CloudIcon,
+  HistoryIcon,
+  PackageIcon,
+  UploadIcon,
+} from "@/components/icons";
+import { EmptyState } from "@/components/empty-state";
 import { toast } from "sonner";
 import { useTranslation, type PluginApiClient } from "@/app-api";
 import { Button } from "@/components/button";
 import { List, ListRow } from "@/components/list";
-import { FormFooter } from "@/components/form-row";
+import { FormFooter, FormRow } from "@/components/form-row";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { Input } from "@/components/input";
 import { LoadingState } from "@/components/loading-state";
@@ -74,6 +81,7 @@ export function BackupView({
   const [overwrite, setOverwrite] = useState(false);
   const [saving, setSaving] = useState(false);
   const [running, setRunning] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const loadFiles = useCallback(async () => {
     try {
@@ -101,11 +109,15 @@ export function BackupView({
     }
   }, [api, loadFiles]);
 
-  useEffect(() => {
-    void load().catch((e) =>
-      toast.error(getErrorMessage(e, t("backup.loadFailed"))),
-    );
+  const start = useCallback(() => {
+    setFailed(false);
+    void load().catch((e) => {
+      setFailed(true);
+      toast.error(getErrorMessage(e, t("backup.loadFailed")));
+    });
   }, [load, t]);
+
+  useEffect(() => start(), [start]);
 
   useEffect(() => {
     if (!accountId) return;
@@ -188,11 +200,13 @@ export function BackupView({
     }
   }
 
+  const ready = !failed && !!state?.available && state.accounts.length > 0;
+
   return (
     <InlineView
       open
       onOpenChange={(open) => !open && onClose()}
-      icon={<UploadIcon className="size-icon" />}
+      icon={<CloudIcon className="size-icon" />}
       title={t("backup.title")}
       status={
         config?.lastRunAt
@@ -205,169 +219,154 @@ export function BackupView({
           : undefined
       }
       footer={
-        <FormFooter
-          onCancel={onClose}
-          onSave={() => void save()}
-          saving={saving}
-          disabled={!canSave}
-          saveLabel={t("backup.save")}
-          cancelLabel={t("backup.close")}
-        />
+        ready && (
+          <FormFooter
+            onCancel={onClose}
+            onSave={() => void save()}
+            saving={saving}
+            disabled={!canSave}
+            saveLabel={t("backup.save")}
+            cancelLabel={t("backup.close")}
+          />
+        )
       }
     >
-      {!state ? (
+      {failed ? (
+        <EmptyState
+          icon={CloudIcon}
+          title={t("backup.loadFailed")}
+          action={<Button onClick={start}>{t("backup.retry")}</Button>}
+        />
+      ) : !state ? (
         <LoadingState compact />
       ) : !state.available ? (
-        <p className="px-3 py-3 text-normal text-fg-dim">
-          {t("backup.needsStorage")}
-        </p>
+        <EmptyState icon={CloudIcon} title={t("backup.needsStorage")} />
       ) : state.accounts.length === 0 ? (
-        <p className="px-3 py-3 text-normal text-fg-dim">
-          {t("backup.noAccounts")}
-        </p>
+        <EmptyState icon={CloudIcon} title={t("backup.noAccounts")} />
       ) : (
         <>
-          <SectionCard title={t("backup.where")} icon={<UploadIcon />}>
-            <div className="flex flex-col gap-3 py-2">
-              <SelectField
-                label={t("backup.account")}
-                value={accountId ? String(accountId) : ""}
-                onChange={(value) => {
-                  setAccountId(Number(value));
-                  setBucket("");
-                }}
-                options={state.accounts.map((a) => ({
-                  value: String(a.id),
-                  label: a.name,
-                }))}
-              />
-              <SelectField
-                label={t("backup.bucket")}
-                value={bucket}
-                placeholder={t("backup.pickBucket")}
-                onChange={setBucket}
-                options={buckets.map((name) => ({ value: name, label: name }))}
-              />
-              <TextField
-                label={t("backup.folder")}
-                value={prefix}
-                placeholder="termix"
-                onChange={setPrefix}
-              />
-            </div>
+          <SectionCard
+            title={t("backup.where")}
+            icon={<CloudIcon />}
+            help={{ core: "importExport" }}
+          >
+            <SelectField
+              label={t("backup.account")}
+              value={accountId ? String(accountId) : ""}
+              onChange={(value) => {
+                setAccountId(Number(value));
+                setBucket("");
+              }}
+              options={state.accounts.map((a) => ({
+                value: String(a.id),
+                label: a.name,
+              }))}
+            />
+            <SelectField
+              label={t("backup.bucket")}
+              value={bucket}
+              placeholder={t("backup.pickBucket")}
+              onChange={setBucket}
+              options={buckets.map((name) => ({ value: name, label: name }))}
+            />
+            <TextField
+              label={t("backup.folder")}
+              value={prefix}
+              placeholder="termix"
+              onChange={setPrefix}
+            />
           </SectionCard>
 
-          <SectionCard title={t("backup.when")} icon={<PackageIcon />}>
-            <div className="flex flex-col gap-3 py-2">
-              <SelectField
-                label={t("backup.schedule")}
-                value={schedule}
-                onChange={(value) => setSchedule(value as Schedule)}
-                options={[
-                  { value: "off", label: t("backup.scheduleOff") },
-                  { value: "daily", label: t("backup.scheduleDaily") },
-                  { value: "weekly", label: t("backup.scheduleWeekly") },
-                ]}
+          <SectionCard title={t("backup.when")} icon={<ClockIcon />}>
+            <SelectField
+              label={t("backup.schedule")}
+              value={schedule}
+              onChange={(value) => setSchedule(value as Schedule)}
+              options={[
+                { value: "off", label: t("backup.scheduleOff") },
+                { value: "daily", label: t("backup.scheduleDaily") },
+                { value: "weekly", label: t("backup.scheduleWeekly") },
+              ]}
+            />
+            <NumberField
+              label={t("backup.hour")}
+              hint={t("backup.hourHint")}
+              value={hour}
+              min={0}
+              max={23}
+              disabled={schedule === "off"}
+              onChange={(value) =>
+                setHour(Math.min(23, Math.max(0, Math.floor(value) || 0)))
+              }
+            />
+            <NumberField
+              label={t("backup.keep")}
+              value={keep}
+              min={1}
+              max={365}
+              onChange={(value) =>
+                setKeep(Math.min(365, Math.max(1, Math.floor(value) || 1)))
+              }
+            />
+            <FormRow
+              label={t("backup.passphrase")}
+              hint={t("backup.passphraseHint")}
+              error={config?.lastError ?? undefined}
+            >
+              <Input
+                type="password"
+                autoComplete="new-password"
+                value={passphrase}
+                placeholder={
+                  config?.hasPassphrase ? t("backup.passphraseKept") : ""
+                }
+                onChange={(e) => setPassphrase(e.target.value)}
               />
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <NumberField
-                  label={t("backup.hour")}
-                  hint={t("backup.hourHint")}
-                  value={hour}
-                  min={0}
-                  max={23}
-                  disabled={schedule === "off"}
-                  onChange={(value) =>
-                    setHour(Math.min(23, Math.max(0, Math.floor(value) || 0)))
-                  }
-                />
-                <NumberField
-                  label={t("backup.keep")}
-                  value={keep}
-                  min={1}
-                  max={365}
-                  onChange={(value) =>
-                    setKeep(Math.min(365, Math.max(1, Math.floor(value) || 1)))
-                  }
-                />
-              </div>
-              <div className="flex flex-col gap-1">
-                <label
-                  className="text-normal font-strong"
-                  htmlFor="backup-pass"
-                >
-                  {t("backup.passphrase")}
-                </label>
-                <Input
-                  id="backup-pass"
-                  type="password"
-                  autoComplete="new-password"
-                  value={passphrase}
-                  placeholder={
-                    config?.hasPassphrase ? t("backup.passphraseKept") : ""
-                  }
-                  onChange={(e) => setPassphrase(e.target.value)}
-                />
-                <p className="text-small text-fg-dim">
-                  {t("backup.passphraseHint")}
-                </p>
-              </div>
-              {config?.lastError && (
-                <p className="text-small text-error">{config.lastError}</p>
-              )}
-            </div>
+            </FormRow>
           </SectionCard>
 
           {config && (
-            <SectionCard title={t("backup.files")} icon={<HistoryIcon />}>
-              <div className="flex flex-col gap-2 py-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    size="sm"
-                    disabled={running}
-                    onClick={() => void runNow()}
-                  >
-                    <UploadIcon className="size-icon" />
-                    {running ? t("backup.running") : t("backup.runNow")}
-                  </Button>
-                </div>
-                <SwitchRow
-                  label={t("backup.overwrite")}
-                  description={t("backup.overwriteHint")}
-                  checked={overwrite}
-                  onChange={setOverwrite}
-                />
-                {!files ? (
-                  <LoadingState compact />
-                ) : (
-                  <List
-                    fill
-                    empty={
-                      <p className="px-3 py-2 text-small text-fg-dim">
-                        {t("backup.noFiles")}
-                      </p>
-                    }
-                  >
-                    {files.map((file, index) => (
-                      <ListRow
-                        key={file.key}
-                        icon={<PackageIcon className="size-icon" />}
-                        title={when(file.modifiedAt) || file.key}
-                        meta={file.key}
-                        trailing={
-                          <Button
-                            size="xs"
-                            variant="outline"
-                            onClick={() => void restore(file)}
-                          >
-                            {t("backup.restore")}
-                          </Button>
-                        }
-                      />
-                    ))}
-                  </List>
-                )}
-              </div>
+            <SectionCard
+              title={t("backup.files")}
+              icon={<HistoryIcon />}
+              actions={
+                <Button busy={running} onClick={() => void runNow()}>
+                  <UploadIcon />
+                  {running ? t("backup.running") : t("backup.runNow")}
+                </Button>
+              }
+            >
+              <SwitchRow
+                label={t("backup.overwrite")}
+                description={t("backup.overwriteHint")}
+                checked={overwrite}
+                onChange={setOverwrite}
+              />
+              {!files ? (
+                <LoadingState compact />
+              ) : (
+                <List
+                  empty={
+                    <p className="px-3 py-2 text-small text-fg-dim">
+                      {t("backup.noFiles")}
+                    </p>
+                  }
+                >
+                  {files.map((file) => (
+                    <ListRow
+                      key={file.key}
+                      icon={<PackageIcon className="size-icon" />}
+                      title={when(file.modifiedAt) || file.key}
+                      meta={file.key}
+                      trailing={
+                        <Button onClick={() => void restore(file)}>
+                          {t("backup.restore")}
+                        </Button>
+                      }
+                    />
+                  ))}
+                </List>
+              )}
             </SectionCard>
           )}
         </>
