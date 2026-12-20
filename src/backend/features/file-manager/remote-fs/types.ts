@@ -47,6 +47,15 @@ export interface RemoteProtocol<S = unknown> {
   /** Shown in messages, like "FTP connection not established". */
   label: string;
   readSettings(ctx: PluginContext, hostId: number): Promise<S>;
+  /**
+   * Settings for a Quick Connect address that is never saved, from the
+   * fields the user typed. serverName is the typed name, for TLS checks.
+   */
+  quickSettings(
+    fields: Record<string, string>,
+    port: number | null,
+    serverName: string,
+  ): S;
   port(settings: S): number;
   connect(target: PluginProtocolTarget, settings: S): Promise<RemoteFs>;
 }

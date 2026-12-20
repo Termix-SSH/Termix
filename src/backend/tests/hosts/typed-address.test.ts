@@ -3,7 +3,7 @@ import {
   isRefusedAddress,
   typedAddress,
   typedAddressAllowed,
-} from "../../../features/remote-desktop/typed-address.js";
+} from "../../hosts/typed-address.js";
 
 describe("typed quick connect addresses", () => {
   it("refuses loopback, unspecified and link-local addresses", () => {

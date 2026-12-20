@@ -5,6 +5,7 @@ import Busboy from "busboy";
 import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { detectBinary, getMimeType } from "../utils.js";
 import { contentDisposition } from "../download-routes.js";
+import { typedAddress } from "../../../hosts/typed-address.js";
 import {
   joinPath,
   message,
@@ -121,16 +122,41 @@ export function registerRemoteRoutes<S>(
    *         schema:
    *           type: string
    *           enum: [ftp, webdav, smb]
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [sessionId]
+   *             properties:
+   *               sessionId: { type: string }
+   *               hostId: { type: integer, description: A saved host. }
+   *               quick:
+   *                 type: object
+   *                 description: A Quick Connect address that is never saved, used instead of hostId.
+   *                 properties:
+   *                   ip: { type: string }
+   *                   port: { type: integer }
+   *                   username: { type: string }
+   *                   password: { type: string }
+   *                   fields:
+   *                     type: object
+   *                     description: Protocol options, like share, domain, path, https, secure and allowSelfSigned.
+   *                     additionalProperties: { type: string }
    *     responses:
    *       200: { description: Connected. }
-   *       400: { description: Missing or invalid parameters. }
+   *       400: { description: Missing or invalid parameters, or a Quick Connect address that may not be reached. }
    *       401: { description: Authentication required. }
    */
   app.post(at("/connect"), async (req, res) => {
     const userId = ctx.currentActor();
-    const { sessionId, hostId } = req.body ?? {};
+    const { sessionId, hostId, quick } = req.body ?? {};
     if (!userId)
       return res.status(401).json({ error: "Authentication required" });
+    if (typeof sessionId === "string" && sessionId && isRecord(quick)) {
+      return connectQuick(res, userId, sessionId, quick);
+    }
     if (
       typeof sessionId !== "string" ||
       !sessionId ||
@@ -186,6 +212,82 @@ export function registerRemoteRoutes<S>(
     touch(sessionId);
     res.json({ success: true, message: `${label} connected` });
   });
+
+  /** A Quick Connect address: never saved, the login comes from the body. */
+  async function connectQuick(
+    res: Response,
+    userId: string,
+    sessionId: string,
+    quick: Record<string, unknown>,
+  ) {
+    const existing = sessions[sessionId];
+    if (existing && existing.userId !== userId) {
+      return res.status(403).json({ error: "Session access denied" });
+    }
+    const ip = typeof quick.ip === "string" ? quick.ip.trim() : "";
+    const port = Number(quick.port);
+    const validPort = Number.isInteger(port) && port > 0 && port < 65536;
+    if (!ip || (quick.port !== undefined && !validPort)) {
+      return res
+        .status(400)
+        .json({ error: `Missing ${label} connection parameters` });
+    }
+    const address = await typedAddress(ip);
+    if (!address) {
+      return res
+        .status(400)
+        .json({ error: "Quick Connect cannot reach this address" });
+    }
+    close(sessionId);
+    const username = typeof quick.username === "string" ? quick.username : "";
+    const password = typeof quick.password === "string" ? quick.password : "";
+    const fields: Record<string, string> = {};
+    if (isRecord(quick.fields)) {
+      for (const [key, value] of Object.entries(quick.fields)) {
+        if (typeof value === "string") fields[key] = value;
+      }
+    }
+    const bare = ip.replace(/^\[|\]$/g, "");
+    const target = {
+      host: {
+        id: 0,
+        name: null,
+        ip: address,
+        port: validPort ? port : 0,
+        ownerUserId: userId,
+        jumpHosts: [],
+      },
+      shared: false,
+      auth: {
+        authType: username ? "direct" : "none",
+        username,
+        password,
+        fields,
+      },
+    };
+    let fs: RemoteFs;
+    try {
+      const settings = protocol.quickSettings(
+        fields,
+        validPort ? port : null,
+        bare,
+      );
+      fs = await protocol.connect(target, settings);
+    } catch (error) {
+      return res
+        .status(502)
+        .json({ error: message(error, `${label} connection failed`) });
+    }
+    sessions[sessionId] = {
+      fs,
+      userId,
+      hostId: 0,
+      isConnected: true,
+      tail: Promise.resolve(),
+    };
+    touch(sessionId);
+    return res.json({ success: true, message: `${label} connected` });
+  }
 
   app.post(at("/disconnect"), (req, res) => {
     const userId = ctx.currentActor();
@@ -598,4 +700,8 @@ export function registerRemoteRoutes<S>(
     });
     req.pipe(bb);
   });
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
 }

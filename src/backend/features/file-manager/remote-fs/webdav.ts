@@ -17,6 +17,8 @@ interface WebdavSettings {
   /** Where the WebDAV root is on the server, like /remote.php/dav/files/me. */
   basePath: string;
   allowSelfSigned: boolean;
+  /** The typed name, sent for TLS and Host while dialing the checked address. */
+  serverName?: string;
 }
 
 const TIMEOUT_MS = 30_000;
@@ -180,9 +182,25 @@ function createClient(
   settings: WebdavSettings,
 ): DavClient {
   const lib = settings.https ? https : http;
+  // A quick connect dials the checked address under the typed name, so a
+  // second lookup can not point somewhere else.
+  const pinned = settings.serverName
+    ? {
+        lookup: ((_name: string, options: unknown, done: unknown) => {
+          const family = host.includes(":") ? 6 : 4;
+          const callback = (typeof options === "function" ? options : done) as (
+            ...args: unknown[]
+          ) => void;
+          if ((options as { all?: boolean } | null)?.all)
+            callback(null, [{ address: host, family }]);
+          else callback(null, host, family);
+        }) as never,
+      }
+    : {};
   const agent = new lib.Agent({
     keepAlive: true,
     maxSockets: 4,
+    ...pinned,
     ...(settings.https
       ? { rejectUnauthorized: !settings.allowSelfSigned }
       : {}),
@@ -191,8 +209,9 @@ function createClient(
     ? `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`
     : undefined;
   let closed = false;
+  const name = settings.serverName ?? host;
   const hostname =
-    host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
+    name.includes(":") && !name.startsWith("[") ? `[${name}]` : name;
   const origin = `${settings.https ? "https" : "http"}://${hostname}:${settings.port}`;
 
   return {
@@ -397,6 +416,16 @@ export const webdavProtocol: RemoteProtocol<WebdavSettings> = {
       port: port > 0 ? port : secure ? 443 : 80,
       basePath: cleanBase(await get<string>("webdavPath")),
       allowSelfSigned: (await get<boolean>("webdavAllowSelfSigned")) === true,
+    };
+  },
+  quickSettings(fields, port, serverName) {
+    const secure = fields.https !== "false";
+    return {
+      https: secure,
+      port: port ?? (secure ? 443 : 80),
+      basePath: cleanBase(fields.path),
+      allowSelfSigned: fields.allowSelfSigned === "true",
+      serverName,
     };
   },
   port: (settings) => settings.port,
