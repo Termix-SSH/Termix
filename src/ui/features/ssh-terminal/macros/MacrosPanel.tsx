@@ -1,5 +1,5 @@
 import { DocsLink } from "@/components/docs-link";
-import { StepList } from "./MacroStepList";
+import { MacroEditor } from "./MacroEditor";
 import { id } from "./macro-id";
 import {
   useCallback,
@@ -13,19 +13,17 @@ import { useSettings, useTranslation, type PanelProps } from "@/app-api";
 import {
   CodeIcon,
   PlayIcon,
-  SlidersIcon,
+  GearIcon,
   SquareIcon,
   TerminalIcon,
   TrashIcon,
 } from "@/components/icons";
 import { toast } from "sonner";
-import { Button } from "@/components/button";
+import { AddButton, IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Facts } from "@/components/panel-layout";
 import { List, ListBadge, ListRow, ListRowAction } from "@/components/list";
-import { FormFooter } from "@/components/form-row";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
-import { TextAreaField, TextField } from "@/components/form-fields";
+import { useConfirm } from "@/components/surface/surface-scope";
 import { PanelToolbar as Toolbar } from "@/components/panel-layout";
 import {
   MacroTimeoutError,
@@ -41,7 +39,6 @@ import {
 } from "../session-registry";
 import { useOpenSettingsPage } from "../panel-settings";
 
-import { kit } from "@/components/kit-looks";
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "";
 }
@@ -55,8 +52,9 @@ export function MacrosPanel({
   targetTab,
   active,
   setEditing,
+  placement,
 }: Pick<PanelProps, "targetTab" | "active"> &
-  Partial<Pick<PanelProps, "setEditing">>) {
+  Partial<Pick<PanelProps, "setEditing" | "placement">>) {
   const { t } = useTranslation();
   const settings = useSettings("user");
   const [draft, setDraft] = useState<TerminalMacro | null>(null);
@@ -268,6 +266,29 @@ export function MacrosPanel({
     setDirty(false);
   };
 
+  if (draft) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <MacroEditor
+          draft={draft}
+          isNew={!macros.some((macro) => macro.id === draft.id)}
+          dirty={dirty}
+          running={runningId === draft.id}
+          targetLabel={targetLabel}
+          onChange={updateDraft}
+          onSave={save}
+          onRun={() =>
+            runningId === draft.id
+              ? abortRef.current?.abort()
+              : requestRun(draft)
+          }
+          onDelete={() => setPendingDelete(draft)}
+          onCancel={closeDraft}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <Toolbar
@@ -276,6 +297,7 @@ export function MacrosPanel({
         searchPlaceholder={t("macros.search")}
         onAdd={createMacro}
         addLabel={t("macros.create")}
+        addText={placement !== undefined}
         below={
           <div className="flex min-w-0 items-center gap-1 text-small text-fg-dim">
             <TerminalIcon className="size-3 shrink-0" />
@@ -285,15 +307,12 @@ export function MacrosPanel({
           </div>
         }
       >
-        <Button
-          variant="outline"
-          size="icon"
+        <IconButton
+          label={t("macros.settingsTitle")}
           onClick={() => openSettingsPage()}
-          title={t("macros.settingsTitle")}
-          aria-label={t("macros.settingsTitle")}
         >
-          <SlidersIcon className="size-icon" />
-        </Button>
+          <GearIcon />
+        </IconButton>
         <DocsLink core="terminalGuideMacros" />
       </Toolbar>
 
@@ -304,10 +323,15 @@ export function MacrosPanel({
             icon={CodeIcon}
             title={t(macros.length === 0 ? "macros.empty" : "macros.noMatches")}
             hint={macros.length === 0 ? t("macros.emptyHint") : undefined}
+            action={
+              macros.length === 0 ? (
+                <AddButton label={t("macros.create")} onClick={createMacro} />
+              ) : undefined
+            }
           />
         }
       >
-        {shown.map((macro, index) => {
+        {shown.map((macro) => {
           const isRunning = runningId === macro.id;
           return (
             <ListRow
@@ -356,76 +380,6 @@ export function MacrosPanel({
           );
         })}
       </List>
-
-      <InlineView
-        open={!!draft}
-        onOpenChange={(open) => !open && closeDraft()}
-        icon={<CodeIcon className="size-4" />}
-        title={draft?.name || t("macros.title")}
-        status={targetLabel}
-        footer={
-          draft && (
-            <FormFooter
-              dirty={dirty}
-              onDelete={() => setPendingDelete(draft)}
-              deleteLabel={t("macros.delete")}
-              onCancel={closeDraft}
-              onSave={() => void save()}
-              saveLabel={t("macros.save")}
-              extra={
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    runningId === draft.id
-                      ? abortRef.current?.abort()
-                      : requestRun(draft)
-                  }
-                >
-                  {runningId === draft.id ? (
-                    <>
-                      <SquareIcon className="size-3" />
-                      {t("macros.stop")}
-                    </>
-                  ) : (
-                    <>
-                      <PlayIcon className="size-3" />
-                      {t("macros.run")}
-                    </>
-                  )}
-                </Button>
-              }
-            />
-          )
-        }
-      >
-        {draft && (
-          <>
-            <TextField
-              label={t("macros.name")}
-              value={draft.name}
-              placeholder={t("macros.namePlaceholder")}
-              onChange={(name) => updateDraft({ ...draft, name })}
-            />
-            <TextAreaField
-              label={t("macros.descriptionLabel")}
-              value={draft.description ?? ""}
-              placeholder={t("macros.descriptionPlaceholder")}
-              onChange={(description) => updateDraft({ ...draft, description })}
-            />
-            {draft.steps.length === 0 && (
-              <div
-                className={`px-3 py-4 text-center text-small text-fg-dim ${kit.dropBox}`}
-              >
-                {t("macros.noSteps")}
-              </div>
-            )}
-            <StepList
-              steps={draft.steps}
-              onChange={(steps) => updateDraft({ ...draft, steps })}
-            />
-          </>
-        )}
-      </InlineView>
     </div>
   );
 }

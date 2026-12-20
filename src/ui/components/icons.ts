@@ -81,6 +81,7 @@ export {
   LightBulbIcon,
   LinkExternalIcon,
   LinkIcon,
+  ListOrderedIcon,
   ListUnorderedIcon,
   LockIcon,
   MailIcon,

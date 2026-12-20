@@ -119,12 +119,32 @@ describe("MacrosPanel", () => {
   it("needs a name before saving a new macro", async () => {
     show();
     fireEvent.click(screen.getByLabelText("macros.create"));
-    expect(screen.getByText("macros.noSteps")).toBeTruthy();
+    expect(screen.getByText("macros.noStepsTitle")).toBeTruthy();
     await act(async () => {
       fireEvent.click(screen.getByText("macros.save"));
     });
     expect(h.toast.error).toHaveBeenCalledWith("macros.nameRequired");
     expect(h.save).not.toHaveBeenCalled();
+  });
+
+  it("adds a step from a menu of step types with icons and hints", () => {
+    show();
+    fireEvent.click(screen.getByLabelText("macros.create"));
+    const [headerAdd] = screen.getAllByRole("button", {
+      name: "macros.addStep",
+    });
+    fireEvent.pointerDown(headerAdd, { button: 0, ctrlKey: false });
+    const items = screen.getAllByRole("menuitem");
+    expect(items).toHaveLength(5);
+    for (const item of items) {
+      expect(item.querySelector("svg")).not.toBeNull();
+      expect(item.textContent).toMatch(/macros\.stepTypes\.\w+\.help/);
+    }
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: /macros\.stepTypes\.delay\.label/ }),
+    );
+    expect(screen.queryByText("macros.noStepsTitle")).toBeNull();
+    expect(screen.getByText("macros.stepTypes.delay.label")).toBeTruthy();
   });
 
   it("saves a new macro after the list", async () => {

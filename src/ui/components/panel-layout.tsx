@@ -318,6 +318,7 @@ export function PanelToolbar({
   searchPlaceholder,
   onAdd,
   addLabel,
+  addText = false,
   children,
   below,
   className,
@@ -328,6 +329,8 @@ export function PanelToolbar({
   /** Shows the add button. */
   onAdd?: () => void;
   addLabel?: string;
+  /** The main add button with its label, for a full page; icon only beside a terminal. */
+  addText?: boolean;
   /** Icon buttons and menus, between search and add. */
   children?: React.ReactNode;
   below?: React.ReactNode;
@@ -350,7 +353,12 @@ export function PanelToolbar({
           className="flex-1"
         />
         {children}
-        {onAdd && <AddButton compact label={addLabel} onClick={onAdd} />}
+        {onAdd &&
+          (addText ? (
+            <AddButton variant="primary" label={addLabel} onClick={onAdd} />
+          ) : (
+            <AddButton compact label={addLabel} onClick={onAdd} />
+          ))}
       </div>
       {below}
     </div>
