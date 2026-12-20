@@ -1,9 +1,11 @@
 import { Button } from "@/components/button";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
 import { Textarea } from "@/components/textarea";
-import { GroupHeading, PANEL } from "@/components/panel-layout";
+import { FormPage } from "@/components/form-page";
+import { FormRow } from "@/components/form-row";
+import { SectionCard, SectionColumns } from "@/components/section-card";
 import { type Host } from "@/types/ui-types";
 import { getCredentials } from "@/api/credentials-api";
 import { mapCredentials } from "@/sidebar/HostManagerData";
@@ -22,6 +24,7 @@ import {
 } from "@/sidebar/host-contributions";
 import { usePluginStore } from "@/plugin-host/plugin-store";
 import { LoadingState } from "@/components/loading-state";
+import { TerminalIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import {
@@ -29,27 +32,22 @@ import {
   withDefaultPluginSettings,
 } from "./host-defaults/quick-connect-defaults";
 import { PluginIcon } from "../plugin-icon";
+import { QuickConnectFields, fieldDefaults } from "./QuickConnectFields";
 
 // Core types Quick Connect draws its own fields for.
 const INLINE_AUTH_TYPES = new Set(["password", "key", "credential"]);
 
-const LABEL_CLASS = "text-small font-strong text-fg-dim";
 interface QuickConnectPanelProps {
   onConnect: (host: Host, type: string) => void;
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1 min-w-0">
-      <label className={LABEL_CLASS}>{label}</label>
-      {children}
-    </div>
-  );
 }
 
 /** How long an empty list of ways to connect counts as still loading. */
 const TARGET_WAIT_MS = 4_000;
 
+/**
+ * Connect to an address without saving a host: every protocol a saved host
+ * can use, with the ways to open it as buttons in the action row.
+ */
 export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
   const { t } = useTranslation();
   const [host, setHost] = useState("");
@@ -57,6 +55,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
   const [protocol, setProtocol] = useState("ssh");
   const [port, setPort] = useState("22");
   const [domain, setDomain] = useState("");
+  const [fields, setFields] = useState<Record<string, string>>({});
   const [username, setUsername] = useState("root");
   const [authType, setAuthType] = useState("password");
   const [authFields, setAuthFields] = useState<Record<string, unknown>>({});
@@ -90,7 +89,8 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
     (entry) => entry.quickConnect,
   );
   const selected = pluginProtocols.find((entry) => entry.id === protocol);
-  const isDesktop = !!selected;
+  const isOther = !!selected;
+  const extraFields = selected?.quickConnect?.fields ?? [];
   const defaultPort = (id: string) =>
     String(pluginProtocols.find((entry) => entry.id === id)?.defaultPort ?? 22);
 
@@ -98,6 +98,12 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
     // Keep a port the user typed; only swap the protocol default.
     if (port === defaultPort(protocol)) setPort(defaultPort(next));
     setProtocol(next);
+    setFields(
+      fieldDefaults(
+        pluginProtocols.find((entry) => entry.id === next)?.quickConnect
+          ?.fields,
+      ),
+    );
   };
 
   // A host that is never saved still follows the user's host defaults.
@@ -116,12 +122,13 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
         ip: host.trim(),
         port: parseInt(port) || parseInt(defaultPort(protocol)),
         username,
-        authType: isDesktop ? "password" : authType,
+        authType: isOther ? "password" : authType,
         password,
         key: privateKey,
         credentialId,
         protocol: selected,
         domain: domain || undefined,
+        fields: isOther ? fields : undefined,
         authFields: INLINE_AUTH_TYPES.has(authType) ? undefined : authFields,
       }),
       defaultPluginSettings,
@@ -143,6 +150,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
       protocol,
       selected,
       domain,
+      fields,
       authFields,
       defaultPluginSettings,
     ],
@@ -168,194 +176,206 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
     targets.length === 0 &&
     (!pluginsSettled || (hasConnectActions && !waitedForTargets));
 
+  const missingField = extraFields.some(
+    (field) => field.required && !fields[field.key]?.trim(),
+  );
+  const ready = !!host.trim() && !missingField;
+
   const connect = (action?: HostActionDef) => {
-    if (!host.trim()) return;
-    if (!isDesktop && !username) return;
+    if (!ready) return;
+    if (!isOther && !username) return;
     // The host plugins already answered for, so Enter finds what the
     // Connect button shows.
-    const hostConfig = previewHost;
     const target = action ?? targets[0];
     if (!target?.tabType) {
       toast.error(t("newUi.sidebar.quickConnect.noTarget"));
       return;
     }
-    onConnect(hostConfig, target.tabType);
+    onConnect(previewHost, target.tabType);
   };
 
   const onEnter = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") connect();
   };
 
+  const actions = targetsLoading ? (
+    <LoadingState
+      compact
+      label={t("newUi.sidebar.quickConnect.loadingTargets")}
+    />
+  ) : targets.length === 0 ? (
+    <span className="px-1 text-small text-fg-dim">
+      {t("newUi.sidebar.quickConnect.noTarget")}
+    </span>
+  ) : (
+    targets.map((action, index) => (
+      <Button
+        key={action.id}
+        variant={index === 0 ? "primary" : "normal"}
+        disabled={!ready}
+        onClick={() => connect(action)}
+      >
+        <PluginIcon icon={action.icon} />
+        {t("newUi.sidebar.quickConnect.connectToAction", {
+          name: t(action.titleKey),
+        })}
+      </Button>
+    ))
+  );
+
+  const protocolOptions = [
+    {
+      value: "ssh",
+      label: t("newUi.sidebar.quickConnect.sshProtocol"),
+      icon: <TerminalIcon />,
+    },
+    ...pluginProtocols.map((entry) => ({
+      value: entry.id,
+      label: t(entry.titleKey),
+      icon: <PluginIcon icon={entry.icon} />,
+    })),
+  ];
+
   return (
-    <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
-      <div className={`flex flex-col ${PANEL.gap} ${PANEL.body}`}>
-        <GroupHeading title={t("newUi.sidebar.quickConnect.where")} />
-        <div className="grid grid-cols-[1fr_5rem] gap-2">
-          <Field label={t("newUi.sidebar.quickConnect.protocolLabel")}>
+    <FormPage actions={actions}>
+      <SectionColumns>
+        <SectionCard title={t("hosts.connection")} icon={null}>
+          <FormRow label={t("newUi.sidebar.quickConnect.protocolLabel")}>
             <Select
               value={protocol}
-              onChange={(e) => switchProtocol(e.target.value)}
-            >
-              <option value="ssh">
-                {t("newUi.sidebar.quickConnect.sshProtocol")}
-              </option>
-              {pluginProtocols.map((entry) => (
-                <option key={entry.id} value={entry.id}>
-                  {t(entry.titleKey)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label={t("newUi.sidebar.quickConnect.portLabel")}>
+              onValueChange={switchProtocol}
+              options={protocolOptions}
+            />
+          </FormRow>
+          <FormRow label={t("hostEditor.address")}>
+            <Input
+              placeholder={t("newUi.sidebar.quickConnect.hostPlaceholder")}
+              value={host}
+              onChange={(e) => setHost(e.target.value)}
+              onKeyDown={onEnter}
+              autoFocus
+            />
+          </FormRow>
+          <FormRow label={t("newUi.sidebar.quickConnect.portLabel")}>
             <Input
               placeholder={defaultPort(protocol)}
               value={port}
+              inputMode="numeric"
               onChange={(e) => setPort(e.target.value)}
               onKeyDown={onEnter}
-              className="h-control text-small"
+              className="w-short-field"
             />
-          </Field>
-        </div>
-        <Field label={t("newUi.sidebar.quickConnect.hostLabel")}>
-          <Input
-            placeholder={t("newUi.sidebar.quickConnect.hostPlaceholder")}
-            value={host}
-            onChange={(e) => setHost(e.target.value)}
-            onKeyDown={onEnter}
-            className="h-control text-small"
+          </FormRow>
+          <QuickConnectFields
+            fields={extraFields}
+            values={fields}
+            onChange={(key, value) =>
+              setFields((current) => ({ ...current, [key]: value }))
+            }
+            onEnter={onEnter}
           />
-        </Field>
-        <GroupHeading
-          title={t("newUi.sidebar.quickConnect.who")}
-          className="pt-1"
-        />
-        <Field label={t("newUi.sidebar.quickConnect.usernameLabel")}>
-          <Input
-            placeholder={t("newUi.sidebar.quickConnect.usernamePlaceholder")}
-            value={username}
-            onFocus={() => {
-              if (username === "root") setUsername("");
-            }}
-            onBlur={() => {
-              if (username === "") setUsername("root");
-            }}
-            onChange={(e) => setUsername(e.target.value)}
-            onKeyDown={onEnter}
-            className="h-control text-small"
-          />
-        </Field>
-        {!isDesktop && authOptions.length > 0 && (
-          <Field label={t("newUi.sidebar.quickConnect.authLabel")}>
-            <Select
-              value={authType}
-              onChange={(e) => {
-                setAuthType(e.target.value);
-                setAuthFields({});
-              }}
-            >
-              {authOptions.map((option) => (
-                <option key={option.type} value={option.type}>
-                  {t(option.editorTitleKey ?? option.labelKey)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        )}
-        {(isDesktop || authType === "password") && (
-          <Field label={t("newUi.sidebar.quickConnect.passwordLabel")}>
-            <PasswordInput
-              placeholder={t("newUi.sidebar.quickConnect.passwordPlaceholder")}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              onKeyDown={onEnter}
-              className="h-control pr-6 text-small"
-            />
-          </Field>
-        )}
-        {selected?.quickConnect?.showDomain && (
-          <Field label={t("newUi.sidebar.quickConnect.domainLabel")}>
+        </SectionCard>
+        <SectionCard title={t("hosts.authentication")} icon={null}>
+          <FormRow label={t("newUi.sidebar.quickConnect.usernameLabel")}>
             <Input
-              placeholder={t("newUi.sidebar.quickConnect.domainPlaceholder")}
-              value={domain}
-              onChange={(e) => setDomain(e.target.value)}
-              onKeyDown={onEnter}
-              className="h-control text-small"
-            />
-          </Field>
-        )}
-        {!isDesktop && authType === "key" && (
-          <Field label={t("newUi.sidebar.quickConnect.privateKeyLabel")}>
-            <Textarea
-              placeholder={t(
-                "newUi.sidebar.quickConnect.privateKeyPlaceholder",
-              )}
-              value={privateKey}
-              onChange={(e) => setPrivateKey(e.target.value)}
-              className="h-compact-list resize-none font-mono text-small"
-            />
-          </Field>
-        )}
-        {!isDesktop && authType === "credential" && (
-          <Field label={t("newUi.sidebar.quickConnect.credentialLabel")}>
-            <Select
-              value={credentialId}
-              onChange={(e) => {
-                const newId = e.target.value;
-                setCredentialId(newId);
-                const cred = credentials.find((c) => c.id === newId);
-                if (cred?.username) setUsername(cred.username);
+              placeholder={t("newUi.sidebar.quickConnect.usernamePlaceholder")}
+              value={username}
+              onFocus={() => {
+                if (username === "root") setUsername("");
               }}
-            >
-              <option value="">
-                {t("newUi.sidebar.quickConnect.credentialPlaceholder")}
-              </option>
-              {credentials.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.username ? `${c.name} (${c.username})` : c.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        )}
-        {!isDesktop && AuthEditor && (
-          <AuthEditor
-            form={{ ...authFields, ip: host, port, username }}
-            setField={(key, value) => {
-              if (key === "ip") setHost(String(value ?? ""));
-              else if (key === "port") setPort(String(value ?? ""));
-              else if (key === "username") setUsername(String(value ?? ""));
-              else setAuthFields((current) => ({ ...current, [key]: value }));
-            }}
-          />
-        )}
-        <div className="flex flex-col gap-1 pt-2">
-          {targetsLoading ? (
-            <LoadingState
-              compact
-              label={t("newUi.sidebar.quickConnect.loadingTargets")}
+              onBlur={() => {
+                if (username === "") setUsername("root");
+              }}
+              onChange={(e) => setUsername(e.target.value)}
+              onKeyDown={onEnter}
             />
-          ) : targets.length === 0 ? (
-            <p className="text-small text-fg-dim">
-              {t("newUi.sidebar.quickConnect.noTarget")}
-            </p>
-          ) : (
-            targets.map((action, index) => (
-              <Button
-                key={action.id}
-                variant={index === 0 ? "primary" : "normal"}
-                disabled={!host.trim()}
-                onClick={() => connect(action)}
-                className="w-full"
+          </FormRow>
+          {!isOther && authOptions.length > 0 && (
+            <FormRow label={t("hostEditor.signInWith")}>
+              <Select
+                value={authType}
+                onChange={(e) => {
+                  setAuthType(e.target.value);
+                  setAuthFields({});
+                }}
               >
-                <PluginIcon icon={action.icon} />
-                {t("newUi.sidebar.quickConnect.connectToAction", {
-                  name: t(action.titleKey),
-                })}
-              </Button>
-            ))
+                {authOptions.map((option) => (
+                  <option key={option.type} value={option.type}>
+                    {t(option.editorTitleKey ?? option.labelKey)}
+                  </option>
+                ))}
+              </Select>
+            </FormRow>
           )}
-        </div>
-      </div>
-    </div>
+          {(isOther || authType === "password") && (
+            <FormRow label={t("newUi.sidebar.quickConnect.passwordLabel")}>
+              <PasswordInput
+                placeholder={t(
+                  "newUi.sidebar.quickConnect.passwordPlaceholder",
+                )}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                onKeyDown={onEnter}
+              />
+            </FormRow>
+          )}
+          {selected?.quickConnect?.showDomain && (
+            <FormRow label={t("newUi.sidebar.quickConnect.domainLabel")}>
+              <Input
+                placeholder={t("newUi.sidebar.quickConnect.domainPlaceholder")}
+                value={domain}
+                onChange={(e) => setDomain(e.target.value)}
+                onKeyDown={onEnter}
+              />
+            </FormRow>
+          )}
+          {!isOther && authType === "key" && (
+            <FormRow label={t("newUi.sidebar.quickConnect.privateKeyLabel")}>
+              <Textarea
+                placeholder={t(
+                  "newUi.sidebar.quickConnect.privateKeyPlaceholder",
+                )}
+                value={privateKey}
+                onChange={(e) => setPrivateKey(e.target.value)}
+                className="h-compact-list resize-none font-mono"
+              />
+            </FormRow>
+          )}
+          {!isOther && authType === "credential" && (
+            <FormRow label={t("newUi.sidebar.quickConnect.credentialLabel")}>
+              <Select
+                value={credentialId}
+                onChange={(e) => {
+                  const newId = e.target.value;
+                  setCredentialId(newId);
+                  const cred = credentials.find((c) => c.id === newId);
+                  if (cred?.username) setUsername(cred.username);
+                }}
+              >
+                <option value="">
+                  {t("newUi.sidebar.quickConnect.credentialPlaceholder")}
+                </option>
+                {credentials.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.username ? `${c.name} (${c.username})` : c.name}
+                  </option>
+                ))}
+              </Select>
+            </FormRow>
+          )}
+          {!isOther && AuthEditor && (
+            <AuthEditor
+              form={{ ...authFields, ip: host, port, username }}
+              setField={(key, value) => {
+                if (key === "ip") setHost(String(value ?? ""));
+                else if (key === "port") setPort(String(value ?? ""));
+                else if (key === "username") setUsername(String(value ?? ""));
+                else setAuthFields((current) => ({ ...current, [key]: value }));
+              }}
+            />
+          )}
+        </SectionCard>
+      </SectionColumns>
+    </FormPage>
   );
 }

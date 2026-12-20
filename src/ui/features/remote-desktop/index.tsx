@@ -130,6 +130,7 @@ const PROTOCOLS: {
     icon: CommentDiscussionIcon,
     priority: 30,
     order: 120,
+    quickConnect: {},
   },
 ];
 
@@ -164,7 +165,7 @@ function RemoteDesktopTab({ tab, host, isVisible, handleRef }: TabProps) {
         isVisible={isVisible}
         quickConnectHost={
           record && isQuickConnectHost(record)
-            ? quickConnectGuacHost(record)
+            ? quickConnectGuacHost(record, tab.type as Protocol)
             : undefined
         }
       />

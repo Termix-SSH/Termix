@@ -36,6 +36,21 @@ describe("protocols", () => {
       }),
     ).toEqual(["smb"]);
   });
+
+  it("opens a Quick Connect host only on its own protocol", () => {
+    const quick = (protocol: string) => ({
+      pluginSettings: all,
+      quickConnectLogin: { protocol },
+    });
+    expect(availableProtocols(quick("webdav"))).toEqual(["webdav"]);
+    expect(availableProtocols(quick("smb"))).toEqual(["smb"]);
+    expect(availableProtocols(quick("rdp"))).toEqual([
+      "sftp",
+      "ftp",
+      "webdav",
+      "smb",
+    ]);
+  });
 });
 
 describe("hostStartPath (#33)", () => {

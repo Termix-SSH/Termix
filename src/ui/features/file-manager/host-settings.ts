@@ -62,6 +62,10 @@ function remoteProtocols(host: object | null | undefined): RemoteProtocolId[] {
 export function availableProtocols(
   host: object | null | undefined,
 ): FileProtocol[] {
+  // A Quick Connect host opens only the protocol it was typed for.
+  const quick = (host as { quickConnectLogin?: { protocol?: string } } | null)
+    ?.quickConnectLogin?.protocol;
+  if (quick && quick in ENABLE_KEY) return [quick as RemoteProtocolId];
   return [
     ...(canBrowseFiles(host) ? (["sftp"] as const) : []),
     ...remoteProtocols(host),

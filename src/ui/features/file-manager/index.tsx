@@ -212,6 +212,26 @@ export function activate(app: TermixApp): void {
     connectionOriginNoteKey: "ftp.originNote",
     icon: FileDirectoryIcon,
     order: 70,
+    quickConnect: {
+      fields: [
+        {
+          key: "secure",
+          labelKey: "ftp.security",
+          kind: "select",
+          defaultValue: "none",
+          options: [
+            { value: "none", labelKey: "ftp.securityNone" },
+            { value: "explicit", labelKey: "ftp.securityExplicit" },
+            { value: "implicit", labelKey: "ftp.securityImplicit" },
+          ],
+        },
+        {
+          key: "allowSelfSigned",
+          labelKey: "ftp.allowSelfSigned",
+          kind: "switch",
+        },
+      ],
+    },
   });
 
   app.registerHostEditorSection({
@@ -236,6 +256,23 @@ export function activate(app: TermixApp): void {
     connectionOriginNoteKey: "webdav.originNote",
     icon: FileDirectoryIcon,
     order: 71,
+    quickConnect: {
+      fields: [
+        {
+          key: "https",
+          labelKey: "webdav.https",
+          hintKey: "webdav.httpsDesc",
+          kind: "switch",
+          defaultValue: "true",
+        },
+        { key: "path", labelKey: "webdav.path", hintKey: "webdav.pathHint" },
+        {
+          key: "allowSelfSigned",
+          labelKey: "ftp.allowSelfSigned",
+          kind: "switch",
+        },
+      ],
+    },
   });
 
   app.registerHostEditorSection({
@@ -259,6 +296,10 @@ export function activate(app: TermixApp): void {
     connectionOriginNoteKey: "smb.originNote",
     icon: FileDirectoryIcon,
     order: 72,
+    quickConnect: {
+      showDomain: true,
+      fields: [{ key: "share", labelKey: "smb.share", required: true }],
+    },
   });
 
   app.registerHostEditorSection({

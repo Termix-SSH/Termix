@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { byOrderThenId, createRegistry } from "@/lib/registry";
+import type { QuickConnectField, QuickConnectOptions } from "@/app-api";
 
 type Icon = ComponentType<{ className?: string; size?: number | string }>;
 
@@ -22,8 +23,10 @@ export interface HostProtocolDef {
   icon: Icon;
   order?: number;
   /** Offer it in Quick Connect, optionally with a domain field. */
-  quickConnect?: { showDomain?: boolean };
+  quickConnect?: QuickConnectOptions;
 }
+
+export type { QuickConnectField, QuickConnectOptions };
 
 const protocols = createRegistry<HostProtocolDef>(byOrderThenId);
 

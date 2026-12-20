@@ -51,6 +51,8 @@
 - Beta builds ask once, two days in, how the beta is going, with a link to send feedback
 - The Docker image also gets a tag for its release line, like 27.1, that follows that line's patches
 - Each split screen pane has its own small tool row, and the main tool row works on the pane you are in
+- Quick Connect offers every protocol a saved host can use: SSH, RDP, VNC, Telnet, and files over FTP, WebDAV and SMB, with each protocol's own options like the SMB share
+- Quick Connect looks like the host form, with Connection and Authentication cards and its connect buttons on top
 
 ### Changed
 

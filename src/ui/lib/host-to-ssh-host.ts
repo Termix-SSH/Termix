@@ -31,6 +31,8 @@ export function hostToSSHHost(h: Host): SSHHost {
     // Carries the host's identity to a delegated backend. Without it the
     // remote side resolves our local row id against its own table.
     syncId: h.syncId ?? null,
+    // A Quick Connect login for FTP, WebDAV or SMB; never saved.
+    quickConnectLogin: h.quickConnectLogin,
     createdAt: "",
     updatedAt: "",
   } as unknown as SSHHost;

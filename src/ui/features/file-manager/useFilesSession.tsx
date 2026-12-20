@@ -252,6 +252,7 @@ export function useFilesSession(
         socks5Username: currentHost.socks5Username,
         socks5Password: currentHost.socks5Password,
         socks5ProxyChain: currentHost.socks5ProxyChain,
+        quickLogin: currentHost.quickConnectLogin,
       });
 
       if (result?.requires_browser_sign_in) {
@@ -403,6 +404,7 @@ export function useFilesSession(
         socks5Username: currentHost.socks5Username,
         socks5Password: currentHost.socks5Password,
         socks5ProxyChain: currentHost.socks5ProxyChain,
+        quickLogin: currentHost.quickConnectLogin,
       });
     }
   }

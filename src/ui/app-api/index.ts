@@ -678,6 +678,25 @@ export interface HostActionContribution {
   }[];
 }
 
+/** One more field a protocol asks for in Quick Connect, like an SMB share. */
+export interface QuickConnectField {
+  /** The key in quickConnectLogin.fields; values are always text. */
+  key: string;
+  labelKey: string;
+  hintKey?: string;
+  /** A switch stores "true" or "false". */
+  kind?: "text" | "switch" | "select";
+  options?: { value: string; labelKey: string }[];
+  defaultValue?: string;
+  required?: boolean;
+}
+
+export interface QuickConnectOptions {
+  showDomain?: boolean;
+  /** Core only, not in the SDK yet. */
+  fields?: QuickConnectField[];
+}
+
 /**
  * A connection protocol next to SSH, shown as a switch in the host editor's
  * General tab and in host filters and Quick Connect. Its switch and port are
@@ -697,7 +716,7 @@ export interface HostProtocolContribution {
   icon: IconComponent;
   order?: number;
   /** Offer it in Quick Connect, optionally with a domain field. */
-  quickConnect?: { showDomain?: boolean };
+  quickConnect?: QuickConnectOptions;
 }
 
 /** A problem shown as the host row's status dot. */
