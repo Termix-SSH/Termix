@@ -157,6 +157,13 @@ describe("compose stacks list", () => {
     mocks.mobile = true;
     show();
     await poll();
+    const sort = screen.getByRole("button", { name: "docker.name" });
+    fireEvent.click(sort);
+    const first = () =>
+      document.querySelector('[data-slot="list-row"]')?.textContent;
+    expect(first()).toContain("db");
+    fireEvent.click(sort);
+    expect(first()).toContain("web");
     fireEvent.click(screen.getByText("web"));
     expect(screen.getByText("detail:web")).toBeTruthy();
     fireEvent.click(screen.getByText("changed"));

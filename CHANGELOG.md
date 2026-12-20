@@ -60,6 +60,7 @@
 ### Changed
 
 - Remote desktop groups keyboard and display controls in a compact toolbar with disconnect and reconnect
+- Docker container and stack details open in place, with state pills, usage meters and image pulls in the jobs bar
 - VNC sessions can copy text from TigerVNC to the local clipboard
 
 - Places closes when opening a file or Trash on a phone

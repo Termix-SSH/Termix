@@ -4,7 +4,7 @@ import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { LoadingState } from "@/components/loading-state";
-import { SubPageHeader, useSubPage } from "@/components/sub-page";
+import { SubPage } from "@/components/sub-page";
 import { ActionRow, Pane } from "@/components/pane";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton, type RowAction } from "@/components/row-actions";
@@ -238,17 +238,11 @@ export function StackDetail({
     }
   };
 
-  const subPage = useSubPage(onBack);
-
   if (missing) {
     return (
-      <div {...subPage} className="flex min-h-0 flex-1 flex-col outline-none">
-        <SubPageHeader onBack={onBack} backLabel={t("docker.backToList")}>
-          <span className="text-normal text-fg-dim">
-            {t("docker.stacks.notFound")}
-          </span>
-        </SubPageHeader>
-      </div>
+      <SubPage onBack={onBack} title={t("docker.stacks.notFound")}>
+        {null}
+      </SubPage>
     );
   }
 
@@ -347,166 +341,157 @@ export function StackDetail({
   const editing = tab === "compose" || tab === "env";
 
   return (
-    <div
-      {...subPage}
-      className="flex min-h-0 min-w-0 flex-1 flex-col outline-none"
+    <SubPage
+      onBack={onBack}
+      title={name}
+      scroll={false}
+      status={data && <StackStateBadge state={data.state} />}
+      actions={
+        <>
+          <Button
+            variant="primary"
+            disabled={isBusy}
+            busy={busy === "deploy"}
+            onClick={() => void run("deploy")}
+          >
+            {t("docker.stacks.deploy")}
+          </Button>
+          <RowMenuButton actions={menu} />
+        </>
+      }
+      toolbar={tabRow}
     >
-      <SubPageHeader
-        onBack={onBack}
-        backLabel={t("docker.backToList")}
-        actions={
-          <>
+      {!data ? (
+        <LoadingState />
+      ) : tab === "overview" ? (
+        <StackServices
+          names={serviceNames}
+          services={services}
+          busy={busy}
+          onRun={(action, service) => void run(action, service)}
+          onLogs={(service) => {
+            setLogService(service);
+            setTab("logs");
+          }}
+          onConsole={(service) => {
+            setTerminalService(service);
+            setTab("terminal");
+          }}
+        />
+      ) : editing ? (
+        <>
+          {tab === "compose" ? (
+            <>
+              <ActionRow
+                end={
+                  <Button
+                    disabled={isBusy}
+                    busy={busy === "validate"}
+                    onClick={() => void validate()}
+                  >
+                    {t("docker.stacks.validate")}
+                  </Button>
+                }
+              >
+                {data.composeFile && (
+                  <span className="truncate font-mono text-small text-fg-dim">
+                    {data.composeFile}
+                  </span>
+                )}
+              </ActionRow>
+              <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
+                <ComposeEditor
+                  value={compose}
+                  placeholder={t("docker.stacks.compose")}
+                  onChange={(next) => {
+                    setCompose(next);
+                    setValidation(null);
+                  }}
+                  onSave={() => {
+                    if (dirty && !isBusy) void save(false);
+                  }}
+                />
+              </Pane>
+              {validation && (
+                <Pane edge="top" className="h-1/4 shrink-0 overflow-auto">
+                  <pre
+                    className={`whitespace-pre-wrap p-3 font-mono text-small ${
+                      validation.valid ? "text-ok" : "text-error"
+                    }`}
+                  >
+                    {validation.valid
+                      ? t("docker.stacks.valid")
+                      : validation.output || t("docker.stacks.invalid")}
+                  </pre>
+                </Pane>
+              )}
+            </>
+          ) : (
+            <EnvEditor value={env} onChange={setEnv} />
+          )}
+          <Pane
+            as="footer"
+            edge="top"
+            className="flex h-action-row shrink-0 items-center justify-end gap-2 px-3"
+          >
+            {dirty && (
+              <span className="mr-auto text-small text-fg-dim">
+                {t("docker.stacks.unsaved")}
+              </span>
+            )}
+            <Button disabled={isBusy} onClick={() => void save(true)}>
+              {t("docker.stacks.saveDeploy")}
+            </Button>
             <Button
               variant="primary"
-              disabled={isBusy}
-              busy={busy === "deploy"}
-              onClick={() => void run("deploy")}
+              disabled={isBusy || !dirty}
+              busy={busy === "save"}
+              onClick={() => void save(false)}
             >
-              {t("docker.stacks.deploy")}
+              {t("common.save")}
             </Button>
-            <RowMenuButton actions={menu} />
-          </>
-        }
-      >
-        <span className="min-w-0 truncate text-normal text-fg" title={name}>
-          {name}
-        </span>
-        {data && !isMobile && <StackStateBadge state={data.state} />}
-        {tabRow}
-      </SubPageHeader>
-      <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
-        {!data ? (
-          <LoadingState />
-        ) : tab === "overview" ? (
-          <StackServices
-            names={serviceNames}
-            services={services}
-            busy={busy}
-            onRun={(action, service) => void run(action, service)}
-            onLogs={(service) => {
-              setLogService(service);
-              setTab("logs");
-            }}
-            onConsole={(service) => {
-              setTerminalService(service);
-              setTab("terminal");
-            }}
-          />
-        ) : editing ? (
-          <>
-            {tab === "compose" ? (
-              <>
-                <ActionRow
-                  end={
-                    <Button
-                      disabled={isBusy}
-                      busy={busy === "validate"}
-                      onClick={() => void validate()}
-                    >
-                      {t("docker.stacks.validate")}
-                    </Button>
-                  }
-                >
-                  {data.composeFile && (
-                    <span className="truncate font-mono text-small text-fg-dim">
-                      {data.composeFile}
-                    </span>
-                  )}
-                </ActionRow>
-                <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
-                  <ComposeEditor
-                    value={compose}
-                    placeholder={t("docker.stacks.compose")}
-                    onChange={(next) => {
-                      setCompose(next);
-                      setValidation(null);
-                    }}
-                    onSave={() => {
-                      if (dirty && !isBusy) void save(false);
-                    }}
-                  />
-                </Pane>
-                {validation && (
-                  <Pane edge="top" className="h-1/4 shrink-0 overflow-auto">
-                    <pre
-                      className={`whitespace-pre-wrap p-3 font-mono text-small ${
-                        validation.valid ? "text-ok" : "text-error"
-                      }`}
-                    >
-                      {validation.valid
-                        ? t("docker.stacks.valid")
-                        : validation.output || t("docker.stacks.invalid")}
-                    </pre>
-                  </Pane>
-                )}
-              </>
-            ) : (
-              <EnvEditor value={env} onChange={setEnv} />
-            )}
-            <Pane
-              as="footer"
-              edge="top"
-              className="flex h-action-row shrink-0 items-center justify-end gap-2 px-3"
-            >
-              {dirty && (
-                <span className="mr-auto text-small text-fg-dim">
-                  {t("docker.stacks.unsaved")}
-                </span>
-              )}
-              <Button disabled={isBusy} onClick={() => void save(true)}>
-                {t("docker.stacks.saveDeploy")}
-              </Button>
-              <Button
-                variant="primary"
-                disabled={isBusy || !dirty}
-                busy={busy === "save"}
-                onClick={() => void save(false)}
-              >
-                {t("common.save")}
-              </Button>
-            </Pane>
-          </>
-        ) : tab === "events" ? (
-          <StackEvents events={events} onClear={() => setEvents([])} />
-        ) : tab === "logs" ? (
-          <StackLogs
-            sessionId={sessionId}
-            name={name}
-            services={serviceNames}
-            initialService={logService}
-          />
-        ) : activeTerminal ? (
-          <>
-            {runningServices.length > 1 && (
-              <ActionRow>
-                <ToolbarSelect
-                  label={t("docker.stacks.service")}
-                  value={activeTerminal.service}
-                  onChange={setTerminalService}
-                  options={runningServices.map((item) => ({
-                    value: item.service,
-                    label: item.service,
-                  }))}
-                />
-              </ActionRow>
-            )}
-            <Pane
-              edge={runningServices.length > 1 ? "top" : "none"}
-              className="flex min-h-0 flex-1 flex-col"
-            >
-              <ConsoleTerminal
-                key={activeTerminal.id}
-                containerId={activeTerminal.id}
-                containerName={activeTerminal.service}
-                containerState={activeTerminal.state}
-                hostConfig={host}
+          </Pane>
+        </>
+      ) : tab === "events" ? (
+        <StackEvents events={events} onClear={() => setEvents([])} />
+      ) : tab === "logs" ? (
+        <StackLogs
+          sessionId={sessionId}
+          name={name}
+          services={serviceNames}
+          initialService={logService}
+        />
+      ) : activeTerminal ? (
+        <>
+          {runningServices.length > 1 && (
+            <ActionRow>
+              <ToolbarSelect
+                label={t("docker.stacks.service")}
+                value={activeTerminal.service}
+                onChange={setTerminalService}
+                options={runningServices.map((item) => ({
+                  value: item.service,
+                  label: item.service,
+                }))}
               />
-            </Pane>
-          </>
-        ) : (
-          <EmptyState title={t("docker.stacks.noRunning")} />
-        )}
-      </Pane>
-    </div>
+            </ActionRow>
+          )}
+          <Pane
+            edge={runningServices.length > 1 ? "top" : "none"}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            <ConsoleTerminal
+              key={activeTerminal.id}
+              containerId={activeTerminal.id}
+              containerName={activeTerminal.service}
+              containerState={activeTerminal.state}
+              hostConfig={host}
+            />
+          </Pane>
+        </>
+      ) : (
+        <EmptyState title={t("docker.stacks.noRunning")} />
+      )}
+    </SubPage>
   );
 }
