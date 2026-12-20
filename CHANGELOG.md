@@ -192,6 +192,7 @@
 
 ### Fixed
 
+- Switching back to a terminal no longer shows old frames or a half drawn line until the window is resized
 - Saving remote files to the desktop keeps empty files and accepts any file extension
 - The boot list in a host journal shows when each boot ended
 - Screen readers announce the alert count and the selected host list on the dashboard

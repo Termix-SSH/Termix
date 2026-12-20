@@ -1,5 +1,12 @@
 import "@xterm/xterm/css/xterm.css";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { FitAddon } from "@xterm/addon-fit";
 import { ClipboardAddon } from "@xterm/addon-clipboard";
 import { useXTerm } from "react-xtermjs";
@@ -406,6 +413,11 @@ export function LocalTerminal({
     terminal,
     xtermRef,
   ]);
+
+  // A hidden tab's renderer is paused, so draw everything again on show.
+  useLayoutEffect(() => {
+    if (isVisible && terminal) repaintTerminal(terminal);
+  }, [isVisible, terminal]);
 
   useEffect(() => {
     if (!isVisible) return;

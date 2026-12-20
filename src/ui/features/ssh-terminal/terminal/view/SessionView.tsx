@@ -44,6 +44,7 @@ export function SessionView({
   const st = useSessionState(session, (s) => ({
     dock: s.dock,
     fitted: s.isFitted,
+    repainting: s.isRepainting,
     connected: s.isConnected,
     recording: s.isRecording,
   }));
@@ -85,7 +86,7 @@ export function SessionView({
           className="relative h-full w-full"
           style={{
             pointerEvents: isVisible ? "auto" : "none",
-            visibility: st.fitted ? "visible" : "hidden",
+            visibility: st.fitted && !st.repainting ? "visible" : "hidden",
           }}
           onClick={() => {
             if (!props.splitScreen) session.term?.focus();
