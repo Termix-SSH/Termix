@@ -296,12 +296,22 @@ export function BottomBar({ phone }: { phone: boolean }) {
                   }
                 />
               ))}
-              {background.map(({ record, sessionId }) => (
+              {background.map(({ record, sessionId, startedAt }) => (
                 <BarMenuItem
                   key={record.id}
                   icon={<HistoryIcon />}
                   label={t("frame.leftRunning", { name: record.label })}
                   onClick={() => reopen(record, sessionId)}
+                  end={
+                    startedAt ? (
+                      <span className="shrink-0 px-2 text-small text-fg-dim">
+                        {new Date(startedAt).toLocaleTimeString([], {
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                    ) : undefined
+                  }
                 />
               ))}
               {connectedTabs.length > 0 && (

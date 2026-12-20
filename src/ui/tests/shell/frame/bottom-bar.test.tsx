@@ -220,12 +220,27 @@ describe("BottomBar", () => {
       { id: "old", hostId: 1, tabType: "terminal", label: "nas" },
       { id: "gone", hostId: 1, tabType: "terminal", label: "nas 2" },
     ];
-    m.sessions = [{ sessionId: "s-1", tabInstanceId: "old", hostId: 1 }];
+    const startedAt = new Date(2026, 0, 1, 15, 5).getTime();
+    m.sessions = [
+      {
+        sessionId: "s-1",
+        tabInstanceId: "old",
+        hostId: 1,
+        createdAt: startedAt,
+      },
+    ];
     render(<BottomBar phone={false} />);
     const button = await screen.findByText(/frame\.connections/);
     expect(button.textContent).toContain('{"count":1}');
     fireEvent.click(button);
-    fireEvent.click(await screen.findByText(/frame\.leftRunning/));
+    const row = await screen.findByText(/frame\.leftRunning/);
+    expect(row.closest("[data-slot=bar-menu-row]")?.textContent).toContain(
+      new Date(startedAt).toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit",
+      }),
+    );
+    fireEvent.click(row);
     expect(screen.queryByText(/nas 2/)).toBeNull();
     expect(m.open).toHaveBeenCalledWith(
       saved,

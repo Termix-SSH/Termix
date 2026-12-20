@@ -162,11 +162,13 @@ export function useDelay(
 export function useLiveBackground(
   records: OpenTabRecord[],
   open: Tab[],
-): { record: OpenTabRecord; sessionId: string }[] {
+): { record: OpenTabRecord; sessionId: string; startedAt?: number }[] {
   const openIds = new Set(open.map((tab) => tab.instanceId).filter(Boolean));
   const waiting = records.filter((record) => !openIds.has(record.id));
   const key = waiting.map((record) => record.id).join(",");
-  const [live, setLive] = useState<Map<string, string>>(() => new Map());
+  const [live, setLive] = useState<
+    Map<string, { sessionId: string; startedAt?: number }>
+  >(() => new Map());
   useEffect(() => {
     if (!key) return;
     let alive = true;
@@ -180,7 +182,12 @@ export function useLiveBackground(
             .filter((session) => session.tabInstanceId)
             .map((session) => [
               String(session.tabInstanceId),
-              session.sessionId,
+              {
+                sessionId: session.sessionId,
+                startedAt: Number.isFinite(session.createdAt)
+                  ? session.createdAt
+                  : undefined,
+              },
             ]),
         ),
       );
@@ -193,8 +200,8 @@ export function useLiveBackground(
     };
   }, [key]);
   return waiting.flatMap((record) => {
-    const sessionId = live.get(record.id);
-    return sessionId ? [{ record, sessionId }] : [];
+    const session = live.get(record.id);
+    return session ? [{ record, ...session }] : [];
   });
 }
 

@@ -27,7 +27,7 @@
 - Hosts in the sidebar show their system logo (Ubuntu, Debian, Windows and more) once Termix has read their stats, or a server icon
 - Find anything searches hosts, settings, snippets and plugin commands from the sidebar or the keyboard
 - A menu button at the end of each host row opens the same menu as right click. Layout settings can hide it
-- The bottom bar shows the host in front with its delay, file transfers, jobs, tunnels, open connections and when an update is ready
+- The bottom bar shows the host in front with its delay, file transfers, jobs, tunnels, open connections and when an update is ready. Sessions left running from before a reload show when they started
 - GOALS.md says what Termix is for and which feature requests fit
 - The plugin SDK lists everything plugins can rely on, and nothing on that list is removed or changed without 6 months notice
 - Admins can require two-step login for everyone. People without a second factor set one up right after they sign in. Single sign-on logins are included only when second factors run after external logins
