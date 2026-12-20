@@ -325,9 +325,14 @@ export function FileManagerToolbar({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button disabled={editLocked}>
+          <Button
+            disabled={editLocked}
+            size={compact ? "icon" : undefined}
+            title={compact ? t("fileManager.new") : undefined}
+            aria-label={compact ? t("fileManager.new") : undefined}
+          >
             <FileIcon />
-            {t("fileManager.new")}
+            {!compact && t("fileManager.new")}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
@@ -344,9 +349,12 @@ export function FileManagerToolbar({
       <Button
         onClick={() => uploadInputRef.current?.click()}
         disabled={editLocked}
+        size={compact ? "icon" : undefined}
+        title={compact ? t("fileManager.upload") : undefined}
+        aria-label={compact ? t("fileManager.upload") : undefined}
       >
         <UploadIcon />
-        {t("fileManager.upload")}
+        {!compact && t("fileManager.upload")}
       </Button>
       <input
         ref={uploadInputRef}
@@ -374,6 +382,16 @@ export function FileManagerToolbar({
       )}
     </>
   );
+  // Narrow places (phones, the two SFTP sides) give the path its own row.
+  const pathOwnRow = compact || mobile;
+  const pathBar = (
+    <PathBar
+      t={t}
+      navigateTo={navigateTo}
+      currentPath={currentPath}
+      className="flex min-w-control flex-1 items-center gap-1 overflow-hidden font-mono"
+    />
+  );
   return (
     <>
       <ActionRow>
@@ -395,12 +413,7 @@ export function FileManagerToolbar({
           <RefreshIcon busy={Boolean(isLoading && sshSessionId)} />,
           handleRefreshDirectory,
         )}
-        <PathBar
-          t={t}
-          navigateTo={navigateTo}
-          currentPath={currentPath}
-          className="flex min-w-control flex-1 items-center gap-1 overflow-hidden font-mono"
-        />
+        {!pathOwnRow && pathBar}
         <SearchBox
           inputRef={searchInputRef}
           value={searchQuery}
@@ -491,6 +504,7 @@ export function FileManagerToolbar({
           </DropdownMenuContent>
         </DropdownMenu>
       </ActionRow>
+      {pathOwnRow && <ActionRow edge="top">{pathBar}</ActionRow>}
       {mobile && (
         <ActionRow edge="top" className="order-last h-touch">
           {actions}
