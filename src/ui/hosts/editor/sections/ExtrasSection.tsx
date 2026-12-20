@@ -4,6 +4,8 @@ import { getHostTags } from "@/api/host-tags-api";
 import { AddButton, Button, IconButton } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { SlidersIcon, XIcon } from "@/components/icons";
+import { HostIconEl, HostIconPicker, isHostIcon } from "@/components/host-icon";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { SectionCard } from "@/components/section-card";
 import { Textarea } from "@/components/textarea";
 import { DefaultsOnly, HostOnly } from "@/lib/host-defaults-context";
@@ -131,6 +133,41 @@ export function JumpHostsField({
   );
 }
 
+/** The icon shown before the host's name; empty means the OS logo. */
+function IconField({ state }: { state: HostFormState }) {
+  const { t } = useTranslation();
+  const { form, setField } = state;
+  const [open, setOpen] = useState(false);
+  const picked = isHostIcon(form.icon) ? form.icon : "";
+  return (
+    <FormRow
+      label={t("hostEditor.icon")}
+      hint={picked ? undefined : t("hostEditor.iconAutomaticHint")}
+    >
+      <div>
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <Button aria-label={t("hostEditor.chooseIcon")}>
+              {picked && <HostIconEl icon={picked} />}
+              {picked || t("hostEditor.iconAutomatic")}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-side-list p-2">
+            <HostIconPicker
+              value={picked}
+              automatic={t("hostEditor.iconAutomatic")}
+              onChange={(icon) => {
+                setField("icon", icon);
+                setOpen(false);
+              }}
+            />
+          </PopoverContent>
+        </Popover>
+      </div>
+    </FormRow>
+  );
+}
+
 /** Extras: jump hosts, sharing, notes, tags and where the host shows. */
 export function ExtrasSection({
   state,
@@ -171,6 +208,7 @@ export function ExtrasSection({
           />
         </FormRow>
         <TagsField state={state} hosts={hosts} />
+        <IconField state={state} />
         <SwitchField
           label={t("hostEditor.pinToTop")}
           hint={t("hosts.pinToTopDesc")}

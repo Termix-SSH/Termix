@@ -9341,6 +9341,10 @@
     "shareWith": "Sharing",
     "notes": "Private notes",
     "pinToTop": "Pin to top",
+    "icon": "Icon",
+    "iconAutomatic": "Automatic",
+    "iconAutomaticHint": "Shows the logo of the OS the host reports.",
+    "chooseIcon": "Choose icon",
     "moreSettings": "Advanced settings"
   },
   "sharing": {

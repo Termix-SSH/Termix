@@ -48,7 +48,7 @@ interface OverviewCard {
   node: ReactNode;
 }
 
-function HostCards({ host }: { host: Host }) {
+function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const isMobile = useIsMobile();
@@ -137,7 +137,7 @@ function HostCards({ host }: { host: Host }) {
         <Card className="h-full" flush title={title}>
           <ForeignSlot
             of={tile.component}
-            props={{ hostId: id, host, isVisible: true }}
+            props={{ hostId: id, host, isVisible }}
           />
         </Card>
       ),
@@ -211,7 +211,7 @@ function HostCards({ host }: { host: Host }) {
       onKeyDown={(event) =>
         handleLayoutHistoryKeyDown(event, {
           editMode,
-          isVisible: true,
+          isVisible,
           canUndo: history.canUndo,
           canRedo: history.canRedo,
           undo: () => step("undo"),
@@ -314,5 +314,7 @@ function HostCards({ host }: { host: Host }) {
 export function HostOverview({ host: tabHost, isVisible }: TabProps) {
   const { hosts } = useShellController();
   const host = hosts.list.find((h) => h.id === String(tabHost?.id));
-  return isVisible && host ? <HostCards key={host.id} host={host} /> : null;
+  return host ? (
+    <HostCards key={host.id} host={host} isVisible={isVisible ?? true} />
+  ) : null;
 }

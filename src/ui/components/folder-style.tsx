@@ -11,6 +11,7 @@ import {
   CodeIcon,
   ContainerIcon,
   CpuIcon,
+  DashIcon,
   DatabaseIcon,
   DeviceDesktopIcon,
   DeviceMobileIcon,
@@ -54,7 +55,7 @@ export { DEFAULT_FOLDER_COLOR };
 
 // Saved folders keep their icon names from older versions, so every old name
 // still has an icon even where two names now share one.
-const FOLDER_ICON_MAP: Record<string, Icon> = {
+export const FOLDER_ICON_MAP: Record<string, Icon> = {
   folder: FileDirectoryIcon,
   "folder-open": FileDirectoryOpenFillIcon,
   "folder-git": FileDirectoryIcon,
@@ -202,22 +203,32 @@ export function HexColorPicker({
   );
 }
 
-export function IconPicker({
+/** A search box over a grid of icons. `none` adds a first "no icon" choice. */
+export function IconGridPicker({
+  ids,
   value,
-  color,
   onChange,
+  render,
+  none,
 }: {
+  ids: readonly string[];
   value: string;
-  color?: string;
   onChange: (icon: string) => void;
+  render: (id: string, picked: boolean) => React.ReactNode;
+  none?: string;
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
-  const filtered = query.trim()
-    ? FOLDER_ICON_IDS.filter((id) =>
-        id.toLowerCase().includes(query.trim().toLowerCase()),
-      )
-    : FOLDER_ICON_IDS;
+  const needle = query.trim().toLowerCase();
+  const filtered = needle
+    ? ids.filter((id) => id.toLowerCase().includes(needle))
+    : ids;
+  const cell = (picked: boolean) =>
+    `flex items-center justify-center h-control rounded-control border ${
+      picked
+        ? "border-accent bg-selected"
+        : "border-line text-fg-dim hover:text-fg"
+    }`;
 
   return (
     <div className="flex flex-col gap-2">
@@ -227,26 +238,57 @@ export function IconPicker({
         placeholder={t("hosts.iconSearchPlaceholder")}
       />
       <div className="grid grid-cols-8 gap-1 max-h-form-label overflow-y-auto pr-1">
+        {none && !needle && (
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            title={none}
+            aria-label={none}
+            aria-pressed={!value}
+            className={cell(!value)}
+          >
+            <DashIcon className="size-4" />
+          </button>
+        )}
         {filtered.map((id) => (
           <button
             key={id}
             type="button"
             onClick={() => onChange(id)}
             title={id}
-            className={`flex items-center justify-center h-control border ${
-              value === id
-                ? "border-accent bg-selected"
-                : "border-line text-fg-dim hover:text-fg hover:border-line"
-            }`}
+            aria-label={id}
+            aria-pressed={value === id}
+            className={cell(value === id)}
           >
-            <FolderIconEl
-              icon={id}
-              className="size-4"
-              style={value === id ? { color } : undefined}
-            />
+            {render(id, value === id)}
           </button>
         ))}
       </div>
     </div>
+  );
+}
+
+export function IconPicker({
+  value,
+  color,
+  onChange,
+}: {
+  value: string;
+  color?: string;
+  onChange: (icon: string) => void;
+}) {
+  return (
+    <IconGridPicker
+      ids={FOLDER_ICON_IDS}
+      value={value}
+      onChange={onChange}
+      render={(id, picked) => (
+        <FolderIconEl
+          icon={id}
+          className="size-4"
+          style={picked ? { color } : undefined}
+        />
+      )}
+    />
   );
 }

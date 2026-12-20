@@ -103,7 +103,7 @@ export function describeFrontends(): Array<Record<string, unknown>> {
     state: summary.state,
     frontend,
     isolation: summary.frontendIsolation ?? null,
-    hasBundle: !!summary.frontend,
+    hasBundle: !!summary.frontend && !summary.builtIn,
     ...(error ? { error: redactText(error).slice(0, 1000) } : {}),
     ...(summary.lastError
       ? { serverError: redactText(summary.lastError).slice(0, 1000) }

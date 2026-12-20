@@ -6,6 +6,7 @@ import {
 } from "@/components/data-view/DataValues";
 import type { DataValue } from "@/components/data-view/data-value";
 import { OsLogo } from "@/components/os-logo";
+import { HostIconEl, isHostIcon } from "@/components/host-icon";
 import { osLogoId, useHostOs } from "@/hosts/host-os";
 import { cn } from "@/lib/utils";
 import { hostIconsFor, useHostIcons } from "./host-contributions";
@@ -15,8 +16,9 @@ type IconValue = Extract<DataValue, { shape: "icon" }>;
 const SHAPES = ["icon"] as const;
 
 /**
- * The icon left of a host's name: the first plugin icon by order, else the
- * logo of the OS the host last reported, else `fallback` (or nothing).
+ * The icon left of a host's name: the icon the user picked, else the first
+ * plugin icon by order, else the logo of the OS the host last reported, else
+ * `fallback` (or nothing).
  */
 export function HostLeadingIcon({
   host,
@@ -72,7 +74,12 @@ export function HostLeadingIcon({
           />
         );
       })}
-      {winner ? (
+      {isHostIcon(host.icon) ? (
+        <HostIconEl
+          icon={host.icon}
+          className={cn(size === "large" && "size-4", className)}
+        />
+      ) : winner ? (
         <IconGlyph value={winner} size={size} className={className} />
       ) : logo ? (
         <OsLogo

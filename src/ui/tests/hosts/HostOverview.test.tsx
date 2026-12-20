@@ -139,6 +139,18 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("HostOverview", () => {
+  it("keeps the overview mounted when another tool is selected", async () => {
+    const view = show();
+    await screen.findByText("3 days");
+    const props = { host: m.list[0], isVisible: false } as unknown as TabProps;
+    view.rerender(<HostOverview {...props} />);
+    view.rerender(<HostOverview {...props} isVisible />);
+    expect(screen.getByText("3 days")).toBeTruthy();
+    expect(m.calls.filter((call) => call.path === "/metrics/1")).toHaveLength(
+      1,
+    );
+  });
+
   it("shows state, details and activity from what is already known", async () => {
     show();
     expect(await screen.findByText("3 days")).toBeTruthy();

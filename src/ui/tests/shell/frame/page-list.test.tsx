@@ -14,6 +14,9 @@ const m = vi.hoisted(() => ({
   prefs: {} as Record<string, unknown>,
 }));
 
+vi.mock("@/components/theme-provider", () => ({
+  useTheme: () => ({ accent: "#e5484d" }),
+}));
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/app-api")>()),
   useTranslation: () => ({ t: (key: string) => key }),

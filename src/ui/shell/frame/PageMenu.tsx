@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, IconButton } from "@/components/button";
-import { AppsIcon, PinIcon, TriangleDownIcon } from "@/components/icons";
+import { IconButton } from "@/components/button";
+import { AppsIcon, PinIcon } from "@/components/icons";
 import {
   menuButtonClass,
   menuContentClass,
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { useShellController } from "../controller/ShellControllerProvider";
 import { togglePinnedPage } from "../layout/use-layout";
 import { usePagePins, usePages, type PageDef } from "./pages";
-import { Logo } from "./SidebarFooter";
+import { BrandMenuButton } from "@/components/brand-logo";
 
 /** Over this many pages the menu gets a search box. */
 const SEARCH_FROM = 10;
@@ -120,16 +120,11 @@ export function PageMenu({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button
+        <BrandMenuButton
           aria-label={t("frame.pagesMenu")}
           title={t("frame.pagesMenu")}
           aria-haspopup="dialog"
-          size={side === "right" ? "icon" : "normal"}
-          className={side === "right" ? undefined : "px-1"}
-        >
-          <Logo />
-          {side !== "right" && <TriangleDownIcon className="text-fg-dim" />}
-        </Button>
+        />
       </PopoverTrigger>
       <PopoverContent
         side={side}

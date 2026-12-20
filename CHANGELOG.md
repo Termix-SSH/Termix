@@ -56,6 +56,11 @@
 
 ### Changed
 
+- The sidebar logo opens the page menu with a corner arrow and dims on hover
+- Hosts can use a custom icon, and more operating systems have automatic logos
+- Host Overview keeps its cards loaded while another tool is open
+- Loading states show their text immediately
+- Diagnostics skips bundle probes for built-in features
 - Screen readers announce divider positions and remote desktop zoom, and Dashboard status text has better contrast
 - Labels, buttons and badges use sentence case everywhere
 - Tooltips open when the keyboard reaches a button, not when focus comes back after a click

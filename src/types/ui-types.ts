@@ -45,6 +45,8 @@ export type Host = {
   keyPassword?: string;
   keyType?: string;
   notes?: string;
+  /** An OS logo or glyph name the user picked, drawn before the name. */
+  icon?: string | null;
   pin?: boolean;
   /** Quick connect only: core can save this host as-is. */
   quickConnectSavable?: boolean;

@@ -127,7 +127,12 @@ export async function runProbes(
     ),
   ];
   const records = [...getPluginStoreState().records.values()]
-    .filter((record) => record.summary.enabled && record.summary.frontend)
+    .filter(
+      (record) =>
+        record.summary.enabled &&
+        record.summary.frontend &&
+        !record.summary.builtIn,
+    )
     .sort((a, b) =>
       a.summary.id === focusPluginId
         ? -1
