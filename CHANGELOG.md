@@ -41,7 +41,7 @@
 - Pick an accent color in Look from a few swatches or any color. It colors controls, the sidebar logo and the browser tab icon, and a color picked in 26.12 comes back
 - A page, card or panel of a plugin made for an older Termix says it needs an update, with a button to its page on the Plugins page
 - A plugin page that never starts says it is not responding, with a Reload button
-- Add host is one short form with the type, address, port, name, user and login. Paste a command like ssh user@host -p 2222 into the address to fill it in, Test the login before saving, or Save and connect. More options opens every setting
+- Add and edit host are one form: Save and connect, Save, Test and Cancel on top, connection and authentication at the left, enabled tools and general options at the right, and every other setting under Advanced settings. Paste a command like ssh user@host -p 2222 to fill it in
 - The Credentials page lists every credential with its kind, user and how many hosts use it. It can make a new Ed25519, RSA or ECDSA key and put a public key on a host
 - The dashboard starts with Fleet numbers (hosts on and off, server facts and active terminals), All hosts, Alerts, Recent activity and Your links. Saved dashboards keep their own cards
 - Edit on the dashboard and on Stats turns on dragging, resizing, adding and removing cards, with Undo and Redo, until Done. On a phone the dashboard edits as a list with Up, Down and Remove
@@ -54,6 +54,9 @@
 
 ### Changed
 
+- Add and edit credential and tunnel use the same form look as a host, with Save and Cancel on top and problems shown under their field
+- Choice buttons that do not fit scroll sideways instead of being cut off
+- Feature settings put their label in the label column like every other setting
 - The browser tab icon has rounded corners
 - Hosts and Credentials tables have a box on each folder to select all its rows, meters that show in the CPU, memory and disk columns, and taller rows with the address or user on a second line on phones
 - Moving hosts or credentials to a folder, adding a tag and renaming a folder happen in a line above the table that shows the count and suggests folders. Escape cancels
