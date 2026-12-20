@@ -55,6 +55,11 @@
 ### Changed
 
 - The browser tab icon has rounded corners
+- Hosts and Credentials tables have a box on each folder to select all its rows, meters that show in the CPU, memory and disk columns, and taller rows with the address or user on a second line on phones
+- Moving hosts or credentials to a folder, adding a tag and renaming a folder happen in a line above the table that shows the count and suggests folders. Escape cancels
+- The Hosts Import button is now Import and export, with icons, and Export split from the import choices. Delete sits at the end of the Selected menu in red
+- Import, Import from another app, Export and Back up open as pages inside the Hosts tab with grouped sections. The JSON import page has the file picker and the sample in one section, and Back closes it
+- Empty Hosts and Credentials pages have an Add button, and a Help link sits next to the search box
 - The host tool row shows every tool the host has turned on, including RDP, VNC and Telnet, as round buttons. A second terminal or an opened file shows there too, with a close button, and right click gives the same menu as a tab
 - More tools only lists this host's actions, with no repeated host entries, no opened files and no Open file manager when Files is in the row
 - Picking a host tool inside a split pane changes only that pane, and the split stays
