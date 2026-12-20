@@ -5,7 +5,7 @@ import { PluginsTab } from "@/plugins/PluginsTab";
 import { Switch } from "@/components/switch";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { getDeveloperMode, setDeveloperMode } from "@/api/plugins-api";
-import { Advanced, Muted, SettingRow } from "../parts";
+import { Muted, SettingRow } from "../parts";
 
 /** Lets admins install plugins from a file. Asks before turning it on. */
 function DeveloperMode() {
@@ -73,14 +73,7 @@ function DeveloperMode() {
 export default function PluginsPlace() {
   return (
     <div className="flex h-full min-h-0 flex-col" data-setting="plugins.open">
-      <div className="min-h-0 flex-1">
-        <PluginsTab />
-      </div>
-      <div className="shrink-0 px-3 py-1">
-        <Advanced>
-          <DeveloperMode />
-        </Advanced>
-      </div>
+      <PluginsTab advanced={<DeveloperMode />} />
     </div>
   );
 }

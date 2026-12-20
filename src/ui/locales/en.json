@@ -2173,6 +2173,14 @@
       "addsToTermix": "Adds to Termix",
       "addsToTermixHint": "Uninstall and every one of these goes away.",
       "noServerAccess": "No access to your servers",
+      "recoveryBadge": {
+        "back": "Restored on upgrade",
+        "off": "Left off on upgrade",
+        "failed": "Restore failed",
+        "waiting": "Waiting to restore",
+        "retired": "Retired on upgrade"
+      },
+      "recoverySummary": "After the update | {{restored}} came back, {{failed}} failed",
       "searchInstalled": "Search installed",
       "searchPlugins": "Search plugins",
       "nothingMatches": "Nothing matches that.",
@@ -2203,6 +2211,7 @@
         "communityHint": "Plugins made by other people. Each version is checked by a person and by automated checks before it is listed.",
         "communityConfirmTitle": "Turn on community plugins?",
         "communityConfirmBody": "Community plugins are made by other people, not the Termix team. Every version is checked by a person and by automated checks before it is listed, but mistakes can still get through. Only install plugins you trust and check what each one asks for.",
+        "keepOff": "Keep off",
         "communityConfirm": "Turn on",
         "communityBadge": "Community",
         "communityBadgeHint": "From the community registry. Made by other people and reviewed before it was listed.",

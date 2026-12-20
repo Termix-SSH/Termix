@@ -42,7 +42,7 @@ export function registerRegistryRoutes(router: Router): void {
           community: {
             id: "community",
             url: communitySource().url,
-            enabled: config.community.enabled,
+            ...config.community,
           },
           custom: config.custom.map((entry) => ({
             id: entry.id,

@@ -70,6 +70,10 @@ describe("registry sources", () => {
       ["community", "community"],
     ]);
     await registries.setRegistryEnabled("community", false);
+    expect((await registries.readRegistriesConfig()).community).toEqual({
+      enabled: false,
+      answered: true,
+    });
     expect((await registries.listSources()).map((s) => s.id)).toEqual([
       "official",
     ]);

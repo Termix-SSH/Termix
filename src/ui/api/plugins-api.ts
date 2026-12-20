@@ -542,7 +542,7 @@ export interface CustomRegistryInfo {
 export interface RegistriesState {
   managedByServer: boolean;
   official: { id: string; url: string };
-  community: { id: string; url: string; enabled: boolean };
+  community: { id: string; url: string; enabled: boolean; answered?: boolean };
   custom: CustomRegistryInfo[];
 }
 

@@ -134,7 +134,7 @@ export function AfterUpdateSection({
         : t("plugins.manager.afterUpdate.retry");
     return (
       <Button
-        variant="outline"
+        variant="ghost"
         size="sm"
         disabled={busy !== null}
         onClick={() => void restore(entry)}

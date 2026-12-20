@@ -56,6 +56,8 @@
 
 ### Changed
 
+- Plugins shows upgrade results in Installed, asks once about Community and groups custom registries under Advanced
+
 - Settings groups controls in labeled cards, shows loading rows when a place opens and hides settings for stopped plugins
 
 - The Connections page groups open and background sessions as plain lists. Each row has a close button and a menu with Show or Reconnect, Rename and Close, also on right click

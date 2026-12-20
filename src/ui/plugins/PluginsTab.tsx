@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import {
   DownloadIcon,
   GlobeIcon,
-  HistoryIcon,
   LibraryIcon,
   PlugIcon,
 } from "@/components/icons";
@@ -20,7 +19,9 @@ import {
 } from "@/components/panel-layout";
 import { InlineView, SurfaceScope } from "@/components/surface/surface-scope";
 import { RegistriesSection } from "./RegistriesSection";
-import { AfterUpdateSection, useAfterUpdate } from "./AfterUpdate";
+import { usePermissions } from "@/hooks/use-permissions";
+import { useCommunityWelcome } from "./use-community-welcome";
+import { useAfterUpdate } from "./AfterUpdate";
 import { usePluginUpdateCheck } from "./plugin-memory";
 import { PluginConsentPrompt } from "./PluginConsentPrompt";
 import { PluginDetail } from "./PluginDetail";
@@ -34,18 +35,17 @@ import { BrowseSection } from "./BrowseSection";
 import { UpdatesSection } from "./UpdatesSection";
 import { type Layout, useStoredChoice } from "./plugin-list-state";
 
-type Section =
-  "installed" | "browse" | "updates" | "registries" | "afterUpdate";
+type Section = "installed" | "browse" | "updates" | "registries";
 
-export function PluginsTab() {
+export function PluginsTab({ advanced }: { advanced?: React.ReactNode } = {}) {
   return (
     <SurfaceScope kind="tab" className="h-full min-h-0">
-      <PluginsTabBody />
+      <PluginsTabBody advanced={advanced} />
     </SurfaceScope>
   );
 }
 
-function PluginsTabBody() {
+function PluginsTabBody({ advanced }: { advanced?: React.ReactNode }) {
   const { t } = useTranslation();
   const manager = usePluginsManager();
   const [section, setSection] = useState<Section>("installed");
@@ -79,6 +79,11 @@ function PluginsTabBody() {
     <LayoutControls layout={layout} onView={setView} onColumns={setColumns} />
   );
 
+  const { isAdmin } = usePermissions();
+  useCommunityWelcome(
+    isAdmin && !manager.loading && !manager.managedByServer,
+    manager.refresh,
+  );
   const installed = manager.plugins.filter((p) => p.installed);
   const outdated = installed.filter((p) => p.isolation === "legacy");
   const outdatedFixable = outdated.filter(
@@ -118,18 +123,6 @@ function PluginsTabBody() {
       label: t("plugins.manager.tabs.registries"),
       icon: <LibraryIcon className="size-3" />,
     },
-    ...(afterUpdate.view
-      ? [
-          {
-            id: "afterUpdate",
-            label: t("plugins.manager.tabs.afterUpdate"),
-            icon: <HistoryIcon className="size-3" />,
-            count:
-              afterUpdate.view.plugins.filter((p) => p.status === "failed")
-                .length || undefined,
-          },
-        ]
-      : []),
   ];
 
   return (
@@ -231,6 +224,11 @@ function PluginsTabBody() {
             </div>
           ) : section === "installed" ? (
             <InstalledSection
+              afterUpdate={afterUpdate.view}
+              onRestore={async () => {
+                await afterUpdate.reload();
+                await manager.reload();
+              }}
               plugins={installed}
               manager={manager}
               query={query}
@@ -257,16 +255,8 @@ function PluginsTabBody() {
                   manager={manager}
                   onOpen={setDetailId}
                 />
-              ) : section === "afterUpdate" ? (
-                <AfterUpdateSection
-                  view={afterUpdate.view}
-                  onChanged={async () => {
-                    await afterUpdate.reload();
-                    await manager.reload();
-                  }}
-                />
               ) : (
-                <RegistriesSection manager={manager} />
+                <RegistriesSection manager={manager} advanced={advanced} />
               )}
             </div>
           )}
