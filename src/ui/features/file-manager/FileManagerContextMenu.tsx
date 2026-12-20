@@ -1,6 +1,7 @@
 import React from "react";
 
 import {
+  ArrowRightIcon,
   ArrowSwitchIcon,
   BookmarkIcon,
   CopyIcon,
@@ -79,6 +80,11 @@ interface ContextMenuProps {
   onCopyPath?: (files: FileItem[]) => void;
   onCopyFolderLink?: (path: string) => void;
   onTransferToHost?: (files: FileItem[], move: boolean) => void;
+  /** The other side of the SFTP page. */
+  peer?: {
+    peerName?: string;
+    onSend?: (files: FileItem[], move: boolean) => void;
+  };
 }
 
 interface MenuItem {
@@ -126,6 +132,7 @@ export function FileManagerContextMenu({
   onCopyPath,
   onCopyFolderLink,
   onTransferToHost,
+  peer,
 }: ContextMenuProps) {
   const { t } = useTranslation();
   if (!isVisible) return null;
@@ -209,6 +216,21 @@ export function FileManagerContextMenu({
               : t("fileManager.downloadFile"),
         action: () => onDownload(files),
         shortcut: "Ctrl+D",
+      });
+    }
+
+    const send = peer?.onSend;
+    if (isFileContext && send && peer?.peerName) {
+      const name = peer.peerName;
+      menuItems.push({
+        icon: <ArrowRightIcon className="size-icon" />,
+        label: t("sftpTransfer.copyTo", { name }),
+        action: () => send(files, false),
+      });
+      menuItems.push({
+        icon: <ArrowRightIcon className="size-icon" />,
+        label: t("sftpTransfer.moveTo", { name }),
+        action: () => send(files, true),
       });
     }
 

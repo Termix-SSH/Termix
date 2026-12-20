@@ -46,6 +46,7 @@ export function useFilesState({
   compact = false,
   externalPath,
   onPathChange,
+  link,
 }: FileManagerProps) {
   const { openWindow } = useWindowManager();
   const { t } = useTranslation();
@@ -403,6 +404,7 @@ export function useFilesState({
     transferMove,
     undoHistory,
     compact,
+    link,
     onOpenTerminalTab,
     updateDeletingPaths,
     deletingPathsRef,

@@ -49,6 +49,7 @@ import { useFilesSession } from "./useFilesSession";
 import { useFilesState } from "./useFilesState";
 import { useFilesTransfers } from "./useFilesTransfers";
 import { useFilesWindows } from "./useFilesWindows";
+import { useFilesPaneLink } from "./useFilesPaneLink";
 const LOCAL_PANE_MIN_WIDTH = 300;
 const SIDEBAR_MIN_WIDTH = 160;
 function FileManagerContent(props: FileManagerProps) {
@@ -260,6 +261,15 @@ function FileManagerContent(props: FileManagerProps) {
     handleAuthDialogCancel,
   } = loginActions;
   const { nameConflict, resolveConflict } = conflictsActions;
+  useFilesPaneLink(props.link, {
+    hostId: currentHost?.id,
+    sessionId: sshSessionId,
+    isFtp,
+    path: currentPath,
+    selected: selectedFiles,
+    uploadLocal: handleLocalFilesDrop,
+    downloadToLocal: handleRemoteItemsDroppedToLocal,
+  });
 
   if (!currentHost) {
     return (
@@ -582,7 +592,9 @@ function FileManagerContent(props: FileManagerProps) {
                   onUpload={handleFilesDropped}
                   onUploadItems={handleItemsDropped}
                   onLocalFilesDrop={
-                    localPaneAvailable ? handleLocalFilesDrop : undefined
+                    localPaneAvailable || props.link
+                      ? handleLocalFilesDrop
+                      : undefined
                   }
                   parentPath={
                     currentPath === "/"
@@ -619,7 +631,10 @@ function FileManagerContent(props: FileManagerProps) {
                   hasClipboard={!!clipboard}
                   sessionId={isFtp ? undefined : (sshSessionId ?? undefined)}
                   onPaneDrop={
-                    isFtp ? undefined : clipboardActions.handlePaneDrop
+                    isFtp
+                      ? undefined
+                      : (props.link?.onDropFromPane ??
+                        clipboardActions.handlePaneDrop)
                   }
                   onFileDrop={handleFileDrop}
                   onFileDiff={handleFileDiff}
@@ -688,6 +703,7 @@ function FileManagerContent(props: FileManagerProps) {
                   onTransferToHost={
                     isFtp ? undefined : handleOpenTransferDialog
                   }
+                  peer={isFtp ? undefined : props.link}
                 />
               </div>
             </Pane>

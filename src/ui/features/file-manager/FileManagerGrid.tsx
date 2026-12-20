@@ -1,6 +1,7 @@
 import { fieldClass } from "@/components/control-styles";
 import { LoadingState } from "@/components/loading-state";
 import { cn } from "@/lib/utils";
+import { Pane } from "@/components/pane";
 import { ToolStatus } from "@/shell/frame/ToolStatus";
 import {
   ArrowSwitchIcon,
@@ -630,9 +631,12 @@ export function FileManagerGrid(props: FileManagerGridProps) {
 
       <ToolStatus
         fallback={
-          <div className="flex shrink-0 items-center justify-between px-3 py-1">
+          <Pane
+            edge="top"
+            className="flex shrink-0 items-center justify-between px-3 py-1"
+          >
             {counts}
-          </div>
+          </Pane>
         }
       >
         {counts}

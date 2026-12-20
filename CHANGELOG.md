@@ -110,6 +110,7 @@
 - Files groups New file and New folder in the New menu and keeps Upload beside it. Use the arrow keys to select files or type a name to jump
 - Documents open inside Files. Use Back to return to the list or the picker to switch files. Files asks before discarding edits and checks for changes on disk before saving. The editor supports UTF-8, UTF-16 and Latin-1
 - The bottom bar shows file counts, free space and transfer progress. SFTP copies between hosts can pause and resume
+- The SFTP page has two sides, each showing a host or this computer with the same file list as Files. Copy or Move with the buttons, the right-click menu or by dragging between sides. Copies run as jobs in the bottom bar and name clashes are asked once with Apply to all. Phones show one side at a time
 - Settings is one tab with a search box and about 20 places in two groups, You and Server. Rare settings sit under Advanced, and people only see places they can open
 - Look has a theme editor: Make your own theme from this one opens every color, line, corner, size and font in groups with a search, a preview and a reset for each, and changes show at once. Save it as your theme, export or import it. Admins can share a theme with everyone and set the server default
 - Single sign-on providers under Server, Login have a Test button
