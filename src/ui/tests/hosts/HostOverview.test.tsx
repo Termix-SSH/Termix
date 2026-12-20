@@ -159,7 +159,16 @@ describe("HostOverview", () => {
     expect(await screen.findByText("deploy key")).toBeTruthy();
     expect(await screen.findByText("bob, Ops")).toBeTruthy();
     expect(screen.getByText("prod")).toBeTruthy();
-    expect(screen.getByText("10.0.0.1:22")).toBeTruthy();
+    expect(screen.getByText("10.0.0.1")).toBeTruthy();
+    expect(screen.getByText("hosts.port").nextElementSibling?.textContent).toBe(
+      "22",
+    );
+    expect(
+      screen.getByText("hosts.username").nextElementSibling?.textContent,
+    ).toBe("root");
+    const lastFact = screen.getByText("bob, Ops").parentElement;
+    expect(lastFact?.classList.contains("line-b")).toBe(true);
+    expect(lastFact?.classList.contains("last:border-b-0")).toBe(false);
     expect(screen.getAllByText("terminal")).toHaveLength(1);
   });
 

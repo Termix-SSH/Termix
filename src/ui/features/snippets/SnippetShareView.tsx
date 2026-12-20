@@ -1,3 +1,4 @@
+import { kit } from "@/components/kit-looks";
 import { DocsLink } from "@/components/docs-link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "@/app-api";
@@ -318,7 +319,7 @@ export function SnippetShareView({
               />
               <List
                 label={t(tab === "user" ? "usersTab" : "rolesTab")}
-                className="max-h-list overflow-y-auto"
+                className={`max-h-list overflow-y-auto ${kit.field}`}
                 empty={
                   <div className="flex h-row items-center px-2 text-small text-fg-dim">
                     {t("shareNoMatches")}

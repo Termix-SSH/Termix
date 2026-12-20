@@ -119,10 +119,11 @@ export function DetailsCard({
   const facts: Fact[] = [
     {
       label: t("hostsPage.address"),
-      value: `${host.ip}:${host.port}`,
+      value: host.ip,
       mono: true,
     },
-    { label: t("hostsPage.user"), value: host.username, mono: true },
+    { label: t("hosts.port"), value: host.port, mono: true },
+    { label: t("hosts.username"), value: host.username, mono: true },
     { label: t("hostsPage.credential"), value: credential },
     { label: t("hostsPage.jump"), value: jumpNames },
     { label: t("hostsPage.tags"), value: host.tags?.join(", ") },
@@ -139,7 +140,7 @@ export function DetailsCard({
     <Card
       className="h-full"
       flush
-      title={t("hostsPage.details")}
+      title={t("hosts.connectionDetails")}
       actions={
         onEdit && (
           <Button variant="ghost" onClick={onEdit}>
@@ -149,7 +150,7 @@ export function DetailsCard({
         )
       }
     >
-      <Facts facts={facts} />
+      <Facts facts={facts} endLine />
     </Card>
   );
 }

@@ -15,9 +15,11 @@ export interface Fact {
  */
 export function Facts({
   facts,
+  endLine = false,
   className,
 }: {
   facts: Fact[];
+  endLine?: boolean;
   className?: string;
 }) {
   return (
@@ -27,7 +29,10 @@ export function Facts({
           key={
             fact.key ?? (typeof fact.label === "string" ? fact.label : index)
           }
-          className="flex min-h-row items-center gap-3 px-3 line-b last:border-b-0"
+          className={cn(
+            "flex min-h-row items-center gap-3 px-3 line-b",
+            !endLine && "last:border-b-0",
+          )}
         >
           <dt className="w-form-label shrink-0 truncate text-fg-dim">
             {fact.label}

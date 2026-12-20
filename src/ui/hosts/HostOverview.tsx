@@ -83,7 +83,7 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
   );
   core(
     "details",
-    t("hostsPage.details"),
+    t("hosts.connectionDetails"),
     <DetailsCard
       host={host}
       credential={data.credential}

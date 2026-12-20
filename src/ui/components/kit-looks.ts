@@ -49,6 +49,7 @@ export const kit = {
   ringPicked: "ring-1 ring-accent",
   ringError: "ring-1 ring-error",
   content: "bg-content",
+  field: "bg-field",
   frame: "bg-frame",
   hoverFill: "bg-hover",
   /** Open folder bars and striped rows, so hover still stands out. */

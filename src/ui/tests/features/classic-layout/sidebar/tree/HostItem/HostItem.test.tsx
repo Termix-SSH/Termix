@@ -974,6 +974,15 @@ describe("HostItem open mark", () => {
     expect(screen.queryByTestId("host-open-mark")).toBeNull();
   });
 
+  it("highlights the host in front even when the open mark is off", () => {
+    renderOpen({ frontHostId: baseHost.id, openInTree: false });
+    const name = screen.getByText("web-01");
+    expect(name.classList.contains("text-link")).toBe(true);
+    expect(name.closest("[data-host-id]")?.getAttribute("aria-current")).toBe(
+      "true",
+    );
+  });
+
   it("keeps no tool tray and puts the close button at the row end", () => {
     renderOpen({ showClose: true });
     expect(screen.queryByTitle("hosts.expandActions")).toBeNull();

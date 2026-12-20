@@ -333,7 +333,7 @@ export function HostShareModal({
         />
 
         <List
-          className="max-h-list overflow-y-auto"
+          className={`max-h-list overflow-y-auto ${kit.field}`}
           label={t("hosts.sharing.shareWithSection")}
           empty={
             <span className="p-2 text-fg-dim">

@@ -104,6 +104,7 @@ export function TableLayout({
 export function ListDetailLayout({
   list,
   listHeader,
+  widerList = false,
   detail,
   footer,
   showDetail,
@@ -113,6 +114,7 @@ export function ListDetailLayout({
   list: React.ReactNode;
   /** A search box above a long list. */
   listHeader?: React.ReactNode;
+  widerList?: boolean;
   detail: React.ReactNode;
   /** Buttons pinned under the detail, Save last. */
   footer?: React.ReactNode;
@@ -132,6 +134,11 @@ export function ListDetailLayout({
         "flex min-h-0 flex-col",
         isMobile ? "flex-1" : "w-list shrink-0",
       )}
+      style={
+        !isMobile && widerList
+          ? { width: "calc(var(--tmx-list) + var(--tmx-space-6))" }
+          : undefined
+      }
     >
       {listHeader && (
         <Pane edge="none" className="shrink-0 p-2 line-b">

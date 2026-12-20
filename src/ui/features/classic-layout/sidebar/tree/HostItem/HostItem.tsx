@@ -1362,6 +1362,7 @@ export function HostItem({
         onMenuOpenChange?.(true);
       }}
       data-host-id={host.id}
+      aria-current={inFront || undefined}
       className={`group relative flex items-stretch select-none ${kit.hover} ${
         canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
       } ${
@@ -1429,6 +1430,12 @@ export function HostItem({
         openDefault(forceNewTab ? { forceNewTab } : undefined);
       }}
     >
+      {inFront && (
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-0 left-0 z-10 ${kit.pickedLeft}`}
+        />
+      )}
       {/* Status stripe */}
       {showStatusStripes && (
         <div
@@ -1510,7 +1517,7 @@ export function HostItem({
                 <span
                   data-open={markOpen || undefined}
                   data-offline={dimmed || undefined}
-                  className={`${tokens.nameTextSize} font-strong truncate ${inFront ? "text-selected-fg" : markOpen ? "text-link" : dimmed ? "text-fg-dim" : "text-fg"} `}
+                  className={`${tokens.nameTextSize} font-strong truncate ${inFront || markOpen ? "text-link" : dimmed ? "text-fg-dim" : "text-fg"} `}
                 >
                   {host.name}
                 </span>

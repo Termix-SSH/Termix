@@ -479,6 +479,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
         {topRow}
         <Pane edge="top" className="flex min-h-0 flex-1">
           <ListDetailLayout
+            widerList
             listHeader={
               <SearchBox
                 value={search}
