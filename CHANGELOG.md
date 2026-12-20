@@ -59,6 +59,8 @@
 
 ### Changed
 
+- VNC sessions can copy text from TigerVNC to the local clipboard
+
 - Places closes when opening a file or Trash on a phone
 
 - Moving files between hosts finishes only after the source is removed
