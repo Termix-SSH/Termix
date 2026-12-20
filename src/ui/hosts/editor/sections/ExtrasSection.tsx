@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { getHostTags } from "@/api/host-tags-api";
 import { AddButton, Button, IconButton } from "@/components/button";
 import { FormRow } from "@/components/form-row";
-import { XIcon } from "@/components/icons";
+import { SlidersIcon, XIcon } from "@/components/icons";
 import { SectionCard } from "@/components/section-card";
 import { Textarea } from "@/components/textarea";
 import { DefaultsOnly, HostOnly } from "@/lib/host-defaults-context";
@@ -149,7 +149,7 @@ export function ExtrasSection({
   const ids = useId();
   const linked = useDesktopLinked();
   return (
-    <SectionCard title={t("hostEditor.extras")}>
+    <SectionCard title={t("hostEditor.extras")} icon={<SlidersIcon />}>
       {(protocols.enableSsh || state.defaultsMode) && (
         <JumpHostsField state={state} hosts={hosts} host={host} />
       )}

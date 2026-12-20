@@ -1,3 +1,4 @@
+import { ServerIcon } from "@/components/icons";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, ButtonGroup } from "@/components/button";
@@ -236,7 +237,7 @@ export function WhereSection({
     errors.ip && (showErrors || form.ip) ? t(errors.ip) : undefined;
 
   return (
-    <SectionCard title={t("hostEditor.whereItIs")}>
+    <SectionCard title={t("hostEditor.whereItIs")} icon={<ServerIcon />}>
       <HostOnly>
         {!host && (
           <FormRow

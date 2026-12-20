@@ -7,6 +7,7 @@ import { usePluginDocsUrl } from "@/components/docs-link";
 import { Block, PlaceBody, PlaceLoading, PlaceDocsContext } from "./parts";
 import { EmptyState } from "@/components/empty-state";
 import { PluginIcon } from "@/lib/plugin-icon";
+import { CardIconContext } from "@/components/section-card";
 import { pluginName } from "@/lib/plugin-i18n";
 import { isElectron } from "@/lib/electron";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -237,6 +238,12 @@ export function SettingsPage(props: SettingsPageProps) {
   );
 
   const View = plugin ? null : viewFor(placeId);
+  const PlaceIcon = getPlace(placeId)?.icon;
+  const placeIcon = plugin ? (
+    <PluginIcon name={plugin.icon} />
+  ) : PlaceIcon ? (
+    <PlaceIcon />
+  ) : null;
   const docs = usePluginDocsUrl(plugin?.id);
   const placeCore = getPlace(placeId)?.docs;
   const placeDocs = React.useMemo(
@@ -250,23 +257,25 @@ export function SettingsPage(props: SettingsPageProps) {
       className={placeId === "plugins" ? "h-full min-h-0" : "min-h-0"}
     >
       <PlaceDocsContext.Provider value={placeDocs}>
-        <React.Suspense
-          fallback={
-            <PlaceBody>
-              <Block title={placeLabel(placeId)}>
-                <PlaceLoading />
-              </Block>
-            </PlaceBody>
-          }
-        >
-          {plugin ? (
-            <PluginPlace key={plugin.id} plugin={plugin} />
-          ) : View ? (
-            <View key={placeId} />
-          ) : (
-            <EmptyState title={t("settings.nothingHere")} />
-          )}
-        </React.Suspense>
+        <CardIconContext.Provider value={placeIcon}>
+          <React.Suspense
+            fallback={
+              <PlaceBody>
+                <Block title={placeLabel(placeId)}>
+                  <PlaceLoading />
+                </Block>
+              </PlaceBody>
+            }
+          >
+            {plugin ? (
+              <PluginPlace key={plugin.id} plugin={plugin} />
+            ) : View ? (
+              <View key={placeId} />
+            ) : (
+              <EmptyState title={t("settings.nothingHere")} />
+            )}
+          </React.Suspense>
+        </CardIconContext.Provider>
       </PlaceDocsContext.Provider>
     </div>
   );

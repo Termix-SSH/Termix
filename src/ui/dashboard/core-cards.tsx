@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { DataSlot } from "@/components/data-view/DataSlot";
 import { VersionBadge } from "@/components/version-badge";
+import { StatStrip } from "@/components/facts";
+import { Separator } from "@/components/separator";
 import { StatusDot } from "@/components/status";
 import { RowButton } from "@/components/list";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -37,7 +39,8 @@ export interface ServerFacts {
   database: "healthy" | "error";
 }
 
-function Count({
+/** One number in the Fleet card, with its caption. Features add their own. */
+export function FleetCount({
   label,
   value,
   of,
@@ -94,52 +97,68 @@ export function FleetCard({
     ? 0
     : checked.filter((host) => host.status === "offline").length;
   return (
-    <div className="@container h-full min-h-0 overflow-y-auto p-2">
-      {/* Goes by the card width: the edit panel can make it narrow on a wide screen. */}
-      <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-[auto_auto_auto_1fr]">
-        <Count
+    <div className="flex h-full min-h-0 flex-col gap-2 overflow-y-auto p-2">
+      <div className="flex flex-wrap gap-2">
+        <FleetCount
           label={t("dashboard.fleet.online")}
           value={online}
           of={checked.length}
           tone="ok"
           onClick={() => onOpenSingletonTab("hosts" as TabType)}
         />
-        <Count
+        <FleetCount
           label={t("dashboard.fleet.offline")}
           value={offline}
           tone="error"
           onClick={() => onOpenSingletonTab("hosts" as TabType)}
         />
-        <Count
+        <FleetCount
           label={t("dashboard.totalCredentials")}
           value={credentialCount}
           onClick={() => onOpenSingletonTab("credentials" as TabType)}
         />
-        <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-2 text-small text-fg-dim @2xl:col-span-1">
-          <span className="inline-flex items-center gap-1">
-            Termix {server.version || "-"}
-            <VersionBadge
-              status={server.versionStatus}
-              releaseUrl={server.releaseUrl}
-            />
-          </span>
-          <span>{t("dashboard.fleet.up", { time: server.uptime || "-" })}</span>
-          <span
-            className={server.database === "error" ? "text-error" : undefined}
-          >
-            {server.database === "healthy"
-              ? t("dashboard.fleet.databaseOk")
-              : t("dashboard.fleet.databaseError")}
-          </span>
-          <span>
-            {t("dashboard.fleet.activeTerminals", {
-              total: server.activeTerminals ?? "-",
-            })}
-          </span>
-          {/* Counters other features add, like running tunnels. */}
-          <ComponentSlot slotId="dashboard.counters" />
-        </div>
+        {server.activeTerminals !== undefined && (
+          <FleetCount
+            label={t("dashboard.fleet.terminals")}
+            value={server.activeTerminals}
+          />
+        )}
+        {/* Counts other features add, like running tunnels. */}
+        <ComponentSlot slotId="dashboard.counters" />
       </div>
+      <Separator />
+      <StatStrip
+        className="px-2"
+        stats={[
+          {
+            key: "version",
+            label: t("dashboard.fleet.version"),
+            value: (
+              <span className="inline-flex items-center gap-1">
+                {server.version || "-"}
+                <VersionBadge
+                  status={server.versionStatus}
+                  releaseUrl={server.releaseUrl}
+                />
+              </span>
+            ),
+          },
+          {
+            key: "uptime",
+            label: t("dashboard.fleet.uptime"),
+            value: server.uptime || "-",
+          },
+          {
+            key: "database",
+            label: t("dashboard.fleet.database"),
+            value:
+              server.database === "healthy"
+                ? t("dashboard.fleet.ok")
+                : t("dashboard.fleet.error"),
+            tone: server.database === "error" ? "text-error" : undefined,
+          },
+        ]}
+      />
     </div>
   );
 }
@@ -390,17 +409,20 @@ export function QuickActions({
     },
   ];
   return (
-    <div className="flex flex-col py-1">
-      {actions.map(({ icon: Icon, label, onClick }) => (
-        <RowButton
-          key={label}
-          onClick={onClick}
-          className="[&_svg]:size-icon [&_svg]:text-fg-dim"
-        >
-          <Icon />
-          <span className="truncate">{label}</span>
-        </RowButton>
-      ))}
+    // A wide card lays the actions out side by side instead of a short stack.
+    <div className="@container h-full min-h-0 overflow-y-auto p-2">
+      <div className="grid grid-cols-1 gap-1 @md:grid-cols-2 @3xl:grid-cols-4">
+        {actions.map(({ icon: Icon, label, onClick }) => (
+          <RowButton
+            key={label}
+            onClick={onClick}
+            className="rounded-control [&_svg]:size-icon [&_svg]:text-fg-dim"
+          >
+            <Icon />
+            <span className="truncate">{label}</span>
+          </RowButton>
+        ))}
+      </div>
     </div>
   );
 }

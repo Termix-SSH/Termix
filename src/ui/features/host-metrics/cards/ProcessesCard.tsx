@@ -9,7 +9,12 @@ import type { RowAction } from "@/components/row-actions";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { copyToClipboard } from "@/lib/clipboard";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { CopyIcon, CpuIcon, StopIcon, XCircleIcon } from "@/components/icons";
+import {
+  CopyIcon,
+  ListUnorderedIcon,
+  StopIcon,
+  XCircleIcon,
+} from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { useHostMetricsApi } from "../host-metrics-api";
 import {
@@ -177,7 +182,7 @@ export function ProcessesCard({
   return (
     <Card
       title={t("hostMetrics.processes")}
-      icon={<CpuIcon className="size-icon" />}
+      icon={<ListUnorderedIcon className="size-icon" />}
       actions={
         summary && (
           <span className="truncate text-small text-fg-dim tabular-nums">

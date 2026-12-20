@@ -13,6 +13,12 @@ import type React from "react";
 const InCardContext = createContext(false);
 
 /**
+ * The icon a titled section card shows when it names none, so every card on
+ * a page has one. Settings pages and host editor groups set their own.
+ */
+export const CardIconContext = createContext<React.ReactNode>(null);
+
+/**
  * The one form section: a rounded box in the frame color with a header
  * (title, actions, help button) and its rows under a line. It is a Card, so
  * inside another card it draws no second box.
@@ -45,6 +51,7 @@ export function SectionCard({
   /** Lets settings search jump to this card. */
   rowId?: string;
 }) {
+  const fallbackIcon = useContext(CardIconContext);
   return (
     <Card
       as="section"
@@ -52,7 +59,7 @@ export function SectionCard({
       data-setting-row={rowId}
       title={title}
       titleAs="h2"
-      icon={icon ?? undefined}
+      icon={icon ?? (title ? fallbackIcon : null) ?? undefined}
       actions={
         actions || action || help ? (
           <>

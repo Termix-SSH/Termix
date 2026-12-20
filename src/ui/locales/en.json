@@ -1251,6 +1251,12 @@
     },
     "fleet": {
       "activeTerminals": "Active terminals: {{total}}",
+      "terminals": "Terminals",
+      "version": "Version",
+      "uptime": "Uptime",
+      "database": "Database",
+      "ok": "Ok",
+      "error": "Error",
       "online": "Online",
       "offline": "Offline",
       "up": "Up {{time}}",

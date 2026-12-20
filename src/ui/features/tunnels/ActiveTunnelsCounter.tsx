@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowSwitchIcon } from "@/components/icons";
-import { RowButton } from "@/components/list";
+import { FleetCount } from "@/dashboard/core-cards";
 import { useTranslation } from "@/app-api";
 import { getTunnelStatuses } from "./api";
 
@@ -29,10 +28,10 @@ export function ActiveTunnelsCounter({ onOpen }: { onOpen: () => void }) {
   }, []);
 
   return (
-    <RowButton onClick={onOpen}>
-      <ArrowSwitchIcon className="size-icon shrink-0 text-fg-dim" />
-      <span className="font-strong">{count}</span>
-      <span className="text-fg-dim">{t("tunnels.activeTunnels")}</span>
-    </RowButton>
+    <FleetCount
+      label={t("tunnels.activeTunnels")}
+      value={count}
+      onClick={onOpen}
+    />
   );
 }

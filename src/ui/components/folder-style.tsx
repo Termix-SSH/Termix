@@ -74,7 +74,7 @@ const FOLDER_ICON_MAP: Record<string, Icon> = {
   "globe-2": GlobeIcon,
   terminal: TerminalIcon,
   cpu: CpuIcon,
-  memory: CpuIcon,
+  memory: MeterIcon,
   shield: ShieldIcon,
   "shield-check": ShieldCheckIcon,
   lock: LockIcon,

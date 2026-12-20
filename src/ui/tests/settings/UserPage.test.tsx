@@ -177,7 +177,7 @@ describe("UserPage", () => {
       "admin.manageTabSessions",
       "admin.manageTabDanger",
     ]) {
-      expect(screen.getByRole("button", { name: tab })).toBeTruthy();
+      expect(screen.getByRole("tab", { name: tab })).toBeTruthy();
     }
 
     await waitFor(() => expect(api.getUserRoles).toHaveBeenCalledWith("u2"));

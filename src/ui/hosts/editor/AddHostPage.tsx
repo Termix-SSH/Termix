@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { HostDraft, TabProps } from "@/app-api";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import { ServerIcon } from "@/components/icons";
+import { KeyIcon, ServerIcon } from "@/components/icons";
 import { SectionCard } from "@/components/section-card";
 import { ShortFormLayout } from "@/components/layouts/layouts";
 import { HostDefaultsContext } from "@/lib/host-defaults-context";
@@ -109,7 +109,7 @@ export function FirstHostForm({
           autoFocus
         />
         {ssh ? (
-          <SectionCard title={t("hostEditor.signIn")}>
+          <SectionCard title={t("hostEditor.signIn")} icon={<KeyIcon />}>
             <LoginSection
               state={state}
               host={null}

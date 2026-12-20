@@ -88,6 +88,7 @@ import {
   ChevronRightIcon,
   CopyIcon,
   CpuIcon,
+  MeterIcon,
   CursorIcon,
   DuplicateIcon,
   GrabberIcon,
@@ -1696,7 +1697,7 @@ export function HostItem({
                   )}
                   {host.ram != null && host.ram > 0 && (
                     <div className="flex items-center gap-1">
-                      <CpuIcon className="size-3 shrink-0 text-fg-dim" />
+                      <MeterIcon className="size-3 shrink-0 text-fg-dim" />
                       <div
                         className={`w-control h-1 rounded-pill overflow-hidden ${kit.hoverFill}`}
                       >
