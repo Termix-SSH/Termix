@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import { useTranslation, type PluginHostRecord } from "@/app-api";
 import { Button, ButtonGroup } from "@/components/button";
 import { ErrorLine, FormRow } from "@/components/form-row";
+import { FormActionRow } from "@/components/form-page";
 import { Input } from "@/components/input";
-import { FormFooter } from "@/components/form-row";
+import { SectionCard, SectionColumns } from "@/components/section-card";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { Switch } from "@/components/switch";
@@ -21,6 +22,7 @@ import {
   type TunnelDraft,
 } from "./tunnel-draft";
 import {
+  isValidPort,
   tunnelEnds,
   tunnelSentence,
   tunnelTitle,
@@ -76,6 +78,7 @@ export function TunnelEditor({
   const [draft, setDraft] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [tried, setTried] = useState(false);
   const set = <K extends keyof TunnelDraft>(key: K, value: TunnelDraft[K]) => {
     setDraft((current) => ({ ...current, [key]: value }));
     setError(null);
@@ -101,10 +104,8 @@ export function TunnelEditor({
   const dynamic = draft.mode === "dynamic";
 
   const save = async () => {
-    if (problem || !host) {
-      setError(t(problem ?? "screen.hostRequired"));
-      return;
-    }
+    setTried(true);
+    if (problem || !host) return;
     setSaving(true);
     try {
       await onSave(draft, tunnel, host);
@@ -146,194 +147,237 @@ export function TunnelEditor({
   if (host && !hosts.some((candidate) => candidate.id === host.id))
     hostOptions.push({ value: String(host.id), label: host.name || host.ip });
 
+  // Problems show under their field after the first try to save.
+  const fieldError = (field: "host" | "listen" | "send") => {
+    if (!tried || !problem) return undefined;
+    if (problem === "screen.hostRequired")
+      return field === "host" ? t(problem) : undefined;
+    if (problem === "screen.remoteNeedsHost")
+      return field === "listen" ? t(problem) : undefined;
+    if (field === "listen" && !isValidPort(draft.listenPort)) return t(problem);
+    if (field === "send" && isValidPort(draft.listenPort)) return t(problem);
+    return undefined;
+  };
+
   return (
     <InlineView
       open
       onOpenChange={(open) => !open && onClose()}
       title={row ? t("screen.editTitle") : t("screen.addTitle")}
-      footer={
-        <FormFooter
-          onCancel={onClose}
-          onSave={() => void save()}
-          saving={saving}
-          dirty={!row || dirty}
-          saveLabel={t("common.save")}
-          cancelLabel={t("common.cancel")}
-          onDelete={row ? () => void remove() : undefined}
-          deleteLabel={t("common.delete")}
-          extra={
-            row && onTest ? (
-              <Button onClick={() => onTest(row)} disabled={dirty}>
-                {t("tunnels.test")}
+      header={
+        <FormActionRow
+          title={row ? t("screen.editTitle") : t("screen.addTitle")}
+          actions={
+            <>
+              <Button
+                variant="primary"
+                busy={saving}
+                disabled={!!row && !dirty}
+                onClick={() => void save()}
+              >
+                {t("common.save")}
               </Button>
-            ) : undefined
+              {row && onTest && (
+                <Button onClick={() => onTest(row)} disabled={dirty}>
+                  {t("tunnels.test")}
+                </Button>
+              )}
+            </>
+          }
+          status={error && <ErrorLine>{error}</ErrorLine>}
+          end={
+            <>
+              {row && (
+                <Button
+                  variant="danger"
+                  disabled={saving}
+                  onClick={() => void remove()}
+                >
+                  {t("common.delete")}
+                </Button>
+              )}
+              <Button variant="ghost" disabled={saving} onClick={onClose}>
+                {t("common.cancel")}
+              </Button>
+            </>
           }
         />
       }
     >
-      <div className="flex flex-col gap-3 p-4">
-        <p className="text-medium" data-testid="tunnel-sentence">
-          {sentence}
-        </p>
-        {error && <ErrorLine>{error}</ErrorLine>}
-        {clientAvailable && (
-          <FormRow label={t("screen.fieldPlace")}>
-            <ToolbarSelect<TunnelPlace>
-              label={t("screen.fieldPlace")}
-              value={draft.place}
-              disabled={row !== null}
-              onChange={(next) =>
-                setDraft({ ...newDraft(next, NO_HOST), mode: draft.mode })
-              }
-              options={[
-                { value: "server", label: t("screen.placeServer") },
-                { value: "client", label: t("screen.placeClient") },
-              ]}
+      <SectionColumns
+        side={
+          <SectionCard title={t("screen.sectionRetry")}>
+            <FormRow
+              label={t("screen.fieldBoot")}
+              hint={t(
+                draft.place === "server"
+                  ? "screen.bootServer"
+                  : "screen.bootClient",
+              )}
+            >
+              <Switch
+                aria-label={t("screen.fieldBoot")}
+                checked={draft.autoStart}
+                onCheckedChange={(value) => set("autoStart", value)}
+              />
+            </FormRow>
+            <FormRow label={t("screen.fieldRetries")} htmlFor="tunnel-retries">
+              <Input
+                id="tunnel-retries"
+                className="w-1/3"
+                inputMode="numeric"
+                value={draft.maxRetries}
+                onChange={(e) => set("maxRetries", e.target.value)}
+              />
+            </FormRow>
+            <FormRow
+              label={t("screen.fieldRetryInterval")}
+              htmlFor="tunnel-retry-interval"
+            >
+              <Input
+                id="tunnel-retry-interval"
+                className="w-1/3"
+                inputMode="numeric"
+                value={draft.retryInterval}
+                onChange={(e) => set("retryInterval", e.target.value)}
+              />
+            </FormRow>
+            <p className="text-small text-fg-dim">
+              {draft.place === "client" && remote
+                ? t("tunnels.clientRemoteServerNote")
+                : t("hosts.tunnelRequirementsText")}
+            </p>
+          </SectionCard>
+        }
+      >
+        <SectionCard title={t("screen.sectionTunnel")}>
+          <p className="text-normal text-fg" data-testid="tunnel-sentence">
+            {sentence}
+          </p>
+          {clientAvailable && (
+            <FormRow label={t("screen.fieldPlace")}>
+              <ToolbarSelect<TunnelPlace>
+                label={t("screen.fieldPlace")}
+                value={draft.place}
+                disabled={row !== null}
+                onChange={(next) =>
+                  setDraft({ ...newDraft(next, NO_HOST), mode: draft.mode })
+                }
+                options={[
+                  { value: "server", label: t("screen.placeServer") },
+                  { value: "client", label: t("screen.placeClient") },
+                ]}
+              />
+            </FormRow>
+          )}
+          <FormRow
+            label={t("screen.fieldKind")}
+            hint={t(KINDS.find((kind) => kind.mode === draft.mode)!.hint)}
+          >
+            <ButtonGroup
+              label={t("screen.fieldKind")}
+              value={draft.mode}
+              onChange={(mode) => set("mode", mode)}
+              items={KINDS.map((kind) => ({
+                value: kind.mode,
+                label: t(kind.label),
+              }))}
             />
           </FormRow>
-        )}
-        <FormRow
-          label={t("screen.fieldKind")}
-          hint={t(KINDS.find((kind) => kind.mode === draft.mode)!.hint)}
-        >
-          <ButtonGroup
-            label={t("screen.fieldKind")}
-            value={draft.mode}
-            onChange={(mode) => set("mode", mode)}
-            items={KINDS.map((kind) => ({
-              value: kind.mode,
-              label: t(kind.label),
-            }))}
-          />
-        </FormRow>
-        <FormRow label={t("screen.fieldHost")}>
-          <ToolbarSelect
-            label={t("screen.fieldHost")}
-            value={draft.hostId}
-            onChange={(next) => set("hostId", next)}
-            options={hostOptions}
-          />
-        </FormRow>
-        <FormRow
-          label={t("screen.fieldListen")}
-          hint={
-            remote && draft.place === "server"
-              ? t("screen.remoteListenHint")
-              : undefined
-          }
-        >
-          <div className="flex gap-2">
-            <Input
-              id="tunnel-listen-address"
-              aria-label={t("screen.listenAddress")}
-              value={draft.listenAddress}
-              placeholder={
-                remote && draft.place === "server" ? "localhost" : "127.0.0.1"
-              }
-              list={
-                remote && draft.place === "server"
-                  ? "tunnel-host-names"
-                  : undefined
-              }
-              onChange={(e) => set("listenAddress", e.target.value)}
+          <FormRow label={t("screen.fieldHost")} error={fieldError("host")}>
+            <ToolbarSelect
+              label={t("screen.fieldHost")}
+              value={draft.hostId}
+              onChange={(next) => set("hostId", next)}
+              options={hostOptions}
             />
-            <Input
-              id="tunnel-listen-port"
-              aria-label={t("screen.listenPort")}
-              className="w-1/3 shrink-0"
-              inputMode="numeric"
-              value={draft.listenPort}
-              onChange={(e) => set("listenPort", e.target.value)}
-            />
-          </div>
-        </FormRow>
-        {!dynamic && (
+          </FormRow>
           <FormRow
-            label={t("screen.fieldSendTo")}
+            label={t("screen.fieldListen")}
             hint={
-              !remote && draft.place === "server"
-                ? t("screen.sendHostHint")
+              remote && draft.place === "server"
+                ? t("screen.remoteListenHint")
                 : undefined
             }
+            error={fieldError("listen")}
           >
             <div className="flex gap-2">
               <Input
-                id="tunnel-send-host"
-                aria-label={t("screen.sendHost")}
-                value={draft.sendHost}
-                placeholder="127.0.0.1"
+                id="tunnel-listen-address"
+                aria-label={t("screen.listenAddress")}
+                value={draft.listenAddress}
+                placeholder={
+                  remote && draft.place === "server" ? "localhost" : "127.0.0.1"
+                }
                 list={
-                  !remote && draft.place === "server"
+                  remote && draft.place === "server"
                     ? "tunnel-host-names"
                     : undefined
                 }
-                onChange={(e) => set("sendHost", e.target.value)}
+                onChange={(e) => set("listenAddress", e.target.value)}
               />
               <Input
-                id="tunnel-send-port"
-                aria-label={t("screen.sendPort")}
+                id="tunnel-listen-port"
+                aria-label={t("screen.listenPort")}
                 className="w-1/3 shrink-0"
                 inputMode="numeric"
-                value={draft.sendPort}
-                onChange={(e) => set("sendPort", e.target.value)}
+                value={draft.listenPort}
+                onChange={(e) => set("listenPort", e.target.value)}
               />
             </div>
           </FormRow>
-        )}
-        <datalist id="tunnel-host-names">
-          {allHosts.map((candidate) => (
-            <option key={candidate.id} value={candidate.name || candidate.ip} />
-          ))}
-        </datalist>
-        <FormRow label={t("screen.fieldName")} htmlFor="tunnel-name">
-          <Input
-            id="tunnel-name"
-            value={draft.name}
-            placeholder={tunnelTitle({ ...tunnel, displayName: "" }, ends)}
-            onChange={(e) => set("name", e.target.value)}
-          />
-        </FormRow>
-        <FormRow
-          label={t("screen.fieldBoot")}
-          hint={t(
-            draft.place === "server"
-              ? "screen.bootServer"
-              : "screen.bootClient",
+          {!dynamic && (
+            <FormRow
+              label={t("screen.fieldSendTo")}
+              hint={
+                !remote && draft.place === "server"
+                  ? t("screen.sendHostHint")
+                  : undefined
+              }
+              error={fieldError("send")}
+            >
+              <div className="flex gap-2">
+                <Input
+                  id="tunnel-send-host"
+                  aria-label={t("screen.sendHost")}
+                  value={draft.sendHost}
+                  placeholder="127.0.0.1"
+                  list={
+                    !remote && draft.place === "server"
+                      ? "tunnel-host-names"
+                      : undefined
+                  }
+                  onChange={(e) => set("sendHost", e.target.value)}
+                />
+                <Input
+                  id="tunnel-send-port"
+                  aria-label={t("screen.sendPort")}
+                  className="w-1/3 shrink-0"
+                  inputMode="numeric"
+                  value={draft.sendPort}
+                  onChange={(e) => set("sendPort", e.target.value)}
+                />
+              </div>
+            </FormRow>
           )}
-        >
-          <Switch
-            aria-label={t("screen.fieldBoot")}
-            checked={draft.autoStart}
-            onCheckedChange={(value) => set("autoStart", value)}
-          />
-        </FormRow>
-        <FormRow label={t("screen.fieldRetries")} htmlFor="tunnel-retries">
-          <Input
-            id="tunnel-retries"
-            className="w-1/3"
-            inputMode="numeric"
-            value={draft.maxRetries}
-            onChange={(e) => set("maxRetries", e.target.value)}
-          />
-        </FormRow>
-        <FormRow
-          label={t("screen.fieldRetryInterval")}
-          htmlFor="tunnel-retry-interval"
-        >
-          <Input
-            id="tunnel-retry-interval"
-            className="w-1/3"
-            inputMode="numeric"
-            value={draft.retryInterval}
-            onChange={(e) => set("retryInterval", e.target.value)}
-          />
-        </FormRow>
-        <p className="text-small text-fg-dim">
-          {draft.place === "client" && remote
-            ? t("tunnels.clientRemoteServerNote")
-            : t("hosts.tunnelRequirementsText")}
-        </p>
-      </div>
+          <datalist id="tunnel-host-names">
+            {allHosts.map((candidate) => (
+              <option
+                key={candidate.id}
+                value={candidate.name || candidate.ip}
+              />
+            ))}
+          </datalist>
+          <FormRow label={t("screen.fieldName")} htmlFor="tunnel-name">
+            <Input
+              id="tunnel-name"
+              value={draft.name}
+              placeholder={tunnelTitle({ ...tunnel, displayName: "" }, ends)}
+              onChange={(e) => set("name", e.target.value)}
+            />
+          </FormRow>
+        </SectionCard>
+      </SectionColumns>
     </InlineView>
   );
 }

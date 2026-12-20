@@ -294,6 +294,26 @@ describe("tunnel form", () => {
     expect(api.put).not.toHaveBeenCalled();
   });
 
+  it("shows a bad port under its own field after a save try", async () => {
+    const api = stubApi();
+    await open(api, { host: webHost });
+    fireEvent.click(
+      screen.getByRole("button", { name: locales.screen.addTunnel }),
+    );
+    const listen = await screen.findByLabelText(locales.screen.listenPort);
+    fireEvent.change(listen, { target: { value: "99999" } });
+    expect(screen.queryByText(locales.screen.invalidPort)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
+    const error = await screen.findByText(locales.screen.invalidPort);
+    const row = listen.closest("[data-slot=form-row]") as HTMLElement;
+    expect(row.contains(error)).toBe(true);
+    const send = screen.getByLabelText(locales.screen.sendPort);
+    expect(
+      (send.closest("[data-slot=form-row]") as HTMLElement).contains(error),
+    ).toBe(false);
+    expect(api.put).not.toHaveBeenCalled();
+  });
+
   it("moves a tunnel to another host", async () => {
     const api = stubApi();
     await open(api);
