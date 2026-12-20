@@ -9125,6 +9125,7 @@
     "closeHost": "Close host",
     "hostMenu": "Host menu",
     "connected": "connected",
+    "connecting": "connecting",
     "disconnected": "disconnected",
     "address": "Address",
     "since": "Connected since",

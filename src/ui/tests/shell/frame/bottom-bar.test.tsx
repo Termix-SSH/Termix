@@ -166,6 +166,37 @@ describe("BottomBar", () => {
     );
   });
 
+  it("says connecting, then connected as soon as the session reports it", async () => {
+    const state = { connected: false, connecting: true };
+    const listeners = new Set<() => void>();
+    m.list.push({
+      id: "t1",
+      instanceId: "t1",
+      type: "terminal",
+      label: "t1",
+      host,
+    });
+    m.handles.t1 = {
+      isConnected: () => state.connected,
+      isConnecting: () => state.connecting,
+      subscribeConnection: (listener: () => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      connectedSince: async () => 1_000,
+      delay: async () => undefined,
+    };
+    m.activeId = "t1";
+    render(<BottomBar phone={false} />);
+    const label = await screen.findByText(/frame\.connecting/);
+    expect(label.closest("button")?.dataset.tone).toBeUndefined();
+    expect(screen.queryByText(/frame\.disconnected/)).toBeNull();
+    state.connected = true;
+    state.connecting = false;
+    act(() => listeners.forEach((listener) => listener()));
+    await screen.findByText(/frame\.connected/, {}, { timeout: 1000 });
+  });
+
   it("lists connections to jump to, close or disconnect", async () => {
     terminal("t1");
     terminal("t2");

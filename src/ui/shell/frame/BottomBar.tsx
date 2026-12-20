@@ -152,6 +152,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
   );
   const handle = active ? tabs.handleFor(active.id) : undefined;
   const connected = active ? states[active.id]?.connected : undefined;
+  const connecting = !connected && !!(active && states[active.id]?.connecting);
   const delay = useDelay(phone ? undefined : handle, connected);
   const background = useLiveBackground(phone ? [] : tabs.background, tabs.list);
   const reopen = useReopenBackground();
@@ -174,23 +175,37 @@ export function BottomBar({ phone }: { phone: boolean }) {
         <Popover>
           <PopoverTrigger asChild>
             <BarButton
-              tone={connected === false ? "error" : slow ? "warn" : undefined}
+              tone={
+                connected === false && !connecting
+                  ? "error"
+                  : slow
+                    ? "warn"
+                    : undefined
+              }
             >
               <StatusDot
                 tone={
-                  connected === false
-                    ? "bad"
-                    : slow
-                      ? "warn"
-                      : connected
-                        ? "ok"
-                        : "idle"
+                  connecting
+                    ? "idle"
+                    : connected === false
+                      ? "bad"
+                      : slow
+                        ? "warn"
+                        : connected
+                          ? "ok"
+                          : "idle"
                 }
               />
               {host.name}{" "}
               {connected === undefined
                 ? ""
-                : t(connected ? "frame.connected" : "frame.disconnected")}
+                : t(
+                    connected
+                      ? "frame.connected"
+                      : connecting
+                        ? "frame.connecting"
+                        : "frame.disconnected",
+                  )}
               {connected && delay !== undefined
                 ? `, ${t("frame.delayMs", { ms: delay })}`
                 : ""}

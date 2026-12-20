@@ -257,6 +257,18 @@ export function createSessionHandle(s: TerminalSession): TerminalHandle {
       return true;
     },
     isConnected: () => s.state.isConnected,
+    isConnecting: () => s.state.isConnecting,
+    subscribeConnection: (listener) => {
+      let prev = s.state;
+      return s.store.subscribe(() => {
+        const next = s.state;
+        const changed =
+          next.isConnected !== prev.isConnected ||
+          next.isConnecting !== prev.isConnecting;
+        prev = next;
+        if (changed) listener();
+      });
+    },
     connectedSince: () => (s.state.isConnected ? s.connectedAt : undefined),
     delay: () => measureDelay(s),
     fit: () => s.performFit(false),

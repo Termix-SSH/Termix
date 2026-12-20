@@ -494,6 +494,10 @@ export interface TabHandle {
   reconnectIfDisconnected?: () => boolean;
   disconnect?: () => void;
   isConnected?: () => boolean;
+  /** True while connecting, so the status bar says so instead of disconnected. */
+  isConnecting?: () => boolean;
+  /** Calls back when the connection changes, so the status bar updates at once. */
+  subscribeConnection?: (listener: () => void) => () => void;
   sendInput?: (data: string) => void;
   paste?: (text: string) => void;
   /** Repaint only. The shell calls it every time the tab becomes active. */

@@ -6,6 +6,17 @@ import { useTabHandlesVersion } from "../tab-handles";
 import { getTabType } from "../tab-registry";
 import { useShellController } from "../controller/ShellControllerProvider";
 
+export interface ConnectionState {
+  connected: boolean;
+  /** Not connected yet, but on the way. */
+  connecting?: boolean;
+  since?: number;
+}
+
+/**
+ * Whether each host tab is connected. Handles with `subscribeConnection`
+ * update at once; the rest are checked every 5 s and when the page shows.
+ */
 export function useConnections(
   tabs: Tab[],
   handleFor: (id: string) => TabHandle | null | undefined,
@@ -14,22 +25,36 @@ export function useConnections(
   const version = useTabHandlesVersion();
   const lookup = useRef(handleFor);
   lookup.current = handleFor;
-  const [states, setStates] = useState<
-    Record<string, { connected: boolean; since?: number }>
-  >({});
+  const [states, setStates] = useState<Record<string, ConnectionState>>({});
   useEffect(() => {
     let live = true;
     const pending = new Set<string>();
-    setStates({});
+    const again = new Set<string>();
+    const ids = new Set(tabs.map((tab) => tab.id));
+    setStates((prev) => {
+      if (!enabled) return Object.keys(prev).length ? {} : prev;
+      const kept = Object.entries(prev).filter(([id]) => ids.has(id));
+      return kept.length === Object.keys(prev).length
+        ? prev
+        : Object.fromEntries(kept);
+    });
     if (!enabled) return;
     const probe = async (tab: Tab) => {
-      if (!tab.host || pending.has(tab.id)) return;
+      if (!tab.host) return;
+      if (pending.has(tab.id)) {
+        again.add(tab.id);
+        return;
+      }
       const handle = lookup.current(tab.id);
       if (!handle?.isConnected) return;
       pending.add(tab.id);
       try {
         const connected = await handle.isConnected();
         if (!live || typeof connected !== "boolean") return;
+        const connecting =
+          !connected && typeof handle.isConnecting === "function"
+            ? (await handle.isConnecting()) === true
+            : false;
         const since =
           connected &&
           tab.type === "terminal" &&
@@ -41,11 +66,21 @@ export function useConnections(
           typeof since === "number" && Number.isFinite(since)
             ? since
             : undefined;
-        setStates((prev) =>
-          prev[tab.id]?.connected === connected && prev[tab.id]?.since === time
+        setStates((prev) => {
+          const old = prev[tab.id];
+          return old?.connected === connected &&
+            !!old.connecting === connecting &&
+            old.since === time
             ? prev
-            : { ...prev, [tab.id]: { connected, since: time } },
-        );
+            : {
+                ...prev,
+                [tab.id]: {
+                  connected,
+                  connecting: connecting || undefined,
+                  since: time,
+                },
+              };
+        });
       } catch {
         if (live)
           setStates((prev) => {
@@ -56,16 +91,24 @@ export function useConnections(
           });
       } finally {
         pending.delete(tab.id);
+        if (live && again.delete(tab.id)) void probe(tab);
       }
     };
     const refresh = () => {
       if (!document.hidden) tabs.forEach((tab) => void probe(tab));
     };
+    const unsubscribe = tabs.flatMap((tab) => {
+      const watch = tab.host
+        ? lookup.current(tab.id)?.subscribeConnection
+        : undefined;
+      return typeof watch === "function" ? [watch(() => void probe(tab))] : [];
+    });
     refresh();
     const timer = window.setInterval(refresh, 5000);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       live = false;
+      unsubscribe.forEach((stop) => stop());
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
