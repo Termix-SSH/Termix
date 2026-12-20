@@ -974,13 +974,16 @@ describe("HostItem open mark", () => {
     expect(screen.queryByTestId("host-open-mark")).toBeNull();
   });
 
-  it("highlights the host in front even when the open mark is off", () => {
+  it("marks the host in front with the row background alone", () => {
     renderOpen({ frontHostId: baseHost.id, openInTree: false });
     const name = screen.getByText("web-01");
-    expect(name.classList.contains("text-link")).toBe(true);
-    expect(name.closest("[data-host-id]")?.getAttribute("aria-current")).toBe(
-      "true",
-    );
+    const row = name.closest("[data-host-id]")!;
+    expect(row.getAttribute("aria-current")).toBe("true");
+    expect(row.classList.contains("bg-selected")).toBe(true);
+    expect(
+      row.querySelector(".host-status-stripe")?.classList.contains("invisible"),
+    ).toBe(true);
+    expect(name.classList.contains("text-link")).toBe(false);
   });
 
   it("keeps no tool tray and puts the close button at the row end", () => {

@@ -171,11 +171,7 @@ export function AfterUpdateSection({
   return (
     <div className="flex flex-col gap-2 p-2">
       <p className={`${PANEL.body} text-small text-fg-dim`}>
-        {view.fromVersion
-          ? t("plugins.manager.afterUpdate.intro", {
-              version: view.fromVersion,
-            })
-          : t("plugins.manager.afterUpdate.introNoVersion")}
+        {t("plugins.manager.afterUpdate.retirementIntro")}
       </p>
 
       {GROUPS.map((group) => {

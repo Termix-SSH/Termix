@@ -1363,15 +1363,15 @@ export function HostItem({
       }}
       data-host-id={host.id}
       aria-current={inFront || undefined}
-      className={`group relative flex items-stretch select-none ${kit.hover} ${
+      className={`group relative flex items-stretch select-none ${inFront ? kit.hoverSelected : kit.hover} ${
         canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
       } ${
         selected
           ? kit.selected
-          : stripeIndex % 2 === 1 && !isMenuOpen
+          : stripeIndex % 2 === 1 && !isMenuOpen && !inFront
             ? kit.groupFill
             : ""
-      } ${frame?.searchHostId === host.id || (inFront && !selected) ? `text-selected-fg ${kit.selected}` : ""} ${isMenuOpen ? kit.hoverFill : ""} ${parentDragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
+      } ${frame?.searchHostId === host.id || (inFront && !selected) ? `text-selected-fg ${kit.selected}` : ""} ${isMenuOpen && !inFront ? kit.hoverFill : ""} ${parentDragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
       onMouseDown={(e) => {
         // Middle-click always opens a new tab, matching browser tab behavior.
         if (e.button === 1 && !selectionMode && !isTouchOnly) {
@@ -1430,17 +1430,11 @@ export function HostItem({
         openDefault(forceNewTab ? { forceNewTab } : undefined);
       }}
     >
-      {inFront && (
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-y-0 left-0 z-10 ${kit.pickedLeft}`}
-        />
-      )}
       {/* Status stripe */}
       {showStatusStripes && (
         <div
           data-locking={statusLocking}
-          className={`host-status-stripe w-1 shrink-0 ${getStatusClasses(availability, statusScheme, "stripe", statusLoading)}`}
+          className={`host-status-stripe w-1 shrink-0 ${inFront ? "invisible" : getStatusClasses(availability, statusScheme, "stripe", statusLoading)}`}
         />
       )}
 
@@ -1517,7 +1511,7 @@ export function HostItem({
                 <span
                   data-open={markOpen || undefined}
                   data-offline={dimmed || undefined}
-                  className={`${tokens.nameTextSize} font-strong truncate ${inFront || markOpen ? "text-link" : dimmed ? "text-fg-dim" : "text-fg"} `}
+                  className={`${tokens.nameTextSize} font-strong truncate ${markOpen ? "text-link" : dimmed ? "text-fg-dim" : "text-fg"} `}
                 >
                   {host.name}
                 </span>

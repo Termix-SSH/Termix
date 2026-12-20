@@ -2365,8 +2365,7 @@
       },
       "afterUpdate": {
         "title": "After the update",
-        "intro": "Termix {{version}} came with plugins. This version ships none. The ones you used come back by themselves, the rest stay off. Nothing was deleted.",
-        "introNoVersion": "Older versions of Termix came with plugins. This version ships none. The ones you used come back by themselves, the rest stay off. Nothing was deleted.",
+        "retirementIntro": "We're retiring official plugins to focus on making Termix more reliable. Here's what changed for your plugins.",
         "failed": "Could not come back",
         "failedHint": "Retry once the reason below is fixed.",
         "waiting": "Coming back",
