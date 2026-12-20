@@ -229,6 +229,7 @@
 - The desktop plugin sandbox helper uses serde_json 1.0.157, which fixes three known parsing bugs
 - Files on a Quick Connect SSH host trusts the host key you just accepted in a terminal instead of refusing it
 - Two Files tabs opened with Quick Connect no longer share one connection
+- Home in Files opens your home folder instead of failing to load, and paths with ~ or $HOME are expanded
 
 ### Removed
 

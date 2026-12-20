@@ -350,9 +350,14 @@ export function registerRemoteRoutes<S>(
     if (!found) return;
     const path = (req.query.path as string) || ".";
     try {
-      const resolved = await run(found.session, async (fs) =>
-        path === "." ? fs.home() : path,
-      );
+      const resolved = await run(found.session, async (fs) => {
+        if (path === "." || path === "~") return fs.home();
+        if (path.startsWith("~/")) {
+          const home = await fs.home();
+          return `${home.replace(/\/$/, "")}${path.slice(1)}`;
+        }
+        return path;
+      });
       res.json({ resolvedPath: resolved });
     } catch (error) {
       res.status(500).json({ error: message(error, "Could not resolve path") });
