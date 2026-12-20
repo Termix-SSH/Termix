@@ -6,7 +6,7 @@
  */
 import path from "path";
 
-export type ProvenanceTier = "official" | "community";
+type ProvenanceTier = "official" | "community";
 
 const ISSUER = "https://token.actions.githubusercontent.com";
 

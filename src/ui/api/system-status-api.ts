@@ -29,17 +29,6 @@ export interface ReleasesRSSResponse {
   cache_age?: number;
 }
 
-export async function getReleasesRSS(
-  perPage: number = 100,
-): Promise<ReleasesRSSResponse> {
-  try {
-    const response = await authApi.get(`/releases/rss?per_page=${perPage}`);
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "fetch releases RSS");
-  }
-}
-
 export interface VersionInfo {
   status?: "up_to_date" | "requires_update" | "beta" | "unknown";
   channel?: "stable" | "beta";

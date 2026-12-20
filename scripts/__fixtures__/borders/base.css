@@ -1,0 +1,65 @@
+:root {
+  --tmx-content: #1e1f22;
+  --tmx-frame: #2b2d30;
+  --tmx-line: #43454a;
+  --tmx-line-width: 1px;
+  --tmx-fg: #dfe1e5;
+  --tmx-fg-dim: #a8abb3;
+  --tmx-selected: #2e436e;
+  --tmx-selected-fg: #ffffff;
+  --tmx-hover: #393b40;
+  --tmx-primary: #4a4d55;
+  --tmx-primary-fg: #ffffff;
+  --tmx-accent: #3574f0;
+  --tmx-accent-fg: #ffffff;
+  --tmx-link: #6b9bfa;
+  --tmx-ok: #6fb978;
+  --tmx-warn: #f2c55c;
+  --tmx-error: #f2767b;
+  --tmx-focus: #3574f0;
+  --tmx-overlay: #00000099;
+  --tmx-scrollbar: #5a5d63;
+}
+body {
+  margin: 0;
+  background: var(--tmx-content);
+  color: var(--tmx-fg);
+  font: 13px system-ui;
+}
+.app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.side {
+  width: 250px;
+  background: var(--tmx-frame);
+}
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--tmx-content);
+  border-left: var(--tmx-line-width) solid var(--tmx-line);
+}
+.actions {
+  height: 40px;
+  background: var(--tmx-content);
+}
+.head,
+.row {
+  height: 30px;
+  background: var(--tmx-content);
+  border-top: var(--tmx-line-width) solid var(--tmx-line);
+}
+.status {
+  height: 24px;
+  background: var(--tmx-frame);
+  border-top: var(--tmx-line-width) solid var(--tmx-line);
+}

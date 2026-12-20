@@ -1,0 +1,234 @@
+{
+  "nav": {
+    "alerts": "การแจ้งเตือน"
+  },
+  "permissions": {
+    "use": {
+      "title": "ใช้งานการแจ้งเตือน",
+      "description": "รับการแจ้งเตือนในกล่องขาเข้าและส่งไปยังช่องของคุณเอง"
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "ทั่วไป",
+      "email": "อีเมล",
+      "mobile": "แอปมือถือ"
+    },
+    "mobileHint": "โทรศัพท์ที่เชื่อมโยงจากแอป Termix ปิดใช้งานหรือเปลี่ยนการแจ้งเตือนที่ได้รับในตั้งค่าของแอป",
+    "admin": {
+      "announcements": {
+        "label": "ประกาศจาก Termix",
+        "description": "แสดงข่าวสารจากทีม Termix เช่น แจ้งเตือนด้านความปลอดภัยและการอัปเดตเวอร์ชัน ในกล่องขาเข้าของทุกคน"
+      },
+      "retentionDays": {
+        "label": "เก็บการแจ้งเตือนไว้ (วัน)",
+        "description": "การแจ้งเตือนเก่าจะถูกลบออกจากกล่องขาเข้าทั้งหมด"
+      },
+      "smtpHost": {
+        "label": "เซิร์ฟเวอร์ SMTP",
+        "description": "จำเป็นสำหรับช่องอีเมล เว้นว่างไว้หากต้องการปิดการใช้งานอีเมล",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "พอร์ต SMTP",
+        "description": "โดยทั่วไปคือ 587 พร้อม STARTTLS หรือ 465 พร้อม TLS"
+      },
+      "smtpSecure": {
+        "label": "ใช้ TLS ตั้งแต่เริ่มต้น",
+        "description": "เปิดใช้งานสำหรับพอร์ต 465 ปิดไว้สำหรับพอร์ต 587 ซึ่งอัปเกรดเป็น TLS อัตโนมัติ"
+      },
+      "smtpUser": {
+        "label": "ชื่อผู้ใช้ SMTP",
+        "description": "เว้นว่างไว้หากเซิร์ฟเวอร์ไม่ต้องการเข้าสู่ระบบ"
+      },
+      "smtpPassword": {
+        "label": "รหัสผ่าน SMTP",
+        "description": "เก็บในรูปแบบเข้ารหัส"
+      },
+      "smtpFrom": {
+        "label": "ที่อยู่ผู้ส่ง",
+        "description": "ที่อยู่ที่การแจ้งเตือนจะถูกส่งมาจาก",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "ป๊อปอัปการแจ้งเตือน",
+        "description": "การแจ้งเตือนใหม่ประเภทใดที่จะแสดงเป็นป๊อปอัปขณะใช้งาน Termix การแจ้งเตือนทั้งหมดจะเข้าสู่กล่องขาเข้าเสมอ",
+        "all": "การแจ้งเตือนทั้งหมด",
+        "warning": "คำเตือนและวิกฤต",
+        "critical": "เฉพาะวิกฤต",
+        "off": "ไม่มี"
+      },
+      "alwaysShowActions": {
+        "label": "แสดงปุ่มเสมอ",
+        "description": "คงปุ่มใต้การแจ้งเตือน ช่อง และกฎไว้ให้มองเห็นได้ ปิดหากต้องการแสดงเฉพาะเมื่อวางเมาส์เหนือ"
+      }
+    }
+  },
+  "sections": {
+    "inbox": "กล่องขาเข้า",
+    "channels": "ช่อง",
+    "rules": "กฎการจัดส่ง"
+  },
+  "severity": {
+    "info": "ข้อมูล",
+    "success": "สำเร็จ",
+    "warning": "คำเตือน",
+    "critical": "วิกฤต"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "เปิด",
+    "view": "ดู",
+    "viewInInbox": "ดูในกล่องขาเข้า",
+    "close": "ปิด",
+    "unread": "ยังไม่ได้อ่าน",
+    "deliveryFailed_other": "ช่องล้มเหลว {{count}} ช่อง",
+    "markRead": "ทำเครื่องหมายว่าอ่านแล้ว",
+    "markUnread": "ทำเครื่องหมายว่ายังไม่ได้อ่าน",
+    "markAllRead": "ทำเครื่องหมายทั้งหมดว่าอ่านแล้ว",
+    "delete": "ลบ",
+    "clearRead": "ลบการแจ้งเตือนที่อ่านแล้ว",
+    "cleared_other": "ลบการแจ้งเตือน {{count}} รายการ",
+    "filterAll": "ทั้งหมด",
+    "filterUnread": "ยังไม่ได้อ่าน",
+    "anySeverity": "ทุกระดับความรุนแรง",
+    "anySource": "ทุกแหล่งที่มา",
+    "openAll": "เปิดในแท็บ",
+    "empty": "ยังไม่มีแจ้งเตือน",
+    "emptyUnread": "คุณตามทันแล้ว",
+    "loadMore": "โหลดเพิ่มเติม",
+    "deleteConfirm": "ลบการแจ้งเตือน {{title}} หรือไม่?",
+    "clearReadConfirm": "ต้องการลบการแจ้งเตือนที่อ่านแล้วทั้งหมดหรือไม่?",
+    "search": "ค้นหาการแจ้งเตือน",
+    "noMatches": "ไม่พบการแจ้งเตือนที่ตรงกับคำค้นหาของคุณ"
+  },
+  "channels": {
+    "intro": "ช่องทางการแจ้งเตือนคือที่ที่การแจ้งเตือนจะถูกส่งออกไปนอกระบบ Termix กฎการส่งจะกำหนดว่าการแจ้งเตือนใดบ้างที่จะใช้ช่องทางเหล่านี้",
+    "add": "เพิ่มช่องทาง",
+    "edit": "แก้ไขช่องทาง",
+    "test": "ส่งการทดสอบ",
+    "testSent": "ส่งการแจ้งเตือนทดสอบเรียบร้อย",
+    "testFailed": "การทดสอบล้มเหลว: {{error}}",
+    "deleteConfirm": "ต้องการลบช่องทาง \"{{name}}\" หรือไม่?",
+    "deleted": "ลบช่องทางเรียบร้อย",
+    "empty": "ยังไม่มีช่องทาง",
+    "enabled": "เปิดใช้งาน",
+    "needsSave": "ต้องเปิดและบันทึกช่องทางนี้ใหม่ก่อนจึงจะสามารถส่งการแจ้งเตือนได้",
+    "name": "ชื่อ",
+    "nameRequired": "จำเป็นต้องระบุชื่อ",
+    "type": "ประเภท",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "อีเมล"
+    },
+    "emailUnavailable": "อีเมลจำเป็นต้องมีเซิร์ฟเวอร์ SMTP ซึ่งผู้ดูแลระบบต้องตั้งค่าในส่วนการตั้งค่าการแจ้งเตือน",
+    "webhookUrl": "URL",
+    "webhookHint": "รับเนื้อหา JSON สำหรับการแจ้งเตือนทุกครั้ง",
+    "method": "วิธีการ",
+    "headers": "Headers",
+    "headersHint": "หนึ่งรายการต่อบรรนา เช่น Name: value ค่าที่บันทึกไว้จะถูกซ่อนไว้ หากต้องการคงค่าเดิมให้เว้นว่างไว้",
+    "savedKeep": "บันทึกแล้ว ปล่อยว่างไว้เพื่อคงค่าเดิม",
+    "savedUrl": "บันทึกสำหรับ {{origin}} แล้ว ปล่อยว่างไว้เพื่อคงค่าเดิม",
+    "bodyTemplate": "แม่แบบเนื้อหา (ไม่บังคับ)",
+    "bodyTemplateHint": "เนื้อหา JSON ของคุณเอง สำหรับบริการเช่น Mattermost ใส่ค่าในเครื่องหมายคำพูด: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. หากเว้นว่างไว้จะส่งเนื้อหาแบบมาตรฐาน",
+    "telegramToken": "โทเค็นบอท",
+    "telegramTokenHint": "สร้างบอทด้วย BotFather ใน Telegram แล้ววางโทเค็นที่ได้รับ",
+    "telegramChat": "ID แชท",
+    "telegramChatHint": "แชท กลุ่ม หรือช่องที่จะโพสต์ เช่น -1001234567890 หรือ @mychannel เพิ่มบอทเข้าไปก่อน",
+    "ntfyServer": "URL เซิร์ฟเวอร์",
+    "ntfyTopic": "หัวข้อ",
+    "ntfyToken": "โทเค็นการเข้าถึง (ไม่บังคับ)",
+    "slackUrl": "URL ของ Slack webhook",
+    "slackHint": "เพิ่มแอป Incoming Webhooks ลงใน workspace ของ Slack แล้วเลือกช่องที่ต้องการ",
+    "teamsUrl": "URL ของ workflow ใน Teams",
+    "teamsHint": "ในช่องของ Teams ให้เพิ่ม workflow 'Post to a channel when a webhook request is received' แล้วคัดลอก URL ของมันมาวาง",
+    "gotifyServer": "URL ของเซิร์ฟเวอร์",
+    "gotifyToken": "โทเค็นแอป",
+    "gotifyTokenHint": "สร้างแอปใน Gotify ภายใต้ส่วน Apps แล้วคัดลอกโทเค็นของมันมาวาง",
+    "pushoverToken": "โทเค็นแอปพลิเคชัน",
+    "pushoverTokenHint": "สร้างแอปพลิเคชันบน pushover.net แล้วคัดลอกโทเค็น API ของมันมาวาง",
+    "pushoverUser": "คีย์ผู้ใช้หรือกลุ่ม",
+    "pushoverUserHint": "แสดงบนแดชบอร์ดของคุณที่ pushover.net",
+    "matrixServer": "URL ของโฮมเซิร์ฟเวอร์",
+    "matrixRoom": "ID ของห้อง",
+    "matrixRoomHint": "การตั้งค่าห้อง ขั้นสูง เช่น !abcdef:matrix.org เชิญบัญชีบอทเข้าห้องก่อน",
+    "matrixToken": "โทเค็นเข้าถึง",
+    "matrixTokenHint": "โทเค็นเข้าถึงของบัญชีที่ใช้โพสต์ ควรใช้บัญชีบอทแยกต่างหาก",
+    "discordUrl": "URL Webhook ของ Discord",
+    "discordHint": "จากส่วนการตั้งค่าของช่องทางใน Discord ภายใต้ส่วน Integrations",
+    "discordUsername": "ชื่อที่แสดง (ไม่บังคับ)",
+    "discordAvatar": "URL รูปโปรไฟล์ (ไม่บังคับ)",
+    "emailTo": "ส่งถึง",
+    "emailHint": "คั่นที่อยู่หลายแห่งด้วยเครื่องหมายจุลภาค",
+    "privateNetwork": "อนุญาตให้ใช้ที่อยู่เครือข่ายส่วนตัว",
+    "privateNetworkHint": "ใช้งานได้เฉพาะกับโฮสต์ที่ผู้ดูแลระบบอนุญาตในรายการจุดสิ้นสุดส่วนตัว"
+  },
+  "rules": {
+    "intro": "กฎการส่งจะส่งการแจ้งเตือนที่ตรงกันไปยังช่องทางของคุณ การแจ้งเตือนจะยังคงอยู่ในกล่องจดหมายเข้าเสมอ",
+    "add": "เพิ่มกฎ",
+    "edit": "แก้ไขกฎ",
+    "empty": "ยังไม่มีกฎ ดังนั้นการแจ้งเตือนจะแสดงเฉพาะในกล่องจดหมายเข้าเท่านั้น",
+    "needChannel": "เพิ่มช่องทางก่อน",
+    "enabled": "เปิดใช้งาน",
+    "name": "ชื่อ",
+    "nameRequired": "จำเป็นต้องระบุชื่อ",
+    "match": "การแจ้งเตือนที่จะส่ง",
+    "matchHint": "* สำหรับทั้งหมด, automations.* สำหรับทั้งหมดจากอัตโนมัติ, หรือระบุประเภทเดียวอย่างชัดเจน",
+    "minSeverity": "อย่างน้อย",
+    "channels": "ส่งถึง",
+    "channelRequired": "เลือกช่องทางอย่างน้อยหนึ่งช่องทาง",
+    "deleteConfirm": "ต้องการลบกฎ \"{{name}}\" หรือไม่?",
+    "everything": "ทั้งหมด",
+    "summary": "{{match}}, ระดับ {{severity}} ขึ้นไป, ส่งถึง {{channels}}"
+  },
+  "actions": {
+    "cancel": "ยกเลิก",
+    "save": "บันทึก",
+    "delete": "ลบ"
+  },
+  "widget": {
+    "name": "ฟีดการแจ้งเตือน",
+    "description": "การแจ้งเตือนล่าสุดของคุณ พร้อมวิธีด่วนในการทำเครื่องหมายว่าอ่านแล้ว",
+    "maxItems": "จำนวนรายการสูงสุด",
+    "showRead": "แสดงการแจ้งเตือนที่อ่านแล้ว",
+    "allClear": "ไม่มีปัญหา",
+    "loading": "กำลังโหลด..."
+  },
+  "plugin": {
+    "name": "การแจ้งเตือน",
+    "description": "กล่องจดหมายเข้าเดียวสำหรับทุกการแจ้งเตือนใน Termix พร้อมส่งต่อไปยัง webhooks, ntfy, Discord และอีเมล"
+  },
+  "alertSettings": {
+    "title": "การตั้งค่าการแจ้งเตือน",
+    "display": "การแสดงผล"
+  },
+  "card": {
+    "title": "การแจ้งเตือน",
+    "denied": "คุณไม่สามารถดูการแจ้งเตือนได้"
+  },
+  "operations": {
+    "unread": {
+      "title": "การแจ้งเตือนที่ยังไม่ได้อ่าน"
+    },
+    "send": {
+      "title": "ส่งการแจ้งเตือนให้ฉัน",
+      "alertTitle": "หัวข้อ",
+      "body": "ข้อความ",
+      "severity": "ระดับความรุนแรง",
+      "info": "ข้อมูล",
+      "success": "สำเร็จ",
+      "warning": "คำเตือน",
+      "critical": "วิกฤต"
+    }
+  }
+}

@@ -34,7 +34,7 @@ import { loadDefaultsIndex, levelsForHost } from "./levels.js";
 import { loadPlacement, resolveForHost } from "./materialize.js";
 import { effectiveFolderPath, isOwnValue } from "./resolve.js";
 
-export interface HostDefaultsWrite {
+interface HostDefaultsWrite {
   /** The host's owner, whose defaults apply. */
   ownerId: string;
   /** Null on create. */

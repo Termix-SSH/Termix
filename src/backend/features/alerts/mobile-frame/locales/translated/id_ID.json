@@ -1,0 +1,234 @@
+{
+  "nav": {
+    "alerts": "Peringatan"
+  },
+  "permissions": {
+    "use": {
+      "title": "Gunakan peringatan",
+      "description": "Terima peringatan di kotak masuk dan kirimkan ke saluran Anda sendiri."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Umum",
+      "email": "Email",
+      "mobile": "Aplikasi seluler"
+    },
+    "mobileHint": "Ponsel yang terhubung dari aplikasi Termix. Matikan atau ubah jenis notifikasi yang diterimanya di pengaturan aplikasi.",
+    "admin": {
+      "announcements": {
+        "label": "Pengumuman Termix",
+        "description": "Tampilkan berita dari tim Termix, seperti pemberitahuan keamanan dan rilis, di kotak masuk semua orang."
+      },
+      "retentionDays": {
+        "label": "Simpan peringatan selama (hari)",
+        "description": "Peringatan lama dihapus dari setiap kotak masuk."
+      },
+      "smtpHost": {
+        "label": "Server SMTP",
+        "description": "Diperlukan untuk saluran email. Kosongkan untuk menonaktifkan email.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "Port SMTP",
+        "description": "Biasanya 587 dengan STARTTLS atau 465 dengan TLS."
+      },
+      "smtpSecure": {
+        "label": "Gunakan TLS sejak awal",
+        "description": "Aktifkan untuk port 465. Nonaktifkan untuk 587, yang akan meningkatkan ke TLS secara otomatis."
+      },
+      "smtpUser": {
+        "label": "Nama pengguna SMTP",
+        "description": "Kosongkan jika server tidak memerlukan login."
+      },
+      "smtpPassword": {
+        "label": "Kata sandi SMTP",
+        "description": "Disimpan terenkripsi."
+      },
+      "smtpFrom": {
+        "label": "Alamat pengirim",
+        "description": "Pengirim dari mana peringatan berasal.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Pop-up peringatan",
+        "description": "Peringatan baru mana yang muncul saat Anda menggunakan Termix. Mereka selalu masuk ke kotak masuk.",
+        "all": "Semua peringatan",
+        "warning": "Peringatan dan kritis",
+        "critical": "Kritis saja",
+        "off": "Tidak ada"
+      },
+      "alwaysShowActions": {
+        "label": "Selalu tampilkan tombol",
+        "description": "Jaga tombol di bawah setiap peringatan, saluran, dan aturan tetap terlihat. Nonaktifkan untuk menampilkannya hanya saat kursor diarahkan."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Kotak masuk",
+    "channels": "Saluran",
+    "rules": "Aturan pengiriman"
+  },
+  "severity": {
+    "info": "Info",
+    "success": "Berhasil",
+    "warning": "Peringatan",
+    "critical": "Kritis"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Buka",
+    "view": "Lihat",
+    "viewInInbox": "Lihat di kotak masuk",
+    "close": "Tutup",
+    "unread": "Belum dibaca",
+    "deliveryFailed_other": "{{count}} saluran gagal",
+    "markRead": "Tandai sebagai dibaca",
+    "markUnread": "Tandai sebagai belum dibaca",
+    "markAllRead": "Tandai semua sebagai dibaca",
+    "delete": "Hapus",
+    "clearRead": "Hapus peringatan yang sudah dibaca",
+    "cleared_other": "Menghapus {{count}} peringatan",
+    "filterAll": "Semua",
+    "filterUnread": "Belum dibaca",
+    "anySeverity": "Semua tingkat keparahan",
+    "anySource": "Semua sumber",
+    "openAll": "Buka di tab",
+    "empty": "Belum ada peringatan.",
+    "emptyUnread": "Anda sudah membaca semua.",
+    "loadMore": "Muat lebih banyak",
+    "deleteConfirm": "Hapus peringatan {{title}}?",
+    "clearReadConfirm": "Hapus semua peringatan yang sudah dibaca?",
+    "search": "Cari peringatan",
+    "noMatches": "Tidak ada peringatan yang cocok dengan pencarian Anda."
+  },
+  "channels": {
+    "intro": "Saluran adalah tempat peringatan dikirim keluar dari Termix. Aturan pengiriman menentukan peringatan mana yang menggunakan saluran ini.",
+    "add": "Tambah saluran",
+    "edit": "Edit saluran",
+    "test": "Kirim tes",
+    "testSent": "Peringatan tes terkirim",
+    "testFailed": "Tes gagal: {{error}}",
+    "deleteConfirm": "Hapus saluran \"{{name}}\"?",
+    "deleted": "Saluran dihapus",
+    "empty": "Belum ada saluran.",
+    "enabled": "Diaktifkan",
+    "needsSave": "Saluran ini harus dibuka dan disimpan kembali sebelum dapat mengirim.",
+    "name": "Nama",
+    "nameRequired": "Nama wajib diisi",
+    "type": "Tipe",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "Email"
+    },
+    "emailUnavailable": "Email memerlukan server SMTP, yang diatur oleh admin di pengaturan Peringatan.",
+    "webhookUrl": "URL",
+    "webhookHint": "Menerima body JSON untuk setiap peringatan.",
+    "method": "Metode",
+    "headers": "Header",
+    "headersHint": "Satu per baris, seperti Nama: nilai. Nilai yang disimpan disembunyikan, biarkan kosong untuk mempertahankannya.",
+    "savedKeep": "Disimpan. Biarkan kosong untuk mempertahankannya",
+    "savedUrl": "Disimpan untuk {{origin}}. Biarkan kosong untuk mempertahankannya",
+    "bodyTemplate": "Template isi (opsional)",
+    "bodyTemplateHint": "Template JSON kustom, untuk layanan seperti Mattermost. Masukkan nilai dalam tanda kutip: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Kosongkan untuk mengirim template standar.",
+    "telegramToken": "Token bot",
+    "telegramTokenHint": "Buat bot menggunakan BotFather di Telegram, lalu tempelkan token yang diberikan.",
+    "telegramChat": "ID obrolan",
+    "telegramChatHint": "Obrolan, grup, atau saluran tujuan, seperti -1001234567890 atau @mychannel. Tambahkan bot ke dalamnya terlebih dahulu.",
+    "ntfyServer": "URL Server",
+    "ntfyTopic": "Topik",
+    "ntfyToken": "Token akses (opsional)",
+    "slackUrl": "URL webhook Slack",
+    "slackHint": "Tambahkan aplikasi Incoming Webhooks ke workspace Slack Anda dan pilih saluran.",
+    "teamsUrl": "URL alur kerja Teams",
+    "teamsHint": "Di saluran Teams, tambahkan alur kerja 'Post to a channel when a webhook request is received' dan tempelkan URL-nya.",
+    "gotifyServer": "URL server",
+    "gotifyToken": "Token aplikasi",
+    "gotifyTokenHint": "Buat aplikasi di Gotify di bawah bagian Apps dan tempelkan tokennya.",
+    "pushoverToken": "Token aplikasi",
+    "pushoverTokenHint": "Buat aplikasi di pushover.net dan tempelkan token API-nya.",
+    "pushoverUser": "Kunci pengguna atau grup",
+    "pushoverUserHint": "Ditampilkan di dasbor pushover.net Anda.",
+    "matrixServer": "URL homeserver",
+    "matrixRoom": "ID ruang",
+    "matrixRoomHint": "Pengaturan ruang, Lanjutan, seperti !abcdef:matrix.org. Unduh akun bot ke ruang terlebih dahulu.",
+    "matrixToken": "Token akses",
+    "matrixTokenHint": "Token akses dari akun yang memposting. Gunakan akun bot terpisah.",
+    "discordUrl": "URL webhook Discord",
+    "discordHint": "Dari pengaturan saluran di Discord, di bawah Integrasi.",
+    "discordUsername": "Nama tampilan (opsional)",
+    "discordAvatar": "URL Avatar (opsional)",
+    "emailTo": "Kirim ke",
+    "emailHint": "Pisahkan lebih dari satu alamat dengan koma.",
+    "privateNetwork": "Izinkan alamat jaringan privat",
+    "privateNetworkHint": "Hanya berfungsi untuk host yang diizinkan admin dalam daftar titik akhir privat."
+  },
+  "rules": {
+    "intro": "Aturan pengiriman mengirim peringatan yang cocok ke saluran Anda. Peringatan tetap ada di kotak masuk juga.",
+    "add": "Tambah aturan",
+    "edit": "Edit aturan",
+    "empty": "Belum ada aturan, jadi peringatan hanya muncul di kotak masuk.",
+    "needChannel": "Tambah saluran terlebih dahulu.",
+    "enabled": "Diaktifkan",
+    "name": "Nama",
+    "nameRequired": "Nama wajib diisi",
+    "match": "Peringatan untuk dikirim",
+    "matchHint": "* untuk semua, automations.* untuk semua dari otomatisasi, atau satu jenis tertentu.",
+    "minSeverity": "Setidaknya",
+    "channels": "Kirim ke",
+    "channelRequired": "Pilih setidaknya satu saluran",
+    "deleteConfirm": "Hapus aturan \"{{name}}\"?",
+    "everything": "Semua",
+    "summary": "{{match}}, {{severity}} atau lebih tinggi, ke {{channels}}"
+  },
+  "actions": {
+    "cancel": "Batal",
+    "save": "Simpan",
+    "delete": "Hapus"
+  },
+  "widget": {
+    "name": "Feed Peringatan",
+    "description": "Peringatan terbaru Anda, dengan cara cepat untuk menandainya sebagai sudah dibaca",
+    "maxItems": "Item maksimum",
+    "showRead": "Tampilkan peringatan yang telah dibaca",
+    "allClear": "Semua aman",
+    "loading": "Memuat..."
+  },
+  "plugin": {
+    "name": "Peringatan",
+    "description": "Satu kotak masuk untuk setiap peringatan di Termix, dengan pengiriman ke webhook, ntfy, Discord, dan email."
+  },
+  "alertSettings": {
+    "title": "Pengaturan peringatan",
+    "display": "Tampilan"
+  },
+  "card": {
+    "title": "Peringatan",
+    "denied": "Anda tidak dapat melihat peringatan."
+  },
+  "operations": {
+    "unread": {
+      "title": "Peringatan belum dibaca"
+    },
+    "send": {
+      "title": "Kirimkan peringatan kepada saya",
+      "alertTitle": "Judul",
+      "body": "Pesan",
+      "severity": "Tingkat keparahan",
+      "info": "Info",
+      "success": "Berhasil",
+      "warning": "Peringatan",
+      "critical": "Kritis"
+    }
+  }
+}

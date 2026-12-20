@@ -38,7 +38,7 @@ import { runWithoutActor } from "../actor.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-export const ACTIVATE_TIMEOUT_MS = 30_000;
+const ACTIVATE_TIMEOUT_MS = 30_000;
 const STOP_TIMEOUT_MS = 1500;
 const HEALTH_INTERVAL_MS = 10_000;
 const HEALTH_TIMEOUT_MS = 30_000;
@@ -116,8 +116,6 @@ const KEEP_ON_CAPABILITIES = new Set([
   "notify:hub",
   "operations:approve",
   "system:tls",
-  "ui:layout",
-  "ui:theme",
 ]);
 
 export type ProcessState =
@@ -137,7 +135,7 @@ export interface SandboxConfig {
   paths?: { runtime: string; harden: string; reads: string[] };
 }
 
-export function readSandboxConfig(
+function readSandboxConfig(
   env: NodeJS.ProcessEnv = process.env,
 ): SandboxConfig {
   const minutes = Number(env.TERMIX_PLUGIN_IDLE_MINUTES);
@@ -158,20 +156,14 @@ export function readSandboxConfig(
 }
 
 /** Why the plugin can never stop when idle, or null. */
-export function staticKeepOnReason(manifest: PluginManifest): string | null {
+function staticKeepOnReason(manifest: PluginManifest): string | null {
   if (manifest.sandbox?.alwaysOn) return "sandbox.alwaysOn";
   if (manifest.providesSecret?.length) return "providesSecret";
-  if (
-    manifest.contributes?.layouts?.length ||
-    manifest.contributes?.themes?.length
-  ) {
-    return "look";
-  }
   return manifest.capabilities.find((c) => KEEP_ON_CAPABILITIES.has(c)) ?? null;
 }
 
 /** A job that runs more often than the idle time, which would wake it anyway. */
-export function shortScheduleReason(
+function shortScheduleReason(
   manifest: PluginManifest,
   idleMs: number,
 ): string | null {
@@ -181,16 +173,8 @@ export function shortScheduleReason(
   return short ? `schedule ${short.id}` : null;
 }
 
-/** Why the plugin stays up, or null when it may stop when idle. */
-export function keepOnReason(
-  manifest: PluginManifest,
-  idleMs: number,
-): string | null {
-  return staticKeepOnReason(manifest) ?? shortScheduleReason(manifest, idleMs);
-}
-
 /** It registers something core calls without a request to the plugin. */
-export function hasCoreCalls(manifest: PluginManifest): boolean {
+function hasCoreCalls(manifest: PluginManifest): boolean {
   const sandbox = manifest.sandbox ?? {};
   return Boolean(
     sandbox.schedules?.length ||
@@ -201,14 +185,6 @@ export function hasCoreCalls(manifest: PluginManifest): boolean {
       ["operations:provide", "hosts:activity-provide"].includes(c),
     ),
   );
-}
-
-/** Whether the plugin has to be up for core to work right. */
-export function needsAlwaysOn(
-  manifest: PluginManifest,
-  idleMs: number,
-): boolean {
-  return keepOnReason(manifest, idleMs) !== null;
 }
 
 export interface SandboxedPluginSpec {
@@ -244,9 +220,7 @@ function runtimeReadPaths(pluginDir: string): string[] {
  * is the pinned Node the app ships, not Electron's, and Electron main says
  * which in TERMIX_PLUGIN_NODE_MAJOR.
  */
-export function childNodeMajor(
-  source: NodeJS.ProcessEnv = process.env,
-): number {
+function childNodeMajor(source: NodeJS.ProcessEnv = process.env): number {
   const pinned = Number(source.TERMIX_PLUGIN_NODE_MAJOR);
   if (source.ELECTRON_EMBEDDED === "true" && Number.isInteger(pinned)) {
     return pinned;
@@ -257,7 +231,7 @@ export function childNodeMajor(
 type Deployment = "desktop" | "docker" | "server"; // plugin-id-ok: not the plugin
 
 /** Where core runs. A plugin process can't look for itself. */
-export function deploymentKind(
+function deploymentKind(
   source: NodeJS.ProcessEnv = process.env,
   exists: (file: string) => boolean = existsSync,
 ): Deployment {
@@ -293,11 +267,11 @@ export function pluginEnv(
   return env;
 }
 
-export function childRuntimePath(): string {
+function childRuntimePath(): string {
   return path.join(here, "child", "runtime.js");
 }
 
-export function childHardenPath(): string {
+function childHardenPath(): string {
   return path.join(here, "child", "harden.js");
 }
 
@@ -821,12 +795,7 @@ class PluginProcess {
     ];
     // A brief successful activation between exits is still a restart loop.
     if (this.crashes.length === 1) this.backoffMs = 0;
-    // A layout can be active for any signed-in user. Keep its normal restart
-    // backoff without persisting a failure that takes its UI away.
-    const layout =
-      this.spec.manifest.contributes?.layouts?.length ||
-      this.spec.manifest.capabilities.includes("ui:layout");
-    if (this.crashes.length >= CRASH_LIMIT && !layout) {
+    if (this.crashes.length >= CRASH_LIMIT) {
       this.state = "failed";
       this.spec.onFailed(
         `The plugin process stopped ${this.crashes.length} times in 10 minutes: ${why}`,
@@ -1046,9 +1015,4 @@ export function getSandboxSupervisor(): SandboxSupervisor {
     );
   }
   return supervisor;
-}
-
-/** Test seam. */
-export function setSandboxSupervisor(next: SandboxSupervisor | null): void {
-  supervisor = next;
 }

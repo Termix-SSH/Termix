@@ -90,7 +90,7 @@ export function decryptProtocolLogin(
   };
 }
 
-export function encryptProtocolLogin(
+function encryptProtocolLogin(
   hostId: number,
   login: HostProtocolLogin,
   dek: Buffer,

@@ -7,7 +7,7 @@ export interface AdaptivePollingPolicy {
   maxRequestDutyCycle?: number;
 }
 
-export interface AdaptivePollingState {
+interface AdaptivePollingState {
   stablePolls: number;
   consecutiveFailures: number;
   lastPollDurationMs?: number;

@@ -77,8 +77,9 @@ export async function typeInTerminal(target, keyboard, marker) {
   });
   try {
     await session.send("Network.enable");
+    // The page can hold hidden terminals too, so pick the one on screen.
     const focus =
-      "document.querySelector('.xterm-helper-textarea')?.focus(); document.activeElement?.matches('.xterm-helper-textarea')";
+      "Array.from(document.querySelectorAll('.xterm-helper-textarea')).find(n => n.closest('.xterm')?.offsetParent)?.focus(); document.activeElement?.matches('.xterm-helper-textarea')";
     if (!(await session.evaluate(focus)))
       throw Error("Local Terminal did not expose the shell input");
     // Typing before a slow shell (PowerShell on ARM) has drawn its prompt
@@ -92,7 +93,8 @@ export async function typeInTerminal(target, keyboard, marker) {
     await keyboard.press("Enter");
     let retried = false;
     const start = Date.now();
-    const end = start + 30000;
+    // PowerShell on a cold ARM runner can take most of a minute to answer.
+    const end = start + 90000;
     do {
       if (hasMarker(output, marker)) return;
       if (!retried && Date.now() - start > 10000) {

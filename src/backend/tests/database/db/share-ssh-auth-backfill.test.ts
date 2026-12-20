@@ -143,7 +143,7 @@ describe("share_ssh_auth backfill", () => {
       .getSqlite()
       .prepare("UPDATE ssh_data SET share_ssh_auth = 0 WHERE id = 1")
       .run();
-    await first.saveMemoryDatabaseToFile?.();
+    first.closeDatabase();
 
     // Second startup: the backfill is recorded as done and must not re-run.
     vi.resetModules();

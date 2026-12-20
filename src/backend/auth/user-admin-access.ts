@@ -1,6 +1,6 @@
 import { PermissionManager } from "../utils/permission-manager.js";
 
-export const USERS_VIEW = "admin.users.view";
+const USERS_VIEW = "admin.users.view";
 export const USERS_MANAGE = "admin.users.manage";
 export const SESSIONS_MANAGE = "admin.sessions.manage";
 export const AUDIT_VIEW = "admin.audit.view";

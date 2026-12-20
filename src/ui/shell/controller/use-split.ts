@@ -2,9 +2,16 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { Columns2, Maximize2, RotateCcw, Rows2, X } from "lucide-react";
-import type { TabHandle } from "@termix-ssh/plugin-sdk/frontend";
+import {
+  ColumnsIcon,
+  RowsIcon,
+  ScreenFullIcon,
+  UndoIcon,
+  XIcon,
+} from "@/components/icons";
+import type { TabHandle } from "@/app-api";
 import type { Host } from "@/types/ui-types";
+import type { HostActionDef } from "@/sidebar/host-contributions";
 import { createId } from "@/lib/create-id";
 import { registerPaletteEntry } from "@/shell/palette-registry";
 import type { TabShellCallbacks } from "@/shell/tab-registry";
@@ -18,10 +25,12 @@ import {
   isSplitTab,
   makeSplitTab,
   nextSplitNumber,
+  paneToolMove,
   placeTabInPane,
   splitTabOf,
   summarizeSplits,
   updateSplit,
+  type PaneToolPick,
   type SplitTab,
   type TabSplitAction,
 } from "@/shell/split/split-tabs";
@@ -69,6 +78,9 @@ import {
 import { useTabTypes } from "@/shell/tab-registry";
 import { useSplitLabel, type TabsState } from "./use-tabs";
 import type { ShellSplit } from "./types";
+
+/** How long a click in the tool row aims what it opens at the focused pane. */
+const AIM_MS = 3000;
 
 export interface SplitActions {
   splitActive: (edge: "right" | "bottom") => void;
@@ -396,7 +408,7 @@ export function useSplit({
       registerPaletteEntry({
         id: "core.reconnectDisconnected",
         titleKey: "nav.reconnectDisconnectedTerminals",
-        icon: RotateCcw,
+        icon: UndoIcon,
         keywords: ["reconnect", "disconnected", "ssh", "all", "network"],
         scope: "global",
         run: () => tabsState.reconnectAllRef.current(),
@@ -404,7 +416,7 @@ export function useSplit({
       registerPaletteEntry({
         id: "core.split.right",
         titleKey: "splitScreen.splitRight",
-        icon: Columns2,
+        icon: ColumnsIcon,
         keywords: ["split", "pane"],
         scope: "global",
         run: () => splitActionsRef.current?.splitActive("right"),
@@ -412,7 +424,7 @@ export function useSplit({
       registerPaletteEntry({
         id: "core.split.down",
         titleKey: "splitScreen.splitDown",
-        icon: Rows2,
+        icon: RowsIcon,
         keywords: ["split", "pane"],
         scope: "global",
         run: () => splitActionsRef.current?.splitActive("bottom"),
@@ -420,7 +432,7 @@ export function useSplit({
       registerPaletteEntry({
         id: "core.split.zoom",
         titleKey: "splitScreen.zoom",
-        icon: Maximize2,
+        icon: ScreenFullIcon,
         keywords: ["split", "pane"],
         scope: "global",
         when: activeIsSplit,
@@ -429,7 +441,7 @@ export function useSplit({
       registerPaletteEntry({
         id: "core.split.closePane",
         titleKey: "splitScreen.closePane",
-        icon: X,
+        icon: XIcon,
         keywords: ["split", "pane"],
         scope: "global",
         when: activeIsSplit,
@@ -562,6 +574,48 @@ export function useSplit({
       callbacks.openTab(host, type, { ...options, forceNewTab: true }),
   };
 
+  /** A host tool picked in a pane, or in the main tool row for the focused one. */
+  function showTool(
+    paneId: string,
+    host: Host,
+    pick: PaneToolPick,
+    action?: HostActionDef,
+  ) {
+    const split = tabsRef.current.find(
+      (tab) => tab.id === activeTabIdRef.current,
+    );
+    if (!isSplitTab(split)) return;
+    const move = paneToolMove(tabsRef.current, split, paneId, host.id, pick);
+    switch (move.kind) {
+      case "stay":
+        editSplit(split.id, (state) => focusPane(state, paneId));
+        break;
+      case "focus":
+        editSplit(split.id, (state) => focusPane(state, move.paneId));
+        break;
+      case "show":
+        setActiveTabId(move.tabId);
+        break;
+      case "move":
+        setTabs((prev) => placeTabInPane(prev, split.id, paneId, move.tabId));
+        break;
+      case "open":
+        targetPane(split.id, paneId);
+        if (action) runHostAction(action, host, pickerShell);
+        else if ("type" in pick) pickerShell.openTab(host, pick.type);
+        break;
+    }
+  }
+
+  function aimFocusedPane() {
+    const split = tabsRef.current.find(
+      (tab) => tab.id === activeTabIdRef.current,
+    );
+    if (isSplitTab(split)) {
+      targetPane(split.id, split.split.focusedPaneId, false, AIM_MS);
+    }
+  }
+
   const split: ShellSplit = {
     active: activeSplit,
     paneIdByTabId,
@@ -600,6 +654,8 @@ export function useSplit({
       },
       closePane: closePaneOf,
     },
+    showTool,
+    aimFocusedPane,
   };
 
   return {

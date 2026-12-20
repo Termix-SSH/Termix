@@ -28,8 +28,8 @@ describe("DataValues", () => {
     expect(bars).toHaveLength(4);
     expect(bars[0].textContent).toContain("CPU");
     expect(bars[0].textContent).toContain("42%");
-    expect(bars[1].innerHTML).toContain("bg-warning");
-    expect(bars[2].innerHTML).toContain("bg-destructive");
+    expect(bars[1].innerHTML).toContain("bg-warn");
+    expect(bars[2].innerHTML).toContain("bg-error");
     expect(bars[3].textContent).toContain("-");
   });
 

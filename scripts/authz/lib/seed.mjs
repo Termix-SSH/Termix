@@ -135,6 +135,29 @@ export async function seedFirstBoot(base, log) {
   }
 }
 
+/** Core's own "Require two-step login" rule, so setup needs no plugin. */
+async function setSecondFactorRule(base, admin, rule) {
+  await must(base, {
+    method: "PUT",
+    path: "/plugins/totp/settings/admin",
+    identity: admin,
+    body: { requireSecondFactor: rule },
+  });
+}
+
+/**
+ * Throws unless the token is refused on an ordinary route. A caller that is
+ * meant to be refused but is not would turn every cell for it into noise.
+ */
+export async function assertRefused(base, identity, label) {
+  const res = await call(base, { path: "/host/db/host", identity });
+  if (res.status !== 401 && res.status !== 403) {
+    throw new Error(
+      `${label} session is not limited (GET /host/db/host gave ${res.status})`,
+    );
+  }
+}
+
 async function setPolicy(base, admin, values) {
   await must(base, {
     method: "PUT",
@@ -463,11 +486,12 @@ export async function seedWorld(base, { ssh, log }) {
   ids.pending = { id: "pending", token: pending.body.temp_token };
 
   // Setup: a second factor is required and the setup admin has none.
-  await setPolicy(base, admin, { secondFactor: "always" });
+  await setSecondFactorRule(base, admin, "always");
   const restricted = await login(base, names["setup-admin"]);
-  await setPolicy(base, admin, { secondFactor: "off" });
+  await setSecondFactorRule(base, admin, "off");
   if (!restricted.token) throw new Error("setup login gave no session");
   ids.setup = { id: "setup", token: restricted.token };
+  await assertRefused(base, ids.setup, "setup");
 
   // Revoked: a second owner session, logged out.
   const revoked = await login(base, names.owner);

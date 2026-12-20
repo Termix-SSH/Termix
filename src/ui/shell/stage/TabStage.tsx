@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { SplitView } from "@/shell/split/SplitView";
 import { SplitDropOverlay } from "@/shell/split/SplitDropOverlay";
 import { EmptyPanePicker } from "@/shell/split/EmptyPanePicker";
+import { PaneTools } from "@/shell/split/PaneTools";
 import {
   useShellController,
   useTabStageStore,
@@ -31,16 +32,15 @@ export function TabStage({ className }: { className?: string }) {
       )}
     >
       {activeSplit && (
-        <div className="motion-workspace-layout absolute inset-0 flex flex-col">
+        <div className="absolute inset-0 flex flex-col">
           <SplitView
             splitTab={activeSplit}
             tabs={shell.tabs.list}
             isMobile={shell.isMobile}
             actions={shell.split.viewActions(activeSplit.id)}
             onPaneContentRef={store.setPaneEl}
-            renderEmptyPane={(paneId, paneIndex) => (
+            renderEmptyPane={(paneId) => (
               <EmptyPanePicker
-                paneIndex={paneIndex}
                 freeTabs={empty.freeTabs}
                 hosts={shell.hosts.list}
                 newTabOptions={empty.newTabOptions}
@@ -55,6 +55,9 @@ export function TabStage({ className }: { className?: string }) {
                 }
                 onClosePane={() => empty.closePane(activeSplit.id, paneId)}
               />
+            )}
+            renderPaneTools={(paneId, paneIndex, tab) => (
+              <PaneTools paneId={paneId} paneIndex={paneIndex} tab={tab} />
             )}
           />
         </div>

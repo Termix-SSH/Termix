@@ -8,7 +8,7 @@ import { apiLogger } from "../utils/logger.js";
 const BAD_BODY =
   /^(Malformed part header|Unexpected end of form|Multipart: Boundary not found|Malformed urlencoded form)$/;
 
-export function clientErrorStatus(error: unknown): number | null {
+function clientErrorStatus(error: unknown): number | null {
   const value = error as {
     status?: unknown;
     statusCode?: unknown;

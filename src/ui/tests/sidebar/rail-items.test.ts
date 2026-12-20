@@ -1,11 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { Boxes } from "lucide-react";
 import {
-  hideableRailIds,
   permittedRailItems,
-  promotableIds,
   RAIL_ITEMS,
-  RAIL_UTILITY_ITEMS,
   registerRailItem,
   resetRegisteredRailItems,
   rightDockableIds,
@@ -14,42 +11,13 @@ import {
   applyRailOrder,
   moveRailItem,
 } from "@/sidebar/rail-items";
-import { isCapturableTabType } from "@/shell/shell-layout";
-import { registerPanel, resetPanels } from "@/shell/panel-registry";
-import en from "@/locales/en.json";
+import { resetPanels } from "@/shell/panel-registry";
 
 afterEach(() => {
   resetRegisteredRailItems();
   resetPanels();
 });
-
-function lookup(key: string): unknown {
-  return key
-    .split(".")
-    .reduce<unknown>(
-      (acc, part) =>
-        acc && typeof acc === "object"
-          ? (acc as Record<string, unknown>)[part]
-          : undefined,
-      en,
-    );
-}
-
 describe("RAIL_ITEMS", () => {
-  it("has no duplicate ids", () => {
-    const ids = [...RAIL_ITEMS, ...RAIL_UTILITY_ITEMS].map((item) => item.id);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  it("gives every destination a real translation key", () => {
-    for (const item of [...RAIL_ITEMS, ...RAIL_UTILITY_ITEMS]) {
-      expect(
-        typeof lookup(item.labelKey),
-        `missing translation for ${item.id} (${item.labelKey})`,
-      ).toBe("string");
-    }
-  });
-
   it("keeps the destinations that shipped before the lists were merged", () => {
     // Guards against a destination silently disappearing now that the rail,
     // the settings toggles, the sidebar titles and the mobile bar all read
@@ -77,49 +45,11 @@ describe("RAIL_ITEMS", () => {
       permission: "admin.plugins.manage",
     });
   });
-
-  it("exposes every visible rail item as hideable", () => {
-    expect(hideableRailIds()).toEqual(
-      visibleRailItems().map((item) => item.id),
-    );
-  });
-
   it("marks core's mobile primary slots", () => {
     expect(
       RAIL_ITEMS.filter((item) => item.mobilePrimary).map((item) => item.id),
     ).toEqual(["hosts", "quick-connect"]);
   });
-
-  it("marks the panels that can open as a tab", () => {
-    expect(
-      [...RAIL_ITEMS, ...RAIL_UTILITY_ITEMS]
-        .filter((item) => item.promotable)
-        .map((item) => item.id),
-    ).toEqual([]);
-  });
-
-  it("derives promotableIds from the promotable flag", () => {
-    // The header button and the hint both gate on this list, so a drift here
-    // silently hides the feature for that panel.
-    expect(promotableIds()).toEqual(
-      [...RAIL_ITEMS, ...RAIL_UTILITY_ITEMS]
-        .filter((item) => item.promotable)
-        .map((item) => item.id),
-    );
-  });
-
-  it("every promotable id is also a captured workspace tab type", () => {
-    // The id doubles as the TabType, so a promoted panel that isn't capturable
-    // would silently vanish from saved workspaces.
-    for (const item of [...RAIL_ITEMS, ...RAIL_UTILITY_ITEMS]) {
-      if (!item.promotable) continue;
-      expect(
-        isCapturableTabType(item.id),
-        `${item.id} is promotable but not workspace-capturable`,
-      ).toBe(true);
-    }
-  });
-
   it("keeps the mounted-but-hidden panels out of the right dock", () => {
     // Hosts, credentials and fleets stay mounted while hidden and share editing
     // state, so a second live instance in the right dock would fight the first.
@@ -157,25 +87,6 @@ describe("registered rail items", () => {
     registerRailItem(item("orphan", { after: "nowhere" }));
     expect(visibleRailItems().at(-1)?.id).toBe("orphan");
   });
-
-  it("feeds its flags into the promotable, dock and hideable lists", () => {
-    registerRailItem(item("docked", { promotable: true, rightDockable: true }));
-    registerPanel({ id: "docked", component: () => null });
-    registerRailItem(item("pinned", { hideable: false }));
-    expect(promotableIds()).toContain("docked");
-    expect(rightDockableIds()).toContain("docked");
-    expect(hideableRailIds()).toContain("docked");
-    expect(hideableRailIds()).not.toContain("pinned");
-  });
-
-  it("drops a hidden item everywhere without unregistering it", () => {
-    registerRailItem(item("off", { hidden: true, promotable: true }));
-    registerPanel({ id: "off", component: () => null });
-    expect(visibleRailItems().map((entry) => entry.id)).not.toContain("off");
-    expect(hideableRailIds()).not.toContain("off");
-    expect(promotableIds()).not.toContain("off");
-  });
-
   it("labels a registered item by its own key", () => {
     registerRailItem(item("labelled"));
     expect(railItemLabel("labelled", (key) => `t:${key}`)).toBe(

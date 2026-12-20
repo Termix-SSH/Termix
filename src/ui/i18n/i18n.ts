@@ -2,7 +2,8 @@ import i18n, { type BackendModule, type ResourceKey } from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 
-import enTranslation from "../locales/en.json";
+import enTranslation from "virtual:termix-en";
+import enFeatureFiles from "virtual:termix-en-features";
 import { TRANSLATED_LANGUAGES } from "./languages";
 
 type LocaleModule = { default: ResourceKey };
@@ -28,10 +29,55 @@ const localeLoaders: Record<string, () => Promise<LocaleModule>> =
   );
 
 /**
+ * A built-in feature's English strings, from their own chunk. They also go
+ * into core's namespace, where a few core screens read features.<id> keys.
+ */
+async function englishFeatureStrings(id: string): Promise<ResourceKey | null> {
+  const load = Object.hasOwn(enFeatureFiles, id) ? enFeatureFiles[id] : null;
+  if (!load) return null;
+  try {
+    const strings = (await load()).default as ResourceKey;
+    i18n.addResourceBundle(
+      "en",
+      CORE_NAMESPACE,
+      { features: { [id]: strings } },
+      true,
+      false,
+    );
+    return strings;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A built-in feature's strings: the features.<id> part of core's own
+ * locale file, so its old plugin namespace keeps working.
+ */
+export async function featureStrings(
+  id: string,
+  file: string,
+): Promise<ResourceKey | null> {
+  const pick = (data: unknown): ResourceKey | null => {
+    const value = (data as { features?: Record<string, unknown> } | null)
+      ?.features?.[id];
+    return value && typeof value === "object" ? (value as ResourceKey) : null;
+  };
+  if (file === "en") return englishFeatureStrings(id);
+  const load = translatedFiles[`../locales/translated/${file}.json`];
+  if (!load) return null;
+  try {
+    return pick((await load()).default);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Loads a plugin namespace. Set by the plugin loader; until then a plugin
  * namespace resolves to nothing and keys fall back to core.
  */
-export type PluginLocaleResolver = (
+type PluginLocaleResolver = (
   namespace: string,
   language: string,
   file: string,
@@ -45,11 +91,11 @@ export function setPluginLocaleResolver(
   pluginLocaleResolver = resolver;
 }
 
-export const supportedLngs = ["en", ...Object.keys(localeLoaders)];
+const supportedLngs = ["en", ...Object.keys(localeLoaders)];
 const PENDING_LOGIN_LANGUAGE_KEY = "termix-pending-login-language";
 
 /** Core strings. Each plugin gets a namespace named after its id. */
-export const CORE_NAMESPACE = "translation";
+const CORE_NAMESPACE = "translation";
 
 export function normalizeLanguageCode(language?: string | null): string {
   if (!language) return "en";

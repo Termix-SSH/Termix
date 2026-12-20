@@ -2,16 +2,17 @@ import {
   CAPABILITY_RISK_ORDER,
   getCapabilityInfo,
   type CapabilityRisk,
-} from "@termix-ssh/plugin-sdk/capabilities";
-import type { PluginEnvVar } from "@termix-ssh/plugin-sdk/docs";
+} from "../../backend/plugins/sdk/capabilities";
+import type { PluginEnvVar } from "../../backend/plugins/sdk/docs";
 import semver from "semver";
 import {
   CHANGE_TYPES,
   type ChangeType,
   type ChangelogChange,
   type ChangelogRelease,
-} from "@termix-ssh/plugin-sdk/changelog";
+} from "../../backend/plugins/sdk/changelog";
 import type {
+  PluginAdoption,
   PluginChannel,
   PluginIsolation,
   PluginProvenance,
@@ -27,7 +28,13 @@ import {
 } from "@/lib/issue-url";
 
 export type PluginStatus =
-  "running" | "disabled" | "failed" | "blocked" | "server" | "safeMode";
+  | "running"
+  | "disabled"
+  | "failed"
+  | "blocked"
+  | "server"
+  | "safeMode"
+  | "notRunning";
 
 /** One row of the Plugins tab: what is installed merged with the registry. */
 export interface PluginEntry {
@@ -77,8 +84,6 @@ export interface PluginEntry {
   offOnThisDevice: boolean;
   /** A linked desktop may switch it for itself, though the server manages it. */
   deviceToggle: boolean;
-  /** The app is drawn with it by default, so it can be swapped but not uninstalled. */
-  defaultLook: boolean;
   /** Contribution keys from the manifest or the registry, like layouts. */
   kinds: string[];
   /** Listed, but no release runs on this build. */
@@ -89,6 +94,12 @@ export interface PluginEntry {
   isolation: PluginIsolation | null;
   /** Build provenance checked when it was downloaded. */
   provenance: PluginProvenance | null;
+  /** False for an old official plugin nobody looks after any more. */
+  maintained: boolean;
+  /** A short message from the registry, like a known problem. */
+  notice: string | null;
+  /** The community developer who took it over, when signed. */
+  adoption: PluginAdoption | null;
 }
 
 export type PluginSource =
@@ -132,7 +143,7 @@ export function pluginStatus(summary: PluginSummary): PluginStatus {
   if (summary.state === "blocked") return "blocked";
   if (!summary.enabled) return "disabled";
   if (summary.state === "safe-mode") return "safeMode";
-  return "running";
+  return summary.state === "active" ? "running" : "notRunning";
 }
 
 function wantsUpdate(summary: PluginSummary): boolean {
@@ -200,7 +211,6 @@ export function mergePlugins(
         (summary.offOnThisDevice
           ? true
           : !(summary.capabilities ?? []).includes("sync:provide")),
-      defaultLook: summary.defaultLook ?? false,
       kinds: [
         ...new Set([
           ...Object.keys(summary.contributes ?? {}),
@@ -211,6 +221,9 @@ export function mergePlugins(
       needsTermix: null,
       isolation: summary.isolation ?? null,
       provenance: summary.provenance ?? null,
+      maintained: entry?.maintained ?? true,
+      notice: entry?.notice ?? null,
+      adoption: entry?.adoption ?? null,
     });
   }
 
@@ -257,7 +270,6 @@ export function mergePlugins(
       managedByServer: false,
       offOnThisDevice: false,
       deviceToggle: false,
-      defaultLook: false,
       kinds: entry.contributes ?? [],
       unsupported: entry.latestVersion === null,
       needsTermix:
@@ -266,6 +278,9 @@ export function mergePlugins(
           : null,
       isolation: null,
       provenance: null,
+      maintained: entry.maintained ?? true,
+      notice: entry.notice ?? null,
+      adoption: entry.adoption ?? null,
     });
   }
 
@@ -309,12 +324,14 @@ export function uploadEntry(preview: PluginUploadPreview): PluginEntry {
     managedByServer: false,
     offOnThisDevice: false,
     deviceToggle: false,
-    defaultLook: false,
     kinds: [],
     unsupported: false,
     needsTermix: null,
     isolation: null,
     provenance: null,
+    maintained: true,
+    notice: null,
+    adoption: null,
   };
 }
 
@@ -439,7 +456,7 @@ const CONTRIBUTION_KINDS = [
   "syncEntities",
 ] as const;
 
-export type ContributionKind = (typeof CONTRIBUTION_KINDS)[number];
+type ContributionKind = (typeof CONTRIBUTION_KINDS)[number];
 
 export function describeContributions(
   contributes: Record<string, unknown> | null,
@@ -621,33 +638,6 @@ export function youtubeEmbedUrl(videoId: string | undefined): string | null {
   return videoId && YOUTUBE_ID.test(videoId)
     ? `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`
     : null;
-}
-
-/** The video's page on YouTube, or null for anything that is not a video id. */
-export function youtubeWatchUrl(videoId: string | undefined): string | null {
-  return videoId && YOUTUBE_ID.test(videoId)
-    ? `https://www.youtube.com/watch?v=${videoId}`
-    : null;
-}
-
-/**
- * A layout plugin's screenshot: docs/layout-preview.png on its GitHub repo's
- * default branch. Null when the repo is not on GitHub.
- */
-export function layoutPreviewUrl(repository?: string | null): string | null {
-  const repo = normalizeGitHubRepo(repository);
-  if (!repo) return null;
-  const path = repo.replace("https://github.com/", "");
-  return `https://raw.githubusercontent.com/${path}/HEAD/docs/layout-preview.png`;
-}
-
-/** A plugin that brings a layout and is not running here yet. */
-export function isLayoutOffer(plugin: PluginEntry): boolean {
-  return (
-    plugin.kinds.includes("layouts") &&
-    !plugin.managedByServer &&
-    (plugin.installed ? !plugin.enabled : !plugin.unsupported)
-  );
 }
 
 /** True when SourceBadge draws something, so lists can skip the empty slot. */

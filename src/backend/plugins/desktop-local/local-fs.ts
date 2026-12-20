@@ -15,7 +15,7 @@ import type {
   PluginLocalWalkResult,
 } from "@termix-ssh/plugin-sdk/backend";
 
-export class LocalFileError extends Error {
+class LocalFileError extends Error {
   code: string;
   constructor(code: string, message: string) {
     super(message);
@@ -34,7 +34,7 @@ export function normalizeLocalPath(candidate: unknown): string {
 }
 
 // A single path segment: no separators, not "." / "..", no NULs.
-export function requireEntryName(name: unknown, what: string): string {
+function requireEntryName(name: unknown, what: string): string {
   const safeName = String(name || "").trim();
   if (
     !safeName ||
@@ -119,7 +119,7 @@ export async function prepareDownloadPath(
   return { root: realRoot, path: current };
 }
 
-export async function pathExists(target: string): Promise<boolean> {
+async function pathExists(target: string): Promise<boolean> {
   try {
     await fsp.lstat(target);
     return true;

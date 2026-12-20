@@ -1,0 +1,308 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { SlidersIcon } from "@/components/icons";
+import { Card } from "@/components/card";
+import { columnsFor, type CardPickerEntry } from "@/components/card-grid";
+import { PluginViewPlaceholder } from "@/plugin-host/PluginViewPlaceholder";
+import { withPluginContext } from "@/plugin-host/scope";
+import {
+  createHomepageItem,
+  deleteHomepageItem,
+  getHomepageItems,
+  getHomepageLayout,
+  saveHomepageLayout,
+  updateHomepageItem,
+} from "./api";
+import { homepageLayoutFromCards, type DashboardCard } from "./dashboard-merge";
+import { WidgetEditDialog } from "./dialogs/WidgetEditDialog";
+import { getWidgetType, useWidgetTypes } from "./widgets/WidgetRegistry";
+import {
+  GRID_SIZE,
+  type CanvasWidget,
+  type HomepageLayoutData,
+  type WidgetTypeId,
+} from "./types";
+
+const FEATURE_ID = "homepage";
+const SAVE_DELAY = 500;
+const CATEGORIES = ["links", "info", "system", "monitoring"] as const;
+const CATEGORY_LABEL = {
+  links: "homepage.categoryLinks",
+  info: "homepage.categoryInfo",
+  system: "homepage.categorySystem",
+  monitoring: "homepage.categoryMonitoring",
+} as const;
+
+/**
+ * Widget types a dashboard card now covers. Placed ones keep working; they
+ * are only left out of the Add card list.
+ */
+export const MERGED_TYPES = new Map([
+  ["host_status", "hosts"],
+  ["recent_activity", "recent_activity"],
+  ["termix_uptime", "fleet"],
+  ["system_overview", "fleet"],
+  ["notes", "markdown_notes"],
+]);
+
+export function widgetSize(widget: CanvasWidget) {
+  return (
+    getWidgetType(widget.typeId)?.defaultSize ?? {
+      w: GRID_SIZE * 8,
+      h: GRID_SIZE * 6,
+    }
+  );
+}
+
+const WidgetTile = withPluginContext(
+  FEATURE_ID,
+  function WidgetTile({
+    widget,
+    editing,
+    onConfigUpdate,
+    onSettings,
+  }: {
+    widget: CanvasWidget;
+    editing: boolean;
+    onConfigUpdate: (config: Record<string, unknown>) => void;
+    onSettings: () => void;
+  }) {
+    const { t } = useTranslation(FEATURE_ID);
+    // A plugin widget appears once its plugin starts.
+    useWidgetTypes();
+    const Widget = getWidgetType(widget.typeId)?.component;
+    return (
+      <Card flush className={editing ? "relative h-full pt-6" : "h-full"}>
+        {editing && (
+          <button
+            type="button"
+            onClick={onSettings}
+            title={t("homepage.editWidget")}
+            aria-label={t("homepage.editWidget")}
+            className="absolute left-1 top-1 z-10 p-1 text-fg-dim hover:text-fg"
+          >
+            <SlidersIcon className="size-icon" />
+          </button>
+        )}
+        {Widget ? (
+          <Widget
+            widget={widget}
+            config={widget.config as Record<string, unknown>}
+            isReadOnly={editing}
+            onConfigUpdate={onConfigUpdate}
+          />
+        ) : (
+          <PluginViewPlaceholder kind="card" viewId={widget.typeId} compact />
+        )}
+      </Card>
+    );
+  },
+);
+
+const EditDialog = withPluginContext(FEATURE_ID, WidgetEditDialog);
+
+interface WidgetState {
+  /** Items and layout answered. False while loading or when they failed. */
+  ready: boolean;
+  items: CanvasWidget[];
+  layout: HomepageLayoutData | null;
+}
+
+/**
+ * The Homepage widgets the dashboard shows on its grid: the items, the
+ * picker entries for each widget type, and adding, editing and removing.
+ * Items stay in the Homepage's own table.
+ */
+export function useHomepageWidgets() {
+  const { t } = useTranslation(FEATURE_ID);
+  const types = useWidgetTypes();
+  const [state, setState] = useState<WidgetState>({
+    ready: false,
+    items: [],
+    layout: null,
+  });
+  const [editing, setEditing] = useState<CanvasWidget | null>(null);
+  const [dialogKey, setDialogKey] = useState(0);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const savedLayout = useRef("");
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([getHomepageItems(), getHomepageLayout()])
+      .then(([items, row]) => {
+        if (cancelled) return;
+        savedLayout.current = JSON.stringify(row?.layout ?? null);
+        setState({
+          ready: true,
+          items: items.map((item) => ({
+            id: item.id,
+            typeId: item.typeId as WidgetTypeId,
+            title: item.title,
+            config: parseConfig(item.config),
+          })),
+          layout: row?.layout ?? null,
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
+  }, []);
+
+  const byId = useMemo(
+    () => new Map(state.items.map((item) => [item.id, item])),
+    [state.items],
+  );
+
+  const syncLayout = useCallback(
+    (cards: DashboardCard[]) => {
+      if (!state.ready) return;
+      const layout = homepageLayoutFromCards(cards);
+      const text = JSON.stringify(layout);
+      if (text === savedLayout.current) return;
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      saveTimer.current = setTimeout(() => {
+        savedLayout.current = text;
+        saveHomepageLayout(layout).catch(() => {});
+      }, SAVE_DELAY);
+    },
+    [state.ready],
+  );
+
+  const add = useCallback(async (typeId: string) => {
+    const type = getWidgetType(typeId as WidgetTypeId);
+    if (!type) return null;
+    const config = type.defaultConfig as Record<string, unknown>;
+    const item = await createHomepageItem({
+      typeId: typeId as WidgetTypeId,
+      config,
+    });
+    const widget: CanvasWidget = {
+      id: item.id,
+      typeId: typeId as WidgetTypeId,
+      title: item.title,
+      config,
+    };
+    setState((prev) => ({ ...prev, items: [...prev.items, widget] }));
+    return {
+      itemId: item.id,
+      w: columnsFor(type.defaultSize.w),
+      h: type.defaultSize.h,
+    };
+  }, []);
+
+  const update = useCallback(
+    async (
+      id: number,
+      title: string | null,
+      config: Record<string, unknown>,
+    ) => {
+      try {
+        await updateHomepageItem(id, { title, config });
+        setState((prev) => ({
+          ...prev,
+          items: prev.items.map((item) =>
+            item.id === id ? { ...item, title, config } : item,
+          ),
+        }));
+      } catch {
+        // A failed write is dropped; the page keeps what it shows.
+      }
+    },
+    [],
+  );
+
+  const remove = useCallback(async (ids: number[]) => {
+    await Promise.all(ids.map((id) => deleteHomepageItem(id).catch(() => {})));
+    const gone = new Set(ids);
+    setState((prev) => ({
+      ...prev,
+      items: prev.items.filter((item) => !gone.has(item.id)),
+    }));
+  }, []);
+
+  const typeLabel = useCallback(
+    (typeId: string, fallback: string) =>
+      t(`homepage.widgets.${typeId}.name`, { defaultValue: fallback }),
+    [t],
+  );
+
+  const label = (itemId: number) => {
+    const widget = byId.get(itemId);
+    if (!widget) return String(itemId);
+    return (
+      widget.title ||
+      typeLabel(widget.typeId, getWidgetType(widget.typeId)?.name ?? "")
+    );
+  };
+
+  const pickerEntries = (entryId: (typeId: string) => string) =>
+    CATEGORIES.flatMap((category) =>
+      types
+        .filter(
+          (type) => type.category === category && !MERGED_TYPES.has(type.id),
+        )
+        .map((type): CardPickerEntry => ({
+          id: entryId(type.id),
+          title: typeLabel(type.id, type.name),
+          description: t(`homepage.widgets.${type.id}.description`, {
+            defaultValue: type.description,
+          }),
+          group: t(CATEGORY_LABEL[category]),
+          kind: "card",
+          icon: type.icon,
+        })),
+    );
+
+  const render = (itemId: number, editMode: boolean) => {
+    const widget = byId.get(itemId);
+    if (!widget) return null;
+    return (
+      <WidgetTile
+        widget={widget}
+        editing={editMode}
+        onConfigUpdate={(config) =>
+          void update(widget.id, widget.title, config)
+        }
+        onSettings={() => {
+          setEditing(widget);
+          setDialogKey((key) => key + 1);
+        }}
+      />
+    );
+  };
+
+  const dialog = (
+    <EditDialog
+      key={dialogKey}
+      widget={editing}
+      onSave={(id, title, config) => void update(id, title, config)}
+      onClose={() => setEditing(null)}
+    />
+  );
+
+  return {
+    ready: state.ready,
+    items: state.items,
+    layout: state.layout,
+    add,
+    remove,
+    label,
+    pickerEntries,
+    render,
+    dialog,
+    syncLayout,
+    /** For the delete question, in the Homepage's own words. */
+    deleteQuestion: t("homepage.deleteWidgetConfirm"),
+  };
+}
+
+function parseConfig(text: string): Record<string, unknown> {
+  try {
+    const value = JSON.parse(text || "{}");
+    return value && typeof value === "object" ? value : {};
+  } catch {
+    return {};
+  }
+}

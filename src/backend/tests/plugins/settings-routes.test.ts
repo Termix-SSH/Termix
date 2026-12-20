@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 
 const state = vi.hoisted(() => ({
   userId: "user-1",

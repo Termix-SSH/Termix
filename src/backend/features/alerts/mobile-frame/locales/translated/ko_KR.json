@@ -1,0 +1,234 @@
+{
+  "nav": {
+    "alerts": "알림"
+  },
+  "permissions": {
+    "use": {
+      "title": "알림 사용",
+      "description": "收件함에서 알림을 받고 자체 채널로 전송합니다."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "일반",
+      "email": "이메일",
+      "mobile": "모바일 앱"
+    },
+    "mobileHint": "Termix 앱에서 연결된 휴대폰입니다. 앱 설정에서 알림을 끄거나 수신할 알림을 변경할 수 있습니다.",
+    "admin": {
+      "announcements": {
+        "label": "Termix 공지사항",
+        "description": "보안 공지 및 릴리스와 같은 Termix 팀의 뉴스를 모든 사용자의收件함에 표시합니다."
+      },
+      "retentionDays": {
+        "label": "알림 보관 기간(일)",
+        "description": "오래된 알림은 모든收件함에서 제거됩니다."
+      },
+      "smtpHost": {
+        "label": "SMTP 서버",
+        "description": "이메일 채널에 필요합니다. 비워두면 이메일이 꺼집니다.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "SMTP 포트",
+        "description": "일반적으로 STARTTLS와 함께 587 또는 TLS와 함께 465입니다."
+      },
+      "smtpSecure": {
+        "label": "TLS 즉시 사용",
+        "description": "포트 465에 대해 켜세요. 자체적으로 TLS로 업그레이드하는 587은 꺼두세요."
+      },
+      "smtpUser": {
+        "label": "SMTP 사용자 이름",
+        "description": "서버에서 로그인이 필요하지 않으면 비워두세요."
+      },
+      "smtpPassword": {
+        "label": "SMTP 비밀번호",
+        "description": "암호화되어 저장됩니다."
+      },
+      "smtpFrom": {
+        "label": "보내는 사람 주소",
+        "description": "알림이 발송되는 주소입니다.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "알림 팝업",
+        "description": "Termix 사용 중 어떤 새 알림이 팝업될지 설정합니다. 항상收件함에 도착합니다.",
+        "all": "모든 알림",
+        "warning": "경고 및 중요",
+        "critical": "중요만",
+        "off": "없음"
+      },
+      "alwaysShowActions": {
+        "label": "버튼 항상 표시",
+        "description": "각 알림, 채널 및 규칙 아래의 버튼을 항상 표시합니다. 꺼두면 마우스를 올렸을 때만 표시됩니다."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "收件함",
+    "channels": "채널",
+    "rules": "전송 규칙"
+  },
+  "severity": {
+    "info": "정보",
+    "success": "성공",
+    "warning": "경고",
+    "critical": "중요"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "열기",
+    "view": "보기",
+    "viewInInbox": "收件함에서 보기",
+    "close": "닫기",
+    "unread": "읽지 않음",
+    "deliveryFailed_other": "{{count}}개 채널 실패",
+    "markRead": "읽음으로 표시",
+    "markUnread": "읽지 않음으로 표시",
+    "markAllRead": "모두 읽음으로 표시",
+    "delete": "삭제",
+    "clearRead": "읽은 알림 삭제",
+    "cleared_other": "{{count}}개 알림 삭제됨",
+    "filterAll": "모두",
+    "filterUnread": "읽지 않음",
+    "anySeverity": "모든 심각도",
+    "anySource": "모든 소스",
+    "openAll": "탭에서 열기",
+    "empty": "아직 알림이 없습니다.",
+    "emptyUnread": "모두 확인했습니다.",
+    "loadMore": "더 보기",
+    "deleteConfirm": "알림 {{title}}을(를) 삭제하시겠습니까?",
+    "clearReadConfirm": "읽은 모든 알림을 삭제하시겠습니까?",
+    "search": "알림 검색",
+    "noMatches": "검색어와 일치하는 알림이 없습니다."
+  },
+  "channels": {
+    "intro": "채널은 Termix 외부로 알림을 전송하는 곳입니다. 전송 규칙은 어떤 알림이 해당 채널을 사용하는지 결정합니다.",
+    "add": "채널 추가",
+    "edit": "채널 수정",
+    "test": "테스트 전송",
+    "testSent": "테스트 알림 전송 완료",
+    "testFailed": "테스트 실패: {{error}}",
+    "deleteConfirm": "채널 \"{{name}}\"을(를) 삭제하시겠습니까?",
+    "deleted": "채널 삭제됨",
+    "empty": "아직 채널이 없습니다.",
+    "enabled": "활성화됨",
+    "needsSave": "이 채널은 전송할 수 있도록 다시 열어서 저장해야 합니다.",
+    "name": "이름",
+    "nameRequired": "이름은 필수입니다",
+    "type": "유형",
+    "types": {
+      "webhook": "웹훅",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "이메일"
+    },
+    "emailUnavailable": "이메일은 SMTP 서버가 필요하며, 관리자가 알림 설정에서 구성합니다.",
+    "webhookUrl": "URL",
+    "webhookHint": "모든 알림에 대해 JSON 본문이 전송됩니다.",
+    "method": "메서드",
+    "headers": "헤더",
+    "headersHint": "한 줄에 하나씩, Name: value 형식으로 입력하세요. 저장된 값은 숨겨지며, 그대로 유지하려면 비워두세요.",
+    "savedKeep": "저장되었습니다. 유지하려면 비워두세요.",
+    "savedUrl": "{{origin}}에 대해 저장되었습니다. 유지하려면 비워두세요.",
+    "bodyTemplate": "본문 템플릿 (선택 사항)",
+    "bodyTemplateHint": "Mattermost와 같은 서비스를 위한 사용자 정의 JSON 본문입니다. 값은 따옴표로 감싸세요: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. 비워두면 표준 본문이 전송됩니다.",
+    "telegramToken": "봇 토큰",
+    "telegramTokenHint": "Telegram에서 BotFather를 사용하여 봇을 생성하고, 제공된 토큰을 붙여넣으세요.",
+    "telegramChat": "채팅 ID",
+    "telegramChatHint": "게시할 채팅, 그룹 또는 채널입니다. 예: -1001234567890 또는 @mychannel. 먼저 봇을 해당 채팅에 추가해야 합니다.",
+    "ntfyServer": "서버 URL",
+    "ntfyTopic": "토픽",
+    "ntfyToken": "액세스 토큰 (선택사항)",
+    "slackUrl": "Slack 웹훅 URL",
+    "slackHint": "Slack 워크스페이스에 Incoming Webhooks 앱을 추가하고 채널을 선택하세요.",
+    "teamsUrl": "Teams 워크플로우 URL",
+    "teamsHint": "Teams 채널에서 '웹훅 요청 수신 시 채널에 게시' 워크플로우를 추가하고 해당 URL을 붙여넣으세요.",
+    "gotifyServer": "서버 URL",
+    "gotifyToken": "앱 토큰",
+    "gotifyTokenHint": "Gotify의 Apps 메뉴에서 앱을 생성하고 토큰을 붙여넣으세요.",
+    "pushoverToken": "애플리케이션 토큰",
+    "pushoverTokenHint": "pushover.net에서 애플리케이션을 생성하고 API 토큰을 붙여넣으세요.",
+    "pushoverUser": "사용자 또는 그룹 키",
+    "pushoverUserHint": "pushover.net 대시보드에서 확인할 수 있습니다.",
+    "matrixServer": "홈서버 URL",
+    "matrixRoom": "방 ID",
+    "matrixRoomHint": "방 설정 > 고급에서 확인할 수 있습니다 (예: !abcdef:matrix.org). 먼저 봇 계정을 방에 초대하세요.",
+    "matrixToken": "액세스 토큰",
+    "matrixTokenHint": "게시하는 계정의 액세스 토큰입니다. 별도의 봇 계정을 사용하세요.",
+    "discordUrl": "Discord 웹훅 URL",
+    "discordHint": "Discord의 채널 설정에서 통합 기능 아래에 있습니다.",
+    "discordUsername": "표시 이름 (선택사항)",
+    "discordAvatar": "아바타 URL (선택사항)",
+    "emailTo": "수신자",
+    "emailHint": "여러 주소는 쉼표로 구분합니다.",
+    "privateNetwork": "사설 네트워크 주소 허용",
+    "privateNetworkHint": "관리자가 사설 엔드포인트 목록에서 허용한 호스트에서만 작동합니다."
+  },
+  "rules": {
+    "intro": "전송 규칙은 일치하는 알림을 채널로 전송합니다. 알림은 항상 받은편지함에도 남아 있습니다.",
+    "add": "규칙 추가",
+    "edit": "규칙 수정",
+    "empty": "아직 규칙이 없으므로 알림은 받은편지함에만 표시됩니다.",
+    "needChannel": "먼저 채널을 추가하세요.",
+    "enabled": "활성화됨",
+    "name": "이름",
+    "nameRequired": "이름은 필수입니다",
+    "match": "전송할 알림",
+    "matchHint": "모든 알림은 *, 자동화 관련 모든 알림은 automations.*, 또는 정확한 유형 하나를 입력합니다.",
+    "minSeverity": "최소 심각도",
+    "channels": "수신 채널",
+    "channelRequired": "최소 하나의 채널을 선택하세요",
+    "deleteConfirm": "규칙 \"{{name}}\"을(를) 삭제하시겠습니까?",
+    "everything": "모두",
+    "summary": "{{match}}, {{severity}} 이상, {{channels}}로 전송"
+  },
+  "actions": {
+    "cancel": "취소",
+    "save": "저장",
+    "delete": "삭제"
+  },
+  "widget": {
+    "name": "알림 피드",
+    "description": "최신 알림과 빠른 읽음 처리 기능",
+    "maxItems": "최대 항목 수",
+    "showRead": "읽은 알림 표시",
+    "allClear": "모두 정상",
+    "loading": "로딩 중..."
+  },
+  "plugin": {
+    "name": "알림",
+    "description": "Termix의 모든 알림을 위한 단일收件함으로, 웹훅, ntfy, Discord 및 이메일로 전달됩니다."
+  },
+  "alertSettings": {
+    "title": "알림 설정",
+    "display": "표시"
+  },
+  "card": {
+    "title": "알림",
+    "denied": "알림을 볼 수 없습니다."
+  },
+  "operations": {
+    "unread": {
+      "title": "읽지 않은 알림"
+    },
+    "send": {
+      "title": "나에게 알림 보내기",
+      "alertTitle": "제목",
+      "body": "메시지",
+      "severity": "심각도",
+      "info": "정보",
+      "success": "성공",
+      "warning": "경고",
+      "critical": "심각"
+    }
+  }
+}

@@ -1,7 +1,4 @@
-import { authApi, handleApiError } from "@/main-axios";
-
-// ACCOUNTS, INVITES AND ACCESS REVIEW
-// ============================================================================
+import { authApi, handleApiError } from "@/api/client";
 
 export type UserStatusFilter = "active" | "disabled" | "pending";
 

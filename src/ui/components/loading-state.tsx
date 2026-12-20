@@ -1,8 +1,11 @@
-import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { Spinner, useDelayedBusy } from "@/components/spinner";
 
-/** A spinner with a short line, for a view waiting on its first load. */
+/**
+ * A view waiting on its first load. Shows nothing for the first 300 ms, so
+ * quick loads don't flash, then the spinner and a short line.
+ */
 export function LoadingState({
   label,
   compact = false,
@@ -15,32 +18,25 @@ export function LoadingState({
 }) {
   const { t } = useTranslation();
   const text = label ?? t("common.loading");
-  if (compact) {
-    return (
-      <div
-        role="status"
-        data-slot="loading-state"
-        className={cn(
-          "flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground",
-          className,
-        )}
-      >
-        <Loader2 className="size-3 animate-spin" />
-        {text}
-      </div>
-    );
-  }
+  const shown = useDelayedBusy(true);
   return (
     <div
       role="status"
+      aria-label={text}
       data-slot="loading-state"
       className={cn(
-        "flex flex-1 flex-col items-center justify-center gap-2 px-4 py-12 text-xs text-muted-foreground",
+        compact
+          ? "flex items-center gap-2 px-3 py-2 text-normal text-fg-dim"
+          : "flex flex-1 flex-col items-center justify-center gap-2 p-6 text-normal text-fg-dim",
         className,
       )}
     >
-      <Loader2 className="size-5 animate-spin opacity-60" />
-      {text}
+      {shown && (
+        <>
+          <Spinner decorative />
+          <span aria-hidden>{text}</span>
+        </>
+      )}
     </div>
   );
 }

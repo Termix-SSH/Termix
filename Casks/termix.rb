@@ -4,7 +4,7 @@ cask "termix" do
 
   url "https://github.com/Termix-SSH/Termix/releases/download/v#{version}/termix_macos_universal_dmg.dmg"
   name "Termix"
-  desc "Self-hosted, plugin-based server management"
+  desc "Connect to and look after your own servers from web, desktop and phone"
   homepage "https://github.com/Termix-SSH/Termix"
 
   livecheck do

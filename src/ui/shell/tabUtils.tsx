@@ -1,6 +1,12 @@
 /* eslint-disable react-refresh/only-export-components */
-import { LayoutPanelLeft, Puzzle, Server, Settings } from "lucide-react";
-import { lazy, memo, Suspense } from "react";
+import {
+  AppsIcon,
+  GearIcon,
+  PlugIcon,
+  ServerIcon,
+  SplitViewIcon,
+} from "@/components/icons";
+import { lazy, memo, Suspense, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import type { Tab, TabType } from "@/types/ui-types";
 import { trackTabHandle } from "@/shell/tab-handles";
@@ -12,13 +18,17 @@ import {
   type TabShellCallbacks,
   type TabTypeDef,
 } from "./tab-registry";
+import { listRegisteredRailItems, RAIL_ITEMS } from "@/sidebar/rail-items";
+import { pluginIcon } from "@/features/classic-layout/plugin-icon";
+import { pageIcon } from "./frame/pages";
 import { getPanel, type PanelDef } from "./panel-registry";
-import { CompanionFrame } from "./CompanionFrame";
+import { TerminalSideList } from "./TerminalSideList";
 import {
   markAdaptiveResourceUsed,
   runAdaptiveBackgroundTask,
 } from "@/lib/adaptive-resource-budget";
 
+import { kit } from "@/components/kit-looks";
 // Heavy tab surfaces, kept out of the AppShell critical path.
 const PluginsTab = lazy(() =>
   import("@/plugins/PluginsTab").then((m) => ({ default: m.PluginsTab })),
@@ -44,10 +54,12 @@ function EmptyState({
   const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center justify-center flex-1 gap-3 p-6 text-center">
-      <div className="size-10 rounded-full bg-muted/40 flex items-center justify-center">
-        <Icon className="size-5 text-muted-foreground/30" />
+      <div
+        className={`size-action-row rounded-pill flex items-center justify-center ${kit.hoverFill}`}
+      >
+        <Icon className="size-icon text-fg-dim" />
       </div>
-      <span className="text-sm font-semibold text-muted-foreground/60">
+      <span className="text-normal font-strong text-fg-dim">
         {t(messageKey)}
       </span>
     </div>
@@ -55,7 +67,7 @@ function EmptyState({
 }
 
 function TabChunkFallback() {
-  return <LoadingState className="h-full w-full bg-background" />;
+  return <LoadingState className={`h-full w-full ${kit.content}`} />;
 }
 
 function withTabSuspense(node: React.ReactNode) {
@@ -69,26 +81,35 @@ function withTabSuspense(node: React.ReactNode) {
  */
 function PanelTabFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-full w-full justify-center overflow-y-auto bg-background">
+    <div
+      className={`flex h-full w-full justify-center overflow-y-auto ${kit.content}`}
+    >
       <div className="flex flex-col flex-1 min-h-0 w-full">{children}</div>
     </div>
   );
 }
 
+/** A tab's icon: the page's own icon, else its tab type's or rail item's. */
+export function tabIconComponent(
+  type: TabType,
+): ComponentType<{ className?: string }> {
+  if (type === "user-profile" || type === "admin-settings") return GearIcon;
+  if (type === "split-screen") return SplitViewIcon;
+  if (type === "plugins") return PlugIcon;
+  const page = pageIcon(type);
+  if (page) return page;
+  const def = getTabType(type)?.icon;
+  if (def) return def;
+  const rail = [...RAIL_ITEMS, ...listRegisteredRailItems()].find(
+    (item) => item.id === type,
+  );
+  return rail?.icon ? pluginIcon(rail.icon) : AppsIcon;
+}
+
+/** Every tab has an icon, so none sits bare in the tab bar. */
 export function tabIcon(type: TabType) {
-  switch (type) {
-    case "user-profile":
-    case "admin-settings":
-      return <Settings className="size-3.5" />;
-    case "split-screen":
-      return <LayoutPanelLeft className="size-3.5" />;
-    case "plugins":
-      return <Puzzle className="size-3.5" />;
-    default: {
-      const Icon = getTabType(type)?.icon;
-      return Icon ? <Icon className="size-3.5" /> : null;
-    }
-  }
+  const Icon = tabIconComponent(type);
+  return <Icon className="size-icon" />;
 }
 
 /**
@@ -114,7 +135,7 @@ const RegisteredTab = memo(function RegisteredTab({
   if (def.requiresHost && !host) {
     return (
       <EmptyState
-        icon={Server}
+        icon={ServerIcon}
         messageKey={def.noHostMessageKey ?? "hosts.noHostSelected"}
       />
     );
@@ -139,10 +160,15 @@ const RegisteredTab = memo(function RegisteredTab({
       shell={shell}
     />
   );
+  if (tab.type !== "terminal" && tab.type !== "local-terminal") {
+    return withTabSuspense(
+      def.panelFrame ? <PanelTabFrame>{content}</PanelTabFrame> : content,
+    );
+  }
   return withTabSuspense(
-    <CompanionFrame tab={tab} isVisible={isVisible}>
+    <TerminalSideList tab={tab} isVisible={isVisible}>
       {def.panelFrame ? <PanelTabFrame>{content}</PanelTabFrame> : content}
-    </CompanionFrame>,
+    </TerminalSideList>,
   );
 });
 
@@ -152,11 +178,13 @@ const PanelAsTab = memo(function PanelAsTab({
   isVisible,
   targetTab,
   shell,
+  tabData,
 }: {
   panel: PanelDef;
   isVisible: boolean;
   targetTab?: Tab;
   shell: TabShellCallbacks;
+  tabData?: Record<string, unknown>;
 }) {
   const Panel = panel.component;
   return withTabSuspense(
@@ -167,6 +195,7 @@ const PanelAsTab = memo(function PanelAsTab({
         shell={shell}
         setEditing={noop}
         placement="tab"
+        tabData={tabData}
       />
     </PanelTabFrame>,
   );
@@ -174,7 +203,7 @@ const PanelAsTab = memo(function PanelAsTab({
 
 function noop() {}
 
-export interface TabRenderContext {
+interface TabRenderContext {
   shell: TabShellCallbacks;
   /** The terminal a panel shown as a tab sends commands to. */
   panelTargetTab?: Tab;
@@ -206,8 +235,15 @@ export function renderTabContent(tab: Tab, context: TabRenderContext) {
       const def = getTabType(tab.type);
       // The home tab is empty until the layout gives it a tab type.
       if (!def && tab.type === "dashboard") return null;
-      if (!def) {
-        const panel = getPanel(tab.type);
+      const panel = getPanel(tab.type);
+      const opensPanel =
+        panel &&
+        !tab.host &&
+        !tab.data &&
+        listRegisteredRailItems().some(
+          (item) => item.id === tab.type && item.kind !== "tab",
+        );
+      if (!def || opensPanel) {
         if (panel) {
           return (
             <PanelAsTab
@@ -215,6 +251,7 @@ export function renderTabContent(tab: Tab, context: TabRenderContext) {
               isVisible={isVisible}
               targetTab={context.panelTargetTab}
               shell={shell}
+              tabData={tab.data}
             />
           );
         }

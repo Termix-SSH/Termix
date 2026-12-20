@@ -53,7 +53,7 @@ const memory = new Map<string, CachedPlugin>();
 const writes = new Map<string, ReturnType<typeof setTimeout>>();
 let dbPromise: Promise<IDBDatabase | null> | null = null;
 
-export function cacheKey(user: string, pluginId: string): string {
+function cacheKey(user: string, pluginId: string): string {
   return `${user}\u0000${pluginId}`;
 }
 
@@ -329,7 +329,7 @@ export function trimAnswers(
 }
 
 /** Answers may depend on grants, so a permission change drops them all. */
-export function dropCachedAnswers(): void {
+function dropCachedAnswers(): void {
   for (const [key, entry] of memory) {
     memory.set(key, { ...entry, answers: {} });
   }
@@ -349,21 +349,12 @@ function forgetServer(): void {
 }
 
 /** Logout: nothing of the last user stays behind. */
-export function clearRegistrationCache(): void {
+function clearRegistrationCache(): void {
   for (const timer of writes.values()) clearTimeout(timer);
   writes.clear();
   memory.clear();
   forgetServer();
   void run("readwrite", (store) => store.clear());
-}
-
-/**
- * The layout repair view's reset: this user's saved registrations go, here
- * and on the server, so the next boot learns them from the plugins again.
- */
-export async function forgetSavedRegistrations(): Promise<void> {
-  clearRegistrationCache();
-  await authApi.delete("/plugins/frame-registrations");
 }
 
 /** Test seam. */

@@ -42,9 +42,9 @@ export interface Transport {
   onMessage: (handler: (message: Wire) => void) => void;
 }
 
-export type Handler = (args: unknown[], token: string | undefined) => unknown;
+type Handler = (args: unknown[], token: string | undefined) => unknown;
 
-export interface EndpointOptions {
+interface EndpointOptions {
   /** "h" for core, "c" for the child; keeps ids apart. */
   side: "h" | "c";
   /** The token to attach to an outgoing call or function call. */
@@ -111,14 +111,14 @@ function watchSignal(signal: AbortSignal) {
   };
 }
 
-export class SandboxValueError extends Error {
+class SandboxValueError extends Error {
   code = "SANDBOX_VALUE";
 }
 
 const MAX_DEPTH = 32;
 
 /** A frame chunk: bytes, or a small object (stream heads, ws message flags). */
-export type StreamChunk = Uint8Array | { [key: string]: unknown };
+type StreamChunk = Uint8Array | { [key: string]: unknown };
 
 function chunkSize(chunk: StreamChunk): number {
   if (chunk instanceof Uint8Array) return chunk.byteLength;

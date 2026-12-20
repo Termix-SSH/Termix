@@ -55,3 +55,16 @@ describe("pickXTicks", () => {
     }
   });
 });
+
+describe("pickXTicks by time", () => {
+  it("keeps labels apart when points bunch up at the end", () => {
+    const ts = [
+      "2026-12-15T17:57:31Z",
+      "2026-12-15T17:57:35Z",
+      "2026-12-15T17:57:37Z",
+    ];
+    const positions = [0, 4 / 6, 1];
+    const ticks = pickXTicks(ts, 6000, 220, undefined, positions);
+    expect(ticks).toEqual([0, 2]);
+  });
+});

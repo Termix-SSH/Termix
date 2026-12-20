@@ -41,7 +41,7 @@ export function tableOwner(
 }
 
 /** Text with every old sealed value in it moved to the plugin's key. */
-export async function moveSealedText(
+async function moveSealedText(
   text: string,
   pluginId: string,
 ): Promise<{ text: string; moved: number; failed: number }> {

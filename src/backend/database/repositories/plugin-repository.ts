@@ -10,7 +10,7 @@ import {
 
 export type PluginRecord = typeof plugins.$inferSelect;
 
-export interface PluginCreateInput {
+interface PluginCreateInput {
   id: string;
   name: string;
   version: string;
@@ -26,7 +26,7 @@ export interface PluginCreateInput {
   manifestJson: string;
 }
 
-export interface PluginUpdateInput {
+interface PluginUpdateInput {
   name?: string;
   version?: string;
   tier?: string;

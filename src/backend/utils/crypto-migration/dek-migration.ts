@@ -220,7 +220,7 @@ async function unwrapServerSide(userId: string): Promise<Buffer | null> {
   return null;
 }
 
-export interface BootDekMigrationSummary {
+interface BootDekMigrationSummary {
   totalUsers: number;
   alreadyMigrated: number;
   migrated: number;
@@ -228,7 +228,7 @@ export interface BootDekMigrationSummary {
   pendingPasswordLogin: number;
 }
 
-export interface BootDekMigrationOptions {
+interface BootDekMigrationOptions {
   cleanupLegacy?: boolean;
 }
 

@@ -10,15 +10,12 @@
 
 import { waitForPluginStartup } from "./plugin-startup.js";
 
-export interface SecretResolverOwner {
+interface SecretResolverOwner {
   pluginId: string;
   pluginName: string;
 }
 
-export type SecretResolveFn = (
-  userId: string,
-  reference: string,
-) => Promise<string>;
+type SecretResolveFn = (userId: string, reference: string) => Promise<string>;
 
 interface SecretResolverRegistration extends SecretResolverOwner {
   resolve: SecretResolveFn;

@@ -51,7 +51,7 @@ describe("HostDefaultBadge", () => {
       }),
       <HostDefaultBadge settingKey="core.sshPort" />,
     );
-    expect(screen.getByText("hostDefaults.source.folder:Prod")).toBeTruthy();
+    expect(screen.getByText("hostDefaults.usingDefault")).toBeTruthy();
   });
 
   it("shows nothing for a value that follows the built-in default", () => {
@@ -65,7 +65,8 @@ describe("HostDefaultBadge", () => {
   it("offers a reset for a host's own value", () => {
     const value = context({ isOwn: () => true });
     withContext(value, <HostDefaultBadge settingKey="core.sshPort" />);
-    fireEvent.click(screen.getByText("hostDefaults.custom"));
+    expect(screen.getByText("hostDefaults.custom")).toBeTruthy();
+    fireEvent.click(screen.getByText("hostDefaults.reset"));
     expect(value.reset).toHaveBeenCalledWith("core.sshPort");
   });
 
@@ -74,12 +75,17 @@ describe("HostDefaultBadge", () => {
       context({ mode: "defaults", isOwn: () => true, source: () => undefined }),
       <HostDefaultBadge settingKey="core.sshPort" />,
     );
-    expect(screen.getByText("hostDefaults.setHere")).toBeTruthy();
+    expect(screen.getByText("hostDefaults.clear")).toBeTruthy();
   });
 
-  it("says when nothing is set", () => {
-    withContext(
+  it("says when nothing is set at a defaults level, and nothing on a host", () => {
+    const { container } = withContext(
       context({ source: () => undefined }),
+      <HostDefaultBadge settingKey="core.username" />,
+    );
+    expect(container.textContent).toBe("");
+    withContext(
+      context({ mode: "defaults", source: () => undefined }),
       <HostDefaultBadge settingKey="core.username" />,
     );
     expect(screen.getByText("hostDefaults.notSet")).toBeTruthy();

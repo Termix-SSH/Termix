@@ -26,7 +26,7 @@ import { databaseLogger } from "../utils/logger.js";
 import { DatabaseSaveTrigger } from "../utils/database-save-trigger.js";
 import { getErrorMessage } from "../utils/error-message.js";
 
-export interface SshPortRepairResult {
+interface SshPortRepairResult {
   /** Hosts written. */
   repaired: number[];
   /** Hosts whose two ports are kept, because either could be meant. */
@@ -37,7 +37,7 @@ export interface SshPortRepairResult {
  * What one mismatched row gets. Only the column's old default of 22, on a
  * host with SSH on and a valid `port`, is plainly stale.
  */
-export function planSshPortRepair(row: SshPortRow): {
+function planSshPortRepair(row: SshPortRow): {
   values: Partial<HostRow>;
   ambiguous: boolean;
 } {

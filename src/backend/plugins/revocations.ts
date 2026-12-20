@@ -18,7 +18,6 @@ import {
   parseEnvelope,
   verifyRevocationList,
   type ChainTier,
-  type RevocationBody,
   type RevocationList,
 } from "./trust-chain.js";
 import {
@@ -343,7 +342,7 @@ export async function upgradeLegacySignatures(
   return upgraded;
 }
 
-export async function runTrustCheck(): Promise<void> {
+async function runTrustCheck(): Promise<void> {
   const changed = await fetchRevocations();
   const { getPluginRuntime } = await import("./index.js");
   const plugins = getPluginRuntime().loader.list();
@@ -372,11 +371,3 @@ export function startTrustChecks(): void {
   timer = setInterval(run, CHECK_EVERY_MS);
   timer.unref?.();
 }
-
-/** Test seam. */
-export function stopTrustChecks(): void {
-  if (timer) clearInterval(timer);
-  timer = null;
-}
-
-export type { RevocationBody };

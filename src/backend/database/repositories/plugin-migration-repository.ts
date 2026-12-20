@@ -4,7 +4,7 @@ import { insertReturning } from "./returning.js";
 import { rowsAffected } from "./mutation-result.js";
 import type { DatabaseContext } from "./database-context.js";
 
-export type PluginMigrationRecord = typeof pluginMigrations.$inferSelect;
+type PluginMigrationRecord = typeof pluginMigrations.$inferSelect;
 
 /**
  * Which of a plugin's migrations have run.

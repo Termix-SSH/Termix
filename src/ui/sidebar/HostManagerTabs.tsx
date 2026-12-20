@@ -1,20 +1,12 @@
-/* eslint-disable react-refresh/only-export-components */
 import { type ComponentType, type ReactNode } from "react";
-import { KeyRound, Settings, Terminal } from "lucide-react";
+import { GearIcon, TerminalIcon } from "@/components/icons";
 import { byOrderThenId, createRegistry } from "@/lib/registry";
 
 /** Core host editor tabs. Plugins add theirs through registerHostEditorSection. */
-export type CoreHostTabId = "general" | "ssh";
-export type HostTabId = CoreHostTabId | (string & {});
-export type CredentialTabId = "general" | "auth";
-
+type CoreHostTabId = "general" | "ssh";
+type HostTabId = CoreHostTabId | (string & {});
 type HostTab = {
   id: HostTabId;
-  label: string;
-  icon: ReactNode;
-};
-type CredentialTab = {
-  id: CredentialTabId;
   label: string;
   icon: ReactNode;
 };
@@ -36,6 +28,8 @@ export interface HostEditorSectionRenderProps {
   mode?: "host" | "defaults";
   /** False in the simple host editor. */
   advanced?: boolean;
+  /** "rest" when the connection and login part already shows above. */
+  part?: "all" | "rest";
 }
 
 /**
@@ -70,13 +64,6 @@ export const hostEditorSectionList = sections.list;
 export const useHostEditorSections = sections.useList;
 export const subscribeHostEditorSections = sections.subscribe;
 export const resetHostEditorSections = sections.reset;
-
-const CORE_SSH_GROUP = new Set<string>(["ssh"]);
-
-/** Whether a tab lives in the SSH group's second strip. */
-export function isSshGroupTab(id: string): boolean {
-  return CORE_SSH_GROUP.has(id) || sections.get(id)?.group === "ssh";
-}
 
 function sectionVisible(
   section: HostEditorSectionDef,
@@ -133,13 +120,13 @@ export function makeHostTabs(
       {
         id: "general",
         label: t("hosts.tabGeneral"),
-        icon: <Settings className="size-3" />,
+        icon: <GearIcon className="size-3" />,
         order: 0,
       },
       {
         id: "ssh",
         label: t("hosts.tabSsh"),
-        icon: <Terminal className="size-3" />,
+        icon: <TerminalIcon className="size-3" />,
         order: 10,
       },
     ],
@@ -160,7 +147,7 @@ export function makeHostSshSubTabs(
       {
         id: "ssh",
         label: t("hosts.tabGeneral"),
-        icon: <Settings className="size-3" />,
+        icon: <GearIcon className="size-3" />,
         order: 0,
       },
     ],
@@ -170,22 +157,3 @@ export function makeHostSshSubTabs(
     defaultsMode,
   );
 }
-
-export function makeCredentialTabs(
-  t: (key: string, options?: { defaultValue?: string }) => string,
-): CredentialTab[] {
-  return [
-    {
-      id: "general",
-      label: t("hosts.tabGeneral"),
-      icon: <Settings className="size-3" />,
-    },
-    {
-      id: "auth",
-      label: t("hosts.tabAuthentication"),
-      icon: <KeyRound className="size-3" />,
-    },
-  ];
-}
-
-export { TabStrip } from "@/components/tab-strip";

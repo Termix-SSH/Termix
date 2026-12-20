@@ -4,9 +4,9 @@ import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 
 export type AdminHoldRecord = typeof adminHolds.$inferSelect;
-export type NewAdminHoldRecord = typeof adminHolds.$inferInsert;
+type NewAdminHoldRecord = typeof adminHolds.$inferInsert;
 
-export type AdminHoldStatus =
+type AdminHoldStatus =
   "pending" | "applying" | "applied" | "cancelled" | "failed";
 
 export class AdminHoldRepository {

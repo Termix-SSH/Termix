@@ -9,7 +9,7 @@
  */
 
 import type { Response } from "express";
-import type { SyncRow } from "@termix-ssh/plugin-sdk/backend";
+import type { SyncRow } from "../../plugins/sdk/backend.js";
 import { listEntities } from "../../plugins/sync-registry.js";
 import { syncLogger } from "../../utils/logger.js";
 import { registerCoreSyncEntities } from "../entities.js";
@@ -62,7 +62,7 @@ function setSnapshot(userId: string, snapshot: Snapshot): void {
   snapshots.set(userId, snapshot);
 }
 
-export interface ReconcileResult {
+interface ReconcileResult {
   changed: boolean;
   /** Every live row on the wire, by recordKey. */
   wire: Map<string, SyncRow>;

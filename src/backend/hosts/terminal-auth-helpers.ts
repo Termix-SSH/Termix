@@ -16,6 +16,8 @@ type KnownPublicKey = KnownPublicKeys[number];
 
 const { BaseAgent } = ssh2Pkg;
 const DEFAULT_PORT_KNOCK_TIMEOUT_MS = 1000;
+const MAX_PORT_KNOCKS = 32;
+const MAX_PORT_KNOCK_DELAY_MS = 10_000;
 
 type Sleep = (ms: number) => Promise<void>;
 
@@ -181,12 +183,15 @@ export async function performPortKnocking(
   const tcpTimeoutMs = options.tcpTimeoutMs ?? DEFAULT_PORT_KNOCK_TIMEOUT_MS;
   const udpTimeoutMs = options.udpTimeoutMs ?? DEFAULT_PORT_KNOCK_TIMEOUT_MS;
 
-  for (const knock of sequence) {
+  for (const knock of sequence.slice(0, MAX_PORT_KNOCKS)) {
     const port = Number(knock.port);
     if (!Number.isInteger(port) || port <= 0 || port > 65535) continue;
 
     const protocol = (knock.protocol || "tcp").toLowerCase();
-    const delay = Number(knock.delay ?? 100);
+    const delay = Math.min(
+      Math.max(Number(knock.delay ?? 100) || 0, 0),
+      MAX_PORT_KNOCK_DELAY_MS,
+    );
 
     await new Promise<void>((resolve) => {
       if (protocol === "udp") {

@@ -22,12 +22,13 @@ interface UserPasswordResetRoutesDeps {
 // The same answer whether or not the user exists, so it can't be used to find usernames.
 const RESET_STARTED =
   "If the user exists, a password reset code has been generated. Check docker logs for the code.";
+const BAD_RESET_CODE = "Invalid or expired reset code";
 
 function isNonEmptyString(val: unknown): val is string {
   return typeof val === "string" && val.trim().length > 0;
 }
 
-export type PasswordResetOutcome =
+type PasswordResetOutcome =
   | { status: "reset"; dataWiped: false }
   | { status: "reset"; dataWiped: true }
   | { status: "wipe_confirmation_required" };
@@ -268,7 +269,7 @@ export function registerUserPasswordResetRoutes(
             loginRateLimiter.getRemainingResetCodeAttempts(username),
         });
         return res.status(400).json({
-          error: "No reset code found for this user",
+          error: BAD_RESET_CODE,
           remainingAttempts:
             loginRateLimiter.getRemainingResetCodeAttempts(username),
         });
@@ -289,7 +290,7 @@ export function registerUserPasswordResetRoutes(
             loginRateLimiter.getRemainingResetCodeAttempts(username),
         });
         return res.status(400).json({
-          error: "Reset code has expired",
+          error: BAD_RESET_CODE,
           remainingAttempts:
             loginRateLimiter.getRemainingResetCodeAttempts(username),
         });
@@ -303,7 +304,7 @@ export function registerUserPasswordResetRoutes(
             loginRateLimiter.getRemainingResetCodeAttempts(username),
         });
         return res.status(400).json({
-          error: "Invalid reset code",
+          error: BAD_RESET_CODE,
           remainingAttempts:
             loginRateLimiter.getRemainingResetCodeAttempts(username),
         });

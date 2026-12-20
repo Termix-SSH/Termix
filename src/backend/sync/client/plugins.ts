@@ -9,12 +9,13 @@
  */
 
 import fs from "fs";
+import { isBuiltInFeatureId } from "../../features/list.js";
 import path from "path";
 import semver from "semver";
 import {
   resolvePluginDesktopMode,
   type PluginDesktopMode,
-} from "@termix-ssh/plugin-sdk/manifest";
+} from "../../plugins/sdk/manifest.js";
 import { syncLogger } from "../../utils/logger.js";
 import { sendCoreAlert } from "../../notify/core-notify.js";
 import {
@@ -39,11 +40,11 @@ import {
 import { remoteFetch, remoteJson } from "./http.js";
 import type { SyncLink } from "./link-store.js";
 
-export interface RemotePlugin {
+interface RemotePlugin {
   id: string;
   name: string;
   version: string;
-  source: "bundled" | "user";
+  source: "bundled" | "user" | "builtin";
   /** The server can send a signed .tmxplug for it. */
   artifact?: boolean;
   enabled: boolean;
@@ -55,6 +56,12 @@ export interface RemotePlugin {
 
 let lastRemote: RemotePlugin[] = [];
 const alertedVersions = new Set<string>();
+// Layout and theme plugins an older server still runs. Never loaded here.
+const retiredLooks = new Set<string>();
+
+function isRetiredLookError(error: unknown): boolean {
+  return error instanceof Error && error.name === "RetiredLookError";
+}
 
 /** What the server ran at the last sync, for the sync panel. */
 export function lastRemotePlugins(): RemotePlugin[] {
@@ -241,6 +248,8 @@ async function mirrorOne(link: SyncLink, plugin: RemotePlugin): Promise<void> {
   if (typeof plugin.id !== "string" || !PLUGIN_ID_PATTERN.test(plugin.id)) {
     throw new Error("The server sent a plugin with an invalid id");
   }
+  // Built into this app as well: nothing to copy or switch.
+  if (isBuiltInFeatureId(plugin.id)) return;
   const { loader } = getPluginRuntime();
   let local = loader.get(plugin.id);
   const mode = local
@@ -276,7 +285,7 @@ async function mirrorOne(link: SyncLink, plugin: RemotePlugin): Promise<void> {
           local = await loadOfficialMirror(plugin.id, plugin.version);
         }
       } catch (error) {
-        await alertOlderDesktop(plugin);
+        if (!isRetiredLookError(error)) await alertOlderDesktop(plugin);
         throw error;
       }
     } else if (newer) {
@@ -350,10 +359,20 @@ export async function mirrorPlugins(link: SyncLink): Promise<void> {
   const remoteIds = new Set(plugins.map((plugin) => plugin.id));
 
   for (const plugin of plugins) {
+    const key = `${plugin.id}@${plugin.version}`;
+    if (retiredLooks.has(key)) continue;
     try {
       // Share the consent/enable lock so an update cannot swap code mid-approval.
       await serialized(() => mirrorOne(link, plugin));
     } catch (error) {
+      if (isRetiredLookError(error)) {
+        retiredLooks.add(key);
+        syncLogger.info("Skipped a layout or theme plugin the server runs", {
+          operation: "sync_plugin_mirror",
+          pluginId: plugin.id,
+        });
+        continue;
+      }
       syncLogger.warn("Could not match a feature to the server", {
         operation: "sync_plugin_mirror",
         pluginId: plugin.id,

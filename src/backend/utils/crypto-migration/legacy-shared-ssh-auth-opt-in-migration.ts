@@ -17,7 +17,7 @@ interface SharedHostRow {
   id: number;
 }
 
-export interface LegacySharedSshAuthOptInResult {
+interface LegacySharedSshAuthOptInResult {
   enabled: number;
   resynced: number;
   skipped: number;

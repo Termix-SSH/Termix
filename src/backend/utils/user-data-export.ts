@@ -246,4 +246,4 @@ class UserDataExport {
   }
 }
 
-export { UserDataExport, type UserExportData };
+export { UserDataExport };

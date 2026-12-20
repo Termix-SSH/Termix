@@ -28,7 +28,7 @@ function isReloadRequest(msg: unknown): msg is ReloadRequest {
   );
 }
 
-export function isDevReloadEnabled(): boolean {
+function isDevReloadEnabled(): boolean {
   return process.env.TERMIX_DEV_RELOAD === "true" && hasParentChannel();
 }
 

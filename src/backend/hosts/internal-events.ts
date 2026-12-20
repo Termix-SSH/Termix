@@ -7,7 +7,7 @@
 
 import { pluginEvents, TOPICS } from "../plugins/events.js";
 
-export interface InternalEventPayload {
+interface InternalEventPayload {
   event: string;
   userId: string;
   hostId?: number;

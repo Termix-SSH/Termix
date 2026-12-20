@@ -4,9 +4,8 @@ import { userExternalIdentities, userSecondFactors } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 
-export type UserExternalIdentityRecord =
-  typeof userExternalIdentities.$inferSelect;
-export type UserSecondFactorRecord = typeof userSecondFactors.$inferSelect;
+type UserExternalIdentityRecord = typeof userExternalIdentities.$inferSelect;
+type UserSecondFactorRecord = typeof userSecondFactors.$inferSelect;
 
 /** Subjects are indexed, so they stay within the portable key length. */
 const MAX_EXTERNAL_SUBJECT_LENGTH = 255;

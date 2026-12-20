@@ -156,3 +156,24 @@ describe("ui-preferences onboarding seen merge", () => {
     expect(onboarding.seen["x:y"]).toBe(1);
   });
 });
+
+it("saves the layout across reads and resets it without changing pinned pages", async () => {
+  await put({
+    layout: { toolRow: "side", tabBar: "on", unknown: true },
+    pinnedPages: ["dashboard", "example"],
+  });
+  await put({ preset: "simple" });
+  expect((await get()).layout).toEqual({ toolRow: "left", tabBar: "top" });
+  await put({ layout: {} });
+  const reset = await get();
+  expect(reset.layout).toBeUndefined();
+  expect(reset.pinnedPages).toEqual(["dashboard", "example"]);
+});
+
+it("keeps page pins next to the old pinned pages", async () => {
+  await put({ pinnedPages: ["dashboard"] });
+  await put({ pagePins: ["hosts", "hosts", "bad id", "dashboard"] });
+  const prefs = await get();
+  expect(prefs.pagePins).toEqual(["hosts", "dashboard"]);
+  expect(prefs.pinnedPages).toEqual(["dashboard"]);
+});

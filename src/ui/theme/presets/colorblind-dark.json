@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Colorblind dark",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#121311",
+    "frame": "#1b1c1a",
+    "field": "#0c0d0b",
+    "group": "#20211f",
+    "hover": "#262725",
+    "line": "#3a3b39",
+    "fg": "#fafafa",
+    "fg-dim": "#b5b5b5",
+    "selected": "#0b3a5c",
+    "selected-fg": "#ffffff",
+    "primary": "#4a4b49",
+    "primary-fg": "#ffffff",
+    "accent": "#56b4e9",
+    "accent-fg": "#000000",
+    "link": "#56b4e9",
+    "ok": "#56b4e9",
+    "warn": "#f0e442",
+    "error": "#f08447",
+    "focus": "#56b4e9",
+    "scrollbar": "#4a4b49"
+  }
+}

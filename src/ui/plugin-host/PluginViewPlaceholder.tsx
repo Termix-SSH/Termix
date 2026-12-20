@@ -4,7 +4,7 @@ import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
 import { usePermissions } from "@/hooks/use-permissions";
 import { pluginName } from "@/lib/plugin-i18n";
-import { OPEN_PLUGINS_EVENT } from "@/plugins/open-plugins";
+import { OPEN_PLUGINS_EVENT, openPluginDetail } from "@/plugins/open-plugins";
 import { usePluginStore } from "./plugin-store";
 import { unregisteredViewStatus, type ViewKind } from "./view-ownership";
 
@@ -41,41 +41,64 @@ export function PluginViewPlaceholder({
     );
   }
 
+  const admin = has("admin.plugins.manage");
   const title =
-    status === "failed"
-      ? t("plugins.runtime.failed", { name })
-      : owner
-        ? t("plugins.runtime.needsPlugin", { name })
-        : t("plugins.runtime.needsUnknownPlugin");
+    status === "outdated"
+      ? t("plugins.runtime.needsUpdate", { name })
+      : status === "failed"
+        ? t("plugins.runtime.failed", { name })
+        : owner
+          ? t("plugins.runtime.needsPlugin", { name })
+          : t("plugins.runtime.needsUnknownPlugin");
   const hint =
-    status === "failed"
-      ? t("plugins.runtime.failedHint")
-      : status === "disabled"
-        ? t("plugins.runtime.disabledHint")
-        : t("plugins.runtime.missingHint");
+    status === "outdated"
+      ? admin
+        ? t("plugins.runtime.needsUpdateHint")
+        : t("plugins.runtime.needsUpdateAskAdmin")
+      : status === "failed"
+        ? t("plugins.runtime.failedHint")
+        : status === "disabled"
+          ? t("plugins.runtime.disabledHint")
+          : owner
+            ? t("plugins.runtime.notOfferedHint")
+            : t("plugins.runtime.missingHint");
+  const showPage = status === "outdated" && admin && owner;
 
   return (
     <div
       data-testid="plugin-view-placeholder"
       data-status={status}
+      data-plugin={owner?.summary.id}
       className={`flex h-full w-full flex-col items-center justify-center gap-2 text-center ${compact ? "p-3" : "p-6"}`}
     >
-      <CircleSlash className="size-6 text-muted-foreground/40" />
-      <span className="text-sm font-semibold text-muted-foreground">
-        {title}
-      </span>
-      <span className="text-xs text-muted-foreground/70">{hint}</span>
-      {!compact && status !== "failed" && has("admin.plugins.manage") && (
+      <CircleSlash className="size-6 text-fg-dim" />
+      <span className="text-normal font-strong text-fg-dim">{title}</span>
+      <span className="text-small text-fg-dim">{hint}</span>
+      {showPage ? (
         <Button
           variant="outline"
           size="sm"
           className="mt-1"
-          onClick={() =>
-            window.dispatchEvent(new CustomEvent(OPEN_PLUGINS_EVENT))
-          }
+          onClick={() => openPluginDetail(owner.summary.id)}
         >
-          {t("plugins.manager.browsePlugins")}
+          {t("plugins.runtime.openPage")}
         </Button>
+      ) : (
+        !compact &&
+        status !== "failed" &&
+        status !== "outdated" &&
+        admin && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-1"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent(OPEN_PLUGINS_EVENT))
+            }
+          >
+            {t("plugins.manager.browsePlugins")}
+          </Button>
+        )
       )}
     </div>
   );

@@ -12,7 +12,7 @@
 import type { ComponentType } from "react";
 import { createRegistry } from "@/lib/registry";
 
-export interface SettingsComponentProps {
+interface SettingsComponentProps {
   pluginId: string;
   /** Current values for the scope this field sits in. */
   values: Record<string, unknown>;
@@ -22,7 +22,7 @@ export interface SettingsComponentProps {
   running: boolean;
 }
 
-export type SettingsComponent = ComponentType<SettingsComponentProps>;
+type SettingsComponent = ComponentType<SettingsComponentProps>;
 
 /** Keyed "<pluginId>:<componentId>" so two plugins may use the same name. */
 const registry = createRegistry<{

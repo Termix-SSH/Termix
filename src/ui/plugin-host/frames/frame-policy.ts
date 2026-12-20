@@ -7,7 +7,7 @@
  * The list lives in frame-core-rules.json, which the mobile app copies.
  */
 
-import { invokeAllowed } from "@termix-ssh/plugin-sdk/operations";
+import { invokeAllowed } from "../../../backend/plugins/sdk/operations";
 import RULE_FILE from "./frame-core-rules.json";
 
 type Method = "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -21,7 +21,7 @@ interface Rule {
 
 const esc = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-export interface CoreRuleEntry {
+interface CoreRuleEntry {
   methods: string[];
   path: string;
   why?: string;
@@ -46,7 +46,7 @@ const RULES: Rule[] = CORE_RULES.map((entry) => ({
   requiredCapabilities: normalizeCapabilities(entry.requiredCapability),
 }));
 
-export type PolicyResult =
+type PolicyResult =
   | { ok: true; path: string; query: string; userAction: boolean }
   | { ok: false; reason: string };
 

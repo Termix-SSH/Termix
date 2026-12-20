@@ -33,14 +33,11 @@ import {
   type DeclaredHostProtocol,
 } from "./registry.js";
 import type { ProtocolAuthSummary } from "./summary.js";
-
-export type { ProtocolAuthSummary } from "./summary.js";
-
-export const PROTOCOL_AUTH_TYPES = ["direct", "credential", "none"] as const;
-export type ProtocolAuthType = (typeof PROTOCOL_AUTH_TYPES)[number];
+const PROTOCOL_AUTH_TYPES = ["direct", "credential", "none"] as const;
+type ProtocolAuthType = (typeof PROTOCOL_AUTH_TYPES)[number];
 
 /** One protocol's login as a client sends it. Absent keys keep what is stored. */
-export interface ProtocolAuthInput {
+interface ProtocolAuthInput {
   authType?: unknown;
   credentialId?: unknown;
   username?: unknown;
@@ -49,10 +46,10 @@ export interface ProtocolAuthInput {
 }
 
 /** Protocol id to its new login, or null to remove it. */
-export type ProtocolAuthPatch = Map<string, ProtocolAuthInput | null>;
+type ProtocolAuthPatch = Map<string, ProtocolAuthInput | null>;
 
 /** A login ready to hand to the program that connects. */
-export interface ResolvedProtocolLogin {
+interface ResolvedProtocolLogin {
   authType: string;
   username: string;
   password: string;
@@ -663,7 +660,7 @@ export async function resolveRecipientProtocolLogin(
 }
 
 /** A login in an export or on the sync wire: plaintext, keyed by protocol. */
-export interface PortableProtocolLogin {
+interface PortableProtocolLogin {
   authType: string;
   credentialId: number | null;
   username: string | null;

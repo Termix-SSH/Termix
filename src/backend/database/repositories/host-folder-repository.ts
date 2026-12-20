@@ -11,10 +11,10 @@ import {
   updateReturning,
 } from "./returning.js";
 
-export type HostFolderRecord = typeof sshFolders.$inferSelect;
-export type HostFolderHostRecord = typeof hosts.$inferSelect;
+type HostFolderRecord = typeof sshFolders.$inferSelect;
+type HostFolderHostRecord = typeof hosts.$inferSelect;
 
-export interface RenameFolderResult {
+interface RenameFolderResult {
   updatedHosts: number;
   updatedCredentials: number;
 }

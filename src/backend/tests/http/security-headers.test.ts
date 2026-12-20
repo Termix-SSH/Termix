@@ -14,8 +14,6 @@ import {
   setAppShellHeaders,
 } from "../../http/security-headers.js";
 
-const HASH = "'sha256-test'";
-
 function app() {
   const server = express();
   server.set("trust proxy", "loopback");
@@ -27,7 +25,7 @@ function app() {
     res.send("page");
   });
   server.get("/", (_req, res) => {
-    setAppShellHeaders(res, HASH);
+    setAppShellHeaders(res);
     res.send("<html></html>");
   });
   return server;
@@ -54,11 +52,11 @@ describe("security headers", () => {
     expect(res.headers["x-frame-options"]).toBe("DENY");
   });
 
-  it("serves the app shell with its policy and the import map hash", async () => {
+  it("serves the app shell with its policy and no inline scripts", async () => {
     const res = await request(app()).get("/");
     const csp = res.headers["content-security-policy"];
-    expect(csp).toBe(appCsp(HASH));
-    expect(csp).toContain(`script-src 'self' 'wasm-unsafe-eval' ${HASH}`);
+    expect(csp).toBe(appCsp());
+    expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval';");
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
@@ -75,6 +73,22 @@ describe("security headers", () => {
 
     const own = await request(app()).get("/plugin-api/demo/own-csp");
     expect(own.headers["content-security-policy"]).toBe("default-src 'self'");
+  });
+
+  it("gives built-in feature routes the core API policy", async () => {
+    const server = express();
+    server.use(securityHeadersMiddleware((id) => id === "file-manager"));
+    server.get("/plugin-api/:id/x", (_req, res) => res.send("<script>"));
+    for (const path of [
+      "/plugin-api/file-manager/x",
+      "/plugin-api/file%2Dmanager/x",
+    ]) {
+      const res = await request(server).get(path);
+      expect(res.headers["content-security-policy"], path).toBe(API_CSP);
+      expect(res.headers["x-frame-options"], path).toBe("DENY");
+    }
+    const other = await request(server).get("/plugin-api/demo/x");
+    expect(other.headers["content-security-policy"]).toBe(PLUGIN_CSP);
   });
 
   it("sends HSTS only over HTTPS", async () => {
@@ -96,9 +110,9 @@ describe("security headers", () => {
   });
 
   it("gives the desktop meta policy the local backend and no frame-ancestors", () => {
-    const meta = desktopMetaCsp(HASH);
+    const meta = desktopMetaCsp();
     expect(meta).toMatch(/script-src [^;]*http:\/\/localhost:\*/);
-    expect(meta).toContain(HASH);
+    expect(meta).not.toContain("sha256-");
     // Ignored in a meta tag, and the header policy carries it.
     expect(meta).not.toContain("frame-ancestors");
     expect(meta).toContain("object-src 'none'");

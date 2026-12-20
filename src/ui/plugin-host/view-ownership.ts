@@ -9,7 +9,7 @@ import { getPluginStoreState, type PluginRecord } from "./plugin-store";
  */
 export type ViewKind = "tab" | "panel" | "card" | "layout";
 
-export type ViewStatus =
+type ViewStatus =
   /** Registered by a running plugin. */
   | "ready"
   /** Owner is enabled but its frontend has not finished loading. */
@@ -18,6 +18,8 @@ export type ViewStatus =
   | "disabled"
   /** Owner's frontend or backend failed, or a hard dependency is missing. */
   | "failed"
+  /** Owner was made for something core no longer has. */
+  | "outdated"
   /** Nobody we know of declares this view. */
   | "missing";
 
@@ -72,6 +74,9 @@ export function unregisteredViewStatus(
   const owner = viewOwner(kind, id);
   if (!owner) {
     return { status: getPluginStoreState().loaded ? "missing" : "loading" };
+  }
+  if (owner.summary.needsUpdate || owner.missingCall) {
+    return { status: "outdated", owner };
   }
   const serverState = owner.summary.state;
   if (!owner.summary.enabled || serverState === "safe-mode") {

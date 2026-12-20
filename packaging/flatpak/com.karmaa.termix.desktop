@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Termix
-Comment=Self-hosted, plugin-based server management.
+Comment=Connect to and look after your own servers from web, desktop and phone.
 Exec=run.sh %U
 Icon=com.karmaa.termix
 Terminal=false

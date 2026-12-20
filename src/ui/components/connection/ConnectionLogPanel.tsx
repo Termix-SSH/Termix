@@ -4,7 +4,13 @@ import { useTranslation } from "react-i18next";
 import { copyToClipboard } from "@/lib/clipboard.ts";
 import { Button } from "@/components/button.tsx";
 import { cn } from "@/lib/utils.ts";
-import { Check, ChevronDown, ChevronUp, Copy } from "lucide-react";
+import {
+  CheckIcon as Check,
+  ChevronDownIcon as ChevronDown,
+  ChevronUpIcon as ChevronUp,
+  CopyIcon as Copy,
+} from "@/components/icons";
+import { Pane, ToolRow } from "@/components/pane";
 import { toast } from "sonner";
 
 interface ConnectionLogPanelProps {
@@ -16,22 +22,19 @@ interface ConnectionLogPanelProps {
   className?: string;
 }
 
-const COLLAPSED_HEIGHT = "h-[136px]";
-const EXPANDED_HEIGHT = "h-[46%] min-h-[220px]";
-
 /** A dot per line, so the log reads as one column of text. */
 const DOT: Record<string, string> = {
-  info: "bg-muted-foreground/50",
-  success: "bg-accent-brand",
-  warning: "bg-warning",
-  error: "bg-destructive",
+  info: "bg-fg-dim",
+  success: "bg-accent",
+  warning: "bg-warn",
+  error: "bg-error",
 };
 
 const TEXT: Record<string, string> = {
-  info: "text-foreground-secondary",
-  success: "text-foreground",
-  warning: "text-warning",
-  error: "text-destructive",
+  info: "text-fg-dim",
+  success: "text-fg",
+  warning: "text-warn",
+  error: "text-error",
 };
 
 export function ConnectionLogPanel({
@@ -106,33 +109,32 @@ export function ConnectionLogPanel({
   };
 
   return (
-    <div
+    <Pane
+      edge="top"
       className={cn(
-        "relative z-10 flex shrink-0 flex-col bg-background",
-        "border-t border-border",
-        expanded ? EXPANDED_HEIGHT : COLLAPSED_HEIGHT,
-        "transition-[height] duration-200",
+        "relative z-10 flex shrink-0 flex-col",
+        expanded ? "h-1/2" : "h-1/4",
         className,
       )}
     >
-      <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border px-2 pr-1.5">
+      <ToolRow>
         <button
           type="button"
           onClick={handleToggle}
           aria-expanded={expanded}
-          className="flex min-w-0 items-center gap-1.5 px-1.5 py-1 text-foreground-secondary transition-colors hover:text-foreground"
+          className="flex min-w-0 items-center gap-1 px-2 py-1 text-fg-dim hover:text-fg"
         >
           {expanded ? (
-            <ChevronDown className="size-3.5 shrink-0" />
+            <ChevronDown className="size-icon shrink-0" />
           ) : (
-            <ChevronUp className="size-3.5 shrink-0" />
+            <ChevronUp className="size-icon shrink-0" />
           )}
-          <span className="text-[10px] font-semibold uppercase tracking-widest">
+          <span className="text-small font-strong">
             {t("sshAuth.connectionLogTitle")}
           </span>
         </button>
 
-        <span className="text-xs tabular-nums text-muted-foreground">
+        <span className="text-small tabular-nums text-fg-dim">
           {logs.length}
         </span>
 
@@ -142,38 +144,44 @@ export function ConnectionLogPanel({
             size="icon-sm"
             onClick={copyLogsToClipboard}
             title={t("sshAuth.connectionLogCopy")}
-            className="ml-auto text-muted-foreground"
+            className="ml-auto text-fg-dim"
           >
             {copied ? (
-              <Check className="size-3.5 text-accent-brand" />
+              <Check className="size-icon text-accent" />
             ) : (
-              <Copy className="size-3.5" />
+              <Copy className="size-icon" />
             )}
           </Button>
         )}
-      </div>
+      </ToolRow>
 
-      <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+      <Pane
+        edge="top"
+        tabIndex={0}
+        role="region"
+        aria-label={t("sshAuth.connectionLogTitle")}
+        className="thin-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
+      >
         {logs.length === 0 ? (
-          <p className="px-3 py-4 text-xs text-muted-foreground">
+          <p className="px-3 py-4 text-small text-fg-dim">
             {isConnecting
               ? t("sshAuth.connectionLogWaiting")
               : t("sshAuth.connectionLogEmpty")}
           </p>
         ) : (
-          <div className="px-2 py-1.5 font-mono text-[11px] leading-[1.7]">
+          <div className="px-2 py-1 font-mono text-small">
             {logs.map((log, index) => (
               <div
                 key={log.id}
                 ref={index === logs.length - 1 ? lastLogRef : null}
-                className="flex items-baseline gap-2 px-1 hover:bg-foreground/[0.03]"
+                className="flex items-baseline gap-2 px-1 hover:bg-hover"
               >
-                <span className="shrink-0 tabular-nums text-muted-foreground/70">
+                <span className="shrink-0 tabular-nums text-fg-dim">
                   {log.timestamp.toLocaleTimeString([], { hour12: false })}
                 </span>
                 <span
                   className={cn(
-                    "size-1.5 shrink-0 translate-y-[-1px] rounded-full",
+                    "size-1 shrink-0 rounded-pill",
                     DOT[log.type] ?? DOT.info,
                   )}
                 />
@@ -189,7 +197,7 @@ export function ConnectionLogPanel({
             ))}
           </div>
         )}
-      </div>
-    </div>
+      </Pane>
+    </Pane>
   );
 }

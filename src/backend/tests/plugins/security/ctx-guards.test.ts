@@ -28,7 +28,7 @@ const { invalidatePluginPermissionCache } =
   await import("../../../plugins/permissions.js");
 const { runAsActor } = await import("../../../plugins/actor.js");
 const { PluginCapabilityError } =
-  await import("@termix-ssh/plugin-sdk/backend");
+  await import("../../../plugins/sdk/backend.js");
 
 const PLUGIN_ID = "walker";
 const ACTOR = "user-walker";
@@ -38,6 +38,10 @@ const ACTOR = "user-walker";
  * refuse a plugin that declared and was granted nothing.
  */
 const UNGATED: Record<string, string> = {
+  "jobs.start": "starts a rate limited job for the current user and plugin",
+  "jobs.update": "only the current user and plugin can update their job",
+  "jobs.finish": "only the current user and plugin can finish their job",
+  "jobs.fail": "only the current user and plugin can fail their job",
   "log.debug": "writes to core's log under the plugin's own tag",
   "log.info": "writes to core's log under the plugin's own tag",
   "log.warn": "writes to core's log under the plugin's own tag",

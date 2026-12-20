@@ -33,7 +33,14 @@ export class DatabaseSaveTrigger {
     pending: boolean;
   }>();
 
+  private static onDisk = false;
+
+  static enableDiskMode(): void {
+    this.onDisk = true;
+  }
+
   static initialize(saveFunction: () => Promise<void>): void {
+    this.onDisk = false;
     this.saveFunction = saveFunction;
     this.isInitialized = true;
   }
@@ -54,6 +61,7 @@ export class DatabaseSaveTrigger {
   static async triggerSave(
     reason: string = "data_modification",
   ): Promise<void> {
+    if (this.onDisk) return;
     if (!this.isInitialized || !this.saveFunction) {
       databaseLogger.warn("Database save trigger not initialized", {
         operation: "db_save_trigger_not_init",
@@ -109,6 +117,7 @@ export class DatabaseSaveTrigger {
   }
 
   static async forceSave(reason: string = "critical_operation"): Promise<void> {
+    if (this.onDisk) return;
     if (!this.isInitialized || !this.saveFunction) {
       databaseLogger.warn(
         "Database save trigger not initialized for force save",
@@ -195,13 +204,14 @@ export class DatabaseSaveTrigger {
     hasPendingTimeout: boolean;
   } {
     return {
-      initialized: this.isInitialized,
+      initialized: this.isInitialized || this.onDisk,
       pendingSave: this.pendingSave,
       hasPendingTimeout: this.saveTimeout !== null,
     };
   }
 
   static cleanup(): void {
+    this.onDisk = false;
     if (this.saveTimeout) {
       clearTimeout(this.saveTimeout);
       this.saveTimeout = null;

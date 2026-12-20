@@ -33,8 +33,17 @@ describe("GHSA-53h8-rg9m-4r6c desktop login frame token target", () => {
   });
 
   it("never posts to every origin from the login page", () => {
-    const source = fs.readFileSync("src/ui/auth/Auth.tsx", "utf8");
+    const dir = "src/ui/auth";
+    const source = fs
+      .readdirSync(dir)
+      .filter((name) => /\.tsx?$/.test(name))
+      .map((name) => fs.readFileSync(`${dir}/${name}`, "utf8"))
+      .join("\n");
     expect(source).not.toMatch(/postMessage\([\s\S]{0,400}?,\s*"\*",?\s*\)/);
-    expect(source.match(/desktopParentTarget\(\)/g)?.length).toBe(3);
+    const parentPosts = source.match(/window\.parent\.postMessage\(/g) ?? [];
+    expect(parentPosts.length).toBeGreaterThan(0);
+    expect(source.match(/desktopParentTarget\(\)/g)?.length).toBe(
+      parentPosts.length,
+    );
   });
 });

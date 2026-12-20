@@ -4,7 +4,7 @@
  * them back on here. Kept on this desktop, never synced.
  */
 
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 
 const KEY = "sync_device_plugins_off";
 

@@ -44,10 +44,7 @@ function referenceScheme(reference: string): string {
   return (match?.[1] ?? "").toLowerCase();
 }
 
-export type SecretResolver = (
-  userId: string,
-  reference: string,
-) => Promise<string>;
+type SecretResolver = (userId: string, reference: string) => Promise<string>;
 
 async function defaultResolver(
   userId: string,

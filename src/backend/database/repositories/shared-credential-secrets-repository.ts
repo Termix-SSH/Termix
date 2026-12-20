@@ -2,9 +2,8 @@ import { and, eq, inArray } from "drizzle-orm";
 import { credentialAccess, sharedCredentialSecrets } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 
-export type SharedCredentialSecretRecord =
-  typeof sharedCredentialSecrets.$inferSelect;
-export type NewSharedCredentialSecretRecord =
+type SharedCredentialSecretRecord = typeof sharedCredentialSecrets.$inferSelect;
+type NewSharedCredentialSecretRecord =
   typeof sharedCredentialSecrets.$inferInsert;
 
 export class SharedCredentialSecretsRepository {

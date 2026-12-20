@@ -28,9 +28,9 @@ import {
 } from "../../utils/audit-chain-hash.js";
 
 export type AuditLogRecord = typeof auditLogs.$inferSelect;
-export type NewAuditLogRecord = typeof auditLogs.$inferInsert;
+type NewAuditLogRecord = typeof auditLogs.$inferInsert;
 
-export type AuditLogFilters = {
+type AuditLogFilters = {
   userId?: string;
   action?: string;
   resourceType?: string;
@@ -39,7 +39,7 @@ export type AuditLogFilters = {
   endDate?: string;
 };
 
-export type AuditLogPage = {
+type AuditLogPage = {
   logs: AuditLogRecord[];
   total: number;
 };
@@ -51,7 +51,7 @@ const DEFAULT_MAX_ENTRIES = 10000;
 
 // 2.9.1 logged these on every background plugin query and pushed real
 // entries out of the capped log. They are now audited once per activation.
-export const ROUTINE_PLUGIN_AUDIT_ACTIONS = [
+const ROUTINE_PLUGIN_AUDIT_ACTIONS = [
   "plugin_db_client",
   "plugin_db_refs",
   "plugin_kv_get",

@@ -12,7 +12,7 @@ type HostLike = { id: string | number; pluginSettings?: SettingsBag };
  * host one plugin hands another (through an action or a tab) is re-read for
  * the receiver instead of arriving with the sender's slice.
  */
-export function isHostLike(value: unknown): value is HostLike {
+function isHostLike(value: unknown): value is HostLike {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   if (!("id" in value)) return false;
   return "pluginSettings" in value || ("ip" in value && "port" in value);

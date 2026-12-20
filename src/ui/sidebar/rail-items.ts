@@ -1,13 +1,11 @@
 import {
-  KeyRound,
-  Plug,
-  Server,
-  LibraryBig,
-  Puzzle,
-  Settings,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+  GearIcon,
+  KeyIcon,
+  PlugIcon,
+  ServerIcon,
+  ZapIcon,
+  type Icon,
+} from "@/components/icons";
 import { useMemo, useSyncExternalStore } from "react";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useAreaPreferences } from "@/contexts/UiPreferencesContext";
@@ -29,7 +27,7 @@ import { getTabType } from "@/shell/tab-registry";
 export interface RailItemDef {
   /** Matches RailView, or a TabType for entries that open a tab instead. */
   id: string;
-  icon: LucideIcon;
+  icon: Icon;
   /** i18n key; every label goes through t() so nothing is hardcoded English. */
   labelKey: string;
   /** Tab-opening entries rather than sidebar panels. */
@@ -76,26 +74,26 @@ export interface RailItemDef {
 
 /** Things you keep, things you do, and the instance itself. */
 export type RailGroup = "objects" | "tools" | "system";
-export const RAIL_GROUP_ORDER: RailGroup[] = ["objects", "tools", "system"];
+const RAIL_GROUP_ORDER: RailGroup[] = ["objects", "tools", "system"];
 
 export const RAIL_ITEMS: RailItemDef[] = [
   {
     id: "hosts",
-    icon: Server,
+    icon: ServerIcon,
     labelKey: "nav.hosts",
     mobilePrimary: true,
     group: "objects",
   },
   {
     id: "credentials",
-    icon: KeyRound,
+    icon: KeyIcon,
     labelKey: "nav.credentials",
     separatorAfter: true,
     group: "objects",
   },
   {
     id: "connections",
-    icon: Plug,
+    icon: PlugIcon,
     labelKey: "nav.connections",
     separatorAfter: true,
     rightDockable: true,
@@ -103,7 +101,7 @@ export const RAIL_ITEMS: RailItemDef[] = [
   },
   {
     id: "quick-connect",
-    icon: Zap,
+    icon: ZapIcon,
     labelKey: "nav.quickConnect",
     separatorAfter: true,
     mobilePrimary: true,
@@ -111,7 +109,7 @@ export const RAIL_ITEMS: RailItemDef[] = [
   },
   {
     id: "plugins",
-    icon: Puzzle,
+    icon: PlugIcon,
     labelKey: "nav.plugins",
     kind: "tab",
     placement: "footer",
@@ -273,9 +271,8 @@ export function moveRailItem(
 }
 
 /** Places outside the rail that still need a title, like the Settings tab. */
-export const RAIL_UTILITY_ITEMS: RailItemDef[] = [
-  { id: "settings", icon: Settings, labelKey: "nav.settings" },
-  { id: "host-manager", icon: LibraryBig, labelKey: "nav.manage" },
+const RAIL_UTILITY_ITEMS: RailItemDef[] = [
+  { id: "settings", icon: GearIcon, labelKey: "nav.settings" },
 ];
 
 /** Ids that may be opened in the right dock. */
@@ -291,13 +288,6 @@ export function promotableIds(): string[] {
     .filter(
       (item) => item.promotable && (getTabType(item.id) || getPanel(item.id)),
     )
-    .map((item) => item.id);
-}
-
-/** Ids a user is allowed to hide from Appearance > Sidebar > Navigation. */
-export function hideableRailIds(): string[] {
-  return visibleRailItems()
-    .filter((item) => !item.alwaysVisible && item.hideable !== false)
     .map((item) => item.id);
 }
 

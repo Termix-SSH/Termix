@@ -15,7 +15,7 @@ export interface CoreResponse {
   body: ArrayBuffer | null;
 }
 
-export interface FrameNetOptions {
+interface FrameNetOptions {
   pluginId: string;
   /** Server root as the frame reaches it, like https://host/base. */
   baseUrl: string;
@@ -31,9 +31,9 @@ export interface FrameNetOptions {
   realFetch: typeof fetch;
 }
 
-export type RouteKind = "own-api" | "own-asset" | "core" | "blocked";
+type RouteKind = "own-api" | "own-asset" | "core" | "blocked";
 
-export interface ResolvedRoute {
+interface ResolvedRoute {
   kind: RouteKind;
   /** Path under the server root, for core requests. */
   path: string;
@@ -295,9 +295,9 @@ export function createFrameXhr(
   return FrameXhr as unknown as typeof XMLHttpRequest;
 }
 
-export const FRAME_TOKEN_QUERY_PARAM = "_frameToken";
+const FRAME_TOKEN_QUERY_PARAM = "_frameToken";
 
-export interface FrameIframeAuthOptions {
+interface FrameIframeAuthOptions {
   pluginId: string;
   baseUrl: string;
   token: () => Promise<string | null>;
@@ -412,7 +412,7 @@ export function installFrameIframeAuth(
   };
 }
 
-export interface FrameWsOptions {
+interface FrameWsOptions {
   pluginId: string;
   /** Server root as the frame reaches it, like https://host/base. */
   baseUrl: string;

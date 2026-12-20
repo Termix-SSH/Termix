@@ -56,9 +56,8 @@ on:
 permissions: {}
 
 jobs:
-  # One image per plugin profile (docker/bundled-plugins.json). standard keeps
-  # the plain tags; minimal and full add a suffix. Dev builds only make full,
-  # with every plugin, under the plain dev tags.
+  # One image. The -full and -minimal tags from before 27.1 point at it too
+  # (scripts/docker-tags.cjs), so old compose files keep working.
   build:
     runs-on: blacksmith-8vcpu-ubuntu-2404
     environment: build
@@ -67,10 +66,6 @@ jobs:
       contents: read
       packages: write
       id-token: write
-    strategy:
-      fail-fast: false
-      matrix:
-        profile: ${{ fromJSON(inputs.build_type == 'Development' && '["full"]' || '["standard","minimal","full"]') }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -109,29 +104,15 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
           BUILD_TYPE: ${{ inputs.build_type }}
-          PROFILE: ${{ matrix.profile }}
           FLOATING: ${{ inputs.floating }}
         run: |
-          TAGS=()
+          ARGS=(--version "$VERSION" --build-type "$BUILD_TYPE")
+          [ "$FLOATING" = "false" ] && ARGS+=(--no-floating)
+          mapfile -t TAGS < <(node scripts/docker-tags.cjs "${ARGS[@]}")
+          [ "${#TAGS[@]}" -gt 0 ] || exit 1
+
           ALL_TAGS=()
-
-          SUFFIX=""
-          if [ "$PROFILE" != "standard" ] && [ "$BUILD_TYPE" != "Development" ]; then
-            SUFFIX="-$PROFILE"
-          fi
-
-          if [ "$BUILD_TYPE" = "Production" ]; then
-            TAGS+=("$VERSION$SUFFIX")
-            [ "$FLOATING" != "false" ] && TAGS+=("latest$SUFFIX")
-          elif [ "$BUILD_TYPE" = "Beta" ]; then
-            TAGS+=("$VERSION$SUFFIX")
-            [ "$FLOATING" != "false" ] && TAGS+=("beta$SUFFIX")
-          else
-            TAGS+=("dev-$VERSION$SUFFIX" "dev-latest$SUFFIX")
-          fi
-
           for tag in "${TAGS[@]}"; do
-            ALL_TAGS+=("ghcr.io/lukegus/termix:$tag")
             ALL_TAGS+=("ghcr.io/termix-ssh/termix:$tag")
             if [ "$BUILD_TYPE" != "Development" ]; then
               ALL_TAGS+=("docker.io/bugattiguy527/termix:$tag")
@@ -143,9 +124,6 @@ jobs:
             echo "TAGS=${TAGS[*]}"
           } >> "$GITHUB_ENV"
 
-      # ghcr.io/lukegus/termix belongs to a personal account, which an org
-      # repo's GITHUB_TOKEN can't push to. A classic token from that account
-      # with only write:packages pushes to both GHCR repositories.
       - name: Login to GHCR
         if: ${{ !inputs.dry_run }}
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -178,7 +156,6 @@ jobs:
           tags: ${{ env.ALL_TAGS }}
           build-args: |
             BUILDKIT_CONTEXT_KEEP_GIT_DIR=1
-            PLUGIN_PROFILE=${{ matrix.profile }}
             SOURCE_DATE_EPOCH=${{ env.SOURCE_DATE_EPOCH }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
@@ -195,7 +172,7 @@ jobs:
           DIGEST: ${{ steps.build.outputs.digest }}
           BUILD_TYPE: ${{ inputs.build_type }}
         run: |
-          REPOS=(ghcr.io/lukegus/termix ghcr.io/termix-ssh/termix)
+          REPOS=(ghcr.io/termix-ssh/termix)
           if [ "$BUILD_TYPE" != "Development" ]; then
             REPOS+=(docker.io/bugattiguy527/termix)
           fi

@@ -19,7 +19,9 @@ import {
   type ConfirmOptions,
 } from "@/components/surface/surface-scope";
 import type { Host, TabType } from "@/types/ui-types";
-import { requestManage } from "@/manage/manage-requests";
+import { openPageWith, closePageWith } from "@/shell/frame/open-page";
+import { MANAGE_REQUEST_EVENT, requestManage } from "@/manage/manage-requests";
+import { routeManageRequest } from "@/hosts/editor/route-request";
 import { useRailItems } from "@/sidebar/rail-items";
 import { usePanels } from "@/shell/panel-registry";
 import {
@@ -27,6 +29,7 @@ import {
   useTabTypes,
   type TabShellCallbacks,
 } from "@/shell/tab-registry";
+import { pluginsBooted } from "@/plugin-host/loader";
 import { usePluginStore } from "@/plugin-host/plugin-store";
 import { setShellCallbacks } from "@/plugin-host/shell-bridge";
 import {
@@ -91,21 +94,31 @@ export function ShellControllerProvider({
   useRailItems();
   usePanels();
   useTabTypes();
-  const { settled: pluginsSettled } = usePluginStore();
+  const { settled } = usePluginStore();
+  const [pluginsSettled, setPluginsSettled] = useState(false);
+  useEffect(() => {
+    if (!settled) return;
+    // Saved tabs can depend on types registered by a background frame.
+    let current = true;
+    const ready = () => {
+      if (current) setPluginsSettled(true);
+    };
+    const timer = window.setTimeout(ready, 15_000);
+    void pluginsBooted()
+      .then(ready, ready)
+      .finally(() => window.clearTimeout(timer));
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [settled]);
   const isMobile = useIsMobile();
   const [stageStore] = useState(createTabStageStore);
   // The root confirm, for questions the shell itself asks (closing a tab).
   const confirmRef = useRef<
     ((options: ConfirmOptions) => Promise<boolean>) | null
   >(null);
-  const openSingletonRef = useRef<(type: TabType) => string | undefined>(
-    () => undefined,
-  );
-
-  const lifecycle = useShellLifecycle({
-    onLogout,
-    openSingletonTabRef: openSingletonRef,
-  });
+  const lifecycle = useShellLifecycle({ onLogout });
   const regions = useRegions(isMobile);
   const hosts = useHostList();
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -127,7 +140,21 @@ export function ShellControllerProvider({
       regions.right.width,
     ],
   });
-  openSingletonRef.current = tabsState.openSingletonTab;
+  // Add and edit requests open their own pages. The ref keeps the listener
+  // on current tabs and hosts without re-subscribing every render.
+  const routeRef = useRef(() => {});
+  routeRef.current = () =>
+    routeManageRequest({
+      hosts: hosts.listRef.current,
+      openHostTab: (host, type, data) =>
+        tabsState.openTab(host, type as TabType, undefined, { data }),
+      openPage: (type) => tabsState.openSingletonTab(type as TabType),
+    });
+  useEffect(() => {
+    const route = () => routeRef.current();
+    window.addEventListener(MANAGE_REQUEST_EVENT, route);
+    return () => window.removeEventListener(MANAGE_REQUEST_EVENT, route);
+  }, []);
   const { tabs, activeTabId } = tabsState;
 
   const palette: ShellPalette = {
@@ -138,7 +165,7 @@ export function ShellControllerProvider({
   };
 
   function editHostInManager(host: Host) {
-    requestManage({ kind: "host", hostId: host.id });
+    tabsState.openTab(host, "host-edit");
     if (isMobile) regions.left.setOpen(false);
   }
 
@@ -172,14 +199,21 @@ export function ShellControllerProvider({
     closeTab: (tabId) => tabsState.closeTab(tabId),
     renameTab: (tabId, label) => tabsState.renameTab(tabId, label),
 
-    openRailView: (id) => {
-      regions.left.setView(id);
-      regions.left.setOpen(true);
-    },
-    closeRailView: (id) => {
-      regions.left.setView((prev) => (prev === id ? "hosts" : prev));
-      regions.right.setView((prev) => (prev === id ? null : prev));
-    },
+    // Panels that used to open in the sidebar now open as pages.
+    openRailView: (id) =>
+      openPageWith(
+        {
+          tabs,
+          activeId: activeTabId,
+          openSingleton: (type) => tabsState.openSingletonTab(type as TabType),
+        },
+        id,
+      ),
+    closeRailView: (id) =>
+      closePageWith(
+        { tabs, activeId: activeTabId, close: tabsState.closeTab },
+        id,
+      ),
     openHostEditor: (draft) =>
       requestManage({ kind: "host", hostId: null, draft }),
     editHost: (hostId) => {

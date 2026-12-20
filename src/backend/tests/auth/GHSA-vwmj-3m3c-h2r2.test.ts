@@ -183,4 +183,34 @@ describe("GHSA-vwmj-3m3c-h2r2 usernames stay hidden", () => {
     expect(bodies[2]).toEqual(bodies[0]);
     expect(h.state.settings.has("reset_code_alice")).toBe(true);
   });
+
+  it("gives the same reset code answer for known and unknown users", async () => {
+    const app = express();
+    app.use(express.json());
+    const router = express.Router();
+    registerUserPasswordResetRoutes(router, { authManager: {} as never });
+    app.use("/users", router);
+    await request(app)
+      .post("/users/initiate-reset")
+      .send({ username: "alice" });
+    const answers = [];
+    for (const username of ["alice", "nobody"]) {
+      loginRateLimiter.resetResetCodeAttempts(username);
+      const res = await request(app)
+        .post("/users/verify-reset-code")
+        .send({ username, resetCode: "000000" });
+      answers.push({ status: res.status, error: res.body.error });
+    }
+    h.state.settings.set(
+      "reset_code_alice",
+      JSON.stringify({ code: "123456", expiresAt: new Date(0).toISOString() }),
+    );
+    const expired = await request(app)
+      .post("/users/verify-reset-code")
+      .send({ username: "alice", resetCode: "123456" });
+    answers.push({ status: expired.status, error: expired.body.error });
+    expect(answers[0].status).toBe(400);
+    expect(answers[1]).toEqual(answers[0]);
+    expect(answers[2]).toEqual(answers[0]);
+  });
 });

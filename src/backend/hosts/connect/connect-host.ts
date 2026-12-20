@@ -48,14 +48,14 @@ export class SshConnectError extends Error {
   }
 }
 
-class SshHostNotFoundError extends Error {
+export class SshHostNotFoundError extends Error {
   constructor(readonly hostId: number) {
     super("Host not found or access denied");
     this.name = "SshHostNotFoundError";
   }
 }
 
-export interface ConnectHostOptions {
+interface ConnectHostOptions {
   /** Acting user. Access and credentials are resolved for them. */
   userId: string;
   purpose: SshConnectPurpose;
@@ -82,7 +82,7 @@ export interface ConnectHostOptions {
   origin?: string;
 }
 
-export interface SshConnection {
+interface SshConnection {
   client: Client;
   jumpClient: Client | null;
   host: SshConnectHost;

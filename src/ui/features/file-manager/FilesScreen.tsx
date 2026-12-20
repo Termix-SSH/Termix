@@ -1,0 +1,713 @@
+import { useIsMobile } from "@/hooks/use-mobile";
+import { Button } from "@/components/button";
+import { ConnectionLogPanel } from "@/components/connection/ConnectionLogPanel";
+import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
+import { ToolbarSelect } from "@/components/panel-layout";
+import { Pane } from "@/components/pane";
+import { cn } from "@/lib/utils";
+import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
+import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
+
+import { AskUsernamePrompt } from "./AskUsernamePrompt";
+import { FileManagerContextMenu } from "./FileManagerContextMenu.tsx";
+import { FileManagerDialogs } from "./FileManagerDialogs.tsx";
+import { FileManagerGrid } from "./FileManagerGrid.tsx";
+import { FileManagerSidebar } from "./FileManagerSidebar.tsx";
+import { FileManagerToolbar } from "./FileManagerToolbar.tsx";
+import { FileManagerTrashDialog } from "./FileManagerTrashDialog.tsx";
+import { LocalFilePane } from "./LocalFilePane.tsx";
+import { PaneResizeHandle } from "./components/PaneResizeHandle.tsx";
+import { TransferToHostDialog } from "./components/TransferToHostDialog.tsx";
+import { WindowManager } from "./components/WindowManager.tsx";
+import { mountForPath } from "./disk-info";
+import type { FileManagerProps } from "./file-manager-types.ts";
+import { fileProtocol, filesSessionId } from "./host-settings";
+import { rememberUsername, setAskedUsername } from "./lib/ask-username";
+import { setEditLocked } from "./lib/edit-lock";
+import { invalidateCachedFileList } from "./lib/file-list-request-cache";
+import {
+  setPreferredProtocol,
+  usePreferredProtocol,
+  type FileProtocol,
+} from "./lib/file-protocol";
+import { canOpenInExternalEditor } from "./lib/local-files";
+import { useFilesArchive } from "./useFilesArchive";
+import { useFilesBookmarks } from "./useFilesBookmarks";
+import { useFilesClipboard } from "./useFilesClipboard";
+import { useFilesConflicts } from "./useFilesConflicts";
+import { useFilesDelete } from "./useFilesDelete";
+import { useFilesDesktopDrag } from "./useFilesDesktopDrag";
+import { useFilesDirectory } from "./useFilesDirectory";
+import { useFilesEdit } from "./useFilesEdit";
+import { useFilesLogin } from "./useFilesLogin";
+import { useFilesOpenFiles } from "./useFilesOpenFiles";
+import { useFilesSession } from "./useFilesSession";
+import { useFilesState } from "./useFilesState";
+import { useFilesTransfers } from "./useFilesTransfers";
+import { useFilesWindows } from "./useFilesWindows";
+const LOCAL_PANE_MIN_WIDTH = 300;
+const SIDEBAR_MIN_WIDTH = 160;
+function FileManagerContent(props: FileManagerProps) {
+  const mobile = useIsMobile();
+  const stateActions = useFilesState(props);
+  const sessionActions = useFilesSession(stateActions);
+  const directoryActions = useFilesDirectory(stateActions, sessionActions);
+  const desktopDragActions = useFilesDesktopDrag(stateActions);
+  const conflictsActions = useFilesConflicts(stateActions);
+  const transfersActions = useFilesTransfers(
+    conflictsActions,
+    stateActions,
+    sessionActions,
+    directoryActions,
+    desktopDragActions,
+  );
+  const clipboardActions = useFilesClipboard(
+    stateActions,
+    directoryActions,
+    sessionActions,
+    conflictsActions,
+  );
+  const deleteActions = useFilesDelete(
+    stateActions,
+    sessionActions,
+    directoryActions,
+    transfersActions,
+  );
+  const editActions = useFilesEdit(
+    stateActions,
+    directoryActions,
+    sessionActions,
+  );
+  const windowsActions = useFilesWindows(
+    stateActions,
+    editActions,
+    desktopDragActions,
+  );
+  const archiveActions = useFilesArchive(
+    stateActions,
+    sessionActions,
+    directoryActions,
+  );
+  const loginActions = useFilesLogin(stateActions, sessionActions);
+  const bookmarksActions = useFilesBookmarks(stateActions);
+  const openFilesActions = useFilesOpenFiles(
+    stateActions,
+    bookmarksActions,
+    directoryActions,
+    sessionActions,
+  );
+  const {
+    currentHost,
+    t,
+    totpRequired,
+    browserSignInRequired,
+    showAuthDialog,
+    showPassphraseDialog,
+    sshSessionId,
+    isReconnecting,
+    isLoading,
+    hostKeyChanged,
+    setHostKeyChanged,
+    hasConnectionError,
+    paneRootRef,
+    editLocked,
+    currentPath,
+    navIndex,
+    navHistory,
+    selectedFiles,
+    searchQuery,
+    setSearchQuery,
+    viewMode,
+    setViewMode,
+    density,
+    setDensity,
+    sortBy,
+    setSortBy,
+    sortOrder,
+    setSortOrder,
+    setMobileSidebarOpen,
+    isFtp,
+    protocolOptions,
+    protocol,
+    localPaneAvailable,
+    localPaneOpen,
+    toggleLocalPane,
+    sidebarOpen,
+    toggleSidebar,
+    compact,
+    panesRowRef,
+    mobileSidebarOpen,
+    sidebarSize,
+    sidebarRefreshTrigger,
+    setTrashOpen,
+    diskInfo,
+    localPaneSize,
+    localPanePath,
+    localPaneRefreshToken,
+    listError,
+    deletingPaths,
+    isVisible,
+    directoryPrefetchRef,
+    setSelection,
+    editingFile,
+    clipboard,
+    createIntent,
+    contextMenu,
+    setContextMenu,
+    trashOpen,
+    transferDialogOpen,
+    setTransferDialogOpen,
+    transferFiles,
+    transferMove,
+    compressDialogFiles,
+    setCompressDialogFiles,
+    totpPrompt,
+    browserSignInUrl,
+    browserSignInCode,
+    browserSignInLabel,
+    authDialogReason,
+    permissionsDialogFile,
+    setPermissionsDialogFile,
+    sudoDialogOpen,
+    setSudoDialogOpen,
+    setPendingSudoOperation,
+    askingUsername,
+    setAskingUsername,
+    setHasConnectionError,
+  } = stateActions;
+  const { connectRetry, lastConnectionError, initializeSSHConnection } =
+    sessionActions;
+  const {
+    goBack,
+    goForward,
+    goUp,
+    navigateTo,
+    handleRefreshDirectory,
+    filteredFiles,
+    dirSizes,
+  } = directoryActions;
+  const { handleDeleteFiles, dismissSudo, handleSudoPasswordSubmit } =
+    deleteActions;
+  const {
+    handleCopyFiles,
+    handleSidebarItemContextMenu,
+    handleContextMenu,
+    handleCutFiles,
+    handlePasteFiles,
+    handleUndo,
+    handleFileDrop,
+    handleCopyPath,
+    handleCopyFolderLink,
+    handleOpenTransferDialog,
+    handleTransferConfirm,
+  } = clipboardActions;
+  const {
+    handleFilesDropped,
+    dragHandlers,
+    handleRemoteItemsDroppedToLocal,
+    handleLocalFilesDrop,
+    handleItemsDropped,
+    handleDownloadSelection,
+  } = transfersActions;
+  const {
+    handleCreateNewFolder,
+    handleCreateNewFile,
+    handleRenameConfirm,
+    handleStartEdit,
+    handleCancelEdit,
+    handleConfirmCreate,
+    handleCancelCreate,
+    handleRenameFile,
+    handleSavePermissions,
+  } = editActions;
+  const {
+    handleSidebarFileOpen,
+    handleFileOpen,
+    prefetchFileIntent,
+    handleOpenExternally,
+  } = openFilesActions;
+  const {
+    handleFileDiff,
+    handleDragToDesktop,
+    handleOpenTerminal,
+    handleRunExecutable,
+    handleOpenProperties,
+  } = windowsActions;
+  const { nativeDrag, handleFileDragStart, handleFileDragEnd } =
+    desktopDragActions;
+  const { handlePinFile, handleUnpinFile, handleAddShortcut, isPinnedFile } =
+    bookmarksActions;
+  const { handleExtractArchive, handleOpenCompressDialog, handleCompress } =
+    archiveActions;
+  const {
+    handlePassphraseSubmit,
+    handlePassphraseCancel,
+    handleTotpSubmit,
+    handleTotpCancel,
+    handleBrowserSignInContinue,
+    handleBrowserSignInCancel,
+    handleBrowserSignInOpenUrl,
+    handleAuthDialogSubmit,
+    handleAuthDialogCancel,
+  } = loginActions;
+  const { nameConflict, resolveConflict } = conflictsActions;
+
+  if (!currentHost) {
+    return (
+      <div className="h-full flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-title text-fg-dim mb-4">
+            {t("fileManager.selectHostToStart")}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // No session yet: the connection screen stays up through failures and
+  // retries, instead of falling through to an empty file tree. A login
+  // prompt still gets the main view, which draws it.
+  const awaitingPrompt =
+    totpRequired ||
+    browserSignInRequired ||
+    showAuthDialog ||
+    showPassphraseDialog;
+  if (currentHost && !sshSessionId && !awaitingPrompt) {
+    return (
+      <div className="h-full w-full flex flex-col relative">
+        <ConnectionScreen
+          status={
+            isReconnecting || isLoading
+              ? "connecting"
+              : hostKeyChanged
+                ? "error"
+                : connectRetry.status
+          }
+          message={t("fileManager.connecting")}
+          detail={
+            currentHost.ip
+              ? `${currentHost.username ? `${currentHost.username}@` : ""}${currentHost.ip}${currentHost.port ? `:${currentHost.port}` : ""}`
+              : undefined
+          }
+          errorDetail={lastConnectionError}
+          attempt={hostKeyChanged ? 0 : connectRetry.attempt}
+          maxAttempts={connectRetry.maxAttempts}
+          nextRetryInMs={hostKeyChanged ? null : connectRetry.nextRetryInMs}
+          onManualRetry={() => {
+            if (hostKeyChanged) {
+              setHostKeyChanged(false);
+              connectRetry.reset();
+            }
+            connectRetry.retryNow();
+          }}
+          logPosition={hasConnectionError ? "top" : "bottom"}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={paneRootRef}
+      className="h-full flex flex-col relative overflow-hidden isolate"
+    >
+      <div data-layout="table" className="flex flex-1 min-h-0 min-w-0 flex-col">
+        <FileManagerToolbar
+          t={t}
+          editLocked={editLocked}
+          onToggleEditLock={() => setEditLocked(currentHost?.id, !editLocked)}
+          currentPath={currentPath}
+          navIndex={navIndex}
+          navHistoryLength={navHistory.length}
+          isLoading={isLoading}
+          sshSessionId={sshSessionId}
+          selectedFiles={selectedFiles}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          viewMode={viewMode}
+          setViewMode={setViewMode}
+          density={density}
+          setDensity={setDensity}
+          sortBy={sortBy}
+          setSortBy={setSortBy}
+          sortOrder={sortOrder}
+          setSortOrder={setSortOrder}
+          setMobileSidebarOpen={setMobileSidebarOpen}
+          goBack={goBack}
+          goForward={goForward}
+          goUp={goUp}
+          navigateTo={navigateTo}
+          handleRefreshDirectory={handleRefreshDirectory}
+          handleDeleteFiles={handleDeleteFiles}
+          handleCopyFiles={isFtp ? undefined : handleCopyFiles}
+          protocolSwitch={
+            protocolOptions.length > 1 && protocol ? (
+              <ToolbarSelect<FileProtocol>
+                value={protocol}
+                onChange={(next) => setPreferredProtocol(currentHost?.id, next)}
+                label={t("fileManager.protocol")}
+                options={protocolOptions.map((value) => ({
+                  value,
+                  label: t(`fileManager.protocols.${value}`),
+                }))}
+              />
+            ) : undefined
+          }
+          handleFilesDropped={handleFilesDropped}
+          handleCreateNewFolder={handleCreateNewFolder}
+          handleCreateNewFile={handleCreateNewFile}
+          showLocalPaneToggle={localPaneAvailable}
+          localPaneOpen={localPaneAvailable && localPaneOpen}
+          onToggleLocalPane={toggleLocalPane}
+          sidebarOpen={sidebarOpen}
+          onToggleSidebar={toggleSidebar}
+          compact={compact}
+        />
+
+        {sshSessionId && (isReconnecting || hasConnectionError) && (
+          <div role="status" className="flex items-center gap-2 px-3">
+            <span>{lastConnectionError || t("fileManager.connecting")}</span>
+            <Button disabled={isReconnecting} onClick={handleRefreshDirectory}>
+              {t("common.reconnect")}
+            </Button>
+          </div>
+        )}
+        <Pane
+          edge="top"
+          ref={panesRowRef}
+          className="flex-1 flex min-h-0 relative"
+          {...dragHandlers}
+        >
+          {/* Mobile sidebar backdrop */}
+          {mobileSidebarOpen && (
+            <div
+              className="fixed inset-0 z-20 md:hidden"
+              onClick={() => setMobileSidebarOpen(false)}
+            />
+          )}
+
+          {/* Sidebar: fixed overlay on mobile, static on desktop */}
+          <div
+            className={cn(
+              "flex-shrink-0 h-full flex flex-col",
+              mobileSidebarOpen
+                ? "fixed left-0 top-0 bottom-0 w-sidebar z-30 flex"
+                : sidebarOpen
+                  ? "hidden md:flex"
+                  : "hidden",
+            )}
+            style={
+              mobileSidebarOpen
+                ? undefined
+                : { width: sidebarSize.width, minWidth: SIDEBAR_MIN_WIDTH }
+            }
+          >
+            <Pane className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              <FileManagerSidebar
+                density={density}
+                currentHost={currentHost}
+                currentPath={currentPath}
+                onPathChange={(path) => {
+                  navigateTo(path);
+                  setMobileSidebarOpen(false);
+                }}
+                onFileOpen={handleSidebarFileOpen}
+                onItemContextMenu={handleSidebarItemContextMenu}
+                onTogglePin={(item, pinned) => {
+                  const file = {
+                    name: item.name,
+                    path: item.path,
+                    type: "file" as const,
+                  };
+                  return pinned ? handleUnpinFile(file) : handlePinFile(file);
+                }}
+                sshSessionId={sshSessionId}
+                refreshTrigger={sidebarRefreshTrigger}
+                onOpenTrash={isFtp ? undefined : () => setTrashOpen(true)}
+                diskInfo={diskInfo ?? undefined}
+              />
+            </Pane>
+          </div>
+          {sidebarOpen && !mobileSidebarOpen && (
+            <PaneResizeHandle
+              label={t("fileManager.resizeSidebar")}
+              onMouseDown={sidebarSize.startResize}
+              onDoubleClick={sidebarSize.resetWidth}
+              active={sidebarSize.isResizing}
+            />
+          )}
+
+          {localPaneAvailable && localPaneOpen && (
+            <>
+              <Pane
+                edge={sidebarOpen ? "left" : "none"}
+                className="hidden md:flex flex-shrink-0 relative overflow-hidden min-h-0 flex-col"
+                style={{
+                  width: localPaneSize.width,
+                  minWidth: LOCAL_PANE_MIN_WIDTH,
+                  maxWidth: "65%",
+                }}
+              >
+                <LocalFilePane
+                  onPathChange={(path) => {
+                    localPanePath.current = path;
+                  }}
+                  refreshToken={localPaneRefreshToken}
+                  onClose={toggleLocalPane}
+                  onRemoteItemsDropped={handleRemoteItemsDroppedToLocal}
+                  onUploadToRemote={handleLocalFilesDrop}
+                />
+              </Pane>
+              <PaneResizeHandle
+                label={t("fileManager.resizeLocalPane")}
+                onMouseDown={localPaneSize.startResize}
+                onDoubleClick={localPaneSize.resetWidth}
+                active={localPaneSize.isResizing}
+              />
+            </>
+          )}
+
+          <Pane
+            edge={sidebarOpen || localPaneOpen ? "left" : "none"}
+            className="flex-1 basis-0 relative overflow-hidden min-h-0 flex flex-col"
+          >
+            <div className="flex-1 relative min-h-0 h-full">
+              <FileManagerGrid
+                files={filteredFiles}
+                availableSpace={
+                  mountForPath(diskInfo?.filesystems ?? [], currentPath)
+                    ?.availableHuman
+                }
+                searchQuery={searchQuery}
+                isLoading={isLoading}
+                listError={listError}
+                selectedFiles={selectedFiles}
+                deletingPaths={deletingPaths}
+                onFileOpen={handleFileOpen}
+                onFileIntent={prefetchFileIntent}
+                onDirectoryHover={(file) =>
+                  isVisible && directoryPrefetchRef.current?.hover(file.path)
+                }
+                onDirectoryLeave={(file) =>
+                  directoryPrefetchRef.current?.cancelIntent(file.path)
+                }
+                onSelectionChange={setSelection}
+                onRefresh={handleRefreshDirectory}
+                onUpload={handleFilesDropped}
+                onUploadItems={handleItemsDropped}
+                onLocalFilesDrop={
+                  localPaneAvailable ? handleLocalFilesDrop : undefined
+                }
+                parentPath={
+                  currentPath === "/"
+                    ? null
+                    : currentPath.substring(0, currentPath.lastIndexOf("/")) ||
+                      "/"
+                }
+                onNavigateUp={goUp}
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+                onSortChange={(field) => {
+                  if (field === sortBy) {
+                    setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+                  } else {
+                    setSortBy(field);
+                    setSortOrder("asc");
+                  }
+                }}
+                onDownload={handleDownloadSelection}
+                onContextMenu={handleContextMenu}
+                viewMode={mobile ? "list" : viewMode}
+                density={density}
+                onRename={handleRenameConfirm}
+                editingFile={editingFile}
+                onStartEdit={handleStartEdit}
+                onCancelEdit={handleCancelEdit}
+                onDelete={handleDeleteFiles}
+                onCopy={isFtp ? undefined : handleCopyFiles}
+                onCut={handleCutFiles}
+                onPaste={handlePasteFiles}
+                onUndo={handleUndo}
+                hasClipboard={!!clipboard}
+                sessionId={isFtp ? undefined : (sshSessionId ?? undefined)}
+                onPaneDrop={isFtp ? undefined : clipboardActions.handlePaneDrop}
+                onFileDrop={handleFileDrop}
+                onFileDiff={handleFileDiff}
+                onSystemPrefetch={nativeDrag.prefetch}
+                dirSizes={dirSizes}
+                onSystemDragStart={handleFileDragStart}
+                onSystemDragEnd={handleFileDragEnd}
+                createIntent={createIntent}
+                onConfirmCreate={handleConfirmCreate}
+                onCancelCreate={handleCancelCreate}
+                onNewFile={handleCreateNewFile}
+                onNewFolder={handleCreateNewFolder}
+              />
+
+              <FileManagerContextMenu
+                x={contextMenu.x}
+                y={contextMenu.y}
+                files={contextMenu.files}
+                isVisible={contextMenu.isVisible}
+                onClose={() =>
+                  setContextMenu((prev) => ({ ...prev, isVisible: false }))
+                }
+                onDownload={handleDownloadSelection}
+                canDownloadFolders={!isFtp}
+                downloadFoldersToLocalPane={localPaneAvailable}
+                onPreview={handleFileOpen}
+                onOpenExternally={
+                  canOpenInExternalEditor() ? handleOpenExternally : undefined
+                }
+                onRename={handleRenameFile}
+                onCopy={isFtp ? undefined : handleCopyFiles}
+                onCut={handleCutFiles}
+                onPaste={handlePasteFiles}
+                onDelete={handleDeleteFiles}
+                onUpload={() => {
+                  const input = document.createElement("input");
+                  input.type = "file";
+                  input.multiple = true;
+                  input.onchange = (e) => {
+                    const files = (e.target as HTMLInputElement).files;
+                    if (files) handleFilesDropped(files);
+                  };
+                  input.click();
+                }}
+                onNewFolder={handleCreateNewFolder}
+                onNewFile={handleCreateNewFile}
+                onRefresh={handleRefreshDirectory}
+                hasClipboard={!!clipboard}
+                onDragToDesktop={() => handleDragToDesktop(contextMenu.files)}
+                onOpenTerminal={
+                  isFtp ? undefined : (path) => handleOpenTerminal(path)
+                }
+                onRunExecutable={
+                  isFtp ? undefined : (file) => handleRunExecutable(file)
+                }
+                onPinFile={handlePinFile}
+                onUnpinFile={handleUnpinFile}
+                onAddShortcut={handleAddShortcut}
+                isPinned={isPinnedFile}
+                currentPath={currentPath}
+                onProperties={isFtp ? undefined : handleOpenProperties}
+                onExtractArchive={isFtp ? undefined : handleExtractArchive}
+                onCompress={isFtp ? undefined : handleOpenCompressDialog}
+                onCopyPath={handleCopyPath}
+                onCopyFolderLink={handleCopyFolderLink}
+                onTransferToHost={isFtp ? undefined : handleOpenTransferDialog}
+              />
+            </div>
+          </Pane>
+        </Pane>
+
+        <FileManagerTrashDialog
+          open={trashOpen}
+          onOpenChange={setTrashOpen}
+          sessionId={sshSessionId}
+          onChanged={() => {
+            if (sshSessionId)
+              invalidateCachedFileList(sshSessionId, currentPath);
+            void handleRefreshDirectory();
+          }}
+        />
+      </div>
+
+      {currentHost && (
+        <TransferToHostDialog
+          open={transferDialogOpen}
+          onOpenChange={setTransferDialogOpen}
+          files={transferFiles}
+          move={transferMove}
+          sourceHost={currentHost}
+          sourceSessionId={sshSessionId}
+          onConfirm={handleTransferConfirm}
+        />
+      )}
+
+      {currentHost && (
+        <PassphraseDialog
+          isOpen={showPassphraseDialog}
+          onSubmit={handlePassphraseSubmit}
+          onCancel={handlePassphraseCancel}
+          hostInfo={{
+            ip: currentHost.ip,
+            port: currentHost.port,
+            username: currentHost.username,
+            name: currentHost.name,
+          }}
+          backgroundColor="var(--tmx-content)"
+        />
+      )}
+
+      <FileManagerDialogs
+        nameConflict={nameConflict}
+        onResolveConflict={resolveConflict}
+        compressDialogFiles={compressDialogFiles}
+        setCompressDialogFiles={setCompressDialogFiles}
+        handleCompress={handleCompress}
+        totpRequired={totpRequired}
+        totpPrompt={totpPrompt}
+        handleTotpSubmit={handleTotpSubmit}
+        handleTotpCancel={handleTotpCancel}
+        browserSignInRequired={browserSignInRequired}
+        browserSignInUrl={browserSignInUrl}
+        browserSignInCode={browserSignInCode}
+        browserSignInLabel={browserSignInLabel}
+        handleBrowserSignInContinue={handleBrowserSignInContinue}
+        handleBrowserSignInCancel={handleBrowserSignInCancel}
+        handleBrowserSignInOpenUrl={handleBrowserSignInOpenUrl}
+        currentHost={currentHost}
+        showAuthDialog={showAuthDialog}
+        authDialogReason={authDialogReason}
+        handleAuthDialogSubmit={handleAuthDialogSubmit}
+        handleAuthDialogCancel={handleAuthDialogCancel}
+        permissionsDialogFile={permissionsDialogFile}
+        setPermissionsDialogFile={setPermissionsDialogFile}
+        handleSavePermissions={handleSavePermissions}
+        sudoDialogOpen={sudoDialogOpen}
+        setSudoDialogOpen={setSudoDialogOpen}
+        setPendingSudoOperation={(op) =>
+          op ? setPendingSudoOperation(op) : dismissSudo()
+        }
+        handleSudoPasswordSubmit={handleSudoPasswordSubmit}
+      />
+      {currentHost && (
+        <AskUsernamePrompt
+          open={askingUsername}
+          hostId={currentHost.id}
+          hostName={currentHost.name || currentHost.ip}
+          onCancel={() => {
+            setAskingUsername(false);
+            setHasConnectionError(true);
+          }}
+          onSubmit={(name) => {
+            setAskedUsername(filesSessionId(currentHost), name);
+            rememberUsername(currentHost.id, name);
+            setAskingUsername(false);
+            void initializeSSHConnection();
+          }}
+        />
+      )}
+      <ConnectionLogPanel
+        isConnecting={isReconnecting || isLoading}
+        isConnected={!!sshSessionId && !isReconnecting}
+        hasConnectionError={hasConnectionError}
+        position={hasConnectionError ? "top" : "bottom"}
+      />
+    </div>
+  );
+}
+
+export function FileManager(props: FileManagerProps) {
+  // A new protocol is a new connection, so the view starts over.
+  const preferred = usePreferredProtocol(props.initialHost?.id);
+  const protocol = fileProtocol(props.initialHost ?? null, preferred);
+  return (
+    <ConnectionLogProvider>
+      <WindowManager key={protocol ?? "none"}>
+        <FileManagerContent {...props} />
+      </WindowManager>
+    </ConnectionLogProvider>
+  );
+}

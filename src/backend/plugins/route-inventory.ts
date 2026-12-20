@@ -9,7 +9,7 @@ import type { Router } from "express";
 import { listRouterIds, getPluginRouter } from "./http.js";
 import { listWsRoutes } from "./ws.js";
 
-export interface InventoryRoute {
+interface InventoryRoute {
   method: string;
   path: string;
   /** Set when a nested router hides the full path. */
@@ -60,7 +60,7 @@ function walk(
   }
 }
 
-export function listPluginHttpRoutes(): InventoryRoute[] {
+function listPluginHttpRoutes(): InventoryRoute[] {
   const out: InventoryRoute[] = [];
   for (const id of listRouterIds()) {
     const router = getPluginRouter(id) as

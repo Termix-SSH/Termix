@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { matchesPermission } from "@/lib/permissions";
 
-export interface PermissionsState {
+interface PermissionsState {
   permissions: string[];
   isAdmin: boolean;
   /** False until the call answers, so gated UI does not flash in or out. */

@@ -86,56 +86,155 @@ async function trustRoot() {
   );
 }
 
+function processes() {
+  return process.platform === "win32"
+    ? JSON.parse(
+        execFileSync(
+          "powershell",
+          [
+            "-NoProfile",
+            "-Command",
+            "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name | ConvertTo-Json -Compress",
+          ],
+          { encoding: "utf8" },
+        ),
+      ).map((p) => [p.ProcessId, p.ParentProcessId, p.Name])
+    : execFileSync("ps", ["-axo", "pid=,ppid=,comm="], { encoding: "utf8" })
+        .trim()
+        .split("\n")
+        .map((line) => {
+          const [id, parent, ...name] = line.trim().split(/\s+/);
+          return [Number(id), Number(parent), name.join(" ")];
+        });
+}
+
 function descendants(pid) {
-  const rows =
-    process.platform === "win32"
-      ? JSON.parse(
-          execFileSync(
-            "powershell",
-            [
-              "-NoProfile",
-              "-Command",
-              "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId | ConvertTo-Json -Compress",
-            ],
-            { encoding: "utf8" },
-          ),
-        ).map((p) => [p.ProcessId, p.ParentProcessId])
-      : execFileSync("ps", ["-axo", "pid=,ppid="], { encoding: "utf8" })
-          .trim()
-          .split("\n")
-          .map((line) => line.trim().split(/\s+/).map(Number));
+  const rows = processes();
   const ids = new Set([pid]);
   for (let size = 0; size !== ids.size;) {
     size = ids.size;
     for (const [id, parent] of rows) if (ids.has(parent)) ids.add(id);
   }
-  return [...ids];
+  const names = new Map(rows.map(([id, , name]) => [id, name]));
+  return [...ids].map((id) => ({ pid: id, name: names.get(id) ?? "?" }));
 }
 
-// First run setup: skip it when allowed, otherwise turn every plugin on and
-// step through it.
+function running(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code !== "ESRCH";
+  }
+}
+
+// Waits for the app and everything it started to exit, and names what stayed.
+async function allExited(tree, ms = 10000) {
+  const deadline = Date.now() + ms;
+  let left = tree;
+  while ((left = left.filter((p) => running(p.pid))).length) {
+    if (Date.now() > deadline)
+      throw Error(
+        "Still running after quit: " +
+          left.map((p) => p.name + " " + p.pid).join(", "),
+      );
+    await delay(350);
+  }
+}
+
+// First run: skip it when allowed, otherwise step through it. It can open a
+// moment after the shell, once the host list is read, so the shell counts
+// only after it has stayed clear for a while.
 async function toShell() {
-  const skip = page.getByRole("button", { name: /^(Skip setup|Not now)$/ });
-  const allOn = page.getByRole("button", { name: /^Turn all on$/ });
-  const next = page.getByRole("button", { name: /^(Next|Done)$/ });
+  const skip = page.getByRole("button", { name: /^(Skip|Not now)$/ });
+  const next = page.getByRole("button", { name: /^(Next|Done|Open Termix)$/ });
   // Slow runners re-render mid click, so a failed click just tries again.
   const press = (button) =>
     button
       .first()
       .click({ timeout: 5000 })
       .catch(() => {});
+  let clearSince = 0;
   await until(async () => {
-    if (await page.locator("[data-rail-item]").first().isVisible()) return true;
+    const firstRun = await page
+      .locator("[data-slot=first-run]")
+      .first()
+      .isVisible();
+    if (
+      !firstRun &&
+      (await page.locator("aside[data-area=frame]").first().isVisible())
+    ) {
+      clearSince ||= Date.now();
+      return Date.now() - clearSince >= 2500;
+    }
+    clearSince = 0;
     if (await skip.first().isVisible()) await press(skip);
     else if (
       (await next.first().isVisible()) &&
       (await next.first().isEnabled())
-    ) {
-      if (await allOn.first().isVisible()) await press(allOn);
+    )
       await press(next);
-    }
     return false;
   }, 180000);
+}
+
+// Time from launch until the shell or the first run is on screen.
+async function timeToUsable(target, since) {
+  // The app's script policy blocks string code, so this is a function.
+  const usable = () =>
+    [
+      ...document.querySelectorAll(
+        "[data-slot=first-run],aside[data-area=frame]",
+      ),
+    ].some((e) => e.checkVisibility());
+  await target.waitForFunction(usable, null, {
+    timeout: 90000,
+    polling: 50,
+  });
+  return Date.now() - since;
+}
+// A warm start past this fails the run; the goal is under 4 s. Hosted Mac
+// runners take 7 to 14 s for a start that is quick elsewhere.
+const WARM_START_LIMIT_MS = process.platform === "darwin" ? 20000 : 8000;
+const startTimes = {};
+
+const findKey = process.platform === "darwin" ? "Meta+k" : "Control+k";
+// A result in the sidebar's Find box.
+async function findResult(text) {
+  await page.keyboard.press(findKey);
+  await page.getByRole("textbox", { name: "Find anything" }).fill(text);
+  const option = page.getByRole("option").filter({ hasText: text }).first();
+  await option.waitFor();
+  return option;
+}
+
+// Pages are listed under More pages in the sidebar.
+const pageRows = () =>
+  page.locator("[data-slot=popover-content] [role=button]");
+async function openPagesMenu() {
+  await page
+    .getByRole("button", { name: /^More pages$/ })
+    .first()
+    .click();
+  await pageRows().first().waitFor();
+}
+async function pageLabels() {
+  await openPagesMenu();
+  const labels = await pageRows().evaluateAll((nodes) =>
+    nodes.map((n) => n.textContent.trim()).filter(Boolean),
+  );
+  await page.keyboard.press("Escape");
+  return labels;
+}
+async function openPage(label) {
+  await openPagesMenu();
+  await pageRows()
+    .filter({ hasText: label })
+    .evaluateAll((nodes, label) => {
+      const row = nodes.find((n) => n.textContent.trim() === label);
+      if (!row) throw Error("Page disappeared: " + label);
+      row.click();
+    }, label);
 }
 
 const address = "http://127.0.0.1:9333";
@@ -155,6 +254,7 @@ await check("architecture", () => {
   scan(RESOURCES, ARCH);
 });
 await check("sigstore", trustRoot);
+const launchedAt = Date.now();
 const child = spawn(
   APP,
   ["--remote-debugging-port=9333", "--force-renderer-accessibility"],
@@ -187,6 +287,7 @@ const ready = await check("local-account", async () => {
       .find((p) => p.url().startsWith("app://termix/")),
   );
   page.setDefaultTimeout(12000);
+  startTimes.coldUsableMs = await timeToUsable(page, launchedAt);
   await page.waitForFunction(() =>
     Number.isInteger(window.electronAPI?.backendPort),
   );
@@ -204,89 +305,55 @@ const ready = await check("local-account", async () => {
   assert.equal(await page.locator("input[type=password]:visible").count(), 0);
 });
 if (ready) {
-  await check("bundled-plugins", async () => {
-    const states = await page.evaluate(async () => {
-      async function call(route, body) {
-        const jwt = localStorage.getItem("jwt");
-        const response = await fetch(
-          "http://localhost:" + window.electronAPI.backendPort + route,
-          {
-            method: body ? "POST" : "GET",
-            credentials: "include",
-            headers: {
-              "content-type": "application/json",
-              ...(jwt ? { Authorization: "Bearer " + jwt } : {}),
-            },
-            body: body && JSON.stringify(body),
-          },
-        );
-        if (!response.ok) throw Error(route + " returned " + response.status);
-        return response.json();
-      }
-      const bundled = (await call("/plugins")).filter(
-        (p) => p.source === "bundled",
+  await check("no-shipped-plugins", async () => {
+    const plugins = await page.evaluate(async () => {
+      const jwt = localStorage.getItem("jwt");
+      const response = await fetch(
+        "http://localhost:" + window.electronAPI.backendPort + "/plugins",
+        {
+          credentials: "include",
+          headers: jwt ? { Authorization: "Bearer " + jwt } : {},
+        },
       );
-      if (bundled.some((p) => p.state !== "active"))
-        await call("/plugins/onboarding/apply", {
-          choices: Object.fromEntries(bundled.map((p) => [p.id, "enabled"])),
-        });
-      return (await call("/plugins")).filter((p) => p.source === "bundled");
+      if (!response.ok) throw Error("/plugins returned " + response.status);
+      return response.json();
     });
-    const expected = JSON.parse(
-      fs.readFileSync("docker/bundled-plugins.json"),
-    ).plugins.filter((p) => p.tier !== "full");
-    assert(expected.length);
-    for (const plugin of expected)
-      assert.equal(
-        states.find((p) => p.id === plugin.id)?.state,
-        "active",
-        plugin.id,
-      );
-    await page.reload();
-    await toShell();
-  });
-  await check("palette", async () => {
-    await page.keyboard.press(
-      process.platform === "darwin" ? "Meta+k" : "Control+k",
+    // The app ships its built-in features and no plugin.
+    assert.deepEqual(
+      plugins.filter((p) => p.source === "bundled").map((p) => p.id),
+      [],
     );
+    assert(plugins.some((p) => p.source === "builtin"));
+  });
+  await check("find", async () => {
     try {
-      await page.locator("[cmdk-input]").fill("Local Terminal");
-      await page
-        .locator("[cmdk-item]")
-        .filter({ hasText: "Local Terminal" })
-        .first()
-        .waitFor();
+      await findResult("Local Terminal");
     } finally {
       await page.keyboard.press("Escape");
     }
   });
-  const rail = page.locator("[data-rail-item][title]:visible");
-  const localRail = page
-    .locator('[data-rail-item][title^="Local Terminal"]:visible')
-    .first();
-  const onRail = await check("rail-local-terminal", () =>
-    localRail.waitFor({ timeout: 15000 }),
-  );
+  let titles = [];
+  const onPages = await check("pages-local-terminal", async () => {
+    titles = await pageLabels();
+    assert(titles.includes("Local Terminal"), "Pages: " + titles.join(", "));
+  });
   await check("local-terminal", async () => {
-    // Still test the shell from the palette when the rail lacks it.
-    if (onRail) await localRail.click();
-    else {
-      await page.keyboard.press(
-        process.platform === "darwin" ? "Meta+k" : "Control+k",
-      );
-      await page.locator("[cmdk-input]").fill("Local Terminal");
-      await page
-        .locator("[cmdk-item]")
-        .filter({ hasText: "Local Terminal" })
-        .first()
-        .click();
-    }
+    // Still test the shell from Find when the page list lacks it.
+    if (onPages) await openPage("Local Terminal");
+    else await (await findResult("Local Terminal")).click();
     const marker = "termix" + randomUUID().replaceAll("-", "");
     const frame = await until(async () => {
+      // The built-in terminal draws in the page, plugin terminals in a frame.
+      const targets = await fetch(address + "/json/list").then((r) => r.json());
+      if (await page.locator(".xterm:visible").first().isVisible()) {
+        const own = targets.find(
+          (t) => t.type === "page" && t.url === page.url(),
+        );
+        return own ? { target: own } : { attached: page.mainFrame() };
+      }
       const urls = await page
         .locator("iframe[data-plugin-frame]:visible")
         .evaluateAll((nodes) => nodes.map((n) => n.src));
-      const targets = await fetch(address + "/json/list").then((r) => r.json());
       for (const url of urls) {
         const target = targets.find(
           (t) => t.type === "iframe" && t.url === url,
@@ -312,7 +379,7 @@ if (ready) {
     });
     if (frame.target)
       return typeInTerminal(frame.target, page.keyboard, marker);
-    await frame.attached.locator(".xterm").click();
+    await frame.attached.locator(".xterm:visible").first().click();
     await page.keyboard.type("echo " + marker);
     await page.keyboard.press("Enter");
     await until(async () =>
@@ -328,6 +395,54 @@ if (ready) {
       ),
     );
   });
+  const hostTable = () => page.locator("table[aria-label='Hosts']");
+  async function openHosts() {
+    await page
+      .getByRole("button", { name: /^Hosts$/ })
+      .first()
+      .click();
+    await hostTable().waitFor();
+  }
+  await check("hosts-page", openHosts);
+  await check("shell-fills-window", async () => {
+    const gap = await page.evaluate(() => {
+      const shell = document.querySelector(".h-dvh");
+      return shell
+        ? window.innerHeight - shell.getBoundingClientRect().bottom
+        : null;
+    });
+    if (gap === null || Math.abs(gap) > 1)
+      throw new Error(`shell ends ${gap}px above the window bottom`);
+  });
+  await check("add-host", async () => {
+    const name = "smoke-" + randomUUID().slice(0, 8);
+    await page
+      .getByRole("button", { name: /^New host$/ })
+      .first()
+      .click();
+    await page.getByRole("textbox", { name: /^Address/ }).fill("192.0.2.10");
+    await page.getByRole("textbox", { name: /^Name/ }).fill(name);
+    const save = page.getByRole("button", { name: /^Save$/ });
+    await save.click();
+    // Saving opens the new host's page, so wait for that before leaving.
+    await save.waitFor({ state: "detached", timeout: 20000 });
+    await page.getByText(name).first().waitFor();
+    await delay(500);
+    await openHosts();
+    await hostTable().getByText(name).first().waitFor();
+    const saved = await page.evaluate(async () => {
+      const jwt = localStorage.getItem("jwt");
+      const response = await fetch(
+        "http://localhost:" + window.electronAPI.backendPort + "/host/db/host",
+        {
+          credentials: "include",
+          headers: jwt ? { Authorization: "Bearer " + jwt } : {},
+        },
+      );
+      return response.ok ? (await response.json()).map((h) => h.name) : [];
+    });
+    assert(saved.includes(name), "Saved hosts: " + saved.join(", "));
+  });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
@@ -336,41 +451,45 @@ if (ready) {
   page.on("response", (r) => {
     if (r.status() >= 500) errors.push(r.status() + " " + r.url());
   });
-  const titles = await rail.evaluateAll((nodes) => nodes.map((n) => n.title));
-  await check("rail-inventory", async () => {
-    assert(titles.length, "Empty rail");
-    await page.screenshot({ path: path.join(output, "rail.png") });
+  await check("pages-inventory", async () => {
+    assert(titles.length, "No pages");
+    await page.screenshot({ path: path.join(output, "pages.png") });
   });
   for (const title of titles)
-    await check("rail/" + title.split("\n")[0], async () => {
+    await check("page/" + title, async () => {
       errors.length = 0;
-      await rail.filter({ visible: true }).evaluateAll((nodes, title) => {
-        const button = nodes.find((n) => n.title === title);
-        if (!button) throw Error("Rail item disappeared");
-        button.click();
-      }, title);
+      await openPage(title);
       await delay(1200);
       const frames = await page
         .locator("iframe[data-plugin-frame]:visible")
         .evaluateAll((nodes) => nodes.map((n) => n.src));
-      const targets = await fetch(address + "/json/list").then((r) => r.json());
       for (const url of frames) {
-        const target = targets.find(
-          (t) => t.type === "iframe" && t.url === url,
-        );
-        const state = target
-          ? await frameContents(target)
-          : await page
-              .frames()
-              .find((f) => f.url() === url)
-              ?.evaluate(() => ({
-                desktop: window.IS_ELECTRON,
-                content:
-                  !!document.body.innerText.trim() ||
-                  !!document.body.querySelector(
-                    "button,input,canvas,svg,img,[role]",
-                  ),
-              }));
+        // Slow runners can take a few seconds to paint a frame.
+        let state;
+        await until(async () => {
+          const targets = await fetch(address + "/json/list").then((r) =>
+            r.json(),
+          );
+          const target = targets.find(
+            (t) => t.type === "iframe" && t.url === url,
+          );
+          state = await (
+            target
+              ? frameContents(target)
+              : page
+                  .frames()
+                  .find((f) => f.url() === url)
+                  ?.evaluate(() => ({
+                    desktop: window.IS_ELECTRON,
+                    content:
+                      !!document.body.innerText.trim() ||
+                      !!document.body.querySelector(
+                        "button,input,canvas,svg,img,[role]",
+                      ),
+                  }))
+          ).catch(() => undefined);
+          return state?.desktop === true && state.content;
+        }, 15000).catch(() => {});
         assert(
           state?.desktop === true && state.content,
           "Blank frame or missing desktop flag: " + new URL(url).pathname,
@@ -386,19 +505,61 @@ await check("quit", async () => {
   );
   const ids = descendants(child.pid);
   await page.close();
-  await until(
-    () =>
-      ids.every((pid) => {
-        try {
-          process.kill(pid, 0);
-          return false;
-        } catch (e) {
-          return e.code === "ESRCH";
-        }
-      }),
-    10000,
-  );
+  await allExited(ids);
 });
 if (child.exitCode === null && child.pid) child.kill();
 await browser?.close().catch(() => {});
+// Start again on the same data, the way people open it every day.
+if (report.checks.at(-1)?.ok)
+  await check("start-warm", async () => {
+    const since = Date.now();
+    const again = spawn(APP, ["--remote-debugging-port=9333"], {
+      env: { ...process.env, TERMIX_DATA_DIR: data },
+      stdio: "ignore",
+    });
+    let warm;
+    try {
+      await until(
+        () =>
+          fetch(address + "/json/version")
+            .then((r) => r.ok)
+            .catch(() => false),
+        90000,
+      );
+      warm = await chromium.connectOverCDP(address);
+      const target = await until(() =>
+        warm
+          .contexts()[0]
+          ?.pages()
+          .find((p) => p.url().startsWith("app://termix/")),
+      );
+      startTimes.warmUsableMs = await timeToUsable(target, since);
+      await target.evaluate(() =>
+        window.electronAPI.invoke("save-desktop-settings", {
+          closeToTray: false,
+        }),
+      );
+      const ids = descendants(again.pid);
+      await target.close();
+      await allExited(ids);
+    } finally {
+      if (again.exitCode === null && again.pid) again.kill();
+      await warm?.close().catch(() => {});
+    }
+    assert(
+      startTimes.warmUsableMs <= WARM_START_LIMIT_MS,
+      "Warm start took " + startTimes.warmUsableMs + " ms",
+    );
+  });
+report.start = startTimes;
+fs.writeFileSync(path.join(output, "result.json"), JSON.stringify(report));
+// The app's own log, with its start steps timed.
+try {
+  fs.copyFileSync(
+    path.join(data, "termix-main.log"),
+    path.join(output, "termix-main.log"),
+  );
+} catch {
+  // No log when the app never started.
+}
 process.exit(report.checks.some((c) => !c.ok) ? 1 : 0);

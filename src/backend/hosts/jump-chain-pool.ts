@@ -3,17 +3,17 @@ import { sshLogger } from "../utils/logger.js";
 
 export type JumpHop = { hostId: number };
 
-export type JumpChainOpener = (
+type JumpChainOpener = (
   jumpHosts: JumpHop[],
   userId: string,
 ) => Promise<Client | null>;
 
-export interface JumpChainPoolOptions {
+interface JumpChainPoolOptions {
   /** Idle TTL in milliseconds after refCount drops to zero. Default 120s. */
   idleTtlMs?: number;
 }
 
-export interface JumpChainLease {
+interface JumpChainLease {
   readonly key: string;
   readonly client: Client;
   /** Release one reference to the shared chain. Idempotent. */
@@ -22,7 +22,7 @@ export interface JumpChainLease {
   invalidate: () => void;
 }
 
-export interface JumpChainPoolStats {
+interface JumpChainPoolStats {
   size: number;
   inflight: number;
   totalRefs: number;

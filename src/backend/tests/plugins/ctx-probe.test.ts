@@ -65,7 +65,7 @@ import {
   provideSshTransport,
 } from "../../hosts/connect/transport-providers.js";
 import { PassThrough } from "node:stream";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 
 function contextFor(capabilities: string[]) {
   const manifest = {

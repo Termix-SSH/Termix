@@ -7,7 +7,7 @@ export interface ShownValue {
   parts: DataValue[];
 }
 
-export interface DataSlotWatch {
+interface DataSlotWatch {
   slotId: string;
   rowKey: string;
   context: Record<string, unknown>;
@@ -18,18 +18,14 @@ export interface DataSlotWatch {
  * see other plugins, so it asks the shell, which runs their hooks and sends
  * the values back. Unset in the page.
  */
-export interface FrameDataSource {
+interface FrameDataSource {
   watch(
     watch: DataSlotWatch,
     onValues: (values: ShownValue[]) => void,
   ): { stop: () => void; action: (actionId: string) => void };
 }
 
-let source: FrameDataSource | null = null;
-
-export function setFrameDataSource(next: FrameDataSource | null): void {
-  source = next;
-}
+const source: FrameDataSource | null = null;
 
 export function getFrameDataSource(): FrameDataSource | null {
   return source;

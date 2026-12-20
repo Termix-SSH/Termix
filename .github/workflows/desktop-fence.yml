@@ -2,7 +2,8 @@ name: Desktop plugin fence
 
 # Builds the desktop plugin runtime (pinned Node and the OS sandbox helper)
 # on each platform and checks a plugin process can't get past it. The release
-# build runs the same test on its packaged files (electron.yml).
+# build runs the same test on its packaged files (electron.yml). It also runs
+# the SQLite update tests, since the desktop app keeps its database on each OS.
 
 on:
   push:
@@ -17,6 +18,10 @@ on:
       - "src/backend/tests/plugins/sandbox/wire-codec.test.ts"
       - "scripts/hostile/plugins/hostile-backend/**"
       - "scripts/hostile/lib/**"
+      - "src/backend/database/db/sqlite-file.ts"
+      - "src/backend/upgrade/before-upgrade.ts"
+      - "src/backend/tests/database/db/sqlite-file.test.ts"
+      - "src/backend/tests/upgrade/before-upgrade.test.ts"
       - ".github/workflows/desktop-fence.yml"
   # Every PR, since the jobs are required checks on dev branches.
   pull_request:
@@ -54,7 +59,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
@@ -97,6 +102,13 @@ jobs:
           src/backend/tests/plugins/sandbox/desktop-fence.test.ts
           src/backend/tests/plugins/sandbox/wire-codec.test.ts
           src/backend/tests/electron/plugin-runtime.test.ts
+
+      - name: SQLite update tests
+        shell: bash
+        run: >-
+          npx vitest run
+          src/backend/tests/database/db/sqlite-file.test.ts
+          src/backend/tests/upgrade/before-upgrade.test.ts
 
       # What the macOS sandbox refused, when the fence tests fail there.
       - name: Sandbox diagnostics

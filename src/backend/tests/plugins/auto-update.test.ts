@@ -4,6 +4,14 @@ const manage = vi.hoisted(() => ({
   isLinkedDesktop: vi.fn(async () => false),
   updateAllPlugins: vi.fn(),
 }));
+const list = vi.hoisted(() => vi.fn());
+vi.mock("../../plugins/index.js", () => ({
+  getPluginRuntime: () => ({ loader: { list } }),
+}));
+const syncCounts = vi.hoisted(() => vi.fn());
+vi.mock("../../plugins/download-counts.js", () => ({
+  syncDownloadCounts: syncCounts,
+}));
 const notify = vi.hoisted(() => ({ sendCoreAlert: vi.fn(async () => {}) }));
 
 vi.mock("../../plugins/manage.js", () => manage);
@@ -12,12 +20,21 @@ vi.mock("../../notify/core-notify.js", () => notify);
 import { runPluginAutoUpdate } from "../../plugins/auto-update.js";
 
 beforeEach(() => {
+  list.mockReturnValue([{ source: "user" }]);
+  syncCounts.mockClear();
   manage.isLinkedDesktop.mockResolvedValue(false);
   manage.updateAllPlugins.mockReset();
   notify.sendCoreAlert.mockClear();
 });
 
 describe("runPluginAutoUpdate", () => {
+  it("skips the registry when only built-in features are present", async () => {
+    list.mockReturnValue([{ source: "builtin" }]);
+    await runPluginAutoUpdate();
+    expect(syncCounts).not.toHaveBeenCalled();
+    expect(manage.updateAllPlugins).not.toHaveBeenCalled();
+  });
+
   it("only touches plugins with auto-update on", async () => {
     manage.updateAllPlugins.mockResolvedValue({
       updated: [{ id: "docker", version: "1.1.0" }],

@@ -1,5 +1,7 @@
+import fs from "fs";
 import path from "path";
 import { defineConfig } from "vitest/config";
+import { localeSplit } from "./scripts/vite-locale-split.mjs";
 
 const SDK_SOURCE_PARTS = [
   "backend",
@@ -20,20 +22,37 @@ const SDK_SOURCE_PARTS = [
   "table-builder",
 ];
 
+/** Kit files still byte for byte the same as core's, counted once under core. */
+function kitCopiesOfCore(dirs: string[]): string[] {
+  const copies: string[] = [];
+  for (const dir of dirs) {
+    const kitDir = path.join(__dirname, "packages/plugin-kit/src/ui", dir);
+    for (const file of fs.readdirSync(kitDir, {
+      recursive: true,
+    }) as string[]) {
+      if (!/\.tsx?$/.test(file)) continue;
+      const core = path.join(__dirname, "src/ui", dir, file);
+      if (!fs.existsSync(core)) continue;
+      if (
+        !fs.readFileSync(core).equals(fs.readFileSync(path.join(kitDir, file)))
+      )
+        continue;
+      copies.push(
+        path.posix.join(
+          "packages/plugin-kit/src/ui",
+          dir,
+          file.split(path.sep).join("/"),
+        ),
+      );
+    }
+  }
+  return copies;
+}
+
 export default defineConfig({
+  plugins: [localeSplit()],
   resolve: {
     alias: [
-      {
-        find: "@termix-ssh/plugin-sdk/frontend",
-        replacement: path.resolve(
-          __dirname,
-          "./packages/plugin-sdk/src/frontend.ts",
-        ),
-      },
-      {
-        find: "@termix-ssh/plugin-sdk/ui",
-        replacement: path.resolve(__dirname, "./src/ui/plugin-host/sdk-ui.ts"),
-      },
       // The rest of the SDK runs from source too, so coverage counts it. The
       // package itself points at dist, which coverage leaves out.
       {
@@ -82,6 +101,19 @@ export default defineConfig({
         "src/backend/tests/**",
         "src/ui/tests/**",
         "src/ui/locales/**",
+        // wasm-bindgen output, built from the Rust engine.
+        "src/backend/features/remote-desktop/engine/wasm/**",
+        // Test helpers for plugin authors; they never run in Termix itself.
+        "packages/plugin-sdk/src/testing.ts",
+        "packages/plugin-sdk/src/testing/**",
+        // The kit's own frame runtime counts. The rest of the kit is a frozen
+        // copy of core UI code that core's own suite covers.
+        "packages/plugin-kit/scripts/**",
+        "packages/plugin-kit/tests/**",
+        "packages/plugin-kit/src/{sdk,types}/**",
+        "packages/plugin-kit/src/ui/{api,auth,components,contexts,dashboard,diagnostics,features,hooks,i18n,lib,locales,look,manage,onboarding,plugins,settings,shell,sidebar,ssh}/**",
+        "packages/plugin-kit/src/ui/main-axios.ts",
+        ...kitCopiesOfCore(["plugin-frame", "plugin-host"]),
       ],
     },
     projects: [
@@ -109,9 +141,6 @@ export default defineConfig({
           name: "frontend",
           environment: "jsdom",
           include: ["src/ui/**/*.test.{ts,tsx}"],
-          // The CLI bundle test builds under node_modules; inline it so its
-          // SDK imports hit the aliases instead of a second copy of the SDK.
-          server: { deps: { inline: [/cli-bundle-test/] } },
         },
       },
       {
@@ -122,6 +151,8 @@ export default defineConfig({
           include: ["scripts/**/*.test.ts"],
         },
       },
+      "packages/plugin-sdk/vitest.config.ts",
+      "packages/plugin-kit/vitest.config.ts",
     ],
   },
 });

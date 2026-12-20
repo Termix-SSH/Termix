@@ -1,0 +1,512 @@
+import React from "react";
+import { toast } from "sonner";
+import { useTranslation } from "@/app-api";
+import { Button } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
+import { LoadingState } from "@/components/loading-state";
+import { SubPageHeader, useSubPage } from "@/components/sub-page";
+import { ActionRow, Pane } from "@/components/pane";
+import { ToolbarSelect } from "@/components/panel-layout";
+import { RowMenuButton, type RowAction } from "@/components/row-actions";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { ViewTabs } from "@/components/view-tabs";
+import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { getErrorMessage } from "../error-message";
+import { useDockerApi } from "../docker-api";
+import { ConsoleTerminal } from "../components/ConsoleTerminal";
+import type { DockerHost, StackAction, StackDetailData } from "../types";
+import { ComposeEditor } from "./ComposeEditor";
+import { EnvEditor } from "./EnvEditor";
+import { StackEvents, type StackEvent } from "./StackEvents";
+import { StackLogs } from "./StackLogs";
+import { StackServices } from "./StackServices";
+import { StackStateBadge } from "./StackStateBadge";
+
+type DetailTab =
+  "overview" | "compose" | "env" | "logs" | "terminal" | "events";
+
+interface StackDetailProps {
+  sessionId: string;
+  name: string;
+  host: DockerHost;
+  onBack: () => void;
+  onChanged: () => void;
+}
+
+/** One stack: services, compose file, env, events, logs and a shell. */
+export function StackDetail({
+  sessionId,
+  name,
+  host,
+  onBack,
+  onChanged,
+}: StackDetailProps): React.ReactElement {
+  const { t } = useTranslation();
+  const isMobile = useIsMobile();
+  const docker = useDockerApi();
+  const confirm = useConfirm();
+  const [data, setData] = React.useState<StackDetailData | null>(null);
+  const [tab, setTab] = React.useState<DetailTab>("overview");
+  const [compose, setCompose] = React.useState("");
+  const [env, setEnv] = React.useState("");
+  const [savedCompose, setSavedCompose] = React.useState("");
+  const [savedEnv, setSavedEnv] = React.useState("");
+  const [busy, setBusy] = React.useState<string | null>(null);
+  const [events, setEvents] = React.useState<StackEvent[]>([]);
+  const eventId = React.useRef(0);
+  const servicesRef = React.useRef<Map<string, string> | null>(null);
+
+  const addEvent = React.useCallback(
+    (level: StackEvent["level"], title: string, output?: string) => {
+      eventId.current += 1;
+      const event = {
+        id: eventId.current,
+        time: Date.now(),
+        level,
+        title,
+        output,
+      };
+      setEvents((current) => [event, ...current].slice(0, 200));
+    },
+    [],
+  );
+  const [validation, setValidation] = React.useState<{
+    valid: boolean;
+    output: string;
+  } | null>(null);
+  const [logService, setLogService] = React.useState("");
+  const [terminalService, setTerminalService] = React.useState("");
+  const [missing, setMissing] = React.useState(false);
+
+  const dirtyRef = React.useRef(false);
+  const dirty = compose !== savedCompose || env !== savedEnv;
+  dirtyRef.current = dirty;
+
+  const load = React.useCallback(
+    async (resetDrafts: boolean) => {
+      try {
+        const next = await docker.getStack(sessionId, name);
+        setData(next);
+        const states = new Map(next.services.map((s) => [s.service, s.state]));
+        const before = servicesRef.current;
+        if (before) {
+          for (const [service, state] of states) {
+            const was = before.get(service);
+            if (was !== state) {
+              addEvent(
+                state === "running" ? "success" : "info",
+                t("docker.stacks.eventState", {
+                  service,
+                  from: was ?? t("docker.stacks.notCreated"),
+                  to: state,
+                }),
+              );
+            }
+          }
+          for (const service of before.keys()) {
+            if (!states.has(service)) {
+              addEvent("info", t("docker.stacks.eventRemoved", { service }));
+            }
+          }
+        }
+        servicesRef.current = states;
+        if (resetDrafts || !dirtyRef.current) {
+          setCompose(next.compose ?? "");
+          setEnv(next.env ?? "");
+          setSavedCompose(next.compose ?? "");
+          setSavedEnv(next.env ?? "");
+        }
+        return true;
+      } catch (error) {
+        if ((error as { status?: number }).status === 404) setMissing(true);
+        else toast.error(getErrorMessage(error, t("docker.stacks.loadFailed")));
+        return false;
+      }
+    },
+    [docker, sessionId, name, t, addEvent],
+  );
+
+  React.useEffect(() => {
+    setData(null);
+    setEvents([]);
+    servicesRef.current = null;
+    setMissing(false);
+    setTab("overview");
+    void load(true);
+  }, [load]);
+
+  useAdaptivePolling(
+    async () => {
+      const before = JSON.stringify(data?.services);
+      await load(false);
+      return before !== JSON.stringify(data?.services);
+    },
+    { minIntervalMs: 5000, maxIntervalMs: 30000, stablePollsPerStep: 3 },
+    !!data && !busy,
+  );
+
+  const run = async (
+    action: StackAction,
+    service?: string,
+    extra: { removeVolumes?: boolean; removeFiles?: boolean } = {},
+  ) => {
+    setBusy(service ? `${action}:${service}` : action);
+    try {
+      const result = await docker.stackAction(sessionId, name, {
+        action,
+        service,
+        ...extra,
+      });
+      addEvent(
+        "success",
+        t(`docker.stacks.event.${action}`, { name, service: service ?? name }),
+        result.output,
+      );
+      toast.success(t(`docker.stacks.done.${action}`, { name }));
+      if (action === "destroy" && extra.removeFiles) {
+        onChanged();
+        onBack();
+        return;
+      }
+      await load(false);
+      onChanged();
+    } catch (error) {
+      const message = getErrorMessage(error, t("docker.stacks.actionFailed"));
+      addEvent(
+        "error",
+        t("docker.stacks.eventFailed", {
+          action: t(`docker.stacks.event.${action}`, {
+            name,
+            service: service ?? name,
+          }),
+        }),
+        message,
+      );
+      toast.error(t("docker.stacks.actionFailed"));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const ask = async (action: "down" | "destroy") => {
+    const ok = await confirm({
+      title: t(`docker.stacks.confirm.${action}`, { name }),
+      confirmLabel: t(`docker.stacks.${action}`),
+      cancelLabel: t("common.cancel"),
+    });
+    if (!ok) return;
+    if (action === "down") return run("down");
+    const removeFiles = await confirm({
+      title: t("docker.stacks.confirm.deleteFiles", { name }),
+      confirmLabel: t("docker.stacks.deleteFiles"),
+      cancelLabel: t("docker.stacks.keepFiles"),
+    });
+    await run("destroy", undefined, { removeVolumes: true, removeFiles });
+  };
+
+  const save = async (deployAfter: boolean) => {
+    setBusy("save");
+    try {
+      if (compose !== savedCompose) {
+        await docker.saveStackFile(sessionId, name, "compose", compose);
+        setSavedCompose(compose);
+      }
+      if (env !== savedEnv) {
+        await docker.saveStackFile(sessionId, name, "env", env);
+        setSavedEnv(env);
+      }
+      toast.success(t("docker.stacks.saved"));
+    } catch (error) {
+      toast.error(getErrorMessage(error, t("docker.stacks.saveFailed")));
+      setBusy(null);
+      return;
+    }
+    setBusy(null);
+    if (deployAfter) await run("deploy");
+    else await load(false);
+  };
+
+  const validate = async () => {
+    setBusy("validate");
+    try {
+      setValidation(await docker.validateStack(sessionId, compose, name));
+    } catch (error) {
+      toast.error(getErrorMessage(error, t("docker.stacks.validateFailed")));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const subPage = useSubPage(onBack);
+
+  if (missing) {
+    return (
+      <div {...subPage} className="flex min-h-0 flex-1 flex-col outline-none">
+        <SubPageHeader onBack={onBack} backLabel={t("docker.backToList")}>
+          <span className="text-normal text-fg-dim">
+            {t("docker.stacks.notFound")}
+          </span>
+        </SubPageHeader>
+      </div>
+    );
+  }
+
+  const managed = data?.managed ?? false;
+  const tabs: { id: DetailTab; label: string }[] = [
+    { id: "overview", label: t("docker.stacks.overview") },
+    ...(managed
+      ? [
+          { id: "compose" as const, label: t("docker.stacks.compose") },
+          { id: "env" as const, label: t("docker.stacks.env") },
+        ]
+      : []),
+    { id: "events", label: t("docker.stacks.events") },
+    { id: "logs", label: t("docker.logs") },
+    { id: "terminal", label: t("docker.consoleTab") },
+  ];
+
+  const isBusy = busy !== null;
+  const services = data?.services ?? [];
+  const serviceNames = Array.from(
+    new Set([
+      ...(data?.declaredServices ?? []),
+      ...services.map((item) => item.service),
+    ]),
+  );
+  const runningServices = services.filter((item) => item.state === "running");
+  const activeTerminal =
+    runningServices.find((item) => item.service === terminalService) ??
+    runningServices[0];
+  const paused = data?.state === "paused";
+
+  const menu: RowAction[] = [
+    {
+      id: "restart",
+      label: t("docker.restart"),
+      disabled: isBusy,
+      onSelect: () => void run("restart"),
+    },
+    {
+      id: "stop",
+      label: t("docker.stop"),
+      disabled: isBusy,
+      onSelect: () => void run("stop"),
+    },
+    {
+      id: paused ? "unpause" : "pause",
+      label: paused ? t("docker.resume") : t("docker.pause"),
+      disabled: isBusy,
+      onSelect: () => void run(paused ? "unpause" : "pause"),
+    },
+    {
+      id: "redeploy",
+      label: t("docker.stacks.redeploy"),
+      disabled: isBusy,
+      onSelect: () => void run("redeploy"),
+    },
+    {
+      id: "pull",
+      label: t("docker.stacks.pull"),
+      disabled: isBusy,
+      onSelect: () => void run("pull"),
+    },
+    {
+      id: "down",
+      label: t("docker.stacks.down"),
+      disabled: isBusy,
+      separator: true,
+      onSelect: () => void ask("down"),
+    },
+    {
+      id: "destroy",
+      label: t("docker.stacks.destroy"),
+      danger: true,
+      disabled: isBusy,
+      onSelect: () => void ask("destroy"),
+    },
+  ];
+
+  const tabRow = isMobile ? (
+    <ToolbarSelect
+      label={t("docker.view")}
+      value={tab}
+      onChange={(next) => setTab(next as DetailTab)}
+      options={tabs.map((item) => ({ value: item.id, label: item.label }))}
+    />
+  ) : (
+    <ViewTabs
+      className="ml-2"
+      label={name}
+      value={tab}
+      onChange={setTab}
+      tabs={tabs}
+    />
+  );
+
+  const editing = tab === "compose" || tab === "env";
+
+  return (
+    <div
+      {...subPage}
+      className="flex min-h-0 min-w-0 flex-1 flex-col outline-none"
+    >
+      <SubPageHeader
+        onBack={onBack}
+        backLabel={t("docker.backToList")}
+        actions={
+          <>
+            <Button
+              variant="primary"
+              disabled={isBusy}
+              busy={busy === "deploy"}
+              onClick={() => void run("deploy")}
+            >
+              {t("docker.stacks.deploy")}
+            </Button>
+            <RowMenuButton actions={menu} />
+          </>
+        }
+      >
+        <span className="min-w-0 truncate text-normal text-fg" title={name}>
+          {name}
+        </span>
+        {data && !isMobile && <StackStateBadge state={data.state} />}
+        {tabRow}
+      </SubPageHeader>
+      <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
+        {!data ? (
+          <LoadingState />
+        ) : tab === "overview" ? (
+          <StackServices
+            names={serviceNames}
+            services={services}
+            busy={busy}
+            onRun={(action, service) => void run(action, service)}
+            onLogs={(service) => {
+              setLogService(service);
+              setTab("logs");
+            }}
+            onConsole={(service) => {
+              setTerminalService(service);
+              setTab("terminal");
+            }}
+          />
+        ) : editing ? (
+          <>
+            {tab === "compose" ? (
+              <>
+                <ActionRow
+                  end={
+                    <Button
+                      disabled={isBusy}
+                      busy={busy === "validate"}
+                      onClick={() => void validate()}
+                    >
+                      {t("docker.stacks.validate")}
+                    </Button>
+                  }
+                >
+                  {data.composeFile && (
+                    <span className="truncate font-mono text-small text-fg-dim">
+                      {data.composeFile}
+                    </span>
+                  )}
+                </ActionRow>
+                <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
+                  <ComposeEditor
+                    value={compose}
+                    placeholder={t("docker.stacks.compose")}
+                    onChange={(next) => {
+                      setCompose(next);
+                      setValidation(null);
+                    }}
+                    onSave={() => {
+                      if (dirty && !isBusy) void save(false);
+                    }}
+                  />
+                </Pane>
+                {validation && (
+                  <Pane edge="top" className="h-1/4 shrink-0 overflow-auto">
+                    <pre
+                      className={`whitespace-pre-wrap p-3 font-mono text-small ${
+                        validation.valid ? "text-ok" : "text-error"
+                      }`}
+                    >
+                      {validation.valid
+                        ? t("docker.stacks.valid")
+                        : validation.output || t("docker.stacks.invalid")}
+                    </pre>
+                  </Pane>
+                )}
+              </>
+            ) : (
+              <EnvEditor value={env} onChange={setEnv} />
+            )}
+            <Pane
+              as="footer"
+              edge="top"
+              className="flex h-action-row shrink-0 items-center justify-end gap-2 px-3"
+            >
+              {dirty && (
+                <span className="mr-auto text-small text-fg-dim">
+                  {t("docker.stacks.unsaved")}
+                </span>
+              )}
+              <Button disabled={isBusy} onClick={() => void save(true)}>
+                {t("docker.stacks.saveDeploy")}
+              </Button>
+              <Button
+                variant="primary"
+                disabled={isBusy || !dirty}
+                busy={busy === "save"}
+                onClick={() => void save(false)}
+              >
+                {t("common.save")}
+              </Button>
+            </Pane>
+          </>
+        ) : tab === "events" ? (
+          <StackEvents events={events} onClear={() => setEvents([])} />
+        ) : tab === "logs" ? (
+          <StackLogs
+            sessionId={sessionId}
+            name={name}
+            services={serviceNames}
+            initialService={logService}
+          />
+        ) : activeTerminal ? (
+          <>
+            {runningServices.length > 1 && (
+              <ActionRow>
+                <ToolbarSelect
+                  label={t("docker.stacks.service")}
+                  value={activeTerminal.service}
+                  onChange={setTerminalService}
+                  options={runningServices.map((item) => ({
+                    value: item.service,
+                    label: item.service,
+                  }))}
+                />
+              </ActionRow>
+            )}
+            <Pane
+              edge={runningServices.length > 1 ? "top" : "none"}
+              className="flex min-h-0 flex-1 flex-col"
+            >
+              <ConsoleTerminal
+                key={activeTerminal.id}
+                containerId={activeTerminal.id}
+                containerName={activeTerminal.service}
+                containerState={activeTerminal.state}
+                hostConfig={host}
+              />
+            </Pane>
+          </>
+        ) : (
+          <EmptyState title={t("docker.stacks.noRunning")} />
+        )}
+      </Pane>
+    </div>
+  );
+}

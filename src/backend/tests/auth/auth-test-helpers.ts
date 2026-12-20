@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-export interface FakeUser {
+interface FakeUser {
   id: string;
   username: string;
   passwordHash: string;

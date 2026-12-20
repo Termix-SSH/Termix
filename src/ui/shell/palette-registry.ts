@@ -4,7 +4,7 @@ import { byOrderThenId, createRegistry } from "@/lib/registry";
 import type { TabShellCallbacks } from "./tab-registry";
 
 /** A command palette entry a plugin contributes. */
-export interface PaletteEntryDef {
+interface PaletteEntryDef {
   id: string;
   pluginId?: string;
   titleKey: string;
@@ -20,7 +20,6 @@ const registry = createRegistry<PaletteEntryDef>(byOrderThenId);
 
 export const registerPaletteEntry = registry.register;
 export const usePaletteEntries = registry.useList;
-export const listPaletteEntries = registry.list;
 export const resetPaletteEntries = registry.reset;
 
 export function paletteEntriesFor(
@@ -52,7 +51,7 @@ export interface PaletteItemDef {
 }
 
 /** A searchable group of items a plugin fills, e.g. its saved commands. */
-export interface PaletteGroupDef {
+interface PaletteGroupDef {
   id: string;
   pluginId?: string;
   titleKey: string;

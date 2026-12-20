@@ -1,17 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Download, Pause, Play } from "lucide-react";
+import { DownloadIcon, PauseIcon, PlayIcon } from "@/components/icons";
 import { Button } from "@/components/button";
-import {
-  PanelSearch,
-  ToolbarBand,
-  ToolbarSelect,
-} from "@/components/panel-layout";
+import { ToolbarBand, ToolbarSelect } from "@/components/panel-layout";
+import { SearchBox } from "@/components/search-box";
 import { LoadingState } from "@/components/loading-state";
 import { DIAGNOSTICS_MENU_CLASS } from "./open-diagnostics";
 import { cn } from "@/lib/utils";
 import { getServerLogs, type ServerLogLine } from "./diagnostics-api";
 
+import { kit } from "@/components/kit-looks";
 const POLL_MS = 2000;
 const KEEP_LINES = 5000;
 // Radix selects refuse an empty value.
@@ -20,11 +18,11 @@ const ALL = "__all__";
 type LevelFilter = "all" | "warn" | "error";
 
 const LEVEL_CLASS: Record<ServerLogLine["level"], string> = {
-  debug: "text-muted-foreground",
+  debug: "text-fg-dim",
   info: "",
   success: "",
-  warn: "text-warning",
-  error: "text-destructive",
+  warn: "text-warn",
+  error: "text-error",
 };
 
 export function ServerLogsView() {
@@ -112,10 +110,11 @@ export function ServerLogsView() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ToolbarBand>
-        <PanelSearch
+        <SearchBox
           value={search}
           onChange={setSearch}
           placeholder={t("diagnostics.logsSearch")}
+          className="w-form-label md:w-list"
         />
         <ToolbarSelect
           contentClassName={DIAGNOSTICS_MENU_CLASS}
@@ -139,7 +138,7 @@ export function ServerLogsView() {
           ]}
         />
         <div className="ml-auto flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">
+          <span className="text-small text-fg-dim">
             {failed
               ? t("diagnostics.logsFailed")
               : t("diagnostics.logsCount", { count: shown.length })}
@@ -149,7 +148,7 @@ export function ServerLogsView() {
             size="sm"
             onClick={() => setPaused((p) => !p)}
           >
-            {paused ? <Play /> : <Pause />}
+            {paused ? <PlayIcon /> : <PauseIcon />}
             {paused ? t("diagnostics.logsResume") : t("diagnostics.logsPause")}
           </Button>
           <Button
@@ -158,7 +157,7 @@ export function ServerLogsView() {
             onClick={download}
             disabled={!shown.length}
           >
-            <Download />
+            <DownloadIcon />
             {t("diagnostics.download")}
           </Button>
         </div>
@@ -173,12 +172,10 @@ export function ServerLogsView() {
             stick.current =
               el.scrollTop + el.clientHeight >= el.scrollHeight - 20;
           }}
-          className="min-h-0 flex-1 overflow-auto bg-background px-3 py-2 font-mono text-xs leading-relaxed thin-scrollbar"
+          className={`min-h-0 flex-1 overflow-auto px-3 py-2 font-mono text-small thin-scrollbar ${kit.content}`}
         >
           {shown.length === 0 ? (
-            <p className="text-muted-foreground">
-              {t("diagnostics.logsEmpty")}
-            </p>
+            <p className="text-fg-dim">{t("diagnostics.logsEmpty")}</p>
           ) : (
             shown.map((line) => (
               <div

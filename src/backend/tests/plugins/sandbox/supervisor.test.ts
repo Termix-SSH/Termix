@@ -909,56 +909,6 @@ export async function deactivate() {
     }
   }, 30_000);
 
-  it("keeps a layout eligible for recovery and leaves healthy plugins alone", async () => {
-    let starts = 0;
-    const onFailed = vi.fn();
-    const supervisor = new SandboxSupervisor(config());
-    try {
-      await supervisor.register(
-        spec("healthy", plugin("healthy", "export function activate() {}"), {
-          sandbox: { alwaysOn: true },
-        }),
-      );
-      await supervisor.register(
-        spec(
-          "layout",
-          plugin(
-            "layout",
-            `export async function activate(ctx) {
-              const attempt = await ctx.attempt();
-              if (attempt <= 5) setTimeout(() => process.exit(3), 150);
-            }`,
-          ),
-          {
-            capabilities: ["ui:layout"],
-            onFailed,
-            ctx: { attempt: () => ++starts },
-          },
-        ),
-      );
-      await until(
-        () =>
-          starts === 6 &&
-          supervisor.status().find((item) => item.pluginId === "layout")
-            ?.state === "ready",
-        20_000,
-      );
-      const statuses = supervisor.status();
-      expect(onFailed).not.toHaveBeenCalled();
-      expect(statuses.find((item) => item.pluginId === "layout")?.state).toBe(
-        "ready",
-      );
-      expect(
-        statuses.find((item) => item.pluginId === "healthy"),
-      ).toMatchObject({
-        state: "ready",
-        crashes: 0,
-      });
-    } finally {
-      await supervisor.shutdown();
-    }
-  }, 30_000);
-
   it("kills a plugin that stops answering and starts it again", async () => {
     let starts = 0;
     const supervisor = new SandboxSupervisor(config({ healthTimeoutMs: 400 }));

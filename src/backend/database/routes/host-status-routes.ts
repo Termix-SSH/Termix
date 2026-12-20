@@ -1,6 +1,7 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { Request, RequestHandler, Response, Router } from "express";
 import { PermissionManager } from "../../utils/permission-manager.js";
+import { hasHostKeyMismatch } from "../../hosts/host-key-verifier.js";
 import { DataCrypto } from "../../utils/data-crypto.js";
 import { sshLogger } from "../../utils/logger.js";
 import {
@@ -16,7 +17,7 @@ interface HostStatusRoutesDeps {
 
 /** "1,2,3" to a set of ids; undefined means the caller asked for all. */
 /** Set on GET /host/status when no plugin provides host status. */
-export const STATUS_OFF_HEADER = "X-Termix-Host-Status";
+const STATUS_OFF_HEADER = "X-Termix-Host-Status";
 
 export function parseStatusHostIds(value: unknown): Set<number> | null {
   if (value === undefined) return null;
@@ -90,10 +91,15 @@ export function registerHostStatusRoutes(
         entries.map(([id]) => id),
       );
 
-      const result: Record<number, HostStatusEntry> = {};
+      const result: Record<
+        number,
+        HostStatusEntry & { reason?: "host_key_changed" }
+      > = {};
       for (const [id, entry] of entries) {
         if (allowed.has(id) && (requested === null || requested.has(id))) {
-          result[id] = entry;
+          result[id] = hasHostKeyMismatch(id)
+            ? { ...entry, reason: "host_key_changed" }
+            : entry;
         }
       }
       res.json(result);

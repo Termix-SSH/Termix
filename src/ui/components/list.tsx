@@ -1,0 +1,452 @@
+import * as React from "react";
+import { ChevronRightIcon } from "@/components/icons";
+import { Badge } from "@/components/badge";
+import { IconButton } from "@/components/button";
+import { cn } from "@/lib/utils";
+import {
+  insideRow,
+  RowContextMenu,
+  RowMenuButton,
+  type RowAction,
+} from "@/components/row-actions";
+import { useStatusColorScheme } from "@/hooks/use-status-color-scheme";
+import { useFlushCard } from "@/components/card";
+
+/**
+ * The one list for one-column rows. Every row is one row high; extra facts
+ * sit at the right of the row, never on a second line. A list that fills
+ * its pane runs edge to edge and keeps the line under its last row. A list
+ * in a flush card uses the card's box. Any other list is a rounded box.
+ */
+export function List({
+  label,
+  empty,
+  fill = false,
+  className,
+  children,
+}: {
+  /** Names the list for screen readers. */
+  label?: string;
+  /** Shown instead of the rows when there are none. */
+  empty?: React.ReactNode;
+  /** Fills its pane: scrolls, no box. */
+  fill?: boolean;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const inFlushCard = useFlushCard();
+  const hasRows = React.Children.toArray(children).some(Boolean);
+  if (!hasRows && empty === undefined) return null;
+  const lastLine =
+    "[&>[data-slot=list-row]:last-child]:border-b-0 [&>[data-slot=list-group]:last-child]:border-b-0";
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      data-slot="list"
+      data-fill={fill || undefined}
+      data-bare={(!fill && inFlushCard) || undefined}
+      className={cn(
+        "flex min-w-0 flex-col",
+        fill
+          ? "min-h-0 flex-1 overflow-y-auto thin-scrollbar"
+          : inFlushCard
+            ? lastLine
+            : cn("overflow-hidden rounded-card line-box", lastLine),
+        className,
+      )}
+    >
+      {hasRows ? children : empty}
+    </div>
+  );
+}
+
+export type ListTone =
+  "brand" | "muted" | "success" | "warning" | "destructive" | "none";
+
+const DOT: Record<"status" | "accent", Partial<Record<ListTone, string>>> = {
+  status: { success: "bg-ok", warning: "bg-warn", destructive: "bg-error" },
+  accent: { success: "bg-accent" },
+};
+
+/**
+ * One row: icon, title, badges, dim detail, then anything at the right,
+ * row buttons and the row menu. Buttons are always visible. `menu` fills
+ * both the row menu button and the right click menu with the same items.
+ */
+export function ListRow({
+  icon,
+  title,
+  detail,
+  meta,
+  badges,
+  end,
+  trailing,
+  leading,
+  actions,
+  menu,
+  tone = "none",
+  color,
+  selected = false,
+  active = false,
+  dimmed = false,
+  onSelect,
+  onClick,
+  onOpen,
+  className,
+  children,
+  ...rest
+}: {
+  icon?: React.ReactNode;
+  title: React.ReactNode;
+  /** Dim text after the title, like an address or a time. */
+  detail?: React.ReactNode;
+  /** Older name for detail. */
+  meta?: React.ReactNode;
+  /** Small chips right after the title. */
+  badges?: React.ReactNode;
+  /** Values or a switch at the right, before the buttons. */
+  end?: React.ReactNode;
+  /** Older name for end. */
+  trailing?: React.ReactNode;
+  /** Before the icon, like a drag handle. */
+  leading?: React.ReactNode;
+  /** Buttons at the right, always visible. */
+  actions?: React.ReactNode;
+  /** The row menu button and the right click menu. */
+  menu?: RowAction[];
+  /** A state dot before the title. */
+  tone?: ListTone;
+  /** A dot in this color, like a group's own color. */
+  color?: string;
+  selected?: boolean;
+  /** Shows the hover color, like while its menu is open. */
+  active?: boolean;
+  /** Title in dim text, like a session left running in the background. */
+  dimmed?: boolean;
+  onSelect?: () => void;
+  /** Older name for onSelect. */
+  onClick?: () => void;
+  /** Double click or Enter. */
+  onOpen?: () => void;
+  className?: string;
+  /** More small parts at the right, after detail. */
+  children?: React.ReactNode;
+} & Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "title" | "onClick" | "onSelect" | "children"
+>) {
+  const titleId = React.useId();
+  const scheme = useStatusColorScheme() === "status" ? "status" : "accent";
+  const select = onSelect ?? onClick;
+  const dot = color ? undefined : DOT[scheme][tone];
+  const info = detail ?? meta;
+  const right = end ?? trailing;
+  const clickable = !!(select || onOpen);
+  // A button may not hold other controls; a row with its own is a group.
+  const plain = clickable && !actions && !menu?.length && !right && !children;
+  return (
+    <RowContextMenu actions={menu}>
+      <div
+        {...rest}
+        role={rest.role ?? (plain ? "button" : "group")}
+        aria-labelledby={plain || rest["aria-label"] ? undefined : titleId}
+        aria-current={selected || undefined}
+        tabIndex={rest.tabIndex ?? (clickable ? 0 : undefined)}
+        data-slot="list-row"
+        data-selected={selected || undefined}
+        onClick={(event) => {
+          if (insideRow(event) && !fromControl(event)) select?.();
+        }}
+        onDoubleClick={(event) => {
+          if (insideRow(event) && !fromControl(event)) onOpen?.();
+        }}
+        onKeyDown={(event) => {
+          rest.onKeyDown?.(event);
+          if (event.defaultPrevented || event.target !== event.currentTarget)
+            return;
+          if (event.key === "Enter") {
+            event.preventDefault();
+            (onOpen ?? select)?.();
+          } else if (event.key === " " && select) {
+            event.preventDefault();
+            select();
+          }
+        }}
+        className={cn(
+          "group flex h-row min-w-0 shrink-0 select-none items-center gap-2 line-b px-2 text-normal text-fg outline-none pointer-coarse:h-touch",
+          clickable ? "cursor-pointer" : "cursor-default",
+          "hover:bg-hover focus-visible:bg-hover",
+          active && "bg-hover",
+          "data-selected:bg-selected data-selected:text-selected-fg data-selected:hover:bg-selected",
+          className,
+        )}
+      >
+        {leading}
+        {(dot || color) && (
+          <span
+            aria-hidden
+            className={cn("size-2 shrink-0 rounded-pill", dot)}
+            style={color ? { backgroundColor: color } : undefined}
+          />
+        )}
+        {icon && (
+          <span className="flex shrink-0 text-fg-dim group-data-selected:text-selected-fg [&_svg]:size-icon">
+            {icon}
+          </span>
+        )}
+        <span
+          id={titleId}
+          className={cn(
+            "min-w-0 truncate",
+            info ? "shrink" : "flex-1",
+            dimmed && "text-fg-dim",
+          )}
+        >
+          {title}
+        </span>
+        {badges && (
+          <span className="flex shrink-0 items-center gap-1">{badges}</span>
+        )}
+        {info && (
+          <span
+            className="min-w-0 flex-1 truncate text-fg-dim group-data-selected:text-selected-fg"
+            title={typeof info === "string" ? info : undefined}
+          >
+            {info}
+          </span>
+        )}
+        {children}
+        {right && (
+          <span className="flex shrink-0 items-center gap-1">{right}</span>
+        )}
+        {actions && (
+          <span
+            data-slot="list-row-actions"
+            className="flex shrink-0 items-center"
+          >
+            {actions}
+          </span>
+        )}
+        {menu && menu.length > 0 && <RowMenuButton actions={menu} />}
+      </div>
+    </RowContextMenu>
+  );
+}
+
+// Clicks on a button, link, input or switch inside the row are its own.
+function fromControl(event: React.MouseEvent<HTMLElement>): boolean {
+  const target = event.target as HTMLElement;
+  const control = target.closest(
+    "button, a, input, select, textarea, label, [role=switch], [role=checkbox]",
+  );
+  return !!control && control !== event.currentTarget;
+}
+
+const BADGE_TONE = {
+  muted: "neutral",
+  brand: "accent",
+  warning: "warn",
+  destructive: "error",
+  success: "ok",
+} as const;
+
+/** A badge for a row, in the list tone names. */
+export function ListBadge({
+  tone = "muted",
+  className,
+  children,
+}: {
+  tone?: keyof typeof BADGE_TONE;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Badge variant={BADGE_TONE[tone]} className={className}>
+      {children}
+    </Badge>
+  );
+}
+
+/**
+ * A folder bar in a list: a line above and below, a count and buttons at
+ * the right, always visible. Its rows follow it, indented.
+ */
+export function ListGroup({
+  title,
+  icon,
+  count,
+  open = true,
+  onToggle,
+  actions,
+  dropActive,
+  onDropItem,
+  emptyText,
+  className,
+  children,
+}: {
+  title: React.ReactNode;
+  icon?: React.ReactNode;
+  count?: number;
+  open?: boolean;
+  /** Without it the group can't be closed. */
+  onToggle?: () => void;
+  actions?: React.ReactNode;
+  /** True while something is dragged that could drop in here. */
+  dropActive?: boolean;
+  onDropItem?: () => void;
+  emptyText?: React.ReactNode;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const [dragOver, setDragOver] = React.useState(false);
+  const empty = count === 0;
+  return (
+    <div
+      data-slot="list-group"
+      className={cn(
+        "flex min-w-0 flex-col line-b [&>[data-slot=list-row]:last-child]:border-b-0",
+        className,
+      )}
+    >
+      <div
+        role={onToggle ? "button" : undefined}
+        tabIndex={onToggle ? 0 : undefined}
+        aria-expanded={onToggle ? open : undefined}
+        onClick={(event) => {
+          if (!fromControl(event)) onToggle?.();
+        }}
+        onKeyDown={(event) => {
+          if (!onToggle || event.target !== event.currentTarget) return;
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onToggle();
+          }
+        }}
+        onDragOver={(event) => {
+          if (!dropActive) return;
+          event.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={(event) => {
+          if (event.currentTarget === event.target) setDragOver(false);
+        }}
+        onDrop={(event) => {
+          if (!dropActive) return;
+          event.preventDefault();
+          setDragOver(false);
+          onDropItem?.();
+        }}
+        className={cn(
+          "flex h-row min-w-0 shrink-0 select-none items-center gap-2 px-2 text-normal font-strong text-fg outline-none pointer-coarse:h-touch",
+          open && children && !(empty && !emptyText) && "line-b",
+          onToggle && "cursor-pointer hover:bg-hover focus-visible:bg-hover",
+          dragOver && dropActive && "bg-selected text-selected-fg",
+        )}
+      >
+        {onToggle && (
+          <ChevronRightIcon
+            className={cn(
+              "size-icon shrink-0 text-fg-dim",
+              open && "rotate-90",
+            )}
+          />
+        )}
+        {icon && (
+          <span className="flex shrink-0 text-fg-dim [&_svg]:size-icon">
+            {icon}
+          </span>
+        )}
+        <span className="min-w-0 flex-1 truncate">{title}</span>
+        {count !== undefined && (
+          <span className="shrink-0 font-normal tabular-nums text-fg-dim">
+            {count}
+          </span>
+        )}
+        {actions && (
+          <span className="flex shrink-0 items-center font-normal">
+            {actions}
+          </span>
+        )}
+      </div>
+      {open &&
+        (empty && emptyText ? (
+          <div className="flex h-row items-center px-6 text-small text-fg-dim">
+            {emptyText}
+          </div>
+        ) : (
+          children
+        ))}
+    </div>
+  );
+}
+
+/**
+ * A row that does one thing when clicked, like opening a host. Holds any
+ * content, so slots with their own controls can sit inside it.
+ */
+export function RowButton({
+  onClick,
+  title,
+  className,
+  children,
+}: {
+  onClick: () => void;
+  title?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      title={title}
+      data-slot="row-button"
+      onClick={onClick}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        onClick();
+      }}
+      className={cn(
+        "flex h-row min-w-0 cursor-pointer items-center gap-2 px-3 text-left text-normal text-fg outline-none hover:bg-hover focus-visible:bg-hover pointer-coarse:h-touch",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** An icon button in a row, always visible. */
+export function ListRowAction({
+  label,
+  tone = "default",
+  className,
+  children,
+  ...rest
+}: {
+  label: string;
+  tone?: "default" | "brand" | "destructive";
+  className?: string;
+  children: React.ReactNode;
+} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+    ref?: React.Ref<HTMLButtonElement>;
+  }) {
+  return (
+    <IconButton
+      label={label}
+      {...rest}
+      onDoubleClick={(event) => event.stopPropagation()}
+      className={cn(
+        "group-data-selected:text-selected-fg",
+        tone === "brand" && "text-link hover:text-link",
+        tone === "destructive" && "hover:text-error",
+        className,
+      )}
+    >
+      {children}
+    </IconButton>
+  );
+}

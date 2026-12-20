@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, isNotNull } from "drizzle-orm";
 import { userPreferences } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
@@ -24,6 +24,22 @@ export class UserPreferenceRepository {
       .limit(1);
 
     return rows[0] ?? null;
+  }
+
+  /** Users who picked their own layout, for one-time upgrade steps. */
+  async listLayoutChoices(): Promise<
+    Array<{ userId: string; layoutId: string }>
+  > {
+    const rows = await this.context.drizzle
+      .select({
+        userId: userPreferences.userId,
+        layoutId: userPreferences.layoutId,
+      })
+      .from(userPreferences)
+      .where(isNotNull(userPreferences.layoutId));
+    return rows.flatMap((row) =>
+      row.layoutId ? [{ userId: row.userId, layoutId: row.layoutId }] : [],
+    );
   }
 
   async upsert(

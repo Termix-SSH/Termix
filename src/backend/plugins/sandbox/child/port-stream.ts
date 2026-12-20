@@ -3,7 +3,7 @@ import type { StreamPort } from "../rpc.js";
 import { quietTransportStream } from "../transport-bridge.js";
 
 /** What a port stream needs of the RPC endpoint. */
-export interface PortStreamEndpoint {
+interface PortStreamEndpoint {
   notify: (method: string, args: unknown[]) => void;
 }
 

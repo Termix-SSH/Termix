@@ -189,6 +189,28 @@ describe("ctx.ws routing", () => {
     if (signedIn.outcome === "open") signedIn.socket.close();
   });
 
+  it("authenticates a built-in socket with all plugin grants off", async () => {
+    state.granted.clear();
+    const handler = vi.fn();
+    ws.registerPluginWsRoute(
+      "host-status",
+      "/updates",
+      handler,
+      [],
+      {},
+      "builtin",
+    );
+    const url = (await startServer()) + "/plugin-ws/host-status/updates";
+
+    expect((await connect(url)).outcome).toBe(401);
+    const signedIn = await connect(url, authProtocols(state.validToken));
+    expect(signedIn.outcome).toBe("open");
+    if (signedIn.outcome === "open") signedIn.socket.close();
+    expect(handler).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: state.userId }),
+    );
+  });
+
   it("opens a plugin's own socket with its frame token and nothing else", async () => {
     state.granted = new Set(["network:serve"]);
     const seen: string[] = [];

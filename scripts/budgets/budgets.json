@@ -1,7 +1,15 @@
 {
-  "about": "Limits for the Budgets workflow with every plugin on. Frames, heap and time are the warm load after login; backend memory is the server at rest before the browser logs in. Set from the 2026-11-15 run (22 frames, 130 to 220 MB heap, 2 s, 2295 MB) plus headroom for runner noise; lower them when a change makes things cheaper.",
-  "framesAfterLogin": 26,
-  "jsHeapMb": 280,
-  "backendRssMb": 2800,
-  "timeToDashboardMs": 4000
+  "about": "Docker on Linux with 100 saved hosts, three SSH terminals and the host list open. Memory is the median cgroup working set and summed process RSS in MiB. Allow 5 percent for memory and half a second for startup. Image is the size of the files in it, the same on every Docker store. First load JS is the compressed JS the first visit downloads; about 340 KB is the floor with perfect splitting, so 250 KB is out of reach. allHostsMs is the Hosts click until the first row shows.",
+  "idleRssMb": 210,
+  "inUseRssMb": 315,
+  "idleWorkingSetMb": 210,
+  "inUseWorkingSetMb": 315,
+  "imageMb": 400,
+  "freshStartMs": 3500,
+  "startMs": 3500,
+  "framesAfterLogin": 0,
+  "jsHeapMb": 40,
+  "timeToDashboardMs": 1500,
+  "firstLoadJsKb": 800,
+  "allHostsMs": 1000
 }

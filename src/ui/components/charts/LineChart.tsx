@@ -35,11 +35,47 @@ function valToY(v: number, drawH: number, domain: [number, number]): number {
   );
 }
 
-function buildLinePath(
+/**
+ * Where each point sits across the chart, 0 to 1, by its time. Points
+ * without a usable time fall back to even spacing.
+ */
+export function pointPositions(timestamps: string[], count: number): number[] {
+  const even = () =>
+    Array.from({ length: count }, (_, i) => i / Math.max(1, count - 1));
+  if (timestamps.length !== count || count < 2) return even();
+  const times = timestamps.map((ts) => parseServerTime(ts).getTime());
+  const first = times[0];
+  const span = times[count - 1] - first;
+  if (!(span > 0) || times.some((time) => !Number.isFinite(time)))
+    return even();
+  return times.map((time) => (time - first) / span);
+}
+
+/**
+ * Indexes where a new line starts because samples stopped for a while:
+ * a step over three times the usual one shows as a gap, not a straight line.
+ */
+export function gapStarts(positions: number[]): Set<number> {
+  const steps = positions
+    .slice(1)
+    .map((x, i) => x - positions[i])
+    .filter((step) => step > 0)
+    .sort((a, b) => a - b);
+  const gaps = new Set<number>();
+  if (steps.length < 3) return gaps;
+  const usual = steps[Math.floor(steps.length / 2)];
+  for (let i = 1; i < positions.length; i++)
+    if (positions[i] - positions[i - 1] > usual * 3) gaps.add(i);
+  return gaps;
+}
+
+export function buildLinePath(
   data: Array<number | null>,
   w: number,
   drawH: number,
   domain: [number, number],
+  positions = pointPositions([], data.length),
+  gaps: Set<number> = new Set(),
 ): string {
   const parts: string[] = [];
   let inSeg = false;
@@ -49,7 +85,8 @@ function buildLinePath(
       inSeg = false;
       continue;
     }
-    const x = (i / Math.max(1, data.length - 1)) * w;
+    if (gaps.has(i)) inSeg = false;
+    const x = (positions[i] ?? 0) * w;
     const y = valToY(v, drawH, domain);
     parts.push(
       inSeg
@@ -59,6 +96,14 @@ function buildLinePath(
     inSeg = true;
   }
   return parts.join(" ");
+}
+
+/** The point nearest to a spot across the chart, 0 to 1. */
+function nearestIndex(positions: number[], at: number): number {
+  let best = 0;
+  for (let i = 1; i < positions.length; i++)
+    if (Math.abs(positions[i] - at) < Math.abs(positions[best] - at)) best = i;
+  return best;
 }
 
 export function LineChart({
@@ -111,19 +156,33 @@ export function LineChart({
 
   const formatTime = (timestamp: string, range: number) =>
     formatTimestamp(timestamp, range, timeLocale, hourCycle);
-  const xTickIndices = pickXTicks(timestamps, rangeMs, chartW, formatTime);
+  const pointCount = Math.max(
+    timestamps.length,
+    ...series.map((s) => s.data.length),
+  );
+  const positions = pointPositions(timestamps, pointCount);
+  const gaps = gapStarts(positions);
+  const xTickIndices = pickXTicks(
+    timestamps,
+    rangeMs,
+    chartW,
+    formatTime,
+    positions,
+  );
+  const xAt = (index: number) => yLabelW + (positions[index] ?? 0) * chartW;
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<SVGElement>) => {
       if (timestamps.length < 2 || chartW <= 0) return;
       const rect = (e.currentTarget as SVGElement).getBoundingClientRect();
       const relX = e.clientX - rect.left - yLabelW;
-      const index = Math.round(
-        Math.max(0, Math.min(1, relX / chartW)) * (timestamps.length - 1),
+      const index = nearestIndex(
+        positions,
+        Math.max(0, Math.min(1, relX / chartW)),
       );
       setTooltip({ x: e.clientX - rect.left, index });
     },
-    [timestamps.length, chartW, yLabelW],
+    [timestamps.length, chartW, yLabelW, positions],
   );
 
   return (
@@ -149,16 +208,15 @@ export function LineChart({
                   y1={y}
                   x2={width}
                   y2={y}
-                  stroke="var(--border)"
+                  stroke="var(--tmx-line)"
                   strokeWidth={1}
-                  strokeOpacity={0.6}
                 />
                 <text
                   x={yLabelW - 6}
                   y={y + 4}
-                  fontSize={10}
+                  fontSize="var(--tmx-font-small)"
                   textAnchor="end"
-                  fill="var(--muted-foreground)"
+                  fill="var(--tmx-fg-dim)"
                 >
                   {yFormatter(tick)}
                 </text>
@@ -172,7 +230,7 @@ export function LineChart({
             y1={TOP_PAD}
             x2={yLabelW}
             y2={TOP_PAD + drawH}
-            stroke="var(--border)"
+            stroke="var(--tmx-line)"
             strokeWidth={1}
           />
           <line
@@ -180,14 +238,21 @@ export function LineChart({
             y1={TOP_PAD + drawH}
             x2={width}
             y2={TOP_PAD + drawH}
-            stroke="var(--border)"
+            stroke="var(--tmx-line)"
             strokeWidth={1}
           />
 
           {/* Series */}
           {chartW > 0 &&
             series.map((s) => {
-              const d = buildLinePath(s.data, chartW, drawH, domain);
+              const d = buildLinePath(
+                s.data,
+                chartW,
+                drawH,
+                domain,
+                positions,
+                gaps,
+              );
               if (!d) return null;
               return (
                 <path
@@ -195,7 +260,7 @@ export function LineChart({
                   d={d}
                   fill="none"
                   stroke={s.color}
-                  strokeWidth={1.5}
+                  strokeWidth={2}
                   strokeLinejoin="round"
                   strokeLinecap="round"
                   transform={`translate(${yLabelW},0)`}
@@ -206,14 +271,12 @@ export function LineChart({
           {/* Crosshair */}
           {tooltip !== null && timestamps.length > 1 && chartW > 0 && (
             <line
-              x1={yLabelW + (tooltip.index / (timestamps.length - 1)) * chartW}
+              x1={xAt(tooltip.index)}
               y1={TOP_PAD}
-              x2={yLabelW + (tooltip.index / (timestamps.length - 1)) * chartW}
+              x2={xAt(tooltip.index)}
               y2={TOP_PAD + drawH}
-              stroke="var(--muted-foreground)"
-              strokeOpacity={0.4}
+              stroke="var(--tmx-fg-dim)"
               strokeWidth={1}
-              strokeDasharray="3 2"
             />
           )}
 
@@ -221,16 +284,15 @@ export function LineChart({
           {xTickIndices.map((i, li) => {
             const isFirst = li === 0;
             const isLast = li === xTickIndices.length - 1;
-            const x =
-              yLabelW + (i / Math.max(1, timestamps.length - 1)) * chartW;
+            const x = xAt(i);
             return (
               <text
                 key={i}
                 x={x}
                 y={svgH - 4}
-                fontSize={10}
+                fontSize="var(--tmx-font-small)"
                 textAnchor={isFirst ? "start" : isLast ? "end" : "middle"}
-                fill="var(--muted-foreground)"
+                fill="var(--tmx-fg-dim)"
               >
                 {timestamps[i] ? formatTime(timestamps[i], rangeMs) : ""}
               </text>
@@ -242,26 +304,27 @@ export function LineChart({
       {/* Tooltip */}
       {tooltip !== null && timestamps[tooltip.index] && (
         <div
-          className="pointer-events-none absolute z-10 border border-border bg-popover px-2 py-1.5 text-xs shadow-md"
+          data-area="float"
+          className="pointer-events-none absolute z-10 rounded-control bg-frame px-2 py-1 text-small text-fg line-box shadow-menu"
           style={{
             left: tooltip.x > width / 2 ? tooltip.x - 8 : tooltip.x + 8,
             top: 28,
             transform: tooltip.x > width / 2 ? "translateX(-100%)" : undefined,
           }}
         >
-          <div className="mb-1 font-medium text-muted-foreground">
+          <div className="text-fg-dim">
             {formatTime(timestamps[tooltip.index], rangeMs)}
           </div>
           {series.map((s) => {
             const v = s.data[tooltip.index];
             return (
-              <div key={s.key} className="flex items-center gap-1.5">
+              <div key={s.key} className="flex items-center gap-1">
                 <span
-                  className="inline-block h-1.5 w-3 rounded-full shrink-0"
+                  className="inline-block size-2 shrink-0 rounded-pill"
                   style={{ background: s.color }}
                 />
-                <span className="text-muted-foreground">{s.label}:</span>
-                <span className="font-medium">
+                <span className="text-fg-dim">{s.label}</span>
+                <span className="font-strong">
                   {v != null ? yFormatter(v) : "--"}
                 </span>
               </div>

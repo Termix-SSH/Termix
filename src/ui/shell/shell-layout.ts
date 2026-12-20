@@ -22,6 +22,9 @@ import { listPanes, mapTabIds } from "./split/split-tree";
 const CORE_UNSAVED = new Set([
   "dashboard",
   "host-manager",
+  "host-edit",
+  "add-host",
+  "host-defaults",
   "settings",
   "user-profile",
   "admin-settings",
@@ -38,7 +41,7 @@ function isUnregisteredPluginTabType(type: string): boolean {
   return !CORE_UNSAVED.has(type) && !getTabType(type);
 }
 
-export function isCapturableTabType(type: string): boolean {
+function isCapturableTabType(type: string): boolean {
   if (isUnregisteredPluginTabType(type)) return true;
   const def = getTabType(type);
   return !!def && def.inLayouts !== false;

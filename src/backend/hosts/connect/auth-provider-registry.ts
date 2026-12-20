@@ -15,7 +15,7 @@ import { waitForPluginStartup } from "./plugin-startup.js";
 const providers = new Map<string, SshAuthProvider>();
 const interceptors = new Map<string, KeyboardInteractiveInterceptor>();
 
-export interface SshAuthTypeOwner {
+interface SshAuthTypeOwner {
   pluginId: string;
   pluginName: string;
 }
@@ -80,7 +80,7 @@ export function getSshAuthProvider(type: string): SshAuthProvider | undefined {
 }
 
 /** Throws SshAuthProviderMissingError when nothing provides the type. */
-export function requireSshAuthProvider(type: string): SshAuthProvider {
+function requireSshAuthProvider(type: string): SshAuthProvider {
   const provider = providers.get(type);
   if (!provider) {
     throw new SshAuthProviderMissingError(type, findSshAuthTypeOwner(type));

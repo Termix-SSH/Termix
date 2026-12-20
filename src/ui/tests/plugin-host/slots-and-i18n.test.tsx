@@ -1,13 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import {
-  useTranslation,
-  type TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation, type TermixApp } from "@/app-api";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../../backend/plugins/sdk/testing";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { resetActionRegistry } from "@/shell/action-registry";
 import { resetPluginStore } from "@/plugin-host/plugin-store";

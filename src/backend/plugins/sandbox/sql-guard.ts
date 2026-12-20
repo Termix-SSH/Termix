@@ -9,10 +9,11 @@
  *   - allows one statement only;
  *   - refuses anything that reaches outside a table or changes the schema
  *     (ATTACH, PRAGMA, DDL, transactions, file and catalog functions);
- *   - requires every table name after FROM, JOIN, INTO, UPDATE or TABLE to be
- *     one of the plugin's own tables, a ref it was granted, or a CTE the same
- *     statement declares;
- *   - keeps refs read only: a write target must be the plugin's own table.
+ *   - walks every table list in full (commas, parentheses, joins, USING) and
+ *     requires each name in it to be one of the plugin's own tables, a ref it
+ *     was granted, or a CTE in scope;
+ *   - keeps refs and CTEs read only: a write target must be the plugin's own
+ *     table.
  *
  * Migrations run in core from the plugin's migration files, never through
  * here, so DDL is never needed at runtime.
@@ -20,13 +21,13 @@
 
 export type SqlDialect = "sqlite" | "postgres" | "mysql";
 
-export interface SqlGuardResult {
+interface SqlGuardResult {
   ok: boolean;
   reason?: string;
   tables: string[];
 }
 
-export interface SqlGuardTables {
+interface SqlGuardTables {
   /** The plugin's own tables: read and write. Lower case. */
   own: ReadonlySet<string>;
   /** Core tables from db.refs(): read only. Lower case. */
@@ -128,11 +129,13 @@ const FORBIDDEN_FUNCTIONS = new Set([
   "database_to_xml",
 ]);
 
-/**
- * A word in the statement that is a write when it comes before the table:
- * "insert into t", "update t", "delete from t", "replace into t".
- */
-const WRITE_LEADS = new Set(["insert", "update", "delete", "replace"]);
+function forbiddenFunction(name: string): boolean {
+  return (
+    FORBIDDEN_FUNCTIONS.has(name) ||
+    name.startsWith("sqlite3mc_") ||
+    name.startsWith("pragma_")
+  );
+}
 
 /** Statement kinds a plugin may run at all. */
 const ALLOWED_LEADS = new Set([
@@ -411,7 +414,7 @@ export function checkPluginSql(
       const word = token.value.toLowerCase();
       const following = tokens[index + 1];
       const isCall = following?.kind === "punct" && following.value === "(";
-      if (FORBIDDEN_FUNCTIONS.has(word) && isCall) {
+      if (forbiddenFunction(word) && isCall) {
         return refuse(`${word} is not allowed`);
       }
       if (FORBIDDEN_WORDS.has(word)) {
@@ -432,7 +435,7 @@ export function checkPluginSql(
       const value = token.value.toLowerCase();
       const following = tokens[index + 1];
       if (
-        FORBIDDEN_FUNCTIONS.has(value) &&
+        forbiddenFunction(value) &&
         following?.kind === "punct" &&
         following.value === "("
       ) {
@@ -453,101 +456,387 @@ export function checkPluginSql(
     }
   }
 
-  // CTE names declared by WITH, so a reference to them is allowed.
-  const ctes = new Set<string>();
-  for (let index = 0; index < tokens.length; index++) {
-    const word = wordOf(tokens[index]);
-    const prev = wordOf(tokens[index - 1]);
-    const prevPunct =
-      tokens[index - 1]?.kind === "punct"
-        ? (tokens[index - 1] as { value: string }).value
-        : null;
-    if (
-      (prev === "with" || prev === "recursive" || prevPunct === ",") &&
-      word !== "recursive"
-    ) {
-      const name = nameOf(tokens[index]);
-      // A CTE is "name AS (" or "name (cols) AS (".
-      let j = index + 1;
-      if (
-        tokens[j]?.kind === "punct" &&
-        (tokens[j] as { value: string }).value === "("
+  return checkTables(tokens, tables.own, readOnly);
+}
+
+/** Words that end a table list (or a join condition inside one). */
+const LIST_ENDS = new Set([
+  "where",
+  "group",
+  "order",
+  "limit",
+  "having",
+  "union",
+  "intersect",
+  "except",
+  "set",
+  "returning",
+  "window",
+  "offset",
+  "fetch",
+  "for",
+  "using",
+  "on",
+]);
+
+/** Words that start a join inside a table list. */
+const JOIN_WORDS = new Set([
+  "join",
+  "straight_join",
+  "natural",
+  "inner",
+  "left",
+  "right",
+  "full",
+  "cross",
+  "outer",
+]);
+
+/** Words that start a query, so a FROM in a group that starts with one is a query's FROM. */
+const QUERY_STARTS = new Set([
+  "select",
+  "with",
+  "values",
+  "insert",
+  "update",
+  "delete",
+]);
+
+/** Functions that take FROM as part of their arguments. */
+const FROM_ARGUMENT_FUNCTIONS = new Set([
+  "extract",
+  "substring",
+  "substr",
+  "trim",
+  "overlay",
+]);
+
+/** MySQL words allowed between DELETE or UPDATE and what follows. */
+const DML_MODIFIERS = new Set(["low_priority", "quick", "ignore"]);
+
+interface Cte {
+  name: string;
+  bodyStart: number;
+  bodyEnd: number;
+  scopeEnd: number;
+  recursive: boolean;
+}
+
+function isPunct(token: Token | undefined, value: string): boolean {
+  return token?.kind === "punct" && token.value === value;
+}
+
+function tableName(token: Token | undefined): string | null {
+  return token?.kind === "word" || token?.kind === "name"
+    ? nameOf(token)
+    : null;
+}
+
+/**
+ * Every name in table position must be the plugin's own table, a granted ref
+ * (reads only) or a CTE in scope (reads only). Whole table lists are walked:
+ * commas, parenthesized groups, joins and what follows their conditions.
+ * Anything that is not plainly a table, an alias or a clause word fails
+ * closed.
+ */
+function checkTables(
+  tokens: Token[],
+  own: ReadonlySet<string>,
+  readOnly: ReadonlySet<string>,
+): SqlGuardResult {
+  const closes = new Map<number, number>();
+  const groupOf: number[] = [];
+  const stack: number[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    if (isPunct(tokens[i], ")")) {
+      const open = stack.pop();
+      if (open === undefined) return refuse("unbalanced parentheses");
+      closes.set(open, i);
+    }
+    groupOf.push(stack.length ? stack[stack.length - 1] : -1);
+    if (isPunct(tokens[i], "(")) stack.push(i);
+  }
+  if (stack.length) return refuse("unbalanced parentheses");
+  const groupEnd = (open: number) =>
+    open < 0 ? tokens.length : (closes.get(open) ?? tokens.length);
+
+  const ctes: Cte[] = [];
+  for (let w = 0; w < tokens.length; w++) {
+    if (wordOf(tokens[w]) !== "with") continue;
+    let j = w + 1;
+    const recursive = wordOf(tokens[j]) === "recursive";
+    if (recursive) j++;
+    for (;;) {
+      const name = nameOf(tokens[j]);
+      if (!name) break;
+      j++;
+      if (isPunct(tokens[j], "(")) j = groupEnd(j) + 1;
+      if (wordOf(tokens[j]) !== "as") break;
+      j++;
+      while (
+        wordOf(tokens[j]) === "not" ||
+        wordOf(tokens[j]) === "materialized"
       ) {
-        let depth = 0;
-        for (; j < tokens.length; j++) {
-          const t = tokens[j];
-          if (t.kind === "punct" && t.value === "(") depth++;
-          if (t.kind === "punct" && t.value === ")") {
-            depth--;
-            if (depth === 0) {
-              j++;
-              break;
-            }
-          }
-        }
+        j++;
       }
-      if (name && wordOf(tokens[j]) === "as") ctes.add(name);
+      if (!isPunct(tokens[j], "(")) break;
+      const bodyEnd = groupEnd(j);
+      ctes.push({
+        name,
+        bodyStart: j,
+        bodyEnd,
+        scopeEnd: groupEnd(groupOf[w]),
+        recursive,
+      });
+      j = bodyEnd + 1;
+      if (!isPunct(tokens[j], ",")) break;
+      j++;
     }
   }
+  // A CTE name means the CTE only after its body and inside the statement
+  // that declares it (or inside its own body when recursive). Anywhere else
+  // the same name reaches the real table.
+  const cteAt = (name: string, at: number) =>
+    ctes.some(
+      (c) =>
+        c.name === name &&
+        ((at > c.bodyEnd && at < c.scopeEnd) ||
+          (c.recursive && at > c.bodyStart && at < c.bodyEnd)),
+    );
 
   const seen: string[] = [];
+  const joinsDone = new Set<number>();
+  type Step = number | SqlGuardResult;
+
+  const check = (name: string, at: number, write: boolean): Step => {
+    seen.push(name);
+    if (own.has(name)) return at + 1;
+    if (!write && (readOnly.has(name) || cteAt(name, at))) return at + 1;
+    return refuse(
+      write && (readOnly.has(name) || cteAt(name, at))
+        ? `table ${name} is read only`
+        : `table ${name} is not this plugin's`,
+      seen,
+    );
+  };
+
+  // One table reference: a name, a subquery, a parenthesized table list or a
+  // table function, then an optional alias.
+  const item = (start: number, write: boolean): Step => {
+    let j = start;
+    while (wordOf(tokens[j]) === "lateral" || wordOf(tokens[j]) === "only") {
+      j++;
+    }
+    if (isPunct(tokens[j], "(")) {
+      const end = groupEnd(j);
+      if (QUERY_STARTS.has(wordOf(tokens[j + 1]) ?? "")) {
+        if (write) return refuse("a subquery cannot be written to", seen);
+      } else {
+        const inner = list(j + 1, end, write);
+        if (typeof inner !== "number") return inner;
+        if (inner !== end) {
+          return refuse("unexpected text in a table list", seen);
+        }
+      }
+      j = end + 1;
+    } else {
+      const name = tableName(tokens[j]);
+      if (!name) return refuse("expected a table name", seen);
+      if (isPunct(tokens[j + 1], ".")) {
+        return refuse("schema qualified names are not allowed", seen);
+      }
+      if (isPunct(tokens[j + 1], "(")) {
+        // A function in FROM (json_each(...), generate_series(...)).
+        if (write) return refuse("expected a table name", seen);
+        if (forbiddenFunction(name)) {
+          return refuse(`${name} is not allowed`, seen);
+        }
+        j = groupEnd(j + 1) + 1;
+      } else {
+        const next = check(name, j, write);
+        if (typeof next !== "number") return next;
+        j = next;
+      }
+    }
+    // Alias, with an optional column list.
+    let aliased = false;
+    if (wordOf(tokens[j]) === "as") {
+      if (!tableName(tokens[j + 1])) return refuse("expected an alias", seen);
+      j += 2;
+      aliased = true;
+    } else if (
+      tokens[j]?.kind === "name" ||
+      (tokens[j]?.kind === "word" &&
+        !LIST_ENDS.has(wordOf(tokens[j]) ?? "") &&
+        !JOIN_WORDS.has(wordOf(tokens[j]) ?? ""))
+    ) {
+      j++;
+      aliased = true;
+    }
+    if (aliased && !write && isPunct(tokens[j], "(")) j = groupEnd(j) + 1;
+    return j;
+  };
+
+  // A join condition: up to the next comma, join or clause word at this depth.
+  const condition = (start: number, stop: number): number => {
+    let j = start;
+    while (j < stop) {
+      const token = tokens[j];
+      if (isPunct(token, "(")) {
+        j = groupEnd(j) + 1;
+        continue;
+      }
+      if (isPunct(token, ",") || isPunct(token, ")")) return j;
+      const word = wordOf(token);
+      if (
+        word &&
+        !isPunct(tokens[j + 1], "(") &&
+        word !== "on" &&
+        word !== "using" &&
+        (LIST_ENDS.has(word) || JOIN_WORDS.has(word))
+      ) {
+        return j;
+      }
+      j++;
+    }
+    return j;
+  };
+
+  // A table list: items joined by commas or joins, up to a clause word.
+  const list = (start: number, stop: number, write: boolean): Step => {
+    let j = start;
+    for (;;) {
+      const next = item(j, write);
+      if (typeof next !== "number") return next;
+      j = next;
+      while (JOIN_WORDS.has(wordOf(tokens[j]) ?? "")) {
+        while (
+          JOIN_WORDS.has(wordOf(tokens[j]) ?? "") &&
+          wordOf(tokens[j]) !== "join" &&
+          wordOf(tokens[j]) !== "straight_join"
+        ) {
+          j++;
+        }
+        if (
+          wordOf(tokens[j]) !== "join" &&
+          wordOf(tokens[j]) !== "straight_join"
+        ) {
+          return refuse("expected join", seen);
+        }
+        joinsDone.add(j);
+        const joined = item(j + 1, write);
+        if (typeof joined !== "number") return joined;
+        j = joined;
+        if (wordOf(tokens[j]) === "on") {
+          j = condition(j + 1, stop);
+        } else if (wordOf(tokens[j]) === "using") {
+          if (!isPunct(tokens[j + 1], "(")) {
+            return refuse("expected join columns", seen);
+          }
+          j = groupEnd(j + 1) + 1;
+        }
+      }
+      if (isPunct(tokens[j], ",")) {
+        j++;
+        continue;
+      }
+      if (j >= stop || isPunct(tokens[j], ")")) return j;
+      if (LIST_ENDS.has(wordOf(tokens[j]) ?? "")) return j;
+      return refuse("unexpected text after a table", seen);
+    }
+  };
+
   for (let index = 0; index < tokens.length; index++) {
     const keyword = wordOf(tokens[index]);
-    if (
-      keyword !== "from" &&
-      keyword !== "join" &&
-      keyword !== "into" &&
-      keyword !== "update" &&
-      keyword !== "table"
-    ) {
-      continue;
-    }
-    // "do update set" in an upsert names no table.
-    if (keyword === "update" && wordOf(tokens[index - 1]) === "do") continue;
+    const prev = wordOf(tokens[index - 1]);
+    const group = groupOf[index];
 
-    let j = index + 1;
-    // "insert or replace into", "update or ignore t"
-    if (wordOf(tokens[j]) === "or") j += 2;
-    // FROM ( subquery ): the inner FROM is checked on its own.
-    if (tokens[j]?.kind === "punct") continue;
-    // FROM LATERAL, FROM ONLY t
-    if (wordOf(tokens[j]) === "only" || wordOf(tokens[j]) === "lateral") j++;
-
-    const first = nameOf(tokens[j]);
-    if (!first) continue;
-    // A function call in FROM (json_each(...), generate_series(...)).
-    // INSERT INTO t (cols) is a table with its column list, not a call.
-    const after = tokens[j + 1];
-    if (
-      (keyword === "from" || keyword === "join") &&
-      after?.kind === "punct" &&
-      after.value === "("
-    ) {
-      if (FORBIDDEN_FUNCTIONS.has(first)) {
-        return refuse(`${first} is not allowed`, seen);
+    if (keyword === "delete") {
+      let j = index + 1;
+      while (DML_MODIFIERS.has(wordOf(tokens[j]) ?? "")) j++;
+      if (wordOf(tokens[j]) !== "from") {
+        return refuse("delete must name its table after from", seen);
       }
       continue;
     }
-    if (after?.kind === "punct" && after.value === ".") {
-      return refuse("schema qualified names are not allowed", seen);
+
+    if (keyword === "update") {
+      // Upserts and row locks name no table.
+      if (prev === "do" || prev === "for" || prev === "key") continue;
+      let j = index + 1;
+      if (wordOf(tokens[j]) === "or") j += 2;
+      while (DML_MODIFIERS.has(wordOf(tokens[j]) ?? "")) j++;
+      // Every table before SET can be written (MySQL multi table update).
+      const end = groupEnd(group);
+      let set = j;
+      while (
+        set < end &&
+        !(wordOf(tokens[set]) === "set" && groupOf[set] === group)
+      ) {
+        set++;
+      }
+      const next = list(j, set, true);
+      if (typeof next !== "number") return next;
+      if (next !== set) return refuse("unexpected text after a table", seen);
+      continue;
     }
-    if (["select", "values", "set"].includes(first)) continue;
 
-    seen.push(first);
-    if (ctes.has(first) || tables.own.has(first)) continue;
+    if (keyword === "into" || keyword === "table") {
+      const name = tableName(tokens[index + 1]);
+      if (!name) return refuse("expected a table name", seen);
+      if (isPunct(tokens[index + 2], ".")) {
+        return refuse("schema qualified names are not allowed", seen);
+      }
+      const next = check(name, index + 1, keyword === "into");
+      if (typeof next !== "number") return next;
+      continue;
+    }
 
-    const before = wordOf(tokens[index - 1]);
-    const isWrite =
-      keyword === "into" ||
-      keyword === "update" ||
-      (keyword === "from" && before !== null && WRITE_LEADS.has(before));
-    if (!isWrite && readOnly.has(first)) continue;
-    return refuse(
-      isWrite && readOnly.has(first)
-        ? `table ${first} is read only`
-        : `table ${first} is not this plugin's`,
-      seen,
-    );
+    if (keyword === "join" || keyword === "straight_join") {
+      // Joins are walked with their table list; one found any other way is
+      // checked on its own.
+      if (joinsDone.has(index)) continue;
+      const next = item(index + 1, false);
+      if (typeof next !== "number") return next;
+      continue;
+    }
+
+    if (keyword === "using") {
+      // JOIN ... USING (columns) is a join condition, walked with its list.
+      // DELETE FROM t USING lists more tables to read.
+      let clause: string | null = null;
+      for (let back = index - 1; back >= 0; back--) {
+        if (groupOf[back] !== group) continue;
+        const word = wordOf(tokens[back]);
+        if (word === "from" || word === "join" || word === "straight_join") {
+          clause = word;
+          break;
+        }
+      }
+      if (clause !== "from") continue;
+      const next = list(index + 1, groupEnd(group), false);
+      if (typeof next !== "number") return next;
+      continue;
+    }
+
+    if (keyword === "from") {
+      // IS [NOT] DISTINCT FROM is an operator.
+      if (prev === "distinct") continue;
+      // EXTRACT(x FROM y), SUBSTRING(x FROM n) and TRIM(x FROM y) take FROM
+      // as an argument.
+      if (
+        group >= 0 &&
+        FROM_ARGUMENT_FUNCTIONS.has(wordOf(tokens[group - 1]) ?? "") &&
+        !QUERY_STARTS.has(wordOf(tokens[group + 1]) ?? "")
+      ) {
+        continue;
+      }
+      let back = index - 1;
+      while (DML_MODIFIERS.has(wordOf(tokens[back]) ?? "")) back--;
+      const write = wordOf(tokens[back]) === "delete";
+      const next = list(index + 1, groupEnd(group), write);
+      if (typeof next !== "number") return next;
+    }
   }
   return { ok: true, tables: seen };
 }

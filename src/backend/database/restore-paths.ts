@@ -17,7 +17,7 @@ function real(file: string): string {
   }
 }
 
-export interface RestorePaths {
+interface RestorePaths {
   backupPath: string;
   targetPath?: string;
 }
@@ -46,6 +46,21 @@ export function resolveRestorePaths(
   try {
     const backup = real(path.resolve(base, backupPath));
     if (!inside(base, backup)) return null;
+    const effectiveTarget = real(
+      targetPath === undefined
+        ? backup.replace(".encrypted", "")
+        : path.resolve(base, targetPath as string),
+    );
+    const active = path.join(base, "db.sqlite");
+    if (
+      [active, active + ".pages"].some(
+        (file) =>
+          [file, file + "-wal", file + "-shm", file + "-journal"].includes(
+            effectiveTarget,
+          ) && fs.existsSync(file),
+      )
+    )
+      return null;
     if (targetPath === undefined) return { backupPath: backup };
     const target = real(path.resolve(base, targetPath as string));
     if (!inside(base, target)) return null;

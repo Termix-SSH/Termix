@@ -11,7 +11,7 @@ import { importMapHashFromHtml, type ScriptHash } from "./security-headers.js";
 import { DESKTOP_APP_ORIGIN } from "../utils/cors-config.js";
 
 /** The built page, served as /plugin-assets/<id>/_frame/. */
-export const FRAME_PAGE = "frame.html";
+const FRAME_PAGE = "frame.html";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"];
@@ -45,9 +45,9 @@ export function findFrameRuntimeDir(): string | null {
 }
 
 /** Where the shared runtime files are served, under /plugin-assets/. */
-export const FRAME_RUNTIME_PREFIX = "_runtime/";
+const FRAME_RUNTIME_PREFIX = "_runtime/";
 
-export interface FramePage {
+interface FramePage {
   html: string;
   /** Changes with every frame build, so runtime files can be cached for good. */
   version: string;
@@ -127,10 +127,4 @@ export function frameAncestors(): string[] {
   const extra = [DESKTOP_APP_ORIGIN];
   if (process.env.ELECTRON_EMBEDDED === "true") extra.push(...DEV_ORIGINS);
   return extra;
-}
-
-/** Test seam. */
-export function resetFrameRuntime(): void {
-  frameDir = null;
-  page = null;
 }

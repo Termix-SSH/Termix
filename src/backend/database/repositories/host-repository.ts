@@ -15,12 +15,13 @@ import {
   updateReturning,
 } from "./returning.js";
 
-export type HostRecord = typeof hosts.$inferSelect;
+type HostRecord = typeof hosts.$inferSelect;
 export type NewHostRecord = typeof hosts.$inferInsert;
 export type HostUpdate = Partial<Omit<NewHostRecord, "id" | "userId">>;
-export interface HostBulkUpdateState {
+interface HostBulkUpdateState {
   id: number;
   credentialId: number | null;
+  tags: string | null;
 }
 
 export class HostRepository {
@@ -275,6 +276,7 @@ export class HostRepository {
       .select({
         id: hosts.id,
         credentialId: hosts.credentialId,
+        tags: hosts.tags,
       })
       .from(hosts)
       .where(and(inArray(hosts.id, hostIds), eq(hosts.userId, userId)));

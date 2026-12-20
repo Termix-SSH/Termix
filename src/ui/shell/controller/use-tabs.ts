@@ -9,7 +9,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import type { TabHandle } from "@termix-ssh/plugin-sdk/frontend";
+import type { TabHandle } from "@/app-api";
 import type { ConfirmOptions } from "@/components/surface/surface-scope";
 import type { Host, Tab, TabType } from "@/types/ui-types";
 import {
@@ -64,6 +64,8 @@ import {
 } from "@/plugins/open-plugins";
 import type { OpenTabOptions, RestoreTarget } from "./types";
 import { useTabHistory } from "./use-tab-history";
+import { startPageToOpen } from "./start-page";
+import { getLayout } from "@/shell/layout/use-layout";
 
 const PENDING_TARGET_MS = 60_000;
 
@@ -182,16 +184,24 @@ export function useTabs({
     paneId: string;
     at: number;
     fresh: boolean;
+    /** How long the aim holds, for clicks that may not open a tab at all. */
+    ttl: number;
   } | null>(null);
   // Set while a saved layout is applied, so its tabs stay where it puts them.
   const suppressPaneTargetRef = useRef(false);
 
-  function targetPane(splitTabId: string, paneId: string, fresh = false) {
+  function targetPane(
+    splitTabId: string,
+    paneId: string,
+    fresh = false,
+    ttl = PENDING_TARGET_MS,
+  ) {
     pendingPaneTargetRef.current = {
       splitTabId,
       paneId,
       at: Date.now(),
       fresh,
+      ttl,
     };
   }
 
@@ -212,7 +222,7 @@ export function useTabs({
     const existing = current.find((tab) => tab.id === tabId);
 
     let target: { splitTabId: string; paneId: string } | null = null;
-    if (pending && Date.now() - pending.at < PENDING_TARGET_MS) {
+    if (pending && Date.now() - pending.at < pending.ttl) {
       const split = current.find((tab) => tab.id === pending.splitTabId);
       if (
         pending.fresh ||
@@ -312,6 +322,7 @@ export function useTabs({
   // On load: always read saved tabs from DB so background sessions are preserved across refreshes.
   // If reopenTabsOnLogin is on, also restore them as open tabs in the tab bar.
   const tabRestoreAttemptedRef = useRef(false);
+  const tabsRestoredRef = useRef(false);
   useEffect(() => {
     // Waits for plugins too, so a plugin's saved tabs come back as themselves.
     if (!hostsLoaded || !userPrefsLoaded || !pluginsSettled) return;
@@ -339,15 +350,20 @@ export function useTabs({
           );
           if (!hasPersistentTabs) {
             const restoredTabs: Tab[] = [];
-            for (const saved of savedTabs as OpenTabRecord[]) {
+            const restoredAt = Date.now();
+            for (const [index, saved] of (
+              savedTabs as OpenTabRecord[]
+            ).entries()) {
               const host = saved.hostId
                 ? hosts.find((h) => h.id === String(saved.hostId))
                 : undefined;
               if (!canRestoreTabType(saved.tabType, host)) continue;
 
-              // Singleton tabs use their type as the stable ID; host-bound tabs get a unique ID
+              // Singleton tabs use their type as the stable ID; host-bound tabs
+              // get a unique ID. Saved tabs can share a tabOrder (new ones are
+              // saved as 0 until the order sync runs), so the index is used.
               const tabId = host
-                ? `${host.name}-${saved.tabType}-${Date.now()}-${saved.tabOrder}`
+                ? `${host.name}-${saved.tabType}-${restoredAt}-${index}`
                 : saved.id;
               const liveSession = sessionByInstanceId.get(saved.id);
               const restoredSessionId =
@@ -382,6 +398,7 @@ export function useTabs({
                 return newTabs.length > 0 ? [...prev, ...newTabs] : prev;
               });
               setActiveTabId(restoredTabs[0].id);
+              tabsRestoredRef.current = true;
             }
             // Restored tabs are in the tab bar, not in background records
           }
@@ -678,9 +695,21 @@ export function useTabs({
       if (getTabType(type)?.multiInstance) {
         return openMultiInstanceTab(type, { host, data, label: tabLabel });
       }
-      if (type === "host-manager" && pendingEvent) {
-        const request = requestFromLegacyEvent(pendingEvent);
-        if (request) requestManage(request);
+      // The old Manage tab is gone: its requests open their own pages.
+      if (type === "host-manager") {
+        const request = pendingEvent
+          ? requestFromLegacyEvent(pendingEvent)
+          : null;
+        if (request) {
+          requestManage(request);
+          return undefined;
+        }
+        return openSingletonTab("hosts");
+      }
+      if (type === "plugins") {
+        return openSingletonTab("settings", undefined, undefined, {
+          section: "plugins",
+        });
       }
       // Profile and admin are pages of the one Settings tab now.
       if (type === "user-profile" || type === "admin-settings") {
@@ -705,7 +734,6 @@ export function useTabs({
       }
       const id = type;
       const singletonLabels: Partial<Record<TabType, string>> = {
-        "host-manager": t("nav.manage"),
         settings: t("nav.settings"),
         plugins: t("nav.plugins"),
       };
@@ -761,6 +789,20 @@ export function useTabs({
 
   const openSingletonTabRef = useRef(openSingletonTab);
   openSingletonTabRef.current = openSingletonTab;
+
+  // Settings > Layout > Open to: the page shown after sign in.
+  const startPageDoneRef = useRef(false);
+  useEffect(() => {
+    if (!tabsReady || startPageDoneRef.current) return;
+    startPageDoneRef.current = true;
+    const page = startPageToOpen(
+      getLayout().startPage,
+      activeTabId,
+      tabsRestoredRef.current,
+    );
+    if (page) openSingletonTabRef.current(page as TabType);
+    // Runs once, when the tabs are first ready.
+  }, [tabsReady]);
 
   useEffect(() => {
     const handler = () => openSingletonTabRef.current("plugins");

@@ -58,13 +58,11 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
-export function isSharePermissionLevel(
-  value: unknown,
-): value is SharePermissionLevel {
+function isSharePermissionLevel(value: unknown): value is SharePermissionLevel {
   return SHARE_PERMISSION_LEVELS.includes(value as SharePermissionLevel);
 }
 
-export function expiryFromDuration(durationHours: unknown): string | null {
+function expiryFromDuration(durationHours: unknown): string | null {
   if (durationHours && typeof durationHours === "number" && durationHours > 0) {
     const expiryDate = new Date();
     expiryDate.setTime(expiryDate.getTime() + durationHours * 60 * 60 * 1000);
@@ -191,7 +189,7 @@ export async function pruneCredentialGrants(
 }
 
 /** Prunes everything these users shared, after they lost a role. */
-export async function pruneGrantsBy(userIds: string[]): Promise<void> {
+async function pruneGrantsBy(userIds: string[]): Promise<void> {
   for (const userId of userIds) {
     permissionManager.invalidateUserPermissionCache(userId);
     for (const hostId of await createCurrentRbacAccessRepository().listHostIdsGrantedBy(
@@ -207,12 +205,12 @@ export async function pruneGrantsBy(userIds: string[]): Promise<void> {
   }
 }
 
-export interface ShareTarget {
+interface ShareTarget {
   type: "user" | "role";
   id: string | number;
 }
 
-export function parseShareTargets(
+function parseShareTargets(
   body: Record<string, unknown>,
 ): ShareTarget[] | null {
   const rawTargets = body.targets;

@@ -6,7 +6,7 @@ interface LegacyTableDefinition {
   sql: string;
 }
 
-export interface LegacyDatabaseCopyResult {
+interface LegacyDatabaseCopyResult {
   buffer: Buffer;
   migratedTables: number;
   migratedRows: number;

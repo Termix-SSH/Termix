@@ -37,8 +37,6 @@ describe("GHSA-v72h-7vx3-qqgr setup sessions can't manage plugins", () => {
     ["GET", "/plugins/registry"],
     ["GET", "/plugins/developer-mode"],
     ["PUT", "/plugins/developer-mode"],
-    ["GET", "/plugins/onboarding"],
-    ["POST", "/plugins/onboarding/apply"],
     ["POST", "/plugins/channel"],
     ["PUT", "/user-preferences/look/defaults"],
     ["PUT", "/user-preferences/look"],

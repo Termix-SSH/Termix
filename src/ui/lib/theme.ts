@@ -1,3 +1,4 @@
+import { setAccent } from "@/theme/accent";
 import type {
   DashboardCardConfig,
   FontSizeId,
@@ -6,54 +7,36 @@ import type {
 
 export const DASHBOARD_CARDS: DashboardCardConfig[] = [
   {
-    id: "stats_bar",
-    label: "Status Bar",
-    description: "Version, uptime, database health, hosts online",
+    id: "fleet",
+    label: "Fleet",
+    description: "Hosts on and off, CPU and memory hot spots, server facts",
     defaultEnabled: true,
   },
   {
-    id: "counters_bar",
-    label: "Counters Bar",
-    description: "Host and credential totals, plus any counters plugins add",
-    defaultEnabled: true,
-  },
-  {
-    id: "quick_actions",
-    label: "Quick Actions",
-    description: "Shortcuts to add hosts, credentials, settings",
-    defaultEnabled: true,
-  },
-  {
-    id: "host_status",
-    label: "Host Status",
-    description: "Live status list with CPU/RAM per host",
+    id: "hosts",
+    label: "Pinned and recent hosts",
+    description: "Pinned hosts and the ones used last, or every host",
     defaultEnabled: true,
   },
   {
     id: "recent_activity",
-    label: "Recent Activity",
+    label: "Recent activity",
     description: "Feed of recent connection events",
     defaultEnabled: true,
   },
+  {
+    id: "quick_actions",
+    label: "Quick actions",
+    description: "Shortcuts to add hosts, credentials, settings",
+    defaultEnabled: false,
+  },
 ];
 
-export const ACCENT_PRESET_COLORS = [
-  { label: "Orange", value: "#f59145" },
-  { label: "Blue", value: "#3b82f6" },
-  { label: "Green", value: "#22c55e" },
-  { label: "Purple", value: "#a855f7" },
-  { label: "Pink", value: "#ec4899" },
-  { label: "Cyan", value: "#06b6d4" },
-  { label: "Red", value: "#ef4444" },
-  { label: "Yellow", value: "#eab308" },
-  { label: "Teal", value: "#14b8a6" },
-  { label: "Indigo", value: "#6366f1" },
-  { label: "Rose", value: "#f43f5e" },
-  { label: "Lime", value: "#84cc16" },
-];
-
-export function applyAccentColor(colorValue: string) {
-  document.documentElement.style.setProperty("--accent-brand", colorValue);
+/** Shows a saved accent color over the theme (Settings, Look). */
+export function applyAccentColor(colorValue: string | null) {
+  // Builds before 27.1 put it on the page as their own variable.
+  document.documentElement.style.removeProperty("--accent-brand");
+  setAccent(colorValue);
 }
 
 export const FONT_SIZES: { id: FontSizeId; label: string }[] = [
@@ -64,18 +47,15 @@ export const FONT_SIZES: { id: FontSizeId; label: string }[] = [
   { id: "xl", label: "XL" },
 ];
 
-/** The root font size of each interface size, relative to Normal. */
-export const FONT_SIZE_SCALE: Record<FontSizeId, number> = {
-  xs: 12 / 14,
-  sm: 13 / 14,
-  md: 1,
-  lg: 17 / 14,
-  xl: 20 / 14,
-};
+export function normalizeFontSize(id: string | null): FontSizeId {
+  if (id === "small") return "sm";
+  if (id === "large") return "lg";
+  return FONT_SIZES.find((size) => size.id === id)?.id ?? "md";
+}
 
-export function applyFontSize(id: FontSizeId) {
+export function applyFontSize(id: string) {
   const root = document.documentElement;
-  const size = id in FONT_SIZE_SCALE ? id : "md";
+  const size = normalizeFontSize(id);
   root.classList.remove("fs-xs", "fs-sm", "fs-md", "fs-lg", "fs-xl");
   root.classList.add(`fs-${size}`);
   localStorage.setItem("termix-font-size", size);
@@ -117,19 +97,12 @@ export const UI_FONTS: { id: UiFontId; label: string; family: string }[] = [
   },
 ];
 
+/**
+ * The interface font comes from the theme since 27.1. The choice is still
+ * kept for the theme editor to carry over; the page is not changed.
+ */
 export function applyUiFont(id: UiFontId) {
   const font = UI_FONTS.find((candidate) => candidate.id === id) ?? UI_FONTS[0];
-  document.documentElement.style.setProperty("--font-ui", font.family);
+  document.documentElement.style.removeProperty("--font-ui");
   localStorage.setItem("termix-ui-font", font.id);
 }
-
-export const FOLDER_COLORS = [
-  "#ef4444",
-  "#f97316",
-  "#eab308",
-  "#22c55e",
-  "#3b82f6",
-  "#a855f7",
-  "#ec4899",
-  "#6b7280",
-];

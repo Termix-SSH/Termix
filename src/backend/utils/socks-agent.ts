@@ -16,7 +16,7 @@ export function isSocksProxyUrl(proxyUrl: string): boolean {
   return /^socks(4a?|5h?)?:\/\//i.test(proxyUrl);
 }
 
-export interface SocksTlsOptions {
+interface SocksTlsOptions {
   rejectUnauthorized?: boolean;
   pfx?: Buffer;
   passphrase?: string;

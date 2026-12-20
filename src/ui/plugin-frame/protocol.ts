@@ -8,8 +8,6 @@
  */
 
 export const FRAME_CHANNEL = "termix-frame";
-export const FRAME_PROTOCOL_VERSION = 1;
-
 export type FrameRole = "background" | "view";
 
 /** A function on the other side, called with a "call" message. */

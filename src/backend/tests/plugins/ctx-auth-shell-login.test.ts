@@ -5,7 +5,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 import {
   createAuthState,
   fakeAuthManager,
@@ -54,7 +54,7 @@ vi.mock("../../utils/trusted-proxy-auth.js", () => ({
 }));
 vi.mock("../../plugins/permissions.js", async () => {
   const { PluginCapabilityError } =
-    await import("@termix-ssh/plugin-sdk/backend");
+    await import("../../plugins/sdk/backend.js");
   return {
     capabilityRefused: (pluginId: string, capability: string) =>
       new PluginCapabilityError(pluginId, capability),

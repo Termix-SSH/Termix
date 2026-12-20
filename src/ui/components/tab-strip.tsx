@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
-export interface TabStripItem {
+interface TabStripItem {
   id: string;
   label: string;
   icon?: ReactNode;
@@ -11,7 +11,7 @@ export interface TabStripItem {
   count?: number;
 }
 
-/** Scrollable underline tabs with overflow arrows. */
+/** Scrollable tabs with overflow arrows. */
 export function TabStrip({
   tabs,
   activeTab,
@@ -76,18 +76,16 @@ export function TabStrip({
         data-slot="tab-strip-tab"
         data-state={active ? "active" : "inactive"}
         onClick={() => onTabChange(tab.id)}
-        className={`flex items-center gap-1.5 px-3 ${
-          variant === "secondary" ? "py-1.5 text-[11px]" : "py-2 text-xs"
-        } font-medium whitespace-nowrap border-b-2 transition-colors shrink-0 ${
-          active
-            ? "border-accent-brand text-accent-brand"
-            : "border-transparent text-muted-foreground hover:text-foreground"
+        className={`flex items-center gap-1 rounded-control px-3 ${
+          variant === "secondary" ? "py-1 text-small" : "py-2 text-small"
+        } font-strong whitespace-nowrap shrink-0 ${
+          active ? "bg-selected text-selected-fg" : "text-fg-dim hover:text-fg"
         }`}
       >
         {tab.icon}
         {tab.label}
         {tab.count !== undefined && (
-          <span className="text-[10px] tabular-nums opacity-60">
+          <span className="text-small tabular-nums opacity-60">
             {tab.count}
           </span>
         )}
@@ -101,7 +99,7 @@ export function TabStrip({
       data-slot="tab-strip"
       className={cn(
         "flex min-w-0 items-center",
-        variant === "secondary" && "border-t border-border",
+        variant === "secondary" && "border-t border-line",
         className,
       )}
     >
@@ -115,15 +113,15 @@ export function TabStrip({
           onClick={() =>
             ref.current?.scrollBy({
               left: -ref.current.clientWidth * 0.75,
-              behavior: "smooth",
+              behavior: "instant",
             })
           }
         >
-          <ChevronLeft className="size-4" />
+          <ChevronLeftIcon className="size-4" />
         </button>
       )}
       <div ref={ref} className="min-w-0 flex-1 overflow-x-auto scrollbar-none">
-        <div data-slot="tab-strip-list" className="flex min-w-max">
+        <div data-slot="tab-strip-list" className="flex min-w-max gap-1 px-1">
           {tabs.map(renderTab)}
         </div>
       </div>
@@ -137,11 +135,11 @@ export function TabStrip({
           onClick={() =>
             ref.current?.scrollBy({
               left: ref.current.clientWidth * 0.75,
-              behavior: "smooth",
+              behavior: "instant",
             })
           }
         >
-          <ChevronRight className="size-4" />
+          <ChevronRightIcon className="size-4" />
         </button>
       )}
       {trailing && (

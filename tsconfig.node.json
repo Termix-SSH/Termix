@@ -29,7 +29,9 @@
   "include": [
     "src/backend/**/*.ts",
     "src/types/**/*.ts",
-    "src/ui/types/**/*.ts"
+    "src/ui/types/**/*.ts",
+    "src/ui/theme/tokens.ts",
+    "src/ui/theme/theme-file.ts"
   ],
   "exclude": ["src/**/*.test.ts", "src/backend/test-helpers/**"]
 }

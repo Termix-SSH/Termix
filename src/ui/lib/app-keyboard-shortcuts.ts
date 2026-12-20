@@ -52,6 +52,9 @@ export function createCommandPaletteShortcutMatcher() {
       return matched;
     }
     reset();
+    // Ctrl+K belongs to the shell while a terminal has focus.
+    const target = event.target as Element | null;
+    if (event.ctrlKey && target?.closest?.(".xterm")) return false;
     return (
       (event.ctrlKey || event.metaKey) &&
       !event.shiftKey &&

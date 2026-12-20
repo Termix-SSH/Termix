@@ -58,7 +58,7 @@ export interface OpenTransportOptions {
   log?: SshAuthLog;
 }
 
-export interface OpenedTransport {
+interface OpenedTransport {
   jumpClient: Client | null;
   via: "direct" | "proxy" | "jump" | "provided";
 }

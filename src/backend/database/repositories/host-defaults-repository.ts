@@ -32,14 +32,14 @@ export interface HostDefaultsScope {
   folderId?: number | null;
 }
 
-export interface HostDefaultsEntry {
+interface HostDefaultsEntry {
   namespace: string;
   key: string;
   /** JSON-encoded. */
   value: string;
 }
 
-export function scopeKeyFor(scope: HostDefaultsScope): string {
+function scopeKeyFor(scope: HostDefaultsScope): string {
   if (scope.level === "admin") return "admin";
   if (scope.level === "user") return `u:${scope.userId}`;
   return `f:${scope.folderId}`;

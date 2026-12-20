@@ -98,7 +98,7 @@ export function clip(text: string, max = LIMITS.text): string {
   return masked.length > max ? `${masked.slice(0, max)}...(cut)` : masked;
 }
 
-export function now(): string {
+function now(): string {
   return new Date().toISOString();
 }
 

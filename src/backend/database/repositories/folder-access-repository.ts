@@ -4,16 +4,16 @@ import type { DatabaseContext } from "./database-context.js";
 import { likePrefix } from "./like-prefix.js";
 import { insertReturning } from "./returning.js";
 
-export type FolderAccessRecord = typeof folderAccess.$inferSelect;
+type FolderAccessRecord = typeof folderAccess.$inferSelect;
 
-export interface FolderAccessListItem extends FolderAccessRecord {
+interface FolderAccessListItem extends FolderAccessRecord {
   targetType: "user" | "role";
   username: string | null;
   roleName: string | null;
   roleDisplayName: string | null;
 }
 
-export type FolderAccessTarget =
+type FolderAccessTarget =
   | { targetType: "user"; targetUserId: string }
   | { targetType: "role"; targetRoleId: number };
 

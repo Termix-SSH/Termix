@@ -1,3 +1,4 @@
+import { IconButton } from "@/components/button";
 import { useState } from "react";
 import { Input } from "@/components/input.tsx";
 import { PanePrompt } from "@/components/surface/surface-scope";
@@ -5,7 +6,12 @@ import {
   PROMPT_BUTTON,
   PROMPT_PRIMARY_BUTTON,
 } from "@/components/surface/prompt-styles";
-import { Shield, Copy, ExternalLink, Check } from "lucide-react";
+import {
+  CheckIcon,
+  CopyIcon,
+  LinkExternalIcon,
+  ShieldCheckIcon,
+} from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -58,26 +64,25 @@ export function BrowserSignInDialog({
       open
       layer="connection"
       backgroundColor={backgroundColor}
-      icon={<Shield className="size-4" />}
+      icon={<ShieldCheckIcon className="size-icon" />}
       title={t("sshAuth.browserSignInRequired", { provider: label })}
-      className="max-w-md"
     >
       <div className="flex flex-col gap-3">
         {code && code !== "N/A" && (
-          <div className="flex flex-col gap-1.5">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+          <div className="flex flex-col gap-1">
+            <p className="text-small text-fg-dim">
               {t("sshAuth.browserSignInCode")}
             </p>
-            <div className="border border-border bg-muted/10 p-4 text-center">
-              <div className="text-2xl font-mono font-bold tracking-wider text-accent-brand">
+            <div className="py-2 text-center">
+              <div className="text-title font-mono font-strong text-link">
                 {code}
               </div>
             </div>
           </div>
         )}
 
-        <div className="flex flex-col gap-1.5">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+        <div className="flex flex-col gap-1">
+          <p className="text-small text-fg-dim">
             {t("sshAuth.browserSignInUrl")}
           </p>
           <div className="flex gap-2">
@@ -85,21 +90,11 @@ export function BrowserSignInDialog({
               type="text"
               value={url}
               readOnly
-              className="rounded-none bg-muted/50 border-border text-xs font-mono flex-1"
+              className="text-small font-mono flex-1"
             />
-            <button
-              type="button"
-              onClick={handleCopyUrl}
-              className={`${PROMPT_BUTTON} h-8 w-8 shrink-0 px-0`}
-              title={t("common.copy")}
-              aria-label={t("common.copy")}
-            >
-              {copied ? (
-                <Check className="size-4 text-accent-brand" />
-              ) : (
-                <Copy className="size-4" />
-              )}
-            </button>
+            <IconButton label={t("common.copy")} onClick={handleCopyUrl}>
+              {copied ? <CheckIcon className="text-ok" /> : <CopyIcon />}
+            </IconButton>
           </div>
         </div>
 
@@ -119,7 +114,7 @@ export function BrowserSignInDialog({
             onClick={onOpenUrl}
             className={PROMPT_PRIMARY_BUTTON}
           >
-            <ExternalLink className="size-3.5" />
+            <LinkExternalIcon className="size-icon" />
             {t("sshAuth.browserSignInOpen")}
           </button>
         </div>

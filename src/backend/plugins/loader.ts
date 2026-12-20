@@ -16,11 +16,7 @@ import path from "node:path";
 import semver from "semver";
 import * as tar from "tar";
 import { pluginLogger } from "../utils/logger.js";
-import {
-  isTermixCompatible,
-  parseManifest,
-  validateThemeCss,
-} from "./manifest.js";
+import { isTermixCompatible, parseManifest } from "./manifest.js";
 import {
   isOfficialPlugin,
   isLegacyPlugin,
@@ -52,6 +48,11 @@ import {
 } from "./ctx.js";
 import { waitForRequirements } from "./service-registry.js";
 import { recordConflict } from "./conflicts.js";
+import {
+  BUILT_IN_FEATURES,
+  builtInFeatureDir,
+  isBuiltInFeatureId,
+} from "../features/list.js";
 import { makeTreeReadable } from "./readable-tree.js";
 import { tablePrefix } from "@termix-ssh/plugin-sdk/db";
 
@@ -64,7 +65,8 @@ export type PluginState =
   | "blocked"
   | "failed";
 
-export type PluginSource = "bundled" | "user";
+/** "builtin" is a feature that is part of core and runs in its process. */
+export type PluginSource = "bundled" | "user" | "builtin";
 
 /** Defaults for the runtime error budget. Both are configurable. */
 const DEFAULT_ERROR_THRESHOLD = 5;
@@ -95,18 +97,13 @@ export interface LoadedPlugin {
   sandboxed?: boolean;
 }
 
-export {
-  isOfficialPlugin,
-  isLegacyPlugin,
-  LEGACY_COMMUNITY_ERROR,
-  LEGACY_OFFICIAL_ERROR,
-} from "./isolation.js";
+export { LEGACY_COMMUNITY_ERROR, LEGACY_OFFICIAL_ERROR } from "./isolation.js";
 
 /**
  * A plugin folder that did not load. Kept so the layout repair view can say
  * why a chosen layout or theme is missing instead of only "not installed".
  */
-export interface SkippedPlugin {
+interface SkippedPlugin {
   /** Manifest id when it could be read, else the folder or file name. */
   id: string;
   version: string | null;
@@ -115,7 +112,7 @@ export interface SkippedPlugin {
   error: string;
 }
 
-export interface PluginLoaderOptions {
+interface PluginLoaderOptions {
   errorThreshold?: number;
   errorWindowMs?: number;
   /** Called when a plugin trips the error budget and is torn down. */
@@ -125,25 +122,35 @@ export interface PluginLoaderOptions {
 }
 
 /**
- * Every theme file a manifest declares must sit inside the plugin and hold
- * only what a theme may hold. Refusing the plugin keeps a bad file from ever
- * being served.
+ * Termix has one shell and its own themes now, so a plugin that brings a
+ * layout or a theme never loads. Its files and data stay.
  */
-function validatePluginThemes(dir: string, manifest: PluginManifest): void {
-  for (const theme of manifest.contributes?.themes ?? []) {
-    const file = path.join(dir, theme.css);
-    if (!fs.existsSync(file) || !isRealPathInside(dir, file)) {
-      throw new Error(
-        `Plugin ${manifest.id} theme ${theme.id} file ${theme.css} is missing`,
-      );
-    }
-    const errors = validateThemeCss(fs.readFileSync(file, "utf8"), theme.id);
-    if (errors.length > 0) {
-      throw new Error(
-        `Plugin ${manifest.id} theme ${theme.id} is not allowed: ${errors.join("; ")}`,
-      );
-    }
+export function isRetiredLook(manifest: PluginManifest): boolean {
+  return (
+    manifest.capabilities.includes("ui:layout") ||
+    manifest.capabilities.includes("ui:theme") ||
+    (manifest.contributes?.layouts?.length ?? 0) > 0 ||
+    (manifest.contributes?.themes?.length ?? 0) > 0
+  );
+}
+
+/** isRetiredLook for a manifest saved in the database. Never a built-in feature. */
+export function isRetiredLookRecord(id: string, manifest: unknown): boolean {
+  if (isBuiltInFeatureId(id) || !manifest || typeof manifest !== "object") {
+    return false;
   }
+  const raw = manifest as {
+    capabilities?: unknown;
+    contributes?: { layouts?: unknown; themes?: unknown };
+  };
+  const list = (value: unknown) => (Array.isArray(value) ? value : []);
+  return isRetiredLook({
+    capabilities: list(raw.capabilities),
+    contributes: {
+      layouts: list(raw.contributes?.layouts),
+      themes: list(raw.contributes?.themes),
+    },
+  } as unknown as PluginManifest);
 }
 
 /** What can still be said about a plugin folder that failed to load. */
@@ -245,6 +252,7 @@ export class PluginLoader {
     if (!PLUGIN_ID_PATTERN.test(pluginId)) {
       throw new Error(`invalid plugin id "${pluginId}"`);
     }
+    if (isBuiltInFeatureId(pluginId)) throw new BuiltInFeatureIdError(pluginId);
     const plugin = await this.load(
       path.join(getBundledPluginsDir(), pluginId),
       "bundled",
@@ -290,6 +298,14 @@ export class PluginLoader {
       );
     }
 
+    if (source !== "builtin" && isBuiltInFeatureId(manifest.id)) {
+      throw new BuiltInFeatureIdError(manifest.id);
+    }
+
+    if (source !== "builtin" && isRetiredLook(manifest)) {
+      throw new RetiredLookError(manifest.id);
+    }
+
     if (path.basename(dir) !== manifest.id) {
       throw new Error(
         `Plugin directory "${path.basename(dir)}" does not match manifest id "${manifest.id}"`,
@@ -308,8 +324,6 @@ export class PluginLoader {
         `Plugin ${manifest.id} backend entry resolves outside the plugin directory`,
       );
     }
-
-    validatePluginThemes(dir, manifest);
 
     if (this.plugins.has(manifest.id)) {
       throw new Error(`another plugin already uses the id "${manifest.id}"`);
@@ -361,7 +375,7 @@ export class PluginLoader {
     this.bundledVersions.clear();
     this.skippedPlugins = [];
     await removeStaleStaging();
-    const loaded: LoadedPlugin[] = [];
+    const loaded: LoadedPlugin[] = this.registerBuiltIns();
     // Every bundled folder name, loaded or not: a bundled plugin that fails
     // to load must not leave its id free for a user plugin to take.
     const bundledIds = new Set<string>();
@@ -377,7 +391,11 @@ export class PluginLoader {
       const entries = await fs.promises.readdir(root, { withFileTypes: true });
       if (source === "bundled") {
         for (const entry of entries) {
-          if (!entry.isDirectory() || this.uninstalled.has(entry.name)) {
+          if (
+            !entry.isDirectory() ||
+            this.uninstalled.has(entry.name) ||
+            isBuiltInFeatureId(entry.name)
+          ) {
             continue;
           }
           bundledIds.add(entry.name);
@@ -394,6 +412,10 @@ export class PluginLoader {
 
         const dir = path.join(root, entry.name);
         if (source === "bundled" && this.uninstalled.has(entry.name)) continue;
+        if (entry.isDirectory() && isBuiltInFeatureId(entry.name)) {
+          ignoreBuiltInCopy(entry.name, root);
+          continue;
+        }
         try {
           if (isArtifact) {
             const plugin = await this.loadArtifact(dir, bundledIds);
@@ -425,6 +447,10 @@ export class PluginLoader {
           loaded.push(plugin);
         } catch (error) {
           // A newer image ships a newer copy, so the old update can go.
+          if (error instanceof BuiltInFeatureIdError) {
+            ignoreBuiltInCopy(error.pluginId, root);
+            continue;
+          }
           if (isArtifact && error instanceof SupersededUpdateError) {
             await fs.promises.rm(dir, { force: true }).catch(() => {});
             await fs.promises.rm(`${dir}.sig`, { force: true }).catch(() => {});
@@ -446,6 +472,24 @@ export class PluginLoader {
     }
 
     return loaded;
+  }
+
+  /** The features built into core, listed like plugins. Starts nothing. */
+  private registerBuiltIns(): LoadedPlugin[] {
+    return BUILT_IN_FEATURES.map(({ manifest }) => {
+      const plugin: LoadedPlugin = {
+        id: manifest.id,
+        dir: builtInFeatureDir(manifest.id),
+        source: "builtin",
+        manifest,
+        state: "loaded",
+        handle: null,
+        lastError: null,
+        errorTimestamps: [],
+      };
+      this.plugins.set(manifest.id, plugin);
+      return plugin;
+    });
   }
 
   /**
@@ -526,6 +570,7 @@ export class PluginLoader {
       if (!PLUGIN_ID_PATTERN.test(id)) {
         throw new Error(`${path.basename(file)} has no valid manifest id`);
       }
+      if (isBuiltInFeatureId(id)) throw new BuiltInFeatureIdError(id);
 
       const isUpdate = bundledIds.has(id);
       const replaced = isUpdate ? this.plugins.get(id) : undefined;
@@ -690,6 +735,11 @@ export class PluginLoader {
 
     if (plugin.state === "active" || plugin.state === "activating") return;
 
+    if (plugin.source === "builtin") {
+      await this.activateBuiltIn(plugin);
+      return;
+    }
+
     if (
       plugin.manifest.runtime === "desktop" &&
       process.env.ELECTRON_EMBEDDED !== "true"
@@ -729,6 +779,32 @@ export class PluginLoader {
 
     const entryPath = getPluginBackendEntry(plugin.dir, plugin.manifest);
     await this.activateSandboxed(plugin, entryPath);
+  }
+
+  /**
+   * Starts a feature built into core in this process. A failure marks it
+   * failed and is logged, the same as a plugin that would not start.
+   */
+  private async activateBuiltIn(plugin: LoadedPlugin): Promise<void> {
+    plugin.state = "activating";
+    plugin.lastError = null;
+    try {
+      const { startBuiltInFeature } = await import("../features/runtime.js");
+      plugin.handle = await startBuiltInFeature(plugin.manifest);
+      plugin.state = "active";
+      plugin.errorTimestamps = [];
+      if (!this.activationOrder.includes(plugin.id)) {
+        this.activationOrder.push(plugin.id);
+      }
+      pluginLogger.success(`Started built-in feature ${plugin.id}`, {
+        operation: "plugin_activate",
+      });
+    } catch (error) {
+      plugin.lastError = error instanceof Error ? error.message : String(error);
+      plugin.state = "failed";
+      plugin.handle = null;
+      throw error instanceof Error ? error : new Error(plugin.lastError);
+    }
   }
 
   /**
@@ -920,6 +996,8 @@ export class PluginLoader {
       { operation: "plugin_runtime" },
     );
 
+    // A built-in feature is part of core: it is logged, never switched off.
+    if (plugin.source === "builtin") return;
     const windowMs = this.options.errorWindowMs ?? DEFAULT_ERROR_WINDOW_MS;
     const threshold = this.options.errorThreshold ?? DEFAULT_ERROR_THRESHOLD;
     const now = Date.now();
@@ -1009,8 +1087,27 @@ function withTimeout<T>(
 
 const PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
+/** A plugin package that uses the id of a feature built into core. */
+class RetiredLookError extends Error {
+  constructor(readonly pluginId: string) {
+    super(
+      `"${pluginId}" is a layout or theme plugin. Termix has one built-in look now, so it is ignored`,
+    );
+    this.name = "RetiredLookError";
+  }
+}
+
+export class BuiltInFeatureIdError extends Error {
+  constructor(readonly pluginId: string) {
+    super(
+      `"${pluginId}" is built into Termix, so a plugin with this id is ignored`,
+    );
+    this.name = "BuiltInFeatureIdError";
+  }
+}
+
 /** An installed update that the bundled copy has caught up with. */
-export class SupersededUpdateError extends Error {
+class SupersededUpdateError extends Error {
   constructor(id: string, version: string, bundledVersion: string) {
     super(
       `update for "${id}" is ${version}, which is not newer than the bundled ${bundledVersion}`,
@@ -1058,7 +1155,7 @@ export function prefixesOverlap(a: string, b: string): boolean {
 }
 
 /** Whether `target` really lives under `root`, following symlinks. */
-export function isRealPathInside(root: string, target: string): boolean {
+function isRealPathInside(root: string, target: string): boolean {
   try {
     const realRoot = fs.realpathSync(root);
     const relative = path.relative(realRoot, fs.realpathSync(target));
@@ -1110,4 +1207,12 @@ export async function removeStaleStaging(): Promise<void> {
       .rm(path.join(root, entry.name), { recursive: true, force: true })
       .catch(() => {});
   }
+}
+
+/** A plugin copy of a built-in feature: its files and data stay as they are. */
+function ignoreBuiltInCopy(pluginId: string, root: string): void {
+  pluginLogger.info(
+    `Ignoring the plugin copy of ${pluginId} in ${root}: it is built into Termix now`,
+    { operation: "plugin_load" },
+  );
 }

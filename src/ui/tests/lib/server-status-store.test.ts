@@ -40,6 +40,19 @@ describe("ServerStatusStore", () => {
     expect(onAll).toHaveBeenCalledTimes(1);
   });
 
+  it("notifies when a host key change is reported with the same status", () => {
+    const store = new ServerStatusStore();
+    const on1 = vi.fn();
+    store.applyStatuses(new Map([[1, { status: "online", lastChecked: "t" }]]));
+    store.subscribeHost(1, on1);
+    store.applyStatuses(
+      new Map([
+        [1, { status: "online", lastChecked: "t", reason: "host_key_changed" }],
+      ]),
+    );
+    expect(on1).toHaveBeenCalledTimes(1);
+  });
+
   it("does not notify when the status map is unchanged", () => {
     const store = new ServerStatusStore();
     store.applyStatuses(

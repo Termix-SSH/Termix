@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheckIcon } from "@/components/icons";
 import {
   challengeStepUp,
   listStepUpFactors,
@@ -145,9 +145,7 @@ function StepUpCard() {
     body = <LoadingState />;
   } else if (!factor) {
     body = (
-      <p className="text-xs text-muted-foreground">
-        {t("auth.stepUp.noFactor")}
-      </p>
+      <p className="text-small text-fg-dim">{t("auth.stepUp.noFactor")}</p>
     );
   } else {
     const Challenge = factor.ui?.component;
@@ -181,6 +179,9 @@ function StepUpCard() {
             verify={verify}
             challenge={() => challengeStepUp(factor.id)}
             cancel={() => settle(false)}
+            onError={(error) =>
+              toast.error(errorText(error, t("auth.stepUp.failed")))
+            }
           />
         )}
       </div>
@@ -194,7 +195,7 @@ function StepUpCard() {
         title={t("auth.stepUp.title")}
         titleId={titleId}
         description={t("auth.stepUp.description")}
-        icon={<ShieldCheck className="size-4" />}
+        icon={<ShieldCheckIcon className="size-4" />}
         onCancel={() => settle(false)}
         actions={
           <button

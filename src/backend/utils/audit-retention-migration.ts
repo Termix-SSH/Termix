@@ -1,6 +1,6 @@
 import { databaseLogger } from "./logger.js";
 
-export interface MigratableSqlite {
+interface MigratableSqlite {
   exec(sql: string): unknown;
   prepare(sql: string): {
     all(...params: unknown[]): unknown[];

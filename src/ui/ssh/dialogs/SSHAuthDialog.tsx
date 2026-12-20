@@ -13,11 +13,9 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/tabs.tsx";
-import { Shield, AlertCircle, Upload } from "lucide-react";
+import { AlertIcon, ShieldCheckIcon, UploadIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
-import CodeMirror from "@uiw/react-codemirror";
-import { oneDark } from "@codemirror/theme-one-dark";
-import { EditorView } from "@codemirror/view";
+import { Textarea } from "@/components/textarea";
 
 interface SSHAuthDialogProps {
   isOpen: boolean;
@@ -129,31 +127,24 @@ export function SSHAuthDialog({
       open
       layer="connection"
       backgroundColor={backgroundColor}
-      icon={<Shield className="size-4" />}
+      icon={<ShieldCheckIcon className="size-icon" />}
       title={t("auth.sshAuthenticationRequired")}
       description={<span className="font-mono">{hostDisplay}</span>}
-      className="max-w-xl"
     >
       <form onSubmit={handleSubmit}>
         <div className="flex flex-col gap-3">
-          <div
-            className={`flex items-start gap-3 p-3 border ${
-              reason === "auth_failed"
-                ? "border-destructive/20 bg-destructive/10"
-                : "border-border bg-muted/10"
-            }`}
-          >
-            <AlertCircle
-              className={`size-4 shrink-0 mt-0.5 ${reason === "auth_failed" ? "text-destructive" : "text-accent-brand"}`}
+          <div className="flex items-start gap-3">
+            <AlertIcon
+              className={`size-icon shrink-0 mt-1 ${reason === "auth_failed" ? "text-error" : "text-accent"}`}
             />
             <div>
               <p
-                className={`text-[10px] font-bold uppercase tracking-widest ${reason === "auth_failed" ? "text-destructive" : ""}`}
+                className={`text-normal font-strong ${reason === "auth_failed" ? "text-error" : ""}`}
               >
                 {getReasonMessage()}
               </p>
               <p
-                className={`text-xs mt-1 ${reason === "auth_failed" ? "text-destructive/80" : "text-muted-foreground"}`}
+                className={`text-small mt-1 ${reason === "auth_failed" ? "text-error" : "text-fg-dim"}`}
               >
                 {getReasonDescription()}
               </p>
@@ -164,23 +155,23 @@ export function SSHAuthDialog({
             value={authTab}
             onValueChange={(v) => setAuthTab(v as "password" | "key")}
           >
-            <TabsList className="w-full rounded-none">
+            <TabsList className="w-full">
               <TabsTrigger
                 value="password"
-                className="flex-1 rounded-none text-[10px] font-bold uppercase tracking-widest"
+                className="flex-1 rounded-none text-small font-strong"
               >
                 {t("credentials.password")}
               </TabsTrigger>
               <TabsTrigger
                 value="key"
-                className="flex-1 rounded-none text-[10px] font-bold uppercase tracking-widest"
+                className="flex-1 rounded-none text-small font-strong"
               >
                 {t("credentials.sshKey")}
               </TabsTrigger>
             </TabsList>
 
             <TabsContent value="password" className="mt-3 flex flex-col gap-2">
-              <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+              <Label className="text-small text-fg-dim">
                 {t("credentials.password")}
               </Label>
               <PasswordInput
@@ -188,16 +179,16 @@ export function SSHAuthDialog({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoFocus
-                className="rounded-none bg-muted/50 border-border text-xs"
+                className="text-small"
               />
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-small text-fg-dim">
                 {t("auth.sshPasswordDescription")}
               </p>
             </TabsContent>
 
             <TabsContent value="key" className="mt-3 flex flex-col gap-3">
               <div className="flex flex-col gap-2">
-                <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <Label className="text-small text-fg-dim">
                   {t("credentials.sshPrivateKey")}
                 </Label>
                 <div className="relative">
@@ -208,69 +199,47 @@ export function SSHAuthDialog({
                     onChange={handleKeyFileUpload}
                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                   />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="w-full justify-start rounded-none text-[10px] font-bold uppercase tracking-widest border-border"
-                  >
-                    <Upload className="size-3.5 mr-2" />
+                  <Button type="button" className="w-full justify-start">
+                    <UploadIcon />
                     <span className="truncate">
                       {t("credentials.uploadPrivateKeyFile")}
                     </span>
                   </Button>
                 </div>
-                <CodeMirror
+                <Textarea
+                  aria-label={t("placeholders.pastePrivateKey")}
                   value={sshKey}
-                  onChange={(value) => setSshKey(value)}
+                  onChange={(e) => setSshKey(e.target.value)}
                   placeholder={t("placeholders.pastePrivateKey")}
-                  theme={oneDark}
-                  className="border border-border text-xs"
-                  minHeight="160px"
-                  maxHeight="260px"
-                  basicSetup={{
-                    lineNumbers: true,
-                    foldGutter: false,
-                    dropCursor: false,
-                    allowMultipleSelections: false,
-                    highlightSelectionMatches: false,
-                    searchKeymap: false,
-                  }}
-                  extensions={[
-                    EditorView.theme({
-                      ".cm-scroller": {
-                        overflow: "auto",
-                        scrollbarWidth: "thin",
-                        scrollbarColor:
-                          "var(--scrollbar-thumb) var(--scrollbar-track)",
-                      },
-                    }),
-                  ]}
+                  rows={8}
+                  spellCheck={false}
+                  className="resize-none font-mono text-small"
                 />
               </div>
 
               <div className="flex flex-col gap-2">
-                <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <Label className="text-small text-fg-dim">
                   {t("credentials.keyPassword")} ({t("common.optional")})
                 </Label>
                 <PasswordInput
                   placeholder={t("placeholders.keyPassword")}
                   value={keyPassword}
                   onChange={(e) => setKeyPassword(e.target.value)}
-                  className="rounded-none bg-muted/50 border-border text-xs"
+                  className="text-small"
                 />
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-small text-fg-dim">
                   {t("auth.sshKeyPasswordDescription")}
                 </p>
               </div>
               <div className="flex flex-col gap-2">
-                <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <Label className="text-small text-fg-dim">
                   {t("credentials.password")} ({t("common.optional")})
                 </Label>
                 <PasswordInput
                   placeholder={t("placeholders.enterPassword")}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="rounded-none bg-muted/50 border-border text-xs"
+                  className="text-small"
                 />
               </div>
             </TabsContent>

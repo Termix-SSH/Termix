@@ -2,7 +2,7 @@
 <component type="desktop-application">
     <id>com.karmaa.termix</id>
     <name>Termix</name>
-    <summary>Self-hosted, plugin-based server management.</summary>
+    <summary>Connect to and look after your own servers from web, desktop and phone.</summary>
 
     <metadata_license>CC0-1.0</metadata_license>
     <project_license>Apache-2.0</project_license>
@@ -13,10 +13,7 @@
 
     <description>
         <p>
-            Termix is a free, open source, self-hosted platform for managing your servers, built on plugins. The core
-            keeps your hosts, credentials, users and sharing, and plugins add the SSH terminal, remote desktop (RDP, VNC,
-            Telnet), file manager, tunnels, Docker, metrics and more. It runs on web, desktop and mobile, and it is a
-            free, self-hosted alternative to Termius.
+            Termix is a free, open source, self-hosted app for your own servers. Add a host once, then open a terminal, move files, use its remote desktop (RDP, VNC, Telnet), manage Docker, run tunnels and watch its stats. It runs in the browser, as a desktop app and on your phone, and it is a free, self-hosted alternative to Termius.
         </p>
     </description>
 

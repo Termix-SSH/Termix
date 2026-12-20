@@ -3,7 +3,6 @@
  * an action's `when`, and notice it changed. No secret field is ever read here.
  */
 
-import type { OperationWhen } from "@termix-ssh/plugin-sdk/operations";
 import type { PluginManifest } from "../plugins/manifest.js";
 import { getSetting } from "../plugins/settings.js";
 import { createCurrentHostResolutionRepository } from "../database/repositories/factory.js";
@@ -18,7 +17,7 @@ export interface OperationHost {
   settings: Record<string, unknown>;
 }
 
-export function splitTags(tags: string | null | undefined): string[] {
+function splitTags(tags: string | null | undefined): string[] {
   return (tags ?? "")
     .split(",")
     .map((tag) => tag.trim())
@@ -65,5 +64,3 @@ export async function loadOperationHost(
     settings: await settingsFor(manifest, hostId),
   };
 }
-
-export type { OperationWhen };

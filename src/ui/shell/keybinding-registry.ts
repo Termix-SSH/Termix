@@ -38,7 +38,7 @@ export interface KeybindingActionDef {
 }
 
 /** A built-in key the user can rebind. */
-export interface KeybindingDefaultDef {
+interface KeybindingDefaultDef {
   id: string;
   pluginId?: string;
   combo: KeyCombo;

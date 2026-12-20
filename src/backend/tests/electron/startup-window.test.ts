@@ -21,7 +21,7 @@ const createWindowStart = `${between(
   "  const appVersion",
 )}  opened();\n}`;
 const startupOpensWindow = between(
-  "  createTray();\n  canOpenWindow = true;",
+  "  canOpenWindow = true;",
   "  startAppUpdater();",
 );
 const activate = between('app.on("activate"', 'app.on("before-quit"');
@@ -57,5 +57,11 @@ describe("desktop main window during startup", () => {
     expect(context.opened).toHaveBeenCalledOnce();
     app.emit("activate");
     expect(context.opened).toHaveBeenCalledTimes(2);
+  });
+
+  it("opens the window while the backend is still starting", () => {
+    const startup = between("app.whenReady()", "  createWindow();\n");
+    expect(startup).toContain("startBackendServer()");
+    expect(startup).not.toMatch(/await\s+startBackendServer/);
   });
 });

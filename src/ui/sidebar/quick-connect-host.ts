@@ -10,6 +10,8 @@ type QuickConnectInput = Pick<
   /** A plugin protocol; SSH when omitted. */
   protocol?: HostProtocolDef;
   domain?: string;
+  /** The protocol's own Quick Connect fields, like an SMB share. */
+  fields?: Record<string, string>;
   /** Fields a plugin's SSH auth editor filled in. */
   authFields?: Record<string, unknown>;
 };
@@ -26,10 +28,6 @@ const SAVABLE_AUTH_TYPES = new Set([
   "agent",
 ]);
 
-export function isQuickConnectHost(host: Pick<Host, "id">): boolean {
-  return host.id.startsWith(QUICK_CONNECT_ID_PREFIX);
-}
-
 export function createQuickConnectHost(input: QuickConnectInput): Host {
   const protocol = input.protocol;
   if (protocol) {
@@ -40,7 +38,10 @@ export function createQuickConnectHost(input: QuickConnectInput): Host {
         protocol: protocol.id,
         username: input.username,
         password: input.password,
-        fields: input.domain ? { domain: input.domain } : {},
+        fields: {
+          ...input.fields,
+          ...(input.domain ? { domain: input.domain } : {}),
+        },
       },
       port: input.port,
       enableSsh: false,

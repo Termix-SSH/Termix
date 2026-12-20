@@ -1,3 +1,4 @@
+import { kit } from "@/components/kit-looks";
 /**
  * One plugin view in a sandboxed frame. The frame gets an opaque origin
  * (sandbox="allow-scripts" only), loads from the plugin's own asset folder
@@ -19,7 +20,7 @@ import { usePluginStore } from "../plugin-store";
 import { setForeignAnchor } from "./foreign-anchors";
 import { FRAME_ALLOW, FRAME_ALLOW_FOCUS } from "./frame-allow";
 import { lastSize, rememberSize, sizeKey } from "./frame-sizes";
-import { useInSeamlessTile } from "@/components/tile-grid/context";
+import { useInCard } from "@/components/card";
 import {
   useSurfaceClose,
   useSurfaceCover,
@@ -33,11 +34,14 @@ import {
 } from "./frame-connection";
 import { useStableProps } from "@/plugin-frame/stable-props";
 import { LoadingState } from "@/components/loading-state";
+import { FrameNotResponding } from "./FrameNotResponding";
 
 /** A full size view still loading after this long shows a spinner. */
-export const LOADING_DELAY_MS = 300;
+const LOADING_DELAY_MS = 300;
 /** Longest the spinner stays up after the frame started. */
 const SHOWN_GRACE_MS = 2_000;
+/** A full size view that has not started by now is called stuck. */
+export const STUCK_MS = 20_000;
 
 type Size = { width: number; height: number };
 
@@ -56,7 +60,7 @@ export interface FrameControl {
   focusEdge: (edge: "first" | "last") => void;
 }
 
-export interface PluginFrameViewProps {
+interface PluginFrameViewProps {
   pluginId: string;
   frameKey: string;
   fit: FrameFit;
@@ -180,7 +184,8 @@ export function PluginFrameView({
   // First paint, which comes a little after ready.
   const [shown, setShown] = useState(false);
   // Layout context a plugin component reads, which can't cross by itself.
-  const seamless = useInSeamlessTile();
+  // A view inside a card draws no second box.
+  const seamless = useInCard();
   const surfaceKind = useSurfaceKind();
   const surfaceClose = useSurfaceClose();
   const placed = useMemo(
@@ -410,6 +415,26 @@ ${src}`;
     return () => clearTimeout(timer);
   }, [loads, waiting]);
 
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    if (!loads || ready) {
+      setStuck(false);
+      return;
+    }
+    const timer = setTimeout(() => setStuck(true), STUCK_MS);
+    return () => clearTimeout(timer);
+  }, [loads, ready, stuck]);
+  const reloadFrame = () => {
+    const frame = iframe.current;
+    setStuck(false);
+    if (!frame) return;
+    // The same URL with a hash would only scroll, so load a blank page first.
+    frame.src = "about:blank";
+    setTimeout(() => {
+      if (iframe.current === frame) frame.src = src;
+    }, 0);
+  };
+
   useEffect(() => {
     if (!import.meta.env.DEV || ready) return;
     const timer = setTimeout(() => {
@@ -479,7 +504,6 @@ ${src}`;
       style={{
         display: "block",
         background: "transparent",
-        colorScheme: "normal",
         ...sizing,
         ...hidden,
         ...style,
@@ -524,14 +548,19 @@ ${src}`;
             pointerEvents: "none",
           }}
         />
-        {slow && waiting && (
-          <LoadingState
-            className={
-              transparent
-                ? "absolute inset-0"
-                : "absolute inset-0 bg-background"
-            }
-          />
+        {stuck ? (
+          <FrameNotResponding pluginId={pluginId} onReload={reloadFrame} />
+        ) : (
+          slow &&
+          waiting && (
+            <LoadingState
+              className={
+                transparent
+                  ? "absolute inset-0"
+                  : `absolute inset-0 ${kit.content}`
+              }
+            />
+          )
         )}
       </div>
     );

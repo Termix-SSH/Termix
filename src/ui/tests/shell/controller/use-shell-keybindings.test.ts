@@ -9,45 +9,49 @@ import { useShellKeybindings } from "@/shell/controller/use-shell-keybindings";
 
 afterEach(cleanup);
 
-function regions(railClick: (view: string) => void, view: string) {
-  return {
-    left: { view, open: true, setOpen: vi.fn() },
-    previousView: () => "history",
-    railClick,
-  };
+function regions(open = true, setOpen = vi.fn()) {
+  return { left: { view: "hosts", open, setOpen } };
 }
 
+const ctrlShiftE = () =>
+  new KeyboardEvent("keydown", { code: "KeyE", ctrlKey: true, shiftKey: true });
+
 describe("useShellKeybindings", () => {
-  it("Ctrl+Shift+E uses the regions of the latest render", () => {
-    const first = vi.fn();
-    const latest = vi.fn();
-    const tabsState = {
-      tabsRef: { current: [] },
-      activeTabIdRef: { current: "dashboard" },
-      setActiveTabId: vi.fn(),
-      closeActiveTabRef: { current: () => {} },
-    };
-    const props = (railClick: (view: string) => void) =>
-      ({
-        tabsState,
-        regions: regions(railClick, "hosts"),
+  function setup(open: boolean) {
+    const setOpen = vi.fn();
+    const setActiveTabId = vi.fn();
+    const recent = vi.fn(() => "terminal-1");
+    renderHook(() =>
+      useShellKeybindings({
+        tabsState: {
+          tabsRef: { current: [] },
+          activeTabIdRef: { current: "dashboard" },
+          setActiveTabId,
+          closeActiveTabRef: { current: () => {} },
+          tabHistory: { recent },
+        },
+        regions: regions(open, setOpen),
         palette: { setOpen: vi.fn() },
         splitActionsRef: { current: null },
         toggleFullscreen: () => {},
-      }) as never;
-    const { rerender } = renderHook((p) => useShellKeybindings(p), {
-      initialProps: props(first),
-    });
-    rerender(props(latest));
-    window.dispatchEvent(
-      new KeyboardEvent("keydown", {
-        code: "KeyE",
-        ctrlKey: true,
-        shiftKey: true,
-      }),
+      } as never),
     );
-    expect(first).not.toHaveBeenCalled();
-    expect(latest).toHaveBeenCalledWith("history");
+    return { setOpen, setActiveTabId, recent };
+  }
+
+  it("Ctrl+Shift+E goes back to the tab that was in front before", () => {
+    const { setOpen, setActiveTabId, recent } = setup(true);
+    window.dispatchEvent(ctrlShiftE());
+    expect(recent).toHaveBeenCalledWith("dashboard");
+    expect(setActiveTabId).toHaveBeenCalledWith("terminal-1");
+    expect(setOpen).not.toHaveBeenCalled();
+  });
+
+  it("Ctrl+Shift+E shows a hidden sidebar first", () => {
+    const { setOpen, setActiveTabId } = setup(false);
+    window.dispatchEvent(ctrlShiftE());
+    expect(setOpen).toHaveBeenCalledWith(true);
+    expect(setActiveTabId).not.toHaveBeenCalled();
   });
 
   describe("Ctrl+W in the desktop app", () => {
@@ -63,7 +67,7 @@ describe("useShellKeybindings", () => {
             setActiveTabId: vi.fn(),
             closeActiveTabRef: { current: closeActiveTab },
           },
-          regions: regions(vi.fn(), "hosts"),
+          regions: regions(),
           palette: { setOpen: vi.fn() },
           splitActionsRef: { current: null },
           toggleFullscreen: () => {},

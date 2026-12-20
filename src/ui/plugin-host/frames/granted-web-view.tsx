@@ -195,7 +195,7 @@ export function GrantedWebView({
         />
       )}
       {(mode === "failed" || mode === "unisolated") && (
-        <p className="m-auto p-4 text-sm text-muted-foreground">
+        <p className="m-auto p-4 text-normal text-fg-dim">
           {mode === "failed"
             ? t("plugins.webView.unavailable")
             : t("plugins.webView.isolationUnavailable")}

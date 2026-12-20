@@ -18,8 +18,6 @@ const api = vi.hoisted(() => ({
   addRegistry: vi.fn(),
   setRegistryEnabled: vi.fn(),
   removeRegistry: vi.fn(),
-  getCommunityLooks: vi.fn(async () => false),
-  setCommunityLooks: vi.fn(async (on: boolean) => on),
 }));
 
 vi.mock("@/api/plugins-api", () => api);
@@ -132,22 +130,6 @@ describe("RegistriesSection", () => {
         "https://acme.example/index.json",
         "abcd1234abcd1234",
       ),
-    );
-  });
-
-  it("asks before letting community layouts run outside the sandbox", async () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    api.getRegistries.mockResolvedValue(state());
-    await renderSection();
-    await screen.findByText(en.plugins.manager.registries.looksName);
-    const looks = (await screen.findAllByRole("switch"))[1]!;
-    fireEvent.click(looks);
-    await waitFor(() => expect(confirm).toHaveBeenCalled());
-    expect(api.setCommunityLooks).not.toHaveBeenCalled();
-    confirm.mockReturnValue(true);
-    fireEvent.click(looks);
-    await waitFor(() =>
-      expect(api.setCommunityLooks).toHaveBeenCalledWith(true),
     );
   });
 });

@@ -47,7 +47,7 @@ function isPlain(value: unknown): value is Record<string, unknown> {
 }
 
 /** Plain values only (text, numbers, true or false), small. */
-export function readExtra(value: unknown): Record<string, unknown> {
+function readExtra(value: unknown): Record<string, unknown> {
   if (value === undefined || value === null) return {};
   if (!isPlain(value)) throw new CeremonyError("Bad ceremony input", 400);
   const out: Record<string, unknown> = {};

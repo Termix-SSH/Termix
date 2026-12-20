@@ -3,8 +3,8 @@ import DOCS_PAGES from "./docs-pages.json";
 export const DOCS_URL = "https://docs.termix.site";
 
 /**
- * Every core docs page the app links to. The docs site checks each one
- * exists, so add new links here rather than writing URLs inline.
+ * Published paths also work during betas, before the new guides go live.
+ * The docs build checks each path and heading.
  */
 export type DocsPage = keyof typeof DOCS_PAGES;
 

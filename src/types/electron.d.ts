@@ -1,1 +1,1 @@
-export type * from "@termix-ssh/plugin-sdk/desktop";
+export type * from "../backend/plugins/sdk/desktop.js";

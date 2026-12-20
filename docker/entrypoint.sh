@@ -24,7 +24,9 @@ if [ "$(id -u)" = "0" ] && [ "$TERMIX_PLUGIN_LAUNCHER" != "1" ]; then
         chown_data node:node /app/data
         chown -R node:node /app/uploads /tmp/nginx 2>/dev/null || true
         # /app/html is patched in place below, unless it is read-only.
-        if [ -w /app/html ]; then chown -R node:node /app/html 2>/dev/null || true; fi
+        if [ -w /app/html ]; then
+            find /app/html \( ! -user node -o ! -group node \) -exec chown -h node:node {} + 2>/dev/null || true
+        fi
 
         echo "User node is now UID: $PUID, GID: $PGID"
     fi
@@ -153,7 +155,7 @@ fi
 if [ -w /app/data ]; then
     echo "Data directory is writable"
 else
-    echo "WARNING: Data directory is not writable. Plugins that keep files (OPKSSH, recordings) may fail."
+    echo "ERROR: The data folder /app/data is not writable (read only mount or wrong owner). Termix keeps its database there and can't start until it can write to it."
     ls -ld /app/data
 fi
 

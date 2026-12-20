@@ -4,6 +4,7 @@
  * any table name core knows.
  */
 
+import { snippetFolders } from "../../features/snippets/tables.js";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,7 +16,7 @@ import {
   refUser,
   text,
   varchar,
-} from "@termix-ssh/plugin-sdk/db";
+} from "../../plugins/sdk/db.js";
 
 let sqlite: Database.Database;
 
@@ -115,6 +116,55 @@ describe("plugin user data", () => {
 
     const again = await importUserPluginRows(file, "u2");
     expect(again).toMatchObject({ imported: 0, skipped: 1 });
+  });
+
+  it("imports a folder from the 26.12.1 SQLite export into built-in snippets", async () => {
+    registerTable("snippets", snippetFolders);
+    for (const statement of createTableSql(
+      "sqlite",
+      "snippets",
+      snippetFolders,
+    )) {
+      sqlite.exec(statement);
+    }
+    const file = new Database(":memory:");
+    try {
+      // Schema from a 26.12.1 export made with the Snippets plugin enabled.
+      file.exec(`CREATE TABLE users (id TEXT PRIMARY KEY);
+        INSERT INTO users VALUES ('old');
+        CREATE TABLE "p_snippets_snippet_folders" (
+          "id" integer PRIMARY KEY AUTOINCREMENT,
+          "user_id" text NOT NULL,
+          "name" text NOT NULL,
+          "color" text,
+          "icon" text,
+          "sync_id" text UNIQUE,
+          "created_at" text NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updated_at" text NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY ("user_id") REFERENCES "users" ("id") ON DELETE CASCADE
+        );
+        INSERT INTO p_snippets_snippet_folders (user_id, name, color, icon)
+          VALUES ('old', 'Deploy', '#22c55e', 'rocket');`);
+      expect(await importUserPluginRows(file, "u2")).toEqual({
+        imported: 1,
+        skipped: 0,
+        errors: [],
+      });
+      expect(
+        sqlite
+          .prepare(
+            "SELECT user_id, name, color, icon FROM p_snippets_snippet_folders",
+          )
+          .get(),
+      ).toEqual({
+        user_id: "u2",
+        name: "Deploy",
+        color: "#22c55e",
+        icon: "rocket",
+      });
+    } finally {
+      file.close();
+    }
   });
 
   it("exports and imports a table keyed by its user column", async () => {

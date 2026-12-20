@@ -20,13 +20,13 @@ import {
   ShellControllerProvider,
   useShellController,
 } from "@/shell/controller/ShellControllerProvider";
-import { getShellController } from "@/shell/controller/shell-store";
 import type { ShellController } from "@/shell/controller/types";
 import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
+import { resetShellBridge } from "@/plugin-host/shell-bridge";
 import {
-  resetShellBridge,
-  shell as bridgeShell,
-} from "@/plugin-host/shell-bridge";
+  markPluginsSettled,
+  resetPluginStore,
+} from "@/plugin-host/plugin-store";
 
 let shell: ShellController | null = null;
 function Capture() {
@@ -60,6 +60,7 @@ afterEach(() => {
   cleanup();
   resetTabTypes();
   resetShellBridge();
+  resetPluginStore();
 });
 
 describe("ShellControllerProvider", () => {
@@ -137,6 +138,28 @@ describe("ShellControllerProvider", () => {
     ]);
   });
 
+  it("gives restored tabs their own ids even when their saved order matches", async () => {
+    registerTabType({ id: "shell-x", component: () => null, persistent: true });
+    api.getUserPreferences.mockResolvedValueOnce({ reopenTabsOnLogin: true });
+    api.getSSHHosts.mockResolvedValueOnce([
+      { id: 4, name: "web", ip: "10.0.0.4", folder: "" },
+    ]);
+    api.getOpenTabs.mockResolvedValueOnce([
+      { id: "a", tabType: "shell-x", hostId: 4, label: "web", tabOrder: 0 },
+      { id: "b", tabType: "shell-x", hostId: 4, label: "web", tabOrder: 0 },
+    ] as never);
+    markPluginsSettled();
+    mount();
+    await waitFor(() =>
+      expect(
+        shell?.tabs.list.filter((tab) => tab.type === "shell-x"),
+      ).toHaveLength(2),
+    );
+    const restored = shell!.tabs.list.filter((tab) => tab.type === "shell-x");
+    expect(new Set(restored.map((tab) => tab.id)).size).toBe(2);
+    expect(restored.map((tab) => tab.instanceId)).toEqual(["a", "b"]);
+  });
+
   it("names a singleton tab with the label a plugin passes", async () => {
     registerTabType({ id: "ops", component: () => null, singleton: true });
     mount();
@@ -175,21 +198,6 @@ describe("ShellControllerProvider", () => {
     act(() => shell!.palette.close());
     expect(shell!.palette.isOpen).toBe(false);
   });
-
-  it("publishes itself for plugins and the old bridge", async () => {
-    mount();
-    await waitFor(() => expect(getShellController()).not.toBeNull());
-    act(() => bridgeShell.openSingletonTab("plugins"));
-    await waitFor(() =>
-      expect(shell!.tabs.list.some((tab) => tab.id === "plugins")).toBe(true),
-    );
-    act(() => bridgeShell.openRailView("credentials"));
-    expect(shell!.regions.left).toMatchObject({
-      view: "credentials",
-      open: true,
-    });
-  });
-
   it("logs out on the logout event", async () => {
     mount();
     await waitFor(() => expect(shell).not.toBeNull());

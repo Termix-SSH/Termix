@@ -6,7 +6,12 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Copy, Download, ExternalLink, Stethoscope } from "lucide-react";
+import {
+  CopyIcon,
+  DownloadIcon,
+  LinkExternalIcon,
+  PulseIcon,
+} from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
@@ -29,7 +34,7 @@ import {
   CORE_REPO_URL,
   normalizeGitHubRepo,
 } from "@/lib/issue-url";
-import { getStoredAuth } from "@/auth/Auth";
+import { getStoredAuth } from "@/auth/session";
 import { appReadyPromise, getUserInfo } from "@/main-axios";
 import { getPlugins } from "@/api/plugins-api";
 import { getSSHHosts } from "@/api/ssh-host-management-api";
@@ -55,6 +60,7 @@ import {
 } from "./build-report";
 import { ServerLogsView } from "./ServerLogsView";
 
+import { kit } from "@/components/kit-looks";
 const PREVIEW_CHARS = 200_000;
 // Radix selects refuse an empty value.
 const ALL_PLUGINS = "__all__";
@@ -200,7 +206,7 @@ export function DiagnosticsView({
 
   return (
     <PanelShell
-      icon={<Stethoscope className="size-4" />}
+      icon={<PulseIcon className="size-4" />}
       title={t("diagnostics.title")}
       status={report ? formatSize(report.bytes) : undefined}
       leading={onClose ? <BackButton onClick={onClose} /> : undefined}
@@ -226,7 +232,7 @@ export function DiagnosticsView({
       footer={
         tab === "report" ? (
           <div className="flex w-full flex-wrap items-center gap-2">
-            <span className="mr-auto truncate text-xs text-muted-foreground">
+            <span className="mr-auto truncate text-small text-fg-dim">
               {t("diagnostics.footerHint")}
             </span>
             <Button
@@ -235,7 +241,7 @@ export function DiagnosticsView({
               onClick={() => void copy()}
               disabled={!report}
             >
-              <Copy />
+              <CopyIcon />
               {t("diagnostics.copy")}
             </Button>
             <Button
@@ -244,11 +250,11 @@ export function DiagnosticsView({
               onClick={openIssue}
               disabled={!report}
             >
-              <ExternalLink />
+              <LinkExternalIcon />
               {t("diagnostics.openIssue")}
             </Button>
             <Button size="sm" onClick={download} disabled={!report}>
-              <Download />
+              <DownloadIcon />
               {t("diagnostics.download")}
             </Button>
           </div>
@@ -259,11 +265,9 @@ export function DiagnosticsView({
         <ServerLogsView />
       ) : (
         <div className={`flex flex-col ${PANEL.body} gap-3`}>
-          <p className="text-sm text-muted-foreground">
-            {t("diagnostics.intro")}
-          </p>
+          <p className="text-normal text-fg-dim">{t("diagnostics.intro")}</p>
           {context && !context.isAdmin && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-small text-fg-dim">
               {context.signedIn
                 ? t("diagnostics.notAdmin")
                 : t("diagnostics.signedOut")}
@@ -287,20 +291,20 @@ export function DiagnosticsView({
               return (
                 <label
                   key={part}
-                  className="flex items-start gap-2 text-sm"
+                  className="flex items-start gap-2 text-normal"
                   title={locked ? t("diagnostics.adminOnly") : undefined}
                 >
                   <Checkbox
                     checked={options.parts[part] && !locked}
                     disabled={locked}
                     onCheckedChange={(on) => setPart(part, on === true)}
-                    className="mt-0.5"
+                    className="mt-0"
                   />
                   <span className={locked ? "opacity-60" : undefined}>
-                    <span className="block font-medium">
+                    <span className="block font-strong">
                       {t(`diagnostics.parts.${part}`)}
                     </span>
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-small text-fg-dim">
                       {t(`diagnostics.partHints.${part}`)}
                     </span>
                   </span>
@@ -310,13 +314,13 @@ export function DiagnosticsView({
           </div>
 
           <GroupHeading title={t("diagnostics.privacy")} />
-          <div className="flex flex-col gap-2 text-sm">
+          <div className="flex flex-col gap-2 text-normal">
             <label className="flex items-center justify-between gap-3">
               <span>
-                <span className="block font-medium">
+                <span className="block font-strong">
                   {t("diagnostics.mask")}
                 </span>
-                <span className="block text-xs text-muted-foreground">
+                <span className="block text-small text-fg-dim">
                   {t("diagnostics.maskHint")}
                 </span>
               </span>
@@ -327,10 +331,10 @@ export function DiagnosticsView({
             </label>
             <label className="flex items-center justify-between gap-3">
               <span>
-                <span className="block font-medium">
+                <span className="block font-strong">
                   {t("diagnostics.domText")}
                 </span>
-                <span className="block text-xs text-muted-foreground">
+                <span className="block text-small text-fg-dim">
                   {t("diagnostics.domTextHint")}
                 </span>
               </span>
@@ -342,10 +346,10 @@ export function DiagnosticsView({
             {isAdmin && (
               <label className="flex items-center justify-between gap-3">
                 <span>
-                  <span className="block font-medium">
+                  <span className="block font-strong">
                     {t("diagnostics.warnOnly")}
                   </span>
-                  <span className="block text-xs text-muted-foreground">
+                  <span className="block text-small text-fg-dim">
                     {t("diagnostics.warnOnlyHint")}
                   </span>
                 </span>
@@ -357,10 +361,10 @@ export function DiagnosticsView({
             )}
             <div className="flex items-center justify-between gap-3">
               <span>
-                <span className="block font-medium">
+                <span className="block font-strong">
                   {t("diagnostics.focus")}
                 </span>
-                <span className="block text-xs text-muted-foreground">
+                <span className="block text-small text-fg-dim">
                   {t("diagnostics.focusHint")}
                 </span>
               </span>
@@ -381,16 +385,16 @@ export function DiagnosticsView({
           {report && report.findings.length > 0 && (
             <>
               <GroupHeading title={t("diagnostics.findings")} />
-              <ul className="flex flex-col gap-1 text-sm">
+              <ul className="flex flex-col gap-1 text-normal">
                 {report.findings.map((finding, index) => (
                   <li
                     key={index}
                     className={
                       finding.level === "problem"
-                        ? "text-destructive"
+                        ? "text-error"
                         : finding.level === "warning"
-                          ? "text-warning"
-                          : "text-muted-foreground"
+                          ? "text-warn"
+                          : "text-fg-dim"
                     }
                   >
                     {finding.text}
@@ -402,15 +406,15 @@ export function DiagnosticsView({
 
           <GroupHeading title={t("diagnostics.preview")} />
           {!report ? (
-            <LoadingState className="h-40" />
+            <LoadingState className="h-form-label" />
           ) : (
             <>
               {report.cut && (
-                <p className="text-xs text-muted-foreground">
-                  {t("diagnostics.cut")}
-                </p>
+                <p className="text-small text-fg-dim">{t("diagnostics.cut")}</p>
               )}
-              <pre className="max-h-[50vh] overflow-auto border border-border bg-muted/30 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all thin-scrollbar">
+              <pre
+                className={`max-h-[50vh] overflow-auto p-3 font-mono text-small whitespace-pre-wrap break-all thin-scrollbar ${kit.hoverFill} ${kit.lineBox}`}
+              >
                 {report.text.length > PREVIEW_CHARS
                   ? `${report.text.slice(0, PREVIEW_CHARS)}\n\n${t("diagnostics.previewCut")}`
                   : report.text}

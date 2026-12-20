@@ -12,7 +12,7 @@
  * host's own.
  */
 
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 import {
   createCurrentHostDefaultsRepository,
   createCurrentPluginSettingsRepository,
@@ -63,7 +63,7 @@ export interface HostDefaultsTarget {
 }
 
 /** A level change that has not been saved yet, for a preview. */
-export interface LevelOverlay {
+interface LevelOverlay {
   level: HostDefaultsLevel;
   userId?: string;
   folderId?: number;
@@ -71,7 +71,7 @@ export interface LevelOverlay {
   unset: Set<string>;
 }
 
-export interface MaterializeOptions {
+interface MaterializeOptions {
   /** Only these keys are rewritten. Classification still covers every key. */
   keys?: Set<string>;
   dryRun?: boolean;
@@ -82,7 +82,7 @@ export interface MaterializeResult {
   changedHostIds: number[];
 }
 
-export interface PluginWrite {
+interface PluginWrite {
   hostId: number;
   pluginId: string;
   key: string;
@@ -90,7 +90,7 @@ export interface PluginWrite {
   value: unknown;
 }
 
-export interface HostPlan {
+interface HostPlan {
   columns: Record<string, unknown>;
   pluginWrites: PluginWrite[];
   overrides: DefaultOverrides;
@@ -109,7 +109,7 @@ function decode(raw: string | null | undefined): unknown {
   }
 }
 
-export function currentPluginValue(
+function currentPluginValue(
   info: DefaultKeyInfo,
   rows: PluginRows | undefined,
 ): unknown {
@@ -117,7 +117,7 @@ export function currentPluginValue(
   return info.normalize(row ? decode(row.value) : undefined);
 }
 
-export function applyOverlay(
+function applyOverlay(
   index: DefaultsIndex,
   overlay: LevelOverlay | undefined,
 ): DefaultsIndex {
@@ -168,7 +168,7 @@ export function resolveForHost(
  * Plans one host: which namespaces get classified, and what each inheriting
  * key has to be rewritten to. Pure, apart from the catalog it is handed.
  */
-export function planHost(
+function planHost(
   row: HostRow,
   levels: HostLevels,
   catalog: DefaultsCatalog,
@@ -258,7 +258,7 @@ export function currentCatalog(): {
   return { manifests, catalog: buildCatalog(manifests) };
 }
 
-export async function loadPluginRows(
+async function loadPluginRows(
   hostIds: number[],
 ): Promise<Map<number, PluginRows>> {
   const result = new Map<number, PluginRows>();

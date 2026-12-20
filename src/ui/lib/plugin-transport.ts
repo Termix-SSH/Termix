@@ -32,7 +32,7 @@ import {
  * Inside a sandboxed plugin frame there is no login cookie: the frame reaches
  * its own plugin with a short token instead. The frame runtime sets this.
  */
-export interface FrameTransport {
+interface FrameTransport {
   api: (pluginId: string) => AxiosInstance;
   fetch: (
     pluginId: string,
@@ -105,34 +105,6 @@ export function createPluginApi(pluginId: string): AxiosInstance {
 }
 
 /**
- * An axios client rooted at core's /operations routes: the action catalog,
- * runs, approvals, events, signals and cross host resources.
- */
-export function createOperationsApi(): AxiosInstance {
-  return new Proxy(authApi, {
-    get(target, property, receiver) {
-      const value = Reflect.get(target, property, receiver);
-      if (typeof value !== "function") return value;
-      if (
-        property === "get" ||
-        property === "delete" ||
-        property === "post" ||
-        property === "put" ||
-        property === "patch"
-      ) {
-        return (url: string, ...rest: unknown[]) =>
-          (value as (...args: unknown[]) => unknown).call(
-            target,
-            `/operations${url.startsWith("/") ? url : `/${url}`}`,
-            ...rest,
-          );
-      }
-      return value.bind(target);
-    },
-  }) as AxiosInstance;
-}
-
-/**
  * A raw fetch on this plugin's /plugin-api mount point, for a response the
  * caller reads as a stream (server-sent events). axios buffers the whole
  * body, so it cannot. Sends the same auth the shared client does.
@@ -143,6 +115,14 @@ export function pluginFetch(
   init: RequestInit = {},
 ): Promise<Response> {
   if (frameTransport) return frameTransport.fetch(pluginId, path, init);
+  return coreFetch(pluginApiPath(pluginId, path), init);
+}
+
+/** The same raw fetch on a core path, like the /events stream. */
+export function coreFetch(
+  path: string,
+  init: RequestInit = {},
+): Promise<Response> {
   const base = (authApi.defaults.baseURL ?? "").replace(/\/+$/, "");
   const headers = new Headers(init.headers);
   const deviceId = getDeviceId();
@@ -152,7 +132,7 @@ export function pluginFetch(
     const jwt = localStorage.getItem("jwt");
     if (jwt) headers.set("Authorization", `Bearer ${jwt}`);
   }
-  return fetch(`${base}${pluginApiPath(pluginId, path)}`, {
+  return fetch(`${base}${path}`, {
     credentials: "include",
     ...init,
     headers,

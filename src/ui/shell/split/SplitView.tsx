@@ -1,338 +1,23 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ChevronDown,
-  Columns2,
-  Maximize2,
-  Minimize2,
-  MoreHorizontal,
-  Rows2,
-} from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "@/components/dropdown-menu";
-import { tabIcon } from "@/shell/tabUtils";
+import { Button } from "@/components/button";
+import { Pane } from "@/components/pane";
+import { SplitHandle } from "@/components/split-handle";
+import { cn } from "@/lib/utils";
 import type { LayoutNode, PaneNode, SplitNode, Tab } from "@/types/ui-types";
 import type { SplitTab } from "./split-tabs";
+import { listPanes, moveDivider, shownPanes } from "./split-tree";
 import {
-  listPanes,
-  MAX_PANES,
-  moveDivider,
-  shownPanes,
-  type PaneEdge,
-} from "./split-tree";
-import { beginSplitDrag, endSplitDrag, moveSplitDrag } from "./split-drag";
+  PaneHeader,
+  PaneIndex,
+  tabLabel,
+  type PaneContext,
+  type SplitViewActions,
+} from "./PaneHeader";
 
-export interface SplitViewActions {
-  focusPane: (paneId: string) => void;
-  resize: (nodeId: string, sizes: number[]) => void;
-  equalize: (nodeId: string) => void;
-  splitPane: (
-    paneId: string,
-    edge: Extract<PaneEdge, "right" | "bottom">,
-  ) => void;
-  closePane: (paneId: string) => void;
-  closeSession: (tabId: string) => void;
-  moveToTab: (paneId: string) => void;
-  showInPane: (paneId: string, tabId: string | null) => void;
-  swapPanes: (firstId: string, secondId: string) => void;
-  toggleZoom: (paneId: string) => void;
-  /** A divider drag finished, so sessions can fit their new size. */
-  resizeEnd: () => void;
-}
+import { kit } from "@/components/kit-looks";
 
-interface PaneContext {
-  splitTab: SplitTab;
-  tabsById: Map<string, Tab>;
-  /** Tabs outside any split, offered in each pane's switcher. */
-  freeTabs: Tab[];
-  paneIndexById: Map<string, number>;
-  paneCount: number;
-  isMobile: boolean;
-  resizing: boolean;
-  actions: SplitViewActions;
-  onPaneContentRef: (paneId: string, el: HTMLDivElement | null) => void;
-  renderEmptyPane: (paneId: string, paneIndex: number) => React.ReactNode;
-  setResizing: (resizing: boolean) => void;
-}
-
-const DRAG_THRESHOLD = 5;
-
-function tabLabel(tab: Tab): string {
-  return tab.customLabel || tab.label;
-}
-
-function PaneHeader({
-  pane,
-  tab,
-  focused,
-  ctx,
-}: {
-  pane: PaneNode;
-  tab: Tab | null;
-  focused: boolean;
-  ctx: PaneContext;
-}) {
-  const { t } = useTranslation();
-  const { actions, splitTab, paneIndexById, tabsById } = ctx;
-  const index = paneIndexById.get(pane.id) ?? 0;
-  const panes = listPanes(splitTab.split.root);
-  const otherPanes = panes.filter((other) => other.id !== pane.id);
-  const full = panes.length >= MAX_PANES;
-  const zoomed = splitTab.split.zoomedPaneId === pane.id;
-  const fullTitle = full
-    ? t("splitScreen.maxPanes", { count: MAX_PANES })
-    : undefined;
-  const drag = useRef<{ x: number; y: number; started: boolean } | null>(null);
-
-  const label = tab ? tabLabel(tab) : t("splitScreen.emptyTitle");
-
-  function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || ctx.isMobile || !tab) return;
-    // The header's menus render in portals, and React still bubbles their
-    // events up to here. Only presses on the header itself start a drag.
-    const target = event.target as HTMLElement;
-    if (!event.currentTarget.contains(target)) return;
-    if (target.closest("button")) return;
-    drag.current = { x: event.clientX, y: event.clientY, started: false };
-  }
-
-  function onPointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    const state = drag.current;
-    if (!state || !tab) return;
-    // Released outside the header before it became a drag.
-    if (!state.started && event.buttons === 0) {
-      drag.current = null;
-      return;
-    }
-    if (!state.started) {
-      const moved = Math.hypot(
-        event.clientX - state.x,
-        event.clientY - state.y,
-      );
-      if (moved < DRAG_THRESHOLD) return;
-      state.started = true;
-      // Captured only once it is really a drag, so a plain click stays a click.
-      event.currentTarget.setPointerCapture(event.pointerId);
-      beginSplitDrag(
-        {
-          kind: "pane",
-          splitTabId: splitTab.id,
-          paneId: pane.id,
-          label: tabLabel(tab),
-        },
-        event.clientX,
-        event.clientY,
-      );
-      return;
-    }
-    moveSplitDrag(event.clientX, event.clientY);
-  }
-
-  function finishDrag(commit: boolean) {
-    const started = drag.current?.started;
-    drag.current = null;
-    if (started) endSplitDrag(commit);
-  }
-
-  const buttonClass =
-    "flex size-6 shrink-0 items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40";
-
-  return (
-    <div
-      data-split-pane-header
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={() => finishDrag(true)}
-      onPointerCancel={() => finishDrag(false)}
-      onLostPointerCapture={() => finishDrag(false)}
-      className={`flex h-7 shrink-0 items-center gap-1 border-b pl-1 pr-0.5 text-xs select-none ${
-        focused
-          ? "border-accent-brand/40 bg-accent-brand/10"
-          : "border-border bg-sidebar"
-      } ${tab && !ctx.isMobile ? "cursor-grab active:cursor-grabbing" : ""}`}
-    >
-      <span
-        className={`flex h-4 min-w-4 shrink-0 items-center justify-center px-1 font-mono text-[10px] ${
-          focused
-            ? "bg-accent-brand text-background"
-            : "bg-muted text-muted-foreground"
-        }`}
-      >
-        {index}
-      </span>
-
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            className={`flex min-w-0 items-center gap-1.5 px-1 py-0.5 hover:bg-muted ${
-              focused ? "text-accent-brand" : "text-foreground"
-            }`}
-            title={t("splitScreen.showHere")}
-          >
-            {tab && (
-              <span className={focused ? "" : "text-muted-foreground"}>
-                {tabIcon(tab.type)}
-              </span>
-            )}
-            <span
-              className={`truncate ${tab ? "font-medium" : "text-muted-foreground"}`}
-            >
-              {label}
-            </span>
-            <ChevronDown className="size-3 shrink-0 opacity-60" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-60">
-          <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            {t("splitScreen.showHere")}
-          </DropdownMenuLabel>
-          {ctx.freeTabs.length === 0 && (
-            <DropdownMenuItem disabled>
-              {t("splitScreen.noOpenTabs")}
-            </DropdownMenuItem>
-          )}
-          {ctx.freeTabs.map((free) => (
-            <DropdownMenuItem
-              key={free.id}
-              onSelect={() => actions.showInPane(pane.id, free.id)}
-            >
-              {tabIcon(free.type)}
-              <span className="truncate">{tabLabel(free)}</span>
-            </DropdownMenuItem>
-          ))}
-          {tab && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onSelect={() => actions.showInPane(pane.id, null)}
-              >
-                {t("splitScreen.clearPane")}
-              </DropdownMenuItem>
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
-
-      <div className="ml-auto flex shrink-0 items-center">
-        {!ctx.isMobile && (
-          <>
-            <button
-              type="button"
-              className={buttonClass}
-              disabled={full}
-              title={fullTitle ?? t("splitScreen.splitRight")}
-              aria-label={t("splitScreen.splitRight")}
-              onClick={() => actions.splitPane(pane.id, "right")}
-            >
-              <Columns2 className="size-3.5" />
-            </button>
-            <button
-              type="button"
-              className={buttonClass}
-              disabled={full}
-              title={fullTitle ?? t("splitScreen.splitDown")}
-              aria-label={t("splitScreen.splitDown")}
-              onClick={() => actions.splitPane(pane.id, "bottom")}
-            >
-              <Rows2 className="size-3.5" />
-            </button>
-            {panes.length > 1 && (
-              <button
-                type="button"
-                className={`${buttonClass} ${zoomed ? "text-accent-brand" : ""}`}
-                title={zoomed ? t("splitScreen.unzoom") : t("splitScreen.zoom")}
-                aria-label={
-                  zoomed ? t("splitScreen.unzoom") : t("splitScreen.zoom")
-                }
-                aria-pressed={zoomed}
-                onClick={() => actions.toggleZoom(pane.id)}
-              >
-                {zoomed ? (
-                  <Minimize2 className="size-3.5" />
-                ) : (
-                  <Maximize2 className="size-3.5" />
-                )}
-              </button>
-            )}
-          </>
-        )}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              className={buttonClass}
-              title={t("splitScreen.paneActions")}
-              aria-label={t("splitScreen.paneActions")}
-            >
-              <MoreHorizontal className="size-3.5" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-52">
-            {tab && (
-              <>
-                <DropdownMenuItem onSelect={() => actions.moveToTab(pane.id)}>
-                  {t("splitScreen.moveToTab")}
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => actions.closeSession(tab.id)}>
-                  {t("splitScreen.closeSession")}
-                </DropdownMenuItem>
-              </>
-            )}
-            {otherPanes.length > 0 && (
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  {t("splitScreen.swapWith")}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="w-56">
-                  {otherPanes.map((other) => {
-                    const otherTab = other.tabId
-                      ? tabsById.get(other.tabId)
-                      : undefined;
-                    const otherIndex = paneIndexById.get(other.id) ?? 0;
-                    return (
-                      <DropdownMenuItem
-                        key={other.id}
-                        onSelect={() => actions.swapPanes(pane.id, other.id)}
-                      >
-                        <span className="truncate">
-                          {otherTab
-                            ? t("splitScreen.paneItem", {
-                                index: otherIndex,
-                                label: tabLabel(otherTab),
-                              })
-                            : t("splitScreen.paneEmptyItem", {
-                                index: otherIndex,
-                              })}
-                        </span>
-                      </DropdownMenuItem>
-                    );
-                  })}
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            )}
-            {(tab || otherPanes.length > 0) && <DropdownMenuSeparator />}
-            <DropdownMenuItem
-              variant="destructive"
-              onSelect={() => actions.closePane(pane.id)}
-            >
-              {t("splitScreen.closePane")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </div>
-  );
-}
+export type { SplitViewActions } from "./PaneHeader";
 
 const PaneView = memo(function PaneView({
   pane,
@@ -371,7 +56,8 @@ const PaneView = memo(function PaneView({
     <div
       ref={paneRef}
       data-split-pane-id={pane.id}
-      className="relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden bg-background"
+      data-split-focused={focused}
+      className={`relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden ${kit.content}`}
     >
       <PaneHeader pane={pane} tab={tab} focused={focused} ctx={ctx} />
       <div className="relative min-h-0 flex-1 overflow-hidden">
@@ -382,13 +68,18 @@ const PaneView = memo(function PaneView({
         )}
         {ctx.resizing && <div className="absolute inset-0 z-10" />}
       </div>
-      {/* Drawn over the content, which would otherwise cover an inset ring. */}
-      {focused && ctx.paneCount > 1 && (
-        <div className="pointer-events-none absolute inset-0 z-30 border border-accent-brand/70" />
-      )}
     </div>
   );
 });
+
+/** The sizes of one split's children while its divider is dragged. */
+interface DividerDrag {
+  total: number;
+  start: number[];
+  moved: number;
+  sizes: number[];
+  cells: HTMLElement[];
+}
 
 function Divider({
   node,
@@ -401,71 +92,79 @@ function Divider({
 }) {
   const { t } = useTranslation();
   const row = node.direction === "row";
-  const drag = useRef<{
-    start: number;
-    total: number;
-    sizes: number[];
-  } | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef<DividerDrag | null>(null);
 
-  function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0) return;
-    const parent = event.currentTarget.parentElement?.parentElement;
-    if (!parent) return;
-    event.preventDefault();
+  // Measures once; moves then write the sizes straight to the page, and the
+  // split saves them once when the drag ends.
+  function begin(): DividerDrag | null {
+    const parent = ref.current?.parentElement;
+    if (!parent) return null;
     const rect = parent.getBoundingClientRect();
+    const cells = [...parent.children].filter(
+      (el): el is HTMLElement =>
+        el instanceof HTMLElement && el.dataset.splitCell !== undefined,
+    );
     drag.current = {
-      start: row ? event.clientX : event.clientY,
       total: row ? rect.width : rect.height,
+      start: node.sizes,
+      moved: 0,
       sizes: node.sizes,
+      cells,
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
+    return drag.current;
+  }
+
+  function onResizeStart() {
+    begin();
     ctx.setResizing(true);
   }
 
-  function onPointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    const state = drag.current;
+  function onResize(delta: number) {
+    const state = drag.current ?? begin();
     if (!state || state.total <= 0) return;
-    const position = row ? event.clientX : event.clientY;
-    const delta = ((position - state.start) / state.total) * 100;
-    ctx.actions.resize(node.id, moveDivider(state.sizes, index, delta));
+    state.moved += delta;
+    state.sizes = moveDivider(
+      state.start,
+      index,
+      (state.moved / state.total) * 100,
+    );
+    state.sizes.forEach((size, i) => {
+      const cell = state.cells[i];
+      if (cell) cell.style.flex = `${size} 1 0%`;
+    });
   }
 
-  function finish() {
-    if (!drag.current) return;
+  function onResizeEnd() {
+    const state = drag.current;
     drag.current = null;
+    if (state && state.sizes !== state.start) {
+      ctx.actions.resize(node.id, state.sizes);
+    }
     ctx.setResizing(false);
     ctx.actions.resizeEnd();
   }
 
   return (
-    <div
-      className={`relative z-20 shrink-0 bg-border ${row ? "w-px" : "h-px"}`}
+    <Pane
+      ref={ref}
+      data-split-divider=""
+      edge={row ? "left" : "top"}
+      className="relative z-20 shrink-0"
     >
-      <div
-        role="separator"
-        aria-orientation={row ? "vertical" : "horizontal"}
+      <SplitHandle
+        orientation={row ? "vertical" : "horizontal"}
+        label={t("splitScreen.resize")}
         title={t("splitScreen.dividerHint")}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={finish}
-        onPointerCancel={finish}
+        onResizeStart={onResizeStart}
+        onResize={onResize}
+        onResizeEnd={onResizeEnd}
         onDoubleClick={() => {
           ctx.actions.equalize(node.id);
           ctx.actions.resizeEnd();
         }}
-        className={`group absolute flex touch-none items-center justify-center ${
-          row
-            ? "inset-y-0 -left-1.5 -right-1.5 cursor-col-resize"
-            : "inset-x-0 -top-1.5 -bottom-1.5 cursor-row-resize"
-        }`}
-      >
-        <div
-          className={`pointer-events-none bg-transparent transition-colors group-hover:bg-accent-brand/60 ${
-            row ? "h-full w-0.5" : "h-0.5 w-full"
-          }`}
-        />
-      </div>
-    </div>
+      />
+    </Pane>
   );
 }
 
@@ -479,8 +178,9 @@ function NodeView({ node, ctx }: { node: LayoutNode; ctx: PaneContext }) {
       {node.children.map((child, index) => (
         <React.Fragment key={child.id}>
           <div
+            data-split-cell=""
             className="relative min-h-0 min-w-0 overflow-hidden"
-            style={{ flex: `${node.sizes[index]} 1 0px` }}
+            style={{ flex: `${node.sizes[index]} 1 0%` }}
           >
             <NodeView node={child} ctx={ctx} />
           </div>
@@ -497,27 +197,30 @@ function MobilePaneStrip({ ctx }: { ctx: PaneContext }) {
   const { t } = useTranslation();
   const panes = listPanes(ctx.splitTab.split.root);
   return (
-    <div className="flex h-9 shrink-0 items-stretch overflow-x-auto border-b border-border bg-sidebar">
+    <div
+      className={cn(
+        "flex shrink-0 items-center gap-1 overflow-x-auto p-1 scrollbar-none",
+        kit.frame,
+        kit.lineBottom,
+      )}
+    >
       {panes.map((pane) => {
         const tab = pane.tabId ? ctx.tabsById.get(pane.tabId) : undefined;
         const active = ctx.splitTab.split.focusedPaneId === pane.id;
         const index = ctx.paneIndexById.get(pane.id) ?? 0;
         return (
-          <button
+          <Button
             key={pane.id}
-            type="button"
+            variant="ghost"
+            aria-pressed={active}
+            className="min-w-0 max-w-form-label px-2"
             onClick={() => ctx.actions.focusPane(pane.id)}
-            className={`flex min-w-0 max-w-40 shrink-0 items-center gap-1.5 border-r border-border px-3 text-xs ${
-              active
-                ? "bg-accent-brand/10 text-accent-brand"
-                : "text-muted-foreground"
-            }`}
           >
-            <span className="font-mono text-[10px]">{index}</span>
+            <PaneIndex index={index} focused={active} />
             <span className="truncate">
               {tab ? tabLabel(tab) : t("splitScreen.emptyTitle")}
             </span>
-          </button>
+          </Button>
         );
       })}
     </div>
@@ -536,6 +239,7 @@ export function SplitView({
   actions,
   onPaneContentRef,
   renderEmptyPane,
+  renderPaneTools,
 }: {
   splitTab: SplitTab;
   tabs: Tab[];
@@ -543,6 +247,12 @@ export function SplitView({
   actions: SplitViewActions;
   onPaneContentRef: (paneId: string, el: HTMLDivElement | null) => void;
   renderEmptyPane: (paneId: string, paneIndex: number) => React.ReactNode;
+  /** A host pane's own tool row; phones use the main one instead. */
+  renderPaneTools?: (
+    paneId: string,
+    paneIndex: number,
+    tab: Tab,
+  ) => React.ReactNode;
 }) {
   const [resizing, setResizing] = useState(false);
   const focusRef = useRef(actions.focusPane);
@@ -582,6 +292,7 @@ export function SplitView({
     actions,
     onPaneContentRef,
     renderEmptyPane,
+    renderPaneTools,
     setResizing,
   };
 

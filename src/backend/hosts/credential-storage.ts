@@ -18,7 +18,7 @@ const CREDENTIAL_SECRETS = [
   "key",
 ] as const;
 
-export type SecretTable = "ssh_data" | "ssh_credentials" | "protocol_auth";
+type SecretTable = "ssh_data" | "ssh_credentials" | "protocol_auth";
 
 export class CredentialStorageError extends Error {
   readonly status = 403;

@@ -37,6 +37,9 @@ vi.mock("../../../utils/permission-manager.js", () => ({
     }),
   },
 }));
+vi.mock("../../../hosts/host-key-verifier.js", () => ({
+  hasHostKeyMismatch: (id: number) => id === 2,
+}));
 vi.mock("../../../plugins/host-status-provider.js", () => ({
   hostStatus: service,
 }));
@@ -128,6 +131,17 @@ describe("GET /host/status", () => {
     expect(status).toBe(200);
     expect(body).toEqual({});
     expect(headers.get("x-termix-host-status")).toBe("off");
+  });
+
+  it("marks a host whose key changed", async () => {
+    await start();
+    const { body } = await call("GET", "/host/status");
+    expect(body["1"].reason).toBeUndefined();
+    expect(body["2"]).toEqual({
+      status: "offline",
+      lastChecked: "t",
+      reason: "host_key_changed",
+    });
   });
 
   it("narrows to the requested hosts", async () => {

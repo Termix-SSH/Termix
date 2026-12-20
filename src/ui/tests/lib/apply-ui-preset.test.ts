@@ -20,14 +20,18 @@ afterEach(() => {
 
 describe("buildDashboardSlots", () => {
   it("places core cards in the main panel by default", () => {
-    const slots = buildDashboardSlots(["stats_bar", "quick_actions"]);
+    const slots = buildDashboardSlots(["fleet", "hosts"]);
     expect(slots.map((s) => s.panel)).toEqual(["main", "main"]);
-    expect(slots.map((s) => s.height)).toEqual([96, 160]);
+    expect(slots.map((s) => s.height)).toEqual([150, null]);
   });
 
-  it("keeps recent_activity in the side panel", () => {
-    const slots = buildDashboardSlots(["stats_bar", "recent_activity"]);
-    expect(slots.find((s) => s.id === "recent_activity")?.panel).toBe("side");
+  it("keeps recent activity and quick actions in the side panel", () => {
+    const slots = buildDashboardSlots([
+      "fleet",
+      "recent_activity",
+      "quick_actions",
+    ]);
+    expect(slots.map((s) => s.panel)).toEqual(["main", "side", "side"]);
   });
 
   it("reads a plugin card's own height and panel from the registry", () => {
@@ -35,7 +39,7 @@ describe("buildDashboardSlots", () => {
       defaultHeight: 200,
       defaultPanel: "side",
     });
-    const slots = buildDashboardSlots(["stats_bar", "service_links"]);
+    const slots = buildDashboardSlots(["fleet", "service_links"]);
     const link = slots.find((s) => s.id === "service_links");
     expect(link?.panel).toBe("side");
     expect(link?.height).toBe(200);
@@ -57,15 +61,15 @@ describe("buildDashboardSlots", () => {
   it("orders main and side cards independently", () => {
     registered.cards.set("service_links", { defaultPanel: "side" });
     const slots = buildDashboardSlots([
-      "stats_bar",
+      "fleet",
       "service_links",
-      "quick_actions",
+      "hosts",
       "recent_activity",
     ]);
     expect(slots.map((s) => [s.id, s.panel, s.order])).toEqual([
-      ["stats_bar", "main", 0],
+      ["fleet", "main", 0],
       ["service_links", "side", 0],
-      ["quick_actions", "main", 1],
+      ["hosts", "main", 1],
       ["recent_activity", "side", 1],
     ]);
   });

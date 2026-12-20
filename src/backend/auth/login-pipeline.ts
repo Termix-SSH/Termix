@@ -11,7 +11,7 @@
 
 import { DISABLED_REASON_PENDING } from "./user-access-settings.js";
 import crypto from "crypto";
-import type { PluginSecondFactorPrompt } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginSecondFactorPrompt } from "../plugins/sdk/backend.js";
 import type { Request, Response } from "express";
 import { AuthManager } from "../utils/auth-manager.js";
 import { loginRateLimiter } from "../utils/login-rate-limiter.js";
@@ -83,7 +83,7 @@ export function resetPendingLoginsForTests(): void {
   usedPending.clear();
 }
 
-export interface SecondFactorState {
+interface SecondFactorState {
   /** Factors the user must pass, all with an active provider. */
   required: SecondFactor[];
   /** Enrolled in a factor whose plugin is disabled or missing. */
@@ -198,7 +198,7 @@ type DeviceType = ReturnType<typeof parseUserAgent>["type"];
  * passkey or any other local method would skip the identity provider, so a
  * user disabled there could still get in.
  */
-export function assertMethodAllowedFor(
+function assertMethodAllowedFor(
   user: Pick<UserRecord, "isExternal" | "passwordHash">,
   identity: VerifiedIdentity,
   methodId: string,
@@ -215,7 +215,7 @@ export function assertMethodAllowedFor(
 }
 
 /** Refuses an account that is turned off or still waiting for approval. */
-export function assertAccountEnabled(user: {
+function assertAccountEnabled(user: {
   disabledAt?: string | null;
   disabledReason?: string | null;
 }): void {
@@ -284,14 +284,14 @@ async function unlockUser(
   }
 }
 
-export interface LoginContext {
+interface LoginContext {
   methodId: string;
   rememberMe: boolean;
   /** Username the rate limiter counted, cleared on success. */
   rateLimitUsername?: string;
 }
 
-export type LoginResult =
+type LoginResult =
   | {
       kind: "session";
       token: string;
@@ -494,7 +494,7 @@ export function sendLoginError(res: Response, error: unknown): Response {
   return res.status(500).json({ error: "Login failed" });
 }
 
-export interface PendingLoginLookup {
+interface PendingLoginLookup {
   userId: string;
   token: string;
   pending: PendingLogin;

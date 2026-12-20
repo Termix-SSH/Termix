@@ -1,12 +1,14 @@
+import { asLocalJob } from "@/jobs";
 import { rbacApi } from "@/main-axios";
-import type { ChoiceAdjustment, PluginChoice } from "@/types/plugin-onboarding";
+import {
+  createTtlRequestCache,
+  type TtlRequestCache,
+} from "@/lib/ttl-request-cache";
 import type {
   ChangelogRelease,
   ReleaseNotes,
-} from "@termix-ssh/plugin-sdk/changelog";
-import type { PluginEnvVar } from "@termix-ssh/plugin-sdk/docs";
-
-export type { PluginChoice };
+} from "../../backend/plugins/sdk/changelog";
+import type { PluginEnvVar } from "../../backend/plugins/sdk/docs";
 
 export interface PluginTabContribution {
   id: string;
@@ -110,7 +112,7 @@ export interface PluginContributions {
 export {
   isRedactedSecret,
   type RedactedSecret,
-} from "@termix-ssh/plugin-sdk/settings";
+} from "../../backend/plugins/sdk/settings";
 
 export type PluginSettingsValues = Record<string, unknown>;
 
@@ -186,18 +188,40 @@ export async function updatePluginAdminSettings(
   return saved;
 }
 
+// Every visible table row can ask for the same plugin's settings at once.
+const userSettingsReads = new Map<
+  string,
+  TtlRequestCache<PluginSettingsValues>
+>();
+
 export async function getPluginUserSettings(
   pluginId: string,
 ): Promise<PluginSettingsValues> {
-  const response = await rbacApi.get(settingsPath(pluginId, "user"));
-  return response.data?.values ?? {};
+  let reads = userSettingsReads.get(pluginId);
+  if (!reads) {
+    reads = createTtlRequestCache<PluginSettingsValues>(3000);
+    userSettingsReads.set(pluginId, reads);
+  }
+  const values = await reads.get(async () => {
+    const response = await rbacApi.get(settingsPath(pluginId, "user"));
+    return response.data?.values ?? {};
+  });
+  return { ...values };
+}
+
+/** Drops the shared reads, so the next user reads their own. */
+export function forgetPluginUserSettings(): void {
+  for (const reads of userSettingsReads.values()) reads.invalidate();
+  userSettingsReads.clear();
 }
 
 export async function updatePluginUserSettings(
   pluginId: string,
   values: PluginSettingsValues,
 ): Promise<PluginSettingsValues> {
+  userSettingsReads.get(pluginId)?.invalidate();
   const saved = await putSettings(settingsPath(pluginId, "user"), values);
+  userSettingsReads.get(pluginId)?.invalidate();
   announceSettingsChange(pluginId, "user");
   return saved;
 }
@@ -237,7 +261,7 @@ export interface PluginSummary {
   name: string;
   version: string;
   enabled: boolean;
-  /** enabled | disabled | blocked | failed | safe-mode, or the loader's live state. */
+  /** enabled | disabled | blocked | failed | safe-mode | retired, or the loader's live state. */
   state: string;
   /** A linked desktop leaves this plugin to its server. */
   runsOnServer?: boolean;
@@ -254,13 +278,12 @@ export interface PluginSummary {
   assetVersion?: string | null;
   /** "en" plus the xx_YY names of shipped translations. */
   locales?: string[];
-  /** Cache key for the theme CSS files; null without themes. */
-  themeVersion?: string | null;
   /** "frame": the UI runs in sandboxed frames. "page": inside the shell. */
   frontendIsolation?: "frame" | "page";
-  /** The app is drawn with this plugin by default; it cannot be uninstalled. */
-  defaultLook?: boolean;
-
+  /** Built into core: its UI ships with the app, not as a plugin bundle. */
+  builtIn?: boolean;
+  /** Can't run here until a new release: made for something core dropped. */
+  needsUpdate?: boolean;
   tier?: string;
   source?: string;
   /** Capabilities this plugin's manifest declares. Admins only. */
@@ -308,7 +331,7 @@ export async function getPlugins(): Promise<PluginSummary[]> {
 /** Fired after any change to installed plugins; the loader resyncs on it. */
 export const PLUGINS_CHANGED_EVENT = "termix:plugins-changed";
 
-function announcePluginsChanged(): void {
+export function announcePluginsChanged(): void {
   window.dispatchEvent(new CustomEvent(PLUGINS_CHANGED_EVENT));
 }
 
@@ -373,6 +396,23 @@ export interface RegistryPluginEntry {
   bundled: boolean;
   /** How often the release files were downloaded, from the registry. */
   downloads: number | null;
+  /** False for old official plugins nobody looks after any more. */
+  maintained?: boolean;
+  /** A short message from the registry, like a known problem. */
+  notice?: string | null;
+  /** A community developer who took this plugin over, when signed. */
+  adoption?: PluginAdoption | null;
+}
+
+export interface PluginAdoption {
+  registryId: string;
+  repository: string;
+  developer: string;
+  /** Their newest stable version, when their registry answered. */
+  version: string | null;
+  capabilities: string[];
+  /** The plugin already comes from them. */
+  active: boolean;
 }
 
 export interface RegistryListingSource {
@@ -444,9 +484,8 @@ export async function installPlugin(
   options: { version?: string; capabilities: string[]; registryId?: string },
 ): Promise<{ id: string; version: string; state: string }> {
   try {
-    const response = await rbacApi.post(
-      `${pluginPath(pluginId)}/install`,
-      options,
+    const response = await asLocalJob("jobs.title.pluginInstall", () =>
+      rbacApi.post(`${pluginPath(pluginId)}/install`, options),
     );
     return response.data;
   } finally {
@@ -463,9 +502,27 @@ export async function updatePlugin(
   } = {},
 ): Promise<{ id: string; version: string; state: string }> {
   try {
-    const response = await rbacApi.post(
-      `${pluginPath(pluginId)}/update`,
-      options,
+    const response = await asLocalJob("jobs.title.pluginUpdate", () =>
+      rbacApi.post(`${pluginPath(pluginId)}/update`, options),
+    );
+    return response.data;
+  } finally {
+    announcePluginsChanged();
+  }
+}
+
+/** Moves a plugin to the developer who took it over, or back. */
+export async function switchPluginRegistry(
+  pluginId: string,
+  options: {
+    registryId: string;
+    acceptCapabilities?: boolean;
+    capabilities?: string[];
+  },
+): Promise<{ id: string; version: string; state: string }> {
+  try {
+    const response = await asLocalJob("jobs.title.pluginInstall", () =>
+      rbacApi.post(`${pluginPath(pluginId)}/switch-registry`, options),
     );
     return response.data;
   } finally {
@@ -530,7 +587,9 @@ export async function removeRegistry(id: string): Promise<void> {
 
 export async function updateAllPlugins(): Promise<UpdateAllResult> {
   try {
-    const response = await rbacApi.post("/plugins/update-all");
+    const response = await asLocalJob("jobs.title.pluginUpdate", () =>
+      rbacApi.post("/plugins/update-all"),
+    );
     return response.data;
   } finally {
     announcePluginsChanged();
@@ -540,15 +599,6 @@ export async function updateAllPlugins(): Promise<UpdateAllResult> {
 export async function uninstallPlugin(pluginId: string): Promise<void> {
   try {
     await rbacApi.delete(pluginPath(pluginId));
-  } finally {
-    announcePluginsChanged();
-  }
-}
-
-/** Puts a bundled plugin back to the copy that shipped with this install. */
-export async function restoreBundledPlugin(pluginId: string): Promise<void> {
-  try {
-    await rbacApi.post(`${pluginPath(pluginId)}/restore-bundled`);
   } finally {
     announcePluginsChanged();
   }
@@ -692,17 +742,6 @@ export async function getDeveloperMode(): Promise<DeveloperModeState> {
   return response.data;
 }
 
-/** Whether community layouts and themes may run outside the sandbox. */
-export async function getCommunityLooks(): Promise<boolean> {
-  const response = await rbacApi.get("/plugins/community-looks");
-  return response.data?.enabled === true;
-}
-
-export async function setCommunityLooks(enabled: boolean): Promise<boolean> {
-  const response = await rbacApi.put("/plugins/community-looks", { enabled });
-  return response.data?.enabled === true;
-}
-
 /** Fired after developer mode changes; detail is the new value. */
 export const DEVELOPER_MODE_CHANGED_EVENT = "termix:plugin-developer-mode";
 
@@ -750,59 +789,11 @@ export async function installUploadedPlugin(
   capabilities: string[],
 ): Promise<{ id: string; version: string; state: string }> {
   try {
-    const response = await rbacApi.post(
-      `/plugins/upload/${encodeURIComponent(token)}/install`,
-      { capabilities },
+    const response = await asLocalJob("jobs.title.pluginInstall", () =>
+      rbacApi.post(`/plugins/upload/${encodeURIComponent(token)}/install`, {
+        capabilities,
+      }),
     );
-    return response.data;
-  } finally {
-    announcePluginsChanged();
-  }
-}
-
-export interface OnboardingPluginInfo {
-  id: string;
-  name: string;
-  description: string;
-  icon: string | null;
-  category: string;
-  version: string;
-  source: "bundled" | "user";
-  state: string;
-  dependencies: string[];
-  recommended: boolean;
-  consent: boolean;
-}
-
-export interface OnboardingPluginList {
-  pending: boolean;
-  /** On an upgrade the picker starts from what is on, not the defaults. */
-  reason: "fresh" | "upgrade" | null;
-  managedByLinkedServer: boolean;
-  plugins: OnboardingPluginInfo[];
-}
-
-export interface OnboardingApplyResult {
-  resolved: Record<string, PluginChoice>;
-  adjustments: ChoiceAdjustment[];
-  enabled: string[];
-  disabled: string[];
-  removed: string[];
-  failed: { id: string; error: string; code?: string }[];
-}
-
-export async function getOnboardingPlugins(): Promise<OnboardingPluginList> {
-  const response = await rbacApi.get("/plugins/onboarding");
-  return response.data;
-}
-
-export async function applyOnboardingPlugins(
-  choices: Record<string, PluginChoice>,
-): Promise<OnboardingApplyResult> {
-  try {
-    const response = await rbacApi.post("/plugins/onboarding/apply", {
-      choices,
-    });
     return response.data;
   } finally {
     announcePluginsChanged();

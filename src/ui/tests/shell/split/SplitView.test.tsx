@@ -140,14 +140,23 @@ describe("SplitView", () => {
     expect(act.focusPane).toHaveBeenCalledWith(panes[0].id);
   });
 
-  it("outlines only the focused pane, above its content", () => {
+  it("marks only the focused pane, along its header top and its number", () => {
     const { container, panes } = setup();
-    const outlined = Array.from(
+    const marked = Array.from(
       container.querySelectorAll("[data-split-pane-id]"),
-    ).filter((el) => el.querySelector(".border-accent-brand\\/70"));
-    expect(outlined.map((el) => el.getAttribute("data-split-pane-id"))).toEqual(
-      [panes[0].id],
+    ).filter((el) =>
+      el
+        .querySelector("[data-split-pane-header]")
+        ?.className.includes("tab-mark-top"),
     );
+    expect(marked.map((el) => el.getAttribute("data-split-pane-id"))).toEqual([
+      panes[0].id,
+    ]);
+    const numbers = container.querySelectorAll("[data-pane-index]");
+    expect(numbers[0].className).toContain("text-accent-fg");
+    expect(numbers[1].className).not.toContain("text-accent-fg");
+    // No ring over the content: the line between panes stays single.
+    expect(container.querySelector(".z-30.border-accent")).toBeNull();
   });
 
   it("runs the pane menu's actions", async () => {
@@ -181,15 +190,47 @@ describe("SplitView", () => {
     expect(act.showInPane).toHaveBeenCalledWith(panes[0].id, null);
   });
 
-  it("splits a pane from its header", () => {
+  it("splits a pane from its menu", async () => {
+    const user = userEvent.setup();
     const { container, act, panes } = setup();
     const pane = container.querySelector(
       `[data-split-pane-id="${panes[0].id}"]`,
     )!;
-    fireEvent.click(
-      pane.querySelector('[aria-label="splitScreen.splitDown"]')!,
+    await user.click(
+      pane.querySelector('[aria-label="splitScreen.paneActions"]')!,
     );
+    await user.click(await screen.findByText("splitScreen.splitDown"));
     expect(act.splitPane).toHaveBeenCalledWith(panes[0].id, "bottom");
+    await user.click(
+      pane.querySelector('[aria-label="splitScreen.paneActions"]')!,
+    );
+    await user.click(await screen.findByText("splitScreen.splitRight"));
+    expect(act.splitPane).toHaveBeenCalledWith(panes[0].id, "right");
+  });
+
+  it("shows a host pane's own tools from renderPaneTools", () => {
+    const root = createSplitNode("row", [createPane("t1"), createPane(null)]);
+    const state = createSplitState(root, listPanes(root)[0].id);
+    const splitTab = makeSplitTab("s", "Split 1", state, 0);
+    const renderPaneTools = vi.fn((paneId: string, index: number) => (
+      <span data-testid={`tools-${index}`}>{paneId}</span>
+    ));
+    render(
+      <SplitView
+        splitTab={splitTab}
+        tabs={[tab("t1", "web-01"), splitTab]}
+        isMobile={false}
+        actions={actions()}
+        onPaneContentRef={vi.fn()}
+        renderEmptyPane={() => null}
+        renderPaneTools={renderPaneTools}
+      />,
+    );
+    // Only the pane that holds a tab gets tools.
+    expect(screen.getByTestId("tools-1").textContent).toBe(
+      listPanes(root)[0].id,
+    );
+    expect(screen.queryByTestId("tools-2")).toBeNull();
   });
 
   it("toggles zoom from the header", () => {
@@ -205,6 +246,9 @@ describe("SplitView", () => {
     const { container, act } = setup();
     const dividers = container.querySelectorAll('[role="separator"]');
     expect(dividers).toHaveLength(2);
+    const line = dividers[0].parentElement!;
+    expect(line.className).toContain("line-");
+    expect(line.className).not.toContain("bg-line");
     fireEvent.doubleClick(dividers[0]);
     expect(act.equalize).toHaveBeenCalled();
     expect(act.resizeEnd).toHaveBeenCalled();

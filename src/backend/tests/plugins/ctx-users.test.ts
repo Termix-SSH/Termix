@@ -90,8 +90,7 @@ const { invalidatePluginPermissionCache } =
 const { AuthManager } = await import("../../utils/auth-manager.js");
 const { registerSecondFactor, resetAuthRegistryForTests } =
   await import("../../auth/registry.js");
-const { PluginCapabilityError } =
-  await import("@termix-ssh/plugin-sdk/backend");
+const { PluginCapabilityError } = await import("../../plugins/sdk/backend.js");
 
 const authManager = AuthManager.getInstance();
 const authenticate = authManager.createAuthMiddleware();

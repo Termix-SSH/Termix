@@ -1,0 +1,92 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const m = vi.hoisted(() => ({
+  mobile: false,
+  credentials: [] as unknown[],
+  hosts: [] as unknown[],
+}));
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string, opts?: { count?: number }) =>
+      opts?.count === undefined ? key : `${key}:${opts.count}`,
+  }),
+}));
+vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+  useShellController: () => ({
+    hosts: { list: m.hosts, reload: vi.fn() },
+    tabs: { open: vi.fn() },
+  }),
+}));
+vi.mock("@/api/credentials-api", () => ({
+  getCredentials: vi.fn(async () => m.credentials),
+  applyCredentialToHost: vi.fn(),
+  deleteCredential: vi.fn(),
+  duplicateCredential: vi.fn(),
+  renameCredentialFolder: vi.fn(),
+  updateCredential: vi.fn(),
+}));
+vi.mock("@/components/surface/surface-scope", () => ({
+  useConfirm: () => async () => true,
+}));
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => m.mobile }));
+vi.mock("@/hooks/use-action-slot", () => ({ useActionSlot: () => [] }));
+vi.mock("@/components/data-view/DataSlot", () => ({ DataSlot: () => null }));
+vi.mock("@/shell/ActionSlot", () => ({
+  ActionSlot: () => null,
+  ComponentSlot: () => null,
+}));
+vi.mock("@/features/classic-layout/sidebar/CredentialShareModal", () => ({
+  CredentialShareModal: () => null,
+}));
+vi.mock("@/hosts/editor/HostEditPage", () => ({
+  useUnsavedGuard: () => ({ setDirty: vi.fn(), ask: async () => true }),
+}));
+vi.mock("@/credential/CredentialForm", () => ({
+  CredentialForm: () => <div>credential form</div>,
+}));
+
+import { CredentialsPage } from "@/credential/CredentialsPage";
+
+beforeEach(() => {
+  m.mobile = false;
+  m.credentials = [
+    { id: 1, name: "Main Key", username: "root", authType: "key" },
+    { id: 2, name: "Backup", username: "ops", authType: "password" },
+  ];
+  m.hosts = [
+    { id: "1", credentialId: "1" },
+    { id: "2", credentialId: "1" },
+  ];
+  localStorage.clear();
+});
+afterEach(() => cleanup());
+
+describe("CredentialsPage", () => {
+  it("lists credentials with kind, user and how many hosts use them", async () => {
+    render(<CredentialsPage />);
+    expect(await screen.findByText("Main Key")).toBeTruthy();
+    expect(screen.getByText("Backup")).toBeTruthy();
+    expect(screen.getByText("credentials.columnUser")).toBeTruthy();
+    expect(screen.getByText("credentials.hostCount:2")).toBeTruthy();
+    expect(screen.getByText("credentials.hostCount:0")).toBeTruthy();
+  });
+
+  it("shows only the name on a phone and opens a row on tap", async () => {
+    m.mobile = true;
+    render(<CredentialsPage />);
+    fireEvent.click(await screen.findByText("Main Key"));
+    expect(screen.queryByText("credentials.columnUser")).toBeNull();
+    expect(await screen.findByText("credential form")).toBeTruthy();
+  });
+
+  it("opens the short form from Add credential", async () => {
+    render(<CredentialsPage />);
+    await screen.findByText("Main Key");
+    fireEvent.click(
+      screen.getByRole("button", { name: "credentials.addCredential" }),
+    );
+    expect(await screen.findByText("credential form")).toBeTruthy();
+  });
+});

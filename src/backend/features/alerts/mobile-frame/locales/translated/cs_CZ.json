@@ -1,0 +1,240 @@
+{
+  "nav": {
+    "alerts": "Upozornění"
+  },
+  "permissions": {
+    "use": {
+      "title": "Používat upozornění",
+      "description": "Zobrazovat upozornění ve schránce a posílat je do vlastních kanálů."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Obecné",
+      "email": "E-mail",
+      "mobile": "Mobilní aplikace"
+    },
+    "mobileHint": "Telefon propojený z aplikace Termix. V nastavení aplikace jej můžete vypnout nebo změnit, které upozornění má přijímat.",
+    "admin": {
+      "announcements": {
+        "label": "Oznámení Termix",
+        "description": "Zobrazovat novinky od týmu Termix, jako jsou bezpečnostní upozornění a vydání nových verzí, ve schránce všech uživatelů."
+      },
+      "retentionDays": {
+        "label": "Uchovávat upozornění (dny)",
+        "description": "Starší upozornění jsou odstraněna ze všech schránek."
+      },
+      "smtpHost": {
+        "label": "SMTP server",
+        "description": "Potřebné pro e-mailové kanály. Nechte prázdné pro vypnutí e-mailů.",
+        "placeholder": "smtp.priklad.cz"
+      },
+      "smtpPort": {
+        "label": "SMTP port",
+        "description": "Obvykle 587 se STARTTLS nebo 465 s TLS."
+      },
+      "smtpSecure": {
+        "label": "Používat TLS od začátku",
+        "description": "Zapněte pro port 465. Pro port 587 nechte vypnuté, ten přechází na TLS automaticky."
+      },
+      "smtpUser": {
+        "label": "SMTP uživatelské jméno",
+        "description": "Nechte prázdné, pokud server nevyžaduje přihlášení."
+      },
+      "smtpPassword": {
+        "label": "SMTP heslo",
+        "description": "Uloženo zašifrovaně."
+      },
+      "smtpFrom": {
+        "label": "Adresa odesílatele",
+        "description": "Adresa, ze které pocházejí upozornění.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Vyskakovací upozornění",
+        "description": "Která nová upozornění se zobrazí jako vyskakovací okna při používání Termix. Všechna se vždy uloží do schránky.",
+        "all": "Všechna upozornění",
+        "warning": "Varování a kritická",
+        "critical": "Pouze kritická",
+        "off": "Žádná"
+      },
+      "alwaysShowActions": {
+        "label": "Vždy zobrazovat tlačítka",
+        "description": "Udržovat tlačítka pod každým upozorněním, kanálem a pravidlem viditelná. Vypněte pro zobrazení pouze při najetí myší."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Schránka",
+    "channels": "Kanály",
+    "rules": "Pravidla doručování"
+  },
+  "severity": {
+    "info": "Informace",
+    "success": "Úspěch",
+    "warning": "Varování",
+    "critical": "Kritické"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Otevřít",
+    "view": "Zobrazit",
+    "viewInInbox": "Zobrazit ve schránce",
+    "close": "Zavřít",
+    "unread": "Nepřečtené",
+    "deliveryFailed_one": "Selhal {{count}} kanál",
+    "deliveryFailed_few": "Selhaly {{count}} kanály",
+    "deliveryFailed_many": "Selhalo {{count}} kanálů",
+    "deliveryFailed_other": "Selhalo {{count}} kanálů",
+    "markRead": "Označit jako přečtené",
+    "markUnread": "Označit jako nepřečtené",
+    "markAllRead": "Označit vše jako přečtené",
+    "delete": "Smazat",
+    "clearRead": "Smazat přečtená upozornění",
+    "cleared_one": "Smazáno {{count}} upozornění",
+    "cleared_few": "Smazáno {{count}} upozornění",
+    "cleared_many": "Smazáno {{count}} upozornění",
+    "cleared_other": "Smazáno {{count}} upozornění",
+    "filterAll": "Vše",
+    "filterUnread": "Nepřečtené",
+    "anySeverity": "Jakákoliv závažnost",
+    "anySource": "Jakýkoliv zdroj",
+    "openAll": "Otevřít v záložce",
+    "empty": "Zatím žádná upozornění.",
+    "emptyUnread": "Vše máte přečtené.",
+    "loadMore": "Načíst další",
+    "deleteConfirm": "Smazat upozornění {{title}}?",
+    "clearReadConfirm": "Smazat všechny přečtené upozornění?",
+    "search": "Hledat upozornění",
+    "noMatches": "Žádná upozornění neodpovídají vašemu hledání."
+  },
+  "channels": {
+    "intro": "Kanály jsou místa, kam mohou upozornění odcházet mimo Termix. Pravidla doručování určují, která upozornění je použijí.",
+    "add": "Přidat kanál",
+    "edit": "Upravit kanál",
+    "test": "Odeslat test",
+    "testSent": "Testovací upozornění odesláno",
+    "testFailed": "Test selhal: {{error}}",
+    "deleteConfirm": "Smazat kanál „{{name}}“?",
+    "deleted": "Kanál smazán",
+    "empty": "Zatím žádné kanály.",
+    "enabled": "Povoleno",
+    "needsSave": "Tento kanál je třeba znovu otevřít a uložit, než bude moci odesílat.",
+    "name": "Název",
+    "nameRequired": "Název je povinný",
+    "type": "Typ",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "E-mail"
+    },
+    "emailUnavailable": "E-mail vyžaduje SMTP server, který nastavuje správce v nastavení upozornění.",
+    "webhookUrl": "URL",
+    "webhookHint": "Získá JSON tělo pro každé upozornění.",
+    "method": "Metoda",
+    "headers": "Hlavičky",
+    "headersHint": "Jeden na řádek, ve formátu Název: hodnota. Uložená hodnota je skrytá, nechte prázdné pro zachování.",
+    "savedKeep": "Uloženo. Nechte prázdné pro zachování.",
+    "savedUrl": "Uloženo pro {{origin}}. Nechte prázdné pro zachování.",
+    "bodyTemplate": "Šablona těla zprávy (volitelné)",
+    "bodyTemplateHint": "Vlastní tělo zprávy ve formátu JSON, pro služby jako Mattermost. Umístěte hodnoty do uvozovek: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Prázdné pole odešle standardní tělo zprávy.",
+    "telegramToken": "Token Bota",
+    "telegramTokenHint": "Vytvořte bota pomocí BotFather v Telegramu a vložte token, který vám poskytne.",
+    "telegramChat": "ID Chatu",
+    "telegramChatHint": "Chat, skupina nebo kanál, kam se má zpráva odeslat, například -1001234567890 nebo @mychannel. Nejprve přidejte bota do tohoto chatu.",
+    "ntfyServer": "URL serveru",
+    "ntfyTopic": "Téma",
+    "ntfyToken": "Přístupový token (volitelné)",
+    "slackUrl": "URL webhooku Slacku",
+    "slackHint": "Přidejte aplikaci Incoming Webhooks do svého pracovního prostoru Slack a vyberte kanál.",
+    "teamsUrl": "URL pracovního postupu Teams",
+    "teamsHint": "V kanálu Teams přidejte pracovní postup „Odeslat do kanálu při přijetí požadavku webhooku“ a vložte jeho URL.",
+    "gotifyServer": "URL serveru",
+    "gotifyToken": "Token aplikace",
+    "gotifyTokenHint": "Vytvořte aplikaci v Gotify v sekci Apps a vložte její token.",
+    "pushoverToken": "Token aplikace",
+    "pushoverTokenHint": "Vytvořte aplikaci na pushover.net a vložte její API token.",
+    "pushoverUser": "Klíč uživatele nebo skupiny",
+    "pushoverUserHint": "Zobrazeno na vašem dashboardu pushover.net.",
+    "matrixServer": "URL domovského serveru",
+    "matrixRoom": "ID místnosti",
+    "matrixRoomHint": "Nastavení místnosti, Pokročilé, ve formátu !abcdef:matrix.org. Nejprve pozvěte účet bota do místnosti.",
+    "matrixToken": "Přístupový token",
+    "matrixTokenHint": "Přístupový token účtu, který odesílá příspěvky. Použijte samostatný účet bota.",
+    "discordUrl": "URL webhooku Discordu",
+    "discordHint": "Z nastavení kanálu v Discordu, pod Integrace.",
+    "discordUsername": "Zobrazované jméno (volitelné)",
+    "discordAvatar": "URL avatara (volitelné)",
+    "emailTo": "Odeslat na",
+    "emailHint": "Více adres oddělte čárkami.",
+    "privateNetwork": "Povolit adresu soukromé sítě",
+    "privateNetworkHint": "Funguje pouze pro hostitele, které správce povolil v seznamu soukromých koncových bodů."
+  },
+  "rules": {
+    "intro": "Pravidlo doručování odesílá odpovídající upozornění do vašich kanálů. Upozornění zůstávají vždy také v doručené poště.",
+    "add": "Přidat pravidlo",
+    "edit": "Upravit pravidlo",
+    "empty": "Zatím žádná pravidla, takže se upozornění zobrazují pouze v doručené poště.",
+    "needChannel": "Nejprve přidejte kanál.",
+    "enabled": "Povoleno",
+    "name": "Název",
+    "nameRequired": "Název je povinný",
+    "match": "Upozornění k odeslání",
+    "matchHint": "* pro vše, automations.* pro vše z automatizací, nebo jeden přesný typ.",
+    "minSeverity": "Aspoň",
+    "channels": "Odeslat na",
+    "channelRequired": "Vyberte alespoň jeden kanál",
+    "deleteConfirm": "Smazat pravidlo „{{name}}“?",
+    "everything": "Vše",
+    "summary": "{{match}}, {{severity}} nebo vyšší, do {{channels}}"
+  },
+  "actions": {
+    "cancel": "Zrušit",
+    "save": "Uložit",
+    "delete": "Smazat"
+  },
+  "widget": {
+    "name": "Proud upozornění",
+    "description": "Vaše nejnovější upozornění s rychlým způsobem, jak je označit jako přečtená",
+    "maxItems": "Maximální počet položek",
+    "showRead": "Zobrazit přečtená upozornění",
+    "allClear": "Vše v pořádku",
+    "loading": "Načítání..."
+  },
+  "plugin": {
+    "name": "Upozornění",
+    "description": "Jedna schránka pro všechna upozornění v Termixu s doručováním přes webhooky, ntfy, Discord a e-mail."
+  },
+  "alertSettings": {
+    "title": "Nastavení upozornění",
+    "display": "Zobrazení"
+  },
+  "card": {
+    "title": "Upozornění",
+    "denied": "Nemůžete zobrazit upozornění."
+  },
+  "operations": {
+    "unread": {
+      "title": "Nepřečtená upozornění"
+    },
+    "send": {
+      "title": "Poslat mi upozornění",
+      "alertTitle": "Název",
+      "body": "Zpráva",
+      "severity": "Vážnost",
+      "info": "Informace",
+      "success": "Úspěch",
+      "warning": "Varování",
+      "critical": "Kritické"
+    }
+  }
+}

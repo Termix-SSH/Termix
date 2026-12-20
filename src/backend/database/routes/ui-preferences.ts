@@ -27,7 +27,7 @@ const NEW_ACCOUNT_WINDOW_MS = 24 * 60 * 60 * 1000;
  * they count as having seen every core step, and the client silently marks
  * the plugin steps they have now as seen too (baselinePending).
  */
-export function withOnboardingBackfill(
+function withOnboardingBackfill(
   preferences: UiPreferences,
   registeredAt: string | null | undefined,
 ): UiPreferences {

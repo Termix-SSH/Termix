@@ -28,10 +28,6 @@
     "noImplicitOverride": false,
     "noEmitOnError": false,
     "paths": {
-      "@termix-ssh/plugin-sdk/frontend": [
-        "./packages/plugin-sdk/src/frontend.ts"
-      ],
-      "@termix-ssh/plugin-sdk/ui": ["./src/ui/plugin-host/sdk-ui.ts"],
       "@/types": ["./src/types/index.ts"],
       "@/types/*": ["./src/types/*"],
       "@/*": ["./src/ui/*"]

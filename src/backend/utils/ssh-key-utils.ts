@@ -1,9 +1,10 @@
 import { createHash, createPrivateKey } from "node:crypto";
-import sshpk from "sshpk";
+import { createRequire } from "node:module";
 import { getErrorMessage } from "./error-message.js";
 import ssh2Pkg from "ssh2";
 const ssh2Utils = ssh2Pkg.utils;
-const { parsePrivateKey } = sshpk;
+const require = createRequire(import.meta.url);
+const keyParser = () => require("sshpk") as typeof import("sshpk");
 
 function detectKeyTypeFromContent(keyContent: string): string {
   const content = keyContent.trim();
@@ -214,14 +215,14 @@ export interface KeyInfo {
   error?: string;
 }
 
-export interface PublicKeyInfo {
+interface PublicKeyInfo {
   publicKey: string;
   keyType: string;
   success: boolean;
   error?: string;
 }
 
-export interface KeyPairValidationResult {
+interface KeyPairValidationResult {
   isValid: boolean;
   privateKeyType: string;
   publicKeyType: string;
@@ -288,9 +289,9 @@ function unlockOpenSSHKey(cleanKey: string, passphrase?: string): string {
   unlockedKeys.delete(id);
   let text: string;
   try {
-    text = parsePrivateKey(cleanKey, "openssh", { passphrase }).toString(
-      "openssh",
-    );
+    text = keyParser()
+      .parsePrivateKey(cleanKey, "openssh", { passphrase })
+      .toString("openssh");
   } catch {
     // Wrong passphrase or a cipher sshpk lacks; the normal path reports it.
     return cleanKey;
@@ -325,7 +326,7 @@ export function preparePrivateKeyForSSH2(
       const pem = createPrivateKey({ key: cleanKey, format: "pem", passphrase })
         .export({ type: "pkcs8", format: "pem" })
         .toString();
-      cleanKey = parsePrivateKey(pem, "pkcs8").toString("openssh");
+      cleanKey = keyParser().parsePrivateKey(pem, "pkcs8").toString("openssh");
     } catch {
       throw new Error(
         cleanKey.startsWith("-----BEGIN ENCRYPTED PRIVATE KEY-----")

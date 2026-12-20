@@ -56,10 +56,6 @@ export async function getOpenTabs(): Promise<OpenTabRecord[]> {
   return response.data;
 }
 
-export async function syncOpenTabs(tabs: OpenTabSyncPayload[]): Promise<void> {
-  await authApi.put("/open-tabs", { tabs: tabs.filter(hasPersistableHostId) });
-}
-
 export async function deleteOpenTab(instanceId: string): Promise<void> {
   await authApi.delete(`/open-tabs/${instanceId}`);
 }

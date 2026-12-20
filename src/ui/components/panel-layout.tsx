@@ -1,30 +1,27 @@
+import { RefreshIcon } from "@/components/spinner";
 /* eslint-disable react-refresh/only-export-components */
-import { Children, Fragment, isValidElement, useRef } from "react";
+import { Children, Fragment, isValidElement } from "react";
 import type React from "react";
 import {
-  ArrowLeft,
-  Columns3,
-  Grid3X3,
-  List,
-  RefreshCw,
-  Rows3,
-  Search,
-  X,
-} from "lucide-react";
+  AppsIcon,
+  ArrowLeftIcon,
+  ColumnsIcon,
+  ListUnorderedIcon,
+  RowsIcon,
+} from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/separator";
 import { DocsLink } from "@/components/docs-link";
-import { useInSeamlessTile } from "@/components/tile-grid/context";
-import { FooterClosed } from "@/components/tile-grid/edge";
-import { AddButton } from "@/components/list-kit";
+import { useInCard } from "@/components/card";
+import { Select } from "@/components/select";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+  AddButton,
+  Button,
+  ButtonGroup,
+  IconButton,
+} from "@/components/button";
+import { SearchBox } from "@/components/search-box";
 
 /** One spacing rhythm for every panel and tab. */
 export const PANEL = {
@@ -32,13 +29,13 @@ export const PANEL = {
   section: "flex flex-col gap-3 py-3",
   gap: "gap-2",
   band: "px-3 py-2",
-  cardHead: "px-3 py-2.5",
-  header: "h-12.5",
+  cardHead: "px-3 py-2",
+  header: "h-action-row pointer-coarse:h-touch",
 } as const;
 
 /** Makes every control in a toolbar row the same 32px height. */
 export const TOOLBAR_FIT =
-  "[&_[data-slot=button][data-size=sm]]:h-8 [&_[data-slot=button][data-size=xs]]:h-8 [&_[data-slot=button][data-size=icon-sm]]:size-8 [&_[data-slot=button][data-size=icon-xs]]:size-8 [&_[data-slot=input]]:h-8 [&_[data-slot=select-trigger]]:h-8";
+  "[&_[data-slot=button][data-size=sm]]:h-control [&_[data-slot=button][data-size=xs]]:h-control [&_[data-slot=button][data-size=icon-sm]]:size-control [&_[data-slot=button][data-size=icon-xs]]:size-control [&_[data-slot=input]]:h-control [&_[data-slot=select-trigger]]:h-control";
 
 /** A small unlabelled select for toolbar rows, as tall as the other controls. */
 export function ToolbarSelect<T extends string>({
@@ -65,21 +62,11 @@ export function ToolbarSelect<T extends string>({
       value={value}
       onValueChange={(next) => onChange(next as T)}
       disabled={disabled}
-    >
-      <SelectTrigger
-        aria-label={label}
-        className={cn("h-8 w-auto text-xs", className)}
-      >
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent className={contentClassName}>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+      aria-label={label}
+      options={options}
+      className={cn("w-auto shrink-0", className)}
+      contentClassName={contentClassName}
+    />
   );
 }
 
@@ -95,7 +82,7 @@ export function ToolbarBand({
     <div
       data-slot="toolbar-band"
       className={cn(
-        "flex shrink-0 flex-wrap items-center gap-2 border-b border-border",
+        "flex shrink-0 flex-wrap items-center gap-2 border-b border-line",
         PANEL.band,
         TOOLBAR_FIT,
         className,
@@ -127,7 +114,7 @@ export const GRID_SIZES: readonly GridSize[] = [
 export function gridSizeStyle(
   size: GridSize,
   minCardWidth = 320,
-  gap = "0.5rem",
+  gap = "var(--tmx-space-2)",
 ): React.CSSProperties {
   if (size === "auto") {
     return {
@@ -136,7 +123,7 @@ export function gridSizeStyle(
   }
   const n = Number(size);
   return {
-    gridTemplateColumns: `repeat(auto-fill, minmax(max(min(100%, 220px), calc((100% - ${n - 1} * ${gap}) / ${n} - 0.5px)), 1fr))`,
+    gridTemplateColumns: `repeat(auto-fill, minmax(max(min(100%, var(--tmx-list)), calc((100% - ${n - 1} * ${gap}) / ${n} - var(--tmx-line-width) / 2)), 1fr))`,
   };
 }
 
@@ -185,20 +172,20 @@ export function PanelShell({
         className,
       )}
     >
-      <FooterClosed closed={!!footer}>{children}</FooterClosed>
+      {children}
     </div>
   );
 
   const bands = (
     <>
       {tabs && (
-        <div className={`shrink-0 border-b border-border px-1 ${TOOLBAR_FIT}`}>
+        <div className={`shrink-0 border-b border-line px-1 ${TOOLBAR_FIT}`}>
           {tabs}
         </div>
       )}
       {toolbar && (
         <div
-          className={`flex shrink-0 items-center gap-2 border-b border-border ${PANEL.band} ${TOOLBAR_FIT}`}
+          className={`flex shrink-0 items-center gap-2 border-b border-line ${PANEL.band} ${TOOLBAR_FIT}`}
         >
           {toolbar}
         </div>
@@ -208,7 +195,7 @@ export function PanelShell({
 
   const foot = footer && (
     <div
-      className={`flex shrink-0 items-center gap-2 border-t border-border px-3 py-2 ${TOOLBAR_FIT}`}
+      className={`flex shrink-0 items-center gap-2 border-t border-line px-3 py-2 ${TOOLBAR_FIT}`}
     >
       {footer}
     </div>
@@ -225,27 +212,25 @@ export function PanelShell({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background">
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-content">
       <header
-        className={`flex ${PANEL.header} shrink-0 flex-row items-center border-b border-border`}
+        className={`flex ${PANEL.header} shrink-0 flex-row items-center border-b border-line`}
       >
         {leading && (
-          <div className="flex h-full shrink-0 border-r border-border">
-            {leading}
-          </div>
+          <div className="flex shrink-0 items-center pl-2">{leading}</div>
         )}
         <div className="flex min-w-0 flex-1 items-center gap-2 px-3">
-          {icon && <span className="shrink-0 text-accent-brand">{icon}</span>}
-          <span className="peer/title truncate text-base font-bold tracking-tight has-[>[data-slot=segmented]]:overflow-x-auto">
+          {icon && <span className="shrink-0 text-link">{icon}</span>}
+          <span className="peer/title truncate text-medium font-strong has-[>[data-slot=segmented]]:overflow-x-auto">
             {title}
           </span>
           {status && (
             <>
               <Separator
                 orientation="vertical"
-                className="h-4 data-[orientation=vertical]:self-center"
+                className="h-4 data-[orientation=vertical]:self-center max-sm:hidden"
               />
-              <span className="truncate text-[10px] font-semibold uppercase tracking-widest text-muted-foreground peer-has-[>[data-slot=segmented]]/title:flex-1">
+              <span className="truncate text-small font-strong text-fg-dim peer-has-[>[data-slot=segmented]]/title:flex-1 max-sm:hidden">
                 {status}
               </span>
             </>
@@ -276,20 +261,15 @@ export function BackButton({
   className?: string;
 }) {
   const { t } = useTranslation();
-  const text = label ?? t("common.back");
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
       onClick={onClick}
-      title={text}
-      aria-label={text}
-      className={cn(
-        "flex h-full w-12.5 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring",
-        className,
-      )}
+      className={cn("shrink-0 px-2", className)}
     >
-      <ArrowLeft className="size-4" />
-    </button>
+      <ArrowLeftIcon />
+      {label ?? t("common.back")}
+    </Button>
   );
 }
 
@@ -318,32 +298,12 @@ export function RefreshButton({
       title={text}
       aria-label={text}
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center text-accent-brand transition-colors hover:bg-muted/40 disabled:opacity-60",
+        "flex size-control shrink-0 items-center justify-center text-link hover:bg-hover disabled:opacity-60",
         className,
       )}
     >
-      <RefreshCw className={cn("size-4", loading && "animate-spin")} />
+      <RefreshIcon busy={Boolean(loading)} className="size-4" />
     </button>
-  );
-}
-
-/**
- * The outer box of a plugin tab: fills the tab and clips, so the PanelShell
- * inside can scroll its own body.
- */
-export function PanelFrame({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={cn("h-full w-full overflow-hidden", className)}>
-      <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
-        {children}
-      </div>
-    </div>
   );
 }
 
@@ -377,17 +337,17 @@ export function PanelToolbar({
     <div
       data-panel-toolbar=""
       className={cn(
-        "flex shrink-0 flex-col gap-2 border-b border-border px-3 py-2",
+        "flex shrink-0 flex-col gap-2 border-b border-line px-3 py-2",
         TOOLBAR_FIT,
         className,
       )}
     >
-      <div className="flex min-w-0 items-center gap-1.5">
-        <PanelSearch
+      <div className="flex min-w-0 items-center gap-1">
+        <SearchBox
           value={search}
           onChange={onSearchChange}
           placeholder={searchPlaceholder}
-          fill
+          className="flex-1"
         />
         {children}
         {onAdd && <AddButton compact label={addLabel} onClick={onAdd} />}
@@ -397,95 +357,12 @@ export function PanelToolbar({
   );
 }
 
-export function PanelSearch({
-  value,
-  onChange,
-  placeholder,
-  fill,
-  autoFocus,
-  disabled,
-  title,
-  onEnter,
-  inputRef,
-  className,
-}: {
-  value: string;
-  onChange: (next: string) => void;
-  placeholder?: string;
-  /** Takes the whole toolbar, for panels where search is the only control. */
-  fill?: boolean;
-  autoFocus?: boolean;
-  disabled?: boolean;
-  title?: string;
-  /** Runs on Enter, for searches that query a server. */
-  onEnter?: () => void;
-  inputRef?: React.Ref<HTMLInputElement>;
-  className?: string;
-}) {
-  const { t } = useTranslation();
-  const localRef = useRef<HTMLInputElement>(null);
-  const text = placeholder ?? t("common.search");
-  return (
-    <div
-      className={cn(
-        "relative",
-        fill ? "w-full min-w-0 flex-1" : "w-40 md:w-56",
-        className,
-      )}
-    >
-      <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-      <input
-        ref={(el) => {
-          localRef.current = el;
-          if (typeof inputRef === "function") inputRef(el);
-          else if (inputRef)
-            (
-              inputRef as React.MutableRefObject<HTMLInputElement | null>
-            ).current = el;
-        }}
-        type="text"
-        value={value}
-        autoFocus={autoFocus}
-        disabled={disabled}
-        title={title}
-        aria-label={text}
-        placeholder={text}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Escape" && value) {
-            e.stopPropagation();
-            onChange("");
-          }
-          if (e.key === "Enter" && onEnter) {
-            e.preventDefault();
-            onEnter();
-          }
-        }}
-        className="h-8 w-full min-w-0 border border-border bg-(--field) pl-8 pr-7 text-xs outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
-      />
-      {value && (
-        <button
-          type="button"
-          aria-label={t("panel.clearSearch")}
-          title={t("panel.clearSearch")}
-          onClick={() => {
-            onChange("");
-            localRef.current?.focus();
-          }}
-          className="absolute right-1.5 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground"
-        >
-          <X className="size-3" />
-        </button>
-      )}
-    </div>
-  );
-}
-
-/** Square segmented control. */
+/** A one choice control; the shared ButtonGroup under its older name. */
 export function Segmented<T extends string>({
   value,
   onChange,
   options,
+  label,
   className,
 }: {
   value: T;
@@ -497,46 +374,17 @@ export function Segmented<T extends string>({
     count?: number;
     title?: string;
   }[];
+  label?: string;
   className?: string;
 }) {
   return (
-    <div
-      role="radiogroup"
-      data-slot="segmented"
-      className={cn(
-        "flex h-8 w-fit shrink-0 items-center border border-border bg-popover",
-        className,
-      )}
-    >
-      {options.map((option, i) => {
-        const active = option.value === value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            title={option.title ?? option.label}
-            onClick={() => onChange(option.value)}
-            className={cn(
-              "flex h-full items-center justify-center gap-1.5 px-2.5 text-[11px] font-medium transition-colors focus-visible:relative focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-ring",
-              i > 0 && "border-l border-border",
-              active
-                ? "bg-accent-brand/10 text-accent-brand"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {option.icon}
-            {option.label}
-            {option.count !== undefined && (
-              <span className="text-[10px] tabular-nums opacity-60">
-                {option.count}
-              </span>
-            )}
-          </button>
-        );
-      })}
-    </div>
+    <ButtonGroup
+      value={value}
+      onChange={onChange}
+      items={options}
+      label={label}
+      className={className}
+    />
   );
 }
 
@@ -559,40 +407,40 @@ export function ViewToggle({
 }) {
   const { t } = useTranslation();
   const toggle = (
-    <div
-      data-slot="view-toggle"
-      className="flex h-8 items-center border border-border bg-popover"
-    >
-      <ToggleButton
-        active={view === "grid"}
-        onClick={() => onView("grid")}
-        title={t("panel.gridView")}
-      >
-        <Grid3X3 className="size-4" />
-      </ToggleButton>
-      <ToggleButton
-        active={view === "list"}
-        onClick={() => onView("list")}
-        title={t("panel.listView")}
-        bordered
-      >
-        <List className="size-4" />
-      </ToggleButton>
+    <div data-slot="view-toggle" className="flex items-center gap-1">
+      <ButtonGroup
+        value={view}
+        onChange={onView}
+        label={t("panel.view")}
+        items={[
+          {
+            value: "grid",
+            label: t("panel.gridView"),
+            icon: <AppsIcon />,
+            iconOnly: true,
+          },
+          {
+            value: "list",
+            label: t("panel.listView"),
+            icon: <ListUnorderedIcon />,
+            iconOnly: true,
+          },
+        ]}
+      />
       {density && onDensity && (
-        <ToggleButton
-          active={density === "compact"}
-          onClick={() =>
-            onDensity(density === "compact" ? "comfortable" : "compact")
-          }
-          title={
+        <IconButton
+          label={
             density === "compact"
               ? t("panel.comfortableRows")
               : t("panel.compactRows")
           }
-          bordered
+          aria-pressed={density === "compact"}
+          onClick={() =>
+            onDensity(density === "compact" ? "comfortable" : "compact")
+          }
         >
-          <Rows3 className="size-4" />
-        </ToggleButton>
+          <RowsIcon />
+        </IconButton>
       )}
     </div>
   );
@@ -601,61 +449,23 @@ export function ViewToggle({
 
   return (
     <div className="flex items-center gap-2">
-      <Select value={columns} onValueChange={(v) => onColumns(v as GridSize)}>
-        <SelectTrigger
-          size="sm"
-          className="w-auto gap-1.5 text-xs"
-          title={t("panel.columns.title")}
-          aria-label={t("panel.columns.title")}
-        >
-          <Columns3 className="size-3.5 text-muted-foreground" />
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {GRID_SIZES.map((size) => (
-            <SelectItem key={size} value={size} className="text-xs">
-              {size === "auto"
-                ? t("panel.columns.auto")
-                : t("panel.columns.count", { count: Number(size) })}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <Select
+        value={columns}
+        onValueChange={(v) => onColumns(v as GridSize)}
+        title={t("panel.columns.title")}
+        aria-label={t("panel.columns.title")}
+        icon={<ColumnsIcon />}
+        className="w-auto"
+        options={GRID_SIZES.map((size) => ({
+          value: size,
+          label:
+            size === "auto"
+              ? t("panel.columns.auto")
+              : t("panel.columns.count", { count: Number(size) }),
+        }))}
+      />
       {toggle}
     </div>
-  );
-}
-
-function ToggleButton({
-  active,
-  onClick,
-  title,
-  bordered,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  title: string;
-  bordered?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={title}
-      aria-label={title}
-      aria-pressed={active}
-      className={cn(
-        "flex aspect-square h-full items-center justify-center transition-colors focus-visible:relative focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-ring",
-        bordered && "border-l border-border",
-        active
-          ? "bg-accent-brand/10 text-accent-brand"
-          : "text-muted-foreground hover:text-foreground",
-      )}
-    >
-      {children}
-    </button>
   );
 }
 
@@ -688,7 +498,9 @@ export function Facts({
       {items.map((child, i) => (
         <Fragment key={i}>
           {i > 0 && (
-            <span aria-hidden className="h-3 w-px shrink-0 bg-border" />
+            <span aria-hidden className="shrink-0 text-fg-dim">
+              |
+            </span>
           )}
           <span className="min-w-0 truncate">{child}</span>
         </Fragment>
@@ -708,27 +520,19 @@ export function GroupHeading({
   title: string;
   count?: number;
   action?: React.ReactNode;
-  /** No rule after the title. The default inside a tile layout. */
+  /** No rule after the title. The default inside a card. */
   plain?: boolean;
   className?: string;
 }) {
-  const tiled = useInSeamlessTile();
-  const noRule = plain ?? tiled;
+  const inCard = useInCard();
+  const noRule = plain ?? inCard;
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-        {title}
-      </span>
+      <span className="text-small font-strong text-fg-dim">{title}</span>
       {count !== undefined && (
-        <span className="text-[10px] tabular-nums text-muted-foreground/60">
-          {count}
-        </span>
+        <span className="text-small tabular-nums text-fg-dim">{count}</span>
       )}
-      {noRule ? (
-        <div className="flex-1" />
-      ) : (
-        <div className="h-px flex-1 bg-border" />
-      )}
+      {noRule ? <div className="flex-1" /> : <div className="line-t flex-1" />}
       {action}
     </div>
   );

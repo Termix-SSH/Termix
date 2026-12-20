@@ -61,11 +61,5 @@ export function stagePlugins(
   for (const [id, repo] of builds) {
     lib.copyLocalBuild(repo, path.join(target, id));
   }
-  const pinned = lib.loadBundledPlugins(coreDir);
-  const index = lib.buildBundledIndex(pinned, [...builds.keys()], "full");
-  fs.writeFileSync(
-    path.join(target, "bundled-index.json"),
-    `${JSON.stringify(index, null, 2)}\n`,
-  );
   return { target, ids: [...builds.keys()] };
 }

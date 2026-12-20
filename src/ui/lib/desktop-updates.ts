@@ -83,45 +83,6 @@ export function showsDownloadProgress(
   );
 }
 
-/** 1536 reads as 1.5 KB. */
-export function formatUpdateBytes(bytes: number): string {
-  if (bytes < 1024) return `${Math.round(bytes)} B`;
-  const units = ["KB", "MB", "GB"];
-  let value = bytes / 1024;
-  let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit += 1;
-  }
-  return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[unit]}`;
-}
-
-function isBytes(value: number | null | undefined): value is number {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0;
-}
-
-/** Percent, size and speed of a running download, for display. */
-export function downloadProgressParts(state: DesktopUpdateState): {
-  percent: number;
-  size: { done: string; total: string } | null;
-  speed: string | null;
-} {
-  const raw = state.progress ?? 0;
-  const percent = Math.min(100, Math.max(0, Math.round(raw)));
-  const size =
-    isBytes(state.transferred) && isBytes(state.total) && state.total > 0
-      ? {
-          done: formatUpdateBytes(state.transferred),
-          total: formatUpdateBytes(state.total),
-        }
-      : null;
-  const speed =
-    isBytes(state.bytesPerSecond) && state.bytesPerSecond > 0 && percent < 100
-      ? formatUpdateBytes(state.bytesPerSecond)
-      : null;
-  return { percent, size, speed };
-}
-
 export function useDesktopUpdate(): DesktopUpdateState | null {
   const [state, setState] = useState<DesktopUpdateState | null>(null);
 

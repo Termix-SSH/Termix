@@ -1,11 +1,10 @@
 import type { ResourceKey } from "i18next";
-import type {
-  FrontendModule,
-  PluginManifest,
-} from "@termix-ssh/plugin-sdk/frontend";
-import i18n, { setPluginLocaleResolver } from "@/i18n/i18n";
+import type { FrontendModule, PluginManifest } from "@/app-api";
+import i18n, { featureStrings, setPluginLocaleResolver } from "@/i18n/i18n";
+import { importFeatureFrontend } from "@/features";
 import { setGuestRuntime } from "./guest-runtime";
 import { getPlugins, type PluginSummary } from "@/api/plugins-api";
+import { seedInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { getBackendUrl } from "@/main-axios";
 import { createPluginApp, type PluginAppHandle } from "./app";
 import { installPluginHostBridge, resetCurrentUserCache } from "./bridge";
@@ -17,13 +16,6 @@ import {
   setPluginSummaries,
 } from "./plugin-store";
 import { syncHostFeatureTabs } from "@/settings/host-feature-tabs";
-import {
-  chosenLayoutId,
-  loadLook,
-  safeLayoutRequested,
-} from "@/look/look-store";
-import { BUILTIN_THEMES, setPluginThemes } from "@/look/theme-registry";
-import { setPluginLayouts } from "@/look/layout-registry";
 import { startFramedPlugin } from "./frames/frame-plugins";
 import { reportFrameFailure } from "./frames/frame-failures";
 import { dropFrameToken } from "./frames/frame-token";
@@ -45,18 +37,15 @@ interface ActivePlugin {
   assetVersion: string | null;
   handle: PluginAppHandle;
   module: FrontendModule;
-  cssLink: HTMLLinkElement | null;
 }
 
-export interface PluginLoaderDeps {
+interface PluginLoaderDeps {
   fetchPlugins: () => Promise<PluginSummary[]>;
   importFrontend: (summary: PluginSummary) => Promise<FrontendModule>;
   loadLocale: (
     summary: PluginSummary,
     file: string,
   ) => Promise<ResourceKey | null>;
-  /** Adds the plugin stylesheet; returns the element to remove later. */
-  injectCss: (summary: PluginSummary) => HTMLLinkElement | null;
 }
 
 const active = new Map<string, ActivePlugin>();
@@ -66,8 +55,6 @@ let queue: Promise<void> = Promise.resolve();
 let deps: PluginLoaderDeps | null = null;
 let started = false;
 let guestMode = false;
-/** Signed in with the full runtime: only the chosen layout's code loads. */
-let gateLayouts = false;
 /** Background frames still starting; boot waits on these. */
 const booting = new Set<Promise<void>>();
 
@@ -91,50 +78,20 @@ function absolute(url: string): string {
   return new URL(url, window.location.href).href;
 }
 
-const IMPORT_RETRY_DELAYS_MS = [500, 1500, 3000];
-
-/**
- * A bundle asked for while its plugin is still starting (a slow desktop boot)
- * answers 404, and the browser then keeps that failure for the URL. So a
- * failed import is tried again a few times, each under a new URL.
- */
-export async function importWithRetry<T>(
-  url: string,
-  load: (url: string) => Promise<T>,
-  sleep: (ms: number) => Promise<void> = (ms) =>
-    new Promise((resolve) => setTimeout(resolve, ms)),
-): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
-    const next =
-      attempt === 0
-        ? url
-        : `${url}${url.includes("?") ? "&" : "?"}retry=${attempt}`;
-    try {
-      return await load(next);
-    } catch (error) {
-      // A bundle that loaded but threw is broken, not late.
-      const fetchFailed =
-        error instanceof TypeError &&
-        /dynamically imported module|importing a module script/i.test(
-          error.message,
-        );
-      if (!fetchFailed || attempt >= IMPORT_RETRY_DELAYS_MS.length) throw error;
-      await sleep(IMPORT_RETRY_DELAYS_MS[attempt]);
-    }
-  }
-}
-
 const defaultDeps: PluginLoaderDeps = {
-  fetchPlugins: getPlugins,
+  fetchPlugins: () =>
+    getPlugins().then((list) => {
+      seedInstalledPlugins(list);
+      return list;
+    }),
 
+  // Only built-in features run in the page. Every plugin runs in frames.
   async importFrontend(summary) {
-    return importWithRetry(
-      absolute(assetUrl(summary, "frontend.js")),
-      (url) => import(/* @vite-ignore */ url) as Promise<FrontendModule>,
-    );
+    return importFeatureFrontend(summary.id);
   },
 
   async loadLocale(summary, file) {
+    if (summary.builtIn) return featureStrings(summary.id, file);
     const hasFile = summary.locales?.includes(file);
     if (!hasFile) return null;
     const path = file === "en" ? "en.json" : `translated/${file}.json`;
@@ -143,16 +100,6 @@ const defaultDeps: PluginLoaderDeps = {
     );
     if (!response.ok) return null;
     return (await response.json()) as ResourceKey;
-  },
-
-  injectCss(summary) {
-    if (!summary.css || typeof document === "undefined") return null;
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = absolute(assetUrl(summary, "frontend.css"));
-    link.dataset.plugin = summary.id;
-    document.head.appendChild(link);
-    return link;
   },
 };
 
@@ -231,7 +178,6 @@ async function deactivate(pluginId: string): Promise<void> {
   }
   // Runs even when deactivate threw or does not exist.
   plugin.handle.dispose();
-  plugin.cssLink?.remove();
   setFrontendState(pluginId, "inactive");
 }
 
@@ -258,7 +204,6 @@ async function activate(summary: PluginSummary): Promise<void> {
   const loader = currentDeps();
   setFrontendState(summary.id, "loading");
 
-  let cssLink: HTMLLinkElement | null = null;
   let handle: PluginAppHandle | null = null;
   if (summary.frontendIsolation === "frame") {
     await activateFramed(summary);
@@ -269,7 +214,6 @@ async function activate(summary: PluginSummary): Promise<void> {
     if (typeof module?.activate !== "function") {
       throw new Error("frontend entry does not export activate(app)");
     }
-    cssLink = loader.injectCss(summary);
     handle = createPluginApp(
       summary.id,
       manifestFor(summary),
@@ -288,7 +232,6 @@ async function activate(summary: PluginSummary): Promise<void> {
       assetVersion: summary.assetVersion ?? null,
       handle,
       module,
-      cssLink,
     });
     failedVersions.delete(summary.id);
     setFrontendState(summary.id, "active");
@@ -296,7 +239,6 @@ async function activate(summary: PluginSummary): Promise<void> {
     // A failed activate is still cleaned up, and its deactivate is not
     // called: it never finished starting.
     handle?.dispose();
-    cssLink?.remove();
     const message = error instanceof Error ? error.message : String(error);
     console.error(`[plugins] ${summary.id} failed to start`, error);
     failedVersions.set(summary.id, summary.assetVersion ?? null);
@@ -323,7 +265,6 @@ async function activateFramed(summary: PluginSummary): Promise<void> {
       assetVersion: summary.assetVersion ?? null,
       handle: { app: framed.handle.app, dispose: framed.dispose },
       module: { activate: () => {} },
-      cssLink: null,
     });
     failedVersions.delete(summary.id);
     setFrontendState(summary.id, "active");
@@ -399,75 +340,11 @@ function namespaceVersion(summary: PluginSummary): string {
   return `${summary.version}|${summary.assetVersion ?? ""}`;
 }
 
-/** Puts every running plugin's themes and every enabled plugin's layouts on offer. */
-function syncLooks(summaries: PluginSummary[]): void {
-  const fallback = (mode: "light" | "dark") =>
-    BUILTIN_THEMES.find((theme) => theme.id === mode)!.swatch;
-  setPluginThemes(
-    summaries.filter(serverServesAssets).flatMap((summary) =>
-      summary.themeVersion
-        ? (summary.contributes?.themes ?? []).map((theme) => ({
-            id: theme.id,
-            label: theme.label,
-            mode: theme.mode,
-            swatch: theme.swatch ?? fallback(theme.mode),
-            pluginId: summary.id,
-            cssHref: assetUrlWithVersion(
-              summary.id,
-              `_themes/${theme.id}.css`,
-              summary.themeVersion,
-            ),
-          }))
-        : [],
-    ),
-  );
-  setPluginLayouts(
-    summaries
-      .filter((summary) => summary.enabled)
-      .flatMap((summary) =>
-        (summary.contributes?.layouts ?? []).map((layout) => ({
-          id: layout.id,
-          label: layout.label,
-          description: layout.description,
-          defaultTheme: layout.defaultTheme,
-          pluginId: summary.id,
-        })),
-      ),
-  );
-}
-
-/**
- * A layout plugin's code runs only while one of its layouts is the one
- * shown, and never in the repair view, so a broken layout cannot break the
- * way out of it.
- */
-async function withoutUnchosenLayouts(
-  summaries: PluginSummary[],
-): Promise<PluginSummary[]> {
-  if (!gateLayouts) return summaries;
-  await loadLook();
-  const chosen = safeLayoutRequested() ? null : chosenLayoutId();
-  return summaries.map((summary) => {
-    const layouts = summary.contributes?.layouts ?? [];
-    if (layouts.length === 0) return summary;
-    if (layouts.some((layout) => layout.id === chosen)) return summary;
-    if (
-      summary.frontend &&
-      getPluginRecord(summary.id)?.frontend !== "inactive"
-    )
-      setFrontendState(summary.id, "inactive");
-    return { ...summary, frontend: false };
-  });
-}
-
 async function reconcile(summaries: PluginSummary[]): Promise<void> {
   setPluginSummaries(summaries);
-  syncLooks(summaries);
   await loadNamespaces(summaries.filter(serverServesAssets));
 
-  const { order, blocked } = orderForActivation(
-    await withoutUnchosenLayouts(summaries),
-  );
+  const { order, blocked } = orderForActivation(summaries);
   const wanted = new Map(order.map((summary) => [summary.id, summary]));
 
   // Dependents go first, so nothing outlives what it depends on.
@@ -511,15 +388,27 @@ function isStarting(summary: PluginSummary): boolean {
   return summary.state === "loaded" || summary.state === "activating";
 }
 
+// A freshly started server lists its plugins a second or two before they
+// run, so look often at first and the shell opens as soon as they do.
+const STARTING_RETRY_FAST_MS = 250;
+const STARTING_RETRY_FAST_TRIES = 20;
 const STARTING_RETRY_MS = 3_000;
 let startingRetry: ReturnType<typeof setTimeout> | null = null;
+let startingTries = 0;
 
 function scheduleStartingRetry(needed: boolean): void {
+  if (!needed) startingTries = 0;
   if (!needed || startingRetry || guestMode) return;
-  startingRetry = setTimeout(() => {
-    startingRetry = null;
-    void syncPlugins();
-  }, STARTING_RETRY_MS);
+  startingTries += 1;
+  startingRetry = setTimeout(
+    () => {
+      startingRetry = null;
+      void syncPlugins();
+    },
+    startingTries <= STARTING_RETRY_FAST_TRIES
+      ? STARTING_RETRY_FAST_MS
+      : STARTING_RETRY_MS,
+  );
 }
 
 /**
@@ -614,12 +503,6 @@ export async function pluginsBooted(): Promise<void> {
   }
 }
 
-/** Tries a plugin's frontend again even though this bundle failed before. */
-export function retryPluginFrontend(pluginId: string): Promise<void> {
-  failedVersions.delete(pluginId);
-  return syncPlugins();
-}
-
 /** Fired by anything that changes plugin state, e.g. the admin toggle. */
 const PLUGINS_CHANGED_EVENT = "termix:plugins-changed";
 
@@ -642,10 +525,17 @@ function onFocus() {
   void syncPlugins();
 }
 
+/** Built-in features the login page draws before any of them is loaded. */
+let loginBuiltIns = new Set<string>();
+
 function installLocaleResolver(): void {
   setPluginLocaleResolver((namespace, _language, file) => {
     const summary = getPluginRecord(namespace)?.summary;
-    if (!summary) return Promise.resolve(null);
+    if (!summary) {
+      return loginBuiltIns.has(namespace)
+        ? featureStrings(namespace, file)
+        : Promise.resolve(null);
+    }
     return currentDeps().loadLocale(summary, file);
   });
 }
@@ -696,8 +586,9 @@ async function fetchPreLoginPlugins(): Promise<PluginSummary[]> {
  * reconciles, keeping these active when their bundle has not changed.
  */
 export async function startPreLoginPlugins(
-  options: { retryFailed?: boolean } = {},
+  options: { retryFailed?: boolean; builtIns?: Iterable<string> } = {},
 ): Promise<void> {
+  loginBuiltIns = new Set(options.builtIns ?? []);
   installPluginHostBridge();
   let list: PluginSummary[];
   try {
@@ -738,7 +629,6 @@ export function startPluginRuntime(
     return syncPlugins();
   }
 
-  gateLayouts = true;
   if (!started && typeof window !== "undefined") {
     started = true;
     lastFocusSync = Date.now();
@@ -751,9 +641,9 @@ export function startPluginRuntime(
 /** Deactivates every plugin, on logout. */
 export function stopPluginRuntime(): Promise<void> {
   resetCurrentUserCache();
-  gateLayouts = false;
   if (startingRetry) clearTimeout(startingRetry);
   startingRetry = null;
+  startingTries = 0;
   if (started && typeof window !== "undefined") {
     started = false;
     window.removeEventListener(PLUGINS_CHANGED_EVENT, onPluginsChanged);
@@ -763,10 +653,6 @@ export function stopPluginRuntime(): Promise<void> {
     for (const id of [...active.keys()].reverse()) await deactivate(id);
     dropFrameToken();
   });
-}
-
-export function isPluginFrontendActive(pluginId: string): boolean {
-  return active.has(pluginId);
 }
 
 /** Test seam. */

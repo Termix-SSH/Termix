@@ -1,7 +1,7 @@
 import type { IncomingHttpHeaders } from "node:http";
 import { BlockList, isIP } from "node:net";
 
-export interface TrustedProxyAuthConfig {
+interface TrustedProxyAuthConfig {
   enabled: boolean;
   usernameHeader: string;
   roleHeader: string;

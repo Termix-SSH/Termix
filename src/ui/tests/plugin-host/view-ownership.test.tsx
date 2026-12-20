@@ -75,6 +75,16 @@ describe("view ownership", () => {
     expect(viewOwner("tab", "someone-else")).toBeUndefined();
   });
 
+  it("says a view of a plugin made for an older Termix needs an update", () => {
+    setPluginSummaries([
+      owner({ enabled: true, state: "enabled", needsUpdate: true }),
+    ]);
+    expect(unregisteredViewStatus("tab", "gizmo-tab").status).toBe("outdated");
+    expect(unregisteredViewStatus("card", "gizmo-card").status).toBe(
+      "outdated",
+    );
+  });
+
   it("explains why a view is absent", () => {
     setPluginSummaries([owner({ enabled: false })]);
     expect(unregisteredViewStatus("tab", "gizmo-tab").status).toBe("disabled");

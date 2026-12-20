@@ -6,10 +6,7 @@
  * terminal's, so they are core's and have a column of their own.
  */
 
-import type {
-  HostIpFamily,
-  HostSshOptions,
-} from "@termix-ssh/plugin-sdk/backend";
+import type { HostIpFamily, HostSshOptions } from "../plugins/sdk/backend.js";
 
 export type { HostIpFamily, HostSshOptions };
 
@@ -19,17 +16,6 @@ const IP_FAMILIES: readonly HostIpFamily[] = [
   "prefer-ipv4",
   "prefer-ipv6",
 ];
-
-export const SSH_OPTION_KEYS = [
-  "keepaliveInterval",
-  "keepaliveCountMax",
-  "allowLegacyAlgorithms",
-  "agentSocketPath",
-  "agentIdentity",
-  "agentForwarding",
-  "environmentVariables",
-  "ipFamily",
-] as const satisfies readonly (keyof HostSshOptions)[];
 
 function asObject(value: unknown): Record<string, unknown> | null {
   let parsed = value;
