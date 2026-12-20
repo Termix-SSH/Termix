@@ -43,13 +43,10 @@ export function TerminalBehaviorSettings({
         <SettingRow
           label={t("hosts.scrollbackBufferLabel")}
           defaultKey="scrollback"
+          description={t("hosts.scrollbackMaxLines")}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-small text-fg-dim tabular-nums">
-              {form.scrollback.toLocaleString()} {t("hosts.scrollbackMaxLines")}
-            </span>
-          </div>
           <Slider
+            valueText={form.scrollback.toLocaleString()}
             aria-label={t("hosts.scrollbackBufferLabel")}
             min={1000}
             max={100000}
@@ -217,12 +214,8 @@ export function TerminalBehaviorSettings({
             label={t("hosts.fastScrollSensitivityLabel")}
             defaultKey="fastScrollSensitivity"
           >
-            <div className="flex items-center justify-between">
-              <span className="text-small text-fg-dim tabular-nums">
-                {form.fastScrollSensitivity}
-              </span>
-            </div>
             <Slider
+              valueText={form.fastScrollSensitivity}
               aria-label={t("hosts.fastScrollSensitivityLabel")}
               min={1}
               max={10}

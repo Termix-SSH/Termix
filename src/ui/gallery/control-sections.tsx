@@ -153,6 +153,14 @@ export function ControlSection({ open }: { open: GalleryOpen }) {
         <FormRow label="Volume">
           <Slider value={volume} onValueChange={setVolume} max={100} />
         </FormRow>
+        <FormRow label="Volume with value">
+          <Slider
+            value={volume}
+            onValueChange={setVolume}
+            max={100}
+            valueText={`${volume[0]}%`}
+          />
+        </FormRow>
       </div>
       <div className="flex flex-wrap items-start gap-3">
         <DropdownMenu>
