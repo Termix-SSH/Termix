@@ -69,7 +69,6 @@
     "failed": "Could not connect",
     "failedRetrying": "Connection failed, trying again",
     "retryNow": "Retry now",
-    "log": "Log",
     "logEmpty": "Nothing logged yet",
     "copyLog": "Copy log",
     "retry": "Retry",
@@ -1205,7 +1204,6 @@
     "enterPassword": "Enter your password",
     "credentialName": "e.g. Production SSH Key",
     "hostAddress": "10.0.0.1 or example.com",
-    "hostName": "e.g. Web Server Production",
     "optionalDetails": "Optional details...",
     "sshUsername": "e.g. root or deploy"
   },
@@ -1254,9 +1252,6 @@
       "activeTerminals": "Active terminals: {{total}}",
       "online": "Online",
       "offline": "Offline",
-      "cpuHot": "CPU hot spots",
-      "memoryHot": "Memory hot spots",
-      "calm": "None over 75%",
       "up": "Up {{time}}",
       "databaseOk": "Database ok",
       "databaseError": "Database error"
@@ -1334,7 +1329,6 @@
     "allowRegistrationDesc": "Let new users self-register with a username and password",
     "apiKeyDeleteFailed": "Failed to delete API key",
     "apiKeyNoExpiry": "No expiry",
-    "apiKeysDocsLink": "View docs",
     "approveUser": "Approve",
     "assignRoleFailed": "Failed to assign role",
     "auditLogClearFilters": "Clear filters",
@@ -1457,7 +1451,6 @@
     "logLevelUpdateFailed": "Failed to update log level",
     "manageApiKeys": "API keys",
     "managingUserData": "Managing {{username}}'s data",
-    "manageEditorBack": "Back to {{username}}'s data",
     "manageTabAccess": "Access",
     "manageTabAccount": "Account",
     "manageTabCredentials": "Credentials",
@@ -1535,7 +1528,6 @@
     "signupApprovalDesc": "Someone signing in through SSO or LDAP for the first time waits until an admin approves the account.",
     "sslCertExpiresAt": "Expires {{date}}",
     "sslDescription": "The certificate Termix serves over HTTPS. Upload your own here, or get and renew one from Let's Encrypt in the ACME Certificates section.",
-    "sslDocsLink": "View SSL docs",
     "sslInfoNote": "After issuing or uploading a certificate, Termix will automatically enable HTTPS on SSL_PORT (default 8443) in addition to the existing HTTP port. Make sure that port is published/mapped to this container so it is reachable.",
     "sslIssuer": "Issued by {{issuer}}",
     "sslManualCert": "Certificate (PEM)",
@@ -1997,8 +1989,7 @@
         "installed": "Installed",
         "browse": "Browse",
         "updates": "Updates",
-        "registries": "Registries",
-        "afterUpdate": "After the update"
+        "registries": "Registries"
       },
       "status": {
         "summary": "{{installed}} installed, {{running}} running",
@@ -2880,7 +2871,6 @@
     "credentialCount_other": "{{count}} credentials",
     "ipFamilyDesc": "Which address to use when the host name has both IPv4 and IPv6 addresses. Not used through a jump host or proxy.",
     "ipFamilyLabel": "IP version",
-    "moreOptions": "More options",
     "proxyPathTarget": "target",
     "cannotBeUndone": "This cannot be undone.",
     "hostCopyName": "{{name}} (copy)",
@@ -3178,11 +3168,9 @@
         "cloudflareTunnelClientSecretDesc": "Optional CF-Access-Client-Secret header for Cloudflare Access authentication.",
         "clipboardHttpWarning": "Couldn't read the clipboard. Some browsers restrict clipboard access outside HTTPS. Try Ctrl+V instead, or serve Termix over HTTPS.",
         "connecting": "Connecting...",
-        "connectionLost": "Connection lost",
         "requestAccess": "Request access",
         "verifyAccess": "Verify",
         "recording": "Recording",
-        "editHost": "Edit host",
         "connectionRejected": "Connection rejected by server. Please check your authentication and network configuration.",
         "connectionTimeout": "Connection timeout",
         "hostKeyRejected": "SSH host key verification rejected. Connection cancelled.",
@@ -3270,9 +3258,6 @@
           "connect": "Connect",
           "cancelled": "No username was given"
         },
-        "connectingTo": "Connecting to {{target}}",
-        "connectionFailed": "Could not connect",
-        "log": "Log",
         "pasteLinesTitle": "Paste multiple lines?",
         "pasteLinesHint": "This shell may run each line as soon as it is pasted.",
         "zoomIn": "Increase font size",
@@ -4908,7 +4893,6 @@
           "fnToggle": "Function keys",
           "zoomIn": "Zoom in",
           "zoomOut": "Zoom out",
-          "resetZoom": "Reset zoom",
           "resetZoomFrom": "{{zoom}} | Reset zoom",
           "fitToScreen": "Fit to screen",
           "switchToTrackpad": "Switch to trackpad mode (drag to move cursor, tap to click)",
@@ -6243,9 +6227,7 @@
       "moveToNamedFolder": "Move to {{name}}",
       "page": {
         "library": "Snippets",
-        "pick": "Pick a snippet to see it here",
-        "folderCount_one": "{{count}} snippet",
-        "folderCount_other": "{{count}} snippets"
+        "pick": "Pick a snippet to see it here"
       },
       "runs": {
         "title": "Runs",
@@ -7557,7 +7539,6 @@
         "file": "File",
         "pick": "Pick file",
         "importing": "Importing...",
-        "cancel": "Cancel",
         "sample": "Sample",
         "sampleHint": "A small file in the format Termix reads, to start from.",
         "moreErrors_one": "and {{count}} more problem",
@@ -8156,8 +8137,7 @@
         "credentialName": "e.g. Production SSH Key",
         "optionalDetails": "Optional details...",
         "sshUsername": "e.g. root or deploy",
-        "hostAddress": "10.0.0.1 or example.com",
-        "hostName": "e.g. Web Server Production"
+        "hostAddress": "10.0.0.1 or example.com"
       },
       "dashboard": {
         "reportBug": "Report a bug",
@@ -8272,13 +8252,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "Where",
-            "who": "Who",
-            "hostLabel": "Host",
             "hostPlaceholder": "192.168.1.1 or example.com",
             "portLabel": "Port",
             "usernamePlaceholder": "username",
-            "authLabel": "Auth",
             "passwordLabel": "Password",
             "passwordPlaceholder": "password",
             "privateKeyLabel": "Private key",
@@ -8660,7 +8636,6 @@
         "clearChoice": "Clear",
         "proxyPathTarget": "target",
         "hostCopyName": "{{name}} (copy)",
-        "moreOptions": "More options",
         "moreOptionsHint": "Proxy, jump hosts, port knocking, keepalive, status checks and the on or off switch for each app. Most hosts don't need them.",
         "folderAndTags": "Folder, tags and notes",
         "ipFamilyLabel": "IP version",
@@ -9283,13 +9258,10 @@
     "discard": "Discard",
     "fixErrors_one": "Fix {{count}} problem to save",
     "fixErrors_other": "Fix {{count}} problems to save",
-    "hasErrors": "Has problems",
     "hostGone": "This host no longer exists",
     "jumpNumber": "Jump host {{number}}",
     "keyFromFile": "Load from file",
-    "nameOptional": "Name (optional)",
     "otherMethods": "Other methods",
-    "parts": "Host settings",
     "passwordOptional": "Password (optional)",
     "path": "Path",
     "port": "Port",
@@ -9298,8 +9270,6 @@
     "removeTag": "Remove tag {{tag}}",
     "saveAndConnect": "Save and connect",
     "shareHost": "Share host",
-    "type": "Type",
-    "types": "Connection types",
     "variableName": "Name",
     "variableValue": "Value",
     "test": {
