@@ -86,7 +86,14 @@ export function PluginDetail({
   // Only people who can manage plugins get here, and they see admin settings
   const hasSettings =
     plugin.installed &&
-    hasSettingsPage(plugin as Parameters<typeof hasSettingsPage>[0], true);
+    hasSettingsPage(
+      {
+        enabled: plugin.enabled,
+        state: running ? "active" : "stopped",
+        contributes: plugin.contributes,
+      },
+      true,
+    );
   const issueUrl = reportIssueUrl(
     plugin,
     import.meta.env.VITE_APP_VERSION || undefined,
