@@ -208,12 +208,12 @@ async function findResult(text) {
   return option;
 }
 
-// Pages are listed under More pages in the sidebar.
+// The logo button opens the Pages menu. Pin buttons carry a label, page rows don't.
 const pageRows = () =>
-  page.locator("[data-slot=popover-content] [role=button]");
+  page.locator("[data-slot=popover-content] button:not([aria-label])");
 async function openPagesMenu() {
   await page
-    .getByRole("button", { name: /^More pages$/ })
+    .getByRole("button", { name: /^Pages$/ })
     .first()
     .click();
   await pageRows().first().waitFor();
@@ -417,11 +417,13 @@ if (ready) {
   await check("add-host", async () => {
     const name = "smoke-" + randomUUID().slice(0, 8);
     await page
-      .getByRole("button", { name: /^New host$/ })
+      .getByRole("button", { name: /^Add host$/ })
       .first()
       .click();
-    await page.getByRole("textbox", { name: /^Address/ }).fill("192.0.2.10");
-    await page.getByRole("textbox", { name: /^Name/ }).fill(name);
+    await page
+      .getByRole("textbox", { name: /^IP or hostname/ })
+      .fill("192.0.2.10");
+    await page.getByRole("textbox", { name: /^Friendly name/ }).fill(name);
     const save = page.getByRole("button", { name: /^Save$/ });
     await save.click();
     // Saving opens the new host's page, so wait for that before leaving.
