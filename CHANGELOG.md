@@ -272,6 +272,7 @@
 - Credential search works with credentials that have no username
 - Saving remote files to the desktop keeps empty files and accepts any file extension
 - The boot list in a host journal shows when each boot ended
+- The tmux session picker uses host settings from the linked server
 - Screen readers announce the alert count and the selected host list on the dashboard
 - Copy password on a host with SSH off copies the password saved for its other protocol
 - Receiving a file with sz in a terminal saves the completed download
