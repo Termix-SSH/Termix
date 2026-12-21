@@ -43,6 +43,7 @@ describe("routeManageRequest", () => {
     const cases = [
       [{ kind: "host", hostId: null }, "add-host"],
       [{ kind: "credential", credentialId: null }, "credentials"],
+      [{ kind: "credential-page", pageId: "vault.profiles" }, "credentials"],
       [{ kind: "defaults", level: "user" }, "host-defaults"],
       [{ kind: "browse", mode: "credentials" }, "credentials"],
       [{ kind: "browse", mode: "defaults" }, "host-defaults"],

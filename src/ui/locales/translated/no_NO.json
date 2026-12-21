@@ -8921,8 +8921,6 @@
       "editor": {
         "profile": "Signeringsprofil",
         "selectProfile": "Velg en signeringsprofil...",
-        "hint": "Innstillingene kommer fra profilen. Du logger inn på Vault eller OpenBao med OIDC når du kobler til. Ingen hemmeligheter lagres.",
-        "docs": "Vis dokumentasjon",
         "sharedProfile": "{{name}} (delt)"
       },
       "profiles": {
@@ -8956,18 +8954,24 @@
         "sharedBadge": "delt",
         "edit": "Rediger",
         "delete": "Slett",
-        "deleteConfirm": "Slett signeringsprofilen {{name}}?"
+        "deleteConfirm": "Slett signeringsprofilen {{name}}?",
+        "caUrl": "CA-URL",
+        "fingerprint": "Rotfingeraftrykk (SHA-256)",
+        "fingerprintHint": "Fingeraftrykket for rotsertifikatet, slik det vises av kommandoen step ca bootstrap.",
+        "provisioner": "Navn på OIDC-provisioner",
+        "requireUsername": "Krev at vertsbrukernavnet er inkludert i sertifikatet",
+        "requireUsernameHint": "Slå av når CA-en din legger til andre prinsipaler i sertifikatet, og serveren kartlegger dem til innloggingsnavnet, for eksempel med AuthorizedPrincipalsFile.",
+        "required": "Påkrevd"
       },
-      "hosts": {
-        "filterAuthVault": "Vault eller OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Autentisering påkrevd",
         "providerTitle": "Autentisering påkrevd for {{provider}}",
         "description": "Fullfør autentiseringen i nettleseren din for å fortsette. Sertifikatet er gyldig så lenge signeringsmyndigheten tillater det.",
         "openBrowser": "Åpne nettleser for autentisering",
         "waiting": "Venter på autentisering i nettleser...",
-        "failed": "Innloggingen mislyktes. Vennligst prøv igjen."
+        "failed": "Innloggingen mislyktes. Vennligst prøv igjen.",
+        "authenticating": "Behandler autentisering..."
       },
       "permissions": {
         "use": {
@@ -8980,10 +8984,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "Omdirigerings-URI",
-          "description": "Legg til denne URL-en i allowed_redirect_uris i hver Vault- eller OpenBao-OIDC-rolle som Termix logger inn med."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Tillatte private signeringsverter",
           "description": "Private eller loopback-Vertsnavn eller IP-adresser for Vault eller OpenBao som noen sin egen profil kan bruke. Delte profiler og profiler laget av personer som allerede kan dele, kan også bruke dem. Skill oppføringer med komma eller nye linjer."
@@ -9005,55 +9006,13 @@
         "tryAgain": "Lukk dette vinduet og prøv igjen fra Termix.",
         "close": "Lukk vinduet",
         "requestId": "Forespørsel-ID: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Logg inn via identitetsleverandøren din, og la Step CA utfärde et kortvarig SSH-sertifikat for denne verten. CA-URL-en, rotfingeraftrykket og OIDC-provisioneren er konfigurert av en administrator under Innstillinger > Step CA.",
-        "docs": "Se dokumentasjon"
-      },
-      "dialog": {
-        "title": "Step CA-autentisering kreves",
-        "description": "Fullfør autentiseringen i nettleseren din for å fortsette. Sertifikatet er gyldig så lenge CA-en tillater det.",
-        "openBrowser": "Åpne nettleser for autentisering",
-        "waiting": "Venter på autentisering i nettleser...",
-        "authenticating": "Behandler autentisering..."
       },
       "errors": {
         "authFailed": "Autentisering mislyktes. Vennligst sjekk legitimasjonen din og prøv igjen.",
         "timeout": "Autentisering ble tidsavbrutt. Vennligst prøv igjen."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "CA-URL",
-          "description": "HTTPS-URL-en til Smallstep CA-en din. La CA-URL-en, fingeraftrykket og provisioneren stå tomme for å slå av Step CA.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Rotfingeraftrykk (SHA-256)",
-          "description": "Fingeraftrykket for rotsertifikatet, slik det vises av kommandoen step ca bootstrap."
-        },
-        "provisioner": {
-          "label": "Navn på OIDC-provisioner",
-          "description": "Navnet på CA-en sin OIDC-provisioner. Velg deretter «Step CA» som autentiseringstype for verten."
-        },
-        "privateEndpoints": {
-          "label": "Tillatte private Step CA-verter",
-          "description": "Private verter som Step CA-sertifikatflyten kan kontakte: selve CA-en og, hvis den er intern, identitetsleverandøren din. Skill dem med komma eller linjeskift."
-        },
-        "redirectUri": {
-          "label": "Omdirigerings-URI",
-          "description": "Registrer denne URL-en som en tillatt omdirigerings-URI hos identitetsleverandøren bak OIDC-provisioneren."
-        },
-        "requireUsernamePrincipal": {
-          "label": "Krev at vertsbrukernavnet er inkludert i sertifikatet",
-          "description": "Slå av når CA-en din legger til andre prinsipaler i sertifikatet, og serveren kartlegger dem til innloggingsnavnet, for eksempel med AuthorizedPrincipalsFile."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Koble til verter med kortvarige SSH-sertifikater fra en smallstep step-ca-server."

@@ -94,7 +94,10 @@ function flattenHosts(folder: HostFolder): Host[] {
   return out;
 }
 
-function hostGroupNames(host: Host, key: GroupKey): string[] {
+/** A host's auth type, an old alias read as the type that replaced it. */
+type AuthOf = (host: Host) => string | undefined;
+
+function hostGroupNames(host: Host, key: GroupKey, authOf: AuthOf): string[] {
   switch (key) {
     case "tag":
       return host.tags && host.tags.length > 0 ? host.tags : ["__none__"];
@@ -109,7 +112,7 @@ function hostGroupNames(host: Host, key: GroupKey): string[] {
       return protos.length > 0 ? protos : ["__none__"];
     }
     case "auth":
-      return [host.authType || "none"];
+      return [authOf(host) || "none"];
     default:
       return ["__none__"];
   }
@@ -119,12 +122,13 @@ function groupHosts(
   tree: HostFolder,
   key: GroupKey,
   labelFor: (key: GroupKey, group: string) => string,
+  authOf: AuthOf,
 ): HostFolder {
   if (key === "folder") return tree;
   const hosts = flattenHosts(tree);
   const groups = new Map<string, Host[]>();
   for (const host of hosts) {
-    for (const name of hostGroupNames(host, key)) {
+    for (const name of hostGroupNames(host, key, authOf)) {
       if (!groups.has(name)) groups.set(name, []);
       groups.get(name)!.push(host);
     }
@@ -146,6 +150,7 @@ function hostPassesFilters(
   host: Host,
   filters: FilterState,
   switches: HostSwitches,
+  authOf: AuthOf,
 ): boolean {
   if (filters.status.length > 0) {
     const ok =
@@ -157,7 +162,7 @@ function hostPassesFilters(
   if (filters.authType.length > 0) {
     if (
       !filters.authType.includes(
-        host.authType as FilterState["authType"][number],
+        authOf(host) as FilterState["authType"][number],
       )
     )
       return false;
@@ -189,14 +194,16 @@ function applyFilters(
   folder: HostFolder,
   filters: FilterState,
   switches: HostSwitches,
+  authOf: AuthOf,
 ): HostFolder {
   const active = Object.values(filters).some((arr) => arr.length > 0);
   if (!active) return folder;
 
   const filteredChildren = folder.children
     .map((child) => {
-      if (isFolder(child)) return applyFilters(child, filters, switches);
-      return hostPassesFilters(child, filters, switches) ? child : null;
+      if (isFolder(child))
+        return applyFilters(child, filters, switches, authOf);
+      return hostPassesFilters(child, filters, switches, authOf) ? child : null;
     })
     .filter((child): child is Host | HostFolder => {
       if (child === null) return false;
@@ -256,6 +263,8 @@ export function HostsPanel({
   const importMenuItems = slotMenuItems(importMenu);
   const hostProtocols = useHostProtocols();
   const sshAuthProviders = useSshAuthProviders();
+  const authOf = (host: Host) =>
+    sshAuthProviders.find(host.authType)?.type ?? host.authType;
   const [hostSearch, setHostSearch] = useState("");
   const openSettingsPage = useOpenSettingsPage();
   const [selectionMode, setSelectionMode] = useState(false);
@@ -833,9 +842,11 @@ export function HostsPanel({
                       sortHostTree(liveHostTree, sortKey, pinnedFirst),
                       filterState,
                       hostSwitches,
+                      authOf,
                     ),
                     groupKey,
                     groupLabel,
+                    authOf,
                   ).children
                 : []
             }

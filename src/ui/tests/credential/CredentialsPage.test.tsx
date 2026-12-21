@@ -11,6 +11,7 @@ const m = vi.hoisted(() => ({
   mobile: false,
   credentials: [] as unknown[],
   hosts: [] as unknown[],
+  pages: [] as unknown[],
   copy: vi.fn(),
   copySuccess: vi.fn(),
   copyError: vi.fn(),
@@ -45,7 +46,10 @@ vi.mock("@/components/surface/surface-scope", () => ({
   useConfirm: () => async () => true,
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => m.mobile }));
-vi.mock("@/hooks/use-action-slot", () => ({ useActionSlot: () => [] }));
+vi.mock("@/hooks/use-action-slot", () => ({
+  useActionSlot: (slot: string) =>
+    slot === "credentials.pages" ? m.pages : [],
+}));
 vi.mock("@/components/data-view/DataSlot", () => ({ DataSlot: () => null }));
 vi.mock("@/shell/ActionSlot", () => ({
   ActionSlot: () => null,
@@ -62,11 +66,13 @@ vi.mock("@/credential/CredentialForm", () => ({
 }));
 
 import { CredentialsPage } from "@/credential/CredentialsPage";
+import { requestManage, resetManageRequests } from "@/manage/manage-requests";
 import { deployKeyCommand } from "@/credential/credential-columns";
 
 const publicKey = "ssh-ed25519 test-public-key";
 
 beforeEach(() => {
+  m.pages = [];
   m.mobile = false;
   m.copy.mockReset().mockResolvedValue(true);
   m.copySuccess.mockClear();
@@ -136,5 +142,39 @@ describe("CredentialsPage", () => {
       screen.getByRole("button", { name: "credentials.addCredential" }),
     );
     expect(await screen.findByText("credential form")).toBeTruthy();
+  });
+});
+
+describe("CredentialsPage sub pages", () => {
+  afterEach(() => {
+    cleanup();
+    resetManageRequests();
+  });
+
+  const page = {
+    actionId: "vault.profiles",
+    titleKey: "Certificate profiles",
+    kind: "component",
+    component: ({ onBack }: { onBack: () => void }) => (
+      <button onClick={onBack}>profiles page</button>
+    ),
+  };
+
+  it("opens a page from its button and goes back", async () => {
+    m.pages = [page];
+    render(<CredentialsPage />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Certificate profiles" }),
+    );
+    fireEvent.click(screen.getByText("profiles page"));
+    expect(screen.queryByText("profiles page")).toBeNull();
+    expect(await screen.findByText("Main Key")).toBeTruthy();
+  });
+
+  it("opens the page another screen asked for", async () => {
+    m.pages = [page];
+    requestManage({ kind: "credential-page", pageId: "vault.profiles" });
+    render(<CredentialsPage />);
+    expect(await screen.findByText("profiles page")).toBeTruthy();
   });
 });

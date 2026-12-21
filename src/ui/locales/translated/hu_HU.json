@@ -8921,8 +8921,6 @@
       "editor": {
         "profile": "Aláíró profil",
         "selectProfile": "Válasszon aláíró profilt...",
-        "hint": "A beállítások a profilból származnak. A csatlakozáskor OIDC segítségével jelentkezzen be a Vault vagy OpenBao rendszerbe. Titkos adatok nem tárolódnak.",
-        "docs": "Dokumentáció megtekintése",
         "sharedProfile": "{{name}} (megosztott)"
       },
       "profiles": {
@@ -8956,18 +8954,25 @@
         "sharedBadge": "megosztott",
         "edit": "Szerkesztés",
         "delete": "Törlés",
-        "deleteConfirm": "Törli a(z) {{name}} aláíró profilt?"
+        "deleteConfirm": "Törli a(z) {{name}} aláíró profilt?",
+        "caUrl": "CA URL",
+        "fingerprint": "Gyökér ujjlenyomat (SHA-256)",
+        "fingerprintHint": "A gyökértanúsítvány ujjlenyomata, ahogy azt a step ca bootstrap parancs mutatja.",
+        "provisioner": "OIDC provisioner neve",
+        "requireUsername": "A tanúsítványban szereplő hoszt felhasználónév megkövetelése",
+        "requireUsernameHint": "Kapcsold ki, ha a CA más elveket helyez a tanúsítványba, és a szerver ezeket képezi le a bejelentkezési névre, például az AuthorizedPrincipalsFile segítségével.",
+        "required": "Kötelező",
+        "server": "Szerver"
       },
-      "hosts": {
-        "filterAuthVault": "Vault vagy OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Hitelesítés szükséges",
         "providerTitle": "{{provider}} hitelesítés szükséges",
         "description": "Fejezze be a hitelesítést a böngészőjében a folytatáshoz. A tanúsítvány addig érvényes, amíg a aláíró engedélyezi.",
         "openBrowser": "Böngésző megnyitása a hitelesítéshez",
         "waiting": "Várakozás a böngészős hitelesítésre...",
-        "failed": "A bejelentkezés sikertelen. Kérjük, próbálja újra."
+        "failed": "A bejelentkezés sikertelen. Kérjük, próbálja újra.",
+        "authenticating": "Hitelesítés feldolgozása..."
       },
       "permissions": {
         "use": {
@@ -8980,10 +8985,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "Átirányítási URI",
-          "description": "Adja hozzá ezt a URL-t az allowed_redirect_uris listájához minden olyan Vault vagy OpenBao OIDC szerepkörben, amivel a Termix bejelentkezik."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Megengedett privát aláíró hostok",
           "description": "Privát vagy loopback Vault vagy OpenBao hosztnév vagy IP-címek, amelyeket bárki saját profilja használhat. A megosztott profilok és azok, amelyeket megosztható felhasználók hoztak létre, eleve használhatják őket. A bejegyzéseket vesszővel vagy új sorokkal válassza el."
@@ -9005,55 +9007,13 @@
         "tryAgain": "Zárja be ezt az ablakot, és próbálja újra a Termixben.",
         "close": "Ablak bezárása",
         "requestId": "Kérés azonosítója: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Jelentkezzen be a hitelesítési szolgáltatóján keresztül, és engedélyezze, hogy a Step CA rövid életű SSH-tanúsítványt adjon ki ehhez a gazdagéphez. A CA URL, a gyökér ujjlenyomat és az OIDC provisioner beállításait egy rendszergazda végezi a Beállítások menüben, a Step CA alatt.",
-        "docs": "Dokumentáció megtekintése"
-      },
-      "dialog": {
-        "title": "Step CA hitelesítés szükséges",
-        "description": "Fejezze be a hitelesítést a böngészőjében a folytatáshoz. A tanúsítvány addig érvényes, amíg a CA lehetővé teszi.",
-        "openBrowser": "Böngésző megnyitása a hitelesítéshez",
-        "waiting": "Várakozás a böngészős hitelesítésre...",
-        "authenticating": "Hitelesítés feldolgozása..."
       },
       "errors": {
         "authFailed": "A hitelesítés sikertelen. Kérjük, ellenőrizze az adatokat, és próbálja újra.",
         "timeout": "A hitelesítés időtúllépésbe ütközött. Kérjük, próbálja újra."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "CA URL",
-          "description": "A smallstep CA https URL-je. Hagyja üresen a CA URL-t, az ujjlenyomatot és a provisionert a Step CA letiltásához.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Gyökér ujjlenyomat (SHA-256)",
-          "description": "A gyökértanúsítvány ujjlenyomata, ahogy azt a step ca bootstrap parancs mutatja."
-        },
-        "provisioner": {
-          "label": "OIDC provisioner neve",
-          "description": "A CA OIDC provisionerének neve. Ezután válassza a \"Step CA\" lehetőséget a gazdagép hitelesítési típusaként."
-        },
-        "privateEndpoints": {
-          "label": "Engedélyezett privát Step CA gazdagépek",
-          "description": "Privát gazdagépek, amelyeket a Step CA tanúsítványfolyamat elérhet: maga a CA és, ha belső, a hitelesítési szolgáltató. Választhatóan vesszővel vagy új sorokkal elválasztva."
-        },
-        "redirectUri": {
-          "label": "Átirányítási URI",
-          "description": "Regisztrálja ezt az URL-t engedélyezett átirányítási URI-ként az OIDC provisioner mögötti hitelesítési szolgáltatóval."
-        },
-        "requireUsernamePrincipal": {
-          "label": "A tanúsítványban szereplő hoszt felhasználónév megkövetelése",
-          "description": "Kapcsold ki, ha a CA más elveket helyez a tanúsítványba, és a szerver ezeket képezi le a bejelentkezési névre, például az AuthorizedPrincipalsFile segítségével."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Csatlakozz hoszthoz rövid élettartamú SSH tanúsítványokkal egy smallstep step-ca szerverről."

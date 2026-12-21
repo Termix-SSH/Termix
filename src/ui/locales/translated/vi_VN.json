@@ -8777,8 +8777,6 @@
       "editor": {
         "profile": "Hồ sơ ký",
         "selectProfile": "Chọn một hồ sơ ký...",
-        "hint": "Cài đặt được lấy từ hồ sơ. Bạn sẽ đăng nhập vào Vault hoặc OpenBao bằng OIDC khi kết nối. Không có bí mật nào được lưu trữ.",
-        "docs": "Xem tài liệu",
         "sharedProfile": "{{name}} (chia sẻ)"
       },
       "profiles": {
@@ -8812,18 +8810,25 @@
         "sharedBadge": "đã chia sẻ",
         "edit": "Chỉnh sửa",
         "delete": "Xóa",
-        "deleteConfirm": "Xóa hồ sơ ký {{name}}?"
+        "deleteConfirm": "Xóa hồ sơ ký {{name}}?",
+        "caUrl": "URL CA",
+        "fingerprint": "Dấu vân tay gốc (SHA-256)",
+        "fingerprintHint": "Dấu vân tay của chứng chỉ gốc, như hiển thị bởi lệnh step ca bootstrap.",
+        "provisioner": "Tên nhà cung cấp OIDC",
+        "requireUsername": "Yêu cầu tên người dùng của host trong chứng chỉ",
+        "requireUsernameHint": "Tắt tùy chọn này khi CA của bạn đưa các principal khác vào chứng chỉ và server ánh xạ chúng thành tên đăng nhập, ví dụ: với AuthorizedPrincipalsFile.",
+        "required": "Bắt buộc",
+        "server": "Máy chủ"
       },
-      "hosts": {
-        "filterAuthVault": "Vault hoặc OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Yêu cầu xác thực",
         "providerTitle": "Yêu cầu xác thực {{provider}}",
         "description": "Hoàn tất xác thực trong trình duyệt để tiếp tục. Chứng chỉ sẽ có hiệu lực trong thời gian mà trình ký của bạn cho phép.",
         "openBrowser": "Mở trình duyệt để xác thực",
         "waiting": "Đang chờ xác thực trong trình duyệt...",
-        "failed": "Đăng nhập thất bại. Vui lòng thử lại."
+        "failed": "Đăng nhập thất bại. Vui lòng thử lại.",
+        "authenticating": "Đang xử lý xác thực..."
       },
       "permissions": {
         "use": {
@@ -8836,10 +8841,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "URI chuyển hướng",
-          "description": "Thêm URL này vào allowed_redirect_uris trong mỗi vai trò OIDC của Vault hoặc OpenBao mà Termix đăng nhập."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Máy chủ ký riêng được phép",
           "description": "Tên máy chủ hoặc IP riêng hoặc loopback của Vault hoặc OpenBao mà hồ sơ cá nhân của bất kỳ ai cũng có thể sử dụng. Các hồ sơ chia sẻ và hồ sơ do những người có quyền chia sẻ tạo ra đã được phép. Tách các mục bằng dấu phẩy hoặc dòng mới."
@@ -8861,55 +8863,13 @@
         "tryAgain": "Đóng cửa sổ này và thử lại từ Termix.",
         "close": "Đóng cửa sổ",
         "requestId": "ID yêu cầu: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Đăng nhập qua nhà cung cấp danh tính của bạn và để Step CA cấp chứng chỉ SSH có thời hạn ngắn cho máy chủ này. URL CA, dấu vân tay gốc và nhà cung cấp OIDC được cấu hình bởi quản trị viên trong Cài đặt, mục Step CA.",
-        "docs": "Xem tài liệu"
-      },
-      "dialog": {
-        "title": "Yêu cầu xác thực Step CA",
-        "description": "Hoàn tất xác thực trong trình duyệt để tiếp tục. Chứng chỉ sẽ có hiệu lực trong khoảng thời gian mà CA của bạn cho phép.",
-        "openBrowser": "Mở trình duyệt để xác thực",
-        "waiting": "Đang chờ xác thực trong trình duyệt...",
-        "authenticating": "Đang xử lý xác thực..."
       },
       "errors": {
         "authFailed": "Xác thực thất bại. Vui lòng kiểm tra thông tin đăng nhập và thử lại.",
         "timeout": "Xác thực đã hết thời gian chờ. Vui lòng thử lại."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "URL CA",
-          "description": "URL https của smallstep CA của bạn. Để trống URL CA, dấu vân tay và nhà cung cấp để tắt Step CA.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Dấu vân tay gốc (SHA-256)",
-          "description": "Dấu vân tay của chứng chỉ gốc, như hiển thị bởi lệnh step ca bootstrap."
-        },
-        "provisioner": {
-          "label": "Tên nhà cung cấp OIDC",
-          "description": "Tên của nhà cung cấp OIDC của CA. Sau đó chọn \"Step CA\" làm phương thức xác thực cho máy chủ."
-        },
-        "privateEndpoints": {
-          "label": "Máy chủ Step CA riêng được phép",
-          "description": "Các máy chủ riêng mà quy trình chứng chỉ Step CA có thể kết nối: chính CA và, nếu ở mạng nội bộ, nhà cung cấp danh tính của bạn. Tách chúng bằng dấu phẩy hoặc dòng mới."
-        },
-        "redirectUri": {
-          "label": "URI chuyển hướng",
-          "description": "Đăng ký URL này như một URI chuyển hướng được phép với nhà cung cấp danh tính phía sau nhà cung cấp OIDC."
-        },
-        "requireUsernamePrincipal": {
-          "label": "Yêu cầu tên người dùng của host trong chứng chỉ",
-          "description": "Tắt tùy chọn này khi CA của bạn đưa các principal khác vào chứng chỉ và server ánh xạ chúng thành tên đăng nhập, ví dụ: với AuthorizedPrincipalsFile."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Kết nối đến các host bằng chứng chỉ SSH thời gian ngắn từ máy chủ step-ca của Smallstep."

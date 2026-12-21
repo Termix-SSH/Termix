@@ -9065,8 +9065,6 @@
       "editor": {
         "profile": "Profil de signataire",
         "selectProfile": "Sélectionnez un profil de signataire...",
-        "hint": "Les paramètres proviennent du profil. Vous vous authentifiez auprès de Vault ou OpenBao via OIDC lors de la connexion. Aucun secret n'est stocké.",
-        "docs": "Voir la documentation",
         "sharedProfile": "{{name}} (partagé)"
       },
       "profiles": {
@@ -9100,18 +9098,25 @@
         "sharedBadge": "partagé",
         "edit": "Modifier",
         "delete": "Supprimer",
-        "deleteConfirm": "Supprimer le profil de signataire {{name}} ?"
+        "deleteConfirm": "Supprimer le profil de signataire {{name}} ?",
+        "caUrl": "URL de l'AC",
+        "fingerprint": "Empreinte racine (SHA-256)",
+        "fingerprintHint": "L'empreinte du certificat racine, telle qu'affichée par la commande step ca bootstrap.",
+        "provisioner": "Nom du provisionneur OIDC",
+        "requireUsername": "Exiger le nom d'utilisateur de l'hôte dans le certificat",
+        "requireUsernameHint": "Désactivez cette option lorsque votre autorité de certification inclut d'autres principes dans le certificat et que le serveur les mappe vers le nom de connexion, par exemple avec AuthorizedPrincipalsFile.",
+        "required": "Requis",
+        "server": "Serveur"
       },
-      "hosts": {
-        "filterAuthVault": "Vault ou OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Authentification requise",
         "providerTitle": "Authentification {{provider}} requise",
         "description": "Complétez l'authentification dans votre navigateur pour continuer. Le certificat reste valide tant que votre signataire l'autorise.",
         "openBrowser": "Ouvrir le navigateur pour s'authentifier",
         "waiting": "En attente de l'authentification dans le navigateur...",
-        "failed": "Échec de la connexion. Veuillez réessayer."
+        "failed": "Échec de la connexion. Veuillez réessayer.",
+        "authenticating": "Traitement de l'authentification..."
       },
       "permissions": {
         "use": {
@@ -9124,10 +9129,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "URI de redirection",
-          "description": "Ajoutez cette URL à la liste allowed_redirect_uris dans chaque rôle OIDC de Vault ou OpenBao utilisé par Termix pour la connexion."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Hôtes de signataire privés autorisés",
           "description": "Noms d'hôte ou adresses IP privées ou de boucle locale pour Vault ou OpenBao que les profils personnels peuvent utiliser. Les profils partagés et ceux créés par des utilisateurs autorisés à partager peuvent déjà y accéder. Séparez les entrées par des virgules ou des sauts de ligne."
@@ -9149,55 +9151,13 @@
         "tryAgain": "Fermez cette fenêtre et réessayez depuis Termix.",
         "close": "Fermer la fenêtre",
         "requestId": "ID de la demande : {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Connectez-vous via votre fournisseur d'identité et laissez votre Step CA émettre un certificat SSH à courte durée de vie pour cet hôte. L'URL de l'AC, l'empreinte racine et le provisionneur OIDC sont configurés par un administrateur dans les Paramètres, sous Step CA.",
-        "docs": "Voir la documentation"
-      },
-      "dialog": {
-        "title": "Authentification Step CA requise",
-        "description": "Terminez l'authentification dans votre navigateur pour continuer. Le certificat reste valide aussi longtemps que votre AC le permet.",
-        "openBrowser": "Ouvrir le navigateur pour s'authentifier",
-        "waiting": "En attente de l'authentification dans le navigateur...",
-        "authenticating": "Traitement de l'authentification..."
       },
       "errors": {
         "authFailed": "Échec de l'authentification. Veuillez vérifier vos identifiants et réessayer.",
         "timeout": "Expiration du délai d'authentification. Veuillez réessayer."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "URL de l'AC",
-          "description": "L'URL https de votre AC smallstep. Laissez l'URL de l'AC, l'empreinte et le provisionneur vides pour désactiver Step CA.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Empreinte racine (SHA-256)",
-          "description": "L'empreinte du certificat racine, telle qu'affichée par la commande step ca bootstrap."
-        },
-        "provisioner": {
-          "label": "Nom du provisionneur OIDC",
-          "description": "Le nom du provisionneur OIDC de l'AC. Choisissez ensuite \"Step CA\" comme type d'authentification pour l'hôte."
-        },
-        "privateEndpoints": {
-          "label": "Hôtes privés Step CA autorisés",
-          "description": "Hôtes privés que le flux de certificat Step CA peut contacter : l'AC elle-même et, si interne, votre fournisseur d'identité. Séparez-les par des virgules ou des sauts de ligne."
-        },
-        "redirectUri": {
-          "label": "URI de redirection",
-          "description": "Enregistrez cette URL comme URI de redirection autorisé auprès du fournisseur d'identité derrière le provisionneur OIDC."
-        },
-        "requireUsernamePrincipal": {
-          "label": "Exiger le nom d'utilisateur de l'hôte dans le certificat",
-          "description": "Désactivez cette option lorsque votre autorité de certification inclut d'autres principes dans le certificat et que le serveur les mappe vers le nom de connexion, par exemple avec AuthorizedPrincipalsFile."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Connectez-vous aux hôtes à l’aide de certificats SSH à courte durée de vie émis par un serveur step-ca de Smallstep."

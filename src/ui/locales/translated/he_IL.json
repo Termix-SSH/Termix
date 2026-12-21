@@ -9065,8 +9065,6 @@
       "editor": {
         "profile": "פרופיל חותם",
         "selectProfile": "בחר פרופיל חותם...",
-        "hint": "ההגדרות מגיעות מהפרופיל. אתה נכנס ל-Vault או ל-OpenBao באמצעות OIDC בעת החיבור. אין סודות שמאוחסנים.",
-        "docs": "צפה בתיעוד",
         "sharedProfile": "{{name}} (משותף)"
       },
       "profiles": {
@@ -9100,18 +9098,25 @@
         "sharedBadge": "משותף",
         "edit": "ערוך",
         "delete": "מחק",
-        "deleteConfirm": "למחוק את פרופיל החותם {{name}}?"
+        "deleteConfirm": "למחוק את פרופיל החותם {{name}}?",
+        "caUrl": "כתובת URL של ה-CA",
+        "fingerprint": "טביעת אצבע של שורש (SHA-256)",
+        "fingerprintHint": "טביעת האצבע של תעודת השורש, כפי שמוצגת על ידי הפקודה step ca bootstrap.",
+        "provisioner": "שם מספק ה-OIDC",
+        "requireUsername": "דרוש את שם המשתמש של המארח בתעודה",
+        "requireUsernameHint": "כבה כאשר ה-CA שלך מציב עקרונות אחרים בתעודה והשרת ממפה אותם לשם ההתחברות, למשל באמצעות AuthorizedPrincipalsFile.",
+        "required": "נדרש",
+        "server": "שרת"
       },
-      "hosts": {
-        "filterAuthVault": "Vault או OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "נדרש אימות",
         "providerTitle": "נדרש אימות עם {{provider}}",
         "description": "השלם את האימות בדפדפן כדי להמשיך. התעודה תישאר תקפה כל עוד החותם מאפשר זאת.",
         "openBrowser": "פתח דפדפן לאימות",
         "waiting": "ממתין לאימות בדפדפן...",
-        "failed": "הכניסה נכשלה. אנא נסה שוב."
+        "failed": "הכניסה נכשלה. אנא נסה שוב.",
+        "authenticating": "מעבד אימות..."
       },
       "permissions": {
         "use": {
@@ -9124,10 +9129,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "כתובת הפניה מחדש",
-          "description": "הוסף את ה-URL הזה ל-allowed_redirect_uris בכל תפקיד OIDC של Vault או OpenBao שבו Termix נכנס."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "שרתי חותם פרטיים מורשים",
           "description": "שמות מארחים או כתובות IP פרטיות או של loopback של Vault או OpenBao שפרופיל אישי של כל אחד יכול להשתמש בהן. פרופילים משותפים ופרופילים שנוצרו על ידי אנשים שיכולים לשתף כבר יכולים. הפרד בין ערכים באמצעות פסיקים או שורות חדשות."
@@ -9149,55 +9151,13 @@
         "tryAgain": "סגור חלון זה ונסה שוב מ-Termix.",
         "close": "סגור חלון",
         "requestId": "מזהה בקשה: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "התחבר דרך ספק הזהות שלך ואפשר ל-Step CA שלך להנפיק תעודת SSH לטווח קצר עבור מארח זה. כתובת ה-URL של ה-CA, טביעת האצבע של השורש ומספק ה-OIDC מוגדרים על ידי מנהל בהגדרות, תחת Step CA.",
-        "docs": "צפה בתיעוד"
-      },
-      "dialog": {
-        "title": "נדרשת אימות Step CA",
-        "description": "השלם את האימות בדפדפן כדי להמשיך. התעודה תישאר תקפה כל עוד ה-CA שלך מאפשר זאת.",
-        "openBrowser": "פתח דפדפן לאימות",
-        "waiting": "ממתין לאימות בדפדפן...",
-        "authenticating": "מעבד אימות..."
       },
       "errors": {
         "authFailed": "האימות נכשל. אנא בדוק את פרטי ההתחברות שלך ונסה שוב.",
         "timeout": "פג תוקף האימות. אנא נסה שוב."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "כתובת URL של ה-CA",
-          "description": "כתובת ה-https של ה-CA של smallstep שלך. השאר את כתובת ה-URL של ה-CA, טביעת האצבע ומספק ריקים כדי לכבות את Step CA.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "טביעת אצבע של שורש (SHA-256)",
-          "description": "טביעת האצבע של תעודת השורש, כפי שמוצגת על ידי הפקודה step ca bootstrap."
-        },
-        "provisioner": {
-          "label": "שם מספק ה-OIDC",
-          "description": "שם מספק ה-OIDC של ה-CA. לאחר מכן בחר ב-\"Step CA\" כסוג האימות של המארח."
-        },
-        "privateEndpoints": {
-          "label": "מארחי Step CA פרטיים מותרים",
-          "description": "מארחים פרטיים שזרימת תעודת ה-Step CA עשויה ליצור איתם קשר: ה-CA עצמו ו, אם פנימי, ספק הזהות שלך. הפרד ביניהם באמצעות פסיקים או שורות חדשות."
-        },
-        "redirectUri": {
-          "label": "כתובת URI להפניה",
-          "description": "רשום את כתובת ה-URL הזו ככתובת URI להפניה מותרת אצל ספק הזהות שמאחורי מספק ה-OIDC."
-        },
-        "requireUsernamePrincipal": {
-          "label": "דרוש את שם המשתמש של המארח בתעודה",
-          "description": "כבה כאשר ה-CA שלך מציב עקרונות אחרים בתעודה והשרת ממפה אותם לשם ההתחברות, למשל באמצעות AuthorizedPrincipalsFile."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "התחבר למארחים באמצעות תעודות SSH לטווח קצר משרת step-ca של smallstep."

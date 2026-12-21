@@ -8921,8 +8921,6 @@
       "editor": {
         "profile": "Unterzeichnerprofil",
         "selectProfile": "Wählen Sie ein Unterzeichnerprofil aus...",
-        "hint": "Die Einstellungen stammen aus dem Profil. Sie melden sich beim Herstellen der Verbindung mit OIDC bei Vault oder OpenBao an. Es werden keine Geheimnisse gespeichert.",
-        "docs": "Dokumentation anzeigen",
         "sharedProfile": "{{name}} (gemeinsam)"
       },
       "profiles": {
@@ -8956,18 +8954,24 @@
         "sharedBadge": "gemeinsam",
         "edit": "Bearbeiten",
         "delete": "Löschen",
-        "deleteConfirm": "Unterzeichnerprofil {{name}} löschen?"
+        "deleteConfirm": "Unterzeichnerprofil {{name}} löschen?",
+        "caUrl": "CA-URL",
+        "fingerprint": "Root-Fingerabdruck (SHA-256)",
+        "fingerprintHint": "Der Fingerabdruck des Root-Zertifikats, wie er von step ca bootstrap angezeigt wird.",
+        "provisioner": "Name des OIDC-Provisioners",
+        "requireUsername": "Benutzernamen des Hosts im Zertifikat erforderlich machen",
+        "requireUsernameHint": "Deaktivieren Sie diese Option, wenn Ihre CA andere Prinzipalien im Zertifikat speichert und der Server diese auf den Anmeldenamen abbildet, z. B. mit AuthorizedPrincipalsFile.",
+        "required": "Erforderlich"
       },
-      "hosts": {
-        "filterAuthVault": "Vault oder OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Authentifizierung erforderlich",
         "providerTitle": "Authentifizierung für {{provider}} erforderlich",
         "description": "Schließen Sie die Authentifizierung in Ihrem Browser ab, um fortzufahren. Das Zertifikat bleibt so lange gültig, wie Ihr Signierer es zulässt.",
         "openBrowser": "Browser öffnen, um sich zu authentifizieren",
         "waiting": "Warte auf Authentifizierung im Browser...",
-        "failed": "Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut."
+        "failed": "Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+        "authenticating": "Authentifizierung wird verarbeitet..."
       },
       "permissions": {
         "use": {
@@ -8980,10 +8984,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "Weiterleitungs-URI",
-          "description": "Fügen Sie diese URL zu allowed_redirect_uris in jeder Vault- oder OpenBao-OIDC-Rolle hinzu, mit der sich Termix anmeldet."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Erlaubte private Unterzeichner-Hosts",
           "description": "Private oder Loopback-Hostnamen oder IPs von Vault oder OpenBao, die von den eigenen Profilen aller Benutzer verwendet werden dürfen. Geteilte Profile und Profile von Personen, die bereits teilen dürfen, sind ebenfalls erlaubt. Trennen Sie Einträge durch Kommas oder Zeilenumbrüche."
@@ -9005,55 +9006,13 @@
         "tryAgain": "Schließen Sie dieses Fenster und versuchen Sie es erneut in Termix.",
         "close": "Fenster schließen",
         "requestId": "Anfrage-ID: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Melden Sie sich bei Ihrem Identitätsanbieter an und lassen Sie Ihre Step CA ein kurzlebiges SSH-Zertifikat für diesen Host ausstellen. Die CA-URL, der Root-Fingerabdruck und der OIDC-Provisioner werden von einem Administrator in den Einstellungen unter Step CA festgelegt.",
-        "docs": "Dokumentation anzeigen"
-      },
-      "dialog": {
-        "title": "Step CA-Authentifizierung erforderlich",
-        "description": "Schließen Sie die Authentifizierung in Ihrem Browser ab, um fortzufahren. Das Zertifikat bleibt so lange gültig, wie Ihre CA es zulässt.",
-        "openBrowser": "Browser zur Authentifizierung öffnen",
-        "waiting": "Warten auf Authentifizierung im Browser...",
-        "authenticating": "Authentifizierung wird verarbeitet..."
       },
       "errors": {
         "authFailed": "Authentifizierung fehlgeschlagen. Bitte überprüfen Sie Ihre Anmeldeinformationen und versuchen Sie es erneut.",
         "timeout": "Authentifizierung ist abgelaufen. Bitte versuchen Sie es erneut."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "CA-URL",
-          "description": "Die https-URL Ihrer smallstep CA. Lassen Sie CA-URL, Fingerabdruck und Provisioner leer, um Step CA zu deaktivieren.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Root-Fingerabdruck (SHA-256)",
-          "description": "Der Fingerabdruck des Root-Zertifikats, wie er von step ca bootstrap angezeigt wird."
-        },
-        "provisioner": {
-          "label": "Name des OIDC-Provisioners",
-          "description": "Der Name des OIDC-Provisioners der CA. Wählen Sie dann \"Step CA\" als Authentifizierungstyp für einen Host."
-        },
-        "privateEndpoints": {
-          "label": "Erlaubte private Step CA-Hosts",
-          "description": "Private Hosts, die der Step CA-Zertifikatsablauf kontaktieren darf: die CA selbst und, falls intern, Ihr Identitätsanbieter. Trennen Sie diese durch Kommas oder Zeilenumbrüche."
-        },
-        "redirectUri": {
-          "label": "Weiterleitungs-URI",
-          "description": "Registrieren Sie diese URL als erlaubten Weiterleitungs-URI beim Identitätsanbieter hinter dem OIDC-Provisioner."
-        },
-        "requireUsernamePrincipal": {
-          "label": "Benutzernamen des Hosts im Zertifikat erforderlich machen",
-          "description": "Deaktivieren Sie diese Option, wenn Ihre CA andere Prinzipalien im Zertifikat speichert und der Server diese auf den Anmeldenamen abbildet, z. B. mit AuthorizedPrincipalsFile."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Verbinden Sie sich mit Hosts mithilfe kurzlebiger SSH-Zertifikate von einem Smallstep step-ca-Server."

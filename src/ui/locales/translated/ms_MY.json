@@ -8777,8 +8777,6 @@
       "editor": {
         "profile": "Profil Penandatangan",
         "selectProfile": "Pilih profil penandatangan...",
-        "hint": "Tetapan berasal daripada profil. Anda log masuk ke Vault atau OpenBao dengan OIDC apabila menyambung. Tiada rahsia disimpan.",
-        "docs": "Lihat dokumentasi",
         "sharedProfile": "{{name}} (dikongsi)"
       },
       "profiles": {
@@ -8812,18 +8810,25 @@
         "sharedBadge": "dikongsi",
         "edit": "Sunting",
         "delete": "Padam",
-        "deleteConfirm": "Padam profil penandatangan {{name}}?"
+        "deleteConfirm": "Padam profil penandatangan {{name}}?",
+        "caUrl": "URL CA",
+        "fingerprint": "Cap jari punca (SHA-256)",
+        "fingerprintHint": "Cap jari sijil punca, seperti yang ditunjukkan oleh step ca bootstrap.",
+        "provisioner": "Nama penyediaan OIDC",
+        "requireUsername": "Wajibkan nama pengguna hos dalam sijil",
+        "requireUsernameHint": "Matikan jika CA anda memasukkan prinsipal lain dalam sijil dan pelayan memetakannya kepada nama log masuk, contohnya dengan AuthorizedPrincipalsFile.",
+        "required": "Wajib",
+        "server": "Pelayan"
       },
-      "hosts": {
-        "filterAuthVault": "Vault atau OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Pengesahautan Diperlukan",
         "providerTitle": "Pengesahautan {{provider}} Diperlukan",
         "description": "Lengkapkan pengesahautan dalam pelayar web anda untuk meneruskan. Sijil ini kekal sah selama yang dibenarkan oleh penandatangan anda.",
         "openBrowser": "Buka Pelayar Web untuk Mengesahautkan",
         "waiting": "Menunggu pengesahautan dalam pelayar web...",
-        "failed": "Log masuk gagal. Sila cuba lagi."
+        "failed": "Log masuk gagal. Sila cuba lagi.",
+        "authenticating": "Memproses pengesahan..."
       },
       "permissions": {
         "use": {
@@ -8836,10 +8841,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "URI Pengalihan",
-          "description": "Tambahkan URL ini ke allowed_redirect_uris dalam setiap peranan OIDC Vault atau OpenBao yang digunakan oleh Termix untuk log masuk."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Hos penandatangan peribadi yang dibenarkan",
           "description": "Nama hos atau IP Vault atau OpenBao peribadi atau loopback yang boleh digunakan oleh profil peribadi sesiapa sahaja. Profil dikongsi dan profil yang dibuat oleh orang yang boleh berkongsi sudah dibenarkan. Pisahkan entri dengan koma atau baris baru."
@@ -8861,55 +8863,13 @@
         "tryAgain": "Tutup tetingkap ini dan cuba lagi dari Termix.",
         "close": "Tutup tetingkap",
         "requestId": "ID Permintaan: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Log masuk melalui penyedia identiti anda dan biarkan Step CA anda mengeluarkan sijil SSH jangka pendek untuk hos ini. URL CA, cap jari punca dan penyediaan OIDC ditetapkan oleh pentadbir dalam Tetapan, di bawah Step CA.",
-        "docs": "Lihat dokumentasi"
-      },
-      "dialog": {
-        "title": "Pengesahan Step CA Diperlukan",
-        "description": "Lengkapkan pengesahan dalam pelayar web anda untuk meneruskan. Sijil ini kekal sah selama yang dibenarkan oleh CA anda.",
-        "openBrowser": "Buka Pelayar Web untuk Mengesahkan",
-        "waiting": "Menunggu pengesahan dalam pelayar web...",
-        "authenticating": "Memproses pengesahan..."
       },
       "errors": {
         "authFailed": "Pengesahan gagal. Sila semak kelayakan anda dan cuba lagi.",
         "timeout": "Pengesahan telah tamat masa. Sila cuba lagi."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "URL CA",
-          "description": "URL https untuk CA smallstep anda. Kosongkan URL CA, cap jari dan penyediaan untuk mematikan Step CA.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Cap jari punca (SHA-256)",
-          "description": "Cap jari sijil punca, seperti yang ditunjukkan oleh step ca bootstrap."
-        },
-        "provisioner": {
-          "label": "Nama penyediaan OIDC",
-          "description": "Nama penyediaan OIDC CA. Kemudian pilih \"Step CA\" sebagai jenis pengesahan hos."
-        },
-        "privateEndpoints": {
-          "label": "Hos Step CA peribadi yang dibenarkan",
-          "description": "Hos peribadi yang boleh dihubungi oleh aliran sijil Step CA: CA itu sendiri dan, jika dalaman, penyedia identiti anda. Pisahkan dengan koma atau baris baru."
-        },
-        "redirectUri": {
-          "label": "URI Pengalihan",
-          "description": "Daftarkan URL ini sebagai URI pengalihan yang dibenarkan dengan penyedia identiti di sebalik penyediaan OIDC."
-        },
-        "requireUsernamePrincipal": {
-          "label": "Wajibkan nama pengguna hos dalam sijil",
-          "description": "Matikan jika CA anda memasukkan prinsipal lain dalam sijil dan pelayan memetakannya kepada nama log masuk, contohnya dengan AuthorizedPrincipalsFile."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Sambung ke hos dengan sijil SSH jangka pendek dari pelayan step-ca Smallstep."

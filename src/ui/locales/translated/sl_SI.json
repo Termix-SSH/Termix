@@ -9209,8 +9209,6 @@
       "editor": {
         "profile": "Profil podpisovalca",
         "selectProfile": "Izberite profil podpisovalca...",
-        "hint": "Nastavitve so iz profila. Ob povezavi se prijavite v Vault ali OpenBao z OIDC. Tajni podatki se ne shranjujejo.",
-        "docs": "Oglejte si dokumentacijo",
         "sharedProfile": "{{name}} (skupno)"
       },
       "profiles": {
@@ -9244,18 +9242,25 @@
         "sharedBadge": "skupno",
         "edit": "Uredi",
         "delete": "Izbriši",
-        "deleteConfirm": "Izbrisati profil podpisovalca {{name}}?"
+        "deleteConfirm": "Izbrisati profil podpisovalca {{name}}?",
+        "caUrl": "URL CA",
+        "fingerprint": "Odtis korena (SHA-256)",
+        "fingerprintHint": "Odtis korenskega potrdila, kot ga prikaže ukaz step ca bootstrap.",
+        "provisioner": "Ime OIDC ponudnika",
+        "requireUsername": "Zahtevaj uporabniško ime gostitelja v certifikatu",
+        "requireUsernameHint": "Izklopite, če vaša CA v certifikat vključuje druge subjekte, strežnik pa jih preslika v prijavno ime, na primer z uporabo AuthorizedPrincipalsFile.",
+        "required": "Obvezno",
+        "server": "Strežnik"
       },
-      "hosts": {
-        "filterAuthVault": "Vault ali OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Potrebna je avtentikacija",
         "providerTitle": "Potrebna je avtentikacija za ponudnika {{provider}}",
         "description": "Za nadaljevanje dokončajte avtentikacijo v brskalniku. Potrdilo ostane veljavno, dokler to dovoli vaš podpisovalec.",
         "openBrowser": "Odpri brskalnik za avtentikacijo",
         "waiting": "Čakanje na avtentikacijo v brskalniku...",
-        "failed": "Prijava ni uspela. Poskusite znova."
+        "failed": "Prijava ni uspela. Poskusite znova.",
+        "authenticating": "Obdelava avtentikacije..."
       },
       "permissions": {
         "use": {
@@ -9268,10 +9273,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "URI za preusmeritev",
-          "description": "Ta URL dodajte na seznam allowed_redirect_uris v vsaki vlogi OIDC za Vault ali OpenBao, s katero se Termix prijavlja."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Dovoljeni zasebni strežniki podpisovalcev",
           "description": "Zasebni ali zankasti naslovi ali IP-ji strežnikov Vault ali OpenBao, ki jih lahko uporablja kateri koli lastni profil. Skupni profili in profili, ustvarjeni s strani tistih, ki imajo pravico do souporabe, jih lahko uporabljajo že. Vnos ločite z vejicami ali novimi vrsticami."
@@ -9293,55 +9295,13 @@
         "tryAgain": "Zaprite to okno in poskusite znova iz Termixa.",
         "close": "Zapri okno",
         "requestId": "ID zahteve: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Prijavite se prek svojega ponudnika identitete in naj vaš Step CA izda kratkotrajno SSH potrdilo za tega gostitelja. URL CA, odtis korena in OIDC ponudnik so nastavljene s strani skrbnika v Nastavitvah, pod razdelkom Step CA.",
-        "docs": "Oglejte si dokumentacijo"
-      },
-      "dialog": {
-        "title": "Zahtevana je avtentikacija Step CA",
-        "description": "Za nadaljevanje dokončajte avtentikacijo v brskalniku. Potrdilo ostane veljavno tako dolgo, kot to dovoli vaša CA.",
-        "openBrowser": "Odpri brskalnik za avtentikacijo",
-        "waiting": "Čakanje na avtentikacijo v brskalniku...",
-        "authenticating": "Obdelava avtentikacije..."
       },
       "errors": {
         "authFailed": "Avtentikacija ni uspela. Preverite svoje poverilnice in poskusite znova.",
         "timeout": "Čas za avtentikacijo je potekel. Poskusite znova."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "URL CA",
-          "description": "HTTPS URL vaše smallstep CA. Pustite URL CA, odtis in ponudnika prazne, da onemogočite Step CA.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Odtis korena (SHA-256)",
-          "description": "Odtis korenskega potrdila, kot ga prikaže ukaz step ca bootstrap."
-        },
-        "provisioner": {
-          "label": "Ime OIDC ponudnika",
-          "description": "Ime OIDC ponudnika CA. Nato izberite \"Step CA\" kot vrsto avtentikacije za gostitelja."
-        },
-        "privateEndpoints": {
-          "label": "Dovoljeni zasebni gostitelji Step CA",
-          "description": "Zasebni gostitelji, ki jih lahko kontaktira postopek izdaje potrdil Step CA: sama CA in, če je notranji, vaš ponudnik identitete. Ločite jih z vejicami ali novimi vrsticami."
-        },
-        "redirectUri": {
-          "label": "URI za preusmeritev",
-          "description": "Zabeležite ta URL kot dovoljen URI za preusmeritev pri ponudniku identitete za OIDC ponudnikom."
-        },
-        "requireUsernamePrincipal": {
-          "label": "Zahtevaj uporabniško ime gostitelja v certifikatu",
-          "description": "Izklopite, če vaša CA v certifikat vključuje druge subjekte, strežnik pa jih preslika v prijavno ime, na primer z uporabo AuthorizedPrincipalsFile."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Povežite se z gostitelji z kratkotrajnimi SSH certifikati s strežnika step-ca od Smallstep."

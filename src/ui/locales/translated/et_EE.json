@@ -8921,8 +8921,6 @@
       "editor": {
         "profile": "Allkirjastaja profiil",
         "selectProfile": "Valige allkirjastaja profiil...",
-        "hint": "Seaded tulenevad profiilist. Ühenduse loomisel logite Vaulti või OpenBao-sse sisse OIDC kaudu. Salasõnu ei salvestata.",
-        "docs": "Dokumentatsiooni vaatamine",
         "sharedProfile": "{{name}} (jagatud)"
       },
       "profiles": {
@@ -8956,18 +8954,24 @@
         "sharedBadge": "jagatud",
         "edit": "Muuda",
         "delete": "Kustuta",
-        "deleteConfirm": "Kas kustutada allkirjastaja profiil {{name}}?"
+        "deleteConfirm": "Kas kustutada allkirjastaja profiil {{name}}?",
+        "caUrl": "CA URL",
+        "fingerprint": "Juure sõrmejälg (SHA-256)",
+        "fingerprintHint": "Juuresertifikaadi sõrmejälg, nagu seda kuvab käsk step ca bootstrap.",
+        "provisioner": "OIDC-provisioneri nimi",
+        "requireUsername": "Nõua, et sertifikaat sisaldaks hosti kasutajatunnust",
+        "requireUsernameHint": "Lülita välja, kui teie CA lisab sertifikaati teisi põhimõtteid ja server kaardistab need sisselogimise nimele, näiteks kasutades AuthorizedPrincipalsFile.",
+        "required": "Nõutud"
       },
-      "hosts": {
-        "filterAuthVault": "Vault või OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Autentimine on nõutud",
         "providerTitle": "{{provider}} autentimine on nõutud",
         "description": "Jätkamiseks lõpetage autentimine oma brauseris. Sertifikaat kehtib seni, kuni seda teie allkirjastaja lubab.",
         "openBrowser": "Ava brauser autentimiseks",
         "waiting": "Ootame brauseris autentimist...",
-        "failed": "Sisselogimine ebaõnnestus. Palun proovige uuesti."
+        "failed": "Sisselogimine ebaõnnestus. Palun proovige uuesti.",
+        "authenticating": "Autentimise töötlemine..."
       },
       "permissions": {
         "use": {
@@ -8980,10 +8984,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "Ümbersuunamise URI",
-          "description": "Lisa see URL lubatud_redirect_uris iga Vaulti või OpenBao OIDC rolli, millega Termix sisse logib."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Lubatud privaatseid allkirjastaja hoste",
           "description": "Privaatsed või loopback Vaulti või OpenBao hostinimed või IP-aadressid, mida iga kasutaja oma profiiliga kasutada võib. Jagatud profiilid ja profiilid, mille on loonud inimesed, kellel on jagamisõigus, saavad neid juba kasutada. Eralda kirjed koolonite või uute ridade kaupa."
@@ -9005,55 +9006,13 @@
         "tryAgain": "Sulgege see aken ja proovige uuesti Termixist.",
         "close": "Sulge aken",
         "requestId": "Päringu ID: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Logi sisse oma identiteedipakkuja kaudu ja lase oma Step CA-l välja lühiajaline SSH-sertifikaat sellele hostile. CA URL, juure sõrmejälg ja OIDC-provisioner on halduri poolt määratud Seadistustes, jaotises Step CA.",
-        "docs": "Vaata dokumentatsiooni"
-      },
-      "dialog": {
-        "title": "Nõutav on Step CA autentimine",
-        "description": "Jätkamiseks lõpeta autentimine oma brauseris. Sertifikaat kehtib seni, kuni sinu CA seda lubab.",
-        "openBrowser": "Ava brauser autentimiseks",
-        "waiting": "Ootame brauseris autentimist...",
-        "authenticating": "Autentimise töötlemine..."
       },
       "errors": {
         "authFailed": "Autentimine ebaõnnestus. Palun kontrolli oma ligipääsuandmeid ja proovi uuesti.",
         "timeout": "Autentimise aeg aegus. Palun proovi uuesti."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "CA URL",
-          "description": "Sinu smallstep CA https-URL. Jäta CA URL, sõrmejälg ja provisioner tühjaks, et lülitada Step CA välja.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Juure sõrmejälg (SHA-256)",
-          "description": "Juuresertifikaadi sõrmejälg, nagu seda kuvab käsk step ca bootstrap."
-        },
-        "provisioner": {
-          "label": "OIDC-provisioneri nimi",
-          "description": "CA OIDC-provisioneri nimi. Seejärel vali hosti autentimistüübiks \"Step CA\"."
-        },
-        "privateEndpoints": {
-          "label": "Lubatud privaatne Step CA hostid",
-          "description": "Privaatsed hostid, mida Step CA sertifikaadi voog võib külastada: CA ise ja, kui sisemine, sinu identiteedipakkuja. Eralda need komadega või uute ridade abil."
-        },
-        "redirectUri": {
-          "label": "Ümbersuunamise URI",
-          "description": "Registreeri see URL lubatud ümbersuunamise URI-na OIDC-provisioneri taga oleva identiteedipakkuja juures."
-        },
-        "requireUsernamePrincipal": {
-          "label": "Nõua, et sertifikaat sisaldaks hosti kasutajatunnust",
-          "description": "Lülita välja, kui teie CA lisab sertifikaati teisi põhimõtteid ja server kaardistab need sisselogimise nimele, näiteks kasutades AuthorizedPrincipalsFile."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Ühendu hostidega lühiajaliste SSH-sertifikaatide abil, mis on väljastatud Smallstepi step-ca serverist."

@@ -9209,8 +9209,6 @@
       "editor": {
         "profile": "Profil podepsatele",
         "selectProfile": "Vyberte profil podepsatele...",
-        "hint": "Nastavení pochází z profilu. Při připojení se přihlásíte do Vault nebo OpenBao pomocí OIDC. Žádná tajná data se neukládají.",
-        "docs": "Zobrazit dokumentaci",
         "sharedProfile": "{{name}} (sdílený)"
       },
       "profiles": {
@@ -9244,18 +9242,24 @@
         "sharedBadge": "sdílený",
         "edit": "Upravit",
         "delete": "Smazat",
-        "deleteConfirm": "Smazat profil podepsatele {{name}}?"
+        "deleteConfirm": "Smazat profil podepsatele {{name}}?",
+        "caUrl": "URL adresa CA",
+        "fingerprint": "Otisk kořenového certifikátu (SHA-256)",
+        "fingerprintHint": "Otisk kořenového certifikátu, jak je zobrazen příkazem step ca bootstrap.",
+        "provisioner": "Název OIDC provisioneru",
+        "requireUsername": "Požadovat uživatelské jméno hostitele v certifikátu",
+        "requireUsernameHint": "Vypněte, pokud váš CA vkládá do certifikátu jiné principály a server je mapuje na přihlašovací jméno, například pomocí AuthorizedPrincipalsFile.",
+        "required": "Povinné"
       },
-      "hosts": {
-        "filterAuthVault": "Vault nebo OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Je vyžadováno ověření",
         "providerTitle": "Je vyžadováno ověření prostřednictvím {{provider}}",
         "description": "Pro pokračování dokončete ověření ve svém prohlížeči. Certifikát zůstává platný po celou dobu, kterou vám to umožňuje váš podpisový server.",
         "openBrowser": "Otevřít prohlížeč pro ověření",
         "waiting": "Čeká se na ověření v prohlížeči...",
-        "failed": "Přihlášení selhalo. Zkuste to prosím znovu."
+        "failed": "Přihlášení selhalo. Zkuste to prosím znovu.",
+        "authenticating": "Zpracování ověření..."
       },
       "permissions": {
         "use": {
@@ -9268,10 +9272,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "URI pro přesměrování",
-          "description": "Přidejte tuto URL do seznamu allowed_redirect_uris v každé roli OIDC ve Vault nebo OpenBao, se kterou se Termix přihlašuje."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Povolené soukromé hostitele podepsatelů",
           "description": "Soukromé nebo smyčkové názvy hostitelů nebo IP adresy Vault nebo OpenBao, které může používat vlastní profil kohokoli. Sdílené profily a profily vytvořené lidmi s oprávněním ke sdílení je mohou používat automaticky. Oddělte položky čárkami nebo novými řádky."
@@ -9293,55 +9294,13 @@
         "tryAgain": "Zavřete toto okno a zkuste to znovu z Termix.",
         "close": "Zavřít okno",
         "requestId": "ID požadavku: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Přihlaste se prostřednictvím svého poskytovatele identity a nechte svou Step CA vydat krátkodobý SSH certifikát pro tohoto hostitele. URL adresy CA, otisk kořenového certifikátu a OIDC provisioner nastavuje správce v Nastavení v sekci Step CA.",
-        "docs": "Zobrazit dokumentaci"
-      },
-      "dialog": {
-        "title": "Je vyžadováno ověření přes Step CA",
-        "description": "Pro pokračování dokončete ověření ve svém prohlížeči. Certifikát zůstává platný tak dlouho, jak to umožňuje vaše CA.",
-        "openBrowser": "Otevřít prohlížeč pro ověření",
-        "waiting": "Čekání na ověření v prohlížeči...",
-        "authenticating": "Zpracování ověření..."
       },
       "errors": {
         "authFailed": "Ověření selhalo. Zkontrolujte prosím své přihlašovací údaje a zkuste to znovu.",
         "timeout": "Časový limit ověření vypršel. Zkuste to prosím znovu."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "URL adresa CA",
-          "description": "HTTPS URL adresa vaší Smallstep CA. Nechte URL adresu CA, otisk a provisioner prázdné, pokud chcete Step CA vypnout.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Otisk kořenového certifikátu (SHA-256)",
-          "description": "Otisk kořenového certifikátu, jak je zobrazen příkazem step ca bootstrap."
-        },
-        "provisioner": {
-          "label": "Název OIDC provisioneru",
-          "description": "Název OIDC provisioneru vaší CA. Poté vyberte \"Step CA\" jako typ ověření hostitele."
-        },
-        "privateEndpoints": {
-          "label": "Povolené soukromé hostitele Step CA",
-          "description": "Soukromé hostitele, které může proces certifikátu Step CA kontaktovat: samotnou CA a případně váš interní poskytovatel identity. Oddělte je čárkami nebo novými řádky."
-        },
-        "redirectUri": {
-          "label": "URI pro přesměrování",
-          "description": "Zaregistrujte tuto URL adresu jako povolené URI pro přesměrování u poskytovatele identity za OIDC provisionerem."
-        },
-        "requireUsernamePrincipal": {
-          "label": "Požadovat uživatelské jméno hostitele v certifikátu",
-          "description": "Vypněte, pokud váš CA vkládá do certifikátu jiné principály a server je mapuje na přihlašovací jméno, například pomocí AuthorizedPrincipalsFile."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Připojte se k hostitelům pomocí krátkodobých SSH certifikátů ze serveru smallstep step-ca."

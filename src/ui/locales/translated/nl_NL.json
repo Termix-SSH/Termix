@@ -8921,8 +8921,6 @@
       "editor": {
         "profile": "Handtekeningprofiel",
         "selectProfile": "Selecteer een handtekeningprofiel...",
-        "hint": "Instellingen komen uit het profiel. Je meldt je aan bij Vault of OpenBao met OIDC wanneer je verbinding maakt. Er worden geen geheimen opgeslagen.",
-        "docs": "Documentatie bekijken",
         "sharedProfile": "{{name}} (gedeeld)"
       },
       "profiles": {
@@ -8956,18 +8954,24 @@
         "sharedBadge": "gedeeld",
         "edit": "Bewerken",
         "delete": "Verwijderen",
-        "deleteConfirm": "Handtekeningprofiel {{name}} verwijderen?"
+        "deleteConfirm": "Handtekeningprofiel {{name}} verwijderen?",
+        "caUrl": "CA-URL",
+        "fingerprint": "Root-vingerafdruk (SHA-256)",
+        "fingerprintHint": "De vingerafdruk van het rootcertificaat, zoals weergegeven door `step ca bootstrap`.",
+        "provisioner": "Naam van OIDC-provisioner",
+        "requireUsername": "Vereis de gebruikersnaam van de host in het certificaat",
+        "requireUsernameHint": "Schakel dit uit als uw CA andere principals in het certificaat plaatst en de server deze toewijst aan de inlognaam, bijvoorbeeld met AuthorizedPrincipalsFile.",
+        "required": "Verplicht"
       },
-      "hosts": {
-        "filterAuthVault": "Vault of OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Authenticatie vereist",
         "providerTitle": "Authenticatie vereist voor {{provider}}",
         "description": "Voltooi de authenticatie in uw browser om door te gaan. Het certificaat blijft geldig zolang uw ondertekenaar dit toestaat.",
         "openBrowser": "Browser openen om te authenticeren",
         "waiting": "Wachten op authenticatie in browser...",
-        "failed": "Aanmelden mislukt. Probeer het opnieuw."
+        "failed": "Aanmelden mislukt. Probeer het opnieuw.",
+        "authenticating": "Authenticatie verwerken..."
       },
       "permissions": {
         "use": {
@@ -8980,10 +8984,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "Redirect-URI",
-          "description": "Voeg deze URL toe aan allowed_redirect_uris in elke Vault- of OpenBao-OIDC-role waarmee Termix zich aanmeldt."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Toegestane privé-handtekeninghosts",
           "description": "Privé- of loopback-hostnamen of IP-adressen van Vault of OpenBao die door iemands eigen profiel mogen worden gebruikt. Gedeelde profielen en profielen gemaakt door personen die mogen delen, mogen dit al. Scheid invoer met komma's of nieuwe regels."
@@ -9005,55 +9006,13 @@
         "tryAgain": "Sluit dit venster en probeer het opnieuw vanuit Termix.",
         "close": "Venster sluiten",
         "requestId": "Verzoek-ID: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Meld u aan via uw identiteitsprovider en laat uw Step CA een tijdelijk SSH-certificaat uitgeven voor deze host. De CA-URL, root-vingerafdruk en OIDC-provisioner worden door een beheerder ingesteld in Instellingen, onder Step CA.",
-        "docs": "Documentatie bekijken"
-      },
-      "dialog": {
-        "title": "Step CA-authenticatie vereist",
-        "description": "Voltooi de authenticatie in uw browser om door te gaan. Het certificaat blijft geldig zolang uw CA dit toestaat.",
-        "openBrowser": "Browser openen om te authenticeren",
-        "waiting": "Wachten op authenticatie in browser...",
-        "authenticating": "Authenticatie verwerken..."
       },
       "errors": {
         "authFailed": "Authenticatie mislukt. Controleer uw referenties en probeer het opnieuw.",
         "timeout": "Authenticatie is verlopen. Probeer het opnieuw."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "CA-URL",
-          "description": "De https-URL van uw smallstep CA. Laat de CA-URL, vingerafdruk en provisioner leeg om Step CA uit te schakelen.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Root-vingerafdruk (SHA-256)",
-          "description": "De vingerafdruk van het rootcertificaat, zoals weergegeven door `step ca bootstrap`."
-        },
-        "provisioner": {
-          "label": "Naam van OIDC-provisioner",
-          "description": "De naam van de OIDC-provisioner van de CA. Kies vervolgens \"Step CA\" als authenticatietype voor een host."
-        },
-        "privateEndpoints": {
-          "label": "Toegestane privé-Step CA-hosts",
-          "description": "Privé-hosts die de Step CA-certificaatflow mag contacteren: de CA zelf en, indien intern, uw identiteitsprovider. Scheid ze door komma's of nieuwe regels."
-        },
-        "redirectUri": {
-          "label": "Redirect-URI",
-          "description": "Registreer deze URL als toegestane redirect-URI bij de identiteitsprovider achter de OIDC-provisioner."
-        },
-        "requireUsernamePrincipal": {
-          "label": "Vereis de gebruikersnaam van de host in het certificaat",
-          "description": "Schakel dit uit als uw CA andere principals in het certificaat plaatst en de server deze toewijst aan de inlognaam, bijvoorbeeld met AuthorizedPrincipalsFile."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Verbind met hosts met kortstondige SSH-certificaten van een smallstep step-ca-server."

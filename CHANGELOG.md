@@ -219,6 +219,7 @@
 - Warpgate sign in works on every install: Termix shows the link and security key, and the Warpgate bastion switch in a host's advanced login settings sends the saved password for you. Saved switches are kept
 - OPKSSH is a login type on every install. The terminal opens the browser sign in, and saved OPKSSH hosts, cached certificates and config.yml keep working
 - Vault and Step CA hosts move to the SSH certificate login on their own. Profiles, cached certificates and the Step CA settings are kept, the settings as a shared profile
+- Certificate profiles for Vault, OpenBao and step-ca are added, edited and shared from Credentials, and their server settings are under Settings, Connections
 - Usage statistics are built in with one switch in Settings and a preview of the exact report. Installs that had them off, or never had them, stay off. The report also says which built-in features were opened
 - A plugin package that uses the id of a feature built into Termix is ignored, and its saved data is kept
 - Plugin screens run on their own frozen set of parts, so changes to the app's own screens don't change how they look or work

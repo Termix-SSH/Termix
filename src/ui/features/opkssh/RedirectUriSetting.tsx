@@ -3,20 +3,12 @@ import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { CopyIcon } from "@/components/icons";
 import { copyToClipboard } from "@/lib/clipboard";
-import { isElectron, localBackendPort } from "@/lib/electron";
+import { serverCallbackUrl } from "@/lib/server-callback-url";
 
 const CALLBACK_PATH = "/plugin-api/opkssh/callback";
 
-/**
- * The callback to register with the identity provider. The server builds it
- * from the address the terminal connects to: the page origin on the web, the
- * embedded backend in the desktop app.
- */
 export function redirectUri(): string {
-  if (isElectron()) {
-    return `http://127.0.0.1:${localBackendPort()}${CALLBACK_PATH}`;
-  }
-  return `${window.location.origin}${CALLBACK_PATH}`;
+  return serverCallbackUrl(CALLBACK_PATH);
 }
 
 export function RedirectUriSetting() {

@@ -84,12 +84,19 @@ export function useSshAuthProviders(): {
         });
       }
     }
-    const providers = [...byType.values()];
+    const all = [...byType.values()];
+    // An alias is an old name a host may still carry: never offered, and
+    // looked up as the type that replaced it.
+    const providers = all.filter((provider) => !provider.aliasOf);
     return {
       providers,
       loaded: summaries !== null,
-      find: (type) =>
-        type ? providers.find((provider) => provider.type === type) : undefined,
+      find: (type) => {
+        if (!type) return undefined;
+        const canonical =
+          all.find((provider) => provider.type === type)?.aliasOf ?? type;
+        return providers.find((provider) => provider.type === canonical);
+      },
     };
   }, [summaries, editors]);
 }

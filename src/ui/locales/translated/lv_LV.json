@@ -9065,8 +9065,6 @@
       "editor": {
         "profile": "Parakstītāja profils",
         "selectProfile": "Izvēlieties parakstītāja profilu...",
-        "hint": "Iestatījumi tiek iegūti no profila. Savienojoties, pieteikties Vault vai OpenBao ar OIDC. Noslēpumi netiek glabāti.",
-        "docs": "Apskatīt dokumentāciju",
         "sharedProfile": "{{name}} (kopīgs)"
       },
       "profiles": {
@@ -9100,18 +9098,25 @@
         "sharedBadge": "kopīgs",
         "edit": "Rediģēt",
         "delete": "Dzēst",
-        "deleteConfirm": "Vai izdzēst parakstītāja profilu {{name}}?"
+        "deleteConfirm": "Vai izdzēst parakstītāja profilu {{name}}?",
+        "caUrl": "CA URL",
+        "fingerprint": "Saknes pirkstu nospiedums (SHA-256)",
+        "fingerprintHint": "Saknes sertifikāta pirkstu nospiedums, kā rādīts komandā step ca bootstrap.",
+        "provisioner": "OIDC nodrošinātāja nosaukums",
+        "requireUsername": "Prasīt, lai sertifikātā būtu norādīts resursdatora lietotājvārds",
+        "requireUsernameHint": "Izslēdziet, ja jūsu CA sertifikātā iekļauj citus principāļus un serveris tos atbilstina pieteikšanās vārdam, piemēram, izmantojot AuthorizedPrincipalsFile.",
+        "required": "Nepieciešams",
+        "server": "Serveris"
       },
-      "hosts": {
-        "filterAuthVault": "Vault vai OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Nepieciešama autentifikācija",
         "providerTitle": "Nepieciešama {{provider}} autentifikācija",
         "description": "Lai turpinātu, pabeidziet autentifikāciju savā pārlūkprogrammā. Sertifikāts paliek derīgs tik ilgi, cik to atļauj jūsu parakstītājs.",
         "openBrowser": "Atvērt pārlūkprogrammu autentifikācijai",
         "waiting": "Gaida autentifikāciju pārlūkprogrammā...",
-        "failed": "Pieteikšanās neizdevās. Lūdzu, mēģiniet vēlreiz."
+        "failed": "Pieteikšanās neizdevās. Lūdzu, mēģiniet vēlreiz.",
+        "authenticating": "Apstrādā autentifikāciju..."
       },
       "permissions": {
         "use": {
@@ -9124,10 +9129,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "Pāradresācijas URI",
-          "description": "Pievienojiet šo URL uz allowed_redirect_uris katrā Vault vai OpenBao OIDC lomā, ar kuru Termix veic pieteikšanos."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Atļautie privātie parakstītāja hosti",
           "description": "Privāti vai cilpas (loopback) Vault vai OpenBao hosta nosaukumi vai IP adreses, kurus var izmantot jebkura lietotāja personīgais profils. Koplietotie profili un profili, ko izveidojuši lietotāji ar koplietošanas tiesībām, var izmantot jebkuru. Ierakstus atdaliet ar komatiem vai jaunām rindām."
@@ -9149,55 +9151,13 @@
         "tryAgain": "Aizveriet šo logu un mēģiniet vēlreiz no Termix.",
         "close": "Aizvērt logu",
         "requestId": "Pieprasījuma ID: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Piesakieties caur savu identitātes pakalpojumu sniedzēju un ļaujiet savam Step CA izdot īslaicīgu SSH sertifikātu šim resursdatoram. CA URL, saknes pirkstu nospiedums un OIDC nodrošinātājs tiek iestatīti administratora līmenī Iestatījumos sadaļā Step CA.",
-        "docs": "Apskatīt dokumentāciju"
-      },
-      "dialog": {
-        "title": "Nepieciešama Step CA autentifikācija",
-        "description": "Lai turpinātu, pabeidziet autentifikāciju pārlūkprogrammā. Sertifikāts paliek derīgs tik ilgi, cik to atļauj jūsu CA.",
-        "openBrowser": "Atvērt pārlūkprogrammu autentifikācijai",
-        "waiting": "Gaida autentifikāciju pārlūkprogrammā...",
-        "authenticating": "Apstrādā autentifikāciju..."
       },
       "errors": {
         "authFailed": "Autentifikācija neizdevās. Lūdzu, pārbaudiet savus pieteikšanās datus un mēģiniet vēlreiz.",
         "timeout": "Autentifikācijas laiks beidzās. Lūdzu, mēģiniet vēlreiz."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "CA URL",
-          "description": "Jūsu smallstep CA https URL. Atstājiet CA URL, pirkstu nospiedumu un nodrošinātāju tukšus, lai atspējotu Step CA.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Saknes pirkstu nospiedums (SHA-256)",
-          "description": "Saknes sertifikāta pirkstu nospiedums, kā rādīts komandā step ca bootstrap."
-        },
-        "provisioner": {
-          "label": "OIDC nodrošinātāja nosaukums",
-          "description": "CA OIDC nodrošinātāja nosaukums. Tad izvēlieties \"Step CA\" kā resursdatora autentifikācijas veidu."
-        },
-        "privateEndpoints": {
-          "label": "Atļautie privātie Step CA resursdatori",
-          "description": "Privātie resursdatori, kurus var sazināties Step CA sertifikāta plūsma: pats CA un, ja tas ir iekšējs, jūsu identitātes pakalpojumu sniedzējs. Atdaliet tos ar komatiem vai jaunām rindām."
-        },
-        "redirectUri": {
-          "label": "Pāradresācijas URI",
-          "description": "Reģistrējiet šo URL kā atļautu pāradresācijas URI identitātes pakalpojumu sniedzējā aiz OIDC nodrošinātāja."
-        },
-        "requireUsernamePrincipal": {
-          "label": "Prasīt, lai sertifikātā būtu norādīts resursdatora lietotājvārds",
-          "description": "Izslēdziet, ja jūsu CA sertifikātā iekļauj citus principāļus un serveris tos atbilstina pieteikšanās vārdam, piemēram, izmantojot AuthorizedPrincipalsFile."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Savienojieties ar resursdatoriem, izmantojot īslaicīgus SSH sertifikātus no Smallstep step-ca servera."

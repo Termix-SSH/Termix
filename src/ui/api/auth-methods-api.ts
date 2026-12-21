@@ -305,6 +305,8 @@ export interface SshAuthProviderSummary {
   pluginId: string;
   fields: Array<Record<string, unknown>>;
   credentialType: boolean;
+  /** An old name for another type. */
+  aliasOf?: string;
   needsUserInteraction: boolean;
   supportsBackground: boolean;
   /** Offered in Quick Connect, for a host that is never saved. */

@@ -9209,8 +9209,6 @@
       "editor": {
         "profile": "Profil podpisującego",
         "selectProfile": "Wybierz profil podpisującego...",
-        "hint": "Ustawienia pochodzą z profilu. Połączenie z Vault lub OpenBao odbywa się przez OIDC. Żadne tajne dane nie są przechowywane.",
-        "docs": "Zobacz dokumentację",
         "sharedProfile": "{{name}} (udostępniony)"
       },
       "profiles": {
@@ -9244,18 +9242,25 @@
         "sharedBadge": "udostępniony",
         "edit": "Edytuj",
         "delete": "Usuń",
-        "deleteConfirm": "Usunąć profil podpisującego {{name}}?"
+        "deleteConfirm": "Usunąć profil podpisującego {{name}}?",
+        "caUrl": "Adres URL CA",
+        "fingerprint": "Odcisk palca korzenia (SHA-256)",
+        "fingerprintHint": "Odcisk palca certyfikatu korzenia, taki jak pokazany przez polecenie step ca bootstrap.",
+        "provisioner": "Nazwa provisionera OIDC",
+        "requireUsername": "Wymagaj nazwy użytkownika hosta w certyfikacie",
+        "requireUsernameHint": "Wyłącz, gdy Twój CA umieszcza inne podmioty w certyfikacie, a serwer mapuje je na nazwę logowania, np. za pomocą AuthorizedPrincipalsFile.",
+        "required": "Wymagane",
+        "server": "Serwer"
       },
-      "hosts": {
-        "filterAuthVault": "Vault lub OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Wymagane uwierzytelnienie",
         "providerTitle": "Wymagane uwierzytelnienie przez {{provider}}",
         "description": "Ukończ uwierzytelnienie w przeglądarce, aby kontynuować. Certyfikat pozostaje ważny tak długo, jak zezwala na to podpisujący.",
         "openBrowser": "Otwórz przeglądarkę, aby się uwierzytelnić",
         "waiting": "Oczekiwanie na uwierzytelnienie w przeglądarce...",
-        "failed": "Logowanie nie powiodło się. Spróbuj ponownie."
+        "failed": "Logowanie nie powiodło się. Spróbuj ponownie.",
+        "authenticating": "Przetwarzanie uwierzytelniania..."
       },
       "permissions": {
         "use": {
@@ -9268,10 +9273,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "URI przekierowania",
-          "description": "Dodaj ten adres URL do allowed_redirect_uris w każdej roli OIDC Vault lub OpenBao, z której Termix się loguje."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Dozwolone prywatne hosty podpisującego",
           "description": "Prywatne lub pętlowe nazwy hostów lub adresy IP Vault lub OpenBao, których może używać własny profil każdego użytkownika. Profile udostępnione oraz te utworzone przez osoby z uprawnieniami do udostępniania mogą ich używać bez ograniczeń. Oddziel wpisy przecinkami lub nowymi liniami."
@@ -9293,55 +9295,13 @@
         "tryAgain": "Zamknij to okno i spróbuj ponownie z Termix.",
         "close": "Zamknij okno",
         "requestId": "ID żądania: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Zaloguj się przez swojego dostawcę tożsamości i pozwól, aby Twój Step CA wystawił krótkotrwały certyfikat SSH dla tego hosta. Adres URL CA, odcisk palca korzenia i provisioner OIDC są konfigurowane przez administratora w Ustawieniach, w sekcji Step CA.",
-        "docs": "Zobacz dokumentację"
-      },
-      "dialog": {
-        "title": "Wymagane uwierzytelnianie Step CA",
-        "description": "Ukończ uwierzytelnianie w przeglądarce, aby kontynuować. Certyfikat pozostaje ważny tak długo, jak pozwala na to Twój CA.",
-        "openBrowser": "Otwórz przeglądarkę, aby się uwierzytelnić",
-        "waiting": "Oczekiwanie na uwierzytelnienie w przeglądarce...",
-        "authenticating": "Przetwarzanie uwierzytelniania..."
       },
       "errors": {
         "authFailed": "Uwierzytelnianie nie powiodło się. Sprawdź swoje dane logowania i spróbuj ponownie.",
         "timeout": "Przekroczono limit czasu uwierzytelniania. Spróbuj ponownie."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "Adres URL CA",
-          "description": "Adres URL https Twojego smallstep CA. Pozostaw puste pole adresu URL CA, odcisku palca i provisionera, aby wyłączyć Step CA.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Odcisk palca korzenia (SHA-256)",
-          "description": "Odcisk palca certyfikatu korzenia, taki jak pokazany przez polecenie step ca bootstrap."
-        },
-        "provisioner": {
-          "label": "Nazwa provisionera OIDC",
-          "description": "Nazwa provisionera OIDC CA. Następnie wybierz „Step CA” jako typ uwierzytelniania hosta."
-        },
-        "privateEndpoints": {
-          "label": "Dozwolone prywatne hosty Step CA",
-          "description": "Prywatne hosty, z którymi może komunikować się przepływ certyfikatów Step CA: sam CA oraz, jeśli jest wewnętrzny, Twój dostawca tożsamości. Oddziel je przecinkami lub nowymi liniami."
-        },
-        "redirectUri": {
-          "label": "URI przekierowania",
-          "description": "Zarejestruj ten adres URL jako dozwolony URI przekierowania u dostawcy tożsamości za provisionerem OIDC."
-        },
-        "requireUsernamePrincipal": {
-          "label": "Wymagaj nazwy użytkownika hosta w certyfikacie",
-          "description": "Wyłącz, gdy Twój CA umieszcza inne podmioty w certyfikacie, a serwer mapuje je na nazwę logowania, np. za pomocą AuthorizedPrincipalsFile."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Łącz się z hostami przy użyciu krótkotrwałych certyfikatów SSH z serwera step-ca Smallstep."

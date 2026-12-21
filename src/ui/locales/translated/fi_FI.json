@@ -8921,8 +8921,6 @@
       "editor": {
         "profile": "Allekirjoittajan profiili",
         "selectProfile": "Valitse allekirjoittajan profiili...",
-        "hint": "Asetukset tulevat profiilista. Kirjaudut Vaultiin tai OpenBaoon OIDC:n kautta yhdistäessäsi. Salaisuuksia ei tallenneta.",
-        "docs": "Näytä dokumentaatio",
         "sharedProfile": "{{name}} (jaettu)"
       },
       "profiles": {
@@ -8956,18 +8954,25 @@
         "sharedBadge": "jaettu",
         "edit": "Muokkaa",
         "delete": "Poista",
-        "deleteConfirm": "Haluatko poistaa allekirjoittajan profiilin {{name}}?"
+        "deleteConfirm": "Haluatko poistaa allekirjoittajan profiilin {{name}}?",
+        "caUrl": "CA-URL",
+        "fingerprint": "Juurisormenjälki (SHA-256)",
+        "fingerprintHint": "Juursertifikaatin sormenjälki, kuten se näkyy komennossa step ca bootstrap.",
+        "provisioner": "OIDC-provisionerin nimi",
+        "requireUsername": "Vaadi isäntäkäyttäjänimi sertifikaattiin",
+        "requireUsernameHint": "Kytke pois päältä, jos CA-sertifikaattisi sisältää muita päämääriä ja palvelin kartoittaa ne kirjautumisnimeksi, esimerkiksi AuthorizedPrincipalsFile:n avulla.",
+        "required": "Vaadittu",
+        "server": "Palvelin"
       },
-      "hosts": {
-        "filterAuthVault": "Vault tai OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Todennus vaaditaan",
         "providerTitle": "{{provider}}-todennus vaaditaan",
         "description": "Suorita todennus selaimessasi jatkaaksesi. Sertifikaatti pysyy voimassa niin kauan kuin allekirjoittaja sallii.",
         "openBrowser": "Avaa selain todennusta varten",
         "waiting": "Odottaa todennusta selaimessa...",
-        "failed": "Kirjautuminen epäonnistui. Yritä uudelleen."
+        "failed": "Kirjautuminen epäonnistui. Yritä uudelleen.",
+        "authenticating": "Käsitellään todennusta..."
       },
       "permissions": {
         "use": {
@@ -8980,10 +8985,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "Uudelleenohjaus-URI",
-          "description": "Lisää tämä URL-osoite sallittuihin redirect_uris-kenttiin jokaisessa Vaultin tai OpenBaoon OIDC-roolissa, jolla Termix kirjautuu."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Sallitut yksityiset allekirjoittajapalvelimet",
           "description": "Yksityiset tai silmukointiosoitteet Vault- tai OpenBao-palvelimille, joita kenen tahansa oma profiili voi käyttää. Jaetut profiilit ja profiilit, jotka on luonut jakaoikeuden omaava henkilö, voivat käyttää niitä jo. Erottele merkinnät pilkuilla tai rivinvaihdoin."
@@ -9005,55 +9007,13 @@
         "tryAgain": "Sulje tämä ikkuna ja yritä uudelleen Termixissä.",
         "close": "Sulje ikkuna",
         "requestId": "Pyyntö-ID: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Kirjaudu sisään identiteettitoimittajasi kautta ja anna Step CA:n myöntää lyhytaikainen SSH-sertifikaatti tälle isäntäpalvelimelle. CA-URL, juurivirta ja OIDC-provisioner määritetään asetuksissa kohdassa Step CA.",
-        "docs": "Näytä dokumentaatio"
-      },
-      "dialog": {
-        "title": "Step CA -todennus vaaditaan",
-        "description": "Suorita todennus selaimessasi jatkaaksesi. Sertifikaatti pysyy voimassa niin kauan kuin CA sallii.",
-        "openBrowser": "Avaa selain todennusta varten",
-        "waiting": "Odottaa todennusta selaimessa...",
-        "authenticating": "Käsitellään todennusta..."
       },
       "errors": {
         "authFailed": "Todennus epäonnistui. Tarkista kirjautumistietosi ja yritä uudelleen.",
         "timeout": "Todennus aikakatkaistiin. Yritä uudelleen."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "CA-URL",
-          "description": "Smallstep CA:n HTTPS-osoite. Jätä CA-URL, sormenjälki ja provisioner tyhjiksi, jos haluat poistaa Step CA:n käytöstä.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Juurisormenjälki (SHA-256)",
-          "description": "Juursertifikaatin sormenjälki, kuten se näkyy komennossa step ca bootstrap."
-        },
-        "provisioner": {
-          "label": "OIDC-provisionerin nimi",
-          "description": "CA:n OIDC-provisionerin nimi. Valitse tämän jälkeen \"Step CA\" isäntäpalvelimen todennustyyppinä."
-        },
-        "privateEndpoints": {
-          "label": "Sallitut yksityiset Step CA -isäntäpalvelimet",
-          "description": "Yksityiset isäntäpalvelimet, joihin Step CA -sertifikaattivirta voi ottaa yhteyttä: itse CA ja mahdollisesti sisäinen identiteettitoimittaja. Erottele ne pilkuilla tai rivinvaihdoin."
-        },
-        "redirectUri": {
-          "label": "Uudelleenohjaus-URI",
-          "description": "Rekisteröi tämä URL sallittuna uudelleenohjaus-URI:nä OIDC-provisionerin takana olevan identiteettitoimittajan kanssa."
-        },
-        "requireUsernamePrincipal": {
-          "label": "Vaadi isäntäkäyttäjänimi sertifikaattiin",
-          "description": "Kytke pois päältä, jos CA-sertifikaattisi sisältää muita päämääriä ja palvelin kartoittaa ne kirjautumisnimeksi, esimerkiksi AuthorizedPrincipalsFile:n avulla."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Yhdistä isäntiin lyhytaikaisilla SSH-varmenteilla, jotka on luotu Smallstepin step-ca-palvelimelta."

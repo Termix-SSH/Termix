@@ -8777,8 +8777,6 @@
       "editor": {
         "profile": "Profil Penandatangan",
         "selectProfile": "Pilih profil penandatangan...",
-        "hint": "Pengaturan berasal dari profil. Anda masuk ke Vault atau OpenBao dengan OIDC saat terhubung. Tidak ada rahasia yang disimpan.",
-        "docs": "Lihat dokumentasi",
         "sharedProfile": "{{name}} (bersama)"
       },
       "profiles": {
@@ -8812,18 +8810,24 @@
         "sharedBadge": "bersama",
         "edit": "Sunting",
         "delete": "Hapus",
-        "deleteConfirm": "Hapus profil penandatangan {{name}}?"
+        "deleteConfirm": "Hapus profil penandatangan {{name}}?",
+        "caUrl": "URL CA",
+        "fingerprint": "Sidik jari root (SHA-256)",
+        "fingerprintHint": "Sidik jari sertifikat root, seperti yang ditampilkan oleh step ca bootstrap.",
+        "provisioner": "Nama provisioner OIDC",
+        "requireUsername": "Wajibkan nama pengguna host dalam sertifikat",
+        "requireUsernameHint": "Matikan jika CA Anda menempatkan principal lain dalam sertifikat dan server memetakannya ke nama login, misalnya dengan AuthorizedPrincipalsFile.",
+        "required": "Wajib"
       },
-      "hosts": {
-        "filterAuthVault": "Vault atau OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Autentikasi Diperlukan",
         "providerTitle": "Autentikasi {{provider}} Diperlukan",
         "description": "Selesaikan autentikasi di browser Anda untuk melanjutkan. Sertifikat tetap valid selama penandatangan mengizinkannya.",
         "openBrowser": "Buka Browser untuk Autentikasi",
         "waiting": "Menunggu autentikasi di browser...",
-        "failed": "Proses masuk gagal. Silakan coba lagi."
+        "failed": "Proses masuk gagal. Silakan coba lagi.",
+        "authenticating": "Memproses autentikasi..."
       },
       "permissions": {
         "use": {
@@ -8836,10 +8840,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "URI Pengalihan",
-          "description": "Tambahkan URL ini ke allowed_redirect_uris di setiap peran OIDC Vault atau OpenBao yang digunakan Termix untuk masuk."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Host penandatangan pribadi yang diizinkan",
           "description": "Hostname atau IP Vault atau OpenBao pribadi atau loopback yang dapat digunakan oleh profil pribadi siapa pun. Profil bersama dan profil yang dibuat oleh orang yang memiliki izin berbagi sudah dapat menggunakannya. Pisahkan entri dengan koma atau baris baru."
@@ -8861,55 +8862,13 @@
         "tryAgain": "Tutup jendela ini dan coba lagi dari Termix.",
         "close": "Tutup jendela",
         "requestId": "ID Permintaan: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Masuk melalui penyedia identitas Anda dan biarkan Step CA menerbitkan sertifikat SSH berumur pendek untuk host ini. URL CA, sidik jari root, dan provisioner OIDC diatur oleh admin di Pengaturan, di bawah Step CA.",
-        "docs": "Lihat dokumentasi"
-      },
-      "dialog": {
-        "title": "Autentikasi Step CA Diperlukan",
-        "description": "Selesaikan autentikasi di browser Anda untuk melanjutkan. Sertifikat tetap valid selama yang diizinkan oleh CA Anda.",
-        "openBrowser": "Buka Browser untuk Autentikasi",
-        "waiting": "Menunggu autentikasi di browser...",
-        "authenticating": "Memproses autentikasi..."
       },
       "errors": {
         "authFailed": "Autentikasi gagal. Periksa kredensial Anda dan coba lagi.",
         "timeout": "Autentikasi waktu habis. Silakan coba lagi."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "URL CA",
-          "description": "URL https dari smallstep CA Anda. Kosongkan URL CA, sidik jari, dan provisioner untuk menonaktifkan Step CA.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Sidik jari root (SHA-256)",
-          "description": "Sidik jari sertifikat root, seperti yang ditampilkan oleh step ca bootstrap."
-        },
-        "provisioner": {
-          "label": "Nama provisioner OIDC",
-          "description": "Nama provisioner OIDC dari CA. Kemudian pilih \"Step CA\" sebagai jenis autentikasi host."
-        },
-        "privateEndpoints": {
-          "label": "Host Step CA pribadi yang diizinkan",
-          "description": "Host pribadi yang dapat dihubungi oleh alur sertifikat Step CA: CA itu sendiri dan, jika internal, penyedia identitas Anda. Pisahkan dengan koma atau baris baru."
-        },
-        "redirectUri": {
-          "label": "URI Pengalihan",
-          "description": "Daftarkan URL ini sebagai URI pengalihan yang diizinkan dengan penyedia identitas di balik provisioner OIDC."
-        },
-        "requireUsernamePrincipal": {
-          "label": "Wajibkan nama pengguna host dalam sertifikat",
-          "description": "Matikan jika CA Anda menempatkan principal lain dalam sertifikat dan server memetakannya ke nama login, misalnya dengan AuthorizedPrincipalsFile."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Sambungkan ke host dengan sertifikat SSH berumur pendek dari server step-ca Smallstep."

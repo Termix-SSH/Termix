@@ -145,10 +145,11 @@ export function LoginSection({
       .catch(() => {});
   }, []);
 
-  const method = form.authType;
+  const current = providers.find(form.authType);
+  // A host saved with an old alias shows as the type that replaced it.
+  const method: string = current?.type ?? form.authType;
   const activeEditor = editors.find((editor) => editor.id === method);
   const ActiveEditor = activeEditor?.component;
-  const current = providers.find(method);
   const methodLabel = (type: string) => {
     const option = providers.find(type);
     if (option?.editorTitleKey) return t(option.editorTitleKey);
@@ -341,10 +342,11 @@ export function LoginSection({
           aria-label={t("hostEditor.signInWith")}
           className="flex flex-wrap items-center gap-2"
         >
-          <ButtonGroup>
-            {coreMethods.map(methodButton)}
-            {otherMethods.includes(method) && methodButton(method)}
-          </ButtonGroup>
+          <ButtonGroup>{coreMethods.map(methodButton)}</ButtonGroup>
+          {/* Its own group, so it wraps instead of scrolling out of sight. */}
+          {otherMethods.includes(method) && (
+            <ButtonGroup>{methodButton(method)}</ButtonGroup>
+          )}
           {otherMethods.filter((type) => type !== method).length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

@@ -9065,8 +9065,6 @@
       "editor": {
         "profile": "Perfil de firma",
         "selectProfile": "Selecciona un perfil de firma...",
-        "hint": "La configuración proviene del perfil. Iniciarás sesión en Vault o OpenBao con OIDC al conectarte. No se almacenan secretos.",
-        "docs": "Ver documentación",
         "sharedProfile": "{{name}} (compartido)"
       },
       "profiles": {
@@ -9100,18 +9098,25 @@
         "sharedBadge": "compartido",
         "edit": "Editar",
         "delete": "Eliminar",
-        "deleteConfirm": "¿Eliminar el perfil de firma {{name}}?"
+        "deleteConfirm": "¿Eliminar el perfil de firma {{name}}?",
+        "caUrl": "URL de la CA",
+        "fingerprint": "Huella raíz (SHA-256)",
+        "fingerprintHint": "La huella del certificado raíz, tal como se muestra en step ca bootstrap.",
+        "provisioner": "Nombre del provisionador OIDC",
+        "requireUsername": "Requerir el nombre de usuario del host en el certificado",
+        "requireUsernameHint": "Desactívalo si tu CA incluye otros principios en el certificado y el servidor los asigna al nombre de inicio de sesión, por ejemplo, con AuthorizedPrincipalsFile.",
+        "required": "Obligatorio",
+        "server": "Servidor"
       },
-      "hosts": {
-        "filterAuthVault": "Vault u OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Se requiere autenticación",
         "providerTitle": "Se requiere autenticación de {{provider}}",
         "description": "Completa la autenticación en tu navegador para continuar. El certificado permanece válido mientras tu firmante lo permita.",
         "openBrowser": "Abrir navegador para autenticarse",
         "waiting": "Esperando autenticación en el navegador...",
-        "failed": "Error al iniciar sesión. Inténtalo de nuevo."
+        "failed": "Error al iniciar sesión. Inténtalo de nuevo.",
+        "authenticating": "Procesando autenticación..."
       },
       "permissions": {
         "use": {
@@ -9124,10 +9129,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "URI de redirección",
-          "description": "Añade esta URL a allowed_redirect_uris en cada rol OIDC de Vault u OpenBao con el que Termix inicie sesión."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Hosts de firma privados permitidos",
           "description": "Nombres de host o IPs privadas o de bucle local de Vault u OpenBao que cualquier perfil propio puede usar. Los perfiles compartidos y los creados por personas con permiso para compartir ya pueden. Separa las entradas con comas o saltos de línea."
@@ -9149,55 +9151,13 @@
         "tryAgain": "Cierra esta ventana e inténtalo de nuevo desde Termix.",
         "close": "Cerrar ventana",
         "requestId": "ID de solicitud: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Inicia sesión a través de tu proveedor de identidad y permite que tu Step CA emita un certificado SSH de corta duración para este host. La URL de la CA, la huella raíz y el provisionador OIDC se configuran por un administrador en Configuración, bajo Step CA.",
-        "docs": "Ver documentación"
-      },
-      "dialog": {
-        "title": "Se requiere autenticación de Step CA",
-        "description": "Completa la autenticación en tu navegador para continuar. El certificado permanece válido mientras tu CA lo permita.",
-        "openBrowser": "Abrir navegador para autenticarse",
-        "waiting": "Esperando autenticación en el navegador...",
-        "authenticating": "Procesando autenticación..."
       },
       "errors": {
         "authFailed": "La autenticación ha fallado. Comprueba tus credenciales e inténtalo de nuevo.",
         "timeout": "Se ha agotado el tiempo de espera de la autenticación. Inténtalo de nuevo."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "URL de la CA",
-          "description": "La URL https de tu CA smallstep. Deja la URL de la CA, la huella y el provisionador vacíos para desactivar Step CA.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Huella raíz (SHA-256)",
-          "description": "La huella del certificado raíz, tal como se muestra en step ca bootstrap."
-        },
-        "provisioner": {
-          "label": "Nombre del provisionador OIDC",
-          "description": "El nombre del provisionador OIDC de la CA. Luego selecciona \"Step CA\" como tipo de autenticación del host."
-        },
-        "privateEndpoints": {
-          "label": "Hosts privados de Step CA permitidos",
-          "description": "Hosts privados a los que puede conectarse el flujo de certificados de Step CA: la propia CA y, si es interno, tu proveedor de identidad. Sepáralos con comas o saltos de línea."
-        },
-        "redirectUri": {
-          "label": "URI de redirección",
-          "description": "Registra esta URL como una URI de redirección permitida con el proveedor de identidad detrás del provisionador OIDC."
-        },
-        "requireUsernamePrincipal": {
-          "label": "Requerir el nombre de usuario del host en el certificado",
-          "description": "Desactívalo si tu CA incluye otros principios en el certificado y el servidor los asigna al nombre de inicio de sesión, por ejemplo, con AuthorizedPrincipalsFile."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Conéctate a hosts con certificados SSH de corta duración desde un servidor step-ca de Smallstep."

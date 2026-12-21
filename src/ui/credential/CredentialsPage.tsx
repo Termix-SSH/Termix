@@ -48,7 +48,7 @@ import {
   MANAGE_REQUEST_EVENT,
   takeManageRequest,
 } from "@/manage/manage-requests";
-import { invokeAction } from "@/shell/action-registry";
+import { declareActionSlot, invokeAction } from "@/shell/action-registry";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { mapCredentials } from "@/sidebar/HostManagerData";
@@ -68,6 +68,12 @@ type Editing = {
   forHost: Host | null;
   round: number;
 };
+
+declareActionSlot({
+  id: "credentials.pages",
+  accepts: ["component"],
+  fit: "content",
+});
 
 /** All credentials in a table, with add and edit on the short form. */
 export function CredentialsPage({ tab }: Partial<TabProps>) {
@@ -96,6 +102,12 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     (item) => item.kind !== "component" && item.kind !== "data",
   );
 
+  const pages = useActionSlot("credentials.pages").filter(
+    (item) => item.kind === "component" && item.component,
+  );
+  const [pageId, setPageId] = useState<string | null>(null);
+  const openPage = pages.find((page) => page.actionId === pageId)?.component;
+
   const reload = useCallback(async () => {
     try {
       setList(mapCredentials(await getCredentials()));
@@ -118,11 +130,17 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
   useEffect(() => {
     if (loading) return;
     const take = () => {
-      const request = takeManageRequest<"credential">(
+      const request = takeManageRequest<"credential" | "credential-page">(
         (item) =>
           item.kind === "credential" ||
+          item.kind === "credential-page" ||
           (item.kind === "browse" && item.mode === "credentials"),
       );
+      if (request?.kind === "credential-page") {
+        setEditing(null);
+        setPageId(request.pageId);
+        return;
+      }
       if (!request || request.kind !== "credential") return;
       const credential =
         list.find((item) => item.id === request.credentialId) ?? null;
@@ -130,6 +148,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
       const forHost = request.forHostId
         ? (hosts.list.find((host) => host.id === request.forHostId) ?? null)
         : null;
+      setPageId(null);
       setEditing({ credential, forHost, round: Date.now() });
     };
     take();
@@ -402,6 +421,11 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     },
   ];
 
+  if (openPage) {
+    const Page = openPage;
+    return <Page onBack={() => setPageId(null)} />;
+  }
+
   if (editing) {
     return (
       <CredentialForm
@@ -472,6 +496,14 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
             label={t("credentials.addCredential")}
             onClick={() => edit(null)}
           />
+          {pages.map((page) => (
+            <Button
+              key={page.actionId}
+              onClick={() => setPageId(page.actionId)}
+            >
+              {t(page.titleKey)}
+            </Button>
+          ))}
           {chosen.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

@@ -8777,8 +8777,6 @@
       "editor": {
         "profile": "署名者プロファイル",
         "selectProfile": "署名者プロファイルを選択...",
-        "hint": "設定はプロファイルから取得されます。接続時に OIDC を使用して Vault または OpenBao にサインインします。シークレットは保存されません。",
-        "docs": "ドキュメントを表示",
         "sharedProfile": "{{name}}（共有）"
       },
       "profiles": {
@@ -8812,18 +8810,25 @@
         "sharedBadge": "共有",
         "edit": "編集",
         "delete": "削除",
-        "deleteConfirm": "署名者プロファイル「{{name}}」を削除しますか？"
+        "deleteConfirm": "署名者プロファイル「{{name}}」を削除しますか？",
+        "caUrl": "CA URL",
+        "fingerprint": "ルートフィンガープリント (SHA-256)",
+        "fingerprintHint": "step ca bootstrap で表示されるルート証明書のフィンガープリントです。",
+        "provisioner": "OIDC プロビジョナー名",
+        "requireUsername": "証明書にホストのユーザー名を必須にする",
+        "requireUsernameHint": "CA が証明書に他のプリンシパルを含め、サーバーがそれらをログイン名にマッピングする場合（AuthorizedPrincipalsFile などを使用する場合）には、これをオフにしてください。",
+        "required": "必須",
+        "server": "サーバー"
       },
-      "hosts": {
-        "filterAuthVault": "Vault または OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "認証が必要です",
         "providerTitle": "{{provider}} 認証が必要です",
         "description": "続行するには、ブラウザで認証を完了してください。証明書は、署名者が許可している間有効です。",
         "openBrowser": "ブラウザを開いて認証する",
         "waiting": "ブラウザでの認証を待機中...",
-        "failed": "サインインに失敗しました。もう一度お試しください。"
+        "failed": "サインインに失敗しました。もう一度お試しください。",
+        "authenticating": "認証を処理中..."
       },
       "permissions": {
         "use": {
@@ -8836,10 +8841,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "リダイレクト URI",
-          "description": "この URL を、Termix がサインインする各 Vault または OpenBao の OIDC ロールの allowed_redirect_uris に追加してください。"
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "許可されたプライベート署名者ホスト",
           "description": "すべてのユーザーが自分のプロファイルで使用できる、プライベートまたはループバックの Vault または OpenBao のホスト名または IP アドレス。共有プロファイルや、共有権限を持つユーザーが作成したプロファイルはすでに使用可能です。項目はカンマまたは改行で区切ってください。"
@@ -8861,55 +8863,13 @@
         "tryAgain": "このウィンドウを閉じて、Termix からもう一度お試しください。",
         "close": "ウィンドウを閉じる",
         "requestId": "リクエスト ID: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "アイデンティティプロバイダー経由でサインインし、Step CA にこのホスト用の短期有効 SSH 証明書の発行を依頼します。CA URL、ルートフィンガープリント、OIDC プロビジョナーは、設定の「Step CA」セクションで管理者によって設定されます。",
-        "docs": "ドキュメントを表示"
-      },
-      "dialog": {
-        "title": "Step CA 認証が必要です",
-        "description": "続行するには、ブラウザで認証を完了してください。証明書は、CA が許可する間有効のままです。",
-        "openBrowser": "ブラウザを開いて認証",
-        "waiting": "ブラウザでの認証を待機中...",
-        "authenticating": "認証を処理中..."
       },
       "errors": {
         "authFailed": "認証に失敗しました。認証情報を確認して、もう一度お試しください。",
         "timeout": "認証がタイムアウトしました。もう一度お試しください。"
-      },
-      "settings": {
-        "caUrl": {
-          "label": "CA URL",
-          "description": "Smallstep CA の HTTPS URL です。Step CA を無効にするには、CA URL、フィンガープリント、プロビジョナーを空白のままにしてください。",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "ルートフィンガープリント (SHA-256)",
-          "description": "step ca bootstrap で表示されるルート証明書のフィンガープリントです。"
-        },
-        "provisioner": {
-          "label": "OIDC プロビジョナー名",
-          "description": "CA の OIDC プロビジョナーの名前です。その後、ホストの認証タイプとして「Step CA」を選択します。"
-        },
-        "privateEndpoints": {
-          "label": "許可されたプライベート Step CA ホスト",
-          "description": "Step CA 証明書フローが接続できるプライベートホストです。CA 自体と、内部にある場合はアイデンティティプロバイダーが含まれます。カンマまたは改行で区切ってください。"
-        },
-        "redirectUri": {
-          "label": "リダイレクト URI",
-          "description": "この URL を、OIDC プロビジョナーの背後にあるアイデンティティプロバイダーで許可されたリダイレクト URI として登録してください。"
-        },
-        "requireUsernamePrincipal": {
-          "label": "証明書にホストのユーザー名を必須にする",
-          "description": "CA が証明書に他のプリンシパルを含め、サーバーがそれらをログイン名にマッピングする場合（AuthorizedPrincipalsFile などを使用する場合）には、これをオフにしてください。"
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Smallstep step-ca サーバーから発行された短期間の SSH 証明書を使用してホストに接続します。"

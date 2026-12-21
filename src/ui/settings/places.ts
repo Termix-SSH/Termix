@@ -464,6 +464,12 @@ export const PLACES: PlaceDef[] = [
         headingKey: "settings.connections.opkssh",
         advanced: ["redirectUri"],
       },
+      {
+        feature: "vault",
+        scope: "admin",
+        headingKey: "settings.connections.sshCertificates",
+        advanced: ["redirectUri", "privateHosts"],
+      },
     ],
   },
   {

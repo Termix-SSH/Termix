@@ -8,7 +8,9 @@ export type ManageRequest =
   | { kind: "host"; hostId: string | null; draft?: HostDraft }
   | { kind: "credential"; credentialId: string | null; forHostId?: string }
   | { kind: "defaults"; level: HostDefaultsLevel; folderName?: string }
-  | { kind: "browse"; mode: ManageMode };
+  | { kind: "browse"; mode: ManageMode }
+  /** A sub page of Credentials, by its "credentials.pages" id. */
+  | { kind: "credential-page"; pageId: string };
 
 export const MANAGE_REQUEST_EVENT = "manage:request";
 

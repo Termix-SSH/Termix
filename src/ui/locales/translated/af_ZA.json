@@ -8921,8 +8921,6 @@
       "editor": {
         "profile": "Handtekeningprofiel",
         "selectProfile": "Kies 'n handtekeningprofiel...",
-        "hint": "Instellings kom van die profiel. Jy meld aan by Vault of OpenBao met OIDC wanneer jy verbind. Geen geheime word gestoor nie.",
-        "docs": "Bekyk dokumentasie",
         "sharedProfile": "{{name}} (gedeel)"
       },
       "profiles": {
@@ -8956,18 +8954,25 @@
         "sharedBadge": "gedeel",
         "edit": "Wysig",
         "delete": "Verwyder",
-        "deleteConfirm": "Verwyder die handtekeningprofiel {{name}}?"
+        "deleteConfirm": "Verwyder die handtekeningprofiel {{name}}?",
+        "caUrl": "CA-URL",
+        "fingerprint": "Wortelvingerafdruk (SHA-256)",
+        "fingerprintHint": "Die wortelsertifikaatvingerafdruk, soos getoon deur step ca bootstrap.",
+        "provisioner": "OIDC-verskaffernaam",
+        "requireUsername": "Vereis die gasheer-gebruikersnaam in die sertifikaat",
+        "requireUsernameHint": "Skakel dit af as jou CA ander beginsels in die sertifikaat plaas en die bediener hulle kaarte na die aanmeldnaam, byvoorbeeld met AuthorizedPrincipalsFile.",
+        "required": "Verpligtend",
+        "server": "Bediener"
       },
-      "hosts": {
-        "filterAuthVault": "Vault of OpenBao"
-      },
+      "hosts": {},
       "dialog": {
         "title": "Verifikasie Vereis",
         "providerTitle": "{{provider}} Verifikasie Vereis",
         "description": "Voltooi verifikasie in jou blaaier om voort te gaan. Die sertifikaat bly geldig so lank as wat jou ondertekenaar dit toelaat.",
         "openBrowser": "Maak Blaaier Oop om te Verifieer",
         "waiting": "Wag vir verifikasie in blaaier...",
-        "failed": "Aanmelding het misluk. Probeer asseblief weer."
+        "failed": "Aanmelding het misluk. Probeer asseblief weer.",
+        "authenticating": "Verwerk verifikasie..."
       },
       "permissions": {
         "use": {
@@ -8980,10 +8985,7 @@
         }
       },
       "settings": {
-        "redirectUri": {
-          "label": "Herleiding-URI",
-          "description": "Voeg hierdie URL by allowed_redirect_uris in elke Vault- of OpenBao-OIDC-rol waarmee Termix aanmeld."
-        },
+        "redirectUri": {},
         "privateHosts": {
           "label": "Toegelaatde privaat handtekeningbedieners",
           "description": "Privaat of lus-terugkeer Vault- of OpenBao-hostname of IP-adresse wat enigeen se eie profiel mag gebruik. Gedeelde profiele en profiele gemaak deur mense wat reeds mag deel, mag ook. Skei inskrywings met kommas of nuwe lyne."
@@ -9005,55 +9007,13 @@
         "tryAgain": "Sluit hierdie venster en probeer weer vanaf Termix.",
         "close": "Sluit venster",
         "requestId": "Versoek-ID: {{id}}"
-      }
-    },
-    "step-ca": {
-      "hosts": {
-        "filterAuthStepca": "Step CA"
-      },
-      "editor": {
-        "label": "Step CA",
-        "description": "Meld aan deur jou identiteitsverskaffer en laat jou Step CA 'n kortstondige SSH-sertifikaat vir hierdie gasheer uitreik. Die CA-URL, wortelvingerafdruk en OIDC-verskaffer word deur 'n administrateur in Instellings, onder Step CA, ingestel.",
-        "docs": "Bekyk dokumentasie"
-      },
-      "dialog": {
-        "title": "Step CA-verifikasie vereis",
-        "description": "Voltooi verifikasie in jou blaaier om voort te gaan. Die sertifikaat bly geldig so lank as wat jou CA toelaat.",
-        "openBrowser": "Open blaaier om te verifieer",
-        "waiting": "Wag vir verifikasie in blaaier...",
-        "authenticating": "Verwerk verifikasie..."
       },
       "errors": {
         "authFailed": "Verifikasie het misluk. Kontroleer jou inlogbesonderhede en probeer weer.",
         "timeout": "Verifikasie het verstryk. Probeer asseblief weer."
-      },
-      "settings": {
-        "caUrl": {
-          "label": "CA-URL",
-          "description": "Die https-URL van jou smallstep CA. Laat die CA-URL, vingerafdruk en verskaffer leeg om Step CA af te skakel.",
-          "placeholder": "https://ca.internal:9000"
-        },
-        "fingerprint": {
-          "label": "Wortelvingerafdruk (SHA-256)",
-          "description": "Die wortelsertifikaatvingerafdruk, soos getoon deur step ca bootstrap."
-        },
-        "provisioner": {
-          "label": "OIDC-verskaffernaam",
-          "description": "Die naam van die CA se OIDC-verskaffer. Kies dan \"Step CA\" as 'n gasheer se verifikasietipe."
-        },
-        "privateEndpoints": {
-          "label": "Toegestane privaat Step CA-gasheer",
-          "description": "Privaat gasheer wat die Step CA-sertifikaatvloei kan kontak: die CA self en, indien intern, jou identiteitsverskaffer. Skei hulle met kommas of nuwe reëls."
-        },
-        "redirectUri": {
-          "label": "Herleiding-URI",
-          "description": "Registreer hierdie URL as 'n toegestane herleiding-URI by die identiteitsverskaffer agter die OIDC-verskaffer."
-        },
-        "requireUsernamePrincipal": {
-          "label": "Vereis die gasheer-gebruikersnaam in die sertifikaat",
-          "description": "Skakel dit af as jou CA ander beginsels in die sertifikaat plaas en die bediener hulle kaarte na die aanmeldnaam, byvoorbeeld met AuthorizedPrincipalsFile."
-        }
-      },
+      }
+    },
+    "step-ca": {
       "plugin": {
         "name": "Step CA",
         "description": "Maak verbinding met gasheer met kortstondige SSH-sertifikate van 'n smallstep step-ca bediener."
