@@ -12,6 +12,17 @@ describe("Meter", () => {
     expect(meter.getAttribute("aria-valuenow")).toBe("42");
   });
 
+  it("can use the theme accent for usage instead of a status color", () => {
+    const { rerender } = render(
+      <Meter percent={95} name="CPU" fill="accent" />,
+    );
+    const fill = screen.getByRole("meter").firstElementChild;
+    expect(fill?.classList.contains("bg-accent")).toBe(true);
+
+    rerender(<Meter percent={95} name="CPU" />);
+    expect(fill?.classList.contains("bg-error")).toBe(true);
+  });
+
   it("is hidden decoration without a name or a value", () => {
     const { container, rerender } = render(<Meter percent={10} />);
     const bar = container.querySelector('[data-slot="meter"]')!;

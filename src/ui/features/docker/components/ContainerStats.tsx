@@ -93,11 +93,13 @@ export function ContainerStats({
         <Card title={t("docker.usage")} icon={<PulseIcon />} scroll={false}>
           <div className="flex flex-col gap-3">
             <Meter
+              fill="accent"
               label={t("docker.cpuUsage")}
               percent={parseFloat(stats.cpu) || 0}
               value={stats.cpu}
             />
             <Meter
+              fill="accent"
               label={t("docker.memoryUsage")}
               percent={parseFloat(stats.memoryPercent) || 0}
               value={`${stats.memoryUsed} / ${stats.memoryLimit}`}
