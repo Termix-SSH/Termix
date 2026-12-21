@@ -9146,5 +9146,9 @@
       "keepOnDevice": "Slegs op hierdie toestel",
       "keepOnDeviceDesc": "Die wagwoord of sleutel word nooit na die bediener gesinchroniseer nie. Gebruik dit as 'n toestel-inlog op gedeelde bedieners."
     }
+  },
+  "uiFont": {
+    "label": "Koppelvlaklettertipe",
+    "hint": "Verander die toepassing se koppelvlaklettertipe. Terminaalprofiele behou hul eie lettertipe-instellings."
   }
 }

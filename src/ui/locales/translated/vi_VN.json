@@ -8986,5 +8986,9 @@
       "keepOnDevice": "Chỉ lưu trên thiết bị này",
       "keepOnDeviceDesc": "Mật khẩu hoặc khóa sẽ không bao giờ đồng bộ lên máy chủ. Sử dụng nó như thông tin đăng nhập thiết bị trên các máy chủ dùng chung."
     }
+  },
+  "uiFont": {
+    "label": "Phông chữ giao diện",
+    "hint": "Thay đổi phông chữ của giao diện ứng dụng. Hồ sơ terminal giữ nguyên cài đặt phông chữ riêng của chúng."
   }
 }

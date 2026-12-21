@@ -675,6 +675,7 @@ async function initializeCompleteDatabase(): Promise<void> {
         theme TEXT,
         font_size TEXT,
         accent_color TEXT,
+        ui_font TEXT,
         language TEXT,
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
@@ -1036,6 +1037,7 @@ const migrateSchema = () => {
   addColumnIfNotExists("user_preferences", "theme", "TEXT");
   addColumnIfNotExists("user_preferences", "font_size", "TEXT");
   addColumnIfNotExists("user_preferences", "accent_color", "TEXT");
+  addColumnIfNotExists("user_preferences", "ui_font", "TEXT");
   addColumnIfNotExists("user_preferences", "language", "TEXT");
   addColumnIfNotExists("user_preferences", "storage_mode", "TEXT");
   addColumnIfNotExists("user_preferences", "command_palette_enabled", "INTEGER");

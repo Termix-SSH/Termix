@@ -9306,5 +9306,9 @@
       "keepOnDevice": "Zadrži samo na ovom uređaju",
       "keepOnDeviceDesc": "Lozinka ili ključ se nikada ne sinkroniziraju na poslužitelj. Koristite ih za prijavu s uređaja na zajedničkim poslužiteljima."
     }
+  },
+  "uiFont": {
+    "label": "Font sučelja",
+    "hint": "Mijenja font sučelja aplikacije. Profilni terminali zadržavaju vlastite postavke fonta."
   }
 }

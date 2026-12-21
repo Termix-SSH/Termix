@@ -9306,5 +9306,9 @@
       "keepOnDevice": "Solo en este dispositivo",
       "keepOnDeviceDesc": "La contraseña o clave nunca se sincroniza con el servidor. Úsala como inicio de sesión del dispositivo en hosts compartidos."
     }
+  },
+  "uiFont": {
+    "label": "Fuente de la interfaz",
+    "hint": "Cambia la fuente de la interfaz de la aplicación. Los perfiles de terminal mantienen sus propias configuraciones de fuente."
   }
 }

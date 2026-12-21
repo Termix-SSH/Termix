@@ -9146,5 +9146,9 @@
       "keepOnDevice": "Csak ezen az eszközön",
       "keepOnDeviceDesc": "A jelszó vagy kulcs soha nem szinkronizálódik a szerverrel. Használja eszközbelépésként megosztott hosztokon."
     }
+  },
+  "uiFont": {
+    "label": "Felület betűtípusa",
+    "hint": "Az alkalmazás felületének betűtípusát módosítja. A terminálprofilok megtartják a saját betűtípus-beállításaikat."
   }
 }

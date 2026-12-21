@@ -38,7 +38,7 @@ export const TOKEN_GROUPS: readonly TokenGroup[] = [
   "shadows",
 ];
 
-const UI_FONT =
+export const UI_FONT =
   'system-ui, -apple-system, "Segoe UI", "Roboto", "Noto Sans", "Ubuntu", "Cantarell", "Helvetica Neue", "Arial", sans-serif';
 const MONO_FONT =
   '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace';

@@ -9398,5 +9398,14 @@
     "themeDefault": "Theme default",
     "swatch": "{{color}}",
     "custom": "Custom color"
+  },
+  "uiFont": {
+    "label": "Interface font",
+    "hint": "Changes the application interface font. Terminal profiles keep their own font settings.",
+    "themeDefault": "System default",
+    "custom": "Custom",
+    "customName": "Font name",
+    "customPlaceholder": "An installed font, like Fira Sans",
+    "monospace": "Monospace"
   }
 }

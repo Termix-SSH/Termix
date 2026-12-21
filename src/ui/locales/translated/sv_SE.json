@@ -9146,5 +9146,9 @@
       "keepOnDevice": "Behåll endast på denna enhet",
       "keepOnDeviceDesc": "Lösenordet eller nyckeln synkroniseras aldrig med servern. Använd den som en enhetsinloggning på delade värdar."
     }
+  },
+  "uiFont": {
+    "label": "Gränssnittstypsnitt",
+    "hint": "Ändrar typsnittet i applikationens gränssnitt. Terminalprofiler behåller sina egna typsnittsinställningar."
   }
 }

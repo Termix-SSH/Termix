@@ -9306,5 +9306,9 @@
       "keepOnDevice": "Només en aquest dispositiu",
       "keepOnDeviceDesc": "La contrasenya o la clau mai no es sincronitzen amb el servidor. Utilitza-la com a inici de sessió del dispositiu en amfitrions compartits."
     }
+  },
+  "uiFont": {
+    "label": "Font de la interfície",
+    "hint": "Canvia la font de la interfície de l'aplicació. Els perfils de terminal conserven la seva pròpia configuració de font."
   }
 }

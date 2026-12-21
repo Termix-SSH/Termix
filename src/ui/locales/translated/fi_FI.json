@@ -9146,5 +9146,9 @@
       "keepOnDevice": "Pidä vain tällä laitteella",
       "keepOnDeviceDesc": "Salasanaa tai avainta ei synkronoida koskaan palvelimelle. Käytä sitä laitteen kirjautumistunnuksena jaettujen isäntien yhteydessä."
     }
+  },
+  "uiFont": {
+    "label": "Käyttöliittymän fontti",
+    "hint": "Vaihtaa sovelluksen käyttöliittymän fonttia. Terminaaliprofiilit säilyttävät omat fonttiasetuksensa."
   }
 }

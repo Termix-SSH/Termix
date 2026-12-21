@@ -9146,5 +9146,9 @@
       "keepOnDevice": "Hoia ainult sellel seadmel",
       "keepOnDeviceDesc": "Parool või võti ei sünkroonita kunagi serveriga. Kasuta seda jagatud hostide seadme sisselogimisandmetena."
     }
+  },
+  "uiFont": {
+    "label": "Liidese font",
+    "hint": "Muudab rakenduse liidese fondi. Terminaali profiilid säilitavad omaenda fondi seaded."
   }
 }

@@ -9146,5 +9146,9 @@
       "keepOnDevice": "Behold kun på denne enhed",
       "keepOnDeviceDesc": "Adgangskoden eller nøglen synkroniseres aldrig til serveren. Brug den som et enhedslogin på delte værter."
     }
+  },
+  "uiFont": {
+    "label": "Grænsefladeskrifttype",
+    "hint": "Skifter skrifttypen i applikationens grænseflade. Terminalprofiler beholder deres egne skrifttypeindstillinger."
   }
 }

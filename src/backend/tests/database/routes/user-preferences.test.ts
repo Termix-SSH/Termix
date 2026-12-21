@@ -94,3 +94,25 @@ describe("user preferences: layout and theme", () => {
     expect(state.upserts).toHaveLength(0);
   });
 });
+
+describe("user preferences: interface font", () => {
+  it("reads null until chosen", async () => {
+    const body = await (await fetch(`${baseUrl}/user-preferences`)).json();
+    expect(body).toMatchObject({ uiFont: null });
+  });
+
+  it("saves a font, and empty for the theme's own", async () => {
+    expect((await put({ uiFont: "custom:Fira Sans" })).status).toBe(200);
+    expect(state.upserts[0]).toMatchObject({ uiFont: "custom:Fira Sans" });
+    const body = await (await fetch(`${baseUrl}/user-preferences`)).json();
+    expect(body).toMatchObject({ uiFont: "custom:Fira Sans" });
+    expect((await put({ uiFont: "" })).status).toBe(200);
+    expect(state.upserts[1]).toMatchObject({ uiFont: "" });
+  });
+
+  it("refuses a font that is not a short string", async () => {
+    expect((await put({ uiFont: 7 })).status).toBe(400);
+    expect((await put({ uiFont: "a".repeat(200) })).status).toBe(400);
+    expect(state.upserts).toHaveLength(0);
+  });
+});

@@ -9306,5 +9306,9 @@
       "keepOnDevice": "Manter apenas neste dispositivo",
       "keepOnDeviceDesc": "A palavra-passe ou chave nunca é sincronizada com o servidor. Utilize-a como login do dispositivo em hosts partilhados."
     }
+  },
+  "uiFont": {
+    "label": "Fonte da Interface",
+    "hint": "Altera a fonte da interface da aplicação. Os perfis do terminal mantêm as suas próprias definições de fonte."
   }
 }

@@ -9466,5 +9466,9 @@
       "keepOnDevice": "Išsaugoti tik šiame įrenginyje",
       "keepOnDeviceDesc": "Slaptažodis arba raktas niekada nesinchronizuojami su serveriu. Naudokite juos kaip įrenginio prisijungimą bendrinamuose serveriuose."
     }
+  },
+  "uiFont": {
+    "label": "Sąsajos šriftas",
+    "hint": "Keičia programos sąsajos šriftą. Terminalo profiliai išlaiko savo šrifto nustatymus."
   }
 }

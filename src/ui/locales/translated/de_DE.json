@@ -9146,5 +9146,9 @@
       "keepOnDevice": "Nur auf diesem Gerät speichern",
       "keepOnDeviceDesc": "Das Passwort oder der Schlüssel wird niemals mit dem Server synchronisiert. Verwenden Sie es als Geräteanmeldung auf gemeinsam genutzten Hosts."
     }
+  },
+  "uiFont": {
+    "label": "Schriftart der Oberfläche",
+    "hint": "Ändert die Schriftart der Anwendungsoberfläche. Terminalprofile behalten ihre eigenen Schriftarteinstellungen."
   }
 }

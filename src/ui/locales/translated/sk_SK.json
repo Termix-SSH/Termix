@@ -9466,5 +9466,9 @@
       "keepOnDevice": "Uložiť len na toto zariadenie",
       "keepOnDeviceDesc": "Heslo alebo kľúč sa nikdy nesynchronizujú na server. Používajte ho ako prihlásenie zariadenia na zdieľaných hostiteľoch."
     }
+  },
+  "uiFont": {
+    "label": "Písmo rozhrania",
+    "hint": "Zmení písmo používateľského rozhrania aplikácie. Profily terminálu si zachovávajú vlastné nastavenia písma."
   }
 }

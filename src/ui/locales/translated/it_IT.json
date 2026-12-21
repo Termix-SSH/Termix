@@ -9306,5 +9306,9 @@
       "keepOnDevice": "Conserva solo su questo dispositivo",
       "keepOnDeviceDesc": "La password o la chiave non vengono mai sincronizzate con il server. Utilizzale come accesso dispositivo su host condivisi."
     }
+  },
+  "uiFont": {
+    "label": "Carattere interfaccia",
+    "hint": "Modifica il carattere dell'interfaccia dell'applicazione. I profili del terminale mantengono le proprie impostazioni del carattere."
   }
 }

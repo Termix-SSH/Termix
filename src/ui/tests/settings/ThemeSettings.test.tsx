@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   removeServer: vi.fn(async (_id: string) => {}),
   chooseTheme: vi.fn(),
   chooseAccent: vi.fn(),
+  chooseUiFont: vi.fn(),
   accent: null as string | null,
   confirm: vi.fn(async () => true),
   current: "dark",
@@ -62,6 +63,7 @@ vi.mock("@/look/theme-registry", async (importOriginal) => {
 vi.mock("@/look/use-look-theme", () => ({
   useChooseTheme: () => m.chooseTheme,
   chooseAccent: m.chooseAccent,
+  chooseUiFont: m.chooseUiFont,
 }));
 vi.mock("@/components/theme-provider", () => ({
   useTheme: () => ({ theme: m.current, accent: m.accent }),
@@ -182,6 +184,7 @@ beforeEach(() => {
   m.removeServer.mockReset().mockResolvedValue(undefined);
   m.chooseTheme.mockReset();
   m.chooseAccent.mockReset();
+  m.chooseUiFont.mockReset();
   m.accent = null;
   m.confirm.mockReset().mockResolvedValue(true);
   m.toast.success.mockReset();
@@ -291,6 +294,14 @@ describe("ThemeSettings", () => {
     render(<ThemeSettings />);
     fireEvent.click(screen.getAllByRole("radio", { name: "accent.swatch" })[1]);
     expect(m.chooseAccent).toHaveBeenCalledWith("#6d5bd0");
+  });
+
+  it("has the interface font setting", () => {
+    render(<ThemeSettings />);
+    fireEvent.change(screen.getByLabelText("uiFont.label"), {
+      target: { value: "inter" },
+    });
+    expect(m.chooseUiFont).toHaveBeenCalledWith("inter");
   });
 
   it("imports a theme file and shows a bad file", async () => {

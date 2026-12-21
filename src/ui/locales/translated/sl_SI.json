@@ -9466,5 +9466,9 @@
       "keepOnDevice": "Shrani samo na tej napravi",
       "keepOnDeviceDesc": "Geslo ali ključ se nikoli ne sinhronizirata s strežnikom. Uporabite ga kot prijavo naprave na skupnih gostiteljih."
     }
+  },
+  "uiFont": {
+    "label": "Pisava vmesnika",
+    "hint": "Spremeni pisavo vmesnika aplikacije. Profili terminala ohranijo svoje nastavitve pisave."
   }
 }

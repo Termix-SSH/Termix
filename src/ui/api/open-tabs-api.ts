@@ -108,6 +108,7 @@ export interface UserPreferences {
   theme?: string | null;
   fontSize?: string | null;
   accentColor?: string | null;
+  uiFont?: string | null;
   language?: string | null;
   storageMode?: string | null;
   commandPaletteEnabled?: boolean | null;

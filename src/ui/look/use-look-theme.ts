@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect } from "react";
 import { useTheme } from "@/components/theme-provider";
 import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
 import { setAccent } from "@/theme/accent";
+import { setUiFont } from "@/theme/ui-font";
 import {
   chooseThemeForAccount,
   resolveThemeId,
@@ -81,4 +82,23 @@ async function syncAccent(accent: string | null): Promise<void> {
   const prefs = await getUserPreferences().catch(() => null);
   if (prefs?.storageMode !== "cloud") return;
   await saveUserPreferences({ accentColor: accent }).catch(() => {});
+}
+
+let fontTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * Picks an interface font over the theme (null for the theme's own): shown
+ * now, kept in this browser and saved to a synced profile. Saves wait a
+ * moment, since a text box sends every key.
+ */
+export function chooseUiFont(font: string | null): void {
+  setUiFont(font, true);
+  clearTimeout(fontTimer);
+  fontTimer = setTimeout(() => void syncUiFont(font), 600);
+}
+
+async function syncUiFont(font: string | null): Promise<void> {
+  const prefs = await getUserPreferences().catch(() => null);
+  if (prefs?.storageMode !== "cloud") return;
+  await saveUserPreferences({ uiFont: font ?? "" }).catch(() => {});
 }

@@ -9146,5 +9146,9 @@
       "keepOnDevice": "Yalnızca bu cihazda tut",
       "keepOnDeviceDesc": "Şifre veya anahtar asla sunucuya senkronize edilmez. Paylaşılan ana bilgisayarlarda cihaz girişi olarak kullanın."
     }
+  },
+  "uiFont": {
+    "label": "Arayüz Yazı Tipi",
+    "hint": "Uygulama arayüzü yazı tipini değiştirir. Terminal profilleri kendi yazı tipi ayarlarını korur."
   }
 }

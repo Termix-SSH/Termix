@@ -9306,5 +9306,9 @@
       "keepOnDevice": "Conserver uniquement sur cet appareil",
       "keepOnDeviceDesc": "Le mot de passe ou la clé ne se synchronise jamais avec le serveur. Utilisez-le comme connexion d'appareil sur les hôtes partagés."
     }
+  },
+  "uiFont": {
+    "label": "Police de l'interface",
+    "hint": "Modifie la police de l'interface de l'application. Les profils de terminal conservent leurs propres paramètres de police."
   }
 }

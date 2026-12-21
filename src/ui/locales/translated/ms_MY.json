@@ -8986,5 +8986,9 @@
       "keepOnDevice": "Simpan pada peranti ini sahaja",
       "keepOnDeviceDesc": "Kata laluan atau kunci tidak pernah disegerakkan ke pelayan. Gunakan ia sebagai log masuk peranti pada hos kongsi."
     }
+  },
+  "uiFont": {
+    "label": "Fon Antara Muka",
+    "hint": "Menukar fon antara muka aplikasi. Profil terminal mengekalkan tetapan fon mereka sendiri."
   }
 }

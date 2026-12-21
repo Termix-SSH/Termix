@@ -3,7 +3,11 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { ListRow } from "@/components/list";
-import { AccentPicker, ThemeSwatch } from "@/components/look-controls";
+import {
+  AccentPicker,
+  ThemeSwatch,
+  UiFontPicker,
+} from "@/components/look-controls";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { Select, type SelectOption } from "@/components/select";
 import { ThemeEditor } from "@/components/theme-editor";
@@ -17,6 +21,7 @@ import {
   UploadIcon,
 } from "@/components/icons";
 import { useTheme } from "@/components/theme-provider";
+import { useUiFont } from "@/theme/ui-font";
 import {
   addServerTheme,
   chooseDefaultTheme,
@@ -33,7 +38,11 @@ import {
   useThemes,
   type ThemeDef,
 } from "@/look/theme-registry";
-import { chooseAccent, useChooseTheme } from "@/look/use-look-theme";
+import {
+  chooseAccent,
+  chooseUiFont,
+  useChooseTheme,
+} from "@/look/use-look-theme";
 import {
   THEME_FORMAT,
   parseThemeFile,
@@ -106,6 +115,7 @@ export function ThemeSettings() {
   const look = useLookState().response;
   const themes = useThemes();
   const { theme: current, accent } = useTheme();
+  const uiFont = useUiFont();
   const chooseTheme = useChooseTheme();
   const [draft, setDraft] = React.useState<ThemeFile | null>(null);
   const [density, setDensity] = React.useState<Density>(
@@ -238,6 +248,13 @@ export function ThemeSettings() {
           onChange={chooseAccent}
           themeAccent={themeAccent(shownTheme)}
         />
+      </SettingRow>
+      <SettingRow
+        id="look.uiFont"
+        label={t("uiFont.label")}
+        hint={t("uiFont.hint")}
+      >
+        <UiFontPicker value={uiFont} onChange={chooseUiFont} />
       </SettingRow>
       <SettingRow
         id="look.ownTheme"

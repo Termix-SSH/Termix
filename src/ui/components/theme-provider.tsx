@@ -17,6 +17,7 @@ import {
   type AppliedLook,
 } from "@/theme/apply";
 import { accentTokens, useAccent } from "@/theme/accent";
+import { uiFontTokens, useUiFont } from "@/theme/ui-font";
 import type { ThemeBase, ThemeFile } from "@/theme/theme-file";
 import type { Density } from "@/theme/tokens";
 
@@ -91,6 +92,7 @@ export function ThemeProvider({
   const look = useLookState();
   const systemMode = useSystemMode();
   const accent = useAccent();
+  const uiFont = useUiFont();
 
   const shownTheme = effectiveThemeId(theme, look.response);
   const applied = useMemo<AppliedLook>(() => {
@@ -103,11 +105,15 @@ export function ThemeProvider({
         tokens: lookPreview.theme.tokens,
       };
     }
-    // A theme being edited shows its own accent; otherwise a picked one wins.
+    // A theme being edited shows its own accent and font; otherwise a picked one wins.
     return {
       base: def.mode,
       density,
-      tokens: { ...def.tokens, ...accentTokens(accent) },
+      tokens: {
+        ...def.tokens,
+        ...accentTokens(accent),
+        ...uiFontTokens(uiFont),
+      },
     };
     // systemMode: System follows the OS when it switches.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -118,6 +124,7 @@ export function ThemeProvider({
     lookPreview,
     systemMode,
     accent,
+    uiFont,
   ]);
 
   useLayoutEffect(() => {

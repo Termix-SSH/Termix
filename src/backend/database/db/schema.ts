@@ -861,6 +861,7 @@ export const userPreferences = sqliteTable("user_preferences", {
   theme: text("theme"),
   fontSize: text("font_size"),
   accentColor: text("accent_color"),
+  uiFont: text("ui_font"),
   language: text("language"),
   storageMode: text("storage_mode"),
   commandPaletteEnabled: integer("command_palette_enabled", { mode: "boolean" }),

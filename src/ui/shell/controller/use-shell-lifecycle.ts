@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { FontSizeId, ThemeId } from "@/types/ui-types";
 import { resetPermissionsCache } from "@/hooks/use-permissions";
 import { applyAccentColor, applyFontSize } from "@/lib/theme";
+import { setUiFont } from "@/theme/ui-font";
 import { useTheme } from "@/components/theme-provider";
 import {
   getUserInfo,
@@ -37,7 +38,7 @@ const SNAPSHOT_KEYS = [
 ];
 
 /** Applies a cloud-synced profile to this browser. */
-function applyCloudPreferences(
+export function applyCloudPreferences(
   prefs: UserPreferences,
   setTheme: (theme: ThemeId) => void,
   currentLanguage: string,
@@ -61,6 +62,11 @@ function applyCloudPreferences(
       localStorage.setItem("termix-accent", prefs.accentColor);
     else localStorage.removeItem("termix-accent");
     applyAccentColor(prefs.accentColor);
+  }
+  // Same for the interface font. Empty means the theme's own, null means
+  // the profile never set one and this browser keeps what it has.
+  if (prefs.uiFont !== undefined && prefs.uiFont !== null) {
+    setUiFont(prefs.uiFont || null, true);
   }
   const preferredLanguage = loginLanguage ?? prefs.language;
   if (preferredLanguage && preferredLanguage !== currentLanguage) {

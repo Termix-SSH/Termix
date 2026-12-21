@@ -9306,5 +9306,9 @@
       "keepOnDevice": "Saglabāt tikai šajā ierīcē",
       "keepOnDeviceDesc": "Parole vai atslēga nekad netiek sinhronizēta ar serveri. Izmantojiet to kā ierīces pieteikšanos koplietotajos resursdatoros."
     }
+  },
+  "uiFont": {
+    "label": "Saskarnes fonts",
+    "hint": "Maina lietotnes saskarnes fontu. Termināļa profili saglabā savus fonta iestatījumus."
   }
 }

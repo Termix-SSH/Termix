@@ -18,6 +18,7 @@ const pickPreferences = (row?: UserPreferenceRecord | null) => ({
   theme: row?.theme ?? null,
   fontSize: row?.fontSize ?? null,
   accentColor: row?.accentColor ?? null,
+  uiFont: row?.uiFont ?? null,
   language: row?.language ?? null,
   storageMode: row?.storageMode ?? "cloud",
   commandPaletteEnabled: row?.commandPaletteEnabled ?? null,
@@ -64,6 +65,9 @@ const LOOK_ID = /^[a-z][a-z0-9-]{1,39}$/;
  *                   type: string
  *                   nullable: true
  *                 accentColor:
+ *                   type: string
+ *                   nullable: true
+ *                 uiFont:
  *                   type: string
  *                   nullable: true
  *                 language:
@@ -157,6 +161,8 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
  *                 type: string
  *               accentColor:
  *                 type: string
+ *               uiFont:
+ *                 type: string
  *               language:
  *                 type: string
  *               storageMode:
@@ -197,6 +203,7 @@ router.put("/", authenticateJWT, async (req: Request, res: Response) => {
     theme,
     fontSize,
     accentColor,
+    uiFont,
     language,
     storageMode,
     commandPaletteEnabled,
@@ -214,6 +221,7 @@ router.put("/", authenticateJWT, async (req: Request, res: Response) => {
     theme?: string | null;
     fontSize?: string | null;
     accentColor?: string | null;
+    uiFont?: string | null;
     language?: string | null;
     storageMode?: string | null;
     commandPaletteEnabled?: boolean | null;
@@ -251,6 +259,7 @@ router.put("/", authenticateJWT, async (req: Request, res: Response) => {
     theme,
     fontSize,
     accentColor,
+    uiFont,
     language,
     storageMode,
     hiddenRailTabs,
@@ -312,6 +321,11 @@ router.put("/", authenticateJWT, async (req: Request, res: Response) => {
   if (theme !== undefined) updates.theme = theme;
   if (fontSize !== undefined) updates.fontSize = fontSize;
   if (accentColor !== undefined) updates.accentColor = accentColor;
+  if (uiFont !== undefined) {
+    if (uiFont !== null && uiFont.length > 120)
+      return res.status(400).json({ error: "uiFont is too long" });
+    updates.uiFont = uiFont;
+  }
   if (language !== undefined) updates.language = language;
   if (storageMode !== undefined) updates.storageMode = storageMode;
   if (hiddenRailTabs !== undefined) updates.hiddenRailTabs = hiddenRailTabs;

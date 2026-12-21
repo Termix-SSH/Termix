@@ -9146,5 +9146,9 @@
       "keepOnDevice": "Alleen op dit apparaat bewaren",
       "keepOnDeviceDesc": "Het wachtwoord of de sleutel wordt nooit gesynchroniseerd met de server. Gebruik het als apparaataanmelding op gedeelde hosts."
     }
+  },
+  "uiFont": {
+    "label": "Interfacelettertype",
+    "hint": "Wijzigt het lettertype van de applicatie-interface. Terminalprofielen behouden hun eigen lettertype-instellingen."
   }
 }

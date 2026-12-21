@@ -8986,5 +8986,9 @@
       "keepOnDevice": "Simpan hanya di perangkat ini",
       "keepOnDeviceDesc": "Kata sandi atau kunci tidak pernah disinkronkan ke server. Gunakan sebagai login perangkat di host bersama."
     }
+  },
+  "uiFont": {
+    "label": "Font Antarmuka",
+    "hint": "Mengubah font antarmuka aplikasi. Profil terminal tetap menggunakan pengaturan font masing-masing."
   }
 }

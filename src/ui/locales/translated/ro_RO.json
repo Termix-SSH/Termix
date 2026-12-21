@@ -9306,5 +9306,9 @@
       "keepOnDevice": "Păstrează doar pe acest dispozitiv",
       "keepOnDeviceDesc": "Parola sau cheia nu se sincronizează niciodată cu serverul. Utilizați-o ca autentificare pe dispozitiv pentru gazde partajate."
     }
+  },
+  "uiFont": {
+    "label": "Font interfață",
+    "hint": "Modifică fontul interfeței aplicației. Profilele de terminal își păstrează propriile setări de font."
   }
 }
