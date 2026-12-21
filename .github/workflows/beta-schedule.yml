@@ -36,9 +36,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          STABLE=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName 2>/dev/null || true)
-          DEV_BRANCH=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/heads/dev-" -q '.[].ref' \
-            | node scripts/latest-dev-branch.cjs ${STABLE:+--stable "$STABLE"}) || {
+          STABLE=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          REFS=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/heads/dev-" -q '.[].ref')
+          DEV_BRANCH=$(printf '%s\n' "$REFS" | node scripts/latest-dev-branch.cjs --stable "$STABLE") || {
             echo "No unreleased dev branch, no beta this week."
             exit 0
           }
