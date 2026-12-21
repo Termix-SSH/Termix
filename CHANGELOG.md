@@ -263,7 +263,6 @@
 - Host metrics card settings and layout templates use section cards with a label column and switches
 
 ### Fixed
-- Mouse wheel scrolling works in tmux with mouse support off
 
 - Layout and Overview changes made just before a reload are no longer lost
 - Switching back to a terminal no longer shows old frames or a half drawn line until the window is resized
@@ -273,6 +272,7 @@
 - The boot list in a host journal shows when each boot ended
 - Screen readers announce the alert count and the selected host list on the dashboard
 - Copy password on a host with SSH off copies the password saved for its other protocol
+- Mouse wheel scrolling works in tmux with mouse support off
 - Receiving a file with sz in a terminal saves the completed download
 - Scrolling a host list with hundreds of hosts no longer stutters
 - Reloading right after opening several tabs on one host no longer makes one restored tab take over another's session
