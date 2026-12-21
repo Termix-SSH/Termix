@@ -7,7 +7,7 @@
  *
  * The old column stays in the database, unused, until this runs: core's
  * drizzle migrations run before this does, so dropping it there would lose
- * the token first. The table is secret_sources until the plugin adopts it
+ * the token first. It is NOT NULL, so emptied means ''. The table is secret_sources until the plugin adopts it
  * and p_secret_sources_sources after, so both names are tried.
  *
  * Idempotent: a source whose ctx.secrets row already exists is skipped, and
@@ -96,7 +96,7 @@ export async function runSecretSourcesTokenMigration(): Promise<SecretSourcesTok
           result.moved++;
         }
         await runStatement(
-          sql`UPDATE ${sql.identifier(table)} SET token = NULL WHERE id = ${row.id}`,
+          sql`UPDATE ${sql.identifier(table)} SET token = '' WHERE id = ${row.id}`,
         );
       } catch (error) {
         databaseLogger.warn("Secret source token migration failed for a row", {

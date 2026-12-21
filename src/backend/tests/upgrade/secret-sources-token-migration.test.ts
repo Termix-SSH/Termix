@@ -89,7 +89,9 @@ vi.mock("../../utils/crypto-migration/raw-rows.js", () => ({
     for (const [table, rows] of state.sources) {
       if (!sqlText.includes(`UPDATE ${table} `)) continue;
       const id = query.queryChunks.find((chunk) => typeof chunk === "string");
-      for (const row of rows) if (row.id === id) row.token = null;
+      // The column is NOT NULL, so writing null would fail on a real server.
+      expect(sqlText).toContain("SET token = '' ");
+      for (const row of rows) if (row.id === id) row.token = "";
     }
   },
 }));
@@ -159,7 +161,7 @@ describe("runSecretSourcesTokenMigration", () => {
     });
     expect(value("u2", "source:src-2")).toBe("sysenc:tok-plain");
     expect(
-      state.sources.get("secret_sources")!.every((row) => row.token === null),
+      state.sources.get("secret_sources")!.every((row) => row.token === ""),
     ).toBe(true);
   });
 

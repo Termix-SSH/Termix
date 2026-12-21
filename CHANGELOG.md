@@ -310,6 +310,7 @@
 - Two Files tabs opened with Quick Connect no longer share one connection
 - Home in Files opens your home folder instead of failing to load, and paths with ~ or $HOME are expanded
 - Searching credentials no longer crashes when a credential has no username
+- Secret source tokens saved by Termix 2.8 leave their old database column once they are moved, instead of failing to on every start
 
 ### Removed
 
