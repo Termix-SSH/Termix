@@ -6,7 +6,7 @@
  * page disappear cleanly when its plugin does.
  */
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus, Trash2 } from "lucide-react";
 import { Input } from "@/components/input";
