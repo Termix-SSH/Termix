@@ -22,3 +22,19 @@ describe("ToastCard", () => {
     expect(card.classList.contains("line-box")).toBe(false);
   });
 });
+
+describe("Toaster", () => {
+  it("keeps the loading spinner inside the icon slot, centered in the row", async () => {
+    render(<Toaster />);
+    act(() => {
+      toast.loading("Working");
+    });
+    const title = await screen.findByText("Working");
+    const row = title.closest("[data-sonner-toast]") as HTMLElement;
+    const icon = row.querySelector("[data-icon]") as HTMLElement;
+    expect(icon.querySelector(".sonner-loading-wrapper")).not.toBeNull();
+    expect(icon.classList.contains("relative")).toBe(true);
+    expect(icon.classList.contains("size-4")).toBe(true);
+    expect(row.classList.contains("items-center")).toBe(true);
+  });
+});
