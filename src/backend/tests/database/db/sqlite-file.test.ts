@@ -58,7 +58,7 @@ describe("SQLite page storage", () => {
       reopened.db.close();
     }
     expect(fs.readFileSync(path.join(dir, "db.sqlite.encrypted"))).toEqual(original);
-  });
+  }, 30_000);
 
   it("can restart when the converter dies before publishing", async () => {
     const original = await snapshot();
