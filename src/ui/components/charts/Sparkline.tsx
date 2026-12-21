@@ -1,8 +1,7 @@
-import { useId } from "react";
 import { cn } from "@/lib/utils";
 import { sparklineGeometry, SPARKLINE_VIEW_W } from "./geometry";
 
-export interface SparklineProps {
+interface SparklineProps {
   /** Series of values, oldest first. */
   data: Array<number | null | undefined>;
   /**
@@ -18,6 +17,8 @@ export interface SparklineProps {
   showLastDot?: boolean;
   /** Internal coordinate height; the SVG scales to its container. */
   height?: number;
+  /** No box of its own, for a chart that sits straight in a card. */
+  bare?: boolean;
 }
 
 /**
@@ -28,11 +29,11 @@ export function Sparkline({
   data,
   domain,
   className,
-  colorClassName = "text-accent-brand",
+  colorClassName = "text-accent",
   showLastDot = true,
   height = 56,
+  bare = false,
 }: SparklineProps) {
-  const gradientId = useId();
   const { hasData, coords, linePath, areaPath } = sparklineGeometry(
     data,
     height,
@@ -43,7 +44,8 @@ export function Sparkline({
   return (
     <div
       className={cn(
-        "relative w-full overflow-hidden border border-border/50 bg-muted/20",
+        "relative w-full overflow-hidden",
+        !bare && "line-box bg-content",
         colorClassName,
         className,
       )}
@@ -56,13 +58,7 @@ export function Sparkline({
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="currentColor" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path d={areaPath} fill={`url(#${gradientId})`} />
+          <path d={areaPath} className="fill-hover" />
           <path
             d={linePath}
             fill="none"
@@ -71,7 +67,6 @@ export function Sparkline({
             strokeLinejoin="round"
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
-            className="opacity-80"
           />
           {showLastDot && last && (
             <circle

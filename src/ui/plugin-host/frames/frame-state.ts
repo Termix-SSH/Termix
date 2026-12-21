@@ -9,7 +9,7 @@ import { isElectron } from "@/lib/electron";
 import { toPluginHostRecord } from "../bridge";
 import { dataRowsFor } from "./data-rows";
 
-export type SharedState = Omit<FrameState, "hosts"> & {
+type SharedState = Omit<FrameState, "hosts"> & {
   /** The shell's hosts, with every plugin's settings. Cut per plugin. */
   shellHosts: Record<string, unknown>[];
 };

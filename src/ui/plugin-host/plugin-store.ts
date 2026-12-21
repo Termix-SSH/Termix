@@ -16,6 +16,8 @@ export interface PluginRecord {
   summary: PluginSummary;
   frontend: FrontendState;
   error?: string;
+  /** A shell call it made that core no longer has. */
+  missingCall?: string;
 }
 
 interface StoreState {
@@ -77,6 +79,7 @@ export function setPluginSummaries(summaries: PluginSummary[]): void {
       summary,
       frontend: previous?.frontend ?? "none",
       error: previous?.error,
+      missingCall: previous?.missingCall,
     });
   }
   if (!changed) return;
@@ -97,6 +100,15 @@ export function setFrontendState(
   if (record.frontend === frontend && record.error === error) return;
   const records = new Map(state.records);
   records.set(pluginId, { ...record, frontend, error });
+  commit({ ...state, records });
+}
+
+/** Notes a call core no longer has, so its missing parts ask for an update. */
+export function noteMissingCall(pluginId: string, call: string): void {
+  const record = state.records.get(pluginId);
+  if (!record || record.missingCall) return;
+  const records = new Map(state.records);
+  records.set(pluginId, { ...record, missingCall: call });
   commit({ ...state, records });
 }
 

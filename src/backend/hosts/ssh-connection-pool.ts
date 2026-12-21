@@ -18,7 +18,7 @@ interface ConnectionWaiter {
   timer: NodeJS.Timeout;
 }
 
-export interface SSHConnectionPoolOptions {
+interface SSHConnectionPoolOptions {
   maxConnectionsPerHost?: number;
   maxChannelsPerConnection?: number;
   maxWaitMs?: number;

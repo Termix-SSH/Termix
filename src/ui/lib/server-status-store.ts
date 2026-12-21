@@ -1,6 +1,7 @@
 export type StatusValue = "online" | "offline" | "unknown";
 
 export interface ServerStatusEntry {
+  reason?: "host_key_changed";
   status: "online" | "offline";
   lastChecked: string;
 }
@@ -93,7 +94,11 @@ export class ServerStatusStore {
     const changedIds: number[] = [];
 
     for (const [id, entry] of next) {
-      if (this.statuses.get(id)?.status !== entry.status) changedIds.push(id);
+      if (
+        this.statuses.get(id)?.status !== entry.status ||
+        this.statuses.get(id)?.reason !== entry.reason
+      )
+        changedIds.push(id);
     }
     for (const id of this.statuses.keys()) {
       if (!next.has(id)) changedIds.push(id);

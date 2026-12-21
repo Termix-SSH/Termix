@@ -8,7 +8,7 @@ import { format } from "util";
 
 export type BufferedLevel = "debug" | "info" | "warn" | "error" | "success";
 
-export interface BufferedLogLine {
+interface BufferedLogLine {
   seq: number;
   at: string;
   level: BufferedLevel;

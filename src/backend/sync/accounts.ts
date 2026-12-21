@@ -35,7 +35,7 @@ export async function getSavedActiveUserId(): Promise<string | null> {
   return createCurrentSettingsRepository().get(ACTIVE_KEY);
 }
 
-export interface DesktopAccount {
+interface DesktopAccount {
   id: string;
   username: string;
   isAdmin: boolean;

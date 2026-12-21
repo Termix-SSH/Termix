@@ -1,10 +1,11 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import fs from "fs";
 import os from "os";
 import path from "path";
 import {
   ALLOW_EMPTY_DATA_DIR_ENV,
   assertDataDirIsNotMisconfigured,
+  assertDataDirWritable,
   DataDirMisconfiguredError,
   findDatabaseOutsideDataDir,
 } from "../../utils/data-dir-guard.js";
@@ -26,6 +27,7 @@ function writePlainDatabase(dir: string, size = 4096): string {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const dir of tempDirs.splice(0)) {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -131,5 +133,32 @@ describe("assertDataDirIsNotMisconfigured", () => {
         cwd,
       ),
     ).toThrow(DataDirMisconfiguredError);
+  });
+});
+
+describe("assertDataDirWritable", () => {
+  it("passes for a writable folder and a folder not made yet", () => {
+    const dir = makeTempDir();
+    expect(() => assertDataDirWritable(dir)).not.toThrow();
+    expect(() => assertDataDirWritable(path.join(dir, "later"))).not.toThrow();
+  });
+
+  it("says the folder is read only instead of a database error", () => {
+    const dir = makeTempDir();
+    vi.spyOn(fs, "accessSync").mockImplementation(() => {
+      throw Object.assign(new Error("read-only file system"), {
+        code: "EROFS",
+      });
+    });
+    expect(() => assertDataDirWritable(dir)).toThrow(DataDirMisconfiguredError);
+    expect(() => assertDataDirWritable(dir)).toThrow(/mounted read only/);
+  });
+
+  it("names the folder when it belongs to someone else", () => {
+    const dir = makeTempDir();
+    vi.spyOn(fs, "accessSync").mockImplementation(() => {
+      throw Object.assign(new Error("permission denied"), { code: "EACCES" });
+    });
+    expect(() => assertDataDirWritable(dir)).toThrow(path.resolve(dir));
   });
 });

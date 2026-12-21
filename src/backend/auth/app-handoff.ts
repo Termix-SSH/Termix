@@ -9,7 +9,7 @@
 import crypto from "crypto";
 import type { Request } from "express";
 
-export const APP_CHALLENGE_HEADER = "x-termix-app-challenge";
+const APP_CHALLENGE_HEADER = "x-termix-app-challenge";
 
 const TTL_MS = 2 * 60 * 1000;
 const MAX_CODES = 500;

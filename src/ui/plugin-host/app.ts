@@ -5,11 +5,7 @@ import { onDeepLink, startDeepLinks } from "@/lib/deep-links";
 import { dataReporter } from "@/components/data-view/data-reporter";
 import type { DataShape } from "@/components/data-view/data-value";
 import type { Tab } from "@/types/ui-types";
-import type {
-  Disposer,
-  PluginManifest,
-  TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { Disposer, PluginManifest, TermixApp } from "@/app-api";
 import {
   PLUGIN_SETTINGS_CHANGED_EVENT,
   type PluginContributions,
@@ -22,7 +18,7 @@ import {
   toggleCompanion,
   type CompanionDefaults,
   type CompanionRenderProps,
-} from "@/shell/companions";
+} from "@/shell/terminal-side-list";
 import { registerPanel, type PanelRenderProps } from "@/shell/panel-registry";
 import {
   registerHostEditorSection,
@@ -32,7 +28,6 @@ import {
   registerHostAction,
   registerHostBadge,
   registerHostIcon,
-  hostDotReporter,
   registerHostEditorToolbarItem,
   registerHostStatusIndicator,
   registerHostContextMenuItem,
@@ -73,7 +68,7 @@ import { registerPluginComponent } from "./component-registry";
 import {
   onboardingSteps,
   sectionPosition,
-} from "@/onboarding/onboarding-registry";
+} from "@/plugin-host/onboarding-registry";
 import { pluginStepKey } from "@/types/onboarding";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -90,13 +85,11 @@ import { shell, shellHost, tabsApi } from "./shell-bridge";
 import { onRemoteServerChange, remoteServerUrl } from "./desktop";
 import { isElectron } from "@/lib/electron";
 import {
-  withPluginContext,
   withPluginScope,
   withIconBoundary,
   withRequiredIcon,
   guardCallback,
 } from "./scope";
-import { registerLayout as registerLayoutComponent } from "@/look/layout-registry";
 import {
   scopeHostArgs,
   scopeHostCallback,
@@ -104,7 +97,7 @@ import {
 } from "./host-scope";
 import { manifestDeclares, type ViewKind } from "./view-ownership";
 import { pluginKey } from "@/lib/plugin-i18n";
-import { pluginDocsPage, pluginDocsUrl } from "@termix-ssh/plugin-sdk/docs";
+import { pluginDocsPage, pluginDocsUrl } from "../../backend/plugins/sdk/docs";
 import { hasPermission } from "@/hooks/use-permissions";
 import i18n from "@/i18n/i18n";
 import { requestStepUp } from "@/auth/StepUpPrompt";
@@ -439,6 +432,18 @@ export function createPluginApp(
           connectionOriginNoteKey: protocol.connectionOriginNoteKey
             ? key(protocol.connectionOriginNoteKey)
             : undefined,
+          quickConnect: protocol.quickConnect && {
+            ...protocol.quickConnect,
+            fields: protocol.quickConnect.fields?.map((field) => ({
+              ...field,
+              labelKey: key(field.labelKey),
+              hintKey: field.hintKey ? key(field.hintKey) : undefined,
+              options: field.options?.map((option) => ({
+                ...option,
+                labelKey: key(option.labelKey),
+              })),
+            })),
+          },
         }),
       );
     },
@@ -451,9 +456,6 @@ export function createPluginApp(
           when: hostCallback(badge.when) as never,
           component: badge.component
             ? (scoped(badge.component) as never)
-            : undefined,
-          dot: badge.useDot
-            ? (scoped(hostDotReporter(badge.useDot)) as never)
             : undefined,
           value: hostValue(badge.useValue, ["badge", "dot", "text"]),
           order: badge.order,
@@ -802,19 +804,9 @@ export function createPluginApp(
       );
     },
 
-    registerLayout(layout) {
-      requireDeclared("layout", layout.id, "layout");
-      return track(
-        registerLayoutComponent({
-          id: layout.id,
-          pluginId,
-          component: withPluginContext(pluginId, layout.component),
-          mobileComponent: layout.mobileComponent
-            ? withPluginContext(pluginId, layout.mobileComponent)
-            : undefined,
-          defaultTheme: layout.defaultTheme,
-        }),
-      );
+    // One shell now: layouts from plugins are accepted and not drawn.
+    registerLayout() {
+      return () => undefined;
     },
 
     t: ((key: string, options?: Record<string, unknown> | string) =>

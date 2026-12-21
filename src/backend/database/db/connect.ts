@@ -55,7 +55,7 @@ export function sslOption(
  * Opens a connection to a client-server engine.
  *
  * SQLite is not handled here, it has its own lifecycle in db/index.ts, where
- * the database is decrypted into memory and serialised back to a file. This
+ * the local file is opened. This
  * covers the engines that connect to something already running.
  *
  * The returned handle is typed as PortableDatabase; see the note there on why

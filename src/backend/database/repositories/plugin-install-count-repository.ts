@@ -2,9 +2,9 @@ import { and, eq } from "drizzle-orm";
 import { pluginInstallCounts } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 
-export type PluginInstallCountRecord = typeof pluginInstallCounts.$inferSelect;
+type PluginInstallCountRecord = typeof pluginInstallCounts.$inferSelect;
 
-export interface PluginInstallCountInput {
+interface PluginInstallCountInput {
   pluginId: string;
   count: number;
 }

@@ -4,6 +4,10 @@ import i18next from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import en from "@/locales/en.json";
 import { PluginsTab } from "@/plugins/PluginsTab";
+import { waitFor } from "@testing-library/react";
+import { setPermissionsForTesting } from "@/hooks/use-permissions";
+import { getRegistries, setRegistryEnabled } from "@/api/plugins-api";
+import { getAfterUpdate } from "@/api/plugins-after-update-api";
 import { docsUrl } from "@/lib/docs";
 
 const plugin = {
@@ -31,6 +35,7 @@ const plugin = {
 };
 let linked = false;
 let extra: Array<typeof plugin> = [];
+let registries: Array<{ id: string }> = [];
 
 function listed(
   id: string,
@@ -46,16 +51,25 @@ function listed(
   };
 }
 
+vi.mock("@/api/plugins-after-update-api", async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  getAfterUpdate: vi.fn(),
+}));
 const updateCheck = vi.hoisted(() => ({
   current: { version: null as string | null, blocked: [] as unknown[] },
 }));
 vi.mock("@/api/plugins-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
+  getRegistries: vi.fn(),
+  setRegistryEnabled: vi.fn(),
   getPluginProcesses: () => Promise.reject(new Error("no access")),
   getPluginUpdateCheck: () => Promise.resolve(updateCheck.current),
 }));
 
-const manager = vi.hoisted(() => ({ updateMany: vi.fn() }));
+const manager = vi.hoisted(() => ({
+  updateMany: vi.fn(),
+  requestSwitch: vi.fn(),
+}));
 vi.mock("@/plugins/use-plugins-manager", () => ({
   usePluginsManager: () => ({
     plugins: [plugin, ...extra],
@@ -70,8 +84,9 @@ vi.mock("@/plugins/use-plugins-manager", () => ({
     confirmConsent: vi.fn(),
     developerMode: false,
     signedOnly: false,
-    registries: [],
+    registries,
     updateMany: manager.updateMany,
+    requestSwitch: manager.requestSwitch,
   }),
 }));
 
@@ -91,14 +106,102 @@ async function renderTab() {
 
 beforeEach(() => {
   updateCheck.current = { version: null, blocked: [] };
+  vi.mocked(getRegistries).mockReset();
+  vi.mocked(setRegistryEnabled).mockReset();
+  vi.mocked(getAfterUpdate).mockReset().mockResolvedValue(null);
+  setPermissionsForTesting([], false);
   localStorage.clear();
   linked = false;
   extra = [];
+  registries = [];
   plugin.managedByServer = false;
 });
 afterEach(cleanup);
 
 describe("PluginsTab", () => {
+  it.each([true, false])(
+    "remembers the first Community answer (%s)",
+    async (answer) => {
+      setPermissionsForTesting([], true);
+      const state = {
+        managedByServer: false,
+        official: { id: "official", url: "" },
+        community: {
+          id: "community",
+          url: "",
+          enabled: false,
+          answered: false,
+        },
+        custom: [],
+      };
+      vi.mocked(getRegistries).mockResolvedValue(state);
+      vi.mocked(setRegistryEnabled).mockImplementation(async (_, enabled) => {
+        state.community = { ...state.community, enabled, answered: true };
+      });
+      await renderTab();
+      fireEvent.click(
+        await screen.findByRole("button", {
+          name: answer ? "Turn on" : "Keep off",
+        }),
+      );
+      await waitFor(() =>
+        expect(setRegistryEnabled).toHaveBeenCalledWith("community", answer),
+      );
+      cleanup();
+      await renderTab();
+      await waitFor(() => expect(getRegistries).toHaveBeenCalledTimes(2));
+      expect(
+        screen.queryByText(en.plugins.manager.registries.communityConfirmTitle),
+      ).toBeNull();
+    },
+  );
+
+  it("does not save an answer when the page closes with the question open", async () => {
+    setPermissionsForTesting([], true);
+    vi.mocked(getRegistries).mockResolvedValue({
+      managedByServer: false,
+      official: { id: "official", url: "" },
+      community: { id: "community", url: "", enabled: false },
+      custom: [],
+    });
+    await renderTab();
+    await screen.findByRole("button", { name: "Keep off" });
+    cleanup();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(setRegistryEnabled).not.toHaveBeenCalled();
+  });
+
+  it("shows recovery in Installed and skips the Community question for a normal user", async () => {
+    vi.mocked(getAfterUpdate).mockResolvedValue({
+      fromVersion: "26.12",
+      decidedAt: "",
+      builtIn: [],
+      offlineFile: null,
+      plugins: [
+        {
+          id: "demo",
+          name: "Demo Plugin",
+          status: "back",
+          used: true,
+          group: 0,
+          attempts: 0,
+        },
+      ],
+    });
+    await renderTab();
+    expect(
+      await screen.findByText("Restored on upgrade", {
+        selector: '[data-slot="badge"]',
+      }),
+    ).toBeTruthy();
+    const recovery = await screen.findByRole("tab", {
+      name: "After the update",
+    });
+    fireEvent.click(recovery);
+    expect(await screen.findByText("Came back")).toBeTruthy();
+    expect(getRegistries).not.toHaveBeenCalled();
+  });
+
   it("names the sort dropdown with its current order", async () => {
     await renderTab();
     expect(
@@ -204,6 +307,88 @@ describe("PluginsTab", () => {
     expect(link.getAttribute("href")).toBe(docsUrl("communityRegistry"));
   });
 
+  it("puts plugins nobody maintains in their own group with one sentence", async () => {
+    extra = [
+      listed("kept", { name: "Kept Plugin" }),
+      listed("old", { name: "Old Plugin", maintained: false } as never),
+    ];
+    await renderTab();
+    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
+
+    expect(
+      screen.getAllByText(en.plugins.manager.groups.unmaintained)[0],
+    ).toBeTruthy();
+    expect(
+      screen.getByText(en.plugins.manager.unmaintained.explain),
+    ).toBeTruthy();
+    const kept = screen.getByText("Kept Plugin");
+    const old = screen.getByText("Old Plugin");
+    expect(
+      kept.compareDocumentPosition(old) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("filters to frozen plugins from the hidden official registry", async () => {
+    extra = [
+      listed("active"),
+      listed("frozen", { maintained: false, registryId: "official" } as never),
+    ];
+    await renderTab();
+    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
+    fireEvent.click(
+      screen.getByRole("switch", {
+        name: en.plugins.manager.groups.unmaintained,
+      }),
+    );
+    expect(screen.queryByText("Listed active")).toBeNull();
+    expect(screen.getByText("Listed frozen")).toBeTruthy();
+  });
+
+  it("shows the new maintainer with one Switch button", async () => {
+    extra = [
+      listed("old", {
+        name: "Old Plugin",
+        maintained: false,
+        adoption: {
+          registryId: "community",
+          repository: "https://github.com/someone/Plugin-Old",
+          developer: "someone",
+          version: "2.0.0",
+          capabilities: [],
+          active: false,
+        },
+      } as never),
+    ];
+    await renderTab();
+    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
+
+    expect(screen.getByText("New maintainer: someone")).toBeTruthy();
+    const buttons = screen.getAllByRole("button", {
+      name: en.plugins.manager.unmaintained.switch,
+    });
+    expect(buttons).toHaveLength(1);
+    fireEvent.click(buttons[0]);
+    expect(manager.requestSwitch).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "old" }),
+    );
+  });
+
+  it("offers to turn on community plugins right in Browse", async () => {
+    registries = [{ id: "official" }];
+    await renderTab();
+    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
+    expect(screen.getByText(en.plugins.manager.communityOff)).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: en.plugins.manager.communityTurnOn }),
+    ).toBeTruthy();
+
+    cleanup();
+    registries = [{ id: "official" }, { id: "community" }];
+    await renderTab();
+    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
+    expect(screen.queryByText(en.plugins.manager.communityOff)).toBeNull();
+  });
+
   it("hides installed plugins in Browse until shown", async () => {
     await renderTab();
     fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
@@ -285,6 +470,7 @@ describe("PluginsTab", () => {
   });
 
   it("switches to a table and remembers it", async () => {
+    localStorage.setItem("pluginsTab.view", "grid");
     await renderTab();
     expect(screen.queryByRole("table")).toBeNull();
     expect(screen.getByLabelText(en.panel.columns.title)).toBeTruthy();
@@ -302,6 +488,7 @@ describe("PluginsTab", () => {
   });
 
   it("uses the saved column count for the grid", async () => {
+    localStorage.setItem("pluginsTab.view", "grid");
     localStorage.setItem("pluginsTab.columns", "5");
     const { container } = await renderTab();
     const grid = container.querySelector<HTMLElement>(
@@ -312,6 +499,7 @@ describe("PluginsTab", () => {
   });
 
   it("fits auto columns to the tab width, not the window", async () => {
+    localStorage.setItem("pluginsTab.view", "grid");
     const { container } = await renderTab();
     const grid = container.querySelector<HTMLElement>(
       "[style*='grid-template-columns']",

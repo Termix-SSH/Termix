@@ -21,9 +21,9 @@ describe("defaultHostSidebarPreferences", () => {
       },
       openFolders: [],
       display: {
-        density: "comfortable",
+        density: "compact",
         showTags: true,
-        trayTrigger: "actionsOnly",
+        trayTrigger: "click",
         statusColorScheme: "accent",
         openOnDoubleClick: false,
         showFolderPaths: true,
@@ -31,7 +31,7 @@ describe("defaultHostSidebarPreferences", () => {
         hostClickBehavior: "newTab",
         closeOnOpen: false,
         barActions: {},
-        showAddress: true,
+        showAddress: false,
         showUsername: true,
         showPort: false,
         showPinIcon: true,
@@ -133,8 +133,8 @@ describe("sanitizeHostSidebarPreferences", () => {
     });
     expect(result.sort).toEqual({ key: "default", pinnedFirst: false });
     expect(result.groupKey).toBe("folder");
-    expect(result.display.density).toBe("comfortable");
-    expect(result.display.trayTrigger).toBe("actionsOnly");
+    expect(result.display.density).toBe("compact");
+    expect(result.display.trayTrigger).toBe("click");
   });
 
   it("filters out invalid entries from filter arrays instead of rejecting them", () => {
@@ -206,7 +206,7 @@ describe("row fields", () => {
     const prefs = sanitizeHostSidebarPreferences({
       display: { showAddress: "no", showPort: 1 },
     });
-    expect(prefs.display.showAddress).toBe(true);
+    expect(prefs.display.showAddress).toBe(false);
     expect(prefs.display.showPort).toBe(false);
   });
 });

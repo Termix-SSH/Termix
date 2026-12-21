@@ -1,0 +1,84 @@
+import { useEffect, useMemo, useState } from "react";
+import { usePluginApi, useTranslation } from "@/app-api";
+import { IconButton } from "@/components/button";
+import { SlidersIcon } from "@/components/icons";
+import { ToolbarSelect } from "@/components/panel-layout";
+import { ViewTabs } from "@/components/view-tabs";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useOpenSettingsPage } from "./AlertSettings";
+import { createAlertsApi } from "./api";
+import { ChannelsView } from "./ChannelsView";
+import { HistoryView } from "./HistoryView";
+import { RulesView } from "./RulesView";
+import type { AlertsStore } from "./store";
+import type { Section, SectionRequests } from "./sections";
+
+const SECTIONS: Array<{ id: Section; labelKey: string }> = [
+  { id: "inbox", labelKey: "sections.history" },
+  { id: "rules", labelKey: "sections.rules" },
+  { id: "channels", labelKey: "sections.channels" },
+];
+
+/** The Alerts page: History, Rules and Channels. */
+export function AlertsView({
+  store,
+  sections,
+}: {
+  store: AlertsStore;
+  sections: SectionRequests;
+}) {
+  const { t } = useTranslation();
+  const isMobile = useIsMobile();
+  const client = usePluginApi();
+  const api = useMemo(() => createAlertsApi(client), [client]);
+  const [section, setSection] = useState<Section>(
+    () => sections.take() ?? "inbox",
+  );
+  const openSettingsPage = useOpenSettingsPage();
+
+  useEffect(
+    () =>
+      sections.subscribe((requested) => {
+        sections.take();
+        setSection(requested);
+      }),
+    [sections],
+  );
+
+  const options = SECTIONS.map(({ id, labelKey }) => ({
+    id,
+    label: t(labelKey),
+  }));
+  const tabs = isMobile ? (
+    <ToolbarSelect<Section>
+      label={t("nav.alerts")}
+      value={section}
+      onChange={setSection}
+      options={options.map((tab) => ({ value: tab.id, label: tab.label }))}
+    />
+  ) : (
+    <ViewTabs
+      tabs={options}
+      value={section}
+      onChange={setSection}
+      label={t("nav.alerts")}
+    />
+  );
+  const end = (
+    <IconButton label={t("alertSettings.title")} onClick={openSettingsPage}>
+      <SlidersIcon />
+    </IconButton>
+  );
+
+  return (
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      {section === "inbox" && (
+        <HistoryView store={store} tabs={tabs} end={end} />
+      )}
+      {section === "rules" && <RulesView api={api} tabs={tabs} end={end} />}
+      {section === "channels" && (
+        <ChannelsView api={api} tabs={tabs} end={end} />
+      )}
+    </div>
+  );
+}

@@ -15,7 +15,7 @@ import {
   parseUsage,
   shellQuote as q,
   vacuumScript,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../../hosts/scripts/index.js";
 
 describe("names", () => {
   it("quotes for bash", () => {
@@ -203,6 +203,12 @@ describe("journal", () => {
     );
     expect(boots.map((b) => b.offset)).toEqual([0, -1]);
     expect(boots[0].first).toBe("Wed 2026-10-21 10:38:10 UTC");
+    expect(boots[0].last).toBe("Wed 2026-10-21 20:00:00 UTC");
+    expect(boots[1].last).toBe("Wed 2026-10-21 10:37:00 UTC");
+    const dashed = parseBoots(
+      "  0 61b15588a75b4c0cb8dea321fcc438ab Wed 2026-10-21 10:38:10 UTC\u2014Wed 2026-10-21 20:00:00 UTC",
+    );
+    expect(dashed[0].last).toBe("Wed 2026-10-21 20:00:00 UTC");
     expect(
       parseUsage(
         "Archived and active journals take up 378.6M in the file system.",

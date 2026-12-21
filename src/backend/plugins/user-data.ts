@@ -16,7 +16,7 @@ import {
 } from "../utils/crypto-migration/raw-rows.js";
 import { listAllTables } from "./data.js";
 
-export interface UserOwnedTable {
+interface UserOwnedTable {
   pluginId: string;
   /** The physical table name, p_<id>_<name>. */
   table: string;
@@ -167,7 +167,7 @@ function toSqlite(value: unknown): unknown {
   return value;
 }
 
-export interface PluginRowsImport {
+interface PluginRowsImport {
   imported: number;
   skipped: number;
   errors: string[];

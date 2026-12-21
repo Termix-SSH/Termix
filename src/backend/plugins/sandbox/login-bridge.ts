@@ -25,7 +25,7 @@ const MAX_COOKIE_AGE_MS = 400 * 24 * 60 * 60 * 1000;
 const COOKIE_NAME = /^[A-Za-z0-9_-]+$/;
 const SAME_SITE = new Set(["lax", "strict", "none"]);
 
-export interface LoginBridgeDeps {
+interface LoginBridgeDeps {
   /** Cookies a plugin may set and read start with this. */
   cookiePrefix: string;
   /** The request headers the plugin may see. */

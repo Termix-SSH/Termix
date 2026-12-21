@@ -32,7 +32,7 @@ export interface BuiltList {
   strings: Record<string, string>;
 }
 
-export function marker(key: string) {
+function marker(key: string) {
   return { $foreign: key };
 }
 
@@ -43,7 +43,7 @@ function translated(key: unknown, out: Record<string, string>) {
 }
 
 /** Plain data: no functions, icons by name, no elements. */
-export function plainField(value: unknown, depth = 0): unknown {
+function plainField(value: unknown, depth = 0): unknown {
   if (value === null || value === undefined) return value;
   const kind = typeof value;
   if (kind === "string" || kind === "number" || kind === "boolean") {

@@ -98,7 +98,7 @@ export function notifySettingChange(
   }
 }
 
-export type SettingsValidator = (
+type SettingsValidator = (
   values: Record<string, unknown>,
   context: {
     hostId?: number;
@@ -260,7 +260,7 @@ export async function getSetting(
   return decoded;
 }
 
-export interface SetSettingOptions {
+interface SetSettingOptions {
   /** Skips validation for a value core itself produced, such as a migration. */
   trusted?: boolean;
 }
@@ -353,7 +353,7 @@ export async function listHostValues(
   return result;
 }
 
-export interface GetAllOptions {
+interface GetAllOptions {
   /** Replaces every secret with { set } so the value never leaves the server. */
   redactSecrets?: boolean;
   /** Leaves out the fields nothing was stored for, instead of their defaults. */

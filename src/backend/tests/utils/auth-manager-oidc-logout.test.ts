@@ -20,7 +20,7 @@ vi.mock("../../database/db/index.js", async () => {
   return {
     db,
     getDb: () => db,
-    saveMemoryDatabaseToFile: mocks.saveDatabase,
+    DatabaseSaveTrigger: { forceSave: mocks.saveDatabase },
   };
 });
 

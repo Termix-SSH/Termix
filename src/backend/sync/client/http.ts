@@ -7,13 +7,11 @@
  * are added to every request.
  */
 
-import { Agent, ProxyAgent, fetch as undiciFetch } from "undici";
 import type { Dispatcher } from "undici";
 import { resolveProxyUrl } from "../../utils/proxy-agent.js";
-import { createSocksAgent, isSocksProxyUrl } from "../../utils/socks-agent.js";
 import type { BasicAuth, ClientCert, ProxyHeader } from "./link-store.js";
 
-export interface RemoteTarget {
+interface RemoteTarget {
   serverUrl: string;
   sessionToken?: string | null;
   customHeaders?: ProxyHeader[];
@@ -22,7 +20,7 @@ export interface RemoteTarget {
   clientCert?: ClientCert | null;
 }
 
-export type RemoteErrorKind =
+type RemoteErrorKind =
   /** Could not reach the server at all. */
   | "offline"
   /** TLS failed and the certificate is not allowed. */
@@ -67,7 +65,13 @@ const CLIENT_CERT_CODES = new Set([
 
 const dispatchers = new Map<string, Dispatcher>();
 
-function dispatcherFor(target: RemoteTarget, proxy: string | null): Dispatcher {
+async function dispatcherFor(
+  target: RemoteTarget,
+  proxy: string | null,
+): Promise<Dispatcher> {
+  const { Agent, ProxyAgent } = await import("undici");
+  const { createSocksAgent, isSocksProxyUrl } =
+    await import("../../utils/socks-agent.js");
   const insecure = !!target.allowInvalidCertificate;
   const cert = target.clientCert;
   const key = `${insecure}|${proxy ?? ""}|${cert ? `${cert.passphrase}|${cert.pfx}` : ""}`;
@@ -170,7 +174,7 @@ function describeNetworkError(
   );
 }
 
-export interface RemoteRequest {
+interface RemoteRequest {
   method?: string;
   body?: unknown;
   timeoutMs?: number;
@@ -195,6 +199,7 @@ export async function remoteFetch(
     once: true,
   });
 
+  const { fetch: undiciFetch } = await import("undici");
   const proxy = await resolveProxyUrl(url);
   let response;
   try {
@@ -203,7 +208,7 @@ export async function remoteFetch(
       headers,
       body:
         request.body !== undefined ? JSON.stringify(request.body) : undefined,
-      dispatcher: dispatcherFor(target, proxy),
+      dispatcher: await dispatcherFor(target, proxy),
       signal: controller.signal,
     });
   } catch (error) {
@@ -214,7 +219,7 @@ export async function remoteFetch(
   return response;
 }
 
-export interface RemoteStreamRequest {
+interface RemoteStreamRequest {
   method?: string;
   headers?: Record<string, string>;
   /** A string, a buffer or a Node stream. */
@@ -233,6 +238,7 @@ export async function remoteStreamFetch(
 ) {
   const url = remoteUrl(target.serverUrl, pathname);
   const headers = { ...request.headers, ...requestHeaders(target) };
+  const { fetch: undiciFetch } = await import("undici");
   const proxy = await resolveProxyUrl(url);
   try {
     return await undiciFetch(url, {
@@ -240,7 +246,7 @@ export async function remoteStreamFetch(
       headers,
       body: request.body as never,
       duplex: "half",
-      dispatcher: dispatcherFor(target, proxy),
+      dispatcher: await dispatcherFor(target, proxy),
       signal: request.signal,
     } as never);
   } catch (error) {

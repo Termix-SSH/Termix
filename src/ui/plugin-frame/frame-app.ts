@@ -10,12 +10,8 @@
 
 import { noteLiveWork } from "./frame-liveness";
 import type { ComponentType } from "react";
-import type {
-  Disposer,
-  PluginManifest,
-  TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { pluginDocsPage, pluginDocsUrl } from "@termix-ssh/plugin-sdk/docs";
+import type { Disposer, PluginManifest, TermixApp } from "@/app-api";
+import { pluginDocsPage, pluginDocsUrl } from "../../backend/plugins/sdk/docs";
 import i18n from "@/i18n/i18n";
 import { pluginKey } from "@/lib/plugin-i18n";
 import { withPluginScope } from "@/plugin-host/scope";
@@ -30,12 +26,6 @@ import { isElectron } from "@/lib/electron";
 
 /** A plugin component, keyed for the shell to ask for it again. */
 const components = new Map<string, ComponentType<Record<string, unknown>>>();
-
-export function frameComponent(
-  key: string,
-): ComponentType<Record<string, unknown>> | undefined {
-  return components.get(key);
-}
 
 /**
  * A plugin may register a view a moment after activate returns, for example
@@ -54,12 +44,7 @@ export async function whenFrameComponent(
   }
 }
 
-/** Keys of the plugin's components that start with a prefix, in order. */
-export function frameComponentKeys(prefix: string): string[] {
-  return [...components.keys()].filter((key) => key.startsWith(prefix));
-}
-
-export interface FrameAppHost {
+interface FrameAppHost {
   pluginId: string;
   role: FrameRole;
   manifest: PluginManifest;
@@ -335,14 +320,8 @@ export function createFrameApp(host: FrameAppHost): {
           `${pluginId}: a framed plugin's host badge can only be a dot or a value (useDot, useValue)`,
         );
       }
+      // useDot is still accepted but core 27.1+ draws no host dots.
       const hooks: HookSpec[] = [];
-      if (badge.useDot) {
-        hooks.push({
-          key: `badge:${badge.id}:dot`,
-          use: badge.useDot,
-          perHost: true,
-        });
-      }
       if (badge.useValue) {
         hooks.push({
           key: `badge:${badge.id}:value`,
@@ -356,7 +335,6 @@ export function createFrameApp(host: FrameAppHost): {
           id: badge.id,
           when: badge.when,
           order: badge.order,
-          dotKey: badge.useDot ? `badge:${badge.id}:dot` : undefined,
           valueKey: badge.useValue ? `badge:${badge.id}:value` : undefined,
         },
         { hooks },

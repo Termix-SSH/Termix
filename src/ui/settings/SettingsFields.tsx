@@ -6,31 +6,22 @@
  * page disappear cleanly when its plugin does.
  */
 
-import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/input";
 import { Textarea } from "@/components/textarea";
 import { Checkbox } from "@/components/checkbox";
 import { PasswordInput } from "@/components/password-input";
 import { Button } from "@/components/button";
-import { RowLabelContext } from "@/components/row-label";
 import { FakeSwitch, SettingRow } from "@/components/section-card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
 import { pluginKey } from "@/lib/plugin-i18n";
-import { DefaultsOnly, HostDefaultBadge } from "@/lib/host-defaults-context";
 import { isRedactedSecret, type PluginSettingsField } from "@/api/plugins-api";
 import {
   getSettingsComponent,
   useSettingsComponents,
 } from "./settings-components";
 
-export interface SettingsFieldProps {
+interface SettingsFieldProps {
   pluginId: string;
   field: PluginSettingsField;
   values: Record<string, unknown>;
@@ -55,7 +46,6 @@ export function SettingsFieldRow({
   defaultKey,
 }: SettingsFieldProps) {
   const { t } = useTranslation();
-  const labelId = useId();
   // A custom component appears once its plugin's frontend has registered it.
   useSettingsComponents();
   const label = (key?: string) => (key ? t(pluginKey(pluginId, key)) : "");
@@ -81,10 +71,10 @@ export function SettingsFieldRow({
   const description = field.descriptionKey ? (
     <>
       {label(field.descriptionKey)}
-      {error && <span className="block text-destructive mt-0.5">{error}</span>}
+      {error && <span className="block text-error mt-0">{error}</span>}
     </>
   ) : error ? (
-    <span className="text-destructive">{error}</span>
+    <span className="text-error">{error}</span>
   ) : undefined;
 
   const control = (
@@ -97,55 +87,25 @@ export function SettingsFieldRow({
     />
   );
 
-  // A switch fits beside its label. Anything wider goes underneath, since
-  // these rows also render in a narrow sidebar.
-  if (field.type === "boolean") {
-    return (
-      <SettingRow
-        label={label(field.labelKey)}
-        description={description}
-        badge={error ? t("common.error") : undefined}
-        defaultKey={defaultKey}
-      >
-        {control}
-      </SettingRow>
-    );
-  }
-
+  // The shared row puts the label in a column and drops it on top when the
+  // container is narrow, like a sidebar.
   return (
-    <DefaultsOnly settingKey={defaultKey ?? ""}>
-      <div className="flex flex-col gap-1.5 py-3 border-b border-border last:border-0 min-w-0">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span
-            id={labelId}
-            data-field-label={label(field.labelKey)}
-            className="text-sm font-medium leading-snug"
-          >
-            {label(field.labelKey)}
-          </span>
-          {error && (
-            <span className="text-[10px] font-bold text-warning border border-warning/40 px-1 shrink-0">
-              {t("common.error")}
-            </span>
-          )}
-          {defaultKey && <HostDefaultBadge settingKey={defaultKey} />}
-        </div>
-        {description && (
-          <span className="text-xs text-muted-foreground leading-snug">
-            {description}
-          </span>
-        )}
-        <div className="min-w-0">
-          <RowLabelContext.Provider value={labelId}>
-            {control}
-          </RowLabelContext.Provider>
-        </div>
-      </div>
-    </DefaultsOnly>
+    <SettingRow
+      label={label(field.labelKey)}
+      description={description}
+      badge={error ? t("common.error") : undefined}
+      defaultKey={defaultKey}
+    >
+      {field.type === "boolean" ? (
+        control
+      ) : (
+        <div className="min-w-0 flex-1">{control}</div>
+      )}
+    </SettingRow>
   );
 }
 
-function FieldControl({
+export function FieldControl({
   pluginId,
   field,
   value,
@@ -178,7 +138,7 @@ function FieldControl({
       return (
         <Input
           type="number"
-          className="h-8 w-full max-w-40 text-sm"
+          className="h-control w-full max-w-form-label text-normal"
           disabled={readOnly}
           min={field.min}
           max={field.max}
@@ -199,28 +159,22 @@ function FieldControl({
           disabled={readOnly}
           value={typeof value === "string" ? value : ""}
           onValueChange={(next) => setValue(field.key, next)}
-        >
-          <SelectTrigger className="h-8 w-full min-w-0 text-sm">
-            <SelectValue placeholder={placeholder} />
-          </SelectTrigger>
-          <SelectContent>
-            {(field.options ?? []).map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {label(option.labelKey)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          placeholder={placeholder}
+          options={(field.options ?? []).map((option) => ({
+            value: option.value,
+            label: label(option.labelKey),
+          }))}
+        />
       );
 
     case "multiselect": {
       const selected = Array.isArray(value) ? (value as string[]) : [];
       return (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1">
           {(field.options ?? []).map((option) => (
             <label
               key={option.value}
-              className="flex items-center gap-2 text-xs text-muted-foreground"
+              className="flex items-center gap-2 text-small text-fg-dim"
             >
               <Checkbox
                 disabled={readOnly}
@@ -256,7 +210,7 @@ function FieldControl({
     case "json":
       return (
         <Textarea
-          className="w-full text-sm font-mono min-h-16"
+          className="w-full text-normal font-mono min-h-compact-list"
           disabled={readOnly}
           placeholder={placeholder}
           value={
@@ -273,7 +227,7 @@ function FieldControl({
     default:
       return (
         <Input
-          className="h-8 w-full text-sm"
+          className="h-control w-full text-normal"
           disabled={readOnly}
           placeholder={placeholder}
           value={typeof value === "string" ? value : ""}
@@ -308,12 +262,12 @@ function SecretControl({
   if (redacted) {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-muted-foreground">
+        <span className="text-small text-fg-dim">
           {stored ? t("settings.secretSet") : t("settings.secretNotSet")}
         </span>
         <Button
           variant="outline"
-          className="text-xs"
+          className="text-small"
           disabled={readOnly}
           onClick={() => setValue(field.key, "")}
         >
@@ -327,7 +281,7 @@ function SecretControl({
     <div className="flex items-center gap-2 min-w-0">
       <div className="min-w-0 flex-1">
         <PasswordInput
-          className="h-8 w-full text-sm"
+          className="h-control w-full text-normal"
           disabled={readOnly}
           placeholder={placeholder}
           value={typeof value === "string" ? value : ""}
@@ -336,7 +290,7 @@ function SecretControl({
       </div>
       <Button
         variant="ghost"
-        className="text-xs"
+        className="text-small"
         disabled={readOnly}
         onClick={() => setValue(field.key, { set: stored })}
       >

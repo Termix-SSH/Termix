@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OperationAction } from "@termix-ssh/plugin-sdk/operations";
+import type { OperationAction } from "../../plugins/sdk/operations.js";
 
 const state = vi.hoisted(() => ({
   permissions: new Set<string>(),

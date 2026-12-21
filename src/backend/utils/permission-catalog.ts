@@ -1,14 +1,14 @@
 // Single source of truth for role permission strings. The admin role editor
 // renders this catalog and PUT /rbac/roles/:id validates against it;
 // PermissionManager.hasPermission resolves wildcards ("*", "<group>.*").
-export interface PermissionCatalogItem {
+interface PermissionCatalogItem {
   permission: string;
   /** Plugin-relative i18n keys; the frontend resolves them per plugin. */
   titleKey: string;
   descriptionKey: string;
 }
 
-export interface PermissionCatalogEntry {
+interface PermissionCatalogEntry {
   group: string;
   permissions: string[];
   /** Set for a group a plugin contributed. */

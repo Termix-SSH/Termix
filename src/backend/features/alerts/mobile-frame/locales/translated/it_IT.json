@@ -1,0 +1,238 @@
+{
+  "nav": {
+    "alerts": "Avvisi"
+  },
+  "permissions": {
+    "use": {
+      "title": "Usa gli avvisi",
+      "description": "Ricevi avvisi nella casella di posta e inviali ai tuoi canali."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Generali",
+      "email": "Email",
+      "mobile": "App mobile"
+    },
+    "mobileHint": "Un telefono collegato dall'app Termix. Disattivalo o modifica le notifiche che riceve nelle impostazioni dell'app.",
+    "admin": {
+      "announcements": {
+        "label": "Annunci di Termix",
+        "description": "Mostra notizie dal team di Termix, come avvisi di sicurezza e nuove versioni, nella casella di posta di tutti."
+      },
+      "retentionDays": {
+        "label": "Conserva gli avvisi per (giorni)",
+        "description": "Gli avvisi più vecchi vengono rimossi da tutte le caselle di posta."
+      },
+      "smtpHost": {
+        "label": "Server SMTP",
+        "description": "Necessario per i canali email. Lascia vuoto per disattivare le email.",
+        "placeholder": "smtp.esempio.com"
+      },
+      "smtpPort": {
+        "label": "Porta SMTP",
+        "description": "Di solito 587 con STARTTLS o 465 con TLS."
+      },
+      "smtpSecure": {
+        "label": "Usa TLS fin dall'inizio",
+        "description": "Attiva per la porta 465. Disattiva per la 587, che passa automaticamente a TLS."
+      },
+      "smtpUser": {
+        "label": "Nome utente SMTP",
+        "description": "Lascia vuoto se il server non richiede l'accesso."
+      },
+      "smtpPassword": {
+        "label": "Password SMTP",
+        "description": "Archiviata in modo crittografato."
+      },
+      "smtpFrom": {
+        "label": "Indirizzo mittente",
+        "description": "L'indirizzo da cui vengono inviati gli avvisi.",
+        "placeholder": "Termix <avvisi@esempio.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Popup degli avvisi",
+        "description": "Quali nuovi avvisi appaiono come popup mentre usi Termix. Finiscono sempre nella casella di posta.",
+        "all": "Tutti gli avvisi",
+        "warning": "Avvertenze e critici",
+        "critical": "Solo critici",
+        "off": "Nessuno"
+      },
+      "alwaysShowActions": {
+        "label": "Mostra sempre i pulsanti",
+        "description": "Mantieni visibili i pulsanti sotto ogni avviso, canale e regola. Disattiva per mostrarli solo al passaggio del mouse."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Casella di posta",
+    "channels": "Canali",
+    "rules": "Regole di consegna"
+  },
+  "severity": {
+    "info": "Info",
+    "success": "Successo",
+    "warning": "Avvertenza",
+    "critical": "Critico"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Apri",
+    "view": "Visualizza",
+    "viewInInbox": "Visualizza nella casella di posta",
+    "close": "Chiudi",
+    "unread": "Non letti",
+    "deliveryFailed_one": "{{count}} canale non riuscito",
+    "deliveryFailed_many": "{{count}} canali non riusciti",
+    "deliveryFailed_other": "{{count}} canali non riusciti",
+    "markRead": "Segna come letto",
+    "markUnread": "Segna come non letto",
+    "markAllRead": "Segna tutti come letti",
+    "delete": "Elimina",
+    "clearRead": "Elimina gli avvisi letti",
+    "cleared_one": "Eliminato {{count}} avviso",
+    "cleared_many": "Eliminati {{count}} avvisi",
+    "cleared_other": "Eliminati {{count}} avvisi",
+    "filterAll": "Tutti",
+    "filterUnread": "Non letti",
+    "anySeverity": "Qualsiasi gravità",
+    "anySource": "Qualsiasi origine",
+    "openAll": "Apri in una scheda",
+    "empty": "Nessun avviso per ora.",
+    "emptyUnread": "Sei aggiornato.",
+    "loadMore": "Carica altro",
+    "deleteConfirm": "Eliminare l'avviso {{title}}?",
+    "clearReadConfirm": "Eliminare tutti gli avvisi letti?",
+    "search": "Cerca avvisi",
+    "noMatches": "Nessun avviso corrisponde alla tua ricerca."
+  },
+  "channels": {
+    "intro": "I canali sono dove gli avvisi possono essere inviati al di fuori di Termix. Le regole di invio selezionano quali avvisi li utilizzano.",
+    "add": "Aggiungi canale",
+    "edit": "Modifica canale",
+    "test": "Invia un test",
+    "testSent": "Avviso di test inviato",
+    "testFailed": "Test fallito: {{error}}",
+    "deleteConfirm": "Eliminare il canale \"{{name}}\"?",
+    "deleted": "Canale eliminato",
+    "empty": "Nessun canale ancora.",
+    "enabled": "Abilitato",
+    "needsSave": "Questo canale deve essere aperto e salvato di nuovo prima di poter inviare.",
+    "name": "Nome",
+    "nameRequired": "Il nome è obbligatorio",
+    "type": "Tipo",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "Email"
+    },
+    "emailUnavailable": "L'email richiede un server SMTP, che un amministratore configura nelle impostazioni degli Avvisi.",
+    "webhookUrl": "URL",
+    "webhookHint": "Riceve un corpo JSON per ogni avviso.",
+    "method": "Metodo",
+    "headers": "Intestazioni",
+    "headersHint": "Uno per riga, come Nome: valore. Un valore salvato è nascosto; lascialo vuoto per mantenerlo.",
+    "savedKeep": "Salvato. Lascia vuoto per mantenerlo",
+    "savedUrl": "Salvato per {{origin}}. Lascia vuoto per mantenerlo",
+    "bodyTemplate": "Modello del corpo (opzionale)",
+    "bodyTemplateHint": "Il tuo corpo JSON personalizzato, per servizi come Mattermost. Inserisci i valori tra virgolette: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Se lasciato vuoto, verrà inviato il corpo standard.",
+    "telegramToken": "Token del bot",
+    "telegramTokenHint": "Crea un bot con BotFather su Telegram e incolla il token che ti viene fornito.",
+    "telegramChat": "ID della chat",
+    "telegramChatHint": "La chat, il gruppo o il canale in cui pubblicare, ad esempio -1001234567890 o @mychannel. Aggiungi prima il bot a questa chat.",
+    "ntfyServer": "URL del server",
+    "ntfyTopic": "Argomento",
+    "ntfyToken": "Token di accesso (opzionale)",
+    "slackUrl": "URL webhook di Slack",
+    "slackHint": "Aggiungi un'app Incoming Webhooks al tuo workspace di Slack e seleziona un canale.",
+    "teamsUrl": "URL del flusso di lavoro di Teams",
+    "teamsHint": "Nel canale di Teams, aggiungi il flusso di lavoro \"Posta in un canale quando viene ricevuta una richiesta webhook\" e incolla il relativo URL.",
+    "gotifyServer": "URL del server",
+    "gotifyToken": "Token dell'app",
+    "gotifyTokenHint": "Crea un'app in Gotify nella sezione Apps e incolla il relativo token.",
+    "pushoverToken": "Token dell'applicazione",
+    "pushoverTokenHint": "Crea un'applicazione su pushover.net e incolla il relativo token API.",
+    "pushoverUser": "Chiave utente o gruppo",
+    "pushoverUserHint": "Visualizzata nella dashboard di pushover.net.",
+    "matrixServer": "URL dell'homeserver",
+    "matrixRoom": "ID stanza",
+    "matrixRoomHint": "Impostazioni stanza, Avanzate, ad esempio !abcdef:matrix.org. Invita prima l'account del bot alla stanza.",
+    "matrixToken": "Token di accesso",
+    "matrixTokenHint": "Il token di accesso dell'account che pubblica. Usa un account bot separato.",
+    "discordUrl": "URL webhook di Discord",
+    "discordHint": "Dalle impostazioni del canale in Discord, sotto Integrazioni.",
+    "discordUsername": "Nome visualizzato (opzionale)",
+    "discordAvatar": "URL dell'avatar (opzionale)",
+    "emailTo": "Invia a",
+    "emailHint": "Separa più indirizzi con le virgole.",
+    "privateNetwork": "Consenti un indirizzo di rete privata",
+    "privateNetworkHint": "Funziona solo per gli host consentiti da un amministratore nell'elenco degli endpoint privati."
+  },
+  "rules": {
+    "intro": "Una regola di invio invia gli avvisi corrispondenti ai tuoi canali. Gli avvisi rimangono comunque nella casella di posta.",
+    "add": "Aggiungi regola",
+    "edit": "Modifica regola",
+    "empty": "Nessuna regola ancora, quindi gli avvisi appaiono solo nella casella di posta.",
+    "needChannel": "Aggiungi prima un canale.",
+    "enabled": "Abilitato",
+    "name": "Nome",
+    "nameRequired": "Il nome è obbligatorio",
+    "match": "Avvisi da inviare",
+    "matchHint": "* per tutto, automazioni.* per tutto dalle automazioni, o un tipo esatto.",
+    "minSeverity": "Almeno",
+    "channels": "Invia a",
+    "channelRequired": "Seleziona almeno un canale",
+    "deleteConfirm": "Eliminare la regola \"{{name}}\"?",
+    "everything": "Tutto",
+    "summary": "{{match}}, {{severity}} o superiore, a {{channels}}"
+  },
+  "actions": {
+    "cancel": "Annulla",
+    "save": "Salva",
+    "delete": "Elimina"
+  },
+  "widget": {
+    "name": "Feed avvisi",
+    "description": "I tuoi ultimi avvisi, con un modo rapido per segnalarli come letti",
+    "maxItems": "Elementi massimi",
+    "showRead": "Mostra gli avvisi letti",
+    "allClear": "Tutto a posto",
+    "loading": "Caricamento..."
+  },
+  "plugin": {
+    "name": "Avvisi",
+    "description": "Una casella di posta in arrivo per ogni avviso in Termix, con invio a webhook, ntfy, Discord ed email."
+  },
+  "alertSettings": {
+    "title": "Impostazioni avvisi",
+    "display": "Visualizzazione"
+  },
+  "card": {
+    "title": "Avvisi",
+    "denied": "Non puoi visualizzare gli avvisi."
+  },
+  "operations": {
+    "unread": {
+      "title": "Avvisi non letti"
+    },
+    "send": {
+      "title": "Inviami un avviso",
+      "alertTitle": "Titolo",
+      "body": "Messaggio",
+      "severity": "Gravità",
+      "info": "Info",
+      "success": "Successo",
+      "warning": "Avvertenza",
+      "critical": "Critico"
+    }
+  }
+}

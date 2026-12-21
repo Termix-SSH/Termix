@@ -1,0 +1,209 @@
+import React from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
+import { FileManagerToolbar } from "@/features/file-manager/FileManagerToolbar";
+
+const props: React.ComponentProps<typeof FileManagerToolbar> = {
+  t: (key) => key,
+  currentPath: "/home/alice",
+  navIndex: 0,
+  navHistoryLength: 1,
+  isLoading: false,
+  sshSessionId: "session",
+  selectedFiles: [],
+  searchQuery: "report",
+  setSearchQuery: vi.fn(),
+  viewMode: "list",
+  setViewMode: vi.fn(),
+  density: "comfortable",
+  setDensity: vi.fn(),
+  sortBy: "name",
+  setSortBy: vi.fn(),
+  sortOrder: "asc",
+  setSortOrder: vi.fn(),
+  setMobileSidebarOpen: vi.fn(),
+  goBack: vi.fn(),
+  goForward: vi.fn(),
+  goUp: vi.fn(),
+  navigateTo: vi.fn(),
+  handleRefreshDirectory: vi.fn(),
+  handleDeleteFiles: vi.fn(),
+  handleCopyFiles: vi.fn(),
+  handleFilesDropped: vi.fn(),
+  handleCreateNewFolder: vi.fn(),
+  handleCreateNewFile: vi.fn(),
+};
+
+function toolbar(visible = true) {
+  const view = render(<FileManagerToolbar {...props} />);
+  const input = view.getByPlaceholderText(
+    "fileManager.searchFiles",
+  ) as HTMLInputElement;
+  Object.defineProperty(input, "checkVisibility", { value: () => visible });
+  return { ...view, input };
+}
+
+afterEach(cleanup);
+
+describe("file search shortcut", () => {
+  it.each([{ ctrlKey: true }, { metaKey: true }])(
+    "focuses and selects the search query with %j",
+    (modifier) => {
+      const { input } = toolbar();
+      expect(fireEvent.keyDown(document, { key: "f", ...modifier })).toBe(
+        false,
+      );
+      expect(input).toHaveFocus();
+      expect([input.selectionStart, input.selectionEnd]).toEqual([0, 6]);
+    },
+  );
+
+  it("does not handle the shortcut in a hidden tab", () => {
+    const { input } = toolbar(false);
+    expect(fireEvent.keyDown(document, { key: "f", ctrlKey: true })).toBe(true);
+    expect(input).not.toHaveFocus();
+  });
+
+  it("leaves editor and dialog shortcuts alone", () => {
+    const { input } = toolbar();
+    render(
+      <>
+        <textarea aria-label="editor" />
+        <div role="dialog">
+          <button>Dialog action</button>
+        </div>
+      </>,
+    );
+    for (const target of [
+      screen.getByLabelText("editor"),
+      screen.getByText("Dialog action"),
+    ]) {
+      target.focus();
+      expect(fireEvent.keyDown(target, { key: "f", ctrlKey: true })).toBe(true);
+      expect(target).toHaveFocus();
+      expect(input).not.toHaveFocus();
+    }
+  });
+
+  it("does not intercept unmodified or already handled keys", () => {
+    const { input } = toolbar();
+    fireEvent.keyDown(document, { key: "f" });
+    const event = new KeyboardEvent("keydown", {
+      key: "f",
+      ctrlKey: true,
+      cancelable: true,
+    });
+    event.preventDefault();
+    document.dispatchEvent(event);
+    expect(input).not.toHaveFocus();
+  });
+});
+
+describe("toolbar menus", () => {
+  const open = (name: string) =>
+    fireEvent.pointerDown(screen.getByRole("button", { name }), {
+      button: 0,
+      ctrlKey: false,
+    });
+
+  it("creates files and folders from New", async () => {
+    toolbar();
+    open("fileManager.new");
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "fileManager.newFile" }),
+    );
+    open("fileManager.new");
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "fileManager.newFolder" }),
+    );
+    expect(props.handleCreateNewFile).toHaveBeenCalledOnce();
+    expect(props.handleCreateNewFolder).toHaveBeenCalledOnce();
+  });
+
+  it("sorts from More", async () => {
+    toolbar();
+    open("common.moreActions");
+    fireEvent.click(
+      await screen.findByRole("menuitemradio", {
+        name: "fileManager.sortBySize",
+      }),
+    );
+    expect(props.setSortBy).toHaveBeenCalledWith("size");
+  });
+});
+
+describe("selection actions", () => {
+  const file = { name: "a.txt", path: "/a.txt", type: "file" as const };
+
+  it("shows copy when copy is supported", () => {
+    render(<FileManagerToolbar {...props} selectedFiles={[file]} />);
+    expect(screen.getByTitle("fileManager.copy")).toBeInTheDocument();
+  });
+
+  it("hides copy where it is not supported", () => {
+    render(
+      <FileManagerToolbar
+        {...props}
+        selectedFiles={[file]}
+        handleCopyFiles={undefined}
+      />,
+    );
+    expect(screen.queryByTitle("fileManager.copy")).not.toBeInTheDocument();
+    expect(screen.getByTitle("fileManager.delete")).toBeInTheDocument();
+  });
+});
+
+describe("FileManagerToolbar edit lock", () => {
+  afterEach(cleanup);
+
+  it("toggles the lock and blocks upload and new while locked", () => {
+    const onToggleEditLock = vi.fn();
+    render(
+      <FileManagerToolbar
+        {...props}
+        editLocked
+        onToggleEditLock={onToggleEditLock}
+      />,
+    );
+    fireEvent.pointerDown(screen.getByLabelText("common.moreActions"), {
+      button: 0,
+      ctrlKey: false,
+    });
+    fireEvent.click(screen.getByText("fileManager.unlockChanges"));
+    expect(onToggleEditLock).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole("button", { name: "fileManager.upload" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "fileManager.new" }),
+    ).toBeDisabled();
+  });
+});
+
+describe("compact toolbar", () => {
+  it("gives the path its own row and keeps New and Upload as icons", () => {
+    const { container } = render(<FileManagerToolbar {...props} compact />);
+    const path = screen.getByRole("group", { name: "fileManager.path" });
+    const search = screen.getByPlaceholderText("fileManager.searchFiles");
+    const rows = Array.from(container.children);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContainElement(search);
+    expect(rows[1]).toContainElement(path);
+    expect(
+      screen.getByRole("button", { name: "fileManager.upload" }),
+    ).not.toHaveTextContent("fileManager.upload");
+    expect(
+      screen.getByRole("button", { name: "fileManager.new" }),
+    ).not.toHaveTextContent("fileManager.new");
+    expect(
+      screen.queryByRole("button", { name: "fileManager.toggleSidebar" }),
+    ).toBeNull();
+  });
+
+  it("keeps the path in the main row with labelled buttons by default", () => {
+    const { container } = render(<FileManagerToolbar {...props} />);
+    expect(container.children).toHaveLength(1);
+    expect(screen.getByText("fileManager.upload")).toBeInTheDocument();
+  });
+});

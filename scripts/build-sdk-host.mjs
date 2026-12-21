@@ -1,11 +1,12 @@
 /**
- * Builds the pieces of the plugin SDK that come from core:
+ * Builds the pieces of the plugin SDK that come from the plugin kit
+ * (packages/plugin-kit, the frozen copy plugin frames run on):
  *
- *   dist/host/ui.js            @termix-ssh/plugin-sdk/ui, the shell's UI kit
+ *   dist/host/ui.js            @termix-ssh/plugin-sdk/ui, the UI kit
  *   dist/host/testing-host.js  what renderWithApp() renders plugins into
- *   dist/host/core-classes.json  the classes core's CSS has rules for
+ *   dist/host/core-classes.json  the classes the frame CSS has rules for
  *   dist/host/frame-host.js    runs one plugin outside the shell (mobile app)
- *   dist/host/frame-host.css   core's compiled CSS for that frame
+ *   dist/host/frame-host.css   the kit's compiled CSS for that frame
  *
  * Inside Termix the page's import map points @termix-ssh/plugin-sdk/ui at the
  * shell's own copy, so ui.js is never loaded there. It exists so a plugin in
@@ -26,6 +27,7 @@ import { Scanner } from "@tailwindcss/oxide";
 import { classNamesInCss } from "../packages/plugin-sdk/cli/lib/css-classes.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const kit = path.join(root, "packages", "plugin-kit");
 const outDir = path.join(root, "packages", "plugin-sdk", "dist", "host");
 
 // Shared with the plugin, so never a second copy. Same list the page's import
@@ -46,9 +48,9 @@ fs.rmSync(outDir, { recursive: true, force: true });
 
 await esbuild.build({
   entryPoints: {
-    ui: path.join(root, "src/ui/plugin-host/sdk-ui.ts"),
-    "testing-host": path.join(root, "src/ui/plugin-host/testing-host.tsx"),
-    "frame-host": path.join(root, "src/ui/plugin-host/frame-host.tsx"),
+    ui: path.join(kit, "src/ui/plugin-host/sdk-ui.ts"),
+    "testing-host": path.join(kit, "src/ui/plugin-host/testing-host.tsx"),
+    "frame-host": path.join(kit, "src/ui/plugin-host/frame-host.tsx"),
   },
   outdir: outDir,
   bundle: true,
@@ -60,8 +62,8 @@ await esbuild.build({
   logLevel: "warning",
   external: EXTERNALS,
   alias: {
-    "@/types": path.join(root, "src/types"),
-    "@": path.join(root, "src/ui"),
+    "@/types": path.join(kit, "src/types"),
+    "@": path.join(kit, "src/ui"),
   },
   loader: {
     ".css": "empty",
@@ -89,23 +91,23 @@ await esbuild.build({
 });
 
 // Types for @termix-ssh/plugin-sdk/ui: the declarations tsc emits for sdk-ui.ts
-// and everything it reaches, with core's "@/" paths made relative.
+// and everything it reaches, with the kit's "@/" paths made relative.
 const typesDir = path.join(outDir, "types");
 const tsc = spawnSync(
   process.execPath,
   [
     path.join(root, "node_modules", "typescript", "bin", "tsc"),
     "-p",
-    path.join(root, "tsconfig.sdk-ui.json"),
+    path.join(kit, "tsconfig.sdk-ui.json"),
     "--outDir",
     typesDir,
   ],
-  { cwd: root, stdio: "inherit" },
+  { cwd: kit, stdio: "inherit" },
 );
 if (tsc.status !== 0) process.exit(tsc.status ?? 1);
-// tsc follows @termix-ssh/plugin-sdk/frontend into the SDK's source; plugins get
-// those types from the package itself.
-fs.rmSync(path.join(typesDir, "packages"), { recursive: true, force: true });
+// The kit's copy of the frontend module; plugins get those types from the
+// package itself, and the declarations import it by its package name.
+fs.rmSync(path.join(typesDir, "src", "sdk"), { recursive: true, force: true });
 
 const srcTypes = path.join(typesDir, "src");
 function rewrite(dir) {
@@ -143,13 +145,14 @@ fs.writeFileSync(
 
 // The design tokens termix-plugin build compiles a plugin's classes against.
 fs.copyFileSync(
-  path.join(root, "src/ui/theme.css"),
+  path.join(kit, "src/ui/theme.css"),
   path.join(outDir, "theme.css"),
 );
 
-// Every class core's own CSS has a rule for, found the way the Vite build
-// finds them, so termix-plugin build knows which plugin classes it shares.
-const indexCss = path.join(root, "src/ui/index.css");
+// Every class the frame CSS has a rule for, found the way the kit's Vite
+// build finds them (its root is the kit folder, and the kit's index.css adds
+// the frozen class list), so termix-plugin build knows which classes it shares.
+const indexCss = path.join(kit, "src/ui/index.css");
 const compiler = await compile(fs.readFileSync(indexCss, "utf8"), {
   base: path.dirname(indexCss),
   onDependency: () => {},
@@ -158,7 +161,7 @@ const rootSource =
   compiler.root === "none"
     ? []
     : compiler.root === null
-      ? [{ base: root, pattern: "**/*", negated: false }]
+      ? [{ base: kit, pattern: "**/*", negated: false }]
       : [{ ...compiler.root, negated: false }];
 const scanner = new Scanner({
   sources: [...rootSource, ...compiler.sources],
@@ -172,7 +175,7 @@ fs.writeFileSync(
   `${JSON.stringify(coreClasses)}\n`,
 );
 
-// The frame host has no Vite build to load core's CSS, so it gets it here.
+// The frame host has no Vite build to load the kit's CSS, so it gets it here.
 fs.writeFileSync(path.join(outDir, "frame-host.css"), coreCss);
 
 console.log(`Built the SDK host modules into ${path.relative(root, outDir)}`);

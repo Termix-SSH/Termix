@@ -68,6 +68,8 @@ const DESCRIBE: Record<string, Describe> = {
   install_plugin_from_file: (e) =>
     `${e.username} installed the plugin ${target(e)} from a file`,
   update_plugin: (e) => `${e.username} updated the plugin ${target(e)}`,
+  switch_plugin_registry: (e) =>
+    `${e.username} moved the plugin ${target(e)} to the ${detail(e, "registryId")} registry`,
   restore_bundled_plugin: (e) =>
     `${e.username} restored the bundled plugin ${target(e)}`,
   enable_plugin: (e) => `${e.username} turned on the plugin ${target(e)}`,
@@ -80,10 +82,6 @@ const DESCRIBE: Record<string, Describe> = {
   plugin_developer_mode: (e) =>
     detail(e, "enabled") === true
       ? `${e.username} turned on plugin developer mode`
-      : null,
-  plugin_community_looks: (e) =>
-    detail(e, "enabled") === true
-      ? `${e.username} let community layouts and themes run outside the sandbox`
       : null,
   update_auth_setting: (e) =>
     `${e.username} set ${target(e)} to ${detail(e, "value")}`,

@@ -141,9 +141,7 @@ export async function cachedRemoteFrameToken(
  * never the desktop's own session there. Null when this desktop is not
  * linked, the server has no token for the plugin, or it took too long.
  */
-export async function remoteFrameToken(
-  pluginId: string,
-): Promise<RemoteToken | null> {
+async function remoteFrameToken(pluginId: string): Promise<RemoteToken | null> {
   if (!isElectron()) return null;
   // One read of the link for both the URL and the token, so a link that
   // changes meanwhile can't pair one server's URL with another's token.

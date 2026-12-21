@@ -4,7 +4,7 @@ const lookApi = vi.hoisted(() => ({
   getLook: vi.fn(async (): Promise<unknown> => {
     throw new Error("no server");
   }),
-  saveUserLook: vi.fn(),
+  saveUserTheme: vi.fn(),
   saveDefaultLook: vi.fn(),
 }));
 vi.mock("@/api/look-api", () => lookApi);
@@ -21,21 +21,16 @@ vi.mock("@/plugin-host/frames/frame-plugins", () => ({
   }),
 }));
 import { Puzzle } from "lucide-react";
-import type {
-  FrontendModule,
-  TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { FrontendModule, TermixApp } from "@/app-api";
 import type { PluginSummary } from "@/api/plugins-api";
 import {
   configurePluginLoader,
-  isPluginFrontendActive,
   orderForActivation,
   pluginsBooted,
   resetPluginLoader,
   startPluginRuntime,
   startPreLoginPlugins,
   syncPlugins,
-  importWithRetry,
 } from "@/plugin-host/loader";
 import {
   getPluginRecord,
@@ -48,14 +43,8 @@ import {
 } from "@/sidebar/rail-items";
 import { getTabType, resetTabTypes } from "@/shell/tab-registry";
 import i18n from "@/i18n/i18n";
-import { resetLook } from "@/look/look-store";
-import {
-  getRegisteredLayout,
-  listLayouts,
-  resetPluginLayouts,
-  resetRegisteredLayouts,
-} from "@/look/layout-registry";
-import { getTheme, resetPluginThemes } from "@/look/theme-registry";
+import { resetLook } from "@/look/theme-choice";
+import { getTheme } from "@/look/theme-registry";
 
 function summary(
   id: string,
@@ -109,16 +98,12 @@ beforeEach(() => {
       return module;
     },
     loadLocale: async () => null,
-    injectCss: () => null,
   });
 });
 
 afterEach(async () => {
   await resetPluginLoader();
   resetLook();
-  resetRegisteredLayouts();
-  resetPluginLayouts();
-  resetPluginThemes();
   window.history.replaceState(null, "", "/");
   resetPluginStore();
   resetRegisteredRailItems();
@@ -127,22 +112,6 @@ afterEach(async () => {
 });
 
 describe("plugin loader", () => {
-  it("activates an enabled plugin and deactivates it when disabled, without a reload", async () => {
-    const calls: string[] = [];
-    modules.alpha = railPlugin("alpha", calls);
-    plugins = [summary("alpha")];
-
-    await syncPlugins();
-    expect(railIds()).toContain("alpha-panel");
-    expect(isPluginFrontendActive("alpha")).toBe(true);
-
-    plugins = [summary("alpha", { enabled: false })];
-    await syncPlugins();
-    expect(railIds()).not.toContain("alpha-panel");
-    expect(calls).toEqual(["activate:alpha", "deactivate:alpha"]);
-    expect(getPluginRecord("alpha")?.frontend).toBe("inactive");
-  });
-
   it("re-activates the same module after disable then enable", async () => {
     const calls: string[] = [];
     modules.alpha = railPlugin("alpha", calls);
@@ -263,7 +232,6 @@ describe("plugin loader", () => {
           return modules[entry.id];
         },
         loadLocale: async () => null,
-        injectCss: () => null,
       });
       plugins = [
         summary("slow", { state: "activating" }),
@@ -314,82 +282,6 @@ describe("plugin loader", () => {
       "/plugin-api/core/plugins/public-manifest",
     );
   });
-
-  it("keeps every plugin when the pre-login list lands after sign-in", async () => {
-    modules.login = railPlugin("login");
-    modules.alpha = railPlugin("alpha");
-    plugins = [summary("login"), summary("alpha")];
-
-    let releasePreLogin: (value: Response) => void = () => {};
-    vi.spyOn(globalThis, "fetch").mockImplementation(
-      () =>
-        new Promise<Response>((resolve) => {
-          releasePreLogin = resolve;
-        }),
-    );
-
-    const preLogin = startPreLoginPlugins();
-    await startPluginRuntime();
-    releasePreLogin(new Response(JSON.stringify([summary("login")])));
-    await preLogin;
-
-    expect(isPluginFrontendActive("login")).toBe(true);
-    expect(isPluginFrontendActive("alpha")).toBe(true);
-  });
-
-  it("retries failed login bundles only when explicitly requested", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.spyOn(globalThis, "fetch").mockImplementation(
-      async () => new Response(JSON.stringify([summary("login")])),
-    );
-    await startPreLoginPlugins();
-    expect(isPluginFrontendActive("login")).toBe(false);
-    modules.login = railPlugin("login");
-    await startPreLoginPlugins();
-    expect(isPluginFrontendActive("login")).toBe(false);
-    await startPreLoginPlugins({ retryFailed: true });
-    expect(isPluginFrontendActive("login")).toBe(true);
-  });
-
-  it("starts framed plugins on the first sync after a pre-login load", async () => {
-    framedStarts.length = 0;
-    vi.spyOn(globalThis, "fetch").mockImplementation(
-      async () =>
-        new Response(
-          JSON.stringify([summary("login", { frontendIsolation: "frame" })]),
-        ),
-    );
-    await startPreLoginPlugins();
-    expect(framedStarts).toEqual([]);
-
-    plugins = [
-      summary("login", { frontendIsolation: "frame" }),
-      summary("framed", { frontendIsolation: "frame" }),
-    ];
-    await startPluginRuntime();
-    expect(framedStarts.sort()).toEqual(["framed", "login"]);
-    expect(isPluginFrontendActive("framed")).toBe(true);
-  });
-
-  it("does not wait for a framed plugin's frame and marks a failed one", async () => {
-    let fail: (error: Error) => void = () => {};
-    framedReady.set(
-      "slow",
-      new Promise<void>((_resolve, reject) => {
-        fail = reject;
-      }),
-    );
-    plugins = [summary("slow", { frontendIsolation: "frame" })];
-    await startPluginRuntime();
-    expect(isPluginFrontendActive("slow")).toBe(true);
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    fail(new Error("activate threw"));
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(isPluginFrontendActive("slow")).toBe(false);
-    expect(getPluginRecord("slow")?.frontend).toBe("failed");
-    framedReady.clear();
-  });
-
   it("pluginsBooted waits for framed plugins still starting", async () => {
     let finish: () => void = () => {};
     framedReady.set(
@@ -432,21 +324,29 @@ describe("plugin loader", () => {
       vi.useRealTimers();
     }
   });
-
-  it("ignores a pre-login load started after sign-in", async () => {
-    modules.login = railPlugin("login");
-    modules.alpha = railPlugin("alpha");
-    plugins = [summary("login"), summary("alpha")];
-    vi.spyOn(globalThis, "fetch").mockImplementation(
-      async () => new Response(JSON.stringify([summary("login")])),
-    );
-
-    await startPluginRuntime();
-    await startPreLoginPlugins();
-
-    expect(isPluginFrontendActive("alpha")).toBe(true);
+  it("looks again within a moment while the server starts a plugin", async () => {
+    vi.useFakeTimers();
+    try {
+      let reads = 0;
+      modules.quick = railPlugin("quick");
+      configurePluginLoader({
+        fetchPlugins: async () => {
+          reads += 1;
+          return plugins;
+        },
+        importFrontend: async (entry) => modules[entry.id],
+        loadLocale: async () => null,
+      });
+      plugins = [summary("quick", { state: "activating" })];
+      await syncPlugins();
+      plugins = [summary("quick")];
+      await vi.advanceTimersByTimeAsync(300);
+      expect(reads).toBe(2);
+      expect(railIds()).toContain("quick-panel");
+    } finally {
+      vi.useRealTimers();
+    }
   });
-
   it("loads plugin strings on guest pages", async () => {
     modules.guest = railPlugin("guest");
     plugins = [summary("guest", { locales: ["en"] })];
@@ -454,7 +354,6 @@ describe("plugin loader", () => {
       fetchPlugins: async () => plugins,
       importFrontend: async (entry) => modules[entry.id],
       loadLocale: async () => ({ hello: "Hello guest" }),
-      injectCss: () => null,
     });
 
     await startPluginRuntime({ guest: true });
@@ -473,7 +372,6 @@ describe("plugin loader", () => {
       fetchPlugins: async () => plugins,
       importFrontend: async (entry) => modules[entry.id],
       loadLocale,
-      injectCss: () => null,
     });
 
     await syncPlugins();
@@ -567,7 +465,6 @@ describe("activation order", () => {
         return module;
       },
       loadLocale: async () => null,
-      injectCss: () => null,
     });
 
     await syncPlugins();
@@ -578,84 +475,26 @@ describe("activation order", () => {
 });
 
 describe("layouts and themes", () => {
-  function look(layoutId: string | null) {
-    return {
-      layoutId,
-      themeId: null,
-      defaults: { layout: null, theme: null },
-      defaultLook: { layout: null, theme: null },
-      safeLayout: false,
-      unavailable: [],
-    };
-  }
-
-  function layoutPlugin(id: string, layout: string): FrontendModule {
-    return {
+  it("runs a plugin that still calls registerLayout, and draws nothing from it", async () => {
+    modules.old = {
       activate(app: TermixApp) {
-        app.registerLayout({
-          id: layout,
-          label: layout,
+        const dispose = app.registerLayout({
+          id: "old",
+          label: "Old",
           component: () => null,
         });
+        dispose();
       },
     };
-  }
-
-  function layoutSummary(id: string, layout: string) {
-    return summary(id, {
-      contributes: { layouts: [{ id: layout, label: layout }] },
-    });
-  }
-
-  it("loads only the chosen layout's plugin", async () => {
-    lookApi.getLook.mockResolvedValueOnce(look("two"));
-    modules["one-layout"] = layoutPlugin("one-layout", "one");
-    modules["two-layout"] = layoutPlugin("two-layout", "two");
-    modules.alpha = railPlugin("alpha");
-    plugins = [
-      layoutSummary("one-layout", "one"),
-      layoutSummary("two-layout", "two"),
-      summary("alpha"),
-    ];
-
-    await startPluginRuntime();
-    expect(getPluginRecord("one-layout")?.frontend).toBe("inactive");
-    expect(getPluginRecord("two-layout")?.frontend).toBe("active");
-    expect(getPluginRecord("alpha")?.frontend).toBe("active");
-    expect(getRegisteredLayout("two")).toBeDefined();
-    expect(getRegisteredLayout("one")).toBeUndefined();
-    // Both can still be chosen.
-    expect(listLayouts().map((layout) => layout.id)).toEqual(
-      expect.arrayContaining(["one", "two"]),
-    );
+    plugins = [summary("old")];
+    await syncPlugins();
+    expect(getPluginRecord("old")?.frontend).toBe("active");
   });
 
-  it("loads no layout plugin in safe mode", async () => {
-    window.history.replaceState(null, "", "/?safe-layout=1");
-    lookApi.getLook.mockResolvedValueOnce(look("two"));
-    modules["two-layout"] = layoutPlugin("two-layout", "two");
-    plugins = [layoutSummary("two-layout", "two")];
-    await startPluginRuntime();
-    expect(getPluginRecord("two-layout")?.frontend).toBe("inactive");
-  });
-
-  it("refuses a layout the manifest does not declare", async () => {
-    lookApi.getLook.mockResolvedValueOnce(look("two"));
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    modules["two-layout"] = layoutPlugin("two-layout", "undeclared");
-    plugins = [layoutSummary("two-layout", "two")];
-    await startPluginRuntime();
-    expect(getPluginRecord("two-layout")?.frontend).toBe("failed");
-    expect(getPluginRecord("two-layout")?.error).toContain(
-      "contributes.layouts",
-    );
-  });
-
-  it("offers a running plugin's themes with their stylesheet", async () => {
+  it("never adds a theme from a plugin summary", async () => {
     plugins = [
       summary("paper", {
         frontend: false,
-        themeVersion: "t1",
         contributes: {
           themes: [
             {
@@ -669,36 +508,6 @@ describe("layouts and themes", () => {
       }),
     ];
     await syncPlugins();
-    const theme = getTheme("paper");
-    expect(theme?.mode).toBe("light");
-    expect(theme?.cssHref).toContain(
-      "/plugin-assets/paper/_themes/paper.css?v=t1",
-    );
-  });
-});
-
-describe("importWithRetry", () => {
-  const noWait = async () => {};
-
-  it("tries a bundle that failed to load again under a new URL", async () => {
-    const load = vi
-      .fn()
-      .mockRejectedValueOnce(
-        new TypeError("Failed to fetch dynamically imported module: x"),
-      )
-      .mockResolvedValueOnce({ ok: true });
-    await expect(
-      importWithRetry("http://h/plugin-assets/a/frontend.js?v=1", load, noWait),
-    ).resolves.toEqual({ ok: true });
-    expect(load.mock.calls.map((call) => call[0])).toEqual([
-      "http://h/plugin-assets/a/frontend.js?v=1",
-      "http://h/plugin-assets/a/frontend.js?v=1&retry=1",
-    ]);
-  });
-
-  it("does not retry a bundle that threw while running", async () => {
-    const load = vi.fn().mockRejectedValue(new Error("boom"));
-    await expect(importWithRetry("u", load, noWait)).rejects.toThrow("boom");
-    expect(load).toHaveBeenCalledTimes(1);
+    expect(getTheme("paper")).toBeUndefined();
   });
 });

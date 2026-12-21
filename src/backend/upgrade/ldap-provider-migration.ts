@@ -36,7 +36,7 @@ interface LegacyRow {
   updated_at: string;
 }
 
-export interface LdapProviderMigrationResult {
+interface LdapProviderMigrationResult {
   /** Directories copied into the plugin's table. */
   moved: number;
   /** Of those, how many needed a new id. */

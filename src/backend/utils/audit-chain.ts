@@ -19,10 +19,10 @@ const CHECK_EVERY_MS = 60 * 60 * 1000;
 const FIRST_CHECK_MS = 2 * 60 * 1000;
 const BROKEN_KEY = "audit_chain_broken_at";
 
-export type AuditChainProblem =
+type AuditChainProblem =
   "row_changed" | "row_missing" | "hash_removed" | "head_mismatch";
 
-export interface AuditChainResult {
+interface AuditChainResult {
   ok: boolean;
   /** Chained rows checked. */
   checked: number;
@@ -105,7 +105,7 @@ export async function verifyAuditChain(): Promise<AuditChainResult> {
   return { ok: true, checked, unchained, head, checkedAt };
 }
 
-export interface SavedHeadResult {
+interface SavedHeadResult {
   /** The saved row is still there with the same hash. */
   found: boolean;
   /** And the chain from it to now holds. */
@@ -201,11 +201,4 @@ export function startAuditChainChecks(): void {
   setTimeout(run, FIRST_CHECK_MS).unref?.();
   timer = setInterval(run, CHECK_EVERY_MS);
   timer.unref?.();
-}
-
-/** Test seam. */
-export function stopAuditChainChecks(): void {
-  if (timer) clearInterval(timer);
-  timer = null;
-  lastResult = null;
 }

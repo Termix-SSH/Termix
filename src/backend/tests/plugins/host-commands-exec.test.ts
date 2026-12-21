@@ -15,9 +15,9 @@ import {
   execPowerShell,
   isValidPackageName,
   parseUpgradable,
-  shellSingleQuote,
   sudoStdin,
-} from "../../../../packages/plugin-sdk/src/host-commands.js";
+} from "../../hosts/commands.js";
+import { shellQuote } from "../../../types/shell-quote.js";
 
 type Reply = {
   stdout?: string | Buffer;
@@ -231,7 +231,7 @@ describe("sudo", () => {
   });
 
   it("quotes for a single quoted shell word", () => {
-    expect(shellSingleQuote("it's")).toBe(`'it'"'"'s'`);
+    expect(shellQuote("it's")).toBe(`'it'\\''s'`);
   });
 
   it("runs directly when that works and skips sudo for other failures", async () => {

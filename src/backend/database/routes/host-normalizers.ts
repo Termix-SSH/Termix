@@ -208,7 +208,7 @@ function normalizeImportTags(value: unknown): string[] {
   return [];
 }
 
-export type NormalizedImportedHost = Record<string, unknown> & {
+type NormalizedImportedHost = Record<string, unknown> & {
   connectionType: string;
   name?: string;
   ip?: string;

@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { jobsStore, type LocalJobHandle } from "@/jobs";
 import {
   desktopUpdates,
-  downloadProgressParts,
   showsDownloadProgress,
   updateToastFor,
   useDesktopUpdate,
@@ -29,42 +29,17 @@ function saveLater(value: string) {
   }
 }
 
-/** A bar with the percent, size and speed of a running update download. */
-export function DesktopUpdateProgress({
-  state,
-}: {
-  state: DesktopUpdateState;
-}) {
-  const { t } = useTranslation();
-  const { percent, size, speed } = downloadProgressParts(state);
-  const checking = percent >= 100 && !speed;
-  const parts = checking
-    ? [t("desktopUpdates.checkingDownload")]
-    : [
-        `${percent}%`,
-        size && t("desktopUpdates.downloadedOf", size),
-        speed && t("desktopUpdates.speed", { speed }),
-      ].filter(Boolean);
-  return (
-    <div className="mt-1 flex w-full min-w-0 flex-col gap-1.5">
-      <div
-        role="progressbar"
-        aria-label={t("desktopUpdates.downloadProgress")}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-        className="h-1.5 w-full overflow-hidden bg-muted"
-      >
-        <div
-          className="h-full bg-primary transition-[width] duration-300"
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-      <span className="text-xs tabular-nums text-muted-foreground">
-        {parts.join(" | ")}
-      </span>
-    </div>
-  );
+/** The download as a job in the bottom bar, like every other long task. */
+function downloadJobPatch(state: DesktopUpdateState) {
+  const percent = Math.min(100, Math.max(0, Math.round(state.progress ?? 0)));
+  const total = state.total ?? 0;
+  return {
+    percent,
+    progress:
+      total > 0
+        ? { done: state.transferred ?? 0, total, unit: "bytes" as const }
+        : null,
+  };
 }
 
 /** Desktop only: tells the user about a new version and installs it. */
@@ -72,43 +47,36 @@ export function DesktopUpdateToasts() {
   const { t } = useTranslation();
   const state = useDesktopUpdate();
   const shown = useRef<string | null>(null);
-  const progressShown = useRef(false);
-  const progressClosed = useRef(false);
+  const job = useRef<LocalJobHandle | null>(null);
 
   useEffect(() => {
     if (state && showsDownloadProgress(state)) {
-      if (progressClosed.current) return;
-      progressShown.current = true;
-      // Same id as the other toasts, so clear what this one doesn't use.
-      toast(t("desktopUpdates.downloading", { version: state.version }), {
-        id: TOAST_ID,
-        duration: Infinity,
-        description: <DesktopUpdateProgress state={state} />,
-        action: undefined,
-        cancel: undefined,
-        onDismiss: () => {
-          progressClosed.current = true;
-        },
-      });
+      if (!job.current) {
+        toast.dismiss(TOAST_ID);
+        job.current = jobsStore().startLocal({
+          kind: "desktop-update",
+          title: {
+            key: "jobs.title.desktopUpdate",
+            params: { version: state.version ?? "" },
+          },
+        });
+      }
+      job.current.update(downloadJobPatch(state));
       return;
     }
-    progressClosed.current = false;
-    const hadProgress = progressShown.current;
-    progressShown.current = false;
-    if (hadProgress && state?.status === "error") {
-      toast.error(t("desktopUpdates.downloadFailed"), {
-        id: TOAST_ID,
-        duration: 10_000,
-        description: state.error ?? undefined,
-        onDismiss: undefined,
-      });
-      return;
+    const running = job.current;
+    job.current = null;
+    if (running) {
+      if (state?.status === "error") {
+        running.fail({ key: "jobs.detail.downloadFailed" });
+        return;
+      }
+      running.done();
     }
 
     const kind = updateToastFor(state);
     const key = `${kind}:${state?.version}`;
     if (!state || !kind || shown.current === key || readLater() === key) {
-      if (hadProgress) toast.dismiss(TOAST_ID);
       return;
     }
     shown.current = key;

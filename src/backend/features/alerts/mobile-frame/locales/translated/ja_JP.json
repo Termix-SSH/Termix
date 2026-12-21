@@ -1,0 +1,234 @@
+{
+  "nav": {
+    "alerts": "アラート"
+  },
+  "permissions": {
+    "use": {
+      "title": "アラートの使用",
+      "description": "受信トレイでアラートを受け取り、独自のチャンネルに送信します。"
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "一般",
+      "email": "メール",
+      "mobile": "モバイルアプリ"
+    },
+    "mobileHint": "Termix アプリからリンクされたスマートフォン。アプリの設定で、通知をオフにしたり、受信するアラートの種類を変更したりできます。",
+    "admin": {
+      "announcements": {
+        "label": "Termix のお知らせ",
+        "description": "セキュリティ通知やリリース情報など、Termix チームからのニュースをすべてのユーザーの受信トレイに表示します。"
+      },
+      "retentionDays": {
+        "label": "アラートの保持期間（日数）",
+        "description": "古いアラートはすべての受信トレイから削除されます。"
+      },
+      "smtpHost": {
+        "label": "SMTP サーバー",
+        "description": "メールチャンネルに必要です。メールを無効にするには空のままにしてください。",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "SMTP ポート",
+        "description": "通常は STARTTLS の場合 587、TLS の場合 465 です。"
+      },
+      "smtpSecure": {
+        "label": "接続開始時に TLS を使用する",
+        "description": "ポート 465 の場合はオンにします。587 の場合はオフのままにしてください（自動的に TLS にアップグレードされます）。"
+      },
+      "smtpUser": {
+        "label": "SMTP ユーザー名",
+        "description": "サーバーがログインを必要としない場合は空のままにしてください。"
+      },
+      "smtpPassword": {
+        "label": "SMTP パスワード",
+        "description": "暗号化して保存されます。"
+      },
+      "smtpFrom": {
+        "label": "送信元アドレス",
+        "description": "アラートが送信されるアドレスです。",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "アラートポップアップ",
+        "description": "Termix を使用中にポップアップ表示する新しいアラートを選択します。すべてのアラートは受信トレイにも保存されます。",
+        "all": "すべてのアラート",
+        "warning": "警告と重大",
+        "critical": "重大のみ",
+        "off": "なし"
+      },
+      "alwaysShowActions": {
+        "label": "ボタンを常に表示",
+        "description": "各アラート、チャンネル、ルール下のボタンを常に表示します。オフにすると、ホバー時のみ表示されます。"
+      }
+    }
+  },
+  "sections": {
+    "inbox": "受信トレイ",
+    "channels": "チャンネル",
+    "rules": "配信ルール"
+  },
+  "severity": {
+    "info": "情報",
+    "success": "成功",
+    "warning": "警告",
+    "critical": "重大"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "開く",
+    "view": "表示",
+    "viewInInbox": "受信トレイで表示",
+    "close": "閉じる",
+    "unread": "未読",
+    "deliveryFailed_other": "{{count}} チャンネルで失敗",
+    "markRead": "既読にする",
+    "markUnread": "未読にする",
+    "markAllRead": "すべてを既読にする",
+    "delete": "削除",
+    "clearRead": "既読のアラートを削除",
+    "cleared_other": "{{count}} 件のアラートを削除しました",
+    "filterAll": "すべて",
+    "filterUnread": "未読",
+    "anySeverity": "すべての重要度",
+    "anySource": "すべてのソース",
+    "openAll": "タブで開く",
+    "empty": "まだアラートはありません。",
+    "emptyUnread": "すべて確認済みです。",
+    "loadMore": "もっと表示",
+    "deleteConfirm": "アラート「{{title}}」を削除しますか？",
+    "clearReadConfirm": "既読のすべてのアラートを削除しますか？",
+    "search": "アラートを検索",
+    "noMatches": "検索条件に一致するアラートがありません。"
+  },
+  "channels": {
+    "intro": "チャンネルは、Termix 外へアラートを送信する宛先です。配信ルールで、どのアラートをどのチャンネルに送るかを指定します。",
+    "add": "チャンネルを追加",
+    "edit": "チャンネルを編集",
+    "test": "テスト送信",
+    "testSent": "テストアラートを送信しました",
+    "testFailed": "テストに失敗しました: {{error}}",
+    "deleteConfirm": "チャンネル「{{name}}」を削除しますか？",
+    "deleted": "チャンネルを削除しました",
+    "empty": "チャンネルがまだありません。",
+    "enabled": "有効",
+    "needsSave": "送信するには、このチャンネルを再度開いて保存する必要があります。",
+    "name": "名前",
+    "nameRequired": "名前は必須です",
+    "type": "種類",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "メール"
+    },
+    "emailUnavailable": "メールには SMTP サーバーが必要です。管理者がアラート設定で設定します。",
+    "webhookUrl": "URL",
+    "webhookHint": "各アラートに対して JSON 本文を受信します。",
+    "method": "メソッド",
+    "headers": "ヘッダー",
+    "headersHint": "1行に1つ、Name: value の形式で入力します。保存済みの値は非表示になります。そのまま維持する場合は空欄のままにしてください。",
+    "savedKeep": "保存しました。そのまま維持する場合は空欄にしてください",
+    "savedUrl": "{{origin}} 用に保存しました。そのまま維持する場合は空欄にしてください",
+    "bodyTemplate": "本文テンプレート（オプション）",
+    "bodyTemplateHint": "Mattermost などのサービス用、独自の JSON 本文。値は引用符で囲んでください: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}。空欄の場合、標準の本文が送信されます。",
+    "telegramToken": "Bot トークン",
+    "telegramTokenHint": "Telegram で BotFather を使って Bot を作成し、発行されたトークンを貼り付けてください。",
+    "telegramChat": "チャット ID",
+    "telegramChatHint": "投稿先のチャット、グループ、またはチャンネル（例: -1001234567890 または @mychannel）。事前に Bot を追加してください。",
+    "ntfyServer": "サーバー URL",
+    "ntfyTopic": "トピック",
+    "ntfyToken": "アクセストークン（オプション）",
+    "slackUrl": "Slack ウェブフック URL",
+    "slackHint": "Slack ワークスペースに「Incoming Webhooks」アプリを追加し、チャンネルを選択してください。",
+    "teamsUrl": "Teams ワークフロー URL",
+    "teamsHint": "Teams チャンネルで「Webhook リクエスト受信時にチャンネルに投稿する」ワークフローを追加し、その URL を貼り付けてください。",
+    "gotifyServer": "サーバー URL",
+    "gotifyToken": "アプリトークン",
+    "gotifyTokenHint": "Gotify の「Apps」でアプリを作成し、そのトークンを貼り付けてください。",
+    "pushoverToken": "アプリケーショントークン",
+    "pushoverTokenHint": "pushover.net でアプリケーションを作成し、その API トークンを貼り付けてください。",
+    "pushoverUser": "ユーザーまたはグループキー",
+    "pushoverUserHint": "pushover.net のダッシュボードに表示されます。",
+    "matrixServer": "ホームサーバー URL",
+    "matrixRoom": "ルーム ID",
+    "matrixRoomHint": "ルーム設定の「詳細」にある形式（例: !abcdef:matrix.org）です。事前にボットアカウントをルームに招待してください。",
+    "matrixToken": "アクセストークン",
+    "matrixTokenHint": "投稿を行うアカウントのアクセストークンです。別のボットアカウントを使用してください。",
+    "discordUrl": "Discord Webhook URL",
+    "discordHint": "Discord のチャンネル設定から、統合（Integrations）の下にあるものです。",
+    "discordUsername": "表示名（オプション）",
+    "discordAvatar": "アバター URL（オプション）",
+    "emailTo": "送信先",
+    "emailHint": "複数のアドレスはカンマで区切ります。",
+    "privateNetwork": "プライベートネットワークアドレスを許可する",
+    "privateNetworkHint": "管理者がプライベートエンドポイントリストで許可したホストでのみ機能します。"
+  },
+  "rules": {
+    "intro": "配信ルールは、一致するアラートをチャンネルに送信します。アラートは受信トレイにも常に残ります。",
+    "add": "ルールを追加",
+    "edit": "ルールを編集",
+    "empty": "ルールがまだないため、アラートは受信トレイにのみ表示されます。",
+    "needChannel": "まずチャンネルを追加してください。",
+    "enabled": "有効",
+    "name": "名前",
+    "nameRequired": "名前は必須です",
+    "match": "送信するアラート",
+    "matchHint": "すべては *、オートメーションからのすべては automations.*、または特定の1種類を指定します。",
+    "minSeverity": "少なくとも",
+    "channels": "送信先",
+    "channelRequired": "少なくとも1つのチャンネルを選択してください",
+    "deleteConfirm": "ルール「{{name}}」を削除しますか？",
+    "everything": "すべて",
+    "summary": "{{match}}、{{severity}} 以上、{{channels}} へ"
+  },
+  "actions": {
+    "cancel": "キャンセル",
+    "save": "保存",
+    "delete": "削除"
+  },
+  "widget": {
+    "name": "アラートフィード",
+    "description": "最新のアラートを表示し、すばやく既読にマークできます",
+    "maxItems": "最大アイテム数",
+    "showRead": "既読のアラートを表示",
+    "allClear": "すべて正常",
+    "loading": "読み込み中..."
+  },
+  "plugin": {
+    "name": "アラート",
+    "description": "Termix 内のすべてのアラートを一元管理するインボックス。Webhook、ntfy、Discord、メールへの配信に対応しています。"
+  },
+  "alertSettings": {
+    "title": "アラート設定",
+    "display": "表示"
+  },
+  "card": {
+    "title": "アラート",
+    "denied": "アラートを表示できません。"
+  },
+  "operations": {
+    "unread": {
+      "title": "未読アラート"
+    },
+    "send": {
+      "title": "アラートを送信",
+      "alertTitle": "タイトル",
+      "body": "メッセージ",
+      "severity": "重大度",
+      "info": "情報",
+      "success": "成功",
+      "warning": "警告",
+      "critical": "重大"
+    }
+  }
+}

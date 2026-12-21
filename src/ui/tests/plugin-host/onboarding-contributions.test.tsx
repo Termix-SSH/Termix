@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { TermixApp } from "@termix-ssh/plugin-sdk/frontend";
+import type { TermixApp } from "@/app-api";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../../backend/plugins/sdk/testing";
 import { resetActionRegistry } from "@/shell/action-registry";
 import { resetPluginStore } from "@/plugin-host/plugin-store";
 import {
   onboardingSteps,
   SECTION_POSITION,
-} from "@/onboarding/onboarding-registry";
+} from "@/plugin-host/onboarding-registry";
 import { pluginKey } from "@/lib/plugin-i18n";
 
 const mounted: RenderedPluginApp[] = [];
@@ -99,8 +99,6 @@ describe("app.registerOnboardingStep", () => {
       isAdmin: true,
       isDesktop: true,
       has: () => true,
-      pluginSetupPending: true,
-      pluginsManagedElsewhere: false,
     };
     const [a, b] = onboardingSteps.list();
     expect(a.isRelevant?.(ctx)).toBe(true);

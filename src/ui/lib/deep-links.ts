@@ -4,7 +4,7 @@
  * with replay for ones that start after it came.
  */
 
-export interface DeepLink {
+interface DeepLink {
   url: string;
   /** "command-line": a --host shortcut on this computer. "os-scheme": any link. */
   source: "os-scheme" | "command-line";

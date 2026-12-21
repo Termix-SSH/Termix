@@ -17,7 +17,6 @@ vi.mock("@/main-axios", async (importOriginal) => ({
 }));
 
 import {
-  slotFit,
   startFramedPlugin,
   VALUE_GRACE_MS,
 } from "@/plugin-host/frames/frame-plugins";
@@ -36,14 +35,15 @@ import {
   registerSlotContribution,
 } from "@/shell/action-registry";
 import { listHostActions } from "@/sidebar/host-contributions";
-import { listCompanionDefs } from "@/shell/companions";
+import { listCompanionDefs } from "@/shell/terminal-side-list";
 import {
   getHostEditorSection,
   resetHostEditorSections,
+  subscribeHostEditorSections,
 } from "@/sidebar/HostManagerTabs";
 import { FramePort } from "@/plugin-frame/rpc";
 import { FRAME_CHANNEL, type FrameMessage } from "@/plugin-frame/protocol";
-import { act, render, waitFor } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { DataSlot, HostDataItems } from "@/components/data-view/DataSlot";
 import { setPermissionsForTesting } from "@/hooks/use-permissions";
 import { dataRowsFor, resetDataRows } from "@/plugin-host/frames/data-rows";
@@ -53,10 +53,6 @@ import {
   resetDataWatches,
 } from "@/plugin-host/frames/data-watches";
 import { dataReporter } from "@/components/data-view/data-reporter";
-import {
-  HostTreeChildren,
-  resetHostTreeChildren,
-} from "@/shell/host-tree-children";
 
 const summary = {
   id: "gizmo",
@@ -275,6 +271,49 @@ describe("startFramedPlugin", () => {
     resetHostEditorSections();
   });
 
+  it("redraws every answered registration in one task", async () => {
+    resetHostEditorSections();
+    const started = startFramedPlugin(summary);
+    const { port } = await fakeFrame(() => undefined);
+    for (const id of ["one", "two"]) {
+      port.emit("register", {
+        rid: `hostEditorSection#${id}`,
+        kind: "hostEditorSection",
+        data: {
+          id,
+          group: "top",
+          labelKey: id,
+          component: { $component: `hostSection:${id}` },
+          visible: () => true,
+        },
+      });
+    }
+    port.emit("ready");
+    const plugin = await started;
+
+    let bursts = 0;
+    let open = false;
+    const stop = subscribeHostEditorSections(() => {
+      if (open) return;
+      open = true;
+      bursts++;
+      queueMicrotask(() => {
+        open = false;
+      });
+    });
+    getHostEditorSection("one")?.visible?.({});
+    getHostEditorSection("two")?.visible?.({});
+    await flush();
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(getHostEditorSection("one")?.visible?.({})).toBe(true);
+    expect(getHostEditorSection("two")?.visible?.({})).toBe(true);
+    expect(bursts).toBe(1);
+
+    stop();
+    plugin.dispose();
+    resetHostEditorSections();
+  });
+
   it("hands a companion's when a plain tab and only the plugin's own host settings", async () => {
     const seen: unknown[][] = [];
     const started = startFramedPlugin(summary);
@@ -472,73 +511,6 @@ describe("data values from a frame", () => {
     plugin.dispose();
   });
 });
-
-describe("host tree children from a frame", () => {
-  afterEach(() => {
-    resetDataRows();
-    resetHostTreeChildren();
-  });
-
-  it("asks only for a host that is shown and lists what the frame sends", async () => {
-    const started = startFramedPlugin(summary);
-    const { port } = await fakeFrame(() => undefined);
-    const valueKey = "tree:containers:children";
-    port.emit("register", {
-      rid: "hostTreeChildren#1",
-      kind: "hostTreeChildren",
-      data: { id: "containers", when: () => true, valueKey },
-    });
-    port.emit("ready");
-    const plugin = await started;
-    expect(dataRowsFor("gizmo")).toEqual({});
-
-    const host = {
-      id: 3,
-      name: "h",
-      ip: "1.2.3.4",
-      password: "hunter2",
-      pluginSettings: { gizmo: {} },
-    };
-    const view = render(
-      <HostTreeChildren host={host as never}>
-        {(groups) =>
-          groups
-            .flatMap((group) => group.result?.items ?? [])
-            .map((item) => item.label)
-            .join(",")
-        }
-      </HostTreeChildren>,
-    );
-    await act(flush);
-    await waitFor(() =>
-      expect(dataRowsFor("gizmo")).toEqual({
-        [valueKey]: { "3": { hostId: 3 } },
-      }),
-    );
-
-    await act(async () => {
-      port.emit("value", {
-        key: valueKey,
-        value: {
-          "3": {
-            items: [
-              { id: "a", label: "web", tabType: "gizmo" },
-              { id: "b", label: "db", tabType: "gizmo" },
-            ],
-          },
-        },
-      });
-      await flush();
-    });
-    await waitFor(() => expect(view.container.textContent).toBe("web,db"));
-
-    view.unmount();
-    await act(flush);
-    expect(dataRowsFor("gizmo")).toEqual({});
-    plugin.dispose();
-  });
-});
-
 describe("data slots a frame owns", () => {
   afterEach(() => resetDataWatches());
 
@@ -604,23 +576,6 @@ describe("data slots a frame owns", () => {
     plugin.dispose();
   });
 });
-
-describe("slot frame sizes", () => {
-  it("sizes buttons and badges in a row to themselves", () => {
-    for (const slot of [
-      "credentials.rowActions",
-      "credentials.badges",
-      "hosts.selectionActions",
-      "terminal.toolbar",
-      "tab.inline",
-    ]) {
-      expect(slotFit(slot), slot).toBe("inline");
-    }
-    expect(slotFit("credentials.panel")).toBe("content");
-    expect(slotFit("admin.userTabs")).toBe("fill");
-  });
-});
-
 describe("background frame overlays", () => {
   async function started() {
     const startedPlugin = startFramedPlugin(summary);

@@ -41,7 +41,7 @@ vi.mock("../../operations/hosts.js", () => ({
     return { id, protocol: id === 3 ? "rdp" : "ssh" };
   },
 }));
-vi.mock("@termix-ssh/plugin-sdk/operations", () => ({
+vi.mock("../../plugins/sdk/operations.js", () => ({
   matchesWhen: (when: { protocol: string }, host: { protocol: string }) =>
     when.protocol === host.protocol,
 }));

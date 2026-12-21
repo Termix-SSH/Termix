@@ -1,0 +1,165 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`terminal socket transcript > connects, streams, resizes, reattaches and disconnects 1`] = `
+{
+  "connect": [
+    "host",
+    "port",
+    "username",
+  ],
+  "first": [
+    "connection_log {"data":{"stage":"dns","level":"info","message":"Starting address resolution of 10.0.0.7"}}",
+    "connection_log {"data":{"stage":"tcp","level":"info","message":"Connecting to 10.0.0.7 port 22"}}",
+    "connection_log {"data":{"stage":"auth","level":"info","message":"Credentials resolved from server-side host data"}}",
+    "connection_log {"data":{"stage":"dns","level":"info","message":"Starting address resolution of 10.0.0.7"}}",
+    "connection_log {"data":{"stage":"tcp","level":"info","message":"Connecting to 10.0.0.7 port 22"}}",
+    "connection_log {"data":{"stage":"handshake","level":"info","message":"Starting SSH session"}}",
+    "connection_log {"data":{"stage":"auth","level":"info","message":"Authenticating as root"}}",
+    "connection_log {"data":{"stage":"handshake","level":"success","message":"SSH handshake completed"}}",
+    "connection_log {"data":{"stage":"auth","level":"success","message":"Authentication successful for root"}}",
+    "connection_log {"data":{"stage":"connected","level":"success","message":"Connection established"}}",
+    "sessionCreated {"sessionId":"<id>"}",
+    "connected {"message":"SSH connected","newSession":true}",
+    "data {"data":"Welcome\\r\\nroot@box:~# "}",
+    "data {"data":"€!"}",
+    "resized {"cols":120,"rows":40}",
+    "pong {}",
+    "sessionList {"sessions":[{"id":"<id>","hostId":7,"hostName":"root@10.0.0.7:22","createdAt":<time>,"lastDetachedAt":null,"tmuxSessionName":null}]}",
+    "cwd {"path":"/root/projects"}",
+    "open_file_in_editor {"path":"/etc/hosts"}",
+  ],
+  "second": [
+    "data {"data":"Welcome\\r\\nroot@box:~# €!while away\\r\\n"}",
+    "resized {"cols":100,"rows":30}",
+    "sessionAttached {"sessionId":"<id>","tmuxSession":null}",
+    "connected {"message":"Session reattached"}",
+    "sessionExpired {"sessionId":"missing"}",
+  ],
+  "ssh": [
+    "ssh.shell 80x24 xterm-256color",
+    "shell.write "buf:ls\\r"",
+    "shell.write "\\t"",
+    "shell.write "\\u001b[A"",
+    "shell.setWindow 40x120",
+    "ssh.exec sh -c 'if [ -n "$SSH_CONNECTION" ] && [ -d /proc/self ]; then for e in $(grep -l",
+    "ssh.exec realpath 'hosts' 2>/dev/null || echo 'hosts'",
+    "shell.setWindow 30x100",
+    "shell.write "buf:pwd\\r"",
+    "shell.end",
+    "ssh.end",
+  ],
+}
+`;
+
+exports[`terminal socket transcript > drives tmux attach, scroll, capture and detach 1`] = `
+{
+  "ssh": [
+    "ssh.shell 80x24 xterm-256color",
+    "tmux.attachOrCreate main",
+    "ssh.exec tmux copy-mode -e -t '=main' \\; send-keys -t '=main' -X -N 3 scroll-up",
+    "ssh.exec sh -s",
+    "exec.end",
+    "shell.write "\\u0002d"",
+  ],
+  "ws": [
+    "connection_log {"data":{"stage":"dns","level":"info","message":"Starting address resolution of 10.0.0.7"}}",
+    "connection_log {"data":{"stage":"tcp","level":"info","message":"Connecting to 10.0.0.7 port 22"}}",
+    "connection_log {"data":{"stage":"auth","level":"info","message":"Credentials resolved from server-side host data"}}",
+    "connection_log {"data":{"stage":"dns","level":"info","message":"Starting address resolution of 10.0.0.7"}}",
+    "connection_log {"data":{"stage":"tcp","level":"info","message":"Connecting to 10.0.0.7 port 22"}}",
+    "connection_log {"data":{"stage":"handshake","level":"info","message":"Starting SSH session"}}",
+    "connection_log {"data":{"stage":"auth","level":"info","message":"Authenticating as root"}}",
+    "connection_log {"data":{"stage":"handshake","level":"success","message":"SSH handshake completed"}}",
+    "connection_log {"data":{"stage":"auth","level":"success","message":"Authentication successful for root"}}",
+    "connection_log {"data":{"stage":"connected","level":"success","message":"Connection established"}}",
+    "sessionCreated {"sessionId":"<id>"}",
+    "connected {"message":"SSH connected","newSession":true}",
+    "tmux_session_attached {"sessionName":"main","created":123}",
+    "tmux_capture {"requestId":0,"text":"line one\\nline two"}",
+    "tmux_detached {"sessionName":"main"}",
+  ],
+}
+`;
+
+exports[`terminal socket transcript > handles bad messages and a retry with typed credentials 1`] = `
+{
+  "connect": [
+    "host",
+    "port",
+    "username",
+  ],
+  "ssh": [
+    "ssh.shell 90x20 xterm-256color",
+    "tmux.attachOrCreate undefined termix-7-<rand>",
+  ],
+  "ws": [
+    "error {"message":"Missing host configuration"}",
+    "error {"message":"Missing host configuration"}",
+    "error {"message":"TOTP authentication state lost. Please reconnect."}",
+    "error {"message":"Password authentication state lost. Please reconnect."}",
+    "cwd {"path":"/"}",
+    "open_file_in_editor {"path":"/"}",
+    "tmux_capture {"requestId":0,"text":null}",
+    "error {"message":"Invalid message"}",
+    "connection_log {"data":{"stage":"dns","level":"info","message":"Starting address resolution of 10.0.0.7"}}",
+    "connection_log {"data":{"stage":"tcp","level":"info","message":"Connecting to 10.0.0.7 port 22"}}",
+    "connection_log {"data":{"stage":"dns","level":"info","message":"Starting address resolution of 10.0.0.7"}}",
+    "connection_log {"data":{"stage":"tcp","level":"info","message":"Connecting to 10.0.0.7 port 22"}}",
+    "connection_log {"data":{"stage":"handshake","level":"info","message":"Starting SSH session"}}",
+    "connection_log {"data":{"stage":"auth","level":"info","message":"Authenticating as root"}}",
+    "connection_log {"data":{"stage":"handshake","level":"success","message":"SSH handshake completed"}}",
+    "connection_log {"data":{"stage":"auth","level":"success","message":"Authentication successful for root"}}",
+    "connection_log {"data":{"stage":"connected","level":"success","message":"Connection established"}}",
+    "sessionCreated {"sessionId":"<id>"}",
+    "connected {"message":"SSH connected","newSession":true}",
+    "tmux_session_created {"sessionName":"termix-7-<rand>"}",
+  ],
+}
+`;
+
+exports[`terminal socket transcript > reports a failed login 1`] = `
+{
+  "ssh": [],
+  "ws": [
+    "connection_log {"data":{"stage":"dns","level":"info","message":"Starting address resolution of 10.0.0.7"}}",
+    "connection_log {"data":{"stage":"tcp","level":"info","message":"Connecting to 10.0.0.7 port 22"}}",
+    "connection_log {"data":{"stage":"auth","level":"info","message":"Credentials resolved from server-side host data"}}",
+    "connection_log {"data":{"stage":"dns","level":"info","message":"Starting address resolution of 10.0.0.7"}}",
+    "connection_log {"data":{"stage":"tcp","level":"info","message":"Connecting to 10.0.0.7 port 22"}}",
+    "connection_log {"data":{"stage":"handshake","level":"info","message":"Starting SSH session"}}",
+    "connection_log {"data":{"stage":"auth","level":"info","message":"Authenticating as root"}}",
+    "connection_log {"data":{"stage":"error","level":"error","message":"Connection error: All configured authentication methods failed"}}",
+    "auth_method_not_available {"message":"The server does not support keyboard-interactive authentication. Please provide credentials."}",
+    "disconnected {"message":"Connection closed"}",
+  ],
+}
+`;
+
+exports[`terminal socket transcript > reports the shell ending and an ssh error 1`] = `
+{
+  "ssh": [
+    "ssh.shell 80x24 xterm-256color",
+    "shell.end",
+    "ssh.end",
+  ],
+  "ws": [
+    "connection_log {"data":{"stage":"dns","level":"info","message":"Starting address resolution of 10.0.0.7"}}",
+    "connection_log {"data":{"stage":"tcp","level":"info","message":"Connecting to 10.0.0.7 port 22"}}",
+    "connection_log {"data":{"stage":"auth","level":"info","message":"Credentials resolved from server-side host data"}}",
+    "connection_log {"data":{"stage":"dns","level":"info","message":"Starting address resolution of 10.0.0.7"}}",
+    "connection_log {"data":{"stage":"tcp","level":"info","message":"Connecting to 10.0.0.7 port 22"}}",
+    "connection_log {"data":{"stage":"handshake","level":"info","message":"Starting SSH session"}}",
+    "connection_log {"data":{"stage":"auth","level":"info","message":"Authenticating as root"}}",
+    "connection_log {"data":{"stage":"handshake","level":"success","message":"SSH handshake completed"}}",
+    "connection_log {"data":{"stage":"auth","level":"success","message":"Authentication successful for root"}}",
+    "connection_log {"data":{"stage":"connected","level":"success","message":"Connection established"}}",
+    "sessionCreated {"sessionId":"<id>"}",
+    "connected {"message":"SSH connected","newSession":true}",
+    "disconnected {"message":"Connection lost","graceful":true}",
+    "connection_log {"data":{"stage":"error","level":"error","message":"Connection error: read ECONNRESET"}}",
+    "disconnected {"message":"Connection closed"}",
+    "connection_log {"data":{"stage":"error","level":"error","message":"Connection failed: read ECONNRESET"}}",
+    "error {"message":"SSH error: Connection was reset. This may be due to network issues or server timeout."}",
+  ],
+}
+`;

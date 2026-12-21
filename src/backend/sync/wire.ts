@@ -7,10 +7,7 @@
  */
 
 import crypto from "crypto";
-import type {
-  SyncEntityReference,
-  SyncRow,
-} from "@termix-ssh/plugin-sdk/backend";
+import type { SyncEntityReference, SyncRow } from "../plugins/sdk/backend.js";
 import { FieldCrypto } from "../utils/field-crypto.js";
 import type { RegisteredSyncEntity } from "../plugins/sync-registry.js";
 

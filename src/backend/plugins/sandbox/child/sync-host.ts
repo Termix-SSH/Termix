@@ -24,12 +24,12 @@ interface ChildResponse {
 }
 
 /** The same key core uses for a sync record. */
-export function recordKey(type: string, syncId: string): string {
+function recordKey(type: string, syncId: string): string {
   return `${type}\u0000${syncId}`;
 }
 
 /** A remote server error that kept its kind on the way here. */
-export function isRemoteError(error: unknown): boolean {
+function isRemoteError(error: unknown): boolean {
   return (
     error instanceof Error &&
     error.name === "SyncRemoteError" &&

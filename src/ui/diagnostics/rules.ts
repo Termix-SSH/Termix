@@ -11,7 +11,7 @@ export interface Finding {
   text: string;
 }
 
-export interface RuleInput {
+interface RuleInput {
   request?: RequestInfoResponse | null;
   server?: ServerPart | null;
   probes?: ProbeResult[];

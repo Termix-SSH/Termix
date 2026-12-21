@@ -9,6 +9,9 @@ import {
   type ReactNode,
 } from "react";
 import { getBranding, type BrandingSettings } from "@/api/settings-api";
+import { useTheme } from "@/components/theme-provider";
+import { brandMarkUrl } from "@/theme/brand-mark";
+import { TOKENS_BY_NAME } from "@/theme/tokens";
 import {
   BRANDING_ICON_SELECTORS,
   captureDefaultIconHrefs,
@@ -35,21 +38,29 @@ const BrandingContext = createContext<BrandingContextValue>({
   applyBranding: () => {},
 });
 
-function applyDocumentBranding(settings: BrandingSettings): void {
-  document.title = settings.appName;
-  if (settings.logo) {
-    captureDefaultIconHrefs(DEFAULT_ICON_HREFS, (selector) =>
-      document.querySelector<HTMLLinkElement>(selector),
-    );
-  }
+/** The Termix mark in a picked accent, or null to keep the bundled icon. */
+export function brandIconHref(accent: string | null): string | null {
+  if (!accent) return null;
+  return brandMarkUrl(String(TOKENS_BY_NAME.get("content")!.dark), accent);
+}
+
+function applyDocumentIcons(logo: string | null, accent: string | null): void {
+  captureDefaultIconHrefs(DEFAULT_ICON_HREFS, (selector) =>
+    document.querySelector<HTMLLinkElement>(selector),
+  );
   for (const selector of BRANDING_ICON_SELECTORS) {
     const link = document.querySelector<HTMLLinkElement>(selector);
     if (!link) continue;
-    link.href = nextIconHref(
-      settings.logo,
+    // Phones don't take an SVG home screen icon, so only the tab icon.
+    const accentHref =
+      selector === 'link[rel="icon"]' ? brandIconHref(accent) : null;
+    const next = nextIconHref(
+      logo,
       DEFAULT_ICON_HREFS[selector],
       link.href,
+      accentHref,
     );
+    if (link.href !== next) link.href = next;
   }
 }
 
@@ -67,7 +78,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       .then((settings) => {
         if (cancelled) return;
         setBranding(settings);
-        applyDocumentBranding(settings);
+        document.title = settings.appName;
       })
       .catch(() => {})
       .finally(() => {
@@ -80,8 +91,13 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
   const applyBranding = useCallback((settings: BrandingSettings) => {
     setBranding(settings);
-    applyDocumentBranding(settings);
+    document.title = settings.appName;
   }, []);
+
+  const { accent } = useTheme();
+  useEffect(() => {
+    applyDocumentIcons(branding.logo, accent);
+  }, [branding.logo, accent]);
 
   const value = useMemo(
     () => ({

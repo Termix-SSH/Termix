@@ -163,42 +163,4 @@ export async function getAllServerStatuses(): Promise<
   });
 }
 
-export async function getServerStatusById(id: number): Promise<ServerStatus> {
-  try {
-    const response = await sshHostApi.get(`/status/${id}`);
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "fetch server status");
-  }
-}
-
-export async function refreshServerPolling(): Promise<void> {
-  try {
-    await sshHostApi.post("/status/refresh");
-  } catch (error) {
-    console.warn("Failed to refresh status checks:", error);
-  }
-}
-
-export async function getStatusCheckSettings(): Promise<{
-  statusCheckInterval: number;
-}> {
-  try {
-    const response = await sshHostApi.get("/status/settings");
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "fetch status check settings");
-  }
-}
-
-export async function updateStatusCheckSettings(settings: {
-  statusCheckInterval: number;
-}): Promise<void> {
-  try {
-    await sshHostApi.put("/status/settings", settings);
-  } catch (error) {
-    handleApiError(error, "update status check settings");
-  }
-}
-
 // ============================================================================

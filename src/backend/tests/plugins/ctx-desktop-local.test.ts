@@ -44,7 +44,7 @@ vi.mock("../../sync/client/link-store.js", () => ({
 
 import { createPluginContext, createPluginHandle } from "../../plugins/ctx.js";
 import { invalidatePluginPermissionCache } from "../../plugins/permissions.js";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 
 function contextFor(pluginId: string, capabilities: string[]) {
   const manifest = {

@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import fs from "node:fs";
+import path from "node:path";
 import { TitleBar, useTitleBarOverlayColors } from "@/shell/TitleBar";
 
 vi.mock("@/contexts/BrandingContext", () => ({
@@ -47,7 +49,7 @@ describe("TitleBar", () => {
     render(<TitleBar />);
     expect(await screen.findByText("Termix")).toBeTruthy();
     // The offset is set in an effect that can run after the bar shows up.
-    await waitFor(() => expect(heightVar()).toBe("40px"));
+    await waitFor(() => expect(heightVar()).toBe("28px"));
   });
 
   it("stays hidden in windows without the app-drawn bar", async () => {
@@ -69,7 +71,7 @@ describe("TitleBar", () => {
 
     act(() => emit(true));
     expect(screen.getByText("Termix")).toBeTruthy();
-    expect(heightVar()).toBe("40px");
+    expect(heightVar()).toBe("28px");
   });
 
   it("unsubscribes from visibility changes on unmount", async () => {
@@ -123,10 +125,10 @@ describe("useTitleBarOverlayColors", () => {
     expect(api.setTitleBarOverlay).not.toHaveBeenCalled();
   });
 
-  it("reads --sidebar directly without inserting probe elements into document.body", async () => {
+  it("reads --tmx-frame directly without inserting probe elements into document.body", async () => {
     const { api } = installBridge();
     const appendSpy = vi.spyOn(document.body, "appendChild");
-    document.documentElement.style.setProperty("--sidebar", "#1e1e2e");
+    document.documentElement.style.setProperty("--tmx-frame", "#1e1e2e");
     document.body.style.color = "rgb(205, 214, 244)";
 
     render(<OverlayColors />);
@@ -136,7 +138,7 @@ describe("useTitleBarOverlayColors", () => {
     });
 
     api.setTitleBarOverlay.mockClear();
-    document.documentElement.style.setProperty("--sidebar", "#abc");
+    document.documentElement.style.setProperty("--tmx-frame", "#abc");
     await waitFor(() =>
       expect(api.setTitleBarOverlay).toHaveBeenCalledWith({
         color: "#aabbcc",
@@ -148,9 +150,24 @@ describe("useTitleBarOverlayColors", () => {
     const probeCalls = appendSpy.mock.calls.filter(
       ([node]) =>
         node instanceof HTMLElement &&
-        node.style.backgroundColor === "var(--sidebar)",
+        node.style.backgroundColor === "var(--tmx-frame)",
     );
     expect(probeCalls).toHaveLength(0);
     appendSpy.mockRestore();
+  });
+});
+
+describe("title bar height in the style sheet", () => {
+  it("always gives the height a unit so calc() in h-dvh stays valid", () => {
+    // calc(100dvh - 0) is invalid, which left the macOS shell short.
+    const css = fs.readFileSync(
+      path.resolve(import.meta.dirname, "../../index.css"),
+      "utf8",
+    );
+    const values = [
+      ...css.matchAll(/--termix-titlebar-height:\s*([^;!]+)/g),
+    ].map((match) => match[1].trim());
+    expect(values.length).toBeGreaterThan(0);
+    for (const value of values) expect(value).toMatch(/^\d+(\.\d+)?(px|%)$/);
   });
 });

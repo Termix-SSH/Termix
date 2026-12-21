@@ -1,5 +1,6 @@
 import type { Tab } from "@/types/ui-types";
 
+import { kit } from "@/components/kit-looks";
 /**
  * Where tab content lives in the DOM.
  *
@@ -35,10 +36,6 @@ export function createTabStageStore(): TabStageStore {
   let normalView: HTMLDivElement | null = null;
   let version = 0;
   let order: string[] = [];
-  // Tab id the enter animation has already played for, so a re-render while
-  // the tab stays active (there can be several right after a switch) doesn't
-  // replay it, only a genuine switch to a different tab should.
-  let lastAnimatedTabId: string | null = null;
 
   const bump = () => {
     version += 1;
@@ -52,7 +49,7 @@ export function createTabStageStore(): TabStageStore {
       el.style.position = "absolute";
       el.style.inset = "0";
       el.style.overflow = "hidden";
-      if (!ownBackground) el.classList.add("bg-background");
+      if (!ownBackground) el.classList.add(kit.content);
       nodes.set(tabId, el);
     }
     return el;
@@ -145,28 +142,6 @@ export function createTabStageStore(): TabStageStore {
         // fitAddon.fit() still sees correct dimensions once it's shown again.
         node.style.contentVisibility = activeInline ? "" : "hidden";
       } else {
-        // Plays a quick opacity fade-in on the tab that just became active.
-        // Only play it on an actual switch into this tab -- gating on the
-        // class alone replayed the animation on every unrelated re-render
-        // that happened while the tab was still active (any render after
-        // animationend had stripped the class), which looked like the
-        // panel kept growing for up to a second after switching.
-        if (activeInline && lastAnimatedTabId !== tab.id) {
-          lastAnimatedTabId = tab.id;
-          node.classList.remove("motion-workspace-enter");
-          // Force a reflow so re-adding the class restarts the animation
-          // instead of no-oping because it was already removed this tick.
-          void node.offsetWidth;
-          node.classList.add("motion-workspace-enter");
-          node.addEventListener(
-            "animationend",
-            () => node.classList.remove("motion-workspace-enter"),
-            { once: true },
-          );
-        } else if (!activeInline) {
-          node.classList.remove("motion-workspace-enter");
-          if (lastAnimatedTabId === tab.id) lastAnimatedTabId = null;
-        }
         node.style.visibility = "";
         node.style.pointerEvents = "";
         node.style.zIndex = activeInline ? "2" : "";

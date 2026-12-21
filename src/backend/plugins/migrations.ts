@@ -183,7 +183,40 @@ export async function applyPluginMigrations(
   runner: MigrationRunner | AtomicMigrationRunner,
   options: { bundled?: boolean } = {},
 ): Promise<string[]> {
-  const migrations = readMigrations(pluginDir, runner.dialect);
+  return applyMigrationList(
+    pluginId,
+    readMigrations(pluginDir, runner.dialect),
+    runner,
+    options,
+  );
+}
+
+/** Builds migrations from SQL held in code, the way readMigrations would. */
+export function migrationsFromSource(
+  entries: ReadonlyArray<{ id: string; sql: string }>,
+): PluginMigration[] {
+  return entries
+    .map((entry) => {
+      const match = FILE_PATTERN.exec(`${entry.id}.sql`);
+      if (!match) throw new Error(`Bad migration id "${entry.id}"`);
+      return {
+        id: entry.id,
+        sequence: Number(match[1]),
+        file: `${entry.id}.sql`,
+        sql: entry.sql,
+        checksum: checksum(entry.sql),
+      };
+    })
+    .sort((a, b) => a.sequence - b.sequence);
+}
+
+/** Applies a list of migrations, recording each the same way. */
+export async function applyMigrationList(
+  pluginId: string,
+  migrations: PluginMigration[],
+  runner: MigrationRunner | AtomicMigrationRunner,
+  options: { bundled?: boolean } = {},
+): Promise<string[]> {
   if (migrations.length === 0) return [];
 
   const prepare = (rows: AppliedMigration[]) => {

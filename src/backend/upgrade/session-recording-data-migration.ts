@@ -37,7 +37,7 @@ const PLUGIN_ID = "session-recording";
 const TABLE = "p_session_recording_session_recordings";
 const LEGACY_DIRS = ["session_logs", "session_recordings"];
 
-export interface SessionRecordingDataMigrationResult {
+interface SessionRecordingDataMigrationResult {
   retentionDays: number | null;
   moved: number;
 }

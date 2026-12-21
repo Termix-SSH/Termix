@@ -12,7 +12,7 @@ import type {
   PluginAuthPolicyDecision,
   PluginAuthPolicyInput,
   PluginAuthPolicyProvider,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../plugins/sdk/backend.js";
 import { authLogger } from "../utils/logger.js";
 import { LoginMethodError } from "./types.js";
 
@@ -46,7 +46,7 @@ export function hasAuthPolicies(): boolean {
   return providers.size > 0;
 }
 
-export interface AuthPolicy {
+interface AuthPolicy {
   allowRememberDevice: boolean;
   maxSessionSeconds: number | null;
   idleTimeoutSeconds: number | null;

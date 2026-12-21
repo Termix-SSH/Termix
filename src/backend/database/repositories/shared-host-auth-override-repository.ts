@@ -4,8 +4,7 @@ import { sharedHostAuthOverrides } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { deleteReturning, upsert } from "./returning.js";
 
-export type SharedHostAuthOverrideRecord =
-  typeof sharedHostAuthOverrides.$inferSelect;
+type SharedHostAuthOverrideRecord = typeof sharedHostAuthOverrides.$inferSelect;
 
 export class SharedHostAuthOverrideRepository {
   constructor(

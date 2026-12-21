@@ -111,4 +111,24 @@ describe("command palette shortcut matching", () => {
       ).toBe(false);
     },
   );
+  it("leaves Ctrl+K to a focused terminal", () => {
+    const { matches } = createCommandPaletteShortcutMatcher();
+    const term = document.createElement("div");
+    term.className = "xterm";
+    const input = document.createElement("textarea");
+    term.appendChild(input);
+    document.body.appendChild(term);
+    const event = new KeyboardEvent("keydown", {
+      code: "KeyK",
+      ctrlKey: true,
+      bubbles: true,
+    });
+    let seen: boolean | null = null;
+    input.addEventListener("keydown", (e) => {
+      seen = matches(e as KeyboardEvent);
+    });
+    input.dispatchEvent(event);
+    expect(seen).toBe(false);
+    term.remove();
+  });
 });

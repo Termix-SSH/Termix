@@ -1,0 +1,604 @@
+import { StatusBadge } from "@/components/status";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { SearchBox } from "@/components/search-box";
+import {
+  AlertIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  FilterIcon,
+  SortDescIcon,
+  XIcon,
+} from "@/components/icons";
+import { List, ListRow } from "@/components/list";
+import { Button } from "@/components/button";
+import { Select } from "@/components/select";
+import { FakeSwitch } from "@/components/section-card";
+import {
+  Facts,
+  GroupHeading,
+  ViewToggle,
+  type GridSize,
+  type PanelViewMode,
+} from "@/components/panel-layout";
+import { DataView, type DataColumn } from "@/components/data-view";
+import { cn } from "@/lib/utils";
+import {
+  BetaBadge,
+  PluginIconBox,
+  SourceBadge,
+  UnverifiedBadge,
+} from "./plugin-bits";
+import { AdoptionLine } from "./adoption-bits";
+import {
+  categoriesOf,
+  kindsOf,
+  type PluginEntry,
+  type SortKey,
+} from "./plugin-model";
+import { type PluginsManager } from "./use-plugins-manager";
+import {
+  type Layout,
+  type Facets,
+  NO_FACETS,
+  applyFacets,
+  PAGE_SIZES,
+  type PageSize,
+} from "./plugin-list-state";
+
+import { kit } from "@/components/kit-looks";
+export function Notice({ children }: { children: React.ReactNode }) {
+  return (
+    <div className={`flex items-start gap-2 px-3 py-2 ${kit.lineBottom}`}>
+      <AlertIcon className="mt-0 size-icon shrink-0 text-warn" />
+      <span className="text-small text-fg-dim">{children}</span>
+    </div>
+  );
+}
+
+export function SortSelect({
+  value,
+  onChange,
+}: {
+  value: SortKey;
+  onChange: (next: SortKey) => void;
+}) {
+  const { t } = useTranslation();
+  const keys: SortKey[] = ["popular", "name", "updated", "category"];
+  return (
+    <Select
+      value={value}
+      onValueChange={(v) => onChange(v as SortKey)}
+      className="w-auto"
+      icon={<SortDescIcon />}
+      aria-label={t("plugins.manager.sortLabel", {
+        value: t(`plugins.manager.sort.${value}`),
+      })}
+      options={keys.map((key) => ({
+        value: key,
+        label: t(`plugins.manager.sort.${key}`),
+      }))}
+    />
+  );
+}
+
+export function Toolbar({
+  query,
+  onQuery,
+  placeholder,
+  children,
+}: {
+  query: string;
+  onQuery: (v: string) => void;
+  placeholder: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div
+      className={`flex flex-wrap items-center gap-2 px-3 py-2 ${kit.lineBottom}`}
+    >
+      <SearchBox
+        value={query}
+        onChange={onQuery}
+        placeholder={placeholder}
+        className="min-w-form-label max-w-dialog flex-1"
+      />
+      {children}
+    </div>
+  );
+}
+
+export function Group({
+  title,
+  count,
+  hint,
+  children,
+}: {
+  title: string;
+  count: number;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-2 py-2">
+      <GroupHeading plain title={title} count={count} className="px-1 py-1" />
+      {hint && <p className="px-1 py-1 text-small text-fg-dim">{hint}</p>}
+      {children}
+    </section>
+  );
+}
+
+export function LayoutControls({
+  layout,
+  onView,
+  onColumns,
+}: {
+  layout: Layout;
+  onView: (next: PanelViewMode) => void;
+  onColumns: (next: GridSize) => void;
+}) {
+  return (
+    <ViewToggle
+      view={layout.view}
+      onView={onView}
+      columns={layout.columns}
+      onColumns={onColumns}
+    />
+  );
+}
+
+export function PluginCollection({
+  plugins,
+  layout,
+  renderCard,
+  listColumns,
+  onOpen,
+}: {
+  plugins: PluginEntry[];
+  layout: Layout;
+  renderCard: (plugin: PluginEntry) => React.ReactNode;
+  listColumns: DataColumn<PluginEntry>[];
+  onOpen: (id: string) => void;
+}) {
+  if (layout.view === "list") {
+    return (
+      <DataView
+        items={plugins}
+        view="list"
+        framed
+        getKey={(p) => p.id}
+        renderCard={renderCard}
+        columns={{}}
+        listColumns={listColumns}
+        onRowClick={(p) => onOpen(p.id)}
+        empty={null}
+      />
+    );
+  }
+  return (
+    <DataView
+      items={plugins}
+      view="grid"
+      getKey={(p) => p.id}
+      renderCard={renderCard}
+      columns={{}}
+      size={layout.columns}
+      minCardWidth={400}
+      listColumns={listColumns}
+      empty={null}
+    />
+  );
+}
+
+export function NameCell({
+  plugin,
+  muted,
+  manager,
+  children,
+}: {
+  plugin: PluginEntry;
+  muted?: boolean;
+  manager: PluginsManager;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="min-w-0 py-2">
+      <div className="flex min-w-0 items-center gap-2">
+        <PluginIconBox name={plugin.icon} size="row" muted={muted} />
+        <div className="flex min-w-0 flex-col">
+          <span className={cn("truncate font-strong", muted && "text-fg-dim")}>
+            {plugin.name}
+          </span>
+          <span
+            className="truncate text-small text-fg-dim"
+            title={plugin.description}
+          >
+            {plugin.description}
+          </span>
+          {plugin.author && (
+            <span className="truncate text-small text-fg-dim">
+              {plugin.author}
+            </span>
+          )}
+          <AdoptionLine plugin={plugin} manager={manager} />
+          {children}
+        </div>
+        {plugin.unverified && <UnverifiedBadge />}
+        <SourceBadge
+          source={plugin.source}
+          registryName={plugin.registryName}
+        />
+        {plugin.isBeta && <BetaBadge />}
+      </div>
+    </div>
+  );
+}
+
+export function FacetGroup<T extends string>({
+  title,
+  allLabel,
+  options,
+  value,
+  onChange,
+}: {
+  title: string;
+  allLabel: string;
+  options: Array<{ value: T; label: string; count: number }>;
+  value: T | null;
+  onChange: (next: T | null) => void;
+}) {
+  if (options.length === 0) return null;
+  const row = (key: T | null, label: string, count?: number) => {
+    const active = value === key;
+    return (
+      <ListRow
+        key={key ?? "__all"}
+        role="button"
+        aria-pressed={active}
+        selected={active}
+        title={label}
+        onSelect={() => onChange(key)}
+        end={
+          count === undefined ? undefined : (
+            <span className="text-small tabular-nums">{count}</span>
+          )
+        }
+      />
+    );
+  };
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="px-2 pb-1 text-small text-fg-dim">{title}</span>
+      <List label={title}>
+        {row(null, allLabel)}
+        {options.map((o) => row(o.value, o.label, o.count))}
+      </List>
+    </div>
+  );
+}
+
+export function FilterRail({
+  rows,
+  facets,
+  onFacets,
+  registries,
+  children,
+}: {
+  /** What the search and toggles leave, before any facet. */
+  rows: PluginEntry[];
+  facets: Facets;
+  onFacets: (next: Facets) => void;
+  registries?: Array<{ id: string; name: string }>;
+  /** Toggles shown under the groups. */
+  children?: React.ReactNode;
+}) {
+  const { t } = useTranslation();
+  const byKind = applyFacets(rows, facets, "kind");
+  const kinds = kindsOf(rows).map(({ kind }) => ({
+    value: kind,
+    label: t(`plugins.manager.kinds.${kind}`),
+    count: byKind.filter((p) => p.kinds.includes(kind)).length,
+  }));
+  const byCategory = applyFacets(rows, facets, "category");
+  const categories = categoriesOf(rows).map((c) => ({
+    value: c,
+    label: c,
+    count: byCategory.filter((p) => p.category === c).length,
+  }));
+  const byRegistry = applyFacets(rows, facets, "registry");
+  const registryOptions =
+    registries && registries.length > 0
+      ? registries.map((r) => ({
+          value: r.id,
+          label: r.name,
+          count: byRegistry.filter((p) => p.registryId === r.id).length,
+        }))
+      : [];
+  return (
+    <div className="flex flex-col gap-3 p-3">
+      <FacetGroup
+        title={t("plugins.manager.filters.type")}
+        allLabel={t("plugins.manager.filters.allTypes")}
+        options={kinds}
+        value={facets.kind}
+        onChange={(kind) => onFacets({ ...facets, kind })}
+      />
+      <FacetGroup
+        title={t("plugins.manager.filters.category")}
+        allLabel={t("plugins.manager.filters.allCategories")}
+        options={categories}
+        value={facets.category}
+        onChange={(category) => onFacets({ ...facets, category })}
+      />
+      <FacetGroup
+        title={t("plugins.manager.registries.filter")}
+        allLabel={t("plugins.manager.registries.allRegistries")}
+        options={registryOptions}
+        value={facets.registry}
+        onChange={(registry) => onFacets({ ...facets, registry })}
+      />
+      {children && (
+        <div className={`flex flex-col gap-2 px-2 pt-3 ${kit.lineTop}`}>
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function RailToggle({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <label className="flex items-center justify-between gap-2" title={hint}>
+      <span className="text-small text-fg-dim">{label}</span>
+      <FakeSwitch aria-label={label} checked={checked} onChange={onChange} />
+    </label>
+  );
+}
+
+/** Chips for the picked facets, so it is clear why the list is short. */
+export function ActiveFilters({
+  facets,
+  onFacets,
+  registries,
+  shown,
+}: {
+  facets: Facets;
+  onFacets: (next: Facets) => void;
+  registries?: Array<{ id: string; name: string }>;
+  shown: number;
+}) {
+  const { t } = useTranslation();
+  const chips: Array<{ key: keyof Facets; label: string }> = [];
+  if (facets.kind) {
+    chips.push({
+      key: "kind",
+      label: t(`plugins.manager.kinds.${facets.kind}`),
+    });
+  }
+  if (facets.category) chips.push({ key: "category", label: facets.category });
+  if (facets.registry) {
+    chips.push({
+      key: "registry",
+      label:
+        registries?.find((r) => r.id === facets.registry)?.name ??
+        facets.registry,
+    });
+  }
+  return (
+    <div
+      className={`flex min-h-6 flex-wrap items-center gap-1 px-3 py-1 ${kit.lineBottom}`}
+    >
+      <span className="text-small text-fg-dim">
+        {t("plugins.manager.filters.results", { count: shown })}
+      </span>
+      {chips.map((chip) => (
+        <button
+          key={chip.key}
+          type="button"
+          onClick={() => onFacets({ ...facets, [chip.key]: null })}
+          className={`flex items-center gap-1 rounded-control px-1 py-0 text-small text-link ${kit.selected} ${kit.pickedBox} ${kit.hoverSelected}`}
+          aria-label={t("plugins.manager.filters.remove", {
+            name: chip.label,
+          })}
+        >
+          {chip.label}
+          <XIcon className="size-3" />
+        </button>
+      ))}
+      {chips.length > 1 && (
+        <button
+          type="button"
+          onClick={() => onFacets(NO_FACETS)}
+          className="text-small text-fg-dim hover:text-fg"
+        >
+          {t("plugins.manager.filters.clear")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function Pager({
+  page,
+  pages,
+  total,
+  size,
+  onPage,
+  onSize,
+}: {
+  page: number;
+  pages: number;
+  total: number;
+  size: PageSize;
+  onPage: (next: number) => void;
+  onSize: (next: PageSize) => void;
+}) {
+  const { t } = useTranslation();
+  const per = Number(size);
+  if (total <= Number(PAGE_SIZES[0])) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2 px-3 py-2">
+      <span className="text-small tabular-nums text-fg-dim">
+        {t("plugins.manager.pager.range", {
+          from: (page - 1) * per + 1,
+          to: Math.min(page * per, total),
+          total,
+        })}
+      </span>
+      <div className="ml-auto flex items-center gap-1">
+        <Select
+          value={size}
+          onValueChange={(v) => onSize(v as PageSize)}
+          className="w-auto"
+          aria-label={t("plugins.manager.pager.perPageLabel")}
+          options={PAGE_SIZES.map((n) => ({
+            value: n,
+            label: t("plugins.manager.pager.perPage", { count: Number(n) }),
+          }))}
+        />
+        <Button
+          variant="outline"
+          size="icon-sm"
+          disabled={page <= 1}
+          onClick={() => onPage(page - 1)}
+          title={t("plugins.manager.pager.previous")}
+          aria-label={t("plugins.manager.pager.previous")}
+        >
+          <ChevronLeftIcon className="size-icon" />
+        </Button>
+        <span className="px-1 text-small tabular-nums text-fg-dim">
+          {t("plugins.manager.pager.page", { page, pages })}
+        </span>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          disabled={page >= pages}
+          onClick={() => onPage(page + 1)}
+          title={t("plugins.manager.pager.next")}
+          aria-label={t("plugins.manager.pager.next")}
+        >
+          <ChevronRightIcon className="size-icon" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Filters in a rail beside the results. A narrow tab folds the rail behind
+ * a Filters button instead.
+ */
+export function FilteredLayout({
+  rail,
+  activeCount,
+  scrollRef,
+  children,
+}: {
+  rail: React.ReactNode;
+  activeCount: number;
+  scrollRef?: React.Ref<HTMLDivElement>;
+  children: (filtersButton: React.ReactNode) => React.ReactNode;
+}) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const button = (
+    <Button
+      variant="outline"
+      className={cn(
+        "gap-1 @3xl:hidden",
+        activeCount > 0 && `text-link ${kit.pickedColor}`,
+      )}
+      aria-expanded={open}
+      onClick={() => setOpen((v) => !v)}
+    >
+      <FilterIcon className="size-icon" />
+      {activeCount > 0
+        ? t("plugins.manager.filters.buttonCount", { count: activeCount })
+        : t("plugins.manager.filters.button")}
+    </Button>
+  );
+  return (
+    <div className="@container flex min-h-0 flex-1">
+      <aside
+        aria-label={t("plugins.manager.filters.button")}
+        className={`hidden w-menu shrink-0 overflow-y-auto thin-scrollbar @3xl:block ${kit.lineRight}`}
+      >
+        {rail}
+      </aside>
+      <div
+        ref={scrollRef}
+        className="min-h-0 min-w-0 flex-1 overflow-y-auto thin-scrollbar p-3"
+      >
+        {open && <div className={`@3xl:hidden ${kit.lineBottom}`}>{rail}</div>}
+        {children(button)}
+      </div>
+    </div>
+  );
+}
+
+export function CardHead({
+  plugin,
+  muted,
+  facts,
+  onOpen,
+}: {
+  plugin: PluginEntry;
+  muted?: boolean;
+  facts: React.ReactNode;
+  onOpen: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="group/open flex min-w-0 flex-1 items-start gap-3 p-3 text-left"
+    >
+      <PluginIconBox name={plugin.icon} muted={muted} />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span
+          className={cn(
+            "truncate text-normal font-strong group-hover/open:text-link",
+            muted && "text-fg-dim",
+          )}
+        >
+          {plugin.name}
+        </span>
+        <span className="line-clamp-1 text-small text-fg-dim">
+          {plugin.description}
+        </span>
+        <Facts className="text-small text-fg-dim">{facts}</Facts>
+      </div>
+    </button>
+  );
+}
+
+export function PluginStatusLabel({ plugin }: { plugin: PluginEntry }) {
+  const { t } = useTranslation();
+  if (plugin.status === "notRunning")
+    return t("plugins.manager.groups.notRunning");
+  if (plugin.status === "running" && plugin.pinnedVersion)
+    return t("plugins.manager.pinnedTo", { version: plugin.pinnedVersion });
+  return t(`plugins.manager.status.${plugin.status ?? "disabled"}`);
+}
+
+export function StatusCell({ plugin }: { plugin: PluginEntry }) {
+  const running = plugin.status === "running";
+  const failed = plugin.status === "failed" || plugin.status === "blocked";
+  return (
+    <span title={failed ? (plugin.lastError ?? undefined) : undefined}>
+      <StatusBadge tone={failed ? "bad" : running ? "ok" : "idle"}>
+        <PluginStatusLabel plugin={plugin} />
+      </StatusBadge>
+    </span>
+  );
+}

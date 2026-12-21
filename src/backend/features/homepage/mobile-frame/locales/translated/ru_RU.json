@@ -1,0 +1,328 @@
+{
+  "nav": {
+    "homepage": "Главная"
+  },
+  "dashboard": {
+    "serviceLinks": "Ссылки на сервисы",
+    "homepagePreview": "Предпросмотр главной"
+  },
+  "dashboardTab": {
+    "serviceLinksTitle": "Ссылки на сервисы",
+    "serviceLinksEmpty": "Ссылок на сервисы пока нет",
+    "serviceLinksAdd": "Добавить",
+    "serviceLinksLabelPlaceholder": "Мой сервис",
+    "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+    "serviceLinksInvalidUrl": "Введите корректный веб-адрес",
+    "serviceLinksAddFailed": "Не удалось добавить ссылку на сервис",
+    "serviceLinksDeleteConfirm": "Удалить ссылку {{name}}?"
+  },
+  "homepage": {
+    "addWidget": "Добавить виджет",
+    "noWidgetsInCategory": "В этой категории нет виджетов",
+    "editWidget": "Редактировать виджет",
+    "zoomIn": "Увеличить",
+    "zoomOut": "Уменьшить",
+    "resetView": "Сбросить вид",
+    "lockLayout": "Заблокировать раскладку",
+    "unlockLayout": "Разблокировать раскладку",
+    "noWidgets": "Откройте «Настроить», чтобы добавить первый виджет",
+    "openFullView": "Открыть полный вид",
+    "previewTitle": "Предпросмотр главной",
+    "cancel": "Отмена",
+    "save": "Сохранить",
+    "title_label": "Заголовок",
+    "widgetTitlePlaceholder": "Заголовок виджета (необязательно)",
+    "url": "URL",
+    "imageUrl": "URL пользовательского изображения",
+    "imageUrlHint": "Оставьте пустым, чтобы автоматически использовать favicon сайта",
+    "showImage": "Показывать изображение",
+    "description": "Описание",
+    "color": "Цвет",
+    "timezone": "Часовой пояс",
+    "invalidTimezone": "Некорректный часовой пояс. Используйте IANA-имя, например America/New_York",
+    "showSeconds": "Показывать секунды",
+    "format12h": "12-часовой формат",
+    "content": "Содержимое",
+    "backgroundColor": "Цвет фона",
+    "addLink": "Добавить ссылку",
+    "linkLabel": "Метка",
+    "categoryLinks": "Ссылки",
+    "categoryInfo": "Информация",
+    "categorySystem": "Система",
+    "copyLink": "Копировать ссылку",
+    "linkCopied": "Ссылка скопирована!",
+    "location": "Местоположение",
+    "temperatureUnit": "Единица измерения температуры",
+    "showForecast": "Показывать прогноз на 3 дня",
+    "scrolling": "Разрешить прокрутку",
+    "feedUrl": "URL ленты",
+    "maxItems": "Макс. количество элементов",
+    "showDescription": "Показывать описание",
+    "widgetRssName": "RSS-лента",
+    "rssNoFeedUrl": "Настройте URL ленты в параметрах виджета",
+    "rssLoadError": "Не удалось загрузить ленту",
+    "rssNoItems": "Нет элементов",
+    "noHostSelected": "Хост не выбран",
+    "displayedMetrics": "Отображаемые метрики",
+    "metricCpu": "CPU",
+    "metricMemory": "Память",
+    "metricDisk": "Диск",
+    "metricUptime": "Время работы",
+    "metricSystem": "Система",
+    "metricNetwork": "Сеть",
+    "metricProcesses": "Процессы",
+    "categoryMonitoring": "Мониторинг",
+    "noPingUrls": "URL-адреса не настроены",
+    "pingLabel": "Метка",
+    "addPingUrl": "Добавить URL",
+    "showLatency": "Показывать задержку",
+    "refreshInterval": "Интервал обновления",
+    "seconds": "секунд",
+    "filterActivityTypes": "Фильтр типов",
+    "filterTypesHint": "Оставьте пустым, чтобы показать все",
+    "showTimestamp": "Показывать метку времени",
+    "uptimeUnavailable": "Время работы недоступно",
+    "uptimeLabel": "Время работы",
+    "overviewVersion": "Версия",
+    "overviewUpdateLabel": "Обновление",
+    "overviewUpdateAvailable": "Доступно обновление",
+    "overviewDatabase": "База данных",
+    "overviewUptime": "Время работы",
+    "noHosts": "Хосты не настроены",
+    "hostGridHosts": "Хосты",
+    "hostGridAllHint": "Оставьте пустым, чтобы показать все хосты",
+    "columns": "Столбцы",
+    "showIp": "Показывать IP-адрес",
+    "layout": "Макет",
+    "showStatus": "Показывать статус",
+    "noActivity": "Активность отсутствует",
+    "widgetPingStatusName": "Статус пинга",
+    "widgetRecentActivityName": "Последняя активность",
+    "sshTerminalNoHost": "Хост не настроен",
+    "sshTerminalConnect": "Подключиться",
+    "sshTerminalAutoConnect": "Автоподключение при загрузке",
+    "connectionTypes": "Типы подключений",
+    "calMon": "Пн",
+    "calTue": "Вт",
+    "calWed": "Ср",
+    "calThu": "Чт",
+    "calFri": "Пт",
+    "calSat": "Сб",
+    "calSun": "Вс",
+    "startOnMonday": "Начинать неделю с понедельника",
+    "countdownNoDate": "Целевая дата не указана",
+    "countdownPast": "Событие прошло",
+    "countdownDays": "дней",
+    "countdownHours": "часов",
+    "countdownMinutes": "минут",
+    "countdownSeconds": "секунд",
+    "countdownLabel": "Метка",
+    "countdownLabelPlaceholder": "напр. День запуска",
+    "countdownShowDays": "Показывать дни",
+    "countdownShowHours": "Показывать часы",
+    "targetDate": "Целевая дата",
+    "searchEngine": "Поисковая система",
+    "customSearchUrl": "Пользовательский URL поиска",
+    "searchPlaceholder": "Поиск...",
+    "searchGo": "Перейти",
+    "searchPlaceholderLabel": "Текст подсказки",
+    "searchPlaceholderHint": "Текст, отображаемый в поле поиска",
+    "openInNewTab": "Открыть в новой вкладке",
+    "searchQueryPlaceholder": "Введите запрос...",
+    "noSearchShortcuts": "Ярлыки не настроены",
+    "addSearchShortcut": "Добавить ярлык",
+    "fontSize": "Размер шрифта",
+    "textAlign": "Выравнивание текста",
+    "fontWeight": "Начертание шрифта",
+    "clearColor": "Сбросить цвет",
+    "imageFit": "Масштабирование изображения",
+    "imageLinkUrl": "URL ссылки",
+    "noImage": "URL изображения не указан",
+    "altText": "Альтернативный текст",
+    "altTextPlaceholder": "Опишите изображение",
+    "renderMarkdown": "Отображать Markdown",
+    "displayMode": "Режим отображения",
+    "displayField": "Отображаемое поле",
+    "jsonPath": "JSON Path",
+    "customApiLabel": "Метка",
+    "customApiLabelPlaceholder": "напр. Температура",
+    "customApiUnit": "Единица измерения",
+    "customApiNoUrl": "URL API не настроен",
+    "customApiError": "Не удалось получить данные",
+    "customApiNotArray": "Ответ не является массивом",
+    "addService": "Добавить сервис",
+    "showLabels": "Показывать метки",
+    "iconSize": "Размер иконки",
+    "noDashboardLinks": "Ссылки на панели управления не настроены",
+    "noLimit": "Без ограничений",
+    "sectionHeading": "Заголовок раздела",
+    "addSection": "Добавить раздел",
+    "compactMode": "Компактный режим",
+    "selectHosts": "Выбрать хосты",
+    "listLayout": "Список",
+    "gridLayout": "Сетка",
+    "configureUrl": "Укажите URL в настройках виджета",
+    "embedFailed": "Не удалось открыть эту страницу",
+    "embeddedContent": "Встроенный контент",
+    "noBookmarks": "Нет закладок",
+    "noSections": "Разделы не настроены",
+    "noServices": "Сервисы не настроены",
+    "configureLocation": "Укажите местоположение в настройках виджета",
+    "bannerTextPlaceholder": "Текст баннера",
+    "serviceNamePlaceholder": "Мой сервис",
+    "emptyNote": "Пустая заметка...",
+    "weatherLoadFailed": "Не удалось загрузить погоду для «{{location}}»",
+    "feelsLike": "Ощущается как {{temperature}}",
+    "timezonePlaceholder": "America/New_York (оставьте пустым для локального)",
+    "notesPlaceholder": "Пишите заметки здесь...",
+    "locationPlaceholder": "Нью-Йорк, Лондон, Токио...",
+    "widgets": {
+      "bookmark_list": {
+        "name": "Закладки",
+        "description": "Список быстрых ссылок"
+      },
+      "calendar": {
+        "name": "Календарь",
+        "description": "Календарь на месяц с выделением сегодняшнего дня"
+      },
+      "clock": {
+        "name": "Часы",
+        "description": "Живые часы с настраиваемым часовым поясом"
+      },
+      "countdown": {
+        "name": "Обратный отсчет",
+        "description": "Отсчитывает время до указанной даты и времени"
+      },
+      "custom_api": {
+        "name": "Пользовательский API",
+        "description": "Получение и отображение данных из любого JSON API"
+      },
+      "dashboard_links": {
+        "name": "Ссылки на панели управления",
+        "description": "Показывает сохранённые ссылки на сервисы панели управления"
+      },
+      "folder": {
+        "name": "Папка",
+        "description": "Заголовок для группы виджетов"
+      },
+      "host_grid": {
+        "name": "Сетка хостов",
+        "description": "Сетка с живым статусом всех ваших SSH-хостов"
+      },
+      "host_status": {
+        "name": "Статус хоста",
+        "description": "Показывает живой статус и метрики SSH-хоста"
+      },
+      "iframe_embed": {
+        "name": "Вставка iFrame",
+        "description": "Встраивание любого URL в iframe"
+      },
+      "image_widget": {
+        "name": "Изображение",
+        "description": "Отображение любого изображения по URL"
+      },
+      "link_tree": {
+        "name": "Дерево ссылок",
+        "description": "Группированные ссылки, организованные по подписанным разделам"
+      },
+      "markdown_notes": {
+        "name": "Заметки Markdown",
+        "description": "Заметки с опциональным рендерингом Markdown и редактированием inline"
+      },
+      "notes": {
+        "name": "Заметки",
+        "description": "Виджет текстовых заметок"
+      },
+      "ping_status": {
+        "name": "Статус Ping",
+        "description": "Проверка доступности URL или сервисов"
+      },
+      "quick_connect": {
+        "name": "Быстрое подключение",
+        "description": "Запуск терминала, файлов, Docker, туннелей и других функций для ваших хостов"
+      },
+      "recent_activity": {
+        "name": "Последняя активность",
+        "description": "Показывает недавнюю активность терминала, Docker, файлов и туннелей"
+      },
+      "rss_feed": {
+        "name": "RSS-лента",
+        "description": "Отображение элементов из RSS или Atom-ленты"
+      },
+      "search_bar": {
+        "name": "Поисковая строка",
+        "description": "Быстрый поиск через Google, DuckDuckGo, Bing или пользовательский движок"
+      },
+      "search_links": {
+        "name": "Ярлыки поиска",
+        "description": "Быстрые кнопки для поиска по разным движкам"
+      },
+      "service_grid": {
+        "name": "Сетка сервисов",
+        "description": "Сетка плиток сервисов с иконками и ссылками"
+      },
+      "service_link": {
+        "name": "Ссылка на сервис",
+        "description": "Кликабельная плитка со ссылкой на URL сервиса"
+      },
+      "ssh_terminal": {
+        "name": "SSH-терминал",
+        "description": "Встроенный SSH-терминал, подключённый к настроенному хосту"
+      },
+      "system_overview": {
+        "name": "Обзор системы",
+        "description": "Версия Termix, состояние базы данных и время работы в одном взгляде"
+      },
+      "termix_uptime": {
+        "name": "Время работы Termix",
+        "description": "Показывает, как долго работает сервер Termix"
+      },
+      "text_banner": {
+        "name": "Текстовый баннер",
+        "description": "Стилизованная текстовая метка для разделов и заголовков"
+      },
+      "weather": {
+        "name": "Погода",
+        "description": "Живая погода для любого местоположения"
+      },
+      "docker_widget": {
+        "name": "Менеджер Docker",
+        "description": "Встроенный менеджер контейнеров Docker для настроенного хоста"
+      },
+      "file_manager_widget": {
+        "name": "Файловый менеджер",
+        "description": "Встроенный файловый менеджер SFTP для настроенного хоста"
+      },
+      "tunnel_widget": {
+        "name": "Менеджер туннелей",
+        "description": "Встроенный менеджер SSH-туннелей для настроенного хоста"
+      },
+      "metrics_chart": {
+        "name": "График метрик",
+        "description": "Исторический график CPU, памяти, диска или сети для хоста"
+      }
+    },
+    "deleteWidgetConfirm": "Удалить этот виджет?",
+    "customize": "Настроить"
+  },
+  "permissions": {
+    "use": {
+      "title": "Использовать домашнюю страницу",
+      "description": "Просмотр и редактирование главной страницы и ссылок на сервисы панели управления."
+    }
+  },
+  "settings": {
+    "privateEndpoints": {
+      "label": "Разрешённые частные хосты",
+      "description": "Точные частные или локальные имена хостов/IP для виджетов Ping Status и Custom API. Разделяйте записи запятыми или новыми строками; не указывайте схемы, порты и пути. Пустое поле блокирует частные назначения."
+    },
+    "privateCertificateAuthority": {
+      "label": "Частный центр сертификации (PEM)",
+      "description": "Необязательный доверенный пакет CA для разрешённых хостов. Проверка сертификатов остаётся включённой. Оставьте пустым, чтобы использовать системное хранилище доверия."
+    }
+  },
+  "plugin": {
+    "name": "Домашняя страница",
+    "description": "Страница виджетов с перетаскиванием для ваших серверов и сервисов, а также ссылки на сервисы для панели управления."
+  }
+}

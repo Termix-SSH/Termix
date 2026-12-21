@@ -2,7 +2,7 @@ import type { Request } from "express";
 
 export type DeviceType = "web" | "desktop" | "mobile";
 
-export interface DeviceInfo {
+interface DeviceInfo {
   type: DeviceType;
   browser: string;
   version: string;

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { useLookState } from "@/look/look-store";
+import { useLookState } from "@/look/theme-choice";
 
 const TOAST_ID = "safe-mode";
 

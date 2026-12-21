@@ -116,6 +116,41 @@ describe("release-assets", () => {
     expect(() => expectedAssets("nightly")).toThrow();
   });
 
+  it("ships one installer per platform and the old plugins file", () => {
+    for (const channel of ["stable", "beta"]) {
+      const names = expectedAssets(channel);
+      expect(names.filter((name: string) => name.includes("full"))).toEqual([]);
+      expect(names).toContain("termix-old-plugins.tar");
+    }
+  });
+
+  // 26.12 and older full installs (Windows x64 NSIS, Linux x64 AppImage and
+  // deb, macOS universal DMG) read the same channel files as the normal ones,
+  // so each release must still have them and the updater moves them over.
+  it("lets old full desktop installs update to the one installer", () => {
+    const updater = require("../electron/auto-updater.cjs");
+    const installs = [
+      ["win32", "x64"],
+      ["linux", "x64"],
+      ["darwin", "x64"],
+      ["darwin", "arm64"],
+    ];
+    for (const [channel, version] of [
+      ["stable", "27.1.0"],
+      ["beta", "27.1.0-beta.1"],
+    ]) {
+      const assets = expectedAssets(channel).map((name: string) => ({ name }));
+      const current = channel === "stable" ? "26.12.1" : "26.12.1-beta.1";
+      for (const [platform, arch] of installs) {
+        const found = updater.resolveRelease(
+          [{ tag_name: `v${version}`, draft: false, assets }],
+          { currentVersion: current, platform, arch },
+        );
+        expect(found?.version).toBe(version);
+      }
+    }
+  });
+
   it("reports missing and unexpected files", () => {
     const names = expectedAssets("beta").filter(
       (n: string) => n !== "beta.yml",

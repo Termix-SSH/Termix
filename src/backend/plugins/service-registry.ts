@@ -248,7 +248,7 @@ export function clearServiceRegistry(): void {
   retired.clear();
 }
 
-export interface RequirementResolution {
+interface RequirementResolution {
   satisfied: boolean;
   /** Human-readable reasons for each unsatisfied hard requirement. */
   errors: string[];
@@ -341,7 +341,7 @@ function recordUnsatisfied(
   errors.push(message);
 }
 
-export interface ServiceCallContext {
+interface ServiceCallContext {
   /** Resolves the user this call acts as. */
   resolveUserId: () => string | undefined;
   /** Called when a handle is bound to a named user with asUser(). */

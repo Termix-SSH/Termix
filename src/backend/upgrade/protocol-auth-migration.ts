@@ -84,7 +84,7 @@ function text(value: unknown): string {
  * field's own name, its column name, or "password" when 2.8 copied the
  * host's password blob into it.
  */
-export function openLegacySecret(
+function openLegacySecret(
   value: unknown,
   dek: Buffer,
   _recordId: string,
@@ -162,7 +162,7 @@ export function legacyLogin(
   };
 }
 
-export interface ProtocolAuthMigrationResult {
+interface ProtocolAuthMigrationResult {
   copied: number;
   pendingUsers: number;
 }

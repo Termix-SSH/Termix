@@ -9,16 +9,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { authLogger } from "../utils/logger.js";
 
-export const RECOVERY_ACTOR = "server console";
+const RECOVERY_ACTOR = "server console";
 const POLL_MS = 5000;
 const MAX_REQUEST_BYTES = 4096;
 const MAX_AGE_MS = 10 * 60 * 1000;
 const ID_PATTERN = /^[a-f0-9]{32}$/;
 
-export type RecoveryCommand =
+type RecoveryCommand =
   "list-admins" | "reset-second-factor" | "revoke-sessions";
 
-export interface RecoveryRequest {
+interface RecoveryRequest {
   id: string;
   command: RecoveryCommand;
   username?: string;
@@ -26,7 +26,7 @@ export interface RecoveryRequest {
   createdAt: string;
 }
 
-export interface RecoveryResult {
+interface RecoveryResult {
   ok: boolean;
   message: string;
   admins?: string[];
@@ -99,7 +99,7 @@ async function audit(
   });
 }
 
-export async function runRecoveryRequest(
+async function runRecoveryRequest(
   request: RecoveryRequest,
 ): Promise<RecoveryResult> {
   const { createCurrentUserRepository } =
@@ -207,10 +207,4 @@ export function startRecoveryWatch(): void {
   void processRecoveryRequests();
   timer = setInterval(() => void processRecoveryRequests(), POLL_MS);
   timer.unref?.();
-}
-
-/** Test seam. */
-export function stopRecoveryWatch(): void {
-  if (timer) clearInterval(timer);
-  timer = null;
 }

@@ -1,0 +1,108 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { ClientJob } from "@/jobs/store";
+
+const m = vi.hoisted(() => ({
+  jobs: [] as ClientJob[],
+  act: vi.fn(async () => undefined),
+}));
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string, opts?: Record<string, unknown>) =>
+      opts ? `${key} ${JSON.stringify(opts)}` : key,
+  }),
+}));
+vi.mock("@/jobs/index", () => ({
+  useAppJobs: () => m.jobs,
+  jobsStore: () => ({ act: m.act }),
+}));
+vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+  useShellController: () => ({
+    callbacks: { openTab: vi.fn(), openSingletonTab: vi.fn() },
+    hosts: { list: [] },
+  }),
+}));
+
+import { JobsButton, JobsIndicator } from "@/jobs/JobsButton";
+
+function job(id: string, patch: Partial<ClientJob> = {}): ClientJob {
+  const long = Date.now() - 10_000;
+  return {
+    id,
+    kind: "file-copy",
+    title: { key: "jobs.title.copying", params: { name: id } },
+    detail: null,
+    hostIds: [1],
+    state: "running",
+    percent: 40,
+    progress: null,
+    paused: false,
+    seen: false,
+    can: { stop: true },
+    link: null,
+    startedAt: new Date(long).toISOString(),
+    endedAt: null,
+    local: false,
+    receivedAt: long,
+    endedReceivedAt: null,
+    ...patch,
+  } as unknown as ClientJob;
+}
+
+afterEach(() => {
+  cleanup();
+  m.jobs = [];
+  m.act.mockClear();
+});
+
+describe("jobs in the bottom bar", () => {
+  it("opens the shared bar menu with one entry per job", () => {
+    m.jobs = [
+      job("a"),
+      job("b", {
+        state: "done",
+        can: { stop: false, retry: false, cleanup: false },
+      }),
+    ];
+    render(<JobsButton />);
+    fireEvent.click(screen.getByRole("button"));
+    const menu = screen.getByRole("dialog");
+    expect(menu.dataset.slot).toBe("bar-menu");
+    expect(menu.querySelectorAll("[data-slot=bar-menu-entry]")).toHaveLength(2);
+    fireEvent.click(screen.getAllByText("jobs.action.stop")[0]);
+    expect(m.act).toHaveBeenCalledWith("a", "stop");
+  });
+
+  it("shows nothing when no job runs", () => {
+    const { container } = render(<JobsButton />);
+    expect(container.innerHTML).toBe("");
+  });
+});
+
+describe("jobs indicator with the bottom bar off", () => {
+  it("is hidden while nothing runs", () => {
+    render(<JobsIndicator />);
+    expect(screen.queryByTestId("jobs-indicator")).toBeNull();
+  });
+
+  it("shows a running job and opens the same jobs menu", () => {
+    m.jobs = [job("a")];
+    render(<JobsIndicator />);
+    const button = screen.getByTestId("jobs-indicator");
+    expect(button.getAttribute("aria-label")).toContain("jobs.title.copying");
+    fireEvent.click(button);
+    expect(screen.getByRole("dialog").dataset.slot).toBe("bar-menu");
+  });
+
+  it("turns red for a failed job and marks it seen once opened", () => {
+    m.jobs = [
+      job("x", { state: "failed", endedReceivedAt: Date.now() - 1000 }),
+    ];
+    render(<JobsIndicator />);
+    const button = screen.getByTestId("jobs-indicator");
+    expect(button.className).toContain("text-error");
+    fireEvent.click(button);
+    expect(m.act).toHaveBeenCalledWith("x", "seen");
+  });
+});

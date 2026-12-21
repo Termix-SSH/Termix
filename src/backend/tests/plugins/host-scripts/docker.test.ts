@@ -14,7 +14,7 @@ import {
   parseServices,
   parseStackStatus,
   stackStateFromServices,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../../hosts/scripts/index.js";
 
 describe("containerCommand", () => {
   it("extends PATH on POSIX hosts", () => {

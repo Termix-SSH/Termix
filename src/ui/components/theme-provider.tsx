@@ -1,13 +1,24 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useEffect, useState } from "react";
-import type { ThemeId } from "@/types/ui-types";
 import {
-  SYSTEM_THEME,
-  effectiveThemeId,
-  getTheme,
-  useThemes,
-} from "@/look/theme-registry";
-import { applyThemeCss } from "@/look/theme-css";
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "react";
+import type { ThemeId } from "@/types/ui-types";
+import { useLookState } from "@/look/theme-choice";
+import { effectiveThemeId, resolveTheme } from "@/look/theme-registry";
+import {
+  applyLook,
+  cacheLook,
+  readCachedLook,
+  type AppliedLook,
+} from "@/theme/apply";
+import { accentTokens, useAccent } from "@/theme/accent";
+import type { ThemeBase, ThemeFile } from "@/theme/theme-file";
+import type { Density } from "@/theme/tokens";
 
 type ThemeProviderProps = {
   children: React.ReactNode;
@@ -15,73 +26,116 @@ type ThemeProviderProps = {
   storageKey?: string;
 };
 
+/** An unsaved look shown on the whole app, from the theme editor or gallery. */
+export interface LookPreview {
+  theme?: Pick<ThemeFile, "base" | "tokens">;
+  density?: Density;
+}
+
 type ThemeProviderState = {
+  /** The theme id as chosen, System included. */
   theme: ThemeId;
+  /** Dark or light, as drawn right now. */
+  mode: ThemeBase;
+  density: Density;
+  /** The accent picked over the theme, or null for the theme's own. */
+  accent: string | null;
   /** Pass persist false to show a theme without keeping it in this browser. */
   setTheme: (theme: ThemeId, persist?: boolean) => void;
   setThemePreview: (theme: ThemeId | null) => void;
+  setLookPreview: (preview: LookPreview | null) => void;
 };
 
 const initialState: ThemeProviderState = {
-  theme: "dark",
+  theme: "system",
+  mode: "dark",
+  density: "normal",
+  accent: null,
   setTheme: () => null,
   setThemePreview: () => null,
+  setLookPreview: () => null,
 };
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
-/** The class last put on <html>, in case its theme has since gone away. */
-let appliedClass: string | null = null;
+function useSystemMode(): ThemeBase {
+  const query = () =>
+    window.matchMedia?.("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  const [mode, setMode] = useState<ThemeBase>(query);
+  useEffect(() => {
+    const list = window.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!list) return;
+    const update = () => setMode(query());
+    list.addEventListener("change", update);
+    return () => list.removeEventListener("change", update);
+  }, []);
+  return mode;
+}
 
 export function ThemeProvider({
   children,
-  defaultTheme = "dark",
+  defaultTheme = "system",
   storageKey = "vite-ui-theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<ThemeId>(
-    () => (localStorage.getItem(storageKey) as ThemeId) || defaultTheme,
-  );
-  const [previewTheme, setPreviewTheme] = useState<ThemeId | null>(null);
-  // Plugin themes arrive after login; the class and CSS follow them.
-  const themes = useThemes();
+  const [theme, setTheme] = useState<ThemeId>(() => {
+    // The last look this browser drew, before the server has answered.
+    const cached = readCachedLook();
+    if (cached) applyLook(cached);
+    return (localStorage.getItem(storageKey) as ThemeId) || defaultTheme;
+  });
+  const [themePreview, setThemePreview] = useState<ThemeId | null>(null);
+  const [lookPreview, setLookPreview] = useState<LookPreview | null>(null);
+  const look = useLookState();
+  const systemMode = useSystemMode();
+  const accent = useAccent();
 
-  // A saved theme whose plugin is gone shows as System.
-  const shownTheme = effectiveThemeId(theme);
-  const activeTheme = previewTheme ?? shownTheme;
-
-  useEffect(() => {
-    const root = window.document.documentElement;
-    const applied =
-      activeTheme === SYSTEM_THEME
-        ? window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light"
-        : activeTheme;
-    const swap = () => {
-      root.classList.remove(...themes.map((entry) => entry.id));
-      if (appliedClass) root.classList.remove(appliedClass);
-      root.classList.add(applied);
-      appliedClass = applied;
-    };
-    // On first paint there is nothing to keep showing while the sheet loads.
-    if (!appliedClass) {
-      swap();
-      applyThemeCss(applied, getTheme(applied));
-    } else {
-      applyThemeCss(applied, getTheme(applied), swap);
+  const shownTheme = effectiveThemeId(theme, look.response);
+  const applied = useMemo<AppliedLook>(() => {
+    const def = resolveTheme(themePreview ?? shownTheme, look.response);
+    const density = lookPreview?.density ?? look.response?.density ?? "normal";
+    if (lookPreview?.theme) {
+      return {
+        base: lookPreview.theme.base,
+        density,
+        tokens: lookPreview.theme.tokens,
+      };
     }
-  }, [activeTheme, themes]);
+    // A theme being edited shows its own accent; otherwise a picked one wins.
+    return {
+      base: def.mode,
+      density,
+      tokens: { ...def.tokens, ...accentTokens(accent) },
+    };
+    // systemMode: System follows the OS when it switches.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    themePreview,
+    shownTheme,
+    look.response,
+    lookPreview,
+    systemMode,
+    accent,
+  ]);
 
-  const value = {
+  useLayoutEffect(() => {
+    applyLook(applied);
+    if (!themePreview && !lookPreview) cacheLook(applied);
+  }, [applied, themePreview, lookPreview]);
+
+  const value: ThemeProviderState = {
     theme: shownTheme,
-    setTheme: (theme: ThemeId, persist = true) => {
-      if (persist) localStorage.setItem(storageKey, theme);
-      setTheme(theme);
+    mode: applied.base,
+    density: applied.density,
+    accent,
+    setTheme: (next: ThemeId, persist = true) => {
+      if (persist) localStorage.setItem(storageKey, next);
+      setTheme(next);
     },
-    setThemePreview: (preview: ThemeId | null) => {
-      setPreviewTheme(preview);
-    },
+    setThemePreview,
+    setLookPreview,
   };
 
   return (

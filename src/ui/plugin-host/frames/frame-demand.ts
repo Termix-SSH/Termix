@@ -14,8 +14,3 @@ export function setFrameDemand(
   if (acquire) sources.set(pluginId, acquire);
   else sources.delete(pluginId);
 }
-
-/** Starts the plugin's background frame; call the result when done. */
-export function acquireFramedPlugin(pluginId: string): () => void {
-  return sources.get(pluginId)?.() ?? (() => {});
-}

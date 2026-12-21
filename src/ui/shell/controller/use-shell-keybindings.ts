@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
-import type { TabHandle } from "@termix-ssh/plugin-sdk/frontend";
+import type { TabHandle } from "@/app-api";
 import {
   createCommandPaletteShortcutMatcher,
   isCloseTabKey,
@@ -25,6 +25,7 @@ import {
   runKeybindingAction,
 } from "@/shell/keybinding-registry";
 import { globalShortcutHandler } from "@/lib/global-shortcut-handler";
+import { toggleCompanion } from "@/shell/terminal-side-list";
 import { getPaneNavDirection } from "@/lib/pane-nav-hotkey";
 import { getTabJumpDigit, isMacPlatform } from "@/lib/tab-jump-hotkey";
 import type { TabsState } from "./use-tabs";
@@ -190,8 +191,8 @@ export function useShellKeybindings({
     };
   }, [commandPaletteShortcutEnabled]);
 
-  // Ctrl+Shift+E toggles between the two most recent sidebar panels. Read
-  // through a ref: railClick also depends on what the right dock shows.
+  // Ctrl+Shift+E shows a hidden sidebar, or goes back to the page or host
+  // that was in front before this one.
   const regionsRef = useRef(regions);
   regionsRef.current = regions;
   useEffect(() => {
@@ -199,13 +200,12 @@ export function useShellKeybindings({
       if (!e.ctrlKey || !e.shiftKey || e.altKey || e.code !== "KeyE") return;
       e.preventDefault();
       const current = regionsRef.current;
-      const previous = current.previousView();
       if (!current.left.open) {
         current.left.setOpen(true);
         return;
       }
-      if (previous && previous !== current.left.view)
-        current.railClick(previous);
+      const previous = tabsState.tabHistory.recent(activeTabIdRef.current);
+      if (previous) setActiveTabId(previous);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -220,6 +220,17 @@ export function useShellKeybindings({
         if (e.code === "KeyF") {
           e.preventDefault();
           toggleFullscreenRef.current();
+          return;
+        }
+        // Ctrl+Shift+L opens or closes the side list of the active terminal.
+        if (e.code === "KeyL") {
+          const tab = tabsRef.current.find(
+            (item) => item.id === activeTabIdRef.current,
+          );
+          if (tab?.type === "terminal" || tab?.type === "local-terminal") {
+            e.preventDefault();
+            toggleCompanion(tab);
+          }
           return;
         }
       }

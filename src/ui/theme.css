@@ -1,71 +1,131 @@
 /*
- * The design tokens plugins build against: custom variants, the Tailwind
- * theme and shared utilities. Core imports it, and the SDK ships a copy that
- * `termix-plugin build` compiles a plugin's own classes against, so a plugin
- * class means the same thing wherever it is compiled. Values only; anything
- * that renders on its own belongs in index.css.
+ * Tailwind's scales, mapped only to the theme tokens (theme/tokens.css,
+ * made from theme/tokens.ts). Tailwind's own default scales are turned off,
+ * so p-3 or rounded-control mean a token value and nothing else exists.
  */
 
 @custom-variant dark (&:is(.dark *));
-@custom-variant dracula (&:is(.dracula *));
-@custom-variant catppuccin (&:is(.catppuccin *));
-@custom-variant nord (&:is(.nord *));
-@custom-variant solarized (&:is(.solarized *));
-@custom-variant tokyo-night (&:is(.tokyo-night *));
-@custom-variant one-dark (&:is(.one-dark *));
-@custom-variant gruvbox (&:is(.gruvbox *));
 
 @theme inline {
-  --font-heading: var(--font-mono);
-  --font-mono: var(--font-ui, "JetBrains Mono Variable", monospace);
-  --color-accent-brand: var(--accent-brand);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-surface-dim: var(--surface-dim);
-  --color-warning: var(--warning);
-  --color-terminal-bg: var(--terminal-bg);
-  --color-bg-base: var(--bg-base);
-  --color-border-base: var(--border-base);
-  --color-foreground-secondary: var(--foreground-secondary);
-  --color-canvas: var(--canvas);
-  --color-overlay: var(--overlay);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-*: initial;
+  --spacing: initial;
+  --radius-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --container-*: initial;
+  --default-border-width: var(--tmx-line-width);
+  --container-sm: 22rem;
+  --container-md: 28rem;
+  --container-2xl: 42rem;
+  --container-3xl: 48rem;
+  --container-5xl: 64rem;
+
+  --color-content: var(--tmx-content);
+  --color-frame: var(--tmx-frame);
+  --color-field: var(--tmx-field);
+  --color-group: var(--tmx-group);
+  --color-fg: var(--tmx-fg);
+  --color-fg-dim: var(--tmx-fg-dim);
+  --color-selected: var(--tmx-selected);
+  --color-selected-fg: var(--tmx-selected-fg);
+  --color-hover: var(--tmx-hover);
+  --color-primary: var(--tmx-primary);
+  --color-primary-fg: var(--tmx-primary-fg);
+  --color-accent: var(--tmx-accent);
+  --color-accent-fg: var(--tmx-accent-fg);
+  --color-link: var(--tmx-link);
+  --color-ok: var(--tmx-ok);
+  --color-warn: var(--tmx-warn);
+  --color-error: var(--tmx-error);
+  --color-focus: var(--tmx-focus);
+  --color-overlay: var(--tmx-overlay);
+  --color-scrollbar: var(--tmx-scrollbar);
+  --color-line: var(--tmx-line);
+
+  --spacing-0: 0px;
+  --spacing-1: var(--tmx-space-1);
+  --spacing-2: var(--tmx-space-2);
+  --spacing-3: var(--tmx-space-3);
+  --spacing-4: var(--tmx-space-4);
+  --spacing-6: var(--tmx-space-6);
+  --spacing-tab-bar: var(--tmx-tab-bar);
+  --spacing-tool-row: var(--tmx-tool-row);
+  --spacing-action-row: var(--tmx-action-row);
+  --spacing-table-head: var(--tmx-table-head);
+  --spacing-row: var(--tmx-row);
+  --spacing-control: var(--tmx-control);
+  --spacing-status-bar: var(--tmx-status-bar);
+  --spacing-sidebar: var(--tmx-sidebar);
+  --spacing-side-list: var(--tmx-side-list);
+  --spacing-list: var(--tmx-list);
+  --spacing-icon: var(--tmx-icon);
+  --spacing-touch: var(--tmx-touch);
+  --spacing-short-field: var(--tmx-short-field);
+  --spacing-compact-list: var(--tmx-compact-list);
+  --spacing-preview-icon: var(--tmx-preview-icon);
+  --spacing-preview-width: var(--tmx-preview-width);
+  --spacing-form-label: var(--tmx-form-label);
+  --spacing-form-width: var(--tmx-form-width);
+  --spacing-dialog: var(--tmx-dialog);
+  --spacing-menu: var(--tmx-menu);
+
+  --radius-control: var(--tmx-radius-control);
+  --radius-card: var(--tmx-radius-card);
+  --radius-pane: var(--tmx-radius-pane);
+  --radius-pill: var(--tmx-radius-pill);
+
+  --font-ui: var(--tmx-font-ui);
+  --font-mono: var(--tmx-font-mono);
+  --font-weight-normal: var(--tmx-weight-normal);
+  --font-weight-strong: var(--tmx-weight-strong);
+
+  --text-small: var(--tmx-font-small);
+  --text-small--line-height: var(--tmx-line-height);
+  --text-normal: var(--tmx-font-normal);
+  --text-normal--line-height: var(--tmx-line-height);
+  --text-medium: var(--tmx-font-medium);
+  --text-medium--line-height: var(--tmx-line-height);
+  --text-large: var(--tmx-font-large);
+  --text-large--line-height: var(--tmx-line-height);
+  --text-title: var(--tmx-font-title);
+  --text-title--line-height: var(--tmx-line-height);
+  --leading-normal: var(--tmx-line-height);
+
+  --shadow-menu: var(--tmx-shadow-menu);
+  --shadow-dialog: var(--tmx-shadow-dialog);
+}
+
+/* The one line. Only the shared parts in components/ draw it. */
+@utility line-t {
+  border-top: var(--tmx-line-width) solid var(--tmx-line);
+}
+@utility line-b {
+  border-bottom: var(--tmx-line-width) solid var(--tmx-line);
+}
+@utility line-l {
+  border-left: var(--tmx-line-width) solid var(--tmx-line);
+}
+@utility line-r {
+  border-right: var(--tmx-line-width) solid var(--tmx-line);
+}
+@utility line-box {
+  border: var(--tmx-line-width) solid var(--tmx-line);
+}
+
+/* Pulls the next part one line over, so two lines meet as one. */
+@utility overlap-b {
+  margin-bottom: calc(-1 * var(--tmx-line-width));
+}
+@utility overlap-t {
+  margin-top: calc(-1 * var(--tmx-line-width));
+}
+@utility overlap-r {
+  margin-right: calc(-1 * var(--tmx-line-width));
 }
 
 @utility scrollbar-none {
@@ -77,15 +137,146 @@
 
 @utility thin-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: oklch(1 0 0 / 15%) transparent;
-  &::-webkit-scrollbar {
-    width: 4px;
+  scrollbar-color: var(--tmx-scrollbar) transparent;
+}
+
+/* A number input without the little up and down arrows. */
+@utility number-plain {
+  appearance: textfield;
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    appearance: none;
   }
-  &::-webkit-scrollbar-track {
-    background: transparent;
+}
+
+/* The active tab's mark: the accent along its bottom, over the line. */
+@utility tab-mark {
+  box-shadow: inset 0 calc(-2 * var(--tmx-line-width)) 0 var(--tmx-accent);
+}
+
+/* The window tab in front: the accent along its top. */
+@utility tab-mark-top {
+  box-shadow: inset 0 calc(2 * var(--tmx-line-width)) 0 var(--tmx-accent);
+}
+
+/* The same mark when the tab bar sits under the page. */
+@utility tab-mark-bottom {
+  box-shadow: inset 0 calc(-2 * var(--tmx-line-width)) 0 var(--tmx-accent);
+}
+
+@utility clip-menu-top {
+  clip-path: inset(
+    0 calc(-1 * var(--tmx-space-1)) calc(-1 * var(--tmx-space-1))
+  );
+}
+@utility max-w-tab {
+  max-width: min(var(--tmx-list), 100cqw);
+}
+@utility max-w-picker {
+  max-width: min(var(--tmx-form-width), calc(100vw - 2 * var(--tmx-space-4)));
+}
+@utility max-h-form-pane {
+  max-height: min(60vh, var(--tmx-form-width));
+}
+
+/* Font size scale applied to html element */
+html.fs-xs {
+  font-size: 12px;
+}
+html.fs-sm {
+  font-size: 13px;
+}
+html.fs-md {
+  font-size: 14px;
+}
+html.fs-lg {
+  font-size: 17px;
+}
+html.fs-xl {
+  font-size: 20px;
+}
+
+@layer base {
+  * {
+    border-color: var(--tmx-line);
+    outline: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--tmx-scrollbar) transparent;
   }
-  &::-webkit-scrollbar-thumb {
-    background: oklch(1 0 0 / 15%);
-    border-radius: 2px;
+  :focus-visible {
+    outline: calc(var(--tmx-line-width) * 2) solid var(--tmx-focus);
+    outline-offset: calc(var(--tmx-line-width) * -1);
   }
+}
+
+/* A settings search result, marked briefly after the page opens. */
+.settings-search-hit {
+  outline: var(--tmx-line-width) solid var(--tmx-accent);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  html.light {
+    color-scheme: light;
+  }
+  html,
+  body,
+  #root {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  body {
+    background: var(--tmx-content);
+    color: var(--tmx-fg);
+    font-family: var(--tmx-font-ui);
+    font-size: var(--tmx-font-normal);
+    line-height: var(--tmx-line-height);
+  }
+}
+
+::highlight(settings-search) {
+  background-color: var(--tmx-selected);
+  color: inherit;
+}
+
+/*
+ * Menus keep one icon column. When any item starts with an icon, items and
+ * labels without one start where the icon's text starts.
+ */
+.menu-box:has(.menu-item > svg:first-child, .menu-item > .menu-icon:first-child)
+  :is(.menu-item, .menu-label):not(
+    :has(> svg:first-child, > .menu-icon:first-child)
+  ) {
+  padding-left: calc(2 * var(--tmx-space-2) + var(--tmx-icon));
+}
+
+/* Buttons in a card header stay inside its lines, so their hover never
+   touches them. Touch screens keep the full touch size. */
+@media (pointer: fine) {
+  .card-head
+    :is(
+      [data-slot="button"],
+      [data-slot="docs-link"],
+      [data-slot="select-trigger"],
+      [data-slot="tool-tab"][data-compact]
+    ) {
+    height: calc(var(--tmx-row) - 2 * var(--tmx-space-1));
+  }
+  .card-head
+    :is(
+      [data-size="icon"],
+      [data-slot="docs-link"],
+      [data-slot="tool-tab"][data-compact]
+    ) {
+    width: calc(var(--tmx-row) - 2 * var(--tmx-space-1));
+  }
+}
+
+/* Dashboard cards inherit the user's status colors, including native widgets. */
+[data-status-colors="accent"] {
+  --tmx-ok: var(--tmx-link);
+  --tmx-warn: var(--tmx-fg-dim);
+  --tmx-error: var(--tmx-fg-dim);
 }

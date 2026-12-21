@@ -49,7 +49,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("../../plugins/permissions.js", async () => {
   const { PluginCapabilityError } =
-    await import("@termix-ssh/plugin-sdk/backend");
+    await import("../../plugins/sdk/backend.js");
   return {
     assertCapability: async (
       pluginId: string,
@@ -264,8 +264,7 @@ vi.mock("../../hosts/delete-host.js", () => ({
 }));
 
 const { createPluginHosts } = await import("../../plugins/ctx-hosts.js");
-const { PluginCapabilityError } =
-  await import("@termix-ssh/plugin-sdk/backend");
+const { PluginCapabilityError } = await import("../../plugins/sdk/backend.js");
 const { pluginEvents, TOPICS } = await import("../../plugins/events.js");
 const { clearHostLocks, hostLock, provideHostLocks } =
   await import("../../hosts/locks.js");

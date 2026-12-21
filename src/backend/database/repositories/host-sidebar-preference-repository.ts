@@ -4,8 +4,7 @@ import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 import { insertReturningWhere, updateReturning } from "./returning.js";
 
-export type HostSidebarPreferenceRecord =
-  typeof hostSidebarPreferences.$inferSelect;
+type HostSidebarPreferenceRecord = typeof hostSidebarPreferences.$inferSelect;
 
 export class HostSidebarPreferenceRepository {
   constructor(

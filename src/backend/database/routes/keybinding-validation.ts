@@ -2,9 +2,9 @@ import {
   CORE_KEYBINDING_ACTIONS,
   validateKeybindingActionParams,
   type PluginKeybindingActionContribution,
-} from "@termix-ssh/plugin-sdk/manifest";
+} from "../../plugins/sdk/manifest.js";
 
-export interface DeclaredKeybindingAction extends PluginKeybindingActionContribution {
+interface DeclaredKeybindingAction extends PluginKeybindingActionContribution {
   pluginId: string;
 }
 

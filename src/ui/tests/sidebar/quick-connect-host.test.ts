@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createQuickConnectHost,
-  isQuickConnectHost,
   quickConnectHostToPayload,
   quickConnectTargets,
 } from "../../sidebar/quick-connect-host";
@@ -52,22 +51,6 @@ describe("quick connect host", () => {
 });
 
 describe("createQuickConnectHost for remote desktop protocols", () => {
-  it("builds an SSH host by default", () => {
-    const host = createQuickConnectHost({
-      ip: "10.0.0.1",
-      port: 2222,
-      username: "root",
-      authType: "password",
-      password: "pw",
-    });
-    expect(isQuickConnectHost(host)).toBe(true);
-    expect(host).toMatchObject({
-      enableSsh: true,
-      sshPort: 2222,
-      password: "pw",
-    });
-  });
-
   const desktop = {
     id: "demo-desktop",
     pluginId: "demo",

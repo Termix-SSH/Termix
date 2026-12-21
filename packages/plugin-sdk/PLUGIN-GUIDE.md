@@ -1,6 +1,6 @@
 # Termix plugin guide
 
-SDK 2.13.1 | Plugin API 2.9.0
+SDK 2.14.0 | Plugin API 2.9.0
 
 This guide is for anyone, person or AI coding tool, building a Termix plugin. It ships inside
 `@termix-ssh/plugin-sdk`, so the copy in your `node_modules` always matches the SDK you have installed.
@@ -14,8 +14,9 @@ Markdown of each page is at
 
 ## What a plugin is
 
-Termix is self-hosted, plugin-based server management. Core keeps hosts, credentials, users, sharing and
-the shell. Everything else, even the SSH terminal, is a plugin built with this SDK.
+Termix connects to and looks after your own servers from web, desktop and phone. The terminal, files,
+remote desktop, Docker and the other main features are built in. Plugins add anything else, and are built with
+this SDK.
 
 A plugin is:
 
@@ -164,7 +165,7 @@ Unknown fields are refused at every level, so a typo fails validation. The schem
 
 | Field                                  | Notes                                                                                                               |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `id`                                   | Lowercase, starts with a letter, 2 to 40 characters, letters, numbers and dashes. Can't be an official plugin's id. |
+| `id`                                   | Lowercase, starts with a letter, 2 to 40 characters, letters, numbers and dashes. Can't be a built-in feature's id. |
 | `version`                              | Semver. Betas are `X.Y.Z-beta.N`.                                                                                   |
 | `category`                             | One of: Terminal, Files & Transfer, Infrastructure, Monitoring, Networking, Access & Security, Productivity.        |
 | `icon`                                 | A [Lucide](https://lucide.dev/icons/) icon name, like `Hand`.                                                       |
@@ -186,7 +187,7 @@ Unknown fields are refused at every level, so a typo fails validation. The schem
 ### Mobile app
 
 `contributes.mobile` says how the plugin shows in the Termix mobile app. Leave it out and the app treats the
-plugin as having nothing to show (official plugins are mapped by the app itself).
+plugin as having nothing to show (built-in features are mapped by the app itself).
 
 ```json
 "mobile": { "mode": "webview", "views": ["hello"], "sizes": ["phone", "tablet"] }
@@ -432,7 +433,7 @@ In a route the actor is the signed-in user, set by Termix. `ctx.currentActor()` 
 work with no request (a timer, an event) uses `ctx.asUser(userId, fn)`, which is audited and still applies
 that user's permissions.
 
-Background work that must call Termix's own HTTP API (the Termix CLI, say) asks for a session with
+Background work that must call Termix's own HTTP API asks for a session with
 `ctx.auth.issueUserToken(userId, { purpose, ttlSeconds })` and sends it as `Authorization: Bearer <token>`.
 It needs `users:impersonate` and `engine.api` `^1.3`, lasts 300 seconds by default and 900 at most, and is
 audited as `plugin_user_token_issued`. The user's permissions apply, and it is refused on routes that change
@@ -703,6 +704,11 @@ ctx.operations.register("demo.restart", {
   core draws the All hosts table and host page section. Attach actions with `scope: "resource"`.
 - Signals are status tiles: a read action returns `{ value, status, label }` as `data`, with status `ok`, `warn`, `fail` or
   `unknown`. `fix` names the action offered when it is not ok. Keep these reads cheap, they run for every host.
+- Declared actions appear in the bottom bar. For other work, call
+  `const id = await ctx.jobs.start(title, onStop)` from a user's request. The optional stop handler cancels the work.
+  Call `await ctx.jobs.update(id, percent)` as progress changes. Pass null for unknown progress.
+  End with `await ctx.jobs.finish(id)` or `await ctx.jobs.fail(id)`. Each plugin can have 16 active jobs and start
+  60 per minute. A plugin exit marks unfinished jobs as failed.
 - Events: declare them, then call `ctx.operations.emit(id, payload, { hostId })`.
 - Handlers must watch `signal` and stop when it fires. Throw on failure; a failed run never counts against your
   plugin's error budget. Throw an error with `code = "NEEDS_INTERACTION"` when a host needs a person to sign in first.
@@ -975,11 +981,8 @@ before, with the same look and theme.
   arrive as references back to the view. A private action runs only for your own frames, even when
   another plugin lists it in `uses`.
 - Not available in a frame: host badges, status indicators and editor toolbar items with a `component`
-  (use `useDot` or `useValue`). Layouts, themes and Sync are the shell itself: only an official plugin
-  with `ui:layout`, `ui:theme` or `sync:provide` runs in the page. From Termix 26.11.3 an admin can let
-  community layouts and themes run in the page too (Plugins, Registries, Community layouts and themes); then
-  `registerLayout` works for a community plugin that asks only for looks. Other plugins' parts work, see Other
-  plugins' parts in a frame below.
+  (use `useValue`). Termix 27.1 handles layout, themes and sync in core. Community plugins run in frames.
+  Other plugins' parts work, see Other plugins' parts in a frame below.
 - What a frame can't reach, the shell does for it: sign in steps are drawn from what your backend describes
   (see Auth and protocols), `app.auth.webauthn` runs passkey steps, `app.serial` opens a serial port in the
   browser, and `NativeView` with a `grant` shows a web page. Each needs a click in your frame first where the
@@ -1155,102 +1158,9 @@ In tests, `renderSlot(slotId, props)` from `renderWithApp` draws data contributi
 `readDataValues(slotId, context, rowKey)` returns what your hooks gave per action id, and
 `renderHostItems("badge" | "status" | "toolbar" | "icon", host)` draws your host values.
 
-## Layouts and themes
+## Things inside a host
 
-A plugin can replace the whole app layout or add themes (API 1.4). Users pick both in Settings, Appearance;
-admins set the default for everyone.
-
-Setup has a Pick a layout step that shows each layout with a screenshot and a button for the manifest's
-`video`. The screenshot is `docs/layout-preview.png` on the default branch of the plugin's GitHub
-`repository` (Termix 26.11.3+). Make it 1600x1000 of the dashboard with a few hosts and tabs open, using
-demo data. Without it the step draws a plain placeholder.
-
-A layout is declared in `contributes.layouts` (`id`, `label`, optional `description` and `defaultTheme`) and
-needs the `ui:layout` capability, which admins see as high risk because a layout draws every screen. Register
-it in `activate`:
-
-```tsx
-import { useShell, type TermixApp } from "@termix-ssh/plugin-sdk/frontend";
-import {
-  ShellConfirmCapture,
-  SurfaceScope,
-  TabStage,
-} from "@termix-ssh/plugin-sdk/ui";
-
-function MyLayout() {
-  const shell = useShell();
-  if (!shell) return null;
-  return (
-    <div className="flex h-dvh w-screen flex-col bg-background">
-      <header>
-        {/* tabs from shell.tabs.topLevel, shell.palette.open() and so on */}
-      </header>
-      <SurfaceScope kind="tab">
-        <ShellConfirmCapture />
-        <TabStage />
-      </SurfaceScope>
-    </div>
-  );
-}
-
-export function activate(app: TermixApp) {
-  app.registerLayout({
-    id: "my-layout",
-    label: "layout.name",
-    component: MyLayout,
-  });
-}
-```
-
-- `useShell()` is the live shell with nothing drawn: tabs, splits, hosts, the left and right docks, the
-  command palette, the registries as hooks and the user. Core keeps all the state, so switching layouts keeps
-  every session.
-- `TabStage` is where tabs show. Place it anywhere; tabs are never remounted when it moves, so a terminal
-  keeps its connection. Wrap it in `SurfaceScope kind="tab"` with a `ShellConfirmCapture` inside, so
-  close questions and inline views show over the tab area. Overlays and onboarding stay in core.
-- The layout draws the command palette. Core keeps whether it is open (`palette.isOpen`, Ctrl+K calls
-  `palette.open()`) and what is in it (`usePaletteEntries`, `usePaletteGroups`, rail items, hosts).
-- The shell always keeps a home tab with the id and type `dashboard`. `useShell()` leaves it out until some
-  plugin registers a `dashboard` tab type, so a layout without a home screen has no empty tab to draw.
-- Settings, Manage and the host editor belong to Classic Layout. A layout without them should still render
-  `LookSettings` somewhere so people can switch back. `tabs.openSingleton("plugins")` opens core's own
-  Plugins tab in any layout. Switching layouts closes the tabs the old layout's plugin declared.
-- `mobileComponent` is used on phones and narrow windows. The desktop app always gets `component`.
-- Only the chosen layout's plugin is loaded. If it fails to load or crashes twice, Termix shows a repair
-  screen where people can switch, reset, update, turn it off or (for a bundled plugin) restore the copy that
-  shipped. `?safe-layout=1` opens it any time.
-- Termix has no layout of its own. The default is the bundled Classic Layout plugin
-  (https://github.com/Termix-SSH/Plugin-Classic-Layout), which is also a full example. It owns the rail,
-  sidebar, tab bar, docks, Dashboard, Manage, Settings and command palette, registers the `dashboard`,
-  `host-manager` and `settings` tab types, and offers the host list and dashboard as the components
-  `classic-layout.hostTree` and `classic-layout.dashboard` for other plugins to place with `PluginComponent`.
-  It reads the shell with `useShellController()` from `@termix-ssh/plugin-sdk/ui`, which exposes more than
-  `useShell()` and may change with Termix. A third party layout should start from `useShell()`.
-
-A theme is CSS only. Declare it in `contributes.themes` (`id`, `label`, `mode` light or dark, `css` path,
-optional `swatch` colors for the picker) with the `ui:theme` capability. The id becomes a class on `<html>`,
-so the file may only hold rules whose selectors start with `.<id>`, `:root.<id>` or `html.<id>`, optionally
-inside `@media` or `@supports`. `@import`, other at-rules, and any `url()`, `image-set()` or `src()` that
-is not a `data:` image or font or a relative path inside the plugin (no root paths, no climbing out, CSS
-escapes included) are refused by `termix-plugin validate`, when the plugin loads and again when the file is
-served. So a theme can't load anything from elsewhere or send page values anywhere. Set the same tokens core's themes set (`--background`,
-`--foreground`, `--card`, `--border`, `--muted` and the rest).
-
-A plugin that only holds themes needs no code. Leave out `src/`: `termix-plugin build` writes an empty backend and
-`validate` does not ask for a frontend. Keep the CSS in `themes/` and a test that checks it with
-`validateThemeCss()`. Notes:
-
-- A theme with the id of a built-in (`light` or `dark`) replaces core's basic copy while the plugin runs.
-- The first theme a bundled default-look plugin lists is the default for new installs.
-- Themes show in the picker in the order core lists its own, then the plugin's order.
-- A theme someone saved that no longer exists shows as System. It comes back when the plugin does.
-- Accent color, UI font, font size and density are not part of a theme. Core applies them on top.
-- Bundled Classic Themes (https://github.com/Termix-SSH/Plugin-Classic-Themes) is a full example.
-
-### Things inside a host
-
-Layouts with a host tree (like Host Layout) can list what runs inside a host, such as containers or guests,
-under it. Register a provider; its hook only runs while the tree shows that host expanded, so it may load data.
+The host tree can list containers or guests below a host. Register a provider; its hook only runs while the tree shows that host expanded, so it may load data.
 
 Each item names the tab a click opens on the host, and `data` tells that tab what to show (Termix 26.11.3+):
 
@@ -1309,8 +1219,8 @@ with `<HostLeadingIcon host={host} size="compact" | "large" fallback={...} />` f
 ## Looking native
 
 Build UI from `@termix-ssh/plugin-sdk/ui` so it matches Termix and follows the theme. The full list of
-exports with props is `ui.api.txt` in the Termix repo
-(https://github.com/Termix-SSH/Termix/blob/main/packages/plugin-sdk/ui.api.txt).
+exports with props is the `ui` section of `stable-api.json` in the Termix repo
+(https://github.com/Termix-SSH/Termix/blob/main/packages/plugin-sdk/stable-api.json).
 
 - Web pages: your backend calls `ctx.desktop.grantView({ url, ignoreCert })` (needs `desktop:window`, inside a
   person's request) and hands the frame the `grant`. `<NativeView grant={grant} />` then shows the page: a native
@@ -1362,8 +1272,8 @@ checkedConfirmLabel? }` (Termix 26.11.3): keep the last `onChange` value and use
   only for a button or an activity like "working".
 - Config and log editors fill the rest of the view: `TextAreaField fill`, or `min-h-0 flex-1` on a log, never a
   fixed number of rows or a `max-h-[60vh]`.
-- Host row dots: report a problem with `registerHostBadge({ useDot })` instead of drawing a dot. The layout
-  merges every plugin's dots into one.
+- Host rows have no status dots from Termix 27.1: the name turns green when open and fades when offline.
+  `registerHostBadge({ useDot })` is still accepted and draws nothing, so show problems on your own page.
 - `termix-plugin validate` lists drift from these rules under `ui`. They are warnings, so fix what applies.
 - States and data: `StatusBadge` and `StatusDot` (pass a state like "running" and the color follows),
   `InfoGrid` for label and value pairs, `DataTable` for a plain table, `Pager` and `usePaged` under long lists.
@@ -1640,7 +1550,7 @@ Every field is in `scripts/authz/authz.schema.json` in the core repo. Run it loc
 to your plugin, after `npm run build:backend:core` there and `npm run build` here:
 
 ```bash
-node ../Termix/scripts/authz/run.mjs --no-core --plugin . --local-plugin . --local-plugins ../Plugins
+node ../Termix/scripts/authz/run.mjs --no-core --plugin . --local-plugin .
 ```
 
 ## Running it on a server
@@ -1719,7 +1629,7 @@ Before you submit:
 
 - The repo is public with an open source license, made from the template or using its `release.yml`.
 - `npm test`, `npm run typecheck`, `npm run validate` and `npm run build` pass.
-- The `id` isn't used by an official plugin or another submission.
+- The `id` isn't used by a built-in feature, an old official plugin or another submission.
 - `name`, `description`, `author`, `repository` (your repo) and `docs` (or a README that explains use) are
   set.
 
@@ -1751,7 +1661,7 @@ Reviewers check that:
 - Capabilities and permissions are the fewest needed.
 - `package.json` scripts and dependencies don't fetch or run anything unexpected at install or build.
 - Secrets are only used for what the plugin is for.
-- The name and icon don't pretend to be an official plugin.
+- The name and icon don't pretend to be part of Termix.
 
 Every version needs its own PR that adds it to the top of `versions`. Releases are immutable, so a fix
 is always a new version. Admins see the plugin once they turn on the community
@@ -1775,6 +1685,20 @@ To run your own registry instead, see https://docs.termix.site/develop/registrie
 | `changelog`                    | Print one version's notes. `--version x.y.z`                                                    |
 | `patch`                        | Apply the plugin's dependency patches (`build` and `test` do this too)                          |
 | `dev`                          | Build, pack and install on a server, again on every change. `--server`, `--key`, `--once`       |
+
+## What stays stable
+
+Frames run on a frozen plugin kit that ships inside Termix, not on core's own screens. Core can change its
+look and code without breaking your screens, and the kit only changes on purpose.
+
+`stable-api.json` in the SDK package lists everything a plugin can rely on: every `ctx` and `app` member and its
+shape, every bridge message, every `/ui` export, the theme tokens, and the service ids, slots, `uses` ids,
+actions and extensions core promises. Termix checks it on every change. Nothing in it is removed or changed
+without a `deprecations` entry in that file at least 6 months ahead, with the date it goes and what to use
+instead. A security fix is the only exception.
+
+Additions can come in any SDK release. When you need something new, guard it
+(`typeof app.x === "function"`) or raise `engine.termix`.
 
 ## SDK entry points
 
@@ -1867,13 +1791,13 @@ An update that adds a capability waits for an admin to approve it.
 - A string typed straight into JSX instead of `t()`.
 - Forgetting `await ctx.db.persist()` after a write.
 - Frontend changes not showing during `dev`: reload the page.
-- An id clash with an official plugin: dev installs and registry submissions are refused.
+- An id clash with a built-in feature: dev installs and registry submissions are refused.
 
 ## Where to look next
 
 - Docs: https://docs.termix.site/develop
-- Official plugins are all open source and built the same way. Plugin-Workspaces is a small one to start
-  from, Plugin-Docker runs commands on hosts, Plugin-Snippets offers a service, Plugin-Automations uses
+- The old official plugins are frozen but open source and built the same way. Plugin-Workspaces is a small
+  one to start from, Plugin-Docker runs commands on hosts, Plugin-Snippets offers a service, Plugin-Automations uses
   services, Plugin-SSO and Plugin-TOTP add sign in, Plugin-Vault adds an SSH auth type and
   Plugin-Remote-Desktop adds a protocol. All at https://github.com/Termix-SSH.
 - Help: the Discord at https://discord.gg/jVQGdvHDrf. SDK bugs go in

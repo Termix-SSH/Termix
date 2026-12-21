@@ -12,7 +12,7 @@ import type { TabShellCallbacks } from "@/shell/tab-registry";
  */
 type Layout = { version: number; [key: string]: unknown };
 
-export interface ShellLayoutProvider {
+interface ShellLayoutProvider {
   getLayout: () => Layout | null;
   applyLayout: (
     layout: Layout,
@@ -23,6 +23,8 @@ export interface ShellLayoutProvider {
 let callbacks: TabShellCallbacks | null = null;
 let layoutProvider: ShellLayoutProvider | null = null;
 let hosts: Host[] = [];
+// Built on first lookup; plugin callbacks look hosts up on every row render.
+let hostsById: Map<string, Host> | null = null;
 let hostsLoaded = false;
 let ready = false;
 
@@ -41,6 +43,7 @@ export function setShellLayoutProvider(next: ShellLayoutProvider | null): void {
 export function setShellHosts(next: Host[], loaded = true): void {
   if (next === hosts && loaded === hostsLoaded) return;
   hosts = next;
+  hostsById = null;
   hostsLoaded = loaded;
   hostSnapshot = { hosts, loaded: hostsLoaded };
   for (const listener of hostListeners) listener();
@@ -100,7 +103,14 @@ export function withShellHost(host: Host | null): Host | null {
 /** The shell's own copy of a saved host, with every plugin's settings. */
 export function shellHost(id: string | number | undefined): Host | undefined {
   if (id === undefined || id === null) return undefined;
-  return hosts.find((entry) => String(entry.id) === String(id));
+  if (!hostsById) {
+    hostsById = new Map();
+    for (const entry of hosts) {
+      const key = String(entry.id);
+      if (!hostsById.has(key)) hostsById.set(key, entry);
+    }
+  }
+  return hostsById.get(String(id));
 }
 
 /** Forwards to the mounted shell; a no-op before it mounts or after logout. */

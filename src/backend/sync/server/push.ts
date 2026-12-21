@@ -7,7 +7,7 @@
  * holds up the rest of the batch.
  */
 
-import type { SyncRow } from "@termix-ssh/plugin-sdk/backend";
+import type { SyncRow } from "../../plugins/sdk/backend.js";
 import { getEntity, rowSyncs } from "../../plugins/sync-registry.js";
 import { PermissionManager } from "../../utils/permission-manager.js";
 import { syncLogger } from "../../utils/logger.js";
@@ -36,7 +36,7 @@ export interface PushOp {
   row?: SyncRow;
 }
 
-export type PushResult =
+type PushResult =
   | { syncId: string; entityType: string; status: "ok"; revision: number }
   | {
       syncId: string;

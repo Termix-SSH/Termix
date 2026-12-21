@@ -4,7 +4,7 @@ import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 import { insertReturningWhere, updateReturning } from "./returning.js";
 
-export type CredentialSidebarPreferenceRecord =
+type CredentialSidebarPreferenceRecord =
   typeof credentialSidebarPreferences.$inferSelect;
 
 export class CredentialSidebarPreferenceRepository {

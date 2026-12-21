@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 
 const rows = vi.hoisted(() => ({
   owned: [] as Array<Record<string, unknown>>,

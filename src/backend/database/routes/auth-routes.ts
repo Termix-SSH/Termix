@@ -29,14 +29,14 @@ import { appChallengeOf, bindAppChallenge } from "../../auth/app-handoff.js";
 import type {
   PluginLoginField,
   PluginSecondFactorPrompt,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 import { isTrustedProxyAuthEnabled } from "../../utils/trusted-proxy-auth.js";
 import { LoginMethodError, type VerifiedIdentity } from "../../auth/types.js";
 import { rememberDeviceAllowed } from "../../auth/policy.js";
 import { redeemAppHandoff } from "../../auth/app-handoff.js";
 import { AuthManager } from "../../utils/auth-manager.js";
 
-export interface PublicLoginMethod {
+interface PublicLoginMethod {
   id: string;
   pluginId: string;
   kind: "redirect" | "form" | "webauthn";
@@ -52,7 +52,7 @@ export interface PublicLoginMethod {
   }>;
 }
 
-export interface PublicSecondFactor {
+interface PublicSecondFactor {
   id: string;
   pluginId: string;
   labelKey: string;
@@ -340,7 +340,7 @@ export function registerAuthRoutes(router: Router): void {
    * /users/auth/methods:
    *   get:
    *     summary: List login methods
-   *     description: Public. The login methods with at least one enabled instance, for the login screen. Carries ids, labels, the fields and prompts the screen draws for each method and second factor, plus rememberDevice, false when the login policy turned remember me off.
+   *     description: Public. The login methods with at least one enabled instance, for the login screen. Carries ids, labels, the fields and prompts the screen draws for each method and second factor, plus rememberDevice, false when the login policy turned remember me off, and restoring, the login plugins still coming back after an update (failed true when one could not).
    *     tags:
    *       - Auth
    *     responses:
@@ -349,10 +349,13 @@ export function registerAuthRoutes(router: Router): void {
    */
   router.get("/auth/methods", async (_req, res) => {
     try {
+      const { loginPluginsAfterUpdate } =
+        await import("../../upgrade/old-plugins/index.js");
       res.json({
         methods: await listPublicLoginMethods(),
         secondFactors: listPublicSecondFactors(),
         rememberDevice: await rememberDeviceAllowed(),
+        restoring: await loginPluginsAfterUpdate(),
       });
     } catch (error) {
       authLogger.error("Failed to list login methods", error);

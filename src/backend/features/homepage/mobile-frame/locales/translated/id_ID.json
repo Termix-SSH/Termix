@@ -1,0 +1,328 @@
+{
+  "nav": {
+    "homepage": "Beranda"
+  },
+  "dashboard": {
+    "serviceLinks": "Tautan Layanan",
+    "homepagePreview": "Pratinjau Beranda"
+  },
+  "dashboardTab": {
+    "serviceLinksTitle": "Tautan Layanan",
+    "serviceLinksEmpty": "Belum ada tautan layanan",
+    "serviceLinksAdd": "Tambah",
+    "serviceLinksLabelPlaceholder": "Layanan Saya",
+    "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+    "serviceLinksInvalidUrl": "Masukkan alamat web yang valid",
+    "serviceLinksAddFailed": "Gagal menambahkan tautan layanan",
+    "serviceLinksDeleteConfirm": "Hapus tautan {{name}}?"
+  },
+  "homepage": {
+    "addWidget": "Tambahkan Widget",
+    "noWidgetsInCategory": "Tidak ada widget di kategori ini",
+    "editWidget": "Edit Widget",
+    "zoomIn": "Perbesar",
+    "zoomOut": "Perkecil",
+    "resetView": "Atur Ulang Tampilan",
+    "lockLayout": "Kunci Tata Letak",
+    "unlockLayout": "Buka Kunci Tata Letak",
+    "noWidgets": "Buka Sesuaikan untuk menambahkan widget pertama Anda",
+    "openFullView": "Buka Tampilan Penuh",
+    "previewTitle": "Pratinjau Beranda",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "title_label": "Judul",
+    "widgetTitlePlaceholder": "Judul widget (opsional)",
+    "url": "URL",
+    "imageUrl": "URL Gambar Kustom",
+    "imageUrlHint": "Biarkan kosong untuk menggunakan favicon situs secara otomatis",
+    "showImage": "Tampilkan Gambar",
+    "description": "Deskripsi",
+    "color": "Warna",
+    "timezone": "Zona Waktu",
+    "invalidTimezone": "Zona waktu tidak valid. Gunakan nama IANA seperti America/New_York",
+    "showSeconds": "Tampilkan detik",
+    "format12h": "12 jam",
+    "content": "Konten",
+    "backgroundColor": "Warna Latar Belakang",
+    "addLink": "Tambahkan Tautan",
+    "linkLabel": "Label",
+    "categoryLinks": "Tautan",
+    "categoryInfo": "Info",
+    "categorySystem": "Sistem",
+    "copyLink": "Salin Tautan",
+    "linkCopied": "Tautan disalin!",
+    "location": "Lokasi",
+    "temperatureUnit": "Satuan Suhu",
+    "showForecast": "Tampilkan prakiraan 3 hari",
+    "scrolling": "Izinkan Gulir",
+    "feedUrl": "URL Feed",
+    "maxItems": "Item Maksimum",
+    "showDescription": "Tampilkan Deskripsi",
+    "widgetRssName": "Feed RSS",
+    "rssNoFeedUrl": "Konfigurasi URL feed di pengaturan widget",
+    "rssLoadError": "Gagal memuat feed",
+    "rssNoItems": "Tidak ada item",
+    "noHostSelected": "Tidak ada host yang dipilih",
+    "displayedMetrics": "Metrik yang Ditampilkan",
+    "metricCpu": "CPU",
+    "metricMemory": "Memori",
+    "metricDisk": "Disk",
+    "metricUptime": "Waktu Aktif",
+    "metricSystem": "Sistem",
+    "metricNetwork": "Jaringan",
+    "metricProcesses": "Proses",
+    "categoryMonitoring": "Pemantauan",
+    "noPingUrls": "Tidak ada URL yang dikonfigurasi",
+    "pingLabel": "Label",
+    "addPingUrl": "Tambahkan URL",
+    "showLatency": "Tampilkan Latensi",
+    "refreshInterval": "Interval Penyegaran",
+    "seconds": "detik",
+    "filterActivityTypes": "Saring Jenis",
+    "filterTypesHint": "Biarkan kosong untuk menampilkan semua",
+    "showTimestamp": "Tampilkan Stempel Waktu",
+    "uptimeUnavailable": "Waktu aktif tidak tersedia",
+    "uptimeLabel": "Waktu Aktif",
+    "overviewVersion": "Versi",
+    "overviewUpdateLabel": "Perbarui",
+    "overviewUpdateAvailable": "Pembaruan tersedia",
+    "overviewDatabase": "Database",
+    "overviewUptime": "Waktu Aktif",
+    "noHosts": "Tidak ada host yang dikonfigurasi",
+    "hostGridHosts": "Host",
+    "hostGridAllHint": "Kosongkan untuk menampilkan semua host",
+    "columns": "Kolom",
+    "showIp": "Tampilkan Alamat IP",
+    "layout": "Tata Letak",
+    "showStatus": "Tampilkan Status",
+    "noActivity": "Tidak ada aktivitas",
+    "widgetPingStatusName": "Status Ping",
+    "widgetRecentActivityName": "Aktivitas Terbaru",
+    "sshTerminalNoHost": "Tidak ada host yang dikonfigurasi",
+    "sshTerminalConnect": "Sambungkan",
+    "sshTerminalAutoConnect": "Sambung otomatis saat dimuat",
+    "connectionTypes": "Jenis Koneksi",
+    "calMon": "Sen",
+    "calTue": "Sel",
+    "calWed": "Rab",
+    "calThu": "Kam",
+    "calFri": "Jum",
+    "calSat": "Sab",
+    "calSun": "Min",
+    "startOnMonday": "Mulai minggu pada hari Senin",
+    "countdownNoDate": "Tidak ada tanggal target yang ditetapkan",
+    "countdownPast": "Acara telah berlalu",
+    "countdownDays": "hari",
+    "countdownHours": "jam",
+    "countdownMinutes": "mnt",
+    "countdownSeconds": "dtk",
+    "countdownLabel": "Label",
+    "countdownLabelPlaceholder": "cth. Hari Peluncuran",
+    "countdownShowDays": "Tampilkan Hari",
+    "countdownShowHours": "Tampilkan Jam",
+    "targetDate": "Tanggal Target",
+    "searchEngine": "Mesin Pencarian",
+    "customSearchUrl": "URL Pencarian Kustom",
+    "searchPlaceholder": "Cari...",
+    "searchGo": "Buka",
+    "searchPlaceholderLabel": "Teks Placeholder",
+    "searchPlaceholderHint": "Teks yang ditampilkan di dalam input pencarian",
+    "openInNewTab": "Buka di Tab Baru",
+    "searchQueryPlaceholder": "Masukkan kata kunci...",
+    "noSearchShortcuts": "Tidak ada pintasan yang dikonfigurasi",
+    "addSearchShortcut": "Tambahkan Pintasan",
+    "fontSize": "Ukuran Font",
+    "textAlign": "Perataan Teks",
+    "fontWeight": "Ketebalan Font",
+    "clearColor": "Hapus Warna",
+    "imageFit": "Penyesuaian Gambar",
+    "imageLinkUrl": "URL Tautan",
+    "noImage": "Tidak ada URL gambar yang diatur",
+    "altText": "Teks Alt",
+    "altTextPlaceholder": "Jelaskan gambar",
+    "renderMarkdown": "Render Markdown",
+    "displayMode": "Mode Tampilan",
+    "displayField": "Bidang Tampilan",
+    "jsonPath": "Path JSON",
+    "customApiLabel": "Label",
+    "customApiLabelPlaceholder": "mis. Suhu",
+    "customApiUnit": "Unit",
+    "customApiNoUrl": "Tidak ada URL API yang dikonfigurasi",
+    "customApiError": "Gagal mengambil data",
+    "customApiNotArray": "Respons bukan berupa array",
+    "addService": "Tambah Layanan",
+    "showLabels": "Tampilkan Label",
+    "iconSize": "Ukuran Ikon",
+    "noDashboardLinks": "Tidak ada tautan dasbor yang dikonfigurasi",
+    "noLimit": "Tanpa batas",
+    "sectionHeading": "Judul Bagian",
+    "addSection": "Tambahkan Bagian",
+    "compactMode": "Mode Ringkas",
+    "selectHosts": "Pilih Host",
+    "listLayout": "Daftar",
+    "gridLayout": "Grid",
+    "configureUrl": "Atur URL di pengaturan widget",
+    "embedFailed": "Halaman ini tidak dapat dibuka",
+    "embeddedContent": "Konten tertanam",
+    "noBookmarks": "Tidak ada bookmark",
+    "noSections": "Belum ada bagian yang diatur",
+    "noServices": "Belum ada layanan yang diatur",
+    "configureLocation": "Atur lokasi di pengaturan widget",
+    "bannerTextPlaceholder": "Teks banner",
+    "serviceNamePlaceholder": "Layanan saya",
+    "emptyNote": "Catatan kosong...",
+    "weatherLoadFailed": "Gagal memuat cuaca untuk \"{{location}}\"",
+    "feelsLike": "Terasa seperti {{temperature}}",
+    "timezonePlaceholder": "America/New_York (kosongkan untuk zona waktu lokal)",
+    "notesPlaceholder": "Tulis catatan Anda di sini...",
+    "locationPlaceholder": "New York, London, Tokyo...",
+    "widgets": {
+      "bookmark_list": {
+        "name": "Bookmark",
+        "description": "Daftar tautan cepat"
+      },
+      "calendar": {
+        "name": "Kalender",
+        "description": "Kalender bulanan dengan hari ini disorot"
+      },
+      "clock": {
+        "name": "Jam",
+        "description": "Jam langsung dengan zona waktu yang dapat dikonfigurasi"
+      },
+      "countdown": {
+        "name": "Hitung Mundur",
+        "description": "Menghitung mundur ke tanggal dan waktu target"
+      },
+      "custom_api": {
+        "name": "API Kustom",
+        "description": "Mengambil dan menampilkan data dari API JSON apa pun"
+      },
+      "dashboard_links": {
+        "name": "Tautan Dasbor",
+        "description": "Menampilkan tautan layanan dasbor yang Anda simpan"
+      },
+      "folder": {
+        "name": "Folder",
+        "description": "Sebuah judul untuk sekelompok widget"
+      },
+      "host_grid": {
+        "name": "Grid Host",
+        "description": "Tampilan grid status langsung untuk semua host SSH Anda"
+      },
+      "host_status": {
+        "name": "Status Host",
+        "description": "Menampilkan status dan metrik langsung untuk host SSH"
+      },
+      "iframe_embed": {
+        "name": "Sematan iFrame",
+        "description": "Sematkan URL apa pun dalam iframe"
+      },
+      "image_widget": {
+        "name": "Gambar",
+        "description": "Tampilkan gambar apa pun dari URL"
+      },
+      "link_tree": {
+        "name": "Pohon Tautan",
+        "description": "Tautan yang dikelompokkan dan diatur ke dalam bagian berlabel"
+      },
+      "markdown_notes": {
+        "name": "Catatan Markdown",
+        "description": "Catatan dengan rendering Markdown opsional dan pengeditan sebaris"
+      },
+      "notes": {
+        "name": "Catatan",
+        "description": "Widget catatan teks"
+      },
+      "ping_status": {
+        "name": "Status Ping",
+        "description": "Periksa apakah URL atau layanan dapat dijangkau"
+      },
+      "quick_connect": {
+        "name": "Koneksi Cepat",
+        "description": "Luncurkan terminal, file, Docker, tunnel, dan lainnya untuk host Anda"
+      },
+      "recent_activity": {
+        "name": "Aktivitas Terbaru",
+        "description": "Menampilkan aktivitas terminal, Docker, file, dan tunnel terbaru"
+      },
+      "rss_feed": {
+        "name": "Feed RSS",
+        "description": "Tampilkan item dari feed RSS atau Atom"
+      },
+      "search_bar": {
+        "name": "Bilah Pencarian",
+        "description": "Pencarian cepat dengan Google, DuckDuckGo, Bing, atau mesin pencari kustom"
+      },
+      "search_links": {
+        "name": "Pintasan Pencarian",
+        "description": "Tombol cepat untuk mencari di berbagai mesin pencari"
+      },
+      "service_grid": {
+        "name": "Grid Layanan",
+        "description": "Kisi-kisi ubin layanan dengan ikon dan tautan"
+      },
+      "service_link": {
+        "name": "Tautan Layanan",
+        "description": "Ubin yang dapat diklik yang mengarah ke URL layanan"
+      },
+      "ssh_terminal": {
+        "name": "Terminal SSH",
+        "description": "Terminal SSH inline yang terhubung ke host yang telah dikonfigurasi"
+      },
+      "system_overview": {
+        "name": "Ringkasan Sistem",
+        "description": "Versi Termix, kesehatan database, dan waktu aktif sekilas"
+      },
+      "termix_uptime": {
+        "name": "Waktu Aktif Termix",
+        "description": "Menunjukkan berapa lama server Termix telah berjalan"
+      },
+      "text_banner": {
+        "name": "Banner Teks",
+        "description": "Label teks bergaya untuk bagian dan judul"
+      },
+      "weather": {
+        "name": "Cuaca",
+        "description": "Cuaca langsung untuk lokasi mana pun"
+      },
+      "docker_widget": {
+        "name": "Pengelola Docker",
+        "description": "Pengelola kontainer Docker tertanam untuk host yang dikonfigurasi"
+      },
+      "file_manager_widget": {
+        "name": "Pengelola File",
+        "description": "Pengelola file SFTP tertanam untuk host yang dikonfigurasi"
+      },
+      "tunnel_widget": {
+        "name": "Pengelola Terowongan",
+        "description": "Pengelola terowongan SSH tertanam untuk host yang dikonfigurasi"
+      },
+      "metrics_chart": {
+        "name": "Grafik Metrik",
+        "description": "Grafik historis CPU, memori, disk, atau jaringan untuk host"
+      }
+    },
+    "deleteWidgetConfirm": "Hapus widget ini?",
+    "customize": "Sesuaikan"
+  },
+  "permissions": {
+    "use": {
+      "title": "Gunakan beranda",
+      "description": "Lihat dan edit tautan layanan beranda dan dasbor."
+    }
+  },
+  "settings": {
+    "privateEndpoints": {
+      "label": "Host pribadi yang diizinkan",
+      "description": "Nama host atau IP pribadi/loopback yang tepat untuk widget Ping Status dan API Kustom. Pisahkan entri dengan koma atau baris baru; jangan sertakan skema, port, dan jalur. Kosongkan untuk memblokir tujuan pribadi."
+    },
+    "privateCertificateAuthority": {
+      "label": "Otoritas sertifikat pribadi (PEM)",
+      "description": "Bundel CA tepercaya opsional untuk host yang diizinkan. Verifikasi sertifikat tetap aktif. Kosongkan untuk menggunakan penyimpanan kepercayaan sistem."
+    }
+  },
+  "plugin": {
+    "name": "Beranda",
+    "description": "Halaman widget drag-and-drop untuk server dan layanan Anda, serta tautan layanan untuk dasbor."
+  }
+}

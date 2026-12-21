@@ -1,22 +1,15 @@
 import type { PluginManifest } from "./manifest.js";
 
-/** TERMIX_SAFE_MODE=1 starts only the plugins that draw the app. */
+/** TERMIX_SAFE_MODE=1 starts no plugins, only what is built into core. */
 export function safeModeOn(): boolean {
   const value = process.env.TERMIX_SAFE_MODE?.trim().toLowerCase();
   return value === "1" || value === "true";
 }
 
-function isLookPlugin(manifest: PluginManifest): boolean {
-  return (
-    (manifest.contributes?.layouts?.length ?? 0) > 0 ||
-    (manifest.contributes?.themes?.length ?? 0) > 0
-  );
-}
+type SafeModePlugin = { id: string; manifest: PluginManifest; source?: string };
 
-/** Layout and theme plugins, plus the plugins they need to start. */
-export function safeModePluginIds(
-  plugins: { id: string; manifest: PluginManifest }[],
-): Set<string> {
+/** Features built into core, plus anything they need to start. */
+export function safeModePluginIds(plugins: SafeModePlugin[]): Set<string> {
   const byId = new Map(plugins.map((plugin) => [plugin.id, plugin]));
   const allowed = new Set<string>();
   const add = (id: string) => {
@@ -28,7 +21,9 @@ export function safeModePluginIds(
     }
   };
   for (const plugin of plugins) {
-    if (isLookPlugin(plugin.manifest)) add(plugin.id);
+    if (plugin.source === "builtin") {
+      add(plugin.id);
+    }
   }
   return allowed;
 }
@@ -36,7 +31,7 @@ export function safeModePluginIds(
 /** Whether a plugin may run now. Always true outside safe mode. */
 export function mayRunInSafeMode(
   pluginId: string,
-  plugins: { id: string; manifest: PluginManifest }[],
+  plugins: SafeModePlugin[],
 ): boolean {
   return !safeModeOn() || safeModePluginIds(plugins).has(pluginId);
 }

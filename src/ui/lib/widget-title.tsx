@@ -1,8 +1,9 @@
-import type { LucideIcon } from "lucide-react";
+import { type Icon } from "@/components/icons";
 
+import { kit } from "@/components/kit-looks";
 interface WidgetTitleProps {
   title: string | null | undefined;
-  icon?: React.ReactElement<LucideIcon>;
+  icon?: React.ReactElement<Icon>;
   fallback?: string;
 }
 
@@ -10,13 +11,13 @@ export function WidgetTitle({ title, icon, fallback }: WidgetTitleProps) {
   const label = title || fallback;
   if (!label) return null;
   return (
-    <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-1.5">
+    <div
+      className={`flex shrink-0 items-center gap-2 px-3 py-1 ${kit.lineBottom}`}
+    >
       {icon && (
-        <span className="flex shrink-0 text-muted-foreground [&_svg]:size-3">
-          {icon}
-        </span>
+        <span className="flex shrink-0 text-fg-dim [&_svg]:size-3">{icon}</span>
       )}
-      <span className="truncate text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+      <span className="truncate text-small font-strong text-fg-dim">
         {label}
       </span>
     </div>

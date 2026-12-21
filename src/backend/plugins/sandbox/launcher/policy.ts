@@ -70,7 +70,7 @@ const FIXED_FLAGS = new Set([
   "--disable-sigusr1",
 ]);
 
-export interface SpawnCheck {
+interface SpawnCheck {
   ok: boolean;
   reason?: string;
 }
@@ -152,7 +152,7 @@ export function validateSpawn(
 }
 
 /** What the desktop's OS sandbox helper (termix-plugin-jail) enforces. */
-export interface JailPolicy {
+interface JailPolicy {
   name: string;
   read: string[];
   write: string[];

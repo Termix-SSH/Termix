@@ -13,7 +13,7 @@
 
 import { pluginLogger } from "../utils/logger.js";
 
-export type Disposer = () => void | Promise<void>;
+type Disposer = () => void | Promise<void>;
 
 interface Entry {
   dispose: Disposer;

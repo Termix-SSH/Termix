@@ -5,10 +5,10 @@ import { rowsAffected } from "./mutation-result.js";
 import { deleteReturning, insertReturning } from "./returning.js";
 import { endApiKeySockets } from "../../auth/socket-sessions.js";
 
-export type ApiKeyRecord = typeof apiKeys.$inferSelect;
-export type NewApiKeyRecord = typeof apiKeys.$inferInsert;
+type ApiKeyRecord = typeof apiKeys.$inferSelect;
+type NewApiKeyRecord = typeof apiKeys.$inferInsert;
 
-export interface ApiKeyListRecord {
+interface ApiKeyListRecord {
   id: string;
   name: string;
   userId: string;

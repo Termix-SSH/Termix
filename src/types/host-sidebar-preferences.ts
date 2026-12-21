@@ -58,7 +58,7 @@ export interface HostRowFields {
   showBadges: boolean;
 }
 
-export const HOST_ROW_FIELD_KEYS: (keyof HostRowFields)[] = [
+const HOST_ROW_FIELD_KEYS: (keyof HostRowFields)[] = [
   "showAddress",
   "showUsername",
   "showPort",
@@ -161,10 +161,11 @@ export function defaultHostSidebarPreferences(): HostSidebarPreferences {
     },
     openFolders: [],
     display: {
-      density: "comfortable",
+      // One line rows (logo, name, state); the chevron opens the tools.
+      // Saved prefs keep whatever a user had before.
+      density: "compact",
       showTags: true,
-      // The connect bar always shows; the chevron opens edit and share.
-      trayTrigger: "actionsOnly",
+      trayTrigger: "click",
       statusColorScheme: "accent",
       openOnDoubleClick: false,
       showFolderPaths: true,
@@ -173,6 +174,7 @@ export function defaultHostSidebarPreferences(): HostSidebarPreferences {
       closeOnOpen: false,
       barActions: {},
       ...defaultHostRowFields(),
+      showAddress: false,
     },
   };
 }

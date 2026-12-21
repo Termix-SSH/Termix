@@ -1,0 +1,238 @@
+{
+  "nav": {
+    "alerts": "Alertes"
+  },
+  "permissions": {
+    "use": {
+      "title": "Utilitzar alertes",
+      "description": "Rebre alertes a la bústia i enviar-les als teus canals."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "General",
+      "email": "Correu electrònic",
+      "mobile": "Aplicació mòbil"
+    },
+    "mobileHint": "Un telèfon enllaçat des de l'aplicació Termix. Desactiveu-lo o canvieu quines alertes rep a la configuració de l'aplicació.",
+    "admin": {
+      "announcements": {
+        "label": "Anuncis de Termix",
+        "description": "Mostra les notícies de l'equip de Termix, com ara avisos de seguretat i noves versions, a la bústia de tothom."
+      },
+      "retentionDays": {
+        "label": "Conservar alertes durant (dies)",
+        "description": "Les alertes antigues s'eliminen de totes les bústies."
+      },
+      "smtpHost": {
+        "label": "Servidor SMTP",
+        "description": "Necessari per als canals de correu electrònic. Deixa-ho buit per desactivar el correu.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "Port SMTP",
+        "description": "Normalment 587 amb STARTTLS o 465 amb TLS."
+      },
+      "smtpSecure": {
+        "label": "Utilitzar TLS des del principi",
+        "description": "Activa-ho per al port 465. Deixa-ho desactivat per al 587, que passa a TLS automàticament."
+      },
+      "smtpUser": {
+        "label": "Nom d'usuari SMTP",
+        "description": "Deixa-ho buit si el servidor no requereix inici de sessió."
+      },
+      "smtpPassword": {
+        "label": "Contrasenya SMTP",
+        "description": "S'emmagatzema xifrat."
+      },
+      "smtpFrom": {
+        "label": "Adreça d'origen",
+        "description": "L'adreça d'on provenen les alertes.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Finestres emergents d'alertes",
+        "description": "Quines alertes noves apareixen en finestres emergents mentre utilitzes Termix. Totes acaben a la bústia.",
+        "all": "Totes les alertes",
+        "warning": "Advertències i crítiques",
+        "critical": "Només crítiques",
+        "off": "Cap"
+      },
+      "alwaysShowActions": {
+        "label": "Mostrar sempre els botons",
+        "description": "Mantén visibles els botons sota cada alerta, canal i regla. Desactiva-ho per mostrar-los només en passar el cursor per sobre."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Bústia",
+    "channels": "Canals",
+    "rules": "Regles d'enviament"
+  },
+  "severity": {
+    "info": "Informació",
+    "success": "Èxit",
+    "warning": "Advertència",
+    "critical": "Crític"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Obrir",
+    "view": "Veure",
+    "viewInInbox": "Veure a la bústia",
+    "close": "Tancar",
+    "unread": "No llegit",
+    "deliveryFailed_one": "{{count}} canal ha fallat",
+    "deliveryFailed_many": "{{count}} canals han fallat",
+    "deliveryFailed_other": "{{count}} canals han fallat",
+    "markRead": "Marcar com a llegit",
+    "markUnread": "Marcar com a no llegit",
+    "markAllRead": "Marcar tot com a llegit",
+    "delete": "Eliminar",
+    "clearRead": "Eliminar alertes llegides",
+    "cleared_one": "S'ha eliminat {{count}} alerta",
+    "cleared_many": "S'han eliminat {{count}} alertes",
+    "cleared_other": "S'han eliminat {{count}} alertes",
+    "filterAll": "Totes",
+    "filterUnread": "No llegides",
+    "anySeverity": "Qualsevol severitat",
+    "anySource": "Qualsevol origen",
+    "openAll": "Obrir en una pestanya",
+    "empty": "Encara no hi ha alertes.",
+    "emptyUnread": "Ho tens tot al dia.",
+    "loadMore": "Carregar-ne més",
+    "deleteConfirm": "Vols eliminar l'alerta {{title}}?",
+    "clearReadConfirm": "Vols suprimir totes les alertes llegides?",
+    "search": "Cerca alertes",
+    "noMatches": "Cap alerta no coincideix amb la teva cerca."
+  },
+  "channels": {
+    "intro": "Els canals són on van les alertes fora de Termix. Les regles d'enviament decideixen quines alertes els utilitzen.",
+    "add": "Afegeix un canal",
+    "edit": "Edita el canal",
+    "test": "Envia una prova",
+    "testSent": "Alerta de prova enviada",
+    "testFailed": "La prova ha fallat: {{error}}",
+    "deleteConfirm": "Vols suprimir el canal «{{name}}»?",
+    "deleted": "Canal suprimit",
+    "empty": "Encara no hi ha canals.",
+    "enabled": "Habilitat",
+    "needsSave": "Aquest canal s'ha d'obrir i desar de nou abans de poder enviar.",
+    "name": "Nom",
+    "nameRequired": "El nom és obligatori",
+    "type": "Tipus",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "Correu electrònic"
+    },
+    "emailUnavailable": "El correu electrònic necessita un servidor SMTP, que un administrador configura a la configuració d'Alertes.",
+    "webhookUrl": "URL",
+    "webhookHint": "Rep un cos JSON per a cada alerta.",
+    "method": "Mètode",
+    "headers": "Capçaleres",
+    "headersHint": "Un per línia, com a Nom: valor. Un valor desat s'amaga; deixa'l buit per mantenir-lo.",
+    "savedKeep": "Desat. Deixa'l buit per mantenir-lo",
+    "savedUrl": "Desat per a {{origin}}. Deixa'l buit per mantenir-lo",
+    "bodyTemplate": "Plantilla del cos (opcional)",
+    "bodyTemplateHint": "El teu propi cos en JSON, per a serveis com Mattermost. Posa els valors entre cometes: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Si està buit, s'envia el cos estàndard.",
+    "telegramToken": "Token del bot",
+    "telegramTokenHint": "Crea un bot amb BotFather a Telegram i enganxa el token que et proporciona.",
+    "telegramChat": "ID del xat",
+    "telegramChatHint": "El xat, grup o canal on publicar, com ara -1001234567890 o @mychannel. Afegeix-hi el bot primer.",
+    "ntfyServer": "URL del servidor",
+    "ntfyTopic": "Tema",
+    "ntfyToken": "Token d'accés (opcional)",
+    "slackUrl": "URL del webhook de Slack",
+    "slackHint": "Afegeix una aplicació Incoming Webhooks al teu espai de treball de Slack i selecciona un canal.",
+    "teamsUrl": "URL del flux de treball de Teams",
+    "teamsHint": "Al canal de Teams, afegeix el flux de treball «Post to a channel when a webhook request is received» i enganxa la seva URL.",
+    "gotifyServer": "URL del servidor",
+    "gotifyToken": "Token de l'aplicació",
+    "gotifyTokenHint": "Crea una aplicació a Gotify a la secció Apps i enganxa el seu token.",
+    "pushoverToken": "Token de l'aplicació",
+    "pushoverTokenHint": "Crea una aplicació a pushover.net i enganxa el seu token API.",
+    "pushoverUser": "Clau d'usuari o grup",
+    "pushoverUserHint": "Es mostra al tauler de pushover.net.",
+    "matrixServer": "URL del homeserver",
+    "matrixRoom": "ID de la sala",
+    "matrixRoomHint": "Configuració de la sala, Avançat, com !abcdef:matrix.org. Convida primer el compte del bot a la sala.",
+    "matrixToken": "Token d'accés",
+    "matrixTokenHint": "El token d'accés del compte que publica. Utilitza un compte de bot separat.",
+    "discordUrl": "URL del webhook de Discord",
+    "discordHint": "Des de la configuració del canal a Discord, sota Integracions.",
+    "discordUsername": "Nom per mostrar (opcional)",
+    "discordAvatar": "URL de l'avatar (opcional)",
+    "emailTo": "Envia a",
+    "emailHint": "Separa més d'una adreça amb comes.",
+    "privateNetwork": "Permet una adreça de xarxa privada",
+    "privateNetworkHint": "Només funciona per a amfitrions que un administrador permeti a la llista de punts finals privats."
+  },
+  "rules": {
+    "intro": "Una regla d'enviament envia les alertes coincidents als teus canals. Les alertes sempre es queden també a la safata d'entrada.",
+    "add": "Afegeix una regla",
+    "edit": "Edita la regla",
+    "empty": "Encara no hi ha regles, per tant les alertes només apareixen a la safata d'entrada.",
+    "needChannel": "Afegeix primer un canal.",
+    "enabled": "Habilitat",
+    "name": "Nom",
+    "nameRequired": "El nom és obligatori",
+    "match": "Alertes a enviar",
+    "matchHint": "* per a tot, automations.* per a tot el que vingui d'automatitzacions, o un tipus exacte.",
+    "minSeverity": "Com a mínim",
+    "channels": "Envia a",
+    "channelRequired": "Tria almenys un canal",
+    "deleteConfirm": "Vols suprimir la regla «{{name}}»?",
+    "everything": "Tot",
+    "summary": "{{match}}, {{severity}} o superior, a {{channels}}"
+  },
+  "actions": {
+    "cancel": "Cancel·la",
+    "save": "Desa",
+    "delete": "Suprimeix"
+  },
+  "widget": {
+    "name": "Flux d'alertes",
+    "description": "Les teves últimes alertes, amb una manera ràpida de marcar-les com a llegides",
+    "maxItems": "Elements màxims",
+    "showRead": "Mostra les alertes llegides",
+    "allClear": "Tot correcte",
+    "loading": "S'està carregant..."
+  },
+  "plugin": {
+    "name": "Alertes",
+    "description": "Una única bústia per a totes les alertes de Termix, amb enviaments a webhooks, ntfy, Discord i correu electrònic."
+  },
+  "alertSettings": {
+    "title": "Configuració d'alertes",
+    "display": "Visualització"
+  },
+  "card": {
+    "title": "Alertes",
+    "denied": "No pots veure les alertes."
+  },
+  "operations": {
+    "unread": {
+      "title": "Alertes no llegides"
+    },
+    "send": {
+      "title": "Envia'm una alerta",
+      "alertTitle": "Títol",
+      "body": "Missatge",
+      "severity": "Severitat",
+      "info": "Informació",
+      "success": "Èxit",
+      "warning": "Avís",
+      "critical": "Crític"
+    }
+  }
+}

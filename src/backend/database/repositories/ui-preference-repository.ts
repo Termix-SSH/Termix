@@ -4,7 +4,7 @@ import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 import { insertReturningWhere, updateReturning } from "./returning.js";
 
-export type UiPreferenceRecord = typeof uiPreferences.$inferSelect;
+type UiPreferenceRecord = typeof uiPreferences.$inferSelect;
 
 export class UiPreferenceRepository {
   constructor(
@@ -20,6 +20,11 @@ export class UiPreferenceRepository {
       .limit(1);
 
     return rows[0] ?? null;
+  }
+
+  /** Every saved row, for one-time upgrade steps. */
+  async listAll(): Promise<UiPreferenceRecord[]> {
+    return this.context.drizzle.select().from(uiPreferences);
   }
 
   async upsert(

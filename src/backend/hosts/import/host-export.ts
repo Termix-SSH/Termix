@@ -147,7 +147,7 @@ async function exportRow(
   return { data, isRemoteDesktop, resolved: resolvedHost };
 }
 
-export interface HostExport {
+interface HostExport {
   hosts: Row[];
   /** Share mode only. */
   version?: string;

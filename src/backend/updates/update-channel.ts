@@ -11,7 +11,7 @@ import {
   type UpdateChannel,
 } from "../utils/latest-release.js";
 
-export const CORE_CHANNEL_KEY = "core_update_channel";
+const CORE_CHANNEL_KEY = "core_update_channel";
 
 export function parseChannel(value: unknown): UpdateChannel | null {
   return value === "stable" || value === "beta" ? value : null;

@@ -21,7 +21,7 @@ function fileName(name: unknown): string {
     .slice(0, MAX_NAME_LENGTH);
 }
 
-export function pluginDownloadUrl(
+function pluginDownloadUrl(
   pluginId: string,
   path: string,
   ticket: string,

@@ -7,11 +7,12 @@ describe("applyUiFont", () => {
     document.documentElement.style.removeProperty("--font-ui");
   });
 
-  it("applies and persists a readable system font", () => {
+  it("keeps the choice but leaves the font to the theme tokens", () => {
+    document.documentElement.style.setProperty("--font-ui", "serif");
     applyUiFont("system-sans");
 
     expect(document.documentElement.style.getPropertyValue("--font-ui")).toBe(
-      "ui-sans-serif, system-ui, sans-serif",
+      "",
     );
     expect(localStorage.getItem("termix-ui-font")).toBe("system-sans");
   });

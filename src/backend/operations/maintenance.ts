@@ -9,7 +9,7 @@ const SWEEP_MS = 10 * 60_000;
 let timer: ReturnType<typeof setInterval> | null = null;
 
 /** Parks expired approvals and trims history. Returns rows removed. */
-export async function sweepOperations(at = new Date()): Promise<number> {
+async function sweepOperations(at = new Date()): Promise<number> {
   const repository = createCurrentOperationRepository();
   const iso = at.toISOString();
   for (const approval of await repository.listExpiredApprovals(iso)) {
@@ -26,9 +26,13 @@ export async function sweepOperations(at = new Date()): Promise<number> {
 
 /** Anything still running at boot lost its process, so its outcome is unknown. */
 export async function startOperationsMaintenance(): Promise<void> {
-  await createCurrentOperationRepository().markRunningInterrupted(
-    new Date().toISOString(),
-  );
+  const repository = createCurrentOperationRepository();
+  const bootAt = new Date().toISOString();
+  if ((await repository.markRunningInterrupted(bootAt)) > 0) {
+    const { restoreInterruptedJobs } =
+      await import("../jobs/operation-jobs.js");
+    restoreInterruptedJobs(await repository.listInterrupted(bootAt));
+  }
   await sweepOperations();
   timer ??= setInterval(() => {
     sweepOperations().catch((error) => {
@@ -39,9 +43,4 @@ export async function startOperationsMaintenance(): Promise<void> {
     });
   }, SWEEP_MS);
   timer.unref?.();
-}
-
-export function stopOperationsMaintenance(): void {
-  if (timer) clearInterval(timer);
-  timer = null;
 }

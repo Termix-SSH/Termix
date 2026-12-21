@@ -31,7 +31,7 @@ export interface ResolvedHostDefault {
   source: HostDefaultSource;
 }
 
-export interface HostAuthDefault {
+interface HostAuthDefault {
   authType: string;
   credentialId: number | null;
   overrideCredentialUsername: boolean;
@@ -39,7 +39,7 @@ export interface HostAuthDefault {
   agentIdentity: string | null;
 }
 
-export interface HostSocks5Default {
+interface HostSocks5Default {
   useSocks5: boolean;
   socks5Host: string | null;
   socks5Port: number | null;
@@ -47,7 +47,7 @@ export interface HostSocks5Default {
   socks5ProxyChain: unknown[] | null;
 }
 
-export interface CoreHostDefault {
+interface CoreHostDefault {
   key: string;
   /** Levels allowed to set it. A value that points at a user's row is never admin. */
   levels: readonly HostDefaultsLevel[];
@@ -327,12 +327,4 @@ export function parseDefaultOverrides(raw: unknown): DefaultOverrides | null {
     ].sort();
   }
   return result;
-}
-
-export function isDefaultOverridden(
-  overrides: DefaultOverrides | null | undefined,
-  namespace: string,
-  key: string,
-): boolean {
-  return !!overrides?.[namespace]?.includes(key);
 }

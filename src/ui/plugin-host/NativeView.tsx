@@ -12,7 +12,7 @@ interface Bounds {
   height: number;
 }
 
-export interface EmbeddedViewApi {
+interface EmbeddedViewApi {
   open: (options: {
     id: string;
     url?: string;
@@ -50,7 +50,7 @@ export function overlayOpen(host: HTMLElement): boolean {
   );
 }
 
-export interface NativeViewProps {
+interface NativeViewProps {
   /** A page for a plugin in the shell page. Framed plugins pass `grant`. */
   url?: string;
   /**

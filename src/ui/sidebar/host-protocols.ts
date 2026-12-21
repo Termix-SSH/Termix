@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { byOrderThenId, createRegistry } from "@/lib/registry";
+import type { QuickConnectField, QuickConnectOptions } from "@/app-api";
 
 type Icon = ComponentType<{ className?: string; size?: number | string }>;
 
@@ -22,8 +23,10 @@ export interface HostProtocolDef {
   icon: Icon;
   order?: number;
   /** Offer it in Quick Connect, optionally with a domain field. */
-  quickConnect?: { showDomain?: boolean };
+  quickConnect?: QuickConnectOptions;
 }
+
+export type { QuickConnectField, QuickConnectOptions };
 
 const protocols = createRegistry<HostProtocolDef>(byOrderThenId);
 
@@ -83,6 +86,21 @@ export function enabledHostProtocols(
   return list.filter((protocol) =>
     protocolEnabled(host.pluginSettings, protocol),
   );
+}
+
+/** With SSH off, the first switched on protocol that has a saved password. */
+export function passwordCopyProtocol(
+  host: {
+    enableSsh?: boolean;
+    pluginSettings?: PluginSettingsBag;
+    protocolAuth?: Record<string, { hasPassword?: boolean } | null>;
+  },
+  list: HostProtocolDef[] = listHostProtocols(),
+): string | undefined {
+  if (host.enableSsh !== false) return undefined;
+  return enabledHostProtocols(host, list).find(
+    (protocol) => host.protocolAuth?.[protocol.id]?.hasPassword,
+  )?.id;
 }
 
 /** Writes the editor's protocol switches into each owner's host settings. */

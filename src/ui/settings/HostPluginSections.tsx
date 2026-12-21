@@ -19,9 +19,11 @@ import { pluginName } from "@/lib/plugin-i18n";
 import { type PluginSummary } from "@/api/plugins-api";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { usePluginScope } from "@/plugin-host/scope";
+import { useToolSwitchShown } from "@/hosts/editor/tool-switch-context";
 import { SettingsFieldRow } from "./SettingsFields";
 import { hasVisibleFields, isFieldShown } from "./settings-fields-util";
 
+import { kit } from "@/components/kit-looks";
 /** Values for every plugin on one host: { [pluginId]: { [key]: value } }. */
 export type HostPluginSettings = Record<string, Record<string, unknown>>;
 
@@ -52,7 +54,7 @@ function hostFieldDefaults(plugin: PluginSummary): Record<string, unknown> {
   return defaults;
 }
 
-export interface HostPluginSectionsProps {
+interface HostPluginSectionsProps {
   plugins: PluginSummary[];
   values: HostPluginSettings;
   setValue: (pluginId: string, key: string, value: unknown) => void;
@@ -79,7 +81,7 @@ export function HostPluginSections({
   );
 }
 
-export interface HostFeatureFieldsProps {
+interface HostFeatureFieldsProps {
   // The host editor form, as handed to a host editor section.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   form: any;
@@ -131,6 +133,7 @@ function HostPluginSection({
 }) {
   const { t } = useTranslation();
   const host = plugin.contributes?.settings?.host;
+  const switchShown = useToolSwitchShown(plugin.id, host?.enableKey ?? "");
   if (!host) return null;
   const shown = { ...hostFieldDefaults(plugin), ...values };
 
@@ -143,18 +146,18 @@ function HostPluginSection({
   return (
     <SectionCard
       title={pluginName(t, plugin)}
-      icon={<PluginIcon name={plugin.icon} className="size-3.5" />}
+      icon={<PluginIcon name={plugin.icon} className="size-icon" />}
       action={<DocsLink href={plugin.docs} />}
     >
       {!running && (
-        <div className="my-3 border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
+        <div className={`my-3 px-3 py-2 text-small text-warn ${kit.lineBox}`}>
           {t("settings.featureUnavailable", {
             name: pluginName(t, plugin),
           })}
         </div>
       )}
 
-      {enableKey && (
+      {enableKey && !switchShown && (
         <SettingsFieldRow
           pluginId={plugin.id}
           field={{
@@ -168,6 +171,10 @@ function HostPluginSection({
           running={running}
           defaultKey={`${plugin.id}.${enableKey}`}
         />
+      )}
+
+      {switchShown && !enabled && (
+        <p className="text-normal text-fg-dim">{t("hostEditor.toolOff")}</p>
       )}
 
       {enabled &&

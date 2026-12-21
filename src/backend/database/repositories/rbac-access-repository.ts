@@ -10,9 +10,9 @@ import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 import { insertReturning } from "./returning.js";
 
-export type RbacAccessTargetType = "user" | "role";
+type RbacAccessTargetType = "user" | "role";
 
-export interface RbacAccessListItem {
+interface RbacAccessListItem {
   id: number;
   targetType: RbacAccessTargetType;
   userId: string | null;
@@ -27,7 +27,7 @@ export interface RbacAccessListItem {
   createdAt: string;
 }
 
-export interface RbacSharedHost {
+interface RbacSharedHost {
   id: number;
   name: string | null;
   ip: string;
@@ -41,24 +41,24 @@ export interface RbacSharedHost {
   ownerUsername: string;
 }
 
-export interface RbacRoleHostAccessCredentialSource {
+interface RbacRoleHostAccessCredentialSource {
   hostAccessId: number;
   credentialId: number | null;
   hostId: number;
   hostOwnerId: string;
 }
 
-export interface RbacVisibleHostAccessEntry {
+interface RbacVisibleHostAccessEntry {
   hostId: number;
   permissionLevel: string;
   expiresAt: string | null;
 }
 
-export type RbacAccessTarget =
+type RbacAccessTarget =
   | { targetType: "user"; targetUserId: string }
   | { targetType: "role"; targetRoleId: number };
 
-export type UpsertHostAccessInput = RbacAccessTarget & {
+type UpsertHostAccessInput = RbacAccessTarget & {
   hostId: number;
   grantedBy: string;
   permissionLevel: string;

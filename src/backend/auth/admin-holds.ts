@@ -25,9 +25,8 @@ import { isEmbeddedBackend } from "../utils/embedded-host.js";
 import { isActiveAdmin } from "../utils/permission-manager.js";
 import { authLogger } from "../utils/logger.js";
 
-export const ADMIN_HOLD_MINUTES_KEY = "admin_hold_minutes";
+const ADMIN_HOLD_MINUTES_KEY = "admin_hold_minutes";
 export const ADMIN_HOLD_ENV = "TERMIX_ADMIN_HOLD_MINUTES";
-export const DEFAULT_HOLD_MINUTES = 60;
 export const MAX_HOLD_MINUTES = 7 * 24 * 60;
 const RUN_EVERY_MS = 30_000;
 
@@ -36,7 +35,7 @@ const RUN_EVERY_MS = 30_000;
  * critical ones plus those that run programs, act as users, change sign in
  * or read the server's secrets.
  */
-export const HELD_CAPABILITIES = [
+const HELD_CAPABILITIES = [
   "credentials:read",
   "system:tls",
   "process:spawn",
@@ -47,7 +46,7 @@ export const HELD_CAPABILITIES = [
   "config:secrets",
 ];
 
-export type HoldKind =
+type HoldKind =
   | "make_admin"
   | "password_login_off"
   | "plugin_enable"
@@ -56,7 +55,7 @@ export type HoldKind =
   | "hold_minutes"
   | "admin_host_bypass_on";
 
-export interface HoldApplier {
+interface HoldApplier {
   apply: (
     payload: Record<string, unknown>,
     requesterId: string,
@@ -79,7 +78,7 @@ function envMinutes(): number | null {
   return Math.min(MAX_HOLD_MINUTES, Math.floor(value));
 }
 
-export interface HoldSettings {
+interface HoldSettings {
   /** 0 means off. */
   minutes: number;
   forcedByEnv: boolean;
@@ -109,7 +108,7 @@ export async function getHoldSettings(): Promise<HoldSettings> {
   };
 }
 
-export interface HoldTicket {
+interface HoldTicket {
   held: true;
   holdId: string;
   runsAt: string;
@@ -208,7 +207,7 @@ async function alertOtherAdmins(
   }
 }
 
-export interface HoldView {
+interface HoldView {
   id: string;
   kind: string;
   summary: string;
@@ -399,12 +398,6 @@ export function startAdminHolds(): void {
     });
   }, RUN_EVERY_MS);
   timer.unref?.();
-}
-
-/** Test seam. */
-export function stopAdminHolds(): void {
-  if (timer) clearInterval(timer);
-  timer = null;
 }
 
 /** Whether a plugin asks for access that makes changes to it wait. */

@@ -1,0 +1,214 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { Table } from "@/components/table";
+import { Card } from "@/components/card";
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const rows = ["b2", "a1", "b1"];
+const keyOf = (value: string) => value;
+const columns = [{ id: "name", header: "Name", cell: keyOf, sortValue: keyOf }];
+const props = { rows, columns, rowKey: keyOf, label: "Hosts" };
+
+it("keeps folders together when sorting and opens the displayed host", () => {
+  const open = vi.fn();
+  render(<Table {...props} groupBy={(row) => row[0]} onRowOpen={open} />);
+  fireEvent.click(screen.getByRole("button", { name: "Name" }));
+  expect(screen.getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
+    "a1",
+    "b1",
+    "b2",
+  ]);
+  fireEvent.keyDown(screen.getByRole("row", { name: "b1" }), { key: "Enter" });
+  expect(open).toHaveBeenCalledWith("b1");
+});
+
+it("reports only rows that intersect the scrolling viewport", () => {
+  let changed!: (entries: Partial<IntersectionObserverEntry>[]) => void;
+  const disconnect = vi.fn();
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(callback: typeof changed) {
+        changed = callback;
+      }
+      observe() {}
+      disconnect = disconnect;
+    },
+  );
+  const report = vi.fn();
+  const { unmount } = render(<Table {...props} onVisibleRowsChange={report} />);
+  const target = screen.getByRole("row", { name: "b2" });
+  changed([{ target, isIntersecting: true, intersectionRatio: 1 }]);
+  expect(report).toHaveBeenLastCalledWith(["b2"]);
+  changed([{ target, isIntersecting: false, intersectionRatio: 0 }]);
+  expect(report).toHaveBeenLastCalledWith([]);
+  unmount();
+  expect(disconnect).toHaveBeenCalled();
+});
+
+it("counts the row menu column in the table's smallest width", () => {
+  const wide = [
+    { id: "name", header: "Name", cell: keyOf, width: 200 },
+    { id: "go", header: "", cell: keyOf, minWidth: 72 },
+  ];
+  const { rerender } = render(<Table {...props} columns={wide} />);
+  expect(screen.getByRole("table").style.minWidth).toBe("272px");
+  rerender(
+    <Table
+      {...props}
+      columns={wide}
+      rowActions={() => [{ id: "x", label: "X", onSelect: () => {} }]}
+    />,
+  );
+  expect(screen.getByRole("table").style.minWidth).toBe(
+    "calc(272px + 1 * max(var(--spacing-action-row), var(--spacing-touch)))",
+  );
+});
+
+it("names an empty header for screen readers", () => {
+  const wide = [
+    { id: "name", header: "Name", cell: keyOf },
+    { id: "go", header: "", cell: keyOf },
+  ];
+  render(<Table {...props} columns={wide} />);
+  const headers = screen.getAllByRole("columnheader");
+  expect(headers.map((header) => header.textContent)).toEqual([
+    "Name",
+    "common.actions",
+  ]);
+  expect(headers[1].querySelector(".sr-only")).not.toBeNull();
+});
+
+it("keeps every row at one height, whatever a cell holds", () => {
+  const tall = [
+    {
+      id: "name",
+      header: "Name",
+      cell: (row: string) => (
+        <div>
+          <div>{row}</div>
+          <div>second line</div>
+        </div>
+      ),
+    },
+  ];
+  render(<Table {...props} columns={tall} />);
+  for (const cell of screen.getAllByRole("cell")) {
+    const box = cell.firstElementChild as HTMLElement;
+    expect(box.className).toContain("h-row");
+    expect(box.className).toContain("overflow-hidden");
+    expect(box.className).toContain("items-center");
+  }
+});
+
+it("draws a line under the last row and above every folder after the first", () => {
+  render(<Table {...props} groupBy={(row) => row[0]} />);
+  const bodies = screen.getAllByRole("row").slice(1);
+  const last = bodies[bodies.length - 1];
+  for (const cell of last.querySelectorAll("td"))
+    expect(cell.className).toContain("line-b");
+  const folders = screen.getAllByRole("rowheader");
+  expect(folders.map((f) => f.textContent)).toEqual(["a1", "b2"]);
+  expect(folders[0].className).not.toContain("line-t");
+  expect(folders[1].className).toContain("line-t");
+  expect(folders[1].className).toContain("line-b");
+});
+
+it("selects a whole folder from its checkbox", () => {
+  const change = vi.fn();
+  const { rerender } = render(
+    <Table
+      {...props}
+      groupBy={(row) => row[0]}
+      selected={new Set()}
+      onSelectedChange={change}
+    />,
+  );
+  // Folders sort by name: a first, then b.
+  const boxes = screen.getAllByRole("checkbox", { name: "common.selectGroup" });
+  fireEvent.click(boxes[0]);
+  expect([...change.mock.calls[0][0]]).toEqual(["a1"]);
+  fireEvent.click(boxes[1]);
+  expect([...change.mock.calls[1][0]].sort()).toEqual(["b1", "b2"]);
+  rerender(
+    <Table
+      {...props}
+      groupBy={(row) => row[0]}
+      selected={new Set(["b1", "b2"])}
+      onSelectedChange={change}
+    />,
+  );
+  fireEvent.click(
+    screen.getAllByRole("checkbox", { name: "common.selectGroup" })[1],
+  );
+  expect([...change.mock.calls[2][0]]).toEqual([]);
+});
+
+it("shows a visible line between resizable column heads", () => {
+  const two = [
+    { id: "name", header: "Name", cell: keyOf },
+    { id: "other", header: "Other", cell: keyOf },
+  ];
+  render(<Table {...props} columns={two} />);
+  const handle = screen.getByRole("separator", { name: "common.resizeColumn" });
+  expect(handle.querySelector(".line-l")).not.toBeNull();
+});
+
+it("keeps the given order when presorted and still reports header clicks", () => {
+  const changed = vi.fn();
+  render(
+    <Table
+      {...props}
+      presorted
+      sort={{ column: "name", direction: "asc" }}
+      onSortChange={changed}
+    />,
+  );
+  expect(screen.getAllByRole("cell").map((cell) => cell.textContent)).toEqual(
+    rows,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /Name/ }));
+  expect(changed).toHaveBeenCalled();
+});
+
+it("gives cut cells a tooltip with the full text", () => {
+  render(
+    <Table
+      {...props}
+      columns={[
+        ...columns,
+        {
+          id: "path",
+          header: "Path",
+          cell: () => <b>short</b>,
+          title: (row: string) => `/very/long/${row}`,
+        },
+      ]}
+    />,
+  );
+  expect(screen.getByText("b2").getAttribute("title")).toBe("b2");
+  expect(
+    screen.getAllByText("short")[0].parentElement!.getAttribute("title"),
+  ).toBe("/very/long/b2");
+});
+
+it("takes the card color and leaves the last line to the card", () => {
+  render(
+    <Card title="Ports">
+      <Table {...props} />
+    </Card>,
+  );
+  const table = document.querySelector("[data-slot=table]")!;
+  expect(table.className).toContain("bg-frame");
+  expect(table.className).not.toContain("bg-content");
+  const last = screen.getAllByRole("cell").at(-1)!;
+  expect(last.className).not.toContain("line-b");
+});

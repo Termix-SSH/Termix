@@ -29,6 +29,7 @@ import { isAdminHoldTicket } from "@/api/user-management-api";
 import { pluginDescription, pluginName } from "@/lib/plugin-i18n";
 import { mergePlugins, uploadEntry, type PluginEntry } from "./plugin-model";
 import type { ConsentRequest } from "./PluginConsentPrompt";
+import { usePluginSwitch } from "./use-plugin-switch";
 
 interface ApiError {
   message: string;
@@ -85,7 +86,10 @@ export function usePluginsManager() {
       getDeveloperMode(),
     ]);
     if (!mounted.current) return;
-    if (plugins.status === "fulfilled") setInstalled(plugins.value);
+    // Built-in features are part of the app, not plugins to manage here.
+    if (plugins.status === "fulfilled") {
+      setInstalled(plugins.value.filter((plugin) => !plugin.builtIn));
+    }
     if (devMode.status === "fulfilled") setDeveloper(devMode.value);
     if (listing.status === "fulfilled") {
       setRegistry(listing.value);
@@ -149,8 +153,6 @@ export function usePluginsManager() {
       const info = readError(error, t("plugins.manager.errors.generic"));
       if (info.code === "MANAGED_BY_SERVER") {
         toast.error(t("plugins.manager.errors.managedByServer"));
-      } else if (info.code === "DEFAULT_LOOK") {
-        toast.error(t("plugins.manager.errors.defaultLook", { name }));
       } else if (info.code === "HAS_DEPENDENTS") {
         toast.error(
           t("plugins.manager.errors.hasDependents", {
@@ -390,11 +392,20 @@ export function usePluginsManager() {
     [run, t, failToast],
   );
 
+  const { requestSwitch, doSwitch } = usePluginSwitch({
+    registries: registry?.registries ?? [],
+    run,
+    setConsent,
+    readError,
+  });
+
   const confirmConsent = useCallback(async () => {
     if (!consent) return;
     const request = consent;
     setConsent(null);
-    if (request.mode === "enable") {
+    if (request.mode === "switch") {
+      await doSwitch(request);
+    } else if (request.mode === "enable") {
       await doEnable(request);
     } else if (request.mode === "upload" && request.uploadToken) {
       await doInstallUpload(request);
@@ -403,7 +414,7 @@ export function usePluginsManager() {
     } else {
       await doUpdate(request.plugin, request.version, request.capabilities);
     }
-  }, [consent, doInstall, doUpdate, doInstallUpload, doEnable]);
+  }, [consent, doInstall, doUpdate, doInstallUpload, doEnable, doSwitch]);
 
   const nameOf = useCallback(
     (id: string) => plugins.find((p) => p.id === id)?.name ?? id,
@@ -697,6 +708,7 @@ export function usePluginsManager() {
     refresh: () => load(true),
     requestInstall,
     requestUpdate,
+    requestSwitch,
     confirmConsent,
     toggle,
     retry,

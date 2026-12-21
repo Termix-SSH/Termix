@@ -200,15 +200,6 @@ jobs:
           npm run ci:install
           node scripts/install-windows-sharp.cjs
 
-      # Bundled plugins are counted as downloads in the plugin store, so a
-      # build only fetches them when the pins change.
-      - name: Cache bundled plugins
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.cache/termix-bundled-plugins
-          key: bundled-plugins-${{ hashFiles('docker/bundled-plugins.json') }}
-          enableCrossOsArchive: true
-
       # electron-builder signs each file with Azure Artifact Signing as it makes
       # it, so the update files and blockmaps match what ships. It signs in
       # through the session this opens.
@@ -364,44 +355,6 @@ jobs:
           path: termix_windows_arm64_portable.zip
           retention-days: 30
 
-      # The same app with every official plugin, for installs without
-      # internet. Built last so nothing above packs the full set, and with
-      # no update files: a full install updates through the normal build and
-      # downloads the plugins it had on.
-      - name: Build Windows x64 full installer
-        if: inputs.artifact_destination != 'none' && (inputs.artifact_destination != 'file' || !inputs.desktop_smoke)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TERMIX_PLUGIN_PROFILE: full
-          TRUSTED_SIGNING_ENDPOINT: ${{ vars.TRUSTED_SIGNING_ENDPOINT }}
-          TRUSTED_SIGNING_ACCOUNT: ${{ vars.TRUSTED_SIGNING_ACCOUNT }}
-          TRUSTED_SIGNING_PROFILE: ${{ vars.TRUSTED_SIGNING_PROFILE }}
-          TRUSTED_SIGNING_PUBLISHER: ${{ vars.TRUSTED_SIGNING_PUBLISHER }}
-        run: |
-          $sign = @()
-          if ($env:SIGN_WINDOWS -eq 'true') {
-            # Invoke-TrustedSigning wants a URL, the variable holds the host
-            $endpoint = $env:TRUSTED_SIGNING_ENDPOINT
-            if ($endpoint -notmatch '^https?://') { $endpoint = "https://$endpoint" }
-            $sign = @(
-              "-c.win.azureSignOptions.endpoint=$endpoint",
-              "-c.win.azureSignOptions.codeSigningAccountName=$env:TRUSTED_SIGNING_ACCOUNT",
-              "-c.win.azureSignOptions.certificateProfileName=$env:TRUSTED_SIGNING_PROFILE",
-              "-c.win.azureSignOptions.publisherName=$env:TRUSTED_SIGNING_PUBLISHER"
-            )
-          }
-          npm run build:plugins
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          npx electron-builder --win nsis --x64 --publish never '-c.nsis.artifactName=termix_windows_x64_full_nsis.${ext}' @sign
-
-      - name: Upload Windows x64 full installer
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: hashFiles('release/termix_windows_x64_full_nsis.exe') != '' && inputs.artifact_destination != 'none'
-        with:
-          name: termix_windows_x64_full_nsis
-          path: release/termix_windows_x64_full_nsis.exe
-          retention-days: 30
-
   build-linux:
     runs-on: blacksmith-8vcpu-ubuntu-2404
     if: inputs.smoke_artifact_run == '' && (inputs.build_type == 'all' || inputs.build_type == 'linux' || inputs.build_type == '') && inputs.artifact_destination != 'submit'
@@ -433,15 +386,6 @@ jobs:
         run: |
           npm run ci:install
           node scripts/install-linux-sharp.cjs
-
-      # Bundled plugins are counted as downloads in the plugin store, so a
-      # build only fetches them when the pins change.
-      - name: Cache bundled plugins
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.cache/termix-bundled-plugins
-          key: bundled-plugins-${{ hashFiles('docker/bundled-plugins.json') }}
-          enableCrossOsArchive: true
 
       # A beta build has to know it is a beta, or it reports the stable version.
       - name: Stamp beta version
@@ -514,6 +458,22 @@ jobs:
           path: release/termix_sbom.cdx.json
           retention-days: 30
 
+      # Offline servers bring back the plugins an older Termix shipped from
+      # this file. It is read through the API, so it adds no plugin downloads.
+      - name: Old plugins file
+        if: inputs.artifact_destination != 'none'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/build-old-plugins.mjs --out release/termix-old-plugins.tar
+
+      - name: Upload old plugins file
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.artifact_destination != 'none'
+        with:
+          name: termix_old_plugins
+          path: release/termix-old-plugins.tar
+          retention-days: 30
+
       - name: Upload Linux update files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: hashFiles('release/*-linux*.yml') != '' && inputs.artifact_destination != 'none'
@@ -570,31 +530,6 @@ jobs:
           path: release/termix_linux_arm64_portable.tar.gz
           retention-days: 30
 
-      # Every official plugin, for installs without internet. No update files.
-      - name: Build Linux x64 full packages
-        if: inputs.artifact_destination != 'none' && (inputs.artifact_destination != 'file' || !inputs.desktop_smoke)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TERMIX_PLUGIN_PROFILE: full
-        run: |
-          npm run build:plugins
-          # The arm64 step left node-pty built for arm64.
-          npx electron-rebuild -f -a x64 -o node-pty
-          # shellcheck disable=SC2016 # electron-builder fills in ${ext} and ${arch}
-          npx electron-builder --linux AppImage deb --x64 --publish never \
-            '-c.appImage.artifactName=termix_linux_x64_full_appimage.${ext}' \
-            '-c.deb.artifactName=termix_linux_x64_full_deb.${ext}'
-
-      - name: Upload Linux x64 full packages
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: hashFiles('release/termix_linux_x64_full_appimage.AppImage') != '' && inputs.artifact_destination != 'none'
-        with:
-          name: termix_linux_x64_full
-          path: |
-            release/termix_linux_x64_full_appimage.AppImage
-            release/termix_linux_x64_full_deb.deb
-          retention-days: 30
-
   build-macos:
     runs-on: blacksmith-6vcpu-macos-latest
     environment: build
@@ -625,15 +560,6 @@ jobs:
         run: |
           npm run ci:install
           node scripts/install-macos-sharp.cjs
-
-      # Bundled plugins are counted as downloads in the plugin store, so a
-      # build only fetches them when the pins change.
-      - name: Cache bundled plugins
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.cache/termix-bundled-plugins
-          key: bundled-plugins-${{ hashFiles('docker/bundled-plugins.json') }}
-          enableCrossOsArchive: true
 
       # A beta build has to know it is a beta, or it reports the stable version.
       - name: Stamp beta version
@@ -893,33 +819,6 @@ jobs:
         with:
           name: termix_macos_homebrew_cask
           path: homebrew-generated/termix.rb
-          retention-days: 30
-
-      # Every official plugin, for installs without internet. Signed like the
-      # normal DMG, with no update files.
-      - name: Build macOS universal full DMG
-        if: inputs.artifact_destination != 'none' && (inputs.artifact_destination != 'file' || !inputs.desktop_smoke)
-        env:
-          ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: true
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          NODE_OPTIONS: --max-old-space-size=4096
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TERMIX_PLUGIN_PROFILE: full
-        run: |
-          npm run build:plugins
-          # shellcheck disable=SC2016 # electron-builder fills in ${ext} and ${arch}
-          npx electron-builder --mac dmg --universal --publish never \
-            '-c.dmg.artifactName=termix_macos_${arch}_full_dmg.${ext}'
-
-      - name: Upload macOS universal full DMG
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: hashFiles('release/termix_macos_universal_full_dmg.dmg') != '' && inputs.artifact_destination != 'none'
-        with:
-          name: termix_macos_universal_full_dmg
-          path: release/termix_macos_universal_full_dmg.dmg
           retention-days: 30
 
       - name: Clean up keychains
@@ -1200,15 +1099,6 @@ jobs:
           npm run ci:install
           node scripts/install-macos-sharp.cjs
 
-      # Bundled plugins are counted as downloads in the plugin store, so a
-      # build only fetches them when the pins change.
-      - name: Cache bundled plugins
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.cache/termix-bundled-plugins
-          key: bundled-plugins-${{ hashFiles('docker/bundled-plugins.json') }}
-          enableCrossOsArchive: true
-
       - name: Check for Code Signing Certificates
         id: check_certs
         env:
@@ -1264,7 +1154,7 @@ jobs:
 
       - name: Setup Ruby for Fastlane
         if: steps.check_certs.outputs.has_certs == 'true' && steps.check_asc_creds.outputs.has_credentials == 'true'
-        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.3"
           bundler-cache: false
@@ -1476,3 +1366,4 @@ jobs:
     uses: ./.github/workflows/desktop-smoke.yml
     with:
       electron_run_id: ${{ inputs.smoke_artifact_run || format('{0}', github.run_id) }}
+      platforms: ${{ inputs.build_type || 'all' }}

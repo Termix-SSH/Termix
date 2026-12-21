@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { matchesPermission } from "@/lib/permissions";
 
-export interface PermissionsState {
+interface PermissionsState {
   permissions: string[];
   isAdmin: boolean;
   /** False until the call answers, so gated UI does not flash in or out. */
@@ -54,14 +54,6 @@ function load(): Promise<CachedPermissions> {
 export async function hasPermission(permission: string): Promise<boolean> {
   const { permissions, isAdmin } = await load();
   return matchesPermission(permissions, isAdmin, permission);
-}
-
-/** A sync has() over the current grants, for code outside a component. */
-export async function loadPermissionChecker(): Promise<
-  (permission: string) => boolean
-> {
-  const { permissions, isAdmin } = await load();
-  return (permission) => matchesPermission(permissions, isAdmin, permission);
 }
 
 /** The current grants, read once and shared. */

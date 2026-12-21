@@ -68,7 +68,7 @@ export function tcpPing(
  * "refused" means the last hop answered that the target is down. "timeout"
  * means the hop never answered, so the chain itself may be dead.
  */
-export type JumpPingResult = "ok" | "refused" | "timeout";
+type JumpPingResult = "ok" | "refused" | "timeout";
 
 export function tcpPingThroughJumpHostResult(
   jumpClient: Pick<Client, "forwardOut" | "end">,

@@ -71,6 +71,20 @@ function MaySuspend() {
 }
 
 describe("PluginFrameView", () => {
+  it("lets the frame take the page's color scheme so no dark backdrop shows", () => {
+    const { container } = render(
+      <PluginFrameView
+        pluginId="fixture"
+        frameKey="component:hint"
+        fit="content"
+        props={{}}
+      />,
+    );
+    const frame = container.querySelector("iframe")!;
+    expect(frame.style.colorScheme).toBe("");
+    expect(frame.getAttribute("style")).not.toContain("color-scheme");
+  });
+
   it("makes host section field labels searchable in the editor", () => {
     const { container } = render(
       <PluginFrameView
@@ -501,6 +515,36 @@ describe("PluginFrameView", () => {
     vi.useRealTimers();
   });
 
+  it("says a full size view is not responding and reloads it", () => {
+    vi.useFakeTimers();
+    const { container, getByRole } = render(
+      <PluginFrameView
+        pluginId="docker"
+        frameKey="main"
+        fit="fill"
+        props={{}}
+      />,
+    );
+    const notice = () =>
+      container.querySelector("[data-testid=frame-not-responding]");
+    const frame = container.querySelector("iframe")!;
+    const src = frame.getAttribute("src");
+    act(() => vi.advanceTimersByTime(19_000));
+    expect(notice()).toBeNull();
+    act(() => vi.advanceTimersByTime(1_100));
+    expect(notice()).not.toBeNull();
+    act(() => getByRole("button").click());
+    expect(notice()).toBeNull();
+    expect(frame.getAttribute("src")).toBe("about:blank");
+    act(() => vi.advanceTimersByTime(1));
+    expect(frame.getAttribute("src")).toBe(src);
+    // Stuck again after another wait, unless it starts.
+    act(() => frames.options!.onReady());
+    act(() => vi.advanceTimersByTime(30_000));
+    expect(notice()).toBeNull();
+    vi.useRealTimers();
+  });
+
   it("uncovers a started view that never says it painted", () => {
     vi.useFakeTimers();
     const { container } = render(
@@ -570,7 +614,7 @@ describe("PluginFrameView", () => {
     expect(src).toContain("on=sidebar");
     act(() => vi.advanceTimersByTime(400));
     const spinner = container.querySelector("[data-slot=loading-state]")!;
-    expect(spinner.className).not.toContain("bg-background");
+    expect(spinner.className).not.toContain("bg-content");
     vi.useRealTimers();
   });
 

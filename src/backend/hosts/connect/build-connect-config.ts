@@ -107,7 +107,7 @@ export function getProfileDefaults(
   return PROFILE_DEFAULTS[profile];
 }
 
-export interface BuildConnectConfigOptions {
+interface BuildConnectConfigOptions {
   /** Acting user: host key trust, certificates and tokens are per user. */
   userId: string;
   purpose: SshConnectPurpose;
@@ -126,7 +126,7 @@ export interface BuildConnectConfigOptions {
   overrides?: Partial<MutableConnectConfig>;
 }
 
-export interface BuiltConnectConfig {
+interface BuiltConnectConfig {
   config: MutableConnectConfig;
   provider: SshAuthProvider | null;
   outcome: SshAuthOutcome;

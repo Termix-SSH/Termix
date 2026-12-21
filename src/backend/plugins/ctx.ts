@@ -71,6 +71,7 @@ import { createPluginAuth, createPluginSsh } from "./ctx-ssh-auth.js";
 import { createPluginHosts } from "./ctx-hosts.js";
 import { createPluginSchedule } from "./schedule.js";
 import { createPluginFetch, createPluginNotify } from "./ctx-notify.js";
+import { createPluginJobs } from "./ctx-jobs.js";
 import { createPluginOperations } from "./ctx-operations.js";
 import { createPluginProcess } from "./ctx-process.js";
 import { createPluginSystem } from "./ctx-system.js";
@@ -79,7 +80,6 @@ import { createPluginUsers } from "./ctx-users.js";
 import { provideDiagnosticsSection } from "../diagnostics/sections.js";
 import { createPluginCredentials } from "./ctx-credentials.js";
 import { isElectronIpcAvailable } from "../utils/electron-ipc-bridge.js";
-import { answeredSync } from "./api1-sync.js";
 
 export type { PluginModule };
 
@@ -668,12 +668,10 @@ export function createPluginContext(
         );
       },
       consume: (key) => registry.consume(key),
-      revoke: answeredSync<PluginContext["registry"]["revoke"]>(
-        (key: string, value?: unknown) => {
-          assertOwnRegistryKey(pluginId, key);
-          return registry.revoke(key, value);
-        },
-      ),
+      revoke: ((key: string, value?: unknown) => {
+        assertOwnRegistryKey(pluginId, key);
+        return registry.revoke(key, value);
+      }) as unknown as PluginContext["registry"]["revoke"],
     },
 
     services: {
@@ -738,9 +736,10 @@ export function createPluginContext(
         );
       },
 
-      providers: answeredSync<PluginContext["services"]["providers"]>(
-        (service: string) => serviceRegistry.listProviderNames(service),
-      ),
+      providers: ((service: string) =>
+        serviceRegistry.listProviderNames(
+          service,
+        )) as unknown as PluginContext["services"]["providers"],
     },
 
     secrets: {
@@ -828,17 +827,15 @@ export function createPluginContext(
         );
       },
 
-      withdraw: answeredSync<PluginContext["secrets"]["withdraw"]>(
-        (key: string) => {
-          const registration = handle.offeredSecrets.find(
-            (entry) => entry.key === key,
-          );
-          handle.offeredSecrets = handle.offeredSecrets.filter(
-            (entry) => entry !== registration,
-          );
-          return secretRegistry.withdrawSecret(pluginId, key, registration);
-        },
-      ),
+      withdraw: ((key: string) => {
+        const registration = handle.offeredSecrets.find(
+          (entry) => entry.key === key,
+        );
+        handle.offeredSecrets = handle.offeredSecrets.filter(
+          (entry) => entry !== registration,
+        );
+        return secretRegistry.withdrawSecret(pluginId, key, registration);
+      }) as unknown as PluginContext["secrets"]["withdraw"],
 
       getShared: (providerPluginId, key, options) =>
         secretRegistry.readSharedSecret(manifest, providerPluginId, key, {
@@ -1065,6 +1062,7 @@ export function createPluginContext(
       void reportRuntimeError(pluginId, error);
     }),
     ssh: createPluginSsh({ manifest, bag: handle.bag, audit: auditCall }),
+    jobs: createPluginJobs(pluginId, handle.bag),
     operations: createPluginOperations({ manifest, bag: handle.bag }),
 
     notify: createPluginNotify({
@@ -1099,9 +1097,8 @@ export function createPluginContext(
       openIsolatedWindow: (request) => desktopOpenIsolatedWindow(request),
       launchExternalClient: (request) => desktopLaunchExternalClient(request),
       grantView: (request) => desktopGrantView(request),
-      available: answeredSync<PluginContext["desktop"]["available"]>(() =>
-        isElectronIpcAvailable(),
-      ),
+      available: (() =>
+        isElectronIpcAvailable()) as unknown as PluginContext["desktop"]["available"],
       local: createPluginDesktopLocal({
         manifest,
         bag: handle.bag,
@@ -1337,7 +1334,7 @@ function requestMeta(request: unknown): {
  * plugin id and that label, so a plugin can never name the app's own session
  * or another plugin's.
  */
-export function isolatedPartition(
+function isolatedPartition(
   pluginId: string,
   request: PluginOpenIsolatedWindowRequest,
 ): string | undefined {

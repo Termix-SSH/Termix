@@ -14,7 +14,10 @@ import path from "node:path";
 import zlib from "node:zlib";
 import {
   PluginLoader,
+  type LoadedPlugin,
   assertBundledUpdate,
+  isRetiredLook,
+  isRetiredLookRecord,
   removeStaleStaging,
   unsafeArchivePath,
 } from "../../plugins/loader.js";
@@ -34,6 +37,11 @@ vi.mock("../../database/repositories/factory.js", () => ({
 }));
 
 const cleanups: Array<() => void> = [];
+
+/** What loadAll found on disk, without the features built into core. */
+function onDisk(loaded: LoadedPlugin[]): LoadedPlugin[] {
+  return loaded.filter((plugin) => plugin.source !== "builtin");
+}
 
 function tempRoot(prefix: string): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
@@ -106,11 +114,11 @@ describe("PluginLoader discovery", () => {
     const loader = new PluginLoader();
     const loaded = await loader.loadAll();
 
-    expect(loaded.map((plugin) => plugin.id)).toEqual(["good-plugin"]);
+    expect(onDisk(loaded).map((plugin) => plugin.id)).toEqual(["good-plugin"]);
   });
 
   // A plugin dropped into the data directory must never be able to take over
-  // an id the install already ships, or "ssh-terminal" becomes whatever the
+  // an id the install already ships, or "sample-bundle" becomes whatever the
   // last person to write that folder wanted it to be.
   it("refuses a user plugin that shadows a bundled id", async () => {
     const bundled = tempRoot("termix-bundled-");
@@ -118,9 +126,9 @@ describe("PluginLoader discovery", () => {
     const userPlugins = path.join(user, "plugins");
     fs.mkdirSync(userPlugins, { recursive: true });
 
-    createFixturePlugin({ id: "ssh-terminal", root: bundled });
+    createFixturePlugin({ id: "sample-bundle", root: bundled });
     createFixturePlugin({
-      id: "ssh-terminal",
+      id: "sample-bundle",
       root: userPlugins,
       manifestOverrides: { name: "Impostor" },
     });
@@ -130,9 +138,9 @@ describe("PluginLoader discovery", () => {
     const loader = new PluginLoader();
     const loaded = await loader.loadAll();
 
-    expect(loaded).toHaveLength(1);
-    expect(loaded[0].source).toBe("bundled");
-    expect(loaded[0].manifest.name).toBe("Sample Plugin");
+    expect(onDisk(loaded)).toHaveLength(1);
+    expect(onDisk(loaded)[0].source).toBe("bundled");
+    expect(onDisk(loaded)[0].manifest.name).toBe("Sample Plugin");
   });
 });
 
@@ -154,37 +162,55 @@ describe("PluginLoader themes and skipped looks", () => {
     },
   };
 
-  it("loads a plugin whose theme CSS is allowed", async () => {
-    const fixture = createFixturePlugin(themed);
-    cleanups.push(fixture.cleanup);
-    fs.mkdirSync(path.join(fixture.dir, "themes"));
-    fs.writeFileSync(
-      path.join(fixture.dir, "themes", "paper.css"),
-      ".paper { --background: #fff; }",
-    );
-    const plugin = await new PluginLoader().load(fixture.dir, "bundled");
-    expect(plugin.manifest.contributes?.themes?.[0].id).toBe("paper");
-  });
-
-  it("refuses a plugin whose theme CSS reaches outside", async () => {
-    const fixture = createFixturePlugin(themed);
-    cleanups.push(fixture.cleanup);
-    fs.mkdirSync(path.join(fixture.dir, "themes"));
-    fs.writeFileSync(
-      path.join(fixture.dir, "themes", "paper.css"),
-      '@import url("https://example.com/x.css");',
-    );
-    await expect(
-      new PluginLoader().load(fixture.dir, "bundled"),
-    ).rejects.toThrow(/theme paper is not allowed: @import/);
-  });
-
-  it("refuses a plugin whose theme file is missing", async () => {
+  it("refuses a layout plugin, since the shell is built in", async () => {
     const fixture = createFixturePlugin(themed);
     cleanups.push(fixture.cleanup);
     await expect(
       new PluginLoader().load(fixture.dir, "bundled"),
-    ).rejects.toThrow(/theme paper file themes\/paper.css is missing/);
+    ).rejects.toThrow(/is a layout or theme plugin/);
+  });
+
+  it("refuses a theme only plugin", async () => {
+    const fixture = createFixturePlugin({
+      capabilities: ["ui:theme"],
+      manifestOverrides: {
+        contributes: {
+          themes: [
+            { id: "paper", label: "Paper", mode: "light", css: "p.css" },
+          ],
+        },
+      },
+    });
+    cleanups.push(fixture.cleanup);
+    await expect(new PluginLoader().load(fixture.dir, "user")).rejects.toThrow(
+      /is a layout or theme plugin/,
+    );
+  });
+
+  it("tells a look plugin apart from others", () => {
+    expect(isRetiredLook({ capabilities: ["ui:layout"] } as never)).toBe(true);
+    expect(
+      isRetiredLook({
+        capabilities: [],
+        contributes: { themes: [{ id: "x" }] },
+      } as never),
+    ).toBe(true);
+    expect(
+      isRetiredLook({ capabilities: ["ui:tab"], contributes: {} } as never),
+    ).toBe(false);
+  });
+
+  it("tells a saved look manifest apart, never a built-in feature", () => {
+    const layout = { capabilities: ["ui:layout"], contributes: {} };
+    expect(isRetiredLookRecord("wall-display", layout)).toBe(true);
+    expect(
+      isRetiredLookRecord("nord-theme", { contributes: { themes: [{}] } }),
+    ).toBe(true);
+    expect(isRetiredLookRecord("classic-themes", layout)).toBe(false);
+    expect(isRetiredLookRecord("notes", { capabilities: "ui:layout" })).toBe(
+      false,
+    );
+    expect(isRetiredLookRecord("notes", null)).toBe(false);
   });
 
   it("remembers why a layout plugin was skipped", async () => {
@@ -579,6 +605,18 @@ describe("PluginLoader error budget", () => {
     return loader;
   }
 
+  it("records a built-in error without tripping its budget", async () => {
+    const loader = await failing(1);
+    const feature = loader.get("ssh-terminal");
+    expect(feature?.source).toBe("builtin");
+    const state = feature?.state;
+    await loader.reportError("ssh-terminal", new Error("terminal error"));
+    expect(loader.get("ssh-terminal")).toMatchObject({
+      state,
+      lastError: "terminal error",
+    });
+  });
+
   it("marks a plugin failed once it trips the threshold", async () => {
     const loader = await failing(3);
 
@@ -629,17 +667,19 @@ describe("PluginLoader uninstall and pins", () => {
   it("ignores the shipped copy of a bundled plugin an admin uninstalled", async () => {
     const bundled = tempRoot("termix-bundled-");
     const user = tempRoot("termix-data-");
-    createFixturePlugin({ id: "ssh-terminal", root: bundled });
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "sample-bundle", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     setRoots(bundled, user);
 
     const loader = new PluginLoader();
-    loader.setUninstalled(["docker"]);
+    loader.setUninstalled(["container-tool"]);
     const loaded = await loader.loadAll();
 
-    expect(loaded.map((plugin) => plugin.id)).toEqual(["ssh-terminal"]);
-    expect(loader.bundledVersion("docker")).toBeUndefined();
-    expect(loader.bundledIds().has("docker")).toBe(false);
+    expect(onDisk(loaded).map((plugin) => plugin.id)).toEqual([
+      "sample-bundle",
+    ]);
+    expect(loader.bundledVersion("container-tool")).toBeUndefined();
+    expect(loader.bundledIds().has("container-tool")).toBe(false);
   });
 
   it("loads a downloaded copy of an uninstalled bundled id as a normal plugin", async () => {
@@ -647,45 +687,51 @@ describe("PluginLoader uninstall and pins", () => {
     const user = tempRoot("termix-data-");
     const userPlugins = path.join(user, "plugins");
     fs.mkdirSync(userPlugins, { recursive: true });
-    createFixturePlugin({ id: "docker", root: bundled });
-    createFixturePlugin({ id: "docker", root: userPlugins });
+    createFixturePlugin({ id: "container-tool", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: userPlugins });
     setRoots(bundled, user);
 
     const loader = new PluginLoader();
-    loader.setUninstalled(["docker"]);
+    loader.setUninstalled(["container-tool"]);
     const loaded = await loader.loadAll();
 
-    expect(loaded).toHaveLength(1);
-    expect(loaded[0].source).toBe("user");
+    expect(onDisk(loaded)).toHaveLength(1);
+    expect(onDisk(loaded)[0].source).toBe("user");
   });
 
   it("loads the shipped copy again on reinstall", async () => {
     const bundled = tempRoot("termix-bundled-");
     const user = tempRoot("termix-data-");
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     setRoots(bundled, user);
 
     const loader = new PluginLoader();
-    loader.setUninstalled(["docker"]);
+    loader.setUninstalled(["container-tool"]);
     await loader.loadAll();
-    const plugin = await loader.loadBundled("docker");
+    const plugin = await loader.loadBundled("container-tool");
 
     expect(plugin.source).toBe("bundled");
-    expect(loader.get("docker")).toBe(plugin);
+    expect(loader.get("container-tool")).toBe(plugin);
   });
 
   it("refuses an older signed update unless that exact version is pinned", () => {
     expect(() =>
-      assertBundledUpdate("docker", "1.0.0", "key", "1.1.0"),
+      assertBundledUpdate("container-tool", "1.0.0", "key", "1.1.0"),
     ).toThrow(/not newer/);
     expect(() =>
-      assertBundledUpdate("docker", "1.0.0", "key", "1.1.0", "0.9.0"),
+      assertBundledUpdate("container-tool", "1.0.0", "key", "1.1.0", "0.9.0"),
     ).toThrow(/not newer/);
     expect(() =>
-      assertBundledUpdate("docker", "1.0.0", "key", "1.1.0", "1.0.0"),
+      assertBundledUpdate("container-tool", "1.0.0", "key", "1.1.0", "1.0.0"),
     ).not.toThrow();
     expect(() =>
-      assertBundledUpdate("docker", "1.0.0", undefined, "1.1.0", "1.0.0"),
+      assertBundledUpdate(
+        "container-tool",
+        "1.0.0",
+        undefined,
+        "1.1.0",
+        "1.0.0",
+      ),
     ).toThrow(/signed/);
   });
 });

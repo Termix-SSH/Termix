@@ -121,11 +121,9 @@ describe("toHostRecord", () => {
 });
 
 describe("useTheme", () => {
-  it("reports the mode of the shown theme, plugin themes included", async () => {
+  it("reports the mode of the shown theme", async () => {
     const { ThemeProvider, useTheme: useAppTheme } =
       await import("@/components/theme-provider");
-    const { setPluginThemes, resetPluginThemes } =
-      await import("@/look/theme-registry");
     const { createElement } = await import("react");
     let setTheme: ((id: string) => void) | null = null;
     const { result } = renderHook(
@@ -136,6 +134,7 @@ describe("useTheme", () => {
       {
         wrapper: ({ children }: { children: React.ReactNode }) =>
           createElement(ThemeProvider, {
+            defaultTheme: "dark",
             storageKey: "bridge-theme",
             children,
           }),
@@ -144,23 +143,13 @@ describe("useTheme", () => {
     expect(result.current.theme).toBe("dark");
     act(() => setTheme!("light"));
     expect(result.current.theme).toBe("light");
-    act(() =>
-      setPluginThemes([
-        {
-          id: "paper",
-          label: "Paper",
-          mode: "light",
-          swatch: { background: "#fff", panel: "#eee", text: "#111" },
-          pluginId: "x",
-        },
-      ]),
-    );
-    act(() => setTheme!("paper"));
+    act(() => setTheme!("solarized"));
+    expect(result.current.theme).toBe("dark");
+    act(() => setTheme!("high-contrast-light"));
     expect(result.current.theme).toBe("light");
-    // Gone themes follow the OS once the plugin list is known.
-    act(() => setTheme!("dracula"));
+    // A theme that is not built in follows the OS.
+    act(() => setTheme!("paper"));
     expect(["light", "dark"]).toContain(result.current.theme);
-    resetPluginThemes();
     localStorage.removeItem("bridge-theme");
   });
 });

@@ -140,11 +140,11 @@ describe("createDebouncer", () => {
 });
 
 describe("parseDevArgs", () => {
-  it("defaults to the web target with sqlite and local plugins", () => {
+  it("defaults to the web target with sqlite and no plugins", () => {
     expect(parseDevArgs([])).toMatchObject({
       target: "web",
       db: "sqlite",
-      local: true,
+      plugins: "none",
       guacd: false,
       fresh: false,
       port: 8081,
@@ -166,9 +166,14 @@ describe("parseDevArgs", () => {
       target: "docker",
       port: 9000,
       noCache: true,
-      local: false,
+      plugins: "none",
     });
-    expect(parseDevArgs(["--plugins", "../x"]).pluginsDir).toBe("../x");
+    expect(() => parseDevArgs(["--pinned"])).toThrow(/Unknown option/);
+    expect(parseDevArgs(["--local"]).plugins).toBe("local");
+    expect(parseDevArgs(["--plugins", "../x"])).toMatchObject({
+      pluginsDir: "../x",
+      plugins: "local",
+    });
   });
 
   it("refuses unknown or incomplete options", () => {

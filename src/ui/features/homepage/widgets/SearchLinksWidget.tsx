@@ -1,0 +1,123 @@
+import { useState } from "react";
+import { SearchIcon } from "@/components/icons";
+import { Button } from "@/components/button";
+import { SearchBox } from "@/components/search-box";
+import { useTranslation } from "@/app-api";
+import { registerWidget } from "./WidgetRegistry";
+import type {
+  SearchLinksConfig,
+  SearchLinkShortcut,
+  WidgetComponentProps,
+} from "../types.js";
+import { GRID_SIZE } from "../types.js";
+import { WidgetTitle } from "@/lib/widget-title";
+
+import { tokenColor } from "@/theme/token-color";
+function SearchLinksWidget({
+  widget,
+  config,
+  isReadOnly,
+}: WidgetComponentProps<SearchLinksConfig>) {
+  const { t } = useTranslation();
+  const { shortcuts } = config;
+  const [activeIdx, setActiveIdx] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
+
+  const handleOpen = (shortcut: SearchLinkShortcut) => {
+    if (!query.trim()) return;
+    const url = shortcut.queryTemplate.replace(
+      "{q}",
+      encodeURIComponent(query.trim()),
+    );
+    window.open(url, "_blank", "noopener,noreferrer");
+    setQuery("");
+    setActiveIdx(null);
+  };
+
+  const handleButtonClick = (i: number) => {
+    if (isReadOnly) return;
+    if (activeIdx === i) {
+      setActiveIdx(null);
+      setQuery("");
+    } else {
+      setActiveIdx(i);
+      setQuery("");
+    }
+  };
+
+  if (shortcuts.length === 0) {
+    return (
+      <div className="flex items-center justify-center w-full h-full text-small text-fg-dim">
+        {t("homepage.noSearchShortcuts")}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col w-full h-full overflow-hidden">
+      <WidgetTitle title={widget.title} icon={<SearchIcon size={12} />} />
+      <div className="flex flex-col flex-1 p-2 gap-1 overflow-auto">
+        <div className="flex flex-wrap gap-1">
+          {shortcuts.map((s, i) => {
+            const accent = s.accentColor || tokenColor("accent");
+            const isActive = activeIdx === i;
+            return (
+              <Button
+                key={i}
+                aria-pressed={isActive}
+                onClick={() => handleButtonClick(i)}
+                className="font-strong"
+                style={
+                  isActive
+                    ? {
+                        background: accent,
+                        borderColor: accent,
+                        color: "var(--tmx-accent-fg)",
+                      }
+                    : undefined
+                }
+              >
+                {s.icon && <span className="text-small">{s.icon}</span>}
+                {s.label}
+              </Button>
+            );
+          })}
+        </div>
+
+        {activeIdx !== null && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleOpen(shortcuts[activeIdx]);
+            }}
+            className="flex items-center gap-2"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <SearchBox
+              autoFocus
+              value={query}
+              onChange={setQuery}
+              placeholder={t("homepage.searchQueryPlaceholder")}
+              className="flex-1"
+            />
+            <Button type="submit" className="shrink-0">
+              {t("homepage.searchGo")}
+            </Button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
+registerWidget<SearchLinksConfig>({
+  id: "search_links",
+  name: "Search Shortcuts",
+  description: "Quick buttons to search different engines",
+  category: "links",
+  icon: <SearchIcon size={16} />,
+  defaultConfig: { shortcuts: [] },
+  defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 7 },
+  minSize: { w: GRID_SIZE * 4, h: GRID_SIZE * 3 },
+  component: SearchLinksWidget,
+});

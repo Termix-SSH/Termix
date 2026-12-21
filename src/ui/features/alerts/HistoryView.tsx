@@ -1,0 +1,342 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { useTabs, useTranslation } from "@/app-api";
+import { BellIcon } from "@/components/icons";
+import { Button } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
+import { TableLayout } from "@/components/layouts/layouts";
+import { LoadingState } from "@/components/loading-state";
+import { ToolbarSelect } from "@/components/panel-layout";
+import { RowMenuButton, type RowAction } from "@/components/row-actions";
+import { SearchBox } from "@/components/search-box";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { Table, type TableColumn } from "@/components/table";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { Pane } from "@/components/pane";
+import {
+  SEVERITIES,
+  type AlertItem,
+  type Severity,
+} from "../../../types/alerts/types.js";
+import { AlertDetail } from "./AlertDetail";
+import { sourceLabel, timeAgo } from "./format";
+import { SeverityIcon } from "./severity";
+import type { AlertsStore } from "./store";
+import { useAlertItems } from "./use-alert-items";
+
+const ALL = "all";
+const PAGE = 50;
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** Every alert the user got, newest first, with filters and read state. */
+export function HistoryView({
+  store,
+  tabs: viewTabs,
+  end,
+}: {
+  store: AlertsStore;
+  /** The view tabs that start the action row. */
+  tabs: ReactNode;
+  /** Buttons for the whole page, at the far right. */
+  end?: ReactNode;
+}) {
+  const { t, language } = useTranslation();
+  const tabs = useTabs();
+  const confirm = useConfirm();
+  const isMobile = useIsMobile();
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [severity, setSeverity] = useState<Severity | "">("");
+  const [source, setSource] = useState("");
+  const [sources, setSources] = useState<string[]>([]);
+  const [query, setQuery] = useState("");
+  const [shownItem, setShownItem] = useState<AlertItem | null>(null);
+  const data = useAlertItems(store, { unreadOnly, severity, source }, PAGE);
+  const { api, items, version } = data;
+
+  useEffect(() => {
+    api
+      .categories()
+      .then((rows) =>
+        setSources([...new Set(rows.map((row) => row.source))].sort()),
+      )
+      .catch(() => {});
+  }, [api, version]);
+
+  const setRead = (ids: number[] | "all", read: boolean) =>
+    void data
+      .setRead(ids, read)
+      .catch((error) => toast.error(errorText(error)));
+
+  const open = (item: AlertItem) => {
+    if (!item.readAt) setRead([item.id], true);
+    if (item.link?.tab) tabs.openSingletonTab(item.link.tab);
+    else setShownItem(item);
+  };
+
+  const remove = async (item: AlertItem) => {
+    const ok = await confirm({
+      title: t("inbox.deleteConfirm", { title: item.title }),
+      confirmLabel: t("inbox.delete"),
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      await data.remove(item);
+    } catch (error) {
+      toast.error(errorText(error));
+    }
+  };
+
+  const clearRead = async () => {
+    const ok = await confirm({
+      title: t("inbox.clearReadConfirm"),
+      confirmLabel: t("inbox.delete"),
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      const count = await data.clearRead();
+      toast.success(t("inbox.cleared", { count }));
+    } catch (error) {
+      toast.error(errorText(error));
+    }
+  };
+
+  const q = query.trim().toLowerCase();
+  const shown = q
+    ? items.filter(
+        (item) =>
+          item.title.toLowerCase().includes(q) ||
+          (item.body ?? "").toLowerCase().includes(q) ||
+          sourceLabel(item.source, t).toLowerCase().includes(q),
+      )
+    : items;
+
+  const actionsFor = (item: AlertItem): RowAction[] => [
+    ...(item.link?.tab
+      ? [
+          {
+            id: "open",
+            label: t("inbox.openLink"),
+            onSelect: () => open(item),
+          },
+        ]
+      : []),
+    {
+      id: "show",
+      label: t("inbox.view"),
+      onSelect: () => setShownItem(item),
+    },
+    {
+      id: "read",
+      label: item.readAt ? t("inbox.markUnread") : t("inbox.markRead"),
+      onSelect: () => setRead([item.id], !item.readAt),
+    },
+    {
+      id: "delete",
+      label: t("inbox.delete"),
+      danger: true,
+      separator: true,
+      onSelect: () => void remove(item),
+    },
+  ];
+
+  const columns: TableColumn<AlertItem>[] = [
+    {
+      id: "title",
+      header: t("history.alert"),
+      width: isMobile ? 220 : 420,
+      sortValue: (item) => item.title,
+      cell: (item) => (
+        <span className="flex min-w-0 items-center gap-2">
+          <SeverityIcon severity={item.severity} />
+          <span
+            className={
+              item.readAt ? "min-w-0 truncate" : "min-w-0 truncate font-strong"
+            }
+          >
+            {item.title}
+          </span>
+        </span>
+      ),
+    },
+    ...(isMobile
+      ? []
+      : [
+          {
+            id: "source",
+            header: t("history.source"),
+            width: 160,
+            dim: true,
+            sortValue: (item: AlertItem) => sourceLabel(item.source, t),
+            cell: (item: AlertItem) => sourceLabel(item.source, t),
+          },
+          {
+            id: "severity",
+            header: t("history.severity"),
+            width: 110,
+            dim: true,
+            sortValue: (item: AlertItem) => SEVERITIES.indexOf(item.severity),
+            cell: (item: AlertItem) => t(`severity.${item.severity}`),
+          },
+        ]),
+    {
+      id: "time",
+      header: t("history.time"),
+      width: isMobile ? 100 : 140,
+      dim: true,
+      sortValue: (item) => item.id,
+      cell: (item) => {
+        const failed = (item.deliveries ?? []).filter((entry) => !entry.ok);
+        return failed.length > 0 ? (
+          <span className="text-error">
+            {t("inbox.deliveryFailed", { count: failed.length })}
+          </span>
+        ) : (
+          timeAgo(item.createdAt, language)
+        );
+      },
+    },
+  ];
+
+  const anyUnread = items.some((item) => !item.readAt);
+  const menu: RowAction[] = [
+    ...(isMobile
+      ? [
+          {
+            id: "read-all",
+            label: t("inbox.markAllRead"),
+            disabled: !anyUnread,
+            onSelect: () => void setRead("all", true),
+          },
+        ]
+      : []),
+    {
+      id: "clear",
+      label: t("inbox.clearRead"),
+      danger: true,
+      separator: isMobile,
+      onSelect: () => void clearRead(),
+    },
+  ];
+
+  const state = data.loading ? (
+    <LoadingState />
+  ) : data.error ? (
+    <EmptyState icon={BellIcon} title={data.error} />
+  ) : (
+    <EmptyState
+      icon={BellIcon}
+      title={
+        q
+          ? t("inbox.noMatches")
+          : unreadOnly
+            ? t("inbox.emptyUnread")
+            : t("inbox.empty")
+      }
+    />
+  );
+
+  return (
+    <TableLayout
+      actions={
+        <>
+          {viewTabs}
+          {!isMobile && (
+            <Button disabled={!anyUnread} onClick={() => setRead("all", true)}>
+              {t("inbox.markAllRead")}
+            </Button>
+          )}
+        </>
+      }
+      end={
+        <>
+          <SearchBox
+            value={query}
+            onChange={setQuery}
+            placeholder={t("inbox.search")}
+          />
+          <ToolbarSelect
+            label={t("inbox.filterUnread")}
+            value={unreadOnly ? "unread" : ALL}
+            onChange={(value) => setUnreadOnly(value === "unread")}
+            options={[
+              { value: ALL, label: t("inbox.filterAll") },
+              { value: "unread", label: t("inbox.filterUnread") },
+            ]}
+          />
+          {!isMobile && (
+            <>
+              <ToolbarSelect
+                label={t("inbox.anySeverity")}
+                value={severity || ALL}
+                onChange={(value) =>
+                  setSeverity(value === ALL ? "" : (value as Severity))
+                }
+                options={[
+                  { value: ALL, label: t("inbox.anySeverity") },
+                  ...SEVERITIES.map((value) => ({
+                    value,
+                    label: t(`severity.${value}`),
+                  })),
+                ]}
+              />
+              <ToolbarSelect
+                label={t("inbox.anySource")}
+                value={source || ALL}
+                onChange={(value) => setSource(value === ALL ? "" : value)}
+                options={[
+                  { value: ALL, label: t("inbox.anySource") },
+                  ...sources.map((value) => ({
+                    value,
+                    label: sourceLabel(value, t),
+                  })),
+                ]}
+              />
+            </>
+          )}
+          <RowMenuButton actions={menu} label={t("history.more")} />
+          {end}
+        </>
+      }
+    >
+      <Table
+        columns={columns}
+        rows={shown}
+        rowKey={(item) => String(item.id)}
+        label={t("nav.alerts")}
+        openOnClick
+        onRowOpen={open}
+        rowActions={actionsFor}
+        state={shown.length === 0 ? state : undefined}
+      />
+      {data.hasMore && !q && (
+        <Pane edge="top" className="flex shrink-0 justify-center p-2">
+          <Button
+            onClick={() =>
+              void data
+                .loadMore()
+                .catch((error) => toast.error(errorText(error)))
+            }
+          >
+            {t("inbox.loadMore")}
+          </Button>
+        </Pane>
+      )}
+      {shownItem && (
+        <AlertDetail
+          item={shownItem}
+          onClose={() => setShownItem(null)}
+          onDelete={() => {
+            const item = shownItem;
+            setShownItem(null);
+            void remove(item);
+          }}
+        />
+      )}
+    </TableLayout>
+  );
+}

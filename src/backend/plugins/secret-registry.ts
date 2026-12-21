@@ -196,7 +196,7 @@ export function clearSecretRegistry(): void {
   secrets.clear();
 }
 
-export interface SecretRequirementResolution {
+interface SecretRequirementResolution {
   /** Declared requirements whose provider is present and has a value offered. */
   available: string[];
   /** Declared requirements with no matching offer right now. */
@@ -241,7 +241,7 @@ export function resolveSecretRequirements(
   return { available, unavailable, errors };
 }
 
-export interface SecretReadContext {
+interface SecretReadContext {
   /** Resolves the user this read acts as. */
   resolveUserId: () => string | undefined;
   /** Checks a role permission for a user. */

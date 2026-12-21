@@ -4,7 +4,7 @@
  * share and sync a protocol's login without the plugin's code running.
  */
 
-import type { PluginProtocolContribution } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginProtocolContribution } from "../../plugins/sdk/manifest.js";
 import { SSH_AUTH_PROTOCOL } from "../../../types/auth-protocols.js";
 
 export interface DeclaredHostProtocol extends PluginProtocolContribution {
@@ -39,7 +39,7 @@ export function findHostProtocol(
   return listHostProtocols().find((protocol) => protocol.id === id);
 }
 
-export function isHostProtocol(id: unknown): id is string {
+function isHostProtocol(id: unknown): id is string {
   return !!findHostProtocol(id);
 }
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, waitFor } from "@testing-library/react";
-import type { ShellController as PluginShell } from "@termix-ssh/plugin-sdk/frontend";
+import type { ShellController as PluginShell } from "@/app-api";
 
 vi.mock("@/main-axios", () => ({
   getUserInfo: vi.fn(async () => ({ is_admin: false })),

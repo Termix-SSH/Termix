@@ -4,14 +4,14 @@ import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 import { deleteReturning, insertReturning } from "./returning.js";
 
-export type RoleRecord = typeof roles.$inferSelect;
-export type NewRoleRecord = typeof roles.$inferInsert;
-export type RoleUpdate = Pick<
+type RoleRecord = typeof roles.$inferSelect;
+type NewRoleRecord = typeof roles.$inferInsert;
+type RoleUpdate = Pick<
   Partial<NewRoleRecord>,
   "displayName" | "description" | "permissions" | "updatedAt"
 >;
 
-export type UserRoleWithRole = {
+type UserRoleWithRole = {
   id: number;
   roleId: number;
   roleName: string;
@@ -21,19 +21,19 @@ export type UserRoleWithRole = {
   grantedAt: string;
 };
 
-export type RoleMemberRecord = {
+type RoleMemberRecord = {
   userId: string;
   username: string;
   grantedAt: string;
   grantedBy: string | null;
 };
 
-export type UserRolePermissionRecord = {
+type UserRolePermissionRecord = {
   roleName: string;
   permissions: string | null;
 };
 
-export type UserRoleNameSwitchResult = {
+type UserRoleNameSwitchResult = {
   added: boolean;
   removed: boolean;
 };

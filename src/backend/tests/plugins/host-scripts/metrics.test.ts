@@ -9,7 +9,7 @@ import {
   parseDfLines,
   parseLive,
   selectPrimaryFilesystem,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../../hosts/scripts/index.js";
 
 describe("parseCpuLine", () => {
   it("parses a standard /proc/stat cpu line", () => {

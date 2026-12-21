@@ -6,8 +6,8 @@
  */
 
 import { and, eq, getTableColumns } from "drizzle-orm";
-import type { SyncRow } from "@termix-ssh/plugin-sdk/backend";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { SyncRow } from "../plugins/sdk/backend.js";
+import type { PluginManifest } from "../plugins/sdk/manifest.js";
 import {
   hosts,
   sshCredentials,
@@ -489,25 +489,31 @@ async function loadAccountProfile(userId: string): Promise<SyncRow[]> {
 
 async function writeAccountProfile(userId: string, wire: SyncRow) {
   const { updateLink } = await import("./client/link-store.js");
-  await updateLink({
-    remoteUserId: (wire.remoteUserId as string) ?? null,
-    remoteUsername: (wire.username as string) ?? null,
-    account: {
-      remoteUserId: wire.remoteUserId as string,
-      username: wire.username as string,
-      isAdmin: !!wire.isAdmin,
-      roles: (wire.roles as string[]) ?? [],
-      permissions: (wire.permissions as string[]) ?? [],
+  // The account being synced, which need not be the active one.
+  await updateLink(
+    {
+      remoteUserId: (wire.remoteUserId as string) ?? null,
+      remoteUsername: (wire.username as string) ?? null,
+      account: {
+        remoteUserId: wire.remoteUserId as string,
+        username: wire.username as string,
+        isAdmin: !!wire.isAdmin,
+        roles: (wire.roles as string[]) ?? [],
+        permissions: (wire.permissions as string[]) ?? [],
+      },
     },
-  });
+    userId,
+  );
   if (typeof wire.username === "string" && wire.username) {
     const { createCurrentUserRepository } =
       await import("../database/repositories/factory.js");
     const users = createCurrentUserRepository();
     const current = await users.findById(userId);
-    if (current && current.username !== wire.username) {
-      await users.update(userId, { username: wire.username });
-    }
+    if (!current || current.username === wire.username) return;
+    // Two servers can have the same name; the second account keeps its own.
+    const taken = await users.findByUsername(wire.username);
+    if (taken && taken.id !== userId) return;
+    await users.update(userId, { username: wire.username });
   }
 }
 

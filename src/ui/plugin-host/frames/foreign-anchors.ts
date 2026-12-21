@@ -9,8 +9,18 @@
 const anchors = new Map<HTMLIFrameElement, HTMLElement>();
 const listeners = new Set<() => void>();
 
+let notifyQueued = false;
+
+// A view that remounts drops its anchor and sets a new one in the same
+// commit. Telling listeners once, after both, keeps the empty moment from
+// rerendering the shell and remounting the view again in a loop.
 function changed(): void {
-  for (const listener of listeners) listener();
+  if (notifyQueued) return;
+  notifyQueued = true;
+  queueMicrotask(() => {
+    notifyQueued = false;
+    for (const listener of listeners) listener();
+  });
 }
 
 export function setForeignAnchor(

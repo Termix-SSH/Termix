@@ -1,3 +1,4 @@
+import { StatusTabContext } from "../frame/ToolStatus";
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { SurfaceScope } from "@/components/surface/surface-scope";
@@ -48,13 +49,15 @@ export function TabPortals() {
                 : () => shell.tabs.close(tab.id)
             }
           >
-            {renderTabContent(tab, {
-              shell: shell.callbacks,
-              panelTargetTab: targetTerminal,
-              isVisible: inPane || activeInline,
-              isFocusedPane,
-              inSplit: inPane,
-            })}
+            <StatusTabContext.Provider value={tab.id}>
+              {renderTabContent(tab, {
+                shell: shell.callbacks,
+                panelTargetTab: targetTerminal,
+                isVisible: inPane || activeInline,
+                isFocusedPane,
+                inSplit: inPane,
+              })}
+            </StatusTabContext.Provider>
           </SurfaceScope>,
           store.getNode(tab.id, ownBackground(tab)),
           tab.id,

@@ -1,4 +1,4 @@
-import { useEffect, type ComponentType } from "react";
+import type { ComponentType } from "react";
 import type { Host } from "@/types/ui-types";
 import { byOrderThenId, createRegistry } from "@/lib/registry";
 import type { TabShellCallbacks } from "@/shell/tab-registry";
@@ -39,41 +39,27 @@ export interface HostActionDef {
   }[];
 }
 
-/** A problem a plugin wants shown as the host row's one status dot. */
-export interface HostDot {
-  tone: "bad" | "warn";
-  label: string;
-}
-
-/** Calls a plugin's dot hook and passes the answer up to the dot group. */
-export type HostDotReporter = ComponentType<{
-  host: Host;
-  report: (dot: HostDot | null) => void;
-}>;
-
 export interface HostBadgeDef {
   id: string;
   pluginId?: string;
   when: (host: Host) => boolean;
-  /** Drawn as is. Leave out when the badge is only a dot. */
+  /** Drawn as is. */
   component?: ComponentType<{ host: Host }>;
-  /** Merged with every other dot into one dot on the row. */
-  dot?: HostDotReporter;
   /** Plain values drawn by the shell (badge, dot, text). Context { host }. */
   value?: DataReporter;
   order?: number;
 }
 
 /** The dot or stripe on a host row that shows its status. */
-export type HostStatusIndicatorDef = HostBadgeDef;
+type HostStatusIndicatorDef = HostBadgeDef;
 
 /** A host's leading icon from a plugin. Only `value` with the icon shape. */
-export type HostIconDef = HostBadgeDef;
+type HostIconDef = HostBadgeDef;
 
 /** A button in the host editor's toolbar. */
-export type HostEditorToolbarItemDef = HostBadgeDef;
+type HostEditorToolbarItemDef = HostBadgeDef;
 
-export interface HostContextMenuItemDef {
+interface HostContextMenuItemDef {
   id: string;
   pluginId?: string;
   titleKey: string;
@@ -118,7 +104,6 @@ export const useHostEditorToolbarItems = editorToolbarItems.useList;
 export const listHostEditorToolbarItems = editorToolbarItems.list;
 export const registerHostIcon = hostIcons.register;
 export const useHostIcons = hostIcons.useList;
-export const listHostIcons = hostIcons.list;
 export const registerHostContextMenuItem = menuItems.register;
 export const useHostContextMenuItems = menuItems.useList;
 
@@ -141,30 +126,29 @@ export function hostActionsFor(
   );
 }
 
+let firstToolPreference = "";
+
+/** The tool a host click opens first, from Settings > Layout. Empty for the default. */
+export function setFirstToolPreference(id: string): void {
+  firstToolPreference = id;
+}
+
 /** The connect action a click on the host should run, by priority. */
 export function defaultConnectAction(
   all: HostActionDef[],
   host: Host,
 ): HostActionDef | undefined {
+  if (firstToolPreference) {
+    const picked = hostActionsFor(all, host).find(
+      (action) =>
+        action.tabType === firstToolPreference ||
+        action.id === firstToolPreference,
+    );
+    if (picked) return picked;
+  }
   return hostActionsFor(all, host, "connect").sort(
     (a, b) => (b.priority ?? 0) - (a.priority ?? 0),
   )[0];
-}
-
-/** Turns a plugin's dot hook into a component the dot group can mount. */
-export function hostDotReporter(
-  useDot: (host: Host) => HostDot | null,
-): HostDotReporter {
-  return function HostDotReport({ host, report }) {
-    const dot = useDot(host);
-    const tone = dot?.tone;
-    const label = dot?.label ?? "";
-    useEffect(() => {
-      report(tone ? { tone, label } : null);
-    }, [tone, label, report]);
-    useEffect(() => () => report(null), [report]);
-    return null;
-  };
 }
 
 export function hostBadgesFor(all: HostBadgeDef[], host: Host): HostBadgeDef[] {

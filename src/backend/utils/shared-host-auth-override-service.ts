@@ -8,7 +8,7 @@ import { findUsableCredential } from "../hosts/usable-credential.js";
 import { logAudit } from "./audit-logger.js";
 import { PermissionManager } from "./permission-manager.js";
 
-export interface SharedHostAuthOverrideAuditContext {
+interface SharedHostAuthOverrideAuditContext {
   ipAddress?: string;
   userAgent?: string;
 }

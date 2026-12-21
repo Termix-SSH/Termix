@@ -10,6 +10,7 @@ export interface PanelRenderProps {
   setEditing: (editing: boolean) => void;
   activeTabType?: string;
   placement: "left" | "right" | "tab";
+  tabData?: Record<string, unknown>;
 }
 
 /** Sidebar content for a rail view a plugin contributes. */

@@ -1,5 +1,6 @@
 import { EventEmitter } from "node:events";
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import { runInNewContext } from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -35,7 +36,7 @@ const startBackend = main.slice(
   main.indexOf("function clearBackendPidFile()"),
 );
 
-function start() {
+function start(legacySnapshot = false) {
   const child = Object.assign(new EventEmitter(), {
     stdout: new EventEmitter(),
     stderr: new EventEmitter(),
@@ -52,7 +53,8 @@ function start() {
     classifyBackendFailure: () => ({ reason: "crashed", port: null }),
     logToFile: vi.fn(),
     fs: {
-      existsSync: () => true,
+      existsSync: (file: string) =>
+        !legacySnapshot || !file.endsWith("db.sqlite.pages"),
       statSync: () => ({ isDirectory: () => true }),
       writeFileSync: vi.fn(),
     },
@@ -61,9 +63,9 @@ function start() {
     pluginSandbox: null,
     createPluginSandboxHost: () => ({ handle: () => false, stopAll: vi.fn() }),
     MessageChannelMain: class {},
-    checkRuntime: vi.fn(),
+    checkRuntime: vi.fn(() => ({ node: "/verified/node" })),
     pluginNodePin: { version: "26.13.1" },
-    path: { dirname: (p: string) => p.slice(0, p.lastIndexOf("/")) || "/" },
+    path,
     app: {
       isPackaged: true,
       getVersion: () => "2.9.0",
@@ -97,6 +99,14 @@ describe("embedded backend readiness", () => {
       env: Record<string, string>;
     };
     expect(options.env.TERMIX_DESKTOP_LAUNCH_SECRET).toBe("launch-secret");
+  });
+
+  it("passes the verified runtime for a legacy database conversion", () => {
+    const { forked } = start(true);
+    const options = (forked.mock.calls[0] as unknown[])[2] as {
+      env: Record<string, string>;
+    };
+    expect(options.env.TERMIX_CONVERSION_NODE).toBe("/verified/node");
   });
 
   it("starts immediately on IPC readiness without any success log", async () => {
@@ -211,6 +221,7 @@ function runBoot(env: Record<string, string>) {
     "./plugins/auto-update.js": { startPluginAutoUpdate: noop },
     "./plugins/revocations.js": { startTrustChecks: noop },
     "./updates/desktop-update-check.js": { startDesktopUpdateCheck: noop },
+    "./upgrade/old-plugins/index.js": { afterGoodStart: async () => {} },
   };
   const imported: string[] = [];
   const finished = vi.fn();

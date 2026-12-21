@@ -1,11 +1,11 @@
-export interface EmbeddedViewRegistration {
+interface EmbeddedViewRegistration {
   element: HTMLElement;
   update: () => void;
   /** Optional container whose style/visibility attributes affect placement (e.g. ForeignView box). */
   watchContainer?: HTMLElement | null;
 }
 
-export interface EmbeddedViewHandle {
+interface EmbeddedViewHandle {
   schedule: () => void;
   dispose: () => void;
 }
@@ -15,7 +15,7 @@ export interface EmbeddedViewHandle {
  * using a single shared MutationObserver, ResizeObserver, window listeners,
  * and requestAnimationFrame batch. Detaches everything when no views remain.
  */
-export class EmbeddedViewCoordinator {
+class EmbeddedViewCoordinator {
   private entries = new Map<symbol, EmbeddedViewRegistration>();
   private dirty = new Set<symbol>();
   private elementToIds = new Map<Element, Set<symbol>>();

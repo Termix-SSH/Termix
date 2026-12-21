@@ -3,7 +3,7 @@
  * they register, since nothing was cached. The first-run screen reads this.
  */
 
-export interface ColdBoot {
+interface ColdBoot {
   total: number;
   done: number;
 }

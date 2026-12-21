@@ -6,12 +6,12 @@ import {
   useHost,
   type PluginHostRecord,
   type TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../backend/plugins/sdk/testing";
+import type { PluginManifest } from "../../../backend/plugins/sdk/manifest";
 import {
   scopeHost,
   scopeHostArgs,

@@ -9,7 +9,7 @@ import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 
 export type SharedHostSecretRecord = typeof sharedHostSecrets.$inferSelect;
-export type NewSharedHostSecretRecord = typeof sharedHostSecrets.$inferInsert;
+type NewSharedHostSecretRecord = typeof sharedHostSecrets.$inferInsert;
 
 /** "ssh", or a protocol id a plugin declares. */
 export type ShareProtocol = string;
