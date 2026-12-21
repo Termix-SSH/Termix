@@ -8878,6 +8878,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Dit moet een Unix-gebruiker zijn waaraan je Tailscale-identiteit toegang is verleend in de SSH-ACL van het tailnet, niet per se root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Meld je aan bij deze host met je identiteitsprovider in plaats van een wachtwoord of sleutel. Vereist dat OPKSSH op de server is geïnstalleerd."
+      },
+      "dialog": {
+        "title": "OPKSSH-authenticatie vereist",
+        "description": "Voltooi de authenticatie in je browser om door te gaan. Deze sessie blijft 24 uur geldig.",
+        "openBrowser": "Browser openen om te authenticeren",
+        "waiting": "Wachten op authenticatie in browser...",
+        "authenticating": "Authenticatie verwerken...",
+        "signInWith": "Aanmelden met {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Authenticatie mislukt. Controleer je inloggegevens en probeer het opnieuw.",
+        "timeout": "Authenticatie is verlopen. Probeer het opnieuw."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Redirect-URI",
+          "description": "Registreer deze URL als toegestane redirect-URI bij elke identiteitsprovider in je OPKSSH-configuratie."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Verbind met hosts met kortstondige OpenPubkey SSH-certificaten na het inloggen met je identiteitsprovider."
+      },
+      "resultPage": {
+        "signedIn": "Ingelogd",
+        "failed": "Inloggen mislukt",
+        "closing": "Je kunt dit venster sluiten en terugkeren naar Termix.",
+        "tryAgain": "Sluit dit venster en probeer het opnieuw vanuit Termix.",
+        "close": "Venster sluiten",
+        "requestId": "Verzoek-ID: {{id}}"
+      }
     }
   },
   "jobs": {

@@ -150,6 +150,8 @@ export interface FeatureServer {
   services: Array<{ service: string; implementation: object }>;
   logs: Array<{ level: string; message: string }>;
   permissions: Set<string>;
+  /** Where the router listens, for raw requests (pages, redirects). */
+  url: string;
   request: (
     method: string,
     path: string,
@@ -376,6 +378,7 @@ export async function startFeature(
     services,
     logs,
     permissions,
+    url: `http://127.0.0.1:${port}`,
     async request(
       method,
       path,

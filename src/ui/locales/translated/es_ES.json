@@ -9022,6 +9022,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Debe ser un usuario Unix al que se haya concedido acceso a tu identidad de Tailscale en el ACL de SSH del tailnet, no necesariamente root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Inicia sesión en este host usando tu proveedor de identidad en lugar de una contraseña o clave. Requiere que OPKSSH esté configurado en el servidor."
+      },
+      "dialog": {
+        "title": "Se requiere autenticación OPKSSH",
+        "description": "Completa la autenticación en tu navegador para continuar. Esta sesión permanecerá válida durante 24 horas.",
+        "openBrowser": "Abrir navegador para autenticarse",
+        "waiting": "Esperando autenticación en el navegador...",
+        "authenticating": "Procesando autenticación...",
+        "signInWith": "Iniciar sesión con {{provider}}"
+      },
+      "errors": {
+        "authFailed": "La autenticación ha fallado. Comprueba tus credenciales e inténtalo de nuevo.",
+        "timeout": "Se ha agotado el tiempo de espera de la autenticación. Inténtalo de nuevo."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI de redirección",
+          "description": "Registra esta URL como una URI de redirección permitida con cada proveedor de identidad en tu configuración de OPKSSH."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Conéctese a hosts con certificados SSH de OpenPubkey de corta duración después de iniciar sesión con su proveedor de identidad."
+      },
+      "resultPage": {
+        "signedIn": "Inicio de sesión correcto",
+        "failed": "Error al iniciar sesión",
+        "closing": "Puedes cerrar esta ventana y volver a Termix.",
+        "tryAgain": "Cierra esta ventana e inténtalo de nuevo desde Termix.",
+        "close": "Cerrar ventana",
+        "requestId": "ID de solicitud: {{id}}"
+      }
     }
   },
   "jobs": {

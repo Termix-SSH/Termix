@@ -8734,6 +8734,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "这必须是 Tailnet SSH ACL 中授予您 Tailscale 身份的 Unix 用户，不一定是 root。"
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "使用您的身份提供商登录此主机，而非密码或密钥。需要在服务器上配置 OPKSSH。"
+      },
+      "dialog": {
+        "title": "需要 OPKSSH 身份验证",
+        "description": "请在浏览器中完成身份验证以继续。本次会话将在 24 小时内保持有效。",
+        "openBrowser": "打开浏览器进行身份验证",
+        "waiting": "等待浏览器中的身份验证...",
+        "authenticating": "正在处理身份验证...",
+        "signInWith": "使用 {{provider}} 登录"
+      },
+      "errors": {
+        "authFailed": "身份验证失败。请检查您的凭据并重试。",
+        "timeout": "身份验证超时。请重试。"
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "重定向 URI",
+          "description": "将此 URL 注册为您 OPKSSH 配置中每个身份提供商允许的重定向 URI。"
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "使用身份提供商登录后，通过短期 OpenPubkey SSH 证书连接主机。"
+      },
+      "resultPage": {
+        "signedIn": "已登录",
+        "failed": "登录失败",
+        "closing": "您可以关闭此窗口并返回 Termix。",
+        "tryAgain": "关闭此窗口，然后在 Termix 中重试。",
+        "close": "关闭窗口",
+        "requestId": "请求 ID：{{id}}"
+      }
     }
   },
   "jobs": {

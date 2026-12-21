@@ -8878,6 +8878,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Dies muss ein Unix-Benutzer sein, dem Ihre Tailscale-Identität in der SSH-ACL des Tailnets Zugriff gewährt wurde, nicht unbedingt root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Melden Sie sich bei diesem Host mit Ihrem Identitätsanbieter an, anstatt ein Passwort oder einen Schlüssel zu verwenden. Erfordert, dass OPKSSH auf dem Server eingerichtet ist."
+      },
+      "dialog": {
+        "title": "OPKSSH-Authentifizierung erforderlich",
+        "description": "Schließen Sie die Authentifizierung in Ihrem Browser ab, um fortzufahren. Diese Sitzung bleibt 24 Stunden lang gültig.",
+        "openBrowser": "Browser öffnen, um sich zu authentifizieren",
+        "waiting": "Warten auf Authentifizierung im Browser...",
+        "authenticating": "Authentifizierung wird verarbeitet...",
+        "signInWith": "Anmelden mit {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Authentifizierung fehlgeschlagen. Bitte überprüfen Sie Ihre Anmeldeinformationen und versuchen Sie es erneut.",
+        "timeout": "Authentifizierung ist abgelaufen. Bitte versuchen Sie es erneut."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Weiterleitungs-URI",
+          "description": "Registrieren Sie diese URL als erlaubte Weiterleitungs-URI bei jedem Identitätsanbieter in Ihrer OPKSSH-Konfiguration."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Verbinden Sie sich mit Hosts, die kurzlebige OpenPubkey-SSH-Zertifikate verwenden, nachdem Sie sich bei Ihrem Identitätsanbieter angemeldet haben."
+      },
+      "resultPage": {
+        "signedIn": "Angemeldet",
+        "failed": "Anmeldung fehlgeschlagen",
+        "closing": "Du kannst dieses Fenster schließen und zu Termix zurückkehren.",
+        "tryAgain": "Schließe dieses Fenster und versuche es erneut über Termix.",
+        "close": "Fenster schließen",
+        "requestId": "Anfrage-ID: {{id}}"
+      }
     }
   },
   "jobs": {

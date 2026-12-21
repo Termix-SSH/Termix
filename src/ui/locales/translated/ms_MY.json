@@ -8734,6 +8734,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Ini mestilah pengguna Unix yang identiti Tailscale anda diberi akses dalam ACL SSH tailnet, tidak semestinya root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Log masuk ke hos ini menggunakan penyedia identiti anda sebagai ganti kata laluan atau kunci. Memerlukan OPKSSH ditetapkan pada pelayan."
+      },
+      "dialog": {
+        "title": "Pengesahan OPKSSH Diperlukan",
+        "description": "Lengkapkan pengesahan dalam pelayar web anda untuk meneruskan. Sesi ini akan kekal sah selama 24 jam.",
+        "openBrowser": "Buka Pelayar Web untuk Mengesahkan",
+        "waiting": "Menunggu pengesahan dalam pelayar web...",
+        "authenticating": "Memproses pengesahan...",
+        "signInWith": "Log masuk dengan {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Pengesahan gagal. Sila semak kelayakan anda dan cuba lagi.",
+        "timeout": "Pengesahan telah tamat masa. Sila cuba lagi."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI Pengalihan",
+          "description": "Daftarkan URL ini sebagai URI pengalihan yang dibenarkan dengan setiap penyedia identiti dalam konfigurasi OPKSSH anda."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Sambung ke hos dengan sijil SSH OpenPubkey jangka pendek selepas log masuk dengan penyedia identiti anda."
+      },
+      "resultPage": {
+        "signedIn": "Telah log masuk",
+        "failed": "Log masuk gagal",
+        "closing": "Anda boleh menutup tetingkap ini dan kembali ke Termix.",
+        "tryAgain": "Tutup tetingkap ini dan cuba lagi dari Termix.",
+        "close": "Tutup tetingkap",
+        "requestId": "ID Permintaan: {{id}}"
+      }
     }
   },
   "jobs": {

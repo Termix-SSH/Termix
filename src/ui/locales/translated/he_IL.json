@@ -9022,6 +9022,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "זה חייב להיות משתמש Unix שהזהות שלך ב-Tailscale מורשית לו ב-SSH ACL של ה-tailnet, לא בהכרח root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "התחבר למארח זה באמצעות ספק הזהות שלך במקום סיסמה או מפתח. דורש הגדרת OPKSSH על השרת."
+      },
+      "dialog": {
+        "title": "נדרשת אימות OPKSSH",
+        "description": "השלם את האימות בדפדפן כדי להמשיך. הפעולה הזו תישאר בתוקף למשך 24 שעות.",
+        "openBrowser": "פתח דפדפן לאימות",
+        "waiting": "ממתין לאימות בדפדפן...",
+        "authenticating": "מעבד אימות...",
+        "signInWith": "התחבר עם {{provider}}"
+      },
+      "errors": {
+        "authFailed": "האימות נכשל. אנא בדוק את פרטי ההתחברות שלך ונסה שוב.",
+        "timeout": "פג תוקף האימות. אנא נסה שוב."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "כתובת הפניה (Redirect URI)",
+          "description": "רשום את כתובת ה-URL הזו ככתובת הפניה מותרת עם כל ספק זהות בקובץ התצורה של OPKSSH שלך."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "התחבר למארחים באמצעות תעודות OpenPubkey SSH לזמן קצר לאחר התחברות עם ספק הזהות שלך."
+      },
+      "resultPage": {
+        "signedIn": "התחברת בהצלחה",
+        "failed": "התחברות נכשלה",
+        "closing": "אתה יכול לסגור חלון זה ולחזור ל-Termix.",
+        "tryAgain": "סגור חלון זה ונסה שוב מ-Termix.",
+        "close": "סגור חלון",
+        "requestId": "מזהה בקשה: {{id}}"
+      }
     }
   },
   "jobs": {

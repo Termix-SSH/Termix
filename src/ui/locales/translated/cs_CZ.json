@@ -9166,6 +9166,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Toto musí být Unixový uživatel, kterému je vaše Tailscale identita udělena v SSH ACL tailnetu, nutně ne root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Přihlaste se k tomuto hostiteli pomocí svého poskytovatele identity místo hesla nebo klíče. Vyžaduje nastavení OPKSSH na serveru."
+      },
+      "dialog": {
+        "title": "Je vyžadováno ověření OPKSSH",
+        "description": "Dokončete ověření ve svém prohlížeči pro pokračování. Tato relace bude platná po dobu 24 hodin.",
+        "openBrowser": "Otevřít prohlížeč pro ověření",
+        "waiting": "Čekání na ověření v prohlížeči...",
+        "authenticating": "Zpracování ověření...",
+        "signInWith": "Přihlásit se pomocí {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Ověření selhalo. Zkontrolujte prosím své přihlašovací údaje a zkuste to znovu.",
+        "timeout": "Časový limit ověření vypršel. Zkuste to prosím znovu."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Přesměrovávací URI",
+          "description": "Zaregistrujte tuto adresu URL jako povolenou přesměrovávací URI u každého poskytovatele identity ve vaší konfiguraci OPKSSH."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Připojte se k hostitelům pomocí krátkodobých SSH certifikátů OpenPubkey po přihlášení prostřednictvím vašeho poskytovatele identity."
+      },
+      "resultPage": {
+        "signedIn": "Přihlášení úspěšné",
+        "failed": "Přihlášení selhalo",
+        "closing": "Toto okno můžete zavřít a vrátit se do Termixu.",
+        "tryAgain": "Zavřete toto okno a zkuste to znovu z Termixu.",
+        "close": "Zavřít okno",
+        "requestId": "ID požadavku: {{id}}"
+      }
     }
   },
   "jobs": {

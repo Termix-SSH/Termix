@@ -9166,6 +9166,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Musi to być użytkownik Unix, któremu twoja tożsamość Tailscale ma przyznany dostęp w ACL SSH tailnetu, niekoniecznie root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Zaloguj się do tego hosta za pomocą dostawcy tożsamości zamiast hasła lub klucza. Wymaga skonfigurowania OPKSSH na serwerze."
+      },
+      "dialog": {
+        "title": "Wymagane uwierzytelnianie OPKSSH",
+        "description": "Ukończ uwierzytelnianie w przeglądarce, aby kontynuować. Ta sesja będzie ważna przez 24 godziny.",
+        "openBrowser": "Otwórz przeglądarkę, aby uwierzytelnić się",
+        "waiting": "Oczekiwanie na uwierzytelnienie w przeglądarce...",
+        "authenticating": "Przetwarzanie uwierzytelniania...",
+        "signInWith": "Zaloguj się za pomocą {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Uwierzytelnianie nie powiodło się. Sprawdź swoje dane logowania i spróbuj ponownie.",
+        "timeout": "Przekroczono limit czasu uwierzytelniania. Spróbuj ponownie."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI przekierowania",
+          "description": "Zarejestruj ten adres URL jako dozwolony URI przekierowania u każdej dostawcy tożsamości w konfiguracji OPKSSH."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Połącz się z hostami przy użyciu krótkotrwałych certyfikatów SSH OpenPubkey po zalogowaniu się za pomocą dostawcy tożsamości."
+      },
+      "resultPage": {
+        "signedIn": "Zalogowano",
+        "failed": "Logowanie nie powiodło się",
+        "closing": "Możesz zamknąć to okno i wrócić do Termix.",
+        "tryAgain": "Zamknij to okno i spróbuj ponownie w Termix.",
+        "close": "Zamknij okno",
+        "requestId": "Identyfikator żądania: {{id}}"
+      }
     }
   },
   "jobs": {

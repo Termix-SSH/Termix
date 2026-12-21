@@ -2377,6 +2377,32 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "GET /plugin-api/opkssh/callback": {
+      "access": "public",
+      "expect": {
+        "anon": "any"
+      },
+      "note": "Public callback; refuses a request with no login in progress"
+    },
+    "DELETE /plugin-api/opkssh/token/:hostId": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "destructive": true,
+      "filtered": true,
+      "note": "Certificates are per user, so this reaches only the caller own row"
+    },
+    "GET /plugin-api/opkssh/token/:hostId": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "filtered": true,
+      "note": "Certificates are per user, so this reaches only the caller own row"
+    },
     "POST /plugin-api/remote-desktop/connect-host/:hostId": {
       "access": "user",
       "permission": "remote-desktop.sessions",

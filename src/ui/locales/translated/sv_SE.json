@@ -8878,6 +8878,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Detta måste vara en Unix-användare som din Tailscale-identitet har tillstånd för i tailnetets SSH-ACL, inte nödvändigtvis root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Logga in på denna värd med din identitetsleverantör istället för ett lösenord eller nyckel. Kräver att OPKSSH är konfigurerat på servern."
+      },
+      "dialog": {
+        "title": "OPKSSH-autentisering krävs",
+        "description": "Slutför autentiseringen i din webbläsare för att fortsätta. Denna session är giltig i 24 timmar.",
+        "openBrowser": "Öppna webbläsare för att autentisera",
+        "waiting": "Väntar på autentisering i webbläsaren...",
+        "authenticating": "Bearbetar autentisering...",
+        "signInWith": "Logga in med {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Autentiseringen misslyckades. Kontrollera dina inloggningsuppgifter och försök igen.",
+        "timeout": "Autentiseringen löpte ut. Försök igen."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Omdirigerings-URI",
+          "description": "Registrera denna URL som en tillåten omdirigerings-URI hos varje identitetsleverantör i din OPKSSH-konfiguration."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Anslut till värdar med kortlivade OpenPubkey SSH-certifikat efter inloggning med din identitetsleverantör."
+      },
+      "resultPage": {
+        "signedIn": "Inloggad",
+        "failed": "Inloggningen misslyckades",
+        "closing": "Du kan stänga detta fönster och gå tillbaka till Termix.",
+        "tryAgain": "Stäng detta fönster och försök igen från Termix.",
+        "close": "Stäng fönstret",
+        "requestId": "Förfrågnings-ID: {{id}}"
+      }
     }
   },
   "jobs": {

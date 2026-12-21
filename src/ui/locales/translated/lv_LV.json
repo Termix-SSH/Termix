@@ -9022,6 +9022,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Šim ir jābūt Unix lietotājam, kuram jūsu Tailscale identitātei ir piekļuve tailnet SSH ACL, ne obligāti root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Pieslēdzieties šim resursam, izmantojot savu identitātes pakalpojumu sniedzēju, nevis paroli vai atslēgu. Ir nepieciešams, lai serverī būtu iestatīts OPKSSH."
+      },
+      "dialog": {
+        "title": "Nepieciešama OPKSSH autentifikācija",
+        "description": "Lai turpinātu, pabeidziet autentifikāciju pārlūkprogrammā. Šī sesija būs derīga 24 stundas.",
+        "openBrowser": "Atvērt pārlūkprogrammu autentifikācijai",
+        "waiting": "Gaida autentifikāciju pārlūkprogrammā...",
+        "authenticating": "Apstrādā autentifikāciju...",
+        "signInWith": "Pieslēgties, izmantojot {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Autentifikācija neizdevās. Lūdzu, pārbaudiet savus pieteikšanās datus un mēģiniet vēlreiz.",
+        "timeout": "Autentifikācijas laiks ir beidzies. Lūdzu, mēģiniet vēlreiz."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Pāradresēšanas URI",
+          "description": "Reģistrējiet šo URL kā atļautu pāradresēšanas URI katrā identitātes pakalpojumu sniedzējā jūsu OPKSSH konfigurācijā."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Savienojieties ar resursdatoriem, izmantojot īslaicīgus OpenPubkey SSH sertifikātus, pēc pieteikšanās ar savu identitātes sniedzēju."
+      },
+      "resultPage": {
+        "signedIn": "Pieteicies",
+        "failed": "Pieteikšanās neizdevās",
+        "closing": "Varat aizvērt šo logu un atgriezties Termix.",
+        "tryAgain": "Aizveriet šo logu un mēģiniet vēlreiz no Termix.",
+        "close": "Aizvērt logu",
+        "requestId": "Pieprasījuma ID: {{id}}"
+      }
     }
   },
   "jobs": {

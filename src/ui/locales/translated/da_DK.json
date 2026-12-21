@@ -8878,6 +8878,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Dette skal være en Unix-bruger, som din Tailscale-identitet har adgang til i tailnets SSH ACL, ikke nødvendigvis root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Log på denne vært ved hjælp af din identitetsudbyder i stedet for et adgangskode eller nøgle. Kræver, at OPKSSH er konfigureret på serveren."
+      },
+      "dialog": {
+        "title": "OPKSSH-godkendelse påkrævet",
+        "description": "Afslut godkendelsen i din browser for at fortsætte. Denne session er gyldig i 24 timer.",
+        "openBrowser": "Åbn browser til godkendelse",
+        "waiting": "Venter på godkendelse i browser...",
+        "authenticating": "Behandler godkendelse...",
+        "signInWith": "Log på med {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Godkendelse mislykkedes. Tjek venligst dine loginoplysninger og prøv igen.",
+        "timeout": "Godkendelsen udløb. Prøv venligst igen."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Omdirigerings-URI",
+          "description": "Registrer denne URL som en tilladt omdirigerings-URI hos hver identitetsudbyder i din OPKSSH-konfiguration."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Opret forbindelse til værter med kortvarige OpenPubkey SSH-certifikater efter login med din identitetsudbyder."
+      },
+      "resultPage": {
+        "signedIn": "Logget ind",
+        "failed": "Login mislykkedes",
+        "closing": "Du kan lukke dette vindue og vende tilbage til Termix.",
+        "tryAgain": "Luk dette vindue og prøv igen fra Termix.",
+        "close": "Luk vindue",
+        "requestId": "Anmodnings-ID: {{id}}"
+      }
     }
   },
   "jobs": {

@@ -8734,6 +8734,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Đây phải là một người dùng Unix mà danh tính Tailscale của bạn được cấp quyền trong ACL SSH của tailnet, không nhất thiết phải là root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Đăng nhập vào máy chủ này bằng nhà cung cấp danh tính của bạn thay vì mật khẩu hoặc khóa. Yêu cầu OPKSSH được cấu hình trên máy chủ."
+      },
+      "dialog": {
+        "title": "Yêu cầu xác thực OPKSSH",
+        "description": "Hoàn tất xác thực trong trình duyệt để tiếp tục. Phiên này sẽ có hiệu lực trong 24 giờ.",
+        "openBrowser": "Mở trình duyệt để xác thực",
+        "waiting": "Đang chờ xác thực trong trình duyệt...",
+        "authenticating": "Đang xử lý xác thực...",
+        "signInWith": "Đăng nhập bằng {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Xác thực thất bại. Vui lòng kiểm tra thông tin đăng nhập và thử lại.",
+        "timeout": "Xác thực đã hết thời gian chờ. Vui lòng thử lại."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI chuyển hướng",
+          "description": "Đăng ký URL này làm URI chuyển hướng được phép với mọi nhà cung cấp danh tính trong cấu hình OPKSSH của bạn."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Kết nối đến các host bằng chứng chỉ SSH OpenPubkey có thời hạn ngắn sau khi đăng nhập bằng nhà cung cấp danh tính của bạn."
+      },
+      "resultPage": {
+        "signedIn": "Đã đăng nhập",
+        "failed": "Đăng nhập thất bại",
+        "closing": "Bạn có thể đóng cửa sổ này và quay lại Termix.",
+        "tryAgain": "Đóng cửa sổ này và thử lại từ Termix.",
+        "close": "Đóng cửa sổ",
+        "requestId": "ID yêu cầu: {{id}}"
+      }
     }
   },
   "jobs": {

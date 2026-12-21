@@ -8878,6 +8878,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Tämän on oltava Unix-käyttäjä, jolle tailnetin SSH ACL:ssä on myönnetty Tailscale-identiteetti. Ei välttämättä root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Kirjaudu tähän isäntään käyttämällä identiteettitoimittajaa salasanan tai avaimen sijaan. Vaatii OPKSSH:n asennettuna palvelimelle."
+      },
+      "dialog": {
+        "title": "OPKSSH-tunnistautuminen vaaditaan",
+        "description": "Suorita tunnistautuminen selaimessasi jatkaaksesi. Tämä istunto pysyy voimassa 24 tuntia.",
+        "openBrowser": "Avaa selain tunnistautumista varten",
+        "waiting": "Odottaa tunnistautumista selaimessa...",
+        "authenticating": "Käsitellään tunnistautumista...",
+        "signInWith": "Kirjaudu sisään palvelulla {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Tunnistautuminen epäonnistui. Tarkista kirjautumistietosi ja yritä uudelleen.",
+        "timeout": "Tunnistautuminen aikakatkaistiin. Yritä uudelleen."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Uudelleenohjaus-URI",
+          "description": "Rekisteröi tämä URL sallittuna uudelleenohjaus-URI:nä jokaiselle identiteettitoimittajalle OPKSSH-asetuksissasi."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Yhdistä isäntiin lyhytaikaisilla OpenPubkey-SSH-varmenteilla kirjautumisen jälkeen identiteettitoimittajallasi."
+      },
+      "resultPage": {
+        "signedIn": "Kirjautuminen onnistui",
+        "failed": "Kirjautuminen epäonnistui",
+        "closing": "Voit sulkea tämän ikkunan ja palata Termixiin.",
+        "tryAgain": "Sulje tämä ikkuna ja yritä uudelleen Termixissä.",
+        "close": "Sulje ikkuna",
+        "requestId": "Pyyntö-ID: {{id}}"
+      }
     }
   },
   "jobs": {

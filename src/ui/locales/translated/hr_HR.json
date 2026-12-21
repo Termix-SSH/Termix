@@ -9022,6 +9022,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Ovo mora biti Unix korisnik kojem je vaš Tailscale identitet dodijeljen u SSH ACL-u tailneta, ne nužno root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Prijavite se na ovaj host koristeći svog pružatelja identiteta umjesto lozinke ili ključa. Zahtijeva postavljanje OPKSSH-a na poslužitelju."
+      },
+      "dialog": {
+        "title": "Potrebna je OPKSSH autentifikacija",
+        "description": "Završite autentifikaciju u pregledniku kako biste nastavili. Ova sesija bit će valjana 24 sata.",
+        "openBrowser": "Otvori preglednik za autentifikaciju",
+        "waiting": "Čekanje autentifikacije u pregledniku...",
+        "authenticating": "Obrada autentifikacije...",
+        "signInWith": "Prijava putem {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Autentifikacija nije uspjela. Provjerite svoje vjerodajnice i pokušajte ponovno.",
+        "timeout": "Vrijeme za autentifikaciju je isteklo. Pokušajte ponovno."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI za preusmjeravanje",
+          "description": "Registrirajte ovaj URL kao dopušteni URI za preusmjeravanje kod svakog pružatelja identiteta u svojoj OPKSSH konfiguraciji."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Povežite se s poslužiteljima pomoću kratkotrajnih OpenPubkey SSH certifikata nakon prijave putem vašeg pružatelja identiteta."
+      },
+      "resultPage": {
+        "signedIn": "Prijava uspješna",
+        "failed": "Prijava nije uspjela",
+        "closing": "Možete zatvoriti ovaj prozor i vratiti se u Termix.",
+        "tryAgain": "Zatvorite ovaj prozor i pokušajte ponovno iz Termixa.",
+        "close": "Zatvori prozor",
+        "requestId": "ID zahtjeva: {{id}}"
+      }
     }
   },
   "jobs": {

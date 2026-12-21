@@ -8734,6 +8734,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "這必須是您在 Tailnet SSH ACL 中獲授權的 Unix 使用者，不一定是 root。"
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "使用您的身分提供者登入此主機，而非密碼或金鑰。伺服器必須已設定 OPKSSH。"
+      },
+      "dialog": {
+        "title": "需要 OPKSSH 驗證",
+        "description": "請在瀏覽器中完成驗證以繼續。此工作階段將在 24 小時內保持有效。",
+        "openBrowser": "開啟瀏覽器進行驗證",
+        "waiting": "等待瀏覽器中的驗證...",
+        "authenticating": "正在處理驗證...",
+        "signInWith": "使用 {{provider}} 登入"
+      },
+      "errors": {
+        "authFailed": "驗證失敗。請檢查您的憑證並重試。",
+        "timeout": "驗證逾時。請重試。"
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "重新導向 URI",
+          "description": "將此 URL 註冊為 OPKSSH 設定中每個身分提供者允許的重新導向 URI。"
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "使用身分提供者登入後，透過短期 OpenPubkey SSH 憑證連線主機。"
+      },
+      "resultPage": {
+        "signedIn": "已登入",
+        "failed": "登入失敗",
+        "closing": "您可以關閉此視窗並返回 Termix。",
+        "tryAgain": "請關閉此視窗，並從 Termix 重新嘗試。",
+        "close": "關閉視窗",
+        "requestId": "請求 ID：{{id}}"
+      }
     }
   },
   "jobs": {

@@ -2716,6 +2716,7 @@
       "docker": "Docker",
       "hostDefaults": "Host defaults",
       "hostDefaultsHint": "Set default connection options for hosts.",
+      "opkssh": "OPKSSH",
       "remoteDesktop": "Remote desktop",
       "stats": "Host metrics",
       "status": "Host status",
@@ -9082,6 +9083,44 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "This must be a Unix user your Tailscale identity is granted in the tailnet's SSH ACL, not necessarily root."
+      }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Sign in to this host using your identity provider instead of a password or key. Requires OPKSSH set up on the server."
+      },
+      "dialog": {
+        "title": "OPKSSH authentication required",
+        "description": "Complete authentication in your browser to continue. This session will remain valid for 24 hours.",
+        "openBrowser": "Open browser to authenticate",
+        "waiting": "Waiting for authentication in browser...",
+        "authenticating": "Processing authentication...",
+        "signInWith": "Sign in with {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Authentication failed. Please check your credentials and try again.",
+        "timeout": "Authentication timed out. Please try again."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Redirect URI",
+          "description": "Register this URL as an allowed redirect URI with every identity provider in your OPKSSH config."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Connect to hosts with short-lived OpenPubkey SSH certificates after signing in with your identity provider."
+      },
+      "resultPage": {
+        "signedIn": "Signed in",
+        "failed": "Sign in failed",
+        "closing": "You can close this window and go back to Termix.",
+        "tryAgain": "Close this window and try again from Termix.",
+        "close": "Close window",
+        "requestId": "Request ID: {{id}}"
       }
     }
   },

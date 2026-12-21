@@ -8878,6 +8878,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Bu, tailnet'in SSH ACL'sinde Tailscale kimliğinize verilen bir Unix kullanıcısı olmalıdır, mutlaka root olmak zorunda değildir."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Şifre veya anahtar yerine kimlik sağlayıcınızı kullanarak bu ana bilgisayara giriş yapın. Sunucuda OPKSSH yapılandırılmış olmalıdır."
+      },
+      "dialog": {
+        "title": "OPKSSH Kimlik Doğrulaması Gerekli",
+        "description": "Devam etmek için kimlik doğrulamayı tarayıcınızda tamamlayın. Bu oturum 24 saat boyunca geçerli kalacaktır.",
+        "openBrowser": "Kimlik Doğrulama İçin Tarayıcıyı Aç",
+        "waiting": "Tarayıcıda kimlik doğrulama bekleniyor...",
+        "authenticating": "Kimlik doğrulama işleniyor...",
+        "signInWith": "{{provider}} ile giriş yap"
+      },
+      "errors": {
+        "authFailed": "Kimlik doğrulama başarısız oldu. Lütfen kimlik bilgilerinizi kontrol edin ve tekrar deneyin.",
+        "timeout": "Kimlik doğrulama zaman aşımına uğradı. Lütfen tekrar deneyin."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Yönlendirme URI'si",
+          "description": "Bu URL'yi OPKSSH yapılandırmanızdaki her bir kimlik sağlayıcısında izin verilen bir yönlendirme URI'si olarak kaydedin."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Kimlik sağlayıcınızla oturum açtıktan sonra, kısa ömürlü OpenPubkey SSH sertifikalarıyla ana makinelere bağlanın."
+      },
+      "resultPage": {
+        "signedIn": "Giriş başarılı",
+        "failed": "Giriş başarısız",
+        "closing": "Bu pencereyi kapatabilir ve Termix'e dönebilirsiniz.",
+        "tryAgain": "Bu pencereyi kapatın ve Termix'ten tekrar deneyin.",
+        "close": "Pencereyi kapat",
+        "requestId": "İstek Kimliği: {{id}}"
+      }
     }
   },
   "jobs": {

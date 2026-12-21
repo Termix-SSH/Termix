@@ -9166,6 +9166,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "To mora biti Unix uporabnik, ki mu je v SSH ACL tailneta dodeljena vaša identiteta Tailscale, ne nujno root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Prijavite se na ta gostitelja z uporabo svojega ponudnika identitete namesto gesla ali ključa. Zahteva nastavitev OPKSSH na strežniku."
+      },
+      "dialog": {
+        "title": "Zahtevano je OPKSSH preverjanje pristnosti",
+        "description": "Za nadaljevanje dokončajte preverjanje pristnosti v brskalniku. Ta seja bo veljavna 24 ur.",
+        "openBrowser": "Odpri brskalnik za preverjanje pristnosti",
+        "waiting": "Čakanje na preverjanje pristnosti v brskalniku...",
+        "authenticating": "Obdelovanje preverjanja pristnosti...",
+        "signInWith": "Prijava z {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Preverjanje pristnosti ni uspelo. Preverite svoje poverilnice in poskusite znova.",
+        "timeout": "Čas za preverjanje pristnosti je potekel. Poskusite znova."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI za preusmeritev",
+          "description": "Zabeležite ta URL kot dovoljen URI za preusmeritev pri vsakem ponudniku identitete v svoji OPKSSH konfiguraciji."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Povežite se z gostitelji z kratkoročnimi SSH certifikati OpenPubkey po prijavi s ponudnikom identitete."
+      },
+      "resultPage": {
+        "signedIn": "Prijava uspešna",
+        "failed": "Prijava ni uspela",
+        "closing": "To okno lahko zaprete in se vrnete v Termix.",
+        "tryAgain": "Zaprite to okno in poskusite znova iz Termixa.",
+        "close": "Zapri okno",
+        "requestId": "ID zahteve: {{id}}"
+      }
     }
   },
   "jobs": {

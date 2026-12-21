@@ -9022,6 +9022,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Isso deve ser um usuário Unix ao qual sua identidade do Tailscale tem permissão na ACL de SSH da tailnet, não necessariamente root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Faça login neste host usando seu provedor de identidade em vez de uma senha ou chave. Requer que o OPKSSH esteja configurado no servidor."
+      },
+      "dialog": {
+        "title": "Autenticação OPKSSH necessária",
+        "description": "Conclua a autenticação no seu navegador para continuar. Esta sessão permanecerá válida por 24 horas.",
+        "openBrowser": "Abrir navegador para autenticar",
+        "waiting": "Aguardando autenticação no navegador...",
+        "authenticating": "Processando autenticação...",
+        "signInWith": "Entrar com {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Falha na autenticação. Verifique suas credenciais e tente novamente.",
+        "timeout": "Tempo limite de autenticação excedido. Tente novamente."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI de redirecionamento",
+          "description": "Registre este URL como um URI de redirecionamento permitido em cada provedor de identidade na sua configuração do OPKSSH."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Conecte-se a hosts com certificados SSH OpenPubkey de curta duração após fazer login com seu provedor de identidade."
+      },
+      "resultPage": {
+        "signedIn": "Conectado",
+        "failed": "Falha ao conectar",
+        "closing": "Você pode fechar esta janela e voltar para o Termix.",
+        "tryAgain": "Feche esta janela e tente novamente no Termix.",
+        "close": "Fechar janela",
+        "requestId": "ID da solicitação: {{id}}"
+      }
     }
   },
   "jobs": {

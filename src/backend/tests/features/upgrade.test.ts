@@ -24,6 +24,8 @@ vi.mock("../../utils/audit-logger.js", () =>
   import("../fixtures/feature-harness.js").then((m) => m.mockAuditLogger),
 );
 vi.mock("../../database/db/index.js", () => ({ getDb: vi.fn() }));
+const certs = vi.hoisted(() => ({ applyCertificateAuth: vi.fn() }));
+vi.mock("../../hosts/ssh-certs.js", () => certs);
 
 import {
   startFeature,
@@ -49,6 +51,12 @@ import { manifest as webauthnManifest } from "../../features/webauthn/manifest.j
 import { migrations as webauthnMigrations } from "../../features/webauthn/migrations.js";
 import { manifest as homepageManifest } from "../../features/homepage/manifest.js";
 import { migrations as homepageMigrations } from "../../features/homepage/migrations.js";
+import { manifest as opksshManifest } from "../../features/opkssh/manifest.js";
+import { migrations as opksshMigrations } from "../../features/opkssh/migrations.js";
+import {
+  getSshAuthProvider,
+  resetSshAuthRegistryForTests,
+} from "../../hosts/connect/auth-provider-registry.js";
 
 type Dialect = "sqlite" | "postgres" | "mysql";
 const DIALECTS: Dialect[] = ["sqlite", "postgres", "mysql"];
@@ -105,6 +113,20 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "f2bf62b5c6b2d33acda1d69c8544a6f002b95cf3b9e4875136db9cab9c401075",
       "0005_swap_usage":
         "1001b127681212efc99ac73ffbac5876c3c640d489b6d233371592715d8bc9a8",
+    },
+  },
+  opkssh: {
+    sqlite: {
+      "0001_adopt_opkssh_tokens":
+        "14fd9ab840daac87fd7b7efda7b0ae3962d260ad406a14109c54810dc3f58ea1",
+    },
+    postgres: {
+      "0001_adopt_opkssh_tokens":
+        "953c78bdf9703b4642ff92c60fd7fa3cb96b8bd9be0f5a00dc4cb8181863541a",
+    },
+    mysql: {
+      "0001_adopt_opkssh_tokens":
+        "f4f279b010e4a15da43d61047c510693d8fcf4f7c2ca6d4c8643d8c7f926bf54",
     },
   },
   homepage: {
@@ -411,6 +433,7 @@ let server: FeatureServer | null = null;
 afterEach(async () => {
   await server?.close();
   server = null;
+  resetSshAuthRegistryForTests();
 });
 
 describe("data the plugins wrote", () => {
@@ -506,5 +529,63 @@ describe("data the plugins wrote", () => {
         .prepare("SELECT layout FROM p_homepage_homepage_layouts")
         .get(),
     ).toEqual({ layout });
+  });
+
+  it("connects with an OPKSSH certificate cached under the plugin", async () => {
+    const sshCert = await sealForPlugin(
+      "opkssh",
+      "ssh-ed25519-cert-v01@openssh.com AAAA",
+    );
+    const privateKey = await sealForPlugin(
+      "opkssh",
+      "-----BEGIN OPENSSH PRIVATE KEY-----",
+    );
+    server = await startFeature({
+      manifest: opksshManifest,
+      migrations: opksshMigrations,
+      load: () => import("../../features/opkssh/index.js"),
+      before: (sqlite) => {
+        asThePluginLeftIt(sqlite, "opkssh", opksshMigrations);
+        sqlite.exec("INSERT INTO ssh_data (id) VALUES (7)");
+        sqlite
+          .prepare(
+            "INSERT INTO p_opkssh_tokens (user_id, host_id, ssh_cert, private_key, email, expires_at) VALUES (?, ?, ?, ?, ?, ?)",
+          )
+          .run(
+            "user-1",
+            7,
+            sshCert,
+            privateKey,
+            "me@example.com",
+            "2099-01-01T00:00:00.000Z",
+          );
+      },
+    });
+    expect(server.applied).toEqual([]);
+    const provider = getSshAuthProvider("opkssh")!;
+    expect(provider.pluginId).toBe("opkssh");
+    const config: Record<string, unknown> = {};
+    const outcome = await provider.prepare(
+      config as never,
+      { id: 7, ip: "10.0.0.7", port: 22, username: "root", authType: "opkssh" },
+      {
+        client: { on: () => undefined },
+        userId: "user-1",
+        hostId: 7,
+        purpose: "terminal",
+        interactive: true,
+        log: () => {},
+      } as never,
+    );
+    expect(outcome).toEqual({ status: "ready" });
+    expect(certs.applyCertificateAuth).toHaveBeenCalledWith(
+      config,
+      expect.anything(),
+      {
+        privateKey: "-----BEGIN OPENSSH PRIVATE KEY-----",
+        certificate: "ssh-ed25519-cert-v01@openssh.com AAAA",
+      },
+      "root",
+    );
   });
 });

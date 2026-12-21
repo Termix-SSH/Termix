@@ -9022,6 +9022,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Isto deve ser um utilizador Unix ao qual a sua identidade Tailscale tem permissão na ACL SSH da tailnet, não necessariamente root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Inicie sessão neste host utilizando o seu fornecedor de identidade, em vez de uma palavra-passe ou chave. Requer que o OPKSSH esteja configurado no servidor."
+      },
+      "dialog": {
+        "title": "Autenticação OPKSSH Necessária",
+        "description": "Complete a autenticação no seu navegador para continuar. Esta sessão permanecerá válida durante 24 horas.",
+        "openBrowser": "Abrir Navegador para Autenticar",
+        "waiting": "À espera de autenticação no navegador...",
+        "authenticating": "A processar autenticação...",
+        "signInWith": "Iniciar sessão com {{provider}}"
+      },
+      "errors": {
+        "authFailed": "A autenticação falhou. Por favor, verifique as suas credenciais e tente novamente.",
+        "timeout": "Tempo de autenticação esgotado. Por favor, tente novamente."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI de Redirecionamento",
+          "description": "Registe este URL como um URI de redirecionamento permitido com cada fornecedor de identidade na sua configuração do OPKSSH."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Ligue-se a hosts com certificados SSH OpenPubkey de curta duração após iniciar sessão com o seu provedor de identidade."
+      },
+      "resultPage": {
+        "signedIn": "Sessão iniciada",
+        "failed": "Falha ao iniciar sessão",
+        "closing": "Pode fechar esta janela e voltar ao Termix.",
+        "tryAgain": "Feche esta janela e tente novamente no Termix.",
+        "close": "Fechar janela",
+        "requestId": "ID do pedido: {{id}}"
+      }
     }
   },
   "jobs": {

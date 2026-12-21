@@ -9166,6 +9166,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Toto musí byť Unixový používateľ, ktorému je vaša identita Tailscale udelená v SSH ACL tailnetu, nie nutne root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Prihláste sa na tento hostiteľ pomocou svojho poskytovateľa identity namiesto hesla alebo kľúča. Vyžaduje si to nastavenie OPKSSH na serveri."
+      },
+      "dialog": {
+        "title": "Vyžaduje sa overenie OPKSSH",
+        "description": "Dokončite overenie vo svojom prehliadači, aby ste mohli pokračovať. Toto pripojenie bude platné 24 hodín.",
+        "openBrowser": "Otvoriť prehliadač na overenie",
+        "waiting": "Čaká sa na overenie v prehliadači...",
+        "authenticating": "Spracúva sa overenie...",
+        "signInWith": "Prihlásiť sa pomocou {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Overenie zlyhalo. Skontrolujte svoje prihlasovacie údaje a skúste to znova.",
+        "timeout": "Časový limit overenia vypršal. Skúste to znova."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI presmerovania",
+          "description": "Zaregistrujte túto adresu URL ako povolený URI presmerovania u každého poskytovateľa identity vo svojej konfigurácii OPKSSH."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Pripojte sa k hostiteľom pomocou krátkodobo platných SSH certifikátov OpenPubkey po prihlásení cez vášho poskytovateľa identity."
+      },
+      "resultPage": {
+        "signedIn": "Prihlásený",
+        "failed": "Prihlásenie zlyhalo",
+        "closing": "Toto okno môžete zatvoriť a vrátiť sa späť do Termixu.",
+        "tryAgain": "Zatvorte toto okno a skúste to znova z Termixu.",
+        "close": "Zatvoriť okno",
+        "requestId": "ID žiadosti: {{id}}"
+      }
     }
   },
   "jobs": {

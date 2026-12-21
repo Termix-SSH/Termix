@@ -255,10 +255,12 @@ describe("decideOldPlugins", () => {
       plugin("snippets"),
       plugin("tunnels", {}, { source: "builtin" }),
       plugin("notes"),
+      plugin("opkssh", { contributes: { auth: { sshAuthTypes: ["opkssh"] } } }),
     ];
     const record = (await decideOldPlugins([]))!;
-    expect(record.builtIn).toEqual(["snippets"]);
+    expect([...record.builtIn].sort()).toEqual(["opkssh", "snippets"]);
     expect(record.plugins.snippets).toBeUndefined();
+    expect(record.plugins.opkssh).toBeUndefined();
   });
 
   it("marks retired layouts and never turns them on", async () => {
@@ -308,11 +310,13 @@ describe("decideOldPlugins", () => {
 
   it("counts hosts that log in through a plugin and changed defaults", async () => {
     h.plugins = [
-      plugin("opkssh", { contributes: { auth: { sshAuthTypes: ["opkssh"] } } }),
+      plugin("kerberos", {
+        contributes: { auth: { sshAuthTypes: ["kerberos"] } },
+      }),
       plugin("proxmox"),
     ];
     h.rawRows = [
-      { match: /auth_type/, rows: [{ t: "opkssh" }, { t: null }] },
+      { match: /auth_type/, rows: [{ t: "kerberos" }, { t: null }] },
       {
         match: /default_overrides/,
         rows: [
@@ -322,8 +326,8 @@ describe("decideOldPlugins", () => {
       },
     ];
     const record = (await decideOldPlugins([]))!;
-    expect(record.plugins.opkssh.reasons).toEqual([
-      { kind: "hosts", detail: "opkssh" },
+    expect(record.plugins.kerberos.reasons).toEqual([
+      { kind: "hosts", detail: "kerberos" },
     ]);
     expect(record.plugins.proxmox.reasons).toEqual([
       { kind: "hosts", detail: "defaults" },

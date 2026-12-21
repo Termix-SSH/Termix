@@ -458,6 +458,12 @@ export const PLACES: PlaceDef[] = [
         headingKey: "settings.connections.status",
         advanced: ["intervalSeconds"],
       },
+      {
+        feature: "opkssh",
+        scope: "admin",
+        headingKey: "settings.connections.opkssh",
+        advanced: ["redirectUri"],
+      },
     ],
   },
   {

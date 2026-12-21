@@ -8878,6 +8878,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Ez egy Unix felhasználónévnek kell lennie, amelyet a tailnet SSH ACL-je engedélyez a Tailscale identitásának, nem feltétlenül a root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Jelentkezzen be erre a gazdagépre a hitelesítési szolgáltatója segítségével jelszó vagy kulcs helyett. Ehhez az OPKSSH beállítása szükséges a szerveren."
+      },
+      "dialog": {
+        "title": "OPKSSH-hitelesítés szükséges",
+        "description": "Fejezze be a hitelesítést a böngészőjében a folytatáshoz. Ez a munkamenet 24 órán keresztül érvényes marad.",
+        "openBrowser": "Böngésző megnyitása a hitelesítéshez",
+        "waiting": "Várakozás a böngészőben történő hitelesítésre...",
+        "authenticating": "Hitelesítés feldolgozása...",
+        "signInWith": "Bejelentkezés a(z) {{provider}} segítségével"
+      },
+      "errors": {
+        "authFailed": "A hitelesítés sikertelen. Kérjük, ellenőrizze az adatokat, és próbálja újra.",
+        "timeout": "A hitelesítés időtúllépése. Kérjük, próbálja újra."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Átirányítási URI",
+          "description": "Regisztrálja ezt a URL-t megengedett átirányítási URI-ként minden olyan identitásszolgáltatóval, amely szerepel az OPKSSH-konfigurációjában."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Csatlakozzon a gazdagépekhez rövid életű OpenPubkey SSH-tanúsítványok segítségével, miután bejelentkezett a hitelesítési szolgáltatójával."
+      },
+      "resultPage": {
+        "signedIn": "Bejelentkezve",
+        "failed": "A bejelentkezés sikertelen",
+        "closing": "Bezárhatja ezt az ablakot, és visszatérhet a Termixbe.",
+        "tryAgain": "Zárja be ezt az ablakot, és próbálja újra a Termixben.",
+        "close": "Ablak bezárása",
+        "requestId": "Kérés azonosítója: {{id}}"
+      }
     }
   },
   "jobs": {

@@ -9022,6 +9022,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Això ha de ser un usuari Unix al qual s'ha concedit la identitat de Tailscale a l'ACL d'SSH del tailnet, no necessàriament root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Inicieu sessió en aquest amfitrió mitjançant el vostre proveïdor d'identitat en lloc d'una contrasenya o clau. Requereix que OPKSSH estigui configurat al servidor."
+      },
+      "dialog": {
+        "title": "Es requereix l'autenticació OPKSSH",
+        "description": "Completeu l'autenticació al navegador per continuar. Aquesta sessió romandrà vàlida durant 24 hores.",
+        "openBrowser": "Obrir el navegador per autenticar-se",
+        "waiting": "Esperant l'autenticació al navegador...",
+        "authenticating": "Processant l'autenticació...",
+        "signInWith": "Inicieu sessió amb {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Ha fallat l'autenticació. Comproveu les vostres credencials i torneu-ho a provar.",
+        "timeout": "S'ha esgotat el temps d'espera de l'autenticació. Torneu-ho a provar."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI de redirecció",
+          "description": "Registreu aquesta URL com un URI de redirecció permès amb cada proveïdor d'identitat a la vostra configuració d'OPKSSH."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Connecta't als amfitrions amb certificats SSH d'OpenPubkey de curta durada després d'identificar-te amb el teu proveïdor d'identitat."
+      },
+      "resultPage": {
+        "signedIn": "S'ha iniciat la sessió",
+        "failed": "Ha fallat l'inici de sessió",
+        "closing": "Podeu tancar aquesta finestra i tornar a Termix.",
+        "tryAgain": "Tanqueu aquesta finestra i torneu-ho a provar des de Termix.",
+        "close": "Tanca la finestra",
+        "requestId": "ID de sol·licitud: {{id}}"
+      }
     }
   },
   "jobs": {

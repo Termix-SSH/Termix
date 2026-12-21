@@ -8734,6 +8734,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "これは、Tailnet の SSH ACL で Tailscale ID に付与されている Unix ユーザーである必要があります。root である必要はありません。"
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "パスワードやキーの代わりに、アイデンティティプロバイダーを使用してこのホストにサインインします。サーバーで OPKSSH が設定されている必要があります。"
+      },
+      "dialog": {
+        "title": "OPKSSH 認証が必要です",
+        "description": "続行するには、ブラウザで認証を完了してください。このセッションは 24 時間有効です。",
+        "openBrowser": "ブラウザを開いて認証する",
+        "waiting": "ブラウザでの認証を待機中...",
+        "authenticating": "認証を処理中...",
+        "signInWith": "{{provider}} でサインイン"
+      },
+      "errors": {
+        "authFailed": "認証に失敗しました。認証情報を確認して、もう一度お試しください。",
+        "timeout": "認証がタイムアウトしました。もう一度お試しください。"
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "リダイレクト URI",
+          "description": "この URL を、OPKSSH 設定のすべてのアイデンティティプロバイダーで許可されたリダイレクト URI として登録してください。"
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "アイデンティティプロバイダーでサインインした後、短期間の OpenPubkey SSH 証明書を使用してホストに接続します。"
+      },
+      "resultPage": {
+        "signedIn": "ログインしました",
+        "failed": "ログインに失敗しました",
+        "closing": "このウィンドウを閉じて、Termix に戻ってください。",
+        "tryAgain": "このウィンドウを閉じて、Termix からもう一度お試しください。",
+        "close": "ウィンドウを閉じる",
+        "requestId": "リクエスト ID: {{id}}"
+      }
     }
   },
   "jobs": {

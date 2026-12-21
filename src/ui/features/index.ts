@@ -20,6 +20,7 @@ const FEATURE_FRONTENDS: Record<string, () => Promise<FrontendModule>> = {
   "remote-desktop": () => import("./remote-desktop"),
   "host-status": () => import("./host-status"),
   "import-export": () => import("./import-export"),
+  opkssh: () => import("./opkssh"),
   telemetry: () => import("./telemetry"),
   tunnels: () => import("./tunnels"),
   totp: () => import("./totp"),

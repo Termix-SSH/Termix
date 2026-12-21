@@ -8878,6 +8878,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Dit moet 'n Unix-gebruiker wees waaraan jou Tailscale-identiteit toegelating in die tailnet se SSH ACL verleen is, nie noodwendig root nie."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Meld aan by hierdie gasheer met jou identiteitsverskaffer in plaas van 'n wagwoord of sleutel. Vereis dat OPKSSH op die bediener ingestel is."
+      },
+      "dialog": {
+        "title": "OPKSSH-verifikasie word vereis",
+        "description": "Voltooi verifikasie in jou blaaier om voort te gaan. Hierdie sessie sal vir 24 uur geldig bly.",
+        "openBrowser": "Maak blaaier oop om te verifieer",
+        "waiting": "Wag vir verifikasie in blaaier...",
+        "authenticating": "Verwerk verifikasie...",
+        "signInWith": "Meld aan met {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Verifikasie het misluk. Kontroleer jou inlogbesonderhede en probeer weer.",
+        "timeout": "Verifikasie het verstryk. Probeer asseblief weer."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Herleiding-URI",
+          "description": "Registreer hierdie URL as 'n toegelate herleiding-URI by elke identiteitsverskaffer in jou OPKSSH-konfigurasie."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Verbind met gasheërs met kortstondige OpenPubkey SSH-sertifikate nadat jy aangemeld het met jou identiteitsverskaffer."
+      },
+      "resultPage": {
+        "signedIn": "Aangemeld",
+        "failed": "Aanmelding misluk",
+        "closing": "Jy kan hierdie venster sluit en terugkeer na Termix.",
+        "tryAgain": "Sluit hierdie venster en probeer weer vanaf Termix.",
+        "close": "Sluit venster",
+        "requestId": "Aanvraag-ID: {{id}}"
+      }
     }
   },
   "jobs": {

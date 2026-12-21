@@ -19,6 +19,8 @@ import { manifest as hostMetrics } from "./host-metrics/manifest.js";
 import { migrations as hostMetricsMigrations } from "./host-metrics/migrations.js";
 import { manifest as hostStatus } from "./host-status/manifest.js";
 import { manifest as importExport } from "./import-export/manifest.js";
+import { manifest as opkssh } from "./opkssh/manifest.js";
+import { migrations as opksshMigrations } from "./opkssh/migrations.js";
 import { manifest as remoteDesktop } from "./remote-desktop/manifest.js";
 import { manifest as snippets } from "./snippets/manifest.js";
 import { migrations as snippetsMigrations } from "./snippets/migrations.js";
@@ -79,6 +81,11 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   {
     manifest: importExport,
     load: () => import("./import-export/index.js"),
+  },
+  {
+    manifest: opkssh,
+    migrations: opksshMigrations,
+    load: () => import("./opkssh/index.js"),
   },
   {
     manifest: remoteDesktop,

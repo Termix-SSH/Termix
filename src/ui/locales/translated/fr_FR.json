@@ -9022,6 +9022,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Il doit s'agir d'un utilisateur Unix autorisé par votre identité Tailscale dans les ACL SSH du tailnet, pas nécessairement root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Connectez-vous à cet hôte en utilisant votre fournisseur d'identité au lieu d'un mot de passe ou d'une clé. Nécessite que OPKSSH soit configuré sur le serveur."
+      },
+      "dialog": {
+        "title": "Authentification OPKSSH requise",
+        "description": "Finalisez l'authentification dans votre navigateur pour continuer. Cette session restera valide pendant 24 heures.",
+        "openBrowser": "Ouvrir le navigateur pour s'authentifier",
+        "waiting": "En attente de l'authentification dans le navigateur...",
+        "authenticating": "Traitement de l'authentification...",
+        "signInWith": "Se connecter avec {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Échec de l'authentification. Veuillez vérifier vos identifiants et réessayer.",
+        "timeout": "Expiration du délai d'authentification. Veuillez réessayer."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI de redirection",
+          "description": "Enregistrez cette URL comme URI de redirection autorisé auprès de chaque fournisseur d'identité dans votre configuration OPKSSH."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Connectez-vous aux hôtes à l’aide de certificats SSH OpenPubkey à courte durée de vie après vous être authentifié auprès de votre fournisseur d’identité."
+      },
+      "resultPage": {
+        "signedIn": "Connecté",
+        "failed": "Échec de la connexion",
+        "closing": "Vous pouvez fermer cette fenêtre et revenir à Termix.",
+        "tryAgain": "Fermez cette fenêtre et réessayez depuis Termix.",
+        "close": "Fermer la fenêtre",
+        "requestId": "ID de la demande : {{id}}"
+      }
     }
   },
   "jobs": {

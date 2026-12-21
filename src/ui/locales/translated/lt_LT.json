@@ -9166,6 +9166,44 @@
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Tai turi būti Unix vartotojas, kuriam jūsų Tailscale tapatybė suteikta tailnet SSH ACL, ne būtinai root."
       }
+    },
+    "opkssh": {
+      "editor": {
+        "description": "Prisijunkite prie šio serverio naudodami tapatybės teikėją vietoj slaptažodžio ar rakto. Reikia, kad serveryje būtų sukonfigūruotas OPKSSH."
+      },
+      "dialog": {
+        "title": "Reikalinga OPKSSH autentifikacija",
+        "description": "Užbaikite autentifikaciją naršyklėje, kad tęstumėte. Ši sesija bus galiojanti 24 valandas.",
+        "openBrowser": "Atidaryti naršyklę autentifikacijai",
+        "waiting": "Laukiama autentifikacijos naršyklėje...",
+        "authenticating": "Apdorojama autentifikacija...",
+        "signInWith": "Prisijungti su {{provider}}"
+      },
+      "errors": {
+        "authFailed": "Autentifikacija nepavyko. Patikrinkite prisijungimo duomenis ir bandykite dar kartą.",
+        "timeout": "Autentifikacijos laikas baigėsi. Bandykite dar kartą."
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Perkrypties URI",
+          "description": "Užregistruokite šį URL kaip leistiną perkrypties URI su kiekvienu tapatybės teikėju savo OPKSSH konfigūracijoje."
+        }
+      },
+      "hosts": {
+        "filterAuthOpkssh": "OPKSSH"
+      },
+      "plugin": {
+        "name": "OPKSSH",
+        "description": "Prisijungti prie serverių naudojant trumpalaikius OpenPubkey SSH sertifikatus po prisijungimo su savo tapatybės teikėju."
+      },
+      "resultPage": {
+        "signedIn": "Prisijungta",
+        "failed": "Prisijungimas nepavyko",
+        "closing": "Galite uždaryti šį langą ir grįžti į Termix.",
+        "tryAgain": "Uždarykite šį langą ir pabandykite dar kartą iš Termix.",
+        "close": "Uždaryti langą",
+        "requestId": "Užklausos ID: {{id}}"
+      }
     }
   },
   "jobs": {
