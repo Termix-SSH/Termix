@@ -91,7 +91,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 
 ## What Termix is for
 
-Termix is for homelabbers and businesses that want to manage their servers remotely from one place. Could be a couple of boxes at home or a full rack at work.
+Termix is for homelabbers and businesses that want to manage their servers remotely from one place.
 
 New versions come out every month, and security fixes go out as soon as they're ready.
 
