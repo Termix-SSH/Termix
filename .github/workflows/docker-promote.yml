@@ -1,7 +1,8 @@
 name: Promote Docker Image
 
-# Points latest (or beta) at an image the release already pushed under its
-# version tag. Release runs this only after the GitHub release is published,
+# Points latest and the line tag (like 26.12), or beta, at an image the
+# release already pushed under its version tag. A maintenance release of an
+# older line moves only its line tag. Release runs this only after the GitHub release is published,
 # so a release that fails or is cancelled never moves latest.
 
 on:
@@ -12,7 +13,7 @@ on:
         required: true
         type: string
       build_type:
-        description: "Production moves latest, Beta moves beta"
+        description: "Production moves latest and the line tag, Beta moves beta, Maintenance moves only the line tag"
         required: true
         type: string
     secrets:
@@ -57,12 +58,18 @@ jobs:
         run: |
           SUFFIX=""
           [ "$PROFILE" != "standard" ] && SUFFIX="-$PROFILE"
-          FLOAT=latest
-          [ "$BUILD_TYPE" = "Beta" ] && FLOAT=beta
+          LINE="${VERSION%.*}"
+          case "$BUILD_TYPE" in
+            Beta) FLOATS="beta" ;;
+            Maintenance) FLOATS="$LINE" ;;
+            *) FLOATS="latest $LINE" ;;
+          esac
           for repo in ghcr.io/lukegus/termix ghcr.io/termix-ssh/termix docker.io/bugattiguy527/termix; do
-            docker buildx imagetools create --tag "$repo:$FLOAT$SUFFIX" "$repo:$VERSION$SUFFIX"
+            for float in $FLOATS; do
+              docker buildx imagetools create --tag "$repo:$float$SUFFIX" "$repo:$VERSION$SUFFIX"
+            done
           done
-          echo "FLOAT=$FLOAT$SUFFIX" >> "$GITHUB_ENV"
+          echo "FLOATS=$FLOATS" >> "$GITHUB_ENV"
 
       - name: Login to Docker Hub as termixssh
         id: termix_hub
@@ -81,4 +88,6 @@ jobs:
         run: |
           SUFFIX=""
           [ "$PROFILE" != "standard" ] && SUFFIX="-$PROFILE"
-          docker buildx imagetools create --tag "docker.io/termixssh/termix:$FLOAT" "docker.io/termixssh/termix:$VERSION$SUFFIX"
+          for float in $FLOATS; do
+            docker buildx imagetools create --tag "docker.io/termixssh/termix:$float$SUFFIX" "docker.io/termixssh/termix:$VERSION$SUFFIX"
+          done

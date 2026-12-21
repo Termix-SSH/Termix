@@ -1,5 +1,15 @@
 # Changelog
 
+## 26.12.2
+
+### Added
+
+- The Docker image also gets a 26.12 tag that follows the 26.12 patches
+
+### Fixed
+
+- Plugins are held more tightly to their own database tables and the files they are allowed to read
+
 ## 26.12.1
 
 ### Added
