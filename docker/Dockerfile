@@ -96,15 +96,21 @@ RUN npm ci --omit=dev --omit=peer --ignore-scripts && \
     rm -rf better-sqlite3/deps better-sqlite3/src better-sqlite3/build/deps better-sqlite3/build/Release/test_extension.node \
       node-pty cpu-features nan \
       esbuild @esbuild tailwindcss @tailwindcss lightningcss lightningcss-* .bin \
+      @deadendjs @apidevtools @jridgewell jiti enhanced-resolve magic-string source-map-js tapable \
+      ajv ajv-draft-04 json-schema-traverse @types/json-schema glob minipass \
+      commander fs-extra jsonfile universalify tiny-typed-emitter lazy-val call-me-maybe require-from-string \
+      fast-deep-equal fast-uri lodash.escaperegexp lodash.isequal \
       @noble/hashes @simplewebauthn/browser @tanstack/react-virtual @tanstack/virtual-core @types \
       electron-updater builder-util-runtime guacamole-common-js motion framer-motion motion-dom motion-utils && \
     find @serialport/bindings-cpp/prebuilds -mindepth 1 -maxdepth 1 ! -name "linux-$(node -p process.arch)" -exec rm -rf {} + && \
     find @serialport/bindings-cpp/prebuilds -name '*.musl.node' -delete && \
+    find . -type f \( -name "*.node" -o -name "*.so" -o -name "*.so.*" \) -exec sh -c 'for f; do strip --strip-unneeded "$f" 2>/dev/null || true; done' _ {} + && \
     find . -type f ! -iname "licen[cs]e*" ! -iname "copying*" ! -iname "notice*" \( -name "*.map" -o -name "*.d.ts" -o -name "*.d.mts" -o -name "*.d.cts" -o -name "*.md" -o -name "*.markdown" \
       -o -name "*.tsbuildinfo" -o -name "*.gyp" -o -name "*.gypi" -o -name "*.cc" -o -name "*.c" -o -name "*.h" -o -name "*.hpp" \
       -o -name "Makefile" -o -name "*.mk" \) -delete && \
     rm -rf better-sqlite3/build/Release/sqlite3.a moment/min moment/src moment/dist moment-timezone/builds js-md4/doc xml2js/lib/xml2js.bc.js && \
     cd .. && \
+    node -e "const D = require('./node_modules/better-sqlite3'); const db = new D(':memory:'); db.close(); require('./node_modules/sharp');" && \
     cp /usr/local/bin/node /node && strip --strip-all /node && \
     npm cache clean --force
 
@@ -127,15 +133,19 @@ ENV DATA_DIR=/app/data \
     NODE_ENV=production
 
 # nftables: plugin firewall rules when the admin adds NET_ADMIN.
+# setpriv (util-linux, already in base) handles recovery privilege drop without gosu/Go CVEs.
 ARG SOURCE_DATE_EPOCH
 RUN if [ -n "$SOURCE_DATE_EPOCH" ]; then cp /etc/apt/sources.list.d/debian.sources /tmp/debian.sources && snap=$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y%m%dT%H%M%SZ) && sed -i -e "s|http://deb.debian.org/debian-security|http://snapshot.debian.org/archive/debian-security/$snap|" -e "s|http://deb.debian.org/debian|http://snapshot.debian.org/archive/debian/$snap|" /etc/apt/sources.list.d/debian.sources; fi && \
-    apt-get -o Acquire::Check-Valid-Until=false -o Acquire::Retries=5 update && apt-get install -y --no-install-recommends libatomic1 nginx gettext-base openssl ca-certificates gosu iputils-ping nftables && \
+    apt-get -o Acquire::Check-Valid-Until=false -o Acquire::Retries=5 update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libatomic1 nginx openssl ca-certificates iputils-ping nftables && \
     update-ca-certificates && \
+    command -v setpriv >/dev/null && \
     rm -rf /var/lib/apt/lists/* && \
     if [ -f /tmp/debian.sources ]; then mv /tmp/debian.sources /etc/apt/sources.list.d/debian.sources; fi && \
     # Logs and caches that hold build times, left out so rebuilds match.
     rm -rf /var/log/apt /var/log/dpkg.log /var/log/alternatives.log /var/cache/ldconfig/aux-cache \
-      /var/cache/debconf/*-old /var/lib/dpkg/*-old && \
+      /var/cache/debconf/*-old /var/cache/debconf/templates.dat* /var/lib/dpkg/*-old \
+      /usr/share/locale/* /usr/share/lintian /usr/share/linda && \
     # Plain copy drops ping's file capability, so it uses unprivileged ICMP
     # sockets (net.ipv4.ping_group_range) and works with every capability
     # dropped and no-new-privileges set.
@@ -167,10 +177,9 @@ VOLUME ["/app/data"]
 
 EXPOSE ${PORT}
 
-COPY docker/entrypoint.sh /entrypoint.sh
-COPY docker/termix-recover.sh /usr/local/bin/termix-recover
-COPY docker/termix-health.js /usr/local/bin/termix-health
-RUN chmod +x /entrypoint.sh /usr/local/bin/termix-recover /usr/local/bin/termix-health
+COPY --chmod=755 docker/entrypoint.sh /entrypoint.sh
+COPY --chmod=755 docker/termix-recover.sh /usr/local/bin/termix-recover
+COPY --chmod=755 docker/termix-health.js /usr/local/bin/termix-health
 
 # Node is already in the image, so no curl or wget is needed. Compose files
 # can use the same check: test: ["CMD", "termix-health"]
