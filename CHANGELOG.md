@@ -263,7 +263,6 @@
 - Host metrics card settings and layout templates use section cards with a label column and switches
 
 ### Fixed
-- Plain HTTP pages no longer log a browser warning about the opener policy
 
 - Layout and Overview changes made just before a reload are no longer lost
 - Switching back to a terminal no longer shows old frames or a half drawn line until the window is resized
@@ -275,6 +274,7 @@
 - Copy password on a host with SSH off copies the password saved for its other protocol
 - Receiving a file with sz in a terminal saves the completed download
 - Scrolling a host list with hundreds of hosts no longer stutters
+- Plain HTTP pages no longer log a browser warning about the opener policy
 - Reloading right after opening several tabs on one host no longer makes one restored tab take over another's session
 - SQLite mode writes only the changed parts of the encrypted database instead of the whole file on every save
 - Terminals that print many small pieces of output for a long time no longer use more CPU as the scrollback fills
