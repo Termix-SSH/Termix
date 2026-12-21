@@ -1,6 +1,6 @@
 cask "termix" do
-  version "26.12.1"
-  sha256 "9c3c3147a840909b4109c79bb6323ea6661317b76cbb39dc315c7649928fe325"
+  version "26.12.2"
+  sha256 "d828cab81ea26118675249534671c62d4967da91e59dad084185d83860c9b98f"
 
   url "https://github.com/Termix-SSH/Termix/releases/download/v#{version}/termix_macos_universal_dmg.dmg"
   name "Termix"
