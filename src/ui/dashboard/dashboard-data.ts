@@ -1,5 +1,6 @@
+import { getActiveSessions } from "@/api/open-tabs-api";
 import { useEffect, useMemo, useState } from "react";
-import { appendTile } from "@/components/tile-grid";
+import { appendTile } from "@/components/card-grid/layout";
 import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
 import { getSSHHosts, releaseUrlFrom, getUserInfo } from "@/main-axios";
 import {
@@ -82,6 +83,14 @@ export function useDashboardData(isVisible: boolean) {
   });
   const [credentialCount, setCredentialCount] = useState(0);
   const [activity, setActivity] = useState<RecentActivityItem[]>([]);
+  // Cards show a loading state until their first answer, ok or not.
+  const [loaded, setLoaded] = useState({
+    hosts: false,
+    activity: false,
+    fleet: false,
+  });
+  const markLoaded = (key: "hosts" | "activity" | "fleet") =>
+    setLoaded((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
 
   useEffect(() => {
     let mounted = true;
@@ -92,9 +101,17 @@ export function useDashboardData(isVisible: boolean) {
       getSSHHosts()
         .catch(() => [])
         .then((raw) => {
-          if (mounted) setHosts(raw.map(sshHostToHost));
+          if (!mounted) return;
+          setHosts(raw.map(sshHostToHost));
+          markLoaded("hosts");
         });
-    void loadHosts();
+    const refresh = () => {
+      void loadHosts();
+      return getActiveSessions()
+        .then((sessions) => patch({ activeTerminals: sessions.length }))
+        .catch(() => {});
+    };
+    const terminals = refresh();
     getUserInfo()
       .then((info) => {
         // A desktop on its own has one implicit user and nothing to
@@ -103,10 +120,10 @@ export function useDashboardData(isVisible: boolean) {
           setIsAdmin(isElectron() ? !!info.linked?.isAdmin : !!info.is_admin);
       })
       .catch(() => {});
-    getUptime()
+    const uptime = getUptime()
       .then((u) => patch({ uptime: u.formatted }))
       .catch(() => {});
-    getVersionInfo()
+    const version = getVersionInfo()
       .then((info) =>
         patch({
           version: info.localVersion ?? "",
@@ -115,7 +132,7 @@ export function useDashboardData(isVisible: boolean) {
         }),
       )
       .catch(() => {});
-    getDatabaseHealth()
+    const database = getDatabaseHealth()
       .then((health) =>
         patch({
           database:
@@ -129,8 +146,11 @@ export function useDashboardData(isVisible: boolean) {
       .then((items) => {
         if (mounted) setActivity(items);
       })
-      .catch(() => {});
-    getCredentials()
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) markLoaded("activity");
+      });
+    const credentials = getCredentials()
       .then((res) => {
         if (!mounted) return;
         setCredentialCount(
@@ -142,12 +162,17 @@ export function useDashboardData(isVisible: boolean) {
         );
       })
       .catch(() => {});
+    void Promise.all([terminals, uptime, version, database, credentials]).then(
+      () => {
+        if (mounted) markLoaded("fleet");
+      },
+    );
     if (!isVisible)
       return () => {
         mounted = false;
       };
     const timer = setInterval(() => {
-      if (document.visibilityState !== "hidden") void loadHosts();
+      if (document.visibilityState !== "hidden") refresh();
     }, 30000);
     return () => {
       mounted = false;
@@ -155,5 +180,13 @@ export function useDashboardData(isVisible: boolean) {
     };
   }, [isVisible]);
 
-  return { hosts, isAdmin, server, credentialCount, activity, setActivity };
+  return {
+    hosts,
+    isAdmin,
+    server,
+    credentialCount,
+    activity,
+    setActivity,
+    loaded,
+  };
 }

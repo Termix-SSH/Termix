@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOTTOM } from "@/components/tile-grid/layout";
+import { BOTTOM } from "@/components/card-grid/layout";
 import {
   HOMEPAGE_CARD,
   homepageItemId,

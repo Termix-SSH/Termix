@@ -1,4 +1,13 @@
-import { DashboardIcon, GearIcon } from "@/components/icons";
+import {
+  DashboardIcon,
+  GearIcon,
+  KeyIcon,
+  PencilIcon,
+  PlugIcon,
+  PlusIcon,
+  ServerIcon,
+  ZapIcon,
+} from "@/components/icons";
 import { HostsPage } from "@/hosts/HostsPage";
 import type { TabProps, TermixApp } from "@/app-api";
 import { DashboardComponent, HostTreeComponent } from "./components";
@@ -71,6 +80,7 @@ export function activate(app: TermixApp): void {
     fit: "inline",
   });
   app.registerTab("quick-connect", QuickConnectPage, {
+    icon: ZapIcon,
     singleton: true,
     hostless: true,
     titleKey: "nav.quickConnect",
@@ -81,21 +91,25 @@ export function activate(app: TermixApp): void {
     fit: "fill",
   });
   app.registerTab("hosts", HostsPage, {
+    icon: ServerIcon,
     singleton: true,
     hostless: true,
     titleKey: "frame.allHosts",
   });
   app.registerTab("credentials", CredentialsPage, {
+    icon: KeyIcon,
     singleton: true,
     hostless: true,
     titleKey: "nav.credentials",
   });
   app.registerTab("connections", ConnectionsPage, {
+    icon: PlugIcon,
     singleton: true,
     hostless: true,
     titleKey: "nav.connections",
   });
   app.registerTab("host-overview", HostOverview, {
+    icon: DashboardIcon,
     titleKey: "frame.overview",
     requiresHost: true,
     reuseByHost: true,
@@ -108,21 +122,25 @@ export function activate(app: TermixApp): void {
     hostless: true,
   });
   app.registerTab("host-edit", HostEditPage, {
+    icon: PencilIcon,
     titleKey: "hostEditor.tabTitle",
     requiresHost: true,
     reuseByHost: true,
   });
   app.registerTab("add-host", AddHostPage, {
+    icon: PlusIcon,
     singleton: true,
     hostless: true,
     titleKey: "hostEditor.addTitle",
   });
   app.registerTab("host-defaults", HostDefaultsPage, {
+    icon: GearIcon,
     singleton: true,
     hostless: true,
     titleKey: "hostEditor.defaultsTitle",
   });
   app.registerTab("host-manager", RetiredManageTab, {
+    icon: ServerIcon,
     titleKey: "tab.manage",
     singleton: true,
     hostless: true,

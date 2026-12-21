@@ -4,10 +4,12 @@ import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { AppsIcon, PlayIcon, SquareIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { ListRow } from "@/components/list-row";
+import { Card } from "@/components/card";
+import { List, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
-import { ToolbarSelect } from "@/components/panel-layout";
-import { SectionHeading } from "@/components/form-row";
+import { FormRow } from "@/components/form-row";
+import { SectionCard } from "@/components/section-card";
+import { Select } from "@/components/select";
 import { StatusBadge } from "@/components/status";
 import { InlineView } from "@/components/surface/surface-scope";
 import {
@@ -81,6 +83,9 @@ export function X11AppsView({
     }
   };
 
+  const ready = !!data?.configured;
+  const canStart = !starting && hostId !== NO_HOST && !!command.trim();
+
   let body: React.ReactNode;
   if (!data) body = <LoadingState label={t("x11.loading")} />;
   else if (!data.configured)
@@ -93,54 +98,54 @@ export function X11AppsView({
     );
   else
     body = (
-      <div className="flex flex-col gap-3 p-4">
-        <p className="text-small text-fg-dim">{t("x11.hint")}</p>
-        <div
-          className="flex flex-wrap items-center gap-2"
-          onKeyDown={(e) => {
-            if (e.key === "Enter") void start();
-          }}
-        >
-          <ToolbarSelect
-            label={t("x11.host")}
-            value={hostId}
-            onChange={setHostId}
-            options={[
-              { value: NO_HOST, label: t("x11.pickHost") },
-              ...sshHosts.map((host) => ({
-                value: String(host.id),
-                label: host.name || host.ip,
-              })),
-            ]}
-          />
-          <Input
-            aria-label={t("x11.commandPlaceholder")}
-            value={command}
-            onChange={(e) => setCommand(e.target.value)}
-            placeholder={t("x11.commandPlaceholder")}
-            className="min-w-0 flex-1 font-mono"
-            spellCheck={false}
-          />
-          <Button
-            variant="primary"
-            onClick={() => void start()}
-            disabled={starting || hostId === NO_HOST || !command.trim()}
-          >
-            <PlayIcon />
-            {t("x11.start")}
-          </Button>
-        </div>
-        <SectionHeading
-          title={
-            data.apps.length > 0
-              ? `${t("x11.programs")} ${data.apps.length}`
-              : t("x11.programs")
+      <div className="flex flex-col gap-3 p-3">
+        <SectionCard title={t("x11.startTitle")}>
+          <FormRow label={t("x11.host")}>
+            <Select
+              value={hostId}
+              onValueChange={setHostId}
+              options={[
+                { value: NO_HOST, label: t("x11.pickHost") },
+                ...sshHosts.map((host) => ({
+                  value: String(host.id),
+                  label: host.name || host.ip,
+                })),
+              ]}
+            />
+          </FormRow>
+          <FormRow label={t("x11.command")} hint={t("x11.hint")}>
+            <Input
+              value={command}
+              onChange={(e) => setCommand(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") void start();
+              }}
+              placeholder={t("x11.commandPlaceholder")}
+              className="font-mono"
+              spellCheck={false}
+            />
+          </FormRow>
+        </SectionCard>
+        <Card
+          flush
+          scroll={false}
+          title={t("x11.programs")}
+          actions={
+            data.apps.length > 0 ? (
+              <span className="tabular-nums text-fg-dim">
+                {data.apps.length}
+              </span>
+            ) : undefined
           }
-        />
-        {data.apps.length === 0 ? (
-          <p className="text-small text-fg-dim">{t("x11.empty")}</p>
-        ) : (
-          <div role="listbox" aria-label={t("x11.programs")}>
+        >
+          <List
+            label={t("x11.programs")}
+            empty={
+              <div className="flex h-row items-center px-3 text-small text-fg-dim">
+                {t("x11.empty")}
+              </div>
+            }
+          >
             {data.apps.map((app) => {
               const last = app.output.trim().split("\n").pop();
               return (
@@ -154,37 +159,27 @@ export function X11AppsView({
                       : app.hostName
                   }
                   end={
-                    <>
-                      <StatusBadge
-                        tone={
-                          app.running
-                            ? "ok"
-                            : app.exitCode === 0
-                              ? "idle"
-                              : "bad"
-                        }
-                      >
-                        {app.running
-                          ? t("x11.running")
-                          : t("x11.exited", { code: app.exitCode ?? "?" })}
-                      </StatusBadge>
-                      <Button
-                        variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          void stop(app);
-                        }}
-                      >
-                        <SquareIcon />
-                        {app.running ? t("x11.stop") : t("x11.remove")}
-                      </Button>
-                    </>
+                    <StatusBadge
+                      tone={
+                        app.running ? "ok" : app.exitCode === 0 ? "idle" : "bad"
+                      }
+                    >
+                      {app.running
+                        ? t("x11.running")
+                        : t("x11.exited", { code: app.exitCode ?? "?" })}
+                    </StatusBadge>
+                  }
+                  actions={
+                    <Button variant="ghost" onClick={() => void stop(app)}>
+                      <SquareIcon />
+                      {app.running ? t("x11.stop") : t("x11.remove")}
+                    </Button>
                   }
                 />
               );
             })}
-          </div>
-        )}
+          </List>
+        </Card>
       </div>
     );
 
@@ -193,6 +188,18 @@ export function X11AppsView({
       open
       onOpenChange={(open) => !open && onClose()}
       title={t("x11.title")}
+      actions={
+        ready ? (
+          <Button
+            variant="primary"
+            onClick={() => void start()}
+            disabled={!canStart}
+          >
+            <PlayIcon />
+            {t("x11.start")}
+          </Button>
+        ) : undefined
+      }
     >
       {body}
     </InlineView>

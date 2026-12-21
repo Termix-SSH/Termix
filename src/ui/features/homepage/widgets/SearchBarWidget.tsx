@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import { SearchIcon } from "@/components/icons";
+import { SearchBox } from "@/components/search-box";
+import { Button } from "@/components/button";
 import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type {
@@ -59,29 +61,24 @@ function SearchBarWidget({
       <WidgetTitle title={widget.title} icon={<SearchIcon size={12} />} />
       <form
         onSubmit={handleSubmit}
-        className="flex items-center gap-1 flex-1 px-2"
+        className="flex items-center gap-2 flex-1 px-2"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <SearchIcon size={12} className="text-fg-dim shrink-0" />
-        <input
-          ref={inputRef}
-          type="search"
+        <SearchBox
+          inputRef={inputRef}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={setQuery}
           placeholder={
             placeholder ||
             `${t("homepage.searchPlaceholder")} ${ENGINE_LABELS[engine]}...`
           }
           disabled={isReadOnly}
-          className="flex-1 bg-transparent text-small text-fg placeholder:text-fg-dim outline-none border-none min-w-0"
+          className="flex-1"
         />
         {query.trim() && (
-          <button
-            type="submit"
-            className="shrink-0 text-small font-strong text-accent hover:opacity-80"
-          >
+          <Button type="submit" className="shrink-0">
             {t("homepage.searchGo")}
-          </button>
+          </Button>
         )}
       </form>
     </div>

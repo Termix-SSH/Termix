@@ -1,8 +1,12 @@
 name: Release
 
-# Stable: run by hand from a dev-X.Y.Z branch. Beta: run by hand from a dev
-# branch, or let the Tuesday and Friday schedule snapshot the newest dev
-# branch when it moved since the last beta.
+# Every run is started by a person, except the weekly beta (beta-schedule.yml).
+# Steps and recovery are in the release runbook.
+#
+# Maintenance: a stable run from a branch of an older line (dev-26.12.3 after
+# 27.1.0 is out) is a patch. It never touches main, latest, beta, the docs,
+# Flatpak, Homebrew or the app stores. It moves only the line's Docker tag
+# (26.12) and its GitHub release is not marked latest.
 #
 # The release stays a draft until every build has uploaded its files. Then
 # publish checks them against scripts/release-assets.cjs and publishes once.
@@ -50,7 +54,7 @@ jobs:
     outputs:
       channel: ${{ steps.mode.outputs.channel }}
       mode: ${{ steps.mode.outputs.mode }}
-      skip: ${{ steps.beta.outputs.skip || 'false' }}
+      line: ${{ steps.info.outputs.line || 'current' }}
       version: ${{ steps.info.outputs.version || steps.beta.outputs.version }}
       release_tag: ${{ steps.info.outputs.release_tag || steps.beta.outputs.release_tag }}
       mobile_version: ${{ steps.info.outputs.mobile_version }}
@@ -66,21 +70,21 @@ jobs:
           client-id: ${{ vars.CI_APP_CLIENT_ID }}
           private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
           owner: Termix-SSH
-          repositories: Termix,Mobile
+          repositories: Termix
           permission-contents: read
 
       - name: Resolve channel and mode
         id: mode
         env:
-          CHANNEL: ${{ inputs.channel || 'Beta' }}
-          MODE: ${{ inputs.mode || 'Everything' }}
+          CHANNEL: ${{ inputs.channel }}
+          MODE: ${{ inputs.mode }}
         run: |
           echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
 
       # A published release never changes, so a late fix gets a new patch version.
       - name: Guard branch
-        if: ${{ github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/dev-') }}
+        if: ${{ !startsWith(github.ref, 'refs/heads/dev-') }}
         run: |
           echo "Releases must be run from a dev branch (got $GITHUB_REF)."
           exit 1
@@ -111,6 +115,16 @@ jobs:
             echo "release_tag=v$VERSION"
           } >> "$GITHUB_OUTPUT"
 
+          # An older line than the newest stable (26.12.3 after 27.1.0) is a
+          # maintenance release.
+          STABLE=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          LINE=current
+          if [ -n "$STABLE" ] && node -e 'process.exit(require("./scripts/latest-dev-branch.cjs").lineOlderThan(process.argv[1], process.argv[2]) ? 0 : 1)' "$VERSION" "$STABLE"; then
+            LINE=maintenance
+          fi
+          echo "Release line: $LINE (newest stable ${STABLE:-none})"
+          echo "line=$LINE" >> "$GITHUB_OUTPUT"
+
           MOBILE_RAW=$(gh release view -R Termix-SSH/Mobile --json tagName -q .tagName)
           MOBILE_VERSION=$(echo "$MOBILE_RAW" | sed -E 's/^release-//; s/-tag$//; s/^v//')
           if [ -z "$MOBILE_VERSION" ]; then
@@ -140,30 +154,15 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
-            REFS=$(gh api "repos/$GITHUB_REPOSITORY/branches" --paginate -q '.[].name')
-            if ! DEV_BRANCH=$(printf '%s\n' "$REFS" | node scripts/latest-dev-branch.cjs 2>/dev/null); then
-              echo "No dev-X.Y.Z branch is open, so no beta today."
-              echo "skip=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          else
-            DEV_BRANCH="${GITHUB_REF#refs/heads/}"
-          fi
-
+          DEV_BRANCH="${GITHUB_REF#refs/heads/}"
           BASE=$(node scripts/parse-dev-branch.cjs "$DEV_BRANCH")
+
           SHA=$(gh api "repos/$GITHUB_REPOSITORY/branches/$DEV_BRANCH" -q .commit.sha)
           TAGS=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$BASE-beta." -q '.[].ref' | sed 's#^refs/tags/##')
           LATEST=$(printf '%s\n' "$TAGS" | node scripts/beta-version.cjs "$BASE" --latest)
           VERSION=$(printf '%s\n' "$TAGS" | node scripts/beta-version.cjs "$BASE")
 
           if [ -n "$LATEST" ]; then
-            LATEST_SHA=$(gh api "repos/$GITHUB_REPOSITORY/commits/$LATEST" -q .sha)
-            if [ "$LATEST_SHA" = "$SHA" ] && [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
-              echo "$DEV_BRANCH has not moved since $LATEST, so no beta today."
-              echo "skip=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
             PREV="$LATEST"
           else
             PREV=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName 2>/dev/null || true)
@@ -171,7 +170,6 @@ jobs:
 
           echo "Beta $VERSION from $DEV_BRANCH @ $SHA, changes since ${PREV:-nothing}"
           {
-            echo "skip=false"
             echo "dev_branch=$DEV_BRANCH"
             echo "version=$VERSION"
             echo "release_tag=v$VERSION"
@@ -184,7 +182,6 @@ jobs:
   # server is down it warns and the release goes on with what is there.
   translate:
     needs: [prep]
-    if: ${{ needs.prep.outputs.skip != 'true' }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     environment: build
     permissions:
@@ -248,7 +245,7 @@ jobs:
   # pushed to it (stable), or the translated beta snapshot.
   gate-ref:
     needs: [prep, translate, normalize, sync-main]
-    if: ${{ always() && needs.prep.result == 'success' && needs.prep.outputs.skip != 'true' && (needs.translate.result == 'success' || needs.translate.result == 'skipped') && (needs.normalize.result == 'success' || needs.normalize.result == 'skipped') && (needs.sync-main.result == 'success' || needs.sync-main.result == 'skipped') }}
+    if: ${{ always() && needs.prep.result == 'success' && (needs.translate.result == 'success' || needs.translate.result == 'skipped') && (needs.normalize.result == 'success' || needs.normalize.result == 'skipped') && (needs.sync-main.result == 'success' || needs.sync-main.result == 'skipped') }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     permissions:
       contents: read
@@ -300,10 +297,11 @@ jobs:
         string-width-cjs:string-width
         strip-ansi-cjs:strip-ansi
         wrap-ansi-cjs:wrap-ansi
+        better-sqlite3:better-sqlite3-multiple-ciphers
 
   verify-beta:
     needs: [prep, translate, security-gate]
-    if: ${{ always() && needs.prep.outputs.channel == 'Beta' && needs.prep.outputs.skip != 'true' && needs.security-gate.result == 'success' && (needs.translate.result == 'success' || needs.translate.result == 'skipped') }}
+    if: ${{ always() && needs.prep.outputs.channel == 'Beta' && needs.security-gate.result == 'success' && (needs.translate.result == 'success' || needs.translate.result == 'skipped') }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     permissions:
       contents: read
@@ -323,7 +321,7 @@ jobs:
       - name: Install dependencies
         run: npm run ci:install
 
-      - name: Build plugin SDK
+      - name: Build SDK
         run: npm run build:sdk
 
       - name: Lint
@@ -415,9 +413,11 @@ jobs:
           git commit -m "chore: lint, format, and bump version to $VERSION"
           git push origin HEAD:"$DEV_BRANCH"
 
+  # main holds the last stable of the current line. Maintenance releases of
+  # an older line never touch it.
   sync-main:
     needs: [prep, normalize]
-    if: ${{ needs.prep.outputs.channel == 'Stable' && needs.prep.outputs.mode != 'Dry run' }}
+    if: ${{ needs.prep.outputs.channel == 'Stable' && needs.prep.outputs.line == 'current' && needs.prep.outputs.mode != 'Dry run' }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     environment: build
     permissions:
@@ -477,8 +477,9 @@ jobs:
       MOBILE_VERSION: ${{ needs.prep.outputs.mobile_version }}
       MOBILE_TAG: ${{ needs.prep.outputs.mobile_tag }}
       GATED_SHA: ${{ needs.gate-ref.outputs.sha }}
+      LINE: ${{ needs.prep.outputs.line }}
     outputs:
-      main_sha: ${{ steps.merge.outputs.main_sha }}
+      release_sha: ${{ steps.merge.outputs.release_sha }}
       build_ref: ${{ steps.merge.outputs.build_ref }}
     steps:
       - name: App token
@@ -526,7 +527,16 @@ jobs:
             echo "DRY RUN: downstream jobs will build from $DEV_BRANCH instead of main."
             {
               echo "build_ref=$DEV_BRANCH"
-              echo "main_sha="
+              echo "release_sha="
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$LINE" = "maintenance" ]; then
+            echo "Maintenance release: main stays on the current line, the release is made from $GATED_SHA."
+            {
+              echo "build_ref=$GATED_SHA"
+              echo "release_sha=$GATED_SHA"
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -569,13 +579,13 @@ jobs:
 
           MAIN_SHA=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" -q .sha)
           {
-            echo "main_sha=$MAIN_SHA"
+            echo "release_sha=$MAIN_SHA"
             echo "build_ref=$MAIN_SHA"
           } >> "$GITHUB_OUTPUT"
 
   docker:
     needs: [prep, translate, security-gate, verify-beta, merge-to-main]
-    if: ${{ always() && needs.prep.result == 'success' && needs.prep.outputs.skip != 'true' && needs.security-gate.result == 'success' && (needs.merge-to-main.result == 'success' || needs.verify-beta.result == 'success') }}
+    if: ${{ always() && needs.prep.result == 'success' && needs.security-gate.result == 'success' && (needs.merge-to-main.result == 'success' || needs.verify-beta.result == 'success') }}
     uses: ./.github/workflows/docker.yml
     permissions:
       contents: read
@@ -597,7 +607,7 @@ jobs:
   # Its tag is only made when it is published.
   create-draft:
     needs: [prep, translate, security-gate, verify-beta, merge-to-main]
-    if: ${{ always() && needs.prep.result == 'success' && needs.prep.outputs.skip != 'true' && needs.prep.outputs.mode != 'Dry run' && needs.security-gate.result == 'success' && (needs.merge-to-main.result == 'success' || needs.verify-beta.result == 'success') }}
+    if: ${{ always() && needs.prep.result == 'success' && needs.prep.outputs.mode != 'Dry run' && needs.security-gate.result == 'success' && (needs.merge-to-main.result == 'success' || needs.verify-beta.result == 'success') }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     environment: build
     permissions:
@@ -610,7 +620,7 @@ jobs:
       MOBILE_VERSION: ${{ needs.prep.outputs.mobile_version }}
       MOBILE_TAG: ${{ needs.prep.outputs.mobile_tag }}
       PREV_REF: ${{ needs.prep.outputs.prev_ref }}
-      TARGET_SHA: ${{ needs.merge-to-main.outputs.main_sha || needs.translate.outputs.sha || needs.prep.outputs.sha }}
+      TARGET_SHA: ${{ needs.merge-to-main.outputs.release_sha || needs.translate.outputs.sha || needs.prep.outputs.sha }}
     outputs:
       release_id: ${{ steps.draft.outputs.id }}
     steps:
@@ -711,7 +721,7 @@ jobs:
 
   electron-release:
     needs: [prep, translate, verify-beta, merge-to-main, create-draft]
-    if: ${{ always() && needs.prep.result == 'success' && needs.prep.outputs.skip != 'true' && (needs.merge-to-main.result == 'success' || needs.verify-beta.result == 'success') && (needs.create-draft.result == 'success' || (needs.create-draft.result == 'skipped' && needs.prep.outputs.mode == 'Dry run')) }}
+    if: ${{ always() && needs.prep.result == 'success' && (needs.merge-to-main.result == 'success' || needs.verify-beta.result == 'success') && (needs.create-draft.result == 'success' || (needs.create-draft.result == 'skipped' && needs.prep.outputs.mode == 'Dry run')) }}
     permissions:
       contents: write
       id-token: write
@@ -761,7 +771,7 @@ jobs:
       source_ref: ${{ needs.merge-to-main.outputs.build_ref || needs.translate.outputs.sha || needs.prep.outputs.sha }}
       from_run: true
       upload: ${{ needs.prep.outputs.mode != 'Dry run' }}
-      pages: ${{ needs.prep.outputs.channel == 'Stable' && needs.prep.outputs.mode != 'Dry run' }}
+      pages: ${{ needs.prep.outputs.channel == 'Stable' && needs.prep.outputs.line == 'current' && needs.prep.outputs.mode != 'Dry run' }}
       publish: false
     secrets:
       FLATPAK_GPG_KEY: ${{ secrets.FLATPAK_GPG_KEY }}
@@ -771,7 +781,7 @@ jobs:
   # nothing is downloaded and the download counts stay true.
   checksums:
     needs: [prep, create-draft, docker, electron-release, flatpak]
-    if: ${{ always() && needs.prep.result == 'success' && needs.prep.outputs.skip != 'true' && needs.docker.result == 'success' && needs.electron-release.result == 'success' && needs.flatpak.result == 'success' && (needs.create-draft.result == 'success' || (needs.create-draft.result == 'skipped' && needs.prep.outputs.mode == 'Dry run')) }}
+    if: ${{ always() && needs.prep.result == 'success' && needs.docker.result == 'success' && needs.electron-release.result == 'success' && needs.flatpak.result == 'success' && (needs.create-draft.result == 'success' || (needs.create-draft.result == 'skipped' && needs.prep.outputs.mode == 'Dry run')) }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     environment: build
     permissions:
@@ -956,7 +966,7 @@ jobs:
         checksums,
         sign-sums,
       ]
-    if: ${{ always() && needs.prep.result == 'success' && needs.prep.outputs.skip != 'true' && needs.security-gate.result == 'success' && needs.checksums.result == 'success' && needs.sign-sums.result == 'success' && needs.docker.result == 'success' && needs.electron-release.result == 'success' && needs.flatpak.result == 'success' && (needs.create-draft.result == 'success' || (needs.create-draft.result == 'skipped' && needs.prep.outputs.mode == 'Dry run')) }}
+    if: ${{ always() && needs.prep.result == 'success' && needs.security-gate.result == 'success' && needs.checksums.result == 'success' && needs.sign-sums.result == 'success' && needs.docker.result == 'success' && needs.electron-release.result == 'success' && needs.flatpak.result == 'success' && (needs.create-draft.result == 'success' || (needs.create-draft.result == 'skipped' && needs.prep.outputs.mode == 'Dry run')) }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     environment: build
     permissions:
@@ -964,6 +974,7 @@ jobs:
     env:
       TAG: ${{ needs.prep.outputs.release_tag }}
       CHANNEL: ${{ needs.prep.outputs.channel == 'Beta' && 'beta' || 'stable' }}
+      LINE: ${{ needs.prep.outputs.line }}
       RELEASE_ID: ${{ needs.create-draft.outputs.release_id }}
     steps:
       - name: Checkout repository
@@ -1050,8 +1061,9 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -q .body > RELEASE_BODY.md
           node scripts/release-assets.cjs notes strip RELEASE_BODY.md
+          # Betas and maintenance releases of an older line never take latest.
           LATEST=false
-          if [ "$CHANNEL" = "stable" ]; then LATEST=true; fi
+          if [ "$CHANNEL" = "stable" ] && [ "$LINE" = "current" ]; then LATEST=true; fi
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
             -f tag_name="$TAG" -F draft=false -f make_latest="$LATEST" \
             -F body=@RELEASE_BODY.md > /dev/null
@@ -1071,15 +1083,17 @@ jobs:
       contents: read
     with:
       version: ${{ needs.prep.outputs.version }}
-      build_type: ${{ needs.prep.outputs.channel == 'Beta' && 'Beta' || 'Production' }}
+      build_type: ${{ needs.prep.outputs.channel == 'Beta' && 'Beta' || (needs.prep.outputs.line == 'maintenance' && 'Maintenance' || 'Production') }}
     secrets:
       GHCR_LUKEGUS_TOKEN: ${{ secrets.GHCR_LUKEGUS_TOKEN }}
       DOCKERHUB_BUGATTIGUY527_TOKEN: ${{ secrets.DOCKERHUB_BUGATTIGUY527_TOKEN }}
       DOCKERHUB_TERMIXSSH_TOKEN: ${{ secrets.DOCKERHUB_TERMIXSSH_TOKEN }}
 
+  # Everything below is for the current line only: a maintenance release of
+  # an older line must not change what people on newer versions get.
   flatpak-deploy:
     needs: [prep, publish]
-    if: ${{ always() && needs.publish.result == 'success' && needs.prep.outputs.channel == 'Stable' && needs.prep.outputs.mode != 'Dry run' }}
+    if: ${{ always() && needs.publish.result == 'success' && needs.prep.outputs.channel == 'Stable' && needs.prep.outputs.line == 'current' && needs.prep.outputs.mode != 'Dry run' }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     permissions:
       pages: write
@@ -1093,7 +1107,7 @@ jobs:
 
   electron-submit:
     needs: [prep, merge-to-main, publish]
-    if: ${{ always() && needs.publish.result == 'success' && needs.prep.outputs.channel == 'Stable' && needs.prep.outputs.mode != 'Dry run' && needs.prep.outputs.mode != 'Skip submit' }}
+    if: ${{ always() && needs.publish.result == 'success' && needs.prep.outputs.channel == 'Stable' && needs.prep.outputs.line == 'current' && needs.prep.outputs.mode != 'Dry run' && needs.prep.outputs.mode != 'Skip submit' }}
     permissions:
       contents: write
       id-token: write
@@ -1125,7 +1139,7 @@ jobs:
 
   cask-commit-back:
     needs: [prep, electron-release, publish]
-    if: ${{ always() && needs.publish.result == 'success' && needs.prep.outputs.channel == 'Stable' && needs.prep.outputs.mode != 'Dry run' }}
+    if: ${{ always() && needs.publish.result == 'success' && needs.prep.outputs.channel == 'Stable' && needs.prep.outputs.line == 'current' && needs.prep.outputs.mode != 'Dry run' }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     environment: build
     permissions:
@@ -1180,7 +1194,7 @@ jobs:
 
   prune-betas:
     needs: [prep, publish]
-    if: ${{ always() && needs.prep.outputs.channel == 'Stable' && needs.publish.result == 'success' && needs.prep.outputs.mode != 'Dry run' }}
+    if: ${{ always() && needs.prep.outputs.channel == 'Stable' && needs.prep.outputs.line == 'current' && needs.publish.result == 'success' && needs.prep.outputs.mode != 'Dry run' }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     environment: build
     permissions: {}
@@ -1212,7 +1226,7 @@ jobs:
   # merge it into main once the release is out. No branch means nothing to do.
   docs-merge:
     needs: [prep, publish]
-    if: ${{ always() && needs.prep.outputs.channel == 'Stable' && needs.publish.result == 'success' && needs.prep.outputs.mode != 'Dry run' }}
+    if: ${{ always() && needs.prep.outputs.channel == 'Stable' && needs.prep.outputs.line == 'current' && needs.publish.result == 'success' && needs.prep.outputs.mode != 'Dry run' }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     environment: build
     permissions: {}
@@ -1264,7 +1278,7 @@ jobs:
 
   docs-refresh:
     needs: [prep, publish, docs-merge]
-    if: ${{ always() && needs.prep.outputs.channel == 'Stable' && needs.publish.result == 'success' && needs.prep.outputs.mode != 'Dry run' }}
+    if: ${{ always() && needs.prep.outputs.channel == 'Stable' && needs.prep.outputs.line == 'current' && needs.publish.result == 'success' && needs.prep.outputs.mode != 'Dry run' }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     environment: build
     permissions: {}

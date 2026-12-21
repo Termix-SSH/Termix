@@ -107,13 +107,15 @@ describe("toolbar menus", () => {
       ctrlKey: false,
     });
 
-  it("creates files and folders directly", () => {
+  it("creates files and folders from New", async () => {
     toolbar();
+    open("fileManager.new");
     fireEvent.click(
-      screen.getByRole("button", { name: "fileManager.newFile" }),
+      await screen.findByRole("menuitem", { name: "fileManager.newFile" }),
     );
+    open("fileManager.new");
     fireEvent.click(
-      screen.getByRole("button", { name: "fileManager.newFolder" }),
+      await screen.findByRole("menuitem", { name: "fileManager.newFolder" }),
     );
     expect(props.handleCreateNewFile).toHaveBeenCalledOnce();
     expect(props.handleCreateNewFolder).toHaveBeenCalledOnce();
@@ -174,7 +176,34 @@ describe("FileManagerToolbar edit lock", () => {
       screen.getByRole("button", { name: "fileManager.upload" }),
     ).toBeDisabled();
     expect(
-      screen.getByRole("button", { name: "fileManager.newFile" }),
+      screen.getByRole("button", { name: "fileManager.new" }),
     ).toBeDisabled();
+  });
+});
+
+describe("compact toolbar", () => {
+  it("gives the path its own row and keeps New and Upload as icons", () => {
+    const { container } = render(<FileManagerToolbar {...props} compact />);
+    const path = screen.getByRole("group", { name: "fileManager.path" });
+    const search = screen.getByPlaceholderText("fileManager.searchFiles");
+    const rows = Array.from(container.children);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContainElement(search);
+    expect(rows[1]).toContainElement(path);
+    expect(
+      screen.getByRole("button", { name: "fileManager.upload" }),
+    ).not.toHaveTextContent("fileManager.upload");
+    expect(
+      screen.getByRole("button", { name: "fileManager.new" }),
+    ).not.toHaveTextContent("fileManager.new");
+    expect(
+      screen.queryByRole("button", { name: "fileManager.toggleSidebar" }),
+    ).toBeNull();
+  });
+
+  it("keeps the path in the main row with labelled buttons by default", () => {
+    const { container } = render(<FileManagerToolbar {...props} />);
+    expect(container.children).toHaveLength(1);
+    expect(screen.getByText("fileManager.upload")).toBeInTheDocument();
   });
 });

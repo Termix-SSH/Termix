@@ -11,13 +11,18 @@ import { tabIcon } from "@/shell/tabUtils";
 import { getSessionTimeoutMinutes } from "@/api/open-tabs-api";
 import { type Tab, type TabType } from "@/types/ui-types";
 import { EmptyState } from "@/components/empty-state";
+import { Facts } from "@/components/panel-layout";
+import { SearchBox } from "@/components/search-box";
 import {
-  Facts,
-  GroupHeading,
-  PanelSearch,
-  ToolbarBand,
-} from "@/components/panel-layout";
-import { ListBadge, ListRow, ListRowAction } from "@/components/list-kit";
+  List,
+  ListBadge,
+  ListGroup,
+  ListRow,
+  ListRowAction,
+} from "@/components/list";
+import { TableLayout } from "@/components/layouts/layouts";
+import type { RowAction } from "@/components/row-actions";
+import { cn } from "@/lib/utils";
 import { usePageVisibleInterval } from "@/hooks/use-page-visible-interval";
 import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useTranslation } from "@/app-api";
@@ -86,9 +91,12 @@ function ConnectionRow({
   onSwitch,
   onClose,
   switchTitle,
+  closeTitle,
   faded,
   onRename,
   isDragging,
+  dropTarget,
+  ...rest
 }: {
   isActive?: boolean;
   isLive: boolean;
@@ -97,16 +105,28 @@ function ConnectionRow({
   hostName?: string;
   subLabel: string;
   icon: React.ReactNode;
-  onSwitch?: () => void;
+  onSwitch: () => void;
   onClose: () => void;
-  switchTitle?: string;
+  switchTitle: string;
+  closeTitle: string;
   faded?: boolean;
   onRename?: (newLabel: string) => void;
   isDragging?: boolean;
-}) {
+  dropTarget?: boolean;
+} & Pick<React.HTMLAttributes<HTMLDivElement>, "onPointerDown" | "style"> & {
+    ref?: React.Ref<HTMLDivElement>;
+  }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const [editValue, setEditValue] = useState(name);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // A closing menu puts focus back on its button first, so focus the field after.
+  useEffect(() => {
+    if (!editing) return;
+    const timer = setTimeout(() => inputRef.current?.select(), 0);
+    return () => clearTimeout(timer);
+  }, [editing]);
 
   function commitEdit() {
     const trimmed = editValue.trim();
@@ -121,17 +141,51 @@ function ConnectionRow({
   const typeLabel = registered ? t(registered) : tabType;
   const stop = (e: React.PointerEvent) => e.stopPropagation();
 
+  const menu: RowAction[] = [
+    {
+      id: "switch",
+      label: switchTitle,
+      icon: <LinkExternalIcon />,
+      onSelect: onSwitch,
+    },
+    ...(onRename
+      ? [
+          {
+            id: "rename",
+            label: t("connections.rename"),
+            icon: <PencilIcon />,
+            onSelect: () => {
+              setEditValue(name);
+              setEditing(true);
+            },
+          },
+        ]
+      : []),
+    {
+      id: "close",
+      label: closeTitle,
+      icon: <XIcon />,
+      danger: true,
+      separator: true,
+      onSelect: onClose,
+    },
+  ];
+
   return (
     <ListRow
+      {...rest}
       tone={isLive ? "success" : "muted"}
       selected={isActive}
       active={editing}
       dimmed={faded || isDragging}
       onClick={!editing ? onSwitch : undefined}
+      className={cn(dropTarget && kit.pickedTop)}
       icon={icon}
       title={
         editing ? (
           <input
+            ref={inputRef}
+            aria-label={t("connections.rename")}
             value={editValue}
             onChange={(e) => setEditValue(e.target.value)}
             onBlur={commitEdit}
@@ -143,13 +197,12 @@ function ConnectionRow({
             onClick={(e) => e.stopPropagation()}
             onPointerDown={stop}
             className={`w-full min-w-0 bg-transparent text-normal font-strong text-fg outline-none ${kit.pickedBottom}`}
-            autoFocus
           />
         ) : (
           name
         )
       }
-      badges={<ListBadge className="ml-auto">{typeLabel}</ListBadge>}
+      badges={<ListBadge>{typeLabel}</ListBadge>}
       meta={
         <Facts>
           {hostName && hostName !== name ? <span>{hostName}</span> : null}
@@ -162,55 +215,23 @@ function ConnectionRow({
             label={t("common.save")}
             tone="brand"
             onPointerDown={stop}
+            onMouseDown={(e) => e.preventDefault()}
             onClick={commitEdit}
           >
             <CheckIcon />
           </ListRowAction>
         ) : (
-          <>
-            {onRename && (
-              <ListRowAction
-                label={t("connections.rename")}
-                onPointerDown={stop}
-                onClick={() => {
-                  setEditValue(name);
-                  setEditing(true);
-                }}
-              >
-                <PencilIcon />
-              </ListRowAction>
-            )}
-            {switchTitle && onSwitch && (
-              <ListRowAction
-                label={switchTitle}
-                tone="brand"
-                onPointerDown={stop}
-                onClick={onSwitch}
-              >
-                <LinkExternalIcon />
-              </ListRowAction>
-            )}
-            <ListRowAction
-              label={t("common.close")}
-              tone="destructive"
-              onPointerDown={stop}
-              onClick={onClose}
-            >
-              <XIcon />
-            </ListRowAction>
-          </>
+          <ListRowAction
+            label={closeTitle}
+            tone="destructive"
+            onPointerDown={stop}
+            onClick={onClose}
+          >
+            <XIcon />
+          </ListRowAction>
         )
       }
-    />
-  );
-}
-
-function SectionHeader({ label, count }: { label: string; count: number }) {
-  return (
-    <GroupHeading
-      title={label}
-      count={count}
-      className={`px-3 pb-1 pt-2 ${kit.lineBottom}`}
+      menu={editing ? undefined : menu}
     />
   );
 }
@@ -376,8 +397,6 @@ export function ConnectionsPanel({
   );
 
   const hasAnything = openTabs.length > 0 || backgroundTabs.length > 0;
-  const hasResults =
-    filteredOpenTabs.length > 0 || filteredBackgroundTabs.length > 0;
 
   const pluginSections = (
     <ComponentSlot
@@ -404,65 +423,64 @@ export function ConnectionsPanel({
   }
 
   return (
-    <div className="flex flex-col">
-      <ToolbarBand>
-        <PanelSearch
+    <TableLayout
+      end={
+        <SearchBox
           value={search}
           onChange={setSearch}
           placeholder={t("connections.search")}
-          fill
         />
-      </ToolbarBand>
-
-      {!hasResults && <EmptyState title={t("connections.noSearchResults")} />}
-
-      {filteredOpenTabs.length > 0 && (
-        <div className="flex flex-col">
-          <SectionHeader
-            label={t("connections.sectionOpen")}
+      }
+    >
+      <List
+        fill
+        label={t("nav.connections")}
+        empty={<EmptyState title={t("connections.noSearchResults")} />}
+      >
+        {filteredOpenTabs.length > 0 && (
+          <ListGroup
+            title={t("connections.sectionOpen")}
             count={filteredOpenTabs.length}
-          />
-          {filteredOpenTabs.map((tab, index) => {
-            const isActive = tab.id === activeTabId;
-            const liveSession = tab.instanceId
-              ? sessionByInstanceId.get(tab.instanceId)
-              : undefined;
-            const tracksSession = !!getTabType(tab.type)?.commandTarget;
-            const isLive = tracksSession
-              ? (liveSession?.isConnected ?? false)
-              : true;
-            const duration = liveSession?.createdAt
-              ? formatDuration(now - liveSession.createdAt)
-              : formatDuration(now - tab.openedAt);
+          >
+            {filteredOpenTabs.map((tab) => {
+              const isActive = tab.id === activeTabId;
+              const liveSession = tab.instanceId
+                ? sessionByInstanceId.get(tab.instanceId)
+                : undefined;
+              const tracksSession = !!getTabType(tab.type)?.commandTarget;
+              const isLive = tracksSession
+                ? (liveSession?.isConnected ?? false)
+                : true;
+              const duration = liveSession?.createdAt
+                ? formatDuration(now - liveSession.createdAt)
+                : formatDuration(now - tab.openedAt);
 
-            const displayName = tab.customLabel ?? tab.host?.name ?? tab.label;
-            const hostName = tab.host?.name;
-            const isDraggingThis = dragTabId === tab.id;
-            const isDropTarget = dragOverTabId === tab.id && !isDraggingThis;
+              const displayName =
+                tab.customLabel ?? tab.host?.name ?? tab.label;
+              const hostName = tab.host?.name;
+              const isDraggingThis = dragTabId === tab.id;
 
-            return (
-              <div
-                key={tab.id}
-                ref={(el) => {
-                  if (el) rowEls.current.set(tab.id, el);
-                  else rowEls.current.delete(tab.id);
-                }}
-                onPointerDown={(e) => {
-                  if (e.button !== 0) return;
-                  dragStartY.current = e.clientY;
-                  didDragRef.current = false;
-                  setDragTabId(tab.id);
-                }}
-                className={`relative ${isDropTarget ? "before:absolute before:inset-x-0 before:top-0 before:z-20 before:h-1 before:bg-accent" : ""}`}
-                style={{
-                  cursor: dragTabId
-                    ? isDraggingThis
-                      ? "grabbing"
-                      : "default"
-                    : "grab",
-                }}
-              >
+              return (
                 <ConnectionRow
+                  key={tab.id}
+                  ref={(el: HTMLDivElement | null) => {
+                    if (el) rowEls.current.set(tab.id, el);
+                    else rowEls.current.delete(tab.id);
+                  }}
+                  onPointerDown={(e) => {
+                    if (e.button !== 0) return;
+                    dragStartY.current = e.clientY;
+                    didDragRef.current = false;
+                    setDragTabId(tab.id);
+                  }}
+                  style={{
+                    cursor: dragTabId
+                      ? isDraggingThis
+                        ? "grabbing"
+                        : "default"
+                      : "grab",
+                  }}
+                  dropTarget={dragOverTabId === tab.id && !isDraggingThis}
                   isActive={isActive}
                   isLive={isLive}
                   tabType={tab.type}
@@ -476,6 +494,8 @@ export function ConnectionsPanel({
                         : t("connections.disconnected")
                   }
                   icon={tabIcon(tab.type)}
+                  switchTitle={t("connections.show")}
+                  closeTitle={t("common.close")}
                   onSwitch={() => {
                     if (!didDragRef.current) onSwitchToTab(tab.id);
                   }}
@@ -487,68 +507,69 @@ export function ConnectionsPanel({
                   }
                   isDragging={isDraggingThis}
                 />
-              </div>
-            );
-          })}
-        </div>
-      )}
+              );
+            })}
+          </ListGroup>
+        )}
 
-      {filteredBackgroundTabs.length > 0 && (
-        <div className="flex flex-col">
-          <SectionHeader
-            label={t("connections.sectionBackground")}
+        {filteredBackgroundTabs.length > 0 && (
+          <ListGroup
+            title={t("connections.sectionBackground")}
             count={filteredBackgroundTabs.length}
-          />
-          <div className={`px-3 py-1 ${kit.lineBottom}`}>
-            <span className="text-small text-fg-dim">
-              {t("connections.backgroundDesc", {
-                minutes: persistMinutes,
-              })}
-            </span>
-          </div>
-          {filteredBackgroundTabs.map((record, index) => {
-            const host = record.hostId
-              ? allHosts.find((h) => h.id === String(record.hostId))
-              : undefined;
-            const expiresIn = expiryRemaining(record.updatedAt, persistMinutes);
+            actions={
+              <span className="text-small text-fg-dim">
+                {t("connections.backgroundDesc", { minutes: persistMinutes })}
+              </span>
+            }
+          >
+            {filteredBackgroundTabs.map((record) => {
+              const host = record.hostId
+                ? allHosts.find((h) => h.id === String(record.hostId))
+                : undefined;
+              const expiresIn = expiryRemaining(
+                record.updatedAt,
+                persistMinutes,
+              );
 
-            return (
-              <ConnectionRow
-                key={record.id}
-                isLive={false}
-                faded
-                tabType={record.tabType}
-                name={host?.name ?? record.label}
-                subLabel={
-                  expiresIn
-                    ? t("connections.expiresIn", { duration: expiresIn })
-                    : t("connections.expiringNow")
-                }
-                icon={tabIcon(record.tabType as TabType)}
-                onSwitch={() => {
-                  const liveSession = sessionByInstanceId.get(record.id);
-                  onReopenTab(record, liveSession?.sessionId ?? null);
-                }}
-                onClose={async () => {
-                  const ok = await confirm({
-                    title: t("connections.forgetConfirm", {
-                      name: host?.name ?? record.label,
-                    }),
-                    confirmLabel: t("connections.forget"),
-                  });
-                  if (!ok) return;
-                  await deleteOpenTab(record.id).catch(() => {});
-                  onForgetBackground(record.id);
-                }}
-                switchTitle={t("connections.reconnect")}
-              />
-            );
-          })}
-        </div>
-      )}
+              return (
+                <ConnectionRow
+                  key={record.id}
+                  isLive={false}
+                  faded
+                  tabType={record.tabType}
+                  name={host?.name ?? record.label}
+                  subLabel={
+                    expiresIn
+                      ? t("connections.expiresIn", { duration: expiresIn })
+                      : t("connections.expiringNow")
+                  }
+                  icon={tabIcon(record.tabType as TabType)}
+                  onSwitch={() => {
+                    const liveSession = sessionByInstanceId.get(record.id);
+                    onReopenTab(record, liveSession?.sessionId ?? null);
+                  }}
+                  onClose={async () => {
+                    const ok = await confirm({
+                      title: t("connections.forgetConfirm", {
+                        name: host?.name ?? record.label,
+                      }),
+                      confirmLabel: t("connections.forget"),
+                    });
+                    if (!ok) return;
+                    await deleteOpenTab(record.id).catch(() => {});
+                    onForgetBackground(record.id);
+                  }}
+                  switchTitle={t("connections.reconnect")}
+                  closeTitle={t("connections.forget")}
+                />
+              );
+            })}
+          </ListGroup>
+        )}
+      </List>
 
       {/* Sections a plugin adds, such as sessions others shared with you. */}
       {pluginSections}
-    </div>
+    </TableLayout>
   );
 }

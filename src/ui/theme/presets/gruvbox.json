@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Gruvbox",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#282828",
+    "frame": "#32302f",
+    "field": "#1d2021",
+    "group": "#393634",
+    "hover": "#3f3a37",
+    "line": "#504945",
+    "fg": "#ebdbb2",
+    "fg-dim": "#c2b294",
+    "selected": "#4a4226",
+    "selected-fg": "#fbf1c7",
+    "primary": "#665c54",
+    "primary-fg": "#fbf1c7",
+    "accent": "#fabd2f",
+    "accent-fg": "#282828",
+    "link": "#8ec07c",
+    "ok": "#b8bb26",
+    "warn": "#fabd2f",
+    "error": "#fe9282",
+    "focus": "#fabd2f",
+    "scrollbar": "#665c54"
+  }
+}

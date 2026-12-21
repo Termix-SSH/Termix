@@ -4,10 +4,9 @@ import type {
   HostStatusConfig,
   WidgetEditFormProps,
 } from "../types.js";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { Checkbox } from "@/components/checkbox";
 
-import { kit } from "@/components/kit-looks";
 const METRIC_OPTIONS: { key: HostMetricKey; labelKey: string }[] = [
   { key: "cpu", labelKey: "homepage.metricCpu" },
   { key: "memory", labelKey: "homepage.metricMemory" },
@@ -45,8 +44,7 @@ export function HostStatusEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("common.host")}
         </label>
-        <Select2
-          className={`h-control text-normal px-2 ${kit.content} ${kit.lineBox}`}
+        <Select
           value={config.hostId || ""}
           onChange={(e) =>
             onChange({ ...config, hostId: parseInt(e.target.value) || 0 })
@@ -58,7 +56,7 @@ export function HostStatusEditForm({
               {h.name}
             </option>
           ))}
-        </Select2>
+        </Select>
       </div>
 
       <div className="flex flex-col gap-1">

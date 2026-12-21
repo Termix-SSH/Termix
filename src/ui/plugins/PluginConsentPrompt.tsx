@@ -108,7 +108,7 @@ export function PluginConsentPrompt({
             variant="outline"
             onClick={onConfirm}
             disabled={busy}
-            className={`text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+            className={`text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
           >
             {switching
               ? t("plugins.manager.consent.agreeSwitch")

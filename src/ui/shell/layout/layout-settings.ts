@@ -16,6 +16,8 @@ interface ChoiceOption<T extends string> {
   default: T;
   /** Values older builds or hand edits used, mapped to a current one. */
   old?: Record<string, T>;
+  /** Was an on and off switch once: what on and off mean now. */
+  wasSwitch?: { on: T; off: T };
 }
 
 interface IdOption {
@@ -23,8 +25,20 @@ interface IdOption {
   default: string;
 }
 
+interface NumberOption {
+  kind: "number";
+  default: number;
+  min: number;
+  max: number;
+}
+
 export const LAYOUT_SCHEMA = {
-  tabBar: { kind: "boolean", default: false } as BooleanOption,
+  tabBar: {
+    kind: "choice",
+    choices: ["off", "top", "bottom"],
+    default: "off",
+    wasSwitch: { on: "top", off: "off" },
+  } as ChoiceOption<"off" | "top" | "bottom">,
   toolRow: {
     kind: "choice",
     choices: ["top", "left"],
@@ -37,12 +51,21 @@ export const LAYOUT_SCHEMA = {
     default: "left",
     old: { start: "left", end: "right" },
   } as ChoiceOption<"left" | "right">,
+  /** Read so old saves load; pins always show now. */
   pinnedPages: { kind: "boolean", default: true } as BooleanOption,
   openInTree: { kind: "boolean", default: true } as BooleanOption,
-  bottomBar: { kind: "boolean", default: true } as BooleanOption,
+  /** Always, only while a job runs or needs a look, or never. */
+  bottomBar: {
+    kind: "choice",
+    choices: ["always", "busy", "off"],
+    default: "always",
+    old: { auto: "busy", jobs: "busy", running: "busy" },
+    wasSwitch: { on: "always", off: "off" },
+  } as ChoiceOption<"always" | "busy" | "off">,
   osLogos: { kind: "boolean", default: true } as BooleanOption,
   pluginBadges: { kind: "boolean", default: true } as BooleanOption,
   hostMenuButton: { kind: "boolean", default: true } as BooleanOption,
+  /** Read so old saves load; the logo menu holds every page now. */
   pageList: {
     kind: "choice",
     choices: ["list", "button"],
@@ -51,22 +74,33 @@ export const LAYOUT_SCHEMA = {
   } as ChoiceOption<"list" | "button">,
   /** The tool a click on a host opens. Empty means the host's own default. */
   firstTool: { kind: "id", default: "" } as IdOption,
+  /** The page opened after sign in, when tabs are not reopened. */
+  startPage: { kind: "id", default: "dashboard" } as IdOption,
+  /** Most px the pinned pages take before they scroll. 0 fits them all. */
+  pinnedHeight: {
+    kind: "number",
+    default: 0,
+    min: 0,
+    max: 2000,
+  } as NumberOption,
 };
 
 export type LayoutKey = keyof typeof LAYOUT_SCHEMA;
 
 export interface LayoutSettings {
-  tabBar: boolean;
+  tabBar: "off" | "top" | "bottom";
   toolRow: "top" | "left";
   sidebarSide: "left" | "right";
   pinnedPages: boolean;
   openInTree: boolean;
-  bottomBar: boolean;
+  bottomBar: "always" | "busy" | "off";
   osLogos: boolean;
   pluginBadges: boolean;
   hostMenuButton: boolean;
   pageList: "list" | "button";
   firstTool: string;
+  startPage: string;
+  pinnedHeight: number;
 }
 
 /** What is saved: only the keys that differ from the default. */
@@ -97,13 +131,23 @@ function readValue(key: LayoutKey, value: unknown): unknown {
     return undefined;
   }
   if (option.kind === "choice") {
+    const was = (option as ChoiceOption<string>).wasSwitch;
+    if (was && (typeof value === "boolean" || typeof value === "number"))
+      return value ? was.on : was.off;
     if (typeof value !== "string") return undefined;
     const text = value.trim().toLowerCase();
     const choices = option.choices as readonly string[];
     if (choices.includes(text)) return text;
+    if (was && TRUE.has(text)) return was.on;
+    if (was && FALSE.has(text)) return was.off;
     return option.old && Object.hasOwn(option.old, text)
       ? option.old[text]
       : undefined;
+  }
+  if (option.kind === "number") {
+    const n = typeof value === "string" ? Number(value) : value;
+    if (typeof n !== "number" || !Number.isFinite(n)) return undefined;
+    return Math.min(option.max, Math.max(option.min, Math.round(n)));
   }
   if (typeof value !== "string") return undefined;
   const text = value.trim();
@@ -136,28 +180,24 @@ export function resolveLayout(
   return { ...defaultLayout(), ...(sanitizeLayout(stored) ?? {}) };
 }
 
-/** Pages the 26.12 rail always showed; old rail pins keep them. */
-export const ALWAYS_PINNED_BEFORE = [
-  "dashboard",
-  "credentials",
-  "connections",
-  "quick-connect",
-  "plugins",
-];
+/** Pinned at the top of the sidebar until the user picks their own. */
+export const DEFAULT_PAGE_PINS = ["dashboard", "hosts", "credentials"];
+
+/** Puts the default pins first, then the given ones, each once. */
+export function withDefaultPins(ids: string[]): string[] {
+  return [...new Set([...DEFAULT_PAGE_PINS, ...ids])];
+}
 
 /**
- * Page ids pinned under All hosts until the user picks their own: what the
- * 26.12 rail showed by default, so each stays one click away.
+ * Pins saved before Hosts could be pinned. All hosts sat fixed at the top
+ * then, so it goes right after Dashboard, or first.
  */
-export const DEFAULT_PINNED_PAGES = [
-  "dashboard",
-  "snippets",
-  "credentials",
-  "connections",
-  "quick-connect",
-  "plugins",
-  "local-terminal",
-];
+export function moveOldPins(old: string[]): string[] {
+  if (old.includes("hosts")) return old;
+  const next = [...old];
+  next.splice(old.indexOf("dashboard") + 1, 0, "hosts");
+  return next;
+}
 const MAX_PINNED = 40;
 
 export function sanitizePinnedPages(input: unknown): string[] | undefined {

@@ -11,6 +11,8 @@ import {
   type PluginSettingsField,
   type PluginSummary,
 } from "@/api/plugins-api";
+import type { DocsPage } from "@/lib/docs";
+import { DocsLink } from "@/components/docs-link";
 import { pluginKey } from "@/lib/plugin-i18n";
 import { FieldControl } from "./SettingsFields";
 import {
@@ -33,11 +35,13 @@ const AT_ONCE = new Set(["boolean", "select", "multiselect"]);
 export function FeatureFields({
   plugin,
   scope,
+  help,
   advanced = [],
   title,
 }: {
   plugin: PluginSummary;
   scope: "user" | "admin";
+  help?: DocsPage;
   advanced?: string[];
   title?: React.ReactNode;
 }) {
@@ -107,9 +111,20 @@ export function FeatureFields({
 
   const fields = (plugin.contributes?.settings?.[scope] ??
     []) as PluginSettingsField[];
-  if (loadFailed)
-    return <Muted>{t("settings.pluginSettingsLoadFailed")}</Muted>;
-  if (!values) return <PlaceLoading />;
+  const heading = {
+    title: title ?? plugin.name,
+    actions: help && <DocsLink core={help} />,
+  };
+  if (loadFailed || !values)
+    return (
+      <Block {...heading}>
+        {loadFailed ? (
+          <Muted>{t("settings.pluginSettingsLoadFailed")}</Muted>
+        ) : (
+          <PlaceLoading />
+        )}
+      </Block>
+    );
 
   const setValue =
     (field: PluginSettingsField | undefined, key: string) =>
@@ -174,7 +189,7 @@ export function FeatureFields({
   if (!shown.length) return null;
 
   return (
-    <Block title={title}>
+    <Block {...heading}>
       {!running && (
         <Muted>{t("settings.featureUnavailable", { name: plugin.name })}</Muted>
       )}
@@ -192,7 +207,8 @@ export function FeatureFields({
           />
         ))}
       {plain.map(row)}
-      {more.length > 0 && <Advanced>{more.map(row)}</Advanced>}
+      {more.length > 0 &&
+        (plain.length ? <Advanced>{more.map(row)}</Advanced> : more.map(row))}
     </Block>
   );
 }

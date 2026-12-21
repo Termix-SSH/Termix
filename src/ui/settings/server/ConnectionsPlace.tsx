@@ -47,7 +47,6 @@ export function HostTags() {
       id="connections.hostTags"
       label={t("admin.hostTags")}
       hint={t("admin.hostTagsDesc")}
-      wide
     >
       {!!tags?.length && (
         <div className="flex flex-wrap gap-1">

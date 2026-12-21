@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect } from "react";
 import { useTheme } from "@/components/theme-provider";
 import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
+import { setAccent } from "@/theme/accent";
 import {
   chooseThemeForAccount,
   resolveThemeId,
@@ -61,4 +62,23 @@ async function syncThemeChoice(themeId: string): Promise<void> {
   if (prefs?.storageMode === "cloud") {
     await saveUserPreferences({ theme: themeId }).catch(() => {});
   }
+}
+
+let accentTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * Picks an accent color over the theme (null for the theme's own): shown
+ * now and kept in this browser, and saved to a synced profile like 26.12
+ * did. Saves wait a moment, since a color picker sends every step.
+ */
+export function chooseAccent(accent: string | null): void {
+  setAccent(accent, true);
+  clearTimeout(accentTimer);
+  accentTimer = setTimeout(() => void syncAccent(accent), 600);
+}
+
+async function syncAccent(accent: string | null): Promise<void> {
+  const prefs = await getUserPreferences().catch(() => null);
+  if (prefs?.storageMode !== "cloud") return;
+  await saveUserPreferences({ accentColor: accent }).catch(() => {});
 }

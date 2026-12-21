@@ -1,13 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
-import type { TilePickerEntry } from "@/components/tile-grid/TilePicker";
+import type { CardPickerEntry } from "@/components/card-grid/CardPicker";
 import {
   settleTiles,
   tileBoxes,
   type TileSlot,
-} from "@/components/tile-grid/layout";
+} from "@/components/card-grid/layout";
 import { SectionHeading } from "@/components/form-row";
-import { RowButton } from "@/components/list-row";
+import { RowButton } from "@/components/list";
 
 /** Cards in the order a phone shows them, top to bottom. */
 export function readingOrder(slots: TileSlot[]): TileSlot[] {
@@ -56,8 +56,8 @@ export function PhoneCardList({
   slots: TileSlot[];
   label: (id: string) => string;
   onChange: (slots: TileSlot[]) => void;
-  entries: TilePickerEntry[];
-  onAdd: (entry: TilePickerEntry) => void;
+  entries: CardPickerEntry[];
+  onAdd: (entry: CardPickerEntry) => void;
 }) {
   const { t } = useTranslation();
   const order = readingOrder(slots);

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { LoadingState } from "@/components/loading-state";
+import { useSubPage } from "@/components/sub-page";
 import { TITLE_BAR_OFFSET } from "@/shell/TitleBar";
 import {
   diagnosticsRequested,
@@ -58,10 +59,22 @@ export function DiagnosticsHost() {
     setOpen(null);
   };
 
+  return <DiagnosticsFrame open={open} onClose={close} />;
+}
+
+function DiagnosticsFrame({
+  open,
+  onClose,
+}: {
+  open: OpenDiagnosticsOptions;
+  onClose: () => void;
+}) {
+  const subPage = useSubPage(onClose);
   return (
     <div
+      {...subPage}
       data-diagnostics-view=""
-      className={`fixed inset-x-0 bottom-0 z-[1000] flex flex-col ${kit.content}`}
+      className={`fixed inset-x-0 bottom-0 z-[1000] flex flex-col outline-none ${kit.content}`}
       // Stays under the desktop title bar: its drag region would eat clicks.
       style={{ top: TITLE_BAR_OFFSET }}
     >
@@ -69,7 +82,7 @@ export function DiagnosticsHost() {
         <DiagnosticsView
           key={open.pluginId ?? ""}
           focusPluginId={open.pluginId}
-          onClose={close}
+          onClose={onClose}
         />
       </Suspense>
     </div>

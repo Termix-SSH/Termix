@@ -1,8 +1,10 @@
+import { SubPageHeader, useBrowserBack } from "@/components/sub-page";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeftIcon, XIcon } from "@/components/icons";
+import { XIcon } from "@/components/icons";
 import { IconButton } from "@/components/button";
 import { ActionRow, Pane } from "@/components/pane";
+import { FormStackContext } from "@/components/form-row";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
@@ -42,12 +44,15 @@ export function TableLayout({
   actions,
   end,
   places,
+  band,
   children,
   className,
 }: {
   actions?: React.ReactNode;
   end?: React.ReactNode;
   places?: React.ReactNode;
+  /** A short step under the action row, like "Move 3 hosts to folder". */
+  band?: React.ReactNode;
   /** The table, or an empty, loading or error state. */
   children: React.ReactNode;
   className?: string;
@@ -56,6 +61,15 @@ export function TableLayout({
   const main = (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ActionRow end={end}>{actions}</ActionRow>
+      {band && (
+        <Pane
+          edge="top"
+          data-slot="action-band"
+          className="flex min-h-action-row shrink-0 flex-wrap items-center gap-2 px-3 py-1"
+        >
+          {band}
+        </Pane>
+      )}
       <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
         {children}
       </Pane>
@@ -90,6 +104,7 @@ export function TableLayout({
 export function ListDetailLayout({
   list,
   listHeader,
+  widerList = false,
   detail,
   footer,
   showDetail,
@@ -99,6 +114,7 @@ export function ListDetailLayout({
   list: React.ReactNode;
   /** A search box above a long list. */
   listHeader?: React.ReactNode;
+  widerList?: boolean;
   detail: React.ReactNode;
   /** Buttons pinned under the detail, Save last. */
   footer?: React.ReactNode;
@@ -107,8 +123,10 @@ export function ListDetailLayout({
   onBack?: () => void;
   className?: string;
 }) {
-  const { t } = useTranslation();
   const isMobile = useIsMobile();
+  // On a phone the item is a sub page: Back, Escape and browser back.
+  const phoneDetail = isMobile && !!showDetail && !!onBack;
+  useBrowserBack(phoneDetail, () => onBack?.());
   const listPane = (
     <Pane
       as="nav"
@@ -116,8 +134,17 @@ export function ListDetailLayout({
         "flex min-h-0 flex-col",
         isMobile ? "flex-1" : "w-list shrink-0",
       )}
+      style={
+        !isMobile && widerList
+          ? { width: "calc(var(--tmx-list) + var(--tmx-space-6))" }
+          : undefined
+      }
     >
-      {listHeader && <div className="shrink-0 p-2">{listHeader}</div>}
+      {listHeader && (
+        <Pane edge="none" className="shrink-0 p-2 line-b">
+          {listHeader}
+        </Pane>
+      )}
       <div className="min-h-0 flex-1 overflow-y-auto">{list}</div>
     </Pane>
   );
@@ -125,16 +152,19 @@ export function ListDetailLayout({
     <Pane
       edge={isMobile ? "none" : "left"}
       className="flex min-h-0 min-w-0 flex-1 flex-col"
+      onKeyDown={
+        phoneDetail
+          ? (event: React.KeyboardEvent) => {
+              if (event.key !== "Escape" || event.defaultPrevented) return;
+              event.stopPropagation();
+              onBack?.();
+            }
+          : undefined
+      }
     >
-      {isMobile && onBack && (
-        <div className="flex h-tool-row shrink-0 items-center px-1">
-          <IconButton label={t("common.back")} onClick={onBack}>
-            <ArrowLeftIcon />
-          </IconButton>
-        </div>
-      )}
+      {phoneDetail && <SubPageHeader onBack={() => onBack?.()} />}
       <Pane
-        edge={isMobile && onBack ? "top" : "none"}
+        edge={phoneDetail ? "top" : "none"}
         className="min-h-0 flex-1 overflow-y-auto"
       >
         {detail}
@@ -172,8 +202,8 @@ export function ListDetailLayout({
 }
 
 /**
- * d. Cards: one action row, then cards on the shared grid. On a phone the
- * grid is one column.
+ * d. Cards: one action row, then the card grid (components/card-grid), which
+ * scrolls on its own. On a phone the grid is one column.
  */
 export function CardsLayout({
   actions,
@@ -192,30 +222,9 @@ export function CardsLayout({
       className={cn("flex min-h-0 min-w-0 flex-1 flex-col", className)}
     >
       <ActionRow end={end}>{actions}</ActionRow>
-      <Pane edge="top" className="min-h-0 flex-1 overflow-y-auto p-4">
+      <Pane edge="top" className="flex min-h-0 min-w-0 flex-1 flex-col">
         {children}
       </Pane>
-    </div>
-  );
-}
-
-/** The shared card grid: as many side list wide columns as fit. */
-export function CardGrid({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn("grid gap-4", className)}
-      style={{
-        gridTemplateColumns:
-          "repeat(auto-fill, minmax(min(100%, var(--tmx-side-list)), 1fr))",
-      }}
-    >
-      {children}
     </div>
   );
 }
@@ -242,7 +251,7 @@ export function ShortFormLayout({
     >
       <div className="my-auto flex w-form-width max-w-full flex-col gap-4 py-6">
         {header}
-        {children}
+        <FormStackContext.Provider value>{children}</FormStackContext.Provider>
         {footer && (
           <div className="flex items-center justify-end gap-2">{footer}</div>
         )}

@@ -20,11 +20,15 @@
   --container-*: initial;
   --default-border-width: var(--tmx-line-width);
   --container-sm: 22rem;
+  --container-md: 28rem;
+  --container-2xl: 42rem;
   --container-3xl: 48rem;
   --container-5xl: 64rem;
 
   --color-content: var(--tmx-content);
   --color-frame: var(--tmx-frame);
+  --color-field: var(--tmx-field);
+  --color-group: var(--tmx-group);
   --color-fg: var(--tmx-fg);
   --color-fg-dim: var(--tmx-fg-dim);
   --color-selected: var(--tmx-selected);
@@ -117,6 +121,9 @@
 @utility overlap-b {
   margin-bottom: calc(-1 * var(--tmx-line-width));
 }
+@utility overlap-t {
+  margin-top: calc(-1 * var(--tmx-line-width));
+}
 @utility overlap-r {
   margin-right: calc(-1 * var(--tmx-line-width));
 }
@@ -144,6 +151,16 @@
 
 /* The active tab's mark: the accent along its bottom, over the line. */
 @utility tab-mark {
+  box-shadow: inset 0 calc(-2 * var(--tmx-line-width)) 0 var(--tmx-accent);
+}
+
+/* The window tab in front: the accent along its top. */
+@utility tab-mark-top {
+  box-shadow: inset 0 calc(2 * var(--tmx-line-width)) 0 var(--tmx-accent);
+}
+
+/* The same mark when the tab bar sits under the page. */
+@utility tab-mark-bottom {
   box-shadow: inset 0 calc(-2 * var(--tmx-line-width)) 0 var(--tmx-accent);
 }
 
@@ -222,4 +239,44 @@ html.fs-xl {
 ::highlight(settings-search) {
   background-color: var(--tmx-selected);
   color: inherit;
+}
+
+/*
+ * Menus keep one icon column. When any item starts with an icon, items and
+ * labels without one start where the icon's text starts.
+ */
+.menu-box:has(.menu-item > svg:first-child, .menu-item > .menu-icon:first-child)
+  :is(.menu-item, .menu-label):not(
+    :has(> svg:first-child, > .menu-icon:first-child)
+  ) {
+  padding-left: calc(2 * var(--tmx-space-2) + var(--tmx-icon));
+}
+
+/* Buttons in a card header stay inside its lines, so their hover never
+   touches them. Touch screens keep the full touch size. */
+@media (pointer: fine) {
+  .card-head
+    :is(
+      [data-slot="button"],
+      [data-slot="docs-link"],
+      [data-slot="select-trigger"],
+      [data-slot="tool-tab"][data-compact]
+    ) {
+    height: calc(var(--tmx-row) - 2 * var(--tmx-space-1));
+  }
+  .card-head
+    :is(
+      [data-size="icon"],
+      [data-slot="docs-link"],
+      [data-slot="tool-tab"][data-compact]
+    ) {
+    width: calc(var(--tmx-row) - 2 * var(--tmx-space-1));
+  }
+}
+
+/* Dashboard cards inherit the user's status colors, including native widgets. */
+[data-status-colors="accent"] {
+  --tmx-ok: var(--tmx-link);
+  --tmx-warn: var(--tmx-fg-dim);
+  --tmx-error: var(--tmx-fg-dim);
 }

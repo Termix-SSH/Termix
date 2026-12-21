@@ -1,16 +1,18 @@
 import React from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
-import { Button, IconButton } from "@/components/button";
+import { AddButton, IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorLine, FormRow } from "@/components/form-row";
 import { ContainerIcon, SyncIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { TableLayout } from "@/components/layouts/layouts";
-import { FormFooter } from "@/components/list-kit";
+import { FormFooter } from "@/components/form-row";
 import { LoadingState } from "@/components/loading-state";
 import { Pane } from "@/components/pane";
 import { ToolbarSelect } from "@/components/panel-layout";
+import { ListRow } from "@/components/list";
+import { DockerPhoneList } from "../components/DockerPhoneList";
 import { SearchBox } from "@/components/search-box";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Table, type TableColumn } from "@/components/table";
@@ -171,15 +173,37 @@ export function StacksView({
     },
   ];
 
+  const actionsFor = (stack: StackSummary) => [
+    {
+      id: "open",
+      label: t("docker.stacks.open"),
+      onSelect: () => setSelected(stack.name),
+    },
+  ];
+  const empty = !loaded ? (
+    <LoadingState label={t("docker.stacks.loading")} />
+  ) : error ? null : (
+    <EmptyState
+      icon={ContainerIcon}
+      title={
+        stacks.length === 0
+          ? t("docker.stacks.empty", { root })
+          : t("docker.stacks.noMatches")
+      }
+    />
+  );
   return (
     <>
       <TableLayout
         actions={
           <>
             {nav}
-            <Button variant="primary" onClick={() => setCreating(true)}>
-              {t("docker.stacks.new")}
-            </Button>
+            <AddButton
+              variant="primary"
+              compact={isMobile}
+              label={t("docker.stacks.new")}
+              onClick={() => setCreating(true)}
+            />
           </>
         }
         end={
@@ -215,35 +239,36 @@ export function StacksView({
             <ErrorLine>{error}</ErrorLine>
           </div>
         )}
-        <Table
-          label={t("docker.stacks.title")}
-          columns={isMobile ? columns.slice(0, 2) : columns}
-          rows={visible}
-          rowKey={(stack) => stack.name}
-          openOnClick
-          onRowOpen={(stack) => setSelected(stack.name)}
-          rowActions={(stack) => [
-            {
-              id: "open",
-              label: t("docker.stacks.open"),
-              onSelect: () => setSelected(stack.name),
-            },
-          ]}
-          state={
-            !loaded ? (
-              <LoadingState label={t("docker.stacks.loading")} />
-            ) : error ? null : (
-              <EmptyState
-                icon={ContainerIcon}
-                title={
-                  stacks.length === 0
-                    ? t("docker.stacks.empty", { root })
-                    : t("docker.stacks.noMatches")
-                }
+        {isMobile ? (
+          <DockerPhoneList
+            label={t("docker.stacks.title")}
+            rows={visible}
+            name={(stack) => stack.name}
+            state={(stack) => stack.state}
+            empty={empty}
+          >
+            {(stack) => (
+              <ListRow
+                key={stack.name}
+                title={stack.name}
+                end={<StackStateBadge state={stack.state} />}
+                onSelect={() => setSelected(stack.name)}
+                menu={actionsFor(stack)}
               />
-            )
-          }
-        />
+            )}
+          </DockerPhoneList>
+        ) : (
+          <Table
+            label={t("docker.stacks.title")}
+            columns={columns}
+            rows={visible}
+            rowKey={(stack) => stack.name}
+            openOnClick
+            onRowOpen={(stack) => setSelected(stack.name)}
+            rowActions={actionsFor}
+            state={empty}
+          />
+        )}
       </TableLayout>
       <InlineView
         open={creating}

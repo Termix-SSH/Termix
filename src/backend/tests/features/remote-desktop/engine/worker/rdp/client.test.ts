@@ -301,6 +301,45 @@ describe("paste after a clipboard update", () => {
   });
 });
 
+describe("server screen sizes", () => {
+  function client() {
+    const host = {
+      settings: new Settings({}),
+      fail: vi.fn(),
+      ready: vi.fn(),
+      display: { resize: vi.fn(), setSource: vi.fn() },
+    };
+    const c = new RdpClient(host as never);
+    const handle = (event: unknown) =>
+      (c as unknown as { handle(e: unknown): void }).handle(event);
+    return { host, handle };
+  }
+
+  it("refuses a resize too large to hold", () => {
+    const { host, handle } = client();
+    handle({ k: "resize", w: 20000, h: 100 });
+    expect(host.fail).toHaveBeenCalledWith(
+      "The RDP server sent a screen size that is too large",
+      expect.any(Number),
+    );
+    expect(host.display.resize).not.toHaveBeenCalled();
+  });
+
+  it("refuses a first screen too large to hold", () => {
+    const { host, handle } = client();
+    handle({ k: "connected", w: 16384, h: 16384 });
+    expect(host.fail).toHaveBeenCalled();
+    expect(host.ready).not.toHaveBeenCalled();
+  });
+
+  it("takes normal sizes", () => {
+    const { host, handle } = client();
+    handle({ k: "resize", w: 7680, h: 4320 });
+    expect(host.fail).not.toHaveBeenCalled();
+    expect(host.display.resize).toHaveBeenCalledWith(7680, 4320);
+  });
+});
+
 describe("certificates without the Digital Signature use", () => {
   const dir = new URL("./fixtures/", import.meta.url);
   const key = fs.readFileSync(new URL("no-signature-key.pem", dir));

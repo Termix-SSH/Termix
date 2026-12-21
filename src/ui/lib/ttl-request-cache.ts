@@ -4,7 +4,7 @@
  * A load still running when invalidate() is called may hold data from before
  * the change, so it is neither cached nor shared: its callers get a fresh read.
  */
-type TtlRequestCache<T> = {
+export type TtlRequestCache<T> = {
   get(loader: () => Promise<T>): Promise<T>;
   invalidate(): void;
   peek(): T | null;

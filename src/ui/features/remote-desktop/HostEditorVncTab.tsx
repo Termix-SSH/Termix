@@ -1,11 +1,11 @@
 import { HOST_PROTOCOL_SECRET_KEPT, useTranslation } from "@/app-api";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { Input } from "@/components/input";
-import { Button } from "@/components/button";
+import { Button, ButtonGroup } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { PasswordInput } from "@/components/password-input";
-import { Select2 } from "@/components/select2";
-import { docsUrl } from "./docs";
+import { Select } from "@/components/select";
+import { docsUrl } from "@/lib/docs";
 import { GuacdProxyCard } from "./GuacdProxyCard";
 import {
   DocsLinkAction,
@@ -21,6 +21,7 @@ import {
  */
 export function HostEditorVncTab({
   advanced = true,
+  basic = true,
   variant = "vnc",
   form,
   setField,
@@ -31,6 +32,8 @@ export function HostEditorVncTab({
 }: {
   /** False in the simple host editor: connection and login only. */
   advanced?: boolean;
+  /** False to leave out the connection and login cards shown elsewhere. */
+  basic?: boolean;
   variant?: "vnc" | "ard";
   form: HostEditorForm;
   setField: HostEditorSetField;
@@ -49,113 +52,124 @@ export function HostEditorVncTab({
 
   return (
     <>
-      <SectionCard
-        title={t("hosts.guac.connection")}
-        icon={null}
-        action={<DocsLinkAction href={docsUrl()} label={t("hosts.docsLink")} />}
-      >
-        <div className="flex flex-col gap-3">
-          <FormRow label={t(ard ? "hosts.guac.ardPort" : "hosts.guac.vncPort")}>
-            <Input
-              type="number"
-              placeholder="5900"
-              value={form[portKey]}
-              onChange={(e) => setField(portKey, Number(e.target.value))}
-            />
-          </FormRow>
-        </div>
-      </SectionCard>
-      <GuacdProxyCard hostId={hostId} setGuacField={setGuacField} />
-
-      <SectionCard title={t("hosts.guac.authentication")} icon={null}>
-        <div className="flex flex-col gap-3">
-          {credentials && credentials.length > 0 && (
-            <FormRow label={t("hosts.guac.authMethod")}>
-              <div className="flex flex-wrap gap-2">
-                {(["direct", "credential"] as const).map((m) => (
-                  <Button
-                    key={m}
-                    type="button"
-                    aria-pressed={form[authTypeKey] === m}
-                    onClick={() => setField(authTypeKey, m)}
-                  >
-                    {t(
-                      `hosts.guac.authType${m.charAt(0).toUpperCase() + m.slice(1)}`,
-                    )}
-                  </Button>
-                ))}
-              </div>
-            </FormRow>
-          )}
-          {form[authTypeKey] === "credential" &&
-          credentials &&
-          credentials.length > 0 ? (
-            <FormRow label={t("hosts.guac.storedCredential")}>
-              <Select2
-                value={form[credentialKey]}
-                onChange={(e) => setField(credentialKey, e.target.value)}
-              >
-                <option value="">{t("hosts.guac.selectCredential")}</option>
-                {credentials.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </Select2>
-            </FormRow>
-          ) : (
+      {basic && (
+        <>
+          <SectionCard
+            title={t("hosts.guac.connection")}
+            icon={null}
+            action={
+              <DocsLinkAction
+                href={docsUrl("remoteDesktop")}
+                label={t("hosts.docsLink")}
+              />
+            }
+          >
             <div className="flex flex-col gap-3">
               <FormRow
-                label={t(
-                  ard ? "hosts.guac.ardPassword" : "hosts.guac.vncPassword",
-                )}
-              >
-                <PasswordInput
-                  placeholder={
-                    form[passwordKey] === HOST_PROTOCOL_SECRET_KEPT
-                      ? t("hosts.guac.passwordSaved")
-                      : "••••••••"
-                  }
-                  value={
-                    form[passwordKey] === HOST_PROTOCOL_SECRET_KEPT
-                      ? ""
-                      : form[passwordKey]
-                  }
-                  onFocus={() => {
-                    if (form[passwordKey] === HOST_PROTOCOL_SECRET_KEPT)
-                      setField(passwordKey, "");
-                  }}
-                  onChange={(e) => setField(passwordKey, e.target.value)}
-                />
-              </FormRow>
-              <FormRow
-                label={t(
-                  ard
-                    ? "hosts.guac.ardUsername"
-                    : "hosts.guac.vncUsernameOptional",
-                )}
+                label={t(ard ? "hosts.guac.ardPort" : "hosts.guac.vncPort")}
               >
                 <Input
-                  placeholder={t(
-                    ard
-                      ? "hosts.guac.ardLeaveBlank"
-                      : "hosts.guac.vncLeaveBlank",
-                  )}
-                  value={form[userKey]}
-                  onChange={(e) => setField(userKey, e.target.value)}
+                  type="number"
+                  placeholder="5900"
+                  value={form[portKey]}
+                  onChange={(e) => setField(portKey, Number(e.target.value))}
                 />
               </FormRow>
             </div>
-          )}
-        </div>
-      </SectionCard>
+          </SectionCard>
+          <GuacdProxyCard hostId={hostId} setGuacField={setGuacField} />
+
+          <SectionCard title={t("hosts.guac.authentication")} icon={null}>
+            <div className="flex flex-col gap-3">
+              {credentials && credentials.length > 0 && (
+                <FormRow label={t("hosts.guac.authMethod")}>
+                  <ButtonGroup>
+                    {(["direct", "credential"] as const).map((m) => (
+                      <Button
+                        key={m}
+                        type="button"
+                        aria-pressed={form[authTypeKey] === m}
+                        onClick={() => setField(authTypeKey, m)}
+                      >
+                        {t(
+                          `hosts.guac.authType${m.charAt(0).toUpperCase() + m.slice(1)}`,
+                        )}
+                      </Button>
+                    ))}
+                  </ButtonGroup>
+                </FormRow>
+              )}
+              {form[authTypeKey] === "credential" &&
+              credentials &&
+              credentials.length > 0 ? (
+                <FormRow label={t("hosts.guac.storedCredential")}>
+                  <Select
+                    value={form[credentialKey]}
+                    onChange={(e) => setField(credentialKey, e.target.value)}
+                  >
+                    <option value="">{t("hosts.guac.selectCredential")}</option>
+                    {credentials.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </Select>
+                </FormRow>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  <FormRow
+                    label={t(
+                      ard ? "hosts.guac.ardPassword" : "hosts.guac.vncPassword",
+                    )}
+                  >
+                    <PasswordInput
+                      placeholder={
+                        form[passwordKey] === HOST_PROTOCOL_SECRET_KEPT
+                          ? t("hosts.guac.passwordSaved")
+                          : "••••••••"
+                      }
+                      value={
+                        form[passwordKey] === HOST_PROTOCOL_SECRET_KEPT
+                          ? ""
+                          : form[passwordKey]
+                      }
+                      onFocus={() => {
+                        if (form[passwordKey] === HOST_PROTOCOL_SECRET_KEPT)
+                          setField(passwordKey, "");
+                      }}
+                      onChange={(e) => setField(passwordKey, e.target.value)}
+                    />
+                  </FormRow>
+                  <FormRow
+                    label={t(
+                      ard
+                        ? "hosts.guac.ardUsername"
+                        : "hosts.guac.vncUsernameOptional",
+                    )}
+                  >
+                    <Input
+                      placeholder={t(
+                        ard
+                          ? "hosts.guac.ardLeaveBlank"
+                          : "hosts.guac.vncLeaveBlank",
+                      )}
+                      value={form[userKey]}
+                      onChange={(e) => setField(userKey, e.target.value)}
+                    />
+                  </FormRow>
+                </div>
+              )}
+            </div>
+          </SectionCard>
+        </>
+      )}
 
       {advanced && (
         <>
           <SectionCard title={t("hosts.guac.displaySettings")} icon={null}>
             <div className="flex flex-col gap-3">
               <FormRow label={t("hosts.guac.colorDepth")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["color-depth"] ?? "auto"}
                   onChange={(e) => setGuacField("color-depth", e.target.value)}
                 >
@@ -164,7 +178,7 @@ export function HostEditorVncTab({
                   <option value="16">{t("hosts.guac.options.color16")}</option>
                   <option value="24">{t("hosts.guac.options.color24")}</option>
                   <option value="32">{t("hosts.guac.options.color32")}</option>
-                </Select2>
+                </Select>
               </FormRow>
               <div className="flex flex-col gap-3">
                 <FormRow label={t("hosts.guac.width")}>
@@ -185,7 +199,7 @@ export function HostEditorVncTab({
                 </FormRow>
               </div>
               <FormRow label={t("hosts.guac.resizeMethod")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["resize-method"] ?? "auto"}
                   onChange={(e) =>
                     setGuacField("resize-method", e.target.value)
@@ -198,7 +212,7 @@ export function HostEditorVncTab({
                   <option value="reconnect">
                     {t("hosts.guac.options.reconnect")}
                   </option>
-                </Select2>
+                </Select>
               </FormRow>
               <SettingRow
                 label={t("hosts.guac.forceLossless")}
@@ -232,7 +246,7 @@ export function HostEditorVncTab({
           >
             <div className="flex flex-col gap-3">
               <FormRow label={t("hosts.guac.cursorMode")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["cursor"] ?? "auto"}
                   onChange={(e) => setGuacField("cursor", e.target.value)}
                 >
@@ -241,10 +255,10 @@ export function HostEditorVncTab({
                   <option value="remote">
                     {t("hosts.guac.options.remote")}
                   </option>
-                </Select2>
+                </Select>
               </FormRow>
               <FormRow label={t("hosts.guac.serverLayout")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["server-layout"] ?? "auto"}
                   onChange={(e) =>
                     setGuacField("server-layout", e.target.value)
@@ -274,7 +288,7 @@ export function HostEditorVncTab({
                   <option value="failsafe">
                     {t("hosts.guac.options.failsafe")}
                   </option>
-                </Select2>
+                </Select>
               </FormRow>
               <SettingRow
                 label={t("hosts.guac.swapRedBlue")}
@@ -300,7 +314,7 @@ export function HostEditorVncTab({
           <SectionCard title={t("hosts.guac.clipboard")} icon={null}>
             <div className="flex flex-col gap-3">
               <FormRow label={t("hosts.guac.normalizeLineEndings")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["normalize-clipboard"] ?? "auto"}
                   onChange={(e) =>
                     setGuacField("normalize-clipboard", e.target.value)
@@ -314,7 +328,7 @@ export function HostEditorVncTab({
                   <option value="windows">
                     {t("hosts.guac.options.windows")}
                   </option>
-                </Select2>
+                </Select>
               </FormRow>
               <SettingRow
                 label={t("hosts.guac.disableCopy")}
@@ -342,7 +356,7 @@ export function HostEditorVncTab({
             icon={null}
             action={
               <DocsLinkAction
-                href={docsUrl("", "recording")}
+                href={docsUrl("remoteDesktopRecording")}
                 label={t("hosts.docsLink")}
               />
             }
@@ -383,7 +397,7 @@ export function HostEditorVncTab({
             icon={null}
             action={
               <DocsLinkAction
-                href={docsUrl("", "wake-on-lan")} // plugin-id-ok: docs page anchor
+                href={docsUrl("remoteDesktopWakeOnLan")} // plugin-id-ok: docs page anchor
                 label={t("hosts.docsLink")}
               />
             }

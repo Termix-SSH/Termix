@@ -110,9 +110,6 @@ export default function UpdatesPlace() {
   }, [loadPlugins]);
 
   const betaPlugins = plugins.filter(onBeta);
-  const runningBetas = plugins
-    .filter((plugin) => isPrerelease(plugin.version))
-    .map((plugin) => ({ id: plugin.id, version: plugin.version }));
   const joined = channel?.channel === "beta";
 
   const changeChannel = async (next: boolean) => {
@@ -210,7 +207,7 @@ export default function UpdatesPlace() {
         >
           <Button asChild>
             <a
-              href={reportBetaFeedbackUrl(APP_VERSION, runningBetas)}
+              href={reportBetaFeedbackUrl(APP_VERSION)}
               target="_blank"
               rel="noopener noreferrer"
             >

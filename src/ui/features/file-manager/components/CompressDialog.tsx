@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Input } from "@/components/input";
-import { Label } from "@/components/label";
+import { SectionCard } from "@/components/section-card";
+import { Select } from "@/components/select";
 import { InlineView } from "@/components/surface/surface-scope";
-import { FormFooter } from "@/components/list-kit";
+import { FormFooter, FormRow } from "@/components/form-row";
 import { PackageIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 
-import { kit } from "@/components/kit-looks";
 interface CompressDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -74,23 +74,15 @@ export function CompressDialog({
         />
       }
     >
-      <p className="text-small text-fg-dim">
-        {t("fileManager.compressFilesDesc", { count: fileNames.length })}
-      </p>
-      <div className="py-4 flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <Label
-            className="text-small font-strong text-fg-dim"
-            htmlFor="archiveName"
-          >
-            {t("fileManager.archiveName")}
-          </Label>
+      <SectionCard
+        title={t("fileManager.compressFilesDesc", { count: fileNames.length })}
+      >
+        <FormRow label={t("fileManager.archiveName")} htmlFor="archiveName">
           <Input
             id="archiveName"
             value={archiveName}
             onChange={(e) => setArchiveName(e.target.value)}
             placeholder={t("fileManager.enterArchiveName")}
-            className={`rounded-none text-small ${kit.hoverFill} ${kit.lineColor}`}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
@@ -98,49 +90,22 @@ export function CompressDialog({
               }
             }}
           />
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <Label className="text-small font-strong text-fg-dim">
-            {t("fileManager.compressionFormat")}
-          </Label>
-          <div className="grid grid-cols-3 gap-1">
-            {formats.map((f) => (
-              <button
-                key={f}
-                onClick={() => setFormat(f)}
-                className={`py-2 text-small font-strong ${kit.lineBox} ${
-                  format === f
-                    ? `text-accent ${kit.selected} ${kit.pickedColor}`
-                    : `text-fg-dim hover:text-fg ${kit.lineColor} ${kit.hover}`
-                }`}
-              >
-                .{f}
-              </button>
+        </FormRow>
+        <FormRow label={t("fileManager.compressionFormat")}>
+          <Select
+            value={format}
+            onValueChange={setFormat}
+            options={formats.map((value) => ({ value, label: "." + value }))}
+          />
+        </FormRow>
+        <FormRow label={t("fileManager.selectedFiles")}>
+          <ul className="max-h-dialog overflow-y-auto text-small">
+            {fileNames.map((name) => (
+              <li key={name}>{name}</li>
             ))}
-          </div>
-        </div>
-
-        <div className={`rounded-none p-3 ${kit.hoverFill} ${kit.lineBox}`}>
-          <p className="text-small font-strong text-fg-dim mb-2">
-            {t("fileManager.selectedFiles")}:
-          </p>
-          <ul className="text-small space-y-1">
-            {fileNames.slice(0, 5).map((name, index) => (
-              <li key={index} className="truncate text-fg font-strong">
-                {name}
-              </li>
-            ))}
-            {fileNames.length > 5 && (
-              <li className="text-fg-dim">
-                {t("fileManager.andMoreFiles", {
-                  count: fileNames.length - 5,
-                })}
-              </li>
-            )}
           </ul>
-        </div>
-      </div>
+        </FormRow>
+      </SectionCard>
     </InlineView>
   );
 }

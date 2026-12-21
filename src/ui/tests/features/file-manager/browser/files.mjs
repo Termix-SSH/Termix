@@ -84,7 +84,7 @@ try {
     "-leading-dash.txt",
   ];
   for (const name of names) await (await entry(root + "/" + name)).waitFor();
-  const search = page.getByPlaceholder("Search files...");
+  const search = page.getByPlaceholder("Search files");
   await search.fill("readme");
   await (await entry(root + "/readme.md")).waitFor();
   assert.equal(await (await entry(root + "/data.json")).count(), 0);
@@ -160,7 +160,7 @@ try {
     lastBox.y + lastBox.height + 120,
     { button: "right" },
   );
-  for (const label of ["New File", "New Folder", "Upload File"])
+  for (const label of ["New file", "New folder", "Upload file"])
     await menuItem(label).waitFor();
   await page.keyboard.press("Escape");
 
@@ -194,10 +194,13 @@ try {
   await (await entry(sub + "/uploaded.txt")).waitFor();
   if (exec) assert.equal(exists(folder + "/uploaded.txt"), false);
   await (await entry(sub + "/after.txt")).click();
+  const trashConfirm = page.getByRole("button", {
+    name: "Move to trash",
+    exact: true,
+  });
   await page.keyboard.press("Delete");
-  await page
-    .getByRole("button", { name: "Move to Trash", exact: true })
-    .click();
+  await Promise.race([trashConfirm.waitFor(), gone(sub + "/after.txt")]);
+  if (await trashConfirm.isVisible()) await trashConfirm.click();
   await gone(sub + "/after.txt");
   if (exec) assert.equal(exists(sub + "/after.txt"), false);
 
@@ -224,16 +227,22 @@ try {
   await (await entry(sub + "/uploaded.txt")).click({ button: "right" });
   await menuItem("Pin file").click();
   await page.reload();
-  await openFiles();
+  const restoredFiles = page.getByRole("tab", { name: "Files", exact: true });
+  await restoredFiles
+    .first()
+    .waitFor({ timeout: 5000 })
+    .catch(() => {});
+  if (await restoredFiles.first().isVisible())
+    await restoredFiles.first().click();
+  else await openFiles();
   const pin = page
     .locator(`button[title="${sub}/uploaded.txt"]`)
     .filter({ visible: true })
     .first();
-  await (await entry(root)).waitFor();
   // On a phone the places close after each move.
   const showPlaces = async () => {
     await pin.waitFor({ timeout: 5000 }).catch(() => {});
-    if (!(await pin.isVisible())) await button("Toggle Sidebar").click();
+    if (!(await pin.isVisible())) await button("Toggle sidebar").click();
   };
   await showPlaces();
   await pin.click({ button: "right" });
@@ -260,8 +269,20 @@ try {
   if (process.env.TERMIX_RESTART) {
     execFileSync("sh", ["-c", process.env.TERMIX_RESTART]);
     assert.ok(await (await entry(sub + "/uploaded.txt")).isVisible());
+    const refreshed = page.waitForResponse(
+      (r) => {
+        const url = new URL(r.url());
+        return (
+          r.ok() &&
+          url.pathname.endsWith("/listFiles") &&
+          url.searchParams.get("path") === sub
+        );
+      },
+      { timeout: 60000 },
+    );
     await button("Refresh").click();
-    await (await entry(sub + "/uploaded.txt")).waitFor({ timeout: 60000 });
+    await (await refreshed).finished();
+    await (await entry(sub + "/uploaded.txt")).waitFor();
   }
 
   await button("Up").click();

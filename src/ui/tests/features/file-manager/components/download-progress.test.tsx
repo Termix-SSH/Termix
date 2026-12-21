@@ -10,7 +10,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
-import { FileWindow } from "@/features/file-manager/components/FileWindow";
+import { FileDocument } from "@/features/file-manager/components/FileDocument";
 import { DiffViewer } from "@/features/file-manager/components/DiffViewer";
 import type { FileItem, SSHHost } from "@/features/file-manager/host-types";
 
@@ -105,8 +105,8 @@ afterEach(cleanup);
 async function open(kind: string) {
   if (kind === "preview") {
     render(
-      <FileWindow
-        windowId="preview"
+      <FileDocument
+        onClose={() => {}}
         file={{ ...file1 }}
         sshSessionId="session"
         sshHost={host}

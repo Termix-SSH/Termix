@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "@/app-api";
 import { FileManager } from "./FilesScreen.tsx";
-import { FullScreenAppWrapper } from "@/components/FullScreenAppWrapper";
+import { StandaloneWindow } from "@/components/standalone-window";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 
 interface FileManagerAppProps {
@@ -15,7 +15,7 @@ const FileManagerApp: React.FC<FileManagerAppProps> = ({
 }) => {
   const { t } = useTranslation();
   return (
-    <FullScreenAppWrapper hostId={hostId}>
+    <StandaloneWindow hostId={hostId}>
       {(hostConfig, phase) => {
         if (phase === "loading") {
           return (
@@ -47,7 +47,7 @@ const FileManagerApp: React.FC<FileManagerAppProps> = ({
           />
         );
       }}
-    </FullScreenAppWrapper>
+    </StandaloneWindow>
   );
 };
 

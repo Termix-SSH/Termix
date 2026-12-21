@@ -10,7 +10,7 @@ import {
   ShareAndroidIcon,
   TrashIcon,
 } from "@/components/icons";
-import { ListBadge } from "@/components/list-kit";
+import { ListBadge } from "@/components/list";
 import { ActionRow, Pane } from "@/components/pane";
 import { RowMenuButton, type RowAction } from "@/components/row-actions";
 import { SectionHeading } from "@/components/form-row";

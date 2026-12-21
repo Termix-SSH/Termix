@@ -1,5 +1,9 @@
 import crypto from "crypto";
-import { typedAddressAllowed } from "./typed-address.js";
+import { DIAL_ADDRESS_SETTING } from "./engine/worker/remote.js";
+import {
+  typedAddress,
+  typedAddressAllowed,
+} from "../../hosts/typed-address.js";
 import { launchNativeRdp } from "./native-rdp.js";
 import net from "net";
 import path from "path";
@@ -19,7 +23,8 @@ import { withDriveSettings } from "./drive-settings.js";
 import { resolveJumpTunnelEndpoint } from "./jump-tunnel-endpoint.js";
 import { buildRdpSettings, resolveRdpDomain } from "./rdp-settings.js";
 import { createMacosVncCompatibilityProxy } from "./macos-vnc-proxy.js";
-import { openJumpTunnel } from "./jump-tunnel.js";
+import { openJumpTunnel, refusePeer } from "./jump-tunnel.js";
+import { tunnelPeerCheck } from "./tunnel-peers.js";
 import {
   DEFAULT_PORT,
   ENABLE_KEY,
@@ -429,11 +434,21 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           if (value !== "auto") options[key] = value;
         }
         const host = String(hostname);
-        if (!(await typedAddressAllowed(host))) {
+        const address = await typedAddress(host);
+        let otherHostsAllowed = true;
+        // guacd dials these itself, so they get the same check.
+        for (const key of ["gateway-hostname", "sftp-hostname"]) {
+          const other = options[key];
+          if (other !== undefined && other !== "") {
+            otherHostsAllowed &&= await typedAddressAllowed(String(other));
+          }
+        }
+        if (!address || !otherHostsAllowed) {
           return res
             .status(400)
             .json({ error: "Quick Connect cannot reach this address" });
         }
+        options[DIAL_ADDRESS_SETTING] = address;
         let user = username ? String(username) : "";
         let pass = password ? String(password) : "";
         // A saved credential is opened here, so its secret never passes
@@ -694,16 +709,18 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           viaGuacd && (protocol === "vnc" || protocol === "ard") && !username;
 
         // The built-in engine dials from this process, so loopback is enough.
+        const guacdHost = guacdOverrides.guacdHost || deps.guacd().host;
         const endpoint =
           jumpHosts.length > 0 || needsVncProxy
             ? viaGuacd
-              ? resolveJumpTunnelEndpoint(
-                  guacdOverrides.guacdHost || deps.guacd().host,
-                )
+              ? resolveJumpTunnelEndpoint(guacdHost)
               : { bindHost: "127.0.0.1", advertisedHost: "127.0.0.1" }
             : null;
 
         try {
+          const allowPeer = endpoint
+            ? await tunnelPeerCheck(endpoint.bindHost, guacdHost)
+            : null;
           if (jumpHosts.length > 0 && endpoint) {
             const tunnel = await openJumpTunnel(ctx, log, {
               jumpHosts,
@@ -711,6 +728,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
               targetPort: port,
               bindHost: endpoint.bindHost,
               connectId: termixConnectId,
+              allowPeer,
             });
             cleanups.push(tunnel.close);
             hostname = endpoint.advertisedHost;
@@ -722,6 +740,8 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
               targetHost: hostname,
               targetPort: port,
               bindHost: endpoint.bindHost,
+              allowPeer,
+              onRefused: (socket) => refusePeer(log, socket),
             });
             cleanups.push(proxy.close);
             hostname = endpoint.advertisedHost;

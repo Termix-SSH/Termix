@@ -4,6 +4,7 @@ import { pipeCommandDownload } from "./command-download.js";
 import { contentDisposition } from "./download-routes.js";
 import { execChannel, type SSHSession } from "./session.js";
 import { shellQuote } from "../../../types/shell-quote.js";
+import { trimEnd } from "./trim.js";
 
 type FolderArchiveFormat = "zip" | "tar.gz";
 
@@ -14,7 +15,7 @@ interface FolderDownloadDeps {
 }
 
 function splitPath(folderPath: string): { parent: string; name: string } {
-  const trimmed = folderPath.replace(/\/+$/, "") || "/";
+  const trimmed = trimEnd(folderPath) || "/";
   const cut = trimmed.lastIndexOf("/");
   return {
     parent: trimmed.slice(0, cut) || "/",

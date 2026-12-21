@@ -83,6 +83,7 @@ vi.mock("@/contexts/UiPreferencesContext", () => ({
 }));
 vi.mock("@/api/ui-preferences-api", () => ({
   getUiPreferences: async () => ({ tag: "saved preferences" }),
+  forgetUiPreferences: () => {},
 }));
 vi.mock("@/components/sonner", () => ({ Toaster: () => null }));
 vi.mock("@/hooks/use-service-worker", () => ({ useServiceWorker: () => {} }));

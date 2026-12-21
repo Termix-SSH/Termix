@@ -56,6 +56,7 @@ export interface TerminalSession {
   id: string;
   userId: string;
   hostId: number;
+  serverHostId?: number | null;
   hostName: string;
   tabInstanceId?: string;
   attachedTabInstanceId?: string;

@@ -11,8 +11,8 @@ import {
   useConnectionLog,
 } from "@/ssh/connection-log/ConnectionLogContext";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
+import { connectionTarget } from "@/components/connection/connection-status";
 import { runAdaptivePolling } from "@/lib/adaptive-polling";
-import { type GridCardCatalogEntry } from "@/components/card-grid/types";
 import { readHostMetricsSettings } from "../../../types/host-metrics/stats-widgets.js";
 import {
   defaultLayoutFromWidgets,
@@ -40,7 +40,10 @@ import { HostMetricsGrid } from "./HostMetricsGrid";
 import { emptyHistories, pushLive } from "./live-history";
 import { LayoutTemplates } from "./LayoutTemplates";
 import { DataTransfer } from "./DataTransfer";
-import { handleLayoutHistoryKeyDown } from "@/components/card-grid";
+import {
+  handleLayoutHistoryKeyDown,
+  type GridCardCatalogEntry,
+} from "@/components/card-grid";
 import {
   CARD_DEFINITIONS,
   IMPLEMENTED_CARD_IDS,
@@ -86,11 +89,14 @@ interface HostMetricsProps {
   hostConfig?: HostConfig;
   title?: string;
   isVisible?: boolean;
+  /** Opens the host editor from the connection screen. */
+  onEditHost?: () => void;
 }
 
 function HostMetricsInner({
   hostConfig,
   isVisible = true,
+  onEditHost,
 }: HostMetricsProps): React.ReactElement {
   const { t } = useTranslation();
   const metricsApi = useHostMetricsApi();
@@ -642,7 +648,7 @@ function HostMetricsInner({
     >
       <HistoryRangeProvider hostId={hostId ?? null}>
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {!totpRequired &&
               (connectionStatus === "connected" || showOffline) && (
                 <ActionRow
@@ -733,40 +739,33 @@ function HostMetricsInner({
               )}
 
             {showCards && (
-              <div>
-                <HostMetricsGrid
-                  key={hostId}
-                  layout={gridLayout}
-                  editMode={editMode && isVisible}
-                  renderCard={renderCard}
-                  cardCatalog={cardCatalog}
-                  cardLabel={cardLabel}
-                  onChange={setLayout}
-                />
-              </div>
+              <HostMetricsGrid
+                key={hostId}
+                layout={gridLayout}
+                editMode={editMode && isVisible}
+                renderCard={renderCard}
+                cardCatalog={cardCatalog}
+                cardLabel={cardLabel}
+                onChange={setLayout}
+              />
             )}
           </div>
 
           {metricsEnabled && !totpRequired && (
             <ConnectionScreen
               status={showOffline ? "error" : connectionStatus}
+              host={currentHostConfig?.name || currentHostConfig?.ip}
               message={t("hostMetrics.connecting")}
               detail={
-                currentHostConfig?.ip
-                  ? `${currentHostConfig.username ? `${currentHostConfig.username}@` : ""}${currentHostConfig.ip}${currentHostConfig.port ? `:${currentHostConfig.port}` : ""}`
+                currentHostConfig
+                  ? connectionTarget(currentHostConfig)
                   : undefined
               }
               attempt={metricsRetry.attempt}
               maxAttempts={metricsRetry.maxAttempts}
               nextRetryInMs={metricsRetry.nextRetryInMs}
               onManualRetry={metricsRetry.retryNow}
-              logPosition={
-                showOffline ||
-                connectionStatus === "error" ||
-                connectionStatus === "disconnected"
-                  ? "top"
-                  : "bottom"
-              }
+              onEditHost={onEditHost}
             />
           )}
         </div>

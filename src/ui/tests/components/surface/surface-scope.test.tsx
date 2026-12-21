@@ -192,7 +192,7 @@ describe("InlineView", () => {
     );
     fireEvent.click(screen.getByText("open"));
     fireEvent.click(screen.getByText("nested"));
-    const backs = screen.getAllByLabelText("common.back");
+    const backs = screen.getAllByRole("button", { name: "common.back" });
     await act(async () => {
       fireEvent.click(backs[backs.length - 1]);
     });
@@ -213,6 +213,28 @@ describe("InlineView", () => {
     ).not.toBeNull();
   });
 
+  it("pulls focus back when the covered page takes it, so Escape still works", async () => {
+    render(
+      <SurfaceScope>
+        <Editor />
+      </SurfaceScope>,
+    );
+    fireEvent.click(screen.getByText("open"));
+    const opener = screen.getByText("open");
+    await act(async () => {
+      opener.focus();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    const root = screen
+      .getByText("folder form")
+      .closest("[data-slot='sub-page']");
+    expect(document.activeElement).toBe(root);
+    await act(async () => {
+      fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
+    });
+    expect(screen.queryByText("folder form")).toBeNull();
+  });
+
   it("stays open when the close guard says no", async () => {
     render(
       <SurfaceScope>
@@ -221,7 +243,7 @@ describe("InlineView", () => {
     );
     fireEvent.click(screen.getByText("open"));
     await act(async () => {
-      fireEvent.click(screen.getByLabelText("common.back"));
+      fireEvent.click(screen.getByRole("button", { name: "common.back" }));
     });
     expect(screen.getByText("folder form")).toBeTruthy();
   });

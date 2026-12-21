@@ -143,7 +143,7 @@ function percent(value: number | null): string {
 function Bar({ item, layout }: { item: DataBar; layout: DataLayout }) {
   const tone = barTone(item);
   const width = `${Math.round((item.value ?? 0) * 100)}%`;
-  const valueText = tone === "default" ? "text-accent" : TEXT[tone];
+  const valueText = tone === "default" ? "text-link" : TEXT[tone];
   if (layout === "inline") {
     return (
       <div className="flex items-center gap-1 px-1" data-data-bar>
@@ -324,7 +324,7 @@ function Part({
           style={pluginColorStyle(value.color, iconOnly ? "icon" : variant)}
           className={cn(
             "inline-flex shrink-0 items-center gap-1 text-small font-strong",
-            iconOnly ? "px-0" : "border px-1 py-0",
+            iconOnly ? "px-0" : "rounded-pill border px-2",
             !value.color &&
               (iconOnly
                 ? TEXT[value.tone ?? "default"]

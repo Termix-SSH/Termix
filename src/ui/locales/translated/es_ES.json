@@ -1018,7 +1018,7 @@
       "noFactor": "No tienes ningún segundo factor configurado. Añade uno en Configuración e inténtalo de nuevo.",
       "failed": "Eso no ha funcionado. Inténtalo de nuevo."
     },
-    "tagline": "Gestión de servidores autoalojada y basada en complementos.",
+    "tagline": "Conéctate a tus propios servidores y cuídalos desde el navegador, el escritorio y el móvil.",
     "loginTitle": "Bienvenido de nuevo",
     "registerTitle": "Crear cuenta",
     "forgotPassword": "¿Has olvidado tu contraseña?",
@@ -1317,8 +1317,6 @@
     "allowRegistrationDesc": "Permitir que los nuevos usuarios se registren ellos mismos con un nombre de usuario y una contraseña",
     "apiKeyDeleteFailed": "Error al eliminar la clave API",
     "apiKeyNoExpiry": "Sin caducidad",
-    "apiKeysCliHint": "Usa una clave API con la CLI de Termix para administrar servidores desde tu terminal.",
-    "apiKeysCliLink": "Ver documentación de la CLI",
     "apiKeysDocsLink": "Ver documentación",
     "approveUser": "Aprobar",
     "assignRoleFailed": "Error al asignar el rol",
@@ -1812,7 +1810,7 @@
       },
       "operations:provide": {
         "title": "Ofrecer acciones",
-        "consequence": "Sus acciones se pueden ejecutar desde Automatizaciones, la CLI, la app móvil y otros lugares, por los usuarios autorizados para usarlas."
+        "consequence": "Sus acciones se pueden ejecutar desde Automatizaciones, la aplicación móvil y otros lugares, por las personas autorizadas para usarlas."
       },
       "operations:invoke": {
         "title": "Ejecutar acciones de otros complementos",
@@ -2413,7 +2411,7 @@
       "allPluginsBeta": "Usar versiones beta para todos los complementos",
       "allPluginsStable": "Todos los complementos de vuelta a la versión estable",
       "backToStable": "Volver a la versión estable",
-      "betaIntro": "Las versiones beta son compilaciones tempranas de la próxima versión de Termix. Se publican los martes y viernes cuando hay novedades para probar. Pueden tener errores, y tus comentarios son lo que hace que la versión estable sea mejor.",
+      "betaIntro": "Las versiones beta son compilaciones tempranas de la próxima versión de Termix. Se publican los martes cuando hay novedades para probar. Pueden tener errores, y tus comentarios son lo que mejora la versión estable.",
       "betaProgram": "Programa beta",
       "copied": "Copiado",
       "copy": "Copiar",
@@ -2439,7 +2437,9 @@
       "termixBetasHint": "Avísame de las nuevas versiones beta, no solo de las estables.",
       "thisVersion": "Esta versión",
       "waitingForStable": "De vuelta a la versión estable. Se mantendrá en {{version}} hasta que haya una versión estable más reciente.",
-      "allPlugins": "Actualizaciones beta de complementos"
+      "allPlugins": "Actualizaciones beta de complementos",
+      "askTitle": "¿Cómo te va con esta beta?",
+      "askBody": "Llevas unos días usando esta beta. Si algo falló o no funcionó como esperabas, avísanos antes de que salga la versión estable."
     },
     "account": {
       "changePassword": "Cambiar contraseña",
@@ -8320,9 +8320,6 @@
             "twoFaOn": "Activado",
             "twoFaOff": "Desactivado",
             "versionLabel": "Versión",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Abre terminales, ejecuta comandos y mueve archivos desde tu propia shell.",
-            "cliLearnMore": "Más información",
             "deleteAccount": "Eliminar cuenta",
             "deleteAccountDescription": "Elimina tu cuenta de forma permanente",
             "deleteButton": "Eliminar",
@@ -8476,7 +8473,7 @@
         "openCredentialList": "Configuración de la lista de credenciales",
         "updates": {
           "betaProgram": "Programa beta",
-          "betaIntro": "Las versiones beta son compilaciones tempranas de la próxima versión de Termix. Se publican los martes y viernes cuando hay novedades para probar. Pueden tener errores, y tus comentarios son lo que hace que la versión estable sea mejor.",
+          "betaIntro": "Las versiones beta son compilaciones tempranas de la próxima versión de Termix. Se publican los martes cuando hay novedades para probar. Pueden tener errores, y tus comentarios son lo que mejora la versión estable.",
           "termixBetas": "Versiones beta de Termix",
           "termixBetasHint": "Avísame de las nuevas versiones beta, no solo de las estables.",
           "runningBetaBuild": "Estás ejecutando una versión beta. Para salir, vuelve a cambiar a una imagen o instalador estable.",
@@ -9130,6 +9127,7 @@
     "allHosts": "Todos los hosts",
     "overview": "Vista general",
     "moreTools": "Más herramientas",
+    "tools": "Herramientas",
     "snippets": "Fragmentos",
     "duplicateTab": "Duplicar pestaña",
     "pin": "Fijar en la barra lateral",
@@ -9174,6 +9172,7 @@
     "connections_one": "{{count}} host conectado",
     "connections_many": "{{count}} hosts conectados",
     "connections_other": "{{count}} hosts conectados",
+    "connectionsTitle": "Conexiones abiertas",
     "tunnels_one": "{{count}} túnel activo",
     "tunnels_many": "{{count}} túneles activos",
     "tunnels_other": "{{count}} túneles activos",

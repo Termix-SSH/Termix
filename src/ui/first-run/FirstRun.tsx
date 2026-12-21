@@ -4,6 +4,7 @@ import { Button } from "@/components/button";
 import { CheckCircleIcon } from "@/components/icons";
 import { ShortFormLayout } from "@/components/layouts/layouts";
 import { Pane } from "@/components/pane";
+import { ViewTabs } from "@/components/view-tabs";
 import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
 import { FirstRunLine } from "@/features/telemetry/FirstRunLine";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -22,6 +23,7 @@ const FirstHostForm = lazyPart(() =>
 );
 
 type Screen = "host" | "done";
+type Start = "host" | "link";
 
 function Heading({ title, text }: { title: string; text: string }) {
   return (
@@ -33,9 +35,9 @@ function Heading({ title, text }: { title: string; text: string }) {
 }
 
 /**
- * The first run, over the shell: add a first host (or import, or link a
- * server on the desktop), then done. Two short screens after making the
- * account, every one skippable. Shown once, never to updated installs.
+ * The first run, over the shell: add a first host (or import), or on the
+ * desktop link a remote server instead, then done. Two short screens after
+ * making the account, every one skippable. Shown once, never to updated installs.
  */
 export function FirstRun() {
   const { t } = useTranslation();
@@ -45,7 +47,7 @@ export function FirstRun() {
   const [justCreated] = useState(isFirstRunMarked);
   const [screen, setScreen] = useState<Screen>("host");
   const [closed, setClosed] = useState(false);
-  const [linking, setLinking] = useState(false);
+  const [start, setStart] = useState<Start>("host");
   const localDesktop = isElectron() && !isInElectronWebView();
 
   const show =
@@ -113,6 +115,17 @@ export function FirstRun() {
           <FirstHostForm
             header={
               <div className="flex flex-col gap-3">
+                {localDesktop && (
+                  <ViewTabs<Start>
+                    label={t("firstRun.startLabel")}
+                    value={start}
+                    onChange={setStart}
+                    tabs={[
+                      { id: "host", label: t("firstRun.addHost") },
+                      { id: "link", label: t("firstRun.linkServer") },
+                    ]}
+                  />
+                )}
                 <Heading
                   title={t("firstRun.hostTitle")}
                   text={t("firstRun.hostText")}
@@ -121,11 +134,6 @@ export function FirstRun() {
                   <Button onClick={openHostsPage}>
                     {t("firstRun.import")}
                   </Button>
-                  {localDesktop && (
-                    <Button onClick={() => setLinking(true)}>
-                      {t("firstRun.linkServer")}
-                    </Button>
-                  )}
                 </div>
                 {has("admin.plugins.manage") && <FirstRunLine />}
               </div>
@@ -142,12 +150,12 @@ export function FirstRun() {
               }
             }}
           />
-          {linking && (
+          {start === "link" && (
             <Suspense fallback={null}>
               <LinkServer
-                onClose={() => setLinking(false)}
+                onClose={() => setStart("host")}
                 onLinked={() => {
-                  setLinking(false);
+                  setStart("host");
                   setScreen("done");
                 }}
               />

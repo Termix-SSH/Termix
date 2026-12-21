@@ -42,8 +42,16 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
     },
   }),
 }));
+const status = vi.hoisted(() => ({
+  offline: new Set<number>(),
+  read: vi.fn(),
+}));
 vi.mock("@/lib/ServerStatusContext", () => ({
-  useServerStatus: () => ({ statuses: new Map() }),
+  // Rows read one host each; the page never reads the whole map.
+  useHostStatus: (id: number) => {
+    status.read(id);
+    return status.offline.has(id) ? "offline" : "online";
+  },
 }));
 vi.mock("@/hooks/use-permissions", () => ({
   usePermissions: () => ({ has: () => true }),
@@ -70,12 +78,22 @@ vi.mock("@/features/classic-layout/sidebar/tree/HostItem/HostItem", () => ({
   HostItem: () => <div>row menu</div>,
 }));
 vi.mock("@/features/classic-layout/sidebar/HostShareModal", () => ({
-  HostShareModal: () => null,
+  HostShareModal: (props: {
+    host: Host | null;
+    folder?: string;
+    onClose: () => void;
+  }) => (
+    <div data-testid="share-view">
+      {props.host?.name ?? props.folder}
+      <button onClick={props.onClose}>close share</button>
+    </div>
+  ),
 }));
 
 import { HostsPage } from "@/hosts/HostsPage";
 import { filterHosts, statSort } from "@/hosts/host-columns";
 import { registerHostStats } from "@/hosts/host-stats";
+import { clearShareRequest, requestShare } from "@/hosts/share-request";
 
 const host = (id: number, extra: Partial<Host> = {}) =>
   ({
@@ -105,10 +123,12 @@ beforeEach(() => {
   m.list = [];
   m.loading = false;
   m.mobile = false;
+  status.offline.clear();
   localStorage.clear();
   vi.clearAllMocks();
 });
 afterEach(() => {
+  act(() => clearShareRequest());
   cleanup();
   vi.unstubAllGlobals();
 });
@@ -153,6 +173,22 @@ describe("HostsPage", () => {
     expect(filterHosts(m.list, "odd")).toHaveLength(250);
   });
 
+  it("shows a share picked in the sidebar as its own view", async () => {
+    m.list = [host(1)];
+    render(<HostsPage />);
+    expect(screen.queryByTestId("share-view")).toBeNull();
+    act(() => requestShare({ host: m.list[0] }));
+    expect((await screen.findByTestId("share-view")).textContent).toContain(
+      "host001",
+    );
+    fireEvent.click(screen.getByText("close share"));
+    expect(screen.queryByTestId("share-view")).toBeNull();
+    act(() => requestShare({ folder: "odd" }));
+    expect((await screen.findByTestId("share-view")).textContent).toContain(
+      "odd",
+    );
+  });
+
   it("opens a host on Enter or double click", () => {
     m.list = [host(1), host(2)];
     render(<HostsPage />);
@@ -163,6 +199,15 @@ describe("HostsPage", () => {
     expect(m.open).toHaveBeenCalledTimes(2);
   });
 
+  it("dims an offline host's name from that host's own status", () => {
+    m.list = [host(1), host(2)];
+    status.offline.add(2);
+    render(<HostsPage />);
+    expect(screen.getByText("host002").className).toContain("text-fg-dim");
+    expect(screen.getByText("host001").className).not.toContain("text-fg-dim");
+    expect(status.read).toHaveBeenCalledWith(2);
+  });
+
   it("moves selected hosts to a folder and deletes them", async () => {
     m.list = [host(1), host(2), host(3)];
     render(<HostsPage />);
@@ -171,7 +216,7 @@ describe("HostsPage", () => {
     fireEvent.click(boxes[2]);
     openMenu("hostsPage.selected:2");
     fireEvent.click(await screen.findByText("hostsPage.move"));
-    fireEvent.change(screen.getByRole("textbox"), {
+    fireEvent.change(screen.getByLabelText("hostsPage.moveCount:2"), {
       target: { value: "web" },
     });
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
@@ -191,13 +236,66 @@ describe("HostsPage", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "common.selectAll" }));
     openMenu("hostsPage.selected:2");
     fireEvent.click(await screen.findByText("hostsPage.addTag"));
-    fireEvent.change(screen.getByRole("textbox"), {
+    fireEvent.change(screen.getByLabelText("hostsPage.addTagCount:2"), {
       target: { value: "prod" },
     });
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
     await waitFor(() =>
       expect(m.bulk).toHaveBeenCalledWith([1, 2], { addTags: ["prod"] }),
     );
+  });
+
+  it("selects a whole folder from its box and acts on those hosts", async () => {
+    localStorage.setItem("termix.hosts.group", "1");
+    m.list = [host(1), host(2), host(3), host(4), host(5)];
+    render(<HostsPage />);
+    expect(
+      screen.getAllByRole("checkbox", { name: "common.selectGroup" }),
+    ).toHaveLength(2);
+    // "No folder" sorts before "odd", so the second box is the odd folder.
+    const odd = screen.getAllByRole("checkbox", {
+      name: "common.selectGroup",
+    })[1];
+    fireEvent.click(odd);
+    expect(screen.getByRole("button", { name: "hostsPage.selected:3" }));
+    openMenu("hostsPage.selected:3");
+    fireEvent.click(await screen.findByText("hostsPage.move"));
+    const field = screen.getByLabelText("hostsPage.moveCount:3");
+    fireEvent.change(field, { target: { value: "web" } });
+    fireEvent.submit(field.closest("form")!);
+    await waitFor(() =>
+      expect(m.bulk).toHaveBeenCalledWith([1, 3, 5], { folder: "web" }),
+    );
+    // A second click on the folder box clears it again.
+    fireEvent.click(odd);
+    expect(
+      screen.queryByRole("button", { name: /hostsPage.selected/ }),
+    ).toBeNull();
+  });
+
+  it("cancels a bulk step with Escape and moves to no folder when empty", async () => {
+    m.list = [host(1), host(2)];
+    render(<HostsPage />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "common.selectAll" }));
+    openMenu("hostsPage.selected:2");
+    fireEvent.click(await screen.findByText("hostsPage.move"));
+    fireEvent.keyDown(screen.getByLabelText("hostsPage.moveCount:2"), {
+      key: "Escape",
+    });
+    expect(screen.queryByLabelText("hostsPage.moveCount:2")).toBeNull();
+    openMenu("hostsPage.selected:2");
+    fireEvent.click(await screen.findByText("hostsPage.move"));
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() =>
+      expect(m.bulk).toHaveBeenCalledWith([1, 2], { folder: "" }),
+    );
+  });
+
+  it("offers Add host in the empty state", () => {
+    render(<HostsPage />);
+    expect(
+      screen.getAllByRole("button", { name: "hosts.addHost" }).length,
+    ).toBe(2);
   });
 
   it("keeps folder grouping and hidden columns between visits", async () => {

@@ -1018,7 +1018,7 @@
       "noFactor": "Nu ai configurat un al doilea factor de autentificare. Adaugă unul în Setări, apoi încearcă din nou.",
       "failed": "Nu a funcționat. Încearcă din nou."
     },
-    "tagline": "Gestionare servere auto-găzduită, bazată pe plugin-uri.",
+    "tagline": "Conectează-te la serverele tale și administrează-le din browser, desktop sau telefon.",
     "loginTitle": "Bine ai revenit",
     "registerTitle": "Creează cont",
     "forgotPassword": "Ai uitat parola?",
@@ -1317,8 +1317,6 @@
     "allowRegistrationDesc": "Permite utilizatorilor noi să se înregistreze singuri cu un nume de utilizator și o parolă",
     "apiKeyDeleteFailed": "Ștergerea cheii API a eșuat",
     "apiKeyNoExpiry": "Fără expirare",
-    "apiKeysCliHint": "Folosește o cheie API cu Termix CLI pentru a gestiona serverele din terminal.",
-    "apiKeysCliLink": "Vezi documentația CLI",
     "apiKeysDocsLink": "Vezi documentația",
     "approveUser": "Aprobă",
     "assignRoleFailed": "Nu s-a putut atribui rolul",
@@ -1812,7 +1810,7 @@
       },
       "operations:provide": {
         "title": "Oferă acțiuni",
-        "consequence": "Acțiunile sale pot fi executate din Automatizări, linia de comandă, aplicația mobilă și alte locații, de către persoanele autorizate să le folosească."
+        "consequence": "Acțiunile sale pot fi executate din Automatizări, aplicația mobilă și alte locații, de către persoanele autorizate să le folosească."
       },
       "operations:invoke": {
         "title": "Execută acțiuni ale altor plugin-uri",
@@ -2413,7 +2411,7 @@
       "allPluginsBeta": "Folosește versiuni beta pentru toate plugin-urile",
       "allPluginsStable": "Toate plugin-urile înapoi la versiunea stabilă",
       "backToStable": "Înapoi la versiunea stabilă",
-      "betaIntro": "Versiunile beta sunt construcții timpurii ale următoarei versiuni Termix. Acestea apar marți și vineri când există ceva nou de încercat. Pot avea erori, iar feedback-ul tău este ceea ce face ca versiunea stabilă să fie mai bună.",
+      "betaIntro": "Versiunile beta sunt construcții timpurii ale următoarei versiuni Termix. Ele apar marți, când există ceva nou de încercat. Pot conține erori, iar feedback-ul tău este ceea ce îmbunătățește versiunea stabilă.",
       "betaProgram": "Program beta",
       "copied": "Copiat",
       "copy": "Copiază",
@@ -2439,7 +2437,9 @@
       "termixBetasHint": "Anunță-mă despre noile versiuni beta, nu doar despre cele stabile.",
       "thisVersion": "Această versiune",
       "waitingForStable": "Înapoi la versiunea stabilă. Rămâne pe {{version}} până când o versiune stabilă este mai nouă.",
-      "allPlugins": "Actualizări beta pentru pluginuri"
+      "allPlugins": "Actualizări beta pentru pluginuri",
+      "askTitle": "Cum merge această versiune beta?",
+      "askBody": "Ai folosit această versiune beta de câteva zile. Dacă ceva s-a stricat sau nu a funcționat corect, spune-ne înainte de lansarea versiunii stabile."
     },
     "account": {
       "changePassword": "Schimbă parola",
@@ -8320,9 +8320,6 @@
             "twoFaOn": "Activat",
             "twoFaOff": "Dezactivat",
             "versionLabel": "Versiune",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Deschide terminale, execută comenzi și mută fișiere direct din shell-ul tău.",
-            "cliLearnMore": "Află mai multe",
             "deleteAccount": "Șterge contul",
             "deleteAccountDescription": "Șterge definitiv contul tău",
             "deleteButton": "Șterge",
@@ -8476,7 +8473,7 @@
         "openCredentialList": "Setări listă de credentiale",
         "updates": {
           "betaProgram": "Program beta",
-          "betaIntro": "Versiunile beta sunt construcții timpurii ale următoarei versiuni Termix. Acestea apar marți și vineri când există ceva nou de încercat. Pot avea erori, iar feedback-ul tău este ceea ce face ca versiunea stabilă să fie mai bună.",
+          "betaIntro": "Versiunile beta sunt construcții timpurii ale următoarei versiuni Termix. Ele apar marți, când există ceva nou de încercat. Pot conține erori, iar feedback-ul tău este ceea ce îmbunătățește versiunea stabilă.",
           "termixBetas": "Versiuni beta Termix",
           "termixBetasHint": "Anunță-mă despre noile versiuni beta, nu doar despre cele stabile.",
           "runningBetaBuild": "Rulezi o versiune beta. Pentru a ieși, comută înapoi la o imagine sau un instalator stabil.",
@@ -9130,6 +9127,7 @@
     "allHosts": "Toate gazdele",
     "overview": "Prezentare generală",
     "moreTools": "Mai multe instrumente",
+    "tools": "Instrumente",
     "snippets": "Fragmente",
     "duplicateTab": "Duplică tab-ul",
     "pin": "Fixează în bara laterală",
@@ -9174,6 +9172,7 @@
     "connections_one": "{{count}} gazdă conectată",
     "connections_few": "{{count}} gazde conectate",
     "connections_other": "{{count}} gazde conectate",
+    "connectionsTitle": "Conexiuni active",
     "tunnels_one": "{{count}} tunel activ",
     "tunnels_few": "{{count}} tuneluri active",
     "tunnels_other": "{{count}} tuneluri active",

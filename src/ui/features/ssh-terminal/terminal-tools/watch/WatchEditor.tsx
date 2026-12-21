@@ -5,13 +5,7 @@ import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { Input } from "@/components/input";
 import { Label } from "@/components/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
 import { Switch } from "@/components/switch";
 import { useSettings, useTranslation } from "@/app-api";
 import { validateWatchRule, type WatchKind, type WatchRule } from "./match";
@@ -176,25 +170,20 @@ export function WatchEditor({
           aria-label={t("terminalTools.watch.name")}
           onChange={(e) => setName(e.target.value)}
         />
-        <Select value={kind} onValueChange={(v) => setKind(v as WatchKind)}>
-          <SelectTrigger
-            className="h-control w-full"
-            aria-label={t("terminalTools.watch.when")}
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="z-[140]">
-            <SelectItem value="match">
-              {t("terminalTools.watch.kindMatch")}
-            </SelectItem>
-            <SelectItem value="quiet">
-              {t("terminalTools.watch.kindQuiet")}
-            </SelectItem>
-            <SelectItem value="activity">
-              {t("terminalTools.watch.kindActivity")}
-            </SelectItem>
-          </SelectContent>
-        </Select>
+        <Select
+          value={kind}
+          onValueChange={(v) => setKind(v as WatchKind)}
+          aria-label={t("terminalTools.watch.when")}
+          contentClassName="z-[140]"
+          options={[
+            { value: "match", label: t("terminalTools.watch.kindMatch") },
+            { value: "quiet", label: t("terminalTools.watch.kindQuiet") },
+            {
+              value: "activity",
+              label: t("terminalTools.watch.kindActivity"),
+            },
+          ]}
+        />
         {kind === "match" && (
           <>
             <Input

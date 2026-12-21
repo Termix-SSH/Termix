@@ -1,5 +1,5 @@
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
-import { FullScreenAppWrapper } from "@/components/FullScreenAppWrapper";
+import { StandaloneWindow } from "@/components/standalone-window";
 import React from "react";
 import { useTranslation } from "@/app-api";
 import { DockerScreen } from "./DockerScreen";
@@ -12,7 +12,7 @@ interface DockerAppProps {
 const DockerApp: React.FC<DockerAppProps> = ({ hostId }) => {
   const { t } = useTranslation();
   return (
-    <FullScreenAppWrapper hostId={hostId}>
+    <StandaloneWindow hostId={hostId}>
       {(hostConfig, phase) => {
         if (phase === "loading") {
           return (
@@ -42,7 +42,7 @@ const DockerApp: React.FC<DockerAppProps> = ({ hostId }) => {
           />
         );
       }}
-    </FullScreenAppWrapper>
+    </StandaloneWindow>
   );
 };
 

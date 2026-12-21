@@ -29,10 +29,11 @@ afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-async function snapshot() {
+async function snapshot(extra: string[] = []) {
   const db = new Database(":memory:");
   db.exec("CREATE TABLE hosts(name TEXT); CREATE INDEX names ON hosts(name)");
   db.prepare("INSERT INTO hosts(rowid, name) VALUES (41, ?)").run(marker);
+  for (const name of extra) db.prepare("INSERT INTO hosts VALUES (?)").run(name);
   const original = path.join(dir, "db.sqlite.encrypted");
   await DatabaseFileEncryption.encryptDatabaseFromBuffer(db.serialize(), original);
   db.close();
@@ -113,5 +114,80 @@ describe("SQLite page storage", () => {
     const { db } = await openSqliteFile(dir, true);
     expect(db.pragma("journal_mode", { simple:true })).toBe("delete");
     db.close();
+  });
+});
+
+describe("going back to 26.12 and updating again", () => {
+  const names = (db: Database.Database) => db.prepare("SELECT name FROM hosts ORDER BY rowid").pluck().all();
+
+  it("converts again when 26.12 saved its database after the conversion", async () => {
+    await snapshot();
+    const first = await openSqliteFile(dir, true);
+    first.db.prepare("INSERT INTO hosts VALUES ('made on 27.1')").run();
+    first.db.close();
+    // 26.12 runs again on its own file and saves a change.
+    await snapshot(["made on 26.12"]);
+    const again = await openSqliteFile(dir, true);
+    expect(names(again.db)).toEqual([marker, "made on 26.12"]);
+    expect(again.snapshot).toBeDefined();
+    again.db.close();
+    const aside = path.join(dir, "db-27.1-backup.sqlite.pages");
+    expect(fs.existsSync(aside)).toBe(true);
+    const kept = new Database(aside);
+    kept.key(key);
+    expect(names(kept)).toEqual([marker, "made on 27.1"]);
+    kept.close();
+    // The next start keeps the new pages.
+    const third = await openSqliteFile(dir, true);
+    expect(names(third.db)).toEqual([marker, "made on 26.12"]);
+    third.db.close();
+  });
+
+  it("keeps the pages when the 26.12 file was only copied or touched", async () => {
+    await snapshot();
+    const first = await openSqliteFile(dir, true);
+    first.db.prepare("INSERT INTO hosts VALUES ('made on 27.1')").run();
+    first.db.close();
+    const later = new Date(Date.now() + 60_000);
+    fs.utimesSync(path.join(dir, "db.sqlite.encrypted"), later, later);
+    const again = await openSqliteFile(dir, true);
+    expect(names(again.db)).toEqual([marker, "made on 27.1"]);
+    again.db.close();
+    expect(fs.readdirSync(dir).some((f) => f.endsWith("-backup.sqlite.pages"))).toBe(false);
+  });
+
+  it("starts watching pages converted before this check", async () => {
+    await snapshot();
+    (await openSqliteFile(dir, true)).db.close();
+    fs.rmSync(path.join(dir, "db.sqlite.pages.source"));
+    const again = await openSqliteFile(dir, true);
+    expect(names(again.db)).toEqual([marker]);
+    again.db.close();
+    expect(fs.existsSync(path.join(dir, "db.sqlite.pages.source"))).toBe(true);
+  });
+
+  it("moves a WAL left behind by a moved database aside before converting", async () => {
+    await snapshot();
+    fs.writeFileSync(path.join(dir, "db.sqlite.pages-wal"), crypto.randomBytes(8192));
+    fs.writeFileSync(path.join(dir, "db.sqlite.pages-shm"), crypto.randomBytes(1024));
+    const opened = await openSqliteFile(dir, true);
+    expect(names(opened.db)).toEqual([marker]);
+    opened.db.close();
+    expect(fs.existsSync(path.join(dir, "db.sqlite.pages-wal.orphan"))).toBe(true);
+    expect(fs.existsSync(path.join(dir, "db.sqlite.pages-shm.orphan"))).toBe(true);
+  });
+
+  it("leaves a plain database that 26.12 can load into memory", async () => {
+    const old = new Database(path.join(dir, "db.sqlite"));
+    old.exec("CREATE TABLE hosts(name TEXT)");
+    old.prepare("INSERT INTO hosts VALUES (?)").run(marker);
+    old.close();
+    const opened = await openSqliteFile(dir, false);
+    expect(opened.db.pragma("journal_mode", { simple: true })).toBe("delete");
+    opened.db.prepare("INSERT INTO hosts VALUES (?)").run("made on 27.1");
+    const loaded = new Database(fs.readFileSync(path.join(dir, "db.sqlite")));
+    expect(names(loaded)).toEqual([marker, "made on 27.1"]);
+    loaded.close();
+    opened.db.close();
   });
 });

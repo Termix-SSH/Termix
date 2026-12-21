@@ -3,10 +3,10 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Badge } from "@/components/badge";
-import { Button } from "@/components/button";
+import { Button, AddButton } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { PasswordInput } from "@/components/password-input";
 import { Switch } from "@/components/switch";
 import { KeyIcon, PlusIcon, TrashIcon } from "@/components/icons";
@@ -444,20 +444,22 @@ function Keys({ user }: { user: AdminUser }) {
           onDone={() => setAdding(false)}
         />
       ) : (
-        <Button className="w-fit" onClick={() => setAdding(true)}>
-          <PlusIcon />
-          {t("admin.createKey")}
-        </Button>
+        <AddButton
+          className="w-fit"
+          onClick={() => setAdding(true)}
+          label={t("admin.createKey")}
+        />
       )}
       {keys.length === 0 && <Muted>{t("admin.noApiKeysForUser")}</Muted>}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {keys.map((key) => (
           <ListRow
+            boxed
             key={key.id}
             icon={<KeyIcon />}
             title={key.name}
             detail={`${key.tokenPrefix}...`}
-            actions={[
+            menu={[
               {
                 id: "revoke",
                 label: t("admin.revokeKey"),

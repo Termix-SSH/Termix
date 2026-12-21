@@ -2,6 +2,8 @@ import { type Host, type HostFolder } from "@/types/ui-types";
 import { type StatusValue } from "@/lib/server-status-store";
 import { isFolder } from "./tree/visible-rows";
 
+const withStatus = new WeakMap<Host, Host>();
+
 /**
  * Copies each host's live status onto the tree so sorting, filtering and
  * grouping by status read the same value as the row's dot. A host with
@@ -21,7 +23,12 @@ export function withLiveStatus(
           ? undefined
           : getStatus(Number(host.id));
       if (host.status === status) return host;
-      return { ...host, status, online: status === "online" };
+      // Same source host and status gives the same object, so memo rows skip.
+      const kept = withStatus.get(host);
+      if (kept?.status === status) return kept;
+      const next = { ...host, status, online: status === "online" };
+      withStatus.set(host, next);
+      return next;
     }),
   };
 }

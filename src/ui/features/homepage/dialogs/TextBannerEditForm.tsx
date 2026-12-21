@@ -1,3 +1,4 @@
+import { ButtonGroup } from "@/components/button";
 import { tokenColor } from "@/theme/token-color";
 import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
@@ -20,15 +21,15 @@ const SIZES: { id: TextBannerFontSize; label: string }[] = [
 ];
 
 const ALIGNS: { id: TextBannerAlign; label: string }[] = [
-  { id: "left", label: "Left" },
-  { id: "center", label: "Center" },
-  { id: "right", label: "Right" },
+  { id: "left", label: "homepage.alignLeft" },
+  { id: "center", label: "homepage.alignCenter" },
+  { id: "right", label: "homepage.alignRight" },
 ];
 
 const WEIGHTS: { id: TextBannerWeight; label: string }[] = [
-  { id: "normal", label: "Normal" },
-  { id: "semibold", label: "Semibold" },
-  { id: "bold", label: "Bold" },
+  { id: "normal", label: "homepage.weightNormal" },
+  { id: "semibold", label: "homepage.weightSemibold" },
+  { id: "bold", label: "homepage.weightBold" },
 ];
 
 export function TextBannerEditForm({
@@ -36,29 +37,6 @@ export function TextBannerEditForm({
   onChange,
 }: WidgetEditFormProps<TextBannerConfig>) {
   const { t } = useTranslation();
-
-  const ButtonGroup = <T extends string>({
-    opts,
-    value,
-    onSelect,
-  }: {
-    opts: { id: T; label: string }[];
-    value: T;
-    onSelect: (v: T) => void;
-  }) => (
-    <div className="flex gap-1">
-      {opts.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          onClick={() => onSelect(o.id)}
-          className={`px-2 py-0 text-small ${kit.lineBox} ${value === o.id ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
 
   return (
     <div className="flex flex-col gap-3">
@@ -70,7 +48,7 @@ export function TextBannerEditForm({
           value={config.text}
           onChange={(e) => onChange({ ...config, text: e.target.value })}
           rows={2}
-          className="text-normal min-h-touch resize-none rounded-none"
+          className="text-normal min-h-touch resize-none"
         />
       </div>
       <div className="flex flex-col gap-1">
@@ -78,9 +56,10 @@ export function TextBannerEditForm({
           {t("homepage.fontSize")}
         </label>
         <ButtonGroup
-          opts={SIZES}
+          label={t("homepage.fontSize")}
           value={config.fontSize}
-          onSelect={(v) => onChange({ ...config, fontSize: v })}
+          onChange={(v) => onChange({ ...config, fontSize: v })}
+          items={SIZES.map((o) => ({ value: o.id, label: t(o.label) }))}
         />
       </div>
       <div className="flex flex-col gap-1">
@@ -88,9 +67,10 @@ export function TextBannerEditForm({
           {t("homepage.textAlign")}
         </label>
         <ButtonGroup
-          opts={ALIGNS}
+          label={t("homepage.textAlign")}
           value={config.textAlign}
-          onSelect={(v) => onChange({ ...config, textAlign: v })}
+          onChange={(v) => onChange({ ...config, textAlign: v })}
+          items={ALIGNS.map((o) => ({ value: o.id, label: t(o.label) }))}
         />
       </div>
       <div className="flex flex-col gap-1">
@@ -98,9 +78,10 @@ export function TextBannerEditForm({
           {t("homepage.fontWeight")}
         </label>
         <ButtonGroup
-          opts={WEIGHTS}
+          label={t("homepage.fontWeight")}
           value={config.fontWeight}
-          onSelect={(v) => onChange({ ...config, fontWeight: v })}
+          onChange={(v) => onChange({ ...config, fontWeight: v })}
+          items={WEIGHTS.map((o) => ({ value: o.id, label: t(o.label) }))}
         />
       </div>
       <div className="flex flex-col gap-1">
@@ -114,7 +95,7 @@ export function TextBannerEditForm({
             onChange={(e) =>
               onChange({ ...config, backgroundColor: e.target.value })
             }
-            className={`w-control h-control cursor-pointer ${kit.lineBox}`}
+            className={`w-control h-control cursor-pointer rounded-control ${kit.lineBox}`}
           />
           <Input
             value={config.backgroundColor ?? ""}

@@ -695,9 +695,7 @@ describe("list request sharing", () => {
     await Promise.all([first.done, waiter.done]);
     for (const { res } of [first, waiter]) {
       expect(res.statusCode).toBe(500);
-      expect(res.json).toHaveBeenCalledExactlyOnceWith({
-        error: "fallback failed",
-      });
+      expect(res.json).toHaveBeenCalledExactlyOnceWith({});
     }
     expect(sshSessions.s.activeOperations).toBe(0);
     const next = request();

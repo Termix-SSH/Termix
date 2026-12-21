@@ -18,11 +18,13 @@ if [ "$(id -u)" = "0" ] && [ "$TERMIX_PLUGIN_LAUNCHER" != "1" ]; then
     else
         echo "Setting up user permissions (PUID: $PUID, PGID: $PGID)..."
 
-        groupmod -o -g "$PGID" node 2>/dev/null || true
-        usermod -o -u "$PUID" node 2>/dev/null || true
+        CUR_UID=$(id -u node 2>/dev/null || echo 1000)
+        CUR_GID=$(id -g node 2>/dev/null || echo 1000)
+        [ "$PGID" != "$CUR_GID" ] && { groupmod -o -g "$PGID" node 2>/dev/null || true; }
+        [ "$PUID" != "$CUR_UID" ] && { usermod -o -u "$PUID" node 2>/dev/null || true; }
 
         chown_data node:node /app/data
-        chown -R node:node /app/uploads /tmp/nginx 2>/dev/null || true
+        find /app/uploads /tmp/nginx \( ! -user node -o ! -group node \) -exec chown -h node:node {} + 2>/dev/null || true
         # /app/html is patched in place below, unless it is read-only.
         if [ -w /app/html ]; then
             find /app/html \( ! -user node -o ! -group node \) -exec chown -h node:node {} + 2>/dev/null || true
@@ -107,8 +109,17 @@ else
     NGINX_CONF_SOURCE="/app/nginx/nginx.conf.template"
 fi
 
+escape_sed_repl() {
+    printf '%s' "$1" | sed 's/[\\&|]/\\&/g'
+}
+
 mkdir -p /tmp/nginx
-envsubst '${PORT} ${SSL_PORT} ${SSL_CERT_PATH} ${SSL_KEY_PATH}' < $NGINX_CONF_SOURCE > /tmp/nginx/nginx.conf
+sed \
+    -e 's|\${PORT}|'"$(escape_sed_repl "$PORT")"'|g' \
+    -e 's|\${SSL_PORT}|'"$(escape_sed_repl "$SSL_PORT")"'|g' \
+    -e 's|\${SSL_CERT_PATH}|'"$(escape_sed_repl "$SSL_CERT_PATH")"'|g' \
+    -e 's|\${SSL_KEY_PATH}|'"$(escape_sed_repl "$SSL_KEY_PATH")"'|g' \
+    "$NGINX_CONF_SOURCE" > /tmp/nginx/nginx.conf
 
 # Which proxies may set the client IP through X-Forwarded-For. Unset keeps
 # the private ranges in the template.
@@ -155,7 +166,7 @@ fi
 if [ -w /app/data ]; then
     echo "Data directory is writable"
 else
-    echo "WARNING: Data directory is not writable. Plugins that keep files (OPKSSH, recordings) may fail."
+    echo "ERROR: The data folder /app/data is not writable (read only mount or wrong owner). Termix keeps its database there and can't start until it can write to it."
     ls -ld /app/data
 fi
 
@@ -236,23 +247,29 @@ EOF
     fi
 fi
 
-# A read-only root filesystem (or a user that can't write /app/html) gets a
-# copy of the frontend in /tmp, which nginx then serves instead.
+# A read-only root filesystem (or a user that can't write /app/html) keeps
+# immutable assets linked from /app/html and copies only the two files patched
+# at startup into /tmp/html.
 HTML_DIR=/app/html
 if touch /app/html/.write-test 2>/dev/null; then
     rm -f /app/html/.write-test
 else
     echo "/app/html is read-only, serving the frontend from /tmp/html"
     rm -rf /tmp/html
-    cp -r /app/html /tmp/html
+    mkdir -p /tmp/html
+    for item in /app/html/*; do
+        [ -e "$item" ] || continue
+        base=$(basename "$item")
+        case "$base" in
+            index.html|sw.js) cp "$item" "/tmp/html/$base" ;;
+            *) ln -s "$item" "/tmp/html/$base" ;;
+        esac
+    done
     HTML_DIR=/tmp/html
     sed -i 's|root /app/html;|root /tmp/html;|g' /tmp/nginx/nginx.conf
 fi
 
-echo "Starting nginx..."
-nginx -e /tmp/nginx/error.log -c /tmp/nginx/nginx.conf
-
-# Inject runtime BASE_PATH into frontend if configured
+# Inject runtime BASE_PATH into frontend before nginx starts serving requests.
 if [ -n "$BASE_PATH" ]; then
     echo "Injecting BASE_PATH: $BASE_PATH"
     # Strip trailing slash for use as a path prefix
@@ -264,20 +281,24 @@ if [ -n "$BASE_PATH" ]; then
     case "$CLEAN_BASE_PATH" in
         *[!A-Za-z0-9_./~-]*) echo "BASE_PATH contains unsupported characters" >&2; exit 1 ;;
     esac
-    find "$HTML_DIR" -name "index.html" -exec sed -i "s|name=\"termix-base-path\" content=\"\"|name=\"termix-base-path\" content=\"$CLEAN_BASE_PATH\"|g" {} \;
+    SAFE_BASE_PATH=$(escape_sed_repl "$CLEAN_BASE_PATH")
+    [ -f "$HTML_DIR/index.html" ] && sed -i "s|name=\"termix-base-path\" content=\"\"|name=\"termix-base-path\" content=\"$SAFE_BASE_PATH\"|g" "$HTML_DIR/index.html"
     # Patch sw.js static asset paths with the base path prefix
-    find "$HTML_DIR" -name "sw.js" -exec sed -i "s|__TERMIX_SW_BASE_PATH__|$CLEAN_BASE_PATH|g" {} \;
+    [ -f "$HTML_DIR/sw.js" ] && sed -i "s|__TERMIX_SW_BASE_PATH__|$SAFE_BASE_PATH|g" "$HTML_DIR/sw.js"
 else
     # No base path - replace placeholder with empty string so paths stay absolute from root
-    find "$HTML_DIR" -name "sw.js" -exec sed -i "s|__TERMIX_SW_BASE_PATH__||g" {} \;
+    [ -f "$HTML_DIR/sw.js" ] && sed -i 's|__TERMIX_SW_BASE_PATH__||g' "$HTML_DIR/sw.js"
 fi
+
+echo "Starting nginx..."
+nginx -e /tmp/nginx/error.log -c /tmp/nginx/nginx.conf
 
 echo "Starting backend services..."
 cd /app
 export NODE_ENV=production
 
 if [ -f "package.json" ]; then
-    VERSION=$(grep '"version"' package.json | sed 's/.*"version": *"\([^"]*\)".*/\1/')
+    VERSION=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' package.json | head -n 1)
     if [ -n "$VERSION" ]; then
         export VERSION
     else

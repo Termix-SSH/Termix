@@ -1,4 +1,4 @@
-import { settleTiles } from "@/components/tile-grid/layout";
+import { CARD_GAP, settleTiles } from "@/components/card-grid/layout";
 /**
  * The dashboard layout as the user's saved UI preferences keep it, so it
  * follows them to every browser instead of living in one. Preferences hold
@@ -223,18 +223,34 @@ const LINKS_HEIGHT = 152;
  * side, then their links. `room` is the height of the view: the middle row
  * grows to fill it, so the dashboard reaches the bottom of the screen.
  */
-export function defaultGrid(registered: string[], room = 0): GridCard[] {
+export function defaultGrid(
+  registered: string[],
+  room = 0,
+  previous = false,
+  fleetHeight = previous ? FLEET_HEIGHT : 104,
+): GridCard[] {
   const has = (id: string) => registered.includes(id);
+  const height = fleetHeight;
   const cards: GridCard[] = [
-    { key: "fleet_0", id: "fleet", x: 0, y: 0, w: 12, h: FLEET_HEIGHT },
+    { key: "fleet_0", id: "fleet", x: 0, y: 0, w: 12, h: height },
   ];
-  let y = FLEET_HEIGHT;
-  for (const id of AUTO_FIRST_CARDS.filter(has)) {
-    cards.push({ key: `${id}_auto`, id, x: 0, y, w: 12, h: 180 });
+  let y = height;
+  if (previous && has("attention")) {
+    cards.push({
+      key: "attention_auto",
+      id: "attention",
+      x: 0,
+      y,
+      w: 12,
+      h: 180,
+    });
     y += 180;
   }
   const links = has(LINKS_CARD) ? LINKS_HEIGHT : 0;
-  const h = Math.max(ROW_HEIGHT, room - y - links);
+  // The view's padding and the gap between rows take room too.
+  const rows = cards.length + 1 + (links ? 1 : 0);
+  const gaps = room > 0 ? (rows + 1) * CARD_GAP : 0;
+  const h = Math.max(ROW_HEIGHT, room - y - links - gaps);
   const row = ["hosts", ...(has(ALERTS_CARD) ? [ALERTS_CARD] : [])];
   row.push("recent_activity");
   const w = 12 / row.length;

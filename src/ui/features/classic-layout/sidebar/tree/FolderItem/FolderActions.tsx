@@ -86,7 +86,7 @@ export function FolderActions({
       },
     );
 
-  const buttonClass = `flex items-center justify-center size-6 text-fg-dim hover:text-fg ${kit.hover}`;
+  const buttonClass = `flex items-center justify-center size-6 rounded-control text-fg-dim hover:text-fg ${kit.hover}`;
   return (
     <>
       <span

@@ -53,9 +53,12 @@ export async function deletePathSftp(
 ): Promise<void> {
   let stats: import("ssh2").Stats;
   try {
-    stats = await promisifySftpStat(sftp, path);
-  } catch {
-    return;
+    stats = await new Promise<import("ssh2").Stats>((resolve, reject) => {
+      sftp.lstat(path, (err, result) => (err ? reject(err) : resolve(result)));
+    });
+  } catch (error) {
+    if ((error as { code?: unknown }).code === 2) return;
+    throw error;
   }
 
   if (stats.isDirectory()) {
@@ -68,7 +71,5 @@ export async function deletePathSftp(
     return;
   }
 
-  if (stats.isFile()) {
-    await promisifySftpUnlink(sftp, path);
-  }
+  await promisifySftpUnlink(sftp, path);
 }

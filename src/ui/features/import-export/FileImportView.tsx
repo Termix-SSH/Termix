@@ -6,6 +6,7 @@ import { useTranslation, type PluginApiClient } from "@/app-api";
 import { Button } from "@/components/button";
 import { InlineView } from "@/components/surface/surface-scope";
 import { SectionCard } from "@/components/section-card";
+import { FormRow } from "@/components/form-row";
 import { getErrorMessage } from "@/lib/error-message";
 import { SAMPLE_HOSTS, downloadJson } from "./sample";
 
@@ -139,56 +140,61 @@ export function FileImportView({
 
   return (
     <InlineView
-      stacked
       open
       onOpenChange={(open) => !open && onClose()}
       icon={<UploadIcon className="size-icon" />}
       title={title}
     >
-      <SectionCard title={t("fileImport.file")} icon={<UploadIcon />}>
-        <div className="flex flex-col gap-3 py-2">
-          <p className="text-small text-fg-dim">
-            {t(
-              kind === "ssh"
-                ? "fileImport.sshHint"
-                : overwrite
-                  ? "fileImport.jsonOverwriteHint"
-                  : "fileImport.jsonHint",
-            )}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
+      <SectionCard
+        title={t("fileImport.file")}
+        icon={<UploadIcon />}
+        help={{ core: "importExport" }}
+      >
+        <FormRow
+          label={t("fileImport.file")}
+          hint={t(
+            kind === "ssh"
+              ? "fileImport.sshHint"
+              : overwrite
+                ? "fileImport.jsonOverwriteHint"
+                : "fileImport.jsonHint",
+          )}
+        >
+          <div>
             <Button
-              size="sm"
-              disabled={busy}
+              variant="primary"
+              busy={busy}
               onClick={() => input.current?.click()}
             >
-              <UploadIcon className="size-icon" />
+              <UploadIcon />
               {busy ? t("fileImport.importing") : t("fileImport.pick")}
             </Button>
-            {kind === "json" && (
+          </div>
+        </FormRow>
+        {kind === "json" && (
+          <FormRow
+            label={t("fileImport.sample")}
+            hint={t("fileImport.sampleHint")}
+          >
+            <div>
               <Button
-                size="sm"
-                variant="outline"
                 onClick={() =>
                   downloadJson("termix-hosts-sample.json", SAMPLE_HOSTS)
                 }
               >
-                <DownloadIcon className="size-icon" />
+                <DownloadIcon />
                 {t("hosts.downloadSample")}
               </Button>
-            )}
-            <Button size="sm" variant="ghost" disabled={busy} onClick={onClose}>
-              {t("fileImport.cancel")}
-            </Button>
-          </div>
-          <input
-            ref={input}
-            type="file"
-            accept={kind === "json" ? ".json" : ".conf,.config,*"}
-            className="hidden"
-            onChange={(e) => void pick(e)}
-          />
-        </div>
+            </div>
+          </FormRow>
+        )}
+        <input
+          ref={input}
+          type="file"
+          accept={kind === "json" ? ".json" : ".conf,.config,*"}
+          className="hidden"
+          onChange={(e) => void pick(e)}
+        />
       </SectionCard>
     </InlineView>
   );

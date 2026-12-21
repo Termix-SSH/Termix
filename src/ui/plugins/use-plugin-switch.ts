@@ -134,6 +134,7 @@ export function useCommunityConsent(): () => Promise<boolean> {
       title: t("plugins.manager.registries.communityConfirmTitle"),
       description: t("plugins.manager.registries.communityConfirmBody"),
       confirmLabel: t("plugins.manager.registries.communityConfirm"),
+      cancelLabel: t("plugins.manager.registries.keepOff"),
       destructive: false,
     });
 }

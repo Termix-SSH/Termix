@@ -1,3 +1,4 @@
+import { DocsLink } from "@/components/docs-link";
 import { useEffect, useState } from "react";
 import { CheckCircleIcon, CopyIcon, XIcon } from "@/components/icons";
 import { toast } from "sonner";
@@ -6,7 +7,6 @@ import { Input } from "@/components/input";
 import { copyToClipboard } from "@/lib/clipboard";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { apiErrorMessage } from "./totp-input";
-import { docsUrl } from "./docs";
 
 import { kit } from "@/components/kit-looks";
 type Step = "idle" | "setup" | "verify" | "backup";
@@ -17,7 +17,7 @@ interface SetupResponse {
   additional?: boolean;
 }
 
-const accentButton = `text-small text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`;
+const accentButton = `text-small text-fg ${kit.pickedColor} ${kit.hoverSelected}`;
 const destructiveButton = `text-small text-error hover:text-error ${kit.errorColor}`;
 const box = `p-3 flex flex-col gap-3 ${kit.hoverFill} ${kit.lineBox}`;
 const boxTitle = "text-small font-strong text-fg-dim";
@@ -137,23 +137,11 @@ export function TotpEnrollment() {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <span className="text-small font-strong">
-              {t("enrollment.title")}
-            </span>
-            <a
-              href={docsUrl()}
-              target="_blank"
-              rel="noreferrer"
-              className="text-small text-accent hover:underline"
-            >
-              {t("enrollment.docs")}
-            </a>
-          </div>
+        <div className="flex items-center gap-2">
           <span className="text-small text-fg-dim">
             {enabled ? t("enrollment.on") : t("enrollment.off")}
           </span>
+          <DocsLink core="totpGuide" label={t("enrollment.docs")} />
         </div>
         {enabled ? (
           <div className="ml-3 flex shrink-0 gap-2">
@@ -302,7 +290,7 @@ export function TotpEnrollment() {
                 copyToClipboard(secret);
                 toast.info(t("enrollment.secretCopied"));
               }}
-              className="text-fg-dim hover:text-accent shrink-0"
+              className="text-fg-dim hover:text-link shrink-0"
             >
               <CopyIcon className="size-icon" />
             </button>

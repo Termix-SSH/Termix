@@ -16,8 +16,9 @@ import { ForeignOccluder } from "@/components/foreign/ForeignSlot";
 import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import { BackButton, PanelShell } from "@/components/panel-layout";
-import { TileColumn } from "@/components/tile-grid/TileColumn";
+import { PanelShell } from "@/components/panel-layout";
+import { Pane } from "@/components/pane";
+import { SubPageHeader, useBrowserBack } from "@/components/sub-page";
 import {
   PROMPT_BUTTON,
   PROMPT_DESTRUCTIVE_BUTTON,
@@ -449,13 +450,13 @@ export function InlineView({
   icon,
   status,
   actions,
+  header,
   toolbar,
   footer,
   width = true,
   onBeforeClose,
   scroll = true,
   bare = false,
-  stacked = false,
   className,
   children,
 }: {
@@ -465,6 +466,8 @@ export function InlineView({
   icon?: React.ReactNode;
   status?: React.ReactNode;
   actions?: React.ReactNode;
+  /** Replaces the Back row, like a form's action row. */
+  header?: React.ReactNode;
   toolbar?: React.ReactNode;
   /** Pinned under the body, usually Cancel and Save. */
   footer?: React.ReactNode;
@@ -475,11 +478,6 @@ export function InlineView({
   scroll?: boolean;
   /** Draw children edge to edge, for views with their own bands. */
   bare?: boolean;
-  /**
-   * Cards stacked in one column with a line between them and no padding,
-   * like a settings page. For forms built from SectionCards.
-   */
-  stacked?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -505,6 +503,45 @@ export function InlineView({
     if (onBeforeClose && !(await onBeforeClose())) return;
     onOpenChange(false);
   }, [onBeforeClose, onOpenChange]);
+  useBrowserBack(open, () => void requestClose());
+
+  // Focus moves into the view so Escape works at once. It is hidden until
+  // the scope makes it the top view, and a hidden box can't take focus.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const top = !scope || scope.topView === id;
+  useEffect(() => {
+    const root = rootRef.current;
+    if (open && top && root && !root.contains(document.activeElement))
+      root.focus({ preventScroll: true });
+  }, [open, top]);
+  // The page under it never keeps focus, even when a closing menu hands it
+  // back to the button that opened this view.
+  useEffect(() => {
+    const surface = overlay?.parentElement;
+    if (!open || !top || !overlay || !surface) return;
+    // The covered page sits before the overlay; prompts come after it.
+    const covered = (node: Node | null) =>
+      !!node &&
+      !!(
+        overlay.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING
+      );
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onFocusIn = (event: FocusEvent) => {
+      if (!covered(event.target as Node | null)) return;
+      // Wait a tick, so the page's own focus handlers (like a tooltip) run
+      // first and then see the blur.
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (covered(document.activeElement))
+          rootRef.current?.focus({ preventScroll: true });
+      }, 0);
+    };
+    surface.addEventListener("focusin", onFocusIn);
+    return () => {
+      clearTimeout(timer);
+      surface.removeEventListener("focusin", onFocusIn);
+    };
+  }, [open, top, overlay]);
 
   if (!open) return null;
 
@@ -512,9 +549,12 @@ export function InlineView({
   // showing something, so the shell draws that frame over the page.
   const view = (
     <div
+      ref={rootRef}
+      tabIndex={-1}
       data-overlay=""
+      data-slot="sub-page"
       className={cn(
-        "absolute inset-0 flex flex-col",
+        "absolute inset-0 flex flex-col bg-content outline-none",
         scope && scope.topView !== id && "hidden",
       )}
       onKeyDown={(e) => {
@@ -524,34 +564,37 @@ export function InlineView({
         }
       }}
     >
-      <PanelShell
-        leading={<BackButton onClick={() => void requestClose()} />}
-        icon={icon}
-        title={title}
-        status={status}
-        actions={actions}
-        toolbar={toolbar}
-        footer={footer}
-        scroll={scroll}
-      >
-        {bare ? (
-          children
-        ) : stacked ? (
-          <TileColumn className={cn("w-full", className)}>
-            {children}
-          </TileColumn>
-        ) : (
-          <div
-            className={cn(
-              "flex w-full flex-col gap-3 p-3",
-              !scroll && "min-h-0 flex-1",
-              className,
-            )}
-          >
-            {children}
-          </div>
-        )}
-      </PanelShell>
+      {header ?? (
+        <SubPageHeader
+          onBack={() => void requestClose()}
+          icon={icon}
+          title={title}
+          status={status}
+          actions={actions}
+        />
+      )}
+      <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
+        <PanelShell
+          chrome={false}
+          toolbar={toolbar}
+          footer={footer}
+          scroll={scroll}
+        >
+          {bare ? (
+            children
+          ) : (
+            <div
+              className={cn(
+                "flex w-full flex-col gap-3 p-3",
+                !scroll && "min-h-0 flex-1",
+                className,
+              )}
+            >
+              {children}
+            </div>
+          )}
+        </PanelShell>
+      </Pane>
     </div>
   );
 

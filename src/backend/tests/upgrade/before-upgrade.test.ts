@@ -134,10 +134,10 @@ describe("copyBeforeUpgrade", () => {
       ),
     ).toBe("meta");
     expect(String(log.info.mock.calls[0][0])).toContain(
-      "put this file back as db.sqlite.encrypted",
+      "leaves db.sqlite.encrypted as it was, so 26.12 can start on it again",
     );
-    expect(String(log.info.mock.calls[0][0])).toContain(
-      "back as db.sqlite.encrypted.meta",
+    expect(String(log.info.mock.calls[0][0])).not.toContain(
+      "put this file back",
     );
     expect(upgrade.upgradedFrom()).toBe("26.12");
 
@@ -155,6 +155,21 @@ describe("copyBeforeUpgrade", () => {
         "utf8",
       ),
     ).toBe("database");
+  });
+
+  it("says to put a changed in place database back", async () => {
+    const file = path.join(dir, "db.sqlite");
+    fs.writeFileSync(file, "plain");
+    const result = await upgrade.copyBeforeUpgrade({
+      dataDir: dir,
+      file,
+      probe: v2612(),
+      version: "27.1.0",
+    });
+    expect(result.status).toBe("copied");
+    expect(String(log.info.mock.calls.at(-1)?.[0])).toContain(
+      "put this file back as db.sqlite.",
+    );
   });
 
   it("copies nothing when this version or a newer one ran last", async () => {

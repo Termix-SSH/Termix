@@ -1,29 +1,24 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   CheckIcon,
+  PeopleIcon,
   PersonIcon,
   PlusIcon,
   TrashIcon,
-  UnfoldIcon,
 } from "@/components/icons";
-import { Button, IconButton } from "@/components/button";
-import { ListRow } from "@/components/list-row";
-import { Pane } from "@/components/pane";
+import {
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+} from "@/components/dropdown-menu";
 import { StatusDot } from "@/components/status";
 import { toast } from "sonner";
 import { useCurrentUser, usePluginApi, useTranslation } from "@/app-api";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { isDesktop, reloadApp, type DesktopAccount } from "./follow-active";
 import { useConfirm } from "@/components/surface/surface-scope";
-
-interface DesktopAccount {
-  id: string;
-  active: boolean;
-  linked: boolean;
-  serverUrl: string | null;
-  serverName: string | null;
-  username: string;
-  status: string | null;
-}
 
 interface WebAccount {
   userId: string;
@@ -38,21 +33,6 @@ interface Row {
   active: boolean;
   /** Colour of the small status dot, if the row has one. */
   state?: "ok" | "busy" | "bad";
-}
-
-const isDesktop = () =>
-  typeof window !== "undefined" &&
-  Boolean((window as { electronAPI?: unknown }).electronAPI);
-
-/** The app starts again as whoever is now active. A token replaces the old one. */
-function reloadApp(token?: string): void {
-  try {
-    if (token) localStorage.setItem("jwt", token);
-    else localStorage.removeItem("jwt");
-  } catch {
-    // Storage can be blocked; the cookie still decides.
-  }
-  window.location.reload();
 }
 
 function errorMessage(error: unknown): string {
@@ -73,95 +53,70 @@ function stateOf(status: string | null): Row["state"] {
   return undefined;
 }
 
-function AccountList({
+/**
+ * "Switch account" in the account menu: a sub menu with every account, a
+ * check on the one in use, Add, and Remove for the others.
+ */
+function AccountMenu({
   rows,
   onPick,
   onRemove,
   addLabel,
   onAdd,
+  onOpen,
 }: {
   rows: Row[];
   onPick: (id: string) => void;
   onRemove: (row: Row) => void;
   addLabel: string;
   onAdd: () => void;
+  onOpen: () => void;
 }) {
   const { t } = useTranslation();
+  const others = rows.filter((row) => !row.active);
   return (
-    <div className="flex flex-col">
-      <div className="flex h-tool-row shrink-0 items-center px-3 font-strong text-fg">
-        {t("accounts.title")}
-      </div>
-      <Pane edge="top" className="max-h-side-list overflow-y-auto">
-        <div role="listbox" aria-label={t("accounts.title")}>
-          {rows.map((row) => (
-            <ListRow
-              key={row.id}
-              icon={<PersonIcon />}
-              title={row.title}
-              detail={row.detail}
-              selected={row.active}
-              end={
-                <>
-                  {row.state && <StatusDot tone={TONE[row.state]} />}
-                  {row.active && <CheckIcon />}
-                </>
-              }
-              onSelect={row.active ? undefined : () => onPick(row.id)}
-              actions={
-                row.active
-                  ? undefined
-                  : [
-                      {
-                        id: "remove",
-                        label: t("accounts.removeLabel", { name: row.title }),
-                        icon: <TrashIcon />,
-                        danger: true,
-                        onSelect: () => onRemove(row),
-                      },
-                    ]
-              }
-            />
-          ))}
-        </div>
-      </Pane>
-      <Pane edge="top" className="flex h-action-row shrink-0 items-center px-2">
-        <Button variant="ghost" onClick={onAdd}>
+    <DropdownMenuSub onOpenChange={(open) => open && onOpen()}>
+      <DropdownMenuSubTrigger>
+        <PeopleIcon />
+        {t("accounts.switch")}
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent aria-label={t("accounts.title")}>
+        <DropdownMenuLabel>{t("accounts.title")}</DropdownMenuLabel>
+        {rows.map((row) => (
+          <DropdownMenuItem
+            key={row.id}
+            className="h-auto min-h-row py-1"
+            aria-current={row.active || undefined}
+            onSelect={row.active ? undefined : () => onPick(row.id)}
+          >
+            <PersonIcon />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate">{row.title}</span>
+              <span className="truncate text-small text-fg-dim">
+                {row.detail}
+              </span>
+            </span>
+            {row.state && <StatusDot tone={TONE[row.state]} />}
+            {row.active && <CheckIcon />}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={onAdd}>
           <PlusIcon />
           {addLabel}
-        </Button>
-      </Pane>
-    </div>
-  );
-}
-
-function Shell({
-  children,
-  open,
-  onOpenChange,
-}: {
-  children: React.ReactNode;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger asChild>
-        <IconButton label={t("accounts.switch")}>
-          <UnfoldIcon />
-        </IconButton>
-      </PopoverTrigger>
-      <PopoverContent
-        side="right"
-        align="end"
-        sideOffset={4}
-        alignOffset={-6}
-        className="p-0"
-      >
-        {children}
-      </PopoverContent>
-    </Popover>
+        </DropdownMenuItem>
+        {others.map((row) => (
+          <DropdownMenuItem
+            key={`remove-${row.id}`}
+            variant="danger"
+            onSelect={() => onRemove(row)}
+          >
+            <TrashIcon />
+            {t("accounts.removeLabel", { name: row.title })}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
   );
 }
 
@@ -169,7 +124,6 @@ function DesktopSwitcher() {
   const { t } = useTranslation();
   const api = usePluginApi();
   const confirm = useConfirm();
-  const [open, setOpen] = useState(false);
   const [accounts, setAccounts] = useState<DesktopAccount[]>([]);
 
   const load = useCallback(async () => {
@@ -182,10 +136,6 @@ function DesktopSwitcher() {
       setAccounts([]);
     }
   }, [api]);
-
-  useEffect(() => {
-    if (open) void load();
-  }, [open, load]);
 
   useEffect(() => {
     void load();
@@ -240,22 +190,20 @@ function DesktopSwitcher() {
   if (rows.length === 0) return null;
 
   return (
-    <Shell open={open} onOpenChange={setOpen}>
-      <AccountList
-        rows={rows}
-        onPick={(id) => void switchTo(id)}
-        onRemove={(row) => void remove(row)}
-        addLabel={t("accounts.addServer")}
-        onAdd={() => void addServer()}
-      />
-    </Shell>
+    <AccountMenu
+      rows={rows}
+      onPick={(id) => void switchTo(id)}
+      onRemove={(row) => void remove(row)}
+      addLabel={t("accounts.addServer")}
+      onAdd={() => void addServer()}
+      onOpen={() => void load()}
+    />
   );
 }
 
 function WebSwitcher() {
   const { t } = useTranslation();
   const api = usePluginApi();
-  const [open, setOpen] = useState(false);
   const [accounts, setAccounts] = useState<WebAccount[]>([]);
 
   const load = useCallback(async () => {
@@ -281,10 +229,6 @@ function WebSwitcher() {
   useEffect(() => {
     void load();
   }, [load]);
-
-  useEffect(() => {
-    if (open) void load();
-  }, [open, load]);
 
   async function switchTo(userId: string) {
     try {
@@ -329,15 +273,14 @@ function WebSwitcher() {
   }));
 
   return (
-    <Shell open={open} onOpenChange={setOpen}>
-      <AccountList
-        rows={rows}
-        onPick={(id) => void switchTo(id)}
-        onRemove={(row) => void signOut(row)}
-        addLabel={t("accounts.addAccount")}
-        onAdd={() => void addAccount()}
-      />
-    </Shell>
+    <AccountMenu
+      rows={rows}
+      onPick={(id) => void switchTo(id)}
+      onRemove={(row) => void signOut(row)}
+      addLabel={t("accounts.addAccount")}
+      onAdd={() => void addAccount()}
+      onOpen={() => void load()}
+    />
   );
 }
 

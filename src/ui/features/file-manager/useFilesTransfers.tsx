@@ -43,6 +43,7 @@ export function useFilesTransfers(
     localPaneOpen,
     localPanePath,
     confirm,
+    link,
   } = stateActions;
   const { ensureSSHConnection } = sessionActions;
   const { handleRefreshDirectory } = directoryActions;
@@ -68,7 +69,10 @@ export function useFilesTransfers(
       handleRefreshDirectory();
       setSidebarRefreshTrigger((prev) => prev + 1);
     },
-    onLocalChanged: () => setLocalPaneRefreshToken((prev) => prev + 1),
+    onLocalChanged: () => {
+      setLocalPaneRefreshToken((prev) => prev + 1);
+      link?.onLocalChanged?.();
+    },
   });
 
   localTransfersRef.current = localTransfers;

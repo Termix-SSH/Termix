@@ -139,6 +139,29 @@ describe("useHostSidebarPreferences", () => {
     );
   });
 
+  it("applies successive filter toggles once and shares them with other views", async () => {
+    const first = renderHook(() => useHostSidebarPreferences());
+    const second = renderHook(() => useHostSidebarPreferences());
+    await waitFor(() => expect(first.result.current.loaded).toBe(true));
+    await waitFor(() => expect(second.result.current.loaded).toBe(true));
+    const toggle = () =>
+      first.result.current.update((prev) => ({
+        ...prev,
+        filters: {
+          ...prev.filters,
+          status: prev.filters.status.includes("pinned") ? [] : ["pinned"],
+        },
+      }));
+    act(toggle);
+    expect(first.result.current.preferences.filters.status).toEqual(["pinned"]);
+    expect(second.result.current.preferences.filters.status).toEqual([
+      "pinned",
+    ]);
+    act(toggle);
+    expect(first.result.current.preferences.filters.status).toEqual([]);
+    expect(second.result.current.preferences.filters.status).toEqual([]);
+  });
+
   it("sanitizes patches through the shared sanitizer", async () => {
     const { result } = renderHook(() => useHostSidebarPreferences());
     await waitFor(() => expect(result.current.loaded).toBe(true));

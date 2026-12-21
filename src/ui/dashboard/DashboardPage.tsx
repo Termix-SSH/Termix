@@ -1,3 +1,4 @@
+import { useStatusColorScheme } from "@/hooks/use-status-color-scheme";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/button";
@@ -22,13 +23,14 @@ import {
   useRegisteredDashboardCards,
 } from "@/dashboard/dashboard-cards-registry";
 import { useServerStatusMeta } from "@/lib/ServerStatusContext";
-import {
-  TileFrame,
-  type TilePickerEntry,
-  type TileSlot,
-} from "@/components/tile-grid";
 import { useTranslation } from "react-i18next";
-import { CardGrid, handleLayoutHistoryKeyDown } from "@/components/card-grid";
+import { Card } from "@/components/card";
+import {
+  CardGrid,
+  handleLayoutHistoryKeyDown,
+  type CardPickerEntry,
+  type TileSlot,
+} from "@/components/card-grid";
 import { useUndoStack } from "@/components/card-grid/undo-stack";
 import { ChevronDownIcon, KebabHorizontalIcon } from "@/components/icons";
 import { toast } from "sonner";
@@ -193,10 +195,13 @@ export function DashboardPage({
   // How tall the view is, so a dashboard nobody arranged fills it.
   const [viewElement, viewRef] = useState<HTMLElement | null>(null);
   const [room, setRoom] = useState(0);
+  const [fleetHeight, setFleetHeight] = useState(104);
   useLayoutEffect(() => {
     if (!viewElement) return;
-    const update = () =>
+    const update = () => {
       setRoom(Math.min(viewElement.clientHeight, window.innerHeight));
+      setFleetHeight(viewElement.clientWidth < 720 ? FLEET_HEIGHT : 104);
+    };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(viewElement);
@@ -204,8 +209,8 @@ export function DashboardPage({
   }, [viewElement]);
 
   const auto = useMemo(
-    () => defaultGrid(registeredIds.split(","), room),
-    [registeredIds, room],
+    () => defaultGrid(registeredIds.split(","), room, false, fleetHeight),
+    [registeredIds, room, fleetHeight],
   );
   // Layouts that only ever were a default, old ones too, so nobody who never
   // arranged their dashboard keeps an old default.
@@ -213,6 +218,8 @@ export function DashboardPage({
     const ids = registeredIds.split(",");
     return [
       defaultGrid(ids),
+      defaultGrid(ids, 0, false, FLEET_HEIGHT),
+      defaultGrid(ids, 0, true),
       legacyDefaultGrid([]),
       legacyDefaultGrid(ids),
       gridFromColumns(OLD_DEFAULT_SLOTS),
@@ -322,18 +329,16 @@ export function DashboardPage({
   const { initialLoadComplete } = useServerStatusMeta();
   const statusLoading = !initialLoadComplete;
   const checksOff = useStatusChecksOff();
-  const [hostSort, setHostSort] = useState<SortKey>(() => {
+  function hostSortFor(card: GridCard): SortKey {
     try {
-      const saved = localStorage.getItem(SORT_KEY) as SortKey;
-      return saved in HOST_SORTS ? saved : "default";
+      const sort = card.config?.sort ?? localStorage.getItem(SORT_KEY);
+      if (typeof sort === "string" && Object.hasOwn(HOST_SORTS, sort))
+        return sort as SortKey;
     } catch {
-      return "default";
+      // Storage may be unavailable.
     }
-  });
-  const sortedHosts = sortHostTree(
-    { name: "", children: checksOff ? [] : data.hosts },
-    hostSort,
-  ).children as Host[];
+    return "default";
+  }
 
   const clearActivity = async () => {
     const ok = await confirm({
@@ -368,7 +373,7 @@ export function DashboardPage({
   const cardActions = (card: GridCard) => {
     if (editMode) return undefined;
     if (card.id === "hosts") {
-      const show = card.config?.show === "all" ? "all" : "pinned";
+      const show = card.config?.show === "pinned" ? "pinned" : "all";
       const sorts = Object.keys(HOST_SORTS) as SortKey[];
       return (
         <DropdownMenu>
@@ -404,10 +409,9 @@ export function DashboardPage({
                   {t("dashboard.hosts.sort")}
                 </DropdownMenuLabel>
                 <DropdownMenuRadioGroup
-                  value={hostSort}
+                  value={hostSortFor(card)}
                   onValueChange={(value) => {
-                    setHostSort(value as SortKey);
-                    writeLocal(SORT_KEY, value);
+                    setConfig(card.key, { ...card.config, sort: value });
                   }}
                 >
                   {sorts.map((key) => (
@@ -439,19 +443,24 @@ export function DashboardPage({
             hosts={data.hosts}
             credentialCount={data.credentialCount}
             server={data.server}
-            isVisible={isVisible}
             statusLoading={statusLoading}
             onOpenSingletonTab={onOpenSingletonTab}
-            onOpenTab={onOpenTab}
           />
         );
       case "hosts":
         return (
           <HostsCard
-            hosts={card.config?.show === "all" ? sortedHosts : data.hosts}
+            hosts={
+              card.config?.show === "pinned"
+                ? data.hosts
+                : (sortHostTree(
+                    { name: "", children: data.hosts },
+                    hostSortFor(card),
+                  ).children as Host[])
+            }
             activity={data.activity}
-            show={card.config?.show === "all" ? "all" : "pinned"}
-            statusLoading={statusLoading}
+            show={card.config?.show === "pinned" ? "pinned" : "all"}
+            statusLoading={statusLoading || checksOff}
             isVisible={isVisible}
             onOpenTab={onOpenTab}
           />
@@ -556,10 +565,10 @@ export function DashboardPage({
     applyGrid(next);
   };
 
-  const pickerEntries = useMemo((): TilePickerEntry[] => {
+  const pickerEntries = useMemo((): CardPickerEntry[] => {
     const placedIds = new Set(shown.map((card) => card.id));
     const fromPlugins = t("dashboardTab.fromPlugins");
-    const out: TilePickerEntry[] = CORE_CARDS.map((id) => ({
+    const out: CardPickerEntry[] = CORE_CARDS.map((id) => ({
       id,
       title: labels[id] ?? id,
       group: t("dashboard.title"),
@@ -619,7 +628,7 @@ export function DashboardPage({
     ]);
   };
 
-  const handleAdd = (picked: TilePickerEntry) => {
+  const handleAdd = (picked: CardPickerEntry) => {
     const [cardId, entryKey] = picked.id.split(ENTRY_SEP);
     if (cardId === HOMEPAGE_CARD) {
       void addWidget(entryKey);
@@ -692,32 +701,45 @@ export function DashboardPage({
     const itemId = homepageItemId(card);
     if (itemId !== null) return homepage.render(itemId, editMode);
     const registered = getRegisteredDashboardCard(card.id);
+    // A card that draws its own header still gets the box, never a title.
     const bare =
       !editMode &&
       !CORE_CARDS.includes(card.id) &&
       registered?.frame !== "framed";
     return (
-      <TileFrame
+      <Card
+        className="h-full"
+        flush
         title={
-          card.title ??
-          // The picker beside it already says which hosts show.
-          (card.id === "hosts" && !editMode
-            ? t("nav.hosts")
-            : (labels[card.id] ?? card.id))
+          bare
+            ? undefined
+            : (card.title ??
+              // The picker beside it already says which hosts show.
+              (card.id === "hosts" && !editMode
+                ? t("nav.hosts")
+                : (labels[card.id] ?? card.id)))
         }
-        bare={bare}
-        actions={cardActions(card)}
+        actions={bare ? undefined : cardActions(card)}
+        loading={
+          card.id === "recent_activity"
+            ? !data.loaded.activity
+            : card.id === "fleet"
+              ? !data.loaded.fleet || !data.loaded.hosts
+              : card.id === "hosts" && !data.loaded.hosts
+        }
       >
         {renderCard(card)}
-      </TileFrame>
+      </Card>
     );
   };
 
   const help = useHelpLinks();
+  const statusScheme = useStatusColorScheme();
 
   return (
     <div
       data-layout="cards"
+      data-status-colors={statusScheme}
       className="flex min-h-0 min-w-0 flex-1 flex-col"
       tabIndex={-1}
       onKeyDown={(event) =>
@@ -787,13 +809,9 @@ export function DashboardPage({
           <Button onClick={startEditing}>{t("dashboard.edit.start")}</Button>
         )}
       </ActionRow>
-      <Pane
-        ref={viewRef}
-        edge="top"
-        className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto"
-      >
+      <Pane edge="top" className="flex min-h-0 min-w-0 flex-1 flex-col">
         {editMode && isMobile ? (
-          <div className="p-3">
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">
             <PhoneCardList
               slots={slots}
               label={tileLabel}
@@ -813,6 +831,7 @@ export function DashboardPage({
             onAdd={handleAdd}
             addLabel={t("dashboard.edit.addCard")}
             empty={t("dashboardTab.dropHere")}
+            scrollRef={viewRef}
           />
         )}
       </Pane>

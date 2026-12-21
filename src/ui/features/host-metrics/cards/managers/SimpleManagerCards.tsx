@@ -1,10 +1,9 @@
 import { BarSeries } from "@/components/charts";
 import { useMemo, useState } from "react";
-import { CpuIcon, DatabaseIcon } from "@/components/icons";
+import { DatabaseIcon, MeterIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { useManagerData } from "./useManagerData";
-import { ManagerCardShell } from "@/components/manager-card";
-import { ManagerSearch } from "@/components/manager-card";
+import { ManagerCardShell, ManagerSearch } from "./ManagerShell";
 
 interface MemProc {
   pid: number;
@@ -46,7 +45,7 @@ export function TopMemoryCard({ hostId }: { hostId: number | null }) {
   return (
     <ManagerCardShell
       title={t("hostMetrics.managers.topMemory")}
-      icon={<CpuIcon className="size-icon" />}
+      icon={<MeterIcon className="size-icon" />}
       loading={loading}
       error={error}
       onRefresh={refresh}

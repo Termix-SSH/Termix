@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/locales/en.json";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 const m = vi.hoisted(() => ({
   isElectron: false,
   isMobile: false,
   leftOpen: true,
   alerts: true,
+  sync: false,
   count: 0,
   themes: [
     { id: "system", label: "System" },
@@ -35,8 +36,8 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
   }),
 }));
 vi.mock("@/sidebar/rail-items", () => ({
-  useRailItems: () =>
-    m.alerts
+  useRailItems: () => [
+    ...(m.alerts
       ? [
           {
             id: "alerts",
@@ -45,7 +46,9 @@ vi.mock("@/sidebar/rail-items", () => ({
             useBadge: () => m.count,
           },
         ]
-      : [],
+      : []),
+    ...(m.sync ? [{ id: "sync", labelKey: "Sync", icon: () => null }] : []),
+  ],
 }));
 vi.mock("@/shell/ActionSlot", () => ({ ComponentSlot: () => null }));
 vi.mock("@/components/theme-provider", () => ({
@@ -72,6 +75,7 @@ beforeEach(() => {
   m.isMobile = false;
   m.leftOpen = true;
   m.alerts = true;
+  m.sync = false;
   m.count = 0;
   m.themes = [
     { id: "system", label: "System" },
@@ -101,10 +105,23 @@ describe("sidebar footer", () => {
     open.mockRestore();
   });
 
+  it("opens Sync from the account menu only when Sync is there", async () => {
+    render(<Footer />);
+    openAccount();
+    await screen.findByText("frame.whatsNew");
+    expect(screen.queryByText("frame.sync")).toBeNull();
+    cleanup();
+    m.sync = true;
+    render(<Footer />);
+    openAccount();
+    fireEvent.click(await screen.findByText("frame.sync"));
+    expect(m.openRailView).toHaveBeenCalledWith("sync");
+  });
+
   it("opens account settings, logs out and picks a theme", async () => {
     render(<Footer />);
     openAccount();
-    fireEvent.click(await screen.findByText("settings.account"));
+    fireEvent.click(await screen.findByText("settings.place.account"));
     expect(m.openSingleton).toHaveBeenCalledWith(
       "settings",
       undefined,
@@ -112,8 +129,14 @@ describe("sidebar footer", () => {
       expect.objectContaining({ section: "account" }),
     );
     openAccount();
-    expect(await screen.findByText("Dark")).toBeTruthy();
-    fireEvent.click(screen.getByText("common.logout"));
+    const themes = (await screen.findByText("nav.theme")).closest(
+      "[role=menuitem]",
+    ) as HTMLElement;
+    expect(themes.textContent).toContain("System");
+    fireEvent.keyDown(themes, { key: "ArrowRight" });
+    expect(themes.getAttribute("aria-expanded")).toBe("true");
+    openAccount();
+    fireEvent.click(await screen.findByText("common.logout"));
     expect(m.logout).toHaveBeenCalledWith({ manual: true });
   });
 
@@ -122,7 +145,7 @@ describe("sidebar footer", () => {
     m.themes = [{ id: "system", label: "System" }];
     render(<Footer />);
     openAccount();
-    await screen.findByText("settings.account");
+    await screen.findByText("settings.place.account");
     expect(screen.queryByText("common.logout")).toBeNull();
     expect(screen.queryByText("nav.theme")).toBeNull();
   });
@@ -166,5 +189,24 @@ describe("sidebar footer", () => {
       screen.queryByRole("button", { name: "features.alerts.nav.alerts" }),
     ).toBeNull();
     expect(screen.queryByRole("button", { name: "nav.settings" })).toBeNull();
+  });
+
+  it("puts Settings in the account menu on a phone only", async () => {
+    m.isMobile = true;
+    const { unmount } = render(<Footer />);
+    fireEvent.pointerDown(
+      screen.getByRole("button", { name: "frame.accountMenu" }),
+      { button: 0, ctrlKey: false },
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "nav.settings" }),
+    );
+    expect(m.openSingleton).toHaveBeenCalledWith("settings");
+    unmount();
+    m.isMobile = false;
+    render(<Footer />);
+    openAccount();
+    await screen.findByText("settings.place.account");
+    expect(screen.queryByRole("menuitem", { name: "nav.settings" })).toBeNull();
   });
 });

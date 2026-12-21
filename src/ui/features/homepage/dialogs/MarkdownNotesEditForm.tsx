@@ -21,7 +21,7 @@ export function MarkdownNotesEditForm({
         <Textarea
           value={config.content}
           onChange={(e) => onChange({ ...config, content: e.target.value })}
-          className="text-normal min-h-compact-list resize-none rounded-none font-mono"
+          className="text-normal min-h-compact-list resize-none font-mono"
         />
       </div>
       <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
@@ -44,7 +44,7 @@ export function MarkdownNotesEditForm({
             onChange={(e) =>
               onChange({ ...config, backgroundColor: e.target.value })
             }
-            className={`w-control h-control cursor-pointer ${kit.lineBox}`}
+            className={`w-control h-control cursor-pointer rounded-control ${kit.lineBox}`}
           />
           <Input
             value={config.backgroundColor ?? ""}

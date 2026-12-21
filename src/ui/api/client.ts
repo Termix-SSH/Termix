@@ -515,17 +515,22 @@ export function createRemoteOriginApiInstance(path: string): AxiosInstance {
     async (config: InternalAxiosRequestConfig) => {
       const { getLinkedSession } = await import("@/lib/linked-server");
       const linked = await getLinkedSession();
-      config.baseURL = linked
-        ? `${linked.serverUrl}${path}`
-        : "http://no-server-configured";
+      // Nothing is linked, so fail here instead of asking a made up address.
+      if (!linked) {
+        throw new ApiError(
+          "No server configured. Please configure a Termix server first.",
+          0,
+          "NO_SERVER_CONFIGURED",
+        );
+      }
+      config.baseURL = `${linked.serverUrl}${path}`;
 
       if (config.headers.set) {
         config.headers.set("X-Electron-App", "true");
-        if (linked)
-          config.headers.set("Authorization", `Bearer ${linked.token}`);
+        config.headers.set("Authorization", `Bearer ${linked.token}`);
       } else {
         config.headers["X-Electron-App"] = "true";
-        if (linked) config.headers["Authorization"] = `Bearer ${linked.token}`;
+        config.headers["Authorization"] = `Bearer ${linked.token}`;
       }
 
       return config;

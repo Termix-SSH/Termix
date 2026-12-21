@@ -7,15 +7,9 @@ import path from "node:path";
 
 type Fault = { rule: string; line: number; what: string };
 const require = createRequire(import.meta.url);
-const { scan, compare } = require("./check-ui-drift.cjs") as {
+const { scan, problemsIn } = require("./check-ui-drift.cjs") as {
   scan: (roots: string[], base?: string) => Record<string, Fault[]>;
-  compare: (
-    byFile: Record<string, Fault[]>,
-    allowlist: Record<string, Record<string, number>>,
-  ) => {
-    problems: string[];
-    lowered: Record<string, Record<string, number>>;
-  };
+  problemsIn: (byFile: Record<string, Fault[]>) => string[];
 };
 
 let root: string | null = null;
@@ -116,33 +110,18 @@ describe("check-ui-drift", () => {
     expect(found).toEqual({ "src/ui/components/button.tsx": ["motion"] });
   });
 
-  it("keeps the allowlist shrinking only", () => {
+  it("reports one line per rule broken in a file", () => {
     const fault = (rule: string): Fault => ({ rule, line: 1, what: "x" });
-    const grew = compare(
-      { "a.tsx": [fault("scale"), fault("scale")] },
-      {
-        "a.tsx": { scale: 1 },
-      },
-    );
-    expect(grew.problems[0]).toContain("allowlist has 1");
-
-    const fresh = compare({ "b.tsx": [fault("motion")] }, {});
-    expect(fresh.problems).toHaveLength(1);
-
-    const shrank = compare(
-      { "a.tsx": [fault("scale")] },
-      {
-        "a.tsx": { scale: 3, motion: 2 },
-      },
-    );
-    expect(shrank.problems.join("\n")).toContain("--update");
-    expect(shrank.lowered).toEqual({ "a.tsx": { scale: 1 } });
-
-    const clean = compare({}, { "a.tsx": { scale: 1 } });
-    expect(clean.lowered).toEqual({});
+    const problems = problemsIn({
+      "a.tsx": [fault("scale"), fault("scale")],
+      "b.tsx": [fault("motion")],
+    });
+    expect(problems).toHaveLength(2);
+    expect(problems[0]).toContain("a.tsx: 2 x");
+    expect(problemsIn({})).toEqual([]);
   });
 
-  it("passes on the real tree with its allowlist", () => {
+  it("passes on the real tree", () => {
     execFileSync(
       process.execPath,
       [path.join(__dirname, "check-ui-drift.cjs")],

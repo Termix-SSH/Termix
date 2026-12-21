@@ -12,15 +12,23 @@
 // --only <text,...> entries whose key contains the text, --keep keeps the
 // temp data dir, --report <file> writes the failures as JSON, --seed-only
 // stops after seeding.
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { createWorkspace, startServer } from "./lib/server.mjs";
 import { startFakeSsh } from "./lib/fake-ssh.mjs";
-import { PASSWORD, seedFirstBoot, seedGuest, seedWorld } from "./lib/seed.mjs";
+import {
+  PASSWORD,
+  assertRefused,
+  seedFirstBoot,
+  seedGuest,
+  seedWorld,
+} from "./lib/seed.mjs";
 import { openSocket } from "./lib/client.mjs";
 import { coverage, loadTable, runMatrix, runSeed } from "./lib/matrix.mjs";
 import { scanCore } from "./lib/inventory.mjs";
+import { pluginSource } from "./lib/plugin-source.mjs";
 
 const coreDir = path.resolve(import.meta.dirname, "../..");
 const args = process.argv.slice(2);
@@ -150,15 +158,31 @@ async function main() {
   }
 
   const workspace = createWorkspace();
-  const staged =
-    values("--local-plugins").length + values("--local-plugin").length > 0;
-  const pluginsDir = staged
-    ? stageLocal(
-        values("--local-plugins"),
-        values("--local-plugin"),
+  const source = pluginSource({
+    coreDir,
+    local: values("--local-plugins"),
+    localOne: values("--local-plugin"),
+    plugins: value("--plugins"),
+  });
+  if (source.seed) {
+    log("the seed plugins are not built, building them from source");
+    execFileSync(
+      process.execPath,
+      [
+        path.join(coreDir, "scripts/authz/stage-deps.mjs"),
+        "--seed",
+        source.seed,
+      ],
+      { stdio: "inherit" },
+    );
+  }
+  const pluginsDir = source.dir
+    ? source.dir
+    : stageLocal(
+        source.seed ? [source.seed] : source.local,
+        source.localOne ?? [],
         workspace.workDir,
-      )
-    : path.resolve(value("--plugins") ?? path.join(coreDir, "dist/plugins"));
+      );
   const ssh = await startFakeSsh({ username: "authz", password: PASSWORD });
   let server;
   let failures = [];
@@ -248,6 +272,8 @@ async function main() {
       log(`waiting ${Math.ceil(wait / 1000)}s for the idle session to expire`);
       await new Promise((resolve) => setTimeout(resolve, wait));
     }
+    if (!flag("--seed-only"))
+      await assertRefused(server.base, world.ids.expired, "expired");
 
     if (!flag("--seed-only"))
       failures = await runMatrix(server.base, tables, world, { only, log });
@@ -276,7 +302,7 @@ async function main() {
     if (flag("--keep")) log(`kept ${workspace.workDir}`);
     else {
       workspace.cleanup();
-      if (staged) fs.rmSync(pluginsDir, { recursive: true, force: true });
+      if (!source.dir) fs.rmSync(pluginsDir, { recursive: true, force: true });
     }
   }
 

@@ -48,7 +48,7 @@ export function CommunityOffLine({ manager }: { manager: PluginsManager }) {
       <Button
         variant="link"
         size="xs"
-        className="h-auto p-0 text-small text-accent"
+        className="h-auto p-0 text-small text-link"
         disabled={busy}
         onClick={() => void turnOn()}
       >

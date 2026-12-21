@@ -1,0 +1,104 @@
+import { RefreshIcon } from "@/components/spinner";
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { AlertIcon } from "@/components/icons";
+import { SearchBox } from "@/components/search-box";
+import { Button, IconButton } from "@/components/button";
+import { Card } from "@/components/card";
+
+interface ManagerCardError {
+  message: string;
+  code?: string;
+}
+
+/** The frame a host manager card draws: title, refresh, error and empty states. */
+export function ManagerCardShell({
+  title,
+  icon,
+  loading,
+  error,
+  onRefresh,
+  empty,
+  emptyMessage,
+  children,
+  headerExtra,
+}: {
+  title: string;
+  icon: ReactNode;
+  loading: boolean;
+  error: ManagerCardError | null;
+  onRefresh: () => void;
+  empty?: boolean;
+  emptyMessage?: string;
+  children: ReactNode;
+  headerExtra?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Card
+      title={title}
+      icon={icon}
+      maxBodyHeight={360}
+      actions={
+        <div className="flex items-center gap-1">
+          {headerExtra}
+          <IconButton label={t("managerCard.refresh")} onClick={onRefresh}>
+            <RefreshIcon busy={Boolean(loading)} />
+          </IconButton>
+        </div>
+      }
+    >
+      {error ? (
+        <div className="flex flex-col items-center gap-2 py-6 text-center">
+          <AlertIcon className="size-6 text-warn" />
+          <span className="text-small text-fg-dim">{error.message}</span>
+          {error.code === "SUDO_REQUIRED" && (
+            <span className="text-small text-fg-dim">
+              {t("managerCard.sudoHint")}
+            </span>
+          )}
+          <Button onClick={onRefresh}>{t("managerCard.retry")}</Button>
+        </div>
+      ) : empty ? (
+        <div className="flex items-center justify-center py-6 text-small text-fg-dim">
+          {emptyMessage ?? t("managerCard.noData")}
+        </div>
+      ) : (
+        children
+      )}
+    </Card>
+  );
+}
+
+/** The filter box above a manager card's list. */
+export function ManagerSearch({
+  value,
+  onChange,
+  placeholder,
+  count,
+  extra,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  count?: number;
+  extra?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="mb-2 flex items-center gap-1">
+      <SearchBox
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder ?? t("managerCard.filter")}
+        className="flex-1"
+      />
+      {count != null && (
+        <span className="shrink-0 text-small tabular-nums text-fg-dim">
+          {count}
+        </span>
+      )}
+      {extra}
+    </div>
+  );
+}

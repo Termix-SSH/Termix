@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { DIAL_ADDRESS_SETTING } from "./engine/worker/remote.js";
 
 interface TokenLogger {
   warn: (message: string, meta?: Record<string, unknown>) => void;
@@ -101,7 +102,8 @@ export function isServerOwnedSetting(key: string): boolean {
     key === "recording-name" ||
     key.startsWith("typescript-") ||
     key === "reverse-connect" ||
-    key === "listen-timeout"
+    key === "listen-timeout" ||
+    key === DIAL_ADDRESS_SETTING
   );
 }
 

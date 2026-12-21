@@ -1,5 +1,8 @@
+import { SectionCard } from "@/components/section-card";
+import { FormRow } from "@/components/form-row";
+import { Input } from "@/components/input";
 import { useCallback, useEffect, useState } from "react";
-import { TrashIcon, UndoIcon } from "@/components/icons";
+import { FileIcon, TrashIcon, UndoIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
@@ -13,9 +16,10 @@ import {
   updateSSHTrashRetention,
   type TrashItem,
 } from "./api/ssh-file-operations-api";
-import { docsUrl } from "./docs";
 
+import { List, ListRow } from "@/components/list";
 import { kit } from "@/components/kit-looks";
+import { EmptyState } from "@/components/empty-state";
 export function FileManagerTrashDialog({
   open,
   onOpenChange,
@@ -102,111 +106,129 @@ export function FileManagerTrashDialog({
       onOpenChange={onOpenChange}
       title={t("fileManager.trash")}
     >
-      <p className="text-small text-fg-dim">
-        {t("fileManager.trashDescription", { days: retentionDays })}{" "}
-        <a
-          href={docsUrl("", "trash")}
-          target="_blank"
-          rel="noreferrer"
-          className="text-accent hover:underline"
-        >
-          {t("hosts.docsLink")}
-        </a>
-      </p>
-      {canManageRetention && (
-        <div
-          className={`flex shrink-0 items-center gap-2 p-2 text-small ${kit.lineBox}`}
-        >
-          <span className="flex-1">{t("fileManager.trashRetention")}</span>
-          <input
-            type="number"
-            min={1}
-            max={3650}
-            value={retentionDays}
-            onChange={(event) => setRetentionDays(Number(event.target.value))}
-            className={`h-control w-short-field px-2 ${kit.content} ${kit.lineBox}`}
-          />
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={async () => {
-              if (!sessionId || retentionDays < 1 || retentionDays > 3650)
-                return;
-              try {
-                await updateSSHTrashRetention(sessionId, retentionDays);
-                toast.success(t("fileManager.trashRetentionSaved"));
-              } catch {
-                toast.error(t("fileManager.trashRetentionFailed"));
-              }
-            }}
+      <SectionCard
+        title={t("fileManager.trash")}
+        help={{ core: "filesGuideTrash" }}
+      >
+        <p className="text-small text-fg-dim">
+          {t("fileManager.trashDescription", { days: retentionDays })}{" "}
+        </p>
+        {canManageRetention && (
+          <FormRow
+            label={t("fileManager.trashRetention")}
+            htmlFor="trash-retention"
           >
-            {t("common.save")}
-          </Button>
-        </div>
-      )}
+            <div className="flex items-center gap-2">
+              <Input
+                id="trash-retention"
+                type="number"
+                min={1}
+                max={3650}
+                value={retentionDays}
+                onChange={(event) =>
+                  setRetentionDays(Number(event.target.value))
+                }
+                className="w-short-field"
+              />
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={async () => {
+                  if (!sessionId || retentionDays < 1 || retentionDays > 3650)
+                    return;
+                  try {
+                    await updateSSHTrashRetention(sessionId, retentionDays);
+                    toast.success(t("fileManager.trashRetentionSaved"));
+                  } catch {
+                    toast.error(t("fileManager.trashRetentionFailed"));
+                  }
+                }}
+              >
+                {t("common.save")}
+              </Button>
+            </div>
+          </FormRow>
+        )}
 
-      <div className={`min-h-0 flex-1 overflow-y-auto ${kit.lineBox}`}>
-        {loading ? (
-          <LoadingState label={t("common.loading")} />
-        ) : items.length === 0 ? (
-          <div className="p-6 text-center text-normal text-fg-dim">
-            {t("fileManager.trashEmpty")}
-          </div>
-        ) : (
-          items.map((item) => (
-            <div
+        <List
+          label={t("fileManager.trash")}
+          className={kit.field}
+          empty={
+            loading ? (
+              <LoadingState />
+            ) : (
+              <EmptyState
+                icon={TrashIcon}
+                title={t("fileManager.trashEmpty")}
+              />
+            )
+          }
+        >
+          {items.map((item) => (
+            <ListRow
               key={item.id}
-              className={`flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:gap-3 ${kit.lineBottom} ${kit.noLineLast}`}
-            >
-              <TrashIcon className="size-4 shrink-0 text-fg-dim" />
-              <div className="min-w-0 flex-1">
-                <div
-                  className="truncate text-normal font-strong"
-                  title={item.name}
-                >
-                  {item.name}
-                </div>
-                <div
-                  className="truncate text-small text-fg-dim"
-                  title={item.originalPath}
-                >
-                  {item.originalPath}
-                </div>
-                <div className="text-small text-fg-dim">
-                  {new Date(item.deletedAt).toLocaleString()}
-                </div>
-              </div>
-              <div className="flex shrink-0 gap-2">
+              className="h-auto min-h-row py-2 pointer-coarse:h-auto pointer-coarse:min-h-touch"
+              icon={<FileIcon />}
+              title={
+                <>
+                  <span className="block truncate" title={item.name}>
+                    {item.name}
+                  </span>
+                  <span className="flex flex-wrap gap-x-3 text-small text-fg-dim">
+                    <span
+                      className="truncate font-mono"
+                      title={item.originalPath}
+                    >
+                      {item.originalPath}
+                    </span>
+                    <time
+                      dateTime={item.deletedAt}
+                      title={t("fileManager.trashDeletedAt")}
+                    >
+                      {new Date(item.deletedAt).toLocaleString()}
+                    </time>
+                  </span>
+                </>
+              }
+              actions={
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant="ghost"
                   onClick={() => void restore(item)}
                 >
-                  <UndoIcon className="mr-1 size-icon" />
+                  <UndoIcon />
                   {t("fileManager.trashRestore")}
                 </Button>
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  onClick={() => void remove(item)}
-                >
-                  {t("fileManager.trashDeletePermanently")}
-                </Button>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
+              }
+              menu={[
+                {
+                  id: "restore",
+                  label: t("fileManager.trashRestore"),
+                  icon: <UndoIcon />,
+                  onSelect: () => void restore(item),
+                },
+                {
+                  id: "delete",
+                  label: t("fileManager.trashDeletePermanently"),
+                  icon: <TrashIcon />,
+                  danger: true,
+                  onSelect: () => void remove(item),
+                },
+              ]}
+            />
+          ))}
+        </List>
 
-      <div className="flex shrink-0 justify-end">
-        <Button
-          variant="destructive"
-          disabled={items.length === 0}
-          onClick={() => void empty()}
-        >
-          {t("fileManager.trashEmptyAction")}
-        </Button>
-      </div>
+        <div className="flex shrink-0 justify-end">
+          <Button
+            variant="destructive"
+            disabled={items.length === 0}
+            onClick={() => void empty()}
+          >
+            {t("fileManager.trashEmptyAction")}
+          </Button>
+        </div>
+      </SectionCard>
     </InlineView>
   );
 }

@@ -71,6 +71,31 @@ describe("createMacosVncCompatibilityProxy", () => {
     expect(selectedSecurityType).toBe(2);
   });
 
+  it("drops a connection the peer check refuses before dialing the target", async () => {
+    let dialed = 0;
+    const target = net.createServer(() => dialed++);
+    const targetPort = await listen(target);
+    closers.push(() => target.close());
+    const refused: string[] = [];
+    const proxy = await createMacosVncCompatibilityProxy({
+      targetHost: "127.0.0.1",
+      targetPort,
+      bindHost: "127.0.0.1",
+      allowPeer: () => false,
+      onRefused: (socket) => {
+        refused.push(String(socket.remoteAddress));
+        socket.destroy();
+      },
+    });
+    closers.push(proxy.close);
+    const client = net.createConnection(proxy.port, "127.0.0.1");
+    client.on("error", () => undefined);
+    await new Promise((resolve) => client.once("close", resolve));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(dialed).toBe(0);
+    expect(refused).toHaveLength(1);
+  });
+
   it("passes standard RFB negotiation through unchanged", async () => {
     const target = net.createServer((socket) => {
       socket.write("RFB 003.008\n");

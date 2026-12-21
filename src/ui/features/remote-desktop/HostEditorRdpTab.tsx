@@ -1,11 +1,11 @@
 import { HOST_PROTOCOL_SECRET_KEPT, useTranslation } from "@/app-api";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { Input } from "@/components/input";
-import { Button } from "@/components/button";
+import { Button, ButtonGroup } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { PasswordInput } from "@/components/password-input";
-import { Select2 } from "@/components/select2";
-import { docsUrl } from "./docs";
+import { Select } from "@/components/select";
+import { docsUrl } from "@/lib/docs";
 import { GuacdProxyCard } from "./GuacdProxyCard";
 import {
   DocsLinkAction,
@@ -16,6 +16,7 @@ import {
 
 export function HostEditorRdpTab({
   advanced = true,
+  basic = true,
   form,
   setField,
   setGuacField,
@@ -25,6 +26,8 @@ export function HostEditorRdpTab({
 }: {
   /** False in the simple host editor: connection and login only. */
   advanced?: boolean;
+  /** False to leave out the connection and login cards shown elsewhere. */
+  basic?: boolean;
   form: HostEditorForm;
   setField: HostEditorSetField;
   setGuacField: GuacFieldSetter;
@@ -36,131 +39,144 @@ export function HostEditorRdpTab({
 
   return (
     <>
-      <SectionCard
-        title={t("hosts.guac.connection")}
-        icon={null}
-        action={<DocsLinkAction href={docsUrl()} label={t("hosts.docsLink")} />}
-      >
-        <div className="flex flex-col gap-3">
-          <FormRow label={t("hosts.guac.rdpPort")}>
-            <Input
-              type="number"
-              placeholder="3389"
-              value={form.rdpPort}
-              onChange={(e) => setField("rdpPort", Number(e.target.value))}
-            />
-          </FormRow>
-          <SettingRow
-            label={t("settings.host.rdpAutoReconnect.label")}
-            description={t("settings.host.rdpAutoReconnect.description")}
+      {basic && (
+        <>
+          <SectionCard
+            title={t("hosts.guac.connection")}
+            icon={null}
+            action={
+              <DocsLinkAction
+                href={docsUrl("remoteDesktop")}
+                label={t("hosts.docsLink")}
+              />
+            }
           >
-            <FakeSwitch
-              checked={form.rdpAutoReconnect}
-              onChange={(value) => setField("rdpAutoReconnect", value)}
-            />
-          </SettingRow>
-        </div>
-      </SectionCard>
-      <GuacdProxyCard hostId={hostId} setGuacField={setGuacField} />
-
-      <SectionCard title={t("hosts.guac.authentication")} icon={null}>
-        <div className="flex flex-col gap-3">
-          <FormRow label={t("hosts.guac.authMethod")}>
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  "direct",
-                  ...(credentials && credentials.length > 0
-                    ? (["credential"] as const)
-                    : []),
-                  "none",
-                ] as const
-              ).map((m) => (
-                <Button
-                  key={m}
-                  type="button"
-                  aria-pressed={form.rdpAuthType === m}
-                  onClick={() => setField("rdpAuthType", m)}
-                >
-                  {t(
-                    `hosts.guac.authType${m.charAt(0).toUpperCase() + m.slice(1)}`,
-                  )}
-                </Button>
-              ))}
-            </div>
-          </FormRow>
-          {form.rdpAuthType === "none" ? (
-            <p className="text-small text-fg-dim">
-              {t("hosts.guac.authTypeNoneDesc")}
-            </p>
-          ) : (
             <div className="flex flex-col gap-3">
-              {form.rdpAuthType === "credential" &&
-              credentials &&
-              credentials.length > 0 ? (
-                <FormRow label={t("hosts.guac.storedCredential")}>
-                  <Select2
-                    value={form.rdpCredentialId}
-                    onChange={(e) =>
-                      setField("rdpCredentialId", e.target.value)
-                    }
-                  >
-                    <option value="">{t("hosts.guac.selectCredential")}</option>
-                    {credentials.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.username ? `${c.name} (${c.username})` : c.name}
-                      </option>
-                    ))}
-                  </Select2>
-                </FormRow>
-              ) : (
-                <>
-                  <FormRow label={t("hosts.guac.username")}>
-                    <Input
-                      placeholder="Administrator"
-                      value={form.rdpUser}
-                      onChange={(e) => setField("rdpUser", e.target.value)}
-                    />
-                  </FormRow>
-                  <FormRow label={t("hosts.guac.password")}>
-                    <PasswordInput
-                      placeholder={
-                        form.rdpPassword === HOST_PROTOCOL_SECRET_KEPT
-                          ? t("hosts.guac.passwordSaved")
-                          : "••••••••"
-                      }
-                      value={
-                        form.rdpPassword === HOST_PROTOCOL_SECRET_KEPT
-                          ? ""
-                          : form.rdpPassword
-                      }
-                      onFocus={() => {
-                        if (form.rdpPassword === HOST_PROTOCOL_SECRET_KEPT)
-                          setField("rdpPassword", "");
-                      }}
-                      onChange={(e) => setField("rdpPassword", e.target.value)}
-                    />
-                  </FormRow>
-                </>
-              )}
-              <FormRow label={t("hosts.guac.domain")}>
+              <FormRow label={t("hosts.guac.rdpPort")}>
                 <Input
-                  placeholder="WORKGROUP"
-                  value={form.domain}
-                  onChange={(e) => setField("domain", e.target.value)}
+                  type="number"
+                  placeholder="3389"
+                  value={form.rdpPort}
+                  onChange={(e) => setField("rdpPort", Number(e.target.value))}
                 />
               </FormRow>
+              <SettingRow
+                label={t("settings.host.rdpAutoReconnect.label")}
+                description={t("settings.host.rdpAutoReconnect.description")}
+              >
+                <FakeSwitch
+                  checked={form.rdpAutoReconnect}
+                  onChange={(value) => setField("rdpAutoReconnect", value)}
+                />
+              </SettingRow>
             </div>
-          )}
-        </div>
-      </SectionCard>
+          </SectionCard>
+          <GuacdProxyCard hostId={hostId} setGuacField={setGuacField} />
+
+          <SectionCard title={t("hosts.guac.authentication")} icon={null}>
+            <div className="flex flex-col gap-3">
+              <FormRow label={t("hosts.guac.authMethod")}>
+                <ButtonGroup>
+                  {(
+                    [
+                      "direct",
+                      ...(credentials && credentials.length > 0
+                        ? (["credential"] as const)
+                        : []),
+                      "none",
+                    ] as const
+                  ).map((m) => (
+                    <Button
+                      key={m}
+                      type="button"
+                      aria-pressed={form.rdpAuthType === m}
+                      onClick={() => setField("rdpAuthType", m)}
+                    >
+                      {t(
+                        `hosts.guac.authType${m.charAt(0).toUpperCase() + m.slice(1)}`,
+                      )}
+                    </Button>
+                  ))}
+                </ButtonGroup>
+              </FormRow>
+              {form.rdpAuthType === "none" ? (
+                <p className="text-small text-fg-dim">
+                  {t("hosts.guac.authTypeNoneDesc")}
+                </p>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {form.rdpAuthType === "credential" &&
+                  credentials &&
+                  credentials.length > 0 ? (
+                    <FormRow label={t("hosts.guac.storedCredential")}>
+                      <Select
+                        value={form.rdpCredentialId}
+                        onChange={(e) =>
+                          setField("rdpCredentialId", e.target.value)
+                        }
+                      >
+                        <option value="">
+                          {t("hosts.guac.selectCredential")}
+                        </option>
+                        {credentials.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.username ? `${c.name} (${c.username})` : c.name}
+                          </option>
+                        ))}
+                      </Select>
+                    </FormRow>
+                  ) : (
+                    <>
+                      <FormRow label={t("hosts.guac.username")}>
+                        <Input
+                          placeholder="Administrator"
+                          value={form.rdpUser}
+                          onChange={(e) => setField("rdpUser", e.target.value)}
+                        />
+                      </FormRow>
+                      <FormRow label={t("hosts.guac.password")}>
+                        <PasswordInput
+                          placeholder={
+                            form.rdpPassword === HOST_PROTOCOL_SECRET_KEPT
+                              ? t("hosts.guac.passwordSaved")
+                              : "••••••••"
+                          }
+                          value={
+                            form.rdpPassword === HOST_PROTOCOL_SECRET_KEPT
+                              ? ""
+                              : form.rdpPassword
+                          }
+                          onFocus={() => {
+                            if (form.rdpPassword === HOST_PROTOCOL_SECRET_KEPT)
+                              setField("rdpPassword", "");
+                          }}
+                          onChange={(e) =>
+                            setField("rdpPassword", e.target.value)
+                          }
+                        />
+                      </FormRow>
+                    </>
+                  )}
+                  <FormRow label={t("hosts.guac.domain")}>
+                    <Input
+                      placeholder="WORKGROUP"
+                      value={form.domain}
+                      onChange={(e) => setField("domain", e.target.value)}
+                    />
+                  </FormRow>
+                </div>
+              )}
+            </div>
+          </SectionCard>
+        </>
+      )}
 
       {advanced && (
         <>
           <SectionCard title={t("hosts.guac.connectionSettings")} icon={null}>
             <div className="flex flex-col gap-3">
               <FormRow label={t("hosts.guac.securityMode")}>
-                <Select2
+                <Select
                   value={form.security ?? "any"}
                   onChange={(e) => setField("security", e.target.value)}
                 >
@@ -172,7 +188,7 @@ export function HostEditorRdpTab({
                   <option value="tls">TLS</option>
                   <option value="vmconnect">VMConnect</option>
                   <option value="rdp">RDP</option>
-                </Select2>
+                </Select>
               </FormRow>
               <SettingRow
                 label={t("hosts.guac.ignoreCertificate")}
@@ -213,7 +229,7 @@ export function HostEditorRdpTab({
           <SectionCard title={t("hosts.guac.displaySettings")} icon={null}>
             <div className="flex flex-col gap-3">
               <FormRow label={t("hosts.guac.colorDepth")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["color-depth"] ?? "auto"}
                   onChange={(e) => setGuacField("color-depth", e.target.value)}
                 >
@@ -222,7 +238,7 @@ export function HostEditorRdpTab({
                   <option value="16">{t("hosts.guac.options.color16")}</option>
                   <option value="24">{t("hosts.guac.options.color24")}</option>
                   <option value="32">{t("hosts.guac.options.color32")}</option>
-                </Select2>
+                </Select>
               </FormRow>
               <div className="flex flex-col gap-3">
                 <FormRow label={t("hosts.guac.width")}>
@@ -260,7 +276,7 @@ export function HostEditorRdpTab({
                 />
               </FormRow>
               <FormRow label={t("hosts.guac.resizeMethod")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["resize-method"] ?? "auto"}
                   onChange={(e) =>
                     setGuacField("resize-method", e.target.value)
@@ -273,7 +289,7 @@ export function HostEditorRdpTab({
                   <option value="reconnect">
                     {t("hosts.guac.options.reconnect")}
                   </option>
-                </Select2>
+                </Select>
               </FormRow>
               <SettingRow
                 label={t("hosts.guac.forceLossless")}
@@ -494,7 +510,7 @@ export function HostEditorRdpTab({
                 />
               </FormRow>
               <FormRow label={t("hosts.guac.serverLayout")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["server-layout"] ?? "auto"}
                   onChange={(e) =>
                     setGuacField("server-layout", e.target.value)
@@ -524,7 +540,7 @@ export function HostEditorRdpTab({
                   <option value="failsafe">
                     {t("hosts.guac.options.failsafe")}
                   </option>
-                </Select2>
+                </Select>
               </FormRow>
               <FormRow label={t("hosts.guac.timezone")}>
                 <Input
@@ -625,7 +641,7 @@ export function HostEditorRdpTab({
           <SectionCard title={t("hosts.guac.clipboard")} icon={null}>
             <div className="flex flex-col gap-3">
               <FormRow label={t("hosts.guac.normalizeLineEndings")}>
-                <Select2
+                <Select
                   value={form.guacamoleConfig["normalize-clipboard"] ?? "auto"}
                   onChange={(e) =>
                     setGuacField("normalize-clipboard", e.target.value)
@@ -639,7 +655,7 @@ export function HostEditorRdpTab({
                   <option value="windows">
                     {t("hosts.guac.options.windows")}
                   </option>
-                </Select2>
+                </Select>
               </FormRow>
               <SettingRow
                 label={t("hosts.guac.disableCopy")}
@@ -667,7 +683,7 @@ export function HostEditorRdpTab({
             icon={null}
             action={
               <DocsLinkAction
-                href={docsUrl("", "recording")}
+                href={docsUrl("remoteDesktopRecording")}
                 label={t("hosts.docsLink")}
               />
             }
@@ -708,7 +724,7 @@ export function HostEditorRdpTab({
             icon={null}
             action={
               <DocsLinkAction
-                href={docsUrl("", "wake-on-lan")} // plugin-id-ok: docs page anchor
+                href={docsUrl("remoteDesktopWakeOnLan")} // plugin-id-ok: docs page anchor
                 label={t("hosts.docsLink")}
               />
             }

@@ -3,6 +3,7 @@ import type { Client } from "ssh2";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { RemoteDesktopLogger } from "./log.js";
 import { runningTunnelsAccess } from "../tunnels/service.js";
+import type { PeerCheck } from "./tunnel-peers.js";
 
 /** The tunnels plugin keeps these names for on-demand forwards. */
 const TUNNEL_NAME_PREFIX = "web:";
@@ -21,6 +22,8 @@ interface JumpTunnelRequest {
   bindHost: string;
   /** Names the forward, so each session gets one of its own. */
   connectId: string;
+  /** Set when the listener is not on loopback: who may dial it. */
+  allowPeer?: PeerCheck | null;
 }
 
 /**
@@ -37,11 +40,12 @@ export async function openJumpTunnel(
   log: RemoteDesktopLogger,
   request: JumpTunnelRequest,
 ): Promise<JumpTunnel> {
-  if (request.jumpHosts.length === 1) {
+  // The Tunnels forward has no peer check, so it only serves loopback.
+  if (request.jumpHosts.length === 1 && !request.allowPeer) {
     const viaTunnels = await forwardThroughTunnels(log, request);
     if (viaTunnels) return viaTunnels;
   }
-  return forwardThroughChain(ctx, request);
+  return forwardThroughChain(ctx, log, request);
 }
 
 async function forwardThroughTunnels(
@@ -81,6 +85,7 @@ async function forwardThroughTunnels(
 
 async function forwardThroughChain(
   ctx: PluginContext,
+  log: RemoteDesktopLogger,
   request: JumpTunnelRequest,
 ): Promise<JumpTunnel> {
   // The chain dials the first hop through that hop's own SOCKS5 settings;
@@ -91,6 +96,10 @@ async function forwardThroughChain(
 
   const sockets = new Set<net.Socket>();
   const server = net.createServer((socket) => {
+    if (request.allowPeer && !request.allowPeer(socket.remoteAddress)) {
+      refusePeer(log, socket);
+      return;
+    }
     sockets.add(socket);
     socket.once("close", () => sockets.delete(socket));
     // An unhandled socket error would take the whole backend down.
@@ -134,4 +143,13 @@ async function forwardThroughChain(
       void dispose();
     },
   };
+}
+
+/** Drops a connection from an address that is not guacd. */
+export function refusePeer(log: RemoteDesktopLogger, socket: net.Socket): void {
+  log.warn(
+    "Refused a remote desktop tunnel connection that did not come from guacd. Set GUACD_TUNNEL_PEERS if guacd connects from another address",
+    { operation: "guac_tunnel_peer_refused", peer: socket.remoteAddress },
+  );
+  socket.destroy();
 }

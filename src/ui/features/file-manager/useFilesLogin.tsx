@@ -5,6 +5,7 @@ import {
   verifySSHBrowserSignIn,
   verifySSHTOTP,
 } from "./api/ssh-file-operations-api";
+import { filesSessionId } from "./host-settings";
 import { getErrorMessage } from "./lib/error-message";
 import type { useFilesSession } from "./useFilesSession";
 import type { useFilesState } from "./useFilesState";
@@ -159,7 +160,7 @@ export function useFilesLogin(
       setIsLoading(true);
       setShowAuthDialog(false);
 
-      const sessionId = currentHost.id.toString();
+      const sessionId = filesSessionId(currentHost);
 
       const result = await connectSSH(sessionId, {
         hostId: currentHost.id,
@@ -253,7 +254,7 @@ export function useFilesLogin(
       setIsLoading(true);
       setShowPassphraseDialog(false);
 
-      const sessionId = currentHost.id.toString();
+      const sessionId = filesSessionId(currentHost);
 
       const result = await connectSSH(sessionId, {
         hostId: currentHost.id,

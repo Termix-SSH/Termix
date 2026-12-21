@@ -95,9 +95,25 @@ vi.mock("react-i18next", () => ({
     },
   }),
 }));
-vi.mock("sonner", () => ({
-  toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() },
+const toastMock = vi.hoisted(() => ({
+  error: vi.fn(),
+  success: vi.fn(),
+  info: vi.fn(),
+  dismiss: vi.fn(),
 }));
+vi.mock("sonner", () => ({ toast: toastMock }));
+vi.mock("@/components/sonner", () => ({ Toaster: () => null }));
+
+/** Messages under the title are toasts now. */
+function toasted(text: string) {
+  return waitFor(() =>
+    expect(
+      [toastMock.error, toastMock.success, toastMock.info].flatMap((fn) =>
+        fn.mock.calls.map((call) => call[0]),
+      ),
+    ).toContain(text),
+  );
+}
 
 import { LoginPage } from "../../auth/LoginPage";
 import {
@@ -222,6 +238,33 @@ afterEach(() => {
   });
 });
 
+describe("login frame", () => {
+  it("shows the Termix logo and no report link", async () => {
+    renderLogin();
+    await screen.findByLabelText("common.username");
+    expect(screen.getByRole("img", { name: "Termix" })).toBeTruthy();
+    expect(screen.queryByText("diagnostics.troubleSigningIn")).toBeNull();
+  });
+
+  it("centers a provider button that opens its own form", async () => {
+    methodsApi.getLoginMethods.mockResolvedValue([
+      {
+        id: "ldap",
+        pluginId: "ldap",
+        kind: "form",
+        labelKey: "loginWithLdap",
+        fields: [{ name: "username", labelKey: "common.username" }],
+        instances: [{ id: "1", label: "Testing LDAP" }],
+      },
+    ]);
+    renderLogin();
+    const button = await screen.findByRole("button", {
+      name: /auth.loginWithProvider/,
+    });
+    expect(button.className).not.toMatch(/justify-between/);
+  });
+});
+
 describe("password sign in", () => {
   it("signs in and hands the user to the app", async () => {
     authApi.loginUser.mockResolvedValue({ success: true, username: "alice" });
@@ -246,7 +289,7 @@ describe("password sign in", () => {
   it("asks for a name before sending anything", async () => {
     renderLogin();
     await typeLogin("  ", "pw");
-    expect(await screen.findByText("errors.requiredField")).toBeTruthy();
+    await toasted("errors.requiredField");
     expect(authApi.loginUser).not.toHaveBeenCalled();
   });
 
@@ -256,11 +299,12 @@ describe("password sign in", () => {
     );
     renderLogin();
     await typeLogin("nobody", "pw");
-    expect(await screen.findByText("auth.errors.wrongLogin")).toBeTruthy();
+    await toasted("auth.errors.wrongLogin");
     cleanup();
+    toastMock.error.mockClear();
     renderLogin();
     await typeLogin("alice", "bad");
-    expect(await screen.findByText("auth.errors.wrongLogin")).toBeTruthy();
+    await toasted("auth.errors.wrongLogin");
   });
 
   it("says how long to wait after too many tries", async () => {
@@ -269,7 +313,7 @@ describe("password sign in", () => {
     );
     renderLogin();
     await typeLogin("alice", "pw");
-    expect(await screen.findByText("auth.errors.tooManyWait:2")).toBeTruthy();
+    await toasted("auth.errors.tooManyWait:2");
   });
 
   it("explains an account that waits for approval", async () => {
@@ -278,7 +322,7 @@ describe("password sign in", () => {
     );
     renderLogin();
     await typeLogin("alice", "pw");
-    expect(await screen.findByText("auth.accountPending")).toBeTruthy();
+    await toasted("auth.accountPending");
   });
 
   it("never shows a server error's own text", async () => {
@@ -287,8 +331,10 @@ describe("password sign in", () => {
     );
     renderLogin();
     await typeLogin("alice", "pw");
-    expect(await screen.findByText("errors.loginFailed")).toBeTruthy();
-    expect(screen.queryByText(/SQLITE_BUSY/)).toBeNull();
+    await toasted("errors.loginFailed");
+    expect(JSON.stringify(toastMock.error.mock.calls)).not.toMatch(
+      /SQLITE_BUSY/,
+    );
   });
 
   it("goes to the second factor and sends the pending token", async () => {
@@ -333,7 +379,7 @@ describe("password sign in", () => {
   it("says why the page shows after the session ended", async () => {
     markSessionEnded();
     renderLogin();
-    expect(await screen.findByText("errors.sessionExpiredLogin")).toBeTruthy();
+    await toasted("errors.sessionExpiredLogin");
   });
 
   it("hides remember me when the login policy turned it off", async () => {
@@ -450,7 +496,7 @@ describe("making accounts", () => {
     window.history.replaceState({}, "", "/?invite=old");
     lifecycle.checkUserInvite.mockResolvedValue({ valid: false });
     renderLogin();
-    expect(await screen.findByText("auth.inviteInvalid")).toBeTruthy();
+    await toasted("auth.inviteInvalid");
     expect(screen.getByText("auth.loginTitle")).toBeTruthy();
   });
 });
@@ -478,9 +524,7 @@ describe("forgot password", () => {
       target: { value: "secret1" },
     });
     fireEvent.click(screen.getByText("auth.resetPasswordButton"));
-    expect(
-      await screen.findByText("messages.passwordResetSuccess"),
-    ).toBeTruthy();
+    await toasted("messages.passwordResetSuccess");
     expect(authApi.completePasswordReset).toHaveBeenCalledWith(
       "alice",
       "tmp",
@@ -649,7 +693,7 @@ describe("login methods", () => {
     window.history.replaceState({}, "", "/?error=access_denied");
     renderLogin();
     await screen.findByLabelText("common.username");
-    expect(document.querySelector("[role=alert]")).toBeTruthy();
+    expect(toastMock.error).toHaveBeenCalled();
   });
 
   it("runs a plugin's form UI and its second factor", async () => {

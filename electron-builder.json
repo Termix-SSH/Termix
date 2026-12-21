@@ -37,8 +37,6 @@
     "!node_modules/@rollup/rollup-darwin-*/**/*",
     "!node_modules/@rollup/rollup-linux-*/**/*",
     "!node_modules/@rollup/rollup-win32-*/**/*",
-    "!dist/icon-mac.png",
-    "!public/icon-mac.png",
     "!dist/icon.ico",
     "!dist/icon.icns",
     "!public/icon.icns"
@@ -111,7 +109,7 @@
     "desktop": {
       "entry": {
         "Name": "Termix",
-        "Comment": "Self-hosted, plugin-based server management.",
+        "Comment": "Connect to and manage your servers from web, desktop and phone.",
         "Keywords": "docker;ssh;terminal;telnet;self-hosted;rdp;file-management;vnc;ssh-tunnel;server-stats;termix",
         "StartupWMClass": "termix"
       }

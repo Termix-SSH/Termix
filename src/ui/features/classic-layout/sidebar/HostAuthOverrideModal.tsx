@@ -1,5 +1,5 @@
-import { Select2 } from "@/components/select2";
-import { FormFooter } from "@/components/list-kit";
+import { Select } from "@/components/select";
+import { FormFooter } from "@/components/form-row";
 import { InlineView } from "@/components/surface/surface-scope";
 import { getCredentials } from "@/api/credentials-api";
 import {
@@ -184,11 +184,11 @@ export function HostAuthOverrideModal({
             >
               {t("hosts.sharing.authOverrideCredentialLabel")}
             </label>
-            <Select2
+            <Select
               id={`auth-override-${host.id}`}
               value={selectedId}
               onChange={(event) => setSelectedId(event.target.value)}
-              className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+              className="w-full"
             >
               <option value="">
                 {t(
@@ -204,7 +204,7 @@ export function HostAuthOverrideModal({
                     : credential.name}
                 </option>
               ))}
-            </Select2>
+            </Select>
             {credentials.length === 0 && (
               <p className="text-small text-fg-dim">
                 {t("hosts.sharing.authOverrideNoCredentials")}

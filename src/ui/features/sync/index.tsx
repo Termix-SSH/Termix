@@ -2,6 +2,7 @@ import { lazyPart } from "@/lib/lazy-part";
 import { CloudIcon } from "@/components/icons";
 import type { TermixApp } from "@/app-api";
 import { AccountSwitcher } from "./AccountSwitcher";
+import { followActiveAccount } from "./follow-active";
 import { setApp } from "./app";
 import { remoteOf, useRemoteStatusValue } from "./RemoteHost";
 import { subscribeSyncStatus } from "./sync/status";
@@ -43,6 +44,12 @@ export function activate(app: TermixApp): void {
     useBadge: useSyncAttentionCount,
     useStatus: useSyncTone,
   } as Parameters<typeof app.registerRailItem>[0]);
+
+  app.onDispose(
+    app.tabs.onReady(() => {
+      void followActiveAccount(app.api).catch(() => {});
+    }),
+  );
 
   // Keeps the sync status polled while the app is open, so views reload after
   // a pass even when no panel shows it.

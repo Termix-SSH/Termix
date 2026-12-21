@@ -18,7 +18,6 @@
         "vite.config.ts",
         "vitest.config.ts",
         "src/**/*.test.{ts,tsx}",
-        "vitest.setup.ts",
         "src/backend/tests/fixtures/in-process-runner.ts"
       ],
       "project": [

@@ -8,10 +8,13 @@ import type { Duplex } from "stream";
 import {
   SHARE_ID_SETTING,
   type GuacamoleRecordingMetadata,
+  type GuacamoleToken,
   type GuacamoleTokenService,
   type TermixGuacMeta,
 } from "./token-service.js";
+import { DISPLAY_MAX_PAYLOAD } from "./engine/protocol.js";
 import type { GuacdOptions } from "./guacd-config.js";
+import { guardGuacdSocket } from "./guacd-input.js";
 import type { RemoteSessions } from "./sessions.js";
 import { errorMessage, type RemoteDesktopLogger } from "./log.js";
 
@@ -147,6 +150,7 @@ interface GuacamoleServer {
     request: IncomingMessage,
     socket: Duplex,
     head: Buffer,
+    token: GuacamoleToken,
   ) => void;
   /** Rebuilds the server so a changed guacd address takes effect. */
   restart: () => void;
@@ -249,7 +253,7 @@ export function createGuacamoleServer(
       "guacamole-lite",
     ) as typeof GuacamoleLite;
     const guacamole = new Guacamole(
-      { noServer: true, port: undefined },
+      { noServer: true, port: undefined, maxPayload: DISPLAY_MAX_PAYLOAD },
       deps.guacd(),
       clientOptions(deps.tokens, log),
     );
@@ -315,7 +319,7 @@ export function createGuacamoleServer(
   };
 
   return {
-    handleUpgrade(request, socket, head) {
+    handleUpgrade(request, socket, head, token) {
       server ??= build();
       // The display gateway already checked and spent the token.
       const wss = (
@@ -335,7 +339,13 @@ export function createGuacamoleServer(
         socket.destroy();
         return;
       }
+      const join = token.connection.join;
+      const readOnly = !!join && token.connection.readOnly !== false;
       wss.handleUpgrade(request, socket, head, (ws) => {
+        guardGuacdSocket(
+          ws as Parameters<typeof guardGuacdSocket>[0],
+          readOnly,
+        );
         wss.emit("connection", ws, request);
       });
     },

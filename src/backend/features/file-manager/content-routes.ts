@@ -22,6 +22,11 @@ import {
   UploadGuardError,
 } from "./upload-guard.js";
 import { sendRemoteFailure } from "./error-message.js";
+import {
+  applyPathExpansion,
+  pathExpansionWords,
+  resolveHomeDirectory,
+} from "./home-directory.js";
 import { escapeSingleQuoted, shellQuote } from "../../../types/shell-quote.js";
 
 type FileContentRoutesDeps = {
@@ -271,50 +276,40 @@ export function registerFileContentRoutes(
 
     sshConn.lastActive = Date.now();
 
-    let command: string;
-    if (rawPath.startsWith("~")) {
-      const rest = escapeSingleQuoted(rawPath.substring(1));
-      command = `echo ~'${rest}'`;
-    } else {
-      const escapedPath = escapeSingleQuoted(rawPath);
-      command = `echo '${escapedPath}'`;
-    }
-
-    execChannel(sshConn, command, (err, stream) => {
-      if (err) {
-        ctx.log.error("SSH resolvePath error:", err);
-        return sendRemoteFailure(res, "Failed to resolve path", err);
-      }
-
-      let data = "";
-      let errorData = "";
-
-      stream.on("data", (chunk: Buffer) => {
-        data += chunk.toString();
-      });
-
-      stream.stderr.on("data", (chunk: Buffer) => {
-        errorData += chunk.toString();
-      });
-
-      stream.on("close", (code) => {
-        if (code !== 0) {
-          ctx.log.error(
-            `SSH resolvePath command failed with code ${code}: ${errorData.replace(/\n/g, " ").trim()}`,
+    void (async () => {
+      // "~" is the SFTP login folder, which also knows chroots; ~user and
+      // $VAR need the shell.
+      const ownHome = rawPath === "~" || rawPath.startsWith("~/");
+      const home = ownHome
+        ? await resolveHomeDirectory(sshConn).catch(() => null)
+        : null;
+      const words = pathExpansionWords(rawPath);
+      const values = new Map<string, string>();
+      if (words.length) {
+        const output = await new Promise<string>((resolve) => {
+          execChannel(
+            sshConn,
+            `printf '%s\\n' ${words.join(" ")}`,
+            (err, stream) => {
+              if (err) return resolve("");
+              let data = "";
+              stream.on("data", (chunk: Buffer) => (data += chunk.toString()));
+              stream.stderr.on("data", () => {});
+              stream.on("error", () => resolve(""));
+              stream.on("close", (code: number) =>
+                resolve(code === 0 ? data : ""),
+              );
+            },
           );
-          return res.json({ resolvedPath: rawPath });
-        }
-
-        const resolved = data.trim();
-        res.json({ resolvedPath: resolved || rawPath });
-      });
-
-      stream.on("error", (streamErr) => {
-        ctx.log.error("SSH resolvePath stream error:", streamErr);
-        if (!res.headersSent) {
-          res.json({ resolvedPath: rawPath });
-        }
-      });
+        });
+        const lines = output.split("\n");
+        if (lines.length > words.length)
+          words.forEach((word, i) => values.set(word, lines[i]));
+      }
+      res.json({ resolvedPath: applyPathExpansion(rawPath, home, values) });
+    })().catch((error) => {
+      ctx.log.error("SSH resolvePath error:", error);
+      if (!res.headersSent) res.json({ resolvedPath: rawPath });
     });
   });
 

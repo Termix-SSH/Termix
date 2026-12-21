@@ -1,13 +1,13 @@
-import { PlayIcon, PlusIcon, TrashIcon, ZapIcon } from "@/components/icons";
+import { PlayIcon, TrashIcon, ZapIcon } from "@/components/icons";
 import { useTranslation, type HostEditorSectionProps } from "@/app-api";
-import { Button, IconButton } from "@/components/button";
+import { IconButton, AddButton } from "@/components/button";
 import {
   HostDefaultBadge,
   DefaultsOnly as HostDefaultField,
 } from "@/lib/host-defaults-context";
 import { Input } from "@/components/input";
 import { SectionCard } from "@/components/section-card";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import {
   PLUGIN_ID,
   readStartupSnippetId,
@@ -79,7 +79,7 @@ export function HostSnippetsSection({
               {t("host.startupDescription")}
               <HostDefaultBadge settingKey="startupSnippetId" />
             </p>
-            <Select2
+            <Select
               aria-label={t("host.startupTitle")}
               value={startupSnippetId ?? ""}
               onChange={(e) =>
@@ -97,7 +97,7 @@ export function HostSnippetsSection({
                   {snippet.name}
                 </option>
               ))}
-            </Select2>
+            </Select>
           </div>
         </SectionCard>
       </HostDefaultField>
@@ -106,16 +106,15 @@ export function HostSnippetsSection({
           title={t("host.quickActionsTitle")}
           icon={<ZapIcon className="size-icon" />}
           action={
-            <Button
+            <AddButton
               onClick={() =>
                 setQuickActions([
                   ...quickActions,
                   { name: "", snippetId: null },
                 ])
               }
-            >
-              <PlusIcon /> {t("host.addQuickAction")}
-            </Button>
+              label={t("host.addQuickAction")}
+            />
           }
         >
           <div className="flex flex-col gap-3 py-3">
@@ -141,7 +140,7 @@ export function HostSnippetsSection({
                     setQuickActions(next);
                   }}
                 />
-                <Select2
+                <Select
                   aria-label={t("host.selectSnippet")}
                   className="flex-1"
                   value={row.snippetId ?? ""}
@@ -160,7 +159,7 @@ export function HostSnippetsSection({
                       {snippet.name}
                     </option>
                   ))}
-                </Select2>
+                </Select>
                 <IconButton
                   label={t("host.removeQuickAction")}
                   onClick={() =>

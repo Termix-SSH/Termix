@@ -9,6 +9,7 @@ import fs from "node:fs";
 interface CapturedExec {
   plugin: string;
   hostId: number | null;
+  host?: string | null;
   command: string;
   code: number | null;
   signal?: string | null;
@@ -45,4 +46,83 @@ export function recordExec(entry: CapturedExec): void {
   } catch {
     // a test aid must never break a command
   }
+}
+
+const PATCHED = Symbol.for("termix.execCapture");
+const FEATURE_IN_STACK = /[\\/]features[\\/]([a-z0-9-]+)[\\/]/;
+
+/** The built-in feature that called, read from a stack trace. */
+export function featureFromStack(stack: string | undefined): string | null {
+  return FEATURE_IN_STACK.exec(stack ?? "")?.[1] ?? null;
+}
+
+type ExecFn = (command: string, ...rest: unknown[]) => unknown;
+interface ExecTarget {
+  exec: ExecFn;
+  config?: { host?: string; port?: number };
+  [PATCHED]?: boolean;
+}
+interface ExecStream {
+  on(event: string, fn: (...args: unknown[]) => void): unknown;
+  stderr?: { on(event: "data", fn: (d: Buffer) => void): unknown };
+}
+
+/**
+ * Test only. Built-in features call ssh2 directly, so their commands never
+ * pass recordExec. This wraps Client.prototype.exec and records calls whose
+ * stack shows a built-in feature. Plugin calls are recorded where they are.
+ */
+export function captureAllExecs(proto: object): boolean {
+  const target = proto as ExecTarget;
+  if (!execCaptureFile() || target[PATCHED]) return false;
+  const original = target.exec;
+  target.exec = function (
+    this: ExecTarget,
+    command: string,
+    ...rest: unknown[]
+  ) {
+    const feature = featureFromStack(new Error().stack);
+    const done = rest[rest.length - 1];
+    if (!feature || typeof done !== "function")
+      return original.call(this, command, ...rest);
+    const started = Date.now();
+    const host = this.config?.host
+      ? `${this.config.host}:${this.config.port ?? 22}`
+      : null;
+    const base = {
+      plugin: feature,
+      hostId: null,
+      host,
+      command,
+      via: "exec" as const,
+    };
+    rest[rest.length - 1] = (err: Error | undefined, stream: ExecStream) => {
+      if (err || !stream) {
+        recordExec({
+          ...base,
+          code: null,
+          stderr: err?.message ?? "",
+          ms: Date.now() - started,
+        });
+        return done(err, stream);
+      }
+      let stderr = "";
+      let code: number | null = null;
+      let signal: string | null = null;
+      stream.stderr?.on("data", (d: Buffer) => {
+        if (stderr.length < CAPTURE_STDERR_BYTES) stderr += d.toString("utf8");
+      });
+      stream.on("exit", (c: unknown, s: unknown) => {
+        code = typeof c === "number" ? c : null;
+        signal = typeof s === "string" ? s : null;
+      });
+      stream.on("close", () =>
+        recordExec({ ...base, code, signal, stderr, ms: Date.now() - started }),
+      );
+      return done(err, stream);
+    };
+    return original.call(this, command, ...rest);
+  };
+  target[PATCHED] = true;
+  return true;
 }

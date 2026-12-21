@@ -59,5 +59,7 @@
   "short-field",
   "compact-list",
   "preview-icon",
-  "preview-width"
+  "preview-width",
+  "field",
+  "group"
 ]

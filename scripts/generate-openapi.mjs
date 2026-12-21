@@ -21,7 +21,8 @@ const out = process.argv[2] ?? path.join(root, "openapi.json");
 const spec = await buildOpenApi({
   title: "Termix API",
   version: pkg.version,
-  description: "The core Termix API. Each plugin documents its own routes.",
+  description:
+    "Core and built-in features. Community plugins document their own routes.",
   files: [path.join(root, "src/backend/**/!(*.test).ts")],
   tags,
 });

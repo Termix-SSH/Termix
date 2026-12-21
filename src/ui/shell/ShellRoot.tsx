@@ -6,6 +6,7 @@ import { ServerStatusProvider } from "@/lib/ServerStatusContext";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { FirstRun } from "@/first-run/FirstRun";
 import { DesktopUpdateToasts } from "@/shell/DesktopUpdateToasts";
+import { BetaFeedbackAsk } from "@/shell/BetaFeedbackAsk";
 import { DesktopTrayNotice } from "@/shell/DesktopTrayNotice";
 import { SafeModeNotice } from "@/shell/SafeModeNotice";
 import { TabPortals } from "@/shell/stage/TabPortals";
@@ -37,6 +38,7 @@ export function ShellRoot({
         <FirstRun />
         <SafeModeNotice />
         <StepUpPromptHost />
+        <BetaFeedbackAsk />
         {isElectron() && <DesktopUpdateToasts />}
         {isElectron() && <DesktopTrayNotice />}
       </ShellControllerProvider>

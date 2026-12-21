@@ -221,10 +221,36 @@ describe("webdav parsing", () => {
     ]);
   });
 
+  it("reads hostile answers in linear time", () => {
+    const fast = (xml: string) => {
+      const start = performance.now();
+      parseMultistatus(xml, "/dav");
+      return performance.now() - start;
+    };
+    expect(fast("<d:response ".repeat(200_000))).toBeLessThan(1000);
+    expect(
+      fast("<d:response>" + "<d:href>".repeat(200_000) + "</d:response>"),
+    ).toBeLessThan(1000);
+    expect(fast("<".repeat(500_000))).toBeLessThan(1000);
+  });
+
+  it("skips empty and self closing elements and unrelated tags", () => {
+    const xml =
+      "<multistatus><responsedescription>x</responsedescription>" +
+      "<response><href>/dav/a</href><getcontentlength/><resourcetype/></response>" +
+      "<response><propstat></propstat></response></multistatus>";
+    expect(parseMultistatus(xml, "/dav")).toEqual([
+      { path: "/a", isDirectory: false, size: undefined, modified: null },
+    ]);
+  });
+
   it("cleans the base path", () => {
     expect(cleanBase("")).toBe("");
     expect(cleanBase("/")).toBe("");
     expect(cleanBase("remote.php/dav/")).toBe("/remote.php/dav");
+    const start = performance.now();
+    cleanBase("/".repeat(200_000) + "x");
+    expect(performance.now() - start).toBeLessThan(500);
     expect(encodePath("/a b/#c")).toBe("/a%20b/%23c");
   });
 });
@@ -233,7 +259,7 @@ describe("webdav routes", () => {
   it("refuses a wrong password", async () => {
     const res = await call("POST", "/connect", { sessionId: "bad", hostId: 8 });
     expect(res.status).toBe(502);
-    expect(res.body.error).toMatch(/login was refused/);
+    expect(res.body).toEqual({});
   });
 
   it("creates, lists, reads, renames and deletes", async () => {

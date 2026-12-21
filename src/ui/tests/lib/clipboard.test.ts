@@ -58,6 +58,42 @@ describe("copyToClipboard", () => {
     expect(execCommand).toHaveBeenCalledWith("copy");
   });
 
+  it("copies selected text inside a modal menu and restores focus", async () => {
+    setClipboard(undefined);
+    const menu = document.createElement("div");
+    menu.setAttribute("role", "menu");
+    const item = menu.appendChild(document.createElement("button"));
+    document.body.appendChild(menu);
+    item.focus();
+    const trap = (event: FocusEvent) => {
+      if (!menu.contains(event.target as Node)) item.focus();
+    };
+    document.addEventListener("focusin", trap);
+    const execCommand = vi.fn(() => {
+      const field = document.activeElement;
+      return (
+        field instanceof HTMLTextAreaElement &&
+        menu.contains(field) &&
+        field.value.slice(field.selectionStart, field.selectionEnd) ===
+          "public key"
+      );
+    });
+    Object.defineProperty(document, "execCommand", {
+      value: execCommand,
+      configurable: true,
+      writable: true,
+    });
+    try {
+      expect(await copyToClipboard("public key")).toBe(true);
+      expect(execCommand).toHaveBeenCalledWith("copy");
+      expect(document.activeElement).toBe(item);
+      expect(menu.querySelector("textarea")).toBeNull();
+    } finally {
+      document.removeEventListener("focusin", trap);
+      menu.remove();
+    }
+  });
+
   it("falls back to execCommand when the async write throws", async () => {
     setClipboard({
       writeText: vi.fn().mockRejectedValue(new Error("denied")),
@@ -82,6 +118,7 @@ describe("copyToClipboard", () => {
     const ok = await copyToClipboard("nope");
 
     expect(ok).toBe(false);
+    expect(document.querySelector("textarea")).toBeNull();
   });
 });
 

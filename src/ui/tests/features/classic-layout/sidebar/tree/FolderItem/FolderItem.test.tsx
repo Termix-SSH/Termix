@@ -66,7 +66,7 @@ it("never nests the folder actions inside a button element", () => {
 
 it("toggles the folder by click, Enter and Space", () => {
   const onToggle = renderFolder();
-  const header = document.querySelector('[role="button"][aria-expanded]')!;
+  const header = document.querySelector('[role="group"][aria-expanded]')!;
   fireEvent.click(header);
   fireEvent.keyDown(header, { key: "Enter" });
   fireEvent.keyDown(header, { key: " " });

@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Button } from "@/components/button";
+import { Button, IconButton } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { EmptyState } from "@/components/empty-state";
-import { FormFooter, ListRow, PanelList } from "@/components/list-kit";
+import { List, ListRow } from "@/components/list";
+import { FormFooter } from "@/components/form-row";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
-import { Select2 } from "@/components/select2";
-import { Field } from "@/components/form-fields";
+import { Select } from "@/components/select";
+import { SearchBox } from "@/components/search-box";
+import { SectionCard, SettingRow } from "@/components/section-card";
 import { Input } from "@/components/input";
 import { CopyIcon, TrashIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
@@ -18,7 +20,6 @@ import {
   type LayoutTemplateApplyResult,
 } from "../../../types/host-metrics/layout-templates.js";
 
-import { kit } from "@/components/kit-looks";
 export function LayoutTemplates({
   layout,
   cardLabel,
@@ -239,37 +240,47 @@ export function LayoutTemplates({
         </p>
       ) : (
         <>
-          <section className={`flex flex-col gap-2 pb-3 ${kit.lineBottom}`}>
-            <Field
+          <SectionCard
+            title={text("saveSection")}
+            actions={
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={busy || !name.trim() || name.trim().length > 100}
+                onClick={create}
+              >
+                {text("create")}
+              </Button>
+            }
+          >
+            <SettingRow
               label={text("name")}
-              htmlFor={`${fieldId}-name`}
-              hint={text("createHint", { count: layout.slots.length })}
+              description={text("createHint", { count: layout.slots.length })}
             >
               <Input
                 id={`${fieldId}-name`}
+                aria-label={text("name")}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 disabled={busy}
                 maxLength={100}
               />
-            </Field>
-            <Button
-              variant="outline"
-              size="sm"
-              className="self-start"
-              disabled={busy || !name.trim() || name.trim().length > 100}
-              onClick={create}
-            >
-              {text("create")}
-            </Button>
-          </section>
-          <div className="flex items-end gap-2">
-            <Field
-              label={text("template")}
-              htmlFor={`${fieldId}-template`}
-              className="min-w-0 flex-1"
-            >
-              <Select2
+            </SettingRow>
+          </SectionCard>
+          <SectionCard
+            title={text("applySection")}
+            actions={
+              <IconButton
+                disabled={busy || !template}
+                label={text("deleteTitle")}
+                onClick={remove}
+              >
+                <TrashIcon className="size-icon" />
+              </IconButton>
+            }
+          >
+            <SettingRow label={text("template")}>
+              <Select
                 id={`${fieldId}-template`}
                 aria-label={text("template")}
                 value={templateId}
@@ -285,166 +296,166 @@ export function LayoutTemplates({
                     {item.name}
                   </option>
                 ))}
-              </Select2>
-            </Field>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              disabled={busy || !template}
-              title={text("deleteTitle")}
-              aria-label={text("deleteTitle")}
-              onClick={remove}
-            >
-              <TrashIcon className="size-icon text-accent" />
-            </Button>
-          </div>
-          {!templates.length && (
-            <EmptyState title={text("empty")} hint={text("emptyHint")} />
-          )}
-          {template && (
-            <section aria-label={text("preview")} className={kit.lineBox}>
-              <p className="px-3 py-2 text-small text-fg-dim">
-                {text("previewHint", {
-                  count: template.layout.slots.length,
-                })}
-              </p>
-              <PanelList>
-                {[...template.layout.slots]
-                  .sort((a, b) => a.order - b.order)
-                  .map((slot) => (
-                    <ListRow
-                      key={slot.id}
-                      title={cardLabel(slot.id)}
-                      meta={
-                        <div className="space-y-1">
-                          <p>
-                            {text("dimensions", {
-                              width:
-                                slot.w != null
-                                  ? text("span", { count: slot.w })
-                                  : text("legacySpan", { count: slot.colSpan }),
-                              height:
-                                slot.height != null
-                                  ? String(slot.height)
-                                  : text("auto"),
-                            })}
-                          </p>
-                          {Object.entries(slot.settings ?? {}).map(
-                            ([key, value]) => (
-                              <p key={key}>
-                                {t(`hostMetrics.cardSettings.${key}`)}:{" "}
-                                {typeof value === "boolean"
+              </Select>
+            </SettingRow>
+            {!templates.length && (
+              <EmptyState title={text("empty")} hint={text("emptyHint")} />
+            )}
+            {template && (
+              <section
+                aria-label={text("preview")}
+                className="flex flex-col gap-2"
+              >
+                <p className="text-small text-fg-dim">
+                  {text("previewHint", {
+                    count: template.layout.slots.length,
+                  })}
+                </p>
+                <List>
+                  {[...template.layout.slots]
+                    .sort((a, b) => a.order - b.order)
+                    .map((slot) => (
+                      <ListRow
+                        key={slot.id}
+                        title={cardLabel(slot.id)}
+                        meta={[
+                          text("dimensions", {
+                            width:
+                              slot.w != null
+                                ? text("span", { count: slot.w })
+                                : text("legacySpan", { count: slot.colSpan }),
+                            height:
+                              slot.height != null
+                                ? String(slot.height)
+                                : text("auto"),
+                          }),
+                          ...Object.entries(slot.settings ?? {}).map(
+                            ([key, value]) =>
+                              `${t(`hostMetrics.cardSettings.${key}`)}: ${
+                                typeof value === "boolean"
                                   ? text(value ? "on" : "off")
-                                  : t(`hostMetrics.cardSettings.${value}`)}
-                              </p>
-                            ),
-                          )}
-                        </div>
+                                  : t(`hostMetrics.cardSettings.${value}`)
+                              }`,
+                          ),
+                        ].join(" | ")}
+                      />
+                    ))}
+                </List>
+              </section>
+            )}
+          </SectionCard>
+          <SectionCard
+            title={text("hostsSection")}
+            actions={
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={
+                    busy ||
+                    !shown.length ||
+                    new Set([...selected, ...shown.map((host) => host.id)])
+                      .size > MAX_TEMPLATE_HOSTS
+                  }
+                  onClick={() => {
+                    setSelected((previous) => [
+                      ...new Set([
+                        ...previous,
+                        ...shown.map((host) => host.id),
+                      ]),
+                    ]);
+                    setResults(null);
+                  }}
+                >
+                  {text("selectShown")}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={busy || !selected.length}
+                  onClick={() => {
+                    setSelected([]);
+                    setResults(null);
+                  }}
+                >
+                  {text("clear")}
+                </Button>
+              </>
+            }
+          >
+            <SearchBox
+              id={`${fieldId}-search`}
+              value={query}
+              onChange={setQuery}
+              placeholder={text("search")}
+              disabled={busy}
+            />
+            <List
+              className="max-h-sidebar overflow-auto"
+              empty={<EmptyState title={text("noHosts")} />}
+            >
+              {shown.map((host) => (
+                <ListRow
+                  key={host.id}
+                  title={
+                    <label htmlFor={`${fieldId}-host-${host.id}`}>
+                      {host.name}
+                    </label>
+                  }
+                  meta={host.folder}
+                  leading={
+                    <div className="flex shrink-0 items-center pl-2">
+                      <Checkbox
+                        id={`${fieldId}-host-${host.id}`}
+                        aria-label={text("selectHost", { name: host.name })}
+                        checked={selected.includes(host.id)}
+                        disabled={
+                          busy ||
+                          (!selected.includes(host.id) &&
+                            selected.length >= MAX_TEMPLATE_HOSTS)
+                        }
+                        onCheckedChange={() => toggle(host.id)}
+                      />
+                    </div>
+                  }
+                />
+              ))}
+            </List>
+            <p className="text-small text-fg-dim">{text("behavior")}</p>
+          </SectionCard>
+          {results && (
+            <SectionCard title={text("results")}>
+              <section
+                aria-label={text("results")}
+                className="flex flex-col gap-2"
+              >
+                <p role="status" className="text-small">
+                  {text("summary", {
+                    success: results.filter((result) => !result.error).length,
+                    failed: results.filter((result) => result.error).length,
+                  })}
+                </p>
+                <List>
+                  {results.map((result) => (
+                    <ListRow
+                      key={result.hostId}
+                      title={
+                        hosts.find((host) => host.id === result.hostId)?.name ??
+                        String(result.hostId)
+                      }
+                      tone={result.error ? "destructive" : "muted"}
+                      meta={
+                        result.error
+                          ? explain(result.error) === result.error
+                            ? text("failed")
+                            : explain(result.error)
+                          : text("result")
                       }
                     />
                   ))}
-              </PanelList>
-            </section>
-          )}
-          <Field label={text("search")} htmlFor={`${fieldId}-search`}>
-            <Input
-              id={`${fieldId}-search`}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              disabled={busy}
-            />
-          </Field>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              size="xs"
-              disabled={
-                busy ||
-                !shown.length ||
-                new Set([...selected, ...shown.map((host) => host.id)]).size >
-                  MAX_TEMPLATE_HOSTS
-              }
-              onClick={() => {
-                setSelected((previous) => [
-                  ...new Set([...previous, ...shown.map((host) => host.id)]),
-                ]);
-                setResults(null);
-              }}
-            >
-              {text("selectShown")}
-            </Button>
-            <Button
-              variant="ghost"
-              size="xs"
-              disabled={busy || !selected.length}
-              onClick={() => {
-                setSelected([]);
-                setResults(null);
-              }}
-            >
-              {text("clear")}
-            </Button>
-          </div>
-          <PanelList
-            className={`max-h-sidebar overflow-auto ${kit.lineBox}`}
-            empty={<EmptyState title={text("noHosts")} />}
-          >
-            {shown.map((host) => (
-              <ListRow
-                key={host.id}
-                title={
-                  <label htmlFor={`${fieldId}-host-${host.id}`}>
-                    {host.name}
-                  </label>
-                }
-                meta={host.folder}
-                leading={
-                  <div className="flex shrink-0 items-center pl-2">
-                    <Checkbox
-                      id={`${fieldId}-host-${host.id}`}
-                      aria-label={text("selectHost", { name: host.name })}
-                      checked={selected.includes(host.id)}
-                      disabled={
-                        busy ||
-                        (!selected.includes(host.id) &&
-                          selected.length >= MAX_TEMPLATE_HOSTS)
-                      }
-                      onCheckedChange={() => toggle(host.id)}
-                    />
-                  </div>
-                }
-              />
-            ))}
-          </PanelList>
-          <p className="text-small text-fg-dim">{text("behavior")}</p>
-          {results && (
-            <section aria-label={text("results")}>
-              <p role="status" className="text-small">
-                {text("summary", {
-                  success: results.filter((result) => !result.error).length,
-                  failed: results.filter((result) => result.error).length,
-                })}
-              </p>
-              <PanelList>
-                {results.map((result) => (
-                  <ListRow
-                    key={result.hostId}
-                    title={
-                      hosts.find((host) => host.id === result.hostId)?.name ??
-                      String(result.hostId)
-                    }
-                    tone={result.error ? "destructive" : "muted"}
-                    meta={
-                      result.error
-                        ? explain(result.error) === result.error
-                          ? text("failed")
-                          : explain(result.error)
-                        : text("result")
-                    }
-                  />
-                ))}
-              </PanelList>
-            </section>
+                </List>
+              </section>
+            </SectionCard>
           )}
         </>
       )}

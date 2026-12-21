@@ -21,7 +21,7 @@ import {
 export default function SyncPlace() {
   const { t } = useTranslation();
   const confirm = useConfirm();
-  const { userPrefs, onPrefsChange } = useSettings();
+  const { userPrefs, onPrefsChange, viewer, go } = useSettings();
   const uiPrefs = useUiPreferencesContext();
   const { update: updateSidebar } = useHostSidebarPreferences();
   const [mode, setMode] = React.useState<StorageMode>(
@@ -80,15 +80,23 @@ export default function SyncPlace() {
   return (
     <PlaceBody>
       <Block title={t("settings.place.sync")}>
-        <SettingRow
-          id="sync.accounts"
-          label={t("settings.sync.accounts")}
-          hint={t("settings.sync.accountsHint")}
-        >
-          <Button onClick={() => shell.openRailView("sync")}>
-            {linked ? t("settings.sync.manage") : t("settings.sync.open")}
-          </Button>
-        </SettingRow>
+        {isElectron() ? (
+          <SettingRow
+            id="sync.accounts"
+            label={t("settings.sync.accounts")}
+            hint={t("settings.sync.accountsHint")}
+          >
+            <Button onClick={() => shell.openRailView("sync")}>
+              {linked ? t("settings.sync.manage") : t("settings.sync.open")}
+            </Button>
+          </SettingRow>
+        ) : viewer.isAdmin && viewer.has("sync.sites") ? (
+          <SettingRow id="sync.accounts" label={t("settings.data.sync")}>
+            <Button onClick={() => go("data")}>
+              {t("settings.sync.open")}
+            </Button>
+          </SettingRow>
+        ) : null}
         <Advanced>
           {canUseAccount && (
             <SettingRow

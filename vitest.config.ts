@@ -81,7 +81,7 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    setupFiles: ["./vitest.setup.ts"],
+    setupFiles: ["./scripts/vitest.setup.ts"],
     // Forks workers on Windows abort now and then (0xC0000409) in a random
     // file and Vitest reports "Worker exited unexpectedly". Threads don't.
     pool: "threads",
@@ -101,6 +101,11 @@ export default defineConfig({
         "src/backend/tests/**",
         "src/ui/tests/**",
         "src/ui/locales/**",
+        // wasm-bindgen output, built from the Rust engine.
+        "src/backend/features/remote-desktop/engine/wasm/**",
+        // Test helpers for plugin authors; they never run in Termix itself.
+        "packages/plugin-sdk/src/testing.ts",
+        "packages/plugin-sdk/src/testing/**",
         // The kit's own frame runtime counts. The rest of the kit is a frozen
         // copy of core UI code that core's own suite covers.
         "packages/plugin-kit/scripts/**",
@@ -119,7 +124,7 @@ export default defineConfig({
           environment: "node",
           include: ["src/backend/**/*.test.ts"],
           setupFiles: [
-            "./vitest.setup.ts",
+            "./scripts/vitest.setup.ts",
             "./src/backend/tests/fixtures/in-process-runner.ts",
           ],
           // The repository tests can be pointed at a real Postgres or MySQL

@@ -5,6 +5,10 @@ import {
   sanitizePinnedPages,
   type StoredLayout,
 } from "../ui/shell/layout/layout-settings.js";
+import {
+  sanitizeOverviewLayouts,
+  type OverviewLayouts,
+} from "./overview-layout.js";
 
 /**
  * App-wide UI complexity preferences. Shared by the frontend UI preferences
@@ -122,8 +126,12 @@ export interface UiPreferences {
   look?: UserLook;
   /** The frame choices from Settings > Layout that differ from the default. */
   layout?: StoredLayout;
-  /** Pages pinned in the sidebar, in order. Missing means only the dashboard. */
+  /** Pins from before Hosts could be pinned. Read once, never written. */
   pinnedPages?: string[];
+  /** Pages pinned at the top of the sidebar, in order. Missing means the defaults. */
+  pagePins?: string[];
+  /** Host Overview layouts, shared and per host. Missing means the default. */
+  overview?: OverviewLayouts;
 }
 
 const PRESET_VALUES: UiPreset[] = ["simple", "balanced", "advanced", "custom"];
@@ -428,6 +436,8 @@ export function sanitizeUiPreferences(input: unknown): UiPreferences {
     ...withLook(sanitizeUserLook(obj.look)),
     ...withLayout(sanitizeLayout(obj.layout)),
     ...withPinned(sanitizePinnedPages(obj.pinnedPages)),
+    ...withPagePins(sanitizePinnedPages(obj.pagePins)),
+    ...withOverview(sanitizeOverviewLayouts(obj.overview)),
   };
 }
 
@@ -439,6 +449,16 @@ function withLayout(layout: StoredLayout | undefined): {
 
 function withPinned(pinned: string[] | undefined): { pinnedPages?: string[] } {
   return pinned ? { pinnedPages: pinned } : {};
+}
+
+function withPagePins(pins: string[] | undefined): { pagePins?: string[] } {
+  return pins ? { pagePins: pins } : {};
+}
+
+function withOverview(overview: OverviewLayouts | undefined): {
+  overview?: OverviewLayouts;
+} {
+  return overview ? { overview } : {};
 }
 
 function withLook(look: UserLook | undefined): { look?: UserLook } {

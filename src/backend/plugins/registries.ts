@@ -49,7 +49,7 @@ interface CustomRegistry {
 }
 
 interface RegistriesConfig {
-  community: { enabled: boolean };
+  community: { enabled: boolean; answered?: boolean };
   custom: CustomRegistry[];
 }
 
@@ -102,6 +102,7 @@ export function parseRegistriesConfig(raw: string | null): RegistriesConfig {
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     const community = parsed?.community as Record<string, unknown> | undefined;
     config.community.enabled = community?.enabled === true;
+    if (community?.answered === true) config.community.answered = true;
     if (Array.isArray(parsed?.custom)) {
       config.custom = parsed.custom
         .map(parseCustom)
@@ -380,6 +381,7 @@ export async function setRegistryEnabled(
   }
   if (id === COMMUNITY_REGISTRY_ID) {
     config.community.enabled = enabled;
+    config.community.answered = true;
   } else {
     const entry = config.custom.find((candidate) => candidate.id === id);
     if (!entry) {

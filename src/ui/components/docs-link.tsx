@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
-import { BookIcon } from "@/components/icons";
+import { QuestionIcon } from "@/components/icons";
 import { buttonVariants } from "@/components/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { pluginDocsPage } from "../../backend/plugins/sdk/docs";
@@ -31,8 +32,13 @@ interface DocsLinkProps {
   anchor?: string;
   /** A full URL, used as is. */
   href?: string | null;
-  /** "text" is a small inline link, "icon" a square header button. */
+  /**
+   * "icon" is the small help button for headers, the default. "text" is a
+   * link inside a sentence; giving children picks it.
+   */
   variant?: "text" | "icon";
+  /** The icon's tooltip. Defaults to "Docs". */
+  label?: string;
   children?: ReactNode;
   className?: string;
 }
@@ -46,7 +52,8 @@ export function DocsLink({
   page,
   anchor,
   href,
-  variant = "text",
+  variant,
+  label,
   children,
   className,
 }: DocsLinkProps) {
@@ -61,22 +68,27 @@ export function DocsLink({
     href ?? (core ? withAnchor(docsUrl(core), anchor) : null) ?? pluginUrl;
   if (!url) return null;
 
-  const label = t("common.docs");
-  if (variant === "icon") {
+  const text = label ?? t("common.docs");
+  if ((variant ?? (children ? "text" : "icon")) === "icon") {
     return (
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        title={label}
-        aria-label={label}
-        className={cn(
-          buttonVariants({ variant: "ghost", size: "icon" }),
-          className,
-        )}
-      >
-        <BookIcon aria-hidden="true" />
-      </a>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={text}
+            data-slot="docs-link"
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "icon" }),
+              className,
+            )}
+          >
+            <QuestionIcon aria-hidden="true" />
+          </a>
+        </TooltipTrigger>
+        <TooltipContent>{text}</TooltipContent>
+      </Tooltip>
     );
   }
   return (
@@ -86,7 +98,7 @@ export function DocsLink({
       rel="noopener noreferrer"
       className={cn("shrink-0 text-small text-link hover:underline", className)}
     >
-      {children ?? label}
+      {children ?? text}
     </a>
   );
 }

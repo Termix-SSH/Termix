@@ -3,16 +3,15 @@ import { useTranslation } from "react-i18next";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
 import { SettingRow, FakeSwitch } from "@/components/section-card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
+import { Textarea } from "@/components/textarea";
+import { FormRow } from "@/components/form-row";
 import { cn } from "@/lib/utils";
 
-/** Label + control + optional hint, the shape every field shares. */
+/**
+ * Label + control + optional hint, the shape every field shares: the label
+ * column of FormRow, stacked when the form is narrow.
+ */
 export function Field({
   label,
   hint,
@@ -31,24 +30,24 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <div data-setting-row="" className={cn("flex flex-col gap-1", className)}>
-      {(label || aside) && (
-        <div className="flex items-center gap-2">
-          <label
-            htmlFor={htmlFor}
-            className="text-small font-strong text-fg-dim"
-          >
-            {label}
-          </label>
-          {aside && <span className="ml-auto">{aside}</span>}
-        </div>
-      )}
-      {children}
-      {error ? (
-        <span className="text-small text-error">{error}</span>
-      ) : hint ? (
-        <span className="text-small text-fg-dim">{hint}</span>
-      ) : null}
+    <div data-setting-row="" className={className}>
+      <FormRow
+        label={
+          aside ? (
+            <span className="flex items-center gap-2">
+              {label}
+              {aside}
+            </span>
+          ) : (
+            label
+          )
+        }
+        htmlFor={htmlFor}
+        hint={hint}
+        error={error}
+      >
+        {children}
+      </FormRow>
     </div>
   );
 }
@@ -211,33 +210,16 @@ export function SelectField<T extends string>({
   className?: string;
   placeholder?: string;
 }) {
-  // Radix treats "" as no selection, so empty options get a stand-in value.
-  const EMPTY = "__empty__";
   return (
     <Field label={label} hint={hint} error={error} className={className}>
       <Select
-        value={value === ("" as T) ? EMPTY : value}
+        value={value}
         disabled={disabled}
-        onValueChange={(next) => onChange((next === EMPTY ? "" : next) as T)}
-      >
-        <SelectTrigger
-          aria-invalid={!!error}
-          className="h-control w-full text-small"
-        >
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem
-              key={option.value}
-              value={option.value === "" ? EMPTY : option.value}
-              className="text-small"
-            >
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+        aria-invalid={!!error}
+        placeholder={placeholder}
+        onValueChange={(next) => onChange(next as T)}
+        options={options}
+      />
     </Field>
   );
 }
@@ -278,15 +260,15 @@ export function TextAreaField({
       aside={aside}
       className={cn(fill && "min-h-0 flex-1", className)}
     >
-      <textarea
+      <Textarea
         rows={rows}
         value={value}
         placeholder={placeholder}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         className={cn(
-          "w-full resize-none border border-line bg-content px-3 py-2 text-small text-fg placeholder:text-fg-dim focus-visible:border-focus focus-visible:ring-1 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50",
-          mono && "font-mono text-small",
+          "resize-none",
+          mono && "font-mono",
           fill && "min-h-form-label flex-1",
         )}
       />

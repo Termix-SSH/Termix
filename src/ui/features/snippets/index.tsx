@@ -53,9 +53,6 @@ const HostSnippetsSection = lazyPart(() =>
 const QuickActionButtons = lazyPart(() =>
   import("./QuickActionButtons").then((m) => m.QuickActionButtons),
 );
-const SnippetSecretsSection = lazyPart(() =>
-  import("./SnippetSecretsSection").then((m) => m.SnippetSecretsSection),
-);
 
 function hostContext(host: unknown): SnippetHostContext | null {
   if (!host || typeof host !== "object") return null;
@@ -109,7 +106,6 @@ export function activate(app: TermixApp): void {
   });
 
   app.registerExtension("homepage.widgets", snippetsWidget);
-  app.registerSettingsComponent("secrets", SnippetSecretsSection);
 
   // Cores before 26.10.3 have no panels beside tabs.
   if (typeof app.registerCompanion === "function") {

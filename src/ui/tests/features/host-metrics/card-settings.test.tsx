@@ -46,9 +46,9 @@ vi.mock("@/app-api", () => ({
     },
   }),
 }));
-vi.mock("@/components/select2", async (original) => ({
+vi.mock("@/components/select", async (original) => ({
   ...(await original<object>()),
-  Select2: ({
+  Select: ({
     children,
     ...props
   }: React.SelectHTMLAttributes<HTMLSelectElement>) => (
@@ -121,11 +121,11 @@ function settingsView(
 describe("focused card settings", () => {
   it("uses theme accents and saves opt-in CPU graphs on the first click", () => {
     const { onSave } = settingsView();
-    const graphs = screen.getByRole("checkbox", {
+    const graphs = screen.getByRole("switch", {
       name: "Show per-core history graphs",
     });
     expect(graphs).not.toBeChecked();
-    expect(graphs).toHaveClass("data-[state=checked]:bg-selected");
+    expect(graphs).toHaveAttribute("data-slot", "switch");
     fireEvent.click(graphs);
     expect(graphs).toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -136,7 +136,7 @@ describe("focused card settings", () => {
 
   it("reads saved CPU graph settings and resets to the actual opt-in default", () => {
     const { onSave } = settingsView({ showCoreGraphs: true });
-    const graphs = screen.getByRole("checkbox", {
+    const graphs = screen.getByRole("switch", {
       name: "Show per-core history graphs",
     });
     expect(graphs).toBeChecked();
@@ -164,7 +164,7 @@ describe("focused card settings", () => {
   it("uses an inline view, labelled controls and explicit save instead of an immediate menu change", () => {
     const { onSave, onClose } = settingsView();
     expect(screen.queryByRole("dialog")).toBeNull();
-    const cores = screen.getByRole("checkbox", { name: "Show CPU cores" });
+    const cores = screen.getByRole("switch", { name: "Show CPU cores" });
     expect(cores).toBeChecked();
     fireEvent.click(cores);
     fireEvent.change(screen.getByRole("combobox", { name: "Graph size" }), {
@@ -196,7 +196,7 @@ describe("focused card settings", () => {
       screen.getByRole("button", { name: "Reset presentation settings" }),
     );
     expect(
-      screen.getByRole("checkbox", { name: "Show CPU cores" }),
+      screen.getByRole("switch", { name: "Show CPU cores" }),
     ).toBeChecked();
     const width = screen.getByRole("spinbutton", { name: "Width in columns" });
     fireEvent.change(width, { target: { value: "-10" } });
@@ -218,7 +218,7 @@ describe("focused card settings", () => {
   it("offers sizing but no arbitrary presentation options for manager cards", () => {
     settingsView(undefined, "health_check");
     expect(screen.getAllByRole("spinbutton")).toHaveLength(2);
-    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.queryByRole("combobox")).toBeNull();
   });
 });
@@ -327,7 +327,7 @@ describe("saved presentation options", () => {
     ["system", "showDetails", "6.12"],
     ["uptime", "showDetails", /123/],
     ["login_stats", "showFailedLogins", "failed-user"],
-    ["processes", "showDetails", "70"],
+    ["processes", "showDetails", /70 processes/],
     ["ports", "showDetails", "127.0.0.1"],
     ["firewall", "showDetails", /chains/],
   ] as const)(
@@ -356,7 +356,7 @@ describe("saved presentation options", () => {
           "data-height",
           id === "disk" ? "120" : "165",
         );
-      fireEvent.click(screen.getByRole("button", { name: "1h" }));
+      fireEvent.click(screen.getByRole("radio", { name: "1h" }));
       await waitFor(() =>
         expect(screen.getByTestId("linechart")).toHaveAttribute(
           "data-height",

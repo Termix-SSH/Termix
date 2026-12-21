@@ -1,8 +1,13 @@
 import { useTranslation } from "@/app-api";
 import { useState } from "react";
-import { KeyIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { KeyIcon, TrashIcon } from "@/components/icons";
 import { toast } from "sonner";
-import { Button, IconButton, buttonVariants } from "@/components/button";
+import {
+  Button,
+  IconButton,
+  buttonVariants,
+  AddButton,
+} from "@/components/button";
 import { Input } from "@/components/input";
 import { cn } from "@/lib/utils";
 import { PasswordInput } from "@/components/password-input";
@@ -152,18 +157,15 @@ export function ProxySettingsFields({
             </IconButton>
           </div>
         ))}
-        <Button
-          variant="ghost"
+        <AddButton
           className="self-start"
           onClick={() =>
             onChange({
               customHeaders: [...customHeaders, { name: "", value: "" }],
             })
           }
-        >
-          <PlusIcon />
-          {t("sync.proxy.addHeader")}
-        </Button>
+          label={t("sync.proxy.addHeader")}
+        />
       </div>
 
       <div className="flex flex-col gap-2">

@@ -56,7 +56,8 @@ exports[`terminal socket transcript > drives tmux attach, scroll, capture and de
   "ssh": [
     "ssh.shell 80x24 xterm-256color",
     "tmux.attachOrCreate main",
-    "ssh.exec tmux copy-mode -e -t '=main' \\; send-keys -t '=main' -X -N 3 scroll-up",
+    "ssh.exec sh -s",
+    "exec.end",
     "ssh.exec sh -s",
     "exec.end",
     "shell.write "\\u0002d"",

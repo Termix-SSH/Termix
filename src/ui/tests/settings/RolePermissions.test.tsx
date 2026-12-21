@@ -129,6 +129,9 @@ function makeRole(permissions: string[]): Role {
   };
 }
 
+const roleRow = () =>
+  document.querySelector('[data-slot="list-row"]') as HTMLElement;
+
 function renderSection(role: Role) {
   return render(<Roles roles={[role]} setRoles={() => {}} reload={() => {}} />);
 }
@@ -137,7 +140,7 @@ async function openEditor(role: Role) {
   const user = userEvent.setup();
   renderSection(role);
 
-  await user.click(screen.getByRole("option"));
+  await user.click(roleRow());
   await waitFor(() => expect(api.getPermissionsCatalog).toHaveBeenCalled());
   return user;
 }
@@ -232,7 +235,7 @@ describe("built-in roles", () => {
       name: "user",
       isSystem: true,
     });
-    expect(screen.getByRole("option")).toBeTruthy();
+    expect(roleRow()).toBeTruthy();
     await userEvent.click(
       screen.getByRole("button", { name: "common.moreActions" }),
     );
@@ -243,7 +246,7 @@ describe("built-in roles", () => {
 
   it("leaves both buttons on a custom role", async () => {
     renderSection(makeRole(["hosts.view"]));
-    expect(screen.getByRole("option")).toBeTruthy();
+    expect(roleRow()).toBeTruthy();
     await userEvent.click(
       screen.getByRole("button", { name: "common.moreActions" }),
     );

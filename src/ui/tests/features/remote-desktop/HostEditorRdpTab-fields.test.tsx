@@ -1,0 +1,148 @@
+import { useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import type { RemoteDesktopForm } from "@/features/remote-desktop/remote-form";
+
+const KEPT = vi.hoisted(() => "__kept__");
+
+vi.mock("@/app-api", () => ({
+  HOST_PROTOCOL_SECRET_KEPT: KEPT,
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+vi.mock("@/features/remote-desktop/GuacdProxyCard", () => ({
+  GuacdProxyCard: () => null,
+}));
+
+import { HostEditorRdpTab } from "@/features/remote-desktop/HostEditorRdpTab";
+
+const base = {
+  rdpPort: 3389,
+  rdpAutoReconnect: true,
+  rdpAutoResize: false,
+  security: "any",
+  ignoreCert: false,
+  guacamoleConfig: {},
+  rdpAuthType: "direct",
+  rdpCredentialId: "",
+  rdpUser: "",
+  rdpPassword: KEPT,
+  domain: "",
+} as unknown as RemoteDesktopForm;
+
+const fields = vi.fn();
+const guac = vi.fn();
+let latest: RemoteDesktopForm;
+
+function Harness({
+  advanced = true,
+  credentials,
+  host,
+}: {
+  advanced?: boolean;
+  credentials?: { id: string; name: string; username: string }[];
+  host?: { macAddress?: string | null } | null;
+}) {
+  const [form, setForm] = useState<RemoteDesktopForm>(base);
+  latest = form;
+  return (
+    <HostEditorRdpTab
+      advanced={advanced}
+      form={form}
+      host={host}
+      credentials={credentials}
+      setField={(key, value) => {
+        fields(key, value);
+        setForm((before) => ({ ...before, [key]: value }));
+      }}
+      setGuacField={(key, value) => {
+        guac(key, value);
+        setForm((before) => ({
+          ...before,
+          guacamoleConfig: { ...before.guacamoleConfig, [key]: value },
+        }));
+      }}
+    />
+  );
+}
+
+function touchEverything() {
+  for (const toggle of screen.queryAllByRole("switch"))
+    if (toggle.getAttribute("aria-checked") === "false")
+      fireEvent.click(toggle);
+  for (const input of document.querySelectorAll("input"))
+    fireEvent.change(input, {
+      target: { value: input.type === "number" ? "5" : "x" },
+    });
+  for (const select of document.querySelectorAll("select")) {
+    const last = select.options[select.options.length - 1];
+    if (last) fireEvent.change(select, { target: { value: last.value } });
+  }
+}
+
+describe("HostEditorRdpTab fields", () => {
+  it("writes every advanced field it shows", () => {
+    render(<Harness host={{ macAddress: "aa:bb:cc:dd:ee:ff" }} />);
+    touchEverything();
+    touchEverything();
+    const keys = new Set(guac.mock.calls.map(([key]) => key));
+    for (const key of [
+      "load-balance-info",
+      "kdc-url",
+      "color-depth",
+      "dpi",
+      "enable-drive",
+      "drive-name",
+      "client-name",
+      "timezone",
+      "gateway-hostname",
+      "remote-app",
+      "normalize-clipboard",
+      "wol-send-packet",
+    ])
+      expect(keys.has(key), key).toBe(true);
+    expect(latest.rdpPort).toBe(5);
+    expect(latest.rdpUser).toBe("x");
+    expect(latest.domain).toBe("x");
+    expect(fields).toHaveBeenCalledWith("ignoreCert", true);
+    expect(fields).toHaveBeenCalledWith("rdpAutoResize", true);
+  });
+
+  it("keeps a saved password until a new one is typed", () => {
+    render(<Harness advanced={false} />);
+    const password = document.querySelector(
+      "input[type=password]",
+    ) as HTMLInputElement;
+    expect(password.value).toBe("");
+    expect(password.placeholder).toBe("hosts.guac.passwordSaved");
+    fireEvent.change(password, { target: { value: "new" } });
+    expect(latest.rdpPassword).toBe("new");
+    expect(screen.queryByText("hosts.guac.security")).toBeNull();
+  });
+
+  it("picks a stored credential or no login", () => {
+    render(
+      <Harness
+        advanced={false}
+        credentials={[
+          { id: "c1", name: "Admin", username: "administrator" },
+          { id: "c2", name: "Bare", username: "" },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByText("hosts.guac.authTypeCredential"));
+    expect(latest.rdpAuthType).toBe("credential");
+    expect(screen.getByText("Admin (administrator)")).toBeTruthy();
+    expect(screen.getByText("Bare")).toBeTruthy();
+    fireEvent.change(document.querySelector("select")!, {
+      target: { value: "c2" },
+    });
+    expect(latest.rdpCredentialId).toBe("c2");
+    fireEvent.click(screen.getByText("hosts.guac.authTypeNone"));
+    expect(screen.getByText("hosts.guac.authTypeNoneDesc")).toBeTruthy();
+  });
+
+  it("offers no stored credentials when there are none", () => {
+    render(<Harness advanced={false} credentials={[]} />);
+    expect(screen.queryByText("hosts.guac.authTypeCredential")).toBeNull();
+  });
+});

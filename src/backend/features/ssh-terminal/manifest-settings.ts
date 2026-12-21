@@ -710,6 +710,8 @@ export const terminalSettings: NonNullable<
       labelKey: "settings.user.macrosAlwaysShowActions.label",
       descriptionKey: "settings.user.macrosAlwaysShowActions.description",
       default: false,
+      // Row buttons are always shown now; kept so old values survive.
+      hidden: true,
     },
     {
       key: "historyAlwaysShowActions",
@@ -717,6 +719,8 @@ export const terminalSettings: NonNullable<
       labelKey: "settings.user.historyAlwaysShowActions.label",
       descriptionKey: "settings.user.historyAlwaysShowActions.description",
       default: false,
+      // Row buttons are always shown now; kept so old values survive.
+      hidden: true,
     },
   ],
 };

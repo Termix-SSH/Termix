@@ -37,4 +37,30 @@ describe("latestDevBranch", () => {
       /no dev-X\.Y\.Z branches/,
     );
   });
+
+  it("skips maintenance branches of an older line once a newer stable is out", () => {
+    const refs = ["dev-26.12.3", "dev-27.2.0"];
+    expect(latestDevBranch(refs, { stable: "v27.1.0" })).toBe("dev-27.2.0");
+    expect(latestDevBranch(["dev-26.12.10", "dev-26.12.9"])).toBe(
+      "dev-26.12.10",
+    );
+    expect(() =>
+      latestDevBranch(["dev-26.12.3"], { stable: "27.1.0" }),
+    ).toThrow(/no dev-X\.Y\.Z branches/);
+  });
+
+  it("skips a dev branch whose version is already out", () => {
+    expect(
+      latestDevBranch(["dev-27.1.0", "dev-27.1.1"], { stable: "27.1.0" }),
+    ).toBe("dev-27.1.1");
+    expect(() =>
+      latestDevBranch(["dev-27.1.0"], { stable: "27.1.0" }),
+    ).toThrow();
+  });
+
+  it("keeps the current line before its first stable", () => {
+    expect(
+      latestDevBranch(["dev-26.12.2", "dev-27.1.0"], { stable: "26.12.1" }),
+    ).toBe("dev-27.1.0");
+  });
 });

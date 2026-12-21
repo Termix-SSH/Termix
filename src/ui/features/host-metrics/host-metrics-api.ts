@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { usePluginApi, type PluginApiClient } from "@/app-api";
+import { rememberHostOs } from "@/hosts/host-os";
 import type { HostMetricsLayout } from "../../../types/host-metrics/host-metrics.js";
 import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
 import type {
@@ -91,7 +92,9 @@ export function createHostMetricsApi(api: PluginApiClient) {
 
     async getMetrics(hostId: number): Promise<ServerMetrics | null> {
       try {
-        return (await api.get<ServerMetrics>(`/metrics/${hostId}`)).data;
+        const data = (await api.get<ServerMetrics>(`/metrics/${hostId}`)).data;
+        rememberHostOs(hostId, data?.system?.os);
+        return data;
       } catch (error) {
         // No sample yet, or metrics are off for the host.
         if (statusOf(error) === 404) return null;

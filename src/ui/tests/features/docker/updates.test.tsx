@@ -1,0 +1,47 @@
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
+import type { DockerContainer } from "@/features/docker/types";
+
+const m = vi.hoisted(() => ({
+  checkUpdates: vi.fn(async () => ({ images: {} })),
+  updateContainer: vi.fn(async (_session: string, _id: string) => ({
+    recreated: true,
+  })),
+  resolve: undefined as (() => void) | undefined,
+  updated: vi.fn(),
+  t: (key: string) => key,
+}));
+vi.mock("@/app-api", () => ({ useTranslation: () => ({ t: m.t }) }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("@/features/docker/docker-api", () => ({ useDockerApi: () => m }));
+
+import { useUpdateChecker } from "@/features/docker/updates";
+
+it("updates every selected container in order, without issuing duplicate requests", async () => {
+  m.updateContainer.mockImplementationOnce(async () => {
+    await new Promise<void>((resolve) => {
+      m.resolve = resolve;
+    });
+    return { recreated: true };
+  });
+  const containers = [
+    { id: "a", name: "a", image: "one" },
+    { id: "b", name: "b", image: "two" },
+  ] as DockerContainer[];
+  const { result } = renderHook(() =>
+    useUpdateChecker("session", false, m.updated),
+  );
+  act(() => result.current.value.updateAll(containers));
+  expect(m.updateContainer).toHaveBeenCalledTimes(1);
+  expect(result.current.value.updating).toEqual(new Set(["a", "b"]));
+  act(() => result.current.value.update(containers[0]));
+  expect(m.updateContainer).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    m.resolve?.();
+  });
+  await waitFor(() =>
+    expect(m.updateContainer).toHaveBeenCalledWith("session", "b"),
+  );
+  expect(result.current.value.updating.size).toBe(0);
+  expect(m.updated).toHaveBeenCalledTimes(1);
+});

@@ -1,9 +1,8 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
-import { Kbd, KbdKey } from "@/components/kbd";
 import { LoadingState } from "@/components/loading-state";
-import { cn } from "@/lib/utils";
+import { ActionRow, Pane } from "@/components/pane";
 import {
   AlertIcon,
   CheckIcon,
@@ -40,6 +39,7 @@ const AudioPreview = lazy(loadAudioPreview);
 
 import type { FileViewerProps } from "./file-viewer-types";
 import { getFileType } from "./file-kind";
+import { FileViewerShortcuts } from "./FileViewerShortcuts";
 
 import { kit } from "@/components/kit-looks";
 function PreviewFallback({ label }: { label: string }) {
@@ -190,340 +190,148 @@ export function FileViewer({
 
   return (
     <div className={`h-full flex flex-col ${kit.content}`}>
-      <div className={`flex-shrink-0 px-3 py-2 ${kit.lineBottom}`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className={cn(`p-2 ${kit.hoverFill}`, fileTypeInfo.color)}>
-              {fileTypeInfo.icon}
-            </div>
-            <div>
-              <h3 className="font-strong text-fg">{file.name}</h3>
-              <div className="flex items-center gap-4 text-normal text-fg-dim">
-                <span>{formatPreviewSize(file.size, t)}</span>
-                {file.modified && (
-                  <span>
-                    {t("fileManager.modified")}: {file.modified}
-                  </span>
-                )}
-                <span
-                  className={cn(
-                    "px-2 py-1 rounded-pill text-small",
-                    fileTypeInfo.color,
-                    kit.hoverFill,
-                  )}
-                >
-                  {fileTypeInfo.type.toUpperCase()}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
-            {encodingControl}
-            {isEditable && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => editorRef.current?.openSearchPanel()}
-                className="flex items-center gap-2"
-                title={t("fileManager.searchInFile")}
-                aria-label={t("fileManager.searchInFile")}
-              >
-                <SearchIcon className="w-4 h-4" />
-              </Button>
-            )}
-            {isEditable && (
-              <div className="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={decreaseFontSize}
-                  disabled={editorFontSize <= MIN_FONT_SIZE}
-                  title={t("fileManager.decreaseFontSize")}
-                  aria-label={t("fileManager.decreaseFontSize")}
-                  className="w-control h-control p-0"
-                >
-                  <ZoomOutIcon className="w-4 h-4" />
-                </Button>
-                <span className="text-small text-fg-dim w-control text-center select-none">
-                  {editorFontSize}px
-                </span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={increaseFontSize}
-                  disabled={editorFontSize >= MAX_FONT_SIZE}
-                  title={t("fileManager.increaseFontSize")}
-                  aria-label={t("fileManager.increaseFontSize")}
-                  className="w-control h-control p-0"
-                >
-                  <ZoomInIcon className="w-4 h-4" />
-                </Button>
-              </div>
-            )}
-            {isEditable && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowKeyboardShortcuts(!showKeyboardShortcuts)}
-                className="flex items-center gap-2"
-                title={t("fileManager.showKeyboardShortcuts")}
-                aria-label={t("fileManager.showKeyboardShortcuts")}
-              >
-                <TypographyIcon className="w-4 h-4" />
-              </Button>
-            )}
-            {hasChanges && (
-              <>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleRevert}
-                  disabled={isSaving}
-                  className="flex items-center gap-2"
-                >
-                  <UndoIcon className="w-4 h-4" />
-                  {t("fileManager.revert")}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleSave}
-                  disabled={isSaving}
-                  className={`flex items-center gap-2 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
-                >
-                  <CheckIcon className="w-4 h-4" />
-                  {t("common.save")}
-                </Button>
-              </>
-            )}
-            {onDownload && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={onDownload}
-                className="flex items-center gap-2"
-              >
-                <DownloadIcon className="w-4 h-4" />
-                {t("fileManager.download")}
-              </Button>
-            )}
-            {isEditable && onOpenExternal && (
-              <div className="flex items-center gap-1">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={onOpenExternal}
-                  className="flex items-center gap-2"
-                >
-                  <LinkExternalIcon className="w-4 h-4" />
-                  {t("fileManager.openExternalEditor")}
-                </Button>
-                {onChooseExternalEditor && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={onChooseExternalEditor}
-                    className="h-control w-control p-0"
-                    title={t("fileManager.chooseExternalEditor")}
-                    aria-label={t("fileManager.chooseExternalEditor")}
-                  >
-                    <GearIcon className="w-4 h-4" />
-                  </Button>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {showKeyboardShortcuts && isEditable && (
-        <div className={`flex-shrink-0 p-4 ${kit.hoverFill} ${kit.lineBottom}`}>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-normal font-strong">
-              {t("fileManager.keyboardShortcuts")}
-            </h3>
+      <ActionRow>
+        {fileTypeInfo.icon}
+        <span className="shrink-0 text-small text-fg-dim">
+          {formatPreviewSize(file.size, t)}
+        </span>
+        {file.modified && (
+          <span className="shrink-0 text-small text-fg-dim">
+            {t("fileManager.modified")}: {file.modified}
+          </span>
+        )}
+        {hasChanges && (
+          <span className="shrink-0 text-small text-warn">
+            {t("common.unsavedChanges")}
+          </span>
+        )}
+        {encodingControl}
+        {isEditable && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => editorRef.current?.openSearchPanel()}
+            className="flex items-center gap-2"
+            title={t("fileManager.searchInFile")}
+            aria-label={t("fileManager.searchInFile")}
+          >
+            <SearchIcon className="w-4 h-4" />
+          </Button>
+        )}
+        {isEditable && (
+          <div className="flex items-center gap-1">
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setShowKeyboardShortcuts(false)}
-              className="h-6 w-6 p-0"
-              title={t("common.close")}
-              aria-label={t("common.close")}
+              onClick={decreaseFontSize}
+              disabled={editorFontSize <= MIN_FONT_SIZE}
+              title={t("fileManager.decreaseFontSize")}
+              aria-label={t("fileManager.decreaseFontSize")}
+              className="w-control h-control p-0"
             >
-              ×
+              <ZoomOutIcon className="w-4 h-4" />
+            </Button>
+            <span className="text-small text-fg-dim w-control text-center select-none">
+              {editorFontSize}px
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={increaseFontSize}
+              disabled={editorFontSize >= MAX_FONT_SIZE}
+              title={t("fileManager.increaseFontSize")}
+              aria-label={t("fileManager.increaseFontSize")}
+              className="w-control h-control p-0"
+            >
+              <ZoomInIcon className="w-4 h-4" />
             </Button>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-small">
-            <div className="space-y-2">
-              <h4 className="font-strong text-fg-dim">
-                {t("fileManager.searchAndReplace")}
-              </h4>
-              <div className="space-y-1">
-                <div className="flex justify-between">
-                  <span>{t("fileManager.search")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+F
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.replace")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+H
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.findNext")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      F3
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.findPrevious")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Shift+F3
-                    </KbdKey>
-                  </Kbd>
-                </div>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <h4 className="font-strong text-fg-dim">
-                {t("fileManager.editing")}
-              </h4>
-              <div className="space-y-1">
-                <div className="flex justify-between">
-                  <span>{t("fileManager.save")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+S
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.selectAll")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+A
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.undo")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+Z
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.redo")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+Y
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.toggleComment")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+/
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.autoComplete")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Ctrl+Space
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.moveLineUp")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Alt+↑
-                    </KbdKey>
-                  </Kbd>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("fileManager.moveLineDown")}</span>
-                  <Kbd
-                    className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                  >
-                    <KbdKey
-                      className={`px-2 py-1 rounded-control text-small ${kit.content}`}
-                    >
-                      Alt+↓
-                    </KbdKey>
-                  </Kbd>
-                </div>
-              </div>
-            </div>
+        )}
+        {isEditable && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowKeyboardShortcuts(!showKeyboardShortcuts)}
+            className="flex items-center gap-2"
+            title={t("fileManager.showKeyboardShortcuts")}
+            aria-label={t("fileManager.showKeyboardShortcuts")}
+          >
+            <TypographyIcon className="w-4 h-4" />
+          </Button>
+        )}
+        {hasChanges && (
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRevert}
+              disabled={isSaving}
+              className="flex items-center gap-2"
+            >
+              <UndoIcon className="w-4 h-4" />
+              {t("fileManager.revert")}
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleSave}
+              disabled={isSaving}
+              className="flex items-center gap-2"
+            >
+              <CheckIcon className="w-4 h-4" />
+              {t("common.save")}
+            </Button>
+          </>
+        )}
+        {onDownload && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onDownload}
+            className="flex items-center gap-2"
+          >
+            <DownloadIcon className="w-4 h-4" />
+            {t("fileManager.download")}
+          </Button>
+        )}
+        {isEditable && onOpenExternal && (
+          <div className="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onOpenExternal}
+              className="flex items-center gap-2"
+            >
+              <LinkExternalIcon className="w-4 h-4" />
+              {t("fileManager.openExternalEditor")}
+            </Button>
+            {onChooseExternalEditor && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onChooseExternalEditor}
+                className="h-control w-control p-0"
+                title={t("fileManager.chooseExternalEditor")}
+                aria-label={t("fileManager.chooseExternalEditor")}
+              >
+                <GearIcon className="w-4 h-4" />
+              </Button>
+            )}
           </div>
-        </div>
+        )}
+      </ActionRow>
+
+      {showKeyboardShortcuts && isEditable && (
+        <FileViewerShortcuts onClose={() => setShowKeyboardShortcuts(false)} />
       )}
 
-      <div className="flex-1 overflow-hidden">
+      <Pane edge="top" className="flex-1 overflow-hidden">
         {showLargeFileWarning && (
           <div
             className={`h-full flex items-center justify-center ${kit.content}`}
           >
             <div
-              className={`p-6 max-w-dialog mx-4 ${kit.content} ${kit.errorBox}`}
+              className={`rounded-card p-6 max-w-dialog mx-4 ${kit.content} ${kit.errorBox}`}
             >
               <div className="flex items-start gap-3 mb-4">
                 <AlertIcon className="w-6 h-6 text-error flex-shrink-0 mt-0" />
@@ -556,7 +364,7 @@ export function FileViewer({
                     variant="outline"
                     size="sm"
                     onClick={handleConfirmOpenAsText}
-                    className={`flex items-center gap-2 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+                    className="flex items-center gap-2"
                   >
                     <FileIcon className="w-4 h-4" />
                     {t("fileManager.openAsText")}
@@ -840,20 +648,7 @@ export function FileViewer({
               </div>
             </div>
           )}
-      </div>
-
-      <div
-        className={`flex-shrink-0 px-4 py-2 text-small text-fg-dim ${kit.hoverFill} ${kit.lineTop}`}
-      >
-        <div className="flex justify-between items-center">
-          <span>{file.path}</span>
-          {hasChanges && (
-            <span className="text-warn font-strong">
-              ● {t("common.unsavedChanges")}
-            </span>
-          )}
-        </div>
-      </div>
+      </Pane>
     </div>
   );
 }

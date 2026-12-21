@@ -3,11 +3,11 @@ import { useAreaPreferences } from "@/contexts/UiPreferencesContext";
 import { cn } from "@/lib/utils";
 
 /**
- * Nothing to show yet. One line saying so, and when guided, a hint and the
- * one action that fills it.
+ * Nothing to show yet. One line saying so, the one action that fills it,
+ * and when guided, a hint.
  *
- * The `hint` and `action` only render at "guided" verbosity, which the Simple
- * preset turns on.
+ * The `hint` only renders at "guided" verbosity, which the Simple preset
+ * turns on. The action always shows.
  */
 export function EmptyState({
   icon: Icon,
@@ -20,7 +20,7 @@ export function EmptyState({
   title: string;
   /** Guidance shown only at "guided" verbosity. */
   hint?: string;
-  /** Primary call to action, also guided only. */
+  /** The one main action, like Add host. */
   action?: React.ReactNode;
   className?: string;
 }) {
@@ -40,7 +40,7 @@ export function EmptyState({
       {guided && hint && (
         <span className="max-w-form-width text-normal text-fg-dim">{hint}</span>
       )}
-      {guided && action}
+      {action}
     </div>
   );
 }

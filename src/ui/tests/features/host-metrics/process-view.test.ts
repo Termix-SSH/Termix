@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { loadColor, viewProcesses } from "@/features/host-metrics/process-view";
+import {
+  loadColor,
+  loadTextColor,
+  viewProcesses,
+} from "@/features/host-metrics/process-view";
 
 const p = (pid: string, ppid: string, cpu: string, command = "x" + pid) => ({
   pid,
@@ -17,6 +21,9 @@ const list = [
 ];
 
 describe("viewProcesses", () => {
+  it("uses the readable theme color for low readings", () => {
+    expect(loadTextColor(12)).toBe("text-link");
+  });
   it("sorts by cpu and filters by name or pid", () => {
     expect(
       viewProcesses(list, "cpu", "", false).map((r) => r.proc.pid),

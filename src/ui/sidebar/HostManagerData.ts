@@ -14,7 +14,7 @@ type RawCredential = {
   permissionLevel?: "use" | "manage";
   id: number | string;
   name: string;
-  username: string;
+  username?: string | null;
   authType?: string;
   description?: string | null;
   folder?: string | null;
@@ -69,6 +69,7 @@ export function sshHostToHost(h: SSHHostWithStatus): Host {
     keyType: h.keyType,
     credentialId: h.credentialId != null ? String(h.credentialId) : undefined,
     notes: h.notes,
+    icon: h.icon,
     pin: h.pin ?? false,
     sortOrder: h.sortOrder ?? null,
     connectionOrigin: h.connectionOrigin ?? null,
@@ -131,7 +132,7 @@ export function mapCredentials(res: unknown): Credential[] {
   return (arr as RawCredential[]).map((c) => ({
     id: String(c.id),
     name: c.name,
-    username: c.username,
+    username: c.username ?? "",
     type: c.authType === "key" ? "key" : "password",
     description: c.description ?? "",
     folder: c.folder ?? "",

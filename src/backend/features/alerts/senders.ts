@@ -5,6 +5,10 @@ import {
   type ChannelType,
   type Severity,
 } from "../../../types/alerts/types.js";
+import { readTextLimited } from "../../utils/read-limited.js";
+
+/** Most of an answer a channel reads, for its error text or reply. */
+const MAX_REPLY_BYTES = 64 * 1024;
 
 export interface OutgoingAlert {
   /** The inbox item, so a tap on a phone can open it. */
@@ -97,6 +101,8 @@ const TEAMS_STYLE: Record<Severity, string> = {
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Longest address a mail server takes, checked before the pattern. */
+const MAX_EMAIL_LENGTH = 254;
 
 const TELEGRAM_TOKEN = /^\d+:[A-Za-z0-9_-]+$/;
 const TELEGRAM_CHAT = /^(?:-?\d+|@[A-Za-z0-9_]{4,})$/;
@@ -248,7 +254,9 @@ export function validateChannelConfig(
     case "email": {
       const to = parseRecipients(config.to);
       if (to.length === 0) return "email config requires at least one address";
-      return to.every((address) => EMAIL.test(address))
+      return to.every(
+        (address) => address.length <= MAX_EMAIL_LENGTH && EMAIL.test(address),
+      )
         ? null
         : "email config has an invalid address";
     }
@@ -311,7 +319,9 @@ export async function sendToChannel(
       allowPrivateHosts,
     });
     if (!response.ok) {
-      const detail = await response.text().catch(() => "");
+      const detail = await readTextLimited(response, MAX_REPLY_BYTES).catch(
+        () => "",
+      );
       throw new Error(
         `HTTP ${response.status} ${response.statusText}${detail ? `: ${detail.slice(0, 200)}` : ""}`,
       );
@@ -601,7 +611,7 @@ async function sendPush(
     body: JSON.stringify([pushMessage(config, alert)]),
     timeoutMs: 30_000,
   });
-  const text = await response.text().catch(() => "");
+  const text = await readTextLimited(response, MAX_REPLY_BYTES).catch(() => "");
   let reply: {
     data?: Array<{
       status?: string;

@@ -24,6 +24,7 @@ const GLOBAL_CODES = [
   "Backslash",
   "Minus",
   "Enter",
+  "KeyL",
 ];
 
 const only = (

@@ -3,15 +3,15 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { LibraryIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { FakeSwitch } from "@/components/section-card";
-import { PANEL } from "@/components/panel-layout";
 import {
-  AddButton,
-  FormFooter,
-  ListBadge,
-  ListRow,
-  ListRowAction,
-} from "@/components/list-kit";
+  AdvancedBlock,
+  SectionCard,
+  FakeSwitch,
+} from "@/components/section-card";
+import { PANEL } from "@/components/panel-layout";
+import { AddButton } from "@/components/button";
+import { ListBadge, ListRow, ListRowAction } from "@/components/list";
+import { FormFooter } from "@/components/form-row";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { DocsLink } from "@/components/docs-link";
 import {
@@ -47,7 +47,13 @@ function errorOf(error: unknown): {
   };
 }
 
-export function RegistriesSection({ manager }: { manager: PluginsManager }) {
+export function RegistriesSection({
+  manager,
+  advanced,
+}: {
+  manager: PluginsManager;
+  advanced?: React.ReactNode;
+}) {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const askCommunity = useCommunityConsent();
@@ -146,102 +152,92 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
 
   return (
     <div className={`flex flex-col ${PANEL.gap} ${PANEL.body}`}>
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="min-w-0 flex-1 text-small text-fg-dim">
-          {t("plugins.manager.registries.intro")}{" "}
-          <DocsLink core="hostRegistry" className="text-small">
-            {t("plugins.manager.registries.hostYourOwn")}
-          </DocsLink>
-        </p>
-        {!readOnly && (
-          <AddButton
-            label={t("plugins.manager.registries.add")}
-            onClick={() => setAdding(true)}
-          />
-        )}
-      </div>
-
       {state && (
-        <div className={`flex flex-col ${kit.lineTop}`}>
-          <ListRow
+        <>
+          <SectionCard
+            title={t("plugins.manager.tabs.registries")}
             icon={<LibraryIcon />}
-            title={t("plugins.manager.registries.officialName")}
-            badges={
-              <ListBadge tone="brand">
-                {t("plugins.manager.registries.alwaysOn")}
-              </ListBadge>
-            }
-            meta={meta("official", state.official.url)}
           >
-            {errorLine("official")}
-          </ListRow>
-
-          <ListRow
-            icon={<LibraryIcon />}
-            tone={state.community.enabled ? "brand" : "muted"}
-            dimmed={!state.community.enabled}
-            title={t("plugins.manager.registries.communityName")}
-            meta={meta("community", state.community.url)}
-            trailing={
-              <FakeSwitch
-                checked={state.community.enabled}
-                disabled={readOnly || busy === "community"}
-                onChange={(next) => void toggle("community", next)}
-              />
-            }
-          >
-            <span className="text-small text-fg-dim">
-              {t("plugins.manager.registries.communityHint")}{" "}
-              <DocsLink core="communityRegistry" className="text-small">
-                {t("plugins.manager.communitySubmit")}
-              </DocsLink>
-            </span>
-            {state.community.enabled && errorLine("community")}
-          </ListRow>
-
-          {state.custom.map((entry, index) => (
             <ListRow
-              key={entry.id}
               icon={<LibraryIcon />}
-              tone={entry.enabled ? "warning" : "muted"}
-              dimmed={!entry.enabled}
-              title={entry.name}
-              badges={
-                <ListBadge tone="warning">
-                  {t("plugins.manager.registries.customBadge")}
-                </ListBadge>
-              }
-              meta={meta(
-                entry.id,
-                entry.url,
-                t("plugins.manager.registries.keyFingerprint", {
-                  keyId: entry.keyId,
-                }),
-              )}
+              tone={state.community.enabled ? "brand" : "muted"}
+              dimmed={!state.community.enabled}
+              title={t("plugins.manager.registries.communityName")}
+              meta={meta("community", state.community.url)}
               trailing={
                 <FakeSwitch
-                  checked={entry.enabled}
-                  disabled={readOnly || busy === entry.id}
-                  onChange={(next) => void toggle(entry.id, next)}
+                  aria-label={t("plugins.manager.registries.communityName")}
+                  checked={state.community.enabled}
+                  disabled={readOnly || busy === "community"}
+                  onChange={(next) => void toggle("community", next)}
                 />
               }
-              actions={
-                readOnly ? undefined : (
-                  <ListRowAction
-                    label={t("plugins.manager.registries.remove")}
-                    tone="destructive"
-                    disabled={busy === entry.id}
-                    onClick={() => void remove(entry.id, entry.name)}
-                  >
-                    <TrashIcon />
-                  </ListRowAction>
-                )
-              }
-            >
-              {entry.enabled && errorLine(entry.id)}
-            </ListRow>
-          ))}
-        </div>
+            ></ListRow>
+            <p className="text-small text-fg-dim">
+              {t("plugins.manager.registries.communityHint")}
+            </p>
+            <DocsLink core="communityRegistry" className="self-start" />
+            {state.community.enabled && errorLine("community")}
+          </SectionCard>
+          <AdvancedBlock>
+            {advanced}
+            <div className="flex flex-wrap items-center gap-2">
+              <DocsLink core="hostRegistry">
+                {t("plugins.manager.registries.hostYourOwn")}
+              </DocsLink>
+              {!readOnly && (
+                <AddButton
+                  label={t("plugins.manager.registries.add")}
+                  onClick={() => setAdding(true)}
+                />
+              )}
+            </div>
+            {state.custom.map((entry) => (
+              <ListRow
+                boxed
+                key={entry.id}
+                icon={<LibraryIcon />}
+                tone={entry.enabled ? "warning" : "muted"}
+                dimmed={!entry.enabled}
+                title={entry.name}
+                badges={
+                  <ListBadge tone="warning">
+                    {t("plugins.manager.registries.customBadge")}
+                  </ListBadge>
+                }
+                meta={meta(
+                  entry.id,
+                  entry.url,
+                  t("plugins.manager.registries.keyFingerprint", {
+                    keyId: entry.keyId,
+                  }),
+                )}
+                trailing={
+                  <FakeSwitch
+                    aria-label={entry.name}
+                    checked={entry.enabled}
+                    disabled={readOnly || busy === entry.id}
+                    onChange={(next) => void toggle(entry.id, next)}
+                  />
+                }
+                actions={
+                  readOnly ? undefined : (
+                    <ListRowAction
+                      label={t("plugins.manager.registries.remove")}
+                      tone="destructive"
+                      disabled={busy === entry.id}
+                      onClick={() => void remove(entry.id, entry.name)}
+                    >
+                      <TrashIcon />
+                    </ListRowAction>
+                  )
+                }
+              >
+                {entry.enabled && errorLine(entry.id)}
+              </ListRow>
+            ))}
+          </AdvancedBlock>
+        </>
       )}
 
       <AddRegistryView

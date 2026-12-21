@@ -5,6 +5,7 @@ import Busboy from "busboy";
 import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { detectBinary, getMimeType } from "../utils.js";
 import { contentDisposition } from "../download-routes.js";
+import { typedAddress } from "../../../hosts/typed-address.js";
 import {
   joinPath,
   message,
@@ -121,16 +122,41 @@ export function registerRemoteRoutes<S>(
    *         schema:
    *           type: string
    *           enum: [ftp, webdav, smb]
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [sessionId]
+   *             properties:
+   *               sessionId: { type: string }
+   *               hostId: { type: integer, description: A saved host. }
+   *               quick:
+   *                 type: object
+   *                 description: A Quick Connect address that is never saved, used instead of hostId.
+   *                 properties:
+   *                   ip: { type: string }
+   *                   port: { type: integer }
+   *                   username: { type: string }
+   *                   password: { type: string }
+   *                   fields:
+   *                     type: object
+   *                     description: Protocol options, like share, domain, path, https, secure and allowSelfSigned.
+   *                     additionalProperties: { type: string }
    *     responses:
    *       200: { description: Connected. }
-   *       400: { description: Missing or invalid parameters. }
+   *       400: { description: Missing or invalid parameters, or a Quick Connect address that may not be reached. }
    *       401: { description: Authentication required. }
    */
   app.post(at("/connect"), async (req, res) => {
     const userId = ctx.currentActor();
-    const { sessionId, hostId } = req.body ?? {};
+    const { sessionId, hostId, quick } = req.body ?? {};
     if (!userId)
       return res.status(401).json({ error: "Authentication required" });
+    if (typeof sessionId === "string" && sessionId && isRecord(quick)) {
+      return connectQuick(res, userId, sessionId, quick);
+    }
     if (
       typeof sessionId !== "string" ||
       !sessionId ||
@@ -160,9 +186,7 @@ export function registerRemoteRoutes<S>(
           .status(403)
           .json(body ?? { error: message(error, "Access denied") });
       }
-      return res
-        .status(500)
-        .json({ error: message(error, `Could not read the ${label} login`) });
+      return res.status(500).json({});
     }
     if (!target) return res.status(404).json({ error: "Host not found" });
 
@@ -170,10 +194,8 @@ export function registerRemoteRoutes<S>(
     try {
       const settings = await protocol.readSettings(ctx, Number(hostId));
       fs = await protocol.connect(target, settings);
-    } catch (error) {
-      return res
-        .status(502)
-        .json({ error: message(error, `${label} connection failed`) });
+    } catch {
+      return res.status(502).json({});
     }
 
     sessions[sessionId] = {
@@ -186,6 +208,80 @@ export function registerRemoteRoutes<S>(
     touch(sessionId);
     res.json({ success: true, message: `${label} connected` });
   });
+
+  /** A Quick Connect address: never saved, the login comes from the body. */
+  async function connectQuick(
+    res: Response,
+    userId: string,
+    sessionId: string,
+    quick: Record<string, unknown>,
+  ) {
+    const existing = sessions[sessionId];
+    if (existing && existing.userId !== userId) {
+      return res.status(403).json({ error: "Session access denied" });
+    }
+    const ip = typeof quick.ip === "string" ? quick.ip.trim() : "";
+    const port = Number(quick.port);
+    const validPort = Number.isInteger(port) && port > 0 && port < 65536;
+    if (!ip || (quick.port !== undefined && !validPort)) {
+      return res
+        .status(400)
+        .json({ error: `Missing ${label} connection parameters` });
+    }
+    const address = await typedAddress(ip);
+    if (!address) {
+      return res
+        .status(400)
+        .json({ error: "Quick Connect cannot reach this address" });
+    }
+    close(sessionId);
+    const username = typeof quick.username === "string" ? quick.username : "";
+    const password = typeof quick.password === "string" ? quick.password : "";
+    const fields: Record<string, string> = {};
+    if (isRecord(quick.fields)) {
+      for (const [key, value] of Object.entries(quick.fields)) {
+        if (typeof value === "string") fields[key] = value;
+      }
+    }
+    const bare = ip.replace(/^\[|\]$/g, "");
+    const target = {
+      host: {
+        id: 0,
+        name: null,
+        ip: address,
+        port: validPort ? port : 0,
+        ownerUserId: userId,
+        jumpHosts: [],
+      },
+      shared: false,
+      auth: {
+        authType: username ? "direct" : "none",
+        username,
+        password,
+        fields,
+      },
+    };
+    let fs: RemoteFs;
+    try {
+      const settings = protocol.quickSettings(
+        fields,
+        validPort ? port : null,
+        bare,
+      );
+      fs = await protocol.connect(target, settings);
+    } catch {
+      return res.status(502).json({});
+    }
+    sessions[sessionId] = {
+      fs,
+      userId,
+      hostId: 0,
+      isConnected: true,
+      tail: Promise.resolve(),
+    };
+    touch(sessionId);
+    return res.json({ success: true, message: `${label} connected` });
+  }
 
   app.post(at("/disconnect"), (req, res) => {
     const userId = ctx.currentActor();
@@ -238,8 +334,8 @@ export function registerRemoteRoutes<S>(
         return { path: dir, files: await fs.list(dir) };
       });
       res.json(files);
-    } catch (error) {
-      res.status(500).json({ error: message(error, "Could not list files") });
+    } catch {
+      res.status(500).json({});
     }
   });
 
@@ -248,12 +344,17 @@ export function registerRemoteRoutes<S>(
     if (!found) return;
     const path = (req.query.path as string) || ".";
     try {
-      const resolved = await run(found.session, async (fs) =>
-        path === "." ? fs.home() : path,
-      );
+      const resolved = await run(found.session, async (fs) => {
+        if (path === "." || path === "~") return fs.home();
+        if (path.startsWith("~/")) {
+          const home = await fs.home();
+          return `${home.replace(/\/$/, "")}${path.slice(1)}`;
+        }
+        return path;
+      });
       res.json({ resolvedPath: resolved });
-    } catch (error) {
-      res.status(500).json({ error: message(error, "Could not resolve path") });
+    } catch {
+      res.status(500).json({});
     }
   });
 
@@ -296,9 +397,9 @@ export function registerRemoteRoutes<S>(
       });
     } catch (error) {
       const text = message(error, "Could not read file");
-      res
-        .status(/550|404|not found|no such/i.test(text) ? 404 : 500)
-        .json({ error: text });
+      if (/550|404|not found|no such/i.test(text))
+        res.status(404).json({ error: text });
+      else res.status(500).json({});
     }
   });
 
@@ -321,8 +422,8 @@ export function registerRemoteRoutes<S>(
         Buffer.from(content, encoding === "base64" ? "base64" : "utf8"),
       );
       res.json({ message: "File written successfully", path });
-    } catch (error) {
-      res.status(500).json({ error: message(error, "Could not write file") });
+    } catch {
+      res.status(500).json({});
     }
   });
 
@@ -342,8 +443,8 @@ export function registerRemoteRoutes<S>(
         message: "File created successfully",
         path: joinPath(path, fileName),
       });
-    } catch (error) {
-      res.status(500).json({ error: message(error, "Could not create file") });
+    } catch {
+      res.status(500).json({});
     }
   });
 
@@ -359,10 +460,8 @@ export function registerRemoteRoutes<S>(
       const full = joinPath(path, folderName);
       await run(found.session, (fs) => fs.mkdir(full));
       res.json({ message: "Folder created successfully", path: full });
-    } catch (error) {
-      res
-        .status(500)
-        .json({ error: message(error, "Could not create folder") });
+    } catch {
+      res.status(500).json({});
     }
   });
 
@@ -374,8 +473,8 @@ export function registerRemoteRoutes<S>(
     try {
       await run(found.session, (fs) => fs.remove(path, isDirectory === true));
       res.json({ message: "Item deleted successfully", path });
-    } catch (error) {
-      res.status(500).json({ error: message(error, "Could not delete item") });
+    } catch {
+      res.status(500).json({});
     }
   });
 
@@ -435,8 +534,8 @@ export function registerRemoteRoutes<S>(
     try {
       await run(found.session, (fs) => fs.rename(oldPath, newPath));
       res.json({ message: "Item renamed successfully", oldPath, newPath });
-    } catch (error) {
-      res.status(500).json({ error: message(error, "Could not rename item") });
+    } catch {
+      res.status(500).json({});
     }
   }
 
@@ -474,8 +573,8 @@ export function registerRemoteRoutes<S>(
         mimeType: getMimeType(fileName),
         path,
       });
-    } catch (error) {
-      res.status(500).json({ error: message(error, "Download failed") });
+    } catch {
+      res.status(500).json({});
     }
   });
 
@@ -523,7 +622,7 @@ export function registerRemoteRoutes<S>(
       });
     } catch (error) {
       if (!res.headersSent) {
-        res.status(500).json({ error: message(error, "Download failed") });
+        res.status(500).json({});
       } else {
         res.destroy();
         close(found.sessionId);
@@ -550,7 +649,7 @@ export function registerRemoteRoutes<S>(
     const fail = (status: number, error: string) => {
       if (failed || res.headersSent) return;
       failed = true;
-      res.status(status).json({ error });
+      res.status(status).json(status >= 500 ? {} : { error });
     };
     const bb = Busboy({ headers: req.headers, defParamCharset: "utf8" });
     bb.on("field", (name, value) => {
@@ -598,4 +697,8 @@ export function registerRemoteRoutes<S>(
     });
     req.pipe(bb);
   });
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
 }

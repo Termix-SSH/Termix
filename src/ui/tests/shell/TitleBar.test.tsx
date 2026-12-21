@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import fs from "node:fs";
+import path from "node:path";
 import { TitleBar, useTitleBarOverlayColors } from "@/shell/TitleBar";
 
 vi.mock("@/contexts/BrandingContext", () => ({
@@ -152,5 +154,20 @@ describe("useTitleBarOverlayColors", () => {
     );
     expect(probeCalls).toHaveLength(0);
     appendSpy.mockRestore();
+  });
+});
+
+describe("title bar height in the style sheet", () => {
+  it("always gives the height a unit so calc() in h-dvh stays valid", () => {
+    // calc(100dvh - 0) is invalid, which left the macOS shell short.
+    const css = fs.readFileSync(
+      path.resolve(import.meta.dirname, "../../index.css"),
+      "utf8",
+    );
+    const values = [
+      ...css.matchAll(/--termix-titlebar-height:\s*([^;!]+)/g),
+    ].map((match) => match[1].trim());
+    expect(values.length).toBeGreaterThan(0);
+    for (const value of values) expect(value).toMatch(/^\d+(\.\d+)?(px|%)$/);
   });
 });

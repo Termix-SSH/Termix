@@ -1,24 +1,19 @@
 #!/usr/bin/env node
 /**
- * Stops the UI drifting away from the theme tokens (PLAN design rules,
- * public copy in src/ui/components/README.md).
+ * Stops the UI drifting away from the theme tokens (the rules are in
+ * src/ui/components/README.md).
  *
  * Every visual value comes from src/ui/theme/tokens.ts, lines and
  * backgrounds are drawn only by the shared parts in src/ui/components, and
- * nothing moves but the spinner and progress parts. Old screens are listed in
- * scripts/ui-drift-allowlist.json with how many of each fault they had. The
- * list may only shrink: a count going up fails, and a count going down fails
- * until the list is lowered with --update.
+ * nothing moves but the spinner and progress parts. Any fault fails.
  *
- *   node scripts/check-ui-drift.cjs           check src/ui and src/main.tsx
- *   node scripts/check-ui-drift.cjs --update  lower the allowlist to today
+ *   node scripts/check-ui-drift.cjs   check src/ui and src/main.tsx
  */
 
 const fs = require("node:fs");
 const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
-const ALLOWLIST = path.join(__dirname, "ui-drift-allowlist.json");
 
 const RULES = {
   "job-progress": "only job views use job progress",
@@ -67,7 +62,12 @@ const SKIP_DIRS = new Set(["node_modules", "dist", "tests", "__fixtures__"]);
 
 // The theme lives here, so values are allowed: tokens, the Tailwind map,
 // the old names shim and the motion rules.
-const THEME_FILES = ["src/ui/theme/", "src/ui/theme.css"];
+// Theme files, plus the map from old plugin token names to theme tokens.
+const THEME_FILES = [
+  "src/ui/theme/",
+  "src/ui/theme.css",
+  "src/ui/plugin-host/frames/frame-theme-tokens.ts",
+];
 
 const PALETTE =
   "red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone";
@@ -417,64 +417,26 @@ function countByRule(faults) {
   return counts;
 }
 
-/**
- * Compares faults with the allowlist. Returns the problems and the lowered
- * allowlist (counts only ever go down, files only ever leave).
- */
-function compare(byFile, allowlist) {
+/** One line per rule broken in a file, with up to three examples. */
+function problemsIn(byFile) {
   const problems = [];
-  const lowered = {};
-  const files = new Set([...Object.keys(byFile), ...Object.keys(allowlist)]);
-  for (const file of [...files].sort()) {
-    const counts = countByRule(byFile[file] || []);
-    const allowed = allowlist[file] || {};
-    const keep = {};
-    for (const rule of new Set([
-      ...Object.keys(counts),
-      ...Object.keys(allowed),
-    ])) {
-      const now = counts[rule] || 0;
-      const max = allowed[rule] || 0;
-      if (now > max) {
-        const examples = (byFile[file] || [])
-          .filter((fault) => fault.rule === rule)
-          .slice(0, 3)
-          .map((fault) => `line ${fault.line}: ${fault.what}`)
-          .join(", ");
-        problems.push(
-          `${file}: ${now} x ${RULES[rule]}${max ? ` (allowlist has ${max})` : ""}. ${examples}`,
-        );
-      } else if (now < max) {
-        problems.push(
-          `${file}: ${rule} went from ${max} to ${now}, lower the allowlist with node scripts/check-ui-drift.cjs --update`,
-        );
-      }
-      const lowest = Math.min(now, max);
-      if (lowest > 0) keep[rule] = lowest;
+  for (const file of Object.keys(byFile).sort()) {
+    const faults = byFile[file];
+    for (const [rule, count] of Object.entries(countByRule(faults))) {
+      const examples = faults
+        .filter((fault) => fault.rule === rule)
+        .slice(0, 3)
+        .map((fault) => `line ${fault.line}: ${fault.what}`)
+        .join(", ");
+      problems.push(`${file}: ${count} x ${RULES[rule]}. ${examples}`);
     }
-    if (Object.keys(keep).length) lowered[file] = keep;
   }
-  return { problems, lowered };
+  return problems;
 }
 
 function main() {
   const roots = [path.join(ROOT, "src/ui"), path.join(ROOT, "src/main.tsx")];
-  const allowlist = fs.existsSync(ALLOWLIST)
-    ? JSON.parse(fs.readFileSync(ALLOWLIST, "utf8"))
-    : {};
-  const { problems, lowered } = compare(scan(roots), allowlist);
-  if (process.argv.includes("--update")) {
-    fs.writeFileSync(ALLOWLIST, `${JSON.stringify(lowered, null, 2)}\n`);
-    const left = problems.filter((problem) => !problem.includes("--update"));
-    if (left.length) {
-      console.error(left.join("\n"));
-      process.exit(1);
-    }
-    console.log(
-      `ui drift: allowlist lowered, ${Object.keys(lowered).length} old files left`,
-    );
-    return;
-  }
+  const problems = problemsIn(scan(roots));
   if (problems.length) {
     console.error(problems.join("\n"));
     console.error(
@@ -482,11 +444,16 @@ function main() {
     );
     process.exit(1);
   }
-  console.log(
-    `ui drift: ok, ${Object.keys(allowlist).length} old files on the allowlist`,
-  );
+  console.log("ui drift: ok");
 }
 
 if (require.main === module) main();
 
-module.exports = { scan, compare, classFaults, scriptFaults, cssFaults, RULES };
+module.exports = {
+  scan,
+  problemsIn,
+  classFaults,
+  scriptFaults,
+  cssFaults,
+  RULES,
+};

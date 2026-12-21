@@ -43,7 +43,7 @@ afterEach(() => {
 });
 
 describe("layout store", () => {
-  it("starts as layout A with the pages the 26.12 rail showed pinned", async () => {
+  it("starts as layout A with Dashboard, Hosts and Credentials pinned", async () => {
     loadLayout("ada");
     const { result } = renderHook(() => ({
       layout: useLayout(),
@@ -53,25 +53,21 @@ describe("layout store", () => {
     await waitFor(() =>
       expect(result.current.pinned).toEqual([
         "dashboard",
-        "snippets",
+        "hosts",
         "credentials",
-        "connections",
-        "quick-connect",
-        "plugins",
-        "local-terminal",
       ]),
     );
-    expect(result.current.layout.tabBar).toBe(false);
+    expect(result.current.layout.tabBar).toBe("off");
     expect(result.current.set).toBe(false);
   });
 
   it("applies a change at once and saves only what differs", async () => {
     loadLayout("ada");
     const { result } = renderHook(() => useLayout());
-    act(() => setLayout({ tabBar: true, toolRow: "top" }));
-    expect(result.current.tabBar).toBe(true);
+    act(() => setLayout({ tabBar: "bottom", toolRow: "top" }));
+    expect(result.current.tabBar).toBe("bottom");
     await waitFor(() =>
-      expect(api.saved).toContainEqual({ layout: { tabBar: true } }),
+      expect(api.saved).toContainEqual({ layout: { tabBar: "bottom" } }),
     );
   });
 
@@ -80,7 +76,7 @@ describe("layout store", () => {
     loadLayout("ada");
     await waitFor(() => expect(getLayout().sidebarSide).toBe("right"));
     const { result } = renderHook(() => usePinnedPages());
-    expect(result.current).toEqual(["notes"]);
+    expect(result.current).toEqual(["hosts", "notes"]);
     act(() => resetLayout());
     expect(getLayout().sidebarSide).toBe("left");
     await waitFor(() => expect(api.saved).toContainEqual({ layout: {} }));
@@ -93,10 +89,11 @@ describe("layout store", () => {
         encodeURIComponent("") +
         ":" +
         encodeURIComponent("ada"),
-      JSON.stringify({ layout: { bottomBar: false } }),
+      JSON.stringify({ layout: { bottomBar: false, tabBar: true } }),
     );
     loadLayout("ada");
-    expect(getLayout().bottomBar).toBe(false);
+    expect(getLayout().bottomBar).toBe("off");
+    expect(getLayout().tabBar).toBe("top");
   });
 
   it("tries a failed save again", async () => {
@@ -121,14 +118,62 @@ describe("layout store", () => {
     act(() => togglePinnedPage("dashboard"));
     expect(result.current).toEqual(["snippets"]);
     await waitFor(() =>
-      expect(api.saved.at(-1)).toEqual({ pinnedPages: ["snippets"] }),
+      expect(api.saved.at(-1)).toEqual({ pagePins: ["snippets"] }),
+    );
+  });
+
+  it("prefers new pins over old ones and never writes the old key", async () => {
+    api.server = { pagePins: ["credentials"], pinnedPages: ["notes"] };
+    loadLayout("ada");
+    const { result } = renderHook(() => usePinnedPages());
+    await waitFor(() => expect(result.current).toEqual(["credentials"]));
+    act(() => togglePinnedPage("dashboard"));
+    await waitFor(() =>
+      expect(api.saved.at(-1)).toEqual({
+        pagePins: ["credentials", "dashboard"],
+      }),
+    );
+    expect(api.server.pinnedPages).toEqual(["notes"]);
+  });
+
+  it("keeps pins in the cache under the new name", async () => {
+    loadLayout("ada");
+    act(() => setPinnedPages(["credentials"]));
+    const raw = Object.keys(localStorage)
+      .filter((k) => k.startsWith("termix_layout_v1:"))
+      .map((k) => JSON.parse(localStorage.getItem(k) ?? "{}"));
+    expect(raw[0].pins).toEqual(["credentials"]);
+    expect(raw[0].pinned).toBeUndefined();
+  });
+
+  it("reads old cached pins once and moves them", () => {
+    localStorage.setItem(
+      "termix_layout_v1:" +
+        encodeURIComponent("") +
+        ":" +
+        encodeURIComponent("ada"),
+      JSON.stringify({ pinned: ["dashboard", "notes"] }),
+    );
+    loadLayout("ada");
+    const { result } = renderHook(() => usePinnedPages());
+    expect(result.current).toEqual(["dashboard", "hosts", "notes"]);
+  });
+
+  it("saves the pinned area height and start page in the layout", async () => {
+    loadLayout("ada");
+    act(() => setLayout({ pinnedHeight: 180, startPage: "credentials" }));
+    expect(getLayout().pinnedHeight).toBe(180);
+    await waitFor(() =>
+      expect(api.saved).toContainEqual({
+        layout: { pinnedHeight: 180, startPage: "credentials" },
+      }),
     );
   });
 
   it("forgets the last account on sign out", async () => {
     loadLayout("ada");
-    act(() => setLayout({ tabBar: true }));
+    act(() => setLayout({ tabBar: "top" }));
     resetLayoutStore();
-    expect(getLayout().tabBar).toBe(false);
+    expect(getLayout().tabBar).toBe("off");
   });
 });

@@ -3,7 +3,6 @@ import { userEventsClient } from "@/lib/user-events";
 import type { PublicJob } from "../../types/jobs/types.js";
 import {
   createJobsStore,
-  useJob,
   useJobs,
   type ClientJob,
   type JobsStore,
@@ -65,11 +64,6 @@ export async function asLocalJob<T>(
 
 export function useAppJobs(): ClientJob[] {
   return useJobs(jobsStore());
-}
-
-/** One job, for the button or row that started it. */
-export function useAppJob(id: string | null | undefined) {
-  return useJob(jobsStore(), id);
 }
 
 /** A new sign-in gets its own event subscription and history. */

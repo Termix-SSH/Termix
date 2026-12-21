@@ -34,10 +34,16 @@ export function forgetUiPreferences(): void {
  */
 export async function saveUiPreferences(
   preferences: Partial<UiPreferences> & Record<string, unknown>,
+  /** For a save sent while the page unloads. */
+  keepalive = false,
 ): Promise<void> {
   try {
     recent.invalidate();
-    await authApi.put("/ui-preferences", preferences);
+    await authApi.put(
+      "/ui-preferences",
+      preferences,
+      keepalive ? { adapter: "fetch", fetchOptions: { keepalive } } : undefined,
+    );
     recent.invalidate();
   } catch (error) {
     handleApiError(error, "save UI preferences");

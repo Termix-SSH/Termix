@@ -1,10 +1,10 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Button, IconButton } from "@/components/button";
-import { CopyIcon, LinkIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { Button, IconButton, AddButton } from "@/components/button";
+import { CopyIcon, LinkIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { Facts, ToolbarSelect } from "@/components/panel-layout";
 import { Switch } from "@/components/switch";
 import { useConfirm } from "@/components/surface/surface-scope";
@@ -193,10 +193,11 @@ export function Invites({
       wide
     >
       {canManage && !creating && (
-        <Button className="w-fit" onClick={() => setCreating(true)}>
-          <PlusIcon />
-          {t("admin.inviteCreate")}
-        </Button>
+        <AddButton
+          className="w-fit"
+          onClick={() => setCreating(true)}
+          label={t("admin.inviteCreate")}
+        />
       )}
       {creating && (
         <NewInvite
@@ -224,9 +225,10 @@ export function Invites({
           </div>
         </div>
       )}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {invites.map((invite) => (
           <ListRow
+            boxed
             key={invite.id}
             icon={<LinkIcon />}
             title={invite.note || t("admin.inviteUntitled")}
@@ -242,7 +244,7 @@ export function Invites({
                 {invite.createdBy}
               </Facts>
             }
-            actions={
+            menu={
               canManage && invite.state === "active"
                 ? [
                     {

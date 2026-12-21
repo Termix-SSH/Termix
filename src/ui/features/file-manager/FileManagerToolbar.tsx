@@ -1,5 +1,6 @@
 import { RefreshIcon } from "@/components/spinner";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { SearchBox } from "@/components/search-box";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ChevronLeftIcon,
@@ -75,6 +76,7 @@ type FileManagerToolbarProps = {
   compact?: boolean;
   /** Picks SFTP, FTP, WebDAV or SMB when a host has more than one. */
   protocolSwitch?: React.ReactNode;
+  openFiles?: React.ReactNode;
   /** Guard against misclicks: blocks changes, browsing still works. */
   editLocked?: boolean;
   onToggleEditLock?: () => void;
@@ -93,7 +95,7 @@ function Breadcrumb({
   }, [currentPath]);
   return (
     <>
-      <FileDirectoryIcon className="size-icon text-fg-dim shrink-0" />
+      <FileDirectoryIcon className="mr-2 size-icon text-fg-dim shrink-0" />
       <div
         ref={scrollRef}
         className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-none text-small whitespace-nowrap"
@@ -176,7 +178,7 @@ function PathBar({
   if (isEditing) {
     return (
       <div className={className}>
-        <FileDirectoryIcon className="size-icon text-fg-dim shrink-0" />
+        <FileDirectoryIcon className="mr-2 size-icon text-fg-dim shrink-0" />
         <Input
           aria-label={t("fileManager.path")}
           ref={inputRef}
@@ -263,6 +265,7 @@ export function FileManagerToolbar({
   editLocked = false,
   onToggleEditLock,
   protocolSwitch,
+  openFiles,
 }: FileManagerToolbarProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobile = useIsMobile();
@@ -322,20 +325,38 @@ export function FileManagerToolbar({
   );
   const actions = (
     <>
-      <Button onClick={handleCreateNewFile} disabled={editLocked}>
-        <FileIcon />
-        {t("fileManager.newFile")}
-      </Button>
-      <Button onClick={handleCreateNewFolder} disabled={editLocked}>
-        <FileDirectoryIcon />
-        {t("fileManager.newFolder")}
-      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            disabled={editLocked}
+            size={compact ? "icon" : undefined}
+            title={compact ? t("fileManager.new") : undefined}
+            aria-label={compact ? t("fileManager.new") : undefined}
+          >
+            <FileIcon />
+            {!compact && t("fileManager.new")}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem onSelect={handleCreateNewFile}>
+            <FileIcon />
+            {t("fileManager.newFile")}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={handleCreateNewFolder}>
+            <FileDirectoryIcon />
+            {t("fileManager.newFolder")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <Button
         onClick={() => uploadInputRef.current?.click()}
         disabled={editLocked}
+        size={compact ? "icon" : undefined}
+        title={compact ? t("fileManager.upload") : undefined}
+        aria-label={compact ? t("fileManager.upload") : undefined}
       >
         <UploadIcon />
-        {t("fileManager.upload")}
+        {!compact && t("fileManager.upload")}
       </Button>
       <input
         ref={uploadInputRef}
@@ -363,6 +384,16 @@ export function FileManagerToolbar({
       )}
     </>
   );
+  // Narrow places (phones, the two SFTP sides) give the path its own row.
+  const pathOwnRow = compact || mobile;
+  const pathBar = (
+    <PathBar
+      t={t}
+      navigateTo={navigateTo}
+      currentPath={currentPath}
+      className="flex min-w-control flex-1 items-center gap-1 overflow-hidden font-mono"
+    />
+  );
   return (
     <>
       <ActionRow>
@@ -384,21 +415,16 @@ export function FileManagerToolbar({
           <RefreshIcon busy={Boolean(isLoading && sshSessionId)} />,
           handleRefreshDirectory,
         )}
-        <PathBar
-          t={t}
-          navigateTo={navigateTo}
-          currentPath={currentPath}
-          className="flex min-w-control flex-1 items-center gap-1 overflow-hidden font-mono"
-        />
-        <Input
-          ref={searchInputRef}
+        {!pathOwnRow && pathBar}
+        <SearchBox
+          inputRef={searchInputRef}
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={setSearchQuery}
           placeholder={t("fileManager.searchFiles")}
-          aria-label={t("fileManager.searchFiles")}
           className="min-w-control flex-1"
         />
         {protocolSwitch}
+        {openFiles}
         {!mobile && actions}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -481,6 +507,7 @@ export function FileManagerToolbar({
           </DropdownMenuContent>
         </DropdownMenu>
       </ActionRow>
+      {pathOwnRow && <ActionRow edge="top">{pathBar}</ActionRow>}
       {mobile && (
         <ActionRow edge="top" className="order-last h-touch">
           {actions}

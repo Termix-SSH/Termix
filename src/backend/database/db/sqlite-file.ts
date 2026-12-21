@@ -1,13 +1,15 @@
 import Database from "better-sqlite3";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import { SystemCrypto } from "../../utils/system-crypto.js";
 import { DatabaseFileEncryption } from "../../utils/database-file-encryption.js";
-import { assertDataDirIsNotMisconfigured } from "../../utils/data-dir-guard.js";
+import { assertDataDirIsNotMisconfigured, assertDataDirWritable } from "../../utils/data-dir-guard.js";
 import { DatabaseMigration } from "../../utils/database-migration.js";
 import { databaseLogger } from "../../utils/logger.js";
+import { copyNameFor, LAST_VERSION_KEY } from "../../upgrade/before-upgrade.js";
 
 const require = createRequire(import.meta.url);
 const localLinuxFilesystems = new Set([
@@ -142,24 +144,114 @@ function writeDatabase(file: string, key: Buffer, legacy?: Buffer) {
   }
 }
 
+// A WAL or shared memory file without its database belongs to a file that was
+// moved away. SQLite would replay it into the new database, so move it aside.
+function moveOrphans(file: string) {
+  for (const suffix of ["-wal", "-shm"]) {
+    if (!fs.existsSync(file + suffix)) continue;
+    fs.renameSync(file + suffix, `${file}${suffix}.orphan`);
+    databaseLogger.warn(`Moved ${path.basename(file)}${suffix} aside since its database is gone`, {
+      operation: "sqlite_orphan_moved",
+    });
+  }
+}
+
 function publishDatabase(file: string, key: Buffer, legacy?: Buffer) {
   // SQLite releases this lock if conversion is killed. The lock holds no data.
   const lock = new Database(file + ".lock");
   try {
     lock.transaction(() => {
-      if (!fs.existsSync(file)) writeDatabase(file, key, legacy);
+      if (fs.existsSync(file)) return;
+      moveOrphans(file);
+      writeDatabase(file, key, legacy);
     }).exclusive();
   } finally {
     lock.close();
   }
 }
 
+// Which 26.12 file the pages came from, so a trip back to 26.12 shows up.
+const SOURCE = ".source";
+const hashFile = (file: string) => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+
+function markSource(file: string, snapshot: string, sha256 = hashFile(snapshot)) {
+  try {
+    const { size, mtimeMs } = fs.statSync(snapshot);
+    fs.writeFileSync(file + SOURCE, JSON.stringify({ size, mtimeMs, sha256 }), { mode: 0o600 });
+  } catch (error) {
+    databaseLogger.warn("Could not note which 26.12 database was converted", { operation: "sqlite_source_mark", error });
+  }
+}
+
+/** True when 26.12 saved its database again after it was converted. */
+function snapshotChanged(file: string, snapshot: string): boolean {
+  if (!fs.existsSync(snapshot)) return false;
+  let mark: { size?: number; mtimeMs?: number; sha256?: string };
+  try {
+    mark = JSON.parse(fs.readFileSync(file + SOURCE, "utf8"));
+  } catch {
+    // Converted before this check existed: start watching from now.
+    markSource(file, snapshot);
+    return false;
+  }
+  const { size, mtimeMs } = fs.statSync(snapshot);
+  if (size === mark.size && mtimeMs === mark.mtimeMs) return false;
+  const sha256 = hashFile(snapshot);
+  if (sha256 !== mark.sha256) return true;
+  markSource(file, snapshot, sha256);
+  return false;
+}
+
+/** Moves the pages aside as a dated copy, with its WAL folded in. Returns its name. */
+async function setPagesAside(dir: string, file: string, key: Buffer): Promise<string> {
+  let version = "27.1";
+  try {
+    const db = await openExisting(file, key);
+    try {
+      const saved = db.prepare("SELECT value FROM settings WHERE key = ?").pluck().get(LAST_VERSION_KEY);
+      if (typeof saved === "string" && saved) version = saved;
+    } catch {
+      // No settings table yet.
+    }
+    try {
+      db.pragma("journal_mode = DELETE");
+    } finally {
+      db.close();
+    }
+  } catch (error) {
+    databaseLogger.warn("Could not open the database before setting it aside", { operation: "sqlite_set_aside", error });
+  }
+  let name = copyNameFor(file, version);
+  for (let n = 2; fs.existsSync(path.join(dir, name)); n++) name = copyNameFor(file, `${version}.${n}`);
+  const target = path.join(dir, name);
+  fs.renameSync(file, target);
+  for (const suffix of ["-wal", "-shm"]) {
+    if (fs.existsSync(file + suffix)) fs.renameSync(file + suffix, target + suffix);
+  }
+  // Old copies are removed 30 days after their date, so date it now.
+  const now = new Date();
+  fs.utimesSync(target, now, now);
+  fs.rmSync(file + SOURCE, { force: true });
+  return name;
+}
+
 export async function openSqliteFile(dir: string, encrypted: boolean) {
+  assertDataDirWritable(dir);
   const key = await SystemCrypto.getInstance().getDatabaseKey();
   const plain = path.join(dir, "db.sqlite");
   const snapshot = plain + ".encrypted";
   const file = encrypted ? plain + ".pages" : plain;
-  const existed = fs.existsSync(file);
+  let existed = fs.existsSync(file);
+  if (existed && encrypted && snapshotChanged(file, snapshot)) {
+    // Someone went back to 26.12 and used it. Its file is newer, so convert it
+    // again rather than hide what was done there, and keep these pages.
+    const aside = await setPagesAside(dir, file, key);
+    databaseLogger.warn(
+      `The 26.12 database (db.sqlite.encrypted) changed after it was converted, so it was used again. Converting it again. The database from before is kept as ${aside} for 30 days.`,
+      { operation: "sqlite_snapshot_reconverted", aside },
+    );
+    existed = false;
+  }
   let converted = false;
   if (!existed && encrypted) {
     if (!fs.existsSync(snapshot) && fs.existsSync(plain)) {
@@ -169,8 +261,9 @@ export async function openSqliteFile(dir: string, encrypted: boolean) {
     converted = fs.existsSync(snapshot);
     if (!converted) assertDataDirIsNotMisconfigured(dir);
     publishDatabase(file, key, converted ? await DatabaseFileEncryption.decryptDatabaseToBuffer(snapshot) : undefined);
+    if (converted) markSource(file, snapshot);
     if (converted) databaseLogger.info(
-      "Converted the SQLite database. To return to 26.12, stop Termix and use the original db.sqlite.encrypted and its original key. It holds the data from before conversion.",
+      "Converted the SQLite database. db.sqlite.encrypted is left as it was, so 26.12 can still start on it with the data from before conversion.",
       { operation: "sqlite_snapshot_converted" },
     );
   } else if (!encrypted && !existed) {
@@ -181,7 +274,8 @@ export async function openSqliteFile(dir: string, encrypted: boolean) {
   const db = encrypted ? await openExisting(file, key) : new Database(file);
   try {
     db.pragma("temp_store = MEMORY");
-    db.pragma(`journal_mode = ${journalMode(dir)}`);
+    // 26.12 loads a plain db.sqlite into memory, which fails for a WAL file.
+    db.pragma(`journal_mode = ${encrypted ? journalMode(dir) : "DELETE"}`);
     db.pragma("synchronous = FULL");
     return { db, file, snapshot: converted ? snapshot : undefined, isNew: !existed && !converted };
   } catch (error) {

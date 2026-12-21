@@ -134,6 +134,7 @@ export function createHostEditorForm(host: Host | null) {
     tags: host?.tags ?? ([] as string[]),
     tagInput: "",
     notes: host?.notes ?? "",
+    icon: host?.icon ?? "",
     pin: host?.pin ?? false,
     useSocks5: host?.useSocks5 ?? false,
     socks5Host: host?.socks5Host ?? "",
@@ -267,6 +268,7 @@ export function buildHostEditorPayload(
       usesCredential && form.credentialId ? Number(form.credentialId) : null,
     overrideCredentialUsername: form.overrideCredentialUsername,
     notes: form.notes,
+    icon: form.icon || null,
     useSocks5: form.useSocks5,
     socks5Host:
       form.socks5ProxyMode === "single" ? form.socks5Host || null : null,

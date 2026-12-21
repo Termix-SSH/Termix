@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button, IconButton } from "@/components/button";
 import { DownloadIcon, SyncIcon } from "@/components/icons";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { Facts, ToolbarSelect } from "@/components/panel-layout";
 import { getUserList, type Role } from "@/main-axios";
 import { roleLabel } from "@/lib/role-label";
@@ -166,9 +166,10 @@ export function AccessReview({
       ) : rows.length === 0 ? (
         <Muted>{t("admin.accessEmpty")}</Muted>
       ) : (
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-2">
           {rows.map((row) => (
             <ListRow
+              boxed
               key={`${row.kind}-${row.accessId}`}
               title={row.targetName}
               detail={

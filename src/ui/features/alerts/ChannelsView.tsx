@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
-import { Button } from "@/components/button";
+import { Button, AddButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import { AlertIcon, BroadcastIcon, PlusIcon } from "@/components/icons";
+import { AlertIcon, BroadcastIcon } from "@/components/icons";
 import { ListDetailLayout } from "@/components/layouts/layouts";
-import { FormFooter } from "@/components/list-kit";
-import { ListRow } from "@/components/list-row";
+import { FormFooter } from "@/components/form-row";
+import { List, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane } from "@/components/pane";
 import { useConfirm } from "@/components/surface/surface-scope";
@@ -163,7 +163,7 @@ export function ChannelsView({
   ) : channels.length === 0 ? (
     <EmptyState icon={BroadcastIcon} title={t("channels.empty")} />
   ) : (
-    <div role="listbox" aria-label={t("sections.channels")}>
+    <List className="m-2" label={t("sections.channels")}>
       {channels.map((channel) => (
         <ListRow
           key={channel.id}
@@ -183,7 +183,7 @@ export function ChannelsView({
           }
           selected={channel.id === selected}
           onSelect={() => setSelected(channel.id)}
-          actions={[
+          menu={[
             {
               id: "test",
               label: t("channels.test"),
@@ -207,21 +207,19 @@ export function ChannelsView({
           ]}
         />
       ))}
-    </div>
+    </List>
   );
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ActionRow end={end}>
         {tabs}
-        <Button
+        <AddButton
           variant="primary"
-          aria-label={isMobile ? t("channels.add") : undefined}
           onClick={() => setSelected("new")}
-        >
-          <PlusIcon />
-          {!isMobile && t("channels.add")}
-        </Button>
+          label={t("channels.add")}
+          compact={isMobile}
+        />
       </ActionRow>
       <Pane edge="top" className="flex min-h-0 flex-1">
         <ListDetailLayout

@@ -160,6 +160,33 @@ describe("ShellControllerProvider", () => {
     expect(restored.map((tab) => tab.instanceId)).toEqual(["a", "b"]);
   });
 
+  it("keeps only tabs still running on the server when not reopening", async () => {
+    registerTabType({ id: "shell-x", component: () => null, persistent: true });
+    api.getSSHHosts.mockResolvedValueOnce([
+      { id: 4, name: "web", ip: "10.0.0.4", folder: "" },
+    ]);
+    api.getOpenTabs.mockResolvedValueOnce([
+      { id: "live", tabType: "shell-x", hostId: 4, label: "web", tabOrder: 0 },
+      { id: "dead", tabType: "shell-x", hostId: 4, label: "web", tabOrder: 1 },
+      { id: "page", tabType: "notes", hostId: null, label: "N", tabOrder: 2 },
+    ] as never);
+    api.getActiveSessions.mockResolvedValueOnce([
+      { sessionId: "s1", hostId: 4, tabInstanceId: "live" },
+    ] as never);
+    api.deleteOpenTab.mockClear();
+    markPluginsSettled();
+    mount();
+    await waitFor(() =>
+      expect(shell?.tabs.background.map((record) => record.id)).toEqual([
+        "live",
+      ]),
+    );
+    expect(
+      api.deleteOpenTab.mock.calls.map((call) => (call as unknown[])[0]),
+    ).toEqual(["dead", "page"]);
+    expect(shell!.tabs.list.map((tab) => tab.id)).toEqual(["dashboard"]);
+  });
+
   it("names a singleton tab with the label a plugin passes", async () => {
     registerTabType({ id: "ops", component: () => null, singleton: true });
     mount();

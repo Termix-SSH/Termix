@@ -64,5 +64,8 @@ describe("createDisplayGateway", () => {
     const token = tokens.createRdpToken("h", "u", "p", { guacdHost: "g" });
     gateway(request(token), socket as never, Buffer.alloc(0));
     expect(guacd.handleUpgrade).toHaveBeenCalledOnce();
+    expect(guacd.handleUpgrade.mock.calls[0][3]).toMatchObject({
+      connection: { guacdHost: "g" },
+    });
   });
 });

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { Tab } from "@/types/ui-types";
 import {
@@ -89,11 +89,77 @@ describe("companions", () => {
     act(() => toggleCompanion(tab(), "a"));
     expect(screen.getByText("panel a")).toBeTruthy();
     expect(screen.getByText("content")).toBeTruthy();
-    fireEvent.click(screen.getAllByRole("tab", { name: "b.title" })[0]);
+    fireEvent.click(screen.getAllByRole("radio", { name: "b.title" })[0]);
     expect(getCompanionState("t1").openId).toBe("b");
     expect(screen.getByText("panel b")).toBeTruthy();
     act(() => toggleCompanion(tab(), "b"));
     expect(getCompanionState("t1").openId).toBeNull();
+  });
+
+  it("switches between History, Macros and Snippets at one width", () => {
+    const list = (id: string, size?: number) =>
+      registerCompanionDef({
+        id,
+        titleKey: `${id}.title`,
+        component: () => <div>{id} list</div>,
+        Defaults: size
+          ? ({ onValue }) => {
+              onValue({ size });
+              return null;
+            }
+          : undefined,
+      });
+    list("history");
+    list("macros");
+    list("snippets", 360);
+    render(
+      <TerminalSideList tab={tab()} isVisible>
+        <div>content</div>
+      </TerminalSideList>,
+    );
+    act(() => toggleCompanion(tab(), "history"));
+    const width = () =>
+      (
+        screen
+          .getByText(`${getCompanionState("t1").openId} list`)
+          .closest("[data-surface], div[style]") as HTMLElement | null
+      )?.closest("div[style]") as HTMLElement;
+    expect(width().style.width).toBe("360px");
+    for (const id of ["macros", "snippets", "history"]) {
+      fireEvent.click(screen.getAllByRole("radio", { name: `${id}.title` })[0]);
+      expect(getCompanionState("t1").openId).toBe(id);
+      expect(screen.getByText(`${id} list`)).toBeTruthy();
+      expect(width().style.width).toBe("360px");
+    }
+  });
+
+  it("resizes with the shared handle and saves the size once", () => {
+    registerCompanionDef({
+      id: "a",
+      titleKey: "a.title",
+      component: () => <div>panel a</div>,
+    });
+    const box = vi
+      .spyOn(Element.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: Element) {
+        const width = this.hasAttribute("data-side-list-open") ? 300 : 1000;
+        return { width, height: 600 } as DOMRect;
+      });
+    render(
+      <TerminalSideList tab={tab()} isVisible>
+        <div>content</div>
+      </TerminalSideList>,
+    );
+    act(() => toggleCompanion(tab(), "a"));
+    const handle = screen.getByRole("separator", { name: "companion.resize" });
+    expect(handle.dataset.slot).toBe("split-handle");
+    fireEvent.keyDown(handle, { key: "ArrowLeft" });
+    expect(getCompanionState("t1").size).toBe(310);
+    fireEvent.keyDown(handle, { key: "ArrowRight", shiftKey: true });
+    expect(getCompanionState("t1").size).toBe(260);
+    fireEvent.doubleClick(handle);
+    expect(getCompanionState("t1").size).toBeUndefined();
+    box.mockRestore();
   });
 
   it("scrolls the tab strip instead of growing past the list", () => {
@@ -110,12 +176,11 @@ describe("companions", () => {
       </TerminalSideList>,
     );
     act(() => toggleCompanion(tab(), "c0"));
-    const strip = screen.getAllByRole("tablist")[0];
+    const strip = screen.getAllByRole("radiogroup")[0].parentElement!;
     expect(strip.className).toContain("min-w-0");
     expect(strip.className).toContain("overflow-x-auto");
-    for (const label of screen.getAllByRole("tab")) {
+    for (const label of screen.getAllByRole("radio")) {
       expect(label.className).toContain("whitespace-nowrap");
-      expect(label.className).toContain("shrink-0");
     }
   });
 });

@@ -71,6 +71,8 @@ export const BUDGET_FIELDS = [
   "jsHeapMb",
   "backendRssMb",
   "timeToDashboardMs",
+  "firstLoadJsKb",
+  "allHostsMs",
 ];
 
 /** Every measured value over its limit, or a missing value that has one. */

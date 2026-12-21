@@ -3,7 +3,7 @@ import { useTranslation } from "@/app-api";
 import { IconButton } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
-import { FormFooter } from "@/components/list-kit";
+import { FormFooter } from "@/components/form-row";
 import { InlineView } from "@/components/surface/surface-scope";
 import { FOLDER_COLORS } from "@/theme/picker-colors";
 import { FolderIcon } from "./folder-icons";

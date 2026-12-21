@@ -1,7 +1,10 @@
 import { EventEmitter } from "node:events";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import WebSocket from "ws";
 import {
   BuiltinEngine,
   builtinSessionId,
@@ -10,6 +13,7 @@ import {
 } from "../../../../features/remote-desktop/engine/index.js";
 import type { EngineWorker } from "../../../../features/remote-desktop/engine/session.js";
 import type { ToWorker } from "../../../../features/remote-desktop/engine/messages.js";
+import { DISPLAY_MAX_PAYLOAD } from "../../../../features/remote-desktop/engine/protocol.js";
 import { RemoteSessions } from "../../../../features/remote-desktop/sessions.js";
 import type { GuacamoleToken } from "../../../../features/remote-desktop/token-service.js";
 
@@ -93,6 +97,30 @@ describe("engine mode", () => {
 });
 
 describe("BuiltinEngine", () => {
+  it("closes a display socket that sends a message over the cap", async () => {
+    const { instance } = engine();
+    open.push(instance);
+    const token: GuacamoleToken = {
+      connection: { type: "rdp", settings: { hostname: "h" } },
+      termixMeta: meta,
+    };
+    const web = http.createServer();
+    web.on("upgrade", (request, socket, head) =>
+      instance.handleUpgrade(request, socket, head, token),
+    );
+    await new Promise<void>((r) => web.listen(0, "127.0.0.1", () => r()));
+    try {
+      const port = (web.address() as AddressInfo).port;
+      const ws = new WebSocket(`ws://127.0.0.1:${port}/display`);
+      await new Promise((r, j) => ws.once("open", r).once("error", j));
+      const closed = new Promise<number>((r) => ws.once("close", r));
+      ws.send("x".repeat(DISPLAY_MAX_PAYLOAD + 1));
+      expect(await closed).toBe(1009);
+    } finally {
+      web.close();
+    }
+  });
+
   it("opens a host session under the id known at token time", async () => {
     const { instance, workers, sessions } = engine();
     open.push(instance);

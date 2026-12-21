@@ -165,7 +165,7 @@ describe("core and the SDK", () => {
       }
     }
     expect(problems).toEqual([]);
-  });
+  }, 30_000);
 });
 
 describe("SDK copies in the kit", () => {

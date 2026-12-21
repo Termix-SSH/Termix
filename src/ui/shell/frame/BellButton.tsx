@@ -28,7 +28,7 @@ export function BellButton({ item }: { item: RailItemDef }) {
       onClick={panel ? undefined : () => callbacks.openRailView(item.id)}
     >
       <BellIcon />
-      <span id={nameId}>
+      <span id={nameId} className="pointer-events-none absolute inset-0">
         <span className="sr-only">{label}</span>{" "}
         {item.useBadge && (
           <RailBadge useBadge={item.useBadge} className="top-0 right-0" />
@@ -44,7 +44,8 @@ export function BellButton({ item }: { item: RailItemDef }) {
       <PopoverContent
         side="top"
         align="start"
-        className="p-0"
+        aria-label={label}
+        className="overflow-hidden p-0"
         onClick={(event) => {
           const target = event.target as Element;
           if (

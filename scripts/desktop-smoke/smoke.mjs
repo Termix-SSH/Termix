@@ -86,33 +86,65 @@ async function trustRoot() {
   );
 }
 
+function processes() {
+  return process.platform === "win32"
+    ? JSON.parse(
+        execFileSync(
+          "powershell",
+          [
+            "-NoProfile",
+            "-Command",
+            "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name | ConvertTo-Json -Compress",
+          ],
+          { encoding: "utf8" },
+        ),
+      ).map((p) => [p.ProcessId, p.ParentProcessId, p.Name])
+    : execFileSync("ps", ["-axo", "pid=,ppid=,comm="], { encoding: "utf8" })
+        .trim()
+        .split("\n")
+        .map((line) => {
+          const [id, parent, ...name] = line.trim().split(/\s+/);
+          return [Number(id), Number(parent), name.join(" ")];
+        });
+}
+
 function descendants(pid) {
-  const rows =
-    process.platform === "win32"
-      ? JSON.parse(
-          execFileSync(
-            "powershell",
-            [
-              "-NoProfile",
-              "-Command",
-              "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId | ConvertTo-Json -Compress",
-            ],
-            { encoding: "utf8" },
-          ),
-        ).map((p) => [p.ProcessId, p.ParentProcessId])
-      : execFileSync("ps", ["-axo", "pid=,ppid="], { encoding: "utf8" })
-          .trim()
-          .split("\n")
-          .map((line) => line.trim().split(/\s+/).map(Number));
+  const rows = processes();
   const ids = new Set([pid]);
   for (let size = 0; size !== ids.size;) {
     size = ids.size;
     for (const [id, parent] of rows) if (ids.has(parent)) ids.add(id);
   }
-  return [...ids];
+  const names = new Map(rows.map(([id, , name]) => [id, name]));
+  return [...ids].map((id) => ({ pid: id, name: names.get(id) ?? "?" }));
 }
 
-// First run: skip it when allowed, otherwise step through it.
+function running(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code !== "ESRCH";
+  }
+}
+
+// Waits for the app and everything it started to exit, and names what stayed.
+async function allExited(tree, ms = 10000) {
+  const deadline = Date.now() + ms;
+  let left = tree;
+  while ((left = left.filter((p) => running(p.pid))).length) {
+    if (Date.now() > deadline)
+      throw Error(
+        "Still running after quit: " +
+          left.map((p) => p.name + " " + p.pid).join(", "),
+      );
+    await delay(350);
+  }
+}
+
+// First run: skip it when allowed, otherwise step through it. It can open a
+// moment after the shell, once the host list is read, so the shell counts
+// only after it has stayed clear for a while.
 async function toShell() {
   const skip = page.getByRole("button", { name: /^(Skip|Not now)$/ });
   const next = page.getByRole("button", { name: /^(Next|Done|Open Termix)$/ });
@@ -122,9 +154,20 @@ async function toShell() {
       .first()
       .click({ timeout: 5000 })
       .catch(() => {});
+  let clearSince = 0;
   await until(async () => {
-    if (await page.locator("aside[data-area=frame]").first().isVisible())
-      return true;
+    const firstRun = await page
+      .locator("[data-slot=first-run]")
+      .first()
+      .isVisible();
+    if (
+      !firstRun &&
+      (await page.locator("aside[data-area=frame]").first().isVisible())
+    ) {
+      clearSince ||= Date.now();
+      return Date.now() - clearSince >= 2500;
+    }
+    clearSince = 0;
     if (await skip.first().isVisible()) await press(skip);
     else if (
       (await next.first().isVisible()) &&
@@ -134,6 +177,26 @@ async function toShell() {
     return false;
   }, 180000);
 }
+
+// Time from launch until the shell or the first run is on screen.
+async function timeToUsable(target, since) {
+  // The app's script policy blocks string code, so this is a function.
+  const usable = () =>
+    [
+      ...document.querySelectorAll(
+        "[data-slot=first-run],aside[data-area=frame]",
+      ),
+    ].some((e) => e.checkVisibility());
+  await target.waitForFunction(usable, null, {
+    timeout: 90000,
+    polling: 50,
+  });
+  return Date.now() - since;
+}
+// A warm start past this fails the run; the goal is under 4 s. Hosted Mac
+// runners take 7 to 14 s for a start that is quick elsewhere.
+const WARM_START_LIMIT_MS = process.platform === "darwin" ? 20000 : 8000;
+const startTimes = {};
 
 const findKey = process.platform === "darwin" ? "Meta+k" : "Control+k";
 // A result in the sidebar's Find box.
@@ -145,12 +208,12 @@ async function findResult(text) {
   return option;
 }
 
-// Pages are listed under More pages in the sidebar.
+// The logo button opens the Pages menu. Pin buttons carry a label, page rows don't.
 const pageRows = () =>
-  page.locator("[data-slot=popover-content] [role=button]");
+  page.locator("[data-slot=popover-content] button:not([aria-label])");
 async function openPagesMenu() {
   await page
-    .getByRole("button", { name: /^More pages$/ })
+    .getByRole("button", { name: /^Pages$/ })
     .first()
     .click();
   await pageRows().first().waitFor();
@@ -191,6 +254,7 @@ await check("architecture", () => {
   scan(RESOURCES, ARCH);
 });
 await check("sigstore", trustRoot);
+const launchedAt = Date.now();
 const child = spawn(
   APP,
   ["--remote-debugging-port=9333", "--force-renderer-accessibility"],
@@ -223,6 +287,7 @@ const ready = await check("local-account", async () => {
       .find((p) => p.url().startsWith("app://termix/")),
   );
   page.setDefaultTimeout(12000);
+  startTimes.coldUsableMs = await timeToUsable(page, launchedAt);
   await page.waitForFunction(() =>
     Number.isInteger(window.electronAPI?.backendPort),
   );
@@ -262,7 +327,7 @@ if (ready) {
   });
   await check("find", async () => {
     try {
-      await findResult("Local Terminal");
+      await findResult("Local terminal");
     } finally {
       await page.keyboard.press("Escape");
     }
@@ -270,12 +335,12 @@ if (ready) {
   let titles = [];
   const onPages = await check("pages-local-terminal", async () => {
     titles = await pageLabels();
-    assert(titles.includes("Local Terminal"), "Pages: " + titles.join(", "));
+    assert(titles.includes("Local terminal"), "Pages: " + titles.join(", "));
   });
   await check("local-terminal", async () => {
     // Still test the shell from Find when the page list lacks it.
-    if (onPages) await openPage("Local Terminal");
-    else await (await findResult("Local Terminal")).click();
+    if (onPages) await openPage("Local terminal");
+    else await (await findResult("Local terminal")).click();
     const marker = "termix" + randomUUID().replaceAll("-", "");
     const frame = await until(async () => {
       // The built-in terminal draws in the page, plugin terminals in a frame.
@@ -329,6 +394,56 @@ if (ready) {
         marker,
       ),
     );
+  });
+  const hostTable = () => page.locator("table[aria-label='Hosts']");
+  async function openHosts() {
+    await page
+      .getByRole("button", { name: /^Hosts$/ })
+      .first()
+      .click();
+    await hostTable().waitFor();
+  }
+  await check("hosts-page", openHosts);
+  await check("shell-fills-window", async () => {
+    const gap = await page.evaluate(() => {
+      const shell = document.querySelector(".h-dvh");
+      return shell
+        ? window.innerHeight - shell.getBoundingClientRect().bottom
+        : null;
+    });
+    if (gap === null || Math.abs(gap) > 1)
+      throw new Error(`shell ends ${gap}px above the window bottom`);
+  });
+  await check("add-host", async () => {
+    const name = "smoke-" + randomUUID().slice(0, 8);
+    await page
+      .getByRole("button", { name: /^Add host$/ })
+      .first()
+      .click();
+    await page
+      .getByRole("textbox", { name: /^IP or hostname/ })
+      .fill("192.0.2.10");
+    await page.getByRole("textbox", { name: /^Friendly name/ }).fill(name);
+    const save = page.getByRole("button", { name: /^Save$/ });
+    await save.click();
+    // Saving opens the new host's page, so wait for that before leaving.
+    await save.waitFor({ state: "detached", timeout: 20000 });
+    await page.getByText(name).first().waitFor();
+    await delay(500);
+    await openHosts();
+    await hostTable().getByText(name).first().waitFor();
+    const saved = await page.evaluate(async () => {
+      const jwt = localStorage.getItem("jwt");
+      const response = await fetch(
+        "http://localhost:" + window.electronAPI.backendPort + "/host/db/host",
+        {
+          credentials: "include",
+          headers: jwt ? { Authorization: "Bearer " + jwt } : {},
+        },
+      );
+      return response.ok ? (await response.json()).map((h) => h.name) : [];
+    });
+    assert(saved.includes(name), "Saved hosts: " + saved.join(", "));
   });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -392,19 +507,61 @@ await check("quit", async () => {
   );
   const ids = descendants(child.pid);
   await page.close();
-  await until(
-    () =>
-      ids.every((pid) => {
-        try {
-          process.kill(pid, 0);
-          return false;
-        } catch (e) {
-          return e.code === "ESRCH";
-        }
-      }),
-    10000,
-  );
+  await allExited(ids);
 });
 if (child.exitCode === null && child.pid) child.kill();
 await browser?.close().catch(() => {});
+// Start again on the same data, the way people open it every day.
+if (report.checks.at(-1)?.ok)
+  await check("start-warm", async () => {
+    const since = Date.now();
+    const again = spawn(APP, ["--remote-debugging-port=9333"], {
+      env: { ...process.env, TERMIX_DATA_DIR: data },
+      stdio: "ignore",
+    });
+    let warm;
+    try {
+      await until(
+        () =>
+          fetch(address + "/json/version")
+            .then((r) => r.ok)
+            .catch(() => false),
+        90000,
+      );
+      warm = await chromium.connectOverCDP(address);
+      const target = await until(() =>
+        warm
+          .contexts()[0]
+          ?.pages()
+          .find((p) => p.url().startsWith("app://termix/")),
+      );
+      startTimes.warmUsableMs = await timeToUsable(target, since);
+      await target.evaluate(() =>
+        window.electronAPI.invoke("save-desktop-settings", {
+          closeToTray: false,
+        }),
+      );
+      const ids = descendants(again.pid);
+      await target.close();
+      await allExited(ids);
+    } finally {
+      if (again.exitCode === null && again.pid) again.kill();
+      await warm?.close().catch(() => {});
+    }
+    assert(
+      startTimes.warmUsableMs <= WARM_START_LIMIT_MS,
+      "Warm start took " + startTimes.warmUsableMs + " ms",
+    );
+  });
+report.start = startTimes;
+fs.writeFileSync(path.join(output, "result.json"), JSON.stringify(report));
+// The app's own log, with its start steps timed.
+try {
+  fs.copyFileSync(
+    path.join(data, "termix-main.log"),
+    path.join(output, "termix-main.log"),
+  );
+} catch {
+  // No log when the app never started.
+}
 process.exit(report.checks.some((c) => !c.ok) ? 1 : 0);

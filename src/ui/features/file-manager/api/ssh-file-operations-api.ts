@@ -87,6 +87,16 @@ function triggerBlobDownload(blob: Blob, fileName: string): void {
 // SSH FILE OPERATIONS
 // ============================================================================
 
+const QUICK_FILE_PROTOCOLS = new Set(["ftp", "webdav", "smb"]);
+const quickLogins = new Map<string, QuickFilesLogin>();
+
+export interface QuickFilesLogin {
+  protocol: string;
+  username?: string;
+  password?: string;
+  fields?: Record<string, string>;
+}
+
 export async function connectSSH(
   sessionId: string,
   config: {
@@ -112,31 +122,54 @@ export async function connectSSH(
     jumpHosts?: Array<{ hostId: number }>;
     /** The host's own choice; unset follows the desktop default. */
     connectionOrigin?: "local" | "remote" | null;
+    /** A Quick Connect login for FTP, WebDAV or SMB; never saved. */
+    quickLogin?: QuickFilesLogin;
   },
 ): Promise<SSHConnectResult> {
-  const { connectionOrigin, ...rest } = config;
+  const { connectionOrigin, quickLogin: given, ...rest } = config;
+  // Reconnects from the editor or diff view pass only the host, so the
+  // session keeps the login it was opened with.
+  if (given) quickLogins.set(sessionId, given);
+  const quickLogin = given ?? quickLogins.get(sessionId);
   const body = { ...rest, username: usernameFor(sessionId, rest.username) };
   setSessionOrigin(
     sessionId,
     await resolveConnectionOrigin({ connectionOrigin }),
   );
   let protocol: string | null = null;
-  try {
-    const record = (await listHosts()).find(
-      (h) => String(h.id) === String(body.hostId),
-    );
-    if (record) {
-      protocol = fileProtocol(record, getPreferredProtocol(record.id));
+  if (quickLogin && QUICK_FILE_PROTOCOLS.has(quickLogin.protocol)) {
+    protocol = quickLogin.protocol;
+  } else {
+    try {
+      const record = (await listHosts()).find(
+        (h) => String(h.id) === String(body.hostId),
+      );
+      if (record) {
+        protocol = fileProtocol(record, getPreferredProtocol(record.id));
+      }
+    } catch {
+      // keep SFTP
     }
-  } catch {
-    // keep SFTP
   }
   const ftp = !!protocol && protocol !== "sftp";
   setSessionProtocol(sessionId, ftp ? protocol : null);
+  const remoteBody =
+    quickLogin && ftp
+      ? {
+          sessionId,
+          quick: {
+            ip: rest.ip,
+            port: rest.port,
+            username: quickLogin.username ?? "",
+            password: quickLogin.password ?? "",
+            fields: quickLogin.fields ?? {},
+          },
+        }
+      : { sessionId, hostId: body.hostId };
   try {
     const response = await getFileManagerApiForSession(sessionId).post(
       "/connect",
-      ftp ? { sessionId, hostId: body.hostId } : { sessionId, ...body },
+      ftp ? remoteBody : { sessionId, ...body },
       { timeout: 120000 },
     );
     return response.data;

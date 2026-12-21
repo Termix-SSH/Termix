@@ -123,6 +123,29 @@ describe("BottomBar", () => {
     expect(button.closest("button")?.dataset.tone).toBeUndefined();
   });
 
+  it("opens one menu look: facts in a column, then actions with icons", async () => {
+    terminal("t1", 12);
+    m.handles.t1.reconnect = vi.fn();
+    m.activeId = "t1";
+    render(<BottomBar phone={false} />);
+    fireEvent.click(await screen.findByText(/frame\.delayMs/));
+    const menu = await screen.findByRole("dialog", { name: "nas" });
+    expect(menu.dataset.slot).toBe("bar-menu");
+    const facts = [...menu.querySelectorAll("dt")].map((d) => d.textContent);
+    expect(facts).toEqual(["frame.address", "frame.since", "frame.delayLabel"]);
+    expect(menu.querySelector("dd")?.textContent).toBe("10.0.0.5");
+    const items = [...menu.querySelectorAll("button")];
+    expect(items.map((b) => b.textContent)).toEqual([
+      "frame.copyAddress",
+      "frame.reconnect",
+      "frame.disconnect",
+    ]);
+    for (const item of items)
+      expect(item.firstElementChild?.tagName.toLowerCase()).toBe("svg");
+    fireEvent.click(items[2]);
+    expect(m.handles.t1.disconnect).toHaveBeenCalled();
+  });
+
   it("turns yellow when slow and red when lost", async () => {
     terminal("t1", 900);
     m.activeId = "t1";
@@ -141,6 +164,37 @@ describe("BottomBar", () => {
     expect(screen.getByText(/nas/).closest("button")?.dataset.tone).toBe(
       "error",
     );
+  });
+
+  it("says connecting, then connected as soon as the session reports it", async () => {
+    const state = { connected: false, connecting: true };
+    const listeners = new Set<() => void>();
+    m.list.push({
+      id: "t1",
+      instanceId: "t1",
+      type: "terminal",
+      label: "t1",
+      host,
+    });
+    m.handles.t1 = {
+      isConnected: () => state.connected,
+      isConnecting: () => state.connecting,
+      subscribeConnection: (listener: () => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      connectedSince: async () => 1_000,
+      delay: async () => undefined,
+    };
+    m.activeId = "t1";
+    render(<BottomBar phone={false} />);
+    const label = await screen.findByText(/frame\.connecting/);
+    expect(label.closest("button")?.dataset.tone).toBeUndefined();
+    expect(screen.queryByText(/frame\.disconnected/)).toBeNull();
+    state.connected = true;
+    state.connecting = false;
+    act(() => listeners.forEach((listener) => listener()));
+    await screen.findByText(/frame\.connected/, {}, { timeout: 1000 });
   });
 
   it("lists connections to jump to, close or disconnect", async () => {
@@ -166,12 +220,27 @@ describe("BottomBar", () => {
       { id: "old", hostId: 1, tabType: "terminal", label: "nas" },
       { id: "gone", hostId: 1, tabType: "terminal", label: "nas 2" },
     ];
-    m.sessions = [{ sessionId: "s-1", tabInstanceId: "old", hostId: 1 }];
+    const startedAt = new Date(2026, 0, 1, 15, 5).getTime();
+    m.sessions = [
+      {
+        sessionId: "s-1",
+        tabInstanceId: "old",
+        hostId: 1,
+        createdAt: startedAt,
+      },
+    ];
     render(<BottomBar phone={false} />);
     const button = await screen.findByText(/frame\.connections/);
     expect(button.textContent).toContain('{"count":1}');
     fireEvent.click(button);
-    fireEvent.click(await screen.findByText(/frame\.leftRunning/));
+    const row = await screen.findByText(/frame\.leftRunning/);
+    expect(row.closest("[data-slot=bar-menu-row]")?.textContent).toContain(
+      new Date(startedAt).toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit",
+      }),
+    );
+    fireEvent.click(row);
     expect(screen.queryByText(/nas 2/)).toBeNull();
     expect(m.open).toHaveBeenCalledWith(
       saved,

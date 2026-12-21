@@ -91,6 +91,7 @@ import { configureDirectHttps, getTlsConfig } from "../tls/tls-service.js";
 import { acmeChallengeHandler } from "../tls/acme-challenges.js";
 import { securityTxtHandler } from "../http/security-txt.js";
 import { httpsPolicyMiddleware } from "../tls/https-policy.js";
+import { isBuiltInFeatureId } from "../features/list.js";
 import {
   pluginFrameCsp,
   securityHeadersMiddleware,
@@ -148,7 +149,7 @@ app.disable("x-powered-by");
 app.set("trust proxy", "loopback");
 app.use(embeddedHostGuard);
 app.use(httpsPolicyMiddleware);
-app.use(securityHeadersMiddleware());
+app.use(securityHeadersMiddleware(isBuiltInFeatureId));
 
 const authManager = AuthManager.getInstance();
 const authenticateJWT = authManager.createAuthMiddleware();

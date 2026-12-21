@@ -1,75 +1,41 @@
 name: Beta feedback
-description: A bug, rough edge or idea from a Termix beta
+description: Something wrong or rough in a Termix beta
 labels: [beta]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Thanks for testing a beta. Short reports are fine. If you opened this from Termix, the version and setup are already filled in.
   - type: input
     id: termix-version
     attributes:
       label: Beta version
-      description: Shown in Settings under Updates, or your image tag.
-      placeholder: "e.g. 26.11.0-beta.2"
+      description: Filled in when you open this from Termix. Otherwise see Settings, Updates, or your image tag.
+      placeholder: "27.1.0-beta.2"
     validations:
       required: true
   - type: textarea
     id: what-happened
     attributes:
-      label: What happened?
-      description: The bug, what felt off, or your idea. Screenshots help a lot.
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
     validations:
       required: true
   - type: dropdown
-    id: regression
+    id: blocking
     attributes:
-      label: Does this happen on the latest stable release?
+      label: Does this stop you from using Termix?
+      description: If yes it gets the blocker label, and the stable release waits for the fix.
       options:
-        - "Not tested on stable"
-        - "Yes, it happens on stable too"
-        - "No, only on this beta"
-        - "Not a bug, just feedback"
+        - "No"
+        - "Yes"
     validations:
-      required: false
+      required: true
   - type: textarea
-    id: steps
+    id: diagnostics
     attributes:
-      label: Steps to reproduce
-      description: As few steps as you can.
-      placeholder: |
-        1.
-        2.
-        3.
+      label: Diagnostics
+      description: Press Ctrl+Alt+Shift+D in Termix, or open your server with ?diagnostics at the end of the address, make a report and drop the file here. Look it over first, it has your server's logs.
     validations:
       required: false
-  - type: textarea
-    id: beta-plugins
-    attributes:
-      label: Plugins on a beta
-      description: Filled in by Termix. One plugin and version per line.
-      render: text
-    validations:
-      required: false
-  - type: textarea
-    id: environment
-    attributes:
-      label: Environment
-      description: Browser or desktop app, OS, and how the server is installed.
-    validations:
-      required: false
-  - type: textarea
-    id: logs
-    attributes:
-      label: Logs
-      description: Errors from the browser console, `docker logs termix`, or the error Termix shows. This is shown as code, so no backticks needed.
-      render: text
-    validations:
-      required: false
-  - type: checkboxes
-    id: checks
-    attributes:
-      label: Before you submit
-      options:
-        - label: I searched open issues and this is not a duplicate
-          required: true

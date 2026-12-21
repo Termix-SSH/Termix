@@ -28,10 +28,32 @@ function Tooltip({
   );
 }
 
+function focusVisible(element: Element): boolean {
+  try {
+    return element.matches(":focus-visible");
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Opens on a keyboard visit, not when a closing menu or dialog hands focus
+ * back after a click, so no tip is left over the page.
+ */
 function TooltipTrigger({
+  onFocus,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
+  return (
+    <TooltipPrimitive.Trigger
+      data-slot="tooltip-trigger"
+      onFocus={(event) => {
+        onFocus?.(event);
+        if (!focusVisible(event.currentTarget)) event.preventDefault();
+      }}
+      {...props}
+    />
+  );
 }
 
 /** Floats, so it has the frame color, the line and the menu shadow. */
@@ -43,7 +65,9 @@ function TooltipContent({
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Content>) {
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal
+      container={globalThis.document?.fullscreenElement as HTMLElement | null}
+    >
       <TooltipPrimitive.Content
         ref={useForeignOccluder(ref)}
         data-slot="tooltip-content"

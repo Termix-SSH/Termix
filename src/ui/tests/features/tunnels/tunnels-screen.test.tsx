@@ -170,6 +170,24 @@ describe("tunnels table", () => {
     expect(screen.queryByText(/quiet/)).toBeNull();
   });
 
+  it("says why Add tunnel is off when no host has tunnels on", async () => {
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      api: stubApi([]),
+      hosts: [offHost],
+    });
+    rendered.renderTab("tunnel", {});
+    expect(await screen.findByText(locales.screen.noHosts)).toBeTruthy();
+    expect(
+      (
+        screen.getByRole("button", {
+          name: locales.screen.addTunnel,
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+  });
+
   it("only shows the host's tunnels when opened for a host", async () => {
     const api = {
       ...stubApi(),
@@ -249,7 +267,7 @@ describe("tunnel form", () => {
       screen.getByRole("button", { name: locales.screen.addTunnel }),
     );
     fireEvent.click(
-      await screen.findByRole("button", { name: locales.screen.kindRemote }),
+      await screen.findByRole("radio", { name: locales.screen.kindRemote }),
     );
     fireEvent.change(screen.getByLabelText(locales.screen.listenAddress), {
       target: { value: "" },
@@ -273,6 +291,26 @@ describe("tunnel form", () => {
     expect(
       await screen.findByText(locales.screen.remoteNeedsHost),
     ).toBeTruthy();
+    expect(api.put).not.toHaveBeenCalled();
+  });
+
+  it("shows a bad port under its own field after a save try", async () => {
+    const api = stubApi();
+    await open(api, { host: webHost });
+    fireEvent.click(
+      screen.getByRole("button", { name: locales.screen.addTunnel }),
+    );
+    const listen = await screen.findByLabelText(locales.screen.listenPort);
+    fireEvent.change(listen, { target: { value: "99999" } });
+    expect(screen.queryByText(locales.screen.invalidPort)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
+    const error = await screen.findByText(locales.screen.invalidPort);
+    const row = listen.closest("[data-slot=form-row]") as HTMLElement;
+    expect(row.contains(error)).toBe(true);
+    const send = screen.getByLabelText(locales.screen.sendPort);
+    expect(
+      (send.closest("[data-slot=form-row]") as HTMLElement).contains(error),
+    ).toBe(false);
     expect(api.put).not.toHaveBeenCalled();
   });
 

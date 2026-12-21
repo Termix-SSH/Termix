@@ -67,7 +67,7 @@ describe("admin user snippets tab", () => {
       user: { id: "u2", username: "bob" },
     });
 
-    fireEvent.click(await screen.findByText("Add Snippet"));
+    fireEvent.click(await screen.findByText("Add snippet"));
     fireEvent.change(screen.getByPlaceholderText("Snippet name"), {
       target: { value: "restart" },
     });

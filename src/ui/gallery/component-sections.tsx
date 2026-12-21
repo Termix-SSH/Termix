@@ -2,10 +2,13 @@ import * as React from "react";
 import { toast } from "sonner";
 import {
   AlertIcon,
+  CodeSquareIcon,
   CopyIcon,
+  DashboardIcon,
   FileDirectoryIcon,
   FileIcon,
   GearIcon,
+  KeyIcon,
   PencilIcon,
   PlusIcon,
   ServerIcon,
@@ -14,7 +17,7 @@ import {
   TrashIcon,
 } from "@/components/icons";
 import { Badge } from "@/components/badge";
-import { Button, IconButton } from "@/components/button";
+import { Button, ButtonGroup, IconButton } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import {
   ContextMenu,
@@ -45,22 +48,29 @@ import {
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { EmptyState } from "@/components/empty-state";
-import { ErrorLine, FormRow, SectionHeading } from "@/components/form-row";
+import {
+  ErrorLine,
+  FormFooter,
+  FormRow,
+  SectionHeading,
+} from "@/components/form-row";
 import { Input } from "@/components/input";
+import { FormPageSample } from "./form-page-sample";
 import { KeyHint } from "@/components/kbd";
-import { ListRow } from "@/components/list-row";
+import { List, ListGroup, ListRow } from "@/components/list";
+import {
+  AdvancedBlock,
+  SectionCard,
+  SectionColumns,
+  SettingRow,
+} from "@/components/section-card";
+import { SubPage } from "@/components/sub-page";
 import { LoadingState } from "@/components/loading-state";
 import { Meter } from "@/components/meter";
 import { Pane, StatusBar, StatusBarItem, ToolRow } from "@/components/pane";
 import type { RowAction } from "@/components/row-actions";
 import { SearchBox } from "@/components/search-box";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
 import { ProgressBar, Spinner } from "@/components/spinner";
 import { SplitHandle } from "@/components/split-handle";
 import { Switch } from "@/components/switch";
@@ -68,8 +78,12 @@ import { Table, type TableColumn } from "@/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/tabs";
 import { Textarea } from "@/components/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
-import { TreeList, type TreeNode } from "@/components/tree-list";
 import { useConfirm } from "@/components/surface/surface-scope";
+import { NavRow } from "@/components/frame-kit";
+import { WindowTabsSample } from "./tab-samples";
+import { menuContentClass } from "@/components/menu-styles";
+import { PageMenuList } from "@/shell/frame/PageMenu";
+import type { PageDef } from "@/shell/frame/pages";
 import { LONG_TEXT, sampleHosts, type SampleHost } from "./sample-data";
 
 /** What the gallery opens on load, so a picture or a check can see it. */
@@ -81,6 +95,7 @@ export type GalleryOpen =
   | "tooltip"
   | "toast"
   | "side"
+  | "edit"
   | null;
 
 export function Section({
@@ -225,19 +240,17 @@ export function FieldSection({ open }: { open: GalleryOpen }) {
           <Textarea id="g-notes" defaultValue={"Two lines of text\nin a box"} />
         </FormRow>
         <FormRow label="Auth">
-          <Select defaultValue="key" defaultOpen={open === "select"}>
-            <SelectTrigger aria-label="Auth" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="password">Password</SelectItem>
-              <SelectItem value="key">Key</SelectItem>
-              <SelectItem value="agent">Agent</SelectItem>
-              <SelectItem value="off" disabled>
-                Not here
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <Select
+            aria-label="Auth"
+            defaultValue="key"
+            defaultOpen={open === "select"}
+            options={[
+              { value: "password", label: "Password" },
+              { value: "key", label: "Key" },
+              { value: "agent", label: "Agent" },
+              { value: "off", label: "Not here", disabled: true },
+            ]}
+          />
         </FormRow>
         <FormRow label="Search">
           <SearchBox
@@ -406,6 +419,7 @@ export function DialogSection({ open }: { open: GalleryOpen }) {
 export function TabsSection() {
   return (
     <Section id="tabs" title="Tabs and tool row">
+      <WindowTabsSample />
       <div className="line-box">
         <ToolRow>
           <IconButton label="New">
@@ -532,10 +546,12 @@ export function HostTable({
   count,
   state,
   className,
+  tall,
 }: {
   count: number;
   state?: React.ReactNode;
   className?: string;
+  tall?: boolean;
 }) {
   const rows = React.useMemo(() => sampleHosts(count), [count]);
   const [selected, setSelected] = React.useState<Set<string>>(
@@ -553,6 +569,7 @@ export function HostTable({
       onRowOpen={(row) => toast(`Open ${row.name}`)}
       state={state}
       className={className}
+      tall={tall}
     />
   );
 }
@@ -571,75 +588,73 @@ export function TableSection() {
   );
 }
 
-const TREE: TreeNode[] = [
-  {
-    id: "prod",
-    label: "Production",
-    icon: <FileDirectoryIcon />,
-    detail: "3",
-    children: [
-      {
-        id: "web-01",
-        label: "web-01",
-        icon: <ServerIcon />,
-        actions: rowActions("web-01"),
-      },
-      {
-        id: "db-01",
-        label: "db-01",
-        icon: <ServerIcon />,
-        actions: rowActions("db-01"),
-      },
-      {
-        id: "long",
-        label: LONG_TEXT,
-        icon: <ServerIcon />,
-        actions: rowActions("long"),
-      },
-    ],
-  },
-  {
-    id: "lab",
-    label: "Lab",
-    icon: <FileDirectoryIcon />,
-    detail: "1",
-    children: [{ id: "pi", label: "pi", icon: <ServerIcon /> }],
-  },
-  { id: "notes", label: "readme.md", icon: <FileIcon /> },
+const TREE_GROUPS = [
+  { id: "prod", label: "Production", hosts: ["web-01", "db-01", LONG_TEXT] },
+  { id: "lab", label: "Lab", hosts: ["pi"] },
 ];
 
-export function TreeSample({ folderBars = false }: { folderBars?: boolean }) {
-  const [expanded, setExpanded] = React.useState<Set<string>>(
-    () => new Set(["prod"]),
-  );
-  const [selectedId, setSelectedId] = React.useState<string | null>("web-01");
+/** A folder list like the side lists, on the shared List parts. */
+export function TreeSample() {
+  const [open, setOpen] = React.useState<Set<string>>(() => new Set(["prod"]));
+  const [selected, setSelected] = React.useState("web-01");
+  const toggle = (id: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   return (
-    <TreeList
-      label="Hosts"
-      nodes={TREE}
-      expanded={expanded}
-      onExpandedChange={setExpanded}
-      selectedId={selectedId}
-      onSelect={(node) => setSelectedId(node.id)}
-      onOpen={(node) => toast(`Open ${node.id}`)}
-      folderBars={folderBars}
-    />
+    <List label="Hosts" fill>
+      {TREE_GROUPS.map((group) => (
+        <ListGroup
+          key={group.id}
+          title={group.label}
+          icon={<FileDirectoryIcon />}
+          count={group.hosts.length}
+          open={open.has(group.id)}
+          onToggle={() => toggle(group.id)}
+        >
+          {group.hosts.map((name) => (
+            <ListRow
+              key={name}
+              icon={<ServerIcon />}
+              title={name}
+              selected={selected === name}
+              menu={rowActions(name)}
+              onSelect={() => setSelected(name)}
+              onOpen={() => toast(`Open ${name}`)}
+            />
+          ))}
+        </ListGroup>
+      ))}
+      <ListRow
+        icon={<FileIcon />}
+        title="readme.md"
+        selected={selected === "notes"}
+        onSelect={() => setSelected("notes")}
+      />
+    </List>
   );
 }
 
 export function ListSection() {
   const [selected, setSelected] = React.useState("web-01");
+  const [open, setOpen] = React.useState(true);
   const rows = ["web-01", "db-01", "cache-01"];
   return (
     <Section id="lists" title="Tree and list rows">
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="line-box">
+        <div className="overflow-hidden rounded-card line-box">
           <TreeSample />
         </div>
-        <Pane area="frame" className="line-box py-1">
-          <TreeSample folderBars />
+        <Pane
+          area="frame"
+          className="overflow-hidden rounded-card line-box py-1"
+        >
+          <TreeSample />
         </Pane>
-        <div className="line-box">
+        <List label="Hosts">
           {rows.map((name) => (
             <ListRow
               key={name}
@@ -648,7 +663,7 @@ export function ListSection() {
               detail="deploy@10.0.0.2"
               end={<Badge variant="ok">online</Badge>}
               selected={selected === name}
-              actions={rowActions(name)}
+              menu={rowActions(name)}
               onSelect={() => setSelected(name)}
             />
           ))}
@@ -656,9 +671,94 @@ export function ListSection() {
             icon={<AlertIcon />}
             title={LONG_TEXT}
             detail={LONG_TEXT}
-            actions={rowActions("long")}
+            menu={rowActions("long")}
           />
+        </List>
+        <List label="Snippets">
+          <ListGroup
+            title="Deploy"
+            count={2}
+            open={open}
+            onToggle={() => setOpen(!open)}
+          >
+            <ListRow title="Restart nginx" menu={rowActions("nginx")} />
+            <ListRow title="Pull and build" menu={rowActions("build")} />
+          </ListGroup>
+          <ListRow title="Disk usage" menu={rowActions("disk")} />
+        </List>
+      </div>
+    </Section>
+  );
+}
+
+export function FormSection() {
+  const [kind, setKind] = React.useState<"ssh" | "rdp" | "vnc">("ssh");
+  return (
+    <Section id="forms" title="Form sections and sub page">
+      <div className="flex flex-col gap-4">
+        <div className="flex h-dialog flex-col overflow-hidden rounded-card line-box">
+          <SubPage
+            onBack={() => toast("Back")}
+            title="Add host"
+            history={false}
+            actions={<Button variant="primary">Save and connect</Button>}
+            footer={
+              <FormFooter
+                onCancel={() => toast("Cancel")}
+                onSave={() => toast("Save")}
+                dirty
+              />
+            }
+          >
+            <div className="p-3">
+              <SectionColumns
+                side={
+                  <SectionCard title="Extras">
+                    <SettingRow label="Pin to top" description="Shown first">
+                      <Switch aria-label="Pin to top" />
+                    </SettingRow>
+                    <AdvancedBlock>
+                      <FormRow label="Run first">
+                        <Input placeholder="tmux new -As main" />
+                      </FormRow>
+                    </AdvancedBlock>
+                  </SectionCard>
+                }
+              >
+                <SectionCard
+                  title="Where it is"
+                  actions={<Button variant="ghost">Test</Button>}
+                  help={{ href: "https://docs.termix.site" }}
+                >
+                  <FormRow label="Address" hint="A name or an IP">
+                    <Input placeholder="10.0.0.10" />
+                  </FormRow>
+                  <FormRow label="Connect with">
+                    <ButtonGroup<"ssh" | "rdp" | "vnc">
+                      label="Connect with"
+                      value={kind}
+                      onChange={setKind}
+                      items={[
+                        { value: "ssh", label: "SSH" },
+                        { value: "rdp", label: "RDP" },
+                        { value: "vnc", label: "VNC" },
+                      ]}
+                    />
+                  </FormRow>
+                  <FormRow label="Port" error="Use a number from 1 to 65535">
+                    <Input defaultValue="0" />
+                  </FormRow>
+                </SectionCard>
+                <SectionCard title="Sign in">
+                  <FormRow label="Username">
+                    <Input placeholder="root" />
+                  </FormRow>
+                </SectionCard>
+              </SectionColumns>
+            </div>
+          </SubPage>
         </div>
+        <FormPageSample />
       </div>
     </Section>
   );
@@ -668,13 +768,13 @@ export function StateSection() {
   return (
     <Section id="states" title="Empty, loading and error">
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="line-box">
+        <div className="rounded-card line-box">
           <EmptyState icon={ServerIcon} title="No hosts yet" />
         </div>
-        <div className="line-box">
+        <div className="rounded-card line-box">
           <LoadingState />
         </div>
-        <div className="flex flex-col gap-2 p-3 line-box">
+        <div className="flex flex-col gap-2 rounded-card p-3 line-box">
           <ErrorLine>Could not load hosts: the server said 500</ErrorLine>
           <div>
             <Button>
@@ -688,22 +788,96 @@ export function StateSection() {
   );
 }
 
-export function SplitSection() {
-  const [left, setLeft] = React.useState(240);
+const SAMPLE_PAGES: PageDef[] = [
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    icon: DashboardIcon,
+    group: "core",
+    tabType: "dashboard",
+  },
+  {
+    id: "hosts",
+    label: "Hosts",
+    icon: ServerIcon,
+    group: "core",
+    tabType: "hosts",
+  },
+  {
+    id: "credentials",
+    label: "Credentials",
+    icon: KeyIcon,
+    group: "core",
+    tabType: "credentials",
+  },
+  {
+    id: "snippets",
+    label: "Snippets",
+    icon: CodeSquareIcon,
+    group: "core",
+    tabType: "snippets",
+  },
+];
+
+/** The sidebar parts: the logo's page menu, pinned rows and the drag line. */
+export function SidebarSection() {
+  const [pinned, setPinned] = React.useState([
+    "dashboard",
+    "hosts",
+    "credentials",
+  ]);
+  const [active, setActive] = React.useState("dashboard");
+  const [height, setHeight] = React.useState(96);
+  const toggle = (id: string) =>
+    setPinned((list) =>
+      list.includes(id) ? list.filter((p) => p !== id) : [...list, id],
+    );
   return (
-    <Section id="split" title="Split handle">
-      <div className="flex h-list line-box">
-        <Pane className="shrink-0 p-3" style={{ width: left }}>
-          Drag the line or focus it and use the arrow keys.
-        </Pane>
-        <Pane edge="left" className="relative min-w-0 flex-1 p-3">
-          <SplitHandle
-            label="Resize"
-            onResize={(delta) =>
-              setLeft((width) => Math.max(120, Math.min(480, width + delta)))
-            }
+    <Section id="sidebar" title="Sidebar">
+      <div className="flex flex-wrap items-start gap-4">
+        <div className={menuContentClass}>
+          <PageMenuList
+            pages={SAMPLE_PAGES}
+            pinned={pinned}
+            locked={false}
+            activeType={active}
+            onOpen={setActive}
+            onTogglePin={toggle}
           />
-          The other side
+        </div>
+        <Pane
+          area="frame"
+          className="flex h-list w-sidebar shrink-0 flex-col overflow-hidden rounded-card line-box"
+        >
+          <div
+            className="shrink-0 overflow-y-auto"
+            style={{ maxHeight: height }}
+          >
+            {pinned.map((id) => {
+              const page = SAMPLE_PAGES.find((p) => p.id === id);
+              if (!page?.icon) return null;
+              const Icon = page.icon;
+              return (
+                <NavRow
+                  key={id}
+                  icon={<Icon />}
+                  label={page.label}
+                  selected={active === page.tabType}
+                  onClick={() => setActive(page.tabType)}
+                />
+              );
+            })}
+          </div>
+          <div className="relative flex min-h-0 flex-1 flex-col">
+            <SplitHandle
+              orientation="horizontal"
+              label="Resize pinned pages"
+              onResize={(delta) =>
+                setHeight((h) => Math.max(32, Math.min(200, h + delta)))
+              }
+            />
+            <TreeSample />
+          </div>
         </Pane>
       </div>
     </Section>

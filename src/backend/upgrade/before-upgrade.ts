@@ -174,11 +174,17 @@ export async function copyBeforeUpgrade(options: {
       }
       fs.renameSync(temp, out);
     }
+    const base = path.basename(options.file);
     const restoreMeta = files.includes(meta)
       ? ` Also put ${target}.meta back as ${path.basename(meta)}.`
       : "";
+    // The SQLite conversion never writes db.sqlite.encrypted, so 26.12 just starts on it.
+    const goBack =
+      base === "db.sqlite.encrypted"
+        ? `This version leaves ${base} as it was, so ${oldVersion} can start on it again and this copy is a spare.`
+        : `To go back to ${oldVersion}, stop Termix and put this file back as ${base}.${restoreMeta}`;
     databaseLogger.info(
-      `Copied the database from Termix ${oldVersion} to ${target} before the update. To go back to ${oldVersion}, stop Termix and put this file back as ${path.basename(options.file)}.${restoreMeta} The copy is removed after ${COPY_KEEP_DAYS} days.`,
+      `Copied the database from Termix ${oldVersion} to ${target} before the update. ${goBack} The copy is removed after ${COPY_KEEP_DAYS} days.`,
       { operation: "db_upgrade_copy", oldVersion, file: target },
     );
     return { status: "copied", oldVersion, file: target };

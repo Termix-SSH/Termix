@@ -26,6 +26,8 @@ async function hashSftpFile(
       hash.update(chunk);
     }
   } finally {
+    // Closing the handle can fail once the session ends; the hash is done by then.
+    stream.on("error", () => {});
     stream.destroy();
   }
 

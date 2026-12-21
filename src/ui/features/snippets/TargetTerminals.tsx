@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { invokeAction, useShell, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import type { RunTarget } from "./use-snippet-runner";
 
 export interface OpenTerminal {
@@ -113,8 +113,7 @@ export function TargetTerminals({
         </Button>
       </div>
       <div
-        role="listbox"
-        aria-multiselectable
+        role="group"
         aria-label={t("targetTerminals")}
         className="flex max-h-list flex-col overflow-y-auto"
       >

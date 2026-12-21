@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useTranslation } from "@/app-api";
-import { Button } from "@/components/button";
-import { FormRow } from "@/components/form-row";
+import { Button, ButtonGroup } from "@/components/button";
+import { FormPage } from "@/components/form-page";
+import { ErrorLine, FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
-import { FormFooter } from "@/components/list-kit";
-import { ToolbarSelect } from "@/components/panel-layout";
-import { InlineView } from "@/components/surface/surface-scope";
+import { SectionCard, SectionColumns } from "@/components/section-card";
+import { Select } from "@/components/select";
 import { Textarea } from "@/components/textarea";
-import { HostChecklist } from "./HostChecklist";
+import { HostPicker } from "@/components/host-picker";
 import { parseHostFilter, type Snippet } from "./types";
 import { extractSecretNames } from "../../../types/snippets/variables.js";
 
@@ -22,7 +22,10 @@ export interface SnippetFormValues {
 
 const NO_FOLDER = "__none__";
 
-/** Add or edit one snippet, in place of the list it was opened from. */
+/**
+ * Add or edit one snippet, in the place it was opened from: the detail side
+ * of the Snippets page, or the side list beside a terminal.
+ */
 export function SnippetEditor({
   snippet,
   defaultFolder,
@@ -48,15 +51,18 @@ export function SnippetEditor({
     hostIds: parseHostFilter(snippet?.hostFilter),
   }));
   const [values, setValues] = useState<SnippetFormValues>(initial);
-  const dirty = JSON.stringify(values) !== JSON.stringify(initial);
   const [saving, setSaving] = useState(false);
+  const [tried, setTried] = useState(false);
+  const dirty = JSON.stringify(values) !== JSON.stringify(initial);
 
   const set = <K extends keyof SnippetFormValues>(
     key: K,
     value: SnippetFormValues[K],
   ) => setValues((prev) => ({ ...prev, [key]: value }));
 
-  const canSave = !!values.name.trim() && !!values.content.trim() && !saving;
+  const nameError = !values.name.trim() ? t("nameRequired") : null;
+  const contentError = !values.content.trim() ? t("contentRequired") : null;
+  const errorCount = (nameError ? 1 : 0) + (contentError ? 1 : 0);
   // A snippet can point at a folder that has no metadata row yet.
   const folderNames = Array.from(
     new Set([...knownFolders, ...(values.folder ? [values.folder] : [])]),
@@ -64,7 +70,8 @@ export function SnippetEditor({
   const secretNames = extractSecretNames(values.content);
 
   async function handleSave() {
-    if (!canSave) return;
+    setTried(true);
+    if (errorCount > 0 || saving) return;
     setSaving(true);
     try {
       await onSave(values);
@@ -73,113 +80,128 @@ export function SnippetEditor({
     }
   }
 
+  const contentLabel = t(values.isNote ? "noteLabel" : "commandLabel");
+
   return (
-    <InlineView
-      stacked
-      open
-      onOpenChange={(open) => !open && onBack()}
+    <FormPage
       title={t(snippet ? "editSnippetTitle" : "createSnippetTitle")}
-      status={snippet?.name}
-      footer={
-        <FormFooter
-          dirty={dirty}
-          saving={saving}
-          disabled={!canSave}
-          onCancel={onBack}
-          onSave={() => void handleSave()}
-          saveLabel={t(snippet ? "saveSnippetButton" : "createSnippetButton")}
-        />
+      subPage
+      onCancel={onBack}
+      actions={
+        <Button
+          variant="primary"
+          busy={saving}
+          disabled={saving || (!!snippet && !dirty)}
+          onClick={() => void handleSave()}
+        >
+          {t(snippet ? "saveSnippetButton" : "createSnippetButton")}
+        </Button>
+      }
+      status={
+        tried && errorCount > 0 ? (
+          <ErrorLine>{t("fixErrors", { count: errorCount })}</ErrorLine>
+        ) : undefined
+      }
+      end={
+        <Button variant="ghost" disabled={saving} onClick={onBack}>
+          {t("cancel")}
+        </Button>
       }
     >
-      <div className="flex flex-col gap-3 p-4">
-        <FormRow label={t("nameLabel")} htmlFor="snippet-name">
-          <Input
-            id="snippet-name"
-            autoFocus
-            value={values.name}
-            placeholder={t("namePlaceholder")}
-            onChange={(e) => set("name", e.target.value)}
-          />
-        </FormRow>
-        <FormRow label={t("descriptionLabel")} htmlFor="snippet-description">
-          <Input
-            id="snippet-description"
-            value={values.description}
-            placeholder={t("descriptionPlaceholder")}
-            onChange={(e) => set("description", e.target.value)}
-          />
-        </FormRow>
-        <FormRow label={t("folderLabel")}>
-          <ToolbarSelect
-            label={t("folderLabel")}
-            value={values.folder || NO_FOLDER}
-            onChange={(next) => set("folder", next === NO_FOLDER ? "" : next)}
-            options={[
-              { value: NO_FOLDER, label: t("noFolder") },
-              ...folderNames.map((name) => ({ value: name, label: name })),
-            ]}
-          />
-        </FormRow>
-        <FormRow
-          label={t("typeLabel")}
-          hint={t(values.isNote ? "typeNoteHint" : "typeCommandHint")}
-        >
-          <ToolbarSelect
-            label={t("typeLabel")}
-            value={values.isNote ? "note" : "command"}
-            onChange={(next) => set("isNote", next === "note")}
-            options={[
-              { value: "command", label: t("typeCommand") },
-              { value: "note", label: t("typeNote") },
-            ]}
-          />
-        </FormRow>
-        <FormRow
-          label={t(values.isNote ? "noteLabel" : "commandLabel")}
-          htmlFor="snippet-content"
-          hint={
-            secretNames.length > 0
-              ? `${t("secrets.usesSecrets")}: ${secretNames.join(", ")}`
-              : t("variablesHint", { secret: "{{NAME}}" })
-          }
-        >
-          <Textarea
-            id="snippet-content"
-            value={values.content}
-            placeholder={t(
-              values.isNote ? "notePlaceholder" : "commandPlaceholder",
-            )}
-            onChange={(e) => set("content", e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-                e.preventDefault();
-                void handleSave();
-              }
-            }}
-            rows={8}
-            className="resize-y font-mono"
-          />
-        </FormRow>
-        {!values.isNote && (
-          <FormRow label={t("targetHostsLabel")} hint={t("targetHostsHint")}>
-            <HostChecklist
-              label={t("targetHostsLabel")}
-              value={values.hostIds}
-              onChange={(ids) => set("hostIds", ids)}
+      <SectionColumns
+        side={
+          values.isNote ? undefined : (
+            <SectionCard title={t("targetHostsLabel")}>
+              <p className="text-small text-fg-dim">{t("targetHostsHint")}</p>
+              <HostPicker
+                label={t("targetHostsLabel")}
+                value={values.hostIds}
+                onChange={(ids) => set("hostIds", ids)}
+              />
+            </SectionCard>
+          )
+        }
+      >
+        <SectionCard title={t("snippetSection")}>
+          <FormRow
+            label={t("nameLabel")}
+            htmlFor="snippet-name"
+            error={tried ? nameError : null}
+          >
+            <Input
+              id="snippet-name"
+              autoFocus
+              value={values.name}
+              placeholder={t("namePlaceholder")}
+              aria-invalid={(tried && !!nameError) || undefined}
+              onChange={(e) => set("name", e.target.value)}
             />
-            {values.hostIds.length > 0 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="self-start"
-                onClick={() => set("hostIds", [])}
-              >
-                {t("clearTargetHosts")}
-              </Button>
-            )}
           </FormRow>
-        )}
-      </div>
-    </InlineView>
+          <FormRow label={t("descriptionLabel")} htmlFor="snippet-description">
+            <Input
+              id="snippet-description"
+              value={values.description}
+              placeholder={t("descriptionPlaceholder")}
+              onChange={(e) => set("description", e.target.value)}
+            />
+          </FormRow>
+          <FormRow label={t("folderLabel")}>
+            <Select
+              aria-label={t("folderLabel")}
+              value={values.folder || NO_FOLDER}
+              onValueChange={(next) =>
+                set("folder", next === NO_FOLDER ? "" : next)
+              }
+              options={[
+                { value: NO_FOLDER, label: t("noFolder") },
+                ...folderNames.map((name) => ({ value: name, label: name })),
+              ]}
+            />
+          </FormRow>
+          <FormRow
+            label={t("typeLabel")}
+            hint={t(values.isNote ? "typeNoteHint" : "typeCommandHint")}
+          >
+            <ButtonGroup
+              label={t("typeLabel")}
+              value={values.isNote ? "note" : "command"}
+              onChange={(next) => set("isNote", next === "note")}
+              items={[
+                { value: "command", label: t("typeCommand") },
+                { value: "note", label: t("typeNote") },
+              ]}
+            />
+          </FormRow>
+          <FormRow
+            label={contentLabel}
+            htmlFor="snippet-content"
+            error={tried ? contentError : null}
+            hint={
+              secretNames.length > 0
+                ? `${t("secrets.usesSecrets")}: ${secretNames.join(", ")}`
+                : t("variablesHint", { secret: "{{NAME}}" })
+            }
+          >
+            <Textarea
+              id="snippet-content"
+              value={values.content}
+              placeholder={t(
+                values.isNote ? "notePlaceholder" : "commandPlaceholder",
+              )}
+              aria-invalid={(tried && !!contentError) || undefined}
+              onChange={(e) => set("content", e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                  e.preventDefault();
+                  void handleSave();
+                }
+              }}
+              rows={8}
+              className="resize-y font-mono"
+            />
+          </FormRow>
+        </SectionCard>
+      </SectionColumns>
+    </FormPage>
   );
 }

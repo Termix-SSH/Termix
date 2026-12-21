@@ -6,31 +6,21 @@
  * page disappear cleanly when its plugin does.
  */
 
-import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/input";
 import { Textarea } from "@/components/textarea";
 import { Checkbox } from "@/components/checkbox";
 import { PasswordInput } from "@/components/password-input";
 import { Button } from "@/components/button";
-import { RowLabelContext } from "@/components/row-label";
 import { FakeSwitch, SettingRow } from "@/components/section-card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
 import { pluginKey } from "@/lib/plugin-i18n";
-import { DefaultsOnly, HostDefaultBadge } from "@/lib/host-defaults-context";
 import { isRedactedSecret, type PluginSettingsField } from "@/api/plugins-api";
 import {
   getSettingsComponent,
   useSettingsComponents,
 } from "./settings-components";
 
-import { kit } from "@/components/kit-looks";
 interface SettingsFieldProps {
   pluginId: string;
   field: PluginSettingsField;
@@ -56,7 +46,6 @@ export function SettingsFieldRow({
   defaultKey,
 }: SettingsFieldProps) {
   const { t } = useTranslation();
-  const labelId = useId();
   // A custom component appears once its plugin's frontend has registered it.
   useSettingsComponents();
   const label = (key?: string) => (key ? t(pluginKey(pluginId, key)) : "");
@@ -98,53 +87,21 @@ export function SettingsFieldRow({
     />
   );
 
-  // A switch fits beside its label. Anything wider goes underneath, since
-  // these rows also render in a narrow sidebar.
-  if (field.type === "boolean") {
-    return (
-      <SettingRow
-        label={label(field.labelKey)}
-        description={description}
-        badge={error ? t("common.error") : undefined}
-        defaultKey={defaultKey}
-      >
-        {control}
-      </SettingRow>
-    );
-  }
-
+  // The shared row puts the label in a column and drops it on top when the
+  // container is narrow, like a sidebar.
   return (
-    <DefaultsOnly settingKey={defaultKey ?? ""}>
-      <div
-        className={`flex flex-col gap-1 py-3 last:border-0 min-w-0 ${kit.lineBottom}`}
-      >
-        <div className="flex items-center gap-1 flex-wrap">
-          <span
-            id={labelId}
-            data-field-label={label(field.labelKey)}
-            className="text-normal font-strong"
-          >
-            {label(field.labelKey)}
-          </span>
-          {error && (
-            <span
-              className={`text-small font-strong text-warn px-1 shrink-0 ${kit.lineBox}`}
-            >
-              {t("common.error")}
-            </span>
-          )}
-          {defaultKey && <HostDefaultBadge settingKey={defaultKey} />}
-        </div>
-        {description && (
-          <span className="text-small text-fg-dim">{description}</span>
-        )}
-        <div className="min-w-0">
-          <RowLabelContext.Provider value={labelId}>
-            {control}
-          </RowLabelContext.Provider>
-        </div>
-      </div>
-    </DefaultsOnly>
+    <SettingRow
+      label={label(field.labelKey)}
+      description={description}
+      badge={error ? t("common.error") : undefined}
+      defaultKey={defaultKey}
+    >
+      {field.type === "boolean" ? (
+        control
+      ) : (
+        <div className="min-w-0 flex-1">{control}</div>
+      )}
+    </SettingRow>
   );
 }
 
@@ -202,18 +159,12 @@ export function FieldControl({
           disabled={readOnly}
           value={typeof value === "string" ? value : ""}
           onValueChange={(next) => setValue(field.key, next)}
-        >
-          <SelectTrigger className="h-control w-full min-w-0 text-normal">
-            <SelectValue placeholder={placeholder} />
-          </SelectTrigger>
-          <SelectContent>
-            {(field.options ?? []).map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {label(option.labelKey)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          placeholder={placeholder}
+          options={(field.options ?? []).map((option) => ({
+            value: option.value,
+            label: label(option.labelKey),
+          }))}
+        />
       );
 
     case "multiselect": {

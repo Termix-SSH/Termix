@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Input } from "@/components/input";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Checkbox } from "@/components/checkbox";
-import { FormFooter } from "@/components/list-kit";
+import { FormFooter } from "@/components/form-row";
 import { useTranslation } from "@/app-api";
 import { LockIcon } from "@/components/icons";
 
@@ -228,7 +228,7 @@ export function PermissionsDialog({
           <Input
             value={octal}
             readOnly
-            className={`w-short-field rounded-none text-small font-mono text-center h-control ${kit.hoverFill} ${kit.lineColor}`}
+            className={`w-short-field rounded-control text-small font-mono text-center h-control ${kit.hoverFill} ${kit.lineColor}`}
           />
           <span className="text-small text-fg-dim font-mono">
             {t("fileManager.currentPermissions")}: {file.permissions || "-"}

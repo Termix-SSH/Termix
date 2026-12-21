@@ -1,7 +1,7 @@
 import { useTranslation } from "@/app-api";
-import { PlusIcon, TrashIcon } from "@/components/icons";
+import { TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { Button } from "@/components/button";
+import { AddButton, IconButton } from "@/components/button";
 
 import type {
   SearchLinksConfig,
@@ -45,37 +45,31 @@ export function SearchLinksEditForm({
                   update(i, { icon: e.target.value || undefined })
                 }
                 placeholder="🔍"
-                className="h-6 text-small w-action-row text-center"
+                className="h-control text-small w-action-row text-center"
               />
               <Input
                 value={s.label}
                 onChange={(e) => update(i, { label: e.target.value })}
                 placeholder={t("homepage.linkLabel")}
-                className="h-6 text-small flex-1"
+                className="h-control text-small flex-1"
               />
-              <button
-                onClick={() => remove(i)}
-                className="p-1 text-fg-dim hover:text-error"
-              >
-                <TrashIcon size={12} />
-              </button>
+              <IconButton label={t("common.remove")} onClick={() => remove(i)}>
+                <TrashIcon />
+              </IconButton>
             </div>
             <Input
               value={s.queryTemplate}
               onChange={(e) => update(i, { queryTemplate: e.target.value })}
               placeholder="https://example.com/search?q={q}"
-              className="h-6 text-small"
+              className="h-control text-small"
             />
           </div>
         ))}
-        <Button
-          variant="outline"
-          size="sm"
+        <AddButton
           onClick={add}
-          className="mt-1 h-control text-small gap-1"
-        >
-          <PlusIcon size={12} /> {t("homepage.addSearchShortcut")}
-        </Button>
+          className="mt-1"
+          label={t("homepage.addSearchShortcut")}
+        />
       </div>
     </div>
   );

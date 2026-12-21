@@ -1,14 +1,14 @@
 import { SmoothSparkline as Sparkline } from "./SmoothCharts";
 import { useCardSettings, chartHeight } from "../card-settings";
 import { MiniStat, RadialGauge, StatRow } from "@/components/charts";
-import { MetricCard } from "@/components/metric-card";
+import { Card } from "@/components/card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import {
   type GpuDevice,
   type GpuProcess,
 } from "../../../../types/host-metrics/stats-widgets.js";
 import { useId } from "react";
-import { CpuIcon } from "@/components/icons";
+import { ZapIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import type { GpuHistories, GpuHistory } from "./gpu-history";
 
@@ -149,18 +149,17 @@ export function GpuCard({
   const driverVersion = gpus[0]?.driverVersion;
 
   return (
-    <MetricCard
+    <Card
       title={t("hostMetrics.gpu.title")}
-      icon={<CpuIcon className="size-icon" />}
-      action={
+      icon={<ZapIcon className="size-icon" />}
+      actions={
         driverVersion ? (
           <span className="font-mono text-small text-fg-dim">
             {t("hostMetrics.gpu.driver", { version: driverVersion })}
           </span>
         ) : undefined
       }
-      scroll={gpus.length > 2 || processes.length > 6}
-      scrollMax={520}
+      maxBodyHeight={gpus.length > 2 || processes.length > 6 ? 520 : undefined}
     >
       {gpus.length === 0 ? (
         <span className="text-small text-fg-dim">
@@ -210,6 +209,6 @@ export function GpuCard({
           )}
         </div>
       )}
-    </MetricCard>
+    </Card>
   );
 }

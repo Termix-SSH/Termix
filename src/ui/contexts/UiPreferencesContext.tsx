@@ -28,6 +28,7 @@ import {
   type UiPreset,
 } from "@/types/ui-preferences";
 import { mergeSeen } from "@/types/onboarding";
+import type { OverviewLayouts } from "@/types/overview-layout";
 
 const SAVE_DEBOUNCE_MS = 500;
 const LS_KEY = "uiPreferences";
@@ -83,6 +84,8 @@ interface UiPreferencesContextValue {
     presets: UiPluginPresets | undefined,
   ) => Record<string, unknown>;
   setPluginOverride: (pluginId: string, key: string, value: unknown) => void;
+  /** Replaces the host Overview layouts. Undefined goes back to the default. */
+  setOverview: (overview: OverviewLayouts | undefined) => void;
 }
 
 const UiPreferencesContext = createContext<UiPreferencesContextValue | null>(
@@ -141,7 +144,7 @@ export function UiPreferencesProvider({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const flush = useCallback((): Promise<void> => {
+  const flush = useCallback((keepalive = false): Promise<void> => {
     if (saveTimer.current) {
       clearTimeout(saveTimer.current);
       saveTimer.current = null;
@@ -151,7 +154,10 @@ export function UiPreferencesProvider({
     if (Object.keys(body).length === 0) return Promise.resolve();
     return getUserPreferences()
       .then((prefs) => {
-        if (prefs.storageMode === "cloud") return saveUiPreferences(body);
+        if (prefs.storageMode === "cloud")
+          return keepalive
+            ? saveUiPreferences(body, true)
+            : saveUiPreferences(body);
         // The server copy replaces the cache on load, so onboarding has to
         // reach it even in local mode or it reruns every time.
         if (body.onboarding)
@@ -164,9 +170,12 @@ export function UiPreferencesProvider({
       });
   }, []);
 
-  // A pending edit must not be lost when the provider goes away.
+  // A pending edit must not be lost when the provider or the page goes away.
   useEffect(() => {
+    const onPageHide = () => void flush(true);
+    window.addEventListener("pagehide", onPageHide);
     return () => {
+      window.removeEventListener("pagehide", onPageHide);
       void flush();
     };
   }, [flush]);
@@ -291,6 +300,15 @@ export function UiPreferencesProvider({
     applyLocal((prev) => ({ ...prev, overrides: {} }), { overrides: null });
   }, [applyLocal]);
 
+  const setOverview = useCallback(
+    (overview: OverviewLayouts | undefined) => {
+      applyLocal((prev) => ({ ...prev, overview }), {
+        overview: overview ?? null,
+      });
+    },
+    [applyLocal],
+  );
+
   const markOnboardingSeen = useCallback(
     (
       seen: Record<string, number>,
@@ -333,7 +351,7 @@ export function UiPreferencesProvider({
       clearArea,
       clearAllOverrides,
       markOnboardingSeen,
-      flushNow: flush,
+      flushNow: () => flush(),
       resolvePlugin: (pluginId, presets) =>
         resolvePluginArea(preferences, pluginId, presets),
       setPluginOverride: (pluginId, key, value) =>
@@ -342,6 +360,7 @@ export function UiPreferencesProvider({
           key as never,
           value as never,
         ),
+      setOverview,
     }),
     [
       preferences,
@@ -352,6 +371,7 @@ export function UiPreferencesProvider({
       clearAllOverrides,
       markOnboardingSeen,
       flush,
+      setOverview,
     ],
   );
 

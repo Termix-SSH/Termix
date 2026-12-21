@@ -49,7 +49,7 @@ function ClockWidget({ widget, config }: WidgetComponentProps<ClockConfig>) {
     <div className="flex flex-col w-full h-full overflow-hidden select-none">
       <WidgetTitle title={widget.title} icon={<ClockIcon size={12} />} />
       <div className="flex flex-col items-center justify-center flex-1 gap-1 p-3 overflow-auto">
-        <span className="text-title font-strong tabular-nums text-accent">
+        <span className="text-title font-strong tabular-nums text-link">
           {timeStr}
         </span>
         <span className="text-small text-fg-dim">{dateStr}</span>

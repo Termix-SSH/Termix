@@ -1,4 +1,5 @@
 import { lazyPart } from "@/lib/lazy-part";
+import { editHostAction } from "@/components/connection/connection-status";
 import { lazy, Suspense, type ComponentType } from "react";
 import { ContainerIcon } from "@/components/icons";
 import type { StandaloneViewProps, TabProps, TermixApp } from "@/app-api";
@@ -20,7 +21,7 @@ const DockerScreen = lazy(() =>
 );
 const DockerApp = lazy(() => import("./DockerApp"));
 
-function DockerTab({ host, sshHost, isVisible, tab }: TabProps) {
+function DockerTab({ host, sshHost, isVisible, tab, shell }: TabProps) {
   const record = host ?? (sshHost as DockerHostSource | undefined);
   const focus = (tab?.data as { focus?: { container?: string } } | undefined)
     ?.focus;
@@ -30,6 +31,7 @@ function DockerTab({ host, sshHost, isVisible, tab }: TabProps) {
         focus={focus}
         host={record ? toDockerHost(record) : undefined}
         isVisible={isVisible}
+        onEditHost={editHostAction(shell, record?.id)}
       />
     </Suspense>
   );

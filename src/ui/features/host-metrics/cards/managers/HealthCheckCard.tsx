@@ -1,13 +1,12 @@
 import { SmoothSparkline as Sparkline } from "../SmoothCharts";
-import { Button } from "@/components/button";
-import { Select2 } from "@/components/select2";
+import { Button, AddButton } from "@/components/button";
+import { Select } from "@/components/select";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertIcon,
   CheckCircleIcon,
   PencilIcon,
   PlayIcon,
-  PlusIcon,
   PulseIcon,
   TrashIcon,
   XCircleIcon,
@@ -16,8 +15,10 @@ import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { useHostMetricsApi } from "../../host-metrics-api";
 import { useManagerData, extractError } from "./useManagerData";
-import { ManagerCardShell } from "@/components/manager-card";
+import { ManagerCardShell } from "./ManagerShell";
 
+import { fieldClass, fieldHeightClass } from "@/components/control-styles";
+import { cn } from "@/lib/utils";
 import { kit } from "@/components/kit-looks";
 type ScriptKind = "status" | "number" | "text";
 
@@ -52,7 +53,7 @@ interface HistoryRow {
   detail?: string | null;
 }
 
-const inputClass = `h-control px-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`;
+const inputClass = cn(fieldClass, fieldHeightClass);
 
 function optionalNumber(value: string): number | null {
   if (value.trim() === "") return null;
@@ -237,7 +238,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
               max={1440}
               value={intervalMinutes}
               onChange={(e) => setIntervalMinutes(Number(e.target.value))}
-              className={`h-control w-short-field px-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+              className={cn(fieldClass, "h-control w-short-field")}
             />
           </label>
           {draft.map((c) => (
@@ -250,9 +251,9 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                   value={c.name}
                   onChange={(e) => updateDraft(c.id, { name: e.target.value })}
                   placeholder={t("hostMetrics.managers.healthName")}
-                  className={`h-control flex-1 px-2 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                  className={cn(fieldClass, "h-control flex-1")}
                 />
-                <Select2
+                <Select
                   value={c.type}
                   onChange={(e) => {
                     const type = e.target.value as HealthCheck["type"];
@@ -263,14 +264,13 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                         : { type },
                     );
                   }}
-                  className={`h-control px-1 text-small ${kit.content} ${kit.lineBox}`}
                 >
                   <option value="tcp">TCP</option>
                   <option value="http">HTTP</option>
                   <option value="script">
                     {t("hostMetrics.managers.healthScript")}
                   </option>
-                </Select2>
+                </Select>
                 <button
                   onClick={() =>
                     setDraft((d) => d.filter((x) => x.id !== c.id))
@@ -289,17 +289,19 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                     }
                     placeholder={t("hostMetrics.managers.healthCommand")}
                     rows={2}
-                    className={`min-h-touch resize-y px-2 py-1 font-mono text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                    className={cn(
+                      fieldClass,
+                      "min-h-touch resize-y py-1 font-mono",
+                    )}
                   />
                   <div className="flex flex-wrap items-center gap-1">
-                    <Select2
+                    <Select
                       value={c.kind ?? "status"}
                       onChange={(e) =>
                         updateDraft(c.id, {
                           kind: e.target.value as ScriptKind,
                         })
                       }
-                      className={`h-control px-1 text-small ${kit.content} ${kit.lineBox}`}
                     >
                       <option value="status">
                         {t("hostMetrics.managers.healthKindStatus")}
@@ -310,7 +312,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                       <option value="text">
                         {t("hostMetrics.managers.healthKindText")}
                       </option>
-                    </Select2>
+                    </Select>
                     {c.kind === "number" && (
                       <>
                         <input
@@ -370,7 +372,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                       updateDraft(c.id, { target: e.target.value })
                     }
                     placeholder={t("hostMetrics.managers.healthTarget")}
-                    className={`h-control flex-1 px-2 font-mono text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                    className={cn(fieldClass, "h-control flex-1 font-mono")}
                   />
                   {c.type === "tcp" ? (
                     <input
@@ -380,7 +382,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                         updateDraft(c.id, { port: Number(e.target.value) })
                       }
                       placeholder={t("hostMetrics.ports.port")}
-                      className={`h-control w-short-field px-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                      className={cn(fieldClass, "h-control w-short-field")}
                     />
                   ) : (
                     <input
@@ -389,7 +391,10 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                         updateDraft(c.id, { path: e.target.value })
                       }
                       placeholder="/health"
-                      className={`h-control w-compact-list px-1 font-mono text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                      className={cn(
+                        fieldClass,
+                        "h-control w-compact-list font-mono",
+                      )}
                     />
                   )}
                 </div>
@@ -406,25 +411,21 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
               </label>
             </div>
           ))}
-          <Button
-            variant="ghost"
-            size="sm"
+          <AddButton
             className="self-start"
             onClick={() => setDraft((d) => [...d, newCheck()])}
-          >
-            <PlusIcon className="size-3" />
-            {t("hostMetrics.managers.healthAddCheck")}
-          </Button>
+            label={t("hostMetrics.managers.healthAddCheck")}
+          />
         </div>
       ) : (data?.checks?.length ?? 0) === 0 ? (
         <div className="flex flex-col items-center gap-2 py-6 text-center">
           <span className="text-small text-fg-dim">
             {t("hostMetrics.managers.noHealthChecks")}
           </span>
-          <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
-            <PlusIcon className="size-3" />
-            {t("hostMetrics.managers.healthAddCheck")}
-          </Button>
+          <AddButton
+            onClick={() => setEditing(true)}
+            label={t("hostMetrics.managers.healthAddCheck")}
+          />
         </div>
       ) : (
         <div className="flex flex-col gap-3">

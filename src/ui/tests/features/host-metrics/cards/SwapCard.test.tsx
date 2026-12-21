@@ -117,7 +117,7 @@ describe("SwapCard", () => {
       ],
     });
     render(card(configured()));
-    fireEvent.click(screen.getByRole("button", { name: "1h" }));
+    fireEvent.click(screen.getByRole("radio", { name: "1h" }));
     await waitFor(() =>
       expect(getMetricsHistory).toHaveBeenCalledWith(7, { range: "1h" }),
     );
@@ -133,7 +133,7 @@ describe("SwapCard", () => {
   it("reports history request failures instead of showing an empty success state", async () => {
     getMetricsHistory.mockRejectedValue(new Error("offline"));
     render(card(configured()));
-    fireEvent.click(screen.getByRole("button", { name: "1h" }));
+    fireEvent.click(screen.getByRole("radio", { name: "1h" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "hostMetrics.swapHistoryFailed",
     );
@@ -143,7 +143,7 @@ describe("SwapCard", () => {
   it("shows no history when all old readings lack swap fields", async () => {
     getMetricsHistory.mockResolvedValue({ rows: [{ ts: "a" }] });
     render(card(configured()));
-    fireEvent.click(screen.getByRole("button", { name: "1h" }));
+    fireEvent.click(screen.getByRole("radio", { name: "1h" }));
     expect(
       await screen.findByText("metricsHistory.noData"),
     ).toBeInTheDocument();
@@ -154,7 +154,7 @@ describe("SwapCard", () => {
       rows: [{ ts: "a", swap_percent: 25 }],
     });
     const view = render(card(configured(), 7));
-    fireEvent.click(screen.getByRole("button", { name: "1h" }));
+    fireEvent.click(screen.getByRole("radio", { name: "1h" }));
     await screen.findByTestId("swap-chart");
     getMetricsHistory.mockImplementation(() => new Promise(() => {}));
     view.rerender(card(configured(), 8));

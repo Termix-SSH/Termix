@@ -1,6 +1,7 @@
 import React from "react";
 
 import {
+  ArrowRightIcon,
   ArrowSwitchIcon,
   BookmarkIcon,
   CopyIcon,
@@ -23,12 +24,12 @@ import {
   UploadIcon,
 } from "@/components/icons";
 import { useTranslation } from "@/app-api";
-import { Kbd, KbdKey, KbdSeparator } from "@/components/kbd";
 
 import { PointMenu } from "@/components/point-menu";
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
 } from "@/components/dropdown-menu";
 
 interface FileItem {
@@ -79,6 +80,11 @@ interface ContextMenuProps {
   onCopyPath?: (files: FileItem[]) => void;
   onCopyFolderLink?: (path: string) => void;
   onTransferToHost?: (files: FileItem[], move: boolean) => void;
+  /** The other side of the SFTP page. */
+  peer?: {
+    peerName?: string;
+    onSend?: (files: FileItem[], move: boolean) => void;
+  };
 }
 
 interface MenuItem {
@@ -126,6 +132,7 @@ export function FileManagerContextMenu({
   onCopyPath,
   onCopyFolderLink,
   onTransferToHost,
+  peer,
 }: ContextMenuProps) {
   const { t } = useTranslation();
   if (!isVisible) return null;
@@ -209,6 +216,21 @@ export function FileManagerContextMenu({
               : t("fileManager.downloadFile"),
         action: () => onDownload(files),
         shortcut: "Ctrl+D",
+      });
+    }
+
+    const send = peer?.onSend;
+    if (isFileContext && send && peer?.peerName) {
+      const name = peer.peerName;
+      menuItems.push({
+        icon: <ArrowRightIcon className="size-icon" />,
+        label: t("sftpTransfer.copyTo", { name }),
+        action: () => send(files, false),
+      });
+      menuItems.push({
+        icon: <ArrowRightIcon className="size-icon" />,
+        label: t("sftpTransfer.moveTo", { name }),
+        action: () => send(files, true),
       });
     }
 
@@ -486,23 +508,6 @@ export function FileManagerContextMenu({
     return index > 0 && index < filteredMenuItems.length - 1;
   });
 
-  const renderShortcut = (shortcut: string) => {
-    const keys = shortcut.split("+");
-    if (keys.length === 1) {
-      return <Kbd>{keys[0]}</Kbd>;
-    }
-    return (
-      <Kbd>
-        {keys.map((key, index) => (
-          <React.Fragment key={index}>
-            <KbdKey>{key}</KbdKey>
-            {index < keys.length - 1 && <KbdSeparator />}
-          </React.Fragment>
-        ))}
-      </Kbd>
-    );
-  };
-
   return (
     <PointMenu x={x} y={y} onClose={onClose}>
       {finalMenuItems.map((item, index) =>
@@ -518,7 +523,7 @@ export function FileManagerContextMenu({
             {item.icon}
             {item.label}
             {item.shortcut && (
-              <span className="ml-auto">{renderShortcut(item.shortcut)}</span>
+              <DropdownMenuShortcut>{item.shortcut}</DropdownMenuShortcut>
             )}
           </DropdownMenuItem>
         ),

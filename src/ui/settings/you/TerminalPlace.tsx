@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
-import { Pane } from "@/components/pane";
-import { FlatSectionsContext } from "@/components/section-card";
+import { StickyFooter } from "@/components/form-row";
 import { useHostForm } from "@/hosts/editor/use-host-form";
 import { HostDefaultsContext } from "@/lib/host-defaults-context";
 import { withPluginScope } from "@/plugin-host/scope";
@@ -18,28 +17,24 @@ export default function TerminalPlace() {
   return (
     <PlaceBody>
       <HostDefaultsContext.Provider value={state.defaults}>
-        <FlatSectionsContext.Provider value>
+        <>
           <Appearance
             form={state.form}
             updateForm={state.updateForm}
             setField={state.setField as (key: string, value: unknown) => void}
           />
-        </FlatSectionsContext.Provider>
+        </>
       </HostDefaultsContext.Provider>
       <PlaceFields place="terminal" />
       {state.dirty && (
-        <Pane
-          as="footer"
-          edge="top"
-          className="sticky bottom-0 flex justify-end px-3 py-2"
-        >
+        <StickyFooter className="justify-end">
           <Button
             disabled={state.saving}
             onClick={() => void state.saveDefaults()}
           >
             {t("common.save")}
           </Button>
-        </Pane>
+        </StickyFooter>
       )}
     </PlaceBody>
   );

@@ -67,13 +67,13 @@ export function createAccountsRouter(
    *       - Sync
    *     responses:
    *       200:
-   *         description: The accounts and which one is active.
+   *         description: The accounts, which one is active, and the account of this session as current.
    */
   router.get(
     "/accounts",
     desktopOnly,
     authenticate,
-    async (_req: Request, res: Response) => {
+    async (req: Request, res: Response) => {
       const accounts = await host.accounts.list();
       const out = [];
       let unlinked = 0;
@@ -91,7 +91,7 @@ export function createAccountsRouter(
           status: link?.status ?? null,
         });
       }
-      res.json({ accounts: out, unlinked });
+      res.json({ accounts: out, unlinked, current: userOf(req) });
     },
   );
 

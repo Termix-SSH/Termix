@@ -1,7 +1,7 @@
 import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { CpuPerformance } from "./PerformanceDetails";
 import { useCardSettings, chartHeight } from "../card-settings";
-import { MetricCard } from "@/components/metric-card";
+import { Card } from "@/components/card";
 import { type LineChartSeries } from "@/components/charts/LineChart";
 import { LoadingState } from "@/components/loading-state";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
@@ -43,8 +43,8 @@ export function CpuCard({
   const timestamps = rows?.map((r) => r.ts) ?? [];
 
   return (
-    <MetricCard
-      scroll={activeTab === "live"}
+    <Card
+      maxBodyHeight={activeTab === "live" ? 360 : undefined}
       title={t("hostMetrics.cpuUsage")}
       icon={<CpuIcon className="size-icon" />}
     >
@@ -152,6 +152,6 @@ export function CpuCard({
           </>
         )}
       </div>
-    </MetricCard>
+    </Card>
   );
 }

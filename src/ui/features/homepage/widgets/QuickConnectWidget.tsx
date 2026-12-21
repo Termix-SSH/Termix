@@ -92,7 +92,7 @@ function QuickConnectWidget({
                       e.stopPropagation();
                       tabs.connectHost(host, target.type);
                     }}
-                    className={`p-1 text-fg-dim hover:text-accent ${kit.hoverSelected} ${kit.hoverPicked}`}
+                    className={`p-1 text-fg-dim hover:text-link ${kit.hoverSelected} ${kit.hoverPicked}`}
                   >
                     <target.icon size={12} />
                   </button>

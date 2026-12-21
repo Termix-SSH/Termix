@@ -89,4 +89,29 @@ describe("tokens", () => {
     );
     expect(css).toContain("--default-border-width: var(--tmx-line-width);");
   });
+
+  it("define every container size the screens use", () => {
+    const css = fs.readFileSync(
+      path.join(process.cwd(), "src/ui/theme.css"),
+      "utf8",
+    );
+    const used = new Set<string>();
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const file = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name !== "tests") walk(file);
+        } else if (/\.tsx?$/.test(entry.name)) {
+          const text = fs.readFileSync(file, "utf8");
+          for (const m of text.matchAll(
+            /[\s"'`]@(\d?x[sl]|sm|md|lg)(?:\/[\w-]+)?:/g,
+          ))
+            used.add(m[1]);
+        }
+      }
+    };
+    walk(path.join(process.cwd(), "src/ui"));
+    expect(used.size).toBeGreaterThan(0);
+    for (const size of used) expect(css).toContain(`--container-${size}:`);
+  });
 });

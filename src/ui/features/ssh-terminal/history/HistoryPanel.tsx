@@ -7,16 +7,16 @@ import {
   TrashIcon as Trash2,
 } from "@/components/icons";
 import { getSessionHandle } from "../session-registry";
-import { Pane } from "@/components/pane";
 import { copyToClipboard } from "@/lib/clipboard";
-import { Button } from "@/components/button";
+import { IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import { Facts, PanelSearch } from "@/components/panel-layout";
-import { ListRow, ListRowAction, PanelList } from "@/components/list-kit";
+import { PanelToolbar } from "@/components/panel-layout";
+import { Select } from "@/components/select";
+import { List, ListRow, ListRowAction } from "@/components/list";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
+  useHosts,
   usePluginApi,
-  useSettings,
   useTranslation,
   type PanelProps,
 } from "@/app-api";
@@ -25,73 +25,83 @@ import {
   deleteCommandFromHistory,
   getCommandHistory,
   hostSetting,
+  subscribeCommandHistory,
 } from "../terminal-api";
-import { useOpenSettingsPage, rowActionProps } from "../panel-settings";
+import { useOpenSettingsPage } from "../panel-settings";
 
-/** Command history for the terminal the user is working in. */
-export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
+const FOLLOW = "";
+
+/**
+ * Command history. Beside a terminal it shows that terminal's host. As a page
+ * it also has a host picker, so any host's history can be read.
+ */
+export function HistoryPanel({
+  targetTab,
+  placement,
+}: Pick<PanelProps, "targetTab"> & Partial<Pick<PanelProps, "placement">>) {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const api = usePluginApi();
+  const { hosts } = useHosts();
   const [search, setSearch] = useState("");
   const [commands, setCommands] = useState<string[]>([]);
+  const [picked, setPicked] = useState(FOLLOW);
   const openSettingsPage = useOpenSettingsPage();
-  const settings = useSettings("user");
-  const alwaysShowActions = settings.values.historyAlwaysShowActions === true;
 
-  const activeTab = targetTab;
-  const activeIsTerminal = !!activeTab;
-  const hostId = activeTab?.host?.id ? parseInt(activeTab.host.id, 10) : null;
-  const trackingEnabled = hostSetting(
-    activeTab?.host,
-    "enableCommandHistory",
-    true,
-  );
+  const canPick = placement !== undefined;
+  const sshHosts = hosts.filter((host) => host.enableSsh !== false);
+  const pickedHost = picked
+    ? sshHosts.find((host) => host.id === picked)
+    : undefined;
+  const host = pickedHost ?? targetTab?.host;
+  const hostId = host?.id ? parseInt(host.id, 10) : null;
+  const trackingEnabled = hostSetting(host, "enableCommandHistory", true);
+  const terminalId =
+    targetTab && targetTab.host?.id === host?.id ? targetTab.id : null;
 
   useEffect(() => {
     if (!hostId || !trackingEnabled) {
       setCommands([]);
       return;
     }
-    // A slow answer for the last host must not replace this one's list.
     let cancelled = false;
-    getCommandHistory(api, hostId)
-      .then((list) => {
-        if (!cancelled) setCommands(list);
-      })
-      .catch(() => {
-        if (!cancelled) setCommands([]);
-      });
+    let request = 0;
+    const refresh = () => {
+      const current = ++request;
+      void getCommandHistory(api, hostId)
+        .then((list) => {
+          if (!cancelled && current === request) setCommands(list);
+        })
+        .catch(() => {
+          if (!cancelled && current === request) setCommands([]);
+        });
+    };
+    const unsubscribe = subscribeCommandHistory(hostId, refresh);
+    refresh();
     return () => {
       cancelled = true;
+      unsubscribe();
     };
   }, [api, hostId, trackingEnabled]);
-
-  if (activeIsTerminal && !trackingEnabled) {
-    return (
-      <EmptyState
-        icon={Terminal}
-        title={t("history.trackingDisabled")}
-        hint={t("history.trackingDisabledHint")}
-        className="flex-1"
-      />
-    );
-  }
-
-  if (!activeIsTerminal) {
-    return (
-      <EmptyState
-        icon={Terminal}
-        title={t("history.noTerminalSelected")}
-        hint={t("history.noTerminalSelectedHint")}
-        className="flex-1"
-      />
-    );
-  }
 
   const filtered = search
     ? commands.filter((c) => c.toLowerCase().includes(search.toLowerCase()))
     : commands;
+
+  async function copy(cmd: string) {
+    if (await copyToClipboard(cmd)) toast.success(t("common.copied"));
+    else toast.error(t("common.copyFailed"));
+  }
+
+  function use(cmd: string) {
+    const terminal = terminalId ? getSessionHandle(terminalId) : undefined;
+    if (!terminal) {
+      void copy(cmd);
+      return;
+    }
+    terminal.paste(cmd, { mirror: true });
+    terminal.focus();
+  }
 
   async function handleDelete(cmd: string) {
     if (!hostId) return;
@@ -120,64 +130,81 @@ export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
     }
   }
 
+  const picker = canPick ? (
+    <Select
+      aria-label={t("history.host")}
+      value={picked || (targetTab?.host?.id ?? FOLLOW)}
+      onValueChange={setPicked}
+      className="w-list min-w-0 shrink"
+      options={[
+        ...(targetTab?.host
+          ? []
+          : [{ value: FOLLOW, label: t("history.pickHost") }]),
+        ...sshHosts.map((option) => ({
+          value: option.id,
+          label: option.name || option.ip,
+        })),
+      ]}
+    />
+  ) : null;
+
+  let empty: React.ReactNode;
+  if (!host)
+    empty = (
+      <EmptyState
+        icon={Terminal}
+        title={t(canPick ? "history.noHost" : "history.noTerminalSelected")}
+        hint={t(
+          canPick ? "history.noHostHint" : "history.noTerminalSelectedHint",
+        )}
+      />
+    );
+  else if (!trackingEnabled)
+    empty = (
+      <EmptyState
+        icon={Terminal}
+        title={t("history.trackingDisabled")}
+        hint={t("history.trackingDisabledHint")}
+      />
+    );
+  else empty = <EmptyState title={t("history.noHistoryEntries")} />;
+
   return (
-    <Pane className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 flex-col gap-1 px-3 py-2">
-        <div className="flex items-center gap-2">
-          <PanelSearch
-            value={search}
-            onChange={setSearch}
-            placeholder={t("history.searchPlaceholder")}
-            fill
-          />
-          <Button
-            variant="outline"
-            size="icon"
-            title={t("history.clearAll")}
-            aria-label={t("history.clearAll")}
-            disabled={commands.length === 0}
-            className="hover:text-error"
-            onClick={() => void handleClearAll()}
-          >
-            <Trash2 className="size-icon" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            title={t("history.settingsTitle")}
-            aria-label={t("history.settingsTitle")}
-            onClick={() => openSettingsPage()}
-          >
-            <SlidersHorizontal className="size-icon" />
-          </Button>
-        </div>
-        <Facts className="text-small text-fg-dim">
-          <span className="flex items-center gap-1">
-            <Terminal className="size-icon text-accent" />
-            {activeTab.label}
-          </span>
-          <span>{t("history.commandCount", { count: filtered.length })}</span>
-        </Facts>
-      </div>
-      <PanelList empty={<EmptyState title={t("history.noHistoryEntries")} />}>
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      <PanelToolbar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t("history.searchPlaceholder")}
+        below={picker}
+      >
+        <IconButton
+          label={t("history.clearAll")}
+          disabled={!hostId || commands.length === 0}
+          onClick={() => void handleClearAll()}
+        >
+          <Trash2 />
+        </IconButton>
+        <IconButton
+          label={t("history.settingsTitle")}
+          onClick={() => openSettingsPage()}
+        >
+          <SlidersHorizontal />
+        </IconButton>
+      </PanelToolbar>
+      <List fill label={t("history.title")} empty={empty}>
         {filtered.map((cmd, i) => (
           <ListRow
             key={i}
-            onClick={() => {
-              const terminal = getSessionHandle(activeTab.id);
-              terminal?.paste(cmd, { mirror: true });
-              terminal?.focus();
-            }}
+            onClick={() => use(cmd)}
             tone="muted"
             title={
               <span className="font-mono text-small font-normal">{cmd}</span>
             }
-            {...rowActionProps(
-              alwaysShowActions,
+            actions={
               <>
                 <ListRowAction
                   label={t("common.copy")}
-                  onClick={() => copyToClipboard(cmd)}
+                  onClick={() => void copy(cmd)}
                 >
                   <Copy />
                 </ListRowAction>
@@ -188,11 +215,11 @@ export function HistoryPanel({ targetTab }: Pick<PanelProps, "targetTab">) {
                 >
                   <Trash2 />
                 </ListRowAction>
-              </>,
-            )}
+              </>
+            }
           />
         ))}
-      </PanelList>
-    </Pane>
+      </List>
+    </div>
   );
 }

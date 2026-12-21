@@ -40,6 +40,21 @@ export function useGridSelection(
     height: number;
   } | null>(null);
   const [justFinishedSelecting, setJustFinishedSelecting] = useState(false);
+  const finishTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const finishSelecting = useCallback(() => {
+    setJustFinishedSelecting(true);
+    if (finishTimer.current) clearTimeout(finishTimer.current);
+    finishTimer.current = setTimeout(() => {
+      finishTimer.current = null;
+      setJustFinishedSelecting(false);
+    }, 50);
+  }, []);
+  useEffect(
+    () => () => {
+      if (finishTimer.current) clearTimeout(finishTimer.current);
+    },
+    [],
+  );
 
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
@@ -223,10 +238,7 @@ export function useGridSelection(
             );
 
             if (distance > 5) {
-              setJustFinishedSelecting(true);
-              setTimeout(() => {
-                setJustFinishedSelecting(false);
-              }, 50);
+              finishSelecting();
             } else {
               setJustFinishedSelecting(false);
             }
@@ -234,7 +246,7 @@ export function useGridSelection(
         }
       }
     },
-    [isSelecting, selectionStart],
+    [isSelecting, selectionStart, finishSelecting],
   );
 
   useEffect(() => {
@@ -244,10 +256,7 @@ export function useGridSelection(
         setSelectionStart(null);
         setSelectionRect(null);
 
-        setJustFinishedSelecting(true);
-        setTimeout(() => {
-          setJustFinishedSelecting(false);
-        }, 50);
+        finishSelecting();
       }
     };
 
@@ -275,7 +284,7 @@ export function useGridSelection(
         document.removeEventListener("mousemove", handleGlobalMouseMove);
       };
     }
-  }, [isSelecting, selectionStart]);
+  }, [isSelecting, selectionStart, finishSelecting]);
 
   const held = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);

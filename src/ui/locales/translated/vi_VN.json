@@ -988,7 +988,7 @@
       "noFactor": "Bạn chưa thiết lập yếu tố xác thực thứ hai. Hãy thêm trong Cài đặt rồi thử lại.",
       "failed": "Thao tác không thành công. Hãy thử lại."
     },
-    "tagline": "Quản lý máy chủ tự lưu trữ, dựa trên plugin.",
+    "tagline": "Kết nối và quản lý các máy chủ của bạn từ trình duyệt web, máy tính để bàn và điện thoại.",
     "loginTitle": "Chào mừng trở lại",
     "registerTitle": "Tạo Tài khoản",
     "forgotPassword": "Quên mật khẩu?",
@@ -1269,8 +1269,6 @@
     "allowRegistrationDesc": "Cho phép người dùng mới tự đăng ký bằng tên người dùng và mật khẩu",
     "apiKeyDeleteFailed": "Không thể xóa khóa API",
     "apiKeyNoExpiry": "Không hết hạn",
-    "apiKeysCliHint": "Sử dụng khóa API với Termix CLI để quản lý máy chủ từ thiết bị đầu cuối của bạn.",
-    "apiKeysCliLink": "Xem tài liệu CLI",
     "apiKeysDocsLink": "Xem tài liệu",
     "approveUser": "Phê duyệt",
     "assignRoleFailed": "Không thể gán vai trò",
@@ -1760,7 +1758,7 @@
       },
       "operations:provide": {
         "title": "Cung cấp thao tác",
-        "consequence": "Các thao tác của nó có thể được chạy từ Tự động hóa, CLI, ứng dụng điện thoại và các nơi khác, bởi những người được phép sử dụng."
+        "consequence": "Các thao tác của nó có thể được chạy từ Tự động hóa, ứng dụng điện thoại và các nơi khác, bởi những người được phép sử dụng chúng."
       },
       "operations:invoke": {
         "title": "Chạy thao tác của plugin khác",
@@ -2307,7 +2305,7 @@
       "allPluginsBeta": "Sử dụng Beta cho tất cả plugin",
       "allPluginsStable": "Tất cả plugin quay lại bản ổn định",
       "backToStable": "Quay lại bản ổn định",
-      "betaIntro": "Phiên bản Beta là các bản dựng sớm của phiên bản Termix tiếp theo. Chúng được phát hành vào thứ Ba và thứ Sáu khi có tính năng mới để thử nghiệm. Chúng có thể chứa lỗi, và phản hồi của bạn sẽ giúp bản phát hành ổn định trở nên tốt hơn.",
+      "betaIntro": "Phiên bản Beta là các bản dựng sớm của phiên bản Termix tiếp theo. Chúng được phát hành vào thứ Ba khi có tính năng mới để thử nghiệm. Chúng có thể chứa lỗi, và phản hồi của bạn chính là yếu tố giúp bản phát hành ổn định trở nên tốt hơn.",
       "betaProgram": "Chương trình Beta",
       "copied": "Đã sao chép",
       "copy": "Sao chép",
@@ -2333,7 +2331,9 @@
       "termixBetasHint": "Thông báo cho tôi về các bản Beta mới, không chỉ bản phát hành ổn định.",
       "thisVersion": "Phiên bản hiện tại",
       "waitingForStable": "Đã quay lại bản ổn định. Giữ nguyên {{version}} cho đến khi có bản phát hành ổn định mới hơn.",
-      "allPlugins": "Cập nhật beta cho plugin"
+      "allPlugins": "Cập nhật beta cho plugin",
+      "askTitle": "Phiên bản beta này đang hoạt động thế nào?",
+      "askBody": "Bạn đã sử dụng phiên bản beta này trong vài ngày. Nếu có gì bị lỗi hoặc cảm thấy không ổn, hãy cho chúng tôi biết trước khi bản ổn định được phát hành."
     },
     "account": {
       "changePassword": "Đổi mật khẩu",
@@ -8034,9 +8034,6 @@
             "twoFaOn": "Bật",
             "twoFaOff": "Tắt",
             "versionLabel": "Phiên bản",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Mở terminal, chạy lệnh và di chuyển tệp từ shell của riêng bạn.",
-            "cliLearnMore": "Tìm hiểu thêm",
             "deleteAccount": "Xóa tài khoản",
             "deleteAccountDescription": "Xóa vĩnh viễn tài khoản của bạn",
             "deleteButton": "Xóa",
@@ -8188,7 +8185,7 @@
         "openCredentialList": "Cài đặt danh sách thông tin đăng nhập",
         "updates": {
           "betaProgram": "Chương trình Beta",
-          "betaIntro": "Phiên bản Beta là các bản dựng sớm của phiên bản Termix tiếp theo. Chúng được phát hành vào thứ Ba và thứ Sáu khi có tính năng mới để thử nghiệm. Chúng có thể chứa lỗi, và phản hồi của bạn sẽ giúp bản phát hành ổn định trở nên tốt hơn.",
+          "betaIntro": "Phiên bản Beta là các bản dựng sớm của phiên bản Termix tiếp theo. Chúng được phát hành vào thứ Ba khi có tính năng mới để thử nghiệm. Chúng có thể chứa lỗi, và phản hồi của bạn chính là yếu tố giúp bản phát hành ổn định trở nên tốt hơn.",
           "termixBetas": "Termix Beta",
           "termixBetasHint": "Thông báo cho tôi về các bản Beta mới, không chỉ bản phát hành ổn định.",
           "runningBetaBuild": "Bạn đang chạy một bản dựng Beta. Để thoát, hãy chuyển lại về bản ảnh hoặc trình cài đặt ổn định.",
@@ -8820,6 +8817,7 @@
     "allHosts": "Tất cả máy chủ",
     "overview": "Tổng quan",
     "moreTools": "Thêm công cụ",
+    "tools": "Công cụ",
     "snippets": "Mảnh lệnh",
     "duplicateTab": "Nhân bản tab",
     "pin": "Ghim vào thanh bên",
@@ -8858,6 +8856,7 @@
     "hosts_other": "{{count}} máy chủ",
     "offline_other": ", {{count}} ngoại tuyến",
     "connections_other": "{{count}} máy chủ đang kết nối",
+    "connectionsTitle": "Kết nối đang mở",
     "tunnels_other": "{{count}} đường hầm đang hoạt động",
     "layout": {
       "title": "Bố cục",

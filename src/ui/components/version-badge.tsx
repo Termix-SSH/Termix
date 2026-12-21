@@ -21,7 +21,7 @@ export function VersionBadge({
       ? "text-link"
       : status === "requires_update"
         ? "text-warn"
-        : "bg-selected text-accent",
+        : "bg-selected text-link",
     className,
   );
 

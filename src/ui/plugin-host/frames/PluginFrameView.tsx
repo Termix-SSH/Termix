@@ -20,7 +20,7 @@ import { usePluginStore } from "../plugin-store";
 import { setForeignAnchor } from "./foreign-anchors";
 import { FRAME_ALLOW, FRAME_ALLOW_FOCUS } from "./frame-allow";
 import { lastSize, rememberSize, sizeKey } from "./frame-sizes";
-import { useInSeamlessTile } from "@/components/tile-grid/context";
+import { useInCard } from "@/components/card";
 import {
   useSurfaceClose,
   useSurfaceCover,
@@ -184,7 +184,8 @@ export function PluginFrameView({
   // First paint, which comes a little after ready.
   const [shown, setShown] = useState(false);
   // Layout context a plugin component reads, which can't cross by itself.
-  const seamless = useInSeamlessTile();
+  // A view inside a card draws no second box.
+  const seamless = useInCard();
   const surfaceKind = useSurfaceKind();
   const surfaceClose = useSurfaceClose();
   const placed = useMemo(

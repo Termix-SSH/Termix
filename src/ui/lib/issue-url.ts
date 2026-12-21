@@ -97,19 +97,10 @@ export function reportCoreIssueUrl(termixVersion?: string): string {
   });
 }
 
-/** Beta feedback on the core repo, listing every plugin running a beta. */
-export function reportBetaFeedbackUrl(
-  termixVersion?: string,
-  betaPlugins: Array<{ id: string; version: string }> = [],
-): string {
+/** Beta feedback on the core repo, on the one short beta form. */
+export function reportBetaFeedbackUrl(termixVersion?: string): string {
   return buildIssueUrl(CORE_REPO_URL, {
     template: "beta_feedback.yml",
-    fields: {
-      "termix-version": termixVersion,
-      environment: describeEnvironment(),
-      "beta-plugins": betaPlugins
-        .map((plugin) => `${plugin.id} ${plugin.version}`)
-        .join("\n"),
-    },
+    fields: { "termix-version": termixVersion },
   });
 }

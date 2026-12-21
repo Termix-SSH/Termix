@@ -123,12 +123,12 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           {t("fileManager.localFiles")}
         </span>
         <div
-          className={`flex items-center rounded-none overflow-hidden ${kit.lineBox}`}
+          className={`flex items-center rounded-control overflow-hidden ${kit.lineBox}`}
         >
           <Button
             variant="ghost"
             size="icon"
-            className="size-control rounded-none"
+            className="size-control rounded-control"
             onClick={goBack}
             disabled={!nav.canBack}
             title={t("fileManager.back")}
@@ -138,7 +138,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-none ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineLeft}`}
             onClick={goForward}
             disabled={!nav.canForward}
             title={t("fileManager.forward")}
@@ -148,7 +148,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-none ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineLeft}`}
             onClick={goUp}
             disabled={!parentPath}
             title={t("fileManager.up")}
@@ -158,7 +158,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-none ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineLeft}`}
             onClick={goHome}
             disabled={!homePath}
             title={t("fileManager.localHome")}
@@ -176,17 +176,17 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           }}
           onBlur={() => currentPath && setPathInput(currentPath)}
           spellCheck={false}
-          className={`h-control flex-1 min-w-0 text-small font-mono rounded-none ${kit.hoverFill} ${kit.lineColor} ${kit.focusRing}`}
+          className={`h-control flex-1 min-w-0 text-small font-mono rounded-control ${kit.hoverFill} ${kit.lineColor} ${kit.focusRing}`}
           placeholder={t("fileManager.localPathPlaceholder")}
         />
 
         <div
-          className={`flex items-center rounded-none overflow-hidden ${kit.lineBox}`}
+          className={`flex items-center rounded-control overflow-hidden ${kit.lineBox}`}
         >
           <Button
             variant="ghost"
             size="icon"
-            className="size-control rounded-none"
+            className="size-control rounded-control"
             onClick={refresh}
             disabled={!currentPath || loading}
             title={t("fileManager.refresh")}
@@ -196,7 +196,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-none ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineLeft}`}
             onClick={() => setCreating("folder")}
             disabled={!currentPath}
             title={t("fileManager.newFolder")}
@@ -206,7 +206,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-none ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineLeft}`}
             onClick={() => setShowHidden((prev) => !prev)}
             title={
               showHidden
@@ -223,7 +223,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className={`size-control rounded-none ${kit.lineLeft}`}
+            className={`size-control rounded-control ${kit.lineLeft}`}
             onClick={() => currentPath && void revealLocalPath(currentPath)}
             disabled={!currentPath}
             title={t("fileManager.localRevealInFileManager")}
@@ -236,7 +236,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-control rounded-none"
+            className="size-control rounded-control"
             onClick={onClose}
             title={t("fileManager.hideLocalFiles")}
           >
@@ -258,7 +258,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
       >
         <button
           type="button"
-          className="flex items-center gap-1 hover:text-accent text-left min-w-0"
+          className="flex items-center gap-1 hover:text-link text-left min-w-0"
           onClick={() => toggleSort("name")}
         >
           <span className="truncate">{t("fileManager.name")}</span>
@@ -269,7 +269,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             <ColumnResizeHandle {...columns.getHandleProps("modified")} />
             <button
               type="button"
-              className="flex items-center gap-1 hover:text-accent text-left min-w-0 flex-1"
+              className="flex items-center gap-1 hover:text-link text-left min-w-0 flex-1"
               onClick={() => toggleSort("modified")}
             >
               <span className="truncate">{t("fileManager.modified")}</span>
@@ -282,7 +282,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             <ColumnResizeHandle {...columns.getHandleProps("size")} />
             <button
               type="button"
-              className="flex items-center gap-1 justify-end hover:text-accent min-w-0 flex-1"
+              className="flex items-center gap-1 justify-end hover:text-link min-w-0 flex-1"
               onClick={() => toggleSort("size")}
             >
               <span className="truncate">{t("fileManager.size")}</span>
@@ -295,7 +295,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             <ColumnResizeHandle {...columns.getHandleProps("kind")} />
             <button
               type="button"
-              className="flex items-center gap-1 hover:text-accent text-left min-w-0 flex-1"
+              className="flex items-center gap-1 hover:text-link text-left min-w-0 flex-1"
               onClick={() => toggleSort("kind")}
             >
               <span className="truncate">{t("fileManager.kind")}</span>
@@ -334,7 +334,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             title={t("fileManager.goToParentFolder")}
             style={rowStyle}
             className={cn(
-              `grid gap-2 px-3 items-center text-small cursor-default rounded-none select-none h-tool-row ${kit.lineBottom} ${kit.hover}`,
+              `grid gap-2 px-3 items-center text-small cursor-default rounded-control select-none h-tool-row ${kit.lineBottom} ${kit.hover}`,
               isParentDropTarget && `${kit.selected} ${kit.ringFocus}`,
             )}
             onClick={(e) => {
@@ -387,7 +387,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                     ? t("fileManager.newFolder")
                     : t("fileManager.newFile")
                 }
-                className={`flex-1 min-w-0 px-2 py-0 text-small rounded-none outline-none ${kit.content} ${kit.pickedBox} ${kit.focusRing}`}
+                className={`flex-1 min-w-0 px-2 py-0 text-small rounded-control outline-none ${kit.content} ${kit.pickedBox} ${kit.focusRing}`}
               />
             </div>
           </div>
@@ -402,7 +402,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-none mt-2 text-small font-strong"
+              className="rounded-control mt-2 text-small font-strong"
               onClick={goHome}
             >
               {t("fileManager.localHome")}
@@ -437,7 +437,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                     draggable
                     style={rowStyle}
                     className={cn(
-                      `grid gap-2 px-3 items-center text-small cursor-default rounded-none select-none h-tool-row ${kit.lineBottom} ${kit.hover}`,
+                      `grid gap-2 px-3 items-center text-small cursor-default rounded-control select-none h-tool-row ${kit.lineBottom} ${kit.hover}`,
                       isSelected && `${kit.selected} ${kit.hoverSelected}`,
                       isFolderTarget && `${kit.selected} ${kit.ringFocus}`,
                       entry.hidden && "opacity-60",
@@ -474,13 +474,13 @@ export function LocalFilePane(props: LocalFilePaneProps) {
                           onMouseDown={(e) => e.stopPropagation()}
                           draggable={false}
                           onDragStart={(e) => e.preventDefault()}
-                          className={`flex-1 min-w-0 px-2 py-0 text-small rounded-none outline-none pointer-events-auto ${kit.content} ${kit.pickedBox} ${kit.focusRing}`}
+                          className={`flex-1 min-w-0 px-2 py-0 text-small rounded-control outline-none pointer-events-auto ${kit.content} ${kit.pickedBox} ${kit.focusRing}`}
                         />
                       ) : (
                         <span className="font-strong truncate">
                           {entry.name}
                           {entry.type === "link" && entry.linkTarget && (
-                            <span className="text-accent ml-1 font-normal">
+                            <span className="text-link ml-1 font-normal">
                               → {entry.linkTarget}
                             </span>
                           )}
@@ -523,7 +523,7 @@ export function LocalFilePane(props: LocalFilePaneProps) {
             className={`text-center p-6 flex flex-col items-center gap-3 ${kit.hoverFill} ${kit.pickedBox}`}
           >
             <DownloadIcon className="size-action-row text-accent" />
-            <p className="text-small font-strong text-accent">
+            <p className="text-small font-strong text-link">
               {t("fileManager.dropToDownloadHere")}
             </p>
           </div>

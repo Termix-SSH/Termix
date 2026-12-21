@@ -237,6 +237,14 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
       version: version,
     });
 
+    if (process.env.TERMIX_LAB_EXEC_CAPTURE) {
+      const [{ captureAllExecs }, { Client }] = await Promise.all([
+        import("./plugins/exec-capture.js"),
+        import("ssh2"),
+      ]);
+      captureAllExecs(Client.prototype);
+    }
+
     const trustedProxyAuth = getTrustedProxyAuthConfig();
 
     const systemCrypto = SystemCrypto.getInstance();

@@ -25,6 +25,7 @@ import {
   runKeybindingAction,
 } from "@/shell/keybinding-registry";
 import { globalShortcutHandler } from "@/lib/global-shortcut-handler";
+import { toggleCompanion } from "@/shell/terminal-side-list";
 import { getPaneNavDirection } from "@/lib/pane-nav-hotkey";
 import { getTabJumpDigit, isMacPlatform } from "@/lib/tab-jump-hotkey";
 import type { TabsState } from "./use-tabs";
@@ -219,6 +220,17 @@ export function useShellKeybindings({
         if (e.code === "KeyF") {
           e.preventDefault();
           toggleFullscreenRef.current();
+          return;
+        }
+        // Ctrl+Shift+L opens or closes the side list of the active terminal.
+        if (e.code === "KeyL") {
+          const tab = tabsRef.current.find(
+            (item) => item.id === activeTabIdRef.current,
+          );
+          if (tab?.type === "terminal" || tab?.type === "local-terminal") {
+            e.preventDefault();
+            toggleCompanion(tab);
+          }
           return;
         }
       }

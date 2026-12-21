@@ -8,7 +8,6 @@ import { WidgetTitle } from "@/lib/widget-title";
 import { getDatabaseHealth, getVersionInfo } from "@/api/system-status-api";
 import { getUptime } from "@/api/dashboard-api";
 import { runVisibleInterval } from "@/lib/visible-interval";
-import { tokenColor } from "@/theme/token-color";
 
 interface InfoRowProps {
   label: string;
@@ -74,8 +73,6 @@ function SystemOverviewWidget({
     }, 300_000);
   }, [showVersion, showDbHealth, showUptime]);
 
-  const accent = tokenColor("accent");
-
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
       <WidgetTitle
@@ -104,7 +101,7 @@ function SystemOverviewWidget({
             value={dbStatus ? dbStatus.toUpperCase() : t("common.loading")}
             valueColor={
               dbStatus === "ok" || dbStatus === "healthy"
-                ? accent
+                ? "var(--tmx-ok)"
                 : dbStatus
                   ? "var(--tmx-error)"
                   : undefined

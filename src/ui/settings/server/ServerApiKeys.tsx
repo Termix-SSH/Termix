@@ -2,10 +2,9 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Badge } from "@/components/badge";
-import { Button } from "@/components/button";
-import { DocsLink } from "@/components/docs-link";
-import { KeyIcon, PlusIcon, TrashIcon } from "@/components/icons";
-import { ListRow } from "@/components/list-row";
+import { AddButton } from "@/components/button";
+import { KeyIcon, TrashIcon } from "@/components/icons";
+import { ListRow } from "@/components/list";
 import { Facts } from "@/components/panel-layout";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
@@ -66,14 +65,8 @@ export function ServerApiKeys({ userId }: { userId: string }) {
     <SettingRow
       id="security.apiKeys"
       label={t("admin.sectionApiKeys")}
-      hint={
-        <>
-          {t("admin.apiKeysCount", { count: keys?.length ?? 0 })}{" "}
-          <DocsLink core="apiKeys">{t("admin.apiKeysDocsLink")}</DocsLink>{" "}
-          {t("admin.apiKeysCliHint")}{" "}
-          <DocsLink core="cli">{t("admin.apiKeysCliLink")}</DocsLink>
-        </>
-      }
+      hint={t("admin.apiKeysCount", { count: keys?.length ?? 0 })}
+      help="apiKeys"
       wide
     >
       {users ? (
@@ -84,15 +77,17 @@ export function ServerApiKeys({ userId }: { userId: string }) {
           onDone={() => setUsers(null)}
         />
       ) : (
-        <Button className="w-fit" onClick={startNew}>
-          <PlusIcon />
-          {t("settings.account.newKey")}
-        </Button>
+        <AddButton
+          className="w-fit"
+          onClick={startNew}
+          label={t("settings.account.newKey")}
+        />
       )}
       {keys?.length === 0 && <Muted>{t("settings.nothingHere")}</Muted>}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {keys?.map((key) => (
           <ListRow
+            boxed
             key={key.id}
             icon={<KeyIcon />}
             title={key.name}
@@ -116,7 +111,7 @@ export function ServerApiKeys({ userId }: { userId: string }) {
                 <Badge variant="error">{t("admin.revokedBadge")}</Badge>
               )
             }
-            actions={[
+            menu={[
               {
                 id: "revoke",
                 label: t("admin.revokeKey"),

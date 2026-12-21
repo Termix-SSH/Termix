@@ -587,6 +587,24 @@ describe("fetchWithOptions", () => {
     expect(calls[1].allowPrivateHosts).toBeUndefined();
   });
 
+  it("stops reading an answer that is too large", async () => {
+    let sent = 0;
+    setOidcFetch(
+      async () =>
+        new Response(
+          new ReadableStream<Uint8Array>({
+            pull(controller) {
+              sent++;
+              controller.enqueue(new Uint8Array(64 * 1024));
+            },
+          }),
+        ),
+    );
+    const response = await fetchWithOptions("https://idp.example/jwks");
+    await expect(response.json()).rejects.toThrow();
+    expect(sent).toBeLessThan(100);
+  });
+
   it("refuses to run before activate", async () => {
     setOidcFetch(null);
     await expect(fetchWithOptions("https://idp.example/")).rejects.toThrow(

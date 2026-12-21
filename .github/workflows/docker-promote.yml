@@ -2,7 +2,9 @@ name: Promote Docker Image
 
 # Points latest (or beta) at an image the release already pushed under its
 # version tag. Release runs this only after the GitHub release is published,
-# so a release that fails or is cancelled never moves latest.
+# so a release that fails or is cancelled never moves latest. A stable also
+# moves its line tag (27.1). A maintenance release of an older line moves only
+# that line's tag (26.12), never latest.
 
 on:
   workflow_call:
@@ -12,7 +14,7 @@ on:
         required: true
         type: string
       build_type:
-        description: "Production moves latest, Beta moves beta"
+        description: "Production moves latest and the line, Beta moves beta, Maintenance moves only the line"
         required: true
         type: string
     secrets:
@@ -41,11 +43,11 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      # latest (or beta) and the old -full and -minimal names of it, which
+      # The moving tags and the old -full and -minimal names of them, which
       # all point at the one image.
       - name: Determine tags
         run: |
-          FLOATS=$(node scripts/docker-tags.cjs --floating-only --build-type "$BUILD_TYPE" | tr '\n' ' ')
+          FLOATS=$(node scripts/docker-tags.cjs --floating-only --build-type "$BUILD_TYPE" --version "$VERSION" | tr '\n' ' ')
           [ -n "$FLOATS" ] || exit 1
           echo "FLOATS=$FLOATS" >> "$GITHUB_ENV"
 

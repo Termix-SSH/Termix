@@ -1,5 +1,5 @@
 import { ArrowSwitchIcon } from "@/components/icons";
-import { MetricCard } from "@/components/metric-card";
+import { Card } from "@/components/card";
 import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics.js";
@@ -32,10 +32,10 @@ export function SwapCard({
   const swap = metrics?.swap;
   const hasHistory = rows?.some((row) => row.swap_percent != null);
   return (
-    <MetricCard
+    <Card
       title={t("hostMetrics.swapUsage")}
       icon={<ArrowSwitchIcon className="size-icon" />}
-      scroll={activeTab === "live"}
+      maxBodyHeight={activeTab === "live" ? 360 : undefined}
     >
       {activeTab === "live" ? (
         swap == null ? (
@@ -105,6 +105,6 @@ export function SwapCard({
           )}
         </div>
       )}
-    </MetricCard>
+    </Card>
   );
 }

@@ -69,6 +69,8 @@ export interface LocalFilePaneProps {
    */
   onUploadToRemote?: (localPaths: string[]) => void;
   onPathChange?: (localPath: string) => void;
+  /** The SFTP page sends what is picked here to the other side. */
+  onSelectionChange?: (localPaths: string[]) => void;
 }
 
 function readStoredPath(): string | null {
@@ -93,6 +95,7 @@ export function useLocalFilePane({
   onRemoteItemsDropped,
   onUploadToRemote,
   onPathChange,
+  onSelectionChange,
 }: LocalFilePaneProps) {
   const { t } = useTranslation();
   const confirm = useConfirm();
@@ -107,6 +110,10 @@ export function useLocalFilePane({
   const [sortBy, setSortBy] = useState<LocalSortField>("name");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  useEffect(
+    () => onSelectionChange?.([...selected]),
+    [selected, onSelectionChange],
+  );
   const [anchorPath, setAnchorPath] = useState<string | null>(null);
   const historyRef = useRef<string[]>([]);
   const historyIndexRef = useRef(-1);

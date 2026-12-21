@@ -103,6 +103,12 @@ export class Parser {
   }
 }
 
+/**
+ * The largest message a browser may send on the display socket. Uploads and
+ * clipboard text arrive in small blobs, so this only stops abuse.
+ */
+export const DISPLAY_MAX_PAYLOAD = 4 * 1024 * 1024;
+
 /** Guacamole status codes, as guacd sends them in `error`. */
 export const Status = {
   SUCCESS: 0x0000,

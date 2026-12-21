@@ -85,6 +85,30 @@ describe("remote client tunnels on one shared connection", () => {
 });
 
 describe("local client tunnel errors", () => {
+  it("tells the desktop the real reason the SSH connection failed", async () => {
+    const mock = createMockCtx({
+      sandbox: true,
+      pluginId: "tunnels",
+      manifest,
+      capabilities: manifest.capabilities,
+      permissions: ["tunnels.use"],
+      hosts: [host()],
+    });
+    mock.ctx.ssh.connect = (async () => {
+      throw new Error("This host's key is not trusted yet.");
+    }) as unknown as typeof mock.ctx.ssh.connect;
+    const socket = new Socket();
+    createC2SRelay(mock.ctx)(socket.ws, "user-1");
+    socket.message({
+      type: "open",
+      tunnelConfig: { sourceHostId: 7, mode: "local", endpointPort: 8888 },
+    });
+    await vi.waitFor(() => expect(socket.readyState).toBe(3));
+    const errors = socket.messages().filter((m) => m.type === "error");
+    expect(errors).toHaveLength(1);
+    expect(errors[0].error).toContain("not trusted");
+  });
+
   it("closes the relay when the target ends its side of the channel", async () => {
     const mock = createMockCtx({
       sandbox: true,

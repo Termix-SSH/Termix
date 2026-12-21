@@ -1,5 +1,12 @@
 import "@xterm/xterm/css/xterm.css";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { FitAddon } from "@xterm/addon-fit";
 import { ClipboardAddon } from "@xterm/addon-clipboard";
 import { useXTerm } from "react-xtermjs";
@@ -45,6 +52,7 @@ import { loadRendererAddons } from "../terminal/terminal-renderers";
 import { peekTerminalClientSettings } from "../terminal-settings";
 
 import { kit } from "@/components/kit-looks";
+import { layoutDragging, onLayoutDragEnd } from "@/lib/layout-drag";
 export function LocalTerminal({
   instanceId,
   isVisible,
@@ -369,8 +377,11 @@ export function LocalTerminal({
 `);
       });
 
-    const observer = new ResizeObserver(() => fit());
+    const observer = new ResizeObserver(() => {
+      if (!layoutDragging()) fit();
+    });
     if (xtermRef.current) observer.observe(xtermRef.current);
+    const stopDragWatch = onLayoutDragEnd(fit);
     return () => {
       disposed = true;
       sessionReadyRef.current = false;
@@ -380,6 +391,7 @@ export function LocalTerminal({
       }
       terminal.attachCustomKeyEventHandler(() => true);
       observer.disconnect();
+      stopDragWatch();
       input.dispose();
       element?.removeEventListener("contextmenu", handleContextMenu);
       element?.removeEventListener("mouseup", handleSelectionMouseUp);
@@ -401,6 +413,11 @@ export function LocalTerminal({
     terminal,
     xtermRef,
   ]);
+
+  // A hidden tab's renderer is paused, so draw everything again on show.
+  useLayoutEffect(() => {
+    if (isVisible && terminal) repaintTerminal(terminal);
+  }, [isVisible, terminal]);
 
   useEffect(() => {
     if (!isVisible) return;

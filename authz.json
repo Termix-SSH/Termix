@@ -92,7 +92,11 @@
         "kind": "credential",
         "min": "use"
       },
-      "note": "Also needs connect access to body.hostId"
+      "note": "Also needs connect access to body.hostId",
+      "body": {
+        "hostId": "{{host}}"
+      },
+      "destructive": true
     },
     "GET /credentials/:id/hosts": {
       "access": "user",
@@ -212,8 +216,13 @@
     },
     "PATCH /host/db/host/:id/notes": {
       "access": "user",
-      "resource": { "kind": "host", "min": "edit" },
-      "body": { "notes": "host notes" }
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "body": {
+        "notes": "host notes"
+      }
     },
     "PUT /host/db/host/:id": {
       "access": "user",
@@ -3354,6 +3363,23 @@
         "id": "host"
       }
     },
+    "POST /plugin-api/host-metrics/host-metrics/managers/process-signal/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "params": {
+        "id": "host"
+      },
+      "body": {
+        "pid": 999999,
+        "signal": "CONT",
+        "name": "authz-none"
+      },
+      "destructive": true
+    },
     "GET /plugin-api/host-metrics/host-metrics/managers/top-memory/:id": {
       "access": "user",
       "permission": "host-metrics.use",
@@ -4011,6 +4037,26 @@
       "body": {
         "label": "authz-x"
       }
+    },
+    "GET /plugin-api/classic-layout/branding": {
+      "access": "user",
+      "permission": "classic-layout.branding"
+    },
+    "PATCH /plugin-api/classic-layout/branding": {
+      "access": "user",
+      "permission": "classic-layout.branding",
+      "body": {
+        "tagline": "authz"
+      }
+    },
+    "GET /plugin-api/classic-layout/interface-defaults": {
+      "access": "user",
+      "note": "Every signed in user reads the defaults the admin picked"
+    },
+    "PUT /plugin-api/classic-layout/interface-defaults": {
+      "access": "user",
+      "permission": "classic-layout.interface-defaults",
+      "destructive": true
     }
   },
   "seed": [

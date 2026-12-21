@@ -1,46 +1,31 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BarButton } from "@/components/frame-kit";
 import { JobProgress } from "@/components/job-progress";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
-import { Button } from "@/components/button";
-import { jobsStore, useAppJobs } from "./index";
-import { barJobs, jobDetail, jobTitle, nextBarChange } from "./job-text";
+import { Popover, PopoverTrigger } from "@/components/popover";
+import { Button, IconButton } from "@/components/button";
+import { BarMenu, BarMenuEntry } from "@/components/bar-menu";
+import { AlertIcon, SyncIcon } from "@/components/icons";
+import { jobsStore, type ClientJob } from "./index";
+import { jobDetail, jobTitle } from "./job-text";
+import { useBarJobs } from "./use-bar-jobs";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 
-export function JobsButton({ phone = false }: { phone?: boolean }) {
+type JobAction = "pause" | "resume" | "stop" | "seen" | "retry" | "cleanup";
+
+/** The open jobs menu and its trigger, shared by the bar and the indicator. */
+function useJobsMenu(phone = false) {
   const { t } = useTranslation();
-  const { callbacks, hosts } = useShellController();
-  const jobs = useAppJobs();
+  const state = useBarJobs(phone);
+  const { running, failed, job } = state;
   const [open, setOpen] = useState(false);
   const [error, setError] = useState(false);
-  const [, tick] = useState(0);
-  const now = Date.now();
-  const next = nextBarChange(jobs, now);
-  useEffect(() => {
-    if (!next) return;
-    const timer = window.setTimeout(
-      () => tick((n) => n + 1),
-      Math.max(0, next - Date.now()),
-    );
-    return () => window.clearTimeout(timer);
-  }, [next]);
-  const { running, recent, failed } = barJobs(jobs, now);
-  const job =
-    failed[0] ??
-    running.find((j) => j.state === "needs_answer") ??
-    running[0] ??
-    (!phone && recent[0]);
-  const act = (
-    id: string,
-    action: "pause" | "resume" | "stop" | "seen" | "retry" | "cleanup",
-  ) => {
+  const act = (id: string, action: JobAction) => {
     setError(false);
     void jobsStore()
       .act(id, action)
       .catch(() => setError(true));
   };
-  if (!job && !open && jobs.length === 0) return null;
   const label = failed.length
     ? t("jobs.bar.failed", { count: failed.length })
     : running.length > 1
@@ -48,14 +33,86 @@ export function JobsButton({ phone = false }: { phone?: boolean }) {
       : job
         ? jobTitle(t, job)
         : t("jobs.panel.title");
+  const onOpenChange = (value: boolean) => {
+    setOpen(value);
+    if (value) for (const j of failed) act(j.id, "seen");
+  };
+  return { ...state, open, setOpen, onOpenChange, error, act, label };
+}
+
+function JobsMenu({
+  menu,
+  align,
+}: {
+  menu: ReturnType<typeof useJobsMenu>;
+  align: "start" | "end";
+}) {
+  const { t } = useTranslation();
+  const { callbacks, hosts } = useShellController();
+  const openLink = (j: ClientJob) => {
+    const link = j.link!;
+    const host = hosts.list.find((h) => Number(h.id) === link.hostId);
+    if (host) callbacks.openTab(host, link.tabType, { data: link.data });
+    else if (!link.hostId)
+      callbacks.openSingletonTab(link.tabType, { data: link.data });
+    menu.setOpen(false);
+  };
   return (
-    <Popover
-      open={open}
-      onOpenChange={(value) => {
-        setOpen(value);
-        if (value) for (const j of failed) act(j.id, "seen");
-      }}
-    >
+    <BarMenu label={menu.label} align={align} wide>
+      {menu.error && (
+        <p role="alert" className="px-2 py-1 text-error">
+          {t("frame.jobActionFailed")}
+        </p>
+      )}
+      {menu.jobs.map((j) => {
+        const detail = jobDetail(t, j);
+        const state = t(`jobs.state.${j.paused ? "paused" : j.state}`);
+        return (
+          <BarMenuEntry
+            key={j.id}
+            title={jobTitle(t, j)}
+            detail={detail ? `${state}, ${detail}` : state}
+            progress={
+              j.state === "running" && (
+                <JobProgress percent={j.percent} label={jobTitle(t, j)} />
+              )
+            }
+            actions={
+              <>
+                {(["pause", "resume", "stop", "retry", "cleanup"] as const)
+                  .filter((action) => j.can[action])
+                  .map((action) => (
+                    <Button
+                      key={action}
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => menu.act(j.id, action)}
+                    >
+                      {t(`jobs.action.${action}`)}
+                    </Button>
+                  ))}
+                {j.link && (
+                  <Button size="sm" variant="ghost" onClick={() => openLink(j)}>
+                    {t("frame.open")}
+                  </Button>
+                )}
+              </>
+            }
+          />
+        );
+      })}
+    </BarMenu>
+  );
+}
+
+/** Jobs in the bottom bar: the front job, its progress, and the jobs menu. */
+export function JobsButton({ phone = false }: { phone?: boolean }) {
+  const { t } = useTranslation();
+  const menu = useJobsMenu(phone);
+  const { job, failed, label } = menu;
+  if (!job && !menu.open && menu.jobs.length === 0) return null;
+  return (
+    <Popover open={menu.open} onOpenChange={menu.onOpenChange}>
       <PopoverTrigger asChild>
         <BarButton tone={failed.length ? "error" : undefined}>
           {label}{" "}
@@ -72,62 +129,35 @@ export function JobsButton({ phone = false }: { phone?: boolean }) {
           )}
         </BarButton>
       </PopoverTrigger>
-      <PopoverContent
-        side="top"
-        align="end"
-        className="max-h-dialog overflow-y-auto"
-      >
-        {error && <p role="alert">{t("frame.jobActionFailed")}</p>}
-        {jobs.map((j) => (
-          <div key={j.id} className="py-2">
-            <div>{jobTitle(t, j)}</div>
-            <small>
-              {t(`jobs.state.${j.paused ? "paused" : j.state}`)}{" "}
-              {jobDetail(t, j)}
-            </small>
-            {j.state === "running" && (
-              <JobProgress percent={j.percent} label={jobTitle(t, j)} />
-            )}
-            <div className="flex gap-1">
-              {(["pause", "resume", "stop", "retry", "cleanup"] as const)
-                .filter((action) => j.can[action])
-                .map((action) => (
-                  <Button
-                    key={action}
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => act(j.id, action)}
-                  >
-                    {t(`jobs.action.${action}`)}
-                  </Button>
-                ))}
-              {j.link && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    const link = j.link!;
-                    const host = hosts.list.find(
-                      (h) => Number(h.id) === link.hostId,
-                    );
-                    if (host)
-                      callbacks.openTab(host, link.tabType, {
-                        data: link.data,
-                      });
-                    else if (!link.hostId)
-                      callbacks.openSingletonTab(link.tabType, {
-                        data: link.data,
-                      });
-                    setOpen(false);
-                  }}
-                >
-                  {t("frame.open")}
-                </Button>
-              )}
-            </div>
-          </div>
-        ))}
-      </PopoverContent>
+      <JobsMenu menu={menu} align="end" />
+    </Popover>
+  );
+}
+
+/**
+ * With the bottom bar hidden, a job that runs or failed still shows: a
+ * small button in the sidebar foot that opens the same jobs menu.
+ */
+export function JobsIndicator() {
+  const menu = useJobsMenu();
+  const { job, failed, label } = menu;
+  if (!job && !menu.open) return null;
+  return (
+    <Popover open={menu.open} onOpenChange={menu.onOpenChange}>
+      <PopoverTrigger asChild>
+        <IconButton
+          label={label}
+          data-testid="jobs-indicator"
+          className={
+            failed.length
+              ? "text-error hover:text-error"
+              : "text-link hover:text-link"
+          }
+        >
+          {failed.length ? <AlertIcon /> : <SyncIcon />}
+        </IconButton>
+      </PopoverTrigger>
+      <JobsMenu menu={menu} align="start" />
     </Popover>
   );
 }

@@ -1,12 +1,11 @@
 import { canBrowseFiles } from "../host-settings";
 import { useHosts, useTranslation } from "@/app-api";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import type {
   FileManagerWidgetConfig,
   WidgetEditFormProps,
 } from "./homepage.js";
 
-import { kit } from "@/components/kit-looks";
 export function FileManagerWidgetEditForm({
   config,
   onChange,
@@ -20,12 +19,11 @@ export function FileManagerWidgetEditForm({
       <label className="text-small font-strong text-fg-dim">
         {t("common.host")}
       </label>
-      <Select2
+      <Select
         value={config.hostId || ""}
         onChange={(e) =>
           onChange({ ...config, hostId: Number(e.target.value) })
         }
-        className={`h-control text-small px-2 ${kit.content} ${kit.lineBox}`}
       >
         <option value="">{t("common.selectHost")}</option>
         {options.map((host) => (
@@ -33,7 +31,7 @@ export function FileManagerWidgetEditForm({
             {host.name || host.ip}
           </option>
         ))}
-      </Select2>
+      </Select>
     </div>
   );
 }

@@ -1,3 +1,6 @@
+/** No single read may ask for more; a full 8192x8192 RGBA frame fits. */
+export const MAX_READ = 256 * 1024 * 1024;
+
 /**
  * Awaitable reads over a socket's data. Reads that the buffer can already
  * satisfy resolve without waiting for new data.
@@ -41,6 +44,7 @@ export class ByteReader {
 
   async bytes(n: number): Promise<Buffer> {
     if (n === 0) return Buffer.alloc(0);
+    if (!(n > 0 && n <= MAX_READ)) throw new Error("Read too large");
     while (this.length < n) {
       if (this.closedWith) throw this.closedWith;
       await new Promise<void>((resolve) => {
@@ -61,6 +65,14 @@ export class ByteReader {
     this.chunks = rest.length ? [rest] : [];
     this.length = rest.length;
     return out;
+  }
+
+  /** Drops `n` bytes without holding more than 1 MiB of them at once. */
+  async skip(n: number): Promise<void> {
+    const step = 1024 * 1024;
+    for (let left = n; left > 0; left -= step) {
+      await this.bytes(Math.min(step, left));
+    }
   }
 
   async u8(): Promise<number> {

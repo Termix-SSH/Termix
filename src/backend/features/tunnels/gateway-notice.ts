@@ -19,6 +19,7 @@ export async function registerGatewayNotice(
    * @openapi
    * /plugin-api/tunnels/gateways:
    *   get:
+   *     tags: [Tunnels]
    *     summary: Return the empty gateway list for older clients
    *     responses:
    *       200:
@@ -30,6 +31,7 @@ export async function registerGatewayNotice(
    * @openapi
    * /plugin-api/tunnels/gateway-notice:
    *   get:
+   *     tags: [Tunnels]
    *     summary: Check whether the caller had a gateway and has not dismissed the notice
    *     responses:
    *       200:
@@ -53,6 +55,7 @@ export async function registerGatewayNotice(
    * @openapi
    * /plugin-api/tunnels/gateway-notice:
    *   post:
+   *     tags: [Tunnels]
    *     summary: Dismiss the caller's gateway notice
    *     responses:
    *       204:

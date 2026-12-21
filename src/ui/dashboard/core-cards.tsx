@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { DataSlot } from "@/components/data-view/DataSlot";
 import { VersionBadge } from "@/components/version-badge";
-import { Meter } from "@/components/meter";
+import { StatStrip } from "@/components/facts";
 import { StatusDot } from "@/components/status";
-import { RowButton } from "@/components/list-row";
+import { RowButton } from "@/components/list";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { activityTarget } from "@/lib/activity-types";
 import {
@@ -13,13 +13,17 @@ import {
   listHostActions,
 } from "@/sidebar/host-contributions";
 import { getDefaultConnectionTab } from "@/lib/host-connection-tabs";
-import { createPluginApi } from "@/lib/plugin-transport";
 import { parseServerTime } from "@/lib/server-time";
-import { cachedHostStats } from "@/hosts/host-stats";
 import { type RecentActivityItem } from "@/api/dashboard-api";
 import { type Host, type TabType } from "@/types/ui-types";
 import { useTranslation } from "react-i18next";
-import { GearIcon, KeyIcon, PersonIcon, PlusIcon } from "@/components/icons";
+import {
+  GearIcon,
+  HistoryIcon,
+  KeyIcon,
+  PersonIcon,
+  PlusIcon,
+} from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 export type VersionStatus =
@@ -30,58 +34,12 @@ export interface ServerFacts {
   versionStatus: VersionStatus;
   releaseUrl: string;
   uptime: string;
+  activeTerminals?: number;
   database: "healthy" | "error";
 }
 
-interface SummaryRow {
-  hostId: number;
-  cpu: number | null;
-  memory: number | null;
-}
-
-const HOT = 75;
-const HOT_LIMIT = 3;
-const SUMMARY_MS = 60_000;
-
-/** The newest stats of every host, in one request, while the card shows. */
-function useSummary(isVisible: boolean): SummaryRow[] {
-  const [rows, setRows] = useState<SummaryRow[]>([]);
-  useEffect(() => {
-    if (!isVisible) return;
-    let stop = false;
-    const load = () => {
-      if (document.visibilityState === "hidden") return;
-      createPluginApi("host-metrics")
-        .get<SummaryRow[]>("/metrics/summary")
-        .then((res) => {
-          if (!stop && Array.isArray(res.data)) setRows(res.data);
-        })
-        .catch(() => {});
-    };
-    load();
-    const timer = setInterval(load, SUMMARY_MS);
-    return () => {
-      stop = true;
-      clearInterval(timer);
-    };
-  }, [isVisible]);
-  return rows;
-}
-
-function hotSpots(
-  rows: SummaryRow[],
-  hosts: Host[],
-  key: "cpu" | "memory",
-): { host: Host; value: number }[] {
-  const byId = new Map(hosts.map((host) => [Number(host.id), host]));
-  return rows
-    .filter((row) => (row[key] ?? 0) >= HOT && byId.has(row.hostId))
-    .sort((a, b) => (b[key] ?? 0) - (a[key] ?? 0))
-    .slice(0, HOT_LIMIT)
-    .map((row) => ({ host: byId.get(row.hostId)!, value: row[key]! }));
-}
-
-function Count({
+/** One number in the Fleet card, with its caption. Features add their own. */
+export function FleetCount({
   label,
   value,
   of,
@@ -94,11 +52,10 @@ function Count({
   tone?: "ok" | "error";
   onClick?: () => void;
 }) {
-  return (
-    <RowButton
-      onClick={() => onClick?.()}
-      className="h-auto flex-col items-start gap-1 rounded-control px-2 py-1"
-    >
+  const className =
+    "flex h-auto min-h-touch flex-auto flex-col items-start justify-center gap-1 rounded-control px-2 py-1 pointer-coarse:h-auto";
+  const content = (
+    <>
       <span className="flex items-baseline gap-1">
         <span
           className={cn(
@@ -114,126 +71,96 @@ function Count({
         )}
       </span>
       <span className="truncate text-small text-fg-dim">{label}</span>
+    </>
+  );
+  return onClick ? (
+    <RowButton onClick={onClick} className={className}>
+      {content}
     </RowButton>
+  ) : (
+    <div className={className}>{content}</div>
   );
 }
 
-function HotList({
-  label,
-  spots,
-  onOpen,
-}: {
-  label: string;
-  spots: { host: Host; value: number }[];
-  onOpen: (host: Host) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex min-w-0 flex-col gap-1 px-2 py-1 md:row-span-2">
-      <span className="text-small text-fg-dim">{label}</span>
-      {spots.length === 0 ? (
-        <span className="text-small text-fg-dim">
-          {t("dashboard.fleet.calm")}
-        </span>
-      ) : (
-        spots.map(({ host, value }) => (
-          <button
-            key={host.id}
-            type="button"
-            onClick={() => onOpen(host)}
-            className="grid min-w-0 grid-cols-[1fr_auto] items-center gap-2 text-left text-small hover:text-link"
-          >
-            <span className="truncate">{host.name || host.ip}</span>
-            <span className="font-mono">{Math.round(value)}%</span>
-          </button>
-        ))
-      )}
-    </div>
-  );
-}
-
-/**
- * Fleet numbers: hosts on and off, the hosts running hot on CPU and memory,
- * and one line about this server. Took the place of the status strip, the
- * counters strip and Busiest hosts.
- */
 export function FleetCard({
   hosts,
   credentialCount,
   server,
-  isVisible,
   statusLoading,
   onOpenSingletonTab,
-  onOpenTab,
 }: {
   hosts: Host[];
   credentialCount: number;
   server: ServerFacts;
-  isVisible: boolean;
   statusLoading?: boolean;
   onOpenSingletonTab: (type: TabType) => void;
-  onOpenTab: (host: Host, type: TabType) => void;
 }) {
   const { t } = useTranslation();
-  const rows = useSummary(isVisible);
   const checked = hosts.filter((host) => host.statusCheckEnabled !== false);
   const online = checked.filter((host) => host.status === "online").length;
   const offline = statusLoading
     ? 0
     : checked.filter((host) => host.status === "offline").length;
-  const openStats = (host: Host) => onOpenTab(host, "host-metrics" as TabType);
   return (
-    <div className="h-full min-h-0 overflow-y-auto p-2">
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-[auto_auto_auto_1fr_1fr] md:grid-rows-[auto_1fr]">
-        <Count
-          label={t("dashboard.fleet.online")}
-          value={online}
-          of={checked.length}
-          tone="ok"
-          onClick={() => onOpenSingletonTab("hosts" as TabType)}
+    <div className="flex h-full min-h-0 flex-wrap items-stretch gap-2 overflow-y-auto p-2">
+      <FleetCount
+        label={t("dashboard.fleet.online")}
+        value={online}
+        of={checked.length}
+        tone="ok"
+        onClick={() => onOpenSingletonTab("hosts" as TabType)}
+      />
+      <FleetCount
+        label={t("dashboard.fleet.offline")}
+        value={offline}
+        tone="error"
+        onClick={() => onOpenSingletonTab("hosts" as TabType)}
+      />
+      <FleetCount
+        label={t("dashboard.totalCredentials")}
+        value={credentialCount}
+        onClick={() => onOpenSingletonTab("credentials" as TabType)}
+      />
+      {server.activeTerminals !== undefined && (
+        <FleetCount
+          label={t("dashboard.fleet.terminals")}
+          value={server.activeTerminals}
         />
-        <Count
-          label={t("dashboard.fleet.offline")}
-          value={offline}
-          tone="error"
-          onClick={() => onOpenSingletonTab("hosts" as TabType)}
-        />
-        <Count
-          label={t("dashboard.totalCredentials")}
-          value={credentialCount}
-          onClick={() => onOpenSingletonTab("credentials" as TabType)}
-        />
-        <HotList
-          label={t("dashboard.fleet.cpuHot")}
-          spots={hotSpots(rows, hosts, "cpu")}
-          onOpen={openStats}
-        />
-        <HotList
-          label={t("dashboard.fleet.memoryHot")}
-          spots={hotSpots(rows, hosts, "memory")}
-          onOpen={openStats}
-        />
-        {/* Sits under the counts, beside the hot lists, so three hot hosts fit. */}
-        <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 self-end px-2 text-small text-fg-dim md:col-span-3">
-          <span className="inline-flex items-center gap-1">
-            Termix {server.version || "-"}
-            <VersionBadge
-              status={server.versionStatus}
-              releaseUrl={server.releaseUrl}
-            />
-          </span>
-          <span>{t("dashboard.fleet.up", { time: server.uptime || "-" })}</span>
-          <span
-            className={server.database === "error" ? "text-error" : undefined}
-          >
-            {server.database === "healthy"
-              ? t("dashboard.fleet.databaseOk")
-              : t("dashboard.fleet.databaseError")}
-          </span>
-          {/* Counters other features add, like running tunnels. */}
-          <ComponentSlot slotId="dashboard.counters" />
-        </div>
-      </div>
+      )}
+      {/* Counts other features add, like running tunnels. */}
+      <ComponentSlot slotId="dashboard.counters" />
+      <StatStrip
+        className="contents [&>div]:flex-auto [&>div]:flex-col-reverse [&>div]:justify-center [&>div]:gap-1 [&>div]:px-2 [&>div]:py-1 [&_dd]:text-title"
+        stats={[
+          {
+            key: "version",
+            label: t("dashboard.fleet.version"),
+            value: (
+              <span className="inline-flex items-center gap-1">
+                {server.version || "-"}
+                <VersionBadge
+                  status={server.versionStatus}
+                  releaseUrl={server.releaseUrl}
+                />
+              </span>
+            ),
+          },
+          {
+            key: "uptime",
+            label: t("dashboard.fleet.uptime"),
+            value: server.uptime || "-",
+          },
+          {
+            key: "database",
+            label: t("dashboard.fleet.database"),
+            value:
+              server.database === "healthy"
+                ? t("dashboard.fleet.ok")
+                : t("dashboard.fleet.error"),
+            tone: server.database === "error" ? "text-error" : undefined,
+          },
+        ]}
+      />
     </div>
   );
 }
@@ -255,39 +182,56 @@ function HostLine({
 }) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
+  const identity = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(
+    () => typeof IntersectionObserver === "undefined",
+  );
+  useEffect(() => {
+    if (seen || !showSlots || !identity.current) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setSeen(true);
+        observer.disconnect();
+      }
+    });
+    observer.observe(identity.current);
+    return () => observer.disconnect();
+  }, [seen, showSlots]);
   const status = statusLoading ? "unknown" : (host.status ?? "unknown");
-  const sample = cachedHostStats(Number(host.id));
   const context = {
     hostId: Number(host.id),
     host,
     online: status === "online",
   };
   return (
-    <RowButton onClick={() => onOpen(host)}>
-      <StatusDot
-        tone={
-          status === "online" ? "ok" : status === "offline" ? "bad" : "idle"
-        }
-        title={t(`hostsPage.${status}`)}
-      />
-      <span className="min-w-0 truncate">{host.name || host.ip}</span>
-      <span className="min-w-0 flex-1 truncate font-mono text-small text-fg-dim">
-        {hostAddress(host)}
-      </span>
-      {showSlots && !isMobile && (
+    <RowButton
+      onClick={() => onOpen(host)}
+      className="h-auto min-h-row flex-wrap gap-y-1 py-1 pointer-coarse:h-auto pointer-coarse:min-h-touch"
+    >
+      <div
+        ref={identity}
+        className="flex min-w-0 flex-auto basis-form-label items-center gap-2"
+      >
+        <StatusDot
+          tone={
+            status === "online" ? "ok" : status === "offline" ? "bad" : "idle"
+          }
+          title={t(`hostsPage.${status}`)}
+        />
+        <span className="min-w-0 truncate">{host.name || host.ip}</span>
+        <span className="min-w-0 flex-1 truncate font-mono text-small text-fg-dim">
+          {hostAddress(host)}
+        </span>
+      </div>
+      {seen && showSlots && !isMobile && (
         <DataSlot
+          className="max-w-full flex-wrap"
           slotId="dashboard.hostRow"
           rowKey={host.id}
           context={context}
         />
       )}
-      {sample && status === "online" && !isMobile && (
-        <span className="flex w-1/5 shrink-0 flex-col gap-1">
-          <Meter percent={sample.cpu.percent ?? null} />
-          <Meter percent={sample.memory.percent ?? null} />
-        </span>
-      )}
-      {showSlots && !statusLoading && (
+      {seen && showSlots && !statusLoading && (
         <DataSlot
           slotId="dashboard.hostRowBadge"
           rowKey={host.id}
@@ -340,10 +284,7 @@ export function HostsCard({
   onOpenTab: (host: Host, type: TabType) => void;
 }) {
   const { t } = useTranslation();
-  const list =
-    show === "all"
-      ? hosts.filter((host) => host.statusCheckEnabled !== false)
-      : pinnedAndRecent(hosts, activity);
+  const list = show === "all" ? hosts : pinnedAndRecent(hosts, activity);
   const connect = (host: Host) => {
     const type = getDefaultConnectionTab(host);
     if (type) onOpenTab(host, type);
@@ -410,11 +351,13 @@ export function RecentActivityList({
       {activity.map((item) => {
         const host = hosts.find((h) => h.id === String(item.hostId));
         const target = activityTarget(item.type);
+        const Icon = target?.icon ?? HistoryIcon;
         const open = () => {
           if (host && target) onOpenTab(host, target.tab);
         };
         return (
           <RowButton key={item.id} onClick={open}>
+            <Icon className="size-icon shrink-0 text-fg-dim" />
             <span className="min-w-0 truncate">{item.hostName}</span>
             <span className="min-w-0 flex-1 truncate text-small text-fg-dim">
               {target?.labelKey
@@ -468,17 +411,25 @@ export function QuickActions({
     },
   ];
   return (
-    <div className="flex flex-col py-1">
-      {actions.map(({ icon: Icon, label, onClick }) => (
-        <RowButton
-          key={label}
-          onClick={onClick}
-          className="[&_svg]:size-icon [&_svg]:text-fg-dim"
-        >
-          <Icon />
-          <span className="truncate">{label}</span>
-        </RowButton>
-      ))}
+    // A wide card lays the actions out side by side instead of a short stack.
+    <div className="@container h-full min-h-0 overflow-y-auto p-1">
+      <div
+        className={cn(
+          "grid min-h-full auto-rows-fr grid-cols-2 gap-1",
+          isAdmin ? "@3xl:grid-cols-4" : "@3xl:grid-cols-3",
+        )}
+      >
+        {actions.map(({ icon: Icon, label, onClick }) => (
+          <RowButton
+            key={label}
+            onClick={onClick}
+            className="h-auto min-h-touch flex-col justify-center gap-1 rounded-control p-1 text-center pointer-coarse:h-auto [&_svg]:size-6 [&_svg]:shrink-0 [&_svg]:text-fg-dim @3xl:[&_svg]:size-tool-row"
+          >
+            <Icon />
+            <span className="min-w-0">{label}</span>
+          </RowButton>
+        ))}
+      </div>
     </div>
   );
 }

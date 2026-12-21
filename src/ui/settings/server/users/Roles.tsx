@@ -2,10 +2,10 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Badge } from "@/components/badge";
-import { Button } from "@/components/button";
+import { Button, AddButton } from "@/components/button";
 import { Input } from "@/components/input";
-import { KeyIcon, PeopleIcon, PlusIcon, TrashIcon } from "@/components/icons";
-import { ListRow } from "@/components/list-row";
+import { KeyIcon, PeopleIcon, TrashIcon } from "@/components/icons";
+import { ListCard, ListRow } from "@/components/list";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
   createRole,
@@ -180,16 +180,17 @@ export function Roles({
           }}
         />
       ) : (
-        <Button className="w-fit" onClick={() => setCreating(true)}>
-          <PlusIcon />
-          {t("admin.createRole")}
-        </Button>
+        <AddButton
+          className="w-fit"
+          onClick={() => setCreating(true)}
+          label={t("admin.createRole")}
+        />
       )}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {roles.map((role) => {
           const permissions = rolePermissions(role);
           return (
-            <React.Fragment key={role.id}>
+            <ListCard key={role.id}>
               <ListRow
                 icon={<PeopleIcon />}
                 title={roleLabel(t, role.displayName)}
@@ -211,7 +212,7 @@ export function Roles({
                     </Badge>
                   </>
                 }
-                actions={[
+                menu={[
                   {
                     id: "permissions",
                     label: t("admin.rolePermissions.editAction"),
@@ -241,7 +242,7 @@ export function Roles({
                   onCancel={() => setEditing(null)}
                 />
               )}
-            </React.Fragment>
+            </ListCard>
           );
         })}
       </div>

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { PluginApiClient } from "@/app-api";
+import { listRegisteredRailItems } from "@/sidebar/rail-items";
 import {
   renderWithApp,
   type RenderedPluginApp,
@@ -107,6 +108,9 @@ describe(`${manifest.id} activate`, () => {
     expect(rendered.registered.railItems()).toEqual([
       expect.objectContaining({ id: "alerts", permission: "alerts.use" }),
     ]);
+    expect(
+      listRegisteredRailItems().find((item) => item.id === "alerts")?.kind,
+    ).toBe("tab");
     expect(rendered.registered.panels()).toEqual(["alerts"]);
     expect(rendered.registered.tabs()).toEqual(["alerts"]);
     expect(rendered.registered.slot("shell.overlay")).toEqual([
@@ -251,6 +255,12 @@ describe("the alert history", () => {
     );
     expect(tab.textContent).toContain("1 channel failed");
     expect(tab.textContent).toContain(locales.sections.history);
+    expect(
+      within(tab).getByRole("table", { name: locales.nav.alerts }),
+    ).toBeTruthy();
+    expect(
+      within(tab).queryByRole("button", { name: locales.bell.openPage }),
+    ).toBeNull();
   });
 
   it("opens an announcement with its buttons and Markdown body", async () => {

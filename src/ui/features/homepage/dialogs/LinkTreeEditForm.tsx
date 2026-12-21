@@ -1,7 +1,7 @@
 import { useTranslation } from "@/app-api";
-import { PlusIcon, TrashIcon } from "@/components/icons";
+import { TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { Button } from "@/components/button";
+import { AddButton, IconButton } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 
 import type {
@@ -66,14 +66,14 @@ export function LinkTreeEditForm({
                 value={section.heading}
                 onChange={(e) => updateSection(si, { heading: e.target.value })}
                 placeholder={t("homepage.sectionHeading")}
-                className="h-6 text-small flex-1 font-strong"
+                className="h-control text-small flex-1 font-strong"
               />
-              <button
+              <IconButton
+                label={t("common.remove")}
                 onClick={() => removeSection(si)}
-                className="p-1 text-fg-dim hover:text-error"
               >
-                <TrashIcon size={12} />
-              </button>
+                <TrashIcon />
+              </IconButton>
             </div>
             <div className="flex flex-col gap-1 pl-2">
               {section.links.map((link, li) => (
@@ -84,7 +84,7 @@ export function LinkTreeEditForm({
                       updateLink(si, li, { label: e.target.value })
                     }
                     placeholder={t("homepage.linkLabel")}
-                    className="h-6 text-small flex-1"
+                    className="h-control text-small flex-1"
                   />
                   <Input
                     value={link.url}
@@ -92,33 +92,30 @@ export function LinkTreeEditForm({
                       updateLink(si, li, { url: e.target.value })
                     }
                     placeholder="https://..."
-                    className="h-6 text-small flex-1"
+                    className="h-control text-small flex-1"
                   />
-                  <button
+                  <IconButton
+                    label={t("common.remove")}
                     onClick={() => removeLink(si, li)}
-                    className="p-0 text-fg-dim hover:text-error"
                   >
-                    <TrashIcon size={12} />
-                  </button>
+                    <TrashIcon />
+                  </IconButton>
                 </div>
               ))}
-              <button
+              <AddButton
+                variant="ghost"
+                className="self-start"
                 onClick={() => addLink(si)}
-                className="flex items-center gap-1 text-small text-accent hover:opacity-80 mt-0 self-start"
-              >
-                <PlusIcon size={12} /> {t("homepage.addLink")}
-              </button>
+                label={t("homepage.addLink")}
+              />
             </div>
           </div>
         ))}
-        <Button
-          variant="outline"
-          size="sm"
+        <AddButton
           onClick={addSection}
-          className="mt-1 h-control text-small gap-1"
-        >
-          <PlusIcon size={12} /> {t("homepage.addSection")}
-        </Button>
+          className="mt-1"
+          label={t("homepage.addSection")}
+        />
       </div>
       <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
         <Checkbox

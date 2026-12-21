@@ -92,6 +92,7 @@ export function activate(app: TermixApp): void {
     id: VIEW_ID,
     icon: BellIcon,
     titleKey: "nav.alerts",
+    kind: "tab",
     placement: "footer",
     simplePreset: true,
     promotable: true,

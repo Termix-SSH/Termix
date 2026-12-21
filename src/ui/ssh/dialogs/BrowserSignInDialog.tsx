@@ -74,7 +74,7 @@ export function BrowserSignInDialog({
               {t("sshAuth.browserSignInCode")}
             </p>
             <div className="py-2 text-center">
-              <div className="text-title font-mono font-strong text-accent">
+              <div className="text-title font-mono font-strong text-link">
                 {code}
               </div>
             </div>

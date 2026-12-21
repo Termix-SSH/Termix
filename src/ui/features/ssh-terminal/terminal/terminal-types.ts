@@ -50,6 +50,9 @@ export interface TerminalHandle {
   reconnect: () => void;
   reconnectIfDisconnected: () => boolean;
   isConnected: () => boolean;
+  isConnecting: () => boolean;
+  /** Calls back when the session connects, drops or starts connecting. */
+  subscribeConnection: (listener: () => void) => () => void;
   fit: () => void;
   focus: () => void;
   /** Writes to this session only, for callers that pick their own targets. */

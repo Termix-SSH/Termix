@@ -13,10 +13,12 @@ import type {
   PickHostTarget,
 } from "@/shell/split/EmptyPanePicker";
 import type {
+  PaneToolPick,
   SplitSummary,
   SplitTab,
   TabSplitAction,
 } from "@/shell/split/split-tabs";
+import type { HostActionDef } from "@/sidebar/host-contributions";
 
 export interface DockRegion {
   view: string;
@@ -137,6 +139,19 @@ export interface ShellSplit {
   handleAction: (action: TabSplitAction) => void;
   viewActions: (splitTabId: string) => SplitViewActions;
   emptyPane: EmptyPaneApi;
+  /**
+   * Shows a host tool in a pane of the active split and keeps the split:
+   * the pane already shows it, a free tab of it moves in, or a new one
+   * opens there (with `action` when the tool has one).
+   */
+  showTool: (
+    paneId: string,
+    host: Host,
+    pick: PaneToolPick,
+    action?: HostActionDef,
+  ) => void;
+  /** The next tab opened in the next few seconds fills the focused pane. */
+  aimFocusedPane: () => void;
 }
 
 export interface ShellHosts {

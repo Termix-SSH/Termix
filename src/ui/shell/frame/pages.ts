@@ -1,6 +1,5 @@
 import { useMemo, type ComponentType } from "react";
 import {
-  AppsIcon,
   BellIcon,
   CodeSquareIcon,
   DashboardIcon,
@@ -27,11 +26,11 @@ import { hasFeatureFrontend } from "@/features";
 import { usePluginUiPreferences, useTranslation } from "@/app-api";
 import { useInterfaceDefaults } from "@/features/classic-layout/interface-defaults";
 import { usePinnedPages, usePinnedPagesSet } from "@/shell/layout/use-layout";
-import { ALWAYS_PINNED_BEFORE } from "@/shell/layout/layout-settings";
+import { withDefaultPins } from "@/shell/layout/layout-settings";
 
 /**
- * A place in the app that is not a host: Dashboard, Snippets, Tunnels and
- * every page a plugin adds. Each opens as one tab of its own.
+ * A place in the app that is not a host: Hosts, Dashboard, Snippets, Tunnels
+ * and every page a plugin adds. Each opens as one tab of its own.
  */
 export interface PageDef {
   id: string;
@@ -48,6 +47,7 @@ export interface PageDef {
 /** Every core page has its own icon, so none look alike. */
 const CORE_ICONS: Record<string, Icon> = {
   dashboard: DashboardIcon,
+  hosts: ServerIcon,
   snippets: CodeSquareIcon,
   "port-forwarding": LinkIcon,
   tunnel: LinkIcon,
@@ -60,27 +60,25 @@ const CORE_ICONS: Record<string, Icon> = {
   "local-files": FileDirectoryIcon,
   files: FileDirectoryIcon,
   alerts: BellIcon,
-  homepage: AppsIcon,
-  "add-host": ServerIcon,
-  "host-defaults": ServerIcon,
   rdp: DeviceDesktopIcon,
 };
 
 /**
- * Shown elsewhere: All hosts is fixed at the top, alerts are on the bell.
- * host-manager only sends old saved tabs to All hosts.
+ * Shown elsewhere: alerts are on the bell, Settings and New host have their
+ * own buttons. host-manager only sends old saved tabs to Hosts, and the
+ * Homepage tab only opens old saved Homepage tabs as the dashboard.
  */
 const NOT_PAGES = new Set([
-  "hosts",
   "host-manager",
   "alerts",
   "settings",
   "add-host",
   "host-defaults",
+  "homepage",
 ]);
 
-/** Order of the core pages in More pages. */
-const CORE_ORDER = ["dashboard", "snippets", "port-forwarding"];
+/** Order of the first core pages in the page menu. */
+const CORE_ORDER = ["dashboard", "hosts", "credentials"];
 
 export function pageIcon(id: string): Icon | null {
   return CORE_ICONS[id] ?? null;
@@ -103,7 +101,7 @@ export function usePages(): PageDef[] {
       seen.add(page.id);
       pages.push(page);
     };
-    if (getTabType("dashboard")) {
+    if (getTabType("dashboard"))
       add({
         id: "dashboard",
         label: t("tab.dashboard"),
@@ -111,7 +109,6 @@ export function usePages(): PageDef[] {
         group: "core",
         tabType: "dashboard",
       });
-    }
     for (const item of railItems) {
       if (item.hidden) continue;
       const plugin = isPluginItem(item);
@@ -161,20 +158,9 @@ export function usePages(): PageDef[] {
   }, [t, railItems, tabTypes]);
 }
 
-/** The tab type a page id opens; All hosts opens the hosts page. */
+/** The tab type a page id opens. */
 export function pageTabType(id: string): string {
   return id;
-}
-
-/** Tab types that are pages, not host tools, for the open page list. */
-export function isPageTab(type: string, pages: PageDef[]): boolean {
-  return (
-    type === "hosts" ||
-    type === "add-host" ||
-    type === "host-defaults" ||
-    type === "settings" ||
-    pages.some((page) => page.tabType === type)
-  );
 }
 
 interface OldRailPins extends Record<string, unknown> {
@@ -182,14 +168,10 @@ interface OldRailPins extends Record<string, unknown> {
   railPinsSet?: boolean;
 }
 
-function withDashboard(ids: string[]): string[] {
-  return [...new Set([...ALWAYS_PINNED_BEFORE, ...ids])];
-}
-
 /**
- * The pages pinned under All hosts. A locked admin template wins and hides
- * the pin buttons. Until the user pins something, the apps they pinned to
- * the old rail (or the admin's defaults) carry over.
+ * The pages pinned at the top of the sidebar. A locked admin template wins
+ * and hides the pin buttons. Until the user pins something, the apps they
+ * pinned to the 26.12 rail (or the admin's defaults) follow the defaults.
  */
 export function usePagePins(): { pinned: string[]; locked: boolean } {
   const pinned = usePinnedPages();
@@ -198,12 +180,12 @@ export function usePagePins(): { pinned: string[]; locked: boolean } {
   const { template } = useInterfaceDefaults();
   return useMemo(() => {
     if (template?.locked)
-      return { pinned: withDashboard(template.pins), locked: true };
+      return { pinned: withDefaultPins(template.pins), locked: true };
     if (pinnedSet) return { pinned, locked: false };
     if (values.railPinsSet)
-      return { pinned: withDashboard(values.railPins ?? []), locked: false };
+      return { pinned: withDefaultPins(values.railPins ?? []), locked: false };
     if (template?.pins?.length)
-      return { pinned: withDashboard(template.pins), locked: false };
+      return { pinned: withDefaultPins(template.pins), locked: false };
     return { pinned, locked: false };
   }, [pinned, pinnedSet, values.railPins, values.railPinsSet, template]);
 }

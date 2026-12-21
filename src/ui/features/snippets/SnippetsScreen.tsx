@@ -6,7 +6,7 @@ import {
   useTranslation,
   type PanelProps,
 } from "@/app-api";
-import { Button } from "@/components/button";
+import { AddButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import {
   CodeSquareIcon,
@@ -22,11 +22,9 @@ import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane } from "@/components/pane";
 import { RowMenuButton, type RowAction } from "@/components/row-actions";
 import { SearchBox } from "@/components/search-box";
-import { TreeList, type TreeNode } from "@/components/tree-list";
 import { ViewTabs } from "@/components/view-tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { docsUrl } from "./docs";
-import { FolderIcon } from "./folder-icons";
+import { docsUrl } from "@/lib/docs";
 import { RunOnHostsForm } from "./RunOnHostsForm";
 import { RunsView } from "./RunsView";
 import { readSnippetSettings, useOpenSettingsPage } from "./settings";
@@ -34,13 +32,14 @@ import { SnippetDetail } from "./SnippetDetail";
 import { SnippetEditor } from "./SnippetEditor";
 import { SnippetFolderDialog } from "./SnippetFolderDialog";
 import { SnippetSecretsSection } from "./SnippetSecretsSection";
+import { SnippetList } from "./SnippetList";
 import { SnippetShareView, type ShareTarget } from "./SnippetShareView";
 import { toRunTargets, useOpenTerminals } from "./TargetTerminals";
 import { parseHostFilter, type Snippet, type SnippetFolder } from "./types";
-import { snippetsIn, useSnippetLibrary } from "./use-snippet-library";
+import { useSnippetLibrary } from "./use-snippet-library";
 import { useSnippetRunner, type TargetHost } from "./use-snippet-runner";
 
-const DOCS_URL = docsUrl();
+const DOCS_URL = docsUrl("snippetsGuide");
 
 type View = "library" | "runs" | "secrets";
 
@@ -49,14 +48,6 @@ type Overlay =
   | { kind: "share"; target: ShareTarget }
   | { kind: "folder"; folder: SnippetFolder | null; editName: string | null }
   | { kind: "hosts"; snippet: Snippet };
-
-function matches(snippet: Snippet, query: string): boolean {
-  return (
-    snippet.name.toLowerCase().includes(query) ||
-    (snippet.description ?? "").toLowerCase().includes(query) ||
-    snippet.content.toLowerCase().includes(query)
-  );
-}
 
 /**
  * The Snippets page, for looking after snippets: folders and snippets on
@@ -82,7 +73,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
   const [view, setView] = useState<View>("library");
   const [openRunId, setOpenRunId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [showDetail, setShowDetail] = useState(false);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [picked, setPicked] = useState<Set<string>>(() => new Set());
@@ -129,13 +120,15 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
         });
 
   const query = search.trim().toLowerCase();
-  const folderKey = (name: string) => `f:${name}`;
   const openFolders =
-    expanded ??
-    new Set(display.foldersCollapsed ? [] : folderNames.map(folderKey));
-  const shownExpanded = query
-    ? new Set(folderNames.map(folderKey))
-    : openFolders;
+    expanded ?? new Set(display.foldersCollapsed ? [] : folderNames);
+  const toggleFolder = (name: string) =>
+    setExpanded(() => {
+      const next = new Set(openFolders);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
 
   function runInTerminal(snippet: Snippet) {
     const targets = toRunTargets(terminals, picked);
@@ -267,62 +260,10 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
     return list;
   };
 
-  const snippetNode = (snippet: Snippet): TreeNode => ({
-    id: `s:${snippet.id}`,
-    label: snippet.name,
-    icon: snippet.isNote ? <NoteIcon /> : <CodeSquareIcon />,
-    detail: snippet.isShared ? t("sharedBadge") : undefined,
-    actions: snippetActions(snippet),
-  });
-
-  const nodes: TreeNode[] = useMemo(() => {
-    const visible = query
-      ? snippets.filter((s) => matches(s, query))
-      : snippets;
-    const root = snippetsIn(visible, null).map(snippetNode);
-    const groups = folderNames
-      .map((name) => ({ name, items: snippetsIn(visible, name) }))
-      .filter((group) => !query || group.items.length > 0)
-      .map((group) => {
-        const meta = folderOf(group.name);
-        return {
-          id: folderKey(group.name),
-          label: group.name,
-          icon: (
-            <FolderIcon
-              icon={meta?.icon}
-              style={meta?.color ? { color: meta.color } : undefined}
-            />
-          ),
-          detail: String(group.items.length),
-          children: group.items.map(snippetNode),
-          actions: folderActions(group.name),
-        };
-      });
-    return [...root, ...groups];
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    snippets,
-    folders,
-    folderNames,
-    query,
-    canEdit,
-    canDelete,
-    canShare,
-    canCreate,
-    terminals,
-    picked,
-    targetTab,
-  ]);
-
   if (!canView) return null;
 
-  const selectedSnippet = selectedId?.startsWith("s:")
-    ? (snippets.find((s) => `s:${s.id}` === selectedId) ?? null)
-    : null;
-  const selectedFolder = selectedId?.startsWith("f:")
-    ? selectedId.slice(2)
-    : null;
+  const selectedSnippet =
+    snippets.find((snippet) => snippet.id === selectedId) ?? null;
 
   const nav = (
     <ViewTabs
@@ -353,7 +294,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
     {
       id: "expand",
       label: t("expandAll"),
-      onSelect: () => setExpanded(new Set(folderNames.map(folderKey))),
+      onSelect: () => setExpanded(new Set(folderNames)),
     },
     {
       id: "collapse",
@@ -409,13 +350,12 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
         view === "library" ? (
           <>
             {canCreate && (
-              <Button
+              <AddButton
                 variant="primary"
                 onClick={() => setOverlay({ kind: "edit", snippet: null })}
-              >
-                <PlusIcon />
-                {!isMobile && t("newSnippet")}
-              </Button>
+                label={t("newSnippet")}
+                compact={isMobile}
+              />
             )}
             <RowMenuButton actions={menu} />
           </>
@@ -426,8 +366,51 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
     </ActionRow>
   );
 
+  const closeOverlay = () => setOverlay(null);
   let detail: React.ReactNode;
-  if (selectedSnippet) {
+  if (overlay?.kind === "edit") {
+    const editing = overlay;
+    detail = (
+      <SnippetEditor
+        key={editing.snippet?.id ?? "new"}
+        snippet={editing.snippet}
+        defaultFolder={editing.folder}
+        folderNames={folderNames}
+        onBack={closeOverlay}
+        onSave={async (values) => {
+          const id = await library.saveSnippet(editing.snippet, values);
+          if (id === null) return false;
+          if (values.folder) {
+            setExpanded((prev) =>
+              new Set(prev ?? openFolders).add(values.folder),
+            );
+          }
+          if (id) setSelectedId(Number(id));
+          closeOverlay();
+          return true;
+        }}
+      />
+    );
+  } else if (overlay?.kind === "share") {
+    detail = (
+      <SnippetShareView
+        target={overlay.target}
+        client={library.client}
+        onBack={closeOverlay}
+      />
+    );
+  } else if (overlay?.kind === "hosts") {
+    const running = overlay.snippet;
+    detail = (
+      <RunOnHostsForm
+        key={running.id}
+        snippet={running}
+        initialHostIds={targetHostsOf(running).map((host) => host.id)}
+        onCancel={closeOverlay}
+        onStart={(hostIds) => startOnHosts(running, hostIds)}
+      />
+    );
+  } else if (selectedSnippet) {
     detail = (
       <SnippetDetail
         snippet={selectedSnippet}
@@ -460,43 +443,20 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
         }
       />
     );
-  } else if (selectedFolder !== null) {
-    const actions = folderActions(selectedFolder);
-    detail = (
-      <div className="flex min-h-0 flex-1 flex-col">
-        <ActionRow end={<RowMenuButton actions={actions.slice(1)} />}>
-          {canCreate && (
-            <Button
-              variant="primary"
-              onClick={() =>
-                setOverlay({
-                  kind: "edit",
-                  snippet: null,
-                  folder: selectedFolder,
-                })
-              }
-            >
-              <PlusIcon />
-              {t("addSnippetHere")}
-            </Button>
-          )}
-        </ActionRow>
-        <Pane edge="top" className="flex flex-col gap-2 p-4">
-          <h2 className="text-medium font-strong text-fg">{selectedFolder}</h2>
-          <p className="text-normal text-fg-dim">
-            {t("page.folderCount", {
-              count: snippetsIn(snippets, selectedFolder).length,
-            })}
-          </p>
-        </Pane>
-      </div>
-    );
   } else {
     detail = (
       <EmptyState
         icon={CodeSquareIcon}
         title={t(snippets.length ? "page.pick" : "emptyTitle")}
         hint={snippets.length ? undefined : t("emptyDescription")}
+        action={
+          snippets.length === 0 && canCreate ? (
+            <AddButton
+              onClick={() => setOverlay({ kind: "edit", snippet: null })}
+              label={t("newSnippet")}
+            />
+          ) : undefined
+        }
       />
     );
   }
@@ -512,20 +472,14 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
       />
     );
   } else if (view === "secrets") {
-    body = (
-      <>
-        {topRow}
-        <Pane edge="top" className="min-h-0 flex-1 overflow-y-auto p-4">
-          <SnippetSecretsSection />
-        </Pane>
-      </>
-    );
+    body = <SnippetSecretsSection nav={nav} />;
   } else {
     body = (
       <>
         {topRow}
         <Pane edge="top" className="flex min-h-0 flex-1">
           <ListDetailLayout
+            widerList
             listHeader={
               <SearchBox
                 value={search}
@@ -536,63 +490,42 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
             list={
               library.loading ? (
                 <LoadingState label={t("loading")} />
-              ) : nodes.length === 0 ? (
-                <EmptyState
-                  icon={CodeSquareIcon}
-                  title={t(query ? "noSearchResults" : "emptyTitle")}
-                />
               ) : (
-                <TreeList
-                  label={t("nav.snippets")}
-                  nodes={nodes}
-                  expanded={shownExpanded}
-                  onExpandedChange={setExpanded}
-                  selectedId={selectedId}
-                  onSelect={(node) => {
-                    setSelectedId(node.id);
-                    if (node.id.startsWith("s:")) setShowDetail(true);
+                <SnippetList
+                  snippets={snippets}
+                  folders={folders}
+                  folderNames={folderNames}
+                  query={query}
+                  openFolders={openFolders}
+                  onToggleFolder={toggleFolder}
+                  selectedId={overlay ? null : selectedId}
+                  onSelect={(snippet) => {
+                    setOverlay(null);
+                    setSelectedId(snippet.id);
+                    setShowDetail(true);
                   }}
-                  canDrag={(node) =>
-                    canEdit &&
-                    node.id.startsWith("s:") &&
-                    !snippets.find((s) => `s:${s.id}` === node.id)?.isShared
+                  onOpen={runInTerminal}
+                  actionsFor={snippetActions}
+                  folderActions={folderActions}
+                  canDrag={(snippet) => canEdit && !snippet.isShared}
+                  onPlace={(snippet, folder, beforeId) =>
+                    void library.placeSnippet(snippet, folder, beforeId)
                   }
-                  onDropNode={(sourceId, target) => {
-                    const moved = snippets.find(
-                      (s) => `s:${s.id}` === sourceId,
-                    );
-                    if (!moved) return;
-                    if (target.id.startsWith("f:")) {
-                      void library.placeSnippet(
-                        moved,
-                        target.id.slice(2),
-                        null,
-                      );
-                      return;
-                    }
-                    const before = snippets.find(
-                      (s) => `s:${s.id}` === target.id,
-                    );
-                    if (before) {
-                      void library.placeSnippet(
-                        moved,
-                        before.folder ?? null,
-                        before.id,
-                      );
-                    }
-                  }}
-                  onOpen={(node) => {
-                    const snippet = snippets.find(
-                      (s) => `s:${s.id}` === node.id,
-                    );
-                    if (snippet) runInTerminal(snippet);
-                  }}
+                  empty={
+                    <EmptyState
+                      icon={CodeSquareIcon}
+                      title={t(query ? "noSearchResults" : "emptyTitle")}
+                    />
+                  }
                 />
               )
             }
             detail={detail}
-            showDetail={showDetail && selectedId !== null}
-            onBack={() => setShowDetail(false)}
+            showDetail={!!overlay || (showDetail && selectedId !== null)}
+            onBack={() => {
+              if (overlay) closeOverlay();
+              else setShowDetail(false);
+            }}
           />
         </Pane>
       </>
@@ -613,33 +546,6 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
           if (file) void library.importFile(file, overwriteRef.current);
         }}
       />
-      {overlay?.kind === "edit" && (
-        <SnippetEditor
-          snippet={overlay.snippet}
-          defaultFolder={overlay.folder}
-          folderNames={folderNames}
-          onBack={() => setOverlay(null)}
-          onSave={async (values) => {
-            const id = await library.saveSnippet(overlay.snippet, values);
-            if (id === null) return false;
-            if (values.folder) {
-              setExpanded((prev) =>
-                new Set(prev ?? openFolders).add(folderKey(values.folder)),
-              );
-            }
-            if (id) setSelectedId(`s:${id}`);
-            setOverlay(null);
-            return true;
-          }}
-        />
-      )}
-      {overlay?.kind === "share" && (
-        <SnippetShareView
-          target={overlay.target}
-          client={library.client}
-          onBack={() => setOverlay(null)}
-        />
-      )}
       {overlay?.kind === "folder" && (
         <SnippetFolderDialog
           folder={
@@ -648,7 +554,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
               ? { name: overlay.editName, color: null, icon: null }
               : null)
           }
-          onClose={() => setOverlay(null)}
+          onClose={closeOverlay}
           onSave={async (values) => {
             const ok = await library.saveFolder(
               overlay.editName,
@@ -656,22 +562,8 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
               values,
             );
             if (!ok) return;
-            if (
-              overlay.editName &&
-              selectedId === folderKey(overlay.editName)
-            ) {
-              setSelectedId(folderKey(values.name));
-            }
-            setOverlay(null);
+            closeOverlay();
           }}
-        />
-      )}
-      {overlay?.kind === "hosts" && (
-        <RunOnHostsForm
-          snippet={overlay.snippet}
-          initialHostIds={targetHostsOf(overlay.snippet).map((host) => host.id)}
-          onCancel={() => setOverlay(null)}
-          onStart={(hostIds) => startOnHosts(overlay.snippet, hostIds)}
         />
       )}
       {runner.dialog}

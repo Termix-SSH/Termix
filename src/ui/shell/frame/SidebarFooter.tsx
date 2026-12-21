@@ -1,11 +1,17 @@
 import { useTranslation } from "@/app-api";
-import { IconButton } from "@/components/button";
+import { kit } from "@/components/kit-looks";
+import { Button, IconButton } from "@/components/button";
 import { Pane } from "@/components/pane";
 import {
   ArrowLeftIcon,
+  ChevronUpIcon,
+  CloudIcon,
   GearIcon,
+  MegaphoneIcon,
+  PaintbrushIcon,
   PersonIcon,
   SearchIcon,
+  SignOutIcon,
   SidebarCollapseIcon,
   SidebarExpandIcon,
 } from "@/components/icons";
@@ -13,23 +19,26 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { useTheme } from "@/components/theme-provider";
-import { useBranding } from "@/contexts/BrandingContext";
+import { BrandLogo } from "@/components/brand-logo";
 import { APP_VERSION } from "@/lib/app-version";
-import { getBasePath } from "@/lib/base-path";
 import { useChooseTheme } from "@/look/use-look-theme";
 import { useThemeOptions } from "@/settings/appearance/appearance-controls";
 import { useRailItems } from "@/sidebar/rail-items";
 import { ComponentSlot } from "../ActionSlot";
 import { useShellController } from "../controller/ShellControllerProvider";
+import { useLayout } from "../layout/use-layout";
 import { BellButton } from "./BellButton";
-import { PageList } from "./PageList";
+import { JobsIndicator } from "@/jobs/JobsButton";
+import { PageMenu } from "./PageMenu";
 
 /** Picks a theme without opening Settings. Hidden with only one theme. */
 export function ThemeChoice() {
@@ -38,20 +47,29 @@ export function ThemeChoice() {
   const chooseTheme = useChooseTheme();
   const options = useThemeOptions();
   if (options.length < 2) return null;
+  const current = options.find((option) => option.id === theme);
   return (
     <>
       <DropdownMenuSeparator />
-      <DropdownMenuLabel>{t("nav.theme")}</DropdownMenuLabel>
-      <DropdownMenuRadioGroup
-        value={theme}
-        onValueChange={(id) => chooseTheme(id)}
-      >
-        {options.map((option) => (
-          <DropdownMenuRadioItem key={option.id} value={option.id}>
-            {option.label}
-          </DropdownMenuRadioItem>
-        ))}
-      </DropdownMenuRadioGroup>
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
+          <PaintbrushIcon />
+          <span className="flex-1">{t("nav.theme")}</span>
+          {current && <span className="text-fg-dim">{current.label}</span>}
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          <DropdownMenuRadioGroup
+            value={theme}
+            onValueChange={(id) => chooseTheme(id)}
+          >
+            {options.map((option) => (
+              <DropdownMenuRadioItem key={option.id} value={option.id}>
+                {option.label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
     </>
   );
 }
@@ -68,34 +86,60 @@ export function Footer({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
   const {
     tabs,
+    callbacks,
     username,
     logout,
     isMobile,
     isElectron,
     regions: { left },
   } = useShellController();
-  const alerts = useRailItems().find(
-    (item) => item.id === "alerts" && !item.hidden,
-  );
+  const railItems = useRailItems();
+  const alerts = railItems.find((item) => item.id === "alerts" && !item.hidden);
+  // Desktop only, and gone when the Sync feature is off.
+  const sync = railItems.find((item) => item.id === "sync" && !item.hidden);
+  const layout = useLayout();
+  const right = layout.sidebarSide === "right";
+  // The arrow points the way the sidebar moves.
+  const hideIcon = right ? <SidebarCollapseIcon /> : <SidebarExpandIcon />;
+  const showIcon = right ? <SidebarExpandIcon /> : <SidebarCollapseIcon />;
+  const named = !compact && !isMobile;
   return (
     <div
       className={
         compact ? "flex flex-col items-center" : "flex items-center gap-1 px-1"
       }
     >
-      <DropdownMenu>
+      {/* Not modal, so the page behind stays readable while focus can reach it. */}
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <button
-            className="flex h-touch min-w-0 flex-1 items-center gap-2 px-2"
-            aria-label={username}
-          >
-            <PersonIcon />
-            {!compact && !isMobile && (
-              <span className="truncate">{username}</span>
-            )}
-          </button>
+          {named ? (
+            <Button
+              variant="ghost"
+              className={`min-w-0 flex-1 justify-start ${kit.openHover}`}
+            >
+              <PersonIcon />
+              <span className="min-w-0 flex-1 truncate text-left">
+                {username}
+              </span>
+              <ChevronUpIcon className="text-fg-dim" />
+            </Button>
+          ) : (
+            <IconButton
+              label={t("frame.accountMenu", { name: username })}
+              className={kit.openHover}
+            >
+              <PersonIcon />
+            </IconButton>
+          )}
         </DropdownMenuTrigger>
         <DropdownMenuContent>
+          {/* A phone has no Settings button beside this menu. */}
+          {isMobile && (
+            <DropdownMenuItem onSelect={() => tabs.openSingleton("settings")}>
+              <GearIcon />
+              {t("nav.settings")}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem
             onSelect={() =>
               tabs.openSingleton("settings", undefined, undefined, {
@@ -104,24 +148,34 @@ export function Footer({ compact = false }: { compact?: boolean }) {
               })
             }
           >
-            {t("settings.account")}
+            <PersonIcon />
+            {t("settings.place.account")}
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() =>
               window.open(whatsNewUrl(), "_blank", "noopener,noreferrer")
             }
           >
+            <MegaphoneIcon />
             {t("frame.whatsNew")}
           </DropdownMenuItem>
+          {sync && (
+            <DropdownMenuItem onSelect={() => callbacks.openRailView("sync")}>
+              <CloudIcon />
+              {t("frame.sync")}
+            </DropdownMenuItem>
+          )}
           <ComponentSlot slotId="shell.accountSwitcher" />
           {!isElectron && (
             <DropdownMenuItem onSelect={() => logout({ manual: true })}>
+              <SignOutIcon />
               {t("common.logout")}
             </DropdownMenuItem>
           )}
           <ThemeChoice />
         </DropdownMenuContent>
       </DropdownMenu>
+      {!isMobile && layout.bottomBar === "off" && <JobsIndicator />}
       {alerts && <BellButton item={alerts} />}
       {!isMobile && (
         <>
@@ -135,7 +189,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
             label={t(left.open ? "frame.hideSidebar" : "frame.showSidebar")}
             onClick={() => left.setOpen(!left.open)}
           >
-            {left.open ? <SidebarCollapseIcon /> : <SidebarExpandIcon />}
+            {left.open ? hideIcon : showIcon}
           </IconButton>
         </>
       )}
@@ -143,15 +197,9 @@ export function Footer({ compact = false }: { compact?: boolean }) {
   );
 }
 
+/** The custom logo, else the Termix mark in the picked accent. */
 export function Logo() {
-  const { appName, logo } = useBranding();
-  return (
-    <img
-      alt={appName}
-      src={logo || getBasePath() + "/icon.svg"}
-      className="size-control"
-    />
-  );
+  return <BrandLogo />;
 }
 
 export function PhoneHeader({
@@ -171,24 +219,19 @@ export function PhoneHeader({
       as="header"
       className="flex h-touch items-center gap-1 px-2"
     >
-      <PageList
-        onlyMenu
-        onNavigate={navigate}
-        logo={
-          <button aria-label={t("frame.morePages")}>
-            <Logo />
-          </button>
-        }
-      />
+      <PageMenu onNavigate={navigate} />
       {!tree && (
         <IconButton label={t("common.back")} onClick={back}>
           <ArrowLeftIcon />
         </IconButton>
       )}
       <div className="flex-1" />
-      <IconButton label={t("frame.findAnything")} onClick={palette.open}>
-        <SearchIcon />
-      </IconButton>
+      {/* The host list has its own search box. */}
+      {!tree && (
+        <IconButton label={t("frame.findAnything")} onClick={palette.open}>
+          <SearchIcon />
+        </IconButton>
+      )}
       <Footer />
     </Pane>
   );

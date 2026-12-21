@@ -1,16 +1,25 @@
+import { kit } from "@/components/kit-looks";
+import { DocsLink } from "@/components/docs-link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
-import { PeopleIcon, PersonIcon, ShieldCheckIcon } from "@/components/icons";
-import { Button } from "@/components/button";
+import {
+  PeopleIcon,
+  PersonIcon,
+  ShieldCheckIcon,
+  TrashIcon,
+} from "@/components/icons";
+import { Button, ButtonGroup } from "@/components/button";
+import { Card } from "@/components/card";
 import { Checkbox } from "@/components/checkbox";
-import { ErrorLine, FormRow, SectionHeading } from "@/components/form-row";
-import { ListRow } from "@/components/list-row";
-import { ToolbarSelect } from "@/components/panel-layout";
+import { EmptyState } from "@/components/empty-state";
+import { FormPage } from "@/components/form-page";
+import { ErrorLine, FormRow } from "@/components/form-row";
+import { List, ListRow } from "@/components/list";
 import { SearchBox } from "@/components/search-box";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
-import { Table, type TableColumn } from "@/components/table";
-import { ViewTabs } from "@/components/view-tabs";
+import { SectionCard, SectionColumns } from "@/components/section-card";
+import { Select } from "@/components/select";
+import { useConfirm } from "@/components/surface/surface-scope";
 import type {
   ShareableRole,
   ShareableUser,
@@ -18,14 +27,11 @@ import type {
   SnippetsApi,
 } from "./snippets-api";
 import { errorMessage, type Snippet, type SnippetAccessEntry } from "./types";
-import { docsUrl } from "./docs";
 
 export type ShareTarget =
   { kind: "snippet"; snippet: Snippet } | { kind: "folder"; name: string };
 
 const EXPIRY_HOURS = [0, 1, 24, 168, 720] as const;
-
-const DOCS_URL = docsUrl("", "share");
 
 function accessName(entry: SnippetAccessEntry): string {
   return String(
@@ -171,41 +177,6 @@ export function SnippetShareView({
     }
   }
 
-  const columns: TableColumn<SnippetAccessEntry>[] = [
-    {
-      id: "who",
-      header: t("shareWith"),
-      cell: (entry) => (
-        <span className="flex min-w-0 items-center gap-1">
-          {entry.targetType === "user" ? <PersonIcon /> : <ShieldCheckIcon />}
-          <span className="truncate">{accessName(entry)}</span>
-        </span>
-      ),
-      sortValue: accessName,
-      width: 200,
-    },
-    {
-      id: "by",
-      header: t("grantedBy"),
-      cell: (entry) => entry.grantedByUsername ?? "",
-      dim: true,
-      width: 140,
-    },
-    {
-      id: "expires",
-      header: t("shareExpiry"),
-      cell: (entry) => {
-        if (entry.expiresAt && new Date(entry.expiresAt) < new Date()) {
-          return <span className="text-error">{t("expired")}</span>;
-        }
-        return entry.expiresAt
-          ? new Date(entry.expiresAt).toLocaleString()
-          : t("shareExpiryOptions.h0");
-      },
-      dim: true,
-    },
-  ];
-
   const people =
     tab === "user"
       ? filteredUsers.map((user) => ({
@@ -221,133 +192,171 @@ export function SnippetShareView({
           toggle: () => setSelectedRoles((prev) => toggle(prev, role.id)),
         }));
 
+  const sortedAccess = [...access].sort((a, b) =>
+    accessName(a).localeCompare(accessName(b)),
+  );
+  const expiryText = (entry: SnippetAccessEntry) => {
+    if (entry.expiresAt && new Date(entry.expiresAt) < new Date()) {
+      return <span className="text-error">{t("expired")}</span>;
+    }
+    return entry.expiresAt
+      ? new Date(entry.expiresAt).toLocaleString()
+      : t("shareExpiryOptions.h0");
+  };
+
   return (
-    <InlineView
-      open
-      onOpenChange={(open) => !open && onBack()}
+    <FormPage
       title={
         target.kind === "snippet"
           ? t("shareSnippetTitle", { name: target.snippet.name })
           : t("shareFolderTitle", { name: target.name })
       }
+      subPage
+      onCancel={onBack}
       actions={
-        <Button variant="link" asChild>
-          <a href={DOCS_URL} target="_blank" rel="noreferrer">
-            {t("docsLink")}
-          </a>
+        <Button
+          variant="primary"
+          busy={submitting}
+          disabled={selectedCount === 0 || submitting}
+          onClick={() => void handleShare()}
+        >
+          <PeopleIcon />
+          {selectedCount > 0
+            ? t("shareWithCount", { count: selectedCount })
+            : t("shareButton")}
         </Button>
       }
-    >
-      <div className="flex flex-col gap-3 p-4">
-        {loadError && <ErrorLine>{t("shareLoadFailed")}</ErrorLine>}
-        <FormRow
-          label={t("shareWith")}
-          hint={target.kind === "folder" ? t("shareFolderHint") : undefined}
-        >
-          <ViewTabs
-            label={t("shareWith")}
-            value={tab}
-            onChange={setTab}
-            tabs={[
-              {
-                id: "user",
-                label: t("usersTab"),
-                count: selectedUsers.size || undefined,
-              },
-              {
-                id: "role",
-                label: t("rolesTab"),
-                count: selectedRoles.size || undefined,
-              },
-            ]}
-          />
-          <SearchBox
-            value={search}
-            onChange={setSearch}
-            placeholder={t("shareSearchPlaceholder")}
-          />
-          <div
-            role="listbox"
-            aria-multiselectable
-            aria-label={t(tab === "user" ? "usersTab" : "rolesTab")}
-            className="flex max-h-list flex-col overflow-y-auto"
-          >
-            {people.length === 0 ? (
-              <span className="p-2 text-small text-fg-dim">
-                {t("shareNoMatches")}
-              </span>
-            ) : (
-              people.map((entry) => (
-                <ListRow
-                  key={entry.key}
-                  selected={entry.checked}
-                  onSelect={entry.toggle}
-                  icon={
-                    <Checkbox
-                      checked={entry.checked}
-                      tabIndex={-1}
-                      aria-hidden
-                    />
-                  }
-                  title={entry.name}
-                />
-              ))
-            )}
-          </div>
-        </FormRow>
-        <FormRow label={t("shareExpiry")}>
-          <ToolbarSelect
-            label={t("shareExpiry")}
-            value={String(expiryHours)}
-            onChange={(next) => setExpiryHours(Number(next))}
-            options={EXPIRY_HOURS.map((hours) => ({
-              value: String(hours),
-              label: t(`shareExpiryOptions.h${hours}`),
-            }))}
-          />
-        </FormRow>
-        <div className="flex justify-end">
-          <Button
-            variant="primary"
-            disabled={selectedCount === 0 || submitting}
-            onClick={() => void handleShare()}
-          >
-            <PeopleIcon />
-            {selectedCount > 0
-              ? t("shareWithCount", { count: selectedCount })
-              : t("shareButton")}
-          </Button>
-        </div>
-        {target.kind === "folder" && folderSummary !== null && (
-          <p className="text-small text-fg-dim">
+      status={
+        loadError ? (
+          <ErrorLine>{t("shareLoadFailed")}</ErrorLine>
+        ) : target.kind === "folder" && folderSummary !== null ? (
+          <span className="text-small text-fg-dim">
             {t("shareFolderSummary", { count: folderSummary })}
-          </p>
-        )}
-      </div>
-      {target.kind === "snippet" && (
+          </span>
+        ) : undefined
+      }
+      end={
         <>
-          <SectionHeading className="px-4" title={t("currentAccess")} />
-          <Table
-            label={t("currentAccess")}
-            columns={columns}
-            rows={access}
-            rowKey={(entry) => String(entry.id)}
-            rowActions={(entry) => [
-              {
-                id: "revoke",
-                label: t("revokeAccess"),
-                danger: true,
-                onSelect: () => void handleRevoke(entry),
-              },
-            ]}
-            state={
-              <span className="text-small text-fg-dim">
-                {t("notSharedYet")}
-              </span>
-            }
-          />
+          <DocsLink core="snippetsGuideShare" />
+          <Button variant="ghost" onClick={onBack}>
+            {t("close")}
+          </Button>
         </>
-      )}
-    </InlineView>
+      }
+    >
+      <SectionColumns
+        side={
+          target.kind === "snippet" ? (
+            <Card title={t("currentAccess")} flush>
+              <List
+                label={t("currentAccess")}
+                empty={
+                  <EmptyState icon={PeopleIcon} title={t("notSharedYet")} />
+                }
+              >
+                {sortedAccess.map((entry) => (
+                  <ListRow
+                    key={entry.id}
+                    icon={
+                      entry.targetType === "user" ? (
+                        <PersonIcon />
+                      ) : (
+                        <ShieldCheckIcon />
+                      )
+                    }
+                    title={accessName(entry)}
+                    detail={
+                      <>
+                        {entry.grantedByUsername
+                          ? `${t("grantedBy")} ${entry.grantedByUsername} | `
+                          : ""}
+                        {expiryText(entry)}
+                      </>
+                    }
+                    menu={[
+                      {
+                        id: "revoke",
+                        label: t("revokeAccess"),
+                        icon: <TrashIcon />,
+                        danger: true,
+                        onSelect: () => void handleRevoke(entry),
+                      },
+                    ]}
+                  />
+                ))}
+              </List>
+            </Card>
+          ) : undefined
+        }
+      >
+        <SectionCard title={t("shareWith")}>
+          {target.kind === "folder" && (
+            <p className="text-small text-fg-dim">{t("shareFolderHint")}</p>
+          )}
+          <FormRow label={t("shareTo")}>
+            <div className="flex min-w-0 flex-col gap-2">
+              <ButtonGroup<"user" | "role">
+                label={t("shareWith")}
+                value={tab}
+                onChange={setTab}
+                items={[
+                  {
+                    value: "user",
+                    label: t("usersTab"),
+                    count: selectedUsers.size || undefined,
+                  },
+                  {
+                    value: "role",
+                    label: t("rolesTab"),
+                    count: selectedRoles.size || undefined,
+                  },
+                ]}
+              />
+              <SearchBox
+                value={search}
+                onChange={setSearch}
+                placeholder={t("shareSearchPlaceholder")}
+              />
+              <List
+                label={t(tab === "user" ? "usersTab" : "rolesTab")}
+                className={`max-h-list overflow-y-auto ${kit.field}`}
+                empty={
+                  <div className="flex h-row items-center px-2 text-small text-fg-dim">
+                    {t("shareNoMatches")}
+                  </div>
+                }
+              >
+                {people.map((entry) => (
+                  <ListRow
+                    key={entry.key}
+                    selected={entry.checked}
+                    onSelect={entry.toggle}
+                    icon={
+                      <Checkbox
+                        checked={entry.checked}
+                        tabIndex={-1}
+                        aria-hidden
+                      />
+                    }
+                    title={entry.name}
+                  />
+                ))}
+              </List>
+            </div>
+          </FormRow>
+          <FormRow label={t("shareExpiry")}>
+            <Select
+              aria-label={t("shareExpiry")}
+              value={String(expiryHours)}
+              onValueChange={(next) => setExpiryHours(Number(next))}
+              options={EXPIRY_HOURS.map((hours) => ({
+                value: String(hours),
+                label: t(`shareExpiryOptions.h${hours}`),
+              }))}
+            />
+          </FormRow>
+        </SectionCard>
+      </SectionColumns>
+    </FormPage>
   );
 }

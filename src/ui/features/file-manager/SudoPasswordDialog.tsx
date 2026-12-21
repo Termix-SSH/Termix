@@ -69,7 +69,7 @@ export function SudoPasswordDialog({
             size="sm"
             disabled={!password.trim() || loading}
             variant="outline"
-            className={`text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
+            className={`text-link ${kit.pickedColor} ${kit.hoverSelected}`}
             onClick={() => void handleSubmit()}
           >
             {loading ? t("common.loading") : t("common.confirm")}

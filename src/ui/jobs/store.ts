@@ -297,14 +297,6 @@ export function useJobs(store: JobsStore): ClientJob[] {
   return useSyncExternalStore(store.subscribe, store.list, store.list);
 }
 
-export function useJob(
-  store: JobsStore,
-  id: string | null | undefined,
-): ClientJob | undefined {
-  const list = useJobs(store);
-  return id ? list.find((job) => job.id === id) : undefined;
-}
-
 export function isJobEnded(job: PublicJob): boolean {
   return ENDED.has(job.state);
 }

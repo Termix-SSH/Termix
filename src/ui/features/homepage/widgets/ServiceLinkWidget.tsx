@@ -5,7 +5,7 @@ import type { ServiceLinkConfig, WidgetComponentProps } from "../types.js";
 import { GRID_SIZE } from "../types.js";
 import { useRemoteImage } from "@/lib/remote-image";
 
-import { kit } from "@/components/kit-looks";
+import { accentMark } from "./accent-mark";
 import { tokenColor } from "@/theme/token-color";
 function getAccentColor(): string {
   return tokenColor("accent");
@@ -51,14 +51,14 @@ function ServiceLinkWidget({
 
   const content = (
     <div
-      className={`group flex flex-col items-center justify-center gap-1 w-full h-full p-2 select-none relative overflow-hidden ${kit.lineTop}`}
-      style={{ borderTopColor: `${accentBorder}80` }}
+      className="group flex flex-col items-center justify-center gap-1 w-full h-full p-2 select-none relative overflow-hidden"
+      style={accentMark(accentBorder)}
     >
       {imageSrc && !imgFailed ? (
         <img
           src={imageSrc}
           alt=""
-          className="shrink-0 group-hover:scale-110 object-contain"
+          className="shrink-0 object-contain"
           style={{ width: imgSize, height: imgSize }}
           onError={() => setImgFailed(true)}
         />
@@ -79,7 +79,7 @@ function ServiceLinkWidget({
       {!isReadOnly && url && (
         <LinkExternalIcon
           size={12}
-          className="absolute top-1 right-1 text-fg-dim group-hover:text-fg-dim"
+          className="absolute top-1 right-1 text-fg-dim group-hover:text-fg"
         />
       )}
     </div>

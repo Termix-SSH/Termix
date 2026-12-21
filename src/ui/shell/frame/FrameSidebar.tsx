@@ -1,9 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "@/app-api";
-import { IconButton } from "@/components/button";
+import { AddButton, IconButton } from "@/components/button";
 import { SearchBox } from "@/components/search-box";
 import { Pane } from "@/components/pane";
-import { PlusIcon, SearchIcon, ServerIcon } from "@/components/icons";
+import { SearchIcon, ServerIcon } from "@/components/icons";
+import { SplitHandle } from "@/components/split-handle";
 import {
   ContextMenu,
   ContextMenuTrigger,
@@ -13,16 +21,20 @@ import {
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { HostsPanel } from "@/features/classic-layout/sidebar/HostsPanel";
 import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy";
-import { rem } from "@/lib/rem";
+import { rem, remScale } from "@/lib/rem";
 import { useShellController } from "../controller/ShellControllerProvider";
 import type { LayoutSettings } from "../layout/layout-settings";
+import { setLayout } from "../layout/use-layout";
 import { usePagePins, usePages } from "./pages";
-import { PageList } from "./PageList";
+import { PageMenu } from "./PageMenu";
+import { clampPinnedHeight, PinnedPages } from "./PinnedPages";
 import { FindList, useFindKeys } from "./FindList";
 import { useFindSections } from "./find";
 import { HostRowFrameContext } from "./host-row-frame";
+import { hasTabCloseGuard } from "../tab-close-guards";
 import { frontTab } from "./open-page";
-import { Footer, Logo } from "./SidebarFooter";
+import { Footer } from "./SidebarFooter";
+import { OpenSessions, useOpenSessions } from "./OpenSessions";
 
 export function FrameSidebar({
   layout,
@@ -43,9 +55,37 @@ export function FrameSidebar({
   const pages = usePages();
   const { pinned } = usePagePins();
   const policy = useHostPolicy();
+  const aside = useRef<HTMLElement>(null);
+  const pinBox = useRef<HTMLDivElement>(null);
+  // While dragging, the height lives here; it is saved once on release.
+  const [dragHeight, setDragHeight] = useState<number | null>(null);
+  const pinnedHeight = dragHeight ?? layout.pinnedHeight;
+  const pendingHeight = useRef<number | null>(null);
+  const resizePinned = (delta: number) => {
+    const box = pinBox.current;
+    if (!box) return;
+    const scale = remScale();
+    // The host tree keeps room for its toolbar and a few rows.
+    const room = (aside.current?.clientHeight ?? 0) - 160 * scale;
+    const next = clampPinnedHeight(
+      box.getBoundingClientRect().height + delta,
+      box.scrollHeight,
+      room,
+    );
+    pendingHeight.current = next / scale;
+    setDragHeight(pendingHeight.current);
+  };
+  const savePinnedHeight = () => {
+    if (pendingHeight.current !== null)
+      setLayout({ pinnedHeight: pendingHeight.current });
+    pendingHeight.current = null;
+    setDragHeight(null);
+  };
   const [folder, setFolder] = useState<string>();
   const [query, setQuery] = useState("");
-  const sections = useFindSections(query, { hosts: false });
+  // The box updates at once; the 500 row tree filters after.
+  const found = useDeferredValue(query);
+  const sections = useFindSections(found, { hosts: false });
   const keys = useFindKeys(
     sections,
     () => {
@@ -78,64 +118,82 @@ export function FrameSidebar({
       }
     return groups;
   }, [tabList]);
-  const frame = {
-    searchHostId:
-      query && keys.items[keys.index]?.id.startsWith("host-")
-        ? keys.items[keys.index].id.slice(5)
-        : undefined,
-    activate: (hostId: string) => {
-      const group = openByHost.get(hostId);
-      const tab =
-        group?.find((tab) => tab.id === last.current.get(hostId)) ?? group?.[0];
-      if (!tab) return false;
-      tabs.setActive(tab.id);
-      onNavigate();
-      return true;
-    },
-    close: async (hostId: string) => {
-      for (const tab of openByHost.get(hostId) ?? []) await tabs.close(tab.id);
-    },
-    openCount: (hostId: string) => openByHost.get(hostId)?.length ?? 0,
-    showClose: !layout.tabBar,
-    openInTree: layout.openInTree,
-    osLogos: layout.osLogos,
-    pluginBadges: layout.pluginBadges,
-    menuButton: layout.hostMenuButton,
-  };
+  const searchHostId =
+    query && keys.items[keys.index]?.id.startsWith("host-")
+      ? keys.items[keys.index].id.slice(5)
+      : undefined;
+  // Rows read the frame through context; a new object would redraw them all.
+  const latest = useRef({ tabs, onNavigate });
+  useLayoutEffect(() => {
+    latest.current = { tabs, onNavigate };
+  });
+  const frame = useMemo(
+    () => ({
+      searchHostId,
+      frontHostId,
+      activate: (hostId: string) => {
+        const group = openByHost.get(hostId);
+        const tab =
+          group?.find((tab) => tab.id === last.current.get(hostId)) ??
+          group?.[0];
+        if (!tab) return false;
+        latest.current.tabs.setActive(tab.id);
+        latest.current.onNavigate();
+        return true;
+      },
+      close: async (hostId: string) => {
+        for (const tab of openByHost.get(hostId) ?? []) {
+          if (hasTabCloseGuard(tab.id)) latest.current.onNavigate();
+          await latest.current.tabs.close(tab.id);
+        }
+      },
+      openCount: (hostId: string) => openByHost.get(hostId)?.length ?? 0,
+      showClose: layout.tabBar === "off",
+      openInTree: layout.openInTree,
+      osLogos: layout.osLogos,
+      pluginBadges: layout.pluginBadges,
+      menuButton: layout.hostMenuButton,
+    }),
+    [
+      searchHostId,
+      frontHostId,
+      openByHost,
+      layout.tabBar,
+      layout.openInTree,
+      layout.osLogos,
+      layout.pluginBadges,
+      layout.hostMenuButton,
+    ],
+  );
   const right = !isMobile && layout.sidebarSide === "right";
+  const sessions = useOpenSessions(layout.tabBar === "off");
   if (!isMobile && !left.open)
     return (
       <Pane
         as="aside"
         area="frame"
+        aria-label={t("common.sidebar")}
         edge={right ? "left" : "none"}
         className="flex w-touch shrink-0 flex-col items-center gap-1 overflow-y-auto py-2"
       >
-        <Logo />
+        <PageMenu side="right" />
         <IconButton label={t("frame.findAnything")} onClick={palette.open}>
           <SearchIcon />
         </IconButton>
-        <IconButton
-          label={t("frame.allHosts")}
-          onClick={() => callbacks.openRailView("hosts")}
-        >
-          <ServerIcon />
-        </IconButton>
-        {layout.pinnedPages &&
-          pinned.map((id) => {
-            const page = pages.find((p) => p.id === id);
-            if (!page) return null;
-            const Icon = page.icon ?? page.pluginIcon ?? ServerIcon;
-            return (
-              <IconButton
-                key={id}
-                label={page.label}
-                onClick={() => callbacks.openRailView(id)}
-              >
-                <Icon />
-              </IconButton>
-            );
-          })}
+        {pinned.map((id) => {
+          const page = pages.find((p) => p.id === id);
+          if (!page) return null;
+          const Icon = page.icon ?? page.pluginIcon ?? ServerIcon;
+          return (
+            <IconButton
+              key={id}
+              label={page.label}
+              onClick={() => callbacks.openRailView(id)}
+            >
+              <Icon />
+            </IconButton>
+          );
+        })}
         {[...openByHost].map(([id, group]) => (
           <IconButton
             key={id}
@@ -145,6 +203,7 @@ export function FrameSidebar({
             <ServerIcon />
           </IconButton>
         ))}
+        <OpenSessions sessions={sessions} compact />
         <div className="mt-auto">
           <Footer compact />
         </div>
@@ -152,15 +211,17 @@ export function FrameSidebar({
     );
   return (
     <Pane
+      ref={aside}
       as="aside"
       area="frame"
+      aria-label={t("common.sidebar")}
       edge={right ? "left" : isMobile ? "top" : "none"}
       className="relative flex shrink-0 flex-col overflow-hidden"
       style={isMobile ? { flex: 1 } : { width: rem(left.width) }}
     >
       {!isMobile && !right && <div data-mac-sidebar="" className="hidden" />}
       <div className="flex h-tool-row shrink-0 items-center gap-2 px-2 pointer-coarse:h-auto pointer-coarse:min-h-tool-row pointer-coarse:py-2">
-        {!isMobile && <Logo />}
+        {!isMobile && <PageMenu />}
         <SearchBox
           value={query}
           onChange={setQuery}
@@ -169,31 +230,50 @@ export function FrameSidebar({
           onKeyDown={keys.onKeyDown}
         />
         {policy.manualCreate && (
-          <IconButton
+          <AddButton
+            compact
             label={t("frame.addHost")}
             onClick={() => {
               callbacks.openHostEditor?.();
               onNavigate();
             }}
-          >
-            <PlusIcon />
-          </IconButton>
+          />
         )}
       </div>
-      {!query && !isMobile && (
-        <div className="max-h-2/5 shrink-0 overflow-y-auto">
-          <PageList
-            onlyMenu={layout.pageList === "button"}
-            showOpen={layout.openInTree}
-            showPinned={layout.pinnedPages}
-            showClose={!layout.tabBar}
+      {!query && pinned.length > 0 && (
+        <Pane
+          ref={pinBox}
+          area="frame"
+          edge="top"
+          data-testid="pinned-pages"
+          className={
+            "shrink-0 overflow-y-auto" +
+            (pinnedHeight > 0 && !isMobile ? "" : " max-h-2/5")
+          }
+          style={
+            pinnedHeight > 0 && !isMobile
+              ? { maxHeight: rem(pinnedHeight) }
+              : undefined
+          }
+        >
+          <PinnedPages onNavigate={onNavigate} />
+        </Pane>
+      )}
+      {!query && !isMobile && pinned.length > 0 && (
+        <div className="relative shrink-0">
+          <SplitHandle
+            orientation="horizontal"
+            label={t("frame.resizePinned")}
+            onResize={resizePinned}
+            onResizeEnd={savePinnedHeight}
           />
         </div>
       )}
+      {!query && <OpenSessions sessions={sessions} onNavigate={onNavigate} />}
       <ContextMenu>
         <ContextMenuTrigger asChild>
           <div
-            className="flex min-h-0 flex-1 flex-col"
+            className="relative flex min-h-0 flex-1 flex-col"
             onContextMenu={(e) =>
               setFolder(
                 (e.target as Element).closest<HTMLElement>("[data-folder-path]")
@@ -207,7 +287,7 @@ export function FrameSidebar({
                 className="min-h-0 flex-1 overflow-hidden"
               >
                 <HostsPanel
-                  query={query}
+                  query={found}
                   onOpenTab={(host, type, options) => {
                     tabs.connectHost(host, type, options);
                     onNavigate();

@@ -7,13 +7,15 @@ import {
   ChevronDownIcon,
   DeviceMobileIcon,
   KebabHorizontalIcon,
+  PlugIcon,
   ScreenFullIcon,
   ScreenNormalIcon,
   SlidersIcon,
   ZoomInIcon,
   ZoomOutIcon,
 } from "@/components/icons";
-import { Button } from "@/components/button";
+import { Button, ButtonGroup, IconButton } from "@/components/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -28,7 +30,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
-import { Pane } from "@/components/pane";
+import { ActionRow } from "@/components/pane";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { readFromClipboard } from "@/lib/clipboard";
 import { toast } from "sonner";
@@ -81,6 +83,10 @@ interface GuacamoleToolbarProps {
   onChoicesChange?: (choices: SessionChoices) => void;
   fullscreen?: boolean;
   onToggleFullscreen?: () => void;
+  /** Floats as a small box over the picture (full screen). */
+  floating?: boolean;
+  /** Ends the session and leaves a Reconnect card. */
+  onDisconnect?: () => void;
   /** Handed to "remote-desktop.toolbar" actions (the share button). */
   slotContext?: RemoteDesktopToolbarContext;
 }
@@ -135,7 +141,10 @@ const MODIFIERS = [
   { id: "meta", key: KEYSYM.meta, labelKey: "" },
 ] as const;
 
-/** The session bar: one thin row at the top or bottom of the picture. */
+/**
+ * The session bar: one action row above or below the picture, or a small
+ * floating box over it in full screen. Buttons that do not fit move into More.
+ */
 export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   displayRef,
   protocol,
@@ -153,6 +162,8 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   onChoicesChange,
   fullscreen = false,
   onToggleFullscreen,
+  floating = false,
+  onDisconnect,
   slotContext,
 }) => {
   const { t } = useTranslation();
@@ -318,7 +329,9 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
           },
           {
             key: "zoomReset",
-            label: t("remoteDesktop.toolbar.resetZoom"),
+            label: t("remoteDesktop.toolbar.resetZoomFrom", {
+              zoom: `${Math.round(zoom * 100)}%`,
+            }),
             cap: `${Math.round(zoom * 100)}%`,
             run: () => displayRef.current?.resetZoom(),
           },
@@ -409,7 +422,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
     }
   };
 
-  const menuSide = settings.position === "top" ? "bottom" : "top";
+  const menuSide = floating || settings.position === "top" ? "bottom" : "top";
 
   const menuItem = (entry: Entry): React.ReactNode => {
     if (entry.children) {
@@ -444,7 +457,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
     );
   };
 
-  /** One entry on the bar. */
+  /** One entry on the bar: a normal button, a menu button or a toggle. */
   const barButton = (entry: Entry, labeled: boolean): React.ReactNode => {
     const Icon = entry.icon;
     const showIcon = !!Icon && (!labeled || entry.iconOnly || !entry.cap);
@@ -454,14 +467,14 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
         : labeled || !Icon
           ? (entry.cap ?? entry.label)
           : null;
+    const tip = entry.title ?? entry.label;
     const button = (
       <Button
         key={entry.key}
         type="button"
-        variant="ghost"
-        size={text ? "sm" : "icon"}
-        aria-label={entry.title ?? entry.label}
-        title={entry.title ?? entry.label}
+        size={text ? "normal" : "icon"}
+        className={text ? "px-2" : undefined}
+        aria-label={tip}
         aria-pressed={entry.children ? undefined : entry.checked}
         onPointerDown={
           entry.onPress
@@ -478,22 +491,48 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
         {entry.children && <ChevronDownIcon />}
       </Button>
     );
-    if (!entry.children) return button;
-    return (
+    const control = entry.children ? (
       <DropdownMenu key={entry.key}>
         <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>
         <DropdownMenuContent side={menuSide} align="start">
           {entry.children.map(menuItem)}
         </DropdownMenuContent>
       </DropdownMenu>
+    ) : (
+      button
+    );
+    // A tooltip only when the bar does not already say it all.
+    if (text && text === tip) return control;
+    return (
+      <Tooltip key={entry.key}>
+        <TooltipTrigger asChild>
+          {entry.children ? (
+            <span className="inline-flex">{control}</span>
+          ) : (
+            control
+          )}
+        </TooltipTrigger>
+        <TooltipContent side={menuSide}>{tip}</TooltipContent>
+      </Tooltip>
     );
   };
 
-  const renderItem = (item: ToolbarItemInfo, labeled: boolean) => (
-    <span key={item.id} className="flex shrink-0 items-center">
-      {entriesOf(item).map((entry) => barButton(entry, labeled))}
-    </span>
-  );
+  // Items with more than one button (zoom, modifiers, arrows) join into one
+  // group, so related keys read as one control.
+  const renderItem = (item: ToolbarItemInfo, labeled: boolean) => {
+    const entries = entriesOf(item);
+    return (
+      <span key={item.id} data-toolbar-item={item.id} className="flex shrink-0">
+        {entries.length > 1 ? (
+          <ButtonGroup label={t(item.titleKey)}>
+            {entries.map((entry) => barButton(entry, labeled))}
+          </ButtonGroup>
+        ) : (
+          entries.map((entry) => barButton(entry, labeled))
+        )}
+      </span>
+    );
+  };
 
   // How many items stay on the bar (null for all), and whether labels fit.
   const rowRef = useRef<HTMLDivElement>(null);
@@ -512,6 +551,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
       frame = null;
       const available = row.getBoundingClientRect().width;
       if (available <= 0) return;
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
       const widths = (measured: HTMLDivElement | null) =>
         Array.from(measured?.children ?? []).map(
           (child) => child.getBoundingClientRect().width,
@@ -521,8 +561,10 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
       // The last measured child is the More button.
       const overflowWidth = icons.pop() ?? 0;
       labeled.pop();
-      const labeledTotal = labeled.reduce((sum, width) => sum + width, 0);
-      const fit = countFittingButtons(icons, available, overflowWidth);
+      const labeledTotal =
+        labeled.reduce((sum, width) => sum + width, 0) +
+        gap * Math.max(0, labeled.length - 1);
+      const fit = countFittingButtons(icons, available, overflowWidth, gap);
       const next =
         settings.labels === "labeled" && labeledTotal <= available
           ? { labeled: true, fit: null }
@@ -563,10 +605,8 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   const moreButton = (
     <Button
       type="button"
-      variant="ghost"
       size="icon"
       aria-label={t("remoteDesktop.toolbar.more")}
-      title={t("remoteDesktop.toolbar.more")}
     >
       <KebabHorizontalIcon />
     </Button>
@@ -589,52 +629,26 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   const quality = choices?.quality ?? "auto";
   const showChoices = !!onChoicesChange && protocol !== "telnet";
 
-  return (
-    <Pane
-      data-remote-toolbar
-      data-position={settings.position}
-      role="toolbar"
-      aria-label={t("remoteDesktop.toolbar.label")}
-      edge={settings.position === "bottom" ? "top" : "none"}
-      // Clicks must not move focus off the session's keyboard.
-      onMouseDown={(event) => event.preventDefault()}
-      className="relative z-20 flex h-control w-full shrink-0 items-center gap-1 pointer-coarse:h-touch"
-    >
-      <div
-        ref={rowRef}
-        data-toolbar-buttons
-        className="relative flex min-w-0 flex-1 items-center overflow-hidden"
-      >
-        {measureRow(true, labeledRef)}
-        {measureRow(false, iconRef)}
-        {shown.map((item) => renderItem(item, layout.labeled))}
-        {overflow.length > 0 && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>{moreButton}</DropdownMenuTrigger>
-            <DropdownMenuContent side={menuSide} align="end">
-              {overflow.map((item, index) => (
-                <React.Fragment key={item.id}>
-                  {index > 0 && <DropdownMenuSeparator />}
-                  {entriesOf(item).map(menuItem)}
-                </React.Fragment>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </div>
+  const end = (
+    <>
       {showChoices && (
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={t("remoteDesktop.toolbar.display")}
-              title={t("remoteDesktop.toolbar.display")}
-            >
-              <SlidersIcon />
-            </Button>
-          </DropdownMenuTrigger>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  size="icon"
+                  aria-label={t("remoteDesktop.toolbar.display")}
+                >
+                  <SlidersIcon />
+                </Button>
+              </DropdownMenuTrigger>
+            </TooltipTrigger>
+            <TooltipContent side={menuSide}>
+              {t("remoteDesktop.toolbar.display")}
+            </TooltipContent>
+          </Tooltip>
           <DropdownMenuContent side={menuSide} align="end">
             <DropdownMenuLabel>
               {t("remoteDesktop.toolbar.quality")}
@@ -679,17 +693,11 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
         </DropdownMenu>
       )}
       {onToggleFullscreen && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
+        <IconButton
+          variant="normal"
+          side={menuSide}
           aria-pressed={fullscreen}
-          aria-label={t(
-            fullscreen
-              ? "remoteDesktop.toolbar.exitFullScreen"
-              : "remoteDesktop.toolbar.fullScreen",
-          )}
-          title={t(
+          label={t(
             fullscreen
               ? "remoteDesktop.toolbar.exitFullScreen"
               : "remoteDesktop.toolbar.fullScreen",
@@ -697,8 +705,55 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
           onClick={onToggleFullscreen}
         >
           {fullscreen ? <ScreenNormalIcon /> : <ScreenFullIcon />}
-        </Button>
+        </IconButton>
       )}
-    </Pane>
+      {onDisconnect && (
+        <IconButton
+          variant="normal"
+          side={menuSide}
+          label={t("remoteDesktop.toolbar.disconnect")}
+          onClick={onDisconnect}
+        >
+          <PlugIcon />
+        </IconButton>
+      )}
+    </>
+  );
+
+  return (
+    <ActionRow
+      data-remote-toolbar
+      data-position={floating ? "floating" : settings.position}
+      aria-label={t("remoteDesktop.toolbar.label")}
+      floating={floating}
+      edge={settings.position === "bottom" ? "top" : "none"}
+      // Clicks must not move focus off the session's keyboard.
+      onMouseDown={(event) => event.preventDefault()}
+      className="relative z-20 w-full"
+      end={end}
+    >
+      <div
+        ref={rowRef}
+        data-toolbar-buttons
+        className="relative flex min-w-0 flex-1 items-center gap-2 overflow-hidden"
+      >
+        {measureRow(true, labeledRef)}
+        {measureRow(false, iconRef)}
+        {shown.map((item) => renderItem(item, layout.labeled))}
+        {overflow.length > 0 && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>{moreButton}</DropdownMenuTrigger>
+            <DropdownMenuContent side={menuSide} align="end">
+              {overflow.map((item, index) => (
+                <React.Fragment key={item.id}>
+                  {index > 0 && <DropdownMenuSeparator />}
+                  {entriesOf(item).map(menuItem)}
+                </React.Fragment>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
+    </ActionRow>
   );
 };

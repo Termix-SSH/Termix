@@ -9,7 +9,8 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { Pane } from "@/components/pane";
 import { cn } from "@/lib/utils";
-import { ErrorLine } from "@/components/form-row";
+import { toast } from "sonner";
+import { Toaster } from "@/components/sonner";
 import { isElectron } from "@/lib/electron";
 import { isInElectronWebView } from "@/lib/embedded-frame";
 import {
@@ -544,21 +545,47 @@ export function LoginPage({ onLogin }: LoginPageProps) {
 
   return (
     <LoginFrame title={title} description={description}>
-      {sessionEnded && view === "login" && !error && (
-        <p role="status" className="text-normal text-fg-dim">
-          {t("errors.sessionExpiredLogin")}
-        </p>
-      )}
-      {notice && (
-        <p role="status" className="text-normal text-fg-dim">
-          {notice}
-        </p>
-      )}
-      {error && <ErrorLine>{error}</ErrorLine>}
+      <LoginToasts sessionEnded={sessionEnded} notice={notice} error={error} />
       {body}
       {switchLine}
     </LoginFrame>
   );
+}
+
+const ERROR_TOAST = "login-error";
+const ENDED_TOAST = "session-ended";
+
+/**
+ * What used to sit as text above the form shows as toasts: the session that
+ * ended, a notice like a reset password, and the last error.
+ */
+function LoginToasts({
+  sessionEnded,
+  notice,
+  error,
+}: {
+  sessionEnded: boolean;
+  notice: string | null;
+  error: string | null;
+}) {
+  const { t } = useTranslation();
+  useEffect(() => {
+    if (sessionEnded) {
+      toast.info(t("errors.sessionExpiredLogin"), { id: ENDED_TOAST });
+    }
+  }, [sessionEnded, t]);
+  useEffect(() => {
+    if (notice) toast.success(notice, { id: "login-notice" });
+  }, [notice]);
+  useEffect(() => {
+    if (!error) {
+      toast.dismiss(ERROR_TOAST);
+      return;
+    }
+    toast.dismiss(ENDED_TOAST);
+    toast.error(error, { id: ERROR_TOAST });
+  }, [error]);
+  return null;
 }
 
 function SwitchLine({
@@ -580,4 +607,12 @@ function SwitchLine({
   );
 }
 
-export default LoginPage;
+/** The login page with its own toasts; the signed-in app has its own. */
+export default function LoginPageWithToasts(props: LoginPageProps) {
+  return (
+    <>
+      <Toaster />
+      <LoginPage {...props} />
+    </>
+  );
+}
