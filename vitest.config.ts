@@ -81,7 +81,7 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    setupFiles: ["./vitest.setup.ts"],
+    setupFiles: ["./scripts/vitest.setup.ts"],
     // Forks workers on Windows abort now and then (0xC0000409) in a random
     // file and Vitest reports "Worker exited unexpectedly". Threads don't.
     pool: "threads",
@@ -124,7 +124,7 @@ export default defineConfig({
           environment: "node",
           include: ["src/backend/**/*.test.ts"],
           setupFiles: [
-            "./vitest.setup.ts",
+            "./scripts/vitest.setup.ts",
             "./src/backend/tests/fixtures/in-process-runner.ts",
           ],
           // The repository tests can be pointed at a real Postgres or MySQL
