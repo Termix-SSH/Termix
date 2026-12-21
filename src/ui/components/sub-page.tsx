@@ -17,6 +17,13 @@ function tokenOf(state: unknown): number {
   return typeof value === "number" ? value : 0;
 }
 
+// A tab switch adds an entry that copies the state, marker included, so the
+// tab index is compared too.
+function isEntry(token: number, tab: unknown): boolean {
+  const state = window.history.state as Record<string, unknown> | null;
+  return tokenOf(state) === token && state?.termixTab === tab;
+}
+
 /**
  * Browser back closes the sub page while it is open: opening one adds a
  * history entry, and leaving it any other way takes that entry back out.
@@ -29,6 +36,7 @@ export function useBrowserBack(open: boolean, onBack: () => void) {
     const token = ++nextToken;
     let popped = false;
     const state = { ...(window.history.state ?? {}), [STATE_KEY]: token };
+    const tab = state.termixTab;
     try {
       if (leaving && tokenOf(window.history.state) === leaving.token) {
         window.clearTimeout(leaving.timer);
@@ -47,13 +55,13 @@ export function useBrowserBack(open: boolean, onBack: () => void) {
     window.addEventListener("popstate", onPop);
     return () => {
       window.removeEventListener("popstate", onPop);
-      if (popped || tokenOf(window.history.state) !== token) return;
+      if (popped || !isEntry(token, tab)) return;
       if (leaving) window.clearTimeout(leaving.timer);
       leaving = {
         token,
         timer: window.setTimeout(() => {
           leaving = null;
-          if (tokenOf(window.history.state) === token) window.history.back();
+          if (isEntry(token, tab)) window.history.back();
         }, 0),
       };
     };
