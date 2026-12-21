@@ -8884,10 +8884,8 @@
       }
     },
     "secret-sources": {
-      "hint": "비밀번호 대신 op://vault/item/field 또는 vault://secret/app#password와 같은 참조를 붙여넣을 수 있습니다. 연결 시 비밀 저장소에서 가져옵니다.",
       "manage": "비밀 저장소 관리",
       "title": "비밀 저장소",
-      "description": "Termix가 연결 시 비밀번호를 읽어오는 외부 비밀번호 관리자: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, 또는 bw serve를 통한 Bitwarden 및 Vaultwarden. 토큰은 서버에 암호화되어 저장되며 브라우저로 전송되지 않습니다.",
       "new": "새 저장소",
       "nameLabel": "표시 이름",
       "namePlaceholder": "팀 1Password",
@@ -8898,7 +8896,6 @@
       "shared": "공유됨",
       "test": "테스트",
       "testFailed": "연결 테스트 실패",
-      "referenceTestLabel": "비밀 참조 테스트",
       "referenceStatus": {
         "found": "{{source}}에서 찾았습니다. 비밀이 읽혔으며 표시되지 않습니다.",
         "invalid": "유효하지 않은 비밀 참조입니다.",

@@ -9028,10 +9028,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Voit liittää salaisen viitteen salasan sijaan, kuten op://vault/item/field tai vault://secret/app#password. Se haetaan salasanlähteestäsi yhdistettäessä.",
       "manage": "Hallitse salasanahallintoja",
       "title": "Salasanahallinnat",
-      "description": "Ulkoiset salasananhallintatyökalut, joista Termix lukee salaisuuksia yhdistettäessä: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault tai Bitwarden ja Vaultwarden bw serve -palvelun kautta. Tokenit tallennetaan salattuna palvelimelle eikä niitä lähetetä koskaan takaisin selaimelle.",
       "new": "Uusi lähde",
       "nameLabel": "Näyttönimi",
       "namePlaceholder": "Tiimi 1Password",
@@ -9042,7 +9040,6 @@
       "shared": "jaettu",
       "test": "Testaa",
       "testFailed": "Yhteystesti epäonnistui",
-      "referenceTestLabel": "Testaa salaisen viitteen toiminta",
       "referenceStatus": {
         "found": "Löytyi kohteesta {{source}}. Salaisuus luettiin, eikä sitä näytetä.",
         "invalid": "Tämä ei ole kelvollinen salaisen viitteen muoto.",

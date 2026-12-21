@@ -53,6 +53,7 @@
 - Quick Connect offers every protocol a saved host can use: SSH, RDP, VNC, Telnet, and files over FTP, WebDAV and SMB, with each protocol's own options like the SMB share
 - Quick Connect looks like the host form, with Connection and Authentication cards and its connect buttons on top
 - Host metrics can send a process TERM, KILL, HUP, INT, STOP or CONT from its row menu, after asking first
+- A Secret manager choice on hosts and credentials, with sources added under Credentials and items picked from a list
 - SSH certificate login for HashiCorp Vault, OpenBao and step-ca on every install, with the certificate authority picked by a profile
 - Secret managers on every install: a password, key or username can be a reference that 1Password, Bitwarden, Vaultwarden, HashiCorp Vault, OpenBao or Infisical answers when you connect
 

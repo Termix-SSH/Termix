@@ -8883,10 +8883,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Anda dapat menempelkan referensi rahasia alih-alih rahasia itu sendiri, seperti op://vault/item/field atau vault://secret/app#password. Referensi ini diambil dari sumber rahasia Anda saat terhubung.",
       "manage": "Kelola sumber rahasia",
       "title": "Sumber rahasia",
-      "description": "Manajer kata sandi eksternal yang dibaca Termix untuk mengambil rahasia saat Anda terhubung: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, atau Bitwarden dan Vaultwarden melalui bw serve. Token disimpan dalam bentuk terenkripsi di server dan tidak pernah dikirim kembali ke browser.",
       "new": "Sumber baru",
       "nameLabel": "Nama tampilan",
       "namePlaceholder": "1Password Tim",
@@ -8897,7 +8895,6 @@
       "shared": "dibagikan",
       "test": "Uji",
       "testFailed": "Uji koneksi gagal",
-      "referenceTestLabel": "Uji referensi rahasia",
       "referenceStatus": {
         "found": "Ditemukan di {{source}}. Rahasia telah dibaca dan tidak ditampilkan.",
         "invalid": "Ini bukan referensi rahasia yang valid.",

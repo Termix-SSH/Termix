@@ -9172,10 +9172,8 @@
       }
     },
     "secret-sources": {
-      "hint": "ניתן להדביק הפניה לסיסמה במקום הסיסמה עצמה, כמו op://vault/item/field או vault://secret/app#password. היא תישאב ממקור הסיסמאות שלך בעת החיבור.",
       "manage": "ניהול מקורות סודות",
       "title": "מקורות סודות",
-      "description": "מנהלי סיסמאות חיצוניים ש-Termix קורא מהם סיסמאות בעת החיבור: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, או Bitwarden ו-Vaultwarden באמצעות bw serve. האסימונים מאוחסנים בצורה מוצפנת על השרף ואינם נשלחים חזרה לדפדפן.",
       "new": "מקור חדש",
       "nameLabel": "שם ידידותי",
       "namePlaceholder": "1Password של הצוות",
@@ -9186,7 +9184,6 @@
       "shared": "משותף",
       "test": "בדיקה",
       "testFailed": "בדיקת החיבור נכשלה",
-      "referenceTestLabel": "בדיקת הפניה לסיסמה",
       "referenceStatus": {
         "found": "נמצא ב-{{source}}. הסיסמה נקראה ואינה מוצגת.",
         "invalid": "זוהי הפניה לסיסמה לא תקינה.",

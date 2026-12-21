@@ -9604,10 +9604,8 @@
       }
     },
     "secret-sources": {
-      "hint": "يمكنك لصق مرجع سري بدلاً من السري نفسه، مثل op://vault/item/field أو vault://secret/app#password. يتم جلبه من مصدر الأسرار الخاص بك عند الاتصال.",
       "manage": "إدارة مصادر الأسرار",
       "title": "مصادر الأسرار",
-      "description": "مديري كلمات المرور الخارجيين التي يقرأ Termix منها الأسرار عند الاتصال: 1Password Connect، وInfisical، وBitwarden Secrets Manager، وHashiCorp Vault، أو Bitwarden وVaultwarden عبر bw serve. يتم تخزين الرموز مشفرة على الخادم ولا يتم إرسالها مرة أخرى إلى المتصفح أبداً.",
       "new": "مصدر جديد",
       "nameLabel": "الاسم الوصفي",
       "namePlaceholder": "فريق 1Password",
@@ -9618,7 +9616,6 @@
       "shared": "مشترك",
       "test": "اختبار",
       "testFailed": "فشل اختبار الاتصال",
-      "referenceTestLabel": "اختبار مرجع سري",
       "referenceStatus": {
         "found": "تم العثور عليه في {{source}}. تم قراءة السري ولا يتم عرضه.",
         "invalid": "هذا ليس مرجع سري صالحًا.",

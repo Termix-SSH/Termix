@@ -9172,10 +9172,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Podeu enganxar una referència secreta en lloc del secret, com ara op://vault/item/field o vault://secret/app#password. S'obté de la font de secrets en connectar.",
       "manage": "Gestionar fonts de secrets",
       "title": "Fonts de secrets",
-      "description": "Gestors de contrasenyes externs dels quals Termix llegeix secrets en connectar: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault o Bitwarden i Vaultwarden a través de bw serve. Els tokens s'emmagatzemen xifrats al servidor i mai s'envien de nou al navegador.",
       "new": "Nova font",
       "nameLabel": "Nom amigable",
       "namePlaceholder": "1Password de l'equip",
@@ -9186,7 +9184,6 @@
       "shared": "compartit",
       "test": "Prova",
       "testFailed": "Ha fallat la prova de connexió",
-      "referenceTestLabel": "Prova una referència de secret",
       "referenceStatus": {
         "found": "S'ha trobat a {{source}}. El secret s'ha llegit i no es mostra.",
         "invalid": "Aquesta no és una referència de secret vàlida.",

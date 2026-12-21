@@ -8884,10 +8884,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Anda boleh menampal rujukan rahsia sebagai ganti rahsia itu sendiri, seperti op://vault/item/field atau vault://secret/app#password. Ia akan diambil dari sumber rahsia anda semasa menyambung.",
       "manage": "Urus sumber rahsia",
       "title": "Sumber rahsia",
-      "description": "Pengurus kata laluan luaran yang dibaca oleh Termix untuk mendapatkan rahsia semasa anda menyambung: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, atau Bitwarden dan Vaultwarden melalui bw serve. Token disimpan dalam keadaan terenkripsi pada pelayan dan tidak pernah dihantar kembali ke pelayar.",
       "new": "Sumber baru",
       "nameLabel": "Nama mesra",
       "namePlaceholder": "1Password Pasukan",
@@ -8898,7 +8896,6 @@
       "shared": "dikongsi",
       "test": "Uji",
       "testFailed": "Ujian sambungan gagal",
-      "referenceTestLabel": "Uji rujukan rahsia",
       "referenceStatus": {
         "found": "Dijumpai dalam {{source}}. Rahsia telah dibaca dan tidak dipaparkan.",
         "invalid": "Ini bukan rujukan rahsia yang sah.",

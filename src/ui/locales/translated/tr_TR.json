@@ -9028,10 +9028,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Sırrın kendisi yerine bir sır referansı yapıştırabilirsiniz, örneğin op://vault/item/field veya vault://secret/app#password. Bağlanırken bu referans sır kaynağınızdan alınır.",
       "manage": "Sır kaynaklarını yönet",
       "title": "Sır kaynakları",
-      "description": "Termix'in bağlanırken sırları okuduğu harici parola yöneticileri: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault veya bw serve üzerinden Bitwarden ve Vaultwarden. Jetonlar sunucuda şifreli olarak saklanır ve tarayıcıya asla geri gönderilmez.",
       "new": "Yeni kaynak",
       "nameLabel": "Gösterilecek ad",
       "namePlaceholder": "Ekip 1Password",
@@ -9042,7 +9040,6 @@
       "shared": "paylaşılan",
       "test": "Test et",
       "testFailed": "Bağlantı testi başarısız oldu",
-      "referenceTestLabel": "Bir gizli referansı test et",
       "referenceStatus": {
         "found": "{{source}} içinde bulundu. Gizli değer okundu ve gösterilmiyor.",
         "invalid": "Bu geçerli bir gizli referans değil.",

@@ -150,6 +150,10 @@ describe("credentials with a secret reference key", () => {
       publicKey: null,
       detectedKeyType: null,
     });
+    // The owner's form gets the reference back, never a stored secret.
+    expect((await response.json()).secretRefs).toEqual({
+      key: "op://vault/item/private_key",
+    });
   });
 
   it("still rejects a key that is neither a key nor a reference", async () => {

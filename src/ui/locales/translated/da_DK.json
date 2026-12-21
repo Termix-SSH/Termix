@@ -9027,10 +9027,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Du kan indsætte en hemmelighedsreference i stedet for selve hemmeligheden, f.eks. op://vault/item/field eller vault://secret/app#password. Den hentes fra din hemmelighedskilde, når du opretter forbindelse.",
       "manage": "Administrer hemmelighedskilder",
       "title": "Hemmelighedskilder",
-      "description": "Eksterne adgangskodehåndterere, som Termix læser hemmeligheder fra, når du opretter forbindelse: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault eller Bitwarden og Vaultwarden via bw serve. Tokens gemmes krypteret på serveren og sendes aldrig tilbage til browseren.",
       "new": "Ny kilde",
       "nameLabel": "Venligt navn",
       "namePlaceholder": "Team 1Password",
@@ -9041,7 +9039,6 @@
       "shared": "delt",
       "test": "Test",
       "testFailed": "Forbindelsestesten mislykkedes",
-      "referenceTestLabel": "Test en hemmelighedsreference",
       "referenceStatus": {
         "found": "Fundet i {{source}}. Hemmeligheden blev læst og vises ikke.",
         "invalid": "Dette er ikke en gyldig hemmelighedsreference.",

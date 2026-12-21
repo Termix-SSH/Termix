@@ -9027,10 +9027,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Je kunt een geheime referentie plakken in plaats van het geheime zelf, zoals op://vault/item/field of vault://secret/app#wachtwoord. Deze wordt opgehaald uit je geheimebron bij het verbinden.",
       "manage": "Geheimebronnen beheren",
       "title": "Geheimebronnen",
-      "description": "Externe wachtwoordbeheerders waar Termix geheimen van ophaalt bij het verbinden: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, of Bitwarden en Vaultwarden via bw serve. Tokens zijn versleuteld opgeslagen op de server en worden nooit terug naar de browser gestuurd.",
       "new": "Nieuwe bron",
       "nameLabel": "Vriendelijke naam",
       "namePlaceholder": "Team 1Password",
@@ -9041,7 +9039,6 @@
       "shared": "gedeeld",
       "test": "Testen",
       "testFailed": "Verbindingstest mislukt",
-      "referenceTestLabel": "Test een geheime referentie",
       "referenceStatus": {
         "found": "Gevonden in {{source}}. Het geheim is gelezen en wordt niet weergegeven.",
         "invalid": "Dit is geen geldige geheime referentie.",

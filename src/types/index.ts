@@ -113,6 +113,13 @@ export type Host = {
   // tell a stored secret from an empty one without receiving it.
   hasPassword?: boolean;
   hasSudoPassword?: boolean;
+  /** Fields that hold a secret manager reference, for the owner only. */
+  secretRefs?: {
+    password?: string;
+    key?: string;
+    keyPassword?: string;
+    sudoPassword?: string;
+  };
 
   isShared?: boolean;
   authOverrides?: HostAuthOverrides;

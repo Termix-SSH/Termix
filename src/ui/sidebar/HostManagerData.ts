@@ -6,6 +6,7 @@ type RawSSHHost = SSHHostWithStatus & {
   hasKey?: boolean;
   hasKeyPassword?: boolean;
   hasSudoPassword?: boolean;
+  secretRefs?: Host["secretRefs"];
 };
 type HostJumpHost = NonNullable<Host["jumpHosts"]>[number];
 type RawCredential = {
@@ -23,6 +24,7 @@ type RawCredential = {
   pin?: boolean | null;
   sortOrder?: number | null;
   certPublicKey?: string | null;
+  secretRefs?: Credential["secretRefs"];
 };
 
 function parseJson<T>(v: unknown): T | undefined {
@@ -90,6 +92,7 @@ export function sshHostToHost(h: SSHHostWithStatus): Host {
     terminalConfig: parseJson(h.terminalConfig) as Host["terminalConfig"],
     sshOptions: parseJson(h.sshOptions) as Host["sshOptions"],
     hasSudoPassword: !!host.hasSudoPassword,
+    secretRefs: host.secretRefs,
     statusCheckEnabled: h.statusCheckEnabled !== false,
     statusCheckInterval: h.statusCheckInterval ?? null,
     forceKeyboardInteractive: h.forceKeyboardInteractive ?? false,
@@ -141,6 +144,7 @@ export function mapCredentials(res: unknown): Credential[] {
     pin: c.pin ?? false,
     sortOrder: c.sortOrder ?? null,
     certPublicKey: c.certPublicKey ?? undefined,
+    secretRefs: c.secretRefs,
     isShared: c.isShared ?? false,
     ownerUsername: c.ownerUsername ?? null,
     permissionLevel: c.permissionLevel,

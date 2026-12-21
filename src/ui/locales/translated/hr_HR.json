@@ -9172,10 +9172,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Umjesto tajne možete zalijepiti referencu na tajnu, poput op://vault/item/field ili vault://secret/app#password. Ona se preuzima iz vašeg izvora tajni pri povezivanju.",
       "manage": "Upravljaj izvorima tajnosti",
       "title": "Izvori tajnosti",
-      "description": "Vanjski upravitelji lozinki iz kojih Termix čita tajne pri povezivanju: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault ili Bitwarden i Vaultwarden putem bw serve. Tokeni su šifrirani na poslužitelju i nikada se ne šalju natrag u preglednik.",
       "new": "Novi izvor",
       "nameLabel": "Prikazno ime",
       "namePlaceholder": "Timski 1Password",
@@ -9186,7 +9184,6 @@
       "shared": "dijeljeno",
       "test": "Testiraj",
       "testFailed": "Test povezivanja nije uspio",
-      "referenceTestLabel": "Testiraj referencu na tajnu",
       "referenceStatus": {
         "found": "Pronađeno u {{source}}. Tajna je pročitana i nije prikazana.",
         "invalid": "Ovo nije valjana referenca na tajnu.",

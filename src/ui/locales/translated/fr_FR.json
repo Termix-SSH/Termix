@@ -9172,10 +9172,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Vous pouvez coller une référence de secret au lieu du secret lui-même, comme op://vault/item/field ou vault://secret/app#password. Il est récupéré depuis votre source de secrets lors de la connexion.",
       "manage": "Gérer les sources de secrets",
       "title": "Sources de secrets",
-      "description": "Gestionnaires de mots de passe externes dont Termix lit les secrets lors de la connexion : 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, ou Bitwarden et Vaultwarden via bw serve. Les jetons sont stockés chiffrés sur le serveur et ne sont jamais renvoyés au navigateur.",
       "new": "Nouvelle source",
       "nameLabel": "Nom affiché",
       "namePlaceholder": "1Password de l'équipe",
@@ -9186,7 +9184,6 @@
       "shared": "partagé",
       "test": "Tester",
       "testFailed": "Échec du test de connexion",
-      "referenceTestLabel": "Tester une référence de secret",
       "referenceStatus": {
         "found": "Trouvé dans {{source}}. Le secret a été lu et n'est pas affiché.",
         "invalid": "Cette référence de secret n'est pas valide.",

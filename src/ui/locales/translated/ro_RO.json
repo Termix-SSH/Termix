@@ -9171,10 +9171,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Puteți lipi o referință la secret în loc de secretul în sine, de exemplu op://vault/item/field sau vault://secret/app#password. Acesta este preluat din sursa de secrete la conectare.",
       "manage": "Gestionează sursele de secrete",
       "title": "Surse de secrete",
-      "description": "Manageri externi de parole din care Termix citește secretele la conectare: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault sau Bitwarden și Vaultwarden prin bw serve. Token-urile sunt stocate criptate pe server și nu sunt niciodată trimise înapoi către browser.",
       "new": "Sursă nouă",
       "nameLabel": "Nume afișat",
       "namePlaceholder": "1Password Echipă",
@@ -9185,7 +9183,6 @@
       "shared": "partajat",
       "test": "Testează",
       "testFailed": "Testul de conectare a eșuat",
-      "referenceTestLabel": "Testează o referință la secret",
       "referenceStatus": {
         "found": "Găsit în {{source}}. Secretul a fost citit și nu este afișat.",
         "invalid": "Aceasta nu este o referință validă la secret.",

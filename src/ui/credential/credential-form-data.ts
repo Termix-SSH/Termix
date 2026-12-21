@@ -25,6 +25,8 @@ export interface StoredSecrets {
   hasPassword: boolean;
   hasKey: boolean;
   hasKeyPassword: boolean;
+  /** The saved key, when it is a secret manager reference. */
+  keyReference?: string;
 }
 
 export const NO_SECRETS: StoredSecrets = {
@@ -58,6 +60,9 @@ export function credentialToForm(
   if (!credential) return emptyCredentialForm();
   return {
     ...emptyCredentialForm(),
+    password: credential.secretRefs?.password ?? "",
+    key: credential.secretRefs?.key ?? "",
+    passphrase: credential.secretRefs?.keyPassword ?? "",
     name: credential.name ?? "",
     username: credential.username ?? "",
     folder: credential.folder ?? "",
@@ -92,7 +97,9 @@ export function credentialPayload(
   stored: StoredSecrets,
   isNew: boolean,
 ): Record<string, unknown> {
-  const newKey = form.key.trim();
+  // A saved reference left as it was counts as an untouched key.
+  const typed = form.key.trim();
+  const newKey = typed === stored.keyReference ? "" : typed;
   const hasKey = !!newKey || stored.hasKey;
   const data: Record<string, unknown> = {
     name: form.name.trim(),

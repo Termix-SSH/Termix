@@ -9027,10 +9027,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Salasõna asemel saate kleepida saladuse viite, näiteks op://vault/item/field või vault://secret/app#password. See tõmmatakse saladuste allikast ühenduse loomisel.",
       "manage": "Halda salajasi allikaid",
       "title": "Salajased allikad",
-      "description": "Välised paroolihaldurid, millest Termix lugerub saladusi ühenduse loomisel: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault või Bitwarden ja Vaultwarden bw serve kaudu. Tokenid salvestatakse serverile krüpteeritult ja neid ei saleta kunagi brauserisse tagasi.",
       "new": "Uus allikas",
       "nameLabel": "Sõbralik nimi",
       "namePlaceholder": "Meeskonna 1Password",
@@ -9041,7 +9039,6 @@
       "shared": "jagatud",
       "test": "Testi",
       "testFailed": "Ühenduse test ebaõnnestus",
-      "referenceTestLabel": "Testi saladuse viidet",
       "referenceStatus": {
         "found": "Leiti allikast {{source}}. Saladus loeti ja seda ei kuvata.",
         "invalid": "See ei ole kehtiv saladuse viide.",

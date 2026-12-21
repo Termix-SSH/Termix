@@ -9028,10 +9028,8 @@
       }
     },
     "secret-sources": {
-      "hint": "आप रहस्य के बजाय एक रहस्य संदर्भ पेस्ट कर सकते हैं, जैसे op://vault/item/field या vault://secret/app#password। कनेक्ट करते समय इसे आपके रहस्य स्रोत से प्राप्त किया जाता है।",
       "manage": "रहस्य स्रोत प्रबंधित करें",
       "title": "रहस्य स्रोत",
-      "description": "बाहरी पासवर्ड मैनेजर जिनसे Termix कनेक्ट करते समय रहस्य पढ़ता है: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, या bw serve के माध्यम से Bitwarden और Vaultwarden। टोकन सर्वर पर एन्क्रिप्टेड रूप से संग्रहीत होते हैं और कभी भी ब्राउज़र को वापस नहीं भेजे जाते।",
       "new": "नया स्रोत",
       "nameLabel": "वैकल्पिक नाम",
       "namePlaceholder": "टीम 1Password",
@@ -9042,7 +9040,6 @@
       "shared": "साझा",
       "test": "परीक्षण",
       "testFailed": "कनेक्शन परीक्षण विफल रहा",
-      "referenceTestLabel": "गुप्त संदर्भ का परीक्षण करें",
       "referenceStatus": {
         "found": "{{source}} में मिला। गुप्त कोड पढ़ लिया गया है और दिखाया नहीं जा रहा है।",
         "invalid": "यह एक मान्य गुप्त संदर्भ नहीं है।",

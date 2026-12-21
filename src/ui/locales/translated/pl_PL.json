@@ -9316,10 +9316,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Zamiast samego hasła możesz wkleić odwołanie do sekretu, np. op://vault/item/field lub vault://secret/app#password. Wartość zostanie pobrana z Twojego źródła sekretów w momencie łączenia się.",
       "manage": "Zarządzaj źródłami haseł",
       "title": "Źródła haseł",
-      "description": "Zewnętrzne menedżery haseł, z których Termix odczytuje sekrety podczas łączenia się: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault lub Bitwarden i Vaultwarden przez bw serve. Tokeny są przechowywane zaszyfrowane na serwerze i nigdy nie są wysyłane z powrotem do przeglądarki.",
       "new": "Nowe źródło",
       "nameLabel": "Nazwa wyświetlana",
       "namePlaceholder": "Zespół 1Password",
@@ -9330,7 +9328,6 @@
       "shared": "udostępnione",
       "test": "Testuj",
       "testFailed": "Test połączenia nie powiódł się",
-      "referenceTestLabel": "Przetestuj odwołanie do tajnej",
       "referenceStatus": {
         "found": "Znaleziono w {{source}}. Tajna została odczytana i nie jest wyświetlana.",
         "invalid": "To nie jest poprawne odwołanie do tajnej.",

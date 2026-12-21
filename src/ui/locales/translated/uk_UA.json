@@ -9316,10 +9316,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Замість самого секрету можна вставити посилання на нього, наприклад op://vault/item/field або vault://secret/app#password. Під час підключення значення буде отримано з вашого джерела секретів.",
       "manage": "Керування джерелами секретів",
       "title": "Джерела секретів",
-      "description": "Зовнішні менеджери паролів, з яких Termix читає секрети під час підключення: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault або Bitwarden і Vaultwarden через bw serve. Токени зберігаються на сервері у зашифрованому вигляді і ніколи не надсилаються назад у браузер.",
       "new": "Нове джерело",
       "nameLabel": "Зрозуміла назва",
       "namePlaceholder": "Командний 1Password",
@@ -9330,7 +9328,6 @@
       "shared": "спільний",
       "test": "Перевірити",
       "testFailed": "Тест підключення не вдалося",
-      "referenceTestLabel": "Перевірити посилання на секрет",
       "referenceStatus": {
         "found": "Знайдено в {{source}}. Секрет прочитано і не відображається.",
         "invalid": "Це некоректне посилання на секрет.",

@@ -9027,10 +9027,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Statt des Geheimnisses können Sie eine Referenz einfügen, z. B. op://vault/item/field oder vault://secret/app#password. Diese wird beim Verbinden von Ihrer Geheimnisquelle abgerufen.",
       "manage": "Geheimnisquellen verwalten",
       "title": "Geheimnisquellen",
-      "description": "Externe Passwortmanager, aus denen Termix Geheimnisse beim Verbinden liest: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault oder Bitwarden und Vaultwarden über bw serve. Tokens werden verschlüsselt auf dem Server gespeichert und niemals an den Browser zurückgesendet.",
       "new": "Neue Quelle",
       "nameLabel": "Anzeigename",
       "namePlaceholder": "Team 1Password",
@@ -9041,7 +9039,6 @@
       "shared": "geteilt",
       "test": "Testen",
       "testFailed": "Verbindungstest fehlgeschlagen",
-      "referenceTestLabel": "Geheimnisreferenz testen",
       "referenceStatus": {
         "found": "In {{source}} gefunden. Das Geheimnis wurde gelesen und wird nicht angezeigt.",
         "invalid": "Dies ist keine gültige Geheimnisreferenz.",

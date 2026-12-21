@@ -8884,10 +8884,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Bạn có thể dán một tham chiếu bí mật thay vì chính bí mật, ví dụ: op://vault/item/field hoặc vault://secret/app#password. Nó sẽ được lấy từ nguồn bí mật của bạn khi kết nối.",
       "manage": "Quản lý nguồn mật khẩu",
       "title": "Nguồn mật khẩu",
-      "description": "Các trình quản lý mật khẩu bên ngoài mà Termix đọc bí mật từ đó khi bạn kết nối: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, hoặc Bitwarden và Vaultwarden thông qua bw serve. Token được lưu trữ dưới dạng mã hóa trên máy chủ và không bao giờ được gửi trở lại trình duyệt.",
       "new": "Nguồn mới",
       "nameLabel": "Tên hiển thị",
       "namePlaceholder": "1Password của nhóm",
@@ -8898,7 +8896,6 @@
       "shared": "đã chia sẻ",
       "test": "Kiểm tra",
       "testFailed": "Kiểm tra kết nối thất bại",
-      "referenceTestLabel": "Kiểm tra một tham chiếu bí mật",
       "referenceStatus": {
         "found": "Đã tìm thấy trong {{source}}. Bí mật đã được đọc và không được hiển thị.",
         "invalid": "Đây không phải là một tham chiếu bí mật hợp lệ.",

@@ -9172,10 +9172,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Pode colar uma referência secreta em vez do segredo em si, como op://vault/item/field ou vault://secret/app#password. Esta é obtida na sua fonte de segredos aquando da ligação.",
       "manage": "Gerir fontes de segredos",
       "title": "Fontes de segredos",
-      "description": "Gestores de palavras-passe externos dos quais o Termix lê segredos ao ligar: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, ou Bitwarden e Vaultwarden através de bw serve. Os tokens são armazenados encriptados no servidor e nunca são enviados de volta para o navegador.",
       "new": "Nova fonte",
       "nameLabel": "Nome amigável",
       "namePlaceholder": "1Password da Equipa",
@@ -9186,7 +9184,6 @@
       "shared": "partilhado",
       "test": "Testar",
       "testFailed": "O teste de ligação falhou",
-      "referenceTestLabel": "Testar uma referência de segredo",
       "referenceStatus": {
         "found": "Encontrado em {{source}}. O segredo foi lido e não é exibido.",
         "invalid": "Esta não é uma referência de segredo válida.",

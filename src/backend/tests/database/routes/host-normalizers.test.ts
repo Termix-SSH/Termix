@@ -552,3 +552,35 @@ describe("normalizeHostLookFields", () => {
     });
   });
 });
+
+describe("secret manager references", () => {
+  const host = {
+    name: "web",
+    password: "vault://secret/a#password",
+    key: "PRIVATE KEY",
+    keyPassword: "plain",
+    sudoPassword: "op://v/i/sudo",
+  };
+
+  it("sends the owner the references and never a secret", () => {
+    const result = stripSensitiveFields({ ...host });
+    expect(result.secretRefs).toEqual({
+      password: "vault://secret/a#password",
+      sudoPassword: "op://v/i/sudo",
+    });
+    expect(result).not.toHaveProperty("password");
+    expect(result).not.toHaveProperty("key");
+    expect(stripSensitiveFields({ name: "x" })).not.toHaveProperty(
+      "secretRefs",
+    );
+  });
+
+  it("keeps them from a shared recipient", () => {
+    const stripped = stripSensitiveFields({ ...host });
+    for (const level of ["connect", "view", "edit", "manage"] as const) {
+      expect(
+        sanitizeHostForRecipient({ ...stripped }, level),
+      ).not.toHaveProperty("secretRefs");
+    }
+  });
+});

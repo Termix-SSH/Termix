@@ -9028,10 +9028,8 @@
       }
     },
     "secret-sources": {
-      "hint": "You can paste a secret reference instead of the secret, like op://vault/item/field or vault://secret/app#password. It is fetched from your secret source when connecting.",
       "manage": "Manage secret sources",
       "title": "Secret sources",
-      "description": "External password managers Termix reads secrets from when you connect: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, or Bitwarden and Vaultwarden through bw serve. Tokens are stored encrypted on the server and never sent back to the browser.",
       "new": "New source",
       "nameLabel": "Friendly name",
       "namePlaceholder": "Team 1Password",
@@ -9042,7 +9040,6 @@
       "shared": "shared",
       "test": "Test",
       "testFailed": "Connection test failed",
-      "referenceTestLabel": "একটি সিক্রেট রেফারেন্স পরীক্ষা করুন",
       "referenceStatus": {
         "found": "{{source}}-এ পাওয়া গেছে। সিক্রেটটি পড়া হয়েছে এবং এটি প্রদর্শিত হচ্ছে না।",
         "invalid": "এটি একটি বৈধ সিক্রেট রেফারেন্স নয়।",

@@ -470,6 +470,12 @@ export const PLACES: PlaceDef[] = [
         headingKey: "settings.connections.sshCertificates",
         advanced: ["redirectUri", "privateHosts"],
       },
+      {
+        feature: "secret-sources",
+        scope: "admin",
+        headingKey: "settings.connections.secretSources",
+        advanced: ["privateEndpoints"],
+      },
     ],
   },
   {

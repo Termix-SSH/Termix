@@ -39,6 +39,13 @@ export type Host = {
   hasPassword?: boolean;
   sudoPassword?: string;
   hasSudoPassword?: boolean;
+  /** Fields that hold a secret manager reference, for the owner only. */
+  secretRefs?: {
+    password?: string;
+    key?: string;
+    keyPassword?: string;
+    sudoPassword?: string;
+  };
   hasKey?: boolean;
   hasKeyPassword?: boolean;
   key?: string;
@@ -130,6 +137,12 @@ export type Credential = {
   pin?: boolean;
   sortOrder?: number | null;
   certPublicKey?: string;
+  /** Fields that hold a secret manager reference, for the owner only. */
+  secretRefs?: {
+    password?: string;
+    key?: string;
+    keyPassword?: string;
+  };
   /** Set when someone else owns this credential and shared it with you. */
   isShared?: boolean;
   ownerUsername?: string | null;

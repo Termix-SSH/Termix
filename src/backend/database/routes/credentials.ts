@@ -14,6 +14,7 @@ import { authLogger } from "../../utils/logger.js";
 import { PermissionManager } from "../../utils/permission-manager.js";
 import { AuthManager } from "../../utils/auth-manager.js";
 import { parseKeyForStorage } from "../../hosts/stored-ssh-key.js";
+import { secretReferences } from "../../hosts/secret-references.js";
 import { registerCredentialBulkRoutes } from "./credential-bulk-routes.js";
 import { registerCredentialKeyRoutes } from "./credential-key-routes.js";
 import {
@@ -1131,6 +1132,7 @@ function formatCredentialOutput(
     username: credential.username || null,
     publicKey: credential.publicKey,
     hasCertPublicKey: !!credential.certPublicKey,
+    ...secretReferences(credential, ["password", "key", "keyPassword"]),
     keyType: credential.keyType,
     detectedKeyType: credential.detectedKeyType,
     usageCount: credential.usageCount || 0,

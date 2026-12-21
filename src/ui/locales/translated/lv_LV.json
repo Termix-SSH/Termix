@@ -9172,10 +9172,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Varat ielīmēt noslēpuma atsauces vietā noslēpumu, piemēram, op://vault/item/field vai vault://secret/app#password. Tas tiek iegūts no jūsu noslēpumu avota, kad tiek izveidots savienojums.",
       "manage": "Pārvaldīt noslēpumu avotus",
       "title": "Noslēpumu avoti",
-      "description": "Ārējie paroles pārvaldnieki, no kuriem Termix lasa noslēpumus, kad izveidojat savienojumu: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault vai Bitwarden un Vaultwarden, izmantojot bw serve. Tokeni tiek glabāti šifrētā veidā serverī un nekad netiek nosūtīti atpakaļ pārlūkprogrammā.",
       "new": "Jauns avots",
       "nameLabel": "Saprotams nosaukums",
       "namePlaceholder": "Komandas 1Password",
@@ -9186,7 +9184,6 @@
       "shared": "kopīgs",
       "test": "Testēt",
       "testFailed": "Savienojuma tests neizdevās",
-      "referenceTestLabel": "Testēt noslēpuma atsauci",
       "referenceStatus": {
         "found": "Atrasts avotā {{source}}. Noslēpums ir izlasīts un netiek parādīts.",
         "invalid": "Šī nav derīga noslēpuma atsauce.",

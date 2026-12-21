@@ -9027,10 +9027,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Du kan klistra in en hemlig referens istället för själva hemligheten, som op://vault/item/field eller vault://secret/app#password. Den hämtas från din hemlighetskälla vid anslutning.",
       "manage": "Hantera hemlighetskällor",
       "title": "Hemlighetskällor",
-      "description": "Externa lösenordshanterare som Termix läser hemligheter från vid anslutning: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault eller Bitwarden och Vaultwarden via bw serve. Token lagras krypterade på servern och skickas aldrig tillbaka till webbläsaren.",
       "new": "Ny källa",
       "nameLabel": "Visningsnamn",
       "namePlaceholder": "Team 1Password",
@@ -9041,7 +9039,6 @@
       "shared": "delad",
       "test": "Testa",
       "testFailed": "Anslutningstestet misslyckades",
-      "referenceTestLabel": "Testa en hemligreferens",
       "referenceStatus": {
         "found": "Hittad i {{source}}. Hemligheten har lästs och visas inte.",
         "invalid": "Detta är inte en giltig hemligreferens.",

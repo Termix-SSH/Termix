@@ -8884,10 +8884,8 @@
       }
     },
     "secret-sources": {
-      "hint": "คุณสามารถวางการอ้างอิงรหัสลับแทนรหัสลับได้ เช่น op://vault/item/field หรือ vault://secret/app#password รหัสลับจะถูกดึงมาจากแหล่งรหัสลับของคุณเมื่อทำการเชื่อมต่อ",
       "manage": "จัดการแหล่งความลับ",
       "title": "แหล่งความลับ",
-      "description": "ตัวจัดการรหัสผ่านภายนอกที่ Termix อ่านรหัสลับจากเมื่อคุณเชื่อมต่อ: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault หรือ Bitwarden และ Vaultwarden ผ่าน bw serve โทเค็นจะถูกเก็บไว้แบบเข้ารหัสบนเซิร์ฟเวอร์และจะไม่ถูกส่งกลับไปยังเบราว์เซอร์",
       "new": "แหล่งใหม่",
       "nameLabel": "ชื่อที่เรียกง่าย",
       "namePlaceholder": "1Password ของทีม",
@@ -8898,7 +8896,6 @@
       "shared": "แชร์",
       "test": "ทดสอบ",
       "testFailed": "การทดสอบการเชื่อมต่อล้มเหลว",
-      "referenceTestLabel": "ทดสอบการอ้างอิงค่าความลับ",
       "referenceStatus": {
         "found": "พบใน {{source}} ค่าความลับถูกอ่านแล้วและไม่แสดงออก",
         "invalid": "นี่ไม่ใช่การอ้างอิงค่าความลับที่ถูกต้อง",

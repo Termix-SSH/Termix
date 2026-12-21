@@ -9028,10 +9028,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Можете да поставите референция към тайна вместо самата тайна, например op://vault/item/field или vault://secret/app#password. Тя се извлича от вашия източник на тайни при свързване.",
       "manage": "Управление на източници на тайни",
       "title": "Източници на тайни",
-      "description": "Външни мениджъри на пароли, от които Termix извлича тайни при свързване: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault или Bitwarden и Vaultwarden чрез bw serve. Токените се съхраняват криптирани на сървъра и никога не се изпращат обратно към браузъра.",
       "new": "Нов източник",
       "nameLabel": "Описателно име",
       "namePlaceholder": "Екипен 1Password",
@@ -9042,7 +9040,6 @@
       "shared": "споделен",
       "test": "Тест",
       "testFailed": "Тестът за връзка не успя",
-      "referenceTestLabel": "Тестване на препратка към тайна",
       "referenceStatus": {
         "found": "Намерено в {{source}}. Тайната беше прочетена и не се показва.",
         "invalid": "Това не е валидна препратка към тайна.",

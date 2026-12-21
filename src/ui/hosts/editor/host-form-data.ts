@@ -112,6 +112,12 @@ function protocolAuthPayload(
 
 export function createHostEditorForm(host: Host | null) {
   const sshOptions = host?.sshOptions ?? {};
+  // A reference to a secret manager comes back, so the form can show it. With
+  // a credential these belong to the credential, not to the host.
+  const refs =
+    host?.authType === "password" || host?.authType === "key"
+      ? (host.secretRefs ?? {})
+      : {};
 
   return {
     name: host?.name ?? "",
@@ -120,11 +126,15 @@ export function createHostEditorForm(host: Host | null) {
     sshPort: host?.sshPort ?? host?.port ?? 22,
     authType: host?.authType ?? "password",
     shareSshAuth: host?.shareSshAuth ?? false,
-    password: host?.hasPassword ? "existing_password" : (host?.password ?? ""),
-    key: host?.key ?? (host?.hasKey ? "existing_key" : ""),
-    keyPassword: host?.hasKeyPassword
-      ? "existing_key_password"
-      : (host?.keyPassword ?? ""),
+    password:
+      refs.password ??
+      (host?.hasPassword ? "existing_password" : (host?.password ?? "")),
+    key: refs.key ?? host?.key ?? (host?.hasKey ? "existing_key" : ""),
+    keyPassword:
+      refs.keyPassword ??
+      (host?.hasKeyPassword
+        ? "existing_key_password"
+        : (host?.keyPassword ?? "")),
     keyType: host?.keyType ?? "auto",
     keySubTab: "paste" as "paste" | "upload",
     credentialId: host?.credentialId != null ? String(host.credentialId) : "",
@@ -149,9 +159,11 @@ export function createHostEditorForm(host: Host | null) {
       "local" | "remote" | null,
     localOnly: host?.localOnly ?? false,
     forceKeyboardInteractive: host?.forceKeyboardInteractive ?? false,
-    sudoPassword: host?.hasSudoPassword
-      ? "existing_sudo_password"
-      : (host?.sudoPassword ?? ""),
+    sudoPassword:
+      host?.secretRefs?.sudoPassword ??
+      (host?.hasSudoPassword
+        ? "existing_sudo_password"
+        : (host?.sudoPassword ?? "")),
     keepaliveInterval: sshOptions.keepaliveInterval ?? 60,
     keepaliveCountMax: sshOptions.keepaliveCountMax ?? 5,
     allowLegacyAlgorithms: sshOptions.allowLegacyAlgorithms ?? true,

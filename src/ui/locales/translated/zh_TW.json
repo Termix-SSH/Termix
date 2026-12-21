@@ -8884,10 +8884,8 @@
       }
     },
     "secret-sources": {
-      "hint": "您可以貼上機密參考路徑而非機密內容本身，例如 op://vault/item/field 或 vault://secret/app#password。系統會在連線時從您的機密來源擷取這些資訊。",
       "manage": "管理機密來源",
       "title": "機密來源",
-      "description": "Termix 在連線時會從以下外部密碼管理器讀取機密：1Password Connect、Infisical、Bitwarden Secrets Manager、HashiCorp Vault，或透過 bw serve 使用的 Bitwarden 與 Vaultwarden。權杖會以加密方式儲存於伺服器上，且絕不會傳回瀏覽器。",
       "new": "新增來源",
       "nameLabel": "顯示名稱",
       "namePlaceholder": "團隊 1Password",
@@ -8898,7 +8896,6 @@
       "shared": "共用",
       "test": "測試",
       "testFailed": "連線測試失敗",
-      "referenceTestLabel": "測試密碼參照",
       "referenceStatus": {
         "found": "已在 {{source}} 中找到。密碼已讀取，不會顯示。",
         "invalid": "這不是有效的密碼參照。",

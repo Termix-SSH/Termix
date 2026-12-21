@@ -9315,10 +9315,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Místo samotného tajného údaje můžete vložit odkaz na něj, například op://vault/item/field nebo vault://secret/app#password. Při připojení je údaj načten ze zdroje tajných údajů.",
       "manage": "Spravovat zdroje tajných klíčů",
       "title": "Zdroje tajných klíčů",
-      "description": "Externí správci hesel, ze kterých Termix při připojení čte tajné údaje: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault nebo Bitwarden a Vaultwarden prostřednictvím bw serve. Tokeny jsou na serveru uloženy šifrované a nikdy nejsou odeslány zpět do prohlížeče.",
       "new": "Nový zdroj",
       "nameLabel": "Přívětivé jméno",
       "namePlaceholder": "Týmový 1Password",
@@ -9329,7 +9327,6 @@
       "shared": "sdílené",
       "test": "Test",
       "testFailed": "Test připojení selhal",
-      "referenceTestLabel": "Otestovat odkaz na tajný údaj",
       "referenceStatus": {
         "found": "Nalezeno v {{source}}. Tajný údaj byl přečten a není zobrazován.",
         "invalid": "Toto není platný odkaz na tajný údaj.",

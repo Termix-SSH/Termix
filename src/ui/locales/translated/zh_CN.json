@@ -8884,10 +8884,8 @@
       }
     },
     "secret-sources": {
-      "hint": "您可以粘贴密钥引用（如 op://vault/item/field 或 vault://secret/app#password）来代替直接输入密钥。连接时，系统会从您的密钥源获取实际值。",
       "manage": "管理密钥源",
       "title": "密钥源",
-      "description": "Termix 在连接时从中读取密钥的外部密码管理器：1Password Connect、Infisical、Bitwarden Secrets Manager、HashiCorp Vault，或通过 bw serve 使用的 Bitwarden 和 Vaultwarden。令牌在服务器上加密存储，绝不会发送回浏览器。",
       "new": "新建源",
       "nameLabel": "显示名称",
       "namePlaceholder": "团队 1Password",
@@ -8898,7 +8896,6 @@
       "shared": "已共享",
       "test": "测试",
       "testFailed": "连接测试失败",
-      "referenceTestLabel": "测试秘密引用",
       "referenceStatus": {
         "found": "在 {{source}} 中找到。秘密已读取，不会显示。",
         "invalid": "这不是有效的秘密引用。",

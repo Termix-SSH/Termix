@@ -9028,10 +9028,8 @@
       }
     },
     "secret-sources": {
-      "hint": "A titok helyett titok-referenciát is beilleszthetsz, például op://vault/item/field vagy vault://secret/app#password formátumban. Ez a titokforrásból lesz lekérdezve a csatlakozáskor.",
       "manage": "Titokforrások kezelése",
       "title": "Titokforrások",
-      "description": "Külső jelszókezelők, amelyekből a Termix titkokat olvas a csatlakozáskor: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, vagy Bitwarden és Vaultwarden a bw serve segítségével. A tokenek titkosítva tárolódnak a szerveren, és soha nem kerülnek vissza a böngészőbe.",
       "new": "Új forrás",
       "nameLabel": "Megnevezés",
       "namePlaceholder": "Csapat 1Password",
@@ -9042,7 +9040,6 @@
       "shared": "megosztott",
       "test": "Teszt",
       "testFailed": "A kapcsolatteszt sikertelen",
-      "referenceTestLabel": "Titkos hivatkozás tesztelése",
       "referenceStatus": {
         "found": "Megtalálva a(z) {{source}} forrásban. A titok el lett olvasva, és nem jelenik meg.",
         "invalid": "Ez nem érvényes titkos hivatkozás.",

@@ -8884,10 +8884,8 @@
       }
     },
     "secret-sources": {
-      "hint": "シークレットの代わりに、op://vault/item/field や vault://secret/app#password のようなシークレット参照を貼り付けることができます。接続時にシークレットソースから取得されます。",
       "manage": "シークレットソースの管理",
       "title": "シークレットソース",
-      "description": "接続時に Termix がシークレットを読み取る外部パスワードマネージャー：1Password Connect、Infisical、Bitwarden Secrets Manager、HashiCorp Vault、または bw serve を通じた Bitwarden および Vaultwarden。トークンはサーバー上で暗号化して保存され、ブラウザには送信されません。",
       "new": "新しいソース",
       "nameLabel": "表示名",
       "namePlaceholder": "チーム用 1Password",
@@ -8898,7 +8896,6 @@
       "shared": "共有",
       "test": "テスト",
       "testFailed": "接続テストに失敗しました",
-      "referenceTestLabel": "シークレット参照をテスト",
       "referenceStatus": {
         "found": "{{source}} で見つかりました。シークレットは読み込まれていますが、表示されません。",
         "invalid": "有効なシークレット参照ではありません。",

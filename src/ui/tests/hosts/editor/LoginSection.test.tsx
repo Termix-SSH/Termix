@@ -60,28 +60,16 @@ vi.mock("@/lib/host-defaults-context", async (importOriginal) => ({
   HostOnly: ({ children }: { children: React.ReactNode }) =>
     defaultsEditor.on ? null : <>{children}</>,
 }));
+const slots = vi.hoisted(() => ({
+  secretManager: false,
+  props: {} as Record<string, unknown>,
+}));
 vi.mock("@/plugin-host/component-registry", () => ({
-  PluginComponent: (props: {
-    id: string;
-    onManage?: () => void;
-    onFill?: (refs: { username?: string; password?: string }) => void;
-    onClose?: () => void;
-  }) => (
-    <div data-testid={props.id}>
-      {props.onManage && <button onClick={props.onManage}>manage</button>}
-      {props.onFill && (
-        <>
-          <button
-            onClick={() => props.onFill!({ username: "vu", password: "vp" })}
-          >
-            fill
-          </button>
-          <button onClick={() => props.onFill!({})}>fill-empty</button>
-        </>
-      )}
-      {props.onClose && <button onClick={props.onClose}>close-sources</button>}
-    </div>
-  ),
+  usePluginComponent: () => (slots.secretManager ? () => null : undefined),
+  PluginComponent: (props: Record<string, unknown>) => {
+    slots.props = props;
+    return <div data-testid={props.id as string} />;
+  },
 }));
 vi.mock("@/features/classic-layout/sidebar/SshAuthProviderFields", () => ({
   SshAuthProviderFields: (props: { pluginId: string; hostId?: number }) => (
@@ -299,7 +287,7 @@ describe("LoginSection", () => {
     }
   });
 
-  it("edits the password and fills it from a secret source", async () => {
+  it("edits the password", async () => {
     render(
       <Harness
         initial={{ authType: "password", password: "existing_password" }}
@@ -314,18 +302,10 @@ describe("LoginSection", () => {
     expect(password.value).toBe("");
     fireEvent.change(password, { target: { value: "hunter2" } });
     expect(latest.password).toBe("hunter2");
-
-    fireEvent.click(screen.getByText("fill"));
-    expect(latest.username).toBe("vu");
-    expect(latest.password).toBe("vp");
-    setFieldSpy.mockClear();
-    fireEvent.click(screen.getByText("fill-empty"));
-    expect(setFieldSpy).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByText("manage"));
-    expect(screen.getByTestId("credentials.secretManager")).toBeTruthy();
-    fireEvent.click(screen.getByText("close-sources"));
-    expect(screen.queryByTestId("credentials.secretManager")).toBeNull();
+    // With no secret manager feature there is no such choice.
+    expect(
+      screen.queryByRole("radio", { name: "hostEditor.secretManager" }),
+    ).toBeNull();
 
     fireEvent.change(screen.getByPlaceholderText("root"), {
       target: { value: "admin" },
@@ -818,5 +798,91 @@ describe("LoginSection", () => {
         screen.queryByText("hosts.createCredentialFromHostBtn"),
       ).toBeNull();
     });
+  });
+});
+
+describe("LoginSection secret manager choice", () => {
+  const manager = () =>
+    screen.getByRole("radio", { name: "hostEditor.secretManager" });
+  const checked = (element: HTMLElement) =>
+    element.getAttribute("aria-checked") === "true";
+  const call = <T,>(name: string) => slots.props[name] as (value: T) => void;
+
+  beforeEach(() => {
+    slots.secretManager = true;
+    slots.props = {};
+    auth.providers = core();
+    api.getUserInfo.mockResolvedValue({ is_external: false });
+  });
+  afterEach(() => {
+    slots.secretManager = false;
+    cleanup();
+  });
+
+  it("opens a host with a reference in the choice", async () => {
+    render(
+      <Harness
+        initial={{
+          authType: "password",
+          password: "vault://secret/app#password",
+        }}
+      />,
+    );
+    await act(async () => {});
+    expect(checked(manager())).toBe(true);
+    expect(checked(screen.getByRole("radio", { name: "label.password" }))).toBe(
+      false,
+    );
+    expect(slots.props.password).toBe("vault://secret/app#password");
+    expect(screen.queryByText("hosts.password")).toBeNull();
+  });
+
+  it("opens a key reference as a key", async () => {
+    render(
+      <Harness initial={{ authType: "key", key: "op://vault/item/key" }} />,
+    );
+    await act(async () => {});
+    expect(checked(manager())).toBe(true);
+    expect(slots.props.use).toBe("key");
+    expect(slots.props.privateKey).toBe("op://vault/item/key");
+  });
+
+  it("saves password or key with the reference in its own field", async () => {
+    render(
+      <Harness
+        initial={{ authType: "agent", password: "existing_password" }}
+      />,
+    );
+    await act(async () => {});
+    fireEvent.click(manager());
+    expect(latest.authType).toBe("password");
+    // A saved password is not a reference, so the box starts empty.
+    expect(slots.props.password).toBe("");
+    expect(slots.props.passwordSaved).toBe(true);
+    act(() => call<string>("onPassword")("bw://item/password"));
+    act(() => call<string>("onUsername")("bw://item/username"));
+    expect(latest.password).toBe("bw://item/password");
+    expect(latest.username).toBe("bw://item/username");
+
+    act(() => call<string>("onUse")("key"));
+    act(() => call<string>("onPrivateKey")("bws://id"));
+    act(() => call<string>("onPassphrase")("bws://other"));
+    expect(latest.authType).toBe("key");
+    expect(latest.key).toBe("bws://id");
+    expect(latest.keyPassword).toBe("bws://other");
+
+    fireEvent.click(screen.getByRole("radio", { name: "label.key" }));
+    expect(checked(manager())).toBe(false);
+  });
+
+  it("stays a plain password while a reference is typed by hand", async () => {
+    render(<Harness initial={{ authType: "password", password: "" }} />);
+    await act(async () => {});
+    const password = document.getElementById(
+      (screen.getByText("hosts.password").closest("label") as HTMLLabelElement)
+        .htmlFor,
+    ) as HTMLInputElement;
+    fireEvent.change(password, { target: { value: "op://v/i/f" } });
+    expect(checked(manager())).toBe(false);
   });
 });

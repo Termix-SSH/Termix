@@ -7,6 +7,7 @@ import { listHostProtocols } from "../../hosts/protocol-auth/registry.js";
 import { sanitizeProtocolAuthForRecipient } from "../../hosts/protocol-auth/summary.js";
 import { hostLock } from "../../hosts/locks.js";
 import { sshPortOf } from "../../hosts/defaults/core-columns.js";
+import { secretReferences } from "../../hosts/secret-references.js";
 
 export function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
@@ -385,7 +386,15 @@ export function keepProxyChainPasswords(
 export function stripSensitiveFields(
   host: Record<string, unknown>,
 ): Record<string, unknown> {
-  const result = { ...host };
+  const result: Record<string, unknown> = {
+    ...host,
+    ...secretReferences(host, [
+      "password",
+      "key",
+      "keyPassword",
+      "sudoPassword",
+    ]),
+  };
   result.hasKey = !!host.key;
   result.hasKeyPassword = !!host.keyPassword;
   result.hasPassword = !!host.password;
@@ -452,6 +461,8 @@ export function sanitizeHostForRecipient(
   permissionLevel: string | undefined,
 ): Record<string, unknown> {
   const stripped = stripSensitiveFields(host);
+  // Where the owner keeps a secret is theirs to know.
+  delete stripped.secretRefs;
   delete stripped.credentialId;
   delete stripped.overrideCredentialUsername;
   // Sub-host nesting is per-owner tree structure; a recipient generally

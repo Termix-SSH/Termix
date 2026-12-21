@@ -9316,10 +9316,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Namesto skrivnosti lahko prilepite referenco na skrivnost, na primer op://vault/item/field ali vault://secret/app#password. Ta se pri povezovanju pridobi iz vašega vira skrivnosti.",
       "manage": "Upravljanje virov skrivnosti",
       "title": "Viri skrivnosti",
-      "description": "Zunanji upravitelji gesel, iz katerih Termix bere skrivnosti ob povezovanju: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault ali Bitwarden in Vaultwarden prek bw serve. Žetoni so shranjeni šifrirano na strežniku in se nikoli ne vrnejo v brskalnik.",
       "new": "Nov vir",
       "nameLabel": "Prijazno ime",
       "namePlaceholder": "Ekipni 1Password",
@@ -9330,7 +9328,6 @@
       "shared": "skupno",
       "test": "Preveri",
       "testFailed": "Preizkus povezave ni uspel",
-      "referenceTestLabel": "Preizkusite sklic na skrivnost",
       "referenceStatus": {
         "found": "Najdeno v {{source}}. Skrivnost je bila prebrana in ni prikazana.",
         "invalid": "To ni veljaven sklic na skrivnost.",

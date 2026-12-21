@@ -9315,10 +9315,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Namiesto tajomstva môžete vložiť odkaz na tajomstvo, napríklad op://vault/item/field alebo vault://secret/app#password. Pri pripájaní sa načíta zo zdroja tajomstiev.",
       "manage": "Spravovať zdroje tajomstiev",
       "title": "Zdroje tajomstiev",
-      "description": "Externé správcovia hesiel, z ktorých Termix číta tajomstvá pri pripájaní: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault alebo Bitwarden a Vaultwarden prostredníctvom bw serve. Tokeny sú uložené šifrované na serveri a nikdy sa neodosielajú späť do prehliadača.",
       "new": "Nový zdroj",
       "nameLabel": "Pohodlný názov",
       "namePlaceholder": "Tím 1Password",
@@ -9329,7 +9327,6 @@
       "shared": "zdieľané",
       "test": "Test",
       "testFailed": "Test pripojenia zlyhal",
-      "referenceTestLabel": "Otestovať odkaz na tajomstvo",
       "referenceStatus": {
         "found": "Nájdené v {{source}}. Tajomstvo bolo prečítané a nezobrazuje sa.",
         "invalid": "Toto nie je platný odkaz na tajomstvo.",

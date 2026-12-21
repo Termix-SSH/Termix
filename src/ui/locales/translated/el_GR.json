@@ -9028,10 +9028,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Μπορείτε να επικολλήσετε μια αναφορά μυστικού αντί για το ίδιο το μυστικό, όπως op://vault/item/field ή vault://secret/app#password. Ανακτήθηκε από την πηγή μυστικών σας κατά τη σύνδεση.",
       "manage": "Διαχείριση πηγών μυστικών",
       "title": "Πηγές μυστικών",
-      "description": "Εξωτερικοί διαχειριστές κωδικών πρόσβασης από τους οποίους το Termix διαβάζει μυστικά κατά τη σύνδεση: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, ή Bitwarden και Vaultwarden μέσω bw serve. Τα tokens αποθηκεύονται κρυπτογραφημένα στον server και δεν αποστέλλονται ποτέ πίσω στον browser.",
       "new": "Νέα πηγή",
       "nameLabel": "Φιλικό όνομα",
       "namePlaceholder": "Ομάδα 1Password",
@@ -9042,7 +9040,6 @@
       "shared": "κοινόχρηστο",
       "test": "Δοκιμή",
       "testFailed": "Η δοκιμή σύνδεσης απέτυχε",
-      "referenceTestLabel": "Δοκιμή αναφοράς μυστικού",
       "referenceStatus": {
         "found": "Βρέθηκε στο {{source}}. Το μυστικό διαβάστηκε και δεν εμφανίζεται.",
         "invalid": "Αυτή δεν είναι έγκυρη αναφορά μυστικού.",

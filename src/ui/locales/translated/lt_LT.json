@@ -9316,10 +9316,8 @@
       }
     },
     "secret-sources": {
-      "hint": "Vietoj slaptažodžio galite įklijuoti slaptojo duomenų nuorodą, pvz., op://vault/item/field arba vault://secret/app#password. Ji bus gauta iš jūsų slaptojo duomenų šaltinio prisijungiant.",
       "manage": "Tvarkyti slaptažodžių šaltinius",
       "title": "Slaptažodžių šaltiniai",
-      "description": "Išoriniai slaptažodžių tvarkytuvai, iš kurių Termix skaito slaptažodžius prisijungiant: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault arba Bitwarden ir Vaultwarden per bw serve. Žetonai saugomi šifruoti serveryje ir niekada nesiunčiami atgal į naršyklę.",
       "new": "Naujas šaltinis",
       "nameLabel": "Pavadinimas",
       "namePlaceholder": "Komandos 1Password",
@@ -9330,7 +9328,6 @@
       "shared": "bendrinama",
       "test": "Testuoti",
       "testFailed": "Prisijungimo testas nepavyko",
-      "referenceTestLabel": "Testuoti slaptojo raktų nuorodą",
       "referenceStatus": {
         "found": "Rasta šaltinyje {{source}}. Slaptasis raktas buvo perskaitytas ir nerodomas.",
         "invalid": "Tai nėra galiojanti slaptojo raktų nuoroda.",
