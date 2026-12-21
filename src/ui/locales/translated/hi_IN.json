@@ -9026,6 +9026,117 @@
         "close": "विंडो बंद करें",
         "requestId": "अनुरोध ID: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "आप रहस्य के बजाय एक रहस्य संदर्भ पेस्ट कर सकते हैं, जैसे op://vault/item/field या vault://secret/app#password। कनेक्ट करते समय इसे आपके रहस्य स्रोत से प्राप्त किया जाता है।",
+      "manage": "रहस्य स्रोत प्रबंधित करें",
+      "title": "रहस्य स्रोत",
+      "description": "बाहरी पासवर्ड मैनेजर जिनसे Termix कनेक्ट करते समय रहस्य पढ़ता है: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, या bw serve के माध्यम से Bitwarden और Vaultwarden। टोकन सर्वर पर एन्क्रिप्टेड रूप से संग्रहीत होते हैं और कभी भी ब्राउज़र को वापस नहीं भेजे जाते।",
+      "new": "नया स्रोत",
+      "nameLabel": "वैकल्पिक नाम",
+      "namePlaceholder": "टीम 1Password",
+      "urlLabel": "कनेक्ट सर्वर URL",
+      "tokenLabel": "कनेक्ट एक्सेस टोकन",
+      "tokenKeep": "वर्तमान टोकन बनाए रखने के लिए खाली छोड़ें",
+      "sharedLabel": "सभी उपयोगकर्ताओं के साथ साझा करें (केवल प्रशासक)",
+      "shared": "साझा",
+      "test": "परीक्षण",
+      "testFailed": "कनेक्शन परीक्षण विफल रहा",
+      "referenceTestLabel": "गुप्त संदर्भ का परीक्षण करें",
+      "referenceStatus": {
+        "found": "{{source}} में मिला। गुप्त कोड पढ़ लिया गया है और दिखाया नहीं जा रहा है।",
+        "invalid": "यह एक मान्य गुप्त संदर्भ नहीं है।",
+        "no_source": "इस प्रकार के संदर्भ के लिए कोई गुप्त स्रोत सेट अप नहीं है।",
+        "not_found": "{{source}} के पास इस संदर्भ पर कोई गुप्त कोड नहीं है।",
+        "denied": "{{source}} ने इस गुप्त कोड तक पहुंच अस्वीकार कर दी। टोकन और इसके अनुमतियों की जांच करें।",
+        "connection": "{{source}} तक पहुंच नहीं पाए।",
+        "locked": "आपका {{source}} में वॉल्ट लॉक है। पहले इसे अनलॉक करें।"
+      },
+      "required": "नाम, सर्वर URL और लॉगिन विवरण आवश्यक हैं",
+      "saved": "रहस्य स्रोत सहेजा गया",
+      "deleted": "रहस्य स्रोत हटाया गया",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "निजी एंडपॉइंट अनुमति सूची",
+            "description": "एक रहस्य स्रोत द्वारा पहुंचे जा सकने वाले निजी या लूपबैक होस्ट, एक प्रति पंक्ति। 1Password Connect, Vault या bw serve जैसे स्व-होस्टेड सर्वर को आमतौर पर यहाँ अपना पता सूचीबद्ध करने की आवश्यकता होती है।"
+          }
+        }
+      },
+      "plugin": {
+        "name": "रहस्य स्रोत"
+      },
+      "deleteConfirm": "क्या आप रहस्य स्रोत {{name}} को हटाना चाहते हैं?",
+      "kindLabel": "प्रकार",
+      "serverUrlLabel": "सर्वर URL",
+      "bwServeUrlLabel": "bw serve URL",
+      "testPassed": "कनेक्ट किया गया",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden या Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx फ़ाइल)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden या Vaultwarden (प्रत्येक उपयोगकर्ता साइन इन करता है)"
+      },
+      "fields": {
+        "clientId": "क्लाइंट ID",
+        "clientSecret": "क्लाइंट रहस्य",
+        "accessToken": "मशीन खाता एक्सेस टोकन",
+        "vaultToken": "टोकन (या नीचे AppRole का उपयोग करें)",
+        "roleId": "AppRole रोल ID",
+        "secretId": "AppRole रहस्य ID",
+        "namespace": "नेमस्पेस (वैकल्पिक)",
+        "sessionHours": "अनलॉक रहता है (घंटे)",
+        "ssoIdentifier": "SSO पहचानकर्ता"
+      },
+      "kindHints": {
+        "onepassword-connect": "संदर्भ:",
+        "infisical": "यूनिवर्सल ऑथ के साथ मशीन पहचान का उपयोग करता है। संदर्भ:",
+        "bitwarden-sm": "bitwarden.com के लिए URL को वैसा ही छोड़ दें, या अपने सर्वर के पते का उपयोग करें। संदर्भ:",
+        "hashicorp-vault": "KV संस्करण 1 या 2 पढ़ता है। संदर्भ:",
+        "bitwarden-cli": "bw serve को उस जगह चलाएं जहां Termix इसे पहुंच सकता है और वॉल्ट अनलॉक रखें। फ़ील्ड उपयोगकर्ता नाम, पासवर्ड, totp, नोट्स, uri या एक कस्टम फ़ील्ड नाम है। संदर्भ:",
+        "bitwarden-vault": "प्रत्येक उपयोगकर्ता SSO, ईमेल या व्यक्तिगत API की, और अपने मास्टर पासवर्ड के साथ अपना वॉल्ट अनलॉक करता है, और केवल वही देखता है जो उसके खाते को दिखाई देता है। सत्र की लंबाई घंटों में है (खाली होने पर 8)। SSO पहचानकर्ता आपका संगठन पहचानकर्ता है, यदि आपका सर्वर एक मांगता है। फ़ील्ड उपयोगकर्ता नाम, पासवर्ड, totp, नोट्स, uri, privatekey या कस्टम फ़ील्ड नाम है। संदर्भ:"
+      },
+      "picker": {
+        "open": "वॉल्ट से चुनें",
+        "search": "आइटम खोजें",
+        "close": "बंद करें",
+        "loading": "आइटम लोड हो रहे हैं",
+        "empty": "कोई आइटम नहीं मिला",
+        "failed": "आइटम सूचीबद्ध नहीं कर सके। जांचें कि वॉल्ट अनलॉक है।"
+      },
+      "unlock": {
+        "title": "वॉल्ट अनलॉक करें",
+        "toggle": "अपना वॉल्ट अनलॉक करें",
+        "intro": "अपने खाते में साइन इन करें। आपका वॉल्ट केवल आपके लिए अनलॉक रहता है, जब तक सत्र समाप्त नहीं हो जाता।",
+        "methods": {
+          "sso": "SSO",
+          "password": "ईमेल",
+          "apikey": "API की"
+        },
+        "ssoOpen": "साइन इन खोलें",
+        "ssoHint": "नई विंडो में साइन इन करें।",
+        "ssoPaste": "जब विंडो एक ऐसी पेज दिखाए जो लोड नहीं हो सकती, तो उसका पता कॉपी करें और नीचे पेस्ट करें।",
+        "ssoAddress": "विंडो जिस पते पर समाप्त हुई",
+        "email": "ईमेल",
+        "clientId": "API की client_id",
+        "clientSecret": "API की client_secret",
+        "masterPassword": "मास्टर पासवर्ड",
+        "code": "दो-चरणीय लॉगिन कोड",
+        "codeNeeded": "अपना दो-चरणीय लॉगिन कोड दर्ज करें।",
+        "submit": "अनलॉक करें",
+        "done": "वॉल्ट अनलॉक हो गया",
+        "lock": "लॉक करें",
+        "unlockedAs": "{{email}} के रूप में अनलॉक, {{until}} तक",
+        "retry": "अनलॉक हो गया। होस्ट से फिर से कनेक्ट करें।",
+        "none": "अनलॉक करने के लिए कोई वॉल्ट नहीं",
+        "noneHint": "एक एडमिन से कहें कि वे Bitwarden या Vaultwarden स्रोत जोड़ें जहां प्रत्येक उपयोगकर्ता साइन इन करता है।"
+      }
     }
   },
   "jobs": {

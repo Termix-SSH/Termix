@@ -9025,6 +9025,117 @@
         "close": "Stäng fönstret",
         "requestId": "Begäran-ID: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Du kan klistra in en hemlig referens istället för själva hemligheten, som op://vault/item/field eller vault://secret/app#password. Den hämtas från din hemlighetskälla vid anslutning.",
+      "manage": "Hantera hemlighetskällor",
+      "title": "Hemlighetskällor",
+      "description": "Externa lösenordshanterare som Termix läser hemligheter från vid anslutning: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault eller Bitwarden och Vaultwarden via bw serve. Token lagras krypterade på servern och skickas aldrig tillbaka till webbläsaren.",
+      "new": "Ny källa",
+      "nameLabel": "Visningsnamn",
+      "namePlaceholder": "Team 1Password",
+      "urlLabel": "URL för Connect-server",
+      "tokenLabel": "Åtkomsttoken för Connect",
+      "tokenKeep": "Lämna tomt för att behålla nuvarande token",
+      "sharedLabel": "Dela med alla användare (endast administratörer)",
+      "shared": "delad",
+      "test": "Testa",
+      "testFailed": "Anslutningstestet misslyckades",
+      "referenceTestLabel": "Testa en hemligreferens",
+      "referenceStatus": {
+        "found": "Hittad i {{source}}. Hemligheten har lästs och visas inte.",
+        "invalid": "Detta är inte en giltig hemligreferens.",
+        "no_source": "Ingen hemlighetskälla är konfigurerad för denna typ av referens.",
+        "not_found": "{{source}} har ingen hemlighet vid denna referens.",
+        "denied": "{{source}} nekad åtkomst till denna hemlighet. Kontrollera token och dess behörigheter.",
+        "connection": "Kunde inte nå {{source}}.",
+        "locked": "Ditt valv i {{source}} är låst. Lås upp det först."
+      },
+      "required": "Namn, server-URL och inloggningsuppgifter krävs",
+      "saved": "Hemlighetskälla sparad",
+      "deleted": "Hemlighetskälla raderad",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Tillåtlista för privata ändpunkter",
+            "description": "Privata eller loopback-värdar som en hemlighetskälla kan nå, en per rad. En självhostad server, som 1Password Connect, Vault eller bw serve, behöver vanligtvis sin egen adress listad här."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Hemlighetskällor"
+      },
+      "deleteConfirm": "Radera hemlighetskällan {{name}}?",
+      "kindLabel": "Typ",
+      "serverUrlLabel": "Server-URL",
+      "bwServeUrlLabel": "bw serve-URL",
+      "testPassed": "Ansluten",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden eller Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx-fil)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden eller Vaultwarden (varje användare loggar in)"
+      },
+      "fields": {
+        "clientId": "Klient-ID",
+        "clientSecret": "Klienthemlighet",
+        "accessToken": "Åtkomsttoken för maskinkonto",
+        "vaultToken": "Token (eller använd AppRole nedan)",
+        "roleId": "AppRole-roll-ID",
+        "secretId": "AppRole-hemlig ID",
+        "namespace": "Namnrymd (valfritt)",
+        "sessionHours": "Upplåst i (timmar)",
+        "ssoIdentifier": "SSO-identifierare"
+      },
+      "kindHints": {
+        "onepassword-connect": "Referens:",
+        "infisical": "Använder en maskinidentitet med Universal Auth. Referens:",
+        "bitwarden-sm": "Lämna URL:en som den är för bitwarden.com, eller använd din egen servers adress. Referens:",
+        "hashicorp-vault": "Läser KV version 1 eller 2. Referens:",
+        "bitwarden-cli": "Kör bw serve där Termix kan nå den och håll valvet olåst. Fält är användarnamn, lösenord, totp, anteckningar, uri eller ett anpassat fältnamn. Referens:",
+        "bitwarden-vault": "Varje användare låser upp sitt eget valv med SSO, e-post eller en personlig API-nyckel, samt sitt huvudlösenord, och ser endast det som deras konto har tillgång till. Sessionens längd anges i timmar (8 om tomt). SSO-identifieraren är din organisationsidentifierare, om din server begär en. Fältet kan vara username, password, totp, notes, uri, privatekey eller ett anpassat fältnamn. Referens:"
+      },
+      "picker": {
+        "open": "Välj från ett valv",
+        "search": "Sök efter objekt",
+        "close": "Stäng",
+        "loading": "Laddar objekt",
+        "empty": "Inga objekt hittades",
+        "failed": "Kunde inte lista objekten. Kontrollera att valvet är upplåst."
+      },
+      "unlock": {
+        "title": "Lås upp valv",
+        "toggle": "Lås upp ditt valv",
+        "intro": "Logga in på ditt eget konto. Ditt valv förblir upplåst endast för dig, tills sessionen avslutas.",
+        "methods": {
+          "sso": "SSO",
+          "password": "E-post",
+          "apikey": "API-nyckel"
+        },
+        "ssoOpen": "Öppna inloggning",
+        "ssoHint": "Logga in i det nya fönstret.",
+        "ssoPaste": "När fönstret visar en sida som inte kan laddas, kopiera dess adress och klistra in den nedan.",
+        "ssoAddress": "Adressen fönstret slutade på",
+        "email": "E-post",
+        "clientId": "API-nyckel client_id",
+        "clientSecret": "API-nyckel client_secret",
+        "masterPassword": "Huvudlösenord",
+        "code": "Tvåstegs inloggningskod",
+        "codeNeeded": "Ange din tvåstegs inloggningskod.",
+        "submit": "Lås upp",
+        "done": "Valvet är upplåst",
+        "lock": "Lås",
+        "unlockedAs": "Upplåst som {{email}} till {{until}}",
+        "retry": "Upplåst. Anslut till värdet igen.",
+        "none": "Inget valv att låsa upp",
+        "noneHint": "Be en administratör att lägga till en Bitwarden- eller Vaultwarden-källa där varje användare loggar in."
+      }
     }
   },
   "jobs": {

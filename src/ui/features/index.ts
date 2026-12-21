@@ -15,6 +15,7 @@ const FEATURE_FRONTENDS: Record<string, () => Promise<FrontendModule>> = {
   snippets: () => import("./snippets"),
   "ssh-terminal": () => import("./ssh-terminal"),
   "step-ca": () => import("./step-ca"),
+  "secret-sources": () => import("./secret-sources"),
   sso: () => import("./sso"),
   sync: () => import("./sync"),
   tailscale: () => import("./tailscale"),

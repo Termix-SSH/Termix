@@ -8882,6 +8882,117 @@
         "close": "ปิดหน้าต่าง",
         "requestId": "รหัสคำขอ: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "คุณสามารถวางการอ้างอิงรหัสลับแทนรหัสลับได้ เช่น op://vault/item/field หรือ vault://secret/app#password รหัสลับจะถูกดึงมาจากแหล่งรหัสลับของคุณเมื่อทำการเชื่อมต่อ",
+      "manage": "จัดการแหล่งความลับ",
+      "title": "แหล่งความลับ",
+      "description": "ตัวจัดการรหัสผ่านภายนอกที่ Termix อ่านรหัสลับจากเมื่อคุณเชื่อมต่อ: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault หรือ Bitwarden และ Vaultwarden ผ่าน bw serve โทเค็นจะถูกเก็บไว้แบบเข้ารหัสบนเซิร์ฟเวอร์และจะไม่ถูกส่งกลับไปยังเบราว์เซอร์",
+      "new": "แหล่งใหม่",
+      "nameLabel": "ชื่อที่เรียกง่าย",
+      "namePlaceholder": "1Password ของทีม",
+      "urlLabel": "URL เซิร์ฟเวอร์ Connect",
+      "tokenLabel": "โทเค็นการเข้าถึง Connect",
+      "tokenKeep": "เว้นว่างไว้เพื่อเก็บโทเค็นปัจจุบัน",
+      "sharedLabel": "แชร์กับผู้ใช้ทั้งหมด (เฉพาะผู้ดูแลระบบ)",
+      "shared": "แชร์",
+      "test": "ทดสอบ",
+      "testFailed": "การทดสอบการเชื่อมต่อล้มเหลว",
+      "referenceTestLabel": "ทดสอบการอ้างอิงค่าความลับ",
+      "referenceStatus": {
+        "found": "พบใน {{source}} ค่าความลับถูกอ่านแล้วและไม่แสดงออก",
+        "invalid": "นี่ไม่ใช่การอ้างอิงค่าความลับที่ถูกต้อง",
+        "no_source": "ไม่ได้ตั้งค่าแหล่งที่มาของค่าความลับสำหรับประเภทการอ้างอิงนี้",
+        "not_found": "{{source}} ไม่มีค่าความลับที่การอ้างอิงนี้",
+        "denied": "{{source}} ปฏิเสธการเข้าถึงค่าความลับนี้ ตรวจสอบโทเค็นและสิทธิ์การเข้าถึง",
+        "connection": "ไม่สามารถเชื่อมต่อกับ {{source}} ได้",
+        "locked": "Vault ของคุณใน {{source}} ถูกปิดล็อก กรุณาปลดล็อกก่อน"
+      },
+      "required": "จำเป็นต้องระบุชื่อ URL ของเซิร์ฟเวอร์ และข้อมูลการเข้าสู่ระบบ",
+      "saved": "บันทึกแหล่งความลับแล้ว",
+      "deleted": "ลบแหล่งความลับแล้ว",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "รายการอนุญาตจุดสิ้นสุดส่วนตัว",
+            "description": "โฮสต์ส่วนตัวหรือลูปแบ็กที่แหล่งรหัสลับสามารถเข้าถึงได้ บรรทัดละหนึ่งรายการ เซิร์ฟเวอร์ที่โฮสต์เอง เช่น 1Password Connect, Vault หรือ bw serve มักจะต้องระบุที่อยู่ของตัวเองที่นี่"
+          }
+        }
+      },
+      "plugin": {
+        "name": "แหล่งความลับ"
+      },
+      "deleteConfirm": "ลบแหล่งความลับ {{name}} หรือไม่?",
+      "kindLabel": "ประเภท",
+      "serverUrlLabel": "URL ของเซิร์ฟเวอร์",
+      "bwServeUrlLabel": "URL ของ bw serve",
+      "testPassed": "เชื่อมต่อสำเร็จ",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden หรือ Vaultwarden (bw serve)",
+        "keepass": "KeePass (ไฟล์ .kdbx)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden หรือ Vaultwarden (ผู้ใช้แต่ละคนเข้าสู่ระบบ)"
+      },
+      "fields": {
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "accessToken": "โทเค็นการเข้าถึงบัญชีเครื่อง",
+        "vaultToken": "โทเค็น (หรือใช้ AppRole ด้านล่าง)",
+        "roleId": "ID บทบาทของ AppRole",
+        "secretId": "ID รหัสลับของ AppRole",
+        "namespace": "Namespace (ไม่บังคับ)",
+        "sessionHours": "ระยะเวลาปลดล็อก (ชั่วโมง)",
+        "ssoIdentifier": "ตัวระบุ SSO"
+      },
+      "kindHints": {
+        "onepassword-connect": "การอ้างอิง:",
+        "infisical": "ใช้ตัวตนของเครื่องกับ Universal Auth การอ้างอิง:",
+        "bitwarden-sm": "ปล่อย URL ไว้ตามเดิมสำหรับ bitwarden.com หรือใช้ที่อยู่ของเซิร์ฟเวอร์ของคุณเอง การอ้างอิง:",
+        "hashicorp-vault": "อ่าน KV เวอร์ชัน 1 หรือ 2 การอ้างอิง:",
+        "bitwarden-cli": "รัน bw serve ที่ Termix สามารถเข้าถึงได้และรักษาการปลดล็อก vault ไว้ ฟิลด์คือ username, password, totp, notes, uri หรือชื่อฟิลด์ที่กำหนดเอง การอ้างอิง:",
+        "bitwarden-vault": "ผู้ใช้แต่ละคนจะปลดล็อก vault ของตัวเองด้วย SSO, อีเมล หรือคีย์ API ส่วนตัว พร้อมรหัสผ่านหลัก และจะเห็นเฉพาะสิ่งที่บัญชีของตนมีสิทธิ์เข้าถึง ระยะเวลาเซสชันระบุเป็นชั่วโมง (8 หากเว้นว่าง) ตัวระบุ SSO คือตัวระบุองค์กรของคุณ หากเซิร์ฟเวอร์ขอ ฟิลด์จะเป็น username, password, totp, notes, uri, privatekey หรือชื่อฟิลด์ที่กำหนดเอง อ้างอิง:"
+      },
+      "picker": {
+        "open": "เลือกจาก vault",
+        "search": "ค้นหารายการ",
+        "close": "ปิด",
+        "loading": "กำลังโหลดรายการ",
+        "empty": "ไม่พบรายการ",
+        "failed": "ไม่สามารถแสดงรายการได้ ตรวจสอบว่า vault ถูกปลดล็อกแล้ว"
+      },
+      "unlock": {
+        "title": "ปลดล็อก vault",
+        "toggle": "ปลดล็อก vault ของคุณ",
+        "intro": "เข้าสู่ระบบบัญชีของคุณเอง Vault ของคุณจะยังคงปลดล็อกเฉพาะสำหรับคุณ จนกว่าเซสชันจะสิ้นสุด",
+        "methods": {
+          "sso": "SSO",
+          "password": "อีเมล",
+          "apikey": "คีย์ API"
+        },
+        "ssoOpen": "เปิดหน้าเข้าสู่ระบบ",
+        "ssoHint": "เข้าสู่ระบบในหน้าต่างใหม่",
+        "ssoPaste": "เมื่อหน้าต่างแสดงหน้าที่โหลดไม่ได้ ให้คัดลอกที่อยู่ของมันแล้ววางด้านล่าง",
+        "ssoAddress": "ที่อยู่ที่หน้าต่างสิ้นสุดลง",
+        "email": "อีเมล",
+        "clientId": "client_id ของคีย์ API",
+        "clientSecret": "client_secret ของคีย์ API",
+        "masterPassword": "รหัสผ่านหลัก",
+        "code": "รหัสเข้าสู่ระบบสองขั้นตอน",
+        "codeNeeded": "กรอกรหัสเข้าสู่ระบบสองขั้นตอนของคุณ",
+        "submit": "ปลดล็อก",
+        "done": "ปลดล็อก vault แล้ว",
+        "lock": "ล็อก",
+        "unlockedAs": "ปลดล็อกเป็น {{email}} จนกว่าจะถึง {{until}}",
+        "retry": "ปลดล็อกแล้ว เชื่อมต่อโฮสต์อีกครั้ง",
+        "none": "ไม่มี vault ให้ปลดล็อก",
+        "noneHint": "ติดต่อผู้ดูแลระบบเพื่อเพิ่มแหล่งข้อมูล Bitwarden หรือ Vaultwarden ที่ผู้ใช้แต่ละคนเข้าสู่ระบบ"
+      }
     }
   },
   "jobs": {

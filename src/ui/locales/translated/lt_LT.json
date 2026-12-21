@@ -9314,6 +9314,117 @@
         "close": "Uždaryti langą",
         "requestId": "Užklausos ID: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Vietoj slaptažodžio galite įklijuoti slaptojo duomenų nuorodą, pvz., op://vault/item/field arba vault://secret/app#password. Ji bus gauta iš jūsų slaptojo duomenų šaltinio prisijungiant.",
+      "manage": "Tvarkyti slaptažodžių šaltinius",
+      "title": "Slaptažodžių šaltiniai",
+      "description": "Išoriniai slaptažodžių tvarkytuvai, iš kurių Termix skaito slaptažodžius prisijungiant: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault arba Bitwarden ir Vaultwarden per bw serve. Žetonai saugomi šifruoti serveryje ir niekada nesiunčiami atgal į naršyklę.",
+      "new": "Naujas šaltinis",
+      "nameLabel": "Pavadinimas",
+      "namePlaceholder": "Komandos 1Password",
+      "urlLabel": "Connect serverio URL",
+      "tokenLabel": "Connect prieigos raktas",
+      "tokenKeep": "Palikite tuščią, jei norite išlaikyti dabartinį raktą",
+      "sharedLabel": "Bendrinti su visais vartotojais (tik administratoriams)",
+      "shared": "bendrinama",
+      "test": "Testuoti",
+      "testFailed": "Prisijungimo testas nepavyko",
+      "referenceTestLabel": "Testuoti slaptojo raktų nuorodą",
+      "referenceStatus": {
+        "found": "Rasta šaltinyje {{source}}. Slaptasis raktas buvo perskaitytas ir nerodomas.",
+        "invalid": "Tai nėra galiojanti slaptojo raktų nuoroda.",
+        "no_source": "Šiam nuorodų tipui nėra nustatyta slaptojo raktų šaltinio.",
+        "not_found": "Šaltinyje {{source}} nėra slaptojo rakto šiai nuorodai.",
+        "denied": "Šaltinis {{source}} atmetė prieigą prie šio slaptojo rakto. Patikrinkite žetoną ir jo teises.",
+        "connection": "Nepavyko pasiekti šaltinio {{source}}.",
+        "locked": "Jūsų saugykla šaltinyje {{source}} yra užrakinta. Pirmiausia atrakinkite ją."
+      },
+      "required": "Būtina nurodyti pavadinimą, serverio URL ir prisijungimo duomenis",
+      "saved": "Slaptažodžių šaltinis išsaugotas",
+      "deleted": "Slaptažodžių šaltinis ištrintas",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Privatų galinių taškų leidžiamasis sąrašas",
+            "description": "Privatūs arba kilpos (loopback) hostai, kuriuos slaptojo duomenų šaltinis gali pasiekti, po vieną eilutėje. Savarankiškai talpinamas serveris, pvz., 1Password Connect, Vault arba bw serve, paprastai turi būti įtrauktas čia su savo adresu."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Slaptažodžių šaltiniai"
+      },
+      "deleteConfirm": "Ištrinti slaptažodžių šaltinį {{name}}?",
+      "kindLabel": "Tipas",
+      "serverUrlLabel": "Serverio URL",
+      "bwServeUrlLabel": "bw serve URL",
+      "testPassed": "Prisijungta",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden arba Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx failas)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden arba Vaultwarden (kiekvienas vartotojas prisijungia atskirai)"
+      },
+      "fields": {
+        "clientId": "Kliento ID",
+        "clientSecret": "Kliento slaptažodis",
+        "accessToken": "Mašinos paskyros prieigos žetonas",
+        "vaultToken": "Žetonas (arba naudokite AppRole žemiau)",
+        "roleId": "AppRole vaidmens ID",
+        "secretId": "AppRole slaptojo ID",
+        "namespace": "Vardų erdvė (nebūtina)",
+        "sessionHours": "Atrakimo trukmė (valandos)",
+        "ssoIdentifier": "SSO identifikatorius"
+      },
+      "kindHints": {
+        "onepassword-connect": "Nuoroda:",
+        "infisical": "Naudojama mašinos tapatybė su Universal Auth. Nuoroda:",
+        "bitwarden-sm": "Palikite URL kaip yra bitwarden.com arba naudokite savo serverio adresą. Nuoroda:",
+        "hashicorp-vault": "Skaito KV versiją 1 arba 2. Nuoroda:",
+        "bitwarden-cli": "Paleiskite bw serve taip, kad Termix galėtų jį pasiekti, ir palikite saugykla atrakintą. Laukas yra vartotojo vardas, slaptažodis, totp, pastabos, uri arba pritaikytas lauko pavadinimas. Nuoroda:",
+        "bitwarden-vault": "Kiekvienas vartotojas atrakina savo saugyklą naudodamas SSO, el. paštą arba asmeninį API raktą bei savo pagrindinį slaptažodį ir mato tik tai, ką leidžia jo paskyra. Sesijos ilgis nurodomas valandomis (8, jei tuščia). SSO identifikatorius yra jūsų organizacijos identifikatorius, jei jūsų serveris jo prašo. Laukas gali būti username, password, totp, notes, uri, privatekey arba pritaikytas lauko pavadinimas. Nuoroda:"
+      },
+      "picker": {
+        "open": "Pasirinkti iš saugyklos",
+        "search": "Ieškoti elementų",
+        "close": "Uždaryti",
+        "loading": "Elementai įkeliami",
+        "empty": "Elementų nerasta",
+        "failed": "Nepavyko išvardinti elementų. Patikrinkite, ar saugykla atrakinta."
+      },
+      "unlock": {
+        "title": "Atrakinti saugyklą",
+        "toggle": "Atrakinkite savo saugyklą",
+        "intro": "Prisijunkite prie savo paskyros. Jūsų saugykla lieka atrakinta tik jums, kol baigiasi sesija.",
+        "methods": {
+          "sso": "SSO",
+          "password": "El. paštas",
+          "apikey": "API raktas"
+        },
+        "ssoOpen": "Atidaryti prisijungimą",
+        "ssoHint": "Prisijunkite naujame lange.",
+        "ssoPaste": "Kai lange atsiras puslapis, kurio nepavyksta įkelti, nukopijuokite jo adresą ir įklijuokite žemiau.",
+        "ssoAddress": "Adresas, kuriame baigėsi langas",
+        "email": "El. paštas",
+        "clientId": "API rakto client_id",
+        "clientSecret": "API rakto client_secret",
+        "masterPassword": "Pagrindinis slaptažodis",
+        "code": "Dviejų žingsnių prisijungimo kodas",
+        "codeNeeded": "Įveskite savo dviejų žingsnių prisijungimo kodą.",
+        "submit": "Atrakinti",
+        "done": "Saugykla atrakinta",
+        "lock": "Užrakinti",
+        "unlockedAs": "Atrakinta kaip {{email}} iki {{until}}",
+        "retry": "Atrakinta. Vėl prisijunkite prie serverio.",
+        "none": "Nėra saugyklos, kurią reikėtų atrakinti",
+        "noneHint": "Paprašykite administratoriaus pridėti Bitwarden arba Vaultwarden šaltinį, kuriame kiekvienas vartotojas prisijungia atskirai."
+      }
     }
   },
   "jobs": {

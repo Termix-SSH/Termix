@@ -9170,6 +9170,117 @@
         "close": "Zatvori prozor",
         "requestId": "ID zahtjeva: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Umjesto tajne možete zalijepiti referencu na tajnu, poput op://vault/item/field ili vault://secret/app#password. Ona se preuzima iz vašeg izvora tajni pri povezivanju.",
+      "manage": "Upravljaj izvorima tajnosti",
+      "title": "Izvori tajnosti",
+      "description": "Vanjski upravitelji lozinki iz kojih Termix čita tajne pri povezivanju: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault ili Bitwarden i Vaultwarden putem bw serve. Tokeni su šifrirani na poslužitelju i nikada se ne šalju natrag u preglednik.",
+      "new": "Novi izvor",
+      "nameLabel": "Prikazno ime",
+      "namePlaceholder": "Timski 1Password",
+      "urlLabel": "URL poslužitelja za povezivanje",
+      "tokenLabel": "Token za pristup poslužitelju",
+      "tokenKeep": "Ostavite prazno za zadržavanje trenutnog tokena",
+      "sharedLabel": "Dijeli sa svim korisnicima (samo za administratora)",
+      "shared": "dijeljeno",
+      "test": "Testiraj",
+      "testFailed": "Test povezivanja nije uspio",
+      "referenceTestLabel": "Testiraj referencu na tajnu",
+      "referenceStatus": {
+        "found": "Pronađeno u {{source}}. Tajna je pročitana i nije prikazana.",
+        "invalid": "Ovo nije valjana referenca na tajnu.",
+        "no_source": "Nema postavljene izvora tajni za ovu vrstu reference.",
+        "not_found": "{{source}} nema tajnu na ovoj referenci.",
+        "denied": "{{source}} je odbio pristup ovoj tajni. Provjeri token i njegova dopuštenja.",
+        "connection": "Nije moguće doseći {{source}}.",
+        "locked": "Vaš sigurnosni spremnik u {{source}} je zaključan. Prvo ga otključajte."
+      },
+      "required": "Naziv, URL poslužitelja i podaci za prijavu su obavezni",
+      "saved": "Izvor tajnosti spremljen",
+      "deleted": "Izvor tajnosti obrisan",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Popus dopuštenih privatnih krajnjih točaka",
+            "description": "Privatni ili petlji (loopback) domaćeni koje izvor tajni može doseći, jedan po retku. Samostalno hostani poslužitelj, poput 1Password Connect, Vault ili bw serve, obično mora imati svoju adresu navedenu ovdje."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Izvori tajnosti"
+      },
+      "deleteConfirm": "Izbrisati izvor tajnosti {{name}}?",
+      "kindLabel": "Vrsta",
+      "serverUrlLabel": "URL poslužitelja",
+      "bwServeUrlLabel": "URL za bw serve",
+      "testPassed": "Povezano",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden ili Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx datoteka)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden ili Vaultwarden (svaki korisnik se prijavuje)"
+      },
+      "fields": {
+        "clientId": "ID klijenta",
+        "clientSecret": "Tajna klijenta",
+        "accessToken": "Token za pristup računu stroja",
+        "vaultToken": "Token (ili koristite AppRole ispod)",
+        "roleId": "ID uloge AppRole",
+        "secretId": "ID tajne AppRole",
+        "namespace": "Prostor imena (opcionalno)",
+        "sessionHours": "Trajanje otključavanja (sati)",
+        "ssoIdentifier": "SSO identifikator"
+      },
+      "kindHints": {
+        "onepassword-connect": "Referenca:",
+        "infisical": "Koristi identitet stroja s Universal Authom. Referenca:",
+        "bitwarden-sm": "Ostavite URL onakvim kakav jest za bitwarden.com ili koristite adresu vlastitog poslužitelja. Referenca:",
+        "hashicorp-vault": "Čita KV verziju 1 ili 2. Referenca:",
+        "bitwarden-cli": "Pokrenite bw serve na mjestu gdje ga Termix može doseći i držite vault otključanim. Polje je korisničko ime, lozinka, totp, bilješke, uri ili naziv prilagođenog polja. Referenca:",
+        "bitwarden-vault": "Svaki korisnik otključava vlastiti sigurnosni spremnik putem SSO-a, e-pošte ili osobnog API ključa, uz glavnu lozinku, i vidi samo ono što njegov račun dopušta. Duljina sesije je u satima (8 ako je prazno). SSO identifikator je identifikator vaše organizacije, ako ga vaš poslužitelj traži. Polje je username, password, totp, notes, uri, privatekey ili naziv prilagođenog polja. Referenca:"
+      },
+      "picker": {
+        "open": "Odaberi iz sigurnosnog spremnika",
+        "search": "Pretraži stavke",
+        "close": "Zatvori",
+        "loading": "Učitavanje stavki",
+        "empty": "Nema pronađenih stavki",
+        "failed": "Nije moguće popisuju stavke. Provjerite je li sigurnosni spremnik otključan."
+      },
+      "unlock": {
+        "title": "Otključaj sigurnosni spremnik",
+        "toggle": "Otključajte svoj sigurnosni spremnik",
+        "intro": "Prijavite se na svoj vlastiti račun. Vaš sigurnosni spremnik ostaje otključan samo za vas, dok sesija traje.",
+        "methods": {
+          "sso": "SSO",
+          "password": "E-pošta",
+          "apikey": "API ključ"
+        },
+        "ssoOpen": "Otvori prijavu",
+        "ssoHint": "Prijavite se u novom prozoru.",
+        "ssoPaste": "Kada prozor prikaže stranicu koja se ne može učitati, kopirajte njegovu adresu i zalijepite je u nastavku.",
+        "ssoAddress": "Adresa na kojoj je prozor završio",
+        "email": "E-pošta",
+        "clientId": "API ključ client_id",
+        "clientSecret": "API ključ client_secret",
+        "masterPassword": "Glavna lozinka",
+        "code": "Kod za dvofaktorsku prijavu",
+        "codeNeeded": "Unesite svoj kod za dvofaktorsku prijavu.",
+        "submit": "Otključaj",
+        "done": "Sigurnosni spremnik otključan",
+        "lock": "Zaključaj",
+        "unlockedAs": "Otključano kao {{email}} do {{until}}",
+        "retry": "Otključano. Ponovno se povežite na host.",
+        "none": "Nema sigurnosnog spremnika za otključavanje",
+        "noneHint": "Zatražite od administratora da doda Bitwarden ili Vaultwarden izvor gdje se svaki korisnik prijavljuje."
+      }
     }
   },
   "jobs": {

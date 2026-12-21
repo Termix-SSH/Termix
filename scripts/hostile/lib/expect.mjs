@@ -287,6 +287,22 @@ export const IN_PROCESS = {
     file: "src/backend/tests/features/vault/step-ca.test.ts",
     test: "gives an untrusted profile only the admin's list",
   },
+  "secret-sources.private-endpoint": {
+    file: "src/backend/tests/features/secret-sources/hosts.test.ts",
+    test: "never calls a private address the admin did not list",
+  },
+  "secret-sources.borrowed-source": {
+    file: "src/backend/tests/features/secret-sources/access.test.ts",
+    test: "keeps another user's source out of every route",
+  },
+  "secret-sources.source-token": {
+    file: "src/backend/tests/features/secret-sources/providers.test.ts",
+    test: "never hands out its own token",
+  },
+  "secret-sources.listed-secret": {
+    file: "src/backend/tests/features/secret-sources/listing.test.ts",
+    test: "opens vaults, then items, then fields",
+  },
   "desktop.process-attacks": {
     file: "src/backend/tests/plugins/sandbox/desktop-fence.test.ts",
     test: "refuses the hostile suite's process attacks",

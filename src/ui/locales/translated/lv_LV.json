@@ -9170,6 +9170,117 @@
         "close": "Aizvērt logu",
         "requestId": "Pieprasījuma ID: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Varat ielīmēt noslēpuma atsauces vietā noslēpumu, piemēram, op://vault/item/field vai vault://secret/app#password. Tas tiek iegūts no jūsu noslēpumu avota, kad tiek izveidots savienojums.",
+      "manage": "Pārvaldīt noslēpumu avotus",
+      "title": "Noslēpumu avoti",
+      "description": "Ārējie paroles pārvaldnieki, no kuriem Termix lasa noslēpumus, kad izveidojat savienojumu: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault vai Bitwarden un Vaultwarden, izmantojot bw serve. Tokeni tiek glabāti šifrētā veidā serverī un nekad netiek nosūtīti atpakaļ pārlūkprogrammā.",
+      "new": "Jauns avots",
+      "nameLabel": "Saprotams nosaukums",
+      "namePlaceholder": "Komandas 1Password",
+      "urlLabel": "Connect servera URL",
+      "tokenLabel": "Connect piekļuves tokens",
+      "tokenKeep": "Atstājiet tukšu, lai saglabātu pašreizējo tokeni",
+      "sharedLabel": "Kopīgot ar visiem lietotājiem (tikai administratoriem)",
+      "shared": "kopīgs",
+      "test": "Testēt",
+      "testFailed": "Savienojuma tests neizdevās",
+      "referenceTestLabel": "Testēt noslēpuma atsauci",
+      "referenceStatus": {
+        "found": "Atrasts avotā {{source}}. Noslēpums ir izlasīts un netiek parādīts.",
+        "invalid": "Šī nav derīga noslēpuma atsauce.",
+        "no_source": "Šāda veida atsaucei nav iestatīts noslēpumu avots.",
+        "not_found": "Avotā {{source}} šajā atsauce nav noslēpuma.",
+        "denied": "Avots {{source}} atteicās piekļūt šim noslēpumam. Pārbaudiet žetona un tā atļauju derīgumu.",
+        "connection": "Nevarēja sasniegt avotu {{source}}.",
+        "locked": "Jūsu karte ir aizslēgta {{source}}. Vispirms atslēdziet to."
+      },
+      "required": "Ir nepieciešams nosaukums, servera URL un pieteikšanās dati",
+      "saved": "Noslēpumu avots saglabāts",
+      "deleted": "Noslēpumu avots dzēsts",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Privāto galapunktu atļauju saraksts",
+            "description": "Privātie vai cilpas (loopback) mezgli, kurus noslēpumu avots var sasniegt, pa vienam katrā rindā. Pašhostētam serverim, piemēram, 1Password Connect, Vault vai bw serve, parasti šeit ir jānorāda tā adrese."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Noslēpumu avoti"
+      },
+      "deleteConfirm": "Dzēst noslēpumu avotu {{name}}?",
+      "kindLabel": "Tips",
+      "serverUrlLabel": "Servera URL",
+      "bwServeUrlLabel": "bw serve URL",
+      "testPassed": "Savienojums izveidots",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden vai Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx fails)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden vai Vaultwarden (katrs lietotājs pieteicas)"
+      },
+      "fields": {
+        "clientId": "Klienta ID",
+        "clientSecret": "Klienta noslēpums",
+        "accessToken": "Mašīnas konta piekļuves tokens",
+        "vaultToken": "Tokens (vai izmantojiet AppRole zemāk)",
+        "roleId": "AppRole lomas ID",
+        "secretId": "AppRole noslēpuma ID",
+        "namespace": "Vārdtelpa (neobligāts)",
+        "sessionHours": "Atslēgšanas ilgums (stundas)",
+        "ssoIdentifier": "SSO identifikators"
+      },
+      "kindHints": {
+        "onepassword-connect": "Atsauce:",
+        "infisical": "Izmanto mašīnas identitāti ar Universal Auth. Atsauce:",
+        "bitwarden-sm": "Atstājiet URL nemainītu, ja izmantojat bitwarden.com, vai izmantojiet sava servera adresi. Atsauce:",
+        "hashicorp-vault": "Lasāms KV versija 1 vai 2. Atsauce:",
+        "bitwarden-cli": "Palaidiet bw serve vietā, kur Termix to var sasniegt, un turiet vault atbloķētu. Lauks ir lietotājvārds, parole, totp, piezīmes, uri vai pielāgots lauka nosaukums. Atsauce:",
+        "bitwarden-vault": "Katrs lietotājs atslēdz savu karti ar SSO, e-pastu vai personīgo API atslēgu, kā arī savu galveno paroli, un redz tikai to, ko viņa konts var. Sesijas ilgums ir stundās (8, ja tukšs). SSO identifikators ir jūsu organizācijas identifikators, ja jūsu serveris to pieprasa. Lauks ir lietotājvārds, parole, totp, piezīmes, uri, privatekey vai pielāgots lauka nosaukums. Atsauce:"
+      },
+      "picker": {
+        "open": "Izvēlieties no kartes",
+        "search": "Meklēt vienumus",
+        "close": "Aizvērt",
+        "loading": "Vienumu ielāde",
+        "empty": "Vienumi nav atrasti",
+        "failed": "Neizdevās uzskaitīt vienumus. Pārbaudiet, vai karte ir atslēgta."
+      },
+      "unlock": {
+        "title": "Atslēgt karti",
+        "toggle": "Atslēdziet savu karti",
+        "intro": "Pierakstieties savā kontā. Jūsu karte paliks atslēgta tikai jums, līdz sesija beidzas.",
+        "methods": {
+          "sso": "SSO",
+          "password": "E-pasts",
+          "apikey": "API atslēga"
+        },
+        "ssoOpen": "Atvērt pieteikšanos",
+        "ssoHint": "Pierakstieties jaunajā logā.",
+        "ssoPaste": "Kad logs parāda lapu, kuru nevar ielādēt, nokopējiet tās adresi un ielīmējiet to zemāk.",
+        "ssoAddress": "Adrese, uz kuru logs beidzās",
+        "email": "E-pasts",
+        "clientId": "API atslēgas client_id",
+        "clientSecret": "API atslēgas client_secret",
+        "masterPassword": "Galvenā parole",
+        "code": "Divu soļu pieteikšanās kods",
+        "codeNeeded": "Ievadiet savu divu soļu pieteikšanās kodu.",
+        "submit": "Atslēgt",
+        "done": "Karte atslēgta",
+        "lock": "Aizslēgt",
+        "unlockedAs": "Atslēgts kā {{email}} līdz {{until}}",
+        "retry": "Atslēgts. Pieslēdzieties serverim vēlreiz.",
+        "none": "Nav kartes, ko atslēgt",
+        "noneHint": "Lūdziet administratoru pievienot Bitwarden vai Vaultwarden avotu, kur katrs lietotājs pieteicas."
+      }
     }
   },
   "jobs": {

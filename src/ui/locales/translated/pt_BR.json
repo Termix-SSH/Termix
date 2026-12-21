@@ -9170,6 +9170,117 @@
         "close": "Fechar janela",
         "requestId": "ID da solicitação: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Você pode colar uma referência de segredo em vez do próprio segredo, como op://vault/item/field ou vault://secret/app#password. Ele será buscado na sua fonte de segredos ao conectar.",
+      "manage": "Gerenciar fontes de segredos",
+      "title": "Fontes de segredos",
+      "description": "Gerenciadores de senhas externos dos quais o Termix lê segredos ao conectar: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, ou Bitwarden e Vaultwarden através do bw serve. Os tokens são armazenados criptografados no servidor e nunca são enviados de volta para o navegador.",
+      "new": "Nova fonte",
+      "nameLabel": "Nome amigável",
+      "namePlaceholder": "1Password da equipe",
+      "urlLabel": "URL do servidor Connect",
+      "tokenLabel": "Token de acesso do Connect",
+      "tokenKeep": "Deixe vazio para manter o token atual",
+      "sharedLabel": "Compartilhar com todos os usuários (somente administradores)",
+      "shared": "compartilhado",
+      "test": "Testar",
+      "testFailed": "O teste de conexão falhou",
+      "referenceTestLabel": "Testar uma referência de segredo",
+      "referenceStatus": {
+        "found": "Encontrado em {{source}}. O segredo foi lido e não é exibido.",
+        "invalid": "Esta não é uma referência de segredo válida.",
+        "no_source": "Nenhuma fonte de segredo está configurada para este tipo de referência.",
+        "not_found": "{{source}} não possui segredo nesta referência.",
+        "denied": "{{source}} negou o acesso a este segredo. Verifique o token e suas permissões.",
+        "connection": "Não foi possível acessar {{source}}.",
+        "locked": "O cofre em {{source}} está bloqueado. Desbloqueie-o primeiro."
+      },
+      "required": "Nome, URL do servidor e os detalhes de login são obrigatórios",
+      "saved": "Fonte de segredos salva",
+      "deleted": "Fonte de segredos excluída",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Lista de permissão de endpoints privados",
+            "description": "Hosts privados ou de loopback que uma fonte de segredos pode acessar, um por linha. Um servidor auto-hospedado, como 1Password Connect, Vault ou bw serve, geralmente precisa ter seu próprio endereço listado aqui."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Fontes de Segredos"
+      },
+      "deleteConfirm": "Excluir a fonte de segredos {{name}}?",
+      "kindLabel": "Tipo",
+      "serverUrlLabel": "URL do servidor",
+      "bwServeUrlLabel": "URL do bw serve",
+      "testPassed": "Conectado",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden ou Vaultwarden (bw serve)",
+        "keepass": "KeePass (arquivo .kdbx)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden ou Vaultwarden (cada usuário faz login)"
+      },
+      "fields": {
+        "clientId": "ID do cliente",
+        "clientSecret": "Segredo do cliente",
+        "accessToken": "Token de acesso da conta de máquina",
+        "vaultToken": "Token (ou use AppRole abaixo)",
+        "roleId": "ID da função AppRole",
+        "secretId": "ID do segredo AppRole",
+        "namespace": "Namespace (opcional)",
+        "sessionHours": "Duração do desbloqueio (horas)",
+        "ssoIdentifier": "Identificador SSO"
+      },
+      "kindHints": {
+        "onepassword-connect": "Referência:",
+        "infisical": "Usa uma identidade de máquina com Universal Auth. Referência:",
+        "bitwarden-sm": "Deixe a URL como está para bitwarden.com, ou use o endereço do seu próprio servidor. Referência:",
+        "hashicorp-vault": "Lê KV versão 1 ou 2. Referência:",
+        "bitwarden-cli": "Execute bw serve onde o Termix possa acessá-lo e mantenha o cofre desbloqueado. O campo é username, password, totp, notes, uri ou um nome de campo personalizado. Referência:",
+        "bitwarden-vault": "Cada usuário desbloqueia seu próprio cofre com SSO, e-mail ou uma chave de API pessoal, além de sua senha mestra, e vê apenas o que sua conta permite. A duração da sessão é em horas (8 se vazio). O identificador SSO é o identificador da sua organização, se seu servidor solicitar um. O campo é username, password, totp, notes, uri, privatekey ou um nome de campo personalizado. Referência:"
+      },
+      "picker": {
+        "open": "Selecionar de um cofre",
+        "search": "Pesquisar itens",
+        "close": "Fechar",
+        "loading": "Carregando itens",
+        "empty": "Nenhum item encontrado",
+        "failed": "Não foi possível listar os itens. Verifique se o cofre está desbloqueado."
+      },
+      "unlock": {
+        "title": "Desbloquear cofre",
+        "toggle": "Desbloqueie seu cofre",
+        "intro": "Faça login na sua própria conta. Seu cofre permanece desbloqueado apenas para você, até que a sessão termine.",
+        "methods": {
+          "sso": "SSO",
+          "password": "E-mail",
+          "apikey": "Chave de API"
+        },
+        "ssoOpen": "Abrir login",
+        "ssoHint": "Faça login na nova janela.",
+        "ssoPaste": "Quando a janela mostrar uma página que não pode ser carregada, copie seu endereço e cole abaixo.",
+        "ssoAddress": "Endereço em que a janela terminou",
+        "email": "E-mail",
+        "clientId": "client_id da chave de API",
+        "clientSecret": "client_secret da chave de API",
+        "masterPassword": "Senha mestra",
+        "code": "Código de login em duas etapas",
+        "codeNeeded": "Insira seu código de login em duas etapas.",
+        "submit": "Desbloquear",
+        "done": "Cofre desbloqueado",
+        "lock": "Bloquear",
+        "unlockedAs": "Desbloqueado como {{email}} até {{until}}",
+        "retry": "Desbloqueado. Conecte-se ao host novamente.",
+        "none": "Nenhum cofre para desbloquear",
+        "noneHint": "Peça a um administrador para adicionar uma fonte Bitwarden ou Vaultwarden onde cada usuário faça login."
+      }
     }
   },
   "jobs": {

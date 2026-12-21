@@ -2403,6 +2403,115 @@
       "filtered": true,
       "note": "Certificates are per user, so this reaches only the caller own row"
     },
+    "GET /plugin-api/secret-sources": {
+      "access": "user",
+      "permission": "credentials.view"
+    },
+    "POST /plugin-api/secret-sources": {
+      "access": "user"
+    },
+    "DELETE /plugin-api/secret-sources/:id": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.item"
+      },
+      "params": {
+        "id": "secret-sources.item"
+      },
+      "destructive": true
+    },
+    "PUT /plugin-api/secret-sources/:id": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.item"
+      },
+      "params": {
+        "id": "secret-sources.item"
+      }
+    },
+    "GET /plugin-api/secret-sources/:id/fields": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.item"
+      },
+      "params": {
+        "id": "secret-sources.item"
+      },
+      "allowed": "any",
+      "note": "Needs an item of a reachable server",
+      "permission": "credentials.view"
+    },
+    "GET /plugin-api/secret-sources/:id/items": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.item"
+      },
+      "params": {
+        "id": "secret-sources.item"
+      },
+      "allowed": "any",
+      "note": "Needs a reachable server",
+      "permission": "credentials.view"
+    },
+    "DELETE /plugin-api/secret-sources/:id/session": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.vault"
+      },
+      "params": {
+        "id": "secret-sources.vault"
+      }
+    },
+    "GET /plugin-api/secret-sources/:id/session": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.vault"
+      },
+      "params": {
+        "id": "secret-sources.vault"
+      }
+    },
+    "POST /plugin-api/secret-sources/:id/session": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.vault"
+      },
+      "params": {
+        "id": "secret-sources.vault"
+      },
+      "allowed": "any",
+      "note": "An empty body is refused before any sign in"
+    },
+    "POST /plugin-api/secret-sources/:id/session/sso": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.vault"
+      },
+      "params": {
+        "id": "secret-sources.vault"
+      }
+    },
+    "POST /plugin-api/secret-sources/:id/test": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.item"
+      },
+      "params": {
+        "id": "secret-sources.item"
+      }
+    },
+    "POST /plugin-api/secret-sources/test-reference": {
+      "access": "user"
+    },
     "GET /plugin-api/step-ca/callback": {
       "access": "public",
       "expect": {
@@ -4277,6 +4386,33 @@
       },
       "capture": {
         "vault.profiles": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/secret-sources",
+      "body": {
+        "name": "authz-own-source",
+        "kind": "onepassword-connect",
+        "baseUrl": "https://127.0.0.1:9",
+        "token": "authz-token"
+      },
+      "capture": {
+        "secret-sources.item": "source.id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/secret-sources",
+      "body": {
+        "name": "authz-vault-source",
+        "kind": "bitwarden-vault",
+        "baseUrl": "https://127.0.0.1:9"
+      },
+      "capture": {
+        "secret-sources.vault": "source.id"
       }
     }
   ]

@@ -8882,6 +8882,117 @@
         "close": "ウィンドウを閉じる",
         "requestId": "リクエスト ID: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "シークレットの代わりに、op://vault/item/field や vault://secret/app#password のようなシークレット参照を貼り付けることができます。接続時にシークレットソースから取得されます。",
+      "manage": "シークレットソースの管理",
+      "title": "シークレットソース",
+      "description": "接続時に Termix がシークレットを読み取る外部パスワードマネージャー：1Password Connect、Infisical、Bitwarden Secrets Manager、HashiCorp Vault、または bw serve を通じた Bitwarden および Vaultwarden。トークンはサーバー上で暗号化して保存され、ブラウザには送信されません。",
+      "new": "新しいソース",
+      "nameLabel": "表示名",
+      "namePlaceholder": "チーム用 1Password",
+      "urlLabel": "Connect サーバーの URL",
+      "tokenLabel": "Connect アクセストークン",
+      "tokenKeep": "現在のトークンを維持する場合は空のままにしてください",
+      "sharedLabel": "すべてのユーザーと共有する（管理者のみ）",
+      "shared": "共有",
+      "test": "テスト",
+      "testFailed": "接続テストに失敗しました",
+      "referenceTestLabel": "シークレット参照をテスト",
+      "referenceStatus": {
+        "found": "{{source}} で見つかりました。シークレットは読み込まれていますが、表示されません。",
+        "invalid": "有効なシークレット参照ではありません。",
+        "no_source": "この種類の参照には、シークレットソースが設定されていません。",
+        "not_found": "{{source}} には、この参照に対応するシークレットがありません。",
+        "denied": "{{source}} がこのシークレットへのアクセスを拒否しました。トークンとその権限を確認してください。",
+        "connection": "{{source}} に接続できませんでした。",
+        "locked": "Your vault in {{source}} is locked. Unlock it first."
+      },
+      "required": "名前、サーバー URL、ログイン情報は必須です",
+      "saved": "シークレットソースを保存しました",
+      "deleted": "シークレットソースを削除しました",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "プライベートエンドポイントの許可リスト",
+            "description": "シークレットソースがアクセスできるプライベートまたはループバックホストを、1行に1つずつ記述します。1Password Connect、Vault、bw serve などのセルフホスト型サーバーは、通常、ここで独自のアドレスを指定する必要があります。"
+          }
+        }
+      },
+      "plugin": {
+        "name": "シークレットソース"
+      },
+      "deleteConfirm": "シークレットソース「{{name}}」を削除しますか？",
+      "kindLabel": "種類",
+      "serverUrlLabel": "サーバー URL",
+      "bwServeUrlLabel": "bw serve URL",
+      "testPassed": "接続成功",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden または Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx file)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden or Vaultwarden (each user signs in)"
+      },
+      "fields": {
+        "clientId": "クライアント ID",
+        "clientSecret": "クライアントシークレット",
+        "accessToken": "マシンアカウントアクセストークン",
+        "vaultToken": "トークン（または下の AppRole を使用）",
+        "roleId": "AppRole ロール ID",
+        "secretId": "AppRole シークレット ID",
+        "namespace": "ネームスペース（オプション）",
+        "sessionHours": "ロック解除の有効期間（時間）",
+        "ssoIdentifier": "SSO 識別子"
+      },
+      "kindHints": {
+        "onepassword-connect": "参照：",
+        "infisical": "ユニバーサル認証によるマシンアイデンティティを使用します。参照：",
+        "bitwarden-sm": "bitwarden.com の場合は URL をそのままにし、独自のサーバーのアドレスを使用することもできます。参照：",
+        "hashicorp-vault": "KV バージョン 1 または 2 を読み取ります。参照：",
+        "bitwarden-cli": "Termix からアクセスできる場所で bw serve を実行し、Vault をアンロックしたままにしてください。フィールドは username、password、totp、notes、uri、またはカスタムフィールド名です。参照：",
+        "bitwarden-vault": "各ユーザーは SSO、メール、または個人用 API キーとマスターパスワードを使用して自身の Vault をロック解除し、アカウントがアクセス可能な情報のみを表示します。セッションの有効期間は時間単位です（空欄の場合は8時間）。SSO 識別子は、サーバーが要求する場合の組織識別子です。フィールドは username、password、totp、notes、uri、privatekey、またはカスタムフィールド名です。参考:"
+      },
+      "picker": {
+        "open": "Vault から選択",
+        "search": "アイテムを検索",
+        "close": "閉じる",
+        "loading": "アイテムを読み込み中",
+        "empty": "アイテムが見つかりません",
+        "failed": "アイテムの一覧表示に失敗しました。Vault がロック解除されていることを確認してください。"
+      },
+      "unlock": {
+        "title": "Vault をアンロック",
+        "toggle": "Vault をアンロック",
+        "intro": "自分のアカウントにサインインしてください。Vault はセッション終了まで、あなたのみがアンロックされた状態になります。",
+        "methods": {
+          "sso": "SSO",
+          "password": "メール",
+          "apikey": "API キー"
+        },
+        "ssoOpen": "サインイン画面を開く",
+        "ssoHint": "新しいウィンドウでサインインしてください。",
+        "ssoPaste": "ウィンドウでページが読み込めない場合、そのアドレスをコピーして以下に貼り付けてください。",
+        "ssoAddress": "ウィンドウで表示された最終アドレス",
+        "email": "メール",
+        "clientId": "API キーの client_id",
+        "clientSecret": "API キーの client_secret",
+        "masterPassword": "マスターパスワード",
+        "code": "二段階認証コード",
+        "codeNeeded": "二段階認証コードを入力してください。",
+        "submit": "ロック解除",
+        "done": "Vault のロックが解除されました",
+        "lock": "ロック",
+        "unlockedAs": "{{email}} として {{until}} までロック解除済み",
+        "retry": "ロック解除済み。ホストに再接続してください。",
+        "none": "ロック解除する Vault が見つかりません",
+        "noneHint": "管理者に連絡して、各ユーザーがサインインする Bitwarden または Vaultwarden ソースを追加してください。"
+      }
     }
   },
   "jobs": {

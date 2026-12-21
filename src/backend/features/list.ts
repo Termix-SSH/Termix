@@ -22,6 +22,8 @@ import { manifest as importExport } from "./import-export/manifest.js";
 import { manifest as opkssh } from "./opkssh/manifest.js";
 import { migrations as opksshMigrations } from "./opkssh/migrations.js";
 import { manifest as remoteDesktop } from "./remote-desktop/manifest.js";
+import { manifest as secretSources } from "./secret-sources/manifest.js";
+import { migrations as secretSourcesMigrations } from "./secret-sources/migrations.js";
 import { manifest as snippets } from "./snippets/manifest.js";
 import { migrations as snippetsMigrations } from "./snippets/migrations.js";
 import { manifest as sso } from "./sso/manifest.js";
@@ -94,6 +96,11 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   {
     manifest: remoteDesktop,
     load: () => import("./remote-desktop/index.js"),
+  },
+  {
+    manifest: secretSources,
+    migrations: secretSourcesMigrations,
+    load: () => import("./secret-sources/index.js"),
   },
   {
     manifest: snippets,

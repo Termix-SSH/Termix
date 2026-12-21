@@ -9025,6 +9025,117 @@
         "close": "Sulge aken",
         "requestId": "Päringu ID: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Salasõna asemel saate kleepida saladuse viite, näiteks op://vault/item/field või vault://secret/app#password. See tõmmatakse saladuste allikast ühenduse loomisel.",
+      "manage": "Halda salajasi allikaid",
+      "title": "Salajased allikad",
+      "description": "Välised paroolihaldurid, millest Termix lugerub saladusi ühenduse loomisel: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault või Bitwarden ja Vaultwarden bw serve kaudu. Tokenid salvestatakse serverile krüpteeritult ja neid ei saleta kunagi brauserisse tagasi.",
+      "new": "Uus allikas",
+      "nameLabel": "Sõbralik nimi",
+      "namePlaceholder": "Meeskonna 1Password",
+      "urlLabel": "Connect serveri URL",
+      "tokenLabel": "Connect ligipääsetoken",
+      "tokenKeep": "Jäta tühjaks, et säilitada praegune token",
+      "sharedLabel": "Jaga kõigi kasutajatega (ainult administraatorid)",
+      "shared": "jagatud",
+      "test": "Testi",
+      "testFailed": "Ühenduse test ebaõnnestus",
+      "referenceTestLabel": "Testi saladuse viidet",
+      "referenceStatus": {
+        "found": "Leiti allikast {{source}}. Saladus loeti ja seda ei kuvata.",
+        "invalid": "See ei ole kehtiv saladuse viide.",
+        "no_source": "Selle tüüpi viite jaoks ei ole saladuse allikat seadistatud.",
+        "not_found": "Allikas {{source}} ei sisalda sellel viitel saladust.",
+        "denied": "Allikas {{source}} keeldus sellele saladusele juurdepääsu andmast. Kontrolli tokenit ja selle õigusi.",
+        "connection": "Allikasse {{source}} ei õnnestunud ühendust saada.",
+        "locked": "Teie Vault {{source}} on lukus. Lukke see esmalt lahti."
+      },
+      "required": "Nimi, serveri URL ja sisselogimise andmed on kohustuslikud",
+      "saved": "Salaja allikas salvestatud",
+      "deleted": "Salaja allikas kustutatud",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Privaatsete lõpp-punktide lubade nimekiri",
+            "description": "Privaatsed või loopback-hostid, mida saladuste allikas võib saavutada, üks rida. Enesemajutatud server, nagu 1Password Connect, Vault või bw serve, vajab tavaliselt oma aadressi siia lisamist."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Salajased allikad"
+      },
+      "deleteConfirm": "Kustutada salaja allikas {{name}}?",
+      "kindLabel": "Tüüp",
+      "serverUrlLabel": "Serveri URL",
+      "bwServeUrlLabel": "bw serve URL",
+      "testPassed": "Ühendatud",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden või Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx fail)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden või Vaultwarden (iga kasutaja logib sisse)"
+      },
+      "fields": {
+        "clientId": "Kliendi ID",
+        "clientSecret": "Kliendi saladus",
+        "accessToken": "Masina konto juurdepääsutoken",
+        "vaultToken": "Token (või kasutage allolevat AppRole)",
+        "roleId": "AppRole'i rolli ID",
+        "secretId": "AppRole'i saladuse ID",
+        "namespace": "Nimeruum (valikuline)",
+        "sessionHours": "Lukustuse kehtivusaeg (tundides)",
+        "ssoIdentifier": "SSO-tunnus"
+      },
+      "kindHints": {
+        "onepassword-connect": "Viide:",
+        "infisical": "Kasutab masina identiteeti Universal Authiga. Viide:",
+        "bitwarden-sm": "Jätke URL muutumatuna bitwarden.com jaoks või kasutage oma serveri aadressi. Viide:",
+        "hashicorp-vault": "Loeb KV versiooni 1 või 2. Viide:",
+        "bitwarden-cli": "Käivitage bw serve kohas, kuhu Termix saab ligi, ja hoidke vault avatuna. Välja on kasutajanimi, parool, totp, märkmed, uri või kohandatud välja nimi. Viide:",
+        "bitwarden-vault": "Iga kasutaja avab oma hoidla lukustuse SSO, e-posti või isiku API-võtme ning oma peasaladuse abil ja näeb ainult seda, mida tema konto lubab. Seansi pikkus on tundides (8, kui tühi). SSO-tunnus on sinu organisatsiooni tunnustaja, kui sinu server seda küsib. Välja nimi on username, password, totp, notes, uri, privatekey või kohandatud välja nimi. Viide:"
+      },
+      "picker": {
+        "open": "Vali hoidlast",
+        "search": "Otsi kirjeid",
+        "close": "Sulge",
+        "loading": "Laadin kirjeid",
+        "empty": "Ühtegi kirjet ei leitud",
+        "failed": "Kirjeid ei õnnestunud loetleda. Veendu, et hoidla on avatud."
+      },
+      "unlock": {
+        "title": "Lukusta vault lahti",
+        "toggle": "Lukusta oma vault lahti",
+        "intro": "Logi sisse oma kontole. Sinu vault jääb lahti ainult sinu jaoks, kuni sessioon lõppeb.",
+        "methods": {
+          "sso": "SSO",
+          "password": "E-post",
+          "apikey": "API- võti"
+        },
+        "ssoOpen": "Ava sisselogimine",
+        "ssoHint": "Logi sisse uues aknas.",
+        "ssoPaste": "Kui aken kuvab lehe, mida ei saa laadida, kopeeri selle aadress ja kleepi see alla.",
+        "ssoAddress": "Aadress, millel aken lõpetas",
+        "email": "E-post",
+        "clientId": "API- võti client_id",
+        "clientSecret": "API- võti client_secret",
+        "masterPassword": "Põhisalasona",
+        "code": "Kaheastmeline sisselogimiskood",
+        "codeNeeded": "Sisestage oma kaheastmeline sisselogimiskood.",
+        "submit": "Lukustuse avamine",
+        "done": "Salvestusruum avatud",
+        "lock": "Lukustamine",
+        "unlockedAs": "Avatud kasutajana {{email}} kuni {{until}}",
+        "retry": "Lukustuse avamine õnnestus. Ühenduge hostiga uuesti.",
+        "none": "Avatavat salvestusruumi pole",
+        "noneHint": "Paluge administraatoril lisada Bitwardeni või Vaultwardeni allikas, kuhu iga kasutaja sisselogib."
+      }
     }
   },
   "jobs": {

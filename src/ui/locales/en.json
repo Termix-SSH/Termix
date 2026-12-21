@@ -9249,6 +9249,120 @@
         "close": "Close window",
         "requestId": "Request ID: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "You can paste a secret reference instead of the secret, like op://vault/item/field or vault://secret/app#password. It is fetched from your secret source when connecting.",
+      "manage": "Manage secret sources",
+      "title": "Secret sources",
+      "description": "External password managers Termix reads secrets from when you connect: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, or Bitwarden and Vaultwarden through bw serve. Tokens are stored encrypted on the server and never sent back to the browser.",
+      "new": "New source",
+      "nameLabel": "Friendly name",
+      "namePlaceholder": "Team 1Password",
+      "urlLabel": "Connect server URL",
+      "tokenLabel": "Connect access token",
+      "tokenKeep": "Leave empty to keep the current token",
+      "sharedLabel": "Share with all users (admins only)",
+      "shared": "shared",
+      "test": "Test",
+      "testFailed": "Connection test failed",
+      "referenceTestLabel": "Test a secret reference",
+      "referenceStatus": {
+        "found": "Found in {{source}}. The secret was read and is not shown.",
+        "invalid": "This is not a valid secret reference.",
+        "no_source": "No secret source is set up for this type of reference.",
+        "not_found": "{{source}} has no secret at this reference.",
+        "denied": "{{source}} refused access to this secret. Check the token and its permissions.",
+        "connection": "Could not reach {{source}}.",
+        "locked": "Your vault in {{source}} is locked. Unlock it first.",
+        "unsupported": "This type of secret source is no longer supported."
+      },
+      "required": "Name, server URL and the login details are required",
+      "saved": "Secret source saved",
+      "deleted": "Secret source deleted",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Private endpoint allowlist",
+            "description": "Private or loopback hosts a secret source may reach, one per line. A self-hosted server, like 1Password Connect, Vault or bw serve, usually needs its own address listed here."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Secret Sources",
+        "description": "Pull host passwords and keys from 1Password, Bitwarden, HashiCorp Vault or Infisical when you connect instead of storing them in Termix."
+      },
+      "deleteConfirm": "Delete the secret source {{name}}?",
+      "kindLabel": "Type",
+      "serverUrlLabel": "Server URL",
+      "bwServeUrlLabel": "bw serve URL",
+      "testPassed": "Connected",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden or Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx file)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden or Vaultwarden (each user signs in)"
+      },
+      "fields": {
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "accessToken": "Machine account access token",
+        "vaultToken": "Token (or use AppRole below)",
+        "roleId": "AppRole role ID",
+        "secretId": "AppRole secret ID",
+        "namespace": "Namespace (optional)",
+        "sessionHours": "Unlock lasts (hours)",
+        "ssoIdentifier": "SSO identifier"
+      },
+      "kindHints": {
+        "onepassword-connect": "Reference:",
+        "infisical": "Uses a machine identity with Universal Auth. Reference:",
+        "bitwarden-sm": "Leave the URL as is for bitwarden.com, or use your own server's address. Reference:",
+        "hashicorp-vault": "Reads KV version 1 or 2. Reference:",
+        "bitwarden-cli": "Run bw serve where Termix can reach it and keep the vault unlocked. Field is username, password, totp, notes, uri or a custom field name. Reference:",
+        "bitwarden-vault": "Each user unlocks their own vault with SSO, email or a personal API key, plus their master password, and sees only what their account can. Session length is in hours (8 if empty). The SSO identifier is your organization identifier, if your server asks for one. Field is username, password, totp, notes, uri, privatekey or a custom field name. Reference:"
+      },
+      "picker": {
+        "open": "Pick from a vault",
+        "search": "Search items",
+        "close": "Close",
+        "loading": "Loading items",
+        "empty": "No items found",
+        "failed": "Could not list the items. Check that the vault is unlocked.",
+        "noSources": "Add a secret source to pick items from it."
+      },
+      "unlock": {
+        "title": "Unlock vault",
+        "toggle": "Unlock your vault",
+        "intro": "Sign in to your own account. Your vault stays unlocked for you only, until the session ends.",
+        "methods": {
+          "sso": "SSO",
+          "password": "Email",
+          "apikey": "API key"
+        },
+        "ssoOpen": "Open sign in",
+        "ssoHint": "Sign in in the new window.",
+        "ssoPaste": "When the window shows a page that can't load, copy its address and paste it below.",
+        "ssoAddress": "Address the window ended on",
+        "email": "Email",
+        "clientId": "API key client_id",
+        "clientSecret": "API key client_secret",
+        "masterPassword": "Master password",
+        "code": "Two-step login code",
+        "codeNeeded": "Enter your two-step login code.",
+        "submit": "Unlock",
+        "done": "Vault unlocked",
+        "lock": "Lock",
+        "unlockedAs": "Unlocked as {{email}} until {{until}}",
+        "retry": "Unlocked. Connect to the host again.",
+        "none": "No vault to unlock",
+        "noneHint": "Ask an admin to add a Bitwarden or Vaultwarden source where each user signs in."
+      }
     }
   },
   "jobs": {

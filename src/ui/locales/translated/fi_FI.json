@@ -9026,6 +9026,117 @@
         "close": "Sulje ikkuna",
         "requestId": "Pyyntö-ID: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Voit liittää salaisen viitteen salasan sijaan, kuten op://vault/item/field tai vault://secret/app#password. Se haetaan salasanlähteestäsi yhdistettäessä.",
+      "manage": "Hallitse salasanahallintoja",
+      "title": "Salasanahallinnat",
+      "description": "Ulkoiset salasananhallintatyökalut, joista Termix lukee salaisuuksia yhdistettäessä: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault tai Bitwarden ja Vaultwarden bw serve -palvelun kautta. Tokenit tallennetaan salattuna palvelimelle eikä niitä lähetetä koskaan takaisin selaimelle.",
+      "new": "Uusi lähde",
+      "nameLabel": "Näyttönimi",
+      "namePlaceholder": "Tiimi 1Password",
+      "urlLabel": "Connect-palvelimen URL",
+      "tokenLabel": "Connect-pääsättely avain",
+      "tokenKeep": "Jätä tyhjäksi, jos haluat säilyttää nykyisen avaimen",
+      "sharedLabel": "Jaa kaikille käyttäjille (vain ylläpitäjät)",
+      "shared": "jaettu",
+      "test": "Testaa",
+      "testFailed": "Yhteystesti epäonnistui",
+      "referenceTestLabel": "Testaa salaisen viitteen toiminta",
+      "referenceStatus": {
+        "found": "Löytyi kohteesta {{source}}. Salaisuus luettiin, eikä sitä näytetä.",
+        "invalid": "Tämä ei ole kelvollinen salaisen viitteen muoto.",
+        "no_source": "Tälle viitetyypille ei ole määritetty salaisuuksien lähdettä.",
+        "not_found": "Kohteessa {{source}} ei ole salaisuutta tällä viitteellä.",
+        "denied": "Kohde {{source}} kieltäytyi sallimasta pääsyä tähän salaisuuteen. Tarkista tunnus ja sen oikeudet.",
+        "connection": "Kohteeseen {{source}} ei saatu yhteyttä.",
+        "locked": "Salvasi on lukittu kohteessa {{source}}. Avaa se lukitus ensin."
+      },
+      "required": "Nimi, palvelimen URL-osoite ja kirjautumistiedot ovat pakollisia",
+      "saved": "Salasanahallinta tallennettu",
+      "deleted": "Salasanahallinta poistettu",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Yksityisten päätepisteiden sallittu lista",
+            "description": "Yksityiset tai silmukkaosoitteet, joita salasanlähde voi tavoittaa, yksi per rivi. Itselläsi oleva palvelin, kuten 1Password Connect, Vault tai bw serve, tarvitsee yleensä oman osoitteensa tähän listaan."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Salasanahallinnat"
+      },
+      "deleteConfirm": "Haluatko poistaa salasanahallinnan {{name}}?",
+      "kindLabel": "Tyyppi",
+      "serverUrlLabel": "Palvelimen URL-osoite",
+      "bwServeUrlLabel": "bw serve -URL-osoite",
+      "testPassed": "Yhdistetty",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden tai Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx-tiedosto)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden tai Vaultwarden (jokainen käyttäjä kirjautuu sisään)"
+      },
+      "fields": {
+        "clientId": "Asiakastunnus",
+        "clientSecret": "Asiakassalaisuus",
+        "accessToken": "Koneen tilin pääsytunniste",
+        "vaultToken": "Token (tai käytä alla olevaa AppRolea)",
+        "roleId": "AppRole-roolin ID",
+        "secretId": "AppRole-salaisuuden ID",
+        "namespace": "Nimetila (valinnainen)",
+        "sessionHours": "Lukituksen avaus kestää (tuntia)",
+        "ssoIdentifier": "SSO-tunniste"
+      },
+      "kindHints": {
+        "onepassword-connect": "Viite:",
+        "infisical": "Käyttää koneidentiteettiä Universal Authin kanssa. Viite:",
+        "bitwarden-sm": "Jätä URL-osoite ennallaan bitwarden.comia varten tai käytä omaa palvelimesi osoitetta. Viite:",
+        "hashicorp-vault": "Lukee KV-version 1 tai 2. Viite:",
+        "bitwarden-cli": "Suorita bw serve -palvelu paikassa, johon Termix voi yhdistää, ja pidä vault avattuna. Kenttä on käyttäjätunnus, salasana, totp, muistiinpanot, uri tai mukautettu kentän nimi. Viite:",
+        "bitwarden-vault": "Jokainen käyttäjä avaa oman salvasensa lukituksen SSO:lla, sähköpostilla tai henkilökohtaisella API-avaimella sekä pääsalasanallaan ja näkee vain sen, mitä hänen tilinsä sallii. Istunnon pituus on tunneissa (8, jos tyhjä). SSO-tunniste on organisaatiosi tunnus, jos palvelimesi pyytää sitä. Kenttä on käyttäjätunnus, salasana, totp, muistiinpanot, uri, yksityisavain tai mukautettu kentän nimi. Viite:"
+      },
+      "picker": {
+        "open": "Valitse salvassta",
+        "search": "Hae kohteita",
+        "close": "Sulje",
+        "loading": "Ladataan kohteita",
+        "empty": "Kohteita ei löytynyt",
+        "failed": "Kohteiden listaus epäonnistui. Tarkista, että salvas on avattu lukitus."
+      },
+      "unlock": {
+        "title": "Avaa salvan lukitus",
+        "toggle": "Avaa salvasi lukitus",
+        "intro": "Kirjaudu omaan tilillesi. Salvas pysyy avattuna vain sinulle, kunnes istunto päättyy.",
+        "methods": {
+          "sso": "SSO",
+          "password": "Sähköposti",
+          "apikey": "API-avain"
+        },
+        "ssoOpen": "Avaa kirjautuminen",
+        "ssoHint": "Kirjaudu sisään uudessa ikkunassa.",
+        "ssoPaste": "Kun ikkuna näyttää sivun, jota ei voi ladata, kopioi sen osoite ja liitä se alle.",
+        "ssoAddress": "Osoite, jossa ikkuna pysähtyi",
+        "email": "Sähköposti",
+        "clientId": "API-avaimen client_id",
+        "clientSecret": "API-avaimen client_secret",
+        "masterPassword": "Pääsalasana",
+        "code": "Kaksivaiheisen kirjautumisen koodi",
+        "codeNeeded": "Syötä kaksivaiheisen kirjautumisen koodisi.",
+        "submit": "Avaa lukitus",
+        "done": "Salvan lukitus avattu",
+        "lock": "Lukitse",
+        "unlockedAs": "Avattu lukitus käyttäjänä {{email}} asti {{until}}",
+        "retry": "Lukitus avattu. Yhdistä isäntään uudelleen.",
+        "none": "Ei salvasa, jonka lukitus avattaisiin",
+        "noneHint": "Pyydä ylläpitäjää lisäämään Bitwarden- tai Vaultwarden-lähde, jossa jokainen käyttäjä kirjautuu sisään."
+      }
     }
   },
   "jobs": {

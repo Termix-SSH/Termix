@@ -8881,6 +8881,117 @@
         "close": "Tutup jendela",
         "requestId": "ID Permintaan: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Anda dapat menempelkan referensi rahasia alih-alih rahasia itu sendiri, seperti op://vault/item/field atau vault://secret/app#password. Referensi ini diambil dari sumber rahasia Anda saat terhubung.",
+      "manage": "Kelola sumber rahasia",
+      "title": "Sumber rahasia",
+      "description": "Manajer kata sandi eksternal yang dibaca Termix untuk mengambil rahasia saat Anda terhubung: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, atau Bitwarden dan Vaultwarden melalui bw serve. Token disimpan dalam bentuk terenkripsi di server dan tidak pernah dikirim kembali ke browser.",
+      "new": "Sumber baru",
+      "nameLabel": "Nama tampilan",
+      "namePlaceholder": "1Password Tim",
+      "urlLabel": "URL server Connect",
+      "tokenLabel": "Token akses Connect",
+      "tokenKeep": "Biarkan kosong untuk mempertahankan token saat ini",
+      "sharedLabel": "Bagikan dengan semua pengguna (hanya admin)",
+      "shared": "dibagikan",
+      "test": "Uji",
+      "testFailed": "Uji koneksi gagal",
+      "referenceTestLabel": "Uji referensi rahasia",
+      "referenceStatus": {
+        "found": "Ditemukan di {{source}}. Rahasia telah dibaca dan tidak ditampilkan.",
+        "invalid": "Ini bukan referensi rahasia yang valid.",
+        "no_source": "Tidak ada sumber rahasia yang diatur untuk jenis referensi ini.",
+        "not_found": "{{source}} tidak memiliki rahasia pada referensi ini.",
+        "denied": "{{source}} menolak akses ke rahasia ini. Periksa token dan izinnya.",
+        "connection": "Tidak dapat menghubungi {{source}}.",
+        "locked": "Vault Anda di {{source}} terkunci. Buka kunci terlebih dahulu."
+      },
+      "required": "Nama, URL server, dan detail login wajib diisi",
+      "saved": "Sumber rahasia disimpan",
+      "deleted": "Sumber rahasia dihapus",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Daftar izin titik akhir pribadi",
+            "description": "Host privat atau loopback yang dapat diakses oleh sumber rahasia, satu per baris. Server self-hosted, seperti 1Password Connect, Vault, atau bw serve, biasanya perlu mencantumkan alamatnya sendiri di sini."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Sumber Rahasia"
+      },
+      "deleteConfirm": "Hapus sumber rahasia {{name}}?",
+      "kindLabel": "Jenis",
+      "serverUrlLabel": "URL Server",
+      "bwServeUrlLabel": "URL bw serve",
+      "testPassed": "Terhubung",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden atau Vaultwarden (bw serve)",
+        "keepass": "KeePass (file .kdbx)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden atau Vaultwarden (setiap pengguna masuk)"
+      },
+      "fields": {
+        "clientId": "ID Klien",
+        "clientSecret": "Rahasia Klien",
+        "accessToken": "Token akses akun mesin",
+        "vaultToken": "Token (atau gunakan AppRole di bawah)",
+        "roleId": "ID peran AppRole",
+        "secretId": "ID rahasia AppRole",
+        "namespace": "Ruang nama (opsional)",
+        "sessionHours": "Durasi buka kunci (jam)",
+        "ssoIdentifier": "Pengenal SSO"
+      },
+      "kindHints": {
+        "onepassword-connect": "Referensi:",
+        "infisical": "Menggunakan identitas mesin dengan Universal Auth. Referensi:",
+        "bitwarden-sm": "Biarkan URL tetap seperti itu untuk bitwarden.com, atau gunakan alamat server Anda sendiri. Referensi:",
+        "hashicorp-vault": "Membaca KV versi 1 atau 2. Referensi:",
+        "bitwarden-cli": "Jalankan bw serve di tempat yang dapat dijangkau Termix dan pastikan vault tetap terbuka. Bidang adalah username, password, totp, notes, uri, atau nama bidang kustom. Referensi:",
+        "bitwarden-vault": "Setiap pengguna membuka kunci vault mereka sendiri dengan SSO, email, atau kunci API pribadi, ditambah kata sandi utama mereka, dan hanya melihat apa yang dapat diakses akun mereka. Durasi sesi dalam jam (8 jika kosong). Pengenal SSO adalah pengenal organisasi Anda, jika server Anda memintanya. Bidang adalah username, password, totp, notes, uri, privatekey, atau nama bidang kustom. Referensi:"
+      },
+      "picker": {
+        "open": "Pilih dari vault",
+        "search": "Cari item",
+        "close": "Tutup",
+        "loading": "Memuat item",
+        "empty": "Tidak ada item ditemukan",
+        "failed": "Tidak dapat mendaftar item. Periksa bahwa vault telah dibuka kuncinya."
+      },
+      "unlock": {
+        "title": "Buka kunci vault",
+        "toggle": "Buka kunci vault Anda",
+        "intro": "Masuk ke akun Anda sendiri. Vault Anda tetap terbuka untuk Anda saja, hingga sesi berakhir.",
+        "methods": {
+          "sso": "SSO",
+          "password": "Email",
+          "apikey": "Kunci API"
+        },
+        "ssoOpen": "Buka masuk",
+        "ssoHint": "Masuk di jendela baru.",
+        "ssoPaste": "Saat jendela menampilkan halaman yang tidak dapat dimuat, salin alamatnya dan tempel di bawah.",
+        "ssoAddress": "Alamat tempat jendela berakhir",
+        "email": "Email",
+        "clientId": "client_id kunci API",
+        "clientSecret": "client_secret kunci API",
+        "masterPassword": "Kata sandi utama",
+        "code": "Kode login dua langkah",
+        "codeNeeded": "Masukkan kode login dua langkah Anda.",
+        "submit": "Buka kunci",
+        "done": "Vault dibuka kunci",
+        "lock": "Kunci",
+        "unlockedAs": "Dibuka kunci sebagai {{email}} hingga {{until}}",
+        "retry": "Dibuka kunci. Hubungkan ke host lagi.",
+        "none": "Tidak ada vault untuk dibuka kunci",
+        "noneHint": "Minta admin untuk menambahkan sumber Bitwarden atau Vaultwarden di mana setiap pengguna masuk."
+      }
     }
   },
   "jobs": {

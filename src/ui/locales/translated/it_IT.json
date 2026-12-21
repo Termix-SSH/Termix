@@ -9169,6 +9169,117 @@
         "close": "Chiudi finestra",
         "requestId": "ID richiesta: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Puoi incollare un riferimento al segreto invece del segreto stesso, come op://vault/item/field o vault://secret/app#password. Viene recuperato dalla tua fonte di segreti durante la connessione.",
+      "manage": "Gestisci origini dei segreti",
+      "title": "Origini dei segreti",
+      "description": "Gestori di password esterni da cui Termix legge i segreti durante la connessione: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, oppure Bitwarden e Vaultwarden tramite bw serve. I token sono memorizzati crittografati sul server e non vengono mai inviati al browser.",
+      "new": "Nuova origine",
+      "nameLabel": "Nome visualizzato",
+      "namePlaceholder": "1Password del team",
+      "urlLabel": "URL del server Connect",
+      "tokenLabel": "Token di accesso Connect",
+      "tokenKeep": "Lascia vuoto per mantenere il token corrente",
+      "sharedLabel": "Condividi con tutti gli utenti (solo amministratori)",
+      "shared": "condiviso",
+      "test": "Test",
+      "testFailed": "Test di connessione non riuscito",
+      "referenceTestLabel": "Testa un riferimento a un segreto",
+      "referenceStatus": {
+        "found": "Trovato in {{source}}. Il segreto è stato letto e non viene mostrato.",
+        "invalid": "Questo non è un riferimento a un segreto valido.",
+        "no_source": "Nessuna origine dei segreti è configurata per questo tipo di riferimento.",
+        "not_found": "{{source}} non contiene segreti a questo riferimento.",
+        "denied": "{{source}} ha negato l'accesso a questo segreto. Controlla il token e i suoi permessi.",
+        "connection": "Impossibile raggiungere {{source}}.",
+        "locked": "Il tuo vault in {{source}} è bloccato. Sbloccalo prima."
+      },
+      "required": "Nome, URL del server e le credenziali di accesso sono obbligatori",
+      "saved": "Origine dei segreti salvata",
+      "deleted": "Origine dei segreti eliminata",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Lista consentita degli endpoint privati",
+            "description": "Host privati o di loopback a cui una fonte di segreti può accedere, uno per riga. Un server self-hosted, come 1Password Connect, Vault o bw serve, di solito ha bisogno che il proprio indirizzo sia elencato qui."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Origini dei segreti"
+      },
+      "deleteConfirm": "Eliminare l'origine dei segreti {{name}}?",
+      "kindLabel": "Tipo",
+      "serverUrlLabel": "URL del server",
+      "bwServeUrlLabel": "URL di bw serve",
+      "testPassed": "Connesso",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden o Vaultwarden (bw serve)",
+        "keepass": "KeePass (file .kdbx)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden o Vaultwarden (ogni utente effettua l'accesso)"
+      },
+      "fields": {
+        "clientId": "ID client",
+        "clientSecret": "Segreto client",
+        "accessToken": "Token di accesso account macchina",
+        "vaultToken": "Token (oppure usa AppRole di seguito)",
+        "roleId": "ID ruolo AppRole",
+        "secretId": "ID segreto AppRole",
+        "namespace": "Namespace (opzionale)",
+        "sessionHours": "Durata sblocco (ore)",
+        "ssoIdentifier": "Identificatore SSO"
+      },
+      "kindHints": {
+        "onepassword-connect": "Riferimento:",
+        "infisical": "Utilizza un'identità macchina con Universal Auth. Riferimento:",
+        "bitwarden-sm": "Lascia l'URL così com'è per bitwarden.com, oppure usa l'indirizzo del tuo server. Riferimento:",
+        "hashicorp-vault": "Legge KV versione 1 o 2. Riferimento:",
+        "bitwarden-cli": "Esegui bw serve in un punto raggiungibile da Termix e mantieni il vault sbloccato. Il campo è username, password, totp, notes, uri o un nome di campo personalizzato. Riferimento:",
+        "bitwarden-vault": "Ogni utente sblocca il proprio vault con SSO, email o una chiave API personale, più la password principale, e vede solo ciò che il proprio account può accedere. La durata della sessione è in ore (8 se vuoto). L'identificatore SSO è l'identificatore della tua organizzazione, se il server lo richiede. Il campo è username, password, totp, notes, uri, privatekey o un nome di campo personalizzato. Riferimento:"
+      },
+      "picker": {
+        "open": "Scegli da un vault",
+        "search": "Cerca elementi",
+        "close": "Chiudi",
+        "loading": "Caricamento elementi",
+        "empty": "Nessun elemento trovato",
+        "failed": "Impossibile elencare gli elementi. Verifica che il vault sia sbloccato."
+      },
+      "unlock": {
+        "title": "Sblocca vault",
+        "toggle": "Sblocca il tuo vault",
+        "intro": "Effettua l'accesso al tuo account personale. Il tuo vault rimane sbloccato solo per te, fino alla fine della sessione.",
+        "methods": {
+          "sso": "SSO",
+          "password": "Email",
+          "apikey": "Chiave API"
+        },
+        "ssoOpen": "Apri accesso",
+        "ssoHint": "Effettua l'accesso nella nuova finestra.",
+        "ssoPaste": "Quando la finestra mostra una pagina che non può essere caricata, copia il suo indirizzo e incollalo qui sotto.",
+        "ssoAddress": "Indirizzo su cui la finestra si è arrestata",
+        "email": "Email",
+        "clientId": "client_id chiave API",
+        "clientSecret": "client_secret chiave API",
+        "masterPassword": "Password principale",
+        "code": "Codice accesso a due fattori",
+        "codeNeeded": "Inserisci il tuo codice di accesso a due fattori.",
+        "submit": "Sblocca",
+        "done": "Vault sbloccato",
+        "lock": "Blocca",
+        "unlockedAs": "Sbloccato come {{email}} fino a {{until}}",
+        "retry": "Sbloccato. Connettiti nuovamente all'host.",
+        "none": "Nessun vault da sbloccare",
+        "noneHint": "Chiedi a un amministratore di aggiungere una sorgente Bitwarden o Vaultwarden dove ogni utente effettua l'accesso."
+      }
     }
   },
   "jobs": {

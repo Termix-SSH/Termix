@@ -9026,6 +9026,117 @@
         "close": "উইন্ডো বন্ধ করুন",
         "requestId": "রিকোয়েস্ট আইডি: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "You can paste a secret reference instead of the secret, like op://vault/item/field or vault://secret/app#password. It is fetched from your secret source when connecting.",
+      "manage": "Manage secret sources",
+      "title": "Secret sources",
+      "description": "External password managers Termix reads secrets from when you connect: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, or Bitwarden and Vaultwarden through bw serve. Tokens are stored encrypted on the server and never sent back to the browser.",
+      "new": "New source",
+      "nameLabel": "Friendly name",
+      "namePlaceholder": "Team 1Password",
+      "urlLabel": "Connect server URL",
+      "tokenLabel": "Connect access token",
+      "tokenKeep": "Leave empty to keep the current token",
+      "sharedLabel": "Share with all users (admins only)",
+      "shared": "shared",
+      "test": "Test",
+      "testFailed": "Connection test failed",
+      "referenceTestLabel": "একটি সিক্রেট রেফারেন্স পরীক্ষা করুন",
+      "referenceStatus": {
+        "found": "{{source}}-এ পাওয়া গেছে। সিক্রেটটি পড়া হয়েছে এবং এটি প্রদর্শিত হচ্ছে না।",
+        "invalid": "এটি একটি বৈধ সিক্রেট রেফারেন্স নয়।",
+        "no_source": "এই ধরনের রেফারেন্সের জন্য কোনো সিক্রেট সোর্স সেটআপ করা নেই।",
+        "not_found": "{{source}}-এ এই রেফারেন্সে কোনো সিক্রেট নেই।",
+        "denied": "{{source}} এই সিক্রেটে অ্যাক্সেস অস্বীকার করেছে। টোকেন এবং এর অনুমতিগুলো পরীক্ষা করুন।",
+        "connection": "{{source}}-এ পৌঁছানো যাচ্ছে না।",
+        "locked": "আপনার {{source}} ভল্ট লক করা আছে। প্রথমে এটি আনলক করুন।"
+      },
+      "required": "Name, server URL and the login details are required",
+      "saved": "Secret source saved",
+      "deleted": "Secret source deleted",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Private endpoint allowlist",
+            "description": "Private or loopback hosts a secret source may reach, one per line. A self-hosted server, like 1Password Connect, Vault or bw serve, usually needs its own address listed here."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Secret Sources"
+      },
+      "deleteConfirm": "Delete the secret source {{name}}?",
+      "kindLabel": "Type",
+      "serverUrlLabel": "Server URL",
+      "bwServeUrlLabel": "bw serve URL",
+      "testPassed": "Connected",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden or Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx ফাইল)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden বা Vaultwarden (প্রতিটি ব্যবহারকারী সাইন ইন করে)"
+      },
+      "fields": {
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "accessToken": "Machine account access token",
+        "vaultToken": "Token (or use AppRole below)",
+        "roleId": "AppRole role ID",
+        "secretId": "AppRole secret ID",
+        "namespace": "Namespace (optional)",
+        "sessionHours": "আনলক স্থায়ী হবে (ঘণ্টা)",
+        "ssoIdentifier": "SSO শনাক্তকারী"
+      },
+      "kindHints": {
+        "onepassword-connect": "Reference:",
+        "infisical": "Uses a machine identity with Universal Auth. Reference:",
+        "bitwarden-sm": "Leave the URL as is for bitwarden.com, or use your own server's address. Reference:",
+        "hashicorp-vault": "Reads KV version 1 or 2. Reference:",
+        "bitwarden-cli": "Run bw serve where Termix can reach it and keep the vault unlocked. Field is username, password, totp, notes, uri or a custom field name. Reference:",
+        "bitwarden-vault": "প্রতিটি ব্যবহারকারী SSO, ইমেইল বা ব্যক্তিগত API কী এবং তাদের মাস্টার পাসওয়ার্ড দিয়ে তাদের নিজস্ব ভল্ট আনলক করে এবং শুধুমাত্র তাদের অ্যাকাউন্ট যা দেখতে পারে তা দেখে। সেশনের দৈর্ঘ্য ঘণ্টায় (খালি থাকলে ৮)। SSO শনাক্তকারী হলো আপনার সংস্থার শনাক্তকারী, যদি আপনার সার্ভার একটি চায়। ক্ষেত্রটি username, password, totp, notes, uri, privatekey বা একটি কাস্টম ক্ষেত্রের নাম। রেফারেন্স:"
+      },
+      "picker": {
+        "open": "একটি ভল্ট থেকে নির্বাচন করুন",
+        "search": "আইটেম খুঁজুন",
+        "close": "বন্ধ করুন",
+        "loading": "আইটেম লোড হচ্ছে",
+        "empty": "কোনো আইটেম পাওয়া যায়নি",
+        "failed": "আইটেমগুলোর তালিকা দেখা যায়নি। ভল্টটি আনলক করা আছে কিনা তা পরীক্ষা করুন।"
+      },
+      "unlock": {
+        "title": "ভল্ট আনলক করুন",
+        "toggle": "আপনার ভল্ট আনলক করুন",
+        "intro": "আপনার নিজস্ব অ্যাকাউন্টে সাইন ইন করুন। সেশন শেষ না হওয়া পর্যন্ত আপনার ভল্ট শুধুমাত্র আপনার জন্য আনলক থাকবে।",
+        "methods": {
+          "sso": "SSO",
+          "password": "ইমেইল",
+          "apikey": "API কী"
+        },
+        "ssoOpen": "সাইন ইন খুলুন",
+        "ssoHint": "নতুন উইন্ডোতে সাইন ইন করুন।",
+        "ssoPaste": "যখন উইন্ডোটি এমন একটি পৃষ্ঠা দেখায় যা লোড হতে পারে না, তখন এর ঠিকানা কপি করে নিচে পেস্ট করুন।",
+        "ssoAddress": "উইন্ডোটি যে ঠিকানায় শেষ হয়েছে",
+        "email": "ইমেইল",
+        "clientId": "API কী client_id",
+        "clientSecret": "API কী client_secret",
+        "masterPassword": "মাস্টার পাসওয়ার্ড",
+        "code": "দুই ধাপের লগইন কোড",
+        "codeNeeded": "আপনার দুই ধাপের লগইন কোড লিখুন।",
+        "submit": "আনলক করুন",
+        "done": "ভল্ট আনলক হয়েছে",
+        "lock": "লক করুন",
+        "unlockedAs": "{{email}} হিসেবে আনলক করা হয়েছে {{until}} পর্যন্ত",
+        "retry": "আনলক হয়েছে। হোস্টের সাথে আবার সংযোগ করুন।",
+        "none": "আনলক করার মতো কোনো ভল্ট নেই",
+        "noneHint": "একটি প্রশাসককে এমন একটি Bitwarden বা Vaultwarden উৎস যোগ করতে বলুন যেখানে প্রতিটি ব্যবহারকারী সাইন ইন করে।"
+      }
     }
   },
   "jobs": {

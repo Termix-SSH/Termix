@@ -9313,6 +9313,117 @@
         "close": "Zavřít okno",
         "requestId": "ID požadavku: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Místo samotného tajného údaje můžete vložit odkaz na něj, například op://vault/item/field nebo vault://secret/app#password. Při připojení je údaj načten ze zdroje tajných údajů.",
+      "manage": "Spravovat zdroje tajných klíčů",
+      "title": "Zdroje tajných klíčů",
+      "description": "Externí správci hesel, ze kterých Termix při připojení čte tajné údaje: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault nebo Bitwarden a Vaultwarden prostřednictvím bw serve. Tokeny jsou na serveru uloženy šifrované a nikdy nejsou odeslány zpět do prohlížeče.",
+      "new": "Nový zdroj",
+      "nameLabel": "Přívětivé jméno",
+      "namePlaceholder": "Týmový 1Password",
+      "urlLabel": "URL serveru Connect",
+      "tokenLabel": "Přístupový token Connect",
+      "tokenKeep": "Nechte prázdné pro zachování aktuálního tokenu",
+      "sharedLabel": "Sdílet se všemi uživateli (pouze pro administrátory)",
+      "shared": "sdílené",
+      "test": "Test",
+      "testFailed": "Test připojení selhal",
+      "referenceTestLabel": "Otestovat odkaz na tajný údaj",
+      "referenceStatus": {
+        "found": "Nalezeno v {{source}}. Tajný údaj byl přečten a není zobrazován.",
+        "invalid": "Toto není platný odkaz na tajný údaj.",
+        "no_source": "Pro tento typ odkazu není nastaven žádný zdroj tajných údajů.",
+        "not_found": "Zdroj {{source}} neobsahuje žádný tajný údaj na tomto odkazu.",
+        "denied": "Zdroj {{source}} zamítl přístup k tomuto tajnému údaji. Zkontrolujte token a jeho oprávnění.",
+        "connection": "Nelze se připojit k {{source}}.",
+        "locked": "Váš trezor v {{source}} je uzamčen. Nejprve jej odemkněte."
+      },
+      "required": "Název, adresa serveru a přihlašovací údaje jsou povinné",
+      "saved": "Zdroj tajných klíčů uložen",
+      "deleted": "Zdroj tajných klíčů smazán",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Povolený seznam soukromých koncových bodů",
+            "description": "Soukromé nebo smyčkové hostitele, ke kterým může zdroj tajných údajů přistupovat, každý na samostatném řádku. Vlastní server, jako je 1Password Connect, Vault nebo bw serve, obvykle potřebuje mít zde uvedenou svou vlastní adresu."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Zdroje tajných klíčů"
+      },
+      "deleteConfirm": "Smazat zdroj tajných klíčů {{name}}?",
+      "kindLabel": "Typ",
+      "serverUrlLabel": "Adresa serveru",
+      "bwServeUrlLabel": "Adresa bw serve",
+      "testPassed": "Připojeno",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden nebo Vaultwarden (bw serve)",
+        "keepass": "KeePass (soubor .kdbx)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden nebo Vaultwarden (každý uživatel se přihlásí)"
+      },
+      "fields": {
+        "clientId": "ID klienta",
+        "clientSecret": "Tajný klíč klienta",
+        "accessToken": "Přístupový token strojového účtu",
+        "vaultToken": "Token (nebo použijte níže AppRole)",
+        "roleId": "ID role AppRole",
+        "secretId": "Tajné ID AppRole",
+        "namespace": "Prostor jmen (volitelné)",
+        "sessionHours": "Doba odemknutí (hodiny)",
+        "ssoIdentifier": "Identifikátor SSO"
+      },
+      "kindHints": {
+        "onepassword-connect": "Odkaz:",
+        "infisical": "Používá strojovou identitu s Universal Auth. Odkaz:",
+        "bitwarden-sm": "Pro bitwarden.com nechte adresu tak, jak je, nebo použijte adresu vlastního serveru. Odkaz:",
+        "hashicorp-vault": "Čte verzi KV 1 nebo 2. Odkaz:",
+        "bitwarden-cli": "Spusťte bw serve na místě, kde k němu Termix má přístup, a nechte trezor odemčený. Pole je uživatelské jméno, heslo, totp, poznámky, uri nebo název vlastního pole. Odkaz:",
+        "bitwarden-vault": "Každý uživatel odemkne svůj vlastní trezor pomocí SSO, e-mailu nebo osobního API klíče spolu se svým hlavním heslem a vidí pouze to, co jeho účet umožňuje. Délka relace je v hodinách (8 pokud je prázdné). Identifikátor SSO je identifikátor vaší organizace, pokud o něj váš server žádá. Pole je username, password, totp, notes, uri, privatekey nebo název vlastního pole. Reference:"
+      },
+      "picker": {
+        "open": "Vybrat z trezoru",
+        "search": "Hledat položky",
+        "close": "Zavřít",
+        "loading": "Načítání položek",
+        "empty": "Nebyly nalezeny žádné položky",
+        "failed": "Nelze vypsat položky. Zkontrolujte, zda je trezor odemčen."
+      },
+      "unlock": {
+        "title": "Odemknout trezor",
+        "toggle": "Odemkněte svůj trezor",
+        "intro": "Přihlaste se ke svému vlastnímu účtu. Váš trezor zůstane odemčen pouze pro vás, dokud relace neskončí.",
+        "methods": {
+          "sso": "SSO",
+          "password": "E-mail",
+          "apikey": "API klíč"
+        },
+        "ssoOpen": "Otevřít přihlášení",
+        "ssoHint": "Přihlaste se v novém okně.",
+        "ssoPaste": "Když okno zobrazí stránku, kterou nelze načíst, zkopírujte její adresu a vložte ji níže.",
+        "ssoAddress": "Adresa, na které okno skončilo",
+        "email": "E-mail",
+        "clientId": "client_id API klíče",
+        "clientSecret": "client_secret API klíče",
+        "masterPassword": "Hlavní heslo",
+        "code": "Kód dvoufázového přihlášení",
+        "codeNeeded": "Zadejte svůj kód dvoufázového přihlášení.",
+        "submit": "Odemknout",
+        "done": "Trezor odemčen",
+        "lock": "Uzamknout",
+        "unlockedAs": "Odemčeno jako {{email}} do {{until}}",
+        "retry": "Odemčeno. Připojte se k hostiteli znovu.",
+        "none": "Žádný trezor k odemknutí",
+        "noneHint": "Požádejte správce, aby přidal zdroj Bitwarden nebo Vaultwarden, kde se každý uživatel přihlašuje."
+      }
     }
   },
   "jobs": {

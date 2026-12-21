@@ -9170,6 +9170,117 @@
         "close": "סגור חלון",
         "requestId": "מזהה בקשה: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "ניתן להדביק הפניה לסיסמה במקום הסיסמה עצמה, כמו op://vault/item/field או vault://secret/app#password. היא תישאב ממקור הסיסמאות שלך בעת החיבור.",
+      "manage": "ניהול מקורות סודות",
+      "title": "מקורות סודות",
+      "description": "מנהלי סיסמאות חיצוניים ש-Termix קורא מהם סיסמאות בעת החיבור: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, או Bitwarden ו-Vaultwarden באמצעות bw serve. האסימונים מאוחסנים בצורה מוצפנת על השרף ואינם נשלחים חזרה לדפדפן.",
+      "new": "מקור חדש",
+      "nameLabel": "שם ידידותי",
+      "namePlaceholder": "1Password של הצוות",
+      "urlLabel": "כתובת URL של שרת ההתחברות",
+      "tokenLabel": "אסימון גישה להתחברות",
+      "tokenKeep": "השאר ריק כדי לשמור על האסימון הנוכחי",
+      "sharedLabel": "שתף עם כל המשתמשים (למנהלים בלבד)",
+      "shared": "משותף",
+      "test": "בדיקה",
+      "testFailed": "בדיקת החיבור נכשלה",
+      "referenceTestLabel": "בדיקת הפניה לסיסמה",
+      "referenceStatus": {
+        "found": "נמצא ב-{{source}}. הסיסמה נקראה ואינה מוצגת.",
+        "invalid": "זוהי הפניה לסיסמה לא תקינה.",
+        "no_source": "לא הוגדר מקור לסיסמאות עבור סוג הפניה זה.",
+        "not_found": "ב-{{source}} אין סיסמה בהפניה זו.",
+        "denied": "{{source}} דחה גישה לסיסמה זו. בדוק את האסימון ואת הרשאותיו.",
+        "connection": "לא ניתן להגיע ל-{{source}}.",
+        "locked": "הארון שלך ב-{{source}} נעול. פתח אותו תחילה."
+      },
+      "required": "שם, כתובת השרת ופרטי ההתחברות הם חובה",
+      "saved": "מקור הסודות נשמר",
+      "deleted": "מקור הסודות נמחק",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "רשימת אישור של נקודות קצה פרטיות",
+            "description": "מארחים פרטיים או לולאה (loopback) שמקור הסיסמאות עשוי להגיע אליהם, אחד בשורה. שרת מארח עצמי, כמו 1Password Connect, Vault או bw serve, בדרך כלל צריך את הכתובת שלו מופיעה כאן."
+          }
+        }
+      },
+      "plugin": {
+        "name": "מקורות סודות"
+      },
+      "deleteConfirm": "למחוק את מקור הסודות {{name}}?",
+      "kindLabel": "סוג",
+      "serverUrlLabel": "כתובת השרת",
+      "bwServeUrlLabel": "כתובת bw serve",
+      "testPassed": "מחובר",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden או Vaultwarden (bw serve)",
+        "keepass": "KeePass (קובץ .kdbx)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden או Vaultwarden (כל משתמש נכנס לחשבון)"
+      },
+      "fields": {
+        "clientId": "מזהה לקוח",
+        "clientSecret": "סוד לקוח",
+        "accessToken": "אסימון גישה לחשבון מכונה",
+        "vaultToken": "אסימון (או השתמש ב-AppRole למטה)",
+        "roleId": "מזהה תפקיד AppRole",
+        "secretId": "מזהה סוד AppRole",
+        "namespace": "מרחב שמות (אופציונלי)",
+        "sessionHours": "משך פתיחת הנעילה (שעות)",
+        "ssoIdentifier": "מזהה SSO"
+      },
+      "kindHints": {
+        "onepassword-connect": "הפניה:",
+        "infisical": "משתמש בזהות מכונה עם Universal Auth. הפניה:",
+        "bitwarden-sm": "השאר את הכתובת כמו שהיא עבור bitwarden.com, או השתמש בכתובת השרת שלך. הפניה:",
+        "hashicorp-vault": "קורא KV גרסה 1 או 2. הפניה:",
+        "bitwarden-cli": "הפעל bw serve במקום ש-Termix יכול להגיע אליו ושמור על הארון פתוח. השדה הוא שם משתמש, סיסמה, totp, הערות, uri או שם שדה מותאם אישית. הפניה:",
+        "bitwarden-vault": "כל משתמש פותח את הארון שלו באמצעות SSO, דוא״ל או מפתח API אישי, יחד עם הסיסמה הראשית שלו, ורואה רק מה שהחשבון שלו מורשה לראות. אורך הסשן הוא בשעות (8 אם ריק). מזהה ה-SSO הוא מזהה הארגון שלך, אם השרת דורש אחד. השדה הוא שם משתמש, סיסמה, totp, הערות, uri, מפתח פרטי או שם שדה מותאם אישית. הפניה:"
+      },
+      "picker": {
+        "open": "בחר מארון",
+        "search": "חפש פריטים",
+        "close": "סגור",
+        "loading": "טוען פריטים",
+        "empty": "לא נמצאו פריטים",
+        "failed": "לא ניתן לרשום את הפריטים. וודא שהארון פתוח."
+      },
+      "unlock": {
+        "title": "פתח נעילת ארון",
+        "toggle": "פתח את נעילת הארון שלך",
+        "intro": "התחבר לחשבון שלך. הארון שלך יישאר פתוח עבורך בלבד, עד לסיום הסשן.",
+        "methods": {
+          "sso": "SSO",
+          "password": "דוא״ל",
+          "apikey": "מפתח API"
+        },
+        "ssoOpen": "פתח התחברות",
+        "ssoHint": "התחבר בחלון החדש.",
+        "ssoPaste": "כשהחלון מציג דף שלא ניתן לטעון, העתק את הכתובת שלו והדבק אותה למטה.",
+        "ssoAddress": "הכתובת שהחלון הסתיים בה",
+        "email": "דוא״ל",
+        "clientId": "client_id של מפתח API",
+        "clientSecret": "client_secret של מפתח API",
+        "masterPassword": "סיסמה ראשית",
+        "code": "קוד התחברות דו-שלבי",
+        "codeNeeded": "הזן את קוד ההתחברות הדו-שלבי שלך.",
+        "submit": "פתח נעילה",
+        "done": "הארון פתוח",
+        "lock": "נעל",
+        "unlockedAs": "פתוח כ-{{email}} עד {{until}}",
+        "retry": "פתוח. התחבר למארח שוב.",
+        "none": "אין ארון לפתיחה",
+        "noneHint": "בקש ממנהל להוסיף מקור Bitwarden או Vaultwarden שבו כל משתמש נכנס לחשבון."
+      }
     }
   },
   "jobs": {

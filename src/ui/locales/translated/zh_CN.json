@@ -8882,6 +8882,117 @@
         "close": "关闭窗口",
         "requestId": "请求 ID：{{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "您可以粘贴密钥引用（如 op://vault/item/field 或 vault://secret/app#password）来代替直接输入密钥。连接时，系统会从您的密钥源获取实际值。",
+      "manage": "管理密钥源",
+      "title": "密钥源",
+      "description": "Termix 在连接时从中读取密钥的外部密码管理器：1Password Connect、Infisical、Bitwarden Secrets Manager、HashiCorp Vault，或通过 bw serve 使用的 Bitwarden 和 Vaultwarden。令牌在服务器上加密存储，绝不会发送回浏览器。",
+      "new": "新建源",
+      "nameLabel": "显示名称",
+      "namePlaceholder": "团队 1Password",
+      "urlLabel": "Connect 服务器 URL",
+      "tokenLabel": "Connect 访问令牌",
+      "tokenKeep": "留空以保留当前令牌",
+      "sharedLabel": "与所有用户共享（仅限管理员）",
+      "shared": "已共享",
+      "test": "测试",
+      "testFailed": "连接测试失败",
+      "referenceTestLabel": "测试秘密引用",
+      "referenceStatus": {
+        "found": "在 {{source}} 中找到。秘密已读取，不会显示。",
+        "invalid": "这不是有效的秘密引用。",
+        "no_source": "未为此类引用设置秘密源。",
+        "not_found": "{{source}} 在此引用中没有秘密。",
+        "denied": "{{source}} 拒绝访问此秘密。请检查令牌及其权限。",
+        "connection": "无法连接到 {{source}}。",
+        "locked": "您在 {{source}} 中的保险库已锁定。请先解锁。"
+      },
+      "required": "名称、服务器 URL 和登录凭据为必填项",
+      "saved": "密钥源已保存",
+      "deleted": "密钥源已删除",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "私有端点允许列表",
+            "description": "密钥源可以访问的私有或回环主机地址，每行一个。自托管服务器（如 1Password Connect、Vault 或 bw serve）通常需要将自身的地址列在此处。"
+          }
+        }
+      },
+      "plugin": {
+        "name": "密钥源"
+      },
+      "deleteConfirm": "确定删除密钥源 {{name}} 吗？",
+      "kindLabel": "类型",
+      "serverUrlLabel": "服务器 URL",
+      "bwServeUrlLabel": "bw serve URL",
+      "testPassed": "已连接",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden 或 Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx 文件)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden 或 Vaultwarden（每位用户单独登录）"
+      },
+      "fields": {
+        "clientId": "客户端 ID",
+        "clientSecret": "客户端密钥",
+        "accessToken": "机器账户访问令牌",
+        "vaultToken": "令牌（或在下文使用 AppRole）",
+        "roleId": "AppRole 角色 ID",
+        "secretId": "AppRole 密钥 ID",
+        "namespace": "命名空间（可选）",
+        "sessionHours": "解锁持续时间（小时）",
+        "ssoIdentifier": "SSO 标识符"
+      },
+      "kindHints": {
+        "onepassword-connect": "引用格式：",
+        "infisical": "使用通用身份验证（Universal Auth）的机器身份。引用格式：",
+        "bitwarden-sm": "若使用 bitwarden.com，请保留 URL 不变；否则请使用您自有服务器的地址。引用格式：",
+        "hashicorp-vault": "读取 KV 版本 1 或 2。引用格式：",
+        "bitwarden-cli": "在 Termix 可访问的位置运行 bw serve，并保持密钥库处于解锁状态。字段可以是 username、password、totp、notes、uri 或自定义字段名称。引用格式：",
+        "bitwarden-vault": "每位用户使用 SSO、电子邮件或个人 API 密钥以及主密码解锁自己的保险库，并仅查看其账户有权访问的内容。会话长度以小时为单位（若为空则为 8 小时）。SSO 标识符是您的组织标识符（如果服务器要求）。字段可以是 username、password、totp、notes、uri、privatekey 或自定义字段名称。参考："
+      },
+      "picker": {
+        "open": "从保险库中选择",
+        "search": "搜索项目",
+        "close": "关闭",
+        "loading": "正在加载项目",
+        "empty": "未找到项目",
+        "failed": "无法列出项目。请检查保险库是否已解锁。"
+      },
+      "unlock": {
+        "title": "解锁保险库",
+        "toggle": "解锁您的保险库",
+        "intro": "登录您自己的账户。您的保险库仅对您保持解锁状态，直到会话结束。",
+        "methods": {
+          "sso": "SSO",
+          "password": "电子邮件",
+          "apikey": "API 密钥"
+        },
+        "ssoOpen": "打开登录",
+        "ssoHint": "在新窗口中登录。",
+        "ssoPaste": "当窗口显示无法加载的页面时，复制其地址并粘贴到下方。",
+        "ssoAddress": "窗口最终停留的地址",
+        "email": "电子邮件",
+        "clientId": "API 密钥 client_id",
+        "clientSecret": "API 密钥 client_secret",
+        "masterPassword": "主密码",
+        "code": "两步登录代码",
+        "codeNeeded": "请输入您的两步登录代码。",
+        "submit": "解锁",
+        "done": "保险库已解锁",
+        "lock": "锁定",
+        "unlockedAs": "以 {{email}} 身份解锁，有效期至 {{until}}",
+        "retry": "已解锁。请重新连接主机。",
+        "none": "没有可解锁的保险库",
+        "noneHint": "请联系管理员添加 Bitwarden 或 Vaultwarden 源，以便每位用户单独登录。"
+      }
     }
   },
   "jobs": {

@@ -9170,6 +9170,117 @@
         "close": "Fermer la fenêtre",
         "requestId": "ID de la demande : {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Vous pouvez coller une référence de secret au lieu du secret lui-même, comme op://vault/item/field ou vault://secret/app#password. Il est récupéré depuis votre source de secrets lors de la connexion.",
+      "manage": "Gérer les sources de secrets",
+      "title": "Sources de secrets",
+      "description": "Gestionnaires de mots de passe externes dont Termix lit les secrets lors de la connexion : 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, ou Bitwarden et Vaultwarden via bw serve. Les jetons sont stockés chiffrés sur le serveur et ne sont jamais renvoyés au navigateur.",
+      "new": "Nouvelle source",
+      "nameLabel": "Nom affiché",
+      "namePlaceholder": "1Password de l'équipe",
+      "urlLabel": "URL du serveur Connect",
+      "tokenLabel": "Jeton d'accès Connect",
+      "tokenKeep": "Laisser vide pour conserver le jeton actuel",
+      "sharedLabel": "Partager avec tous les utilisateurs (administrateurs uniquement)",
+      "shared": "partagé",
+      "test": "Tester",
+      "testFailed": "Échec du test de connexion",
+      "referenceTestLabel": "Tester une référence de secret",
+      "referenceStatus": {
+        "found": "Trouvé dans {{source}}. Le secret a été lu et n'est pas affiché.",
+        "invalid": "Cette référence de secret n'est pas valide.",
+        "no_source": "Aucune source de secret n'est configurée pour ce type de référence.",
+        "not_found": "{{source}} ne contient aucun secret à cette référence.",
+        "denied": "{{source}} a refusé l'accès à ce secret. Vérifiez le jeton et ses autorisations.",
+        "connection": "Impossible d'atteindre {{source}}.",
+        "locked": "Votre coffre-fort dans {{source}} est verrouillé. Déverrouillez-le d'abord."
+      },
+      "required": "Le nom, l'URL du serveur et les informations de connexion sont requis",
+      "saved": "Source de secrets enregistrée",
+      "deleted": "Source de secrets supprimée",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Liste d'autorisation des points de terminaison privés",
+            "description": "Hôtes privés ou en boucle locale qu'une source de secrets peut atteindre, un par ligne. Un serveur auto-hébergé, comme 1Password Connect, Vault ou bw serve, a généralement besoin que son propre adresse soit listée ici."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Sources de secrets"
+      },
+      "deleteConfirm": "Supprimer la source de secrets {{name}} ?",
+      "kindLabel": "Type",
+      "serverUrlLabel": "URL du serveur",
+      "bwServeUrlLabel": "URL de bw serve",
+      "testPassed": "Connecté",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden ou Vaultwarden (bw serve)",
+        "keepass": "KeePass (fichier .kdbx)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden ou Vaultwarden (chaque utilisateur se connecte)"
+      },
+      "fields": {
+        "clientId": "ID client",
+        "clientSecret": "Secret client",
+        "accessToken": "Jeton d'accès du compte machine",
+        "vaultToken": "Jeton (ou utilisez AppRole ci-dessous)",
+        "roleId": "ID de rôle AppRole",
+        "secretId": "ID de secret AppRole",
+        "namespace": "Espace de noms (facultatif)",
+        "sessionHours": "Durée du déverrouillage (heures)",
+        "ssoIdentifier": "Identifiant SSO"
+      },
+      "kindHints": {
+        "onepassword-connect": "Référence :",
+        "infisical": "Utilise une identité machine avec l'authentification universelle. Référence :",
+        "bitwarden-sm": "Laissez l'URL telle quelle pour bitwarden.com, ou utilisez l'adresse de votre propre serveur. Référence :",
+        "hashicorp-vault": "Lit les versions KV 1 ou 2. Référence :",
+        "bitwarden-cli": "Exécutez bw serve là où Termix peut l'atteindre et gardez le coffre déverrouillé. Le champ est le nom d'utilisateur, le mot de passe, le TOTP, les notes, l'URI ou un nom de champ personnalisé. Référence :",
+        "bitwarden-vault": "Chaque utilisateur déverrouille son propre coffre-fort via SSO, email ou une clé API personnelle, ainsi que son mot de passe maître, et ne voit que ce que son compte lui permet. La durée de session est en heures (8 si vide). L'identifiant SSO est l'identifiant de votre organisation, si votre serveur en demande un. Le champ est username, password, totp, notes, uri, privatekey ou un nom de champ personnalisé. Référence :"
+      },
+      "picker": {
+        "open": "Choisir depuis un coffre-fort",
+        "search": "Rechercher des éléments",
+        "close": "Fermer",
+        "loading": "Chargement des éléments",
+        "empty": "Aucun élément trouvé",
+        "failed": "Impossible de lister les éléments. Vérifiez que le coffre-fort est déverrouillé."
+      },
+      "unlock": {
+        "title": "Déverrouiller le coffre-fort",
+        "toggle": "Déverrouiller votre coffre-fort",
+        "intro": "Connectez-vous à votre propre compte. Votre coffre-fort reste déverrouillé pour vous uniquement, jusqu'à la fin de la session.",
+        "methods": {
+          "sso": "SSO",
+          "password": "Email",
+          "apikey": "Clé API"
+        },
+        "ssoOpen": "Ouvrir la connexion",
+        "ssoHint": "Connectez-vous dans la nouvelle fenêtre.",
+        "ssoPaste": "Lorsque la fenêtre affiche une page qui ne peut pas charger, copiez son adresse et collez-la ci-dessous.",
+        "ssoAddress": "Adresse sur laquelle la fenêtre s'est arrêtée",
+        "email": "Email",
+        "clientId": "client_id de la clé API",
+        "clientSecret": "client_secret de la clé API",
+        "masterPassword": "Mot de passe maître",
+        "code": "Code de connexion à deux étapes",
+        "codeNeeded": "Entrez votre code de connexion à deux étapes.",
+        "submit": "Déverrouiller",
+        "done": "Coffre-fort déverrouillé",
+        "lock": "Verrouiller",
+        "unlockedAs": "Déverrouillé en tant que {{email}} jusqu'à {{until}}",
+        "retry": "Déverrouillé. Connectez-vous à nouveau à l'hôte.",
+        "none": "Aucun coffre-fort à déverrouiller",
+        "noneHint": "Demandez à un administrateur d'ajouter une source Bitwarden ou Vaultwarden où chaque utilisateur se connecte."
+      }
     }
   },
   "jobs": {

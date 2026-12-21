@@ -133,6 +133,19 @@ describe("rate limits", () => {
     expect(otherSession.status).toBe(200);
   });
 
+  it("limits calls to secret sources per session, but not the list", async () => {
+    const server = app();
+    const get = (path: string) =>
+      request(server)
+        .get(`/plugin-api/secret-sources${path}`)
+        .set("Authorization", "Bearer token-a");
+    const codes = await flood(server, 121, () => get("/abc/items"));
+    expect(codes[119]).toBe(200);
+    expect(codes[120]).toBe(429);
+    expect((await get("/abc/fields")).status).toBe(429);
+    expect((await get("")).status).toBe(200);
+  });
+
   it("leaves other routes alone", async () => {
     const server = app();
     const codes = await flood(server, 50, () =>

@@ -9170,6 +9170,117 @@
         "close": "Tanca la finestra",
         "requestId": "ID de la sol·licitud: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Podeu enganxar una referència secreta en lloc del secret, com ara op://vault/item/field o vault://secret/app#password. S'obté de la font de secrets en connectar.",
+      "manage": "Gestionar fonts de secrets",
+      "title": "Fonts de secrets",
+      "description": "Gestors de contrasenyes externs dels quals Termix llegeix secrets en connectar: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault o Bitwarden i Vaultwarden a través de bw serve. Els tokens s'emmagatzemen xifrats al servidor i mai s'envien de nou al navegador.",
+      "new": "Nova font",
+      "nameLabel": "Nom amigable",
+      "namePlaceholder": "1Password de l'equip",
+      "urlLabel": "URL del servidor Connect",
+      "tokenLabel": "Token d'accés Connect",
+      "tokenKeep": "Deixeu-ho buit per mantenir el token actual",
+      "sharedLabel": "Compartir amb tots els usuaris (només administradors)",
+      "shared": "compartit",
+      "test": "Prova",
+      "testFailed": "Ha fallat la prova de connexió",
+      "referenceTestLabel": "Prova una referència de secret",
+      "referenceStatus": {
+        "found": "S'ha trobat a {{source}}. El secret s'ha llegit i no es mostra.",
+        "invalid": "Aquesta no és una referència de secret vàlida.",
+        "no_source": "No s'ha configurat cap origen de secrets per a aquest tipus de referència.",
+        "not_found": "{{source}} no té cap secret en aquesta referència.",
+        "denied": "{{source}} ha rebutjat l'accés a aquest secret. Comprova el testimoni i els seus permisos.",
+        "connection": "No s'ha pogut connectar a {{source}}.",
+        "locked": "El teu magatzem a {{source}} està bloquejat. Desbloqueja'l primer."
+      },
+      "required": "El nom, l'URL del servidor i les credencials d'inici de sessió són obligatoris",
+      "saved": "Font de secrets desada",
+      "deleted": "Font de secrets eliminada",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Llista permesa de punts finals privats",
+            "description": "Amfitrions privats o de bucle que una font de secrets pot arribar, un per línia. Un servidor autoallotjat, com ara 1Password Connect, Vault o bw serve, sol necessitar que la seva pròpia adreça estigui llistada aquí."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Fonts de secrets"
+      },
+      "deleteConfirm": "Voleu eliminar la font de secrets {{name}}?",
+      "kindLabel": "Tipus",
+      "serverUrlLabel": "URL del servidor",
+      "bwServeUrlLabel": "URL de bw serve",
+      "testPassed": "Connectat",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden o Vaultwarden (bw serve)",
+        "keepass": "KeePass (fitxer .kdbx)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden o Vaultwarden (cada usuari s'hi autentica)"
+      },
+      "fields": {
+        "clientId": "ID del client",
+        "clientSecret": "Secret del client",
+        "accessToken": "Token d'accés del compte de màquina",
+        "vaultToken": "Token (o utilitzeu AppRole a continuació)",
+        "roleId": "ID de rol d'AppRole",
+        "secretId": "ID secret d'AppRole",
+        "namespace": "Espai de noms (opcional)",
+        "sessionHours": "Durada del desbloqueig (hores)",
+        "ssoIdentifier": "Identificador SSO"
+      },
+      "kindHints": {
+        "onepassword-connect": "Referència:",
+        "infisical": "Utilitza una identitat de màquina amb Universal Auth. Referència:",
+        "bitwarden-sm": "Deixeu l'URL tal com està per a bitwarden.com, o utilitzeu l'adreça del vostre propi servidor. Referència:",
+        "hashicorp-vault": "Llegeix KV versió 1 o 2. Referència:",
+        "bitwarden-cli": "Executeu bw serve on Termix pugui arribar-hi i mantingueu el vault desbloquejat. El camp és usuari, contrasenya, totp, notes, uri o un nom de camp personalitzat. Referència:",
+        "bitwarden-vault": "Cada usuari desbloqueja el seu propi magatzem amb SSO, correu electrònic o una clau API personal, juntament amb la seva contrasenya mestra, i només veu el que el seu compte li permet. La durada de la sessió és en hores (8 si està buit). L'identificador SSO és el de la vostra organització, si el servidor en demana un. El camp pot ser username, password, totp, notes, uri, privatekey o un nom de camp personalitzat. Referència:"
+      },
+      "picker": {
+        "open": "Tria d'un magatzem",
+        "search": "Cerca elements",
+        "close": "Tanca",
+        "loading": "Carregant elements",
+        "empty": "No s'han trobat elements",
+        "failed": "No s'han pogut llistar els elements. Comprova que el magatzem està desbloquejat."
+      },
+      "unlock": {
+        "title": "Desbloqueja el magatzem",
+        "toggle": "Desbloqueja el teu magatzem",
+        "intro": "Inicia sessió al teu propi compte. El teu magatzem romandrà desbloquejat només per a tu, fins que acabi la sessió.",
+        "methods": {
+          "sso": "SSO",
+          "password": "Correu electrònic",
+          "apikey": "Clau API"
+        },
+        "ssoOpen": "Obre l'inici de sessió",
+        "ssoHint": "Inicia sessió a la nova finestra.",
+        "ssoPaste": "Quan la finestra mostri una pàgina que no es pot carregar, copia la seva adreça i enganxa-la a continuació.",
+        "ssoAddress": "Adreça on ha acabat la finestra",
+        "email": "Correu electrònic",
+        "clientId": "client_id de la clau API",
+        "clientSecret": "client_secret de la clau API",
+        "masterPassword": "Contrasenya mestra",
+        "code": "Codi d'inici de sessió en dos passos",
+        "codeNeeded": "Introdueix el teu codi d'inici de sessió en dos passos.",
+        "submit": "Desbloqueja",
+        "done": "Magatzem desbloquejat",
+        "lock": "Bloqueja",
+        "unlockedAs": "Desbloquejat com a {{email}} fins a {{until}}",
+        "retry": "Desbloquejat. Connecta't de nou a l'amfitrió.",
+        "none": "No hi ha cap magatzem per desbloquejar",
+        "noneHint": "Demana a un administrador que afegeixi una font de Bitwarden o Vaultwarden on cada usuari s'hi autentiqui."
+      }
     }
   },
   "jobs": {

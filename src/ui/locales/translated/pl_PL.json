@@ -9314,6 +9314,117 @@
         "close": "Zamknij okno",
         "requestId": "Identyfikator żądania: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Zamiast samego hasła możesz wkleić odwołanie do sekretu, np. op://vault/item/field lub vault://secret/app#password. Wartość zostanie pobrana z Twojego źródła sekretów w momencie łączenia się.",
+      "manage": "Zarządzaj źródłami haseł",
+      "title": "Źródła haseł",
+      "description": "Zewnętrzne menedżery haseł, z których Termix odczytuje sekrety podczas łączenia się: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault lub Bitwarden i Vaultwarden przez bw serve. Tokeny są przechowywane zaszyfrowane na serwerze i nigdy nie są wysyłane z powrotem do przeglądarki.",
+      "new": "Nowe źródło",
+      "nameLabel": "Nazwa wyświetlana",
+      "namePlaceholder": "Zespół 1Password",
+      "urlLabel": "Adres URL serwera Connect",
+      "tokenLabel": "Token dostępu Connect",
+      "tokenKeep": "Pozostaw puste, aby zachować obecny token",
+      "sharedLabel": "Udostępnij wszystkim użytkownikom (tylko administratorzy)",
+      "shared": "udostępnione",
+      "test": "Testuj",
+      "testFailed": "Test połączenia nie powiódł się",
+      "referenceTestLabel": "Przetestuj odwołanie do tajnej",
+      "referenceStatus": {
+        "found": "Znaleziono w {{source}}. Tajna została odczytana i nie jest wyświetlana.",
+        "invalid": "To nie jest poprawne odwołanie do tajnej.",
+        "no_source": "Nie skonfigurowano źródła tajnych dla tego typu odwołania.",
+        "not_found": "{{source}} nie zawiera tajnej pod tym odwołaniem.",
+        "denied": "{{source}} odmówił dostępu do tej tajnej. Sprawdź token i jego uprawnienia.",
+        "connection": "Nie udało się połączyć z {{source}}.",
+        "locked": "Twój Vault w {{source}} jest zablokowany. Najpierw go odblokuj."
+      },
+      "required": "Nazwa, adres URL serwera oraz dane logowania są wymagane",
+      "saved": "Źródło haseł zostało zapisane",
+      "deleted": "Źródło haseł zostało usunięte",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Lista dozwolonych prywatnych punktów końcowych",
+            "description": "Prywatne adresy lub pętli zwrotnej (loopback), do których może łączyć się źródło sekretów, jeden w wierszu. Samodzielnie hostowany serwer, taki jak 1Password Connect, Vault czy bw serve, zazwyczaj wymaga podania tutaj własnego adresu."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Źródła haseł"
+      },
+      "deleteConfirm": "Usunąć źródło haseł {{name}}?",
+      "kindLabel": "Typ",
+      "serverUrlLabel": "Adres URL serwera",
+      "bwServeUrlLabel": "Adres URL bw serve",
+      "testPassed": "Połączono",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden lub Vaultwarden (bw serve)",
+        "keepass": "KeePass (plik .kdbx)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden lub Vaultwarden (każdy użytkownik loguje się indywidualnie)"
+      },
+      "fields": {
+        "clientId": "ID klienta",
+        "clientSecret": "Tajny klucz klienta",
+        "accessToken": "Token dostępu konta maszynowego",
+        "vaultToken": "Token (lub użyj AppRole poniżej)",
+        "roleId": "ID roli AppRole",
+        "secretId": "Tajny ID AppRole",
+        "namespace": "Przestrzeń nazw (opcjonalnie)",
+        "sessionHours": "Czas trwania odblokowania (godziny)",
+        "ssoIdentifier": "Identyfikator SSO"
+      },
+      "kindHints": {
+        "onepassword-connect": "Odwołanie:",
+        "infisical": "Używa tożsamości maszynowej z Universal Auth. Odwołanie:",
+        "bitwarden-sm": "Pozostaw URL bez zmian dla bitwarden.com lub użyj adresu własnego serwera. Odwołanie:",
+        "hashicorp-vault": "Odczytuje dane z KV wersji 1 lub 2. Odwołanie:",
+        "bitwarden-cli": "Uruchom bw serve w miejscu dostępnym dla Termix i utrzymuj vault odblokowany. Pole to może być nazwa użytkownika, hasło, totp, notatki, uri lub nazwa niestandardowego pola. Odwołanie:",
+        "bitwarden-vault": "Każdy użytkownik odblokowuje własny Vault za pomocą SSO, e-maila lub osobistego klucza API oraz hasła głównego i widzi tylko to, na co pozwala jego konto. Długość sesji podaje się w godzinach (8, jeśli puste). Identyfikator SSO to identyfikator Twojej organizacji, jeśli serwer o niego prosi. Pole to może być nazwa użytkownika, hasło, totp, notatki, uri, privatekey lub nazwa niestandardowego pola. Dokumentacja:"
+      },
+      "picker": {
+        "open": "Wybierz z Vault",
+        "search": "Szukaj elementów",
+        "close": "Zamknij",
+        "loading": "Ładowanie elementów",
+        "empty": "Nie znaleziono elementów",
+        "failed": "Nie udało się wyświetlić listy elementów. Sprawdź, czy Vault jest odblokowany."
+      },
+      "unlock": {
+        "title": "Odblokuj Vault",
+        "toggle": "Odblokuj swój Vault",
+        "intro": "Zaloguj się na własne konto. Twój Vault pozostanie odblokowany tylko dla Ciebie do końca sesji.",
+        "methods": {
+          "sso": "SSO",
+          "password": "E-mail",
+          "apikey": "Klucz API"
+        },
+        "ssoOpen": "Otwórz logowanie",
+        "ssoHint": "Zaloguj się w nowym oknie.",
+        "ssoPaste": "Gdy okno wyświetli stronę, której nie można załadować, skopiuj jej adres i wklej go poniżej.",
+        "ssoAddress": "Adres, na którym skończyło się okno",
+        "email": "E-mail",
+        "clientId": "client_id klucza API",
+        "clientSecret": "client_secret klucza API",
+        "masterPassword": "Hasło główne",
+        "code": "Kod logowania dwuetapowego",
+        "codeNeeded": "Wprowadź kod logowania dwuetapowego.",
+        "submit": "Odblokuj",
+        "done": "Vault odblokowany",
+        "lock": "Zablokuj",
+        "unlockedAs": "Odblokowano jako {{email}} do {{until}}",
+        "retry": "Odblokowano. Połącz się ponownie z hostem.",
+        "none": "Brak Vault do odblokowania",
+        "noneHint": "Poproś administratora o dodanie źródła Bitwarden lub Vaultwarden, w którym każdy użytkownik loguje się indywidualnie."
+      }
     }
   },
   "jobs": {

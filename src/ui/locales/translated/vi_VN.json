@@ -8882,6 +8882,117 @@
         "close": "Đóng cửa sổ",
         "requestId": "ID yêu cầu: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Bạn có thể dán một tham chiếu bí mật thay vì chính bí mật, ví dụ: op://vault/item/field hoặc vault://secret/app#password. Nó sẽ được lấy từ nguồn bí mật của bạn khi kết nối.",
+      "manage": "Quản lý nguồn mật khẩu",
+      "title": "Nguồn mật khẩu",
+      "description": "Các trình quản lý mật khẩu bên ngoài mà Termix đọc bí mật từ đó khi bạn kết nối: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, hoặc Bitwarden và Vaultwarden thông qua bw serve. Token được lưu trữ dưới dạng mã hóa trên máy chủ và không bao giờ được gửi trở lại trình duyệt.",
+      "new": "Nguồn mới",
+      "nameLabel": "Tên hiển thị",
+      "namePlaceholder": "1Password của nhóm",
+      "urlLabel": "URL máy chủ Connect",
+      "tokenLabel": "Mã thông báo truy cập Connect",
+      "tokenKeep": "Để trống để giữ mã thông báo hiện tại",
+      "sharedLabel": "Chia sẻ với tất cả người dùng (chỉ dành cho quản trị viên)",
+      "shared": "đã chia sẻ",
+      "test": "Kiểm tra",
+      "testFailed": "Kiểm tra kết nối thất bại",
+      "referenceTestLabel": "Kiểm tra một tham chiếu bí mật",
+      "referenceStatus": {
+        "found": "Đã tìm thấy trong {{source}}. Bí mật đã được đọc và không được hiển thị.",
+        "invalid": "Đây không phải là một tham chiếu bí mật hợp lệ.",
+        "no_source": "Chưa cấu hình nguồn bí mật nào cho loại tham chiếu này.",
+        "not_found": "{{source}} không có bí mật tại tham chiếu này.",
+        "denied": "{{source}} từ chối truy cập vào bí mật này. Vui lòng kiểm tra token và quyền của nó.",
+        "connection": "Không thể kết nối đến {{source}}.",
+        "locked": "Kho mật khẩu của bạn trong {{source}} đang bị khóa. Hãy mở khóa trước."
+      },
+      "required": "Tên, URL máy chủ và thông tin đăng nhập là bắt buộc",
+      "saved": "Đã lưu nguồn mật khẩu",
+      "deleted": "Đã xóa nguồn mật khẩu",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Danh sách cho phép điểm cuối riêng",
+            "description": "Các máy chủ riêng hoặc loopback mà nguồn bí mật có thể truy cập, mỗi dòng một cái. Một máy chủ tự lưu trữ, như 1Password Connect, Vault hoặc bw serve, thường cần địa chỉ riêng của nó được liệt kê ở đây."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Nguồn mật khẩu"
+      },
+      "deleteConfirm": "Xóa nguồn mật khẩu {{name}}?",
+      "kindLabel": "Loại",
+      "serverUrlLabel": "URL máy chủ",
+      "bwServeUrlLabel": "URL bw serve",
+      "testPassed": "Đã kết nối",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden hoặc Vaultwarden (bw serve)",
+        "keepass": "KeePass (tệp .kdbx)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden hoặc Vaultwarden (mỗi người dùng đăng nhập riêng)"
+      },
+      "fields": {
+        "clientId": "ID khách hàng",
+        "clientSecret": "Bí mật khách hàng",
+        "accessToken": "Token truy cập tài khoản máy",
+        "vaultToken": "Token (hoặc sử dụng AppRole bên dưới)",
+        "roleId": "ID vai trò AppRole",
+        "secretId": "ID bí mật AppRole",
+        "namespace": "Không gian tên (tùy chọn)",
+        "sessionHours": "Thời gian mở khóa (giờ)",
+        "ssoIdentifier": "Định danh SSO"
+      },
+      "kindHints": {
+        "onepassword-connect": "Tham chiếu:",
+        "infisical": "Sử dụng danh tính máy với Universal Auth. Tham chiếu:",
+        "bitwarden-sm": "Để URL như hiện tại cho bitwarden.com, hoặc sử dụng địa chỉ máy chủ của riêng bạn. Tham chiếu:",
+        "hashicorp-vault": "Đọc KV phiên bản 1 hoặc 2. Tham chiếu:",
+        "bitwarden-cli": "Chạy bw serve ở nơi Termix có thể truy cập và giữ vault mở khóa. Trường là tên người dùng, mật khẩu, totp, ghi chú, uri hoặc tên trường tùy chỉnh. Tham chiếu:",
+        "bitwarden-vault": "Mỗi người dùng mở khóa kho của riêng họ bằng SSO, email hoặc khóa API cá nhân, cùng với mật khẩu chính, và chỉ xem những gì tài khoản của họ được phép. Độ dài phiên tính bằng giờ (8 nếu để trống). Định danh SSO là định danh tổ chức của bạn, nếu máy chủ yêu cầu. Trường là username, password, totp, notes, uri, privatekey hoặc tên trường tùy chỉnh. Tham khảo:"
+      },
+      "picker": {
+        "open": "Chọn từ kho mật khẩu",
+        "search": "Tìm kiếm mục",
+        "close": "Đóng",
+        "loading": "Đang tải mục",
+        "empty": "Không tìm thấy mục nào",
+        "failed": "Không thể liệt kê các mục. Hãy kiểm tra xem kho mật khẩu đã được mở khóa chưa."
+      },
+      "unlock": {
+        "title": "Mở khóa kho mật khẩu",
+        "toggle": "Mở khóa kho mật khẩu của bạn",
+        "intro": "Đăng nhập vào tài khoản của riêng bạn. Kho mật khẩu của bạn sẽ giữ trạng thái mở khóa chỉ dành cho bạn, cho đến khi phiên kết thúc.",
+        "methods": {
+          "sso": "SSO",
+          "password": "Email",
+          "apikey": "Khóa API"
+        },
+        "ssoOpen": "Mở đăng nhập",
+        "ssoHint": "Đăng nhập trong cửa sổ mới.",
+        "ssoPaste": "Khi cửa sổ hiển thị trang không thể tải, hãy sao chép địa chỉ của nó và dán vào bên dưới.",
+        "ssoAddress": "Địa chỉ cửa sổ kết thúc ở",
+        "email": "Email",
+        "clientId": "client_id của khóa API",
+        "clientSecret": "client_secret của khóa API",
+        "masterPassword": "Mật khẩu chính",
+        "code": "Mã đăng nhập hai bước",
+        "codeNeeded": "Nhập mã đăng nhập hai bước của bạn.",
+        "submit": "Mở khóa",
+        "done": "Kho mật khẩu đã mở khóa",
+        "lock": "Khóa",
+        "unlockedAs": "Đã mở khóa với {{email}} cho đến {{until}}",
+        "retry": "Đã mở khóa. Kết nối lại với máy chủ.",
+        "none": "Không có kho mật khẩu nào để mở khóa",
+        "noneHint": "Yêu cầu quản trị viên thêm nguồn Bitwarden hoặc Vaultwarden nơi mỗi người dùng đăng nhập riêng."
+      }
     }
   },
   "jobs": {

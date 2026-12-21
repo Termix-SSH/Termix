@@ -9026,6 +9026,117 @@
         "close": "Pencereyi kapat",
         "requestId": "İstek Kimliği: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Sırrın kendisi yerine bir sır referansı yapıştırabilirsiniz, örneğin op://vault/item/field veya vault://secret/app#password. Bağlanırken bu referans sır kaynağınızdan alınır.",
+      "manage": "Sır kaynaklarını yönet",
+      "title": "Sır kaynakları",
+      "description": "Termix'in bağlanırken sırları okuduğu harici parola yöneticileri: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault veya bw serve üzerinden Bitwarden ve Vaultwarden. Jetonlar sunucuda şifreli olarak saklanır ve tarayıcıya asla geri gönderilmez.",
+      "new": "Yeni kaynak",
+      "nameLabel": "Gösterilecek ad",
+      "namePlaceholder": "Ekip 1Password",
+      "urlLabel": "Connect sunucu URL'si",
+      "tokenLabel": "Connect erişim belirteci",
+      "tokenKeep": "Mevcut belirteci korumak için boş bırakın",
+      "sharedLabel": "Tüm kullanıcılarla paylaş (sadece yöneticiler)",
+      "shared": "paylaşılan",
+      "test": "Test et",
+      "testFailed": "Bağlantı testi başarısız oldu",
+      "referenceTestLabel": "Bir gizli referansı test et",
+      "referenceStatus": {
+        "found": "{{source}} içinde bulundu. Gizli değer okundu ve gösterilmiyor.",
+        "invalid": "Bu geçerli bir gizli referans değil.",
+        "no_source": "Bu tür referanslar için gizli değer kaynağı yapılandırılmamış.",
+        "not_found": "{{source}} bu referansta gizli değer içermiyor.",
+        "denied": "{{source}} bu gizli değere erişimi reddetti. Token'ı ve izinlerini kontrol edin.",
+        "connection": "{{source}}'a ulaşılamadı.",
+        "locked": "Kasası {{source}} içinde kilitli. Önce kilidini açın."
+      },
+      "required": "Ad, sunucu URL'si ve giriş bilgileri gereklidir",
+      "saved": "Sır kaynağı kaydedildi",
+      "deleted": "Sır kaynağı silindi",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Özel uç nokta izin listesi",
+            "description": "Bir sır kaynağının erişebileceği özel veya döngüsel ana bilgisayarlar, her satıra bir tane. 1Password Connect, Vault veya bw serve gibi kendi kendine barındırılan bir sunucu, genellikle kendi adresini burada listelenmesi gerekir."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Sır Kaynakları"
+      },
+      "deleteConfirm": "{{name}} sır kaynağı silinsin mi?",
+      "kindLabel": "Tür",
+      "serverUrlLabel": "Sunucu URL'si",
+      "bwServeUrlLabel": "bw serve URL'si",
+      "testPassed": "Bağlandı",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden veya Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx dosyası)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden veya Vaultwarden (her kullanıcı giriş yapar)"
+      },
+      "fields": {
+        "clientId": "İstemci Kimliği",
+        "clientSecret": "İstemci sırrı",
+        "accessToken": "Makine hesabı erişim jetonu",
+        "vaultToken": "Jeton (veya aşağıda AppRole kullanın)",
+        "roleId": "AppRole rol kimliği",
+        "secretId": "AppRole sır kimliği",
+        "namespace": "Ad alanı (isteğe bağlı)",
+        "sessionHours": "Kilit açma süresi (saat)",
+        "ssoIdentifier": "SSO tanımlayıcısı"
+      },
+      "kindHints": {
+        "onepassword-connect": "Referans:",
+        "infisical": "Evrensel Kimlik Doğrulama ile makine kimliği kullanır. Referans:",
+        "bitwarden-sm": "bitwarden.com için URL'yi olduğu gibi bırakın veya kendi sunucunuzun adresini kullanın. Referans:",
+        "hashicorp-vault": "KV sürüm 1 veya 2'yi okur. Referans:",
+        "bitwarden-cli": "Termix'in erişebileceği bir yerde bw serve çalıştırın ve vault'u açık tutun. Alan, kullanıcı adı, parola, totp, notlar, uri veya özel bir alan adıdır. Referans:",
+        "bitwarden-vault": "Her kullanıcı, SSO, e-posta veya kişisel bir API anahtarı ve ana şifresiyle kendi kasasını açar ve yalnızca hesabının görebileceği şeyleri görür. Oturum süresi saattir (boşsa 8). SSO tanımlayıcısı, sunucunuz bir tanımlayıcı istiyorsa kuruluş tanımlayıcınızdır. Alan, kullanıcı adı, şifre, totp, notlar, uri, privatekey veya özel bir alan adıdır. Referans:"
+      },
+      "picker": {
+        "open": "Kasadan seç",
+        "search": "Öğeleri ara",
+        "close": "Kapat",
+        "loading": "Öğeler yükleniyor",
+        "empty": "Öğe bulunamadı",
+        "failed": "Öğeler listelenemedi. Kasanın kilitli olmadığından emin olun."
+      },
+      "unlock": {
+        "title": "Kasa kilidini aç",
+        "toggle": "Kasanızın kilidini açın",
+        "intro": "Kendi hesabınıza giriş yapın. Kasanız, oturum sonlanana kadar yalnızca sizin için açık kalır.",
+        "methods": {
+          "sso": "SSO",
+          "password": "E-posta",
+          "apikey": "API anahtarı"
+        },
+        "ssoOpen": "Giriş sayfasını aç",
+        "ssoHint": "Yeni pencerede giriş yapın.",
+        "ssoPaste": "Pencere yüklenemeyen bir sayfa gösterdiğinde, adresini kopyalayın ve aşağıya yapıştırın.",
+        "ssoAddress": "Pencerenin bittiği adres",
+        "email": "E-posta",
+        "clientId": "API anahtarı client_id",
+        "clientSecret": "API anahtarı client_secret",
+        "masterPassword": "Ana şifre",
+        "code": "İki adımlı giriş kodu",
+        "codeNeeded": "İki adımlı giriş kodunuzu girin.",
+        "submit": "Kilidi aç",
+        "done": "Kasa kilidi açıldı",
+        "lock": "Kilitle",
+        "unlockedAs": "{{email}} olarak {{until}} tarihine kadar kilit açıldı",
+        "retry": "Kilit açıldı. Ana bilgisayara tekrar bağlanın.",
+        "none": "Kilit açılacak kasa yok",
+        "noneHint": "Her kullanıcının giriş yapabileceği bir Bitwarden veya Vaultwarden kaynağı eklemesi için bir yöneticiden isteyin."
+      }
     }
   },
   "jobs": {

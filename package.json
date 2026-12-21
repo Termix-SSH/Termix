@@ -87,6 +87,7 @@
     "express": "^5.3.0",
     "guacamole-common-js": "^1.6.0",
     "guacamole-lite": "^1.2.0",
+    "hash-wasm": "^4.13.0",
     "jose": "^6.3.1",
     "jpeg-js": "^0.4.4",
     "jsonwebtoken": "^9.0.3",

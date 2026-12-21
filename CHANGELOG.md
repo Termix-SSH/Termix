@@ -54,6 +54,7 @@
 - Quick Connect looks like the host form, with Connection and Authentication cards and its connect buttons on top
 - Host metrics can send a process TERM, KILL, HUP, INT, STOP or CONT from its row menu, after asking first
 - SSH certificate login for HashiCorp Vault, OpenBao and step-ca on every install, with the certificate authority picked by a profile
+- Secret managers on every install: a password, key or username can be a reference that 1Password, Bitwarden, Vaultwarden, HashiCorp Vault, OpenBao or Infisical answers when you connect
 
 ### Changed
 
@@ -324,6 +325,7 @@
 - The plugin picker in onboarding and the bundled plugin tiers. Plugins are added on the Plugins page
 - The Manage tab. Hosts, credentials and host defaults each have their own page
 - Credential list settings and drag to reorder credentials. The Credentials page sorts by any column and always shows tags
+- KeePass, AWS Secrets Manager, Azure Key Vault and Google Cloud Secret Manager sources. Saved ones stay listed as no longer supported, and hosts that use them say so when you connect
 
 ## 26.12.1
 

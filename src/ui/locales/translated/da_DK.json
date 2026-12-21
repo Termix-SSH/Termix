@@ -9025,6 +9025,117 @@
         "close": "Luk vindue",
         "requestId": "Anmodnings-ID: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Du kan indsætte en hemmelighedsreference i stedet for selve hemmeligheden, f.eks. op://vault/item/field eller vault://secret/app#password. Den hentes fra din hemmelighedskilde, når du opretter forbindelse.",
+      "manage": "Administrer hemmelighedskilder",
+      "title": "Hemmelighedskilder",
+      "description": "Eksterne adgangskodehåndterere, som Termix læser hemmeligheder fra, når du opretter forbindelse: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault eller Bitwarden og Vaultwarden via bw serve. Tokens gemmes krypteret på serveren og sendes aldrig tilbage til browseren.",
+      "new": "Ny kilde",
+      "nameLabel": "Venligt navn",
+      "namePlaceholder": "Team 1Password",
+      "urlLabel": "URL for Connect-server",
+      "tokenLabel": "Adgangstoken til Connect",
+      "tokenKeep": "Lad være tomt for at beholde det nuværende token",
+      "sharedLabel": "Del med alle brugere (kun administratorer)",
+      "shared": "delt",
+      "test": "Test",
+      "testFailed": "Forbindelsestesten mislykkedes",
+      "referenceTestLabel": "Test en hemmelighedsreference",
+      "referenceStatus": {
+        "found": "Fundet i {{source}}. Hemmeligheden blev læst og vises ikke.",
+        "invalid": "Dette er ikke en gyldig hemmelighedsreference.",
+        "no_source": "Der er ikke konfigureret nogen hemmelighedskilde for denne type reference.",
+        "not_found": "{{source}} har ingen hemmelighed ved denne reference.",
+        "denied": "{{source}} nægtede adgang til denne hemmelighed. Tjek tokenet og dets tilladelser.",
+        "connection": "Kunne ikke nå {{source}}.",
+        "locked": "Din vault i {{source}} er låst. Lås den op først."
+      },
+      "required": "Navn, server-URL og loginoplysninger er påkrævet",
+      "saved": "Hemmelighedskilde gemt",
+      "deleted": "Hemmelighedskilde slettet",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Tilladelsesliste for private endpoints",
+            "description": "Private eller loopback-værter, som en hemmelighedskilde kan nå, én pr. linje. En selvhostet server som 1Password Connect, Vault eller bw serve skal normalt have sin egen adresse angivet her."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Hemmelighedskilder"
+      },
+      "deleteConfirm": "Slet hemmelighedskilden {{name}}?",
+      "kindLabel": "Type",
+      "serverUrlLabel": "Server-URL",
+      "bwServeUrlLabel": "bw serve-URL",
+      "testPassed": "Forbundet",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden eller Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx-fil)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden eller Vaultwarden (hver bruger logger ind)"
+      },
+      "fields": {
+        "clientId": "Klient-ID",
+        "clientSecret": "Klienthemmelighed",
+        "accessToken": "Adgangstoken til maskinekonto",
+        "vaultToken": "Token (eller brug AppRole nedenfor)",
+        "roleId": "AppRole-roll-ID",
+        "secretId": "AppRole-hemmeligheds-ID",
+        "namespace": "Namespace (valgfrit)",
+        "sessionHours": "Låses op i (timer)",
+        "ssoIdentifier": "SSO-identifikator"
+      },
+      "kindHints": {
+        "onepassword-connect": "Reference:",
+        "infisical": "Bruger en maskineidentitet med Universal Auth. Reference:",
+        "bitwarden-sm": "Lad URL'en være som den er for bitwarden.com, eller brug din egen servers adresse. Reference:",
+        "hashicorp-vault": "Læser KV-version 1 eller 2. Reference:",
+        "bitwarden-cli": "Kør bw serve, hvor Termix kan nå det, og hold vaultet ulåst. Feltet er username, password, totp, notes, uri eller et brugerdefineret feltnavn. Reference:",
+        "bitwarden-vault": "Hver bruger låser sin egen vault op med SSO, e-mail eller en personlig API-nøgle samt sit master password og ser kun det, som deres konto har adgang til. Sessionens længde angives i timer (8 hvis tomt). SSO-identifikatoren er din organisationsidentifikator, hvis din server beder om en. Feltet er username, password, totp, notes, uri, privatekey eller et brugerdefineret feltnavn. Reference:"
+      },
+      "picker": {
+        "open": "Vælg fra en vault",
+        "search": "Søg i elementer",
+        "close": "Luk",
+        "loading": "Indlæser elementer",
+        "empty": "Ingen elementer fundet",
+        "failed": "Kunne ikke liste elementer. Tjek, at vault er låst op."
+      },
+      "unlock": {
+        "title": "Lås vault op",
+        "toggle": "Lås din vault op",
+        "intro": "Log ind på din egen konto. Din vault forbliver låst op kun for dig, indtil sessionen udløber.",
+        "methods": {
+          "sso": "SSO",
+          "password": "E-mail",
+          "apikey": "API-nøgle"
+        },
+        "ssoOpen": "Åbn login",
+        "ssoHint": "Log ind i det nye vindue.",
+        "ssoPaste": "Når vinduet viser en side, der ikke kan indlæses, skal du kopiere adressen og indsætte den nedenfor.",
+        "ssoAddress": "Adressen, vinduet sluttede på",
+        "email": "E-mail",
+        "clientId": "API-nøgle client_id",
+        "clientSecret": "API-nøgle client_secret",
+        "masterPassword": "Master password",
+        "code": "Kode til to-faktor-login",
+        "codeNeeded": "Indtast din kode til to-faktor-login.",
+        "submit": "Lås op",
+        "done": "Vault låst op",
+        "lock": "Lås",
+        "unlockedAs": "Låst op som {{email}} indtil {{until}}",
+        "retry": "Låst op. Opret forbindelse til værten igen.",
+        "none": "Ingen vault at låse op",
+        "noneHint": "Bed en administrator om at tilføje en Bitwarden- eller Vaultwarden-kilde, hvor hver bruger logger ind."
+      }
     }
   },
   "jobs": {

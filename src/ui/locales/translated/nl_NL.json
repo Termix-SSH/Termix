@@ -9025,6 +9025,117 @@
         "close": "Venster sluiten",
         "requestId": "Verzoek-ID: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Je kunt een geheime referentie plakken in plaats van het geheime zelf, zoals op://vault/item/field of vault://secret/app#wachtwoord. Deze wordt opgehaald uit je geheimebron bij het verbinden.",
+      "manage": "Geheimebronnen beheren",
+      "title": "Geheimebronnen",
+      "description": "Externe wachtwoordbeheerders waar Termix geheimen van ophaalt bij het verbinden: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, of Bitwarden en Vaultwarden via bw serve. Tokens zijn versleuteld opgeslagen op de server en worden nooit terug naar de browser gestuurd.",
+      "new": "Nieuwe bron",
+      "nameLabel": "Vriendelijke naam",
+      "namePlaceholder": "Team 1Password",
+      "urlLabel": "URL van Connect-server",
+      "tokenLabel": "Toegangstoken voor Connect",
+      "tokenKeep": "Laat leeg om het huidige token te behouden",
+      "sharedLabel": "Delen met alle gebruikers (alleen beheerders)",
+      "shared": "gedeeld",
+      "test": "Testen",
+      "testFailed": "Verbindingstest mislukt",
+      "referenceTestLabel": "Test een geheime referentie",
+      "referenceStatus": {
+        "found": "Gevonden in {{source}}. Het geheim is gelezen en wordt niet weergegeven.",
+        "invalid": "Dit is geen geldige geheime referentie.",
+        "no_source": "Er is geen geheime bron ingesteld voor dit type referentie.",
+        "not_found": "{{source}} heeft geen geheim op deze referentie.",
+        "denied": "{{source}} heeft toegang tot dit geheim geweigerd. Controleer het token en de machtigingen.",
+        "connection": "{{source}} is niet bereikbaar.",
+        "locked": "Je vault in {{source}} is vergrendeld. Ontgrendel het eerst."
+      },
+      "required": "Naam, server-URL en inloggegevens zijn verplicht",
+      "saved": "Geheimebron opgeslagen",
+      "deleted": "Geheimebron verwijderd",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Toegestane lijst voor privé-eindpunten",
+            "description": "Private of loopback-hosts die een geheimebron mag bereiken, één per regel. Een zelfgehoste server, zoals 1Password Connect, Vault of bw serve, heeft meestal zijn eigen adres hier nodig."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Geheimebronnen"
+      },
+      "deleteConfirm": "Geheimebron {{name}} verwijderen?",
+      "kindLabel": "Type",
+      "serverUrlLabel": "Server-URL",
+      "bwServeUrlLabel": "bw serve-URL",
+      "testPassed": "Verbonden",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden of Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx-bestand)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden of Vaultwarden (elke gebruiker meldt zich aan)"
+      },
+      "fields": {
+        "clientId": "Client-ID",
+        "clientSecret": "Clientgeheim",
+        "accessToken": "Toegangstoken voor machineaccount",
+        "vaultToken": "Token (of gebruik AppRole hieronder)",
+        "roleId": "AppRole-rollen-ID",
+        "secretId": "AppRole-geheim-ID",
+        "namespace": "Namespace (optioneel)",
+        "sessionHours": "Ontgrendelduur (uren)",
+        "ssoIdentifier": "SSO-identificatie"
+      },
+      "kindHints": {
+        "onepassword-connect": "Referentie:",
+        "infisical": "Gebruikt een machine-identiteit met Universal Auth. Referentie:",
+        "bitwarden-sm": "Laat de URL zoals hij is voor bitwarden.com, of gebruik het adres van je eigen server. Referentie:",
+        "hashicorp-vault": "Leest KV-versie 1 of 2. Referentie:",
+        "bitwarden-cli": "Voer bw serve uit waar Termix het kan bereiken en houd de vault ontgrendeld. Veld is gebruikersnaam, wachtwoord, totp, notities, uri of een aangepaste veldnaam. Referentie:",
+        "bitwarden-vault": "Elke gebruiker ontgrendelt zijn eigen vault met SSO, e-mail of een persoonlijke API-sleutel, plus het hoofdwachtwoord, en ziet alleen wat zijn account toestaat. De sessieduur is in uren (8 indien leeg). De SSO-identificatie is je organisatie-identificatie, als je server daar om vraagt. Het veld is gebruikersnaam, wachtwoord, totp, notities, uri, privatekey of een aangepaste veldnaam. Referentie:"
+      },
+      "picker": {
+        "open": "Kies uit een vault",
+        "search": "Items zoeken",
+        "close": "Sluiten",
+        "loading": "Items laden",
+        "empty": "Geen items gevonden",
+        "failed": "Kon de items niet tonen. Controleer of de vault is ontgrendeld."
+      },
+      "unlock": {
+        "title": "Vault ontgrendelen",
+        "toggle": "Ontgrendel je vault",
+        "intro": "Meld je aan bij je eigen account. Je vault blijft alleen voor jou ontgrendeld, tot de sessie eindigt.",
+        "methods": {
+          "sso": "SSO",
+          "password": "E-mail",
+          "apikey": "API-sleutel"
+        },
+        "ssoOpen": "Aanmelding openen",
+        "ssoHint": "Meld je aan in het nieuwe venster.",
+        "ssoPaste": "Wanneer het venster een pagina toont die niet kan laden, kopieer dan het adres en plak het hieronder.",
+        "ssoAddress": "Adres waarop het venster eindigde",
+        "email": "E-mail",
+        "clientId": "API-sleutel client_id",
+        "clientSecret": "API-sleutel client_secret",
+        "masterPassword": "Hoofdwachtwoord",
+        "code": "Tweestapsaanmeldingscode",
+        "codeNeeded": "Voer je tweestapsaanmeldingscode in.",
+        "submit": "Ontgrendelen",
+        "done": "Vault ontgrendeld",
+        "lock": "Vergrendelen",
+        "unlockedAs": "Ontgrendeld als {{email}} tot {{until}}",
+        "retry": "Ontgrendeld. Verbind opnieuw met de host.",
+        "none": "Geen vault om te ontgrendelen",
+        "noneHint": "Vraag een beheerder om een Bitwarden- of Vaultwarden-bron toe te voegen waar elke gebruiker zich aanmeldt."
+      }
     }
   },
   "jobs": {

@@ -9169,6 +9169,117 @@
         "close": "Închide fereastra",
         "requestId": "ID cerere: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Puteți lipi o referință la secret în loc de secretul în sine, de exemplu op://vault/item/field sau vault://secret/app#password. Acesta este preluat din sursa de secrete la conectare.",
+      "manage": "Gestionează sursele de secrete",
+      "title": "Surse de secrete",
+      "description": "Manageri externi de parole din care Termix citește secretele la conectare: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault sau Bitwarden și Vaultwarden prin bw serve. Token-urile sunt stocate criptate pe server și nu sunt niciodată trimise înapoi către browser.",
+      "new": "Sursă nouă",
+      "nameLabel": "Nume afișat",
+      "namePlaceholder": "1Password Echipă",
+      "urlLabel": "URL server Connect",
+      "tokenLabel": "Token de acces Connect",
+      "tokenKeep": "Lăsați gol pentru a păstra token-ul curent",
+      "sharedLabel": "Partajează cu toți utilizatorii (doar pentru admini)",
+      "shared": "partajat",
+      "test": "Testează",
+      "testFailed": "Testul de conectare a eșuat",
+      "referenceTestLabel": "Testează o referință la secret",
+      "referenceStatus": {
+        "found": "Găsit în {{source}}. Secretul a fost citit și nu este afișat.",
+        "invalid": "Aceasta nu este o referință validă la secret.",
+        "no_source": "Nu este configurată nicio sursă de secrete pentru acest tip de referință.",
+        "not_found": "{{source}} nu conține niciun secret la această referință.",
+        "denied": "{{source}} a refuzat accesul la acest secret. Verifică token-ul și permisiunile acestuia.",
+        "connection": "Nu s-a putut accesa {{source}}.",
+        "locked": "Seifulul tău din {{source}} este blocat. Deblochează-l mai întâi."
+      },
+      "required": "Numele, URL-ul serverului și datele de autentificare sunt obligatorii",
+      "saved": "Sursa de secrete a fost salvată",
+      "deleted": "Sursa de secrete a fost ștearsă",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Listă de permisiuni pentru endpoint-uri private",
+            "description": "Gazde private sau de loopback pe care o sursă de secrete le poate atinge, câte una pe linie. Un server auto-găzduit, precum 1Password Connect, Vault sau bw serve, de obicei necesită adresa sa proprie listată aici."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Surse de secrete"
+      },
+      "deleteConfirm": "Ștergeți sursa de secrete {{name}}?",
+      "kindLabel": "Tip",
+      "serverUrlLabel": "URL server",
+      "bwServeUrlLabel": "URL bw serve",
+      "testPassed": "Conectat",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden sau Vaultwarden (bw serve)",
+        "keepass": "KeePass (fișier .kdbx)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden sau Vaultwarden (fiecare utilizator se autentifică)"
+      },
+      "fields": {
+        "clientId": "ID client",
+        "clientSecret": "Secret client",
+        "accessToken": "Token de acces pentru cont de mașină",
+        "vaultToken": "Token (sau folosiți AppRole mai jos)",
+        "roleId": "ID rol AppRole",
+        "secretId": "ID secret AppRole",
+        "namespace": "Spațiu de nume (opțional)",
+        "sessionHours": "Durata deblocării (ore)",
+        "ssoIdentifier": "Identificator SSO"
+      },
+      "kindHints": {
+        "onepassword-connect": "Referință:",
+        "infisical": "Folosește o identitate de mașină cu Universal Auth. Referință:",
+        "bitwarden-sm": "Lăsați URL-ul așa cum este pentru bitwarden.com sau folosiți adresa propriului server. Referință:",
+        "hashicorp-vault": "Citește KV versiunea 1 sau 2. Referință:",
+        "bitwarden-cli": "Executați bw serve unde Termix îl poate atinge și mențineți vault-ul deblocat. Câmpul este username, password, totp, notes, uri sau un nume de câmp personalizat. Referință:",
+        "bitwarden-vault": "Fiecare utilizator își deblochează propriul seif cu SSO, email sau o cheie API personală, plus parola principală, și vede doar ceea ce contul său permite. Lungimea sesiunii este în ore (8 dacă este gol). Identificatorul SSO este identificatorul organizației tale, dacă serverul cere unul. Câmpul este username, password, totp, notes, uri, privatekey sau un nume de câmp personalizat. Referință:"
+      },
+      "picker": {
+        "open": "Alege dintr-un seif",
+        "search": "Caută elemente",
+        "close": "Închide",
+        "loading": "Se încarcă elementele",
+        "empty": "Niciun element găsit",
+        "failed": "Nu s-au putut lista elementele. Verifică dacă seiful este deblocat."
+      },
+      "unlock": {
+        "title": "Deblochează seiful",
+        "toggle": "Deblochează-ți seiful",
+        "intro": "Autentifică-te în propriul cont. Seiful rămâne deblocat doar pentru tine, până la sfârșitul sesiunii.",
+        "methods": {
+          "sso": "SSO",
+          "password": "Email",
+          "apikey": "Cheie API"
+        },
+        "ssoOpen": "Deschide autentificarea",
+        "ssoHint": "Autentifică-te în fereastra nouă.",
+        "ssoPaste": "Când fereastra afișează o pagină care nu se poate încărca, copiază adresa ei și lipește-o mai jos.",
+        "ssoAddress": "Adresa la care s-a oprit fereastra",
+        "email": "Email",
+        "clientId": "client_id cheie API",
+        "clientSecret": "client_secret cheie API",
+        "masterPassword": "Parolă principală",
+        "code": "Cod autentificare în doi pași",
+        "codeNeeded": "Introdu codul de autentificare în doi pași.",
+        "submit": "Deblochează",
+        "done": "Seif deblocat",
+        "lock": "Blochează",
+        "unlockedAs": "Deblocat ca {{email}} până la {{until}}",
+        "retry": "Deblocat. Conectează-te din nou la gazdă.",
+        "none": "Niciun seif de deblocat",
+        "noneHint": "Cere unui administrator să adauge o sursă Bitwarden sau Vaultwarden unde fiecare utilizator se autentifică."
+      }
     }
   },
   "jobs": {

@@ -9170,6 +9170,117 @@
         "close": "Cerrar ventana",
         "requestId": "ID de solicitud: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Puedes pegar una referencia secreta en lugar del secreto en sí, como op://vault/item/field o vault://secret/app#password. Se obtiene de tu fuente de secretos al conectar.",
+      "manage": "Gestionar fuentes de secretos",
+      "title": "Fuentes de secretos",
+      "description": "Gestores de contraseñas externos de los que Termix lee secretos al conectar: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, o Bitwarden y Vaultwarden a través de bw serve. Los tokens se almacenan cifrados en el servidor y nunca se envían de vuelta al navegador.",
+      "new": "Nueva fuente",
+      "nameLabel": "Nombre descriptivo",
+      "namePlaceholder": "1Password del equipo",
+      "urlLabel": "URL del servidor Connect",
+      "tokenLabel": "Token de acceso de Connect",
+      "tokenKeep": "Déjalo vacío para mantener el token actual",
+      "sharedLabel": "Compartir con todos los usuarios (solo administradores)",
+      "shared": "compartido",
+      "test": "Probar",
+      "testFailed": "La prueba de conexión ha fallado",
+      "referenceTestLabel": "Probar una referencia de secreto",
+      "referenceStatus": {
+        "found": "Encontrado en {{source}}. El secreto se ha leído y no se muestra.",
+        "invalid": "Esta no es una referencia de secreto válida.",
+        "no_source": "No hay ninguna fuente de secretos configurada para este tipo de referencia.",
+        "not_found": "{{source}} no tiene ningún secreto en esta referencia.",
+        "denied": "{{source}} ha denegado el acceso a este secreto. Comprueba el token y sus permisos.",
+        "connection": "No se ha podido conectar con {{source}}.",
+        "locked": "Tu bóveda en {{source}} está bloqueada. Desbloquéala primero."
+      },
+      "required": "El nombre, la URL del servidor y los datos de inicio de sesión son obligatorios",
+      "saved": "Fuente de secretos guardada",
+      "deleted": "Fuente de secretos eliminada",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Lista de permitidos de puntos finales privados",
+            "description": "Hosts privados o de bucle local a los que una fuente de secretos puede acceder, uno por línea. Un servidor autoalojado, como 1Password Connect, Vault o bw serve, suele necesitar que su propia dirección esté listada aquí."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Fuentes de secretos"
+      },
+      "deleteConfirm": "¿Eliminar la fuente de secretos {{name}}?",
+      "kindLabel": "Tipo",
+      "serverUrlLabel": "URL del servidor",
+      "bwServeUrlLabel": "URL de bw serve",
+      "testPassed": "Conectado",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden o Vaultwarden (bw serve)",
+        "keepass": "KeePass (archivo .kdbx)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden o Vaultwarden (cada usuario inicia sesión)"
+      },
+      "fields": {
+        "clientId": "ID de cliente",
+        "clientSecret": "Secreto de cliente",
+        "accessToken": "Token de acceso de cuenta de máquina",
+        "vaultToken": "Token (o usa AppRole a continuación)",
+        "roleId": "ID de rol de AppRole",
+        "secretId": "ID secreto de AppRole",
+        "namespace": "Espacio de nombres (opcional)",
+        "sessionHours": "Duración del desbloqueo (horas)",
+        "ssoIdentifier": "Identificador SSO"
+      },
+      "kindHints": {
+        "onepassword-connect": "Referencia:",
+        "infisical": "Usa una identidad de máquina con Universal Auth. Referencia:",
+        "bitwarden-sm": "Deja la URL tal cual para bitwarden.com, o usa la dirección de tu propio servidor. Referencia:",
+        "hashicorp-vault": "Lee KV versión 1 o 2. Referencia:",
+        "bitwarden-cli": "Ejecuta bw serve donde Termix pueda acceder a él y mantén el vault desbloqueado. El campo es username, password, totp, notes, uri o un nombre de campo personalizado. Referencia:",
+        "bitwarden-vault": "Cada usuario desbloquea su propia bóveda con SSO, correo electrónico o una clave API personal, junto con su contraseña maestra, y solo ve lo que su cuenta permite. La duración de la sesión está en horas (8 si está vacío). El identificador SSO es el identificador de tu organización, si tu servidor lo solicita. El campo puede ser username, password, totp, notes, uri, privatekey o un nombre de campo personalizado. Referencia:"
+      },
+      "picker": {
+        "open": "Seleccionar desde una bóveda",
+        "search": "Buscar elementos",
+        "close": "Cerrar",
+        "loading": "Cargando elementos",
+        "empty": "No se encontraron elementos",
+        "failed": "No se pudieron listar los elementos. Comprueba que la bóveda esté desbloqueada."
+      },
+      "unlock": {
+        "title": "Desbloquear bóveda",
+        "toggle": "Desbloquea tu bóveda",
+        "intro": "Inicia sesión en tu propia cuenta. Tu bóveda permanece desbloqueada solo para ti, hasta que finalice la sesión.",
+        "methods": {
+          "sso": "SSO",
+          "password": "Correo electrónico",
+          "apikey": "Clave API"
+        },
+        "ssoOpen": "Abrir inicio de sesión",
+        "ssoHint": "Inicia sesión en la nueva ventana.",
+        "ssoPaste": "Cuando la ventana muestre una página que no se puede cargar, copia su dirección y pégala abajo.",
+        "ssoAddress": "Dirección en la que terminó la ventana",
+        "email": "Correo electrónico",
+        "clientId": "client_id de la clave API",
+        "clientSecret": "client_secret de la clave API",
+        "masterPassword": "Contraseña maestra",
+        "code": "Código de inicio de sesión en dos pasos",
+        "codeNeeded": "Introduce tu código de inicio de sesión en dos pasos.",
+        "submit": "Desbloquear",
+        "done": "Bóveda desbloqueada",
+        "lock": "Bloquear",
+        "unlockedAs": "Desbloqueado como {{email}} hasta {{until}}",
+        "retry": "Desbloqueado. Conéctate al host de nuevo.",
+        "none": "No hay bóveda que desbloquear",
+        "noneHint": "Pide a un administrador que añada una fuente de Bitwarden o Vaultwarden donde cada usuario inicie sesión."
+      }
     }
   },
   "jobs": {

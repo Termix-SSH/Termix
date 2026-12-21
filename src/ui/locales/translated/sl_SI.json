@@ -9314,6 +9314,117 @@
         "close": "Zapri okno",
         "requestId": "ID zahteve: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Namesto skrivnosti lahko prilepite referenco na skrivnost, na primer op://vault/item/field ali vault://secret/app#password. Ta se pri povezovanju pridobi iz vašega vira skrivnosti.",
+      "manage": "Upravljanje virov skrivnosti",
+      "title": "Viri skrivnosti",
+      "description": "Zunanji upravitelji gesel, iz katerih Termix bere skrivnosti ob povezovanju: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault ali Bitwarden in Vaultwarden prek bw serve. Žetoni so shranjeni šifrirano na strežniku in se nikoli ne vrnejo v brskalnik.",
+      "new": "Nov vir",
+      "nameLabel": "Prijazno ime",
+      "namePlaceholder": "Ekipni 1Password",
+      "urlLabel": "URL strežnika Connect",
+      "tokenLabel": "Dostopni žeton Connect",
+      "tokenKeep": "Pustite prazno, če želite ohraniti trenutni žeton",
+      "sharedLabel": "Deli z vsemi uporabniki (samo za skrbnike)",
+      "shared": "skupno",
+      "test": "Preveri",
+      "testFailed": "Preizkus povezave ni uspel",
+      "referenceTestLabel": "Preizkusite sklic na skrivnost",
+      "referenceStatus": {
+        "found": "Najdeno v {{source}}. Skrivnost je bila prebrana in ni prikazana.",
+        "invalid": "To ni veljaven sklic na skrivnost.",
+        "no_source": "Za to vrsto sklica ni nastavljenega vira skrivnosti.",
+        "not_found": "{{source}} nima skrivnosti na tem sklicu.",
+        "denied": "{{source}} je zavrnil dostop do te skrivnosti. Preverite žeton in njegova dovoljenja.",
+        "connection": "Ni bilo mogoče doseči {{source}}.",
+        "locked": "Vaš varnostni seaf v {{source}} je zaklenjen. Najprej ga odklenite."
+      },
+      "required": "Ime, naslov URL strežnika in podatki za prijavo so obvezni",
+      "saved": "Vir skrivnosti je shranjen",
+      "deleted": "Vir skrivnosti je izbrisan",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Dovoljeni seznam zasebnih končnih točk",
+            "description": "Zasebni ali zanka (loopback) gostitelji, ki jih lahko doseže vir skrivnosti, en na vrstico. Samostojni strežnik, kot je 1Password Connect, Vault ali bw serve, običajno potrebuje, da je tukaj naveden njegov lastni naslov."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Viri skrivnosti"
+      },
+      "deleteConfirm": "Izbrišete vir skrivnosti {{name}}?",
+      "kindLabel": "Vrsta",
+      "serverUrlLabel": "Naslov URL strežnika",
+      "bwServeUrlLabel": "Naslov URL za bw serve",
+      "testPassed": "Povezano",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden ali Vaultwarden (bw serve)",
+        "keepass": "KeePass (datoteka .kdbx)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden ali Vaultwarden (vsak uporabnik se prijavi posebej)"
+      },
+      "fields": {
+        "clientId": "ID odjemalca",
+        "clientSecret": "Skrivnost odjemalca",
+        "accessToken": "Dostopni žeton strojnega računa",
+        "vaultToken": "Žeton (ali uporabite AppRole spodaj)",
+        "roleId": "ID vloge AppRole",
+        "secretId": "ID skrivnosti AppRole",
+        "namespace": "Imenski prostor (izbirno)",
+        "sessionHours": "Trajanje odklenitve (ure)",
+        "ssoIdentifier": "SSO identifikator"
+      },
+      "kindHints": {
+        "onepassword-connect": "Referenca:",
+        "infisical": "Uporablja strojno identiteto z univerzalno avtentikacijo. Referenca:",
+        "bitwarden-sm": "Pustite naslov URL tak, kot je, za bitwarden.com, ali uporabite naslov svojega strežnika. Referenca:",
+        "hashicorp-vault": "Bere KV različico 1 ali 2. Referenca:",
+        "bitwarden-cli": "Zaženite bw serve tam, kjer ga lahko doseže Termix, in pustite varnostno kopijo odklenjeno. Polje je uporabniško ime, geslo, totp, opombe, uri ali ime po meri. Referenca:",
+        "bitwarden-vault": "Vsak uporabnik odklene svoj varnostni sef s SSO, e-pošto ali osebnim API ključem ter glavnim geslom in vidi le tisto, kar mu dovoli njegov račun. Dolžina seje je v urah (8, če je prazno). SSO identifikator je identifikator vaše organizacije, če ga vaš strežnik zahteva. Polje je uporabniško ime, geslo, totp, opombe, uri, zasebni ključ ali polje po meri. Sklic:"
+      },
+      "picker": {
+        "open": "Izberi iz varnostnega sefa",
+        "search": "Išči elemente",
+        "close": "Zapri",
+        "loading": "Nalaganje elementov",
+        "empty": "Ni najdenih elementov",
+        "failed": "Elementov ni bilo mogoče našteti. Preverite, ali je varnostni sef odklenjen."
+      },
+      "unlock": {
+        "title": "Odkleni varnostni sef",
+        "toggle": "Odklenite svoj varnostni sef",
+        "intro": "Prijavite se v svoj račun. Varnostni sef ostane odklenjen le za vas, dokler seja ne poteče.",
+        "methods": {
+          "sso": "SSO",
+          "password": "E-pošta",
+          "apikey": "API ključ"
+        },
+        "ssoOpen": "Odpri prijavo",
+        "ssoHint": "Prijavite se v novem oknu.",
+        "ssoPaste": "Ko okno prikaže stran, ki se ne more naložiti, kopirajte njen naslov in ga prilepite spodaj.",
+        "ssoAddress": "Naslov, na katerem se je okno končalo",
+        "email": "E-pošta",
+        "clientId": "client_id API ključa",
+        "clientSecret": "client_secret API ključa",
+        "masterPassword": "Glavno geslo",
+        "code": "Koda za dvostopenjsko prijavo",
+        "codeNeeded": "Vnesite svojo kodo za dvostopenjsko prijavo.",
+        "submit": "Odkleni",
+        "done": "Varnostni sef odklenjen",
+        "lock": "Zakleni",
+        "unlockedAs": "Odklenjeno kot {{email}} do {{until}}",
+        "retry": "Odklenjeno. Ponovno se povežite na gostitelja.",
+        "none": "Ni varnostnega sefa za odklepanje",
+        "noneHint": "Prosite administratorja, da doda vir Bitwarden ali Vaultwarden, kjer se vsak uporabnik prijavi posebej."
+      }
     }
   },
   "jobs": {

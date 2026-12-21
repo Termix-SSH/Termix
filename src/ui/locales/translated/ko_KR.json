@@ -8882,6 +8882,117 @@
         "close": "창 닫기",
         "requestId": "요청 ID: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "비밀번호 대신 op://vault/item/field 또는 vault://secret/app#password와 같은 참조를 붙여넣을 수 있습니다. 연결 시 비밀 저장소에서 가져옵니다.",
+      "manage": "비밀 저장소 관리",
+      "title": "비밀 저장소",
+      "description": "Termix가 연결 시 비밀번호를 읽어오는 외부 비밀번호 관리자: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, 또는 bw serve를 통한 Bitwarden 및 Vaultwarden. 토큰은 서버에 암호화되어 저장되며 브라우저로 전송되지 않습니다.",
+      "new": "새 저장소",
+      "nameLabel": "표시 이름",
+      "namePlaceholder": "팀 1Password",
+      "urlLabel": "Connect 서버 URL",
+      "tokenLabel": "Connect 액세스 토큰",
+      "tokenKeep": "현재 토큰을 유지하려면 비워두세요",
+      "sharedLabel": "모든 사용자와 공유(관리자 전용)",
+      "shared": "공유됨",
+      "test": "테스트",
+      "testFailed": "연결 테스트 실패",
+      "referenceTestLabel": "비밀 참조 테스트",
+      "referenceStatus": {
+        "found": "{{source}}에서 찾았습니다. 비밀이 읽혔으며 표시되지 않습니다.",
+        "invalid": "유효하지 않은 비밀 참조입니다.",
+        "no_source": "이 유형의 참조에 대한 비밀 소스가 설정되지 않았습니다.",
+        "not_found": "{{source}}에 이 참조에 대한 비밀이 없습니다.",
+        "denied": "{{source}}가 이 비밀에 대한 접근을 거부했습니다. 토큰과 권한을 확인하세요.",
+        "connection": "{{source}}에 연결할 수 없습니다.",
+        "locked": "Vault가 {{source}}에서 잠겨 있습니다. 먼저 잠금을 해제하세요."
+      },
+      "required": "이름, 서버 URL 및 로그인 정보가 필요합니다.",
+      "saved": "비밀 저장소 저장됨",
+      "deleted": "비밀 저장소 삭제됨",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "프라이빗 엔드포인트 허용 목록",
+            "description": "비밀 저장소에서 접근할 수 있는 사설 또는 루프백 호스트를 한 줄에 하나씩 입력합니다. 1Password Connect, Vault 또는 bw serve와 같은 자체 호스팅 서버는 일반적으로 여기에 자체 주소를 등록해야 합니다."
+          }
+        }
+      },
+      "plugin": {
+        "name": "비밀 저장소"
+      },
+      "deleteConfirm": "비밀 저장소 {{name}}을(를) 삭제하시겠습니까?",
+      "kindLabel": "유형",
+      "serverUrlLabel": "서버 URL",
+      "bwServeUrlLabel": "bw serve URL",
+      "testPassed": "연결됨",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden 또는 Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx 파일)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden 또는 Vaultwarden (각 사용자 로그인)"
+      },
+      "fields": {
+        "clientId": "클라이언트 ID",
+        "clientSecret": "클라이언트 비밀",
+        "accessToken": "머신 계정 액세스 토큰",
+        "vaultToken": "토큰 (또는 아래 AppRole 사용)",
+        "roleId": "AppRole 역할 ID",
+        "secretId": "AppRole 비밀 ID",
+        "namespace": "네임스페이스 (선택사항)",
+        "sessionHours": "잠금 해제 유지 시간 (시간)",
+        "ssoIdentifier": "SSO 식별자"
+      },
+      "kindHints": {
+        "onepassword-connect": "참조:",
+        "infisical": "Universal Auth를 사용하는 머신 ID를 사용합니다. 참조:",
+        "bitwarden-sm": "bitwarden.com의 경우 URL을 그대로 두거나 자체 서버 주소를 사용하세요. 참조:",
+        "hashicorp-vault": "KV 버전 1 또는 2를 읽습니다. 참조:",
+        "bitwarden-cli": "Termix가 접근할 수 있는 곳에서 bw serve를 실행하고 Vault를 잠금 해제 상태로 유지하세요. 필드는 사용자 이름, 비밀번호, totp, 메모, uri 또는 사용자 정의 필드 이름입니다. 참조:",
+        "bitwarden-vault": "각 사용자는 SSO, 이메일 또는 개인 API 키와 마스터 비밀번호로 자신의 Vault를 잠금 해제하며, 자신의 계정에서 접근 가능한 항목만 볼 수 있습니다. 세션 길이는 시간 단위이며(비어 있으면 8시간) SSO 식별자는 서버에서 요청하는 경우 조직 식별자입니다. 필드는 username, password, totp, notes, uri, privatekey 또는 사용자 정의 필드 이름입니다. 참고:"
+      },
+      "picker": {
+        "open": "Vault에서 선택",
+        "search": "항목 검색",
+        "close": "닫기",
+        "loading": "항목 로딩 중",
+        "empty": "항목을 찾을 수 없습니다",
+        "failed": "항목을 나열할 수 없습니다. Vault가 잠금 해제되었는지 확인하세요."
+      },
+      "unlock": {
+        "title": "Vault 잠금 해제",
+        "toggle": "Vault 잠금 해제",
+        "intro": "자신의 계정에 로그인하세요. 세션이 종료될 때까지 Vault는 오직 당신에게만 잠금 해제된 상태로 유지됩니다.",
+        "methods": {
+          "sso": "SSO",
+          "password": "이메일",
+          "apikey": "API 키"
+        },
+        "ssoOpen": "로그인 열기",
+        "ssoHint": "새 창에서 로그인하세요.",
+        "ssoPaste": "창에서 로드할 수 없는 페이지가 표시되면 해당 주소를 복사하여 아래에 붙여넣으세요.",
+        "ssoAddress": "창이 종료된 주소",
+        "email": "이메일",
+        "clientId": "API 키 client_id",
+        "clientSecret": "API 키 client_secret",
+        "masterPassword": "마스터 비밀번호",
+        "code": "2단계 로그인 코드",
+        "codeNeeded": "2단계 로그인 코드를 입력하세요.",
+        "submit": "잠금 해제",
+        "done": "Vault 잠금 해제됨",
+        "lock": "잠금",
+        "unlockedAs": "{{email}}(으)로 잠금 해제됨, {{until}}까지",
+        "retry": "잠금 해제됨. 호스트에 다시 연결하세요.",
+        "none": "잠금 해제할 Vault가 없습니다",
+        "noneHint": "관리자에게 각 사용자가 로그인하는 Bitwarden 또는 Vaultwarden 소스를 추가하도록 요청하세요."
+      }
     }
   },
   "jobs": {

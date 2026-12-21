@@ -8882,6 +8882,117 @@
         "close": "關閉視窗",
         "requestId": "請求 ID：{{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "您可以貼上機密參考路徑而非機密內容本身，例如 op://vault/item/field 或 vault://secret/app#password。系統會在連線時從您的機密來源擷取這些資訊。",
+      "manage": "管理機密來源",
+      "title": "機密來源",
+      "description": "Termix 在連線時會從以下外部密碼管理器讀取機密：1Password Connect、Infisical、Bitwarden Secrets Manager、HashiCorp Vault，或透過 bw serve 使用的 Bitwarden 與 Vaultwarden。權杖會以加密方式儲存於伺服器上，且絕不會傳回瀏覽器。",
+      "new": "新增來源",
+      "nameLabel": "顯示名稱",
+      "namePlaceholder": "團隊 1Password",
+      "urlLabel": "Connect 伺服器 URL",
+      "tokenLabel": "Connect 存取權杖",
+      "tokenKeep": "留空以保留目前的權杖",
+      "sharedLabel": "與所有使用者共用（僅限管理員）",
+      "shared": "共用",
+      "test": "測試",
+      "testFailed": "連線測試失敗",
+      "referenceTestLabel": "測試密碼參照",
+      "referenceStatus": {
+        "found": "已在 {{source}} 中找到。密碼已讀取，不會顯示。",
+        "invalid": "這不是有效的密碼參照。",
+        "no_source": "此類型的參照未設定任何密碼來源。",
+        "not_found": "{{source}} 在此參照中沒有密碼。",
+        "denied": "{{source}} 拒絕存取此密碼。請檢查權杖及其權限。",
+        "connection": "無法連線至 {{source}}。",
+        "locked": "您在 {{source}} 中的金鑰庫已鎖定。請先解鎖。"
+      },
+      "required": "名稱、伺服器 URL 與登入資訊為必填欄位",
+      "saved": "機密來源已儲存",
+      "deleted": "機密來源已刪除",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "私人端點允許清單",
+            "description": "機密來源可存取的私人或迴環位址，每行一個。自架伺服器（如 1Password Connect、Vault 或 bw serve）通常需在此列出其自身位址。"
+          }
+        }
+      },
+      "plugin": {
+        "name": "機密來源"
+      },
+      "deleteConfirm": "確定要刪除機密來源 {{name}} 嗎？",
+      "kindLabel": "類型",
+      "serverUrlLabel": "伺服器 URL",
+      "bwServeUrlLabel": "bw serve URL",
+      "testPassed": "已連線",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden 或 Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx 檔案)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden 或 Vaultwarden（每位使用者個別登入）"
+      },
+      "fields": {
+        "clientId": "用戶端 ID",
+        "clientSecret": "用戶端機密",
+        "accessToken": "機器帳戶存取權杖",
+        "vaultToken": "權杖（或於下方使用 AppRole）",
+        "roleId": "AppRole 角色 ID",
+        "secretId": "AppRole 機密 ID",
+        "namespace": "命名空間（選填）",
+        "sessionHours": "解鎖持續時間（小時）",
+        "ssoIdentifier": "SSO 識別碼"
+      },
+      "kindHints": {
+        "onepassword-connect": "參考路徑：",
+        "infisical": "使用具備 Universal Auth 的機器身分。參考路徑：",
+        "bitwarden-sm": "若使用 bitwarden.com 請保留預設 URL，或改用您自有伺服器的位址。參考路徑：",
+        "hashicorp-vault": "讀取 KV 版本 1 或 2。參考路徑：",
+        "bitwarden-cli": "在 Termix 可存取的環境中執行 bw serve，並保持金庫解鎖狀態。欄位可為 username、password、totp、notes、uri 或自訂欄位名稱。參考路徑：",
+        "bitwarden-vault": "每位使用者透過 SSO、電子郵件或個人 API 金鑰，加上主密碼來解鎖自己的金鑰庫，且僅能看到其帳戶允許的內容。工作階段長度以小時為單位（若為空則為 8 小時）。SSO 識別碼是您的組織識別碼（若您的伺服器要求）。欄位為 username、password、totp、notes、uri、privatekey 或自訂欄位名稱。參考："
+      },
+      "picker": {
+        "open": "從金鑰庫選取",
+        "search": "搜尋項目",
+        "close": "關閉",
+        "loading": "正在載入項目",
+        "empty": "找不到項目",
+        "failed": "無法列出項目。請確認金鑰庫已解鎖。"
+      },
+      "unlock": {
+        "title": "解鎖金鑰庫",
+        "toggle": "解鎖您的金鑰庫",
+        "intro": "登入您自己的帳戶。您的金鑰庫僅對您保持解鎖狀態，直到工作階段結束。",
+        "methods": {
+          "sso": "SSO",
+          "password": "電子郵件",
+          "apikey": "API 金鑰"
+        },
+        "ssoOpen": "開啟登入",
+        "ssoHint": "在新視窗中登入。",
+        "ssoPaste": "當視窗顯示無法載入的頁面時，複製其位址並貼到下方。",
+        "ssoAddress": "視窗最終停留的位址",
+        "email": "電子郵件",
+        "clientId": "API 金鑰 client_id",
+        "clientSecret": "API 金鑰 client_secret",
+        "masterPassword": "主密碼",
+        "code": "兩步驟登入代碼",
+        "codeNeeded": "請輸入您的兩步驟登入代碼。",
+        "submit": "解鎖",
+        "done": "金鑰庫已解鎖",
+        "lock": "鎖定",
+        "unlockedAs": "已以 {{email}} 身分解鎖，直至 {{until}}",
+        "retry": "已解鎖。請重新連接至主機。",
+        "none": "無金鑰庫可解鎖",
+        "noneHint": "請管理員新增每位使用者個別登入的 Bitwarden 或 Vaultwarden 來源。"
+      }
     }
   },
   "jobs": {

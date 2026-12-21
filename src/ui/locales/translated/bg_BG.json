@@ -9026,6 +9026,117 @@
         "close": "Затвори прозореца",
         "requestId": "Идентификатор на заявката: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Можете да поставите референция към тайна вместо самата тайна, например op://vault/item/field или vault://secret/app#password. Тя се извлича от вашия източник на тайни при свързване.",
+      "manage": "Управление на източници на тайни",
+      "title": "Източници на тайни",
+      "description": "Външни мениджъри на пароли, от които Termix извлича тайни при свързване: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault или Bitwarden и Vaultwarden чрез bw serve. Токените се съхраняват криптирани на сървъра и никога не се изпращат обратно към браузъра.",
+      "new": "Нов източник",
+      "nameLabel": "Описателно име",
+      "namePlaceholder": "Екипен 1Password",
+      "urlLabel": "URL адрес на Connect сървъра",
+      "tokenLabel": "Токен за достъп до Connect",
+      "tokenKeep": "Оставете празно, за да запазите текущия токен",
+      "sharedLabel": "Споделяне с всички потребители (само за администратори)",
+      "shared": "споделен",
+      "test": "Тест",
+      "testFailed": "Тестът за връзка не успя",
+      "referenceTestLabel": "Тестване на препратка към тайна",
+      "referenceStatus": {
+        "found": "Намерено в {{source}}. Тайната беше прочетена и не се показва.",
+        "invalid": "Това не е валидна препратка към тайна.",
+        "no_source": "Не е конфигуриран източник на тайни за този тип препратка.",
+        "not_found": "{{source}} няма тайна по тази препратка.",
+        "denied": "{{source}} отказа достъп до тази тайна. Проверете токена и неговите права.",
+        "connection": "Не може да се свърже с {{source}}.",
+        "locked": "Вашият Vault в {{source}} е заключен. Първо го отключете."
+      },
+      "required": "Името, URL адресът на сървъра и данните за вход са задължителни",
+      "saved": "Източникът на тайни е запазен",
+      "deleted": "Източникът на тайни е изтрит",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Списък с разрешени частни крайни точки",
+            "description": "Частни или локални хостове, до които източникът на тайни може да се свързва, по един на ред. Самостоятелно хостван сървър, като 1Password Connect, Vault или bw serve, обикновено трябва да има своя адрес, посочен тук."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Източници на тайни"
+      },
+      "deleteConfirm": "Да се изтрие ли източникът на тайни {{name}}?",
+      "kindLabel": "Тип",
+      "serverUrlLabel": "URL адрес на сървъра",
+      "bwServeUrlLabel": "URL адрес на bw serve",
+      "testPassed": "Свързан",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden или Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx файл)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden или Vaultwarden (всеки потребител влиза поотделно)"
+      },
+      "fields": {
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "accessToken": "Токен за достъп на машинна акаунт",
+        "vaultToken": "Токен (или използвайте AppRole по-долу)",
+        "roleId": "AppRole role ID",
+        "secretId": "AppRole secret ID",
+        "namespace": "Namespace (по избор)",
+        "sessionHours": "Продължителност на отключването (часове)",
+        "ssoIdentifier": "SSO идентификатор"
+      },
+      "kindHints": {
+        "onepassword-connect": "Референция:",
+        "infisical": "Използва машинна идентичност с Universal Auth. Референция:",
+        "bitwarden-sm": "Оставете URL адреса както е за bitwarden.com, или използвайте адреса на вашия собствен сървър. Референция:",
+        "hashicorp-vault": "Чете KV версия 1 или 2. Референция:",
+        "bitwarden-cli": "Стартирайте bw serve на място, до което Termix може да се свърже, и поддържайте vault отключен. Полето е username, password, totp, notes, uri или име на персонализирано поле. Референция:",
+        "bitwarden-vault": "Всеки потребител отключва своя Vault чрез SSO, имейл или личен API ключ, плюс майстър паролата, и вижда само това, което му е разрешено. Продължителността на сесията е в часове (8, ако е празно). SSO идентификаторът е идентификаторът на вашата организация, ако сървърът изисква такъв. Полето е username, password, totp, notes, uri, privatekey или име на персонализирано поле. Референция:"
+      },
+      "picker": {
+        "open": "Изберете от Vault",
+        "search": "Търсене на елементи",
+        "close": "Затвори",
+        "loading": "Зареждане на елементи",
+        "empty": "Няма намерени елементи",
+        "failed": "Не може да се изброят елементите. Проверете дали Vault е отключен."
+      },
+      "unlock": {
+        "title": "Отключване на Vault",
+        "toggle": "Отключете вашия Vault",
+        "intro": "Влезте във вашия собствен акаунт. Вашият Vault остава отключен само за вас, докато сесията приключи.",
+        "methods": {
+          "sso": "SSO",
+          "password": "Имейл",
+          "apikey": "API ключ"
+        },
+        "ssoOpen": "Отвори вход",
+        "ssoHint": "Влезте в новия прозорец.",
+        "ssoPaste": "Когато прозорецът покаже страница, която не може да се зареди, копирайте адреса ѝ и го поставете по-долу.",
+        "ssoAddress": "Адрес, на който е спрял прозорецът",
+        "email": "Имейл",
+        "clientId": "client_id на API ключ",
+        "clientSecret": "client_secret на API ключ",
+        "masterPassword": "Майстър парола",
+        "code": "Код за двустепенен вход",
+        "codeNeeded": "Въведете кода си за двустепенен вход.",
+        "submit": "Отключи",
+        "done": "Vault е отключен",
+        "lock": "Заключи",
+        "unlockedAs": "Отключен като {{email}} до {{until}}",
+        "retry": "Отключен. Свържете се отново с хоста.",
+        "none": "Няма Vault за отключване",
+        "noneHint": "Попитайте администратор да добави източник Bitwarden или Vaultwarden, където всеки потребител влиза поотделно."
+      }
     }
   },
   "jobs": {

@@ -9026,6 +9026,117 @@
         "close": "Κλείσιμο παραθύρου",
         "requestId": "Αναγνωριστικό αιτήματος: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Μπορείτε να επικολλήσετε μια αναφορά μυστικού αντί για το ίδιο το μυστικό, όπως op://vault/item/field ή vault://secret/app#password. Ανακτήθηκε από την πηγή μυστικών σας κατά τη σύνδεση.",
+      "manage": "Διαχείριση πηγών μυστικών",
+      "title": "Πηγές μυστικών",
+      "description": "Εξωτερικοί διαχειριστές κωδικών πρόσβασης από τους οποίους το Termix διαβάζει μυστικά κατά τη σύνδεση: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, ή Bitwarden και Vaultwarden μέσω bw serve. Τα tokens αποθηκεύονται κρυπτογραφημένα στον server και δεν αποστέλλονται ποτέ πίσω στον browser.",
+      "new": "Νέα πηγή",
+      "nameLabel": "Φιλικό όνομα",
+      "namePlaceholder": "Ομάδα 1Password",
+      "urlLabel": "URL διακομιστή σύνδεσης",
+      "tokenLabel": "Token πρόσβασης σύνδεσης",
+      "tokenKeep": "Αφήστε κενό για να διατηρήσετε το τρέχον token",
+      "sharedLabel": "Κοινή χρήση με όλους τους χρήστες (μόνο για διαχειριστές)",
+      "shared": "κοινόχρηστο",
+      "test": "Δοκιμή",
+      "testFailed": "Η δοκιμή σύνδεσης απέτυχε",
+      "referenceTestLabel": "Δοκιμή αναφοράς μυστικού",
+      "referenceStatus": {
+        "found": "Βρέθηκε στο {{source}}. Το μυστικό διαβάστηκε και δεν εμφανίζεται.",
+        "invalid": "Αυτή δεν είναι έγκυρη αναφορά μυστικού.",
+        "no_source": "Δεν έχει οριστεί πηγή μυστικών για αυτόν τον τύπο αναφοράς.",
+        "not_found": "Το {{source}} δεν έχει μυστικό σε αυτή την αναφορά.",
+        "denied": "Το {{source}} αρνήθηκε την πρόσβαση σε αυτό το μυστικό. Ελέγξτε το token και τα δικαιώματά του.",
+        "connection": "Αδυναμία επικοινωνίας με το {{source}}.",
+        "locked": "Το vault σας στο {{source}} είναι κλειδωμένο. Ξεκλειδώστε το πρώτα."
+      },
+      "required": "Το όνομα, η διεύθυνση URL του server και τα στοιχεία σύνδεσης είναι υποχρεωτικά",
+      "saved": "Η πηγή μυστικών αποθηκεύτηκε",
+      "deleted": "Η πηγή μυστικών διαγράφηκε",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Λίστα επιτρεπόμενων ιδιωτικών τελικών σημείων",
+            "description": "Ιδιωτικοί ή loopback hosts που μπορεί να φτάσει μια πηγή μυστικών, ένας ανά γραμμή. Ένας self-hosted server, όπως το 1Password Connect, το Vault ή το bw serve, συνήθως χρειάζεται να αναγραφεί η δική του διεύθυνση εδώ."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Πηγές μυστικών"
+      },
+      "deleteConfirm": "Διαγραφή της πηγής μυστικών {{name}};",
+      "kindLabel": "Τύπος",
+      "serverUrlLabel": "Διεύθυνση URL server",
+      "bwServeUrlLabel": "Διεύθυνση URL bw serve",
+      "testPassed": "Συνδέθηκε",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden ή Vaultwarden (bw serve)",
+        "keepass": "KeePass (αρχείο .kdbx)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden ή Vaultwarden (κάθε χρήστης συνδέεται)"
+      },
+      "fields": {
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "accessToken": "Token πρόσβασης machine account",
+        "vaultToken": "Token (ή χρησιμοποιήστε AppRole παρακάτω)",
+        "roleId": "Role ID AppRole",
+        "secretId": "Secret ID AppRole",
+        "namespace": "Namespace (προαιρετικό)",
+        "sessionHours": "Διάρκεια ξεκλειδώματος (ώρες)",
+        "ssoIdentifier": "Αναγνωριστικό SSO"
+      },
+      "kindHints": {
+        "onepassword-connect": "Αναφορά:",
+        "infisical": "Χρησιμοποιεί machine identity με Universal Auth. Αναφορά:",
+        "bitwarden-sm": "Αφήστε τη διεύθυνση URL ως έχει για bitwarden.com, ή χρησιμοποιήστε τη διεύθυνση του δικού σας server. Αναφορά:",
+        "hashicorp-vault": "Διαβάζει KV έκδοση 1 ή 2. Αναφορά:",
+        "bitwarden-cli": "Τρέξτε το bw serve όπου μπορεί να το φτάσει το Termix και κρατήστε το vault ξεκλειδωμένο. Το πεδίο είναι username, password, totp, notes, uri ή ένα προσαρμοσμένο όνομα πεδίου. Αναφορά:",
+        "bitwarden-vault": "Κάθε χρήστης ξεκλειδώνει το δικό του vault με SSO, email ή προσωπικό κλειδί API, μαζί με τον κύριο κωδικό πρόσβασής του, και βλέπει μόνο ό,τι μπορεί ο λογαριασμός του. Η διάρκεια συνεδρίας είναι σε ώρες (8 αν είναι κενό). Το αναγνωριστικό SSO είναι το αναγνωριστικό του οργανισμού σας, αν ο διακομιστής σας ζητάει ένα. Το πεδίο είναι username, password, totp, notes, uri, privatekey ή ένα προσαρμοσμένο όνομα πεδίου. Αναφορά:"
+      },
+      "picker": {
+        "open": "Επιλογή από vault",
+        "search": "Αναζήτηση στοιχείων",
+        "close": "Κλείσιμο",
+        "loading": "Φόρτωση στοιχείων",
+        "empty": "Δεν βρέθηκαν στοιχεία",
+        "failed": "Αδυναμία λίσταρσης των στοιχείων. Ελέγξτε ότι το vault είναι ξεκλειδωμένο."
+      },
+      "unlock": {
+        "title": "Ξεκλείδωμα vault",
+        "toggle": "Ξεκλειδώστε το vault σας",
+        "intro": "Συνδεθείτε στον δικό σας λογαριασμό. Το vault σας παραμένει ξεκλειδωμένο μόνο για εσάς, μέχρι να λήξει η συνεδρία.",
+        "methods": {
+          "sso": "SSO",
+          "password": "Email",
+          "apikey": "Κλειδί API"
+        },
+        "ssoOpen": "Άνοιγμα σύνδεσης",
+        "ssoHint": "Συνδεθείτε στο νέο παράθυρο.",
+        "ssoPaste": "Όταν το παράθυρο δείξει μια σελίδα που δεν μπορεί να φορτώσει, αντιγράψτε τη διεύθυνσή της και επικολλήστε την παρακάτω.",
+        "ssoAddress": "Διεύθυνση όπου έληξε το παράθυρο",
+        "email": "Email",
+        "clientId": "client_id κλειδιού API",
+        "clientSecret": "client_secret κλειδιού API",
+        "masterPassword": "Κύριος κωδικός πρόσβασης",
+        "code": "Κωδικός σύνδεσης δύο βημάτων",
+        "codeNeeded": "Εισάγετε τον κωδικό σύνδεσης δύο βημάτων σας.",
+        "submit": "Ξεκλείδωμα",
+        "done": "Το vault ξεκλειδώθηκε",
+        "lock": "Κλείδωμα",
+        "unlockedAs": "Ξεκλειδωμένο ως {{email}} μέχρι {{until}}",
+        "retry": "Ξεκλειδωμένο. Συνδεθείτε ξανά στον host.",
+        "none": "Δεν υπάρχει vault για ξεκλείδωμα",
+        "noneHint": "Ζητήστε από έναν διαχειριστή να προσθέσει μια πηγή Bitwarden ή Vaultwarden όπου κάθε χρήστης συνδέεται."
+      }
     }
   },
   "jobs": {

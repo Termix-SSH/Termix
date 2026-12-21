@@ -234,6 +234,15 @@ export const CORE_RATE_LIMITS: RateLimitRule[] = [
     account: sessionAccount,
   },
   {
+    // Every one of these calls a server that a user picked.
+    name: "secret-sources",
+    methods: ["GET", "POST"],
+    path: /^\/plugin-api\/secret-sources\/(test-reference|[^/]+\/(items|fields|test|session))$/,
+    perIp: { max: 600, windowMs: MINUTE },
+    perAccount: { max: 120, windowMs: MINUTE },
+    account: sessionAccount,
+  },
+  {
     // Diagnostics reports read a lot and the request check needs no login.
     name: "diagnostics",
     methods: ["GET"],

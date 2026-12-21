@@ -8882,6 +8882,117 @@
         "close": "Tutup tetingkap",
         "requestId": "ID Permintaan: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Anda boleh menampal rujukan rahsia sebagai ganti rahsia itu sendiri, seperti op://vault/item/field atau vault://secret/app#password. Ia akan diambil dari sumber rahsia anda semasa menyambung.",
+      "manage": "Urus sumber rahsia",
+      "title": "Sumber rahsia",
+      "description": "Pengurus kata laluan luaran yang dibaca oleh Termix untuk mendapatkan rahsia semasa anda menyambung: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault, atau Bitwarden dan Vaultwarden melalui bw serve. Token disimpan dalam keadaan terenkripsi pada pelayan dan tidak pernah dihantar kembali ke pelayar.",
+      "new": "Sumber baru",
+      "nameLabel": "Nama mesra",
+      "namePlaceholder": "1Password Pasukan",
+      "urlLabel": "URL pelayan Connect",
+      "tokenLabel": "Token akses Connect",
+      "tokenKeep": "Biarkan kosong untuk mengekalkan token semasa",
+      "sharedLabel": "Kongsi dengan semua pengguna (pentadbir sahaja)",
+      "shared": "dikongsi",
+      "test": "Uji",
+      "testFailed": "Ujian sambungan gagal",
+      "referenceTestLabel": "Uji rujukan rahsia",
+      "referenceStatus": {
+        "found": "Dijumpai dalam {{source}}. Rahsia telah dibaca dan tidak dipaparkan.",
+        "invalid": "Ini bukan rujukan rahsia yang sah.",
+        "no_source": "Tiada sumber rahsia ditetapkan untuk jenis rujukan ini.",
+        "not_found": "{{source}} tiada rahsia pada rujukan ini.",
+        "denied": "{{source}} menolak akses ke rahsia ini. Semak token dan keizinan.",
+        "connection": "Tidak dapat menghubungi {{source}}.",
+        "locked": "Bekas anda di {{source}} dikunci. Buka kuncinya terlebih dahulu."
+      },
+      "required": "Nama, URL pelayan, dan butiran log masuk diperlukan",
+      "saved": "Sumber rahsia disimpan",
+      "deleted": "Sumber rahsia dipadam",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Senarai kebenaran titik akhir peribadi",
+            "description": "Hos peribadi atau loopback yang boleh dicapai oleh sumber rahsia, satu setiap baris. Pelayan yang dihoskan sendiri, seperti 1Password Connect, Vault, atau bw serve, biasanya memerlukan alamatnya sendiri disenaraikan di sini."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Sumber Rahsia"
+      },
+      "deleteConfirm": "Padam sumber rahsia {{name}}?",
+      "kindLabel": "Jenis",
+      "serverUrlLabel": "URL Pelayan",
+      "bwServeUrlLabel": "URL bw serve",
+      "testPassed": "Berjaya disambung",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden atau Vaultwarden (bw serve)",
+        "keepass": "KeePass (fail .kdbx)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden atau Vaultwarden (setiap pengguna log masuk)"
+      },
+      "fields": {
+        "clientId": "ID Pelanggan",
+        "clientSecret": "Rahsia pelanggan",
+        "accessToken": "Token akses akaun mesin",
+        "vaultToken": "Token (atau gunakan AppRole di bawah)",
+        "roleId": "ID peranan AppRole",
+        "secretId": "ID rahsia AppRole",
+        "namespace": "Ruang nama (pilihan)",
+        "sessionHours": "Tempoh buka kunci (jam)",
+        "ssoIdentifier": "Pengecam SSO"
+      },
+      "kindHints": {
+        "onepassword-connect": "Rujukan:",
+        "infisical": "Menggunakan identiti mesin dengan Universal Auth. Rujukan:",
+        "bitwarden-sm": "Biarkan URL seperti sedia ada untuk bitwarden.com, atau gunakan alamat pelayan anda sendiri. Rujukan:",
+        "hashicorp-vault": "Membaca KV versi 1 atau 2. Rujukan:",
+        "bitwarden-cli": "Jalankan bw serve di mana Termix boleh mencapainya dan pastikan vault tidak dikunci. Medan adalah nama pengguna, kata laluan, totp, nota, uri, atau nama medan tersuai. Rujukan:",
+        "bitwarden-vault": "Setiap pengguna membuka kunci bekas mereka sendiri dengan SSO, e-mel atau kunci API peribadi, ditambah kata laluan utama mereka, dan hanya melihat apa yang akaun mereka boleh. Panjang sesi dalam jam (8 jika kosong). Pengecam SSO adalah pengecam organisasi anda, jika pelayan anda memintanya. Medan adalah username, password, totp, notes, uri, privatekey atau nama medan tersuai. Rujukan:"
+      },
+      "picker": {
+        "open": "Pilih dari bekas",
+        "search": "Cari item",
+        "close": "Tutup",
+        "loading": "Memuatkan item",
+        "empty": "Tiada item ditemui",
+        "failed": "Tidak dapat menyenaraikan item. Semak bahawa bekas dibuka kunci."
+      },
+      "unlock": {
+        "title": "Buka kunci bekas",
+        "toggle": "Buka kunci bekas anda",
+        "intro": "Log masuk ke akaun anda sendiri. Bekas anda kekal dibuka kunci untuk anda sahaja, sehingga sesi tamat.",
+        "methods": {
+          "sso": "SSO",
+          "password": "E-mel",
+          "apikey": "Kunci API"
+        },
+        "ssoOpen": "Buka log masuk",
+        "ssoHint": "Log masuk di tetingkap baru.",
+        "ssoPaste": "Apabila tetingkap menunjukkan halaman yang tidak boleh dimuatkan, salin alamatnya dan tampal di bawah.",
+        "ssoAddress": "Alamat di mana tetingkap berakhir",
+        "email": "E-mel",
+        "clientId": "client_id kunci API",
+        "clientSecret": "client_secret kunci API",
+        "masterPassword": "Kata laluan utama",
+        "code": "Kod log masuk dua langkah",
+        "codeNeeded": "Masukkan kod log masuk dua langkah anda.",
+        "submit": "Buka kunci",
+        "done": "Bekas dibuka kunci",
+        "lock": "Kunci",
+        "unlockedAs": "Dibuka kunci sebagai {{email}} sehingga {{until}}",
+        "retry": "Dibuka kunci. Sambung ke hos sekali lagi.",
+        "none": "Tiada bekas untuk dibuka kunci",
+        "noneHint": "Minta pentadbir menambah sumber Bitwarden atau Vaultwarden di mana setiap pengguna log masuk."
+      }
     }
   },
   "jobs": {

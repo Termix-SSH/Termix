@@ -247,6 +247,20 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "facef9707ee17c961b862a8836ed98896559ffb4d604ca77ba87ce0c908d8c34",
     },
   },
+  "secret-sources": {
+    sqlite: {
+      "0001_adopt_secret_sources":
+        "2472c21dff6646a0df878ff6b658e313dc63861cae1ef6696a7522e46d75b5c4",
+    },
+    postgres: {
+      "0001_adopt_secret_sources":
+        "c56146a41d96a8b886b5491f2c943af5d2d4d04447004ba13fd034019f6de72f",
+    },
+    mysql: {
+      "0001_adopt_secret_sources":
+        "66a0619d5bfe61f65d26bd176599573d645c0bde97ca3466674b89ea3a75fff7",
+    },
+  },
   snippets: {
     sqlite: {
       "0001_adopt_snippets_tables":

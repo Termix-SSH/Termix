@@ -282,6 +282,17 @@ describe("decideOldPlugins", () => {
     expect(record.plugins["step-ca"]).toBeUndefined();
   });
 
+  it("never brings back Secret Sources for hosts with references", async () => {
+    h.plugins = [
+      plugin("secret-sources", {
+        contributes: { auth: { secretSchemes: ["op", "bw", "vault"] } },
+      }),
+    ];
+    const record = (await decideOldPlugins([]))!;
+    expect(record.builtIn).toEqual(["secret-sources"]);
+    expect(record.plugins["secret-sources"]).toBeUndefined();
+  });
+
   it("marks retired layouts and never turns them on", async () => {
     h.plugins = [
       plugin("original-layout", {

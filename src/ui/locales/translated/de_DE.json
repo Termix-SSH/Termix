@@ -9025,6 +9025,117 @@
         "close": "Fenster schließen",
         "requestId": "Anfrage-ID: {{id}}"
       }
+    },
+    "secret-sources": {
+      "hint": "Statt des Geheimnisses können Sie eine Referenz einfügen, z. B. op://vault/item/field oder vault://secret/app#password. Diese wird beim Verbinden von Ihrer Geheimnisquelle abgerufen.",
+      "manage": "Geheimnisquellen verwalten",
+      "title": "Geheimnisquellen",
+      "description": "Externe Passwortmanager, aus denen Termix Geheimnisse beim Verbinden liest: 1Password Connect, Infisical, Bitwarden Secrets Manager, HashiCorp Vault oder Bitwarden und Vaultwarden über bw serve. Tokens werden verschlüsselt auf dem Server gespeichert und niemals an den Browser zurückgesendet.",
+      "new": "Neue Quelle",
+      "nameLabel": "Anzeigename",
+      "namePlaceholder": "Team 1Password",
+      "urlLabel": "Connect-Server-URL",
+      "tokenLabel": "Connect-Zugriffstoken",
+      "tokenKeep": "Leer lassen, um das aktuelle Token beizubehalten",
+      "sharedLabel": "Mit allen Nutzern teilen (nur für Administratoren)",
+      "shared": "geteilt",
+      "test": "Testen",
+      "testFailed": "Verbindungstest fehlgeschlagen",
+      "referenceTestLabel": "Geheimnisreferenz testen",
+      "referenceStatus": {
+        "found": "In {{source}} gefunden. Das Geheimnis wurde gelesen und wird nicht angezeigt.",
+        "invalid": "Dies ist keine gültige Geheimnisreferenz.",
+        "no_source": "Für diesen Referenztyp ist keine Geheimnisquelle konfiguriert.",
+        "not_found": "{{source}} enthält an dieser Referenz kein Geheimnis.",
+        "denied": "{{source}} hat den Zugriff auf dieses Geheimnis verweigert. Überprüfen Sie das Token und dessen Berechtigungen.",
+        "connection": "{{source}} konnte nicht erreicht werden.",
+        "locked": "Ihr Vault in {{source}} ist gesperrt. Entsperren Sie ihn zuerst."
+      },
+      "required": "Name, Server-URL und die Anmeldeinformationen sind erforderlich",
+      "saved": "Geheimnisquelle gespeichert",
+      "deleted": "Geheimnisquelle gelöscht",
+      "settings": {
+        "admin": {
+          "privateEndpoints": {
+            "label": "Erlaubnisliste für private Endpunkte",
+            "description": "Private oder Loopback-Hosts, die eine Geheimnisquelle erreichen darf, einer pro Zeile. Ein selbst gehosteter Server wie 1Password Connect, Vault oder bw serve benötigt in der Regel seine eigene Adresse hier."
+          }
+        }
+      },
+      "plugin": {
+        "name": "Geheimnisquellen"
+      },
+      "deleteConfirm": "Geheimnisquelle {{name}} löschen?",
+      "kindLabel": "Typ",
+      "serverUrlLabel": "Server-URL",
+      "bwServeUrlLabel": "bw serve-URL",
+      "testPassed": "Verbunden",
+      "kinds": {
+        "onepassword-connect": "1Password Connect",
+        "infisical": "Infisical",
+        "bitwarden-sm": "Bitwarden Secrets Manager",
+        "hashicorp-vault": "HashiCorp Vault",
+        "bitwarden-cli": "Bitwarden oder Vaultwarden (bw serve)",
+        "keepass": "KeePass (.kdbx-Datei)",
+        "aws-secrets-manager": "AWS Secrets Manager",
+        "azure-key-vault": "Azure Key Vault",
+        "gcp-secret-manager": "Google Cloud Secret Manager",
+        "bitwarden-vault": "Bitwarden oder Vaultwarden (jeder Benutzer meldet sich einzeln an)"
+      },
+      "fields": {
+        "clientId": "Client-ID",
+        "clientSecret": "Client-Geheimnis",
+        "accessToken": "Zugriffstoken für Maschinenkonto",
+        "vaultToken": "Token (oder AppRole unten verwenden)",
+        "roleId": "AppRole-Rollen-ID",
+        "secretId": "AppRole-Geheimnis-ID",
+        "namespace": "Namespace (optional)",
+        "sessionHours": "Entsperrung dauert (Stunden)",
+        "ssoIdentifier": "SSO-Bezeichner"
+      },
+      "kindHints": {
+        "onepassword-connect": "Referenz:",
+        "infisical": "Verwendet eine Maschinenidentität mit Universal Auth. Referenz:",
+        "bitwarden-sm": "URL unverändert lassen für bitwarden.com oder die Adresse Ihres eigenen Servers verwenden. Referenz:",
+        "hashicorp-vault": "Liest KV Version 1 oder 2. Referenz:",
+        "bitwarden-cli": "Führen Sie bw serve aus, wo Termix darauf zugreifen kann, und halten Sie den Vault entsperrt. Das Feld ist Benutzername, Passwort, TOTP, Notizen, URI oder ein benutzerdefinierter Feldname. Referenz:",
+        "bitwarden-vault": "Jeder Benutzer entsperrt seinen eigenen Vault mit SSO, E-Mail oder einem persönlichen API-Schlüssel sowie seinem Master-Passwort und sieht nur das, was sein Konto erlaubt. Die Sitzungslänge ist in Stunden angegeben (8, wenn leer). Der SSO-Bezeichner ist Ihre Organisations-ID, falls Ihr Server danach fragt. Das Feld ist Benutzername, Passwort, totp, Notizen, uri, privatekey oder ein benutzerdefinierter Feldname. Referenz:"
+      },
+      "picker": {
+        "open": "Aus einem Vault auswählen",
+        "search": "Elemente durchsuchen",
+        "close": "Schließen",
+        "loading": "Elemente werden geladen",
+        "empty": "Keine Elemente gefunden",
+        "failed": "Elemente konnten nicht aufgelistet werden. Stellen Sie sicher, dass der Vault entsperrt ist."
+      },
+      "unlock": {
+        "title": "Vault entsperren",
+        "toggle": "Entsperren Sie Ihren Vault",
+        "intro": "Melden Sie sich in Ihrem eigenen Konto an. Ihr Vault bleibt nur für Sie entsperrt, bis die Sitzung endet.",
+        "methods": {
+          "sso": "SSO",
+          "password": "E-Mail",
+          "apikey": "API-Schlüssel"
+        },
+        "ssoOpen": "Anmeldung öffnen",
+        "ssoHint": "Melden Sie sich im neuen Fenster an.",
+        "ssoPaste": "Wenn das Fenster eine Seite anzeigt, die nicht geladen werden kann, kopieren Sie deren Adresse und fügen Sie sie unten ein.",
+        "ssoAddress": "Adresse, auf der das Fenster endete",
+        "email": "E-Mail",
+        "clientId": "API-Schlüssel client_id",
+        "clientSecret": "API-Schlüssel client_secret",
+        "masterPassword": "Master-Passwort",
+        "code": "Code für die Zwei-Faktor-Authentifizierung",
+        "codeNeeded": "Geben Sie Ihren Code für die Zwei-Faktor-Authentifizierung ein.",
+        "submit": "Entsperren",
+        "done": "Vault entsperrt",
+        "lock": "Sperren",
+        "unlockedAs": "Entsperrt als {{email}} bis {{until}}",
+        "retry": "Entsperrt. Verbinden Sie sich erneut mit dem Host.",
+        "none": "Kein Vault zum Entsperren",
+        "noneHint": "Bitten Sie einen Administrator, eine Bitwarden- oder Vaultwarden-Quelle hinzuzufügen, bei der sich jeder Benutzer einzeln anmeldet."
+      }
     }
   },
   "jobs": {
