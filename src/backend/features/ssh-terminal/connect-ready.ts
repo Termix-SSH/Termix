@@ -91,6 +91,10 @@ export function onConnectionReady(c: TerminalConnection, a: ConnectAttempt) {
     a.createdSession.hostSyncId = a.hostSyncId ?? null;
   }
 
+  if (a.createdSession && a.createdSession.serverHostId == null) {
+    a.createdSession.serverHostId = a.serverHostId;
+  }
+
   // If createSession returned an existing live session (duplicate tabInstanceId),
   // close the newly-established SSH connection and attach this WS to the live session instead.
   a.existingSession = c.sessionManager.getSession(c.currentSessionId);

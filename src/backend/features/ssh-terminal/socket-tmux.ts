@@ -57,9 +57,10 @@ export async function onTmuxAttach(c: TerminalConnection, data: unknown) {
   if (session?.sshStream && tmux) {
     const shell = tmuxHandle(session.sshConn, session.sshStream);
     const existingName = tmuxData.sessionName || undefined;
+    const tmuxHostId = session.serverHostId ?? session.hostId;
     if (existingName) {
       void tmux
-        .attachOrCreate(shell, existingName, undefined, session.hostId)
+        .attachOrCreate(shell, existingName, undefined, tmuxHostId)
         .catch(() => {});
       session.tmuxSessionName = existingName;
       session.tmuxSessionCreated =
@@ -82,7 +83,7 @@ export async function onTmuxAttach(c: TerminalConnection, data: unknown) {
     } else {
       const newName = `termix-${session.hostId}-${Date.now().toString(36).slice(-4)}`;
       void tmux
-        .attachOrCreate(shell, undefined, newName, session.hostId)
+        .attachOrCreate(shell, undefined, newName, tmuxHostId)
         .catch(() => {});
       const sshConn = session.sshConn;
       if (sshConn) {
