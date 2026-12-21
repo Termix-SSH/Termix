@@ -689,14 +689,18 @@ body.termix-frames-inert iframe[data-plugin-frame] {
 
 /* Form fields sit one step darker than the surface under them: on the page
    background a shade darker, on the sidebar (or a frame drawn on it) the
-   page background. Fields read it with bg-(--field). */
+   page background. Core sends its own field color, which wins. Fields read
+   it with bg-(--field). */
 @layer base {
   :root,
   .bg-background {
-    --field: color-mix(in oklch, var(--background) 80%, black);
+    --field: var(
+      --tmx-field,
+      color-mix(in oklch, var(--background) 80%, black)
+    );
   }
   .bg-sidebar,
   html[data-frame-on="sidebar"] {
-    --field: var(--background);
+    --field: var(--tmx-field, var(--background));
   }
 }
