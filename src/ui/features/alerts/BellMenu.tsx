@@ -50,6 +50,7 @@ export function BellMenu({
   const list = (
     <List
       label={t("nav.alerts")}
+      endLine={!title}
       className={
         title ? `max-h-dialog overflow-y-auto ${kit.content}` : undefined
       }

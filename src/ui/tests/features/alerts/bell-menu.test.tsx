@@ -26,6 +26,7 @@ it("uses one rounded list inside the menu", () => {
   const list = screen.getByRole("group", { name: "nav.alerts" });
   expect(list.getAttribute("data-slot")).toBe("list");
   expect(list.classList.contains("rounded-card")).toBe(true);
+  expect(list.className).toContain("border-b-0");
   const open = screen.getByRole("button", { name: "bell.openPage" });
   expect(
     open.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -34,11 +35,12 @@ it("uses one rounded list inside the menu", () => {
   expect(menu.querySelector("[data-area=frame]")).toBeNull();
 });
 
-it("keeps the dashboard list flush with its card", () => {
+it("keeps the dashboard list flush and retains its final divider", () => {
   render(
     <BellMenu store={{} as AlertsStore} onOpenPage={() => {}} title={false} />,
   );
   const list = screen.getByRole("group", { name: "nav.alerts" });
   expect(list.getAttribute("data-bare")).toBe("true");
   expect(list.classList.contains("rounded-card")).toBe(false);
+  expect(list.className).not.toContain("border-b-0");
 });

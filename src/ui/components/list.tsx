@@ -22,6 +22,7 @@ export function List({
   label,
   empty,
   fill = false,
+  endLine = false,
   separated = false,
   className,
   children,
@@ -32,6 +33,8 @@ export function List({
   empty?: React.ReactNode;
   /** Fills its pane: scrolls, no box. */
   fill?: boolean;
+  /** Keep the divider under the final row. */
+  endLine?: boolean;
   separated?: boolean;
   className?: string;
   children?: React.ReactNode;
@@ -39,7 +42,8 @@ export function List({
   const inFlushCard = useFlushCard();
   const hasRows = React.Children.toArray(children).some(Boolean);
   if (!hasRows && empty === undefined) return null;
-  const lastLine =
+  const hideEndLine =
+    !endLine &&
     "[&>[data-slot=list-row]:last-child]:border-b-0 [&>[data-slot=list-group]:last-child]:border-b-0";
   return (
     <div
@@ -55,8 +59,8 @@ export function List({
           : fill
             ? "min-h-0 flex-1 overflow-y-auto thin-scrollbar"
             : inFlushCard
-              ? lastLine
-              : cn("overflow-hidden rounded-card line-box", lastLine),
+              ? hideEndLine
+              : cn("overflow-hidden rounded-card line-box", hideEndLine),
         className,
       )}
     >
