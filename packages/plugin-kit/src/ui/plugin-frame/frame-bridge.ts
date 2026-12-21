@@ -39,11 +39,14 @@ import type { ForeignRuntime } from "@/components/foreign/foreign-runtime";
 import { useFrameShell } from "./frame-shell";
 import { getFrameState, useFrameState } from "./frame-store";
 import { useFrameShellScroll } from "./shell-scroll";
+import { frameApiFor } from "./frame-remote-api";
 
 export interface FrameBridgeHost {
   pluginId: string;
   call: (method: string, ...args: unknown[]) => Promise<unknown>;
   getApi: PluginHostBridge["getApi"];
+  /** This plugin's routes on the server the desktop is linked to. */
+  remoteApi: ReturnType<PluginHostBridge["getApi"]>;
   tabs: TabsApi;
   foreign: ForeignRuntime;
 }
@@ -152,7 +155,8 @@ export function createFrameBridge(host: FrameBridgeHost): PluginHostBridge {
     },
 
     getApi: host.getApi,
-    getApiFor: (pluginId) => host.getApi(pluginId),
+    getApiFor: (pluginId, origin) =>
+      frameApiFor(origin, host.getApi(pluginId), host.remoteApi),
 
     useTabs: () => host.tabs,
 
