@@ -119,7 +119,7 @@ describe("CommunityThemes", () => {
     m.list.mockRejectedValueOnce(new Error("502"));
     render(<CommunityThemes />);
     expect(await screen.findByText("communityThemes.unreachable")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "common.retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "connection.retry" }));
     expect(await screen.findByText("Evergreen")).toBeTruthy();
   });
 

@@ -108,7 +108,7 @@ export function CommunityThemes() {
           <span className="text-normal text-fg-dim">
             {t("communityThemes.unreachable")}
           </span>
-          <Button onClick={load}>{t("common.retry")}</Button>
+          <Button onClick={load}>{t("connection.retry")}</Button>
         </div>
       ) : !themes ? (
         <LoadingState />
