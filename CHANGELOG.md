@@ -263,6 +263,7 @@
 - Host metrics card settings and layout templates use section cards with a label column and switches
 
 ### Fixed
+- Plain HTTP pages no longer log a browser warning about the opener policy
 
 - Layout and Overview changes made just before a reload are no longer lost
 - Switching back to a terminal no longer shows old frames or a half drawn line until the window is resized
