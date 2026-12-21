@@ -89,14 +89,6 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 
 <br />
 
-## What Termix is for
-
-Termix is for homelabbers and businesses that want to manage their servers remotely from one place.
-
-New versions come out every month, and security fixes go out as soon as they're ready.
-
-<br />
-
 ## Plugins
 
 Plugins are made by community members and let you add stuff Termix doesn't have built in. Admins can install them from the Plugins page.
