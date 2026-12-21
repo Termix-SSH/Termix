@@ -32,7 +32,7 @@ export function ErrorLine({
 export const FormStackContext = React.createContext(false);
 
 /**
- * One setting in a form: the label right aligned in a left column, the
+ * One setting in a form: the label in a left column, the
  * control at the right. On a phone the label sits above the control.
  */
 export function FormRow({
@@ -79,7 +79,7 @@ export function FormRow({
           className={cn(
             "text-normal text-fg",
             !stacked &&
-              "@md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:justify-end @md:self-start @md:text-right @md:text-fg-dim",
+              "@md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:self-start @md:text-fg-dim",
           )}
         >
           {label}

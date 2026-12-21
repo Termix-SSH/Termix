@@ -199,7 +199,7 @@ export function SettingRow({
         <div className="flex flex-col gap-1 @md:flex-row @md:gap-3">
           <span
             id={labelId}
-            className="text-normal text-fg @md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:justify-end @md:self-start @md:text-right @md:text-fg-dim"
+            className="text-normal text-fg @md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:self-start @md:text-fg-dim"
           >
             {label}
           </span>

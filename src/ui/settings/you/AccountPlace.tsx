@@ -91,7 +91,16 @@ function Profile({ info }: { info: UserInfo }) {
 
   return (
     <Block title={t("settings.account.profile")}>
-      <SettingRow id="account.profile" label={t("settings.account.username")}>
+      <SettingRow
+        id="account.profile"
+        label={t("settings.account.username")}
+        hint={
+          linked &&
+          t("settings.account.linkedTo", {
+            server: linked.serverName || linked.serverUrl,
+          })
+        }
+      >
         <div className="flex min-h-control flex-wrap items-center gap-2 text-normal text-fg">
           <span>{linked?.username || info.username}</span>
           <Badge variant={isAdmin ? "accent" : "neutral"}>
@@ -105,13 +114,6 @@ function Profile({ info }: { info: UserInfo }) {
           <span className="text-fg-dim">{method}</span>
         </div>
       </SettingRow>
-      {linked && (
-        <Muted>
-          {t("settings.account.linkedTo", {
-            server: linked.serverName || linked.serverUrl,
-          })}
-        </Muted>
-      )}
       {editable && (
         <>
           <FormRow label={t("settings.account.displayName")}>
