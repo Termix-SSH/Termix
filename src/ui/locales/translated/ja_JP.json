@@ -8917,7 +8917,8 @@
         }
       },
       "plugin": {
-        "name": "シークレットソース"
+        "name": "シークレットソース",
+        "description": "Pull host passwords and keys from 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure or Google Cloud when you connect instead of storing them in Termix."
       },
       "deleteConfirm": "シークレットソース「{{name}}」を削除しますか？",
       "kindLabel": "種類",
@@ -8945,7 +8946,17 @@
         "secretId": "AppRole シークレット ID",
         "namespace": "ネームスペース（オプション）",
         "sessionHours": "ロック解除の有効期間（時間）",
-        "ssoIdentifier": "SSO 識別子"
+        "ssoIdentifier": "SSO 識別子",
+        "masterPassword": "Master password",
+        "keyFile": "Key file (optional)",
+        "httpUsername": "Web login user (optional)",
+        "httpPassword": "Web ログインパスワード（オプション）",
+        "accessKeyId": "アクセスキー ID",
+        "secretAccessKey": "シークレットアクセスキー",
+        "sessionToken": "セッショントークン（オプション）",
+        "region": "リージョン（オプション、エンドポイントから読み取り）",
+        "tenantId": "テナント ID",
+        "serviceAccountJson": "サービスアカウントキー（JSON ファイル）"
       },
       "kindHints": {
         "onepassword-connect": "参照：",
@@ -8953,7 +8964,11 @@
         "bitwarden-sm": "bitwarden.com の場合は URL をそのままにし、独自のサーバーのアドレスを使用することもできます。参照：",
         "hashicorp-vault": "KV バージョン 1 または 2 を読み取ります。参照：",
         "bitwarden-cli": "Termix からアクセスできる場所で bw serve を実行し、Vault をアンロックしたままにしてください。フィールドは username、password、totp、notes、uri、またはカスタムフィールド名です。参照：",
-        "bitwarden-vault": "各ユーザーは SSO、メール、または個人用 API キーとマスターパスワードを使用して自身の Vault をロック解除し、アカウントがアクセス可能な情報のみを表示します。セッションの有効期間は時間単位です（空欄の場合は8時間）。SSO 識別子は、サーバーが要求する場合の組織識別子です。フィールドは username、password、totp、notes、uri、privatekey、またはカスタムフィールド名です。参考:"
+        "bitwarden-vault": "各ユーザーは SSO、メール、または個人用 API キーとマスターパスワードを使用して自身の Vault をロック解除し、アカウントがアクセス可能な情報のみを表示します。セッションの有効期間は時間単位です（空欄の場合は8時間）。SSO 識別子は、サーバーが要求する場合の組織識別子です。フィールドは username、password、totp、notes、uri、privatekey、またはカスタムフィールド名です。参考:",
+        "keepass": "Termix はこのアドレス（WebDAV や Nextcloud のリンクなど）からファイルをダウンロードし、マスターパスワードで開きます。フィールドはパスワードですが、#UserName、#URL、#Notes、またはカスタムフィールドを追加すると変更されます。参照:",
+        "aws-secrets-manager": "secretsmanager:GetSecretValue および ListSecrets の権限を持つ IAM ユーザーまたはロールのアクセスキーを使用します。JSON シークレットの特定のキーを読み取るには #key を追加します。参考:",
+        "azure-key-vault": "この Vault 内のシークレットの取得と一覧表示が可能なクライアントシークレットを持つアプリ登録を使用します。バージョンを固定するには /version を追加します。参考:",
+        "gcp-secret-manager": "Secret Manager Secret Accessor ロールを持つサービスアカウントキーを使用します。バージョンを固定するには /version を追加します。指定しない場合は最新バージョンが使用されます。参考:"
       },
       "picker": {
         "open": "Vault から選択",
@@ -8989,7 +9004,11 @@
         "retry": "ロック解除済み。ホストに再接続してください。",
         "none": "ロック解除する Vault が見つかりません",
         "noneHint": "管理者に連絡して、各ユーザーがサインインする Bitwarden または Vaultwarden ソースを追加してください。"
-      }
+      },
+      "kdbxUrlLabel": "ファイルのアドレス",
+      "awsEndpointLabel": "エンドポイント",
+      "vaultUrlLabel": "Vault URL",
+      "filePick": "ファイルを選択"
     }
   },
   "jobs": {

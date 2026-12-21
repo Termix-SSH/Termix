@@ -9205,7 +9205,8 @@
         }
       },
       "plugin": {
-        "name": "Fuentes de secretos"
+        "name": "Fuentes de secretos",
+        "description": "Obtén contraseñas y claves de hosts desde 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure o Google Cloud al conectarte, en lugar de almacenarlas en Termix."
       },
       "deleteConfirm": "¿Eliminar la fuente de secretos {{name}}?",
       "kindLabel": "Tipo",
@@ -9233,7 +9234,17 @@
         "secretId": "ID secreto de AppRole",
         "namespace": "Espacio de nombres (opcional)",
         "sessionHours": "Duración del desbloqueo (horas)",
-        "ssoIdentifier": "Identificador SSO"
+        "ssoIdentifier": "Identificador SSO",
+        "masterPassword": "Contraseña maestra",
+        "keyFile": "Archivo de clave (opcional)",
+        "httpUsername": "Usuario de inicio de sesión web (opcional)",
+        "httpPassword": "Contraseña de inicio de sesión web (opcional)",
+        "accessKeyId": "ID de clave de acceso",
+        "secretAccessKey": "Clave de acceso secreta",
+        "sessionToken": "Token de sesión (opcional)",
+        "region": "Región (opcional, se lee desde el punto de conexión)",
+        "tenantId": "ID de inquilino",
+        "serviceAccountJson": "Clave de cuenta de servicio (archivo JSON)"
       },
       "kindHints": {
         "onepassword-connect": "Referencia:",
@@ -9241,7 +9252,11 @@
         "bitwarden-sm": "Deja la URL tal cual para bitwarden.com, o usa la dirección de tu propio servidor. Referencia:",
         "hashicorp-vault": "Lee KV versión 1 o 2. Referencia:",
         "bitwarden-cli": "Ejecuta bw serve donde Termix pueda acceder a él y mantén el vault desbloqueado. El campo es username, password, totp, notes, uri o un nombre de campo personalizado. Referencia:",
-        "bitwarden-vault": "Cada usuario desbloquea su propia bóveda con SSO, correo electrónico o una clave API personal, junto con su contraseña maestra, y solo ve lo que su cuenta permite. La duración de la sesión está en horas (8 si está vacío). El identificador SSO es el identificador de tu organización, si tu servidor lo solicita. El campo puede ser username, password, totp, notes, uri, privatekey o un nombre de campo personalizado. Referencia:"
+        "bitwarden-vault": "Cada usuario desbloquea su propia bóveda con SSO, correo electrónico o una clave API personal, junto con su contraseña maestra, y solo ve lo que su cuenta permite. La duración de la sesión está en horas (8 si está vacío). El identificador SSO es el identificador de tu organización, si tu servidor lo solicita. El campo puede ser username, password, totp, notes, uri, privatekey o un nombre de campo personalizado. Referencia:",
+        "keepass": "Termix descarga el archivo desde esta dirección, como un enlace WebDAV o Nextcloud, y lo abre con la contraseña maestra. El campo es Contraseña a menos que añadas #UserName, #URL, #Notes o un campo personalizado. Referencia:",
+        "aws-secrets-manager": "Usa una clave de acceso de un usuario o rol IAM con permisos secretsmanager:GetSecretValue y ListSecrets. Añade #key para leer una clave específica de un secreto JSON. Referencia:",
+        "azure-key-vault": "Usa un registro de aplicación con un secreto de cliente que pueda obtener y listar secretos en esta bóveda. Añade /version para fijar una versión. Referencia:",
+        "gcp-secret-manager": "Usa una clave de cuenta de servicio con el rol Secret Manager Secret Accessor. Añade /version para fijar una versión, o usa la más reciente si no se especifica. Referencia:"
       },
       "picker": {
         "open": "Seleccionar desde una bóveda",
@@ -9277,7 +9292,11 @@
         "retry": "Desbloqueado. Conéctate al host de nuevo.",
         "none": "No hay bóveda que desbloquear",
         "noneHint": "Pide a un administrador que añada una fuente de Bitwarden o Vaultwarden donde cada usuario inicie sesión."
-      }
+      },
+      "kdbxUrlLabel": "Dirección del archivo",
+      "awsEndpointLabel": "Punto de conexión",
+      "vaultUrlLabel": "URL de la bóveda",
+      "filePick": "Seleccionar archivo"
     }
   },
   "jobs": {

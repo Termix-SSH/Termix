@@ -9060,7 +9060,8 @@
         }
       },
       "plugin": {
-        "name": "Hemmelighetskilder"
+        "name": "Hemmelighetskilder",
+        "description": "Hent vertsord og nøkler fra 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure eller Google Cloud når du kobler til, i stedet for å lagre dem i Termix."
       },
       "deleteConfirm": "Slett hemmelighetskilden {{name}}?",
       "kindLabel": "Type",
@@ -9088,7 +9089,17 @@
         "secretId": "AppRole-hemmelighets-ID",
         "namespace": "Navnerom (valgfritt)",
         "sessionHours": "Opplåst i (timer)",
-        "ssoIdentifier": "SSO-identifikator"
+        "ssoIdentifier": "SSO-identifikator",
+        "masterPassword": "Hovedpassord",
+        "keyFile": "Nøkselfil (valgfritt)",
+        "httpUsername": "Web-innloggingsbruker (valgfritt)",
+        "httpPassword": "Web-innloggingspassord (valgfritt)",
+        "accessKeyId": "Tilgangsnøkkel-ID",
+        "secretAccessKey": "Hemmelig tilgangsnøkkel",
+        "sessionToken": "Sesjonstoken (valgfritt)",
+        "region": "Region (valgfritt, leses fra sluttpunktet)",
+        "tenantId": "Leietaker-ID",
+        "serviceAccountJson": "Tjenestekonto-nøkkel (JSON-fil)"
       },
       "kindHints": {
         "onepassword-connect": "Referanse:",
@@ -9096,7 +9107,11 @@
         "bitwarden-sm": "La URL-en være som den er for bitwarden.com, eller bruk adressen til din egen server. Referanse:",
         "hashicorp-vault": "Leker KV-versjon 1 eller 2. Referanse:",
         "bitwarden-cli": "Kjør bw serve der Termix kan nå den, og hold valuet låst opp. Feltet er brukernavn, passord, totp, notater, uri eller et egendefinert feltnavn. Referanse:",
-        "bitwarden-vault": "Hver bruker låser opp sin egen vault med SSO, e-post eller en personlig API-nøkkel, pluss sitt hovedpassord, og ser bare det kontoen deres har tilgang til. Sesjonslengde er i timer (8 hvis tom). SSO-identifikatoren er organisasjonsidentifikatoren din, hvis serveren din ber om en. Feltet er brukernavn, passord, totp, notater, uri, privatnøkkel eller et egendefinert feltnavn. Referanse:"
+        "bitwarden-vault": "Hver bruker låser opp sin egen vault med SSO, e-post eller en personlig API-nøkkel, pluss sitt hovedpassord, og ser bare det kontoen deres har tilgang til. Sesjonslengde er i timer (8 hvis tom). SSO-identifikatoren er organisasjonsidentifikatoren din, hvis serveren din ber om en. Feltet er brukernavn, passord, totp, notater, uri, privatnøkkel eller et egendefinert feltnavn. Referanse:",
+        "keepass": "Termix laster ned filen fra denne adressen, som en WebDAV- eller Nextcloud-lenke, og åpner den med hovedpassordet. Feltet er Passord med mindre du legger til #UserName, #URL, #Notes eller et egendefinert felt. Referanse:",
+        "aws-secrets-manager": "Bruk en tilgangsnøkkel for en IAM-bruker eller -rolle som har tillatelse til secretsmanager:GetSecretValue og ListSecrets. Legg til #key for å lese én nøkkel fra et JSON-hemmelighet. Referanse:",
+        "azure-key-vault": "Bruk en app-registrering med en klienthemmelighet som kan hente og liste hemmeligheter i denne vaulten. Legg til /version for å fikse en versjon. Referanse:",
+        "gcp-secret-manager": "Bruk en tjenestekontonøkkel med rollen Secret Manager Secret Accessor. Legg til /version for å fikse en versjon, ellers nyeste. Referanse:"
       },
       "picker": {
         "open": "Velg fra en vault",
@@ -9132,7 +9147,11 @@
         "retry": "Opplåst. Koble til verten igjen.",
         "none": "Ingen vault å låse opp",
         "noneHint": "Be en administrator om å legge til en Bitwarden- eller Vaultwarden-kilde der hver bruker logger seg inn."
-      }
+      },
+      "kdbxUrlLabel": "Filadresse",
+      "awsEndpointLabel": "Sluttpunkt",
+      "vaultUrlLabel": "Vault-URL",
+      "filePick": "Velg fil"
     }
   },
   "jobs": {

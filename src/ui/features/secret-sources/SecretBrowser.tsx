@@ -63,7 +63,7 @@ export function SecretBrowser({
     return {
       state: "failed",
       message: data.denied
-        ? t("picker.denied")
+        ? t(typed ? "picker.denied" : "picker.deniedAll")
         : errorMessage(error, t("picker.failed")),
     };
   };

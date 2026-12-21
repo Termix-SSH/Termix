@@ -92,7 +92,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Docker containers, images, volumes, networks and stacks
 - SSH tunnels, host stats, online status and alerts
 - Saved credentials and keys, Tailscale SSH, OPKSSH, Warpgate and SSH certificate (Vault, OpenBao, step-ca) logins, and sharing hosts with users and roles
-- Logins read from 1Password, Bitwarden, HashiCorp Vault, OpenBao or Infisical when you connect
+- Logins read from 1Password, Bitwarden, KeePass, HashiCorp Vault, OpenBao, Infisical, AWS, Azure or Google Cloud when you connect
 - Sign in with a password, a passkey, SSO (OpenID Connect, SAML, GitHub, Google) and two step codes
 - Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT and mRemoteNG, and backups to S3
 - Sync between the desktop app and one or more servers, with an offline copy

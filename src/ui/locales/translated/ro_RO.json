@@ -9204,7 +9204,8 @@
         }
       },
       "plugin": {
-        "name": "Surse de secrete"
+        "name": "Surse de secrete",
+        "description": "Extrage parolele și cheile gazdelor din 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure sau Google Cloud la conectare, în loc să le salvezi în Termix."
       },
       "deleteConfirm": "Ștergeți sursa de secrete {{name}}?",
       "kindLabel": "Tip",
@@ -9232,7 +9233,17 @@
         "secretId": "ID secret AppRole",
         "namespace": "Spațiu de nume (opțional)",
         "sessionHours": "Durata deblocării (ore)",
-        "ssoIdentifier": "Identificator SSO"
+        "ssoIdentifier": "Identificator SSO",
+        "masterPassword": "Parolă principală",
+        "keyFile": "Fișier cheie (opțional)",
+        "httpUsername": "Utilizator autentificare web (opțional)",
+        "httpPassword": "Parolă autentificare web (opțional)",
+        "accessKeyId": "ID cheie de acces",
+        "secretAccessKey": "Cheie de acces secretă",
+        "sessionToken": "Token sesiune (opțional)",
+        "region": "Regiune (opțional, citită din endpoint)",
+        "tenantId": "ID Tenant",
+        "serviceAccountJson": "Cheie cont de serviciu (fișier JSON)"
       },
       "kindHints": {
         "onepassword-connect": "Referință:",
@@ -9240,7 +9251,11 @@
         "bitwarden-sm": "Lăsați URL-ul așa cum este pentru bitwarden.com sau folosiți adresa propriului server. Referință:",
         "hashicorp-vault": "Citește KV versiunea 1 sau 2. Referință:",
         "bitwarden-cli": "Executați bw serve unde Termix îl poate atinge și mențineți vault-ul deblocat. Câmpul este username, password, totp, notes, uri sau un nume de câmp personalizat. Referință:",
-        "bitwarden-vault": "Fiecare utilizator își deblochează propriul seif cu SSO, email sau o cheie API personală, plus parola principală, și vede doar ceea ce contul său permite. Lungimea sesiunii este în ore (8 dacă este gol). Identificatorul SSO este identificatorul organizației tale, dacă serverul cere unul. Câmpul este username, password, totp, notes, uri, privatekey sau un nume de câmp personalizat. Referință:"
+        "bitwarden-vault": "Fiecare utilizator își deblochează propriul seif cu SSO, email sau o cheie API personală, plus parola principală, și vede doar ceea ce contul său permite. Lungimea sesiunii este în ore (8 dacă este gol). Identificatorul SSO este identificatorul organizației tale, dacă serverul cere unul. Câmpul este username, password, totp, notes, uri, privatekey sau un nume de câmp personalizat. Referință:",
+        "keepass": "Termix descarcă fișierul de la această adresă, cum ar fi un link WebDAV sau Nextcloud, și îl deschide cu parola principală. Câmpul este Parolă, cu excepția cazului în care adaugi #UserName, #URL, #Notes sau un câmp personalizat. Referință:",
+        "aws-secrets-manager": "Folosește o cheie de acces a unui utilizator sau rol IAM cu permisiunile secretsmanager:GetSecretValue și ListSecrets. Adaugă #key pentru a citi o singură cheie dintr-un secret JSON. Referință:",
+        "azure-key-vault": "Folosește o înregistrare de aplicație cu un secret de client care poate obține și lista secrete în acest seif. Adaugă /version pentru a fixa o versiune. Referință:",
+        "gcp-secret-manager": "Folosește o cheie de cont de serviciu cu rolul Secret Manager Secret Accessor. Adaugă /version pentru a fixa o versiune, altfel se folosește cea mai recentă. Referință:"
       },
       "picker": {
         "open": "Alege dintr-un seif",
@@ -9276,7 +9291,11 @@
         "retry": "Deblocat. Conectează-te din nou la gazdă.",
         "none": "Niciun seif de deblocat",
         "noneHint": "Cere unui administrator să adauge o sursă Bitwarden sau Vaultwarden unde fiecare utilizator se autentifică."
-      }
+      },
+      "kdbxUrlLabel": "Adresa fișierului",
+      "awsEndpointLabel": "Endpoint",
+      "vaultUrlLabel": "URL Seif",
+      "filePick": "Alege fișier"
     }
   },
   "jobs": {

@@ -9061,7 +9061,8 @@
         }
       },
       "plugin": {
-        "name": "Sır Kaynakları"
+        "name": "Sır Kaynakları",
+        "description": "Termix içinde saklamak yerine, bağlanırken ana bilgisayar şifrelerini ve anahtarlarını 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure veya Google Cloud'tan çekin."
       },
       "deleteConfirm": "{{name}} sır kaynağı silinsin mi?",
       "kindLabel": "Tür",
@@ -9089,7 +9090,17 @@
         "secretId": "AppRole sır kimliği",
         "namespace": "Ad alanı (isteğe bağlı)",
         "sessionHours": "Kilit açma süresi (saat)",
-        "ssoIdentifier": "SSO tanımlayıcısı"
+        "ssoIdentifier": "SSO tanımlayıcısı",
+        "masterPassword": "Ana şifre",
+        "keyFile": "Anahtar dosyası (isteğe bağlı)",
+        "httpUsername": "Web giriş kullanıcısı (isteğe bağlı)",
+        "httpPassword": "Web giriş şifresi (isteğe bağlı)",
+        "accessKeyId": "Erişim anahtarı kimliği",
+        "secretAccessKey": "Gizli erişim anahtarı",
+        "sessionToken": "Oturum belirteci (isteğe bağlı)",
+        "region": "Bölge (isteğe bağlı, uç noktadan okunur)",
+        "tenantId": "Kiracı Kimliği",
+        "serviceAccountJson": "Hesap anahtarı (JSON dosyası)"
       },
       "kindHints": {
         "onepassword-connect": "Referans:",
@@ -9097,7 +9108,11 @@
         "bitwarden-sm": "bitwarden.com için URL'yi olduğu gibi bırakın veya kendi sunucunuzun adresini kullanın. Referans:",
         "hashicorp-vault": "KV sürüm 1 veya 2'yi okur. Referans:",
         "bitwarden-cli": "Termix'in erişebileceği bir yerde bw serve çalıştırın ve vault'u açık tutun. Alan, kullanıcı adı, parola, totp, notlar, uri veya özel bir alan adıdır. Referans:",
-        "bitwarden-vault": "Her kullanıcı, SSO, e-posta veya kişisel bir API anahtarı ve ana şifresiyle kendi kasasını açar ve yalnızca hesabının görebileceği şeyleri görür. Oturum süresi saattir (boşsa 8). SSO tanımlayıcısı, sunucunuz bir tanımlayıcı istiyorsa kuruluş tanımlayıcınızdır. Alan, kullanıcı adı, şifre, totp, notlar, uri, privatekey veya özel bir alan adıdır. Referans:"
+        "bitwarden-vault": "Her kullanıcı, SSO, e-posta veya kişisel bir API anahtarı ve ana şifresiyle kendi kasasını açar ve yalnızca hesabının görebileceği şeyleri görür. Oturum süresi saattir (boşsa 8). SSO tanımlayıcısı, sunucunuz bir tanımlayıcı istiyorsa kuruluş tanımlayıcınızdır. Alan, kullanıcı adı, şifre, totp, notlar, uri, privatekey veya özel bir alan adıdır. Referans:",
+        "keepass": "Termix, dosyayı WebDAV veya Nextcloud bağlantısı gibi bu adresten indirir ve ana şifreyle açar. Alan, #UserName, #URL, #Notes veya özel bir alan eklemedikçe Şifre'dir. Referans:",
+        "aws-secrets-manager": "secretsmanager:GetSecretValue ve ListSecrets iznine sahip bir IAM kullanıcısı veya rolünün erişim anahtarını kullanın. Bir JSON sırrının tek bir anahtarını okumak için #key ekleyin. Referans:",
+        "azure-key-vault": "Bu kasada sırları alabilen ve listeleyebilen bir müşteri sırrına sahip uygulama kaydı kullanın. Bir sürümü sabitlemek için /version ekleyin. Referans:",
+        "gcp-secret-manager": "Secret Manager Secret Accessor rolüne sahip bir hizmet hesabı anahtarı kullanın. Bir sürümü sabitlemek için /version ekleyin, aksi takdirde en son sürüm kullanılır. Referans:"
       },
       "picker": {
         "open": "Kasadan seç",
@@ -9133,7 +9148,11 @@
         "retry": "Kilit açıldı. Ana bilgisayara tekrar bağlanın.",
         "none": "Kilit açılacak kasa yok",
         "noneHint": "Her kullanıcının giriş yapabileceği bir Bitwarden veya Vaultwarden kaynağı eklemesi için bir yöneticiden isteyin."
-      }
+      },
+      "kdbxUrlLabel": "Dosya adresi",
+      "awsEndpointLabel": "Uç nokta",
+      "vaultUrlLabel": "Kasa URL'si",
+      "filePick": "Dosya seç"
     }
   },
   "jobs": {

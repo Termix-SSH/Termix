@@ -14,7 +14,6 @@ export function source(extra: Record<string, unknown> = {}) {
     baseUrl: "http://bao.test:8200",
     shared: false,
     owned: true,
-    supported: true,
     ...extra,
   };
 }

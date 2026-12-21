@@ -1,4 +1,5 @@
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
+import { readResponseTextLimited } from "../../../utils/safe-outbound-fetch.js";
 import type { OpenVault } from "../bitwarden/vault-items.js";
 
 /** What a provider gets to reach its server. */
@@ -94,6 +95,8 @@ export function isDotSegment(part: string): boolean {
 }
 
 export const FETCH_TIMEOUT_MS = 10_000;
+/** For the whole answer, where FETCH_TIMEOUT_MS is only the wait for it. */
+export const ANSWER_TIMEOUT_MS = 30_000;
 
 /** The credential as JSON fields, or an empty object when it is not JSON. */
 export function credentialFields(credential: string): Record<string, string> {
@@ -116,6 +119,24 @@ export function trimBase(baseUrl: string): string {
   return baseUrl.replace(/\/+$/, "");
 }
 
+const MAX_ANSWER_BYTES = 10 * 1024 * 1024;
+
+/**
+ * An answer's JSON. JSON.parse quotes the text it fails on, which can be a
+ * secret, so its own error never leaves here.
+ */
+export async function readJson<T>(
+  response: Response,
+  label: string,
+): Promise<T> {
+  const text = await readResponseTextLimited(response, MAX_ANSWER_BYTES);
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error(`${label} gave an answer that is not JSON`);
+  }
+}
+
 /** A JSON request through ctx.fetch that throws on a non 2xx answer. */
 export async function requestJson<T>(
   fetch: PluginFetch,
@@ -133,12 +154,13 @@ export async function requestJson<T>(
     headers: init.headers,
     body: init.body,
     timeoutMs: FETCH_TIMEOUT_MS,
+    signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
     allowPrivateHosts: source.allowedPrivateHosts,
   });
   if (!response.ok) {
     throw new Error(`${init.label} failed: HTTP ${response.status}`);
   }
-  return (await response.json()) as T;
+  return readJson<T>(response, init.label);
 }
 
 /** Splits "scheme://a/b/c" into its decoded path parts, or null. */

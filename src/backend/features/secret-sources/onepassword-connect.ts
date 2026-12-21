@@ -3,6 +3,7 @@ import {
   matchesSearch,
   pickItem,
   PickPathError,
+  readJson,
   type PickField,
   type PickItem,
   type PickQuery,
@@ -61,7 +62,7 @@ async function connectGet<T>(
       `1Password Connect ${path} failed: HTTP ${response.status}`,
     );
   }
-  return (await response.json()) as T;
+  return readJson<T>(response, "1Password Connect");
 }
 
 function eqFilter(value: string): string {

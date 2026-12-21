@@ -9061,7 +9061,8 @@
         }
       },
       "plugin": {
-        "name": "Secret Sources"
+        "name": "Secret Sources",
+        "description": "টার্মিক্সে সংরক্ষণ না করে সংযোগ করার সময় 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure বা Google Cloud থেকে হোস্টের পাসওয়ার্ড এবং কী টেনে আনুন।"
       },
       "deleteConfirm": "Delete the secret source {{name}}?",
       "kindLabel": "Type",
@@ -9089,7 +9090,17 @@
         "secretId": "AppRole secret ID",
         "namespace": "Namespace (optional)",
         "sessionHours": "আনলক স্থায়ী হবে (ঘণ্টা)",
-        "ssoIdentifier": "SSO শনাক্তকারী"
+        "ssoIdentifier": "SSO শনাক্তকারী",
+        "masterPassword": "মাস্টার পাসওয়ার্ড",
+        "keyFile": "কী ফাইল (ঐচ্ছিক)",
+        "httpUsername": "ওয়েব লগইন ব্যবহারকারী (ঐচ্ছিক)",
+        "httpPassword": "ওয়েব লগইন পাসওয়ার্ড (ঐচ্ছিক)",
+        "accessKeyId": "অ্যাক্সেস কী আইডি",
+        "secretAccessKey": "গোপন অ্যাক্সেস কী",
+        "sessionToken": "সেশন টোকেন (ঐচ্ছিক)",
+        "region": "অঞ্চল (ঐচ্ছিক, এন্ডপয়েন্ট থেকে পড়া হয়)",
+        "tenantId": "টেন্যান্ট আইডি",
+        "serviceAccountJson": "সার্ভিস অ্যাকাউন্ট কী (JSON ফাইল)"
       },
       "kindHints": {
         "onepassword-connect": "Reference:",
@@ -9097,7 +9108,11 @@
         "bitwarden-sm": "Leave the URL as is for bitwarden.com, or use your own server's address. Reference:",
         "hashicorp-vault": "Reads KV version 1 or 2. Reference:",
         "bitwarden-cli": "Run bw serve where Termix can reach it and keep the vault unlocked. Field is username, password, totp, notes, uri or a custom field name. Reference:",
-        "bitwarden-vault": "প্রতিটি ব্যবহারকারী SSO, ইমেইল বা ব্যক্তিগত API কী এবং তাদের মাস্টার পাসওয়ার্ড দিয়ে তাদের নিজস্ব ভল্ট আনলক করে এবং শুধুমাত্র তাদের অ্যাকাউন্ট যা দেখতে পারে তা দেখে। সেশনের দৈর্ঘ্য ঘণ্টায় (খালি থাকলে ৮)। SSO শনাক্তকারী হলো আপনার সংস্থার শনাক্তকারী, যদি আপনার সার্ভার একটি চায়। ক্ষেত্রটি username, password, totp, notes, uri, privatekey বা একটি কাস্টম ক্ষেত্রের নাম। রেফারেন্স:"
+        "bitwarden-vault": "প্রতিটি ব্যবহারকারী SSO, ইমেইল বা ব্যক্তিগত API কী এবং তাদের মাস্টার পাসওয়ার্ড দিয়ে তাদের নিজস্ব ভল্ট আনলক করে এবং শুধুমাত্র তাদের অ্যাকাউন্ট যা দেখতে পারে তা দেখে। সেশনের দৈর্ঘ্য ঘণ্টায় (খালি থাকলে ৮)। SSO শনাক্তকারী হলো আপনার সংস্থার শনাক্তকারী, যদি আপনার সার্ভার একটি চায়। ক্ষেত্রটি username, password, totp, notes, uri, privatekey বা একটি কাস্টম ক্ষেত্রের নাম। রেফারেন্স:",
+        "keepass": "টার্মিক্স এই ঠিকানা থেকে ফাইলটি ডাউনলোড করে, যেমন WebDAV বা Nextcloud লিঙ্ক, এবং মাস্টার পাসওয়ার্ড দিয়ে এটি খোলে। ক্ষেত্রটি Password, যদি না আপনি #UserName, #URL, #Notes বা একটি কাস্টম ক্ষেত্র যোগ করেন। রেফারেন্স:",
+        "aws-secrets-manager": "একটি IAM ব্যবহারকারী বা ভূমিকার অ্যাক্সেস কী ব্যবহার করুন যা secretsmanager:GetSecretValue এবং ListSecrets অনুমতি দেয়। JSON গোপন কীটির একটি কী পড়তে #key যোগ করুন। রেফারেন্স:",
+        "azure-key-vault": "একটি অ্যাপ রেজিস্ট্রেশন ব্যবহার করুন যার ক্লায়েন্ট সিক্রেট রয়েছে যা এই ভল্টে গোপন কী পেতে এবং তালিকাভুক্ত করতে পারে। একটি সংস্করণ স্থির করতে /version যোগ করুন। রেফারেন্স:",
+        "gcp-secret-manager": "Secret Manager Secret Accessor ভূমিকার সাথে একটি সার্ভিস অ্যাকাউন্ট কী ব্যবহার করুন। একটি সংস্করণ স্থির করতে /version যোগ করুন, অন্যথায় সর্বশেষ। রেফারেন্স:"
       },
       "picker": {
         "open": "একটি ভল্ট থেকে নির্বাচন করুন",
@@ -9133,7 +9148,11 @@
         "retry": "আনলক হয়েছে। হোস্টের সাথে আবার সংযোগ করুন।",
         "none": "আনলক করার মতো কোনো ভল্ট নেই",
         "noneHint": "একটি প্রশাসককে এমন একটি Bitwarden বা Vaultwarden উৎস যোগ করতে বলুন যেখানে প্রতিটি ব্যবহারকারী সাইন ইন করে।"
-      }
+      },
+      "kdbxUrlLabel": "ফাইলের ঠিকানা",
+      "awsEndpointLabel": "এন্ডপয়েন্ট",
+      "vaultUrlLabel": "ভল্ট URL",
+      "filePick": "ফাইল নির্বাচন করুন"
     }
   },
   "jobs": {

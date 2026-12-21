@@ -8916,7 +8916,8 @@
         }
       },
       "plugin": {
-        "name": "Sumber Rahasia"
+        "name": "Sumber Rahasia",
+        "description": "Ambil kata sandi dan kunci host dari 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure, atau Google Cloud saat Anda terhubung, alih-alih menyimpannya di Termix."
       },
       "deleteConfirm": "Hapus sumber rahasia {{name}}?",
       "kindLabel": "Jenis",
@@ -8944,7 +8945,17 @@
         "secretId": "ID rahasia AppRole",
         "namespace": "Ruang nama (opsional)",
         "sessionHours": "Durasi buka kunci (jam)",
-        "ssoIdentifier": "Pengenal SSO"
+        "ssoIdentifier": "Pengenal SSO",
+        "masterPassword": "Kata sandi utama",
+        "keyFile": "File kunci (opsional)",
+        "httpUsername": "Pengguna login web (opsional)",
+        "httpPassword": "Kata sandi login web (opsional)",
+        "accessKeyId": "ID kunci akses",
+        "secretAccessKey": "Kunci akses rahasia",
+        "sessionToken": "Token sesi (opsional)",
+        "region": "Wilayah (opsional, dibaca dari endpoint)",
+        "tenantId": "ID Tenant",
+        "serviceAccountJson": "Kunci akun layanan (file JSON)"
       },
       "kindHints": {
         "onepassword-connect": "Referensi:",
@@ -8952,7 +8963,11 @@
         "bitwarden-sm": "Biarkan URL tetap seperti itu untuk bitwarden.com, atau gunakan alamat server Anda sendiri. Referensi:",
         "hashicorp-vault": "Membaca KV versi 1 atau 2. Referensi:",
         "bitwarden-cli": "Jalankan bw serve di tempat yang dapat dijangkau Termix dan pastikan vault tetap terbuka. Bidang adalah username, password, totp, notes, uri, atau nama bidang kustom. Referensi:",
-        "bitwarden-vault": "Setiap pengguna membuka kunci vault mereka sendiri dengan SSO, email, atau kunci API pribadi, ditambah kata sandi utama mereka, dan hanya melihat apa yang dapat diakses akun mereka. Durasi sesi dalam jam (8 jika kosong). Pengenal SSO adalah pengenal organisasi Anda, jika server Anda memintanya. Bidang adalah username, password, totp, notes, uri, privatekey, atau nama bidang kustom. Referensi:"
+        "bitwarden-vault": "Setiap pengguna membuka kunci vault mereka sendiri dengan SSO, email, atau kunci API pribadi, ditambah kata sandi utama mereka, dan hanya melihat apa yang dapat diakses akun mereka. Durasi sesi dalam jam (8 jika kosong). Pengenal SSO adalah pengenal organisasi Anda, jika server Anda memintanya. Bidang adalah username, password, totp, notes, uri, privatekey, atau nama bidang kustom. Referensi:",
+        "keepass": "Termix mengunduh file dari alamat ini, seperti tautan WebDAV atau Nextcloud, dan membukanya dengan kata sandi utama. Bidang adalah Password kecuali Anda menambahkan #UserName, #URL, #Notes, atau bidang kustom. Referensi:",
+        "aws-secrets-manager": "Gunakan kunci akses pengguna atau peran IAM yang diizinkan secretsmanager:GetSecretValue dan ListSecrets. Tambahkan #key untuk membaca satu kunci dari rahasia JSON. Referensi:",
+        "azure-key-vault": "Gunakan pendaftaran aplikasi dengan rahasia klien yang dapat mengambil dan mendaftarkan rahasia di vault ini. Tambahkan /version untuk menetapkan versi. Referensi:",
+        "gcp-secret-manager": "Gunakan kunci akun layanan dengan peran Secret Manager Secret Accessor. Tambahkan /version untuk menetapkan versi, terbaru jika tidak. Referensi:"
       },
       "picker": {
         "open": "Pilih dari vault",
@@ -8988,7 +9003,11 @@
         "retry": "Dibuka kunci. Hubungkan ke host lagi.",
         "none": "Tidak ada vault untuk dibuka kunci",
         "noneHint": "Minta admin untuk menambahkan sumber Bitwarden atau Vaultwarden di mana setiap pengguna masuk."
-      }
+      },
+      "kdbxUrlLabel": "Alamat file",
+      "awsEndpointLabel": "Endpoint",
+      "vaultUrlLabel": "URL Vault",
+      "filePick": "Pilih file"
     }
   },
   "jobs": {

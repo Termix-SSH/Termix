@@ -70,18 +70,14 @@ export function SourcesPage({ onBack }: { onBack: () => void }) {
     }
   };
 
-  // A retired kind can only be deleted, and only the owner changes a source.
+  // Only the owner changes a source.
   const actionsFor = (source: SecretSource): RowAction[] => [
-    ...(source.supported
-      ? [
-          {
-            id: "test",
-            label: t("test"),
-            icon: <CheckCircleIcon />,
-            onSelect: () => void test(source),
-          },
-        ]
-      : []),
+    {
+      id: "test",
+      label: t("test"),
+      icon: <CheckCircleIcon />,
+      onSelect: () => void test(source),
+    },
     ...(isPerUserKind(source.kind)
       ? [
           {
@@ -92,7 +88,7 @@ export function SourcesPage({ onBack }: { onBack: () => void }) {
           },
         ]
       : []),
-    ...(source.owned && source.supported
+    ...(source.owned
       ? [
           {
             id: "edit",
@@ -128,11 +124,6 @@ export function SourcesPage({ onBack }: { onBack: () => void }) {
           {source.shared && (
             <span className="shrink-0 text-small text-fg-dim">
               {t("shared")}
-            </span>
-          )}
-          {!source.supported && (
-            <span className="shrink-0 text-small text-warn">
-              {t("unsupported")}
             </span>
           )}
         </div>
@@ -183,7 +174,7 @@ export function SourcesPage({ onBack }: { onBack: () => void }) {
         label={t("title")}
         openOnClick={mobile}
         onRowOpen={(source) => {
-          if (source.owned && source.supported) setEditing({ source });
+          if (source.owned) setEditing({ source });
         }}
         rowActions={actionsFor}
         state={

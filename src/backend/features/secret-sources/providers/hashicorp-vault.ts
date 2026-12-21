@@ -4,6 +4,7 @@ import {
   matchesSearch,
   pickItem,
   PickPathError,
+  readJson,
   requestJson,
   trimBase,
   type PickItem,
@@ -107,7 +108,7 @@ async function readKv(
   if (!response.ok) {
     throw new Error(`Vault read failed: HTTP ${response.status}`);
   }
-  return (await response.json()) as Record<string, unknown>;
+  return readJson<Record<string, unknown>>(response, "Vault read");
 }
 
 /**

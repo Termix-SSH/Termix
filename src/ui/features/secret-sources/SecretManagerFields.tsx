@@ -42,14 +42,13 @@ export function SecretManagerFields({
 }: SecretManagerFieldsProps) {
   const { t } = useTranslation();
   const { sources, loading } = useSources();
-  const usable = sources.filter((source) => source.supported);
 
   return (
     <>
       <FormRow
         label={t("editor.useAs")}
         hint={
-          !loading && usable.length === 0 ? t("picker.noSources") : undefined
+          !loading && sources.length === 0 ? t("picker.noSources") : undefined
         }
       >
         <div className="flex flex-wrap items-center gap-2">
@@ -84,7 +83,7 @@ export function SecretManagerFields({
           label={t("editor.password")}
           value={password}
           saved={passwordSaved}
-          sources={usable}
+          sources={sources}
           onChange={onPassword}
           onUsername={onUsername}
         />
@@ -95,7 +94,7 @@ export function SecretManagerFields({
             label={t("editor.key")}
             value={privateKey}
             saved={privateKeySaved}
-            sources={usable}
+            sources={sources}
             onChange={onPrivateKey}
             onUsername={onUsername}
           />
@@ -104,7 +103,7 @@ export function SecretManagerFields({
             label={t("editor.passphrase")}
             value={passphrase}
             saved={passphraseSaved}
-            sources={usable}
+            sources={sources}
             onChange={onPassphrase}
           />
         </>

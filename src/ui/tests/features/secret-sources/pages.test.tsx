@@ -47,6 +47,16 @@ const type = (label: string, value: string) =>
 const save = () =>
   fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
 
+const pickFile = (label: string, content: BlobPart, name: string) =>
+  fireEvent.change(screen.getByLabelText(label), {
+    target: { files: [new File([content], name)] },
+  });
+async function chooseKind(name: string) {
+  const picker = screen.getByRole("combobox", { name: locales.kindLabel });
+  fireEvent.keyDown(picker, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("option", { name }));
+}
+
 describe("secret-sources activate", () => {
   it("registers the page, the unlock tab and keeps them off guest pages", async () => {
     const app = await start(apiStub());
@@ -72,6 +82,10 @@ describe("source kinds", () => {
       true,
     );
     expect(credentialComplete(specFor("bitwarden-cli")!, {})).toBe(true);
+    const keepass = specFor("keepass")!;
+    expect(credentialComplete(keepass, { httpUsername: "me" })).toBe(false);
+    expect(credentialComplete(keepass, { masterPassword: "x" })).toBe(true);
+    expect(credentialComplete(keepass, { keyFile: "eA==" })).toBe(true);
   });
 });
 
@@ -81,25 +95,100 @@ describe("SourcesPage", () => {
     app.renderSlot("credentials.pages", { onBack: vi.fn() });
   }
 
-  it("lists sources and marks a retired kind", async () => {
+  it("lists sources with their kind", async () => {
     await open(
       apiStub({
         "/": {
           sources: [
             source(),
-            source({
-              id: "s2",
-              name: "Old",
-              kind: "keepass",
-              supported: false,
-            }),
+            source({ id: "s2", name: "Files", kind: "keepass" }),
           ],
         },
       }),
     );
     expect(await screen.findByText("Bao")).toBeTruthy();
     expect(screen.getByText(locales.kinds.keepass)).toBeTruthy();
-    expect(screen.getByText(locales.unsupported)).toBeTruthy();
+  });
+
+  it("sends a new KeePass source's key file and web login", async () => {
+    const api = apiStub({ "/": { sources: [] } });
+    await open(api);
+    await screen.findByText(locales.none);
+    fireEvent.click(screen.getAllByRole("button", { name: locales.new })[0]);
+    await chooseKind(locales.kinds.keepass);
+    type(locales.nameLabel, "Files");
+    type(locales.kdbxUrlLabel, "https://dav.test/a.kdbx");
+    save();
+    expect(screen.getByText(locales.required)).toBeTruthy();
+
+    pickFile(locales.fields.keyFile, new Uint8Array([0, 255, 16]), "a.key");
+    expect(await screen.findByText("a.key")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(screen.queryByText("a.key")).toBeNull();
+    pickFile(locales.fields.keyFile, new Uint8Array([0, 255, 16]), "b.key");
+    await screen.findByText("b.key");
+    type(locales.fields.httpUsername, "me");
+    save();
+    await waitFor(() => expect(api.post).toHaveBeenCalled());
+    const sent = api.post.mock.calls[0][1] as { token: string; kind: string };
+    expect(sent.kind).toBe("keepass");
+    expect(JSON.parse(sent.token)).toEqual({
+      keyFile: "AP8Q",
+      httpUsername: "me",
+    });
+  });
+
+  it("sends a Google key file as it is, and refuses a huge one", async () => {
+    const api = apiStub({ "/": { sources: [] } });
+    await open(api);
+    await screen.findByText(locales.none);
+    fireEvent.click(screen.getAllByRole("button", { name: locales.new })[0]);
+    await chooseKind(locales.kinds["gcp-secret-manager"]);
+    type(locales.nameLabel, "Google");
+    const label = locales.fields.serviceAccountJson;
+    pickFile(label, new Uint8Array(1024 * 1024 + 1), "big.json");
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(locales.fileTooLarge),
+    );
+    pickFile(label, '{"project_id":"p"}', "key.json");
+    await screen.findByText("key.json");
+    save();
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith("/", {
+        name: "Google",
+        baseUrl: "https://secretmanager.googleapis.com",
+        shared: false,
+        token: '{"project_id":"p"}',
+        kind: "gcp-secret-manager",
+      }),
+    );
+  });
+
+  it("asks for the whole AWS login when an edit changes a part of it", async () => {
+    const api = apiStub({
+      "/": {
+        sources: [source({ name: "AWS", kind: "aws-secrets-manager" })],
+      },
+    });
+    await open(api);
+    fireEvent.doubleClick(await screen.findByText("AWS"));
+    // Under Advanced, which stays in the page while closed.
+    type(locales.fields.region, "eu-north-1");
+    save();
+    expect(screen.getByText(locales.required)).toBeTruthy();
+    expect(api.put).not.toHaveBeenCalled();
+    type(locales.fields.accessKeyId, "AK");
+    type(locales.fields.secretAccessKey, "SK");
+    save();
+    await waitFor(() =>
+      expect(api.put).toHaveBeenCalledWith(
+        "/s1",
+        expect.objectContaining({
+          token:
+            '{"accessKeyId":"AK","secretAccessKey":"SK","region":"eu-north-1"}',
+        }),
+      ),
+    );
   });
 
   it("adds a source once the needed fields are filled", async () => {

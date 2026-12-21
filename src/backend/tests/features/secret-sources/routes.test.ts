@@ -1,9 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { startServer, type TestServer } from "./helpers.js";
 
-function jsonResponse(body: unknown, ok = true, status = 200): Response {
-  return { ok, status, json: async () => body } as unknown as Response;
-}
+const jsonResponse = (body: unknown, status = 200) =>
+  Response.json(body, { status });
 
 let server: TestServer;
 
@@ -253,7 +252,7 @@ describe("secret-sources routes", () => {
       ] as const) {
         await server.close();
         server = await startServer({
-          fetch: vi.fn(async () => jsonResponse({}, false, status)),
+          fetch: vi.fn(async () => jsonResponse({}, status)),
         });
         await add();
         const res = await server.request("POST", "/test-reference", {

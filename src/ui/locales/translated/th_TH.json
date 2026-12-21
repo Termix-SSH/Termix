@@ -8917,7 +8917,8 @@
         }
       },
       "plugin": {
-        "name": "แหล่งความลับ"
+        "name": "แหล่งความลับ",
+        "description": "ดึงรหัสผ่านและคีย์ของโฮสต์จาก 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure หรือ Google Cloud เมื่อเชื่อมต่อ แทนที่จะเก็บไว้ใน Termix"
       },
       "deleteConfirm": "ลบแหล่งความลับ {{name}} หรือไม่?",
       "kindLabel": "ประเภท",
@@ -8945,7 +8946,17 @@
         "secretId": "ID รหัสลับของ AppRole",
         "namespace": "Namespace (ไม่บังคับ)",
         "sessionHours": "ระยะเวลาปลดล็อก (ชั่วโมง)",
-        "ssoIdentifier": "ตัวระบุ SSO"
+        "ssoIdentifier": "ตัวระบุ SSO",
+        "masterPassword": "รหัสผ่านหลัก",
+        "keyFile": "ไฟล์คีย์ (ไม่บังคับ)",
+        "httpUsername": "ผู้ใช้สำหรับเข้าสู่ระบบเว็บ (ไม่บังคับ)",
+        "httpPassword": "รหัสผ่านสำหรับเข้าสู่ระบบเว็บ (ไม่บังคับ)",
+        "accessKeyId": "Access key ID",
+        "secretAccessKey": "Secret access key",
+        "sessionToken": "Session token (ไม่บังคับ)",
+        "region": "ภูมิภาค (ไม่บังคับ, อ่านจาก endpoint)",
+        "tenantId": "Tenant ID",
+        "serviceAccountJson": "คีย์บัญชีบริการ (ไฟล์ JSON)"
       },
       "kindHints": {
         "onepassword-connect": "การอ้างอิง:",
@@ -8953,7 +8964,11 @@
         "bitwarden-sm": "ปล่อย URL ไว้ตามเดิมสำหรับ bitwarden.com หรือใช้ที่อยู่ของเซิร์ฟเวอร์ของคุณเอง การอ้างอิง:",
         "hashicorp-vault": "อ่าน KV เวอร์ชัน 1 หรือ 2 การอ้างอิง:",
         "bitwarden-cli": "รัน bw serve ที่ Termix สามารถเข้าถึงได้และรักษาการปลดล็อก vault ไว้ ฟิลด์คือ username, password, totp, notes, uri หรือชื่อฟิลด์ที่กำหนดเอง การอ้างอิง:",
-        "bitwarden-vault": "ผู้ใช้แต่ละคนจะปลดล็อก vault ของตัวเองด้วย SSO, อีเมล หรือคีย์ API ส่วนตัว พร้อมรหัสผ่านหลัก และจะเห็นเฉพาะสิ่งที่บัญชีของตนมีสิทธิ์เข้าถึง ระยะเวลาเซสชันระบุเป็นชั่วโมง (8 หากเว้นว่าง) ตัวระบุ SSO คือตัวระบุองค์กรของคุณ หากเซิร์ฟเวอร์ขอ ฟิลด์จะเป็น username, password, totp, notes, uri, privatekey หรือชื่อฟิลด์ที่กำหนดเอง อ้างอิง:"
+        "bitwarden-vault": "ผู้ใช้แต่ละคนจะปลดล็อก vault ของตัวเองด้วย SSO, อีเมล หรือคีย์ API ส่วนตัว พร้อมรหัสผ่านหลัก และจะเห็นเฉพาะสิ่งที่บัญชีของตนมีสิทธิ์เข้าถึง ระยะเวลาเซสชันระบุเป็นชั่วโมง (8 หากเว้นว่าง) ตัวระบุ SSO คือตัวระบุองค์กรของคุณ หากเซิร์ฟเวอร์ขอ ฟิลด์จะเป็น username, password, totp, notes, uri, privatekey หรือชื่อฟิลด์ที่กำหนดเอง อ้างอิง:",
+        "keepass": "Termix จะดาวน์โหลดไฟล์จากที่อยู่นี้ เช่น ลิงก์ WebDAV หรือ Nextcloud แล้วเปิดด้วยรหัสผ่านหลัก ฟิลด์จะเป็น Password เว้นแต่คุณจะเพิ่ม #UserName, #URL, #Notes หรือฟิลด์ที่กำหนดเอง อ้างอิง:",
+        "aws-secrets-manager": "ใช้ access key ของผู้ใช้หรือบทบาท IAM ที่ได้รับอนุญาต secretsmanager:GetSecretValue และ ListSecrets เพิ่ม #key เพื่ออ่านคีย์เดียวจาก secret แบบ JSON อ้างอิง:",
+        "azure-key-vault": "ใช้การลงทะเบียนแอปพร้อม client secret ที่สามารถดึงและแสดงรายการ secrets ใน vault นี้ได้ เพิ่ม /version เพื่อกำหนดเวอร์ชันเฉพาะ อ้างอิง:",
+        "gcp-secret-manager": "ใช้คีย์บัญชีบริการที่มีบทบาท Secret Manager Secret Accessor เพิ่ม /version เพื่อกำหนดเวอร์ชันเฉพาะ หากไม่ระบุจะใช้เวอร์ชันล่าสุด อ้างอิง:"
       },
       "picker": {
         "open": "เลือกจาก vault",
@@ -8989,7 +9004,11 @@
         "retry": "ปลดล็อกแล้ว เชื่อมต่อโฮสต์อีกครั้ง",
         "none": "ไม่มี vault ให้ปลดล็อก",
         "noneHint": "ติดต่อผู้ดูแลระบบเพื่อเพิ่มแหล่งข้อมูล Bitwarden หรือ Vaultwarden ที่ผู้ใช้แต่ละคนเข้าสู่ระบบ"
-      }
+      },
+      "kdbxUrlLabel": "ที่อยู่ไฟล์",
+      "awsEndpointLabel": "Endpoint",
+      "vaultUrlLabel": "URL ของ Vault",
+      "filePick": "เลือกไฟล์"
     }
   },
   "jobs": {

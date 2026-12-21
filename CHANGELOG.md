@@ -56,7 +56,7 @@
 - Host metrics can send a process TERM, KILL, HUP, INT, STOP or CONT from its row menu, after asking first
 - A Secret manager choice on hosts and credentials, with sources added under Credentials and items picked from a list
 - SSH certificate login for HashiCorp Vault, OpenBao and step-ca on every install, with the certificate authority picked by a profile
-- Secret managers on every install: a password, key or username can be a reference that 1Password, Bitwarden, Vaultwarden, HashiCorp Vault, OpenBao or Infisical answers when you connect
+- Secret managers on every install: a password, key or username can be a reference that 1Password, Bitwarden, Vaultwarden, HashiCorp Vault, OpenBao, Infisical, KeePass, AWS Secrets Manager, Azure Key Vault or Google Cloud Secret Manager answers when you connect
 
 ### Changed
 
@@ -313,6 +313,7 @@
 - Two Files tabs opened with Quick Connect no longer share one connection
 - Home in Files opens your home folder instead of failing to load, and paths with ~ or $HOME are expanded
 - Searching credentials no longer crashes when a credential has no username
+- Google Cloud Secret Manager sources sign in with the key file picked in their form instead of always failing
 - Secret source tokens saved by Termix 2.8 leave their old database column once they are moved, instead of failing to on every start
 
 ### Removed
@@ -327,7 +328,6 @@
 - The plugin picker in onboarding and the bundled plugin tiers. Plugins are added on the Plugins page
 - The Manage tab. Hosts, credentials and host defaults each have their own page
 - Credential list settings and drag to reorder credentials. The Credentials page sorts by any column and always shows tags
-- KeePass, AWS Secrets Manager, Azure Key Vault and Google Cloud Secret Manager sources. Saved ones stay listed as no longer supported, and hosts that use them say so when you connect
 
 ## 26.12.1
 

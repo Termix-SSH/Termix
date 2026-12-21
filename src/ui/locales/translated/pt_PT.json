@@ -9205,7 +9205,8 @@
         }
       },
       "plugin": {
-        "name": "Fontes de Segredos"
+        "name": "Fontes de Segredos",
+        "description": "Obtenha senhas e chaves de hosts do 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure ou Google Cloud ao conectar, em vez de as armazenar no Termix."
       },
       "deleteConfirm": "Eliminar a fonte de segredos {{name}}?",
       "kindLabel": "Tipo",
@@ -9233,7 +9234,17 @@
         "secretId": "ID secreto do AppRole",
         "namespace": "Namespace (opcional)",
         "sessionHours": "Duração do desbloqueio (horas)",
-        "ssoIdentifier": "Identificador SSO"
+        "ssoIdentifier": "Identificador SSO",
+        "masterPassword": "Senha mestra",
+        "keyFile": "Ficheiro de chave (opcional)",
+        "httpUsername": "Utilizador de login web (opcional)",
+        "httpPassword": "Senha de login web (opcional)",
+        "accessKeyId": "ID da chave de acesso",
+        "secretAccessKey": "Chave de acesso secreta",
+        "sessionToken": "Token de sessão (opcional)",
+        "region": "Região (opcional, lida a partir do endpoint)",
+        "tenantId": "ID do inquilino",
+        "serviceAccountJson": "Chave de conta de serviço (ficheiro JSON)"
       },
       "kindHints": {
         "onepassword-connect": "Referência:",
@@ -9241,7 +9252,11 @@
         "bitwarden-sm": "Deixe a URL como está para bitwarden.com, ou utilize o endereço do seu próprio servidor. Referência:",
         "hashicorp-vault": "Lê KV versão 1 ou 2. Referência:",
         "bitwarden-cli": "Execute bw serve onde o Termix o possa alcançar e mantenha o vault desbloqueado. O campo é username, password, totp, notes, uri ou um nome de campo personalizado. Referência:",
-        "bitwarden-vault": "Cada utilizador desbloqueia o seu próprio cofre com SSO, email ou uma chave API pessoal, além da sua senha mestra, e vê apenas o que a sua conta permite. A duração da sessão é em horas (8 se vazio). O identificador SSO é o identificador da sua organização, se o servidor o solicitar. O campo é username, password, totp, notes, uri, privatekey ou um nome de campo personalizado. Referência:"
+        "bitwarden-vault": "Cada utilizador desbloqueia o seu próprio cofre com SSO, email ou uma chave API pessoal, além da sua senha mestra, e vê apenas o que a sua conta permite. A duração da sessão é em horas (8 se vazio). O identificador SSO é o identificador da sua organização, se o servidor o solicitar. O campo é username, password, totp, notes, uri, privatekey ou um nome de campo personalizado. Referência:",
+        "keepass": "O Termix transfere o ficheiro deste endereço, como um link WebDAV ou Nextcloud, e abre-o com a senha mestra. O campo é Senha, a menos que adicione #UserName, #URL, #Notes ou um campo personalizado. Referência:",
+        "aws-secrets-manager": "Utilize uma chave de acesso de um utilizador ou função IAM com permissão para secretsmanager:GetSecretValue e ListSecrets. Adicione #key para ler uma chave específica de um segredo JSON. Referência:",
+        "azure-key-vault": "Utilize uma registo de aplicação com um segredo de cliente que possa obter e listar segredos neste cofre. Adicione /version para fixar uma versão. Referência:",
+        "gcp-secret-manager": "Utilize uma chave de conta de serviço com a função Secret Manager Secret Accessor. Adicione /version para fixar uma versão; caso contrário, usa a mais recente. Referência:"
       },
       "picker": {
         "open": "Selecionar de um cofre",
@@ -9277,7 +9292,11 @@
         "retry": "Desbloqueado. Conecte-se novamente ao host.",
         "none": "Nenhum cofre para desbloquear",
         "noneHint": "Peça a um administrador para adicionar uma fonte Bitwarden ou Vaultwarden onde cada utilizador inicia sessão."
-      }
+      },
+      "kdbxUrlLabel": "Endereço do ficheiro",
+      "awsEndpointLabel": "Endpoint",
+      "vaultUrlLabel": "URL do cofre",
+      "filePick": "Selecionar ficheiro"
     }
   },
   "jobs": {

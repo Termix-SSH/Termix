@@ -9204,7 +9204,8 @@
         }
       },
       "plugin": {
-        "name": "Origini dei segreti"
+        "name": "Origini dei segreti",
+        "description": "Recupera password e chiavi degli host da 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure o Google Cloud durante la connessione, invece di memorizzarli in Termix."
       },
       "deleteConfirm": "Eliminare l'origine dei segreti {{name}}?",
       "kindLabel": "Tipo",
@@ -9232,7 +9233,17 @@
         "secretId": "ID segreto AppRole",
         "namespace": "Namespace (opzionale)",
         "sessionHours": "Durata sblocco (ore)",
-        "ssoIdentifier": "Identificatore SSO"
+        "ssoIdentifier": "Identificatore SSO",
+        "masterPassword": "Password principale",
+        "keyFile": "File chiave (opzionale)",
+        "httpUsername": "Utente accesso web (opzionale)",
+        "httpPassword": "Password accesso web (opzionale)",
+        "accessKeyId": "ID chiave di accesso",
+        "secretAccessKey": "Chiave di accesso segreta",
+        "sessionToken": "Token di sessione (opzionale)",
+        "region": "Regione (opzionale, letta dall'endpoint)",
+        "tenantId": "ID tenant",
+        "serviceAccountJson": "Chiave account di servizio (file JSON)"
       },
       "kindHints": {
         "onepassword-connect": "Riferimento:",
@@ -9240,7 +9251,11 @@
         "bitwarden-sm": "Lascia l'URL così com'è per bitwarden.com, oppure usa l'indirizzo del tuo server. Riferimento:",
         "hashicorp-vault": "Legge KV versione 1 o 2. Riferimento:",
         "bitwarden-cli": "Esegui bw serve in un punto raggiungibile da Termix e mantieni il vault sbloccato. Il campo è username, password, totp, notes, uri o un nome di campo personalizzato. Riferimento:",
-        "bitwarden-vault": "Ogni utente sblocca il proprio vault con SSO, email o una chiave API personale, più la password principale, e vede solo ciò che il proprio account può accedere. La durata della sessione è in ore (8 se vuoto). L'identificatore SSO è l'identificatore della tua organizzazione, se il server lo richiede. Il campo è username, password, totp, notes, uri, privatekey o un nome di campo personalizzato. Riferimento:"
+        "bitwarden-vault": "Ogni utente sblocca il proprio vault con SSO, email o una chiave API personale, più la password principale, e vede solo ciò che il proprio account può accedere. La durata della sessione è in ore (8 se vuoto). L'identificatore SSO è l'identificatore della tua organizzazione, se il server lo richiede. Il campo è username, password, totp, notes, uri, privatekey o un nome di campo personalizzato. Riferimento:",
+        "keepass": "Termix scarica il file da questo indirizzo, come un link WebDAV o Nextcloud, e lo apre con la password principale. Il campo è Password a meno che non aggiungi #UserName, #URL, #Notes o un campo personalizzato. Riferimento:",
+        "aws-secrets-manager": "Usa una chiave di accesso di un utente o ruolo IAM autorizzato a secretsmanager:GetSecretValue e ListSecrets. Aggiungi #key per leggere una singola chiave di un segreto JSON. Riferimento:",
+        "azure-key-vault": "Usa una registrazione app con un client secret che può ottenere ed elencare i segreti in questo vault. Aggiungi /version per fissare una versione. Riferimento:",
+        "gcp-secret-manager": "Usa una chiave account di servizio con il ruolo Secret Manager Secret Accessor. Aggiungi /version per fissare una versione, altrimenti usa l'ultima. Riferimento:"
       },
       "picker": {
         "open": "Scegli da un vault",
@@ -9276,7 +9291,11 @@
         "retry": "Sbloccato. Connettiti nuovamente all'host.",
         "none": "Nessun vault da sbloccare",
         "noneHint": "Chiedi a un amministratore di aggiungere una sorgente Bitwarden o Vaultwarden dove ogni utente effettua l'accesso."
-      }
+      },
+      "kdbxUrlLabel": "Indirizzo file",
+      "awsEndpointLabel": "Endpoint",
+      "vaultUrlLabel": "URL vault",
+      "filePick": "Scegli file"
     }
   },
   "jobs": {

@@ -23,11 +23,7 @@ import {
 } from "../../../features/secret-sources/providers/bitwarden-cli.js";
 
 function json(body: unknown, status = 200): Response {
-  return {
-    ok: status >= 200 && status < 300,
-    status,
-    json: async () => body,
-  } as unknown as Response;
+  return Response.json(body, { status });
 }
 
 const source = (credential: string, baseUrl = "https://secrets.test") => ({

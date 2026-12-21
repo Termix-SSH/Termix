@@ -12,7 +12,6 @@ import {
   type ProviderSource,
   type SecretProvider,
 } from "./providers/index.js";
-import { RETIRED_SCHEMES, retiredMessage } from "./providers/retired.js";
 import { UNLOCK_TAB, type VaultSessions } from "./bitwarden/vault-sessions.js";
 
 const SOURCE_HINT = /[?&]source=([A-Za-z0-9_-]{1,64})$/;
@@ -154,10 +153,5 @@ export function registerSecretResolvers(
       provider.scheme,
       provider.parseReference,
     );
-  }
-  for (const scheme of RETIRED_SCHEMES) {
-    deps.ctx.credentials.registerSecretResolver(scheme, async () => {
-      throw new Error(retiredMessage(scheme)!);
-    });
   }
 }

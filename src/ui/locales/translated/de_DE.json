@@ -9060,7 +9060,8 @@
         }
       },
       "plugin": {
-        "name": "Geheimnisquellen"
+        "name": "Geheimnisquellen",
+        "description": "Rufen Sie Host-Passwörter und Schlüssel von 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure oder Google Cloud beim Verbinden ab, anstatt sie in Termix zu speichern."
       },
       "deleteConfirm": "Geheimnisquelle {{name}} löschen?",
       "kindLabel": "Typ",
@@ -9088,7 +9089,17 @@
         "secretId": "AppRole-Geheimnis-ID",
         "namespace": "Namespace (optional)",
         "sessionHours": "Entsperrung dauert (Stunden)",
-        "ssoIdentifier": "SSO-Bezeichner"
+        "ssoIdentifier": "SSO-Bezeichner",
+        "masterPassword": "Master-Passwort",
+        "keyFile": "Schlüsseldatei (optional)",
+        "httpUsername": "Web-Login-Benutzer (optional)",
+        "httpPassword": "Web-Login-Passwort (optional)",
+        "accessKeyId": "Access Key ID",
+        "secretAccessKey": "Geheimer Zugriffschlüssel",
+        "sessionToken": "Sitzungstoken (optional)",
+        "region": "Region (optional, wird vom Endpunkt gelesen)",
+        "tenantId": "Tenant-ID",
+        "serviceAccountJson": "Serviceaccount-Schlüssel (JSON-Datei)"
       },
       "kindHints": {
         "onepassword-connect": "Referenz:",
@@ -9096,7 +9107,11 @@
         "bitwarden-sm": "URL unverändert lassen für bitwarden.com oder die Adresse Ihres eigenen Servers verwenden. Referenz:",
         "hashicorp-vault": "Liest KV Version 1 oder 2. Referenz:",
         "bitwarden-cli": "Führen Sie bw serve aus, wo Termix darauf zugreifen kann, und halten Sie den Vault entsperrt. Das Feld ist Benutzername, Passwort, TOTP, Notizen, URI oder ein benutzerdefinierter Feldname. Referenz:",
-        "bitwarden-vault": "Jeder Benutzer entsperrt seinen eigenen Vault mit SSO, E-Mail oder einem persönlichen API-Schlüssel sowie seinem Master-Passwort und sieht nur das, was sein Konto erlaubt. Die Sitzungslänge ist in Stunden angegeben (8, wenn leer). Der SSO-Bezeichner ist Ihre Organisations-ID, falls Ihr Server danach fragt. Das Feld ist Benutzername, Passwort, totp, Notizen, uri, privatekey oder ein benutzerdefinierter Feldname. Referenz:"
+        "bitwarden-vault": "Jeder Benutzer entsperrt seinen eigenen Vault mit SSO, E-Mail oder einem persönlichen API-Schlüssel sowie seinem Master-Passwort und sieht nur das, was sein Konto erlaubt. Die Sitzungslänge ist in Stunden angegeben (8, wenn leer). Der SSO-Bezeichner ist Ihre Organisations-ID, falls Ihr Server danach fragt. Das Feld ist Benutzername, Passwort, totp, Notizen, uri, privatekey oder ein benutzerdefinierter Feldname. Referenz:",
+        "keepass": "Termix lädt die Datei von dieser Adresse herunter, z. B. einen WebDAV- oder Nextcloud-Link, und öffnet sie mit dem Master-Passwort. Das Feld ist Passwort, es sei denn, Sie fügen #UserName, #URL, #Notes oder ein benutzerdefiniertes Feld hinzu. Referenz:",
+        "aws-secrets-manager": "Verwenden Sie einen Access Key eines IAM-Benutzers oder einer Rolle mit den Berechtigungen secretsmanager:GetSecretValue und ListSecrets. Fügen Sie #key hinzu, um einen bestimmten Schlüssel eines JSON-Geheimnisses zu lesen. Referenz:",
+        "azure-key-vault": "Verwenden Sie eine App-Registrierung mit einem Client-Geheimnis, das Geheimnisse in diesem Vault abrufen und auflisten darf. Fügen Sie /version hinzu, um eine Version zu fixieren. Referenz:",
+        "gcp-secret-manager": "Verwenden Sie einen Serviceaccount-Schlüssel mit der Rolle Secret Manager Secret Accessor. Fügen Sie /version hinzu, um eine Version zu fixieren, andernfalls wird die neueste verwendet. Referenz:"
       },
       "picker": {
         "open": "Aus einem Vault auswählen",
@@ -9132,7 +9147,11 @@
         "retry": "Entsperrt. Verbinden Sie sich erneut mit dem Host.",
         "none": "Kein Vault zum Entsperren",
         "noneHint": "Bitten Sie einen Administrator, eine Bitwarden- oder Vaultwarden-Quelle hinzuzufügen, bei der sich jeder Benutzer einzeln anmeldet."
-      }
+      },
+      "kdbxUrlLabel": "Dateiadresse",
+      "awsEndpointLabel": "Endpunkt",
+      "vaultUrlLabel": "Vault-URL",
+      "filePick": "Datei auswählen"
     }
   },
   "jobs": {

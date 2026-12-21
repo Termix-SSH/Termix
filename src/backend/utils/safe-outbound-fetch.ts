@@ -234,17 +234,17 @@ interface OutboundTlsOptions {
   rejectUnauthorized?: boolean;
 }
 
-export async function readResponseTextLimited(
+export async function readResponseLimited(
   response: Response,
   maxBytes: number,
-): Promise<string> {
+): Promise<Buffer> {
   const declaredLength = Number(response.headers.get("content-length"));
   if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
     await response.body?.cancel().catch(() => {});
     throw new Error(`Response exceeds ${maxBytes} bytes`);
   }
 
-  if (!response.body) return "";
+  if (!response.body) return Buffer.alloc(0);
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
@@ -260,7 +260,14 @@ export async function readResponseTextLimited(
     chunks.push(value);
   }
 
-  return Buffer.concat(chunks, total).toString("utf8");
+  return Buffer.concat(chunks, total);
+}
+
+export async function readResponseTextLimited(
+  response: Response,
+  maxBytes: number,
+): Promise<string> {
+  return (await readResponseLimited(response, maxBytes)).toString("utf8");
 }
 
 /** undici's own default for both, kept as the floor. */

@@ -8917,7 +8917,8 @@
         }
       },
       "plugin": {
-        "name": "密钥源"
+        "name": "密钥源",
+        "description": "连接时从 1Password、Bitwarden、Infisical、HashiCorp Vault、KeePass、AWS、Azure 或 Google Cloud 拉取主机密码和密钥，而不是将它们存储在 Termix 中。"
       },
       "deleteConfirm": "确定删除密钥源 {{name}} 吗？",
       "kindLabel": "类型",
@@ -8945,7 +8946,17 @@
         "secretId": "AppRole 密钥 ID",
         "namespace": "命名空间（可选）",
         "sessionHours": "解锁持续时间（小时）",
-        "ssoIdentifier": "SSO 标识符"
+        "ssoIdentifier": "SSO 标识符",
+        "masterPassword": "主密码",
+        "keyFile": "密钥文件（可选）",
+        "httpUsername": "Web 登录用户名（可选）",
+        "httpPassword": "Web 登录密码（可选）",
+        "accessKeyId": "访问密钥 ID",
+        "secretAccessKey": "秘密访问密钥",
+        "sessionToken": "会话令牌（可选）",
+        "region": "区域（可选，从端点读取）",
+        "tenantId": "租户 ID",
+        "serviceAccountJson": "服务账号密钥（JSON 文件）"
       },
       "kindHints": {
         "onepassword-connect": "引用格式：",
@@ -8953,7 +8964,11 @@
         "bitwarden-sm": "若使用 bitwarden.com，请保留 URL 不变；否则请使用您自有服务器的地址。引用格式：",
         "hashicorp-vault": "读取 KV 版本 1 或 2。引用格式：",
         "bitwarden-cli": "在 Termix 可访问的位置运行 bw serve，并保持密钥库处于解锁状态。字段可以是 username、password、totp、notes、uri 或自定义字段名称。引用格式：",
-        "bitwarden-vault": "每位用户使用 SSO、电子邮件或个人 API 密钥以及主密码解锁自己的保险库，并仅查看其账户有权访问的内容。会话长度以小时为单位（若为空则为 8 小时）。SSO 标识符是您的组织标识符（如果服务器要求）。字段可以是 username、password、totp、notes、uri、privatekey 或自定义字段名称。参考："
+        "bitwarden-vault": "每位用户使用 SSO、电子邮件或个人 API 密钥以及主密码解锁自己的保险库，并仅查看其账户有权访问的内容。会话长度以小时为单位（若为空则为 8 小时）。SSO 标识符是您的组织标识符（如果服务器要求）。字段可以是 username、password、totp、notes、uri、privatekey 或自定义字段名称。参考：",
+        "keepass": "Termix 从此地址（如 WebDAV 或 Nextcloud 链接）下载文件，并使用主密码打开它。字段默认为 Password，除非您添加 #UserName、#URL、#Notes 或自定义字段。参考：",
+        "aws-secrets-manager": "使用具有 secretsmanager:GetSecretValue 和 ListSecrets 权限的 IAM 用户或角色的访问密钥。添加 #key 以读取 JSON 密钥中的单个键。参考：",
+        "azure-key-vault": "使用具有客户端密钥的应用注册，该密钥有权在此保险库中获取和列出密钥。添加 /version 以固定版本。参考：",
+        "gcp-secret-manager": "使用具有 Secret Manager Secret Accessor 角色的服务账号密钥。添加 /version 以固定版本，否则为最新版本。参考："
       },
       "picker": {
         "open": "从保险库中选择",
@@ -8989,7 +9004,11 @@
         "retry": "已解锁。请重新连接主机。",
         "none": "没有可解锁的保险库",
         "noneHint": "请联系管理员添加 Bitwarden 或 Vaultwarden 源，以便每位用户单独登录。"
-      }
+      },
+      "kdbxUrlLabel": "文件地址",
+      "awsEndpointLabel": "端点",
+      "vaultUrlLabel": "保险库 URL",
+      "filePick": "选择文件"
     }
   },
   "jobs": {

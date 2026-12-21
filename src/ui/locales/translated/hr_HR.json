@@ -9205,7 +9205,8 @@
         }
       },
       "plugin": {
-        "name": "Izvori tajnosti"
+        "name": "Izvori tajnosti",
+        "description": "Preuzmite lozinke i ključeve za hostove iz 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure ili Google Cloud prilikom povezivanja umjesto da ih spremate u Termix."
       },
       "deleteConfirm": "Izbrisati izvor tajnosti {{name}}?",
       "kindLabel": "Vrsta",
@@ -9233,7 +9234,17 @@
         "secretId": "ID tajne AppRole",
         "namespace": "Prostor imena (opcionalno)",
         "sessionHours": "Trajanje otključavanja (sati)",
-        "ssoIdentifier": "SSO identifikator"
+        "ssoIdentifier": "SSO identifikator",
+        "masterPassword": "Glavna lozinka",
+        "keyFile": "Datoteka ključa (opcionalno)",
+        "httpUsername": "Korisnik za web prijavu (opcionalno)",
+        "httpPassword": "Lozinka za web prijavu (opcionalno)",
+        "accessKeyId": "ID pristupnog ključa",
+        "secretAccessKey": "Tajni pristupni ključ",
+        "sessionToken": "Token sesije (opcionalno)",
+        "region": "Regija (opcionalno, čita se s krajnje točke)",
+        "tenantId": "ID najamnika",
+        "serviceAccountJson": "Ključ servisnog računa (JSON datoteka)"
       },
       "kindHints": {
         "onepassword-connect": "Referenca:",
@@ -9241,7 +9252,11 @@
         "bitwarden-sm": "Ostavite URL onakvim kakav jest za bitwarden.com ili koristite adresu vlastitog poslužitelja. Referenca:",
         "hashicorp-vault": "Čita KV verziju 1 ili 2. Referenca:",
         "bitwarden-cli": "Pokrenite bw serve na mjestu gdje ga Termix može doseći i držite vault otključanim. Polje je korisničko ime, lozinka, totp, bilješke, uri ili naziv prilagođenog polja. Referenca:",
-        "bitwarden-vault": "Svaki korisnik otključava vlastiti sigurnosni spremnik putem SSO-a, e-pošte ili osobnog API ključa, uz glavnu lozinku, i vidi samo ono što njegov račun dopušta. Duljina sesije je u satima (8 ako je prazno). SSO identifikator je identifikator vaše organizacije, ako ga vaš poslužitelj traži. Polje je username, password, totp, notes, uri, privatekey ili naziv prilagođenog polja. Referenca:"
+        "bitwarden-vault": "Svaki korisnik otključava vlastiti sigurnosni spremnik putem SSO-a, e-pošte ili osobnog API ključa, uz glavnu lozinku, i vidi samo ono što njegov račun dopušta. Duljina sesije je u satima (8 ako je prazno). SSO identifikator je identifikator vaše organizacije, ako ga vaš poslužitelj traži. Polje je username, password, totp, notes, uri, privatekey ili naziv prilagođenog polja. Referenca:",
+        "keepass": "Termix preuzima datoteku s ove adrese, poput WebDAV ili Nextcloud poveznice, i otvara je pomoću glavne lozinke. Polje je Lozinka osim ako ne dodate #UserName, #URL, #Notes ili prilagođeno polje. Referenca:",
+        "aws-secrets-manager": "Koristite pristupni ključ IAM korisnika ili uloge s dozvolama secretsmanager:GetSecretValue i ListSecrets. Dodajte #key za čitanje jednog ključa JSON tajne. Referenca:",
+        "azure-key-vault": "Koristite registraciju aplikacije s klijentskim tajnim koji može dohvatiti i popisuju tajne u ovom spremniku. Dodajte /version za fiksiranje verzije. Referenca:",
+        "gcp-secret-manager": "Koristite ključ servisnog računa s ulogom Secret Manager Secret Accessor. Dodajte /version za fiksiranje verzije, inače se koristi najnovija. Referenca:"
       },
       "picker": {
         "open": "Odaberi iz sigurnosnog spremnika",
@@ -9277,7 +9292,11 @@
         "retry": "Otključano. Ponovno se povežite na host.",
         "none": "Nema sigurnosnog spremnika za otključavanje",
         "noneHint": "Zatražite od administratora da doda Bitwarden ili Vaultwarden izvor gdje se svaki korisnik prijavljuje."
-      }
+      },
+      "kdbxUrlLabel": "Adresa datoteke",
+      "awsEndpointLabel": "Krajnja točka",
+      "vaultUrlLabel": "URL sigurnosnog spremnika",
+      "filePick": "Odaberi datoteku"
     }
   },
   "jobs": {

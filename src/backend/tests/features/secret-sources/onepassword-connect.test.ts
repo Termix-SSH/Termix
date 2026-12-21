@@ -6,12 +6,8 @@ import {
 } from "../../../features/secret-sources/onepassword-connect.js";
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
 
-function jsonResponse(body: unknown, ok = true, status = 200): Response {
-  return {
-    ok,
-    status,
-    json: async () => body,
-  } as unknown as Response;
+function jsonResponse(body: unknown, status = 200): Response {
+  return Response.json(body, { status });
 }
 
 describe("1Password secret references", () => {
@@ -59,9 +55,7 @@ describe("testConnectSource", () => {
   it("throws when the server answers with a non-2xx status", async () => {
     const fetch = vi
       .fn()
-      .mockResolvedValue(
-        jsonResponse([], false, 401),
-      ) as unknown as PluginFetch;
+      .mockResolvedValue(jsonResponse([], 401)) as unknown as PluginFetch;
 
     await expect(
       testConnectSource(fetch, {

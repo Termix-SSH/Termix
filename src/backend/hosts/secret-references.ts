@@ -1,4 +1,4 @@
-/** The prefixes of the secret managers Termix knows, retired ones too. */
+/** The prefixes of the secret managers Termix knows. */
 const MANAGER_REFERENCE =
   /^(?:op|bws|bw|vault|infisical|kdbx|aws-sm|azkv|gcpsm):\/\//i;
 

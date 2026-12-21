@@ -8917,7 +8917,8 @@
         }
       },
       "plugin": {
-        "name": "Nguồn mật khẩu"
+        "name": "Nguồn mật khẩu",
+        "description": "Lấy mật khẩu và khóa của máy chủ từ 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure hoặc Google Cloud khi kết nối thay vì lưu trữ chúng trong Termix."
       },
       "deleteConfirm": "Xóa nguồn mật khẩu {{name}}?",
       "kindLabel": "Loại",
@@ -8945,7 +8946,17 @@
         "secretId": "ID bí mật AppRole",
         "namespace": "Không gian tên (tùy chọn)",
         "sessionHours": "Thời gian mở khóa (giờ)",
-        "ssoIdentifier": "Định danh SSO"
+        "ssoIdentifier": "Định danh SSO",
+        "masterPassword": "Mật khẩu chính",
+        "keyFile": "Tệp khóa (tùy chọn)",
+        "httpUsername": "Người dùng đăng nhập web (tùy chọn)",
+        "httpPassword": "Mật khẩu đăng nhập web (tùy chọn)",
+        "accessKeyId": "ID khóa truy cập",
+        "secretAccessKey": "Khóa truy cập bí mật",
+        "sessionToken": "Token phiên (tùy chọn)",
+        "region": "Khu vực (tùy chọn, đọc từ điểm cuối)",
+        "tenantId": "ID Tenant",
+        "serviceAccountJson": "Khóa tài khoản dịch vụ (tệp JSON)"
       },
       "kindHints": {
         "onepassword-connect": "Tham chiếu:",
@@ -8953,7 +8964,11 @@
         "bitwarden-sm": "Để URL như hiện tại cho bitwarden.com, hoặc sử dụng địa chỉ máy chủ của riêng bạn. Tham chiếu:",
         "hashicorp-vault": "Đọc KV phiên bản 1 hoặc 2. Tham chiếu:",
         "bitwarden-cli": "Chạy bw serve ở nơi Termix có thể truy cập và giữ vault mở khóa. Trường là tên người dùng, mật khẩu, totp, ghi chú, uri hoặc tên trường tùy chỉnh. Tham chiếu:",
-        "bitwarden-vault": "Mỗi người dùng mở khóa kho của riêng họ bằng SSO, email hoặc khóa API cá nhân, cùng với mật khẩu chính, và chỉ xem những gì tài khoản của họ được phép. Độ dài phiên tính bằng giờ (8 nếu để trống). Định danh SSO là định danh tổ chức của bạn, nếu máy chủ yêu cầu. Trường là username, password, totp, notes, uri, privatekey hoặc tên trường tùy chỉnh. Tham khảo:"
+        "bitwarden-vault": "Mỗi người dùng mở khóa kho của riêng họ bằng SSO, email hoặc khóa API cá nhân, cùng với mật khẩu chính, và chỉ xem những gì tài khoản của họ được phép. Độ dài phiên tính bằng giờ (8 nếu để trống). Định danh SSO là định danh tổ chức của bạn, nếu máy chủ yêu cầu. Trường là username, password, totp, notes, uri, privatekey hoặc tên trường tùy chỉnh. Tham khảo:",
+        "keepass": "Termix tải tệp từ địa chỉ này, như liên kết WebDAV hoặc Nextcloud, và mở nó bằng mật khẩu chính. Trường mặc định là Password trừ khi bạn thêm #UserName, #URL, #Notes hoặc một trường tùy chỉnh. Tham khảo:",
+        "aws-secrets-manager": "Sử dụng khóa truy cập của người dùng hoặc vai trò IAM được phép secretsmanager:GetSecretValue và ListSecrets. Thêm #key để đọc một khóa cụ thể của bí mật JSON. Tham khảo:",
+        "azure-key-vault": "Sử dụng đăng ký ứng dụng với bí mật client có thể lấy và liệt kê các bí mật trong kho này. Thêm /version để cố định một phiên bản. Tham khảo:",
+        "gcp-secret-manager": "Sử dụng khóa tài khoản dịch vụ với vai trò Secret Manager Secret Accessor. Thêm /version để cố định một phiên bản, nếu không sẽ dùng phiên bản mới nhất. Tham khảo:"
       },
       "picker": {
         "open": "Chọn từ kho mật khẩu",
@@ -8989,7 +9004,11 @@
         "retry": "Đã mở khóa. Kết nối lại với máy chủ.",
         "none": "Không có kho mật khẩu nào để mở khóa",
         "noneHint": "Yêu cầu quản trị viên thêm nguồn Bitwarden hoặc Vaultwarden nơi mỗi người dùng đăng nhập riêng."
-      }
+      },
+      "kdbxUrlLabel": "Địa chỉ tệp",
+      "awsEndpointLabel": "Điểm cuối",
+      "vaultUrlLabel": "URL kho mật khẩu",
+      "filePick": "Chọn tệp"
     }
   },
   "jobs": {

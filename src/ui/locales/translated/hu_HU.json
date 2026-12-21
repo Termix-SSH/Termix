@@ -9061,7 +9061,8 @@
         }
       },
       "plugin": {
-        "name": "Titokforrások"
+        "name": "Titokforrások",
+        "description": "Hozza be a hosztok jelszavait és kulcsait a 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure vagy Google Cloud szolgáltatásokból a csatlakozáskor, ahelyett, hogy a Termixben tárolná őket."
       },
       "deleteConfirm": "Törli a(z) {{name}} titokforrást?",
       "kindLabel": "Típus",
@@ -9089,7 +9090,17 @@
         "secretId": "AppRole titokazonosító",
         "namespace": "Névtér (opcionális)",
         "sessionHours": "Feloldás érvényessége (órákban)",
-        "ssoIdentifier": "SSO azonosító"
+        "ssoIdentifier": "SSO azonosító",
+        "masterPassword": "Főjelszó",
+        "keyFile": "Kulcsfájl (opcionális)",
+        "httpUsername": "Webes bejelentkezési felhasználó (opcionális)",
+        "httpPassword": "Webes bejelentkezési jelszó (opcionális)",
+        "accessKeyId": "Hozzáférési kulcs azonosítója",
+        "secretAccessKey": "Titkos hozzáférési kulcs",
+        "sessionToken": "Munkamenet-jeton (opcionális)",
+        "region": "Régió (opcionális, az végpontból olvassa)",
+        "tenantId": "Bérlő azonosítója",
+        "serviceAccountJson": "Szolgáltatási fiók kulcsa (JSON fájl)"
       },
       "kindHints": {
         "onepassword-connect": "Referencia:",
@@ -9097,7 +9108,11 @@
         "bitwarden-sm": "Hagyd az URL-t változatlanul a bitwarden.com esetén, vagy használd a saját szervered címét. Referencia:",
         "hashicorp-vault": "KV verzió 1 vagy 2 olvasása. Referencia:",
         "bitwarden-cli": "Futtasd a bw serve parancsot ott, ahol a Termix elérheti, és tartsd nyitva a vaultot. A mező lehet felhasználónév, jelszó, totp, jegyzetek, uri vagy egyéni mezőnév. Referencia:",
-        "bitwarden-vault": "Minden felhasználó feloldja a saját tárhelyét SSO-val, e-maillel vagy személyes API-kulccsal, valamint a saját főjelszavával, és csak azt látja, amit a fiókja engedélyez. A munkamenet hossza órákban van megadva (8, ha üres). Az SSO azonosító a szervezete azonosítója, ha a szervere kéri. A mező lehet username, password, totp, notes, uri, privatekey vagy egyéni mezőnév. Referencia:"
+        "bitwarden-vault": "Minden felhasználó feloldja a saját tárhelyét SSO-val, e-maillel vagy személyes API-kulccsal, valamint a saját főjelszavával, és csak azt látja, amit a fiókja engedélyez. A munkamenet hossza órákban van megadva (8, ha üres). Az SSO azonosító a szervezete azonosítója, ha a szervere kéri. A mező lehet username, password, totp, notes, uri, privatekey vagy egyéni mezőnév. Referencia:",
+        "keepass": "A Termix letölti a fájlt erről a címről, például egy WebDAV vagy Nextcloud linkről, és a főjelszóval nyitja meg. A mező Jelszó, hacsak nem ad hozzá #UserName, #URL, #Notes vagy egyéni mezőt. Referencia:",
+        "aws-secrets-manager": "Használjon egy olyan IAM-felhasználó vagy szerep hozzáférési kulcsát, amelynek engedélye van a secretsmanager:GetSecretValue és ListSecrets műveletekre. Adjon hozzá #key-t egy JSON titok egy kulcsának olvasásához. Referencia:",
+        "azure-key-vault": "Használjon egy olyan alkalmazásregisztrációt, amelynek van ügyféltitka, és amely lekérheti és listázhatja a titkokat ebben a tárhelyben. Adjon hozzá /version-t egy verzió rögzítéséhez. Referencia:",
+        "gcp-secret-manager": "Használjon egy szolgáltatási fiók kulcsát a Secret Manager Secret Accessor szereppel. Adjon hozzá /version-t egy verzió rögzítéséhez, különben a legújabb verziót használja. Referencia:"
       },
       "picker": {
         "open": "Válasszon egy tárhelyből",
@@ -9133,7 +9148,11 @@
         "retry": "Feloldva. Csatlakozzon újra a hoszthoz.",
         "none": "Nincs feloldandó tárhely",
         "noneHint": "Kérjen meg egy rendszergazdát, hogy adjon hozzá egy Bitwarden vagy Vaultwarden forrást, ahol minden felhasználó bejelentkezik."
-      }
+      },
+      "kdbxUrlLabel": "Fájl címe",
+      "awsEndpointLabel": "Végpont",
+      "vaultUrlLabel": "Tárhely URL-je",
+      "filePick": "Fájl kiválasztása"
     }
   },
   "jobs": {

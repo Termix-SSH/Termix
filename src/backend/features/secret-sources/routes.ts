@@ -7,7 +7,6 @@ import {
   kindsForScheme,
   providerForKind,
 } from "./providers/index.js";
-import { retiredMessage } from "./providers/retired.js";
 import { PickPathError, type PickItem } from "./providers/types.js";
 import {
   pickSecretSource,
@@ -44,14 +43,14 @@ function referenceFailure(
 ): "not_found" | "denied" | "connection" | "locked" {
   if (/vault for this login is locked/i.test(message)) return "locked";
   if (
-    /HTTP 40[13]\b|forbidden|unauthori[sz]ed|permission|access denied/i.test(
+    /HTTP 40[13]\b|forbidden|unauthori[sz]ed|permission|access ?denied|UnrecognizedClient|InvalidSignature|ExpiredToken|password or key file/i.test(
       message,
     )
   ) {
     return "denied";
   }
   if (
-    /HTTP 404\b|not found|no such|does not exist|no field|no item/i.test(
+    /HTTP 404\b|not found|ResourceNotFound|no such|does not exist|no field|no item/i.test(
       message,
     )
   ) {
@@ -147,7 +146,6 @@ export function registerSecretSourceRoutes(
    * /plugin-api/secret-sources:
    *   get:
    *     summary: List secret sources visible to the caller (own + shared)
-   *     description: supported is false for a source of a kind Termix no longer reads.
    *     tags:
    *       - Secret Sources
    *     responses:
@@ -165,7 +163,6 @@ export function registerSecretSourceRoutes(
           sources: rows.map((row) => ({
             ...row,
             owned: row.userId === userId,
-            supported: !!providerForKind(row.kind),
           })),
         });
       } catch (error) {
@@ -182,8 +179,9 @@ export function registerSecretSourceRoutes(
    *     summary: Create a secret source
    *     description: >
    *       kind is onepassword-connect, infisical, bitwarden-sm,
-   *       hashicorp-vault, bitwarden-cli or bitwarden-vault. Sharing a source with every user
-   *       requires admin. The token (JSON for kinds with several fields) is
+   *       hashicorp-vault, bitwarden-cli, bitwarden-vault, keepass,
+   *       aws-secrets-manager, azure-key-vault or gcp-secret-manager. Sharing
+   *       a source with every user requires admin. The token (JSON for kinds with several fields) is
    *       stored encrypted on the server and never returned.
    *     tags:
    *       - Secret Sources
@@ -207,10 +205,9 @@ export function registerSecretSourceRoutes(
       const provider =
         typeof kind === "string" ? providerForKind(kind) : undefined;
       if (!provider) {
-        return res.status(400).json({
-          error:
-            retiredMessage(String(kind)) ?? "Unsupported secret source kind",
-        });
+        return res
+          .status(400)
+          .json({ error: "Unsupported secret source kind" });
       }
       if (
         !isNonEmptyString(name) ||
@@ -244,7 +241,7 @@ export function registerSecretSourceRoutes(
           resourceName: created.name,
           success: true,
         });
-        res.json({ source: { ...created, owned: true, supported: true } });
+        res.json({ source: { ...created, owned: true } });
       } catch (error) {
         ctx.log.error("Failed to create secret source", error);
         res.status(500).json({ error: "Failed to create secret source" });
@@ -285,8 +282,6 @@ export function registerSecretSourceRoutes(
             .status(403)
             .json({ error: "Only the owner can change this source" });
         }
-        const retired = retiredMessage(source.kind);
-        if (retired) return res.status(400).json({ error: retired });
         const url = baseUrl === undefined ? undefined : validBaseUrl(baseUrl);
         if (baseUrl !== undefined && !url) {
           return res.status(400).json({ error: "baseUrl must be http(s)" });
@@ -377,7 +372,7 @@ export function registerSecretSourceRoutes(
    * /plugin-api/secret-sources/test-reference:
    *   post:
    *     summary: Check that a secret reference resolves, without returning the secret
-   *     description: Uses the same source a connection would use. Answers 200 with a status of found, invalid, no_source, not_found, denied, locked, connection or unsupported.
+   *     description: Uses the same source a connection would use. Answers 200 with a status of found, invalid, no_source, not_found, denied, locked or connection.
    *     tags:
    *       - Secret Sources
    *     responses:
@@ -393,10 +388,6 @@ export function registerSecretSourceRoutes(
         isNonEmptyString(req.body?.reference) ? req.body.reference : "",
       );
       const scheme = reference.split("://")[0].toLowerCase();
-      const retired = reference.includes("://") && retiredMessage(scheme);
-      if (retired) {
-        return res.json({ ok: false, status: "unsupported", error: retired });
-      }
       const provider = PROVIDERS.find((entry) => entry.scheme === scheme);
       const ref = provider?.parseReference(reference) ?? null;
       if (!provider || !ref) {
@@ -441,9 +432,7 @@ export function registerSecretSourceRoutes(
     }
     const provider = providerForKind(source.kind);
     if (!provider) {
-      res.status(400).json({
-        error: retiredMessage(source.kind) ?? "Unsupported secret source kind",
-      });
+      res.status(400).json({ error: "Unsupported secret source kind" });
       return null;
     }
     // Only a reference that would otherwise use another source names its own.
@@ -517,7 +506,7 @@ export function registerSecretSourceRoutes(
    *       200:
    *         description: The items, at most 100. truncated says there were more.
    *       400:
-   *         description: The path is not one of this source, or its kind is no longer supported.
+   *         description: The path is not one of this source.
    *       404:
    *         description: No such source.
    *       409:
@@ -650,11 +639,9 @@ export function registerSecretSourceRoutes(
         }
         const provider = providerForKind(source.kind);
         if (!provider) {
-          return res.status(200).json({
-            ok: false,
-            error:
-              retiredMessage(source.kind) ?? "Unsupported secret source kind",
-          });
+          return res
+            .status(200)
+            .json({ ok: false, error: "Unsupported secret source kind" });
         }
         const target = await providerSourceFor(deps, source, userId);
         if (!target.credential && provider.needsCredential) {

@@ -9205,7 +9205,8 @@
         }
       },
       "plugin": {
-        "name": "Noslēpumu avoti"
+        "name": "Noslēpumu avoti",
+        "description": "Iegūstiet serveru paroles un atslēgas no 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure vai Google Cloud, kad pieslēdzaties, nevis glabājiet tās Termix."
       },
       "deleteConfirm": "Dzēst noslēpumu avotu {{name}}?",
       "kindLabel": "Tips",
@@ -9233,7 +9234,17 @@
         "secretId": "AppRole noslēpuma ID",
         "namespace": "Vārdtelpa (neobligāts)",
         "sessionHours": "Atslēgšanas ilgums (stundas)",
-        "ssoIdentifier": "SSO identifikators"
+        "ssoIdentifier": "SSO identifikators",
+        "masterPassword": "Galvenā parole",
+        "keyFile": "Atslēgu fails (neobligāts)",
+        "httpUsername": "Tīmekļa pieteikšanās lietotājs (neobligāts)",
+        "httpPassword": "Tīmekļa pieteikšanās parole (neobligāts)",
+        "accessKeyId": "Piekļuves atslēgas ID",
+        "secretAccessKey": "Slēptā piekļuves atslēga",
+        "sessionToken": "Sesijas marķieris (neobligāts)",
+        "region": "Reģions (neobligāts, lasīts no galapunkta)",
+        "tenantId": "Nomnieka ID",
+        "serviceAccountJson": "Pakalpojumu konta atslēga (JSON fails)"
       },
       "kindHints": {
         "onepassword-connect": "Atsauce:",
@@ -9241,7 +9252,11 @@
         "bitwarden-sm": "Atstājiet URL nemainītu, ja izmantojat bitwarden.com, vai izmantojiet sava servera adresi. Atsauce:",
         "hashicorp-vault": "Lasāms KV versija 1 vai 2. Atsauce:",
         "bitwarden-cli": "Palaidiet bw serve vietā, kur Termix to var sasniegt, un turiet vault atbloķētu. Lauks ir lietotājvārds, parole, totp, piezīmes, uri vai pielāgots lauka nosaukums. Atsauce:",
-        "bitwarden-vault": "Katrs lietotājs atslēdz savu karti ar SSO, e-pastu vai personīgo API atslēgu, kā arī savu galveno paroli, un redz tikai to, ko viņa konts var. Sesijas ilgums ir stundās (8, ja tukšs). SSO identifikators ir jūsu organizācijas identifikators, ja jūsu serveris to pieprasa. Lauks ir lietotājvārds, parole, totp, piezīmes, uri, privatekey vai pielāgots lauka nosaukums. Atsauce:"
+        "bitwarden-vault": "Katrs lietotājs atslēdz savu karti ar SSO, e-pastu vai personīgo API atslēgu, kā arī savu galveno paroli, un redz tikai to, ko viņa konts var. Sesijas ilgums ir stundās (8, ja tukšs). SSO identifikators ir jūsu organizācijas identifikators, ja jūsu serveris to pieprasa. Lauks ir lietotājvārds, parole, totp, piezīmes, uri, privatekey vai pielāgots lauka nosaukums. Atsauce:",
+        "keepass": "Termix lejupielādē failu no šīs adreses, piemēram, WebDAV vai Nextcloud saites, un atver to ar galveno paroli. Lauks ir Parole, ja vien nepievienojat #UserName, #URL, #Notes vai pielāgotu lauku. Atsauce:",
+        "aws-secrets-manager": "Izmantojiet IAM lietotāja vai lomas piekļuves atslēgu, kurai ir atļauts secretsmanager:GetSecretValue un ListSecrets. Pievienojiet #key, lai izlasītu vienu JSON noslēpuma atslēgu. Atsauce:",
+        "azure-key-vault": "Izmantojiet lietotnes reģistrāciju ar klienta noslēpumu, kas var iegūt un uzskaitīt noslēpumus šajā kartē. Pievienojiet /version, lai fiksētu versiju. Atsauce:",
+        "gcp-secret-manager": "Izmantojiet pakalpojumu konta atslēgu ar Secret Manager Secret Accessor lomu. Pievienojiet /version, lai fiksētu versiju, citādi jaunākā. Atsauce:"
       },
       "picker": {
         "open": "Izvēlieties no kartes",
@@ -9277,7 +9292,11 @@
         "retry": "Atslēgts. Pieslēdzieties serverim vēlreiz.",
         "none": "Nav kartes, ko atslēgt",
         "noneHint": "Lūdziet administratoru pievienot Bitwarden vai Vaultwarden avotu, kur katrs lietotājs pieteicas."
-      }
+      },
+      "kdbxUrlLabel": "Faila adrese",
+      "awsEndpointLabel": "Galapunkts",
+      "vaultUrlLabel": "Kartes URL",
+      "filePick": "Izvēlieties failu"
     }
   },
   "jobs": {

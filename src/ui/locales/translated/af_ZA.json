@@ -9061,7 +9061,8 @@
         }
       },
       "plugin": {
-        "name": "Geheimebronne"
+        "name": "Geheimebronne",
+        "description": "Haal gasheerwagwoorde en sleutels uit 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure of Google Cloud wanneer jy verbind, in plaas daarvan om dit in Termix te stoor."
       },
       "deleteConfirm": "Verwyder die geheimebron {{name}}?",
       "kindLabel": "Tipe",
@@ -9089,7 +9090,17 @@
         "secretId": "AppRole geheim-ID",
         "namespace": "Naamruimte (opsioneel)",
         "sessionHours": "Ontsluiting duur (ure)",
-        "ssoIdentifier": "SSO-identifiseerder"
+        "ssoIdentifier": "SSO-identifiseerder",
+        "masterPassword": "Hoofwagwoord",
+        "keyFile": "Sleutellêer (opsioneel)",
+        "httpUsername": "Web-aanmeldingsgebruiker (opsioneel)",
+        "httpPassword": "Web-aanmeldingswagwoord (opsioneel)",
+        "accessKeyId": "Toegangssleutel-ID",
+        "secretAccessKey": "Geheime toegangssleutel",
+        "sessionToken": "Sessietoken (opsioneel)",
+        "region": "Streek (opsioneel, gelees van die eindpunt)",
+        "tenantId": "Huurder-ID",
+        "serviceAccountJson": "Diensrekening-sleutel (JSON-lêer)"
       },
       "kindHints": {
         "onepassword-connect": "Verwysing:",
@@ -9097,7 +9108,11 @@
         "bitwarden-sm": "Laat die URL soos dit is vir bitwarden.com, of gebruik u eie bediener se adres. Verwysing:",
         "hashicorp-vault": "Lees KV weergawe 1 of 2. Verwysing:",
         "bitwarden-cli": "Voer bw serve uit waar Termix dit kan bereik en hou die kluis ontgrendel. Veld is gebruikersnaam, wagwoord, totp, notas, uri of 'n aangepaste veldnaam. Verwysing:",
-        "bitwarden-vault": "Elke gebruiker ontsluit hul eie kluis met SSO, e-pos of 'n persoonlike API-sleutel, plus hul hoofwagwoord, en sien slegs wat hul rekening kan. Sessieduur is in ure (8 as leeg). Die SSO-identifiseerder is jou organisasie-identifiseerder, as jou bediener daarvoor vra. Veld is gebruikersnaam, wagwoord, totp, notas, uri, privatekey of 'n aangepaste veldnaam. Verwysing:"
+        "bitwarden-vault": "Elke gebruiker ontsluit hul eie kluis met SSO, e-pos of 'n persoonlike API-sleutel, plus hul hoofwagwoord, en sien slegs wat hul rekening kan. Sessieduur is in ure (8 as leeg). Die SSO-identifiseerder is jou organisasie-identifiseerder, as jou bediener daarvoor vra. Veld is gebruikersnaam, wagwoord, totp, notas, uri, privatekey of 'n aangepaste veldnaam. Verwysing:",
+        "keepass": "Termix laai die lêer af van hierdie adres, soos 'n WebDAV- of Nextcloud-skakel, en open dit met die hoofwagwoord. Veld is Wagwoord tensy jy #UserName, #URL, #Notes of 'n aangepaste veld byvoeg. Verwysing:",
+        "aws-secrets-manager": "Gebruik 'n toegangssleutel van 'n IAM-gebruiker of rol wat secretsmanager:GetSecretValue en ListSecrets toegelaat word. Voeg #key by om een sleutel van 'n JSON-geheim te lees. Verwysing:",
+        "azure-key-vault": "Gebruik 'n app-registrasie met 'n kliëntgeheim wat geheime in hierdie kluis kan kry en lys. Voeg /version by om 'n weergawe vas te pen. Verwysing:",
+        "gcp-secret-manager": "Gebruik 'n diensrekening-sleutel met die Secret Manager Secret Accessor-rool. Voeg /version by om 'n weergawe vas te pen, andersins die nuutste. Verwysing:"
       },
       "picker": {
         "open": "Kies uit 'n kluis",
@@ -9133,7 +9148,11 @@
         "retry": "Ontsluit. Verbind weer met die gasheer.",
         "none": "Geen kluis om te ontsluit nie",
         "noneHint": "Vra 'n admin om 'n Bitwarden- of Vaultwarden-bron by te voeg waar elke gebruiker aanmeld."
-      }
+      },
+      "kdbxUrlLabel": "Lêeradres",
+      "awsEndpointLabel": "Eindpunt",
+      "vaultUrlLabel": "Kluis-URL",
+      "filePick": "Kies lêer"
     }
   },
   "jobs": {

@@ -8917,7 +8917,8 @@
         }
       },
       "plugin": {
-        "name": "機密來源"
+        "name": "機密來源",
+        "description": "連接時從 1Password、Bitwarden、Infisical、HashiCorp Vault、KeePass、AWS、Azure 或 Google Cloud 拉取主機密碼與金鑰，而非將其儲存在 Termix 中。"
       },
       "deleteConfirm": "確定要刪除機密來源 {{name}} 嗎？",
       "kindLabel": "類型",
@@ -8945,7 +8946,17 @@
         "secretId": "AppRole 機密 ID",
         "namespace": "命名空間（選填）",
         "sessionHours": "解鎖持續時間（小時）",
-        "ssoIdentifier": "SSO 識別碼"
+        "ssoIdentifier": "SSO 識別碼",
+        "masterPassword": "主密碼",
+        "keyFile": "金鑰檔案（選填）",
+        "httpUsername": "網頁登入使用者（選填）",
+        "httpPassword": "網頁登入密碼（選填）",
+        "accessKeyId": "存取金鑰 ID",
+        "secretAccessKey": "秘密存取金鑰",
+        "sessionToken": "工作階段權杖（選填）",
+        "region": "區域（選填，將從端點讀取）",
+        "tenantId": "租用戶 ID",
+        "serviceAccountJson": "服務帳戶金鑰（JSON 檔案）"
       },
       "kindHints": {
         "onepassword-connect": "參考路徑：",
@@ -8953,7 +8964,11 @@
         "bitwarden-sm": "若使用 bitwarden.com 請保留預設 URL，或改用您自有伺服器的位址。參考路徑：",
         "hashicorp-vault": "讀取 KV 版本 1 或 2。參考路徑：",
         "bitwarden-cli": "在 Termix 可存取的環境中執行 bw serve，並保持金庫解鎖狀態。欄位可為 username、password、totp、notes、uri 或自訂欄位名稱。參考路徑：",
-        "bitwarden-vault": "每位使用者透過 SSO、電子郵件或個人 API 金鑰，加上主密碼來解鎖自己的金鑰庫，且僅能看到其帳戶允許的內容。工作階段長度以小時為單位（若為空則為 8 小時）。SSO 識別碼是您的組織識別碼（若您的伺服器要求）。欄位為 username、password、totp、notes、uri、privatekey 或自訂欄位名稱。參考："
+        "bitwarden-vault": "每位使用者透過 SSO、電子郵件或個人 API 金鑰，加上主密碼來解鎖自己的金鑰庫，且僅能看到其帳戶允許的內容。工作階段長度以小時為單位（若為空則為 8 小時）。SSO 識別碼是您的組織識別碼（若您的伺服器要求）。欄位為 username、password、totp、notes、uri、privatekey 或自訂欄位名稱。參考：",
+        "keepass": "Termix 會從此位址（例如 WebDAV 或 Nextcloud 連結）下載檔案，並使用主密碼開啟。欄位預設為 Password，除非您新增 #UserName、#URL、#Notes 或自訂欄位。參考：",
+        "aws-secrets-manager": "使用具有 secretsmanager:GetSecretValue 和 ListSecrets 權限的 IAM 使用者或角色的存取金鑰。新增 #key 以讀取 JSON 秘密中的單一鍵值。參考：",
+        "azure-key-vault": "使用具有客戶端密碼的應用程式註冊，該密碼可在此金鑰庫中取得並列出秘密。新增 /version 以固定版本。參考：",
+        "gcp-secret-manager": "使用具有 Secret Manager Secret Accessor 角色的服務帳戶金鑰。新增 /version 以固定版本，否則為最新版本。參考："
       },
       "picker": {
         "open": "從金鑰庫選取",
@@ -8989,7 +9004,11 @@
         "retry": "已解鎖。請重新連接至主機。",
         "none": "無金鑰庫可解鎖",
         "noneHint": "請管理員新增每位使用者個別登入的 Bitwarden 或 Vaultwarden 來源。"
-      }
+      },
+      "kdbxUrlLabel": "檔案位址",
+      "awsEndpointLabel": "端點",
+      "vaultUrlLabel": "金鑰庫 URL",
+      "filePick": "選取檔案"
     }
   },
   "jobs": {

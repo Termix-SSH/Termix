@@ -9061,7 +9061,8 @@
         }
       },
       "plugin": {
-        "name": "Salasanahallinnat"
+        "name": "Salasanahallinnat",
+        "description": "Hae isäntien salasanat ja avaimet 1Passwordista, Bitwardenista, Infisicalista, HashiCorp Vaultista, KeePassista, AWS:stä, Azuresta tai Google Cloudista yhdistäessäsi sen sijaan, että tallentaisit ne Termixiin."
       },
       "deleteConfirm": "Haluatko poistaa salasanahallinnan {{name}}?",
       "kindLabel": "Tyyppi",
@@ -9089,7 +9090,17 @@
         "secretId": "AppRole-salaisuuden ID",
         "namespace": "Nimetila (valinnainen)",
         "sessionHours": "Lukituksen avaus kestää (tuntia)",
-        "ssoIdentifier": "SSO-tunniste"
+        "ssoIdentifier": "SSO-tunniste",
+        "masterPassword": "Pääsalasana",
+        "keyFile": "Avaintiedosto (valinnainen)",
+        "httpUsername": "Verkkokirjautumisen käyttäjätunnus (valinnainen)",
+        "httpPassword": "Verkkokirjautumisen salasana (valinnainen)",
+        "accessKeyId": "Pääsyavaimen tunnus",
+        "secretAccessKey": "Salainen pääsyavain",
+        "sessionToken": "Istunto-token (valinnainen)",
+        "region": "Alue (valinnainen, luetaan päätepisteestä)",
+        "tenantId": "Maksuyksikön tunnus",
+        "serviceAccountJson": "Palvelutilin avain (JSON-tiedosto)"
       },
       "kindHints": {
         "onepassword-connect": "Viite:",
@@ -9097,7 +9108,11 @@
         "bitwarden-sm": "Jätä URL-osoite ennallaan bitwarden.comia varten tai käytä omaa palvelimesi osoitetta. Viite:",
         "hashicorp-vault": "Lukee KV-version 1 tai 2. Viite:",
         "bitwarden-cli": "Suorita bw serve -palvelu paikassa, johon Termix voi yhdistää, ja pidä vault avattuna. Kenttä on käyttäjätunnus, salasana, totp, muistiinpanot, uri tai mukautettu kentän nimi. Viite:",
-        "bitwarden-vault": "Jokainen käyttäjä avaa oman salvasensa lukituksen SSO:lla, sähköpostilla tai henkilökohtaisella API-avaimella sekä pääsalasanallaan ja näkee vain sen, mitä hänen tilinsä sallii. Istunnon pituus on tunneissa (8, jos tyhjä). SSO-tunniste on organisaatiosi tunnus, jos palvelimesi pyytää sitä. Kenttä on käyttäjätunnus, salasana, totp, muistiinpanot, uri, yksityisavain tai mukautettu kentän nimi. Viite:"
+        "bitwarden-vault": "Jokainen käyttäjä avaa oman salvasensa lukituksen SSO:lla, sähköpostilla tai henkilökohtaisella API-avaimella sekä pääsalasanallaan ja näkee vain sen, mitä hänen tilinsä sallii. Istunnon pituus on tunneissa (8, jos tyhjä). SSO-tunniste on organisaatiosi tunnus, jos palvelimesi pyytää sitä. Kenttä on käyttäjätunnus, salasana, totp, muistiinpanot, uri, yksityisavain tai mukautettu kentän nimi. Viite:",
+        "keepass": "Termix lataa tiedoston tästä osoitteesta, kuten WebDAV- tai Nextcloud-linkistä, ja avaa sen pääsalasanalla. Kenttä on Salasana, ellei lisätä #UserName, #URL, #Notes tai mukautettua kenttää. Viite:",
+        "aws-secrets-manager": "Käytä IAM-käyttäjän tai -roolin pääsyavainta, jolla on oikeudet secretsmanager:GetSecretValue ja ListSecrets. Lisää #key lukeaksesi yhden avaimen JSON-salaisuudesta. Viite:",
+        "azure-key-vault": "Käytä sovellusrekisteröintiä, jossa on asiakassalaisuus, jolla voi hakea ja listata salaisuuksia tässä salvasssa. Lisää /version kiinnittääksesi version. Viite:",
+        "gcp-secret-manager": "Käytä palvelutilin avainta, jossa on Secret Manager Secret Accessor -rooli. Lisää /version kiinnittääksesi version, muuten uusinta. Viite:"
       },
       "picker": {
         "open": "Valitse salvassta",
@@ -9133,7 +9148,11 @@
         "retry": "Lukitus avattu. Yhdistä isäntään uudelleen.",
         "none": "Ei salvasa, jonka lukitus avattaisiin",
         "noneHint": "Pyydä ylläpitäjää lisäämään Bitwarden- tai Vaultwarden-lähde, jossa jokainen käyttäjä kirjautuu sisään."
-      }
+      },
+      "kdbxUrlLabel": "Tiedoston osoite",
+      "awsEndpointLabel": "Päätepiste",
+      "vaultUrlLabel": "Salvan URL",
+      "filePick": "Valitse tiedosto"
     }
   },
   "jobs": {

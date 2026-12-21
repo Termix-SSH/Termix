@@ -117,67 +117,7 @@ describe("private addresses", () => {
   });
 });
 
-describe("a source of a retired kind", () => {
-  const RETIRED = [
-    ["keepass", "KeePass"],
-    ["aws-secrets-manager", "AWS Secrets Manager"],
-    ["azure-key-vault", "Azure Key Vault"],
-    ["gcp-secret-manager", "Google Cloud Secret Manager"],
-  ];
-
-  async function withRows() {
-    const calls = await start();
-    const insert = server.db.sqlite.prepare(
-      "INSERT INTO p_secret_sources_sources (id, user_id, name, kind, base_url) VALUES (?, 'user-1', ?, ?, 'https://old.test')",
-    );
-    for (const [kind, name] of RETIRED) insert.run(kind, name, kind);
-    return calls;
-  }
-  const rows = () =>
-    server.db.sqlite
-      .prepare("SELECT * FROM p_secret_sources_sources ORDER BY id")
-      .all();
-
-  it("stays listed, marked as unsupported", async () => {
-    await withRows();
-    const { sources } = (await server.request("GET", "/")).body;
-    expect(sources).toHaveLength(4);
-    for (const source of sources) expect(source.supported).toBe(false);
-    const added = await server.request("POST", "/", { body: VAULT });
-    expect(added.body.source.supported).toBe(true);
-  });
-
-  it.each(RETIRED)("%s fails with a clear message", async (kind, name) => {
-    const calls = await withRows();
-    const before = rows();
-    const message = expect.stringContaining(
-      `${name} secret sources are no longer supported`,
-    );
-    const test = await server.request("POST", `/${kind}/test`);
-    expect(test.body).toEqual({ ok: false, error: message });
-    for (const res of [
-      await server.request("GET", `/${kind}/items`),
-      await server.request("GET", `/${kind}/fields?item=x`),
-      await server.request("PUT", `/${kind}`, { body: { name: "x" } }),
-      await server.request("POST", "/", { body: { ...VAULT, kind } }),
-    ]) {
-      expect(res.status).toBe(400);
-      expect(res.body.error).toEqual(message);
-    }
-    expect(rows()).toEqual(before);
-    expect(calls).toEqual([]);
-  });
-
-  it("says so for a reference, and can be deleted by its owner", async () => {
-    await withRows();
-    const res = await server.request("POST", "/test-reference", {
-      body: { reference: "kdbx://Servers/web" },
-    });
-    expect(res.body).toMatchObject({ ok: false, status: "unsupported" });
-    expect((await server.request("DELETE", "/keepass")).status).toBe(200);
-    expect(rows()).toHaveLength(3);
-  });
-
+describe("an unknown kind", () => {
   it("refuses a kind nobody ever had", async () => {
     await start();
     const res = await server.request("POST", "/", {

@@ -9349,7 +9349,8 @@
         }
       },
       "plugin": {
-        "name": "Źródła haseł"
+        "name": "Źródła haseł",
+        "description": "Pobieraj hasła i klucze hostów z 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure lub Google Cloud podczas łączenia się, zamiast przechowywać je w Termix."
       },
       "deleteConfirm": "Usunąć źródło haseł {{name}}?",
       "kindLabel": "Typ",
@@ -9377,7 +9378,17 @@
         "secretId": "Tajny ID AppRole",
         "namespace": "Przestrzeń nazw (opcjonalnie)",
         "sessionHours": "Czas trwania odblokowania (godziny)",
-        "ssoIdentifier": "Identyfikator SSO"
+        "ssoIdentifier": "Identyfikator SSO",
+        "masterPassword": "Hasło główne",
+        "keyFile": "Plik klucza (opcjonalnie)",
+        "httpUsername": "Użytkownik logowania webowego (opcjonalnie)",
+        "httpPassword": "Hasło logowania webowego (opcjonalnie)",
+        "accessKeyId": "ID klucza dostępu",
+        "secretAccessKey": "Tajny klucz dostępu",
+        "sessionToken": "Token sesji (opcjonalnie)",
+        "region": "Region (opcjonalnie, odczytywany z punktu końcowego)",
+        "tenantId": "ID najemcy",
+        "serviceAccountJson": "Klucz konta usługi (plik JSON)"
       },
       "kindHints": {
         "onepassword-connect": "Odwołanie:",
@@ -9385,7 +9396,11 @@
         "bitwarden-sm": "Pozostaw URL bez zmian dla bitwarden.com lub użyj adresu własnego serwera. Odwołanie:",
         "hashicorp-vault": "Odczytuje dane z KV wersji 1 lub 2. Odwołanie:",
         "bitwarden-cli": "Uruchom bw serve w miejscu dostępnym dla Termix i utrzymuj vault odblokowany. Pole to może być nazwa użytkownika, hasło, totp, notatki, uri lub nazwa niestandardowego pola. Odwołanie:",
-        "bitwarden-vault": "Każdy użytkownik odblokowuje własny Vault za pomocą SSO, e-maila lub osobistego klucza API oraz hasła głównego i widzi tylko to, na co pozwala jego konto. Długość sesji podaje się w godzinach (8, jeśli puste). Identyfikator SSO to identyfikator Twojej organizacji, jeśli serwer o niego prosi. Pole to może być nazwa użytkownika, hasło, totp, notatki, uri, privatekey lub nazwa niestandardowego pola. Dokumentacja:"
+        "bitwarden-vault": "Każdy użytkownik odblokowuje własny Vault za pomocą SSO, e-maila lub osobistego klucza API oraz hasła głównego i widzi tylko to, na co pozwala jego konto. Długość sesji podaje się w godzinach (8, jeśli puste). Identyfikator SSO to identyfikator Twojej organizacji, jeśli serwer o niego prosi. Pole to może być nazwa użytkownika, hasło, totp, notatki, uri, privatekey lub nazwa niestandardowego pola. Dokumentacja:",
+        "keepass": "Termix pobiera plik z tego adresu, np. z linku WebDAV lub Nextcloud, i otwiera go przy użyciu hasła głównego. Domyślnie pole to jest Hasło, chyba że dodasz #UserName, #URL, #Notes lub niestandardowe pole. Dokumentacja:",
+        "aws-secrets-manager": "Użyj klucza dostępu użytkownika lub roli IAM z uprawnieniami secretsmanager:GetSecretValue i ListSecrets. Dodaj #key, aby odczytać pojedynczy klucz z tajności w formacie JSON. Dokumentacja:",
+        "azure-key-vault": "Użyj rejestracji aplikacji z tajnym kluczem klienta, który może pobierać i listować tajności w tym Vault. Dodaj /version, aby przypisać konkretną wersję. Dokumentacja:",
+        "gcp-secret-manager": "Użyj klucza konta usługi z rolą Secret Manager Secret Accessor. Dodaj /version, aby przypisać konkretną wersję; w przeciwnym razie używana jest najnowsza. Dokumentacja:"
       },
       "picker": {
         "open": "Wybierz z Vault",
@@ -9421,7 +9436,11 @@
         "retry": "Odblokowano. Połącz się ponownie z hostem.",
         "none": "Brak Vault do odblokowania",
         "noneHint": "Poproś administratora o dodanie źródła Bitwarden lub Vaultwarden, w którym każdy użytkownik loguje się indywidualnie."
-      }
+      },
+      "kdbxUrlLabel": "Adres pliku",
+      "awsEndpointLabel": "Punkt końcowy",
+      "vaultUrlLabel": "URL Vault",
+      "filePick": "Wybierz plik"
     }
   },
   "jobs": {

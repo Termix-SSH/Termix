@@ -9205,7 +9205,8 @@
         }
       },
       "plugin": {
-        "name": "Sources de secrets"
+        "name": "Sources de secrets",
+        "description": "Récupérez les mots de passe et clés des hôtes depuis 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure ou Google Cloud lors de la connexion, au lieu de les stocker dans Termix."
       },
       "deleteConfirm": "Supprimer la source de secrets {{name}} ?",
       "kindLabel": "Type",
@@ -9233,7 +9234,17 @@
         "secretId": "ID de secret AppRole",
         "namespace": "Espace de noms (facultatif)",
         "sessionHours": "Durée du déverrouillage (heures)",
-        "ssoIdentifier": "Identifiant SSO"
+        "ssoIdentifier": "Identifiant SSO",
+        "masterPassword": "Mot de passe maître",
+        "keyFile": "Fichier clé (facultatif)",
+        "httpUsername": "Utilisateur de connexion web (facultatif)",
+        "httpPassword": "Mot de passe de connexion web (facultatif)",
+        "accessKeyId": "ID de clé d'accès",
+        "secretAccessKey": "Clé d'accès secrète",
+        "sessionToken": "Jeton de session (facultatif)",
+        "region": "Région (facultatif, lu depuis le point de terminaison)",
+        "tenantId": "ID du locataire",
+        "serviceAccountJson": "Clé de compte de service (fichier JSON)"
       },
       "kindHints": {
         "onepassword-connect": "Référence :",
@@ -9241,7 +9252,11 @@
         "bitwarden-sm": "Laissez l'URL telle quelle pour bitwarden.com, ou utilisez l'adresse de votre propre serveur. Référence :",
         "hashicorp-vault": "Lit les versions KV 1 ou 2. Référence :",
         "bitwarden-cli": "Exécutez bw serve là où Termix peut l'atteindre et gardez le coffre déverrouillé. Le champ est le nom d'utilisateur, le mot de passe, le TOTP, les notes, l'URI ou un nom de champ personnalisé. Référence :",
-        "bitwarden-vault": "Chaque utilisateur déverrouille son propre coffre-fort via SSO, email ou une clé API personnelle, ainsi que son mot de passe maître, et ne voit que ce que son compte lui permet. La durée de session est en heures (8 si vide). L'identifiant SSO est l'identifiant de votre organisation, si votre serveur en demande un. Le champ est username, password, totp, notes, uri, privatekey ou un nom de champ personnalisé. Référence :"
+        "bitwarden-vault": "Chaque utilisateur déverrouille son propre coffre-fort via SSO, email ou une clé API personnelle, ainsi que son mot de passe maître, et ne voit que ce que son compte lui permet. La durée de session est en heures (8 si vide). L'identifiant SSO est l'identifiant de votre organisation, si votre serveur en demande un. Le champ est username, password, totp, notes, uri, privatekey ou un nom de champ personnalisé. Référence :",
+        "keepass": "Termix télécharge le fichier depuis cette adresse, comme un lien WebDAV ou Nextcloud, et l'ouvre avec le mot de passe maître. Le champ est Password sauf si vous ajoutez #UserName, #URL, #Notes ou un champ personnalisé. Référence :",
+        "aws-secrets-manager": "Utilisez une clé d'accès d'un utilisateur ou rôle IAM autorisé à secretsmanager:GetSecretValue et ListSecrets. Ajoutez #key pour lire une clé spécifique d'un secret JSON. Référence :",
+        "azure-key-vault": "Utilisez une inscription d'application avec un secret client autorisé à récupérer et lister les secrets dans ce coffre-fort. Ajoutez /version pour fixer une version. Référence :",
+        "gcp-secret-manager": "Utilisez une clé de compte de service avec le rôle Secret Manager Secret Accessor. Ajoutez /version pour fixer une version, sinon la plus récente est utilisée. Référence :"
       },
       "picker": {
         "open": "Choisir depuis un coffre-fort",
@@ -9277,7 +9292,11 @@
         "retry": "Déverrouillé. Connectez-vous à nouveau à l'hôte.",
         "none": "Aucun coffre-fort à déverrouiller",
         "noneHint": "Demandez à un administrateur d'ajouter une source Bitwarden ou Vaultwarden où chaque utilisateur se connecte."
-      }
+      },
+      "kdbxUrlLabel": "Adresse du fichier",
+      "awsEndpointLabel": "Point de terminaison",
+      "vaultUrlLabel": "URL du coffre-fort",
+      "filePick": "Sélectionner un fichier"
     }
   },
   "jobs": {

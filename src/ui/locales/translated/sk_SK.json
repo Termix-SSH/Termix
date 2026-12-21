@@ -9348,7 +9348,8 @@
         }
       },
       "plugin": {
-        "name": "Zdroje tajomstiev"
+        "name": "Zdroje tajomstiev",
+        "description": "Pri pripájaní získavajte heslá a kľúče hostiteľov z 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure alebo Google Cloud namiesto ich ukladania v Termix."
       },
       "deleteConfirm": "Odstrániť zdroj tajomstiev {{name}}?",
       "kindLabel": "Typ",
@@ -9376,7 +9377,17 @@
         "secretId": "Tajomné ID AppRole",
         "namespace": "Menový priestor (voliteľné)",
         "sessionHours": "Trvanie odomknutia (hodiny)",
-        "ssoIdentifier": "SSO identifikátor"
+        "ssoIdentifier": "SSO identifikátor",
+        "masterPassword": "Hlavné heslo",
+        "keyFile": "Súbor s kľúčom (voliteľné)",
+        "httpUsername": "Používateľ pre webové prihlásenie (voliteľné)",
+        "httpPassword": "Heslo pre webové prihlásenie (voliteľné)",
+        "accessKeyId": "ID prístupového kľúča",
+        "secretAccessKey": "Tajný prístupový kľúč",
+        "sessionToken": "Token relácie (voliteľné)",
+        "region": "Región (voliteľné, číta sa z koncového bodu)",
+        "tenantId": "ID prenajímateľa",
+        "serviceAccountJson": "Kľúč služobného účtu (súbor JSON)"
       },
       "kindHints": {
         "onepassword-connect": "Odkaz:",
@@ -9384,7 +9395,11 @@
         "bitwarden-sm": "Nechajte URL tak, ako je, pre bitwarden.com, alebo použite adresu vlastného servera. Odkaz:",
         "hashicorp-vault": "Číta KV verziu 1 alebo 2. Odkaz:",
         "bitwarden-cli": "Spustite bw serve na mieste, kde ho Termix môže dosiahnuť, a nechajte vault odomknutý. Pole je používateľské meno, heslo, totp, poznámky, uri alebo názov vlastného poľa. Odkaz:",
-        "bitwarden-vault": "Každý používateľ odomkne svoj vlastný vault pomocou SSO, e-mailu alebo osobného API kľúča spolu s hlavným heslom a uvidí len to, čo jeho účet umožňuje. Dĺžka relácie je v hodinách (8, ak je prázdne). SSO identifikátor je identifikátor vašej organizácie, ak o neho server žiada. Pole je meno používateľa, heslo, totp, poznámky, uri, privatekey alebo názov vlastného poľa. Referencia:"
+        "bitwarden-vault": "Každý používateľ odomkne svoj vlastný vault pomocou SSO, e-mailu alebo osobného API kľúča spolu s hlavným heslom a uvidí len to, čo jeho účet umožňuje. Dĺžka relácie je v hodinách (8, ak je prázdne). SSO identifikátor je identifikátor vašej organizácie, ak o neho server žiada. Pole je meno používateľa, heslo, totp, poznámky, uri, privatekey alebo názov vlastného poľa. Referencia:",
+        "keepass": "Termix stiahne súbor z tejto adresy, napríklad odkaz na WebDAV alebo Nextcloud, a otvorí ho pomocou hlavného hesla. Pole je Heslo, pokiaľ nepridáte #UserName, #URL, #Notes alebo vlastné pole. Referencia:",
+        "aws-secrets-manager": "Použite prístupový kľúč používateľa alebo role IAM s povolením secretsmanager:GetSecretValue a ListSecrets. Pridajte #key na čítanie jedného kľúča z tajného JSON. Referencia:",
+        "azure-key-vault": "Použite registráciu aplikácie s tajným kľúčom klienta, ktorý môže získať a zoznamovať tajné údaje v tomto vaulte. Pridajte /version na fixovanie verzie. Referencia:",
+        "gcp-secret-manager": "Použite kľúč služobného účtu s rolou Secret Manager Secret Accessor. Pridajte /version na fixovanie verzie, inak sa použije najnovšia. Referencia:"
       },
       "picker": {
         "open": "Vybrať z vaultu",
@@ -9420,7 +9435,11 @@
         "retry": "Odomknuté. Opäť sa pripojte k hostiteľovi.",
         "none": "Žiadny vault na odomknutie",
         "noneHint": "Požiadajte administrátora, aby pridal zdroj Bitwarden alebo Vaultwarden, kde sa každý používateľ prihlási."
-      }
+      },
+      "kdbxUrlLabel": "Adresa súboru",
+      "awsEndpointLabel": "Koncový bod",
+      "vaultUrlLabel": "URL vaultu",
+      "filePick": "Vybrať súbor"
     }
   },
   "jobs": {

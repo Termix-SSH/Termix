@@ -6,8 +6,6 @@ export interface SecretSource {
   baseUrl: string;
   shared: boolean;
   owned: boolean;
-  /** False for a kind Termix no longer reads. */
-  supported: boolean;
 }
 
 /** One row of GET /:id/items. */
@@ -47,6 +45,10 @@ export interface KindField {
   secret: boolean;
   optional?: boolean;
   placeholder?: string;
+  /** Picked as a file, and how its content is sent. */
+  file?: "text" | "base64";
+  /** Few people need it, so it sits under Advanced. */
+  advanced?: boolean;
 }
 
 export interface KindSpec {
@@ -150,6 +152,97 @@ export const KIND_SPECS: KindSpec[] = [
       { key: "clientSecret", labelKey: "fields.clientSecret", secret: true },
     ],
   },
+  {
+    kind: "keepass",
+    urlLabelKey: "kdbxUrlLabel",
+    defaultUrl: "",
+    urlPlaceholder:
+      "https://cloud.example.com/remote.php/dav/files/me/Passwords.kdbx",
+    example: "kdbx://Servers/web-1#Password",
+    fields: [
+      {
+        key: "masterPassword",
+        labelKey: "fields.masterPassword",
+        secret: true,
+      },
+      {
+        key: "keyFile",
+        labelKey: "fields.keyFile",
+        secret: true,
+        optional: true,
+        file: "base64",
+      },
+      {
+        key: "httpUsername",
+        labelKey: "fields.httpUsername",
+        secret: false,
+        optional: true,
+      },
+      {
+        key: "httpPassword",
+        labelKey: "fields.httpPassword",
+        secret: true,
+        optional: true,
+      },
+    ],
+  },
+  {
+    kind: "aws-secrets-manager",
+    urlLabelKey: "awsEndpointLabel",
+    defaultUrl: "https://secretsmanager.us-east-1.amazonaws.com",
+    urlPlaceholder: "https://secretsmanager.eu-west-1.amazonaws.com",
+    example: "aws-sm://prod/db#password",
+    fields: [
+      { key: "accessKeyId", labelKey: "fields.accessKeyId", secret: false },
+      {
+        key: "secretAccessKey",
+        labelKey: "fields.secretAccessKey",
+        secret: true,
+      },
+      {
+        key: "sessionToken",
+        labelKey: "fields.sessionToken",
+        secret: true,
+        optional: true,
+        advanced: true,
+      },
+      {
+        key: "region",
+        labelKey: "fields.region",
+        secret: false,
+        optional: true,
+        advanced: true,
+        placeholder: "us-east-1",
+      },
+    ],
+  },
+  {
+    kind: "azure-key-vault",
+    urlLabelKey: "vaultUrlLabel",
+    defaultUrl: "",
+    urlPlaceholder: "https://my-vault.vault.azure.net",
+    example: "azkv://db-password",
+    fields: [
+      { key: "tenantId", labelKey: "fields.tenantId", secret: false },
+      { key: "clientId", labelKey: "fields.clientId", secret: false },
+      { key: "clientSecret", labelKey: "fields.clientSecret", secret: true },
+    ],
+  },
+  {
+    kind: "gcp-secret-manager",
+    urlLabelKey: "serverUrlLabel",
+    defaultUrl: "https://secretmanager.googleapis.com",
+    urlPlaceholder: "https://secretmanager.googleapis.com",
+    example: "gcpsm://my-project/db-password",
+    fields: [
+      {
+        key: "serviceAccountJson",
+        labelKey: "fields.serviceAccountJson",
+        secret: true,
+        file: "text",
+      },
+    ],
+  },
 ];
 
 export const specFor = (kind: string): KindSpec | undefined =>
@@ -175,7 +268,7 @@ export function serializeCredential(
   return filled.length > 0 ? JSON.stringify(Object.fromEntries(filled)) : "";
 }
 
-/** Whether the typed values are enough to save a new source. */
+/** Whether the typed values are a whole login, as a save replaces all of it. */
 export function credentialComplete(
   spec: KindSpec,
   values: Record<string, string>,
@@ -186,6 +279,8 @@ export function credentialComplete(
       (values.roleId?.trim() && values.secretId?.trim())
     );
   }
+  // Some files open with a key file alone.
+  if (spec.kind === "keepass" && values.keyFile) return true;
   return spec.fields.every(
     (field) => field.optional || !!values[field.key]?.trim(),
   );

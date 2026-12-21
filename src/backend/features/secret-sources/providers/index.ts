@@ -1,8 +1,12 @@
+import { awsSecretsManagerProvider } from "./aws-secrets-manager.js";
+import { azureKeyVaultProvider } from "./azure-key-vault.js";
 import { bitwardenCliProvider } from "./bitwarden-cli.js";
 import { bitwardenSmProvider } from "./bitwarden-sm.js";
 import { bitwardenVaultProvider } from "./bitwarden-vault.js";
+import { gcpSecretManagerProvider } from "./gcp-secret-manager.js";
 import { vaultProvider } from "./hashicorp-vault.js";
 import { infisicalProvider } from "./infisical.js";
+import { keepassProvider } from "./keepass.js";
 import { onePasswordProvider } from "./onepassword.js";
 import type { SecretProvider } from "./types.js";
 
@@ -13,6 +17,10 @@ export const PROVIDERS = [
   vaultProvider,
   bitwardenCliProvider,
   bitwardenVaultProvider,
+  keepassProvider,
+  awsSecretsManagerProvider,
+  azureKeyVaultProvider,
+  gcpSecretManagerProvider,
 ] as SecretProvider[];
 
 /** The kinds that resolve one reference scheme. */

@@ -9348,7 +9348,8 @@
         }
       },
       "plugin": {
-        "name": "Zdroje tajných klíčů"
+        "name": "Zdroje tajných klíčů",
+        "description": "Při připojení načítejte hesla a klíče hostitelů z 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure nebo Google Cloud místo jejich ukládání v Termix."
       },
       "deleteConfirm": "Smazat zdroj tajných klíčů {{name}}?",
       "kindLabel": "Typ",
@@ -9376,7 +9377,17 @@
         "secretId": "Tajné ID AppRole",
         "namespace": "Prostor jmen (volitelné)",
         "sessionHours": "Doba odemknutí (hodiny)",
-        "ssoIdentifier": "Identifikátor SSO"
+        "ssoIdentifier": "Identifikátor SSO",
+        "masterPassword": "Hlavní heslo",
+        "keyFile": "Soubor s klíčem (volitelné)",
+        "httpUsername": "Uživatel webového přihlášení (volitelné)",
+        "httpPassword": "Heslo webového přihlášení (volitelné)",
+        "accessKeyId": "ID přístupového klíče",
+        "secretAccessKey": "Tajný přístupový klíč",
+        "sessionToken": "Token relace (volitelné)",
+        "region": "Region (volitelné, načteno z koncového bodu)",
+        "tenantId": "ID pronajímatele",
+        "serviceAccountJson": "Klíč služby (soubor JSON)"
       },
       "kindHints": {
         "onepassword-connect": "Odkaz:",
@@ -9384,7 +9395,11 @@
         "bitwarden-sm": "Pro bitwarden.com nechte adresu tak, jak je, nebo použijte adresu vlastního serveru. Odkaz:",
         "hashicorp-vault": "Čte verzi KV 1 nebo 2. Odkaz:",
         "bitwarden-cli": "Spusťte bw serve na místě, kde k němu Termix má přístup, a nechte trezor odemčený. Pole je uživatelské jméno, heslo, totp, poznámky, uri nebo název vlastního pole. Odkaz:",
-        "bitwarden-vault": "Každý uživatel odemkne svůj vlastní trezor pomocí SSO, e-mailu nebo osobního API klíče spolu se svým hlavním heslem a vidí pouze to, co jeho účet umožňuje. Délka relace je v hodinách (8 pokud je prázdné). Identifikátor SSO je identifikátor vaší organizace, pokud o něj váš server žádá. Pole je username, password, totp, notes, uri, privatekey nebo název vlastního pole. Reference:"
+        "bitwarden-vault": "Každý uživatel odemkne svůj vlastní trezor pomocí SSO, e-mailu nebo osobního API klíče spolu se svým hlavním heslem a vidí pouze to, co jeho účet umožňuje. Délka relace je v hodinách (8 pokud je prázdné). Identifikátor SSO je identifikátor vaší organizace, pokud o něj váš server žádá. Pole je username, password, totp, notes, uri, privatekey nebo název vlastního pole. Reference:",
+        "keepass": "Termix stáhne soubor z této adresy, například z odkazu WebDAV nebo Nextcloud, a otevře jej pomocí hlavního hesla. Pole je Heslo, pokud nepřidáte #UserName, #URL, #Notes nebo vlastní pole. Reference:",
+        "aws-secrets-manager": "Použijte přístupový klíč uživatele nebo role IAM s oprávněním secretsmanager:GetSecretValue a ListSecrets. Přidejte #key pro čtení jednoho klíče z tajného JSON. Reference:",
+        "azure-key-vault": "Použijte registraci aplikace s tajným klíčem klienta, který může získávat a vypisovat tajné informace v tomto trezoru. Přidejte /version pro pevnou verzi. Reference:",
+        "gcp-secret-manager": "Použijte klíč služby s rolí Secret Manager Secret Accessor. Přidejte /version pro pevnou verzi, jinak se použije nejnovější. Reference:"
       },
       "picker": {
         "open": "Vybrat z trezoru",
@@ -9420,7 +9435,11 @@
         "retry": "Odemčeno. Připojte se k hostiteli znovu.",
         "none": "Žádný trezor k odemknutí",
         "noneHint": "Požádejte správce, aby přidal zdroj Bitwarden nebo Vaultwarden, kde se každý uživatel přihlašuje."
-      }
+      },
+      "kdbxUrlLabel": "Adresa souboru",
+      "awsEndpointLabel": "Koncový bod",
+      "vaultUrlLabel": "URL trezoru",
+      "filePick": "Vybrat soubor"
     }
   },
   "jobs": {

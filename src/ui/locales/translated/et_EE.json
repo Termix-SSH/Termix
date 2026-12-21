@@ -9060,7 +9060,8 @@
         }
       },
       "plugin": {
-        "name": "Salajased allikad"
+        "name": "Salajased allikad",
+        "description": "Hõlma hostide paroolid ja võtmed 1Passwordist, Bitwardenist, Infisicalist, HashiCorp Vaultist, KeePassist, AWS-ist, Azure'ist või Google Cloudist, kui ühendate, mitte salvesta neid Termixi."
       },
       "deleteConfirm": "Kustutada salaja allikas {{name}}?",
       "kindLabel": "Tüüp",
@@ -9088,7 +9089,17 @@
         "secretId": "AppRole'i saladuse ID",
         "namespace": "Nimeruum (valikuline)",
         "sessionHours": "Lukustuse kehtivusaeg (tundides)",
-        "ssoIdentifier": "SSO-tunnus"
+        "ssoIdentifier": "SSO-tunnus",
+        "masterPassword": "Põhisalasona",
+        "keyFile": "Võtmefail (valikuline)",
+        "httpUsername": "Veebisisselogimise kasutaja (valikuline)",
+        "httpPassword": "Veebisisselogimise parool (valikuline)",
+        "accessKeyId": "Juurdepääsupiirde ID",
+        "secretAccessKey": "Salajane juurdepäävivi",
+        "sessionToken": "Seansi token (valikuline)",
+        "region": "Piirkond (valikuline, loetakse lõpp-punktist)",
+        "tenantId": "Müüri ID",
+        "serviceAccountJson": "Teenuse konto võti (JSON-fail)"
       },
       "kindHints": {
         "onepassword-connect": "Viide:",
@@ -9096,7 +9107,11 @@
         "bitwarden-sm": "Jätke URL muutumatuna bitwarden.com jaoks või kasutage oma serveri aadressi. Viide:",
         "hashicorp-vault": "Loeb KV versiooni 1 või 2. Viide:",
         "bitwarden-cli": "Käivitage bw serve kohas, kuhu Termix saab ligi, ja hoidke vault avatuna. Välja on kasutajanimi, parool, totp, märkmed, uri või kohandatud välja nimi. Viide:",
-        "bitwarden-vault": "Iga kasutaja avab oma hoidla lukustuse SSO, e-posti või isiku API-võtme ning oma peasaladuse abil ja näeb ainult seda, mida tema konto lubab. Seansi pikkus on tundides (8, kui tühi). SSO-tunnus on sinu organisatsiooni tunnustaja, kui sinu server seda küsib. Välja nimi on username, password, totp, notes, uri, privatekey või kohandatud välja nimi. Viide:"
+        "bitwarden-vault": "Iga kasutaja avab oma hoidla lukustuse SSO, e-posti või isiku API-võtme ning oma peasaladuse abil ja näeb ainult seda, mida tema konto lubab. Seansi pikkus on tundides (8, kui tühi). SSO-tunnus on sinu organisatsiooni tunnustaja, kui sinu server seda küsib. Välja nimi on username, password, totp, notes, uri, privatekey või kohandatud välja nimi. Viide:",
+        "keepass": "Termix laadib faili selle aadressilt (näiteks WebDAV või Nextcloud link) ja avab selle peaparooliga. Väli on Parool, välja arvatud juhul, kui lisate #UserName, #URL, #Notes või kohandatud väli. Viide:",
+        "aws-secrets-manager": "Kasuta IAM-kasutaja või -rolli ligipääsuvõtit, millel on lubatud tegevused secretsmanager:GetSecretValue ja ListSecrets. Lisa #key, et lugeda JSON- saladuse üks võti. Viide:",
+        "azure-key-vault": "Kasuta rakenduse registreerimist kliendisaladusega, mis saab sellel hoidlas salajasi lugeda ja loetleda. Lisa /version, et fikseerida versioon. Viide:",
+        "gcp-secret-manager": "Kasuta teenuskontovõtit koos rolliga Secret Manager Secret Accessor. Lisa /version, et fikseerida versioon, muidu kasutatakse uusimat. Viide:"
       },
       "picker": {
         "open": "Vali hoidlast",
@@ -9132,7 +9147,11 @@
         "retry": "Lukustuse avamine õnnestus. Ühenduge hostiga uuesti.",
         "none": "Avatavat salvestusruumi pole",
         "noneHint": "Paluge administraatoril lisada Bitwardeni või Vaultwardeni allikas, kuhu iga kasutaja sisselogib."
-      }
+      },
+      "kdbxUrlLabel": "Faili aadress",
+      "awsEndpointLabel": "Lõpp-punkt",
+      "vaultUrlLabel": "Vaulti URL",
+      "filePick": "Vali fail"
     }
   },
   "jobs": {

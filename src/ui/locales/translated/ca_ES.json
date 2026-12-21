@@ -9205,7 +9205,8 @@
         }
       },
       "plugin": {
-        "name": "Fonts de secrets"
+        "name": "Fonts de secrets",
+        "description": "Obté contrasenyes i claus dels amfitrions des de 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure o Google Cloud quan et connectis, en lloc d'emmagatzemar-les a Termix."
       },
       "deleteConfirm": "Voleu eliminar la font de secrets {{name}}?",
       "kindLabel": "Tipus",
@@ -9233,7 +9234,17 @@
         "secretId": "ID secret d'AppRole",
         "namespace": "Espai de noms (opcional)",
         "sessionHours": "Durada del desbloqueig (hores)",
-        "ssoIdentifier": "Identificador SSO"
+        "ssoIdentifier": "Identificador SSO",
+        "masterPassword": "Contrasenya mestra",
+        "keyFile": "Fitxer de clau (opcional)",
+        "httpUsername": "Usuari d'inici de sessió web (opcional)",
+        "httpPassword": "Contrasenya d'inici de sessió web (opcional)",
+        "accessKeyId": "ID de clau d'accés",
+        "secretAccessKey": "Clau d'accés secreta",
+        "sessionToken": "Testimoni de sessió (opcional)",
+        "region": "Regió (opcional, llegida des del punt d'accés)",
+        "tenantId": "ID de llogater",
+        "serviceAccountJson": "Clau de compte de servei (fitxer JSON)"
       },
       "kindHints": {
         "onepassword-connect": "Referència:",
@@ -9241,7 +9252,11 @@
         "bitwarden-sm": "Deixeu l'URL tal com està per a bitwarden.com, o utilitzeu l'adreça del vostre propi servidor. Referència:",
         "hashicorp-vault": "Llegeix KV versió 1 o 2. Referència:",
         "bitwarden-cli": "Executeu bw serve on Termix pugui arribar-hi i mantingueu el vault desbloquejat. El camp és usuari, contrasenya, totp, notes, uri o un nom de camp personalitzat. Referència:",
-        "bitwarden-vault": "Cada usuari desbloqueja el seu propi magatzem amb SSO, correu electrònic o una clau API personal, juntament amb la seva contrasenya mestra, i només veu el que el seu compte li permet. La durada de la sessió és en hores (8 si està buit). L'identificador SSO és el de la vostra organització, si el servidor en demana un. El camp pot ser username, password, totp, notes, uri, privatekey o un nom de camp personalitzat. Referència:"
+        "bitwarden-vault": "Cada usuari desbloqueja el seu propi magatzem amb SSO, correu electrònic o una clau API personal, juntament amb la seva contrasenya mestra, i només veu el que el seu compte li permet. La durada de la sessió és en hores (8 si està buit). L'identificador SSO és el de la vostra organització, si el servidor en demana un. El camp pot ser username, password, totp, notes, uri, privatekey o un nom de camp personalitzat. Referència:",
+        "keepass": "Termix descarrega el fitxer d'aquesta adreça, com un enllaç WebDAV o Nextcloud, i l'obre amb la contrasenya mestra. El camp és Contrasenya a menys que afegeixis #UserName, #URL, #Notes o un camp personalitzat. Referència:",
+        "aws-secrets-manager": "Utilitza una clau d'accés d'un usuari o rol IAM amb permís per secretsmanager:GetSecretValue i ListSecrets. Afegeix #key per llegir una clau concreta d'un secret JSON. Referència:",
+        "azure-key-vault": "Utilitza un registre d'aplicació amb un secret de client que pugui obtenir i llistar secrets d'aquest magatzem. Afegeix /version per fixar una versió. Referència:",
+        "gcp-secret-manager": "Utilitza una clau de compte de servei amb el rol Secret Manager Secret Accessor. Afegeix /version per fixar una versió, altrament s'utilitza l'última. Referència:"
       },
       "picker": {
         "open": "Tria d'un magatzem",
@@ -9277,7 +9292,11 @@
         "retry": "Desbloquejat. Connecta't de nou a l'amfitrió.",
         "none": "No hi ha cap magatzem per desbloquejar",
         "noneHint": "Demana a un administrador que afegeixi una font de Bitwarden o Vaultwarden on cada usuari s'hi autentiqui."
-      }
+      },
+      "kdbxUrlLabel": "Adreça del fitxer",
+      "awsEndpointLabel": "Punt d'accés",
+      "vaultUrlLabel": "URL del magatzem",
+      "filePick": "Tria fitxer"
     }
   },
   "jobs": {

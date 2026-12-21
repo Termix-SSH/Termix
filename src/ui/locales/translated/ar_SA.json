@@ -9637,7 +9637,8 @@
         }
       },
       "plugin": {
-        "name": "مصادر الأسرار"
+        "name": "مصادر الأسرار",
+        "description": "استخراج كلمات مرور المفاتيح والمضيفين من 1Password وBitwarden وInfisical وHashiCorp Vault وKeePass وAWS وAzure أو Google Cloud عند الاتصال بدلاً من تخزينها في Termix."
       },
       "deleteConfirm": "هل تريد حذف مصدر الأسرار {{name}}؟",
       "kindLabel": "النوع",
@@ -9665,7 +9666,17 @@
         "secretId": "معرف سر AppRole",
         "namespace": "مساحة الاسم (اختياري)",
         "sessionHours": "مدة بقاء القفل مفتوحاً (ساعات)",
-        "ssoIdentifier": "معرف SSO"
+        "ssoIdentifier": "معرف SSO",
+        "masterPassword": "كلمة المرور الرئيسية",
+        "keyFile": "ملف المفتاح (اختياري)",
+        "httpUsername": "مستخدم تسجيل الدخول عبر الويب (اختياري)",
+        "httpPassword": "كلمة مرور تسجيل الدخول عبر الويب (اختياري)",
+        "accessKeyId": "معرف مفتاح الوصول",
+        "secretAccessKey": "مفتاح الوصول السري",
+        "sessionToken": "رمز الجلسة (اختياري)",
+        "region": "المنطقة (اختياري، يُقرأ من نقطة النهاية)",
+        "tenantId": "معرف المستأجر",
+        "serviceAccountJson": "مفتاح حساب الخدمة (ملف JSON)"
       },
       "kindHints": {
         "onepassword-connect": "المرجع:",
@@ -9673,7 +9684,11 @@
         "bitwarden-sm": "اترك عنوان URL كما هو لـ bitwarden.com، أو استخدم عنوان خادمك الخاص. المرجع:",
         "hashicorp-vault": "يقرأ النسخة 1 أو 2 من KV. المرجع:",
         "bitwarden-cli": "قم بتشغيل bw serve حيث يمكن لـ Termix الوصول إليه واحتفظ بالصندوق مفتوحاً. الحقل هو اسم المستخدم، كلمة المرور، totp، ملاحظات، uri أو اسم حقل مخصص. المرجع:",
-        "bitwarden-vault": "يفك كل مستخدم قفل خزنته الخاصة باستخدام SSO أو البريد الإلكتروني أو مفتاح API شخصي، بالإضافة إلى كلمة المرور الرئيسية، ولا يرى إلا ما يمكن لحسابه الوصول إليه. مدة الجلسة بالساعات (8 إذا كان فارغاً). معرف SSO هو معرف مؤسستك، إذا طلب الخادم واحداً. الحقل هو username أو password أو totp أو notes أو uri أو privatekey أو اسم حقل مخصص. مرجع:"
+        "bitwarden-vault": "يفك كل مستخدم قفل خزنته الخاصة باستخدام SSO أو البريد الإلكتروني أو مفتاح API شخصي، بالإضافة إلى كلمة المرور الرئيسية، ولا يرى إلا ما يمكن لحسابه الوصول إليه. مدة الجلسة بالساعات (8 إذا كان فارغاً). معرف SSO هو معرف مؤسستك، إذا طلب الخادم واحداً. الحقل هو username أو password أو totp أو notes أو uri أو privatekey أو اسم حقل مخصص. مرجع:",
+        "keepass": "يقوم Termix بتنزيل الملف من هذا العنوان، مثل رابط WebDAV أو Nextcloud، وفتحه باستخدام كلمة المرور الرئيسية. الحقل هو Password ما لم تقم بإضافة #UserName أو #URL أو #Notes أو حقل مخصص. مرجع:",
+        "aws-secrets-manager": "استخدم مفتاح وصول لمستخدم أو دور IAM مسموح له بـ secretsmanager:GetSecretValue وListSecrets. أضف #key لقراءة مفتاح واحد من سري JSON. مرجع:",
+        "azure-key-vault": "استخدم تسجيل تطبيق مع سر عميل يمكنه الحصول على الأسرار وعرضها في هذه الخزنة. أضف /version لتثبيت إصدار. مرجع:",
+        "gcp-secret-manager": "استخدم مفتاح حساب خدمة مع دور Secret Manager Secret Accessor. أضف /version لتثبيت إصدار، أو أحدث إصدار في حال عدم التحديد. مرجع:"
       },
       "picker": {
         "open": "اختر من خزنة",
@@ -9709,7 +9724,11 @@
         "retry": "تم فك القفل. اتصل بالمضيف مرة أخرى.",
         "none": "لا توجد خزنة لفك قفلها",
         "noneHint": "اطلب من المسؤول إضافة مصدر Bitwarden أو Vaultwarden حيث يسجل كل مستخدم دخوله."
-      }
+      },
+      "kdbxUrlLabel": "عنوان الملف",
+      "awsEndpointLabel": "نقطة النهاية",
+      "vaultUrlLabel": "عنوان URL للخزنة",
+      "filePick": "اختر ملفاً"
     }
   },
   "jobs": {

@@ -9060,7 +9060,8 @@
         }
       },
       "plugin": {
-        "name": "Geheimebronnen"
+        "name": "Geheimebronnen",
+        "description": "Haal hostwachtwoorden en sleutels op uit 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure of Google Cloud bij het verbinden, in plaats van ze in Termix op te slaan."
       },
       "deleteConfirm": "Geheimebron {{name}} verwijderen?",
       "kindLabel": "Type",
@@ -9088,7 +9089,17 @@
         "secretId": "AppRole-geheim-ID",
         "namespace": "Namespace (optioneel)",
         "sessionHours": "Ontgrendelduur (uren)",
-        "ssoIdentifier": "SSO-identificatie"
+        "ssoIdentifier": "SSO-identificatie",
+        "masterPassword": "Hoofdwachtwoord",
+        "keyFile": "Sleutelbestand (optioneel)",
+        "httpUsername": "Webaanmeldingsgebruiker (optioneel)",
+        "httpPassword": "Webaanmeldingswachtwoord (optioneel)",
+        "accessKeyId": "Toegangssleutel-ID",
+        "secretAccessKey": "Geheime toegangssleutel",
+        "sessionToken": "Sessietoken (optioneel)",
+        "region": "Regio (optioneel, wordt gelezen van het eindpunt)",
+        "tenantId": "Tenant-ID",
+        "serviceAccountJson": "Serviceaccount-sleutel (JSON-bestand)"
       },
       "kindHints": {
         "onepassword-connect": "Referentie:",
@@ -9096,7 +9107,11 @@
         "bitwarden-sm": "Laat de URL zoals hij is voor bitwarden.com, of gebruik het adres van je eigen server. Referentie:",
         "hashicorp-vault": "Leest KV-versie 1 of 2. Referentie:",
         "bitwarden-cli": "Voer bw serve uit waar Termix het kan bereiken en houd de vault ontgrendeld. Veld is gebruikersnaam, wachtwoord, totp, notities, uri of een aangepaste veldnaam. Referentie:",
-        "bitwarden-vault": "Elke gebruiker ontgrendelt zijn eigen vault met SSO, e-mail of een persoonlijke API-sleutel, plus het hoofdwachtwoord, en ziet alleen wat zijn account toestaat. De sessieduur is in uren (8 indien leeg). De SSO-identificatie is je organisatie-identificatie, als je server daar om vraagt. Het veld is gebruikersnaam, wachtwoord, totp, notities, uri, privatekey of een aangepaste veldnaam. Referentie:"
+        "bitwarden-vault": "Elke gebruiker ontgrendelt zijn eigen vault met SSO, e-mail of een persoonlijke API-sleutel, plus het hoofdwachtwoord, en ziet alleen wat zijn account toestaat. De sessieduur is in uren (8 indien leeg). De SSO-identificatie is je organisatie-identificatie, als je server daar om vraagt. Het veld is gebruikersnaam, wachtwoord, totp, notities, uri, privatekey of een aangepaste veldnaam. Referentie:",
+        "keepass": "Termix downloadt het bestand van dit adres, zoals een WebDAV- of Nextcloud-link, en opent het met het hoofdwachtwoord. Het veld is Wachtwoord, tenzij je #UserName, #URL, #Notes of een aangepast veld toevoegt. Referentie:",
+        "aws-secrets-manager": "Gebruik een toegangssleutel van een IAM-gebruiker of -rol met machtiging voor secretsmanager:GetSecretValue en ListSecrets. Voeg #key toe om één sleutel van een JSON-geheim te lezen. Referentie:",
+        "azure-key-vault": "Gebruik een app-registratie met een clientgeheim dat geheimen in deze vault kan ophalen en tonen. Voeg /version toe om een versie te fixeren. Referentie:",
+        "gcp-secret-manager": "Gebruik een serviceaccount-sleutel met de rol Secret Manager Secret Accessor. Voeg /version toe om een versie te fixeren, anders wordt de nieuwste gebruikt. Referentie:"
       },
       "picker": {
         "open": "Kies uit een vault",
@@ -9132,7 +9147,11 @@
         "retry": "Ontgrendeld. Verbind opnieuw met de host.",
         "none": "Geen vault om te ontgrendelen",
         "noneHint": "Vraag een beheerder om een Bitwarden- of Vaultwarden-bron toe te voegen waar elke gebruiker zich aanmeldt."
-      }
+      },
+      "kdbxUrlLabel": "Bestandsadres",
+      "awsEndpointLabel": "Eindpunt",
+      "vaultUrlLabel": "Vault-URL",
+      "filePick": "Bestand kiezen"
     }
   },
   "jobs": {

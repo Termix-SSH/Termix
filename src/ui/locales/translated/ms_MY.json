@@ -8917,7 +8917,8 @@
         }
       },
       "plugin": {
-        "name": "Sumber Rahsia"
+        "name": "Sumber Rahsia",
+        "description": "Ambil kata laluan dan kunci hos dari 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure atau Google Cloud semasa anda menyambung, berbanding menyimpannya dalam Termix."
       },
       "deleteConfirm": "Padam sumber rahsia {{name}}?",
       "kindLabel": "Jenis",
@@ -8945,7 +8946,17 @@
         "secretId": "ID rahsia AppRole",
         "namespace": "Ruang nama (pilihan)",
         "sessionHours": "Tempoh buka kunci (jam)",
-        "ssoIdentifier": "Pengecam SSO"
+        "ssoIdentifier": "Pengecam SSO",
+        "masterPassword": "Kata laluan utama",
+        "keyFile": "Fail kunci (pilihan)",
+        "httpUsername": "Pengguna log masuk web (pilihan)",
+        "httpPassword": "Kata laluan log masuk web (pilihan)",
+        "accessKeyId": "ID kunci akses",
+        "secretAccessKey": "Kunci akses rahsia",
+        "sessionToken": "Token sesi (pilihan)",
+        "region": "Kawasan (pilihan, dibaca dari hujung)",
+        "tenantId": "ID penyewa",
+        "serviceAccountJson": "Kunci akaun perkhidmatan (fail JSON)"
       },
       "kindHints": {
         "onepassword-connect": "Rujukan:",
@@ -8953,7 +8964,11 @@
         "bitwarden-sm": "Biarkan URL seperti sedia ada untuk bitwarden.com, atau gunakan alamat pelayan anda sendiri. Rujukan:",
         "hashicorp-vault": "Membaca KV versi 1 atau 2. Rujukan:",
         "bitwarden-cli": "Jalankan bw serve di mana Termix boleh mencapainya dan pastikan vault tidak dikunci. Medan adalah nama pengguna, kata laluan, totp, nota, uri, atau nama medan tersuai. Rujukan:",
-        "bitwarden-vault": "Setiap pengguna membuka kunci bekas mereka sendiri dengan SSO, e-mel atau kunci API peribadi, ditambah kata laluan utama mereka, dan hanya melihat apa yang akaun mereka boleh. Panjang sesi dalam jam (8 jika kosong). Pengecam SSO adalah pengecam organisasi anda, jika pelayan anda memintanya. Medan adalah username, password, totp, notes, uri, privatekey atau nama medan tersuai. Rujukan:"
+        "bitwarden-vault": "Setiap pengguna membuka kunci bekas mereka sendiri dengan SSO, e-mel atau kunci API peribadi, ditambah kata laluan utama mereka, dan hanya melihat apa yang akaun mereka boleh. Panjang sesi dalam jam (8 jika kosong). Pengecam SSO adalah pengecam organisasi anda, jika pelayan anda memintanya. Medan adalah username, password, totp, notes, uri, privatekey atau nama medan tersuai. Rujukan:",
+        "keepass": "Termix memuat turun fail dari alamat ini, seperti pautan WebDAV atau Nextcloud, dan membukanya dengan kata laluan utama. Medan adalah Password melainkan anda menambah #UserName, #URL, #Notes atau medan tersuai. Rujukan:",
+        "aws-secrets-manager": "Gunakan kunci akses pengguna atau peranan IAM yang dibenarkan secretsmanager:GetSecretValue dan ListSecrets. Tambah #key untuk membaca satu kunci rahsia JSON. Rujukan:",
+        "azure-key-vault": "Gunakan pendaftaran aplikasi dengan rahsia klien yang boleh mendapatkan dan menyenaraikan rahsia dalam bekas ini. Tambah /version untuk menetapkan versi. Rujukan:",
+        "gcp-secret-manager": "Gunakan kunci akaun perkhidmatan dengan peranan Secret Manager Secret Accessor. Tambah /version untuk menetapkan versi, terkini jika tidak. Rujukan:"
       },
       "picker": {
         "open": "Pilih dari bekas",
@@ -8989,7 +9004,11 @@
         "retry": "Dibuka kunci. Sambung ke hos sekali lagi.",
         "none": "Tiada bekas untuk dibuka kunci",
         "noneHint": "Minta pentadbir menambah sumber Bitwarden atau Vaultwarden di mana setiap pengguna log masuk."
-      }
+      },
+      "kdbxUrlLabel": "Alamat fail",
+      "awsEndpointLabel": "Hujung",
+      "vaultUrlLabel": "URL bekas",
+      "filePick": "Pilih fail"
     }
   },
   "jobs": {

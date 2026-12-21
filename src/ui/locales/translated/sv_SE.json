@@ -9060,7 +9060,8 @@
         }
       },
       "plugin": {
-        "name": "Hemlighetskällor"
+        "name": "Hemlighetskällor",
+        "description": "Hämta värdens lösenord och nycklar från 1Password, Bitwarden, Infisical, HashiCorp Vault, KeePass, AWS, Azure eller Google Cloud när du ansluter, istället för att lagra dem i Termix."
       },
       "deleteConfirm": "Radera hemlighetskällan {{name}}?",
       "kindLabel": "Typ",
@@ -9088,7 +9089,17 @@
         "secretId": "AppRole-hemlig ID",
         "namespace": "Namnrymd (valfritt)",
         "sessionHours": "Upplåst i (timmar)",
-        "ssoIdentifier": "SSO-identifierare"
+        "ssoIdentifier": "SSO-identifierare",
+        "masterPassword": "Huvudlösenord",
+        "keyFile": "Nyckelfil (valfritt)",
+        "httpUsername": "Webbinloggningsanvändare (valfritt)",
+        "httpPassword": "Webbinloggningslösenord (valfritt)",
+        "accessKeyId": "Access key ID",
+        "secretAccessKey": "Secret access key",
+        "sessionToken": "Sessionstoken (valfritt)",
+        "region": "Region (valfritt, läses från slutpunkten)",
+        "tenantId": "Tenant ID",
+        "serviceAccountJson": "Service account key (JSON-fil)"
       },
       "kindHints": {
         "onepassword-connect": "Referens:",
@@ -9096,7 +9107,11 @@
         "bitwarden-sm": "Lämna URL:en som den är för bitwarden.com, eller använd din egen servers adress. Referens:",
         "hashicorp-vault": "Läser KV version 1 eller 2. Referens:",
         "bitwarden-cli": "Kör bw serve där Termix kan nå den och håll valvet olåst. Fält är användarnamn, lösenord, totp, anteckningar, uri eller ett anpassat fältnamn. Referens:",
-        "bitwarden-vault": "Varje användare låser upp sitt eget valv med SSO, e-post eller en personlig API-nyckel, samt sitt huvudlösenord, och ser endast det som deras konto har tillgång till. Sessionens längd anges i timmar (8 om tomt). SSO-identifieraren är din organisationsidentifierare, om din server begär en. Fältet kan vara username, password, totp, notes, uri, privatekey eller ett anpassat fältnamn. Referens:"
+        "bitwarden-vault": "Varje användare låser upp sitt eget valv med SSO, e-post eller en personlig API-nyckel, samt sitt huvudlösenord, och ser endast det som deras konto har tillgång till. Sessionens längd anges i timmar (8 om tomt). SSO-identifieraren är din organisationsidentifierare, om din server begär en. Fältet kan vara username, password, totp, notes, uri, privatekey eller ett anpassat fältnamn. Referens:",
+        "keepass": "Termix laddar ner filen från denna adress, till exempel en WebDAV- eller Nextcloud-länk, och öppnar den med huvudlösenordet. Fältet är Password om du inte lägger till #UserName, #URL, #Notes eller ett anpassat fält. Referens:",
+        "aws-secrets-manager": "Använd en access key för en IAM-användare eller roll som har behörighet för secretsmanager:GetSecretValue och ListSecrets. Lägg till #key för att läsa en specifik nyckel från ett JSON-hemlighet. Referens:",
+        "azure-key-vault": "Använd en appregistrering med ett client secret som kan hämta och lista hemligheter i detta valv. Lägg till /version för att binda till en specifik version. Referens:",
+        "gcp-secret-manager": "Använd en service account key med rollen Secret Manager Secret Accessor. Lägg till /version för att binda till en specifik version, annars används den senaste. Referens:"
       },
       "picker": {
         "open": "Välj från ett valv",
@@ -9132,7 +9147,11 @@
         "retry": "Upplåst. Anslut till värdet igen.",
         "none": "Inget valv att låsa upp",
         "noneHint": "Be en administratör att lägga till en Bitwarden- eller Vaultwarden-källa där varje användare loggar in."
-      }
+      },
+      "kdbxUrlLabel": "Filadress",
+      "awsEndpointLabel": "Slutpunkt",
+      "vaultUrlLabel": "Valv-URL",
+      "filePick": "Välj fil"
     }
   },
   "jobs": {

@@ -1,10 +1,24 @@
-import { createCipheriv, createHmac, randomBytes } from "node:crypto";
-import { afterEach, describe, expect, it } from "vitest";
+import {
+  createCipheriv,
+  createHmac,
+  generateKeyPairSync,
+  randomBytes,
+} from "node:crypto";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   deriveShareableKey,
   type SymmetricKey,
 } from "../../../features/secret-sources/providers/bitwarden-sm.js";
+import { clearKeepassCache } from "../../../features/secret-sources/providers/keepass.js";
+import { kdbxFile, MASTER } from "./keepass-fixture.js";
 import { ALL_PERMISSIONS, startServer, type TestServer } from "./helpers.js";
+
+// The thread runs the built worker.js, which a test run does not have.
+vi.mock("../../../features/secret-sources/keepass/open.js", async () => ({
+  openKeepassFile: (
+    await import("../../../features/secret-sources/keepass/read-file.js")
+  ).readKeepassFile,
+}));
 
 /** Never allowed in an answer. */
 const SECRET = "s3cret-value";
@@ -15,7 +29,7 @@ afterEach(() => server?.close());
 
 type Answers = Record<string, unknown>;
 
-/** Answers by path and query. Anything else is a 404. */
+/** Answers by path and query, or with a function. Anything else is a 404. */
 async function withSource(
   kind: string,
   answers: Answers,
@@ -25,11 +39,12 @@ async function withSource(
   const calls: string[] = [];
   server = await startServer({
     permissions: [...ALL_PERMISSIONS, "admin.plugins.manage"],
-    fetch: async (raw) => {
+    fetch: async (raw, init) => {
       const url = new URL(raw);
       const path = url.pathname + url.search;
       calls.push(path);
       const answer = answers[path] ?? answers[url.pathname];
+      if (typeof answer === "function") return answer(init) as Response;
       const status =
         typeof answer === "number" ? answer : answer === undefined ? 404 : 200;
       return new Response(JSON.stringify(status === 200 ? answer : {}), {
@@ -294,6 +309,223 @@ describe("Bitwarden Secrets Manager", () => {
       "bitwarden-sm",
       { "/identity/connect/token": login({}) },
       token,
+    );
+    const res = await items();
+    expect(res.status).toBe(502);
+    expect(res.body).toEqual({ error: "Could not list the items" });
+  });
+});
+
+describe("AWS Secrets Manager", () => {
+  const credential = JSON.stringify({
+    accessKeyId: "AK",
+    secretAccessKey: TOKEN,
+  });
+  type Call = { headers: Record<string, string>; body: string };
+  /** Two pages of names, and one JSON secret. */
+  const aws = (init: Call) => {
+    const body = JSON.parse(init.body);
+    switch (init.headers["x-amz-target"].split(".")[1]) {
+      case "ListSecrets":
+        return Response.json(
+          body.NextToken
+            ? { SecretList: [{ Name: "prod/api db", ARN: "arn:2" }] }
+            : {
+                SecretList: [{ Name: "Prod/DB", ARN: "arn:1" }, { ARN: "x" }],
+                NextToken: "2",
+              },
+        );
+      default:
+        return body.SecretId === "Prod/DB"
+          ? Response.json({
+              SecretString: JSON.stringify({
+                password: SECRET,
+                "a/b": SECRET,
+                empty: null,
+              }),
+            })
+          : Response.json(
+              { __type: "ResourceNotFoundException" },
+              { status: 400 },
+            );
+    }
+  };
+
+  it("lists every page, then the keys of a secret", async () => {
+    const { items, fields, calls } = await withSource(
+      "aws-secrets-manager",
+      { "/": aws },
+      credential,
+    );
+    const { body } = await items();
+    expect(body.items).toMatchObject([
+      { name: "prod/api db", type: "item", path: "prod%2Fapi%20db" },
+      { name: "Prod/DB", type: "item", path: "Prod%2FDB", reference: null },
+    ]);
+    expect(calls).toHaveLength(2);
+    // Any part of the name, whatever its case.
+    expect((await items("", "db")).body.items).toHaveLength(2);
+    expect((await items("", "api")).body.items).toHaveLength(1);
+    expect((await items("prod")).status).toBe(400);
+
+    const picked = (await fields(body.items[1].path)).body.fields;
+    expect(picked).toEqual([
+      { name: "Prod/DB", reference: "aws-sm://Prod/DB" },
+      { name: "password", reference: "aws-sm://Prod/DB#password" },
+      { name: "a/b", reference: "aws-sm://Prod/DB#a%2Fb" },
+    ]);
+    const resolve = server.mock.auth.secretResolvers.get("aws-sm")!;
+    expect(await resolve("user-1", picked[2].reference)).toBe(SECRET);
+    expect((await fields("")).status).toBe(400);
+    expect((await fields("gone")).status).toBe(502);
+  });
+
+  it("stops at the pages it reads and says there was more", async () => {
+    let page = 0;
+    const { items } = await withSource(
+      "aws-secrets-manager",
+      {
+        "/": () =>
+          Response.json({
+            SecretList: Array.from({ length: 60 }, (_, i) => ({
+              Name: `s${page}-${i}`,
+            })),
+            NextToken: String(++page),
+          }),
+      },
+      credential,
+    );
+    const { body } = await items();
+    expect(body.items).toHaveLength(100);
+    expect(body.truncated).toBe(true);
+    expect(page).toBe(2);
+    expect((await items("", "nothing like it")).body.items).toEqual([]);
+    expect(page).toBe(52);
+  });
+
+  it("says when the key may not list", async () => {
+    const { items } = await withSource(
+      "aws-secrets-manager",
+      {
+        "/": () =>
+          Response.json({ __type: "AccessDeniedException" }, { status: 400 }),
+      },
+      credential,
+    );
+    expect((await items()).body).toEqual({
+      error: "Could not list the items",
+      denied: true,
+    });
+  });
+});
+
+describe("Azure Key Vault", () => {
+  it("lists names as references", async () => {
+    const base = "https://secrets.test";
+    const { items, fields } = await withSource(
+      "azure-key-vault",
+      {
+        "/tenant/oauth2/v2.0/token": { access_token: "tok" },
+        "/secrets": {
+          value: [
+            { id: `${base}/secrets/db-password` },
+            { id: `${base}/secrets/api-key` },
+            { id: `${base}/secrets/not%20valid` },
+            {},
+          ],
+        },
+      },
+      JSON.stringify({
+        tenantId: "tenant",
+        clientId: "app",
+        clientSecret: TOKEN,
+      }),
+    );
+    expect((await items()).body.items).toMatchObject([
+      { name: "api-key", type: "item", reference: "azkv://api-key" },
+      { name: "db-password", reference: "azkv://db-password" },
+    ]);
+    expect((await items("", "DB")).body.items).toHaveLength(1);
+    expect((await items("x")).status).toBe(400);
+    expect((await fields("api-key")).status).toBe(400);
+  });
+});
+
+describe("Google Cloud Secret Manager", () => {
+  it("lists the secrets of the key's own project", async () => {
+    const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    const secrets = "/v1/projects/proj/secrets";
+    const { items } = await withSource(
+      "gcp-secret-manager",
+      {
+        "/token": { access_token: "tok" },
+        [`${secrets}?pageSize=100`]: {
+          secrets: [{ name: "projects/1/secrets/web" }, {}],
+          nextPageToken: "p2",
+        },
+        [`${secrets}?pageSize=100&pageToken=p2`]: {
+          secrets: [{ name: "projects/1/secrets/db" }],
+        },
+      },
+      JSON.stringify({
+        client_email: "a@b.c",
+        private_key: privateKey.export({ type: "pkcs8", format: "pem" }),
+        project_id: "proj",
+      }),
+    );
+    expect((await items()).body.items).toMatchObject([
+      { name: "db", folder: "proj", reference: "gcpsm://proj/db" },
+      { name: "web", folder: "proj", reference: "gcpsm://proj/web" },
+    ]);
+    expect((await items("", "we")).body.items).toHaveLength(1);
+    expect((await items("other")).status).toBe(400);
+  });
+});
+
+describe("KeePass", () => {
+  beforeEach(() => clearKeepassCache());
+
+  it("opens groups, finds entries below them and lists fields", async () => {
+    const file = new Uint8Array(await kdbxFile());
+    const { items, fields } = await withSource(
+      "keepass",
+      { "/a.kdbx": () => new Response(file) },
+      JSON.stringify({ masterPassword: MASTER }),
+      "https://secrets.test/a.kdbx",
+    );
+    expect((await items()).body.items).toMatchObject([
+      { name: "Servers", type: "folder", path: "Servers" },
+      { name: "note", type: "item", path: "note", reference: null },
+    ]);
+    expect((await items("Servers")).body.items).toMatchObject([
+      { name: "Old", type: "folder", path: "Servers/Old" },
+      { name: "web/1", type: "item", path: "Servers/web%2F1", folder: null },
+    ]);
+    expect((await items("Servers", "DB")).body.items).toMatchObject([
+      { name: "db", type: "item", path: "Servers/Old/db", folder: "Old" },
+    ]);
+    expect((await items("", "gone")).body.items).toEqual([]);
+    expect((await items("%")).status).toBe(400);
+
+    const picked = (await fields("Servers/web%2F1")).body.fields;
+    expect(picked).toEqual([
+      { name: "password", reference: "kdbx://Servers/web%2F1#password" },
+      { name: "username", reference: "kdbx://Servers/web%2F1#username" },
+      { name: "Api", reference: "kdbx://Servers/web%2F1#Api" },
+    ]);
+    const resolve = server.mock.auth.secretResolvers.get("kdbx")!;
+    expect(await resolve("user-1", picked[0].reference)).toBe(SECRET);
+    for (const bad of ["", "gone", "Servers//x", "note#Notes"]) {
+      expect((await fields(bad)).status, bad).toBe(400);
+    }
+  });
+
+  it("does not say why a file did not open", async () => {
+    const { items } = await withSource(
+      "keepass",
+      { "/a.kdbx": () => new Response(`<p>${SECRET}</p>`.repeat(20)) },
+      JSON.stringify({ masterPassword: MASTER }),
+      "https://secrets.test/a.kdbx",
     );
     const res = await items();
     expect(res.status).toBe(502);

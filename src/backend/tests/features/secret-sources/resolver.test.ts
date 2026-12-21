@@ -12,11 +12,7 @@ import { sources } from "../../../features/secret-sources/tables.js";
 import { createFeatureDb, manifest } from "./helpers.js";
 
 function jsonResponse(body: unknown): Response {
-  return {
-    ok: true,
-    status: 200,
-    json: async () => body,
-  } as unknown as Response;
+  return Response.json(body);
 }
 
 async function setUp(fetchMock: ReturnType<typeof vi.fn>) {
@@ -155,20 +151,5 @@ describe("which source a reference uses", () => {
       reference: "op://a/b/c?ssh-format=openssh",
       sourceId: "s-1",
     });
-  });
-});
-
-describe("retired kinds", () => {
-  it.each([
-    ["kdbx", "kdbx://Servers/web", "KeePass"],
-    ["aws-sm", "aws-sm://prod/db#password", "AWS Secrets Manager"],
-    ["azkv", "azkv://db-password", "Azure Key Vault"],
-    ["gcpsm", "gcpsm://project/db", "Google Cloud Secret Manager"],
-  ])("%s says it is no longer supported", async (scheme, reference, name) => {
-    const { resolvers, fetchMock } = await setUp(vi.fn());
-    await expect(resolvers.get(scheme)!("owner-1", reference)).rejects.toThrow(
-      `${name} secret sources are no longer supported`,
-    );
-    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
