@@ -8916,6 +8916,156 @@
         "close": "Pencereyi kapat",
         "requestId": "İstek Kimliği: {{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "İmzalayan Profili",
+        "selectProfile": "Bir imzalayan profili seçin...",
+        "hint": "Ayarlar profilden gelir. Bağlanırken Vault veya OpenBao'ya OIDC ile giriş yaparsınız. Hiçbir gizli bilgi saklanmaz.",
+        "docs": "Dokümanları görüntüle",
+        "sharedProfile": "{{name}} (paylaşılan)"
+      },
+      "profiles": {
+        "new": "Yeni profil",
+        "manage": "İmzalayan profillerini yönet",
+        "name": "Gösterge Adı",
+        "provider": "İmzalayan",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "Sunucu Adresi",
+        "namespace": "Ad Alanı",
+        "oidcMount": "OIDC Kimlik Doğrulama Mount Noktası",
+        "oidcRole": "OIDC Rolü",
+        "sshMount": "SSH Gizli Bilgiler Mount Noktası",
+        "sshRole": "SSH İmzalayıcı Rolü",
+        "validPrincipals": "Geçerli İlkeler",
+        "keyType": "Geçici Anahtar Türü",
+        "shareWithAll": "Tüm kullanıcılarla paylaş",
+        "create": "Profil oluştur",
+        "created": "İmzalayan profili oluşturuldu",
+        "saved": "İmzalayan profili kaydedildi",
+        "deleted": "İmzalayan profili silindi",
+        "saveFailed": "İmzalayan profili kaydedilemedi",
+        "deleteFailed": "İmzalayan profili silinemedi",
+        "save": "Profili kaydet",
+        "validationError": "Ad, sunucu adresi ve SSH imzalayan rolü gereklidir",
+        "none": "Henüz imzalayan profili yok.",
+        "sharedBadge": "paylaşılan",
+        "edit": "Düzenle",
+        "delete": "Sil",
+        "deleteConfirm": "{{name}} imzalayan profili silinsin mi?"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault veya OpenBao"
+      },
+      "dialog": {
+        "title": "Kimlik Doğrulama Gerekli",
+        "providerTitle": "{{provider}} Kimlik Doğrulaması Gerekli",
+        "description": "Devam etmek için tarayıcınızda kimlik doğrulamayı tamamlayın. Sertifika, imzalayıcınız izin verdiği sürece geçerli kalır.",
+        "openBrowser": "Kimlik Doğrulama İçin Tarayıcıyı Aç",
+        "waiting": "Tarayıcıda kimlik doğrulama bekleniyor...",
+        "failed": "Giriş başarısız oldu. Lütfen tekrar deneyin."
+      },
+      "permissions": {
+        "use": {
+          "title": "SSH sertifika imzalama kullan",
+          "description": "İmzalayan profilleri oluşturun ve Vault veya OpenBao kullanan sunuculara bağlanın."
+        },
+        "share": {
+          "title": "İmzalayan profillerini paylaş",
+          "description": "Her kullanıcının seçebilmesi için bir imzalayan profilini paylaşılan olarak işaretleyin."
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Yönlendirme URI'si",
+          "description": "Termix'in giriş yaptığı her Vault veya OpenBao OIDC rolündeki allowed_redirect_uris listesine bu URL'yi ekleyin."
+        },
+        "privateHosts": {
+          "label": "İzin verilen özel imzalayan sunucuları",
+          "description": "Herkesin kendi profilinde kullanabileceği özel veya döngüsel Vault veya OpenBao sunucu adları veya IP'leri. Paylaşılan profiller ve paylaşma yetkisi olan kişiler tarafından oluşturulan profiller zaten kullanabilir. Girdileri virgül veya yeni satır ile ayırın."
+        },
+        "host": {
+          "profileId": {
+            "label": "İmzalayan profili"
+          }
+        }
+      },
+      "plugin": {
+        "name": "SSH Sertifika İmzalayıcı",
+        "description": "HashiCorp Vault veya OpenBao tarafından imzalanan kısa ömürlü SSH sertifikalarıyla sunuculara bağlanın."
+      },
+      "resultPage": {
+        "signedIn": "Giriş yapıldı",
+        "failed": "Giriş başarısız oldu",
+        "closing": "Bu pencereyi kapatabilir ve Termix'e dönebilirsiniz.",
+        "tryAgain": "Bu pencereyi kapatın ve Termix'ten tekrar deneyin.",
+        "close": "Pencereyi kapat",
+        "requestId": "İstek Kimliği: {{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "Kimlik sağlayıcınız aracılığıyla oturum açın ve bu ana bilgisayar için Step CA'nın kısa ömürlü bir SSH sertifikası oluşturmasını sağlayın. CA URL'si, kök parmak izi ve OIDC sağlayıcı, Ayarlar altında Step CA bölümünde bir yönetici tarafından ayarlanır.",
+        "docs": "Belgelere göz at"
+      },
+      "dialog": {
+        "title": "Step CA Kimlik Doğrulaması Gerekli",
+        "description": "Devam etmek için kimlik doğrulamayı tarayıcınızda tamamlayın. Sertifika, CA'nıza izin verdiği sürece geçerli kalır.",
+        "openBrowser": "Kimlik Doğrulama İçin Tarayıcıyı Aç",
+        "waiting": "Tarayıcıda kimlik doğrulama bekleniyor...",
+        "authenticating": "Kimlik doğrulama işleniyor..."
+      },
+      "errors": {
+        "authFailed": "Kimlik doğrulama başarısız oldu. Lütfen kimlik bilgilerinizi kontrol edin ve tekrar deneyin.",
+        "timeout": "Kimlik doğrulama zaman aşımına uğradı. Lütfen tekrar deneyin."
+      },
+      "settings": {
+        "caUrl": {
+          "label": "CA URL'si",
+          "description": "smallstep CA'nızın https URL'si. Step CA'yı kapatmak için CA URL'sini, parmak izini ve sağlayıcıyı boş bırakın.",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "Kök parmak izi (SHA-256)",
+          "description": "step ca bootstrap tarafından gösterildiği gibi kök sertifika parmak izi."
+        },
+        "provisioner": {
+          "label": "OIDC sağlayıcı adı",
+          "description": "CA'nın OIDC sağlayıcısının adı. Ardından bir ana bilgisayarın kimlik doğrulama türü olarak \"Step CA\"yı seçin."
+        },
+        "privateEndpoints": {
+          "label": "İzin verilen özel Step CA ana bilgisayarları",
+          "description": "Step CA sertifikası akışının iletişime geçebileceği özel ana bilgisayarlar: CA'nın kendisi ve dahiliyse kimlik sağlayıcınız. Bunları virgül veya yeni satırlarla ayırın."
+        },
+        "redirectUri": {
+          "label": "Yönlendirme URI'si",
+          "description": "Bu URL'yi, OIDC sağlayıcısının arkasındaki kimlik sağlayıcısında izin verilen bir yönlendirme URI'si olarak kaydedin."
+        },
+        "requireUsernamePrincipal": {
+          "label": "Sertifika içinde ana bilgisayar kullanıcı adının zorunlu olması",
+          "description": "CA'nız sertifika içine diğer ilkeleri yerleştirip sunucunun bunları giriş adıyla eşleştirdiği durumlarda (örneğin AuthorizedPrincipalsFile ile) kapatın."
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "Küçük bir Smallstep step-ca sunucusundan kısa ömürlü SSH sertifikaları kullanarak ana bilgisayarlara bağlanın."
+      },
+      "resultPage": {
+        "signedIn": "Giriş başarılı",
+        "failed": "Giriş başarısız",
+        "closing": "Bu pencereyi kapatabilir ve Termix'e dönebilirsiniz.",
+        "tryAgain": "Bu pencereyi kapatın ve Termix'ten tekrar deneyin.",
+        "close": "Pencereyi kapat",
+        "requestId": "İstek Kimliği: {{id}}"
+      }
     }
   },
   "jobs": {

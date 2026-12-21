@@ -9060,6 +9060,156 @@
         "close": "Închide fereastra",
         "requestId": "ID cerere: {{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "Profil semnator",
+        "selectProfile": "Selectați un profil de semnator...",
+        "hint": "Setările provin din profil. Autentificarea în Vault sau OpenBao se face prin OIDC la conectare. Nu se stochează niciun secret.",
+        "docs": "Vizualizare documentație",
+        "sharedProfile": "{{name}} (partajat)"
+      },
+      "profiles": {
+        "new": "Profil nou",
+        "manage": "Gestionați profilurile de semnator",
+        "name": "Nume afișat",
+        "provider": "Semnator",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "Adresa serverului",
+        "namespace": "Spațiu de nume",
+        "oidcMount": "Punct de montare autentificare OIDC",
+        "oidcRole": "Rol OIDC",
+        "sshMount": "Punct de montare secrete SSH",
+        "sshRole": "Rol semnator SSH",
+        "validPrincipals": "Principii valide",
+        "keyType": "Tip cheie efemeră",
+        "shareWithAll": "Partajează cu toți utilizatorii",
+        "create": "Creează profil",
+        "created": "Profilul de semnator a fost creat",
+        "saved": "Profilul de semnator a fost salvat",
+        "deleted": "Profilul de semnator a fost șters",
+        "saveFailed": "Salvarea profilului de semnator a eșuat",
+        "deleteFailed": "Ștergerea profilului de semnator a eșuat",
+        "save": "Salvează profilul",
+        "validationError": "Numele, adresa serverului și rolul de semnare SSH sunt obligatorii",
+        "none": "Încă nu există profiluri de semnator.",
+        "sharedBadge": "partajat",
+        "edit": "Editează",
+        "delete": "Șterge",
+        "deleteConfirm": "Ștergeți profilul de semnator {{name}}?"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault sau OpenBao"
+      },
+      "dialog": {
+        "title": "Autentificare necesară",
+        "providerTitle": "Autentificare necesară pentru {{provider}}",
+        "description": "Finalizați autentificarea în browser pentru a continua. Certificatul rămâne valabil atât timp cât semnatarul permite.",
+        "openBrowser": "Deschideți browserul pentru autentificare",
+        "waiting": "Se așteaptă autentificarea în browser...",
+        "failed": "Autentificarea a eșuat. Vă rugăm să încercați din nou."
+      },
+      "permissions": {
+        "use": {
+          "title": "Utilizarea semnării certificatelor SSH",
+          "description": "Creați profiluri de semnator și conectați-vă la gazde care folosesc Vault sau OpenBao."
+        },
+        "share": {
+          "title": "Partajarea profilurilor de semnator",
+          "description": "Marcați un profil de semnator ca partajat pentru ca orice utilizator să îl poată selecta."
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI de redirecționare",
+          "description": "Adăugați această URL la allowed_redirect_uris în fiecare rol OIDC Vault sau OpenBao cu care Termix se autentifică."
+        },
+        "privateHosts": {
+          "label": "Gazde private de semnator permise",
+          "description": "Numele de gazdă sau IP-urile private/loopback pentru Vault sau OpenBao pe care orice profil personal le poate folosi. Profilurile partajate și cele create de persoane cu drepturi de partajare le pot folosi deja. Separați intrările prin virgule sau linii noi."
+        },
+        "host": {
+          "profileId": {
+            "label": "Profil semnator"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Semnator certificat SSH",
+        "description": "Conectați-vă la gazde cu certificate SSH pe termen scurt, semnate de HashiCorp Vault sau OpenBao."
+      },
+      "resultPage": {
+        "signedIn": "Autentificat",
+        "failed": "Autentificarea a eșuat",
+        "closing": "Puteți închide această fereastră și să reveniți la Termix.",
+        "tryAgain": "Închideți această fereastră și încercați din nou din Termix.",
+        "close": "Închide fereastra",
+        "requestId": "ID cerere: {{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "Autentificați-vă prin furnizorul de identitate și permiteți CA-ului Step CA să emită un certificat SSH cu durată scurtă de viață pentru acest gazdă. URL-ul CA, amprenta rădăcinii și furnizorul OIDC sunt configurate de un administrator în Setări, la secțiunea Step CA.",
+        "docs": "Vizualizează documentația"
+      },
+      "dialog": {
+        "title": "Autentificare Step CA necesară",
+        "description": "Finalizați autentificarea în browser pentru a continua. Certificatul rămâne valabil atâta timp cât permite CA-ul.",
+        "openBrowser": "Deschide browserul pentru autentificare",
+        "waiting": "Se așteaptă autentificarea în browser...",
+        "authenticating": "Se procesează autentificarea..."
+      },
+      "errors": {
+        "authFailed": "Autentificarea a eșuat. Verificați-vă acreditările și încercați din nou.",
+        "timeout": "Autentificarea a expirat. Încercați din nou."
+      },
+      "settings": {
+        "caUrl": {
+          "label": "URL CA",
+          "description": "URL-ul https al CA-ului smallstep. Lăsați URL-ul CA, amprenta și furnizorul goale pentru a dezactiva Step CA.",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "Amprentă rădăcină (SHA-256)",
+          "description": "Amprenta certificatului rădăcină, așa cum este afișată de comanda step ca bootstrap."
+        },
+        "provisioner": {
+          "label": "Numele furnizorului OIDC",
+          "description": "Numele furnizorului OIDC al CA-ului. Apoi selectați „Step CA” ca tip de autentificare pentru gazdă."
+        },
+        "privateEndpoints": {
+          "label": "Gazde private Step CA permise",
+          "description": "Gazdele private pe care fluxul de certificare Step CA le poate contacta: însuși CA-ul și, dacă este intern, furnizorul de identitate. Separați-le prin virgule sau linii noi."
+        },
+        "redirectUri": {
+          "label": "URI de redirecționare",
+          "description": "Înregistrați acest URL ca URI de redirecționare permis la furnizorul de identitate din spatele furnizorului OIDC."
+        },
+        "requireUsernamePrincipal": {
+          "label": "Cereți ca numele de utilizator al gazdei să fie în certificat",
+          "description": "Dezactivați atunci când CA-ul dumneavoastră include alți principal în certificat, iar serverul îi mapază la numele de autentificare, de exemplu cu AuthorizedPrincipalsFile."
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "Conectați-vă la gazde cu certificate SSH cu durată de viață scurtă de la un server step-ca Smallstep."
+      },
+      "resultPage": {
+        "signedIn": "Autentificare reușită",
+        "failed": "Autentificare eșuată",
+        "closing": "Puteți închide această fereastră și să reveniți la Termix.",
+        "tryAgain": "Închideți această fereastră și încercați din nou din Termix.",
+        "close": "Închide fereastra",
+        "requestId": "ID cerere: {{id}}"
+      }
     }
   },
   "jobs": {

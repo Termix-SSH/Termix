@@ -91,7 +91,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Remote desktop over RDP, VNC and Telnet right in the browser
 - Docker containers, images, volumes, networks and stacks
 - SSH tunnels, host stats, online status and alerts
-- Saved credentials and keys, Tailscale SSH, OPKSSH and Warpgate logins, and sharing hosts with users and roles
+- Saved credentials and keys, Tailscale SSH, OPKSSH, Warpgate and SSH certificate (Vault, OpenBao, step-ca) logins, and sharing hosts with users and roles
 - Sign in with a password, a passkey, SSO (OpenID Connect, SAML, GitHub, Google) and two step codes
 - Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT and mRemoteNG, and backups to S3
 - Sync between the desktop app and one or more servers, with an offline copy

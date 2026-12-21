@@ -9204,6 +9204,156 @@
         "close": "Uždaryti langą",
         "requestId": "Užklausos ID: {{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "Parašo profilis",
+        "selectProfile": "Pasirinkite parašo profilį...",
+        "hint": "Nustatymai imami iš profilio. Prisijungus prisijungiate prie Vault arba OpenBao naudodami OIDC. Jokių slaptažodžių ar raktų nėra saugoma.",
+        "docs": "Peržiūrėti dokumentaciją",
+        "sharedProfile": "{{name}} (bendras)"
+      },
+      "profiles": {
+        "new": "Naujas profilis",
+        "manage": "Tvarkyti parašo profilius",
+        "name": "Rodomas pavadinimas",
+        "provider": "Parašytojas",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "Serverio adresas",
+        "namespace": "Vardų erdvė",
+        "oidcMount": "OIDC autentifikavimo taškas",
+        "oidcRole": "OIDC vaidmuo",
+        "sshMount": "SSH slaptažodžių taškas",
+        "sshRole": "SSH parašo vaidmuo",
+        "validPrincipals": "Galimi subjektai",
+        "keyType": "Laikinų raktų tipas",
+        "shareWithAll": "Bendrinti su visais vartotojais",
+        "create": "Sukurti profilį",
+        "created": "Parašo profilis sukurtas",
+        "saved": "Parašo profilis išsaugotas",
+        "deleted": "Parašo profilis ištrintas",
+        "saveFailed": "Nepavyko išsaugoti parašo profilio",
+        "deleteFailed": "Nepavyko ištrinti parašo profilio",
+        "save": "Išsaugoti profilį",
+        "validationError": "Būtina nurodyti pavadinimą, serverio adresą ir SSH parašo rolę",
+        "none": "Dar nėra parašo profilių.",
+        "sharedBadge": "bendras",
+        "edit": "Redaguoti",
+        "delete": "Ištrinti",
+        "deleteConfirm": "Ištrinti parašo profilį „{{name}}“?"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault arba OpenBao"
+      },
+      "dialog": {
+        "title": "Reikalinga autentifikacija",
+        "providerTitle": "Reikalinga „{{provider}}“ autentifikacija",
+        "description": "Norėdami tęsti, užbaigite autentifikaciją naršyklėje. Sertifikatas lieka galiojantis tol, kol leidžia jūsų parašo išdavėjas.",
+        "openBrowser": "Atidaryti naršyklę autentifikacijai",
+        "waiting": "Laukiama autentifikacijos naršyklėje...",
+        "failed": "Prisijungimas nepavyko. Bandykite dar kartą."
+      },
+      "permissions": {
+        "use": {
+          "title": "Naudoti SSH sertifikatų pasirašymą",
+          "description": "Sukurti parašo profilius ir jungtis prie serverių, naudojančių Vault arba OpenBao."
+        },
+        "share": {
+          "title": "Bendrinti parašo profilius",
+          "description": "Pažymėti parašo profilį kaip bendrinamą, kad jį galėtų pasirinkti visi vartotojai."
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Perkrovimo URI",
+          "description": "Pridėkite šį URL į allowed_redirect_uris kiekvienoje Vault arba OpenBao OIDC rolėje, kuria Termix prisijungia."
+        },
+        "privateHosts": {
+          "label": "Leidžiami privačių parašo serverių vardai",
+          "description": "Privatūs arba kilpos (loopback) Vault arba OpenBao serverio vardai ar IP adresai, kuriuos gali naudoti bet kurio vartotojo asmeninis profilis. Bendrinami profiliai ir profiliai, sukurti turinčių teisių bendrinti asmenų, jau gali naudoti bet kokius. Įrašus atskirkite kableliais arba naujomis eilutėmis."
+        },
+        "host": {
+          "profileId": {
+            "label": "Parašo profilis"
+          }
+        }
+      },
+      "plugin": {
+        "name": "SSH sertifikatų parašytojas",
+        "description": "Junkitės prie serverių naudodami trumpalaikius SSH sertifikatus, pasirašytus HashiCorp Vault arba OpenBao."
+      },
+      "resultPage": {
+        "signedIn": "Prisijungta",
+        "failed": "Prisijungimas nepavyko",
+        "closing": "Galite uždaryti šį langą ir grįžti į Termix.",
+        "tryAgain": "Uždarykite šį langą ir bandykite dar kartą iš Termix.",
+        "close": "Uždaryti langą",
+        "requestId": "Užklausos ID: {{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "Prisijunkite per savo tapatybės teikėją ir leiskite savo Step CA išduoti trumpalaikį SSH sertifikatą šiam kompiuteriui. CA URL, šaknies pirštų antspaudas ir OIDC tiekėjas nustatomi administratoriaus Nustatymuose, skiltyje Step CA.",
+        "docs": "Peržiūrėti dokumentaciją"
+      },
+      "dialog": {
+        "title": "Reikalinga Step CA autentifikacija",
+        "description": "Užbaigite autentifikaciją naršyklėje, kad tęstumėte. Sertifikatas lieka galiojantis tol, kol leidžia jūsų CA.",
+        "openBrowser": "Atidaryti naršyklę autentifikacijai",
+        "waiting": "Laukiama autentifikacijos naršyklėje...",
+        "authenticating": "Apdorojama autentifikacija..."
+      },
+      "errors": {
+        "authFailed": "Autentifikacija nepavyko. Patikrinkite savo prisijungimo duomenis ir bandykite dar kartą.",
+        "timeout": "Autentifikacijos laikas baigėsi. Bandykite dar kartą."
+      },
+      "settings": {
+        "caUrl": {
+          "label": "CA URL",
+          "description": "Jūsų smallstep CA https URL. Palikite CA URL, pirštų antspaudą ir tiekėją tuščius, kad išjungtumėte Step CA.",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "Šaknies pirštų antspaudas (SHA-256)",
+          "description": "Šakninio sertifikato pirštų antspaudas, kaip rodoma komandoje step ca bootstrap."
+        },
+        "provisioner": {
+          "label": "OIDC tiekėjo pavadinimas",
+          "description": "CA OIDC tiekėjo pavadinimas. Tada pasirinkite „Step CA“ kaip kompiuterio autentifikacijos tipą."
+        },
+        "privateEndpoints": {
+          "label": "Leidžiami privatus Step CA kompiuteriai",
+          "description": "Privatus kompiuteriai, kuriuos gali kontaktuoti Step CA sertifikato srautas: pats CA ir, jei vidinis, jūsų tapatybės teikėjas. Atskirkite juos kableliais arba naujomis eilutėmis."
+        },
+        "redirectUri": {
+          "label": "Perkrovimo URI",
+          "description": "Užregistruokite šį URL kaip leistiną perkrovimo URI su tapatybės teikėju, esančiu už OIDC tiekėjo."
+        },
+        "requireUsernamePrincipal": {
+          "label": "Reikalauti, kad sertifikate būtų nurodytas serverio vartotojo vardas",
+          "description": "Išjunkite, jei jūsų CA sertifikate naudoja kitus principalus, o serveris juos atitinka prisijungimo vardui, pavyzdžiui, naudojant AuthorizedPrincipalsFile."
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "Prisijunkite prie serverių naudodami trumpalaikius SSH sertifikatus iš smallstep step-ca serverio."
+      },
+      "resultPage": {
+        "signedIn": "Prisijungta",
+        "failed": "Prisijungimas nepavyko",
+        "closing": "Galite uždaryti šį langą ir grįžti į Termix.",
+        "tryAgain": "Uždarykite šį langą ir pabandykite dar kartą iš Termix.",
+        "close": "Uždaryti langą",
+        "requestId": "Užklausos ID: {{id}}"
+      }
     }
   },
   "jobs": {

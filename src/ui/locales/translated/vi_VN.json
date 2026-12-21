@@ -8772,6 +8772,156 @@
         "close": "Đóng cửa sổ",
         "requestId": "ID yêu cầu: {{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "Hồ sơ ký",
+        "selectProfile": "Chọn một hồ sơ ký...",
+        "hint": "Cài đặt được lấy từ hồ sơ. Bạn sẽ đăng nhập vào Vault hoặc OpenBao bằng OIDC khi kết nối. Không có bí mật nào được lưu trữ.",
+        "docs": "Xem tài liệu",
+        "sharedProfile": "{{name}} (chia sẻ)"
+      },
+      "profiles": {
+        "new": "Hồ sơ mới",
+        "manage": "Quản lý hồ sơ ký",
+        "name": "Tên hiển thị",
+        "provider": "Người ký",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "Địa chỉ máy chủ",
+        "namespace": "Không gian tên",
+        "oidcMount": "Điểm gắn xác thực OIDC",
+        "oidcRole": "Vai trò OIDC",
+        "sshMount": "Điểm gắn bí mật SSH",
+        "sshRole": "Vai trò ký SSH",
+        "validPrincipals": "Chủ thể hợp lệ",
+        "keyType": "Loại khóa tạm thời",
+        "shareWithAll": "Chia sẻ với tất cả người dùng",
+        "create": "Tạo hồ sơ",
+        "created": "Đã tạo hồ sơ ký",
+        "saved": "Đã lưu hồ sơ ký",
+        "deleted": "Đã xóa hồ sơ ký",
+        "saveFailed": "Không thể lưu hồ sơ ký",
+        "deleteFailed": "Không thể xóa hồ sơ ký",
+        "save": "Lưu hồ sơ",
+        "validationError": "Bắt buộc phải có tên, địa chỉ máy chủ và vai trò ký SSH",
+        "none": "Chưa có hồ sơ ký nào.",
+        "sharedBadge": "đã chia sẻ",
+        "edit": "Chỉnh sửa",
+        "delete": "Xóa",
+        "deleteConfirm": "Xóa hồ sơ ký {{name}}?"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault hoặc OpenBao"
+      },
+      "dialog": {
+        "title": "Yêu cầu xác thực",
+        "providerTitle": "Yêu cầu xác thực {{provider}}",
+        "description": "Hoàn tất xác thực trong trình duyệt để tiếp tục. Chứng chỉ sẽ có hiệu lực trong thời gian mà trình ký của bạn cho phép.",
+        "openBrowser": "Mở trình duyệt để xác thực",
+        "waiting": "Đang chờ xác thực trong trình duyệt...",
+        "failed": "Đăng nhập thất bại. Vui lòng thử lại."
+      },
+      "permissions": {
+        "use": {
+          "title": "Sử dụng ký chứng chỉ SSH",
+          "description": "Tạo hồ sơ ký và kết nối với các máy chủ sử dụng Vault hoặc OpenBao."
+        },
+        "share": {
+          "title": "Chia sẻ hồ sơ ký",
+          "description": "Đánh dấu một hồ sơ ký là chia sẻ để mọi người dùng đều có thể chọn nó."
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI chuyển hướng",
+          "description": "Thêm URL này vào allowed_redirect_uris trong mỗi vai trò OIDC của Vault hoặc OpenBao mà Termix đăng nhập."
+        },
+        "privateHosts": {
+          "label": "Máy chủ ký riêng được phép",
+          "description": "Tên máy chủ hoặc IP riêng hoặc loopback của Vault hoặc OpenBao mà hồ sơ cá nhân của bất kỳ ai cũng có thể sử dụng. Các hồ sơ chia sẻ và hồ sơ do những người có quyền chia sẻ tạo ra đã được phép. Tách các mục bằng dấu phẩy hoặc dòng mới."
+        },
+        "host": {
+          "profileId": {
+            "label": "Hồ sơ ký"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Người ký chứng chỉ SSH",
+        "description": "Kết nối với các máy chủ bằng chứng chỉ SSH có thời hạn ngắn được ký bởi HashiCorp Vault hoặc OpenBao."
+      },
+      "resultPage": {
+        "signedIn": "Đã đăng nhập",
+        "failed": "Đăng nhập thất bại",
+        "closing": "Bạn có thể đóng cửa sổ này và quay lại Termix.",
+        "tryAgain": "Đóng cửa sổ này và thử lại từ Termix.",
+        "close": "Đóng cửa sổ",
+        "requestId": "ID yêu cầu: {{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "Đăng nhập qua nhà cung cấp danh tính của bạn và để Step CA cấp chứng chỉ SSH có thời hạn ngắn cho máy chủ này. URL CA, dấu vân tay gốc và nhà cung cấp OIDC được cấu hình bởi quản trị viên trong Cài đặt, mục Step CA.",
+        "docs": "Xem tài liệu"
+      },
+      "dialog": {
+        "title": "Yêu cầu xác thực Step CA",
+        "description": "Hoàn tất xác thực trong trình duyệt để tiếp tục. Chứng chỉ sẽ có hiệu lực trong khoảng thời gian mà CA của bạn cho phép.",
+        "openBrowser": "Mở trình duyệt để xác thực",
+        "waiting": "Đang chờ xác thực trong trình duyệt...",
+        "authenticating": "Đang xử lý xác thực..."
+      },
+      "errors": {
+        "authFailed": "Xác thực thất bại. Vui lòng kiểm tra thông tin đăng nhập và thử lại.",
+        "timeout": "Xác thực đã hết thời gian chờ. Vui lòng thử lại."
+      },
+      "settings": {
+        "caUrl": {
+          "label": "URL CA",
+          "description": "URL https của smallstep CA của bạn. Để trống URL CA, dấu vân tay và nhà cung cấp để tắt Step CA.",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "Dấu vân tay gốc (SHA-256)",
+          "description": "Dấu vân tay của chứng chỉ gốc, như hiển thị bởi lệnh step ca bootstrap."
+        },
+        "provisioner": {
+          "label": "Tên nhà cung cấp OIDC",
+          "description": "Tên của nhà cung cấp OIDC của CA. Sau đó chọn \"Step CA\" làm phương thức xác thực cho máy chủ."
+        },
+        "privateEndpoints": {
+          "label": "Máy chủ Step CA riêng được phép",
+          "description": "Các máy chủ riêng mà quy trình chứng chỉ Step CA có thể kết nối: chính CA và, nếu ở mạng nội bộ, nhà cung cấp danh tính của bạn. Tách chúng bằng dấu phẩy hoặc dòng mới."
+        },
+        "redirectUri": {
+          "label": "URI chuyển hướng",
+          "description": "Đăng ký URL này như một URI chuyển hướng được phép với nhà cung cấp danh tính phía sau nhà cung cấp OIDC."
+        },
+        "requireUsernamePrincipal": {
+          "label": "Yêu cầu tên người dùng của host trong chứng chỉ",
+          "description": "Tắt tùy chọn này khi CA của bạn đưa các principal khác vào chứng chỉ và server ánh xạ chúng thành tên đăng nhập, ví dụ: với AuthorizedPrincipalsFile."
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "Kết nối đến các host bằng chứng chỉ SSH thời gian ngắn từ máy chủ step-ca của Smallstep."
+      },
+      "resultPage": {
+        "signedIn": "Đã đăng nhập",
+        "failed": "Đăng nhập thất bại",
+        "closing": "Bạn có thể đóng cửa sổ này và quay lại Termix.",
+        "tryAgain": "Đóng cửa sổ này và thử lại từ Termix.",
+        "close": "Đóng cửa sổ",
+        "requestId": "ID yêu cầu: {{id}}"
+      }
     }
   },
   "jobs": {

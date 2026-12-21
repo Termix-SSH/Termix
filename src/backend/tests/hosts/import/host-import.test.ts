@@ -43,6 +43,7 @@ import {
   runSshConfigImport,
 } from "../../../hosts/import/host-import.js";
 import { pluginEvents, TOPICS } from "../../../plugins/events.js";
+import { registerSshAuthProvider } from "../../../hosts/connect/auth-provider-registry.js";
 
 const good = {
   ip: "192.0.2.1",
@@ -355,6 +356,48 @@ describe("runBulkImport", () => {
     });
     expect(result).toMatchObject({ success: 1, failed: 0 });
     expect(mocks.create.mock.calls[0][1]).toMatchObject({ credentialId: 7 });
+  });
+
+  it("stores an old alias type as the type it stands for", async () => {
+    const prepare = async () => ({ status: "ready" as const });
+    const off = [
+      registerSshAuthProvider({
+        type: "ssh-cert",
+        pluginId: "vault",
+        labelKey: "x",
+        prepare,
+      }),
+      ...["vault", "stepca"].map((type) =>
+        registerSshAuthProvider({
+          type,
+          pluginId: "vault",
+          labelKey: "x",
+          aliasOf: "ssh-cert",
+          prepare,
+        }),
+      ),
+    ];
+    try {
+      mocks.create
+        .mockResolvedValueOnce({ id: 11 })
+        .mockResolvedValueOnce({ id: 12 })
+        .mockResolvedValueOnce({ id: 13 });
+      const result = await runBulkImport("u1", {
+        hosts: ["vault", "stepca", "ssh-cert"].map((authType, i) => ({
+          ...good,
+          ip: `192.0.2.${i + 1}`,
+          authType,
+        })),
+      });
+      expect(result).toMatchObject({ success: 3, failed: 0 });
+      expect(mocks.create.mock.calls.map((call) => call[1].authType)).toEqual([
+        "ssh-cert",
+        "ssh-cert",
+        "ssh-cert",
+      ]);
+    } finally {
+      off.forEach((dispose) => dispose());
+    }
   });
 
   it("refuses overwrite together with atomic", async () => {

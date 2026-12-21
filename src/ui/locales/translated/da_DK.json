@@ -8916,6 +8916,156 @@
         "close": "Luk vindue",
         "requestId": "Anmodnings-ID: {{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "Signeringsprofil",
+        "selectProfile": "Vælg en signeringsprofil...",
+        "hint": "Indstillingerne stammer fra profilen. Du logger ind på Vault eller OpenBao med OIDC, når du opretter forbindelse. Der gemmes ingen hemmeligheder.",
+        "docs": "Se dokumentation",
+        "sharedProfile": "{{name}} (delt)"
+      },
+      "profiles": {
+        "new": "Ny profil",
+        "manage": "Administrer signeringsprofiler",
+        "name": "Venligt navn",
+        "provider": "Signer",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "Serveradresse",
+        "namespace": "Namespace",
+        "oidcMount": "OIDC-auth-mont",
+        "oidcRole": "OIDC-rolle",
+        "sshMount": "SSH-hemmeligheds-mont",
+        "sshRole": "SSH-signeringsrolle",
+        "validPrincipals": "Gyldige principper",
+        "keyType": "Type for midlertidig nøgle",
+        "shareWithAll": "Del med alle brugere",
+        "create": "Opret profil",
+        "created": "Signeringsprofil oprettet",
+        "saved": "Signeringsprofil gemt",
+        "deleted": "Signeringsprofil slettet",
+        "saveFailed": "Kunne ikke gemme signeringsprofilen",
+        "deleteFailed": "Kunne ikke slette signeringsprofilen",
+        "save": "Gem profil",
+        "validationError": "Navn, serveradresse og SSH-signeringsrolle er påkrævet",
+        "none": "Der er endnu ingen signeringsprofiler.",
+        "sharedBadge": "delt",
+        "edit": "Rediger",
+        "delete": "Slet",
+        "deleteConfirm": "Slet signeringsprofilen {{name}}?"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault eller OpenBao"
+      },
+      "dialog": {
+        "title": "Godkendelse påkrævet",
+        "providerTitle": "Godkendelse via {{provider}} påkrævet",
+        "description": "Udfør godkendelsen i din browser for at fortsætte. Certifikatet forbliver gyldigt, så længe din signeringsudbyder tillader det.",
+        "openBrowser": "Åbn browser til godkendelse",
+        "waiting": "Venter på godkendelse i browseren...",
+        "failed": "Login mislykkedes. Prøv venligst igen."
+      },
+      "permissions": {
+        "use": {
+          "title": "Brug SSH-certifikatsignering",
+          "description": "Opret signeringsprofiler og opret forbindelse til værter, der bruger Vault eller OpenBao."
+        },
+        "share": {
+          "title": "Del signeringsprofiler",
+          "description": "Marker en signeringsprofil som delt, så alle brugere kan vælge den."
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Omdirigerings-URI",
+          "description": "Tilføj denne URL til allowed_redirect_uris i hver Vault- eller OpenBao-OIDC-rolle, som Termix logger ind med."
+        },
+        "privateHosts": {
+          "label": "Tilladte private signeringsværter",
+          "description": "Private eller loopback-værtnavne eller IP-adresser til Vault eller OpenBao, som enhver brugers egen profil må bruge. Delte profiler og profiler oprettet af personer, der allerede kan dele, må også bruge dem. Adskil poster med kommaer eller linjeskift."
+        },
+        "host": {
+          "profileId": {
+            "label": "Signeringsprofil"
+          }
+        }
+      },
+      "plugin": {
+        "name": "SSH-certifikatsigner",
+        "description": "Opret forbindelse til værter med kortvarige SSH-certifikater signeret af HashiCorp Vault eller OpenBao."
+      },
+      "resultPage": {
+        "signedIn": "Logget ind",
+        "failed": "Login mislykkedes",
+        "closing": "Du kan lukke dette vindue og vende tilbage til Termix.",
+        "tryAgain": "Luk dette vindue og prøv igen fra Termix.",
+        "close": "Luk vindue",
+        "requestId": "Anmodnings-ID: {{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "Log ind via din identitetsudbyder og lad din Step CA udstede et kortvarigt SSH-certifikat for denne vært. CA-URL'en, rod-fingeraftrykket og OIDC-provisioneren konfigureres af en administrator under Indstillinger > Step CA.",
+        "docs": "Se dokumentation"
+      },
+      "dialog": {
+        "title": "Step CA-godkendelse påkrævet",
+        "description": "Afslut godkendelsen i din browser for at fortsætte. Certifikatet forbliver gyldigt, så længe din CA tillader det.",
+        "openBrowser": "Åbn browser til godkendelse",
+        "waiting": "Venter på godkendelse i browser...",
+        "authenticating": "Behandler godkendelse..."
+      },
+      "errors": {
+        "authFailed": "Godkendelse mislykkedes. Tjek venligst dine loginoplysninger og prøv igen.",
+        "timeout": "Godkendelsen udløb. Prøv venligst igen."
+      },
+      "settings": {
+        "caUrl": {
+          "label": "CA-URL",
+          "description": "Den https-URL, der hører til din smallstep CA. Lad CA-URL'en, fingeraftrykket og provisioneren være tomme for at deaktivere Step CA.",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "Rod-fingeraftryk (SHA-256)",
+          "description": "Rodcertifikatets fingeraftryk, som vist af kommandoen step ca bootstrap."
+        },
+        "provisioner": {
+          "label": "OIDC-provisionerens navn",
+          "description": "Navnet på CA's OIDC-provisioner. Vælg derefter \"Step CA\" som godkendelsestype for værten."
+        },
+        "privateEndpoints": {
+          "label": "Tilladte private Step CA-værter",
+          "description": "Private værter, som Step CA-certifikatflowet må kontakte: selve CA'en og, hvis den er intern, din identitetsudbyder. Adskil dem med kommaer eller linjeskift."
+        },
+        "redirectUri": {
+          "label": "Omdirigerings-URI",
+          "description": "Registrer denne URL som en tilladt omdirigerings-URI hos identitetsudbyderen bag OIDC-provisioneren."
+        },
+        "requireUsernamePrincipal": {
+          "label": "Kræv, at værtens brugernavn er med i certifikatet",
+          "description": "Slå fra, hvis din CA placerer andre principaller i certifikatet, og serveren kortlægger dem til loginnavnet, f.eks. med AuthorizedPrincipalsFile."
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "Forbind til værter med kortvarige SSH-certifikater fra en smallstep step-ca-server."
+      },
+      "resultPage": {
+        "signedIn": "Logget ind",
+        "failed": "Login mislykkedes",
+        "closing": "Du kan lukke dette vindue og vende tilbage til Termix.",
+        "tryAgain": "Luk dette vindue og prøv igen fra Termix.",
+        "close": "Luk vindue",
+        "requestId": "Anmodnings-ID: {{id}}"
+      }
     }
   },
   "jobs": {

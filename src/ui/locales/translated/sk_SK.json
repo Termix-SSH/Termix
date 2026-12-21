@@ -9204,6 +9204,156 @@
         "close": "Zatvoriť okno",
         "requestId": "ID žiadosti: {{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "Profil podpisovateľa",
+        "selectProfile": "Vyberte profil podpisovateľa...",
+        "hint": "Nastavenia pochádzajú z profilu. Pri pripojení sa prihlásite do Vault alebo OpenBao pomocou OIDC. Žiadne tajomstvá sa neukladajú.",
+        "docs": "Zobraziť dokumentáciu",
+        "sharedProfile": "{{name}} (zdieľaný)"
+      },
+      "profiles": {
+        "new": "Nový profil",
+        "manage": "Spravovať profily podpisovateľov",
+        "name": "Používateľské meno",
+        "provider": "Podpisovateľ",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "Adresa servera",
+        "namespace": "Menový priestor",
+        "oidcMount": "Mount OIDC Auth",
+        "oidcRole": "Rola OIDC",
+        "sshMount": "Mount SSH Secrets",
+        "sshRole": "Rola SSH Signer",
+        "validPrincipals": "Platné subjekty",
+        "keyType": "Typ dočasného kľúča",
+        "shareWithAll": "Zdieľať so všetkými používateľmi",
+        "create": "Vytvoriť profil",
+        "created": "Profil podpisovateľa vytvorený",
+        "saved": "Profil podpisovateľa uložený",
+        "deleted": "Profil podpisovateľa odstránený",
+        "saveFailed": "Nepodarilo sa uložiť profil podpisovateľa",
+        "deleteFailed": "Nepodarilo sa odstrániť profil podpisovateľa",
+        "save": "Uložiť profil",
+        "validationError": "Meno, adresa servera a rola SSH podpisovateľa sú povinné",
+        "none": "Zatiaľ žiadne profily podpisovateľov.",
+        "sharedBadge": "zdieľaný",
+        "edit": "Upraviť",
+        "delete": "Odstrániť",
+        "deleteConfirm": "Odstrániť profil podpisovateľa {{name}}?"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault alebo OpenBao"
+      },
+      "dialog": {
+        "title": "Vyžaduje sa overenie",
+        "providerTitle": "Vyžaduje sa overenie prostredníctvom {{provider}}",
+        "description": "Dokončite overenie vo svojom prehliadači a pokračujte. Certifikát zostane platný tak dlho, ako to dovoľuje váš podpisovateľ.",
+        "openBrowser": "Otvoriť prehliadač na overenie",
+        "waiting": "Čaká sa na overenie v prehliadači...",
+        "failed": "Prihlásenie zlyhalo. Skúste to znova."
+      },
+      "permissions": {
+        "use": {
+          "title": "Používať podpisovanie SSH certifikátov",
+          "description": "Vytvárajte profily podpisovateľov a pripájajte sa k hostiteľom, ktoré používajú Vault alebo OpenBao."
+        },
+        "share": {
+          "title": "Zdieľať profily podpisovateľov",
+          "description": "Označte profil podpisovateľa ako zdieľaný, aby ho mohol vybrať každý používateľ."
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI presmerovania",
+          "description": "Pridajte túto URL do allowed_redirect_uris v každej roly OIDC vo Vault alebo OpenBao, s ktorou sa Termix prihlasuje."
+        },
+        "privateHosts": {
+          "label": "Povolené súkromné hostiteľské servery podpisovateľov",
+          "description": "Súkromné alebo loopback názvy hostiteľov alebo IP adresy Vault alebo OpenBao, ktoré môže použiť vlastný profil kohokoľvek. Zdieľané profily a profily vytvorené ľuďmi, ktorí môžu zdieľať, už môžu. Oddelte položky čiarkami alebo novými riadkami."
+        },
+        "host": {
+          "profileId": {
+            "label": "Profil podpisovateľa"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Podpisovateľ SSH certifikátov",
+        "description": "Pripájajte sa k hostiteľom pomocou krátkodobých SSH certifikátov podpísaných HashiCorp Vault alebo OpenBao."
+      },
+      "resultPage": {
+        "signedIn": "Prihlásený",
+        "failed": "Prihlásenie zlyhalo",
+        "closing": "Môžete zavrieť toto okno a vrátiť sa do Termix.",
+        "tryAgain": "Zavrite toto okno a skúste to znova z Termix.",
+        "close": "Zavrieť okno",
+        "requestId": "ID žiadosti: {{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "Prihláste sa cez svojho poskytovateľa identity a nechajte svoj Step CA vydať krátkodobo platný SSH certifikát pre tento host. URL CA, odtlačok koreňového certifikátu a OIDC provisioner nastavuje správca v Nastaveniach v sekcii Step CA.",
+        "docs": "Zobraziť dokumentáciu"
+      },
+      "dialog": {
+        "title": "Vyžaduje sa autentifikácia cez Step CA",
+        "description": "Dokončite autentifikáciu vo svojom prehliadači a pokračujte. Certifikát zostáva platný tak dlho, ako to umožňuje vaša CA.",
+        "openBrowser": "Otvoriť prehliadač na autentifikáciu",
+        "waiting": "Čaká sa na autentifikáciu v prehliadači...",
+        "authenticating": "Spracováva sa autentifikácia..."
+      },
+      "errors": {
+        "authFailed": "Autentifikácia zlyhala. Skontrolujte svoje prihlasovacie údaje a skúste to znova.",
+        "timeout": "Časový limit autentifikácie vypršal. Skúste to znova."
+      },
+      "settings": {
+        "caUrl": {
+          "label": "URL CA",
+          "description": "HTTPS URL vašej Smallstep CA. Ak chcete vypnúť Step CA, nechajte URL CA, odtlačok a provisioner prázdne.",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "Odtlačok koreňového certifikátu (SHA-256)",
+          "description": "Odtlačok koreňového certifikátu, ako ho zobrazuje príkaz step ca bootstrap."
+        },
+        "provisioner": {
+          "label": "Názov OIDC provisionera",
+          "description": "Názov OIDC provisionera vašej CA. Potom vyberte \"Step CA\" ako typ autentifikácie hosta."
+        },
+        "privateEndpoints": {
+          "label": "Povolené súkromné hosty Step CA",
+          "description": "Súkromné hosty, ktorým môže prístupovať tok certifikátov Step CA: samotná CA a prípadne váš interný poskytovateľ identity. Oddelte ich čiarkami alebo novými riadkami."
+        },
+        "redirectUri": {
+          "label": "URI presmerovania",
+          "description": "Zaregistrujte túto URL ako povolené URI presmerovania u poskytovateľa identity za OIDC provisionerom."
+        },
+        "requireUsernamePrincipal": {
+          "label": "Vyžadovať používateľské meno hostiteľa v certifikáte",
+          "description": "Vypnite, ak vaša CA umiestňuje iné subjekty do certifikátu a server ich mapuje na prihlasovacie meno, napríklad pomocou AuthorizedPrincipalsFile."
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "Pripájajte sa k hostiteľom pomocou krátkodobo platných SSH certifikátov zo servera smallstep step-ca."
+      },
+      "resultPage": {
+        "signedIn": "Prihlásenie úspešné",
+        "failed": "Prihlásenie zlyhalo",
+        "closing": "Toto okno môžete zatvoriť a vrátiť sa späť do Termixu.",
+        "tryAgain": "Zatvorte toto okno a skúste to znova z Termixu.",
+        "close": "Zatvoriť okno",
+        "requestId": "ID žiadosti: {{id}}"
+      }
     }
   },
   "jobs": {

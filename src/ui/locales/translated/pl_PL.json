@@ -9204,6 +9204,156 @@
         "close": "Zamknij okno",
         "requestId": "Identyfikator żądania: {{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "Profil podpisującego",
+        "selectProfile": "Wybierz profil podpisującego...",
+        "hint": "Ustawienia pochodzą z profilu. Połączenie z Vault lub OpenBao odbywa się przez OIDC. Żadne tajne dane nie są przechowywane.",
+        "docs": "Zobacz dokumentację",
+        "sharedProfile": "{{name}} (udostępniony)"
+      },
+      "profiles": {
+        "new": "Nowy profil",
+        "manage": "Zarządzaj profilami podpisującego",
+        "name": "Nazwa wyświetlana",
+        "provider": "Podpisujący",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "Adres serwera",
+        "namespace": "Przestrzeń nazw",
+        "oidcMount": "Mocowanie uwierzytelniania OIDC",
+        "oidcRole": "Rola OIDC",
+        "sshMount": "Mocowanie sekretów SSH",
+        "sshRole": "Rola podpisująca SSH",
+        "validPrincipals": "Ważne podmioty",
+        "keyType": "Typ tymczasowego klucza",
+        "shareWithAll": "Udostępnij wszystkim użytkownikom",
+        "create": "Utwórz profil",
+        "created": "Profil podpisującego utworzony",
+        "saved": "Profil podpisującego zapisany",
+        "deleted": "Profil podpisującego usunięty",
+        "saveFailed": "Nie udało się zapisać profilu podpisującego",
+        "deleteFailed": "Nie udało się usunąć profilu podpisującego",
+        "save": "Zapisz profil",
+        "validationError": "Nazwa, adres serwera i rola podpisującego SSH są wymagane",
+        "none": "Brak profili podpisującego.",
+        "sharedBadge": "udostępniony",
+        "edit": "Edytuj",
+        "delete": "Usuń",
+        "deleteConfirm": "Usunąć profil podpisującego {{name}}?"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault lub OpenBao"
+      },
+      "dialog": {
+        "title": "Wymagane uwierzytelnienie",
+        "providerTitle": "Wymagane uwierzytelnienie przez {{provider}}",
+        "description": "Ukończ uwierzytelnienie w przeglądarce, aby kontynuować. Certyfikat pozostaje ważny tak długo, jak zezwala na to podpisujący.",
+        "openBrowser": "Otwórz przeglądarkę, aby się uwierzytelnić",
+        "waiting": "Oczekiwanie na uwierzytelnienie w przeglądarce...",
+        "failed": "Logowanie nie powiodło się. Spróbuj ponownie."
+      },
+      "permissions": {
+        "use": {
+          "title": "Użyj podpisywania certyfikatów SSH",
+          "description": "Twórz profile podpisującego i łącz się z hostami używającymi Vault lub OpenBao."
+        },
+        "share": {
+          "title": "Udostępniaj profile podpisującego",
+          "description": "Oznacz profil podpisującego jako udostępniony, aby każdy użytkownik mógł go wybrać."
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI przekierowania",
+          "description": "Dodaj ten adres URL do allowed_redirect_uris w każdej roli OIDC Vault lub OpenBao, z której Termix się loguje."
+        },
+        "privateHosts": {
+          "label": "Dozwolone prywatne hosty podpisującego",
+          "description": "Prywatne lub pętlowe nazwy hostów lub adresy IP Vault lub OpenBao, których może używać własny profil każdego użytkownika. Profile udostępnione oraz te utworzone przez osoby z uprawnieniami do udostępniania mogą ich używać bez ograniczeń. Oddziel wpisy przecinkami lub nowymi liniami."
+        },
+        "host": {
+          "profileId": {
+            "label": "Profil podpisującego"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Podpisujący certyfikaty SSH",
+        "description": "Łącz się z hostami za pomocą krótkotrwałych certyfikatów SSH podpisanych przez HashiCorp Vault lub OpenBao."
+      },
+      "resultPage": {
+        "signedIn": "Zalogowano",
+        "failed": "Logowanie nie powiodło się",
+        "closing": "Możesz zamknąć to okno i wrócić do Termix.",
+        "tryAgain": "Zamknij to okno i spróbuj ponownie z Termix.",
+        "close": "Zamknij okno",
+        "requestId": "ID żądania: {{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "Zaloguj się przez swojego dostawcę tożsamości i pozwól, aby Twój Step CA wystawił krótkotrwały certyfikat SSH dla tego hosta. Adres URL CA, odcisk palca korzenia i provisioner OIDC są konfigurowane przez administratora w Ustawieniach, w sekcji Step CA.",
+        "docs": "Zobacz dokumentację"
+      },
+      "dialog": {
+        "title": "Wymagane uwierzytelnianie Step CA",
+        "description": "Ukończ uwierzytelnianie w przeglądarce, aby kontynuować. Certyfikat pozostaje ważny tak długo, jak pozwala na to Twój CA.",
+        "openBrowser": "Otwórz przeglądarkę, aby się uwierzytelnić",
+        "waiting": "Oczekiwanie na uwierzytelnienie w przeglądarce...",
+        "authenticating": "Przetwarzanie uwierzytelniania..."
+      },
+      "errors": {
+        "authFailed": "Uwierzytelnianie nie powiodło się. Sprawdź swoje dane logowania i spróbuj ponownie.",
+        "timeout": "Przekroczono limit czasu uwierzytelniania. Spróbuj ponownie."
+      },
+      "settings": {
+        "caUrl": {
+          "label": "Adres URL CA",
+          "description": "Adres URL https Twojego smallstep CA. Pozostaw puste pole adresu URL CA, odcisku palca i provisionera, aby wyłączyć Step CA.",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "Odcisk palca korzenia (SHA-256)",
+          "description": "Odcisk palca certyfikatu korzenia, taki jak pokazany przez polecenie step ca bootstrap."
+        },
+        "provisioner": {
+          "label": "Nazwa provisionera OIDC",
+          "description": "Nazwa provisionera OIDC CA. Następnie wybierz „Step CA” jako typ uwierzytelniania hosta."
+        },
+        "privateEndpoints": {
+          "label": "Dozwolone prywatne hosty Step CA",
+          "description": "Prywatne hosty, z którymi może komunikować się przepływ certyfikatów Step CA: sam CA oraz, jeśli jest wewnętrzny, Twój dostawca tożsamości. Oddziel je przecinkami lub nowymi liniami."
+        },
+        "redirectUri": {
+          "label": "URI przekierowania",
+          "description": "Zarejestruj ten adres URL jako dozwolony URI przekierowania u dostawcy tożsamości za provisionerem OIDC."
+        },
+        "requireUsernamePrincipal": {
+          "label": "Wymagaj nazwy użytkownika hosta w certyfikacie",
+          "description": "Wyłącz, gdy Twój CA umieszcza inne podmioty w certyfikacie, a serwer mapuje je na nazwę logowania, np. za pomocą AuthorizedPrincipalsFile."
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "Łącz się z hostami przy użyciu krótkotrwałych certyfikatów SSH z serwera step-ca Smallstep."
+      },
+      "resultPage": {
+        "signedIn": "Zalogowano",
+        "failed": "Logowanie nie powiodło się",
+        "closing": "Możesz zamknąć to okno i wrócić do Termix.",
+        "tryAgain": "Zamknij to okno i spróbuj ponownie z Termix.",
+        "close": "Zamknij okno",
+        "requestId": "Identyfikator żądania: {{id}}"
+      }
     }
   },
   "jobs": {

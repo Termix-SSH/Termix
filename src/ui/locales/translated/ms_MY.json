@@ -8772,6 +8772,156 @@
         "close": "Tutup tetingkap",
         "requestId": "ID Permintaan: {{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "Profil Penandatangan",
+        "selectProfile": "Pilih profil penandatangan...",
+        "hint": "Tetapan berasal daripada profil. Anda log masuk ke Vault atau OpenBao dengan OIDC apabila menyambung. Tiada rahsia disimpan.",
+        "docs": "Lihat dokumentasi",
+        "sharedProfile": "{{name}} (dikongsi)"
+      },
+      "profiles": {
+        "new": "Profil baharu",
+        "manage": "Urus profil penandatangan",
+        "name": "Nama Mesra",
+        "provider": "Penandatangan",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "Alamat Pelayan",
+        "namespace": "Ruang Nama",
+        "oidcMount": "Pemasangan Pengesahan OIDC",
+        "oidcRole": "Peranan OIDC",
+        "sshMount": "Pemasangan Rahsia SSH",
+        "sshRole": "Peranan Penandatangan SSH",
+        "validPrincipals": "Prinsip Sah",
+        "keyType": "Jenis Kunci Sementara",
+        "shareWithAll": "Kongsi dengan semua pengguna",
+        "create": "Cipta profil",
+        "created": "Profil penandatangan dicipta",
+        "saved": "Profil penandatangan disimpan",
+        "deleted": "Profil penandatangan dipadam",
+        "saveFailed": "Gagal menyimpan profil penandatangan",
+        "deleteFailed": "Gagal memadam profil penandatangan",
+        "save": "Simpan profil",
+        "validationError": "Nama, alamat pelayan dan peranan penandatangan SSH diperlukan",
+        "none": "Tiada profil penandatangan lagi.",
+        "sharedBadge": "dikongsi",
+        "edit": "Sunting",
+        "delete": "Padam",
+        "deleteConfirm": "Padam profil penandatangan {{name}}?"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault atau OpenBao"
+      },
+      "dialog": {
+        "title": "Pengesahautan Diperlukan",
+        "providerTitle": "Pengesahautan {{provider}} Diperlukan",
+        "description": "Lengkapkan pengesahautan dalam pelayar web anda untuk meneruskan. Sijil ini kekal sah selama yang dibenarkan oleh penandatangan anda.",
+        "openBrowser": "Buka Pelayar Web untuk Mengesahautkan",
+        "waiting": "Menunggu pengesahautan dalam pelayar web...",
+        "failed": "Log masuk gagal. Sila cuba lagi."
+      },
+      "permissions": {
+        "use": {
+          "title": "Gunakan penandatanganan sijil SSH",
+          "description": "Cipta profil penandatangan dan sambungkan kepada hos yang menggunakan Vault atau OpenBao."
+        },
+        "share": {
+          "title": "Kongsi profil penandatangan",
+          "description": "Tandakan profil penandatangan sebagai dikongsi supaya setiap pengguna boleh memilihnya."
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI Pengalihan",
+          "description": "Tambahkan URL ini ke allowed_redirect_uris dalam setiap peranan OIDC Vault atau OpenBao yang digunakan oleh Termix untuk log masuk."
+        },
+        "privateHosts": {
+          "label": "Hos penandatangan peribadi yang dibenarkan",
+          "description": "Nama hos atau IP Vault atau OpenBao peribadi atau loopback yang boleh digunakan oleh profil peribadi sesiapa sahaja. Profil dikongsi dan profil yang dibuat oleh orang yang boleh berkongsi sudah dibenarkan. Pisahkan entri dengan koma atau baris baru."
+        },
+        "host": {
+          "profileId": {
+            "label": "Profil penandatangan"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Penandatangan Sijil SSH",
+        "description": "Sambung ke hos dengan sijil SSH jangka pendek yang ditandatangani oleh HashiCorp Vault atau OpenBao."
+      },
+      "resultPage": {
+        "signedIn": "Telah log masuk",
+        "failed": "Log masuk gagal",
+        "closing": "Anda boleh menutup tetingkap ini dan kembali ke Termix.",
+        "tryAgain": "Tutup tetingkap ini dan cuba lagi dari Termix.",
+        "close": "Tutup tetingkap",
+        "requestId": "ID Permintaan: {{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "Log masuk melalui penyedia identiti anda dan biarkan Step CA anda mengeluarkan sijil SSH jangka pendek untuk hos ini. URL CA, cap jari punca dan penyediaan OIDC ditetapkan oleh pentadbir dalam Tetapan, di bawah Step CA.",
+        "docs": "Lihat dokumentasi"
+      },
+      "dialog": {
+        "title": "Pengesahan Step CA Diperlukan",
+        "description": "Lengkapkan pengesahan dalam pelayar web anda untuk meneruskan. Sijil ini kekal sah selama yang dibenarkan oleh CA anda.",
+        "openBrowser": "Buka Pelayar Web untuk Mengesahkan",
+        "waiting": "Menunggu pengesahan dalam pelayar web...",
+        "authenticating": "Memproses pengesahan..."
+      },
+      "errors": {
+        "authFailed": "Pengesahan gagal. Sila semak kelayakan anda dan cuba lagi.",
+        "timeout": "Pengesahan telah tamat masa. Sila cuba lagi."
+      },
+      "settings": {
+        "caUrl": {
+          "label": "URL CA",
+          "description": "URL https untuk CA smallstep anda. Kosongkan URL CA, cap jari dan penyediaan untuk mematikan Step CA.",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "Cap jari punca (SHA-256)",
+          "description": "Cap jari sijil punca, seperti yang ditunjukkan oleh step ca bootstrap."
+        },
+        "provisioner": {
+          "label": "Nama penyediaan OIDC",
+          "description": "Nama penyediaan OIDC CA. Kemudian pilih \"Step CA\" sebagai jenis pengesahan hos."
+        },
+        "privateEndpoints": {
+          "label": "Hos Step CA peribadi yang dibenarkan",
+          "description": "Hos peribadi yang boleh dihubungi oleh aliran sijil Step CA: CA itu sendiri dan, jika dalaman, penyedia identiti anda. Pisahkan dengan koma atau baris baru."
+        },
+        "redirectUri": {
+          "label": "URI Pengalihan",
+          "description": "Daftarkan URL ini sebagai URI pengalihan yang dibenarkan dengan penyedia identiti di sebalik penyediaan OIDC."
+        },
+        "requireUsernamePrincipal": {
+          "label": "Wajibkan nama pengguna hos dalam sijil",
+          "description": "Matikan jika CA anda memasukkan prinsipal lain dalam sijil dan pelayan memetakannya kepada nama log masuk, contohnya dengan AuthorizedPrincipalsFile."
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "Sambung ke hos dengan sijil SSH jangka pendek dari pelayan step-ca Smallstep."
+      },
+      "resultPage": {
+        "signedIn": "Telah log masuk",
+        "failed": "Log masuk gagal",
+        "closing": "Anda boleh menutup tetingkap ini dan kembali ke Termix.",
+        "tryAgain": "Tutup tetingkap ini dan cuba lagi dari Termix.",
+        "close": "Tutup tetingkap",
+        "requestId": "ID Permintaan: {{id}}"
+      }
     }
   },
   "jobs": {

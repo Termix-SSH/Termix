@@ -9060,6 +9060,156 @@
         "close": "Fechar janela",
         "requestId": "ID da solicitação: {{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "Perfil de Assinante",
+        "selectProfile": "Selecione um perfil de assinante...",
+        "hint": "As configurações vêm do perfil. Você faz login no Vault ou OpenBao com OIDC ao se conectar. Nenhum segredo é armazenado.",
+        "docs": "Ver documentação",
+        "sharedProfile": "{{name}} (compartilhado)"
+      },
+      "profiles": {
+        "new": "Novo perfil",
+        "manage": "Gerenciar perfis de assinante",
+        "name": "Nome Amigável",
+        "provider": "Assinante",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "Endereço do Servidor",
+        "namespace": "Namespace",
+        "oidcMount": "Montagem de Autenticação OIDC",
+        "oidcRole": "Função OIDC",
+        "sshMount": "Montagem de Segredos SSH",
+        "sshRole": "Função de Assinante SSH",
+        "validPrincipals": "Principais Válidos",
+        "keyType": "Tipo de Chave Efêmera",
+        "shareWithAll": "Compartilhar com todos os usuários",
+        "create": "Criar perfil",
+        "created": "Perfil de assinante criado",
+        "saved": "Perfil de assinante salvo",
+        "deleted": "Perfil de assinante excluído",
+        "saveFailed": "Falha ao salvar o perfil de assinante",
+        "deleteFailed": "Falha ao excluir o perfil de assinante",
+        "save": "Salvar perfil",
+        "validationError": "Nome, endereço do servidor e papel de assinante SSH são obrigatórios",
+        "none": "Ainda não há perfis de assinante.",
+        "sharedBadge": "compartilhado",
+        "edit": "Editar",
+        "delete": "Excluir",
+        "deleteConfirm": "Excluir o perfil de assinante {{name}}?"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault ou OpenBao"
+      },
+      "dialog": {
+        "title": "Autenticação necessária",
+        "providerTitle": "Autenticação necessária para {{provider}}",
+        "description": "Conclua a autenticação no navegador para continuar. O certificado permanece válido enquanto seu assinador permitir.",
+        "openBrowser": "Abrir navegador para autenticar",
+        "waiting": "Aguardando autenticação no navegador...",
+        "failed": "Falha no login. Tente novamente."
+      },
+      "permissions": {
+        "use": {
+          "title": "Usar assinatura de certificados SSH",
+          "description": "Crie perfis de assinante e conecte-se a hosts que usam Vault ou OpenBao."
+        },
+        "share": {
+          "title": "Compartilhar perfis de assinante",
+          "description": "Marque um perfil de assinante como compartilhado para que todos os usuários possam selecioná-lo."
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI de Redirecionamento",
+          "description": "Adicione esta URL aos allowed_redirect_uris em cada papel OIDC do Vault ou OpenBao com o qual o Termix faz login."
+        },
+        "privateHosts": {
+          "label": "Hosts de assinante privados permitidos",
+          "description": "Nomes de host ou IPs privados ou de loopback do Vault ou OpenBao que qualquer perfil pessoal pode usar. Perfis compartilhados e perfis criados por pessoas com permissão de compartilhamento já podem. Separe as entradas com vírgulas ou novas linhas."
+        },
+        "host": {
+          "profileId": {
+            "label": "Perfil de assinante"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Assinador de Certificados SSH",
+        "description": "Conecte-se a hosts com certificados SSH de curta duração assinados pelo HashiCorp Vault ou OpenBao."
+      },
+      "resultPage": {
+        "signedIn": "Login realizado",
+        "failed": "Falha no login",
+        "closing": "Você pode fechar esta janela e voltar ao Termix.",
+        "tryAgain": "Feche esta janela e tente novamente no Termix.",
+        "close": "Fechar janela",
+        "requestId": "ID da solicitação: {{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "Faça login por meio do seu provedor de identidade e permita que seu Step CA emita um certificado SSH de curta duração para este host. A URL da CA, a impressão digital da raiz e o provisionador OIDC são configurados por um administrador em Configurações, em Step CA.",
+        "docs": "Ver documentação"
+      },
+      "dialog": {
+        "title": "Autenticação Step CA necessária",
+        "description": "Conclua a autenticação no navegador para continuar. O certificado permanece válido enquanto sua CA permitir.",
+        "openBrowser": "Abrir navegador para autenticar",
+        "waiting": "Aguardando autenticação no navegador...",
+        "authenticating": "Processando autenticação..."
+      },
+      "errors": {
+        "authFailed": "Falha na autenticação. Verifique suas credenciais e tente novamente.",
+        "timeout": "Tempo limite de autenticação excedido. Tente novamente."
+      },
+      "settings": {
+        "caUrl": {
+          "label": "URL da CA",
+          "description": "A URL https da sua CA smallstep. Deixe a URL da CA, a impressão digital e o provisionador vazios para desativar o Step CA.",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "Impressão digital da raiz (SHA-256)",
+          "description": "A impressão digital do certificado raiz, conforme exibido por step ca bootstrap."
+        },
+        "provisioner": {
+          "label": "Nome do provisionador OIDC",
+          "description": "O nome do provisionador OIDC da CA. Em seguida, selecione \"Step CA\" como tipo de autenticação do host."
+        },
+        "privateEndpoints": {
+          "label": "Hosts privados Step CA permitidos",
+          "description": "Hosts privados que o fluxo de certificado Step CA pode contatar: a própria CA e, se interno, seu provedor de identidade. Separe-os com vírgulas ou novas linhas."
+        },
+        "redirectUri": {
+          "label": "URI de redirecionamento",
+          "description": "Registre esta URL como uma URI de redirecionamento permitida no provedor de identidade por trás do provisionador OIDC."
+        },
+        "requireUsernamePrincipal": {
+          "label": "Exigir o nome de usuário do host no certificado",
+          "description": "Desative quando sua CA incluir outros princípios no certificado e o servidor mapeá-los para o nome de login, por exemplo, com AuthorizedPrincipalsFile."
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "Conecte-se a hosts com certificados SSH de curta duração de um servidor step-ca do Smallstep."
+      },
+      "resultPage": {
+        "signedIn": "Conectado",
+        "failed": "Falha ao conectar",
+        "closing": "Você pode fechar esta janela e voltar para o Termix.",
+        "tryAgain": "Feche esta janela e tente novamente no Termix.",
+        "close": "Fechar janela",
+        "requestId": "ID da solicitação: {{id}}"
+      }
     }
   },
   "jobs": {

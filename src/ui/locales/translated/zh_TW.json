@@ -8772,6 +8772,156 @@
         "close": "關閉視窗",
         "requestId": "請求 ID：{{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "簽署者設定檔",
+        "selectProfile": "選取一個簽署者設定檔...",
+        "hint": "設定來自設定檔。連線時，您會透過 OIDC 登入 Vault 或 OpenBao。不會儲存任何機密資訊。",
+        "docs": "查看說明文件",
+        "sharedProfile": "{{name}}（共用）"
+      },
+      "profiles": {
+        "new": "新增設定檔",
+        "manage": "管理簽署者設定檔",
+        "name": "顯示名稱",
+        "provider": "簽署者",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "伺服器位址",
+        "namespace": "命名空間",
+        "oidcMount": "OIDC 驗證掛載點",
+        "oidcRole": "OIDC 角色",
+        "sshMount": "SSH 機密掛載點",
+        "sshRole": "SSH 簽署者角色",
+        "validPrincipals": "有效主體",
+        "keyType": "臨時金鑰類型",
+        "shareWithAll": "與所有使用者共用",
+        "create": "建立設定檔",
+        "created": "已建立簽署者設定檔",
+        "saved": "已儲存簽署者設定檔",
+        "deleted": "已刪除簽署者設定檔",
+        "saveFailed": "儲存簽署者設定檔失敗",
+        "deleteFailed": "刪除簽署者設定檔失敗",
+        "save": "儲存設定檔",
+        "validationError": "名稱、伺服器位址與 SSH 簽署者角色為必填欄位",
+        "none": "尚無簽署者設定檔。",
+        "sharedBadge": "共用",
+        "edit": "編輯",
+        "delete": "刪除",
+        "deleteConfirm": "要刪除簽署者設定檔 {{name}} 嗎？"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault 或 OpenBao"
+      },
+      "dialog": {
+        "title": "需要驗證",
+        "providerTitle": "需要 {{provider}} 驗證",
+        "description": "請在瀏覽器中完成驗證以繼續。憑證在簽署者允許的期間內保持有效。",
+        "openBrowser": "開啟瀏覽器進行驗證",
+        "waiting": "等待瀏覽器中的驗證...",
+        "failed": "登入失敗。請再試一次。"
+      },
+      "permissions": {
+        "use": {
+          "title": "使用 SSH 憑證簽署",
+          "description": "建立簽署者設定檔，並連線至使用 Vault 或 OpenBao 的主機。"
+        },
+        "share": {
+          "title": "共用簽署者設定檔",
+          "description": "將簽署者設定檔標記為共用，以便所有使用者都能選取。"
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "重定向 URI",
+          "description": "將此 URL 新增至 Termix 用來登入的每個 Vault 或 OpenBao OIDC 角色的 allowed_redirect_uris 中。"
+        },
+        "privateHosts": {
+          "label": "允許的私人簽署者主機",
+          "description": "任何人自己的設定檔可使用的私人或回環 Vault 或 OpenBao 主機名稱或 IP。共用設定檔以及由具有共用權限者建立的設定檔已允許使用。請以逗號或換行分隔各項目。"
+        },
+        "host": {
+          "profileId": {
+            "label": "簽署者設定檔"
+          }
+        }
+      },
+      "plugin": {
+        "name": "SSH 憑證簽署者",
+        "description": "使用由 HashiCorp Vault 或 OpenBao 簽署的短期 SSH 憑證連線至主機。"
+      },
+      "resultPage": {
+        "signedIn": "已登入",
+        "failed": "登入失敗",
+        "closing": "您可以關閉此視窗並返回 Termix。",
+        "tryAgain": "關閉此視窗，並在 Termix 中再試一次。",
+        "close": "關閉視窗",
+        "requestId": "請求 ID：{{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "透過您的身分提供者登入，並讓您的 Step CA 為此主機簽發短期 SSH 憑證。CA URL、根指紋與 OIDC 供應器由管理員在「設定」中的「Step CA」區段設定。",
+        "docs": "查看說明文件"
+      },
+      "dialog": {
+        "title": "需要 Step CA 驗證",
+        "description": "請在瀏覽器中完成驗證以繼續。憑證的有效期限取決於您的 CA 允許的時間。",
+        "openBrowser": "開啟瀏覽器進行驗證",
+        "waiting": "等待瀏覽器中的驗證...",
+        "authenticating": "正在處理驗證..."
+      },
+      "errors": {
+        "authFailed": "驗證失敗。請檢查您的憑證並重試。",
+        "timeout": "驗證逾時。請重試。"
+      },
+      "settings": {
+        "caUrl": {
+          "label": "CA URL",
+          "description": "您的 smallstep CA 的 https URL。若留空 CA URL、指紋與供應器，即可停用 Step CA。",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "根指紋 (SHA-256)",
+          "description": "根憑證指紋，如 step ca bootstrap 所示。"
+        },
+        "provisioner": {
+          "label": "OIDC 供應器名稱",
+          "description": "CA 的 OIDC 供應器名稱。然後將主機的驗證類型設為「Step CA」。"
+        },
+        "privateEndpoints": {
+          "label": "允許的私人 Step CA 主機",
+          "description": "Step CA 憑證流程可連線的私人主機：CA 本身，以及若為內部部署的身分提供者。請以逗號或換行分隔。"
+        },
+        "redirectUri": {
+          "label": "重新導向 URI",
+          "description": "在 OIDC 供應器後方的身分提供者中，將此 URL 註冊為允許的重新導向 URI。"
+        },
+        "requireUsernamePrincipal": {
+          "label": "要求憑證中包含主機使用者名稱",
+          "description": "如果您的憑證授權中心（CA）在憑證中放入其他主體名稱，且伺服器會將這些主體名稱對應至登入名稱（例如使用 AuthorizedPrincipalsFile），請關閉此選項。"
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "使用 smallstep step-ca 伺服器簽發的短期 SSH 憑證連線主機。"
+      },
+      "resultPage": {
+        "signedIn": "已登入",
+        "failed": "登入失敗",
+        "closing": "您可以關閉此視窗並返回 Termix。",
+        "tryAgain": "請關閉此視窗，並從 Termix 重新嘗試。",
+        "close": "關閉視窗",
+        "requestId": "請求 ID：{{id}}"
+      }
     }
   },
   "jobs": {

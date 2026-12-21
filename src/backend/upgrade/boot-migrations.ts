@@ -16,6 +16,7 @@ import { runSecretSourcesTokenMigration } from "./secret-sources-token-migration
 import { runTotpMigration } from "./totp-migration.js";
 import { runNotificationChannelMigration } from "./notification-channel-migration.js";
 import { runTermixIdentityCaMigration } from "./termix-identity-ca-migration.js";
+import { runSshCertMigration } from "./ssh-cert-migration.js";
 
 const MIGRATIONS: Array<[string, () => Promise<unknown>]> = [
   ["runAiSettingsMigration", runAiSettingsMigration],
@@ -23,6 +24,7 @@ const MIGRATIONS: Array<[string, () => Promise<unknown>]> = [
   ["runTotpMigration", runTotpMigration],
   ["runNotificationChannelMigration", runNotificationChannelMigration],
   ["runTermixIdentityCaMigration", runTermixIdentityCaMigration],
+  ["runSshCertMigration", runSshCertMigration],
 ];
 
 export const runPluginDataMigrations = DatabaseSaveTrigger.batched(

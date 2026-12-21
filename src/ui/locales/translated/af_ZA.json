@@ -8916,6 +8916,156 @@
         "close": "Sluit venster",
         "requestId": "Aanvraag-ID: {{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "Handtekeningprofiel",
+        "selectProfile": "Kies 'n handtekeningprofiel...",
+        "hint": "Instellings kom van die profiel. Jy meld aan by Vault of OpenBao met OIDC wanneer jy verbind. Geen geheime word gestoor nie.",
+        "docs": "Bekyk dokumentasie",
+        "sharedProfile": "{{name}} (gedeel)"
+      },
+      "profiles": {
+        "new": "Nuwe profiel",
+        "manage": "Bestuur handtekeningprofiele",
+        "name": "Vriendelike naam",
+        "provider": "Handtekenaar",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "Bedieneradres",
+        "namespace": "Naamruimte",
+        "oidcMount": "OIDC-authentiseringmonter",
+        "oidcRole": "OIDC-rool",
+        "sshMount": "SSH-geheimemonter",
+        "sshRole": "SSH-handtekeningrool",
+        "validPrincipals": "Geldige beginsels",
+        "keyType": "Tydelike sleutel tipe",
+        "shareWithAll": "Deel met alle gebruikers",
+        "create": "Skep profiel",
+        "created": "Handtekeningprofiel geskep",
+        "saved": "Handtekeningprofiel gestoor",
+        "deleted": "Handtekeningprofiel verwyder",
+        "saveFailed": "Kon nie handtekeningprofiel stoor nie",
+        "deleteFailed": "Kon nie handtekeningprofiel verwyder nie",
+        "save": "Stoor profiel",
+        "validationError": "Naam, bedieneradres en SSH-handtekeningrol is verpligtend",
+        "none": "Nog geen handtekeningprofiele nie.",
+        "sharedBadge": "gedeel",
+        "edit": "Wysig",
+        "delete": "Verwyder",
+        "deleteConfirm": "Verwyder die handtekeningprofiel {{name}}?"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault of OpenBao"
+      },
+      "dialog": {
+        "title": "Verifikasie Vereis",
+        "providerTitle": "{{provider}} Verifikasie Vereis",
+        "description": "Voltooi verifikasie in jou blaaier om voort te gaan. Die sertifikaat bly geldig so lank as wat jou ondertekenaar dit toelaat.",
+        "openBrowser": "Maak Blaaier Oop om te Verifieer",
+        "waiting": "Wag vir verifikasie in blaaier...",
+        "failed": "Aanmelding het misluk. Probeer asseblief weer."
+      },
+      "permissions": {
+        "use": {
+          "title": "Gebruik SSH-sertifikaathandtekening",
+          "description": "Skep handtekeningprofiele en verbind met bedieners wat Vault of OpenBao gebruik."
+        },
+        "share": {
+          "title": "Deel handtekeningprofiele",
+          "description": "Merk 'n handtekeningprofiel as gedeel sodat elke gebruiker dit kan kies."
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Herleiding-URI",
+          "description": "Voeg hierdie URL by allowed_redirect_uris in elke Vault- of OpenBao-OIDC-rol waarmee Termix aanmeld."
+        },
+        "privateHosts": {
+          "label": "Toegelaatde privaat handtekeningbedieners",
+          "description": "Privaat of lus-terugkeer Vault- of OpenBao-hostname of IP-adresse wat enigeen se eie profiel mag gebruik. Gedeelde profiele en profiele gemaak deur mense wat reeds mag deel, mag ook. Skei inskrywings met kommas of nuwe lyne."
+        },
+        "host": {
+          "profileId": {
+            "label": "Handtekeningprofiel"
+          }
+        }
+      },
+      "plugin": {
+        "name": "SSH-sertifikaathandtekenaar",
+        "description": "Verbind met bedieners met kortstondige SSH-sertifikate geteken deur HashiCorp Vault of OpenBao."
+      },
+      "resultPage": {
+        "signedIn": "Aangemeld",
+        "failed": "Aanmelding het misluk",
+        "closing": "Jy kan hierdie venster sluit en terugkeer na Termix.",
+        "tryAgain": "Sluit hierdie venster en probeer weer vanaf Termix.",
+        "close": "Sluit venster",
+        "requestId": "Versoek-ID: {{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "Meld aan deur jou identiteitsverskaffer en laat jou Step CA 'n kortstondige SSH-sertifikaat vir hierdie gasheer uitreik. Die CA-URL, wortelvingerafdruk en OIDC-verskaffer word deur 'n administrateur in Instellings, onder Step CA, ingestel.",
+        "docs": "Bekyk dokumentasie"
+      },
+      "dialog": {
+        "title": "Step CA-verifikasie vereis",
+        "description": "Voltooi verifikasie in jou blaaier om voort te gaan. Die sertifikaat bly geldig so lank as wat jou CA toelaat.",
+        "openBrowser": "Open blaaier om te verifieer",
+        "waiting": "Wag vir verifikasie in blaaier...",
+        "authenticating": "Verwerk verifikasie..."
+      },
+      "errors": {
+        "authFailed": "Verifikasie het misluk. Kontroleer jou inlogbesonderhede en probeer weer.",
+        "timeout": "Verifikasie het verstryk. Probeer asseblief weer."
+      },
+      "settings": {
+        "caUrl": {
+          "label": "CA-URL",
+          "description": "Die https-URL van jou smallstep CA. Laat die CA-URL, vingerafdruk en verskaffer leeg om Step CA af te skakel.",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "Wortelvingerafdruk (SHA-256)",
+          "description": "Die wortelsertifikaatvingerafdruk, soos getoon deur step ca bootstrap."
+        },
+        "provisioner": {
+          "label": "OIDC-verskaffernaam",
+          "description": "Die naam van die CA se OIDC-verskaffer. Kies dan \"Step CA\" as 'n gasheer se verifikasietipe."
+        },
+        "privateEndpoints": {
+          "label": "Toegestane privaat Step CA-gasheer",
+          "description": "Privaat gasheer wat die Step CA-sertifikaatvloei kan kontak: die CA self en, indien intern, jou identiteitsverskaffer. Skei hulle met kommas of nuwe reëls."
+        },
+        "redirectUri": {
+          "label": "Herleiding-URI",
+          "description": "Registreer hierdie URL as 'n toegestane herleiding-URI by die identiteitsverskaffer agter die OIDC-verskaffer."
+        },
+        "requireUsernamePrincipal": {
+          "label": "Vereis die gasheer-gebruikersnaam in die sertifikaat",
+          "description": "Skakel dit af as jou CA ander beginsels in die sertifikaat plaas en die bediener hulle kaarte na die aanmeldnaam, byvoorbeeld met AuthorizedPrincipalsFile."
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "Maak verbinding met gasheer met kortstondige SSH-sertifikate van 'n smallstep step-ca bediener."
+      },
+      "resultPage": {
+        "signedIn": "Aangemeld",
+        "failed": "Aanmelding misluk",
+        "closing": "Jy kan hierdie venster sluit en terugkeer na Termix.",
+        "tryAgain": "Sluit hierdie venster en probeer weer vanaf Termix.",
+        "close": "Sluit venster",
+        "requestId": "Aanvraag-ID: {{id}}"
+      }
     }
   },
   "jobs": {

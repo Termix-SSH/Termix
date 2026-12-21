@@ -53,6 +53,7 @@
 - Quick Connect offers every protocol a saved host can use: SSH, RDP, VNC, Telnet, and files over FTP, WebDAV and SMB, with each protocol's own options like the SMB share
 - Quick Connect looks like the host form, with Connection and Authentication cards and its connect buttons on top
 - Host metrics can send a process TERM, KILL, HUP, INT, STOP or CONT from its row menu, after asking first
+- SSH certificate login for HashiCorp Vault, OpenBao and step-ca on every install, with the certificate authority picked by a profile
 
 ### Changed
 
@@ -217,6 +218,7 @@
 - Tailscale SSH is a login type on every install, also in Quick Connect. A host in check mode shows a sign in banner in the terminal, and files, Docker and other tools ask you to finish the check in a terminal first. Saved Tailscale hosts keep working
 - Warpgate sign in works on every install: Termix shows the link and security key, and the Warpgate bastion switch in a host's advanced login settings sends the saved password for you. Saved switches are kept
 - OPKSSH is a login type on every install. The terminal opens the browser sign in, and saved OPKSSH hosts, cached certificates and config.yml keep working
+- Vault and Step CA hosts move to the SSH certificate login on their own. Profiles, cached certificates and the Step CA settings are kept, the settings as a shared profile
 - Usage statistics are built in with one switch in Settings and a preview of the exact report. Installs that had them off, or never had them, stay off. The report also says which built-in features were opened
 - A plugin package that uses the id of a feature built into Termix is ignored, and its saved data is kept
 - Plugin screens run on their own frozen set of parts, so changes to the app's own screens don't change how they look or work

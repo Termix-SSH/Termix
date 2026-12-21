@@ -29,11 +29,15 @@ import { migrations as ssoMigrations } from "./sso/migrations.js";
 import { manifest as sync } from "./sync/manifest.js";
 import { migrations as syncMigrations } from "./sync/migrations.js";
 import { manifest as sshTerminal } from "./ssh-terminal/manifest.js";
+import { manifest as stepCa } from "./step-ca/manifest.js";
+import { migrations as stepCaMigrations } from "./step-ca/migrations.js";
 import { migrations as sshTerminalMigrations } from "./ssh-terminal/migrations.js";
 import { manifest as tailscale } from "./tailscale/manifest.js";
 import { manifest as telemetry } from "./telemetry/manifest.js";
 import { manifest as totp } from "./totp/manifest.js";
 import { migrations as totpMigrations } from "./totp/migrations.js";
+import { manifest as vault } from "./vault/manifest.js";
+import { migrations as vaultMigrations } from "./vault/migrations.js";
 import { manifest as warpgate } from "./warpgate/manifest.js";
 import { manifest as webauthn } from "./webauthn/manifest.js";
 import { migrations as webauthnMigrations } from "./webauthn/migrations.js";
@@ -108,6 +112,11 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     load: () => import("./ssh-terminal/index.js"),
   },
   {
+    manifest: stepCa,
+    migrations: stepCaMigrations,
+    load: () => import("./step-ca/index.js"),
+  },
+  {
     manifest: sync,
     migrations: syncMigrations,
     load: () => import("./sync/index.js"),
@@ -131,6 +140,11 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     manifest: tunnels,
     migrations: tunnelsMigrations,
     load: () => import("./tunnels/index.js"),
+  },
+  {
+    manifest: vault,
+    migrations: vaultMigrations,
+    load: () => import("./vault/index.js"),
   },
   {
     manifest: warpgate,

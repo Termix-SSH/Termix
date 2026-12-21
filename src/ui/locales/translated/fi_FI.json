@@ -8916,6 +8916,156 @@
         "close": "Sulje ikkuna",
         "requestId": "Pyyntö-ID: {{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "Allekirjoittajan profiili",
+        "selectProfile": "Valitse allekirjoittajan profiili...",
+        "hint": "Asetukset tulevat profiilista. Kirjaudut Vaultiin tai OpenBaoon OIDC:n kautta yhdistäessäsi. Salaisuuksia ei tallenneta.",
+        "docs": "Näytä dokumentaatio",
+        "sharedProfile": "{{name}} (jaettu)"
+      },
+      "profiles": {
+        "new": "Uusi profiili",
+        "manage": "Hallitse allekirjoittajan profiileja",
+        "name": "Näyttönimi",
+        "provider": "Allekirjoittaja",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "Palvelimen osoite",
+        "namespace": "Nimetila",
+        "oidcMount": "OIDC-auth-mount",
+        "oidcRole": "OIDC-rooli",
+        "sshMount": "SSH-salaisuuksien mount",
+        "sshRole": "SSH-allekirjoittajan rooli",
+        "validPrincipals": "Kelvolliset pääteentiteetit",
+        "keyType": "Väliaikaisen avaimen tyyppi",
+        "shareWithAll": "Jaa kaikille käyttäjille",
+        "create": "Luo profiili",
+        "created": "Allekirjoittajan profiili luotu",
+        "saved": "Allekirjoittajan profiili tallennettu",
+        "deleted": "Allekirjoittajan profiili poistettu",
+        "saveFailed": "Allekirjoittajan profiilin tallennus epäonnistui",
+        "deleteFailed": "Allekirjoittajan profiilin poisto epäonnistui",
+        "save": "Tallenna profiili",
+        "validationError": "Nimi, palvelimen osoite ja SSH-allekirjoittajan rooli ovat pakollisia",
+        "none": "Ei vielä allekirjoittajan profiileja.",
+        "sharedBadge": "jaettu",
+        "edit": "Muokkaa",
+        "delete": "Poista",
+        "deleteConfirm": "Haluatko poistaa allekirjoittajan profiilin {{name}}?"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault tai OpenBao"
+      },
+      "dialog": {
+        "title": "Todennus vaaditaan",
+        "providerTitle": "{{provider}}-todennus vaaditaan",
+        "description": "Suorita todennus selaimessasi jatkaaksesi. Sertifikaatti pysyy voimassa niin kauan kuin allekirjoittaja sallii.",
+        "openBrowser": "Avaa selain todennusta varten",
+        "waiting": "Odottaa todennusta selaimessa...",
+        "failed": "Kirjautuminen epäonnistui. Yritä uudelleen."
+      },
+      "permissions": {
+        "use": {
+          "title": "Käytä SSH-varmenneallekirjoitusta",
+          "description": "Luo allekirjoittajan profiileja ja yhdistä isäntiin, jotka käyttävät Vaultia tai OpenBaoa."
+        },
+        "share": {
+          "title": "Jaa allekirjoittajan profiileja",
+          "description": "Merkitse allekirjoittajan profiili jaetuksi, jotta jokainen käyttäjä voi valita sen."
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Uudelleenohjaus-URI",
+          "description": "Lisää tämä URL-osoite sallittuihin redirect_uris-kenttiin jokaisessa Vaultin tai OpenBaoon OIDC-roolissa, jolla Termix kirjautuu."
+        },
+        "privateHosts": {
+          "label": "Sallitut yksityiset allekirjoittajapalvelimet",
+          "description": "Yksityiset tai silmukointiosoitteet Vault- tai OpenBao-palvelimille, joita kenen tahansa oma profiili voi käyttää. Jaetut profiilit ja profiilit, jotka on luonut jakaoikeuden omaava henkilö, voivat käyttää niitä jo. Erottele merkinnät pilkuilla tai rivinvaihdoin."
+        },
+        "host": {
+          "profileId": {
+            "label": "Allekirjoittajan profiili"
+          }
+        }
+      },
+      "plugin": {
+        "name": "SSH-varmenneallekirjoittaja",
+        "description": "Yhdistä isäntiin lyhytaikaisilla SSH-varmenteilla, jotka on allekirjoittanut HashiCorp Vault tai OpenBao."
+      },
+      "resultPage": {
+        "signedIn": "Kirjautuminen onnistui",
+        "failed": "Kirjautuminen epäonnistui",
+        "closing": "Voit sulkea tämän ikkunan ja palata Termixiin.",
+        "tryAgain": "Sulje tämä ikkuna ja yritä uudelleen Termixissä.",
+        "close": "Sulje ikkuna",
+        "requestId": "Pyyntö-ID: {{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "Kirjaudu sisään identiteettitoimittajasi kautta ja anna Step CA:n myöntää lyhytaikainen SSH-sertifikaatti tälle isäntäpalvelimelle. CA-URL, juurivirta ja OIDC-provisioner määritetään asetuksissa kohdassa Step CA.",
+        "docs": "Näytä dokumentaatio"
+      },
+      "dialog": {
+        "title": "Step CA -todennus vaaditaan",
+        "description": "Suorita todennus selaimessasi jatkaaksesi. Sertifikaatti pysyy voimassa niin kauan kuin CA sallii.",
+        "openBrowser": "Avaa selain todennusta varten",
+        "waiting": "Odottaa todennusta selaimessa...",
+        "authenticating": "Käsitellään todennusta..."
+      },
+      "errors": {
+        "authFailed": "Todennus epäonnistui. Tarkista kirjautumistietosi ja yritä uudelleen.",
+        "timeout": "Todennus aikakatkaistiin. Yritä uudelleen."
+      },
+      "settings": {
+        "caUrl": {
+          "label": "CA-URL",
+          "description": "Smallstep CA:n HTTPS-osoite. Jätä CA-URL, sormenjälki ja provisioner tyhjiksi, jos haluat poistaa Step CA:n käytöstä.",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "Juurisormenjälki (SHA-256)",
+          "description": "Juursertifikaatin sormenjälki, kuten se näkyy komennossa step ca bootstrap."
+        },
+        "provisioner": {
+          "label": "OIDC-provisionerin nimi",
+          "description": "CA:n OIDC-provisionerin nimi. Valitse tämän jälkeen \"Step CA\" isäntäpalvelimen todennustyyppinä."
+        },
+        "privateEndpoints": {
+          "label": "Sallitut yksityiset Step CA -isäntäpalvelimet",
+          "description": "Yksityiset isäntäpalvelimet, joihin Step CA -sertifikaattivirta voi ottaa yhteyttä: itse CA ja mahdollisesti sisäinen identiteettitoimittaja. Erottele ne pilkuilla tai rivinvaihdoin."
+        },
+        "redirectUri": {
+          "label": "Uudelleenohjaus-URI",
+          "description": "Rekisteröi tämä URL sallittuna uudelleenohjaus-URI:nä OIDC-provisionerin takana olevan identiteettitoimittajan kanssa."
+        },
+        "requireUsernamePrincipal": {
+          "label": "Vaadi isäntäkäyttäjänimi sertifikaattiin",
+          "description": "Kytke pois päältä, jos CA-sertifikaattisi sisältää muita päämääriä ja palvelin kartoittaa ne kirjautumisnimeksi, esimerkiksi AuthorizedPrincipalsFile:n avulla."
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "Yhdistä isäntiin lyhytaikaisilla SSH-varmenteilla, jotka on luotu Smallstepin step-ca-palvelimelta."
+      },
+      "resultPage": {
+        "signedIn": "Kirjautuminen onnistui",
+        "failed": "Kirjautuminen epäonnistui",
+        "closing": "Voit sulkea tämän ikkunan ja palata Termixiin.",
+        "tryAgain": "Sulje tämä ikkuna ja yritä uudelleen Termixissä.",
+        "close": "Sulje ikkuna",
+        "requestId": "Pyyntö-ID: {{id}}"
+      }
     }
   },
   "jobs": {

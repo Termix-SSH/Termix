@@ -9060,6 +9060,156 @@
         "close": "Zatvori prozor",
         "requestId": "ID zahtjeva: {{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "Profil potpisivača",
+        "selectProfile": "Odaberite profil potpisivača...",
+        "hint": "Postavke dolaze iz profila. Povezujete se na Vault ili OpenBao putem OIDC-a prilikom povezivanja. Tajne se ne pohranjuju.",
+        "docs": "Prikaži dokumentaciju",
+        "sharedProfile": "{{name}} (zajednički)"
+      },
+      "profiles": {
+        "new": "Novi profil",
+        "manage": "Upravljanje profilima potpisivača",
+        "name": "Prikazno ime",
+        "provider": "Potpisivač",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "Adresa poslužitelja",
+        "namespace": "Prostor imena",
+        "oidcMount": "Točka montiranja OIDC autentifikacije",
+        "oidcRole": "OIDC uloga",
+        "sshMount": "Točka montiranja SSH tajni",
+        "sshRole": "Uloga SSH potpisivača",
+        "validPrincipals": "Validni principi",
+        "keyType": "Vrsta prolaznog ključa",
+        "shareWithAll": "Dijeli sa svim korisnicima",
+        "create": "Stvori profil",
+        "created": "Profil potpisivača je stvoren",
+        "saved": "Profil potpisivača je spremljen",
+        "deleted": "Profil potpisivača je obrisan",
+        "saveFailed": "Spremanje profila potpisivača nije uspjelo",
+        "deleteFailed": "Brisanje profila potpisivača nije uspjelo",
+        "save": "Spremi profil",
+        "validationError": "Naziv, adresa poslužitelja i uloga SSH potpisivača su obavezni",
+        "none": "Još nema profila potpisivača.",
+        "sharedBadge": "zajednički",
+        "edit": "Uredi",
+        "delete": "Obriši",
+        "deleteConfirm": "Obrisati profil potpisivača {{name}}?"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault ili OpenBao"
+      },
+      "dialog": {
+        "title": "Potrebna je autentifikacija",
+        "providerTitle": "Potrebna je autentifikacija putem {{provider}}",
+        "description": "Završite autentifikaciju u pregledniku kako biste nastavili. Certifikat ostaje važeći dok to vaš potpisivač dopušta.",
+        "openBrowser": "Otvori preglednik za autentifikaciju",
+        "waiting": "Čeka se autentifikacija u pregledniku...",
+        "failed": "Prijava nije uspjela. Pokušajte ponovno."
+      },
+      "permissions": {
+        "use": {
+          "title": "Korištenje potpisivanja SSH certifikata",
+          "description": "Stvaranje profila potpisivača i povezivanje na poslužitelje koji koriste Vault ili OpenBao."
+        },
+        "share": {
+          "title": "Dijeljenje profila potpisivača",
+          "description": "Označavanje profila potpisivača kao zajedničkog kako bi ga mogli odabrati svi korisnici."
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI za preusmjeravanje",
+          "description": "Dodajte ovaj URL u allowed_redirect_uris za svaku Vault ili OpenBao OIDC ulogu s kojom se Termix povezuje."
+        },
+        "privateHosts": {
+          "label": "Dopušteni privatni poslužitelji potpisivača",
+          "description": "Privatne ili loopback adrese Vault ili OpenBao poslužitelja koje može koristiti bilo tko u vlastitom profilu. Zajednički profili i profili koje su stvorili korisnici s dozvolom za dijeljenje već mogu koristiti bilo koje adrese. Unose odvojite zarezima ili novim redovima."
+        },
+        "host": {
+          "profileId": {
+            "label": "Profil potpisivača"
+          }
+        }
+      },
+      "plugin": {
+        "name": "SSH potpisivač certifikata",
+        "description": "Povezivanje na poslužitelje pomoću kratkotrajnih SSH certifikata potpisanih od strane HashiCorp Vaulta ili OpenBaoa."
+      },
+      "resultPage": {
+        "signedIn": "Prijavljeno",
+        "failed": "Prijava nije uspjela",
+        "closing": "Možete zatvoriti ovaj prozor i vratiti se u Termix.",
+        "tryAgain": "Zatvorite ovaj prozor i pokušajte ponovno iz Termixa.",
+        "close": "Zatvori prozor",
+        "requestId": "ID zahtjeva: {{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "Prijavite se putem svog davatelja identiteta i dopustite da vaša Step CA izda kratkotrajni SSH certifikat za ovaj host. URL CA, otisak korijena i OIDC pružatelj postavljaju se od strane administratora u Postavkama, pod Step CA.",
+        "docs": "Prikaži dokumentaciju"
+      },
+      "dialog": {
+        "title": "Potrebna je autentifikacija putem Step CA",
+        "description": "Završite autentifikaciju u pregledniku kako biste nastavili. Certifikat ostaje važeći dokle god to dopušta vaša CA.",
+        "openBrowser": "Otvori preglednik za autentifikaciju",
+        "waiting": "Čekanje autentifikacije u pregledniku...",
+        "authenticating": "Obrada autentifikacije..."
+      },
+      "errors": {
+        "authFailed": "Autentifikacija nije uspjela. Provjerite svoje vjerodajnice i pokušajte ponovo.",
+        "timeout": "Vrijeme za autentifikaciju je isteklo. Pokušajte ponovo."
+      },
+      "settings": {
+        "caUrl": {
+          "label": "URL CA",
+          "description": "HTTPS URL vaše smallstep CA. Ostavite URL CA, otisak i pružatelja praznima kako biste isključili Step CA.",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "Otisak korijena (SHA-256)",
+          "description": "Otisak korijenskog certifikata, kako ga prikazuje naredba step ca bootstrap."
+        },
+        "provisioner": {
+          "label": "Naziv OIDC pružatelja",
+          "description": "Naziv OIDC pružatelja CA. Zatim odaberite \"Step CA\" kao vrstu autentifikacije za host."
+        },
+        "privateEndpoints": {
+          "label": "Dopušteni privatni Step CA hostovi",
+          "description": "Privatni hostovi s kojima može komunicirati tok Step CA certifikata: sama CA i, ako je interno, vaš davatelj identiteta. Odvojite ih zarezima ili novim redovima."
+        },
+        "redirectUri": {
+          "label": "URI za preusmjeravanje",
+          "description": "Registrirajte ovaj URL kao dopušteni URI za preusmjeravanje kod davatelja identiteta iza OIDC pružatelja."
+        },
+        "requireUsernamePrincipal": {
+          "label": "Zahtijevaj korisničko ime hosta u certifikatu",
+          "description": "Isključite kada vaša CA stavlja druge principe u certifikat, a poslužitelj ih preslikava na prijavno ime, na primjer pomoću AuthorizedPrincipalsFile."
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "Povežite se s hostovima pomoću kratkotrajnih SSH certifikata s smallstep step-ca poslužitelja."
+      },
+      "resultPage": {
+        "signedIn": "Prijava uspješna",
+        "failed": "Prijava nije uspjela",
+        "closing": "Možete zatvoriti ovaj prozor i vratiti se u Termix.",
+        "tryAgain": "Zatvorite ovaj prozor i pokušajte ponovno iz Termixa.",
+        "close": "Zatvori prozor",
+        "requestId": "ID zahtjeva: {{id}}"
+      }
     }
   },
   "jobs": {

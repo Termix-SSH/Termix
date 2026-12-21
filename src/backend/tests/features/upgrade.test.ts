@@ -301,6 +301,40 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "0c3b023f7ceeb81e728e6f91005a5dce0672591e1ed9fcda2ab1ee7c4181911e",
     },
   },
+  "step-ca": {
+    sqlite: {
+      "0001_create_certs":
+        "3838be9a33617ab10246db13b02ccb22f9fc4bb0d56c38623903f2e2c39fd1f5",
+    },
+    postgres: {
+      "0001_create_certs":
+        "c89eb0f739ffce7b06c255fa7d08795f2c582033cd8d666e5cf067723787b6c4",
+    },
+    mysql: {
+      "0001_create_certs":
+        "e263d0f9ea1e22676613a7169d95dfb25910f11eb72916c04a2076abb48fcf56",
+    },
+  },
+  vault: {
+    sqlite: {
+      "0001_adopt_vault_tables":
+        "29b4bc7afa03193695056295e92a64e6776c622ae59744987804aacbbb2dd83e",
+      "0002_signer_provider":
+        "8e01323847bdd7bd6f457fd51df7e2524e1d7ac8fb4f158198e719f52882a2fe",
+    },
+    postgres: {
+      "0001_adopt_vault_tables":
+        "e8ded7179a5af606fdcf00b4f688561e5d8c81ae4a92dc94dedc1d79856b4ee6",
+      "0002_signer_provider":
+        "54fd41c795597673bfe663e3fed342b70c43f0659aac90db60747e0ea5502d11",
+    },
+    mysql: {
+      "0001_adopt_vault_tables":
+        "b4e7027c39102a4083d9f8dad59f8b3f7e66e92ba39764222ab7406a839b4026",
+      "0002_signer_provider":
+        "fc6dc9b76deda20e7c1fc882dee3b7f91e3d51a883308ae457ec1b60c891e359",
+    },
+  },
   webauthn: {
     sqlite: {
       "0001_adopt_webauthn_credentials":
@@ -321,6 +355,11 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "250aaf6d258b211d1c5efa98b9c1e52bda7b7e4b7b4b84f6eaabe92bea6cb450",
     },
   },
+};
+
+/** Migrations core added after the plugin's last release, run once on upgrade. */
+const ADDED_IN_CORE: Record<string, string[]> = {
+  vault: ["0003_certificate_authorities"],
 };
 
 const withMigrations = BUILT_IN_FEATURES.filter((f) => f.migrations);
@@ -356,14 +395,18 @@ describe("migration records", () => {
   for (const feature of withMigrations) {
     const id = feature.manifest.id;
     for (const dialect of DIALECTS) {
+      const added = ADDED_IN_CORE[id] ?? [];
+
       it(`${id} on ${dialect} matches what the plugin recorded`, () => {
         const sums = Object.fromEntries(
-          feature.migrations![dialect].map((m) => [m.id, checksum(m.sql)]),
+          feature
+            .migrations![dialect].filter((m) => !added.includes(m.id))
+            .map((m) => [m.id, checksum(m.sql)]),
         );
         expect(sums).toEqual(RELEASED[id][dialect]);
       });
 
-      it(`${id} on ${dialect} runs nothing again on an upgraded server`, async () => {
+      it(`${id} on ${dialect} runs only core's new migrations on an upgraded server`, async () => {
         const runner = recordingRunner(dialect, RELEASED[id][dialect]);
         const applied = await applyMigrationList(
           id,
@@ -371,8 +414,8 @@ describe("migration records", () => {
           runner,
           { bundled: true },
         );
-        expect(applied).toEqual([]);
-        expect(runner.executed).toEqual([]);
+        expect(applied).toEqual(added);
+        expect(runner.executed.length).toBe(added.length);
       });
 
       it(`${id} on ${dialect} creates its tables on a fresh install`, async () => {
@@ -383,7 +426,10 @@ describe("migration records", () => {
           runner,
           { bundled: true },
         );
-        expect(applied).toEqual(Object.keys(RELEASED[id][dialect]));
+        expect(applied).toEqual([
+          ...Object.keys(RELEASED[id][dialect]),
+          ...added,
+        ]);
         expect(runner.executed.flat().join("\n")).toContain(
           `p_${id.replaceAll("-", "_")}_`,
         );

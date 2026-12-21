@@ -9060,6 +9060,156 @@
         "close": "Tanca la finestra",
         "requestId": "ID de sol·licitud: {{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "Perfil del signant",
+        "selectProfile": "Seleccioneu un perfil del signant...",
+        "hint": "La configuració prové del perfil. Inicieu sessió a Vault o OpenBao amb OIDC quan us connecteu. No s'emmagatzemen secrets.",
+        "docs": "Veure la documentació",
+        "sharedProfile": "{{name}} (compartit)"
+      },
+      "profiles": {
+        "new": "Nou perfil",
+        "manage": "Gestionar perfils del signant",
+        "name": "Nom amigable",
+        "provider": "Signant",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "Adreça del servidor",
+        "namespace": "Espai de noms",
+        "oidcMount": "Muntatge d'autenticació OIDC",
+        "oidcRole": "Rol d'OIDC",
+        "sshMount": "Muntatge de secrets SSH",
+        "sshRole": "Rol de signador SSH",
+        "validPrincipals": "Principals vàlids",
+        "keyType": "Tipus de clau efímera",
+        "shareWithAll": "Compartir amb tots els usuaris",
+        "create": "Crear perfil",
+        "created": "Perfil del signant creat",
+        "saved": "Perfil del signant desat",
+        "deleted": "Perfil del signant eliminat",
+        "saveFailed": "No s'ha pogut desar el perfil del signant",
+        "deleteFailed": "No s'ha pogut eliminar el perfil del signant",
+        "save": "Desar perfil",
+        "validationError": "El nom, l'adreça del servidor i el rol de signant SSH són obligatoris",
+        "none": "Encara no hi ha perfils del signant.",
+        "sharedBadge": "compartit",
+        "edit": "Editar",
+        "delete": "Eliminar",
+        "deleteConfirm": "Voleu eliminar el perfil del signant {{name}}?"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault o OpenBao"
+      },
+      "dialog": {
+        "title": "S'ha de verificar la identitat",
+        "providerTitle": "S'ha de verificar la identitat amb {{provider}}",
+        "description": "Completa la verificació de la identitat al navegador per continuar. El certificat romandrà vàlid mentre el signant ho permeti.",
+        "openBrowser": "Obre el navegador per verificar la identitat",
+        "waiting": "S'està esperant la verificació de la identitat al navegador...",
+        "failed": "L'inici de sessió ha fallat. Torneu-ho a provar."
+      },
+      "permissions": {
+        "use": {
+          "title": "Utilitzar la signatura de certificats SSH",
+          "description": "Creeu perfils del signant i connecteu-vos a amfitrions que utilitzin Vault o OpenBao."
+        },
+        "share": {
+          "title": "Compartir perfils del signant",
+          "description": "Marqueu un perfil del signant com a compartit perquè tots els usuaris el puguin seleccionar."
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI de redirecció",
+          "description": "Afegiu aquesta URL a allowed_redirect_uris en cada rol OIDC de Vault o OpenBao amb el qual Termix inicia sessió."
+        },
+        "privateHosts": {
+          "label": "Amfitrions privats del signant permesos",
+          "description": "Noms d'amfitrió o adreces IP privades o de bucle local de Vault o OpenBao que qualsevol perfil propi pot utilitzar. Els perfils compartits i els perfils creats per persones que ja poden compartir també ho poden fer. Separeu les entrades amb comes o salts de línia."
+        },
+        "host": {
+          "profileId": {
+            "label": "Perfil del signant"
+          }
+        }
+      },
+      "plugin": {
+        "name": "Signant de certificats SSH",
+        "description": "Connecteu-vos a amfitrions amb certificats SSH de curta durada signats per HashiCorp Vault o OpenBao."
+      },
+      "resultPage": {
+        "signedIn": "Sessió iniciada",
+        "failed": "L'inici de sessió ha fallat",
+        "closing": "Podeu tancar aquesta finestra i tornar a Termix.",
+        "tryAgain": "Tancareu aquesta finestra i torneu-ho a provar des de Termix.",
+        "close": "Tanca la finestra",
+        "requestId": "ID de sol·licitud: {{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "Inicieu sessió a través del vostre proveïdor d'identitat i permeteu que el vostre Step CA emeti un certificat SSH de curta durada per a aquest host. L'URL de la CA, l'empremta arrel i el proveïdor OIDC es configuren per un administrador a Configuració, sota Step CA.",
+        "docs": "Veure la documentació"
+      },
+      "dialog": {
+        "title": "Es requereix l'autenticació de Step CA",
+        "description": "Completeu l'autenticació al navegador per continuar. El certificat romandrà vàlid mentre la CA ho permeti.",
+        "openBrowser": "Obrir el navegador per autenticar-se",
+        "waiting": "Esperant l'autenticació al navegador...",
+        "authenticating": "Processant l'autenticació..."
+      },
+      "errors": {
+        "authFailed": "Ha fallat l'autenticació. Comproveu les vostres credencials i torneu-ho a provar.",
+        "timeout": "S'ha esgotat el temps d'autenticació. Torneu-ho a provar."
+      },
+      "settings": {
+        "caUrl": {
+          "label": "URL de la CA",
+          "description": "L'URL https de la vostra CA smallstep. Deixeu l'URL de la CA, l'empremta i el proveïdor buits per desactivar Step CA.",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "Empremta arrel (SHA-256)",
+          "description": "L'empremta del certificat arrel, tal com es mostra amb step ca bootstrap."
+        },
+        "provisioner": {
+          "label": "Nom del proveïdor OIDC",
+          "description": "El nom del proveïdor OIDC de la CA. A continuació, seleccioneu \"Step CA\" com a tipus d'autenticació d'un host."
+        },
+        "privateEndpoints": {
+          "label": "Hosts privats de Step CA permesos",
+          "description": "Hosts privats amb els quals pot contactar el flux de certificats de Step CA: la CA mateixa i, si és intern, el vostre proveïdor d'identitat. Separeu-los amb comes o salts de línia."
+        },
+        "redirectUri": {
+          "label": "URI de redirecció",
+          "description": "Registreu aquesta URL com a URI de redirecció permès amb el proveïdor d'identitat darrere del proveïdor OIDC."
+        },
+        "requireUsernamePrincipal": {
+          "label": "Requerir el nom d'usuari de l'amfitrió al certificat",
+          "description": "Desactiva-ho quan la teva CA inclogui altres principals al certificat i el servidor els associï al nom d'usuari, per exemple amb AuthorizedPrincipalsFile."
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "Connecta't als amfitrions amb certificats SSH de curta durada des d'un servidor step-ca de Smallstep."
+      },
+      "resultPage": {
+        "signedIn": "S'ha iniciat la sessió",
+        "failed": "Ha fallat l'inici de sessió",
+        "closing": "Podeu tancar aquesta finestra i tornar a Termix.",
+        "tryAgain": "Tanqueu aquesta finestra i torneu-ho a provar des de Termix.",
+        "close": "Tanca la finestra",
+        "requestId": "ID de la sol·licitud: {{id}}"
+      }
     }
   },
   "jobs": {

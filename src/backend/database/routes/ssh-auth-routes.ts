@@ -20,6 +20,8 @@ interface SshAuthProviderSummary {
   supportsBackground: boolean;
   /** Offered in Quick Connect, for a host that is never saved. */
   quickConnect: boolean;
+  /** Set on an older name for another type: show it as that type, never offer it. */
+  aliasOf?: string;
   available: boolean;
   /** Set when the type belongs to a plugin that is disabled or missing. */
   missingPlugin?: { id: string; name: string };
@@ -37,7 +39,7 @@ function qualifyKey(
   return `${pluginId}:${key}`;
 }
 
-function summarizeSshAuthProviders(): SshAuthProviderSummary[] {
+export function summarizeSshAuthProviders(): SshAuthProviderSummary[] {
   ensureCoreSshAuthProviders();
   const summaries: SshAuthProviderSummary[] = listSshAuthProviders().map(
     (provider) => ({
@@ -50,6 +52,7 @@ function summarizeSshAuthProviders(): SshAuthProviderSummary[] {
       needsUserInteraction: !!provider.needsUserInteraction,
       supportsBackground: provider.supportsBackground !== false,
       quickConnect: !!provider.quickConnect,
+      ...(provider.aliasOf ? { aliasOf: provider.aliasOf } : {}),
       available: true,
     }),
   );

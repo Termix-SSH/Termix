@@ -164,6 +164,11 @@ export interface SshAuthProvider {
   fields?: SshAuthField[];
   /** Also offered as a stored credential type. */
   credentialType?: boolean;
+  /**
+   * An older name for another type, kept so hosts and clients that still
+   * send it connect. Never offered in pickers; imports store the target.
+   */
+  aliasOf?: string;
   /** Needs a browser sign-in or a person at the keyboard. */
   needsUserInteraction?: boolean;
   /** Carries a secret, so a shared host needs one resolved for the recipient. */

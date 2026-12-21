@@ -275,6 +275,18 @@ export const IN_PROCESS = {
     file: "src/backend/tests/plugins/trust-chain.test.ts",
     test: "refuses a cert for a revoked key or from a revoked root",
   },
+  "vault.private-signer": {
+    file: "src/backend/tests/features/vault/access.test.ts",
+    test: "lets a personal profile from someone who cannot share reach no private host",
+  },
+  "vault.borrowed-profile": {
+    file: "src/backend/tests/features/vault/access.test.ts",
+    test: "never signs in with someone else's private profile",
+  },
+  "step-ca.private-ca": {
+    file: "src/backend/tests/features/vault/step-ca.test.ts",
+    test: "gives an untrusted profile only the admin's list",
+  },
   "desktop.process-attacks": {
     file: "src/backend/tests/plugins/sandbox/desktop-fence.test.ts",
     test: "refuses the hostile suite's process attacks",

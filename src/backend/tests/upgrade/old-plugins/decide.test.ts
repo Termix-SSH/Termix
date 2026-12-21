@@ -148,9 +148,9 @@ describe("decideOldPlugins", () => {
       plugin("cron"),
       plugin("git"),
       plugin("dns"),
-      plugin("vault"),
+      plugin("uptime"),
     ];
-    for (const id of ["notes", "cron", "git", "dns", "vault"])
+    for (const id of ["notes", "cron", "git", "dns", "uptime"])
       h.tables.set(id, [{ name: `p_${id}_x`, rows: 1 }]);
     await decideOldPlugins([]);
     const record = (await readRecord())!;
@@ -169,7 +169,7 @@ describe("decideOldPlugins", () => {
     const after = (await readRecord())!.plugins;
     expect(after.notes).toMatchObject({ status: "waiting", attempts: 0 });
     expect(after.notes.error).toBeUndefined();
-    expect(after.vault.status).toBe("waiting");
+    expect(after.uptime.status).toBe("waiting");
     expect(after.cron.status).toBe("back");
     expect(after.git.status).toBe("back");
     expect(after.dns.status).toBe("back");
@@ -261,6 +261,25 @@ describe("decideOldPlugins", () => {
     expect([...record.builtIn].sort()).toEqual(["opkssh", "snippets"]);
     expect(record.plugins.snippets).toBeUndefined();
     expect(record.plugins.opkssh).toBeUndefined();
+  });
+
+  it("never brings back Vault or Step CA for hosts that still say vault or stepca", async () => {
+    h.plugins = [
+      plugin("vault", { contributes: { auth: { sshAuthTypes: ["vault"] } } }),
+      plugin("step-ca", {
+        contributes: { auth: { sshAuthTypes: ["stepca"] } },
+      }),
+    ];
+    h.rawRows = [
+      {
+        match: /auth_type/,
+        rows: [{ t: "vault" }, { t: "stepca" }],
+      },
+    ];
+    const record = (await decideOldPlugins([]))!;
+    expect([...record.builtIn].sort()).toEqual(["step-ca", "vault"]);
+    expect(record.plugins.vault).toBeUndefined();
+    expect(record.plugins["step-ca"]).toBeUndefined();
   });
 
   it("marks retired layouts and never turns them on", async () => {

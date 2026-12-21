@@ -88,6 +88,7 @@ import {
   withHostConnection,
 } from "../../../hosts/connect/connect-host.js";
 import {
+  canonicalSshAuthType,
   getSshAuthProvider,
   isQuickConnectAuthType,
   listCredentialTypes,
@@ -550,6 +551,21 @@ describe("provider registry", () => {
     expect(isQuickConnectAuthType("missing")).toBe(false);
     plain();
     quick();
+  });
+
+  it("maps an alias to the type it stands for", () => {
+    const off = registerSshAuthProvider({
+      type: "old-name",
+      pluginId: "fixture-plugin",
+      labelKey: "x",
+      aliasOf: "new-name",
+      prepare: async () => ({ status: "ready" }),
+    });
+    expect(canonicalSshAuthType("old-name")).toBe("new-name");
+    expect(canonicalSshAuthType("password")).toBe("password");
+    expect(canonicalSshAuthType("missing")).toBe("missing");
+    off();
+    expect(canonicalSshAuthType("old-name")).toBe("old-name");
   });
 
   it("refuses to let a second plugin take over a type", () => {

@@ -9492,6 +9492,156 @@
         "close": "إغلاق النافذة",
         "requestId": "معرف الطلب: {{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "ملف موقّع",
+        "selectProfile": "اختر ملف موقّع...",
+        "hint": "تأتي الإعدادات من الملف. تقوم بتسجيل الدخول إلى Vault أو OpenBao باستخدام OIDC عند الاتصال. لا يتم تخزين أي أسرار.",
+        "docs": "عرض التوثيق",
+        "sharedProfile": "{{name}} (مشترك)"
+      },
+      "profiles": {
+        "new": "ملف جديد",
+        "manage": "إدارة ملفات الموقّع",
+        "name": "الاسم الوصفي",
+        "provider": "الموقّع",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "عنوان الخادم",
+        "namespace": "مساحة الاسم",
+        "oidcMount": "نقطة تثبيت مصادقة OIDC",
+        "oidcRole": "دور OIDC",
+        "sshMount": "نقطة تثبيت أسرار SSH",
+        "sshRole": "دور موقّع SSH",
+        "validPrincipals": "الكيانات الصالحة",
+        "keyType": "نوع المفتاح المؤقت",
+        "shareWithAll": "مشاركة مع جميع المستخدمين",
+        "create": "إنشاء ملف",
+        "created": "تم إنشاء ملف الموقّع",
+        "saved": "تم حفظ ملف الموقّع",
+        "deleted": "تم حذف ملف الموقّع",
+        "saveFailed": "فشل حفظ ملف الموقّع",
+        "deleteFailed": "فشل حذف ملف الموقّع",
+        "save": "حفظ الملف",
+        "validationError": "الاسم وعنوان الخادم ودور موقّع SSH مطلوبة",
+        "none": "لا توجد ملفات موقّع بعد.",
+        "sharedBadge": "مشترك",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "deleteConfirm": "حذف ملف الموقّع {{name}}؟"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault أو OpenBao"
+      },
+      "dialog": {
+        "title": "مطلوب المصادقة",
+        "providerTitle": "مطلوب المصادقة عبر {{provider}}",
+        "description": "أكمل المصادقة في متصفحك للمتابعة. يظل الشهادة سارية طالما يسمح بذلك الموقّع.",
+        "openBrowser": "فتح المتصفح للمصادقة",
+        "waiting": "في انتظار المصادقة في المتصفح...",
+        "failed": "فشل تسجيل الدخول. يرجى المحاولة مرة أخرى."
+      },
+      "permissions": {
+        "use": {
+          "title": "استخدام توقيع شهادات SSH",
+          "description": "إنشاء ملفات موقّع والاتصال بالخوادم التي تستخدم Vault أو OpenBao."
+        },
+        "share": {
+          "title": "مشاركة ملفات الموقّع",
+          "description": "تحديد ملف موقّع كمشارك حتى يتمكن كل مستخدم من اختياره."
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "URI إعادة التوجيه",
+          "description": "أضف هذا الرابط إلى allowed_redirect_uris في كل دور OIDC في Vault أو OpenBao الذي يسجل Termix الدخول من خلاله."
+        },
+        "privateHosts": {
+          "label": "خوادم الموقّع الخاصة المسموح بها",
+          "description": "أسماء المضيفين أو عناوين IP الخاصة أو المحلية لـ Vault أو OpenBao التي يمكن لأي ملف شخصي استخدامها. ملفات الموقّع المشتركة والملفات التي أنشأها أشخاص لديهم صلاحية المشاركة مسموح بها بالفعل. افصل بين الإدخالات بفواصل أو أسطر جديدة."
+        },
+        "host": {
+          "profileId": {
+            "label": "ملف الموقّع"
+          }
+        }
+      },
+      "plugin": {
+        "name": "موقّع شهادات SSH",
+        "description": "الاتصال بالخوادم باستخدام شهادات SSH قصيرة الأجل موقعة من HashiCorp Vault أو OpenBao."
+      },
+      "resultPage": {
+        "signedIn": "تم تسجيل الدخول",
+        "failed": "فشل تسجيل الدخول",
+        "closing": "يمكنك إغلاق هذه النافذة والعودة إلى Termix.",
+        "tryAgain": "أغلق هذه النافذة وحاول مرة أخرى من Termix.",
+        "close": "إغلاق النافذة",
+        "requestId": "معرف الطلب: {{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "قم بتسجيل الدخول عبر مزود الهوية الخاص بك، واسمح لـ Step CA بإصدار شهادة SSH ذات عمر قصير لهذا المضيف. يتم تعيين عنوان URL الخاص بـ CA، وبصمة الجذر، ومزود OIDC بواسطة المسؤول في الإعدادات، تحت قسم Step CA.",
+        "docs": "عرض الوثائق"
+      },
+      "dialog": {
+        "title": "مصادقة Step CA مطلوبة",
+        "description": "أكمل المصادقة في متصفحك للمتابعة. تبقى الشهادة صالحة طالما يسمح بذلك مزود CA الخاص بك.",
+        "openBrowser": "فتح المتصفح للمصادقة",
+        "waiting": "في انتظار المصادقة في المتصفح...",
+        "authenticating": "جارٍ معالجة المصادقة..."
+      },
+      "errors": {
+        "authFailed": "فشلت المصادقة. يرجى التحقق من بيانات الاعتماد الخاصة بك والمحاولة مرة أخرى.",
+        "timeout": "انتهت مهلة المصادقة. يرجى المحاولة مرة أخرى."
+      },
+      "settings": {
+        "caUrl": {
+          "label": "عنوان URL الخاص بـ CA",
+          "description": "عنوان URL (https) الخاص بـ smallstep CA الخاص بك. اترك عنوان URL الخاص بـ CA، والبصمة، ومزود الخدمة فارغين لإيقاف Step CA.",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "بصمة الجذر (SHA-256)",
+          "description": "بصمة شهادة الجذر، كما تظهر في الأمر step ca bootstrap."
+        },
+        "provisioner": {
+          "label": "اسم مزود OIDC",
+          "description": "اسم مزود OIDC الخاص بـ CA. ثم اختر \"Step CA\" كنوع مصادقة للمضيف."
+        },
+        "privateEndpoints": {
+          "label": "مضيفي Step CA الخاصين المسموح بهم",
+          "description": "المضيفون الخاصون الذين قد يتواصل معهم سير عمل شهادة Step CA: CA نفسه، ومزود الهوية الخاص بك إذا كان داخلياً. افصل بينهم بفواصل أو أسطر جديدة."
+        },
+        "redirectUri": {
+          "label": "عنوان URI لإعادة التوجيه",
+          "description": "سجل هذا العنوان كـ URI لإعادة التوجيه المسموح به مع مزود الهوية الموجود خلف مزود OIDC."
+        },
+        "requireUsernamePrincipal": {
+          "label": "تطلب اسم مستخدم المضيف في الشهادة",
+          "description": "قم بإيقاف التشغيل عندما تضع سلطتك المصدرة (CA) جهات أخرى في الشهادة ويقوم الخادم بتعيينها إلى اسم تسجيل الدخول، على سبيل المثال باستخدام AuthorizedPrincipalsFile."
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "الاتصال بالمضيفين باستخدام شهادات SSH قصيرة الأجل من خادم step-ca الخاص بـ Smallstep."
+      },
+      "resultPage": {
+        "signedIn": "تم تسجيل الدخول",
+        "failed": "فشل تسجيل الدخول",
+        "closing": "يمكنك إغلاق هذه النافذة والعودة إلى Termix.",
+        "tryAgain": "أغلق هذه النافذة وحاول مرة أخرى من Termix.",
+        "close": "إغلاق النافذة",
+        "requestId": "معرف الطلب: {{id}}"
+      }
     }
   },
   "jobs": {

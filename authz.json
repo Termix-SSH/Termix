@@ -2403,6 +2403,51 @@
       "filtered": true,
       "note": "Certificates are per user, so this reaches only the caller own row"
     },
+    "GET /plugin-api/step-ca/callback": {
+      "access": "public",
+      "expect": {
+        "anon": "any"
+      },
+      "note": "Public callback; refuses a request with no sign-in in progress"
+    },
+    "GET /plugin-api/vault/oidc/callback": {
+      "access": "public",
+      "expect": {
+        "anon": "any"
+      },
+      "note": "Public callback; refuses a request with no sign-in in progress"
+    },
+    "GET /plugin-api/vault/profiles": {
+      "access": "user",
+      "permission": "vault.use"
+    },
+    "POST /plugin-api/vault/profiles": {
+      "access": "user",
+      "permission": "vault.use"
+    },
+    "DELETE /plugin-api/vault/profiles/:id": {
+      "access": "user",
+      "permission": "vault.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "vault.profiles"
+      },
+      "params": {
+        "id": "vault.profiles"
+      },
+      "destructive": true
+    },
+    "PUT /plugin-api/vault/profiles/:id": {
+      "access": "user",
+      "permission": "vault.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "vault.profiles"
+      },
+      "params": {
+        "id": "vault.profiles"
+      }
+    },
     "POST /plugin-api/remote-desktop/connect-host/:hostId": {
       "access": "user",
       "permission": "remote-desktop.sessions",
@@ -4218,6 +4263,20 @@
       },
       "capture": {
         "homepage.service-links": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/vault/profiles",
+      "body": {
+        "name": "authz-own-vault",
+        "vaultAddr": "https://127.0.0.1:9",
+        "sshRole": "ops",
+        "oidcRole": "dev"
+      },
+      "capture": {
+        "vault.profiles": "id"
       }
     }
   ]

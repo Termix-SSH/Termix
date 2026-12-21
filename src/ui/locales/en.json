@@ -9122,6 +9122,158 @@
         "close": "Close window",
         "requestId": "Request ID: {{id}}"
       }
+    },
+    "vault": {
+      "editor": {
+        "profile": "Signer Profile",
+        "selectProfile": "Select a signer profile...",
+        "hint": "Settings come from the profile. You sign in to Vault or OpenBao with OIDC when you connect. No secrets are stored.",
+        "docs": "View docs",
+        "sharedProfile": "{{name}} (shared)",
+        "certHint": "Settings come from the certificate profile. You sign in with OIDC when you connect. No secrets are stored."
+      },
+      "profiles": {
+        "new": "New profile",
+        "manage": "Manage signer profiles",
+        "name": "Friendly Name",
+        "provider": "Signer",
+        "providers": {
+          "vault": "HashiCorp Vault",
+          "openbao": "OpenBao",
+          "step-ca": "Step CA"
+        },
+        "vaultAddr": "Server Address",
+        "namespace": "Namespace",
+        "oidcMount": "OIDC Auth Mount",
+        "oidcRole": "OIDC Role",
+        "sshMount": "SSH Secrets Mount",
+        "sshRole": "SSH Signer Role",
+        "validPrincipals": "Valid Principals",
+        "keyType": "Ephemeral Key Type",
+        "shareWithAll": "Share with all users",
+        "create": "Create profile",
+        "created": "Signer profile created",
+        "saved": "Signer profile saved",
+        "deleted": "Signer profile deleted",
+        "saveFailed": "Failed to save signer profile",
+        "deleteFailed": "Failed to delete signer profile",
+        "save": "Save profile",
+        "validationError": "Name, server address and SSH signer role are required",
+        "none": "No signer profiles yet.",
+        "sharedBadge": "shared",
+        "edit": "Edit",
+        "delete": "Delete",
+        "deleteConfirm": "Delete the signer profile {{name}}?"
+      },
+      "hosts": {
+        "filterAuthVault": "Vault or OpenBao",
+        "filterAuthSshCert": "SSH certificate"
+      },
+      "dialog": {
+        "title": "Authentication Required",
+        "providerTitle": "{{provider}} Authentication Required",
+        "description": "Complete authentication in your browser to continue. The certificate stays valid for as long as your signer allows.",
+        "openBrowser": "Open Browser to Authenticate",
+        "waiting": "Waiting for authentication in browser...",
+        "failed": "Sign-in failed. Please try again."
+      },
+      "permissions": {
+        "use": {
+          "title": "Use SSH certificate signing",
+          "description": "Create signer profiles and connect to hosts that use Vault or OpenBao."
+        },
+        "share": {
+          "title": "Share signer profiles",
+          "description": "Mark a signer profile as shared so every user can pick it."
+        }
+      },
+      "settings": {
+        "redirectUri": {
+          "label": "Redirect URI",
+          "description": "Add this URL to allowed_redirect_uris in each Vault or OpenBao OIDC role that Termix signs in with."
+        },
+        "privateHosts": {
+          "label": "Allowed private signer hosts",
+          "description": "Private or loopback Vault or OpenBao hostnames or IPs that anyone's own profile may use. Shared profiles and profiles made by people who can share already may. Separate entries with commas or new lines."
+        },
+        "host": {
+          "profileId": {
+            "label": "Signer profile"
+          }
+        }
+      },
+      "plugin": {
+        "name": "SSH Certificate Signer",
+        "description": "Connect to hosts with short-lived SSH certificates signed by HashiCorp Vault or OpenBao."
+      },
+      "resultPage": {
+        "signedIn": "Signed in",
+        "failed": "Sign in failed",
+        "closing": "You can close this window and go back to Termix.",
+        "tryAgain": "Close this window and try again from Termix.",
+        "close": "Close window",
+        "requestId": "Request ID: {{id}}"
+      }
+    },
+    "step-ca": {
+      "hosts": {
+        "filterAuthStepca": "Step CA"
+      },
+      "editor": {
+        "label": "Step CA",
+        "description": "Sign in through your identity provider and let your Step CA issue a short-lived SSH certificate for this host. The CA URL, root fingerprint and OIDC provisioner are set by an admin in Settings, under Step CA.",
+        "docs": "View docs"
+      },
+      "dialog": {
+        "title": "Step CA Authentication Required",
+        "description": "Complete authentication in your browser to continue. The certificate stays valid for as long as your CA allows.",
+        "openBrowser": "Open Browser to Authenticate",
+        "waiting": "Waiting for authentication in browser...",
+        "authenticating": "Processing authentication..."
+      },
+      "errors": {
+        "authFailed": "Authentication failed. Please check your credentials and try again.",
+        "timeout": "Authentication timed out. Please try again."
+      },
+      "settings": {
+        "caUrl": {
+          "label": "CA URL",
+          "description": "The https URL of your smallstep CA. Leave the CA URL, fingerprint and provisioner empty to turn Step CA off.",
+          "placeholder": "https://ca.internal:9000"
+        },
+        "fingerprint": {
+          "label": "Root fingerprint (SHA-256)",
+          "description": "The root certificate fingerprint, as shown by step ca bootstrap."
+        },
+        "provisioner": {
+          "label": "OIDC provisioner name",
+          "description": "The name of the CA's OIDC provisioner. Then choose \"Step CA\" as a host's authentication type."
+        },
+        "privateEndpoints": {
+          "label": "Allowed private Step CA hosts",
+          "description": "Private hosts the Step CA certificate flow may contact: the CA itself and, if internal, your identity provider. Separate them with commas or new lines."
+        },
+        "redirectUri": {
+          "label": "Redirect URI",
+          "description": "Register this URL as an allowed redirect URI with the identity provider behind the OIDC provisioner."
+        },
+        "requireUsernamePrincipal": {
+          "label": "Require the host username in the certificate",
+          "description": "Turn off when your CA puts other principals in the certificate and the server maps them to the login name, for example with AuthorizedPrincipalsFile."
+        }
+      },
+      "plugin": {
+        "name": "Step CA",
+        "description": "Connect to hosts with short-lived SSH certificates from a smallstep step-ca server."
+      },
+      "resultPage": {
+        "signedIn": "Signed in",
+        "failed": "Sign in failed",
+        "closing": "You can close this window and go back to Termix.",
+        "tryAgain": "Close this window and try again from Termix.",
+        "close": "Close window",
+        "requestId": "Request ID: {{id}}"
+      }
     }
   },
   "jobs": {

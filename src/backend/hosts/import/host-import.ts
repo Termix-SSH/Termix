@@ -22,6 +22,7 @@ import {
   createCurrentHostDefaultsRepository,
 } from "../../database/repositories/factory.js";
 import {
+  canonicalSshAuthType,
   listSshAuthProviders,
   listSshAuthTypeOwners,
 } from "../connect/auth-provider-registry.js";
@@ -634,7 +635,9 @@ export async function runBulkImport(
       } else {
         sshDataObj.password =
           hostData.authType === "password" ? hostData.password || null : null;
-        sshDataObj.authType = hostData.authType || "password";
+        sshDataObj.authType = canonicalSshAuthType(
+          hostData.authType || "password",
+        );
         sshDataObj.credentialId =
           hostData.authType === "credential" ? hostData.credentialId : null;
         sshDataObj.key =
