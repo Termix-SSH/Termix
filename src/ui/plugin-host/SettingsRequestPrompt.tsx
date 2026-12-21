@@ -1,10 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import type {
-  SettingsChangeRequest,
-  SettingsChangeResult,
-} from "@/app-api";
+import type { SettingsChangeRequest, SettingsChangeResult } from "@/app-api";
 import {
   getPluginAdminSettings,
   getPluginUserSettings,
