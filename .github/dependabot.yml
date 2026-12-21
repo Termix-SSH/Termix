@@ -22,6 +22,10 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: i18next
         update-types: ["version-update:semver-major"]
+      # 3.27 refuses MySQL 8 logins over plain connections. Held until core
+      # has a setting for it.
+      - dependency-name: mysql2
+        versions: [">=3.27.0"]
     open-pull-requests-limit: 10
     commit-message:
       prefix: chore
