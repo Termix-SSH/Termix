@@ -10,8 +10,7 @@ const STATE_KEY = "termixSubPage";
 let nextToken = 0;
 // A page that closed this tick; one opening right after reuses its entry
 // (React runs effects twice in development).
-let leaving: { token: number; timer: ReturnType<typeof setTimeout> } | null =
-  null;
+let leaving: { token: number; timer: number } | null = null;
 
 function tokenOf(state: unknown): number {
   const value = (state as Record<string, unknown> | null)?.[STATE_KEY];
@@ -32,7 +31,7 @@ export function useBrowserBack(open: boolean, onBack: () => void) {
     const state = { ...(window.history.state ?? {}), [STATE_KEY]: token };
     try {
       if (leaving && tokenOf(window.history.state) === leaving.token) {
-        clearTimeout(leaving.timer);
+        window.clearTimeout(leaving.timer);
         window.history.replaceState(state, "");
       } else window.history.pushState(state, "");
       leaving = null;
@@ -49,10 +48,10 @@ export function useBrowserBack(open: boolean, onBack: () => void) {
     return () => {
       window.removeEventListener("popstate", onPop);
       if (popped || tokenOf(window.history.state) !== token) return;
-      if (leaving) clearTimeout(leaving.timer);
+      if (leaving) window.clearTimeout(leaving.timer);
       leaving = {
         token,
-        timer: setTimeout(() => {
+        timer: window.setTimeout(() => {
           leaving = null;
           if (tokenOf(window.history.state) === token) window.history.back();
         }, 0),

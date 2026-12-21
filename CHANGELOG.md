@@ -56,6 +56,7 @@
 
 ### Changed
 
+- Subpage history cleanup runs on a browser timer that stops when the page closes
 - Quick actions has larger icons and full tile click targets, and Fleet readings fill their available space
 - Docker can update a container from its name and update all available containers, with a quieter update count
 - Tunnels show starting or stopping until the server confirms their state
