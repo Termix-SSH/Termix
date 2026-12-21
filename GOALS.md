@@ -1,6 +1,6 @@
 # Goals
 
-Connect to and look after your own servers from web, desktop and phone.
+Connect to and manage your servers from web, desktop and phone.
 
 Termix is for people who run their own servers and want one self-hosted place to reach them. You add a host once,
 then open a terminal, move files, use its desktop, check its containers and see if it is healthy. It should stay small
@@ -33,7 +33,7 @@ When two ways work, pick the one with less code.
 
 Ask these five questions. It needs a yes to the first four and a no to the last.
 
-1. Does it help you connect to or look after a server?
+1. Does it help you connect to or manage a server?
 2. Would most users use it?
 3. Can one person maintain it?
 4. Does the app stay as fast?

@@ -2,7 +2,7 @@
 <component type="desktop-application">
     <id>com.karmaa.termix</id>
     <name>Termix</name>
-    <summary>Connect to and look after your own servers from web, desktop and phone.</summary>
+    <summary>Connect to and manage your servers from web, desktop and phone.</summary>
 
     <metadata_license>CC0-1.0</metadata_license>
     <project_license>Apache-2.0</project_license>

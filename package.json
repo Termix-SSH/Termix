@@ -5,7 +5,7 @@
     "packages/*"
   ],
   "version": "27.1.0",
-  "description": "Connect to and look after your own servers from web, desktop and phone.",
+  "description": "Connect to and manage your servers from web, desktop and phone.",
   "author": "Karmaa",
   "main": "electron/main.cjs",
   "engines": {
