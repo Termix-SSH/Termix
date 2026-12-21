@@ -5,6 +5,7 @@ import { Pane } from "@/components/pane";
 import {
   ArrowLeftIcon,
   ChevronUpIcon,
+  CloudIcon,
   GearIcon,
   MegaphoneIcon,
   PaintbrushIcon,
@@ -85,15 +86,17 @@ export function Footer({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
   const {
     tabs,
+    callbacks,
     username,
     logout,
     isMobile,
     isElectron,
     regions: { left },
   } = useShellController();
-  const alerts = useRailItems().find(
-    (item) => item.id === "alerts" && !item.hidden,
-  );
+  const railItems = useRailItems();
+  const alerts = railItems.find((item) => item.id === "alerts" && !item.hidden);
+  // Desktop only, and gone when the Sync feature is off.
+  const sync = railItems.find((item) => item.id === "sync" && !item.hidden);
   const layout = useLayout();
   const right = layout.sidebarSide === "right";
   // The arrow points the way the sidebar moves.
@@ -156,6 +159,12 @@ export function Footer({ compact = false }: { compact?: boolean }) {
             <MegaphoneIcon />
             {t("frame.whatsNew")}
           </DropdownMenuItem>
+          {sync && (
+            <DropdownMenuItem onSelect={() => callbacks.openRailView("sync")}>
+              <CloudIcon />
+              {t("frame.sync")}
+            </DropdownMenuItem>
+          )}
           <ComponentSlot slotId="shell.accountSwitcher" />
           {!isElectron && (
             <DropdownMenuItem onSelect={() => logout({ manual: true })}>

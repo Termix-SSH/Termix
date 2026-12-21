@@ -226,6 +226,8 @@
 - Every plugin screen now runs in its own sandboxed frame. Only the built-in features run in the page
 - A new login page: one small form, with single sign-on, passkeys, the second factor, sign up, invites and password reset on the same page. It loads much less code, so it shows faster
 - A new install asks for at most two short screens after making the account: add a first host (or import or link a server), then done. Both can be skipped. Admins see that usage statistics are on, what is sent, and a switch to turn them off
+- The desktop first run starts with a choice between adding a first host and linking a remote server
+- The account menu on the desktop has Sync, which opens the Sync panel
 - Updated installs open straight to the app with no setup steps. A What's new link sits in the account menu
 - Edit host opens as a page in the host's tab instead of a large dialog. A setting that comes from host defaults says so and has a Reset
 - Host defaults for the server, for you and for a folder open as their own page

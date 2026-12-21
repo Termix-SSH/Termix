@@ -323,7 +323,9 @@
     "hostTitle": "Add your first host",
     "hostText": "Add a server you want to reach. You can add more later.",
     "import": "Import hosts",
-    "linkServer": "Link a server",
+    "linkServer": "Link a remote server",
+    "startLabel": "How to start",
+    "addHost": "Add a host",
     "doneTitle": "You are all set",
     "doneText": "Termix is ready to use.",
     "doneHint": "Your first host is in the host list.",
@@ -9261,6 +9263,7 @@
     "delayMs": "{{ms}} ms",
     "updateReady": "Update ready",
     "whatsNew": "What's new",
+    "sync": "Sync",
     "sideList": "Side list",
     "sideListHint": "History, macros and snippets beside the terminal (Ctrl+Shift+L)"
   },

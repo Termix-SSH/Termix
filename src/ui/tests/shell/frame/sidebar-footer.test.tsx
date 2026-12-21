@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/locales/en.json";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 const m = vi.hoisted(() => ({
   isElectron: false,
   isMobile: false,
   leftOpen: true,
   alerts: true,
+  sync: false,
   count: 0,
   themes: [
     { id: "system", label: "System" },
@@ -35,8 +36,8 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
   }),
 }));
 vi.mock("@/sidebar/rail-items", () => ({
-  useRailItems: () =>
-    m.alerts
+  useRailItems: () => [
+    ...(m.alerts
       ? [
           {
             id: "alerts",
@@ -45,7 +46,9 @@ vi.mock("@/sidebar/rail-items", () => ({
             useBadge: () => m.count,
           },
         ]
-      : [],
+      : []),
+    ...(m.sync ? [{ id: "sync", labelKey: "Sync", icon: () => null }] : []),
+  ],
 }));
 vi.mock("@/shell/ActionSlot", () => ({ ComponentSlot: () => null }));
 vi.mock("@/components/theme-provider", () => ({
@@ -72,6 +75,7 @@ beforeEach(() => {
   m.isMobile = false;
   m.leftOpen = true;
   m.alerts = true;
+  m.sync = false;
   m.count = 0;
   m.themes = [
     { id: "system", label: "System" },
@@ -99,6 +103,19 @@ describe("sidebar footer", () => {
       "https://github.com/Termix-SSH/Termix/releases",
     );
     open.mockRestore();
+  });
+
+  it("opens Sync from the account menu only when Sync is there", async () => {
+    render(<Footer />);
+    openAccount();
+    await screen.findByText("frame.whatsNew");
+    expect(screen.queryByText("frame.sync")).toBeNull();
+    cleanup();
+    m.sync = true;
+    render(<Footer />);
+    openAccount();
+    fireEvent.click(await screen.findByText("frame.sync"));
+    expect(m.openRailView).toHaveBeenCalledWith("sync");
   });
 
   it("opens account settings, logs out and picks a theme", async () => {
