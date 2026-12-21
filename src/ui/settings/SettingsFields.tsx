@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Plus, Trash2 } from "lucide-react";
+import { PlusIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Textarea } from "@/components/textarea";
 import { Checkbox } from "@/components/checkbox";
@@ -297,14 +297,14 @@ function ListControl({
   };
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       {entries.map((entry, index) => (
-        <div key={index} className="flex items-center gap-1.5 min-w-0">
+        <div key={index} className="flex items-center gap-2 min-w-0">
           <Input
             ref={(element) => {
               inputs.current[index] = element;
             }}
-            className="h-8 min-w-0 flex-1 text-sm"
+            className="min-w-0 flex-1"
             disabled={readOnly}
             placeholder={placeholder}
             value={entry}
@@ -337,7 +337,7 @@ function ListControl({
             onClick={() => update(entries.filter((_, i) => i !== index))}
             className="text-muted-foreground hover:text-destructive"
           >
-            <Trash2 className="size-3.5" />
+            <TrashIcon />
           </Button>
         </div>
       ))}
@@ -349,7 +349,7 @@ function ListControl({
         disabled={readOnly || full}
         onClick={add}
       >
-        <Plus className="mr-1 size-3" />
+        <PlusIcon />
         {addLabel}
       </Button>
     </div>
