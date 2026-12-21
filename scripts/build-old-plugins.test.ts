@@ -214,8 +214,12 @@ describe("writeTar", () => {
 
 describe("build", () => {
   it("reads built-ins and API versions from this checkout", () => {
-    expect(builtInIds()).toContain("ssh-terminal");
-    expect(builtInIds()).toHaveLength(18);
+    const list = fs.readFileSync(
+      new URL("../src/backend/features/list.ts", import.meta.url),
+      "utf8",
+    );
+    const listed = [...list.matchAll(/from "\.\/([^/"]+)\/manifest\.js"/g)];
+    expect(builtInIds()).toEqual(listed.map((match) => match[1]).sort());
     expect(pluginApiVersions().length).toBeGreaterThan(0);
   });
 
