@@ -18,6 +18,9 @@
 
 <p>
   <a href="https://demo.termix.site/"><img alt="Try the demo" src="https://img.shields.io/badge/Try%20the%20demo-3574f0?style=for-the-badge&labelColor=1a1a1a" /></a>
+</p>
+
+<p>
   <a href="https://donate.termix.site/"><img alt="Donations this month" src="https://img.shields.io/badge/dynamic/json?style=for-the-badge&label=Donations%20this%20month&query=%24.fiatTotal&prefix=%24&url=https%3A%2F%2Ftermix.site%2Fdonation-snapshot.json&color=3574f0&labelColor=1a1a1a" /></a>
 </p>
 
