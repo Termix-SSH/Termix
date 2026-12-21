@@ -21,6 +21,12 @@ const translation = vi.hoisted(() => ({
 }));
 
 vi.mock("react-i18next", () => ({ useTranslation: () => translation }));
+vi.mock("@/app-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useTranslation: () => {
+    throw new Error("No plugin scope in the core host editor");
+  },
+}));
 vi.mock("@/main-axios", () => ({ getSSHFolders: () => Promise.resolve([]) }));
 vi.mock("@/api/host-tags-api", () => ({
   getHostTags: () => Promise.resolve([]),
@@ -34,21 +40,6 @@ vi.mock("@/sidebar/host-protocols", () => ({
 }));
 vi.mock("@/settings/HostPluginSections", () => ({
   usePluginHostSections: () => [],
-}));
-vi.mock("@/features/classic-layout/sidebar/FolderPathPicker", () => ({
-  FolderPathPicker: (props: {
-    value: string;
-    onChange: (path: string) => void;
-  }) => (
-    <input
-      aria-label="folder"
-      value={props.value}
-      onChange={(event) => props.onChange(event.target.value)}
-    />
-  ),
-}));
-vi.mock("@/features/classic-layout/sidebar/HostParentPicker", () => ({
-  HostParentPicker: () => <div>parent picker</div>,
 }));
 vi.mock("@/hosts/editor/fields", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -155,6 +146,17 @@ beforeEach(() => {
 });
 
 describe("WhereSection", () => {
+  it("opens the folder and parent host pickers without a plugin scope", () => {
+    render(<Where />);
+    expect(
+      screen.getByRole("button", { name: "hosts.folderPickerPlaceholder" }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByText("hosts.useParentHostInstead"));
+    expect(
+      screen.getByRole("button", { name: "hosts.parentHostPickerPlaceholder" }),
+    ).toBeTruthy();
+  });
+
   it("fills address, port and user from a pasted ssh command", () => {
     render(<Where />);
     fireEvent.change(screen.getByLabelText("hostEditor.sshCommand"), {
