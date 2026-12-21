@@ -1,0 +1,236 @@
+{
+  "nav": {
+    "alerts": "Advarsler"
+  },
+  "permissions": {
+    "use": {
+      "title": "Brug advarsler",
+      "description": "Modtag advarsler i indbakken og send dem til dine egne kanaler."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Generelt",
+      "email": "E-mail",
+      "mobile": "Mobilapp"
+    },
+    "mobileHint": "En telefon, der er koblet til fra Termix-appen. Slå den fra eller ændr, hvilke advarsler den modtager, i appens indstillinger.",
+    "admin": {
+      "announcements": {
+        "label": "Termix-meddelelser",
+        "description": "Vis nyheder fra Termix-teamet, såsom sikkerhedsmeddelelser og udgivelser, i alle brugeres indbakker."
+      },
+      "retentionDays": {
+        "label": "Gem advarsler i (dage)",
+        "description": "Ældre advarsler fjernes fra alle indbakker."
+      },
+      "smtpHost": {
+        "label": "SMTP-server",
+        "description": "Påkrævet for e-mail-kanaler. Lad være tomt for at slå e-mail fra.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "SMTP-port",
+        "description": "Normalt 587 med STARTTLS eller 465 med TLS."
+      },
+      "smtpSecure": {
+        "label": "Brug TLS fra start",
+        "description": "Slå til for port 465. Slå fra for 587, som opgraderer til TLS automatisk."
+      },
+      "smtpUser": {
+        "label": "SMTP-brugernavn",
+        "description": "Lad være tomt, hvis serveren ikke kræver login."
+      },
+      "smtpPassword": {
+        "label": "SMTP-adgangskode",
+        "description": "Gemt krypteret."
+      },
+      "smtpFrom": {
+        "label": "Afsenderadresse",
+        "description": "Den adresse, advarslerne sendes fra.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Advarselspopups",
+        "description": "Hvilke nye advarsler der vises som popups, mens du bruger Termix. De lander altid i indbakken.",
+        "all": "Alle advarsler",
+        "warning": "Advarsler og kritiske",
+        "critical": "Kun kritiske",
+        "off": "Ingen"
+      },
+      "alwaysShowActions": {
+        "label": "Vis altid knapper",
+        "description": "Hold knapperne under hver advarsel, kanal og regel synlige. Slå fra for kun at vise dem ved hover."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Indbakke",
+    "channels": "Kanaler",
+    "rules": "Leveringsregler"
+  },
+  "severity": {
+    "info": "Info",
+    "success": "Success",
+    "warning": "Advarsel",
+    "critical": "Kritisk"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Åbn",
+    "view": "Vis",
+    "viewInInbox": "Vis i indbakke",
+    "close": "Luk",
+    "unread": "Ulæst",
+    "deliveryFailed_one": "{{count}} kanal fejlede",
+    "deliveryFailed_other": "{{count}} kanaler fejlede",
+    "markRead": "Marker som læst",
+    "markUnread": "Marker som ulæst",
+    "markAllRead": "Marker alle som læst",
+    "delete": "Slet",
+    "clearRead": "Slet læste advarsler",
+    "cleared_one": "Slettede {{count}} advarsel",
+    "cleared_other": "Slettede {{count}} advarsler",
+    "filterAll": "Alle",
+    "filterUnread": "Ulæste",
+    "anySeverity": "Alle alvorlighedsgrader",
+    "anySource": "Alle kilder",
+    "openAll": "Åbn i en fane",
+    "empty": "Ingen advarsler endnu.",
+    "emptyUnread": "Du er helt opdateret.",
+    "loadMore": "Indlæs mere",
+    "deleteConfirm": "Slet advarslen {{title}}?",
+    "clearReadConfirm": "Slet alle læste advarsler?",
+    "search": "Søg i advarsler",
+    "noMatches": "Ingen advarsler matcher din søgning."
+  },
+  "channels": {
+    "intro": "Kanaler er, hvor advarsler kan sendes uden for Termix. Leveringsregler vælger, hvilke advarsler der bruger dem.",
+    "add": "Tilføj kanal",
+    "edit": "Rediger kanal",
+    "test": "Send en test",
+    "testSent": "Testadvarsel sendt",
+    "testFailed": "Test mislykkedes: {{error}}",
+    "deleteConfirm": "Slet kanalen \"{{name}}\"?",
+    "deleted": "Kanal slettet",
+    "empty": "Ingen kanaler endnu.",
+    "enabled": "Aktiveret",
+    "needsSave": "Denne kanal skal åbnes og gemmes igen, før den kan sende.",
+    "name": "Navn",
+    "nameRequired": "Navn er påkrævet",
+    "type": "Type",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "Email"
+    },
+    "emailUnavailable": "Email kræver en SMTP-server, som en administrator opsætter i Advarsels-indstillingerne.",
+    "webhookUrl": "URL",
+    "webhookHint": "Modtager en JSON-krop for hver advarsel.",
+    "method": "Metode",
+    "headers": "Headers",
+    "headersHint": "Én pr. linje, f.eks. Navn: værdi. En gemt værdi er skjult; lad den være tom for at beholde den.",
+    "savedKeep": "Gemt. Lad være tom for at beholde den",
+    "savedUrl": "Gemt for {{origin}}. Lad være tom for at beholde den",
+    "bodyTemplate": "Kropsskabelon (valgfrit)",
+    "bodyTemplateHint": "Din egen JSON-krop, til tjenester som Mattermost. Sæt værdier i anførselstegn: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Tom sender den standard krop.",
+    "telegramToken": "Bot-token",
+    "telegramTokenHint": "Opret en bot med BotFather i Telegram og indsæt tokenet, den giver dig.",
+    "telegramChat": "Chat-ID",
+    "telegramChatHint": "Chatten, gruppen eller kanalen, du vil poste i, f.eks. -1001234567890 eller @mychannel. Tilføj boten til den først.",
+    "ntfyServer": "Server-URL",
+    "ntfyTopic": "Emne",
+    "ntfyToken": "Adgangstoken (valgfrit)",
+    "slackUrl": "Slack webhook-URL",
+    "slackHint": "Tilføj en Incoming Webhooks-app til dit Slack-arbejdsområde og vælg en kanal.",
+    "teamsUrl": "Teams workflow-URL",
+    "teamsHint": "I Teams-kanalen skal du tilføje workflow'en \"Post to a channel when a webhook request is received\" og indsætte dens URL.",
+    "gotifyServer": "Server-URL",
+    "gotifyToken": "App-token",
+    "gotifyTokenHint": "Opret en app i Gotify under Apps og indsæt dens token.",
+    "pushoverToken": "Application token",
+    "pushoverTokenHint": "Opret en application på pushover.net og indsæt dens API-token.",
+    "pushoverUser": "Bruger- eller gruppenøgle",
+    "pushoverUserHint": "Vises på dit pushover.net-dashboard.",
+    "matrixServer": "Homeserver-URL",
+    "matrixRoom": "Rum-ID",
+    "matrixRoomHint": "Rumindstillinger, Avanceret, f.eks. !abcdef:matrix.org. Invitér bot-kontoen til rummet først.",
+    "matrixToken": "Adgangstoken",
+    "matrixTokenHint": "Adgangstoken for den konto, der poster. Brug en separat bot-konto.",
+    "discordUrl": "Discord webhook-URL",
+    "discordHint": "Fra kanalens indstillinger i Discord under Integrationer.",
+    "discordUsername": "Visningsnavn (valgfrit)",
+    "discordAvatar": "Avatar-URL (valgfrit)",
+    "emailTo": "Send til",
+    "emailHint": "Adskil flere adresser med kommaer.",
+    "privateNetwork": "Tillad en privat netværksadresse",
+    "privateNetworkHint": "Fungerer kun for værter, som en administrator tillader i listen over private endpoints."
+  },
+  "rules": {
+    "intro": "En leveringsregel sender matchende advarsler til dine kanaler. Advarsler forbliver også i indbakken.",
+    "add": "Tilføj regel",
+    "edit": "Rediger regel",
+    "empty": "Ingen regler endnu, så advarsler vises kun i indbakken.",
+    "needChannel": "Tilføj en kanal først.",
+    "enabled": "Aktiveret",
+    "name": "Navn",
+    "nameRequired": "Navn er påkrævet",
+    "match": "Advarsler der skal sendes",
+    "matchHint": "* for alt, automations.* for alt fra automationer, eller én præcis type.",
+    "minSeverity": "Mindst",
+    "channels": "Send til",
+    "channelRequired": "Vælg mindst én kanal",
+    "deleteConfirm": "Slet reglen \"{{name}}\"?",
+    "everything": "Alt",
+    "summary": "{{match}}, {{severity}} eller højere, til {{channels}}"
+  },
+  "actions": {
+    "cancel": "Annuller",
+    "save": "Gem",
+    "delete": "Slet"
+  },
+  "widget": {
+    "name": "Advarselsfeed",
+    "description": "Dine seneste advarsler med en hurtig måde at markere dem som læst på",
+    "maxItems": "Maks. antal elementer",
+    "showRead": "Vis læste advarsler",
+    "allClear": "Alt er klart",
+    "loading": "Indlæser..."
+  },
+  "plugin": {
+    "name": "Advarsler",
+    "description": "Én indbakke til alle advarsler i Termix, med levering til webhooks, ntfy, Discord og e-mail."
+  },
+  "alertSettings": {
+    "title": "Advarselsindstillinger",
+    "display": "Visning"
+  },
+  "card": {
+    "title": "Advarsler",
+    "denied": "Du kan ikke se advarsler."
+  },
+  "operations": {
+    "unread": {
+      "title": "Uleste advarsler"
+    },
+    "send": {
+      "title": "Send mig en advarsel",
+      "alertTitle": "Titel",
+      "body": "Besked",
+      "severity": "Alvorlighedsgrad",
+      "info": "Info",
+      "success": "Succes",
+      "warning": "Advarsel",
+      "critical": "Kritisk"
+    }
+  }
+}

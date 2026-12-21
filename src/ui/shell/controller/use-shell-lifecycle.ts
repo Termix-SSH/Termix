@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { useCallback, useEffect, useState, type MutableRefObject } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import type { FontSizeId, ThemeId } from "@/types/ui-types";
@@ -16,11 +16,9 @@ import { dbHealthMonitor } from "@/lib/db-health-monitor";
 import { isElectron } from "@/lib/electron";
 import { changeAppLanguage, consumeLoginLanguage } from "@/i18n/i18n";
 import {
-  MANAGE_REQUEST_EVENT,
   requestFromLegacyEvent,
   requestManage,
 } from "@/manage/manage-requests";
-import type { TabType } from "@/types/ui-types";
 
 /** Keys a cloud-synced profile overwrites, snapshotted first so they can come back. */
 const SNAPSHOT_KEYS = [
@@ -57,8 +55,11 @@ function applyCloudPreferences(
   const cloudTheme = prefs.themeId ?? prefs.theme;
   if (cloudTheme) setTheme(cloudTheme as ThemeId);
   if (prefs.fontSize) applyFontSize(prefs.fontSize as FontSizeId);
-  if (prefs.accentColor) {
-    localStorage.setItem("termix-accent", prefs.accentColor);
+  // The synced profile says the accent, also when it was cleared.
+  if (prefs.accentColor !== undefined) {
+    if (prefs.accentColor)
+      localStorage.setItem("termix-accent", prefs.accentColor);
+    else localStorage.removeItem("termix-accent");
     applyAccentColor(prefs.accentColor);
   }
   const preferredLanguage = loginLanguage ?? prefs.language;
@@ -129,10 +130,8 @@ export async function resolveStorageMode(
 /** Who is signed in and what the shell does around the tabs: prefs, health, logout. */
 export function useShellLifecycle({
   onLogout,
-  openSingletonTabRef,
 }: {
   onLogout: (options?: { manual?: boolean }) => void;
-  openSingletonTabRef: MutableRefObject<(type: TabType) => string | undefined>;
 }) {
   const { t, i18n } = useTranslation();
   const { setTheme } = useTheme();
@@ -145,8 +144,8 @@ export function useShellLifecycle({
     () => !!document.fullscreenElement,
   );
 
-  // Anything that asks to add or edit a host, a credential or host defaults
-  // ends up in the Manage tab, whichever event it still speaks.
+  // Older events that ask to add or edit a host, a credential or host
+  // defaults become a request; the shell controller opens the right page.
   useEffect(() => {
     const names = [
       "host-manager:add-host",
@@ -160,12 +159,9 @@ export function useShellLifecycle({
       const request = requestFromLegacyEvent(e.type, (e as CustomEvent).detail);
       if (request) requestManage(request);
     };
-    const open = () => openSingletonTabRef.current("host-manager");
     for (const name of names) window.addEventListener(name, handler);
-    window.addEventListener(MANAGE_REQUEST_EVENT, open);
     return () => {
       for (const name of names) window.removeEventListener(name, handler);
-      window.removeEventListener(MANAGE_REQUEST_EVENT, open);
     };
   }, []);
 

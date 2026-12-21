@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Catppuccin",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#1e1e2e",
+    "frame": "#262638",
+    "field": "#181825",
+    "group": "#2d2e42",
+    "hover": "#34364b",
+    "line": "#45475a",
+    "fg": "#cdd6f4",
+    "fg-dim": "#acb3cf",
+    "selected": "#33406a",
+    "selected-fg": "#ffffff",
+    "primary": "#585b70",
+    "primary-fg": "#ffffff",
+    "accent": "#89b4fa",
+    "accent-fg": "#1e1e2e",
+    "link": "#89b4fa",
+    "ok": "#a6e3a1",
+    "warn": "#f9e2af",
+    "error": "#f38ba8",
+    "focus": "#89b4fa",
+    "scrollbar": "#585b70"
+  }
+}

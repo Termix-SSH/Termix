@@ -2,16 +2,15 @@ import { rbacKnownPermissions, rbacAppliedDefaults } from "../db/schema.js";
 import { insertReturning } from "./returning.js";
 import type { DatabaseContext } from "./database-context.js";
 
-export type RbacKnownPermissionRecord =
-  typeof rbacKnownPermissions.$inferSelect;
-export type RbacAppliedDefaultRecord = typeof rbacAppliedDefaults.$inferSelect;
+type RbacKnownPermissionRecord = typeof rbacKnownPermissions.$inferSelect;
+type RbacAppliedDefaultRecord = typeof rbacAppliedDefaults.$inferSelect;
 
-export interface KnownPermissionInput {
+interface KnownPermissionInput {
   permission: string;
   pluginId?: string | null;
 }
 
-export interface AppliedDefaultInput {
+interface AppliedDefaultInput {
   roleName: string;
   permission: string;
 }

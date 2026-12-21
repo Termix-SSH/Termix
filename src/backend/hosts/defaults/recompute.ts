@@ -21,7 +21,7 @@ function enqueue<T>(task: () => Promise<T>): Promise<T> {
   return run;
 }
 
-export interface RecomputeJob {
+interface RecomputeJob {
   id: string;
   status: "running" | "done" | "failed";
   changedHosts: number;

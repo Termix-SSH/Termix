@@ -109,7 +109,7 @@ import {
 } from "./host-terminal-fields.js";
 
 const router = express.Router();
-router.use(rejectSharedCopyWrites("host", /^\/db\/host\/(\d+)$/));
+router.use(rejectSharedCopyWrites("host", /^\/db\/host\/(\d+)(?:\/notes)?$/));
 
 // Only SSH key files go through here.
 const upload = multer({
@@ -1288,6 +1288,75 @@ router.put(
 
 /**
  * @openapi
+ * /host/db/host/{id}/notes:
+ *   patch:
+ *     summary: Save this host's notes
+ *     tags: [SSH]
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: integer } }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [notes]
+ *             properties:
+ *               notes: { type: string }
+ *     responses:
+ *       204: { description: Notes saved }
+ *       400: { description: Invalid notes }
+ *       403: { description: Access denied }
+ *       404: { description: Host not found }
+ */
+router.patch(
+  "/db/host/:id/notes",
+  authenticateJWT,
+  hostGuards.edit,
+  requireDataAccess,
+  requireUnlockedHost,
+  async (req: Request, res: Response) => {
+    const hostId = Number(req.params.id);
+    const userId = (req as AuthenticatedRequest).userId;
+    if (
+      !Number.isSafeInteger(hostId) ||
+      hostId <= 0 ||
+      typeof req.body?.notes !== "string"
+    ) {
+      return res.status(400).json({ error: "Invalid host notes" });
+    }
+    try {
+      const access = await permissionManager.canAccessHost(
+        userId,
+        hostId,
+        "edit",
+      );
+      if (!access.hasAccess)
+        return res.status(403).json({ error: "Access denied" });
+      const owner =
+        await createCurrentHostResolutionRepository().findHostOwnerId(hostId);
+      if (!owner) return res.sendStatus(404);
+      await createCurrentHostRepository().updateManyForUser(owner, [hostId], {
+        notes: req.body.notes || null,
+      });
+      await logAudit({
+        userId,
+        username: await getAuditUsername(userId),
+        action: "update_host",
+        resourceType: "host",
+        resourceId: String(hostId),
+        ...getRequestMeta(req),
+        success: true,
+      });
+      return res.sendStatus(204);
+    } catch {
+      return res.status(500).json({ error: "Failed to save host notes" });
+    }
+  },
+);
+
+/**
+ * @openapi
  * /host/policy:
  *   get:
  *     summary: Host creation policy
@@ -1912,6 +1981,7 @@ registerHostNetworkRoutes(router, {
   authenticateJWT,
   requireViewPermission: hostGuards.view,
   requireDataAccess,
+  requireCreatePermission: hostGuards.create,
 });
 
 registerHostDefaultsRoutes(router, {

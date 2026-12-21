@@ -1,0 +1,162 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { Host, Tab } from "@/types/ui-types";
+import type { SplitSummary } from "@/shell/split/split-tabs";
+import { DropdownMenu, DropdownMenuContent } from "@/components/dropdown-menu";
+
+const m = vi.hoisted(() => ({
+  hosts: [] as unknown[],
+  summaries: [] as unknown[],
+  handleAction: vi.fn(),
+  edit: vi.fn(),
+  reconnectAll: vi.fn(),
+  refresh: vi.fn(),
+  close: vi.fn(),
+}));
+
+vi.mock("@/app-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/app-api")>()),
+  useTranslation: () => ({
+    t: (key: string, opts?: Record<string, unknown>) =>
+      opts ? `${key}:${JSON.stringify(opts)}` : key,
+  }),
+}));
+vi.mock("@/shell/tab-registry", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  isSessionTabType: (type: string) => type === "terminal",
+}));
+vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+  useShellController: () => ({
+    tabs: {
+      refresh: m.refresh,
+      reconnectAll: m.reconnectAll,
+      close: m.close,
+      handleFor: () => undefined,
+    },
+    hosts: { list: m.hosts, edit: m.edit },
+    split: { handleAction: m.handleAction, summaries: m.summaries },
+  }),
+}));
+
+import { TabMenuItems } from "@/shell/frame/TabMenu";
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+  m.hosts = [];
+  m.summaries = [];
+});
+
+const host = { id: "7", name: "web-01" } as unknown as Host;
+const terminal = { id: "terminal-1", type: "terminal", label: "web-01" } as Tab;
+
+function menu(tab: Tab, onRename?: () => void) {
+  return render(
+    <DropdownMenu open>
+      <DropdownMenuContent>
+        <TabMenuItems tab={tab} menu="dropdown" onRename={onRename} />
+      </DropdownMenuContent>
+    </DropdownMenu>,
+  );
+}
+
+describe("tab menu", () => {
+  const split: SplitSummary = {
+    id: "split-1",
+    label: "Split 1",
+    full: false,
+    panes: [
+      { id: "p1", index: 1, tabId: "terminal-9", label: "db-01" },
+      { id: "p2", index: 2, tabId: null, label: null },
+    ],
+  };
+
+  it("splits the tab right or down", () => {
+    menu(terminal);
+    fireEvent.click(screen.getByText("splitScreen.splitDown"));
+    expect(m.handleAction).toHaveBeenCalledWith({
+      kind: "split",
+      tabId: "terminal-1",
+      edge: "bottom",
+    });
+  });
+
+  it("lists every pane of every split and adds to one", () => {
+    m.summaries = [split];
+    menu(terminal);
+    expect(
+      screen.getByText('splitScreen.paneItem:{"index":1,"label":"db-01"}'),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByText('splitScreen.paneEmptyItem:{"index":2}'));
+    expect(m.handleAction).toHaveBeenCalledWith({
+      kind: "addToPane",
+      tabId: "terminal-1",
+      splitTabId: "split-1",
+      paneId: "p2",
+    });
+  });
+
+  it("disables new panes on a full split", () => {
+    m.summaries = [{ ...split, full: true }];
+    menu(terminal);
+    const item = screen
+      .getByText("splitScreen.newPaneRight")
+      .closest("[role=menuitem]");
+    expect(item?.getAttribute("data-disabled")).not.toBeNull();
+  });
+
+  it("offers unsplit on a split tab instead of splitting it", () => {
+    const splitTab = {
+      id: "split-1",
+      type: "split-screen",
+      label: "Split 1",
+      split: {
+        root: { kind: "pane", id: "p1", tabId: null },
+        focusedPaneId: "p1",
+      },
+    } as Tab;
+    menu(splitTab);
+    expect(screen.queryByText("splitScreen.splitRight")).toBeNull();
+    fireEvent.click(screen.getByText("splitScreen.unsplit"));
+    expect(m.handleAction).toHaveBeenCalledWith({
+      kind: "unsplit",
+      splitTabId: "split-1",
+    });
+  });
+
+  it("refreshes sessions only, and reconnects from any tab", () => {
+    menu({ id: "f", type: "file_manager", label: "Files" } as Tab);
+    expect(screen.queryByText("nav.refreshTab")).toBeNull();
+    fireEvent.click(screen.getByText("nav.reconnectDisconnectedTerminals"));
+    expect(m.reconnectAll).toHaveBeenCalledOnce();
+  });
+
+  it("opens the saved host's editor", () => {
+    const saved = { ...host, name: "web-01 (renamed)" };
+    m.hosts = [saved];
+    menu({ ...terminal, host } as Tab);
+    fireEvent.click(screen.getByText("hosts.editHostAction"));
+    expect(m.edit).toHaveBeenCalledWith(saved);
+  });
+
+  it("hides Edit host for a host that is not saved or not editable", () => {
+    menu({ ...terminal, host } as Tab);
+    expect(screen.queryByText("hosts.editHostAction")).toBeNull();
+    cleanup();
+    m.hosts = [{ ...host, isShared: true, permissionLevel: "connect" }];
+    menu({ ...terminal, host } as Tab);
+    expect(screen.queryByText("hosts.editHostAction")).toBeNull();
+  });
+
+  it("renames and closes", () => {
+    const onRename = vi.fn();
+    menu(terminal, onRename);
+    fireEvent.click(screen.getByText("nav.renameTab"));
+    expect(onRename).toHaveBeenCalledOnce();
+    cleanup();
+    menu(terminal);
+    expect(screen.queryByText("nav.renameTab")).toBeNull();
+    fireEvent.click(screen.getByText("nav.close"));
+    expect(m.close).toHaveBeenCalledWith("terminal-1");
+  });
+});

@@ -15,8 +15,10 @@ import type { PluginTableDefinition } from "@termix-ssh/plugin-sdk/db";
 import { prefixedTableName, tablePrefix } from "@termix-ssh/plugin-sdk/db";
 import { buildTable } from "./table-builder.js";
 import {
+  applyMigrationList,
   applyPluginMigrations,
   readMigrations,
+  type PluginMigration,
   type MigrationRunner,
   type AtomicMigrationRunner,
 } from "./migrations.js";
@@ -211,6 +213,19 @@ export async function migratePlugin(
   return applyPluginMigrations(pluginId, pluginDir, runner, {
     bundled: options.bundled,
   });
+}
+
+/** Applies migrations held in code, for a feature built into core. */
+export async function migrateFromSource(
+  pluginId: string,
+  migrations: PluginMigration[],
+  options: { dialect?: DatabaseDialect } = {},
+): Promise<string[]> {
+  if (migrations.length === 0) return [];
+  const runner = await createMigrationRunner(
+    options.dialect ?? resolveDatabaseDialect(),
+  );
+  return applyMigrationList(pluginId, migrations, runner, { bundled: true });
 }
 
 /**

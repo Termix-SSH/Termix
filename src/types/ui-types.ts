@@ -7,7 +7,7 @@ import type {
 } from "./index.js";
 import type { HostAuthOverrides } from "./auth-protocols.js";
 import type { DefaultOverrides } from "./host-defaults.js";
-import type { QuickConnectLogin } from "@termix-ssh/plugin-sdk/frontend";
+import type { QuickConnectLogin } from "../ui/app-api/index.js";
 
 export type Host = {
   id: string;
@@ -45,6 +45,8 @@ export type Host = {
   keyPassword?: string;
   keyType?: string;
   notes?: string;
+  /** An OS logo or glyph name the user picked, drawn before the name. */
+  icon?: string | null;
   pin?: boolean;
   /** Quick connect only: core can save this host as-is. */
   quickConnectSavable?: boolean;
@@ -202,12 +204,7 @@ export type Tab = {
 
 /** Core cards are named here; plugin cards add their own ids. */
 export type DashboardCardId =
-  | "stats_bar"
-  | "counters_bar"
-  | "quick_actions"
-  | "host_status"
-  | "recent_activity"
-  | (string & {});
+  "fleet" | "hosts" | "quick_actions" | "recent_activity" | (string & {});
 
 export type DashboardCardConfig = {
   id: DashboardCardId;
@@ -229,17 +226,6 @@ export type AdminSection =
   | "ssl"
   | "access";
 export type ThemeId = string;
-export type LegacyThemeId =
-  | "dark"
-  | "light"
-  | "system"
-  | "dracula"
-  | "catppuccin"
-  | "nord"
-  | "solarized"
-  | "tokyo-night"
-  | "one-dark"
-  | "gruvbox";
 export type FontSizeId = "xs" | "sm" | "md" | "lg" | "xl";
 export type UiFontId =
   | "jetbrains-mono"

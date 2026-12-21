@@ -1,8 +1,5 @@
 import type { ComponentType } from "react";
-import type {
-  LoginMethodUIProps,
-  SecondFactorUIProps,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { LoginMethodUIProps, SecondFactorUIProps } from "@/app-api";
 import { createRegistry } from "@/lib/registry";
 import {
   declareActionSlot,
@@ -55,7 +52,7 @@ function withEnrollmentSlot<
  * server reports as enabled; second factors render in the step after a first
  * login. Either kind may bring an enrolment section for Settings > Security.
  */
-export interface SshAuthEditorDef {
+interface SshAuthEditorDef {
   /** The authType value stored on the host. */
   id: string;
   pluginId?: string;
@@ -68,7 +65,7 @@ export interface SshAuthEditorDef {
   }>;
 }
 
-export interface LoginMethodDef {
+interface LoginMethodDef {
   id: string;
   pluginId?: string;
   titleKey: string;
@@ -83,7 +80,7 @@ export interface LoginMethodDef {
   enrollment?: ComponentType<Record<string, unknown>>;
 }
 
-export interface SecondFactorDef {
+interface SecondFactorDef {
   id: string;
   pluginId?: string;
   titleKey: string;

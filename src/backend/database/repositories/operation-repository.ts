@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, ne, or, sql } from "drizzle-orm";
 import {
   operationApprovals,
   operationEvents,
@@ -8,13 +8,13 @@ import type { DatabaseContext } from "./database-context.js";
 import { countValue, rowsAffected } from "./mutation-result.js";
 
 export type OperationRunRecord = typeof operationRuns.$inferSelect;
-export type NewOperationRunRecord = typeof operationRuns.$inferInsert;
+type NewOperationRunRecord = typeof operationRuns.$inferInsert;
 export type OperationApprovalRecord = typeof operationApprovals.$inferSelect;
-export type NewOperationApprovalRecord = typeof operationApprovals.$inferInsert;
-export type OperationEventRecord = typeof operationEvents.$inferSelect;
-export type NewOperationEventRecord = typeof operationEvents.$inferInsert;
+type NewOperationApprovalRecord = typeof operationApprovals.$inferInsert;
+type OperationEventRecord = typeof operationEvents.$inferSelect;
+type NewOperationEventRecord = typeof operationEvents.$inferInsert;
 
-export interface OperationRunFilters {
+interface OperationRunFilters {
   userId?: string;
   /** Rows also visible because the viewer owns the host. */
   orHostIds?: number[];
@@ -26,6 +26,9 @@ export interface OperationRunFilters {
 }
 
 const MAX_PAGE = 200;
+
+/** Origin of plain job rows, see src/backend/jobs/history.ts. */
+const JOB_ORIGIN = JSON.stringify({ kind: "job" });
 
 export class OperationRepository {
   constructor(
@@ -77,6 +80,7 @@ export class OperationRepository {
         : eq(operationRuns.userId, filters.userId)
       : undefined;
     const conditions = [
+      ne(operationRuns.origin, JOB_ORIGIN),
       owner,
       filters.hostId !== undefined
         ? eq(operationRuns.hostId, filters.hostId)
@@ -125,6 +129,23 @@ export class OperationRepository {
       .where(eq(operationRuns.status, "running"));
     await this.onWrite?.();
     return rowsAffected(result);
+  }
+
+  /** Runs and jobs the last restart cut off, to tell their owners. */
+  async listInterrupted(finishedAt: string): Promise<OperationRunRecord[]> {
+    return this.context.drizzle
+      .select()
+      .from(operationRuns)
+      .where(
+        and(
+          eq(operationRuns.status, "interrupted"),
+          eq(operationRuns.finishedAt, finishedAt),
+          eq(operationRuns.dryRun, false),
+          ne(operationRuns.risk, "read"),
+        ),
+      )
+      .orderBy(desc(operationRuns.createdAt))
+      .limit(MAX_PAGE);
   }
 
   async insertApproval(approval: NewOperationApprovalRecord): Promise<void> {

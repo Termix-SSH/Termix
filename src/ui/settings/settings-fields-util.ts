@@ -1,4 +1,4 @@
-import { isFieldActive } from "@termix-ssh/plugin-sdk/settings";
+import { isFieldActive } from "../../backend/plugins/sdk/settings";
 import type { PluginSettingsField } from "@/api/plugins-api";
 
 /**
@@ -24,6 +24,7 @@ export function hasVisibleFields(fields: PluginSettingsField[]): boolean {
 export function hasSettingsPage(
   plugin: {
     enabled: boolean;
+    state: string;
     contributes?: {
       settings?: {
         user?: PluginSettingsField[];
@@ -36,6 +37,7 @@ export function hasSettingsPage(
   const settings = plugin.contributes?.settings;
   return (
     plugin.enabled &&
+    plugin.state === "active" &&
     (hasVisibleFields(settings?.user ?? []) ||
       (isAdmin && hasVisibleFields(settings?.admin ?? [])))
   );

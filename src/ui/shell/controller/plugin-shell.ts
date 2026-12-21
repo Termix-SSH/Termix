@@ -3,7 +3,7 @@ import type {
   PluginHostRecord,
   ShellController as PluginShellController,
   ShellTabState,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useBranding } from "@/contexts/BrandingContext";
 import { useRailItems } from "@/sidebar/rail-items";

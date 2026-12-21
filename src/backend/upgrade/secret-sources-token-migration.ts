@@ -30,7 +30,7 @@ import {
 
 const PLUGIN_ID = "secret-sources";
 
-export interface SecretSourcesTokenMigrationResult {
+interface SecretSourcesTokenMigrationResult {
   moved: number;
 }
 

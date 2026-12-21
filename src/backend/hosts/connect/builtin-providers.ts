@@ -109,8 +109,7 @@ async function prepareKey(
   const certPublicKey = host.certPublicKey;
   if (certPublicKey && certPublicKey.trim()) {
     try {
-      const { applyCertificateAuth } =
-        await import("@termix-ssh/plugin-sdk/ssh-certs");
+      const { applyCertificateAuth } = await import("../ssh-certs.js");
       await applyCertificateAuth(
         config,
         env.client,

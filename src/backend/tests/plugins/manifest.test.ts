@@ -17,7 +17,7 @@ import {
   pluginDocsUrl,
   pluginEnvVars,
 } from "../../plugins/manifest.js";
-import { pluginDocsPage } from "@termix-ssh/plugin-sdk/docs";
+import { pluginDocsPage } from "../../plugins/sdk/docs.js";
 
 function base(overrides: Record<string, unknown> = {}) {
   return {
@@ -1246,7 +1246,7 @@ describe("sandbox block (plugin API 2)", () => {
 
   it("knows which engine ranges only fit API 1", async () => {
     const { isLegacyPluginApi, isApiCompatible } =
-      await import("@termix-ssh/plugin-sdk/manifest");
+      await import("../../plugins/sdk/manifest.js");
     expect(isLegacyPluginApi("^1.15")).toBe(true);
     expect(isLegacyPluginApi("1")).toBe(true);
     expect(isLegacyPluginApi("^2.0.0")).toBe(false);

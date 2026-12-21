@@ -54,6 +54,67 @@ describe("PluginConsentPrompt", () => {
     expect(screen.getByText("plugins.manager.consent.minor")).toBeTruthy();
   });
 
+  it("says a plugin is no longer maintained when installing it", () => {
+    render(
+      <PluginConsentPrompt
+        request={{
+          plugin: { ...plugin, maintained: false },
+          mode: "install",
+          version: "1.0.0",
+          capabilities: [],
+        }}
+        onCancel={() => {}}
+        onConfirm={() => {}}
+      />,
+    );
+    expect(
+      screen.getByText("plugins.manager.consent.unmaintained"),
+    ).toBeTruthy();
+  });
+
+  it("shows who and where a switch goes, and that community turns on", () => {
+    render(
+      <PluginConsentPrompt
+        request={{
+          plugin: { ...plugin, installed: true, version: "1.0.0" },
+          mode: "switch",
+          version: "2.0.0",
+          capabilities: ["ssh:connect"],
+          switchTo: {
+            registryId: "community",
+            developer: "someone",
+            repository: "https://github.com/someone/Plugin-Docker",
+            back: false,
+            turnsOnCommunity: true,
+          },
+        }}
+        onCancel={() => {}}
+        onConfirm={() => {}}
+      />,
+    );
+    expect(
+      screen.getByText("plugins.manager.consent.switchTitle"),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("https://github.com/someone/Plugin-Docker"),
+    ).toBeTruthy();
+    expect(screen.getByText("someone").getAttribute("href")).toBe(
+      "https://github.com/someone/Plugin-Docker",
+    );
+    expect(
+      screen.getByText("plugins.manager.consent.switchCommunity"),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("plugins.manager.consent.newInVersion"),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("plugins.capabilities.ssh:connect.title"),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("plugins.manager.consent.agreeSwitch"),
+    ).toBeTruthy();
+  });
+
   it("confirms and cancels", () => {
     const onConfirm = vi.fn();
     const onCancel = vi.fn();

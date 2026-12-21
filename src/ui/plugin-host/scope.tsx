@@ -35,11 +35,15 @@ function CrashNotice({
   const summary = getPluginRecord(pluginId)?.summary;
   const name = summary ? pluginName(t, summary) : pluginId;
   return (
-    <div className="flex flex-col items-center justify-center gap-2 p-4 text-center text-sm text-muted-foreground">
+    <div
+      data-testid="plugin-crash"
+      data-plugin={pluginId}
+      className="flex flex-col items-center justify-center gap-2 p-4 text-center text-normal text-fg-dim"
+    >
       <span>{t("plugins.runtime.crashed", { name })}</span>
       <button
         type="button"
-        className="text-xs underline underline-offset-2 hover:text-foreground"
+        className="text-small underline underline-offset-2 hover:text-fg"
         onClick={onRetry}
       >
         {t("plugins.runtime.retry")}

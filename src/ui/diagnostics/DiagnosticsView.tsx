@@ -6,17 +6,21 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Copy, Download, ExternalLink, Stethoscope } from "lucide-react";
+import {
+  CopyIcon,
+  DownloadIcon,
+  LinkExternalIcon,
+  PulseIcon,
+} from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { Textarea } from "@/components/textarea";
 import { LoadingState } from "@/components/loading-state";
 import { TabStrip } from "@/components/tab-strip";
-import { FakeSwitch } from "@/components/section-card";
+import { FakeSwitch, SectionCard } from "@/components/section-card";
 import {
   BackButton,
-  GroupHeading,
   PANEL,
   PanelShell,
   RefreshButton,
@@ -29,7 +33,7 @@ import {
   CORE_REPO_URL,
   normalizeGitHubRepo,
 } from "@/lib/issue-url";
-import { getStoredAuth } from "@/auth/Auth";
+import { getStoredAuth } from "@/auth/session";
 import { appReadyPromise, getUserInfo } from "@/main-axios";
 import { getPlugins } from "@/api/plugins-api";
 import { getSSHHosts } from "@/api/ssh-host-management-api";
@@ -55,6 +59,7 @@ import {
 } from "./build-report";
 import { ServerLogsView } from "./ServerLogsView";
 
+import { kit } from "@/components/kit-looks";
 const PREVIEW_CHARS = 200_000;
 // Radix selects refuse an empty value.
 const ALL_PLUGINS = "__all__";
@@ -200,7 +205,7 @@ export function DiagnosticsView({
 
   return (
     <PanelShell
-      icon={<Stethoscope className="size-4" />}
+      icon={<PulseIcon className="size-4" />}
       title={t("diagnostics.title")}
       status={report ? formatSize(report.bytes) : undefined}
       leading={onClose ? <BackButton onClick={onClose} /> : undefined}
@@ -226,7 +231,7 @@ export function DiagnosticsView({
       footer={
         tab === "report" ? (
           <div className="flex w-full flex-wrap items-center gap-2">
-            <span className="mr-auto truncate text-xs text-muted-foreground">
+            <span className="mr-auto truncate text-small text-fg-dim">
               {t("diagnostics.footerHint")}
             </span>
             <Button
@@ -235,7 +240,7 @@ export function DiagnosticsView({
               onClick={() => void copy()}
               disabled={!report}
             >
-              <Copy />
+              <CopyIcon />
               {t("diagnostics.copy")}
             </Button>
             <Button
@@ -244,11 +249,11 @@ export function DiagnosticsView({
               onClick={openIssue}
               disabled={!report}
             >
-              <ExternalLink />
+              <LinkExternalIcon />
               {t("diagnostics.openIssue")}
             </Button>
             <Button size="sm" onClick={download} disabled={!report}>
-              <Download />
+              <DownloadIcon />
               {t("diagnostics.download")}
             </Button>
           </div>
@@ -259,164 +264,164 @@ export function DiagnosticsView({
         <ServerLogsView />
       ) : (
         <div className={`flex flex-col ${PANEL.body} gap-3`}>
-          <p className="text-sm text-muted-foreground">
-            {t("diagnostics.intro")}
-          </p>
+          <p className="text-normal text-fg-dim">{t("diagnostics.intro")}</p>
           {context && !context.isAdmin && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-small text-fg-dim">
               {context.signedIn
                 ? t("diagnostics.notAdmin")
                 : t("diagnostics.signedOut")}
             </p>
           )}
 
-          <GroupHeading title={t("diagnostics.whatHappened")} />
-          <Textarea
-            value={options.description}
-            onChange={(event) => set({ description: event.target.value })}
-            placeholder={t("diagnostics.whatHappenedHint")}
-            rows={3}
-          />
-
-          <GroupHeading title={t("diagnostics.include")} />
-          <div className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
-            {REPORT_PARTS.filter(
-              (part) => part !== "desktop" || isElectron(),
-            ).map((part) => {
-              const locked = ADMIN_PARTS.has(part) && !isAdmin;
-              return (
-                <label
-                  key={part}
-                  className="flex items-start gap-2 text-sm"
-                  title={locked ? t("diagnostics.adminOnly") : undefined}
-                >
-                  <Checkbox
-                    checked={options.parts[part] && !locked}
-                    disabled={locked}
-                    onCheckedChange={(on) => setPart(part, on === true)}
-                    className="mt-0.5"
-                  />
-                  <span className={locked ? "opacity-60" : undefined}>
-                    <span className="block font-medium">
-                      {t(`diagnostics.parts.${part}`)}
+          <SectionCard title={t("diagnostics.whatHappened")}>
+            <Textarea
+              value={options.description}
+              onChange={(event) => set({ description: event.target.value })}
+              placeholder={t("diagnostics.whatHappenedHint")}
+              rows={3}
+            />
+          </SectionCard>
+          <SectionCard title={t("diagnostics.include")}>
+            <div className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+              {REPORT_PARTS.filter(
+                (part) => part !== "desktop" || isElectron(),
+              ).map((part) => {
+                const locked = ADMIN_PARTS.has(part) && !isAdmin;
+                return (
+                  <label
+                    key={part}
+                    className="flex items-start gap-2 text-normal"
+                    title={locked ? t("diagnostics.adminOnly") : undefined}
+                  >
+                    <Checkbox
+                      checked={options.parts[part] && !locked}
+                      disabled={locked}
+                      onCheckedChange={(on) => setPart(part, on === true)}
+                      className="mt-0"
+                    />
+                    <span className={locked ? "opacity-60" : undefined}>
+                      <span className="block font-strong">
+                        {t(`diagnostics.parts.${part}`)}
+                      </span>
+                      <span className="block text-small text-fg-dim">
+                        {t(`diagnostics.partHints.${part}`)}
+                      </span>
                     </span>
-                    <span className="block text-xs text-muted-foreground">
-                      {t(`diagnostics.partHints.${part}`)}
-                    </span>
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-
-          <GroupHeading title={t("diagnostics.privacy")} />
-          <div className="flex flex-col gap-2 text-sm">
-            <label className="flex items-center justify-between gap-3">
-              <span>
-                <span className="block font-medium">
-                  {t("diagnostics.mask")}
-                </span>
-                <span className="block text-xs text-muted-foreground">
-                  {t("diagnostics.maskHint")}
-                </span>
-              </span>
-              <FakeSwitch
-                checked={options.mask}
-                onChange={(on) => set({ mask: on })}
-              />
-            </label>
-            <label className="flex items-center justify-between gap-3">
-              <span>
-                <span className="block font-medium">
-                  {t("diagnostics.domText")}
-                </span>
-                <span className="block text-xs text-muted-foreground">
-                  {t("diagnostics.domTextHint")}
-                </span>
-              </span>
-              <FakeSwitch
-                checked={options.domText}
-                onChange={(on) => set({ domText: on })}
-              />
-            </label>
-            {isAdmin && (
+                  </label>
+                );
+              })}
+            </div>
+          </SectionCard>
+          <SectionCard title={t("diagnostics.privacy")}>
+            <div className="flex flex-col gap-2 text-normal">
               <label className="flex items-center justify-between gap-3">
                 <span>
-                  <span className="block font-medium">
-                    {t("diagnostics.warnOnly")}
+                  <span className="block font-strong">
+                    {t("diagnostics.mask")}
                   </span>
-                  <span className="block text-xs text-muted-foreground">
-                    {t("diagnostics.warnOnlyHint")}
+                  <span className="block text-small text-fg-dim">
+                    {t("diagnostics.maskHint")}
                   </span>
                 </span>
                 <FakeSwitch
-                  checked={options.logsWarnOnly}
-                  onChange={(on) => set({ logsWarnOnly: on })}
+                  checked={options.mask}
+                  onChange={(on) => set({ mask: on })}
                 />
               </label>
-            )}
-            <div className="flex items-center justify-between gap-3">
-              <span>
-                <span className="block font-medium">
-                  {t("diagnostics.focus")}
+              <label className="flex items-center justify-between gap-3">
+                <span>
+                  <span className="block font-strong">
+                    {t("diagnostics.domText")}
+                  </span>
+                  <span className="block text-small text-fg-dim">
+                    {t("diagnostics.domTextHint")}
+                  </span>
                 </span>
-                <span className="block text-xs text-muted-foreground">
-                  {t("diagnostics.focusHint")}
+                <FakeSwitch
+                  checked={options.domText}
+                  onChange={(on) => set({ domText: on })}
+                />
+              </label>
+              {isAdmin && (
+                <label className="flex items-center justify-between gap-3">
+                  <span>
+                    <span className="block font-strong">
+                      {t("diagnostics.warnOnly")}
+                    </span>
+                    <span className="block text-small text-fg-dim">
+                      {t("diagnostics.warnOnlyHint")}
+                    </span>
+                  </span>
+                  <FakeSwitch
+                    checked={options.logsWarnOnly}
+                    onChange={(on) => set({ logsWarnOnly: on })}
+                  />
+                </label>
+              )}
+              <div className="flex items-center justify-between gap-3">
+                <span>
+                  <span className="block font-strong">
+                    {t("diagnostics.focus")}
+                  </span>
+                  <span className="block text-small text-fg-dim">
+                    {t("diagnostics.focusHint")}
+                  </span>
                 </span>
-              </span>
-              <ToolbarSelect
-                contentClassName={DIAGNOSTICS_MENU_CLASS}
-                value={options.focusPluginId ?? ALL_PLUGINS}
-                onChange={(value) =>
-                  set({
-                    focusPluginId: value === ALL_PLUGINS ? undefined : value,
-                  })
-                }
-                options={pluginOptions}
-                label={t("diagnostics.focus")}
-              />
+                <ToolbarSelect
+                  contentClassName={DIAGNOSTICS_MENU_CLASS}
+                  value={options.focusPluginId ?? ALL_PLUGINS}
+                  onChange={(value) =>
+                    set({
+                      focusPluginId: value === ALL_PLUGINS ? undefined : value,
+                    })
+                  }
+                  options={pluginOptions}
+                  label={t("diagnostics.focus")}
+                />
+              </div>
             </div>
-          </div>
-
+          </SectionCard>
           {report && report.findings.length > 0 && (
-            <>
-              <GroupHeading title={t("diagnostics.findings")} />
-              <ul className="flex flex-col gap-1 text-sm">
+            <SectionCard title={t("diagnostics.findings")}>
+              <ul className="flex flex-col gap-1 text-normal">
                 {report.findings.map((finding, index) => (
                   <li
                     key={index}
                     className={
                       finding.level === "problem"
-                        ? "text-destructive"
+                        ? "text-error"
                         : finding.level === "warning"
-                          ? "text-warning"
-                          : "text-muted-foreground"
+                          ? "text-warn"
+                          : "text-fg-dim"
                     }
                   >
                     {finding.text}
                   </li>
                 ))}
               </ul>
-            </>
+            </SectionCard>
           )}
 
-          <GroupHeading title={t("diagnostics.preview")} />
-          {!report ? (
-            <LoadingState className="h-40" />
-          ) : (
-            <>
-              {report.cut && (
-                <p className="text-xs text-muted-foreground">
-                  {t("diagnostics.cut")}
-                </p>
-              )}
-              <pre className="max-h-[50vh] overflow-auto border border-border bg-muted/30 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all thin-scrollbar">
-                {report.text.length > PREVIEW_CHARS
-                  ? `${report.text.slice(0, PREVIEW_CHARS)}\n\n${t("diagnostics.previewCut")}`
-                  : report.text}
-              </pre>
-            </>
-          )}
+          <SectionCard title={t("diagnostics.preview")}>
+            {!report ? (
+              <LoadingState className="h-form-label" />
+            ) : (
+              <>
+                {report.cut && (
+                  <p className="text-small text-fg-dim">
+                    {t("diagnostics.cut")}
+                  </p>
+                )}
+                <pre
+                  className={`max-h-[50vh] overflow-auto p-3 font-mono text-small whitespace-pre-wrap break-all thin-scrollbar ${kit.hoverFill} ${kit.lineBox}`}
+                >
+                  {report.text.length > PREVIEW_CHARS
+                    ? `${report.text.slice(0, PREVIEW_CHARS)}\n\n${t("diagnostics.previewCut")}`
+                    : report.text}
+                </pre>
+              </>
+            )}
+          </SectionCard>
         </div>
       )}
     </PanelShell>

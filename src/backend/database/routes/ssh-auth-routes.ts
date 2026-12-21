@@ -9,7 +9,7 @@ import { ensureCoreSshAuthProviders } from "../../hosts/connect/core-providers.j
 const router = express.Router();
 const authenticateJWT = AuthManager.getInstance().createAuthMiddleware();
 
-export interface SshAuthProviderSummary {
+interface SshAuthProviderSummary {
   type: string;
   labelKey: string;
   descriptionKey?: string;

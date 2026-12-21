@@ -13,7 +13,7 @@ const BAUD_RATES = new Set([
 const MAX_WRITE_BYTES = 64 * 1024;
 const MAX_PORTS_PER_OWNER = 4;
 
-export interface SerialOpenOptions {
+interface SerialOpenOptions {
   baudRate: number;
   dataBits: 7 | 8;
   stopBits: 1 | 2;

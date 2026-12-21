@@ -5,8 +5,8 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import svgr from "vite-plugin-svgr";
 import cors from "cors";
-import { termixPluginHost } from "./scripts/vite-plugin-termix-plugins.mjs";
 import { desktopMetaCsp } from "./src/backend/http/security-headers";
+import { localeSplit } from "./scripts/vite-locale-split.mjs";
 
 const sslCertPath = path.join(process.cwd(), "ssl/termix.crt");
 const sslKeyPath = path.join(process.cwd(), "ssl/termix.key");
@@ -54,20 +54,6 @@ const packageJson = JSON.parse(
 
 const manualChunkGroups: Record<string, string[]> = {
   "react-vendor": ["react", "react-dom"],
-  "ui-vendor": [
-    "@radix-ui/react-dialog",
-    "@radix-ui/react-dropdown-menu",
-    "@radix-ui/react-select",
-    "@radix-ui/react-tabs",
-    "@radix-ui/react-switch",
-    "@radix-ui/react-tooltip",
-    "@radix-ui/react-scroll-area",
-    "@radix-ui/react-separator",
-    "lucide-react",
-    "clsx",
-    "tailwind-merge",
-    "class-variance-authority",
-  ],
   codemirror: [
     "@uiw/react-codemirror",
     "@codemirror/view",
@@ -77,31 +63,47 @@ const manualChunkGroups: Record<string, string[]> = {
   ],
 };
 
-function getManualChunk(id: string): string | undefined {
-  if (!id.includes("node_modules")) return undefined;
-
-  const normalizedId = id.replaceAll("\\", "/");
-
-  for (const [chunkName, packages] of Object.entries(manualChunkGroups)) {
-    if (
-      packages.some((packageName) =>
-        normalizedId.includes(`/node_modules/${packageName}/`),
-      )
-    ) {
-      return chunkName;
-    }
-  }
-
-  return undefined;
-}
-
-// The SDK's browser entries resolve to source, so the shell and workspace
-// plugins share one instance in dev and nobody waits on a stale SDK build.
-const sdkFrontendEntry = path.resolve(
-  __dirname,
-  "./packages/plugin-sdk/src/frontend.ts",
+/**
+ * Vendor chunks, first group wins. Each group also takes the packages its
+ * own ones import, so React must be claimed first or it lands in codemirror
+ * and the login page downloads the editor.
+ */
+const chunkGroups = Object.entries(manualChunkGroups).map(
+  ([name, packages], index, all) => ({
+    name,
+    priority: all.length - index,
+    test: (id: string) => {
+      const normalized = id.replaceAll("\\", "/");
+      return packages.some((p) => normalized.includes(`/node_modules/${p}/`));
+    },
+  }),
 );
-const sdkUiEntry = path.resolve(__dirname, "./src/ui/plugin-host/sdk-ui.ts");
+
+/**
+ * The desktop loads index.html from file://, where a header can't be set, so
+ * its build carries the policy as a meta tag. Server builds get it from the
+ * response header, and a second copy in the page breaks behind proxies that
+ * rewrite the CSP.
+ */
+function desktopCspMeta() {
+  return {
+    name: "termix-desktop-csp",
+    apply: "build" as const,
+    transformIndexHtml() {
+      if (process.env.TERMIX_DESKTOP_BUILD !== "true") return [];
+      return [
+        {
+          tag: "meta",
+          attrs: {
+            "http-equiv": "Content-Security-Policy",
+            content: desktopMetaCsp(),
+          },
+          injectTo: "head-prepend" as const,
+        },
+      ];
+    },
+  };
+}
 
 /**
  * Vite's own CORS runs before any plugin and refuses the "null" origin of a
@@ -136,18 +138,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     svgr(),
-    termixPluginHost({
-      repoRoot: __dirname,
-      sdkFrontendEntry,
-      sdkUiEntry,
-      // Only the desktop build, loaded without a server, carries the policy as
-      // a meta tag. Server builds get it from the response header, and a second
-      // copy in the page breaks behind proxies that rewrite the CSP.
-      metaCsp:
-        process.env.TERMIX_DESKTOP_BUILD === "true"
-          ? desktopMetaCsp
-          : undefined,
-    }),
+    desktopCspMeta(),
+    localeSplit(),
   ],
   define: {
     "import.meta.env.VITE_APP_VERSION": JSON.stringify(
@@ -156,8 +148,6 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@termix-ssh/plugin-sdk/frontend": sdkFrontendEntry,
-      "@termix-ssh/plugin-sdk/ui": sdkUiEntry,
       "@/types": path.resolve(__dirname, "./src/types"),
       "@": path.resolve(__dirname, "./src/ui"),
     },
@@ -165,9 +155,9 @@ export default defineConfig({
   base: process.env.VITE_BASE_PATH || "./",
   build: {
     sourcemap: false,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: getManualChunk,
+        codeSplitting: { groups: chunkGroups },
       },
     },
     chunkSizeWarningLimit: 1000,

@@ -7,7 +7,7 @@ import {
 } from "@/sidebar/host-protocols";
 import { useHostActions } from "@/sidebar/host-contributions";
 import { tabTypeForActivity, useTabTypes } from "@/shell/tab-registry";
-import { useCompanionDefs } from "@/shell/companions";
+import { useCompanionDefs } from "@/shell/terminal-side-list";
 import { getExtension, useExtensions } from "./extension-registry";
 import { useTranslation as useI18nTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -19,7 +19,7 @@ import {
   type PluginHostRecord,
   type SettingsScope,
   type SettingsState,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useTheme } from "@/components/theme-provider";
 import { createPluginApi, pluginApiFor } from "@/lib/plugin-transport";
@@ -52,7 +52,6 @@ import { invokeAction } from "@/shell/action-registry";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useActionSlot } from "@/hooks/use-action-slot";
 import { usePluginComponent } from "./component-registry";
-import { themeMode, useThemes } from "@/look/theme-registry";
 import { usePluginShell } from "@/shell/controller/plugin-shell";
 import {
   getLiveHostStatus,
@@ -409,10 +408,8 @@ export const pluginHostBridge: PluginHostBridge = {
   },
 
   useTheme() {
-    const { theme } = useTheme();
-    // Re-render when plugin themes arrive, since they carry their mode.
-    useThemes();
-    return { theme: themeMode(theme) };
+    const { mode } = useTheme();
+    return { theme: mode };
   },
 
   useShell() {

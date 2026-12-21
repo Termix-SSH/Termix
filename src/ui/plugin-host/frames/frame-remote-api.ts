@@ -20,7 +20,7 @@ export interface RemoteFrameRequest {
   timeout?: number;
 }
 
-export interface RemoteFrameResponse {
+interface RemoteFrameResponse {
   status: number;
   statusText: string;
   headers: Record<string, string>;

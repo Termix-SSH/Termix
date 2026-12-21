@@ -2,17 +2,11 @@ import type {
   HostProtocolAuthSummary,
   HostProtocolAuthType,
   HostSshOptions,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "../ui/app-api/index.js";
 import type { Request } from "express";
 import type { RefObject } from "react";
 import type { HostAuthOverrides } from "./auth-protocols.js";
 import type { DefaultOverrides } from "./host-defaults.js";
-
-export type {
-  AuthOverrideProtocol,
-  HostAuthOverrideState,
-  HostAuthOverrides,
-} from "./auth-protocols.js";
 /**
  * Core's own SSH auth types, plus whatever a plugin registers through
  * ctx.auth (the owning plugin decides the name).
@@ -33,7 +27,7 @@ export interface HostProtocolAuthInput {
   fields?: Record<string, string | null>;
 }
 
-export interface JumpHost {
+interface JumpHost {
   hostId: number;
 }
 
@@ -138,7 +132,7 @@ export type Host = {
   defaultOverrides?: DefaultOverrides | null;
 };
 
-export interface JumpHostData {
+interface JumpHostData {
   hostId: number;
 }
 
@@ -236,54 +230,6 @@ export interface SSHFolder {
 // ============================================================================
 // CREDENTIAL TYPES
 // ============================================================================
-
-export interface Credential {
-  id: number;
-  name: string;
-  description?: string;
-  folder?: string;
-  tags: string[];
-  authType: "password" | "key";
-  username?: string;
-  password?: string;
-  key?: string;
-  publicKey?: string;
-  /** CA-signed certificate file content (e.g. id_ed25519-cert.pub) */
-  certPublicKey?: string;
-  /** True when a cert is stored but certPublicKey content is redacted in list responses */
-  hasCertPublicKey?: boolean;
-  keyPassword?: string;
-  keyType?: string;
-  usageCount: number;
-  lastUsed?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CredentialBackend {
-  id: number;
-  userId: string;
-  name: string;
-  description: string | null;
-  folder: string | null;
-  tags: string;
-  authType: "password" | "key";
-  username: string | null;
-  password: string | null;
-  key: string;
-  privateKey?: string;
-  publicKey?: string;
-  /** CA-signed certificate file content (e.g. id_ed25519-cert.pub) */
-  certPublicKey?: string;
-  keyPassword: string | null;
-  keyType?: string;
-  detectedKeyType: string;
-  usageCount: number;
-  lastUsed: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
 // ============================================================================
 // TERMINAL CONFIGURATION TYPES
 // ============================================================================
@@ -295,7 +241,7 @@ export interface CredentialBackend {
  */
 export type HostTerminalConfig = Record<string, unknown>;
 
-export type { HostSshOptions } from "@termix-ssh/plugin-sdk/frontend";
+export type { HostSshOptions } from "../ui/app-api/index.js";
 
 // ============================================================================
 // TAB TYPES

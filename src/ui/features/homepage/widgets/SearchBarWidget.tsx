@@ -1,0 +1,98 @@
+import { useRef, useState } from "react";
+import { SearchIcon } from "@/components/icons";
+import { SearchBox } from "@/components/search-box";
+import { Button } from "@/components/button";
+import { useTranslation } from "@/app-api";
+import { registerWidget } from "./WidgetRegistry";
+import type {
+  SearchBarConfig,
+  SearchEngine,
+  WidgetComponentProps,
+} from "../types.js";
+import { GRID_SIZE } from "../types.js";
+import { WidgetTitle } from "@/lib/widget-title";
+
+const ENGINE_URLS: Record<SearchEngine, string> = {
+  google: "https://www.google.com/search?q={q}",
+  duckduckgo: "https://duckduckgo.com/?q={q}",
+  bing: "https://www.bing.com/search?q={q}",
+  custom: "",
+};
+
+const ENGINE_LABELS: Record<SearchEngine, string> = {
+  google: "Google",
+  duckduckgo: "DuckDuckGo",
+  bing: "Bing",
+  custom: "Custom",
+};
+
+function buildUrl(
+  engine: SearchEngine,
+  customUrl: string | undefined,
+  query: string,
+): string {
+  const template =
+    engine === "custom" ? (customUrl ?? "") : ENGINE_URLS[engine];
+  return template.replace("{q}", encodeURIComponent(query));
+}
+
+function SearchBarWidget({
+  widget,
+  config,
+  isReadOnly,
+}: WidgetComponentProps<SearchBarConfig>) {
+  const { t } = useTranslation();
+  const { engine, customUrl, placeholder, openInNewTab } = config;
+  const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!query.trim()) return;
+    const url = buildUrl(engine, customUrl, query.trim());
+    if (!url) return;
+    if (openInNewTab) window.open(url, "_blank", "noopener,noreferrer");
+    else window.location.href = url;
+    setQuery("");
+  };
+
+  return (
+    <div className="flex flex-col w-full h-full overflow-hidden">
+      <WidgetTitle title={widget.title} icon={<SearchIcon size={12} />} />
+      <form
+        onSubmit={handleSubmit}
+        className="flex items-center gap-2 flex-1 px-2"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <SearchBox
+          inputRef={inputRef}
+          value={query}
+          onChange={setQuery}
+          placeholder={
+            placeholder ||
+            `${t("homepage.searchPlaceholder")} ${ENGINE_LABELS[engine]}...`
+          }
+          disabled={isReadOnly}
+          className="flex-1"
+        />
+        {query.trim() && (
+          <Button type="submit" className="shrink-0">
+            {t("homepage.searchGo")}
+          </Button>
+        )}
+      </form>
+    </div>
+  );
+}
+
+registerWidget<SearchBarConfig>({
+  id: "search_bar",
+  name: "Search Bar",
+  description: "Quick search with Google, DuckDuckGo, Bing, or a custom engine",
+  category: "info",
+  icon: <SearchIcon size={16} />,
+  defaultConfig: { engine: "google", openInNewTab: true },
+  defaultSize: { w: GRID_SIZE * 12, h: GRID_SIZE * 3 },
+  minSize: { w: GRID_SIZE * 6, h: GRID_SIZE * 2 },
+  component: SearchBarWidget,
+});

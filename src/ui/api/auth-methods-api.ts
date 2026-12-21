@@ -133,6 +133,24 @@ export async function finishPluginCeremony(
   return (result.data ?? {}) as Record<string, unknown>;
 }
 
+/** A login plugin still coming back after an update. */
+export interface RestoringLogin {
+  name: string;
+  failed: boolean;
+}
+
+/** Login plugins still coming back after an update. Public. */
+export async function getRestoringLogins(): Promise<RestoringLogin[]> {
+  try {
+    const response = await authApi.get("/users/auth/methods");
+    return Array.isArray(response.data?.restoring)
+      ? response.data.restoring
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 /** False when the login policy turned remember me off. Public. */
 export async function getRememberDeviceAllowed(): Promise<boolean> {
   try {

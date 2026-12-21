@@ -1,4 +1,4 @@
-export type LogLevel = "debug" | "info" | "warn" | "error" | "success";
+type LogLevel = "debug" | "info" | "warn" | "error" | "success";
 
 export interface LogContext {
   operation?: string;
@@ -318,7 +318,7 @@ class FrontendLogger {
 
     console.log(
       `%c📊 ${method} ${shortUrl} ${statusIcon} ${status} ${performanceIcon} ${responseTime}ms`,
-      "color: #666; font-style: italic; font-size: 0.9em;",
+      "color: #666; font-style: italic;",
       context,
     );
   }

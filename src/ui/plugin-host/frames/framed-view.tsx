@@ -18,7 +18,7 @@ function useSlotFit(slotId: string): FrameFit {
 
 const PLACED_FITS = new Set<FrameFit>(["inline", "content", "fill"]);
 
-export interface FramedViewProps {
+interface FramedViewProps {
   /** The page behind shows through, like a rail panel on the sidebar. */
   transparent?: boolean;
   /** Fields take the sidebar's color. Defaults to `transparent`. */

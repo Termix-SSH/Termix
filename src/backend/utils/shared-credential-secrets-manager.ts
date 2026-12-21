@@ -18,7 +18,7 @@ import type { HostResolutionCredentialRecord } from "../database/repositories/ho
  */
 const recordId = sharedCredentialSecretRecordId;
 
-export interface SharedCredentialData {
+interface SharedCredentialData {
   username?: string;
   authType: string;
   password?: string;

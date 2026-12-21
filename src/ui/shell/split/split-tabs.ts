@@ -18,7 +18,7 @@ import { fromLegacyConfig, type SplitPresetId } from "./split-presets";
  * so the tab bar hides it. These keep the two in step.
  */
 
-export const SPLIT_TAB_TYPE = "split-screen";
+const SPLIT_TAB_TYPE = "split-screen";
 
 export type SplitTab = Tab & { split: SplitState };
 
@@ -175,6 +175,53 @@ export function placeTabInPane(
   );
 }
 
+/** A host tool picked for a pane: a tool by its tab type, or one open tab. */
+export type PaneToolPick = { type: string } | { tabId: string };
+
+/**
+ * What a tool pick in a pane does. The pane keeps its place in the split:
+ * it already shows the tool, another pane of the split does (focus it), a
+ * tab of the tool outside any split moves in, or a new one opens there. An
+ * open tab that sits in another split shows that split instead.
+ */
+export type PaneToolMove =
+  | { kind: "stay" }
+  | { kind: "focus"; paneId: string }
+  | { kind: "show"; tabId: string }
+  | { kind: "move"; tabId: string }
+  | { kind: "open" };
+
+export function paneToolMove(
+  tabs: Tab[],
+  splitTab: SplitTab,
+  paneId: string,
+  hostId: string,
+  pick: PaneToolPick,
+): PaneToolMove {
+  const pane = listPanes(splitTab.split.root).find((p) => p.id === paneId);
+  if (!pane) return { kind: "stay" };
+  const inPane = pane.tabId
+    ? tabs.find((tab) => tab.id === pane.tabId)
+    : undefined;
+  if ("tabId" in pick) {
+    const tab = tabs.find((t) => t.id === pick.tabId);
+    if (!tab || tab.id === inPane?.id) return { kind: "stay" };
+    const other = findPaneByTab(splitTab.split, tab.id);
+    if (other) return { kind: "focus", paneId: other.id };
+    if (tab.parentSplitTabId || !canJoinSplit(tab)) {
+      return { kind: "show", tabId: tab.id };
+    }
+    return { kind: "move", tabId: tab.id };
+  }
+  const isTool = (tab: Tab) =>
+    tab.type === pick.type && String(tab.host?.id) === String(hostId);
+  if (inPane && isTool(inPane)) return { kind: "stay" };
+  const free = tabs.find(
+    (tab) => isTool(tab) && !tab.parentSplitTabId && canJoinSplit(tab),
+  );
+  return free ? { kind: "move", tabId: free.id } : { kind: "open" };
+}
+
 /** What the tab bar asks the shell to do with splits. */
 export type TabSplitAction =
   | { kind: "split"; tabId: string; edge: "right" | "bottom" }
@@ -242,7 +289,7 @@ export function summarizeSplits(tabs: Tab[], maxPanes: number): SplitSummary[] {
 // ─── Persistence ──────────────────────────────────────────────────────────────
 
 /** Saved in localStorage; pane tab ids are tab instanceIds, which survive a reload. */
-export type PersistedSplitTab = {
+type PersistedSplitTab = {
   version: 2;
   instanceId: string;
   label: string;

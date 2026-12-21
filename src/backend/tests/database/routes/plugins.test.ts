@@ -143,14 +143,13 @@ vi.mock("../../../plugins/index.js", () => ({
           ? {
               id,
               state: "active",
+              // Only a built-in feature runs in the page.
+              source: state.framed.has(id) ? "user" : "builtin",
               dir: "/nonexistent/plugin",
               manifest: {
                 id,
                 locales: "locales",
-                engine: {
-                  termix: ">=26.11.2-0",
-                  api: state.framed.has(id) ? "^2.0.0" : "^1.15.0",
-                },
+                engine: { termix: ">=26.11.2-0", api: "^2.0.0" },
                 capabilities: [],
               },
             }
@@ -213,6 +212,7 @@ const manageMock = vi.hoisted(() => ({
   listRegistry: vi.fn(),
   installPlugin: vi.fn(),
   updatePlugin: vi.fn(),
+  switchPluginRegistry: vi.fn(),
   updateAllPlugins: vi.fn(),
   uninstallPlugin: vi.fn(),
   restoreBundledPlugin: vi.fn(),
@@ -280,13 +280,6 @@ vi.mock("../../../plugins/registries.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../plugins/registries.js")>()),
   ...registriesMock,
 }));
-
-const onboardingMock = vi.hoisted(() => ({
-  describeOnboardingPlugins: vi.fn(),
-  applyOnboardingChoices: vi.fn(),
-}));
-
-vi.mock("../../../plugins/onboarding.js", () => onboardingMock);
 
 const syncPluginsMock = vi.hoisted(() => ({
   isServerManaged: vi.fn((_id: string) => true),
@@ -404,8 +397,8 @@ describe("plugins route", () => {
 
     it("has no token for a plugin that is stopped, missing or in the page", async () => {
       state.framed.add("stopped");
-      state.active.add("legacy");
-      for (const id of ["stopped", "legacy", "nobody"]) {
+      state.active.add("feature");
+      for (const id of ["stopped", "feature", "nobody"]) {
         const res = await mint(id, {
           "x-test-user-id": "user-1",
           "x-test-session-id": "s-1",
@@ -830,6 +823,7 @@ describe("plugins route", () => {
         "disabled-login",
         "sample-plugin",
       ]);
+      state.framed = new Set(state.active);
 
       const res = await fetch(`${baseUrl}/plugins/public-manifest`);
       const body = await res.json();
@@ -860,7 +854,6 @@ describe("plugins route", () => {
             "name",
             "optionalDependencies",
             "state",
-            "themeVersion",
             "version",
           ].sort(),
         );
@@ -980,6 +973,88 @@ describe("plugins route", () => {
     } finally {
       delete process.env.TERMIX_SAFE_MODE;
     }
+  });
+
+  it("reports a layout or theme plugin as retired and off", async () => {
+    state.plugins.set(
+      "wall-display",
+      makePlugin({
+        id: "wall-display",
+        manifestJson: JSON.stringify({
+          capabilities: ["ui:layout"],
+          contributes: { layouts: [{ id: "wall" }] },
+        }),
+      }),
+    );
+    state.plugins.set(
+      "nord-theme",
+      makePlugin({
+        id: "nord-theme",
+        manifestJson: JSON.stringify({
+          capabilities: [],
+          contributes: { themes: [{ id: "nord" }] },
+        }),
+      }),
+    );
+
+    const body = (await (await fetch(`${baseUrl}/plugins`)).json()) as Array<{
+      id: string;
+      state: string;
+      enabled: boolean;
+    }>;
+
+    for (const id of ["wall-display", "nord-theme"]) {
+      expect(body.find((p) => p.id === id)).toMatchObject({
+        state: "retired",
+        enabled: false,
+      });
+    }
+  });
+
+  it("marks a plugin made for something core dropped as needing an update", async () => {
+    const manifest = (engine: Record<string, string>, extra = {}) =>
+      JSON.stringify({ capabilities: [], engine, ...extra });
+    state.plugins.set(
+      "api-one",
+      makePlugin({
+        id: "api-one",
+        manifestJson: manifest({ api: "^1.0.0", termix: ">=1.0.0" }),
+      }),
+    );
+    state.plugins.set(
+      "api-three",
+      makePlugin({
+        id: "api-three",
+        manifestJson: manifest({ api: "^3.0.0", termix: ">=1.0.0" }),
+      }),
+    );
+    state.plugins.set(
+      "wall-display",
+      makePlugin({
+        id: "wall-display",
+        manifestJson: manifest(
+          { api: "^2.0.0", termix: ">=1.0.0" },
+          { capabilities: ["ui:layout"] },
+        ),
+      }),
+    );
+    state.plugins.set(
+      "current",
+      makePlugin({
+        id: "current",
+        manifestJson: manifest({ api: "^2.0.0", termix: ">=1.0.0" }),
+      }),
+    );
+
+    const body = (await (await fetch(`${baseUrl}/plugins`)).json()) as Array<{
+      id: string;
+      needsUpdate?: boolean;
+    }>;
+    const flag = (id: string) => body.find((p) => p.id === id)?.needsUpdate;
+    expect(flag("api-one")).toBe(true);
+    expect(flag("api-three")).toBe(true);
+    expect(flag("wall-display")).toBe(true);
+    expect(flag("current")).toBeUndefined();
   });
 
   it("grants a declared capability", async () => {
@@ -1136,12 +1211,10 @@ describe("plugins route", () => {
         optionalDependencies: {},
         videoId: undefined,
         repository: undefined,
-        defaultLook: false,
         frontend: false,
         css: false,
         assetVersion: null,
         locales: [],
-        themeVersion: null,
         frontendIsolation: "page",
       });
     });
@@ -1325,86 +1398,6 @@ describe("plugins route", () => {
 
       expect(res.status).toBe(403);
       expect(state.grants).toHaveLength(1);
-    });
-  });
-  describe("onboarding plugin picker", () => {
-    const post = (body: unknown, user = "admin-1") =>
-      fetch(`${baseUrl}/plugins/onboarding/apply`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-test-user-id": user },
-        body: JSON.stringify(body),
-      });
-
-    beforeEach(() => {
-      onboardingMock.describeOnboardingPlugins.mockReset();
-      onboardingMock.applyOnboardingChoices.mockReset();
-      manageMock.isLinkedDesktop.mockResolvedValue(false);
-      auditMock.logAudit.mockClear();
-    });
-
-    it("lists plugins for a manager only", async () => {
-      onboardingMock.describeOnboardingPlugins.mockResolvedValue({
-        pending: true,
-        managedByLinkedServer: false,
-        plugins: [],
-      });
-      const ok = await fetch(`${baseUrl}/plugins/onboarding`, {
-        headers: { "x-test-user-id": "admin-1" },
-      });
-      expect(ok.status).toBe(200);
-      expect(await ok.json()).toMatchObject({ pending: true });
-
-      const denied = await fetch(`${baseUrl}/plugins/onboarding`, {
-        headers: { "x-test-user-id": "user-2" },
-      });
-      expect(denied.status).toBe(403);
-    });
-
-    it("applies choices and audits each change", async () => {
-      onboardingMock.applyOnboardingChoices.mockResolvedValue({
-        resolved: {},
-        adjustments: [],
-        enabled: ["a"],
-        disabled: ["b"],
-        removed: ["c"],
-        failed: [],
-      });
-      const res = await post({
-        choices: { a: "enabled", b: "disabled", c: "remove" },
-      });
-      expect(res.status).toBe(200);
-      expect(onboardingMock.applyOnboardingChoices).toHaveBeenCalledWith(
-        { a: "enabled", b: "disabled", c: "remove" },
-        { dryRun: false },
-      );
-      const actions = auditMock.logAudit.mock.calls.map(
-        (call) => (call as unknown as [{ action: string }])[0].action,
-      );
-      expect(actions).toEqual([
-        "enable_plugin",
-        "disable_plugin",
-        "uninstall_plugin",
-      ]);
-    });
-
-    it("rejects bad choices", async () => {
-      expect((await post({})).status).toBe(400);
-      expect((await post({ choices: ["a"] })).status).toBe(400);
-      expect((await post({ choices: { a: "delete" } })).status).toBe(400);
-      expect(
-        (await post({ choices: { a: "enabled" }, dryRun: "yes" })).status,
-      ).toBe(400);
-      expect(onboardingMock.applyOnboardingChoices).not.toHaveBeenCalled();
-    });
-
-    it("refuses on a linked desktop and for non-managers", async () => {
-      manageMock.isLinkedDesktop.mockResolvedValue(true);
-      expect((await post({ choices: { a: "enabled" } })).status).toBe(409);
-      manageMock.isLinkedDesktop.mockResolvedValue(false);
-      expect((await post({ choices: { a: "enabled" } }, "user-2")).status).toBe(
-        403,
-      );
-      expect(onboardingMock.applyOnboardingChoices).not.toHaveBeenCalled();
     });
   });
 
@@ -1746,6 +1739,48 @@ describe("plugins route", () => {
       });
     });
 
+    it("switches the registry a plugin comes from", async () => {
+      manageMock.switchPluginRegistry.mockResolvedValue({
+        id: "docker",
+        version: "2.0.0",
+        state: "active",
+      });
+      const res = await post("/plugins/docker/switch-registry", {
+        registryId: "community",
+        acceptCapabilities: true,
+        capabilities: ["notify:send"],
+      });
+      expect(res.status).toBe(200);
+      expect(manageMock.switchPluginRegistry).toHaveBeenCalledWith("docker", {
+        registryId: "community",
+        userId: "admin-1",
+        acceptCapabilities: true,
+        capabilities: ["notify:send"],
+      });
+    });
+
+    it("refuses a switch with no or a bad registry", async () => {
+      expect((await post("/plugins/docker/switch-registry", {})).status).toBe(
+        400,
+      );
+      expect(
+        (await post("/plugins/docker/switch-registry", { registryId: "../x" }))
+          .status,
+      ).toBe(400);
+      expect(manageMock.switchPluginRegistry).not.toHaveBeenCalled();
+    });
+
+    it("passes a refused switch through with its code", async () => {
+      manageMock.switchPluginRegistry.mockRejectedValue(
+        new PluginManageError("no", 409, "NOT_ADOPTED"),
+      );
+      const res = await post("/plugins/docker/switch-registry", {
+        registryId: "community",
+      });
+      expect(res.status).toBe(409);
+      expect(await res.json()).toMatchObject({ code: "NOT_ADOPTED" });
+    });
+
     it("uninstalls", async () => {
       manageMock.uninstallPlugin.mockResolvedValue({
         id: "docker",
@@ -2000,6 +2035,11 @@ describe("plugins route", () => {
         fetch(`${baseUrl}/plugins/registry`, { headers }),
         post("/plugins/docker/install", {}, user),
         post("/plugins/docker/update", {}, user),
+        post(
+          "/plugins/docker/switch-registry",
+          { registryId: "community" },
+          user,
+        ),
         post("/plugins/update-all", {}, user),
         post("/plugins/channel", { channel: "beta" }, user),
         fetch(`${baseUrl}/plugins/docker`, { method: "DELETE", headers }),

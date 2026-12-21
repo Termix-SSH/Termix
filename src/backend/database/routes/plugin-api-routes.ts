@@ -22,7 +22,7 @@ import {
   wakePlugin,
 } from "../../plugins/http.js";
 import { getRequestBasePath } from "../../utils/request-origin.js";
-import type { PluginLegacyRedirect } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginLegacyRedirect } from "../../plugins/sdk/manifest.js";
 
 const router = express.Router();
 
@@ -97,7 +97,7 @@ export function mountPluginApi(app: express.Express): void {
   app.use("/plugin-api", router);
 }
 
-export interface ActiveLegacyRoutes {
+interface ActiveLegacyRoutes {
   id: string;
   legacyPaths: string[];
   legacyRedirects: PluginLegacyRedirect[];
@@ -151,5 +151,3 @@ export function mountPluginLegacyPaths(
     next();
   });
 }
-
-export default router;

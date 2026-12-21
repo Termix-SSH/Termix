@@ -1,9 +1,12 @@
 import { useCallback, useLayoutEffect } from "react";
 import { useTheme } from "@/components/theme-provider";
 import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
-import { chooseThemeForAccount, useLookState } from "./look-store";
-import { getLayoutDescriptor, getRegisteredLayout } from "./layout-registry";
-import { resolveThemeId } from "./resolve-look";
+import { setAccent } from "@/theme/accent";
+import {
+  chooseThemeForAccount,
+  resolveThemeId,
+  useLookState,
+} from "./theme-choice";
 
 const LOCAL_THEME_KEY = "vite-ui-theme";
 
@@ -20,21 +23,18 @@ function readLocalTheme(): string | null {
  * picked themselves is kept in this browser too; a default is only shown,
  * so a later default change still reaches them.
  */
-export function useLookTheme(layoutId: string): void {
+export function useLookTheme(): void {
   const { theme, setTheme } = useTheme();
   const look = useLookState();
-  const layoutDefault =
-    getRegisteredLayout(layoutId)?.defaultTheme ??
-    getLayoutDescriptor(layoutId)?.defaultTheme;
 
   useLayoutEffect(() => {
     if (!look.loaded) return;
-    const next = resolveThemeId(look.response, readLocalTheme(), layoutDefault);
+    const next = resolveThemeId(look.response, readLocalTheme());
     if (next === theme) return;
     setTheme(next, !!look.response?.themeId);
     // Only when the look itself changes, not on every theme switch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [look, layoutDefault]);
+  }, [look]);
 }
 
 /**
@@ -62,4 +62,23 @@ async function syncThemeChoice(themeId: string): Promise<void> {
   if (prefs?.storageMode === "cloud") {
     await saveUserPreferences({ theme: themeId }).catch(() => {});
   }
+}
+
+let accentTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * Picks an accent color over the theme (null for the theme's own): shown
+ * now and kept in this browser, and saved to a synced profile like 26.12
+ * did. Saves wait a moment, since a color picker sends every step.
+ */
+export function chooseAccent(accent: string | null): void {
+  setAccent(accent, true);
+  clearTimeout(accentTimer);
+  accentTimer = setTimeout(() => void syncAccent(accent), 600);
+}
+
+async function syncAccent(accent: string | null): Promise<void> {
+  const prefs = await getUserPreferences().catch(() => null);
+  if (prefs?.storageMode !== "cloud") return;
+  await saveUserPreferences({ accentColor: accent }).catch(() => {});
 }

@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import type { TabContextTab, TerminalRefHandle } from "@/types/index";
 import { clearTermixSessionStorage } from "@/lib/session-storage";
 
-export type Tab = TabContextTab;
+type Tab = TabContextTab;
 
 interface TabContextType {
   tabs: Tab[];

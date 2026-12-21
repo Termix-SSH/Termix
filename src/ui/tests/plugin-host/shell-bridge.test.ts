@@ -7,6 +7,7 @@ import {
   setShellCallbacks,
   setShellHosts,
   shell,
+  shellHost,
   withShellHost,
 } from "@/plugin-host/shell-bridge";
 import type { Host } from "@/types/ui-types";
@@ -116,5 +117,19 @@ describe("shell.editHost", () => {
   it("does not advertise editing when the mounted shell cannot edit hosts", () => {
     setShellCallbacks({ openHostEditor: vi.fn() } as never);
     expect(shell.editHost).toBeUndefined();
+  });
+});
+
+describe("shellHost", () => {
+  it("finds a host by string or number id and follows a new list", () => {
+    setShellHosts([saved]);
+    expect(shellHost(5)).toBe(saved);
+    expect(shellHost("5")).toBe(saved);
+    expect(shellHost(6)).toBeUndefined();
+    const moved = { ...saved, name: "db-2" } as Host;
+    setShellHosts([moved]);
+    expect(shellHost("5")).toBe(moved);
+    setShellHosts([]);
+    expect(shellHost("5")).toBeUndefined();
   });
 });

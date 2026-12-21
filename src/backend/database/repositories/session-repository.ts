@@ -9,8 +9,8 @@ import {
   endUserSocketSessions,
 } from "../../auth/socket-sessions.js";
 
-export type SessionRecord = typeof sessions.$inferSelect;
-export type NewSessionRecord = typeof sessions.$inferInsert;
+type SessionRecord = typeof sessions.$inferSelect;
+type NewSessionRecord = typeof sessions.$inferInsert;
 
 const SESSION_ACTIVITY_PERSIST_INTERVAL_MS = 60_000;
 const TOKEN_HASH_PREFIX = "sha256:";

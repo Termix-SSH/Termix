@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-export interface BarSeriesItem {
+interface BarSeriesItem {
   label: string;
   /** 0..max value driving the bar width. */
   value: number;
@@ -8,7 +8,7 @@ export interface BarSeriesItem {
   valueLabel?: string;
 }
 
-export interface BarSeriesProps {
+interface BarSeriesProps {
   items: BarSeriesItem[];
   /** Domain max; defaults to the largest value (min 1). */
   max?: number;
@@ -21,7 +21,7 @@ export function BarSeries({
   items,
   max,
   className,
-  colorClassName = "bg-accent-brand",
+  colorClassName = "bg-accent",
 }: BarSeriesProps) {
   const domainMax = max ?? Math.max(1, ...items.map((i) => i.value));
   return (
@@ -31,19 +31,16 @@ export function BarSeries({
         return (
           <div key={`${item.label}-${i}`} className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-xs text-muted-foreground">
+              <span className="truncate text-small text-fg-dim">
                 {item.label}
               </span>
-              <span className="shrink-0 font-mono text-[11px] font-semibold">
+              <span className="shrink-0 font-mono text-small font-strong">
                 {item.valueLabel ?? item.value}
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden bg-muted">
+            <div className="h-1 w-full overflow-hidden bg-hover">
               <div
-                className={cn(
-                  "h-full transition-all duration-500",
-                  colorClassName,
-                )}
+                className={cn("h-full", colorClassName)}
                 style={{ width: `${pct}%` }}
               />
             </div>

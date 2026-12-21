@@ -8,30 +8,20 @@ import * as schema from "./schema.js";
 import fs from "fs";
 import path from "path";
 import { databaseLogger } from "../../utils/logger.js";
-import { DatabaseFileEncryption } from "../../utils/database-file-encryption.js";
-import { SystemCrypto } from "../../utils/system-crypto.js";
-import { DatabaseMigration } from "../../utils/database-migration.js";
+import { openSqliteFile } from "./sqlite-file.js";
 import {
   ensureSharedHostAuthOverrideProtocolSchema,
   migrateLegacySharedHostAuthOverrides,
 } from "../../utils/shared-host-auth-override-migration.js";
 import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
-import { saveSnapshot } from "./snapshot-save.js";
-import {
-  retireSnapshotWorker,
-  writeSnapshotInWorker,
-} from "./snapshot-worker.js";
 import { migrateAuditRetention } from "../../utils/audit-retention-migration.js";
 import { createPerformanceIndexes } from "./performance-indexes.js";
-import {
-  assertDataDirIsNotMisconfigured,
-  DataDirMisconfiguredError,
-} from "../../utils/data-dir-guard.js";
 import { resolveDatabaseDialect, type DatabaseDialect } from "./dialect.js";
 import { SYSTEM_ROLE_DEFAULTS } from "../../utils/permission-catalog.js";
 import { connectRemoteDatabase } from "./connect.js";
 import { runRemoteMigrations } from "./migrate.js";
 import { assertNotPre29Database } from "./upgrade-guard.js";
+import type { VersionProbe } from "../../upgrade/before-upgrade.js";
 import { isEmbeddedBackend } from "../../utils/embedded-host.js";
 import { syncIdIndexStatements } from "./sync-id-index.js";
 import {
@@ -52,12 +42,6 @@ if (!fs.existsSync(dbDir)) {
 }
 
 const enableFileEncryption = process.env.DB_FILE_ENCRYPTION !== "false";
-const dbPath = path.join(dataDir, "db.sqlite");
-const encryptedDbPath = `${dbPath}.encrypted`;
-
-const actualDbPath = ":memory:";
-let memoryDatabase: Database.Database;
-let isNewDatabase = false;
 let sqlite: Database.Database;
 
 function getRawSettingValue(key: string): string | null {
@@ -82,155 +66,77 @@ function ensureRawSettingDefault(key: string, value: string): void {
   }
 }
 
-async function initializeDatabaseAsync(): Promise<void> {
-  const systemCrypto = SystemCrypto.getInstance();
-
-  await systemCrypto.getDatabaseKey();
-  if (enableFileEncryption) {
-    try {
-      if (DatabaseFileEncryption.isEncryptedDatabaseFile(encryptedDbPath)) {
-        const decryptedBuffer =
-          await DatabaseFileEncryption.decryptDatabaseToBuffer(encryptedDbPath);
-
-        memoryDatabase = new Database(decryptedBuffer);
-
-        try {
-          memoryDatabase
-            .prepare("SELECT COUNT(*) as count FROM sessions")
-            .get() as { count: number };
-        } catch {
-          // expected - sessions table may not exist yet
-        }
-      } else {
-        const migration = new DatabaseMigration(dataDir);
-        const migrationStatus = migration.checkMigrationStatus();
-
-        if (migrationStatus.needsMigration) {
-          const migrationResult = await migration.migrateDatabase();
-
-          if (migrationResult.success) {
-            migration.cleanupOldBackups();
-
-            if (
-              DatabaseFileEncryption.isEncryptedDatabaseFile(encryptedDbPath)
-            ) {
-              const decryptedBuffer =
-                await DatabaseFileEncryption.decryptDatabaseToBuffer(
-                  encryptedDbPath,
-                );
-              memoryDatabase = new Database(decryptedBuffer);
-              isNewDatabase = false;
-            } else {
-              throw new Error(
-                "Migration completed but encrypted database file not found",
-              );
-            }
-          } else {
-            databaseLogger.error("Automatic database migration failed", null, {
-              operation: "auto_migration_failed",
-              error: migrationResult.error,
-              migratedTables: migrationResult.migratedTables,
-              migratedRows: migrationResult.migratedRows,
-              duration: migrationResult.duration,
-              backupPath: migrationResult.backupPath,
-            });
-            throw new Error(
-              `Database migration failed: ${migrationResult.error}. Backup available at: ${migrationResult.backupPath}`,
-            );
-          }
-        } else {
-          assertDataDirIsNotMisconfigured(dataDir);
-          memoryDatabase = new Database(":memory:");
-          isNewDatabase = true;
-        }
-      }
-    } catch (error) {
-      // Not a decryption problem: the database is fine, we are pointed at the
-      // wrong directory. Surface that message as-is.
-      if (error instanceof DataDirMisconfiguredError) throw error;
-
-      databaseLogger.error("Failed to initialize memory database", error, {
-        operation: "db_memory_init_failed",
-        errorMessage: getErrorMessage(error),
-        errorStack: error instanceof Error ? error.stack : undefined,
-        encryptedDbExists:
-          DatabaseFileEncryption.isEncryptedDatabaseFile(encryptedDbPath),
-        databaseKeyAvailable: !!process.env.DATABASE_KEY,
-        databaseKeyLength: process.env.DATABASE_KEY?.length || 0,
-      });
-
+function sqliteVersionProbe(database: Database.Database): VersionProbe {
+  return {
+    hasTable: (name) =>
+      !!database
+        .prepare(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        )
+        .get(name),
+    hasColumn: (table, column) =>
+      (
+        database.prepare(`PRAGMA table_info("${table}")`).all() as Array<{
+          name: string;
+        }>
+      ).some((row) => row.name === column),
+    setting: (key) => {
       try {
-        const diagnosticInfo =
-          DatabaseFileEncryption.getDiagnosticInfo(encryptedDbPath);
-        databaseLogger.error(
-          "Database encryption diagnostic completed - check logs above for details",
-          null,
-          {
-            operation: "db_encryption_diagnostic_completed",
-            filesConsistent: diagnosticInfo.validation.filesConsistent,
-            sizeMismatch: diagnosticInfo.validation.sizeMismatch,
-          },
-        );
-      } catch (diagError) {
-        databaseLogger.warn("Failed to generate diagnostic information", {
-          operation: "db_diagnostic_failed",
-          error:
-            getErrorMessage(diagError),
-        });
+        const row = database
+          .prepare("SELECT value FROM settings WHERE key = ?")
+          .get(key) as { value?: string | null } | undefined;
+        return row?.value ?? null;
+      } catch {
+        return null;
       }
-
-      throw new Error(
-        `Database decryption failed: ${getErrorMessage(error)}. This prevents data loss.`,
-        { cause: error },
-      );
-    }
-  } else {
-    assertDataDirIsNotMisconfigured(dataDir);
-
-    // The database still lives in memory and is serialised out on every write;
-    // turning encryption off only changes whether that file is ciphertext. It
-    // has to be read back, or each restart starts empty and silently discards
-    // everything the previous run saved.
-    const existing = readPlainDatabaseFile();
-    if (existing) {
-      memoryDatabase = new Database(existing);
-      databaseLogger.info("Loaded unencrypted database from disk", {
-        operation: "db_load_plain",
-        path: dbPath,
-        bytes: existing.length,
-      });
-    } else {
-      memoryDatabase = new Database(":memory:");
-      isNewDatabase = true;
-    }
-  }
+    },
+  };
 }
 
-/** The plain database file, or null when there is nothing to restore. */
-function readPlainDatabaseFile(): Buffer | null {
-  try {
-    const contents = fs.readFileSync(dbPath);
-    return contents.length > 0 ? contents : null;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw error;
-  }
+function remoteVersionProbe(remote: {
+  execute: (query: SQL) => Promise<unknown>;
+}): VersionProbe {
+  const works = (query: SQL) =>
+    remote.execute(query).then(
+      () => true,
+      () => false,
+    );
+  return {
+    hasTable: (name) =>
+      works(sql`SELECT 1 FROM ${sql.identifier(name)} WHERE 1 = 0`),
+    hasColumn: (table, column) =>
+      works(
+        sql`SELECT ${sql.identifier(column)} FROM ${sql.identifier(table)} WHERE 1 = 0`,
+      ),
+    setting: async (key) => {
+      try {
+        const result = await remote.execute(
+          sql`SELECT value FROM settings WHERE ${sql.identifier("key")} = ${key}`,
+        );
+        // node-postgres answers { rows }, mysql2 answers [rows, fields].
+        const rows = (
+          Array.isArray(result)
+            ? result[0]
+            : (result as { rows?: unknown[] }).rows
+        ) as Array<{ value?: string | null }> | undefined;
+        return rows?.[0]?.value ?? null;
+      } catch {
+        return null;
+      }
+    },
+  };
 }
 
 async function initializeCompleteDatabase(): Promise<void> {
-  await initializeDatabaseAsync();
-
-  databaseLogger.info(`Initializing SQLite database`, {
+  const opened = await openSqliteFile(dbDir, enableFileEncryption);
+  sqlite = opened.db;
+  DatabaseSaveTrigger.enableDiskMode();
+  databaseLogger.info("Initializing SQLite database", {
     operation: "db_init",
-    path: actualDbPath,
-    encrypted:
-      enableFileEncryption &&
-      DatabaseFileEncryption.isEncryptedDatabaseFile(encryptedDbPath),
-    inMemory: true,
-    isNewDatabase,
+    path: opened.file,
+    encrypted: enableFileEncryption,
+    isNewDatabase: opened.isNew,
   });
-
-  sqlite = memoryDatabase;
 
   sqlite.exec("PRAGMA foreign_keys = ON");
 
@@ -244,6 +150,17 @@ async function initializeCompleteDatabase(): Promise<void> {
         )
         .get(name),
   );
+
+  if (!opened.isNew) {
+    const { copyBeforeUpgrade } =
+      await import("../../upgrade/before-upgrade.js");
+    await copyBeforeUpgrade({
+      dataDir,
+      file: opened.snapshot ?? opened.file,
+      copyLiveFile: opened.snapshot ? undefined : (target) => { sqlite.prepare("VACUUM INTO ?").run(target); },
+      probe: sqliteVersionProbe(sqlite),
+    });
+  }
 
   // A dev build of 26.11.2 made this cache table keyed by user alone. It
   // only holds what the next page load sends again, so it is rebuilt.
@@ -928,6 +845,8 @@ const relaxPluginGrantGrantedBy = () => {
       { operation: "schema_migration" },
     );
   } catch (error) {
+    if (sqlite.inTransaction) sqlite.exec("ROLLBACK");
+    sqlite.pragma("foreign_keys = ON");
     databaseLogger.warn(
       `Failed to relax plugin_permission_grants.granted_by: ${
         error instanceof Error ? error.message : String(error)
@@ -1097,6 +1016,15 @@ const enforceUniqueUsernames = () => {
     });
   }
 };
+
+function rebuildTable(work: () => void): void {
+  sqlite.pragma("foreign_keys = OFF");
+  try {
+    sqlite.transaction(work)();
+  } finally {
+    sqlite.pragma("foreign_keys = ON");
+  }
+}
 
 const migrateSchema = () => {
   repairSnippetsColumns(sqlite);
@@ -1320,20 +1248,20 @@ const migrateSchema = () => {
         .pluck()
         .all() as string[];
 
-      sqlite.exec(`PRAGMA foreign_keys = OFF`);
-      sqlite.exec(`
-        ${tempCreateSql};
+      rebuildTable(() => {
+        sqlite.exec(`
+          ${tempCreateSql};
 
-        INSERT INTO ${tempTableName} (${allColumns}) SELECT ${allColumns} FROM ssh_credentials;
+          INSERT INTO ${tempTableName} (${allColumns}) SELECT ${allColumns} FROM ssh_credentials;
 
-        DROP TABLE ssh_credentials;
+          DROP TABLE ssh_credentials;
 
-        ALTER TABLE ${tempTableName} RENAME TO ssh_credentials;
-      `);
-      for (const indexSql of indexDefs) {
-        sqlite.exec(indexSql);
-      }
-      sqlite.exec(`PRAGMA foreign_keys = ON`);
+          ALTER TABLE ${tempTableName} RENAME TO ssh_credentials;
+        `);
+        for (const indexSql of indexDefs) {
+          sqlite.exec(indexSql);
+        }
+      });
 
       databaseLogger.info("Successfully migrated ssh_credentials table to remove username NOT NULL constraint", {
         operation: "schema_migration_username_nullable",
@@ -1372,32 +1300,32 @@ const migrateSchema = () => {
         "timestamp",
       ].join(", ");
 
-      sqlite.exec(`PRAGMA foreign_keys = OFF`);
-      sqlite.exec(`
-        CREATE TABLE ${tempTableName} (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          user_id TEXT,
-          username TEXT NOT NULL,
-          action TEXT NOT NULL,
-          resource_type TEXT NOT NULL,
-          resource_id TEXT,
-          resource_name TEXT,
-          details TEXT,
-          ip_address TEXT,
-          user_agent TEXT,
-          success INTEGER NOT NULL,
-          error_message TEXT,
-          timestamp TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-          FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
-        );
+      rebuildTable(() => {
+        sqlite.exec(`
+          CREATE TABLE ${tempTableName} (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT,
+            username TEXT NOT NULL,
+            action TEXT NOT NULL,
+            resource_type TEXT NOT NULL,
+            resource_id TEXT,
+            resource_name TEXT,
+            details TEXT,
+            ip_address TEXT,
+            user_agent TEXT,
+            success INTEGER NOT NULL,
+            error_message TEXT,
+            timestamp TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
+          );
 
-        INSERT INTO ${tempTableName} (${columns}) SELECT ${columns} FROM audit_logs;
+          INSERT INTO ${tempTableName} (${columns}) SELECT ${columns} FROM audit_logs;
 
-        DROP TABLE audit_logs;
+          DROP TABLE audit_logs;
 
-        ALTER TABLE ${tempTableName} RENAME TO audit_logs;
-      `);
-      sqlite.exec(`PRAGMA foreign_keys = ON`);
+          ALTER TABLE ${tempTableName} RENAME TO audit_logs;
+        `);
+      });
 
       databaseLogger.info("Successfully migrated audit_logs table to remove user_id NOT NULL constraint", {
         operation: "schema_migration_audit_user_id_nullable",
@@ -1954,11 +1882,7 @@ const migrateSchema = () => {
   });
 };
 
-// A trivial telemetry write forces `serialize()` to rewrite every free page
-// along with the live ones, so a database that has accumulated a large
-// freelist (from years of unbounded metrics/audit growth before retention
-// pruning existed) turns every future save into a multi-megabyte rewrite.
-// Reclaiming that space once at startup keeps steady-state saves cheap.
+// Reclaim large amounts of space left by retention pruning.
 const VACUUM_FREELIST_COUNT_THRESHOLD = 2000;
 const VACUUM_FREELIST_RATIO_THRESHOLD = 0.5;
 
@@ -1993,80 +1917,6 @@ function vacuumIfFreelistBloated(): void {
   }
 }
 
-async function saveMemoryDatabaseToFile(): Promise<void> {
-  const database = memoryDatabase;
-  if (!database) return;
-
-  await saveSnapshot({
-    serialize: () => database.serialize(),
-    encrypted: enableFileEncryption,
-    write: async (buffer) => {
-      if (!fs.existsSync(dataDir)) {
-        fs.mkdirSync(dataDir, { recursive: true });
-      }
-      if (enableFileEncryption) {
-        const key = await SystemCrypto.getInstance().getDatabaseKey();
-        await writeSnapshotInWorker({
-          targetPath: encryptedDbPath,
-          buffer,
-          encrypted: true,
-          key,
-          reserialize: () => database.serialize(),
-        });
-      } else {
-        await writeSnapshotInWorker({
-          targetPath: dbPath,
-          buffer,
-          encrypted: false,
-          reserialize: () => database.serialize(),
-        });
-      }
-    },
-  });
-}
-
-async function handlePostInitFileEncryption() {
-  try {
-    if (memoryDatabase) {
-      DatabaseSaveTrigger.initialize(saveMemoryDatabaseToFile);
-
-      if (enableFileEncryption) {
-        await saveMemoryDatabaseToFile().catch(() => {
-          // Logged by the save; the periodic save below tries again.
-        });
-      }
-
-      setInterval(() => {
-        if (DatabaseSaveTrigger.isDirty) {
-          // Through the trigger so it waits for any save already running.
-          void DatabaseSaveTrigger.forceSave("periodic_save").catch(() => {});
-        }
-      }, 5 * 60 * 1000);
-    }
-
-    if (!enableFileEncryption) return;
-
-    try {
-      const migration = new DatabaseMigration(dataDir);
-      migration.cleanupOldBackups();
-    } catch (cleanupError) {
-      databaseLogger.warn("Failed to cleanup old migration files", {
-        operation: "migration_cleanup_startup_failed",
-        error:
-          getErrorMessage(cleanupError),
-      });
-    }
-  } catch (error) {
-    databaseLogger.error(
-      "Failed to handle database file encryption setup",
-      error,
-      {
-        operation: "db_encrypt_setup_failed",
-      },
-    );
-  }
-}
-
 async function initializeDatabase(): Promise<void> {
   const dialect = resolveDatabaseDialect();
 
@@ -2076,7 +1926,7 @@ async function initializeDatabase(): Promise<void> {
   }
 
   await initializeCompleteDatabase();
-  await handlePostInitFileEncryption();
+
 }
 
 /**
@@ -2218,6 +2068,8 @@ async function initializeRemoteDatabase(
       return false;
     }
   });
+  const { noteRemoteUpgrade } = await import("../../upgrade/before-upgrade.js");
+  await noteRemoteUpgrade(dialect, remoteVersionProbe(remote));
   await moveRemoteLegacySudoPasswords(remote);
   try {
     await remote.execute(sql`SELECT oidc_identifier FROM users WHERE 1 = 0`);
@@ -2258,7 +2110,6 @@ export { initializeDatabase };
  * while plugins were still stopping.
  */
 export function closeDatabase(): void {
-  retireSnapshotWorker();
 
   try {
     if (sqlite) {
@@ -2333,6 +2184,6 @@ export function getSqlite(): Database.Database {
 
 
 
-export { saveMemoryDatabaseToFile };
+
 
 export { DatabaseSaveTrigger };

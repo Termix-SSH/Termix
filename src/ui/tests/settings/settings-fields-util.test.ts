@@ -19,19 +19,46 @@ describe("hasSettingsPage", () => {
   it("needs an enabled plugin", () => {
     expect(
       hasSettingsPage(
-        { enabled: false, contributes: { settings: { user: [field()] } } },
+        {
+          state: "active",
+          enabled: false,
+          contributes: { settings: { user: [field()] } },
+        },
         true,
       ),
     ).toBe(false);
   });
 
+  it.each(["enabled", "stopped", "failed", "safe-mode"])(
+    "hides %s plugins",
+    (state) => {
+      expect(
+        hasSettingsPage(
+          {
+            state,
+            enabled: true,
+            contributes: { settings: { user: [field()] } },
+          },
+          true,
+        ),
+      ).toBe(false);
+    },
+  );
+
   it("is false with no settings or only hidden ones", () => {
-    expect(hasSettingsPage({ enabled: true, contributes: null }, true)).toBe(
-      false,
-    );
     expect(
       hasSettingsPage(
-        { enabled: true, contributes: { settings: { user: [field(true)] } } },
+        { state: "active", enabled: true, contributes: null },
+        true,
+      ),
+    ).toBe(false);
+    expect(
+      hasSettingsPage(
+        {
+          state: "active",
+          enabled: true,
+          contributes: { settings: { user: [field(true)] } },
+        },
         true,
       ),
     ).toBe(false);
@@ -39,6 +66,7 @@ describe("hasSettingsPage", () => {
 
   it("counts admin settings only for admins", () => {
     const plugin = {
+      state: "active",
       enabled: true,
       contributes: { settings: { admin: [field()] } },
     };
@@ -49,7 +77,11 @@ describe("hasSettingsPage", () => {
   it("counts user settings for anyone", () => {
     expect(
       hasSettingsPage(
-        { enabled: true, contributes: { settings: { user: [field()] } } },
+        {
+          state: "active",
+          enabled: true,
+          contributes: { settings: { user: [field()] } },
+        },
         false,
       ),
     ).toBe(true);

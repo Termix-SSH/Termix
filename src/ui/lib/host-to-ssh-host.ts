@@ -3,8 +3,11 @@ import type { SSHHost } from "@/types";
 
 /** The shell's Host in the SSHHost shape the connection surfaces take. */
 export function hostToSSHHost(h: Host): SSHHost {
+  const id = parseInt(h.id, 10);
   return {
-    id: parseInt(h.id, 10),
+    id,
+    // An unsaved host keeps its own id so its sessions stay apart.
+    ...(Number.isNaN(id) ? { quickConnectId: h.id } : {}),
     name: h.name,
     ip: h.ip,
     port: h.port,
@@ -31,6 +34,8 @@ export function hostToSSHHost(h: Host): SSHHost {
     // Carries the host's identity to a delegated backend. Without it the
     // remote side resolves our local row id against its own table.
     syncId: h.syncId ?? null,
+    // A Quick Connect login for FTP, WebDAV or SMB; never saved.
+    quickConnectLogin: h.quickConnectLogin,
     createdAt: "",
     updatedAt: "",
   } as unknown as SSHHost;

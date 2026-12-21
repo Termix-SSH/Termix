@@ -17,7 +17,7 @@ import {
   text,
   timestamp,
   varchar,
-} from "@termix-ssh/plugin-sdk/db";
+} from "../../plugins/sdk/db.js";
 import { createTableSql, dropTableSql } from "../../plugins/table-builder.js";
 import {
   adoptLegacyTableSql,

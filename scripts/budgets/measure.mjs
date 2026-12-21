@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Logs in to a running Termix and records what the page costs: frames after
-// login, JS heap, core requests, time to dashboard and the backend's memory.
+// login, JS heap, core requests, time to dashboard, the JS the first visit
+// downloads, the Hosts click and the backend's memory.
 // The top level numbers are the warm load (a reload with caches full); the
 // first load after login is under "cold".
 //
@@ -10,8 +11,16 @@
 
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
+import {
+  measureStart,
+  medianMemory,
+  imageMb,
+  openTerminals,
+  checkTerminals,
+} from "./server.mjs";
 import { chromium } from "playwright";
 import {
+  SETUP_BUTTONS,
   backendRssMb,
   countRequests,
   lowestSample,
@@ -93,11 +102,20 @@ async function waitForFrames(page, started) {
   return Date.now() - started;
 }
 
-/** Heap of the page's renderer plus every frame that runs in its own process. */
+/**
+ * Heap of the page's renderer plus every frame that runs in its own process.
+ * Garbage is collected first, so the number is what the page keeps, not
+ * whatever the collector had not got to yet (that swung 31 to 44 MB).
+ */
+async function heapUsed(session) {
+  await session.send("HeapProfiler.collectGarbage");
+  return (await session.send("Runtime.getHeapUsage")).usedSize;
+}
+
 async function jsHeapMb(page) {
   let used = 0;
   const main = await page.context().newCDPSession(page);
-  used += (await main.send("Runtime.getHeapUsage")).usedSize;
+  used += await heapUsed(main);
   await main.detach();
   for (const frame of page.frames()) {
     if (frame === page.mainFrame()) continue;
@@ -108,7 +126,7 @@ async function jsHeapMb(page) {
       continue; // same process as the page, already counted
     }
     try {
-      used += (await session.send("Runtime.getHeapUsage")).usedSize;
+      used += await heapUsed(session);
     } catch {
       // frame went away
     }
@@ -123,16 +141,18 @@ async function jsHeapMb(page) {
  * button pressed until none shows for a few seconds.
  */
 async function finishSetup(page) {
-  const button = page.getByRole("button", {
-    name: /^(Skip setup|Not now|Done)$/,
-  });
+  const buttons = SETUP_BUTTONS.map((name) =>
+    page.getByRole("button", { name }),
+  );
   const stage = page.locator('[data-slot="tab-stage"]');
   const end = Date.now() + maxWaitMs;
   let pressed = false;
   let stageAt = 0;
   let quietSince = Date.now();
   while (Date.now() < end) {
-    if (await button.count()) {
+    let button = null;
+    for (const b of buttons) if (!button && (await b.count())) button = b;
+    if (button) {
       pressed = true;
       await button
         .first()
@@ -152,6 +172,17 @@ async function finishSetup(page) {
 }
 
 async function main() {
+  const server = {};
+  if (args["server-budget"]) {
+    if (args["fresh-start-ms"])
+      server.freshStartMs = Number(args["fresh-start-ms"]);
+    server.imageMb = imageMb(String(args.image));
+    server.startMs = await measureStart(String(args.container), url);
+    await sleep(300_000);
+    const idle = await medianMemory(String(args.container));
+    server.idleWorkingSetMb = idle.workingSet;
+    server.idleRssMb = idle.rss;
+  }
   const browser = await chromium.launch({
     args: ["--enable-precise-memory-info"],
   });
@@ -174,6 +205,18 @@ async function main() {
       })
     : null;
 
+  // Compressed JS fetched from the first visit until the app shows.
+  const scriptSizes = [];
+  const countScript = (request) => {
+    if (request.resourceType() === "script")
+      scriptSizes.push(
+        request
+          .sizes()
+          .then((sizes) => sizes.responseBodySize)
+          .catch(() => 0),
+      );
+  };
+  page.on("requestfinished", countScript);
   await page.goto(url);
   const field = page.locator("#login-user");
   await field.first().waitFor({ timeout: 60_000 });
@@ -183,6 +226,11 @@ async function main() {
   let started = Date.now();
   await page.keyboard.press("Enter");
   let setup = await finishSetup(page);
+  page.off("requestfinished", countScript);
+  const firstLoadJsKb = Math.round(
+    (await Promise.all(scriptSizes)).reduce((sum, size) => sum + size, 0) /
+      1024,
+  );
   const onboarding = setup.pressed;
   if (onboarding) {
     // Plugins load on the first page load after the setup closes, so that
@@ -224,13 +272,31 @@ async function main() {
     ? containerRssMb(String(args.container))
     : null;
   const routeRss = backendRssMb(processes);
+  let allHostsMs = null;
+  if (args["server-budget"]) {
+    const clicked = Date.now();
+    await page
+      .getByRole("button", { name: "Hosts", exact: true })
+      .first()
+      .click();
+    await page.getByText("bench-001", { exact: true }).first().waitFor();
+    allHostsMs = Date.now() - clicked;
+    const sessions = await openTerminals(page);
+    const inUse = await medianMemory(String(args.container));
+    server.inUseWorkingSetMb = inUse.workingSet;
+    server.inUseRssMb = inUse.rss;
+    await checkTerminals(sessions);
+  }
   const result = {
+    ...server,
     url,
     at: new Date().toISOString(),
     framesAfterLogin: frames.total,
     backgroundFrames: frames.background,
     jsHeapMb: heap,
     timeToDashboardMs,
+    firstLoadJsKb,
+    allHostsMs,
     settledMs,
     // At rest (all plugins that may stop have stopped), from the container.
     backendRssMb: idleRss ?? routeRss ?? container,

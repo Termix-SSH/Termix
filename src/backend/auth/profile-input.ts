@@ -1,10 +1,10 @@
 /** Display name and email checks shared by the profile routes and ctx.users. */
 
-export const DISPLAY_NAME_MAX = 64;
-export const EMAIL_MAX = 254;
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DISPLAY_NAME_MAX = 64;
+const EMAIL_MAX = 254;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export type ProfileInput =
+type ProfileInput =
   | { ok: true; update: { displayName?: string | null; email?: string | null } }
   | { ok: false; error: string };
 

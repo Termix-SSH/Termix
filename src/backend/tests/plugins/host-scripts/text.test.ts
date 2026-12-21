@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { shellQuote } from "../../../../../packages/plugin-sdk/src/host-scripts/text.js";
+import { shellQuote } from "../../../hosts/scripts/text.js";
 
 // Reads one POSIX shell word made only of '...' parts and \' escapes, the
 // way sh would. Returns null if anything else shows up outside quotes.

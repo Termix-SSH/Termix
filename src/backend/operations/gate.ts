@@ -11,15 +11,15 @@
  */
 
 import { randomUUID } from "node:crypto";
+import { isOfficialPlugin } from "../plugins/isolation.js";
 import {
   capText,
   matchesWhen,
   parseOperationInput,
   redactFields,
-  riskRank,
   type OperationAction,
   type OperationRisk,
-} from "@termix-ssh/plugin-sdk/operations";
+} from "../plugins/sdk/operations.js";
 import { MAX_EVENT_DEPTH } from "./constants.js";
 import { getAction, type OperationRegistration } from "./registry.js";
 import {
@@ -59,7 +59,7 @@ const READ_TIMEOUT_MS = 60_000;
 const DEFAULT_APPROVAL_MINUTES = 24 * 60;
 const DRAIN_WAIT_MS = 10_000;
 
-export type OperationErrorCode =
+type OperationErrorCode =
   | "NOT_FOUND"
   | "UNAVAILABLE"
   | "INVALID_INPUT"
@@ -106,7 +106,7 @@ export class OperationNeedsInteraction extends Error {
   readonly code = "NEEDS_INTERACTION";
 }
 
-export interface OperationRequest {
+interface OperationRequest {
   actionId: string;
   hostId?: number;
   resourceKey?: string;
@@ -270,8 +270,7 @@ async function prepare(request: OperationRequest): Promise<Prepared> {
 
   // A claim by the plugin, so only signed official plugins are taken at
   // their word when rules decide what needs a person.
-  const official =
-    plugin.source === "bundled" || plugin.signedTier === "official";
+  const official = isOfficialPlugin(plugin);
   const effectiveRisk: OperationRisk =
     !official && action.risk === "read" ? "change" : action.risk;
 
@@ -402,6 +401,14 @@ async function execute(
       done: stopped,
     });
   }
+  // Handled below; this stops a fast failure counting as unhandled meanwhile.
+  running.catch(() => {});
+  const job =
+    runId && action.risk !== "read" && !dryRun
+      ? await startJobFor(runId, request, registration.pluginId, action, () =>
+          controller.abort(),
+        )
+      : null;
 
   let outcome: OperationOutcome;
   try {
@@ -453,6 +460,11 @@ async function execute(
     clearTimeout(timer);
     if (runId && !draining.has(registration.pluginId)) active.delete(runId);
   }
+  if (job) {
+    if (outcome.status === "success") job.done();
+    else if (outcome.status === "interrupted") job.stopped();
+    else job.fail();
+  }
 
   if (action.risk !== "read" && !dryRun) {
     if (outcome.status === "success") {
@@ -486,6 +498,30 @@ async function execute(
     });
   }
   return outcome;
+}
+
+async function startJobFor(
+  runId: string,
+  request: OperationRequest,
+  pluginId: string,
+  action: OperationAction,
+  stop: () => void,
+) {
+  try {
+    const { startOperationJob } = await import("../jobs/operation-jobs.js");
+    const { actionTitleText } = await import("./catalog.js");
+    return startOperationJob({
+      runId,
+      userId: request.userId,
+      pluginId,
+      actionId: action.id,
+      title: await actionTitleText(pluginId, action.titleKey),
+      hostId: request.hostId,
+      stop,
+    });
+  } catch {
+    return null;
+  }
 }
 
 function outcomeOf(
@@ -903,13 +939,6 @@ export async function drainPlugin(pluginId: string): Promise<void> {
   } finally {
     draining.delete(pluginId);
   }
-}
-
-export function riskAtLeast(
-  risk: OperationRisk,
-  floor: OperationRisk,
-): boolean {
-  return riskRank(risk) >= riskRank(floor);
 }
 
 /** Test seam. */

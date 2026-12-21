@@ -26,7 +26,7 @@ import {
 
 const PLUGIN_ID = "ai";
 
-export interface AiSettingsMigrationResult {
+interface AiSettingsMigrationResult {
   keys: number;
 }
 

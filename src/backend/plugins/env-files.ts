@@ -21,7 +21,7 @@ const CORE_FILE_ENV = [
   "SSL_CERT_PATH",
 ];
 
-export class EnvFileError extends Error {
+class EnvFileError extends Error {
   readonly status = 403;
   constructor(
     message: string,

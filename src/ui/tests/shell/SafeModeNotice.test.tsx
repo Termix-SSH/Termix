@@ -9,7 +9,7 @@ vi.mock("react-i18next", () => ({
 }));
 
 const look = vi.hoisted(() => ({ safeMode: false }));
-vi.mock("@/look/look-store", () => ({
+vi.mock("@/look/theme-choice", () => ({
   useLookState: () => ({
     loaded: true,
     response: { safeMode: look.safeMode },

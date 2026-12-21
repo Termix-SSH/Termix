@@ -1,8 +1,8 @@
 import type React from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import { TileWall } from "@/components/tile-grid/TileWall";
-import { BottomEdge } from "@/components/tile-grid/edge";
 import {
+  gridSizeStyle,
   type GridSize,
   type PanelDensity,
   type PanelViewMode,
@@ -40,7 +40,7 @@ function listColumnTemplates<T>(columns: DataColumn<T>[]): {
   };
 }
 
-export interface GridColumns {
+interface GridColumns {
   base?: number;
   md?: number;
   lg?: number;
@@ -74,7 +74,7 @@ const XL_COLS: Record<number, string> = {
 };
 
 const LIST_GRID_CLASS =
-  "grid grid-cols-[var(--data-view-cols)] @min-[48rem]:grid-cols-[var(--data-view-cols-md)] @min-[64rem]:grid-cols-[var(--data-view-cols-lg)] gap-x-2 px-3";
+  "grid grid-cols-[var(--data-view-cols)] @3xl:grid-cols-[var(--data-view-cols-md)] @5xl:grid-cols-[var(--data-view-cols-lg)] gap-x-2 px-3";
 
 function gridClass(columns: GridColumns): string {
   return cn(
@@ -86,8 +86,8 @@ function gridClass(columns: GridColumns): string {
 }
 
 function columnVisibility(hideBelow?: "md" | "lg"): string {
-  if (hideBelow === "md") return "hidden @min-[48rem]:block";
-  if (hideBelow === "lg") return "hidden @min-[64rem]:block";
+  if (hideBelow === "md") return "hidden @3xl:block";
+  if (hideBelow === "lg") return "hidden @5xl:block";
   return "";
 }
 
@@ -99,6 +99,7 @@ export function DataView<T>({
   items,
   view,
   density,
+  framed = false,
   getKey,
   renderCard,
   columns,
@@ -113,6 +114,7 @@ export function DataView<T>({
   items: T[];
   view: PanelViewMode;
   density?: PanelDensity;
+  framed?: boolean;
   getKey: (item: T) => string;
   renderCard: (item: T) => React.ReactNode;
   /** Breakpoint columns, used when no size is given. */
@@ -127,6 +129,7 @@ export function DataView<T>({
   empty: React.ReactNode;
   className?: string;
 }) {
+  const { t } = useTranslation();
   if (items.length === 0) {
     return (
       <div className="flex flex-1 items-center justify-center">{empty}</div>
@@ -135,28 +138,34 @@ export function DataView<T>({
 
   if (view === "grid") {
     return (
-      <TileWall
-        size={size}
-        minWidth={minCardWidth ?? 320}
-        gridClassName={size ? undefined : gridClass(columns)}
-        className={className}
+      <div
+        className={cn("grid gap-3 p-3", !size && gridClass(columns), className)}
+        style={
+          size
+            ? gridSizeStyle(size, minCardWidth ?? 320, "var(--tmx-space-3)")
+            : undefined
+        }
       >
         {items.map((item) => (
-          <div key={getKey(item)} className="flex flex-col *:flex-1">
+          <div key={getKey(item)} className="flex min-w-0 flex-col *:flex-1">
             {renderCard(item)}
           </div>
         ))}
-      </TileWall>
+      </div>
     );
   }
 
   const templates = listColumnTemplates(listColumns);
-  const rowHeight = density === "compact" ? "min-h-7" : "min-h-9";
+  const rowHeight = density === "compact" ? "min-h-control" : "min-h-control";
 
   return (
-    <BottomEdge>
+    <div className="min-w-0">
       <div
-        className={cn("@container", className)}
+        className={cn(
+          "@container",
+          framed && "rounded-card line-box overflow-hidden bg-frame",
+          className,
+        )}
         style={
           {
             "--data-view-cols": templates.base,
@@ -167,43 +176,53 @@ export function DataView<T>({
         role="table"
       >
         <div
+          role="row"
           className={cn(
             LIST_GRID_CLASS,
-            "sticky top-0 z-10 items-center border-b border-border bg-background text-[10px] font-semibold uppercase tracking-widest text-muted-foreground",
+            "sticky top-0 z-10 items-center border-b border-line text-small font-strong text-fg-dim",
+            framed ? "bg-frame" : "bg-content",
           )}
         >
           {listColumns.map((column) => (
             <span
               key={column.key}
+              role="columnheader"
               className={cn(
                 "truncate py-2",
                 column.align === "end" && "text-right",
                 columnVisibility(column.hideBelow),
               )}
             >
-              {column.header}
+              {column.header === "" ? (
+                <span className="sr-only">{t("common.actions")}</span>
+              ) : (
+                column.header
+              )}
             </span>
           ))}
         </div>
 
-        <div>
+        <div role="rowgroup">
           {items.map((item) => {
             const active = isRowActive?.(item) ?? false;
             return (
               <div
                 key={getKey(item)}
+                role="row"
                 onClick={onRowClick ? () => onRowClick(item) : undefined}
                 className={cn(
                   LIST_GRID_CLASS,
-                  "items-center border-b border-border/50 text-xs transition-colors last:border-border",
+                  "items-center border-b border-line py-1 text-small",
+                  framed && "last:border-b-0",
                   rowHeight,
                   onRowClick && "cursor-pointer",
-                  active ? "bg-accent-brand/10" : "hover:bg-muted/40",
+                  active ? "bg-selected" : "hover:bg-hover",
                 )}
               >
                 {listColumns.map((column) => (
                   <div
                     key={column.key}
+                    role="cell"
                     className={cn(
                       "min-w-0 truncate",
                       column.align === "end" && "text-right",
@@ -218,6 +237,6 @@ export function DataView<T>({
           })}
         </div>
       </div>
-    </BottomEdge>
+    </div>
   );
 }

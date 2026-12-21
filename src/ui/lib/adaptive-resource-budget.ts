@@ -3,11 +3,10 @@ import {
   recordLocalAdaptiveOutcome,
 } from "./local-adaptive-engine";
 
-export type AdaptiveTaskKind = "module" | "network";
-export type AdaptiveResourceTier =
-  "paused" | "constrained" | "balanced" | "eager";
+type AdaptiveTaskKind = "module" | "network";
+type AdaptiveResourceTier = "paused" | "constrained" | "balanced" | "eager";
 
-export interface AdaptiveResourceEnvironment {
+interface AdaptiveResourceEnvironment {
   visible: boolean;
   saveData?: boolean;
   effectiveType?: string;
@@ -15,7 +14,7 @@ export interface AdaptiveResourceEnvironment {
   hardwareConcurrency?: number;
 }
 
-export interface AdaptiveResourceFeedback {
+interface AdaptiveResourceFeedback {
   observations: number;
   successes: number;
   cancellations: number;
@@ -25,7 +24,7 @@ export interface AdaptiveResourceFeedback {
   usefulPreloads?: number;
 }
 
-export interface AdaptiveResourceBudget {
+interface AdaptiveResourceBudget {
   tier: AdaptiveResourceTier;
   allowModulePreload: boolean;
   allowNetworkPrefetch: boolean;

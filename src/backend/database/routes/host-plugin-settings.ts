@@ -10,7 +10,7 @@
  * on this path has to decrypt and the async work stays in one place.
  */
 
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 import { createCurrentPluginSettingsRepository } from "../repositories/factory.js";
 import type { PluginSettingsRecord } from "../repositories/plugin-settings-repository.js";
 import {
@@ -22,7 +22,7 @@ import {
 import {
   coerceSettingValue,
   validateSettingValue,
-} from "@termix-ssh/plugin-sdk/settings";
+} from "../../plugins/sdk/settings.js";
 import { getPluginRuntime } from "../../plugins/index.js";
 import { consume } from "../../plugins/registry.js";
 import { sshLogger } from "../../utils/logger.js";
@@ -173,7 +173,7 @@ function visibleHostPluginSettings(
  * both are objects the plugin's keys are added to core's, under the same
  * rule.
  */
-export type PluginHostPayloadLegacy = (
+type PluginHostPayloadLegacy = (
   values: Record<string, unknown>,
   host: Record<string, unknown>,
 ) => Record<string, unknown> | null | Promise<Record<string, unknown> | null>;
@@ -357,7 +357,7 @@ export function checkHostPluginSettingsInput(
  * needs it. Returns the fields to write (JSON-serializable, matching
  * writeHostPluginSettings's input), or null to write nothing for this row.
  */
-export type PluginHostImportNormalizer = (
+type PluginHostImportNormalizer = (
   raw: Record<string, unknown>,
 ) => Record<string, unknown> | null | Promise<Record<string, unknown> | null>;
 

@@ -125,20 +125,6 @@ export async function adminGetUserCredentials(
   }
 }
 
-export async function adminGetUserCredentialDetails(
-  targetUserId: string,
-  credentialId: number,
-): Promise<Record<string, unknown>> {
-  try {
-    const response = await authApi.get(`/credentials/${credentialId}`, {
-      headers: adminHeaders(targetUserId),
-    });
-    return response.data;
-  } catch (error) {
-    throw handleApiError(error, "fetch user's credential details");
-  }
-}
-
 export async function adminCreateUserCredential(
   targetUserId: string,
   credentialData: Record<string, unknown>,

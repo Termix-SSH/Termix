@@ -12,10 +12,10 @@ import {
 import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 
-export type AccessKind = "host" | "folder" | "credential";
+type AccessKind = "host" | "folder" | "credential";
 
 /** One share, whatever it is on, in the shape the review page lists. */
-export interface AccessReviewRow {
+interface AccessReviewRow {
   kind: AccessKind;
   accessId: number;
   /** Host id, credential id, or the folder path. */
@@ -35,7 +35,7 @@ export interface AccessReviewRow {
   lastAccessedAt: string | null;
 }
 
-export interface AccessReviewFilter {
+interface AccessReviewFilter {
   kind?: AccessKind;
   userId?: string;
   roleId?: number;

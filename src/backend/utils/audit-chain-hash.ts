@@ -15,7 +15,7 @@ export interface AuditChainPoint {
   timestamp?: string;
 }
 
-export interface AuditHashFields {
+interface AuditHashFields {
   username: string;
   action: string;
   resourceType: string;

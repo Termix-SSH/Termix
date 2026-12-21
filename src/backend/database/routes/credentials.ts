@@ -15,6 +15,7 @@ import { PermissionManager } from "../../utils/permission-manager.js";
 import { AuthManager } from "../../utils/auth-manager.js";
 import { parseKeyForStorage } from "../../hosts/stored-ssh-key.js";
 import { registerCredentialBulkRoutes } from "./credential-bulk-routes.js";
+import { registerCredentialKeyRoutes } from "./credential-key-routes.js";
 import {
   logAudit,
   getAuditUsername,
@@ -358,6 +359,12 @@ registerCredentialBulkRoutes(
   authenticateJWT,
   permissionManager.requirePermission("credentials.edit"),
   requireDataAccess,
+);
+registerCredentialKeyRoutes(
+  router,
+  authenticateJWT,
+  permissionManager.requirePermission("credentials.create"),
+  permissionManager.requirePermission("credentials.view"),
 );
 
 /**

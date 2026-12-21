@@ -1,0 +1,147 @@
+/**
+ * The one list of features built into core. Core may name these ids; any
+ * other plugin id stays out of core code (scripts/check-plugin-ids.cjs).
+ */
+
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import type { BuiltInFeature } from "./types.js";
+import { manifest as alerts } from "./alerts/manifest.js";
+import { migrations as alertsMigrations } from "./alerts/migrations.js";
+import { manifest as docker } from "./docker/manifest.js";
+import { manifest as classicLayout } from "./classic-layout/manifest.js";
+import { manifest as classicThemes } from "./classic-themes/manifest.js";
+import { manifest as fileManager } from "./file-manager/manifest.js";
+import { migrations as fileManagerMigrations } from "./file-manager/migrations.js";
+import { manifest as homepage } from "./homepage/manifest.js";
+import { migrations as homepageMigrations } from "./homepage/migrations.js";
+import { manifest as hostMetrics } from "./host-metrics/manifest.js";
+import { migrations as hostMetricsMigrations } from "./host-metrics/migrations.js";
+import { manifest as hostStatus } from "./host-status/manifest.js";
+import { manifest as importExport } from "./import-export/manifest.js";
+import { manifest as remoteDesktop } from "./remote-desktop/manifest.js";
+import { manifest as snippets } from "./snippets/manifest.js";
+import { migrations as snippetsMigrations } from "./snippets/migrations.js";
+import { manifest as sso } from "./sso/manifest.js";
+import { migrations as ssoMigrations } from "./sso/migrations.js";
+import { manifest as sync } from "./sync/manifest.js";
+import { migrations as syncMigrations } from "./sync/migrations.js";
+import { manifest as sshTerminal } from "./ssh-terminal/manifest.js";
+import { migrations as sshTerminalMigrations } from "./ssh-terminal/migrations.js";
+import { manifest as telemetry } from "./telemetry/manifest.js";
+import { manifest as totp } from "./totp/manifest.js";
+import { migrations as totpMigrations } from "./totp/migrations.js";
+import { manifest as webauthn } from "./webauthn/manifest.js";
+import { migrations as webauthnMigrations } from "./webauthn/migrations.js";
+
+import { manifest as tunnels } from "./tunnels/manifest.js";
+import { migrations as tunnelsMigrations } from "./tunnels/migrations.js";
+
+export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
+  {
+    manifest: alerts,
+    migrations: alertsMigrations,
+    load: () => import("./alerts/index.js"),
+  },
+  {
+    manifest: classicLayout,
+    load: () => import("./classic-layout/index.js"),
+  },
+  {
+    manifest: classicThemes,
+    load: () => import("./classic-themes/index.js"),
+  },
+  {
+    manifest: docker,
+    load: () => import("./docker/index.js"),
+  },
+  {
+    manifest: fileManager,
+    migrations: fileManagerMigrations,
+    load: () => import("./file-manager/index.js"),
+  },
+  {
+    manifest: homepage,
+    migrations: homepageMigrations,
+    load: () => import("./homepage/index.js"),
+  },
+  {
+    manifest: hostMetrics,
+    migrations: hostMetricsMigrations,
+    load: () => import("./host-metrics/index.js"),
+  },
+  {
+    manifest: hostStatus,
+    load: () => import("./host-status/index.js"),
+  },
+  {
+    manifest: importExport,
+    load: () => import("./import-export/index.js"),
+  },
+  {
+    manifest: remoteDesktop,
+    load: () => import("./remote-desktop/index.js"),
+  },
+  {
+    manifest: snippets,
+    migrations: snippetsMigrations,
+    load: () => import("./snippets/index.js"),
+  },
+  {
+    manifest: sso,
+    migrations: ssoMigrations,
+    load: () => import("./sso/index.js"),
+    keepsPluginOff: true,
+  },
+  {
+    manifest: sshTerminal,
+    migrations: sshTerminalMigrations,
+    load: () => import("./ssh-terminal/index.js"),
+  },
+  {
+    manifest: sync,
+    migrations: syncMigrations,
+    load: () => import("./sync/index.js"),
+    keepsPluginOff: true,
+  },
+  {
+    manifest: telemetry,
+    load: () => import("./telemetry/index.js"),
+    keepsPluginOff: true,
+  },
+  {
+    manifest: totp,
+    migrations: totpMigrations,
+    load: () => import("./totp/index.js"),
+  },
+  {
+    manifest: tunnels,
+    migrations: tunnelsMigrations,
+    load: () => import("./tunnels/index.js"),
+  },
+  {
+    manifest: webauthn,
+    migrations: webauthnMigrations,
+    load: () => import("./webauthn/index.js"),
+  },
+];
+
+const BUILT_IN_FEATURE_IDS: ReadonlySet<string> = new Set(
+  BUILT_IN_FEATURES.map((feature) => feature.manifest.id),
+);
+
+export function isBuiltInFeatureId(id: string | null | undefined): boolean {
+  return !!id && BUILT_IN_FEATURE_IDS.has(id);
+}
+
+export function getBuiltInFeature(id: string): BuiltInFeature | undefined {
+  return BUILT_IN_FEATURES.find((feature) => feature.manifest.id === id);
+}
+
+/**
+ * Where a feature's code sits. Nothing is ever served from here: built-in
+ * features have no plugin assets.
+ */
+export function builtInFeatureDir(id: string): string {
+  return path.join(path.dirname(fileURLToPath(import.meta.url)), id);
+}

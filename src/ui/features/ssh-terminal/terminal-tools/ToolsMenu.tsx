@@ -1,0 +1,61 @@
+import { Fragment } from "react";
+import { TypographyIcon } from "@/components/icons";
+import {
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+} from "@/components/dropdown-menu";
+
+import type { ToolEntry } from "./tool-entries";
+function Item({ entry }: { entry: ToolEntry }) {
+  return (
+    <DropdownMenuItem onSelect={entry.run}>
+      {entry.icon && <entry.icon className="size-icon" />}
+      {entry.label}
+    </DropdownMenuItem>
+  );
+}
+
+/** The tools as menu rows, with the keys tucked into their own submenu. */
+export function ToolsMenuItems({
+  entries,
+  sendKeyLabel,
+}: {
+  entries: readonly ToolEntry[];
+  sendKeyLabel: string;
+}) {
+  const groups = (["session", "find", "output", "fix"] as const)
+    .map((group) => entries.filter((entry) => entry.group === group))
+    .filter((group) => group.length > 0);
+  const keys = entries.filter((entry) => entry.group === "keys");
+  return (
+    <>
+      {groups.map((group, index) => (
+        <Fragment key={group[0].key}>
+          {index > 0 && <DropdownMenuSeparator />}
+          {group.map((entry) => (
+            <Item key={entry.key} entry={entry} />
+          ))}
+        </Fragment>
+      ))}
+      {keys.length > 0 && (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <TypographyIcon className="size-icon" />
+              {sendKeyLabel}
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              {keys.map((entry) => (
+                <Item key={entry.key} entry={entry} />
+              ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        </>
+      )}
+    </>
+  );
+}

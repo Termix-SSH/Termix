@@ -53,10 +53,10 @@ import {
 } from "./provenance.js";
 
 export const OFFICIAL_REGISTRY_ID = "official";
-export const OFFICIAL_REGISTRY_URL =
+const OFFICIAL_REGISTRY_URL =
   "https://raw.githubusercontent.com/Termix-SSH/Termix-Registry/main/official/index.json";
 export const COMMUNITY_REGISTRY_ID = "community";
-export const COMMUNITY_REGISTRY_URL =
+const COMMUNITY_REGISTRY_URL =
   "https://raw.githubusercontent.com/Termix-SSH/Termix-Registry/main/community/index.json";
 
 export type RegistryTier = "official" | "community" | "custom";
@@ -129,6 +129,22 @@ export interface RegistryPlugin {
    * list so cores from before channels never offer one.
    */
   prereleases: RegistryVersion[];
+  /**
+   * Official entries since 27.1.0: "built-in" or "unmaintained". Indexes
+   * from before have none; lifecycle.ts decides what that means.
+   */
+  status?: string;
+  /** A short message to show on the plugin, like a known security problem. */
+  notice?: string;
+  /** A hand off to a community developer, checked by lifecycle.ts. */
+  adoptedBy?: AdoptionClaim;
+}
+
+export interface AdoptionClaim {
+  registry: string;
+  repo: string;
+  developer: string;
+  signatures: SignatureEnvelope[];
 }
 
 export interface RegistryIndex {
@@ -185,6 +201,35 @@ function parseChain(
     if (keyId && sig && cert) out.push({ v: 2, keyId, sig, cert });
   }
   return out;
+}
+
+const MAX_NOTICE_LENGTH = 500;
+const GITHUB_REPO = /^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
+const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+
+function parseAdoption(
+  raw: unknown,
+  certs: ReadonlyMap<string, KeyCertificate>,
+): AdoptionClaim | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const entry = raw as Record<string, unknown>;
+  const registry = asString(entry.registry);
+  const repo = asString(entry.repo);
+  const developer = asString(entry.developer);
+  if (
+    !registry ||
+    !ID_PATTERN.test(registry) ||
+    !repo ||
+    !GITHUB_REPO.test(repo) ||
+    !developer ||
+    !GITHUB_LOGIN.test(developer)
+  ) {
+    return undefined;
+  }
+  const signatures = parseChain(entry.signatures, certs);
+  return signatures.length > 0
+    ? { registry, repo, developer, signatures }
+    : undefined;
 }
 
 function parseCerts(raw: unknown): Map<string, KeyCertificate> {
@@ -258,6 +303,20 @@ function parseVersion(
   };
 }
 
+function lifecycleFields(
+  entry: Record<string, unknown>,
+  certs: ReadonlyMap<string, KeyCertificate>,
+): Pick<RegistryPlugin, "status" | "notice" | "adoptedBy"> {
+  const status = asString(entry.status);
+  const notice = asString(entry.notice)?.trim().slice(0, MAX_NOTICE_LENGTH);
+  const adoptedBy = parseAdoption(entry.adoptedBy, certs);
+  return {
+    ...(status && /^[a-z-]{1,32}$/.test(status) ? { status } : {}),
+    ...(notice ? { notice } : {}),
+    ...(adoptedBy ? { adoptedBy } : {}),
+  };
+}
+
 /** Validates a fetched index. Malformed entries are dropped, not fatal. */
 export function parseRegistryIndex(raw: unknown): RegistryIndex {
   if (!raw || typeof raw !== "object") {
@@ -312,6 +371,7 @@ export function parseRegistryIndex(raw: unknown): RegistryIndex {
         : [],
       versions,
       prereleases,
+      ...lifecycleFields(entry, certs),
     });
   }
 
@@ -493,7 +553,7 @@ function cacheKey(source: RegistrySource): string {
   return `${source.id} ${source.url}`;
 }
 
-export interface RegistryStatus {
+interface RegistryStatus {
   url: string;
   lastCheckedAt: string | null;
   error: string | null;
@@ -562,7 +622,7 @@ export async function fetchRegistryIndex(
   return request;
 }
 
-export interface RegistryStats {
+interface RegistryStats {
   /** Downloads per plugin id. */
   plugins: Map<string, number>;
 }
@@ -659,7 +719,7 @@ export function findRelease(
  * consent the admin gave (built from the index) must match what the packed
  * manifest asks for.
  */
-export function assertArtifactMatches(
+function assertArtifactMatches(
   pluginId: string,
   release: RegistryVersion,
   manifest: Record<string, unknown>,
@@ -688,7 +748,7 @@ export function assertArtifactMatches(
  * the chain envelope for official and community, the pinned key's plain
  * signature for a custom registry.
  */
-export function verifyRelease(
+function verifyRelease(
   buffer: Buffer,
   release: RegistryVersion,
   source: Pick<RegistrySource, "tier" | "keys">,

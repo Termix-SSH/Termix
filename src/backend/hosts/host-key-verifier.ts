@@ -27,7 +27,7 @@ interface VerificationResponse {
   fingerprint?: string;
 }
 
-export interface HostVerifierOptions {
+interface HostVerifierOptions {
   /** Told why a key was refused, before ssh2 reports its own error. */
   onRefused?: (code: HostKeyRefusalCode, message: string) => void;
 }
@@ -59,6 +59,12 @@ function rememberQuickConnectKey(
 /** Test hook: forgets every remembered Quick Connect key. */
 export function forgetQuickConnectKeys(): void {
   quickConnectKeys.clear();
+}
+
+const mismatchedKeys = new Set<number>();
+
+export function hasHostKeyMismatch(hostId: number): boolean {
+  return mismatchedKeys.has(hostId);
 }
 
 export class SSHHostKeyVerifier {
@@ -125,13 +131,14 @@ export class SSHHostKeyVerifier {
 
           // An unsaved host (Quick Connect) has no row to keep the key in. The
           // user checks it once, and the server remembers it until it stops.
+          // Files has no socket to ask on, so it uses the key a terminal took.
+          const seenKey = hostId ? "" : quickConnectKeyId(userId, ip, port);
+          const seen = hostId ? undefined : quickConnectKeys.get(seenKey);
+          if (seen?.fingerprint === fingerprint) {
+            verify(true);
+            return;
+          }
           if (!hostId && ws) {
-            const seenKey = quickConnectKeyId(userId, ip, port);
-            const seen = quickConnectKeys.get(seenKey);
-            if (seen?.fingerprint === fingerprint) {
-              verify(true);
-              return;
-            }
             const accepted = seen
               ? await this.promptUserForChangedKey(
                   ws,
@@ -246,6 +253,7 @@ export class SSHHostKeyVerifier {
           }
 
           if (!host.hostKeyFingerprint) {
+            mismatchedKeys.delete(hostId);
             // With nobody to ask, the first key is only pinned when the admin
             // allows trust on first use.
             if (!ws) {
@@ -315,6 +323,7 @@ export class SSHHostKeyVerifier {
           }
 
           if (host.hostKeyFingerprint === fingerprint) {
+            mismatchedKeys.delete(hostId);
             sshLogger.info("Host key verified successfully", {
               operation: "host_key_verified",
               hostId,
@@ -339,6 +348,7 @@ export class SSHHostKeyVerifier {
             return;
           }
 
+          mismatchedKeys.add(hostId);
           sshLogger.error("Host key mismatch detected - SECURITY WARNING", {
             operation: "host_key_mismatch",
             hostId,
@@ -387,6 +397,7 @@ export class SSHHostKeyVerifier {
               algorithm,
               host.hostKeyChangedCount || 0,
             );
+            mismatchedKeys.delete(hostId);
             sshLogger.warn("Changed host key accepted by user", {
               operation: "host_key_updated",
               hostId,

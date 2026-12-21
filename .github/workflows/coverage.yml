@@ -20,7 +20,6 @@ jobs:
 
     env:
       NODE_OPTIONS: "--max-old-space-size=6144"
-      TERMIX_PLUGIN_PROFILE: full
 
     steps:
       - name: Checkout code
@@ -42,26 +41,17 @@ jobs:
       - name: Unit test coverage
         run: npx vitest run --coverage --coverage.reportOnFailure=true --coverage.reporter=json --coverage.reportsDirectory=coverage/unit
 
-      # Bundled plugin downloads show in the plugin store, so they are kept.
-      - name: Cache bundled plugins
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.cache/termix-bundled-plugins
-          key: bundled-plugins-full-${{ hashFiles('docker/bundled-plugins.json') }}
-          enableCrossOsArchive: true
-
       - name: Build backend with source maps
         run: |
           npm run build:backend
           npx tsc -p tsconfig.node.json --sourceMap
 
-      # The seed needs totp, login-security, alerts and host-status running. Pinned releases can
-      # still be builds for an older plugin API, so build them from source.
+      # The seed needs the login-security plugin running, built from source.
       - name: Build the seed plugins
         run: node scripts/authz/stage-deps.mjs --seed node_modules/.cache/authz-seed
 
       - name: Authorization matrix with coverage
-        run: NODE_V8_COVERAGE="$PWD/coverage/v8" npm run test:authz -- --with-pinned --local-plugins node_modules/.cache/authz-seed
+        run: NODE_V8_COVERAGE="$PWD/coverage/v8" npm run test:authz -- --local-plugins node_modules/.cache/authz-seed
 
       - name: Map matrix coverage to the source
         run: >-
@@ -74,3 +64,14 @@ jobs:
       - name: Summary
         shell: bash
         run: node scripts/coverage-merged.mjs coverage/unit/coverage-final.json coverage/authz/coverage-final.json --min 80 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Per file numbers, for finding what to test next.
+      - name: Upload the coverage files
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: |
+            coverage/unit/coverage-final.json
+            coverage/authz/coverage-final.json
+          retention-days: 14

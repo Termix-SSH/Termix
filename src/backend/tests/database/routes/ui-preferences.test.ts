@@ -156,3 +156,40 @@ describe("ui-preferences onboarding seen merge", () => {
     expect(onboarding.seen["x:y"]).toBe(1);
   });
 });
+
+it("saves the layout across reads and resets it without changing pinned pages", async () => {
+  await put({
+    layout: { toolRow: "side", tabBar: "on", unknown: true },
+    pinnedPages: ["dashboard", "example"],
+  });
+  await put({ preset: "simple" });
+  expect((await get()).layout).toEqual({ toolRow: "left", tabBar: "top" });
+  await put({ layout: {} });
+  const reset = await get();
+  expect(reset.layout).toBeUndefined();
+  expect(reset.pinnedPages).toEqual(["dashboard", "example"]);
+});
+
+it("keeps page pins next to the old pinned pages", async () => {
+  await put({ pinnedPages: ["dashboard"] });
+  await put({ pagePins: ["hosts", "hosts", "bad id", "dashboard"] });
+  const prefs = await get();
+  expect(prefs.pagePins).toEqual(["hosts", "dashboard"]);
+  expect(prefs.pinnedPages).toEqual(["dashboard"]);
+});
+
+it("saves the host Overview layouts and clears them with null", async () => {
+  await put({
+    overview: {
+      layout: ["status|0|0|4|200", "bad line"],
+      hosts: { "9": ["notes|0|0|12|300"], nope: ["status|0|0|4|200"] },
+    },
+  });
+  await put({ preset: "simple" });
+  expect((await get()).overview).toEqual({
+    layout: ["status|0|0|4|200"],
+    hosts: { "9": ["notes|0|0|12|300"] },
+  });
+  await put({ overview: null });
+  expect((await get()).overview).toBeUndefined();
+});

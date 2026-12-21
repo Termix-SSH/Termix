@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   enabledHostProtocols,
   hostProtocolFlags,
+  passwordCopyProtocol,
   protocolPort,
   registerHostProtocol,
   withProtocolSettings,
@@ -71,5 +72,17 @@ describe("host protocols", () => {
     expect(
       enabledHostProtocols({ pluginSettings: { demo: { enableDemo: true } } }),
     ).toEqual([]);
+  });
+
+  it("copies the protocol's password when SSH is off", () => {
+    dispose = registerHostProtocol(desktop);
+    const host = {
+      enableSsh: false,
+      pluginSettings: { demo: { enableDemo: true } },
+      protocolAuth: { "demo-desktop": { hasPassword: true } },
+    };
+    expect(passwordCopyProtocol(host)).toBe("demo-desktop");
+    expect(passwordCopyProtocol({ ...host, enableSsh: true })).toBeUndefined();
+    expect(passwordCopyProtocol({ ...host, protocolAuth: {} })).toBeUndefined();
   });
 });

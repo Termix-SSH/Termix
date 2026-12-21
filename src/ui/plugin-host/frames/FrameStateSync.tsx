@@ -6,7 +6,6 @@
 import { useEffect, useMemo, useState } from "react";
 import i18n from "@/i18n/i18n";
 import { useTheme } from "@/components/theme-provider";
-import { getTheme, themeMode, useThemes } from "@/look/theme-registry";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useServerStatus } from "@/lib/ServerStatusContext";
 import { readStatusColorScheme } from "@/hooks/use-status-color-scheme";
@@ -14,7 +13,7 @@ import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
 import type { UiPluginPresets } from "@/types/ui-preferences";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useTabTypes } from "@/shell/tab-registry";
-import { useCompanionDefs } from "@/shell/companions";
+import { useCompanionDefs } from "@/shell/terminal-side-list";
 import { useHostActions } from "@/sidebar/host-contributions";
 import { enabledHostProtocols } from "@/sidebar/host-protocols";
 import { useOptionalShellController } from "@/shell/controller/ShellControllerProvider";
@@ -26,7 +25,8 @@ import { iconToWire } from "@/plugin-frame/wire";
 import { usePluginStore } from "../plugin-store";
 import { useShellHosts, tabsApi } from "../shell-bridge";
 import { onRemoteServerChange, remoteServerUrl } from "../desktop";
-import { setSharedState, setTabActivator } from "./frame-state";
+import { activateTab, setSharedState, setTabActivator } from "./frame-state";
+import { setTerminalReveal } from "@/features/ssh-terminal/session-registry";
 import { watchFrameFocus } from "./frame-focus";
 import { broadcastToFrames } from "./frame-connection";
 
@@ -41,22 +41,7 @@ import { setUiPreferenceSetter } from "./frame-ui-preferences";
 import { DataWatchHost } from "./data-watches";
 import { ForeignViewHost } from "./foreign-views";
 import { webSerialAvailable } from "./serial-bridge";
-
-const themeCssCache = new Map<string, string>();
-
-async function themeCss(href: string | undefined): Promise<string[]> {
-  if (!href) return [];
-  const cached = themeCssCache.get(href);
-  if (cached !== undefined) return [cached];
-  try {
-    const response = await fetch(href);
-    const text = response.ok ? await response.text() : "";
-    themeCssCache.set(href, text);
-    return [text];
-  } catch {
-    return [];
-  }
-}
+import { frameThemeStyle } from "./frame-theme-tokens";
 
 function useDocumentLook(): { className: string; style: string } {
   const read = () => ({
@@ -76,8 +61,7 @@ function useDocumentLook(): { className: string; style: string } {
 }
 
 export function FrameStateSync() {
-  const { theme } = useTheme();
-  const themes = useThemes();
+  const { mode } = useTheme();
   const look = useDocumentLook();
   const { hosts, loaded } = useShellHosts();
   const permissions = usePermissions();
@@ -102,24 +86,18 @@ export function FrameStateSync() {
   );
 
   useEffect(() => {
-    let cancelled = false;
-    const applied = theme === "system" ? themeMode(theme) : theme;
-    void themeCss(getTheme(applied)?.cssHref).then((css) => {
-      if (cancelled) return;
-      setSharedState({
-        theme: {
-          className: look.className,
-          style: look.style,
-          mode: themeMode(applied),
-          themeId: applied,
-          css,
-        },
-      });
+    // The theme is all in the root's variables, read once they are set.
+    setSharedState({
+      theme: {
+        className: look.className,
+        style: frameThemeStyle(look.style),
+        mode,
+        // Frames only know the two built in themes; the tokens carry the rest.
+        themeId: mode,
+        css: [],
+      },
     });
-    return () => {
-      cancelled = true;
-    };
-  }, [theme, themes, look]);
+  }, [mode, look]);
 
   useEffect(() => {
     setSharedState({
@@ -260,7 +238,11 @@ export function FrameStateSync() {
   const setActive = controller?.tabs.setActive;
   useEffect(() => {
     setTabActivator(setActive ?? null);
-    return () => setTabActivator(null);
+    setTerminalReveal(setActive ? (id) => void activateTab(id) : null);
+    return () => {
+      setTabActivator(null);
+      setTerminalReveal(null);
+    };
   }, [setActive]);
   const splits = controller?.split.summaries;
   useEffect(() => {

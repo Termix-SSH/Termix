@@ -21,13 +21,13 @@
 
 export type SqlDialect = "sqlite" | "postgres" | "mysql";
 
-export interface SqlGuardResult {
+interface SqlGuardResult {
   ok: boolean;
   reason?: string;
   tables: string[];
 }
 
-export interface SqlGuardTables {
+interface SqlGuardTables {
   /** The plugin's own tables: read and write. Lower case. */
   own: ReadonlySet<string>;
   /** Core tables from db.refs(): read only. Lower case. */

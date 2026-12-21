@@ -14,7 +14,7 @@ export interface DashboardCardRenderProps {
 }
 
 /** One thing the add list offers from a card that can be placed many times. */
-export interface DashboardCardEntry {
+interface DashboardCardEntry {
   /** Stable within the card, used to mark entries already placed. */
   key: string;
   title: string;
@@ -27,12 +27,12 @@ export interface DashboardCardEntry {
 }
 
 /**
- * A dashboard card a plugin contributes. DashboardTab offers registered cards
+ * A dashboard card a plugin contributes. The dashboard offers registered cards
  * next to the core ones, and a saved slot whose card is not registered keeps
  * its place and shows a placeholder, so turning a plugin off and on again
  * puts the card back where it was.
  */
-export interface RegisteredDashboardCard {
+interface RegisteredDashboardCard {
   id: string;
   pluginId?: string;
   titleKey: string;

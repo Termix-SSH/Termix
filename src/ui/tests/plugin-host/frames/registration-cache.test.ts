@@ -11,7 +11,6 @@ vi.mock("@/main-axios", () => ({
 }));
 
 import {
-  forgetSavedRegistrations,
   isPlainValue,
   readCachedPlugin,
   resetRegistrationCache,
@@ -120,16 +119,6 @@ describe("registration cache", () => {
     await vi.advanceTimersByTimeAsync(3_100);
     expect(server.put).toHaveBeenCalledTimes(1);
   });
-
-  it("forgets the saved copy here and on the server for a repair reset", async () => {
-    vi.stubGlobal("indexedDB", undefined);
-    writeCachedPlugin("u:g", "p", entry);
-    await expect(readCachedPlugin("u:g", "p", "v1")).resolves.toEqual(entry);
-    await forgetSavedRegistrations();
-    expect(server.delete).toHaveBeenCalledWith("/plugins/frame-registrations");
-    await expect(readCachedPlugin("u:g", "p", "v1")).resolves.toBeNull();
-  });
-
   it("keeps only plain JSON values", () => {
     expect(isPlainValue({ a: [1, "b", null, true] })).toBe(true);
     expect(isPlainValue(() => 1)).toBe(false);

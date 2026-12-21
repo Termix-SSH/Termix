@@ -53,7 +53,7 @@ export async function resolveHostBySyncId(
   return resolveHostById(hostId, userId, options);
 }
 
-export interface ResolveHostOptions {
+interface ResolveHostOptions {
   /**
    * A shared host the user can reach but has no login for comes back without
    * one and with `loginRequired: true`, instead of null.

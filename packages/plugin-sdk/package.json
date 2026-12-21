@@ -1,6 +1,6 @@
 {
   "name": "@termix-ssh/plugin-sdk",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "description": "The contract between Termix core and a plugin: types, the capability catalog and the manifest schema.",
   "license": "Apache-2.0",
   "repository": {
@@ -124,7 +124,9 @@
     "README.md",
     "CHANGELOG.md",
     "PLUGIN-GUIDE.md",
-    "client.d.ts"
+    "client.d.ts",
+    "bridge-contract.json",
+    "stable-api.json"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

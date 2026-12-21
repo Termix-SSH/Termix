@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Library, Paintbrush, Trash2 } from "lucide-react";
-import { getCommunityLooks, setCommunityLooks } from "@/api/plugins-api";
+import { LibraryIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { FakeSwitch } from "@/components/section-card";
-import { PANEL } from "@/components/panel-layout";
 import {
-  AddButton,
-  FormFooter,
-  ListBadge,
-  ListRow,
-  ListRowAction,
-} from "@/components/list-kit";
+  AdvancedBlock,
+  SectionCard,
+  FakeSwitch,
+} from "@/components/section-card";
+import { PANEL } from "@/components/panel-layout";
+import { AddButton } from "@/components/button";
+import { ListBadge, ListRow, ListRowAction } from "@/components/list";
+import { FormFooter } from "@/components/form-row";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { DocsLink } from "@/components/docs-link";
 import {
@@ -26,7 +25,9 @@ import {
   type RegistryPreview,
 } from "@/api/plugins-api";
 import type { PluginsManager } from "./use-plugins-manager";
+import { useCommunityConsent } from "./use-plugin-switch";
 
+import { kit } from "@/components/kit-looks";
 function errorOf(error: unknown): {
   message: string;
   code?: string;
@@ -46,40 +47,19 @@ function errorOf(error: unknown): {
   };
 }
 
-export function RegistriesSection({ manager }: { manager: PluginsManager }) {
+export function RegistriesSection({
+  manager,
+  advanced,
+}: {
+  manager: PluginsManager;
+  advanced?: React.ReactNode;
+}) {
   const { t } = useTranslation();
   const confirm = useConfirm();
+  const askCommunity = useCommunityConsent();
   const [state, setState] = useState<RegistriesState | null>(null);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [looks, setLooks] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    void getCommunityLooks()
-      .then(setLooks)
-      .catch(() => setLooks(null));
-  }, []);
-
-  const toggleLooks = async (on: boolean) => {
-    if (on) {
-      const ok = await confirm({
-        title: t("plugins.manager.registries.looksConfirmTitle"),
-        description: t("plugins.manager.registries.looksConfirmBody"),
-        confirmLabel: t("plugins.manager.registries.looksConfirm"),
-      });
-      if (!ok) return;
-    }
-    setBusy("looks");
-    try {
-      setLooks(await setCommunityLooks(on));
-      toast.success(t("plugins.manager.registries.looksSaved"));
-    } catch (error) {
-      toast.error(errorOf(error).message);
-    } finally {
-      setBusy(null);
-    }
-  };
-
   const load = useCallback(async () => {
     try {
       setState(await getRegistries());
@@ -100,15 +80,7 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
     manager.registries.find((entry) => entry.id === id);
 
   const toggle = async (id: string, enabled: boolean) => {
-    if (enabled && id === "community") {
-      const ok = await confirm({
-        title: t("plugins.manager.registries.communityConfirmTitle"),
-        description: t("plugins.manager.registries.communityConfirmBody"),
-        confirmLabel: t("plugins.manager.registries.communityConfirm"),
-        destructive: false,
-      });
-      if (!ok) return;
-    }
+    if (enabled && id === "community" && !(await askCommunity())) return;
     setBusy(id);
     try {
       await setRegistryEnabled(id, enabled);
@@ -172,7 +144,7 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
   const errorLine = (id: string) => {
     const error = statusOf(id)?.error;
     return error ? (
-      <span className="text-[11px] leading-snug text-destructive">
+      <span className="text-small text-error">
         {t("plugins.manager.registries.unreachable", { error })}
       </span>
     ) : null;
@@ -180,125 +152,92 @@ export function RegistriesSection({ manager }: { manager: PluginsManager }) {
 
   return (
     <div className={`flex flex-col ${PANEL.gap} ${PANEL.body}`}>
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="min-w-0 flex-1 text-[11px] leading-snug text-muted-foreground">
-          {t("plugins.manager.registries.intro")}{" "}
-          <DocsLink core="hostRegistry" className="text-[11px]">
-            {t("plugins.manager.registries.hostYourOwn")}
-          </DocsLink>
-        </p>
-        {!readOnly && (
-          <AddButton
-            label={t("plugins.manager.registries.add")}
-            onClick={() => setAdding(true)}
-          />
-        )}
-      </div>
-
       {state && (
-        <div className="flex flex-col border-t border-border/40">
-          <ListRow
-            stripe={0}
-            icon={<Library />}
-            title={t("plugins.manager.registries.officialName")}
-            badges={
-              <ListBadge tone="brand">
-                {t("plugins.manager.registries.alwaysOn")}
-              </ListBadge>
-            }
-            meta={meta("official", state.official.url)}
+        <>
+          <SectionCard
+            title={t("plugins.manager.tabs.registries")}
+            icon={<LibraryIcon />}
           >
-            {errorLine("official")}
-          </ListRow>
-
-          <ListRow
-            stripe={1}
-            icon={<Library />}
-            tone={state.community.enabled ? "brand" : "muted"}
-            dimmed={!state.community.enabled}
-            title={t("plugins.manager.registries.communityName")}
-            meta={meta("community", state.community.url)}
-            trailing={
-              <FakeSwitch
-                checked={state.community.enabled}
-                disabled={readOnly || busy === "community"}
-                onChange={(next) => void toggle("community", next)}
-              />
-            }
-          >
-            <span className="text-[11px] leading-snug text-muted-foreground">
-              {t("plugins.manager.registries.communityHint")}{" "}
-              <DocsLink core="communityRegistry" className="text-[11px]">
-                {t("plugins.manager.communitySubmit")}
-              </DocsLink>
-            </span>
+            <ListRow
+              icon={<LibraryIcon />}
+              tone={state.community.enabled ? "brand" : "muted"}
+              dimmed={!state.community.enabled}
+              title={t("plugins.manager.registries.communityName")}
+              meta={meta("community", state.community.url)}
+              trailing={
+                <FakeSwitch
+                  aria-label={t("plugins.manager.registries.communityName")}
+                  checked={state.community.enabled}
+                  disabled={readOnly || busy === "community"}
+                  onChange={(next) => void toggle("community", next)}
+                />
+              }
+            ></ListRow>
+            <p className="text-small text-fg-dim">
+              {t("plugins.manager.registries.communityHint")}
+            </p>
+            <DocsLink core="communityRegistry" className="self-start" />
             {state.community.enabled && errorLine("community")}
-          </ListRow>
-
-          {looks !== null && (
-            <ListRow
-              stripe={0}
-              icon={<Paintbrush />}
-              tone={looks ? "warning" : "muted"}
-              title={t("plugins.manager.registries.looksName")}
-              trailing={
-                <FakeSwitch
-                  checked={looks}
-                  disabled={readOnly || busy === "looks"}
-                  onChange={(next) => void toggleLooks(next)}
+          </SectionCard>
+          <AdvancedBlock>
+            {advanced}
+            <div className="flex flex-wrap items-center gap-2">
+              <DocsLink core="hostRegistry">
+                {t("plugins.manager.registries.hostYourOwn")}
+              </DocsLink>
+              {!readOnly && (
+                <AddButton
+                  label={t("plugins.manager.registries.add")}
+                  onClick={() => setAdding(true)}
                 />
-              }
-            >
-              <span className="text-[11px] leading-snug text-muted-foreground">
-                {t("plugins.manager.registries.looksHint")}
-              </span>
-            </ListRow>
-          )}
-
-          {state.custom.map((entry, index) => (
-            <ListRow
-              key={entry.id}
-              stripe={index}
-              icon={<Library />}
-              tone={entry.enabled ? "warning" : "muted"}
-              dimmed={!entry.enabled}
-              title={entry.name}
-              badges={
-                <ListBadge tone="warning">
-                  {t("plugins.manager.registries.customBadge")}
-                </ListBadge>
-              }
-              meta={meta(
-                entry.id,
-                entry.url,
-                t("plugins.manager.registries.keyFingerprint", {
-                  keyId: entry.keyId,
-                }),
               )}
-              trailing={
-                <FakeSwitch
-                  checked={entry.enabled}
-                  disabled={readOnly || busy === entry.id}
-                  onChange={(next) => void toggle(entry.id, next)}
-                />
-              }
-              actions={
-                readOnly ? undefined : (
-                  <ListRowAction
-                    label={t("plugins.manager.registries.remove")}
-                    tone="destructive"
-                    disabled={busy === entry.id}
-                    onClick={() => void remove(entry.id, entry.name)}
-                  >
-                    <Trash2 />
-                  </ListRowAction>
-                )
-              }
-            >
-              {entry.enabled && errorLine(entry.id)}
-            </ListRow>
-          ))}
-        </div>
+            </div>
+            {state.custom.map((entry) => (
+              <ListRow
+                boxed
+                key={entry.id}
+                icon={<LibraryIcon />}
+                tone={entry.enabled ? "warning" : "muted"}
+                dimmed={!entry.enabled}
+                title={entry.name}
+                badges={
+                  <ListBadge tone="warning">
+                    {t("plugins.manager.registries.customBadge")}
+                  </ListBadge>
+                }
+                meta={meta(
+                  entry.id,
+                  entry.url,
+                  t("plugins.manager.registries.keyFingerprint", {
+                    keyId: entry.keyId,
+                  }),
+                )}
+                trailing={
+                  <FakeSwitch
+                    aria-label={entry.name}
+                    checked={entry.enabled}
+                    disabled={readOnly || busy === entry.id}
+                    onChange={(next) => void toggle(entry.id, next)}
+                  />
+                }
+                actions={
+                  readOnly ? undefined : (
+                    <ListRowAction
+                      label={t("plugins.manager.registries.remove")}
+                      tone="destructive"
+                      disabled={busy === entry.id}
+                      onClick={() => void remove(entry.id, entry.name)}
+                    >
+                      <TrashIcon />
+                    </ListRowAction>
+                  )
+                }
+              >
+                {entry.enabled && errorLine(entry.id)}
+              </ListRow>
+            ))}
+          </AdvancedBlock>
+        </>
       )}
 
       <AddRegistryView
@@ -374,7 +313,7 @@ function AddRegistryView({
       open={open}
       onOpenChange={onOpenChange}
       title={t("plugins.manager.registries.addTitle")}
-      icon={<Library className="size-4" />}
+      icon={<LibraryIcon className="size-4" />}
       footer={
         <FormFooter
           onCancel={() => onOpenChange(false)}
@@ -390,7 +329,7 @@ function AddRegistryView({
       }
     >
       <div className="flex flex-col gap-3 p-3">
-        <p className="text-[11px] leading-snug text-muted-foreground">
+        <p className="text-small text-fg-dim">
           {t("plugins.manager.registries.addHint")}
         </p>
         <Input
@@ -407,27 +346,25 @@ function AddRegistryView({
             }
           }}
           placeholder="https://example.com/termix/index.json"
-          className="h-8 text-xs"
+          className="h-control text-small"
           aria-label={t("plugins.manager.registries.urlLabel")}
           autoFocus
         />
-        {error && (
-          <p className="text-[11px] leading-snug text-destructive">{error}</p>
-        )}
+        {error && <p className="text-small text-error">{error}</p>}
         {preview && (
-          <div className="flex flex-col gap-1.5 border border-warning/40 bg-warning/5 p-3">
-            <span className="text-sm font-semibold">{preview.name}</span>
-            <span className="text-[11px] text-muted-foreground">
+          <div className={`flex flex-col gap-1 p-3 ${kit.lineBox}`}>
+            <span className="text-normal font-strong">{preview.name}</span>
+            <span className="text-small text-fg-dim">
               {t("plugins.manager.registries.pluginCount", {
                 count: preview.plugins,
               })}
             </span>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-small text-fg-dim">
               {t("plugins.manager.registries.keyFingerprint", {
                 keyId: preview.keyId,
               })}
             </span>
-            <p className="text-[11px] leading-snug text-muted-foreground">
+            <p className="text-small text-fg-dim">
               {t("plugins.manager.registries.customWarning")}
             </p>
           </div>

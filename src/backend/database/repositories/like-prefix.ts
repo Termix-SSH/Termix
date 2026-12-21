@@ -6,7 +6,7 @@ import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 const LIKE_ESCAPE = "!";
 
 /** Escapes LIKE wildcards so `value` only ever matches itself. */
-export function escapeLike(value: string): string {
+function escapeLike(value: string): string {
   return value.replace(/[!%_]/g, (ch) => `${LIKE_ESCAPE}${ch}`);
 }
 

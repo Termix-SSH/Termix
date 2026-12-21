@@ -5,7 +5,7 @@
  * a test can see them all.
  */
 
-export interface RegistrationConflict {
+interface RegistrationConflict {
   kind: "service" | "registry" | "permission" | "ws" | "id";
   pluginId: string;
   /** Who already held it, when known. */

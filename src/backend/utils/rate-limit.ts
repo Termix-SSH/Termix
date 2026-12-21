@@ -14,13 +14,13 @@ import type { NextFunction, Request, Response } from "express";
 import { getClientIp } from "./request-origin.js";
 import { routingPath } from "./routing-path.js";
 
-export interface RateLimit {
+interface RateLimit {
   /** Requests allowed per window. */
   max: number;
   windowMs: number;
 }
 
-export interface RateLimitRule {
+interface RateLimitRule {
   name: string;
   methods: string[];
   path: RegExp;
@@ -64,7 +64,7 @@ export function resetRateLimits(): void {
 }
 
 /** The username a login style request names, lowercased. */
-export function usernameAccount(req: Request): string | null {
+function usernameAccount(req: Request): string | null {
   const body = req.body as Record<string, unknown> | undefined;
   const name = body?.username;
   return typeof name === "string" && name.trim()
@@ -76,7 +76,7 @@ export function usernameAccount(req: Request): string | null {
  * The session a request is signed in with. Hashed so the key never holds the
  * token. Not the user id: that would mean trusting an unverified token.
  */
-export function sessionAccount(req: Request): string | null {
+function sessionAccount(req: Request): string | null {
   const auth = req.headers?.authorization;
   const token =
     (auth?.startsWith("Bearer ") ? auth.slice(7) : null) ||

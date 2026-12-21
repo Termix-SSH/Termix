@@ -29,13 +29,13 @@ function rawOf(publicKey: crypto.KeyObject): Buffer {
   return publicKey.export({ format: "der", type: "spki" }).subarray(12);
 }
 
-export interface TestRoot {
+interface TestRoot {
   key: RootKey;
   /** Armored SSHSIG over message, like ssh-keygen -Y sign. */
   sign(message: Buffer, options?: SignOptions): string;
 }
 
-export interface SignOptions {
+interface SignOptions {
   namespace?: string;
   hash?: "sha256" | "sha512";
   /** sk keys only: the flags byte (0x01 = touched). */

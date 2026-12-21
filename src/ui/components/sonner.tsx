@@ -1,53 +1,74 @@
-"use client";
-
 import { useTheme } from "@/components/theme-provider";
 import { Toaster as Sonner } from "sonner";
+import { cn } from "@/lib/utils";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
+// Clear of the status bar by one spacing step.
+const OFFSET = {
+  bottom: "calc(var(--tmx-status-bar) + var(--tmx-space-4))",
+  right: "var(--tmx-space-4)",
+  left: "var(--tmx-space-4)",
+};
+
+const TOAST_BOX =
+  "w-full rounded-card line-box bg-frame p-3 text-normal text-fg shadow-menu";
+
+/**
+ * Toasts float, so they have the frame color, the line and the menu shadow.
+ * They show and go at once; the state is in the icon's color. They list
+ * open instead of stacking, so nothing needs a hover to be read.
+ */
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme();
+  const { mode } = useTheme();
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={mode}
       className="toaster group"
+      expand
+      gap={8}
+      offset={OFFSET}
+      mobileOffset={OFFSET}
       toastOptions={{
+        unstyled: true,
         classNames: {
-          toast:
-            "group toast group-[.toaster]:bg-card group-[.toaster]:text-card-foreground group-[.toaster]:border-border group-[.toaster]:rounded-none! group-[.toaster]:shadow-lg group-[.toaster]:font-mono",
-          description: "group-[.toast]:text-muted-foreground",
+          toast: cn("flex items-center gap-2", TOAST_BOX),
+          title: "font-strong",
+          description: "text-fg-dim",
           actionButton:
-            "group-[.toast]:bg-accent-brand group-[.toast]:text-white group-[.toast]:font-semibold",
+            "ml-auto h-control shrink-0 rounded-control line-box bg-primary px-3 font-strong text-primary-fg hover:bg-selected hover:text-selected-fg",
           cancelButton:
-            "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
-          success:
-            "group-[.toast]:!text-accent-brand group-[.toast]:!border-accent-brand/30",
-          info: "group-[.toast]:!text-accent-brand group-[.toast]:!border-accent-brand/30",
-          error:
-            "group-[.toast]:!text-destructive group-[.toast]:!border-destructive/30",
+            "h-control shrink-0 rounded-control line-box bg-hover px-3 text-fg hover:bg-primary",
+          closeButton: "text-fg-dim hover:text-fg",
+          // Sonner only gives the icon slot a size and position in styled mode;
+          // without it the loading spinner sits in the toast corner.
+          icon: "relative flex size-4 shrink-0 items-center justify-center",
+          success: "[&_[data-icon]]:text-ok",
+          info: "[&_[data-icon]]:text-link",
+          warning: "[&_[data-icon]]:text-warn",
+          error: "[&_[data-icon]]:text-error",
         },
       }}
-      style={
-        {
-          "--radius": "0px",
-          "--normal-bg": "var(--card)",
-          "--normal-border": "var(--border)",
-          "--normal-text": "var(--card-foreground)",
-          "--success-bg": "var(--card)",
-          "--success-border": "var(--border)",
-          "--success-text": "var(--color-accent-brand)",
-          "--info-bg": "var(--card)",
-          "--info-border": "var(--border)",
-          "--info-text": "var(--color-accent-brand)",
-          "--error-bg": "var(--card)",
-          "--error-border": "var(--border)",
-          "--error-text": "var(--destructive)",
-        } as React.CSSProperties
-      }
       {...props}
     />
   );
 };
 
-export { Toaster };
+/**
+ * The body of a `toast.custom`. Sonner puts the toast classes, and so the box,
+ * on every toast, so this adds no box of its own.
+ */
+function ToastCard({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={cn("flex min-w-0 flex-1 flex-col gap-2", className)}
+      {...props}
+    />
+  );
+}
+
+export { Toaster, ToastCard };

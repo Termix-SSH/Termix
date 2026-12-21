@@ -7,7 +7,7 @@
  */
 
 /** valueKey -> rowKey -> context. */
-export type DataRows = Record<string, Record<string, Record<string, unknown>>>;
+type DataRows = Record<string, Record<string, Record<string, unknown>>>;
 
 interface Mount {
   pluginId: string;

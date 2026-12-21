@@ -42,7 +42,7 @@ export class ImportError extends Error {
   }
 }
 
-export interface ImportResults {
+interface ImportResults {
   success: number;
   updated: number;
   skipped: number;
@@ -54,7 +54,7 @@ export interface ImportResults {
   rolledBack?: boolean;
 }
 
-export interface BulkImportInput {
+interface BulkImportInput {
   hosts: unknown;
   overwrite?: unknown;
   credentials?: unknown;
@@ -274,7 +274,7 @@ async function withHostDefaults(
   );
 }
 
-export function importSummary(results: ImportResults): string {
+function importSummary(results: ImportResults): string {
   return `Import completed: ${results.success} created, ${results.updated} updated, ${results.skipped} skipped, ${results.failed} failed`;
 }
 
@@ -288,8 +288,6 @@ export function importResponse(results: ImportResults) {
     errors: results.errors,
   };
 }
-
-export const MAX_IMPORT_HOSTS = 100;
 
 /** Why an import row can't be written while a plugin manages hosts, if it can't. */
 function importLockError(existingId: number | undefined): string | null {

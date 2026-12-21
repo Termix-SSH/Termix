@@ -50,7 +50,7 @@ describe("DiagnosticsHost", () => {
     const page = container.querySelector<HTMLElement>(
       "[data-diagnostics-view]",
     );
-    expect(page?.style.top).toBe("var(--termix-titlebar-height, 0px)");
+    expect(page?.style.top).toBe("var(--termix-titlebar-height, 0%)");
     expect(page?.className).not.toContain("inset-0");
   });
 

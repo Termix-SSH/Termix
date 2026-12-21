@@ -30,6 +30,7 @@ import { syncForwarder } from "../sync/provider.js";
 import { syncChangeWatcher } from "../sync/server/change-watcher.js";
 import dashboardRoutes from "./routes/dashboard-routes.js";
 import operationsRoutes from "./routes/operations-routes.js";
+import { eventsRouter, jobsRouter } from "./routes/jobs-routes.js";
 import diagnosticsRoutes from "../diagnostics/routes.js";
 import {
   mountPluginApi,
@@ -90,9 +91,9 @@ import { configureDirectHttps, getTlsConfig } from "../tls/tls-service.js";
 import { acmeChallengeHandler } from "../tls/acme-challenges.js";
 import { securityTxtHandler } from "../http/security-txt.js";
 import { httpsPolicyMiddleware } from "../tls/https-policy.js";
+import { isBuiltInFeatureId } from "../features/list.js";
 import {
   pluginFrameCsp,
-  readImportMapHash,
   securityHeadersMiddleware,
   setAppShellHeaders,
 } from "../http/security-headers.js";
@@ -148,7 +149,7 @@ app.disable("x-powered-by");
 app.set("trust proxy", "loopback");
 app.use(embeddedHostGuard);
 app.use(httpsPolicyMiddleware);
-app.use(securityHeadersMiddleware());
+app.use(securityHeadersMiddleware(isBuiltInFeatureId));
 
 const authManager = AuthManager.getInstance();
 const authenticateJWT = authManager.createAuthMiddleware();
@@ -1696,6 +1697,8 @@ registerAuditLogRoutes(app, authenticateJWT);
 app.use("/sync", syncForwarder);
 app.use("/dashboard", dashboardRoutes);
 app.use("/operations", operationsRoutes);
+app.use("/jobs", jobsRouter);
+app.use("/events", eventsRouter);
 app.use("/diagnostics", diagnosticsRoutes);
 app.use("/plugins/frame-registrations", frameRegistrationRoutes);
 app.use("/plugins", pluginRoutes);
@@ -1741,8 +1744,6 @@ const frontendDist = frontendDistPaths.find((p) =>
   fs.existsSync(path.join(p, "index.html")),
 );
 
-const importMapHash = readImportMapHash(frontendDist);
-
 if (frontendDist) {
   databaseLogger.info(`Serving frontend from: ${frontendDist}`, {
     operation: "static_files",
@@ -1750,7 +1751,7 @@ if (frontendDist) {
   app.use(
     express.static(frontendDist, {
       setHeaders: (res, filePath) => {
-        setAppShellHeaders(res, importMapHash);
+        setAppShellHeaders(res);
         const relativePath = path
           .relative(frontendDist, filePath)
           .replaceAll(path.sep, "/");
@@ -1771,7 +1772,7 @@ if (frontendDist) {
         "Cache-Control",
         "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
       );
-      setAppShellHeaders(res, importMapHash);
+      setAppShellHeaders(res);
       res.sendFile(path.join(frontendDist, "index.html"));
     } else {
       next();
@@ -1828,7 +1829,9 @@ app.get(
       const status = migration.checkMigrationStatus();
 
       const dbPath = path.join(dataDir, "db.sqlite");
-      const encryptedDbPath = `${dbPath}.encrypted`;
+      const encryptedDbPath = fs.existsSync(dbPath + ".pages")
+        ? dbPath + ".pages"
+        : dbPath + ".encrypted";
 
       const files = fs.readdirSync(dataDir);
       const backupFiles = files.filter((f) => f.includes(".migration-backup-"));

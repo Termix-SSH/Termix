@@ -41,7 +41,7 @@ interface LegacyChannel {
   created_at: string | null;
 }
 
-export interface NotificationChannelMigrationResult {
+interface NotificationChannelMigrationResult {
   /** Channels copied into the plugin's table. */
   moved: number;
   /** Configs sealed with the installation key. */

@@ -5,14 +5,14 @@ import { DataCrypto } from "../../utils/data-crypto.js";
 
 export type HostResolutionHostRecord = typeof hosts.$inferSelect;
 export type HostResolutionCredentialRecord = typeof sshCredentials.$inferSelect;
-export interface HostKeyVerificationRecord {
+interface HostKeyVerificationRecord {
   hostKeyFingerprint: string | null;
   hostKeyType: string | null;
   hostKeyAlgorithm: string | null;
   hostKeyChangedCount: number | null;
   name: string | null;
 }
-export interface HostUpdateStateRecord {
+interface HostUpdateStateRecord {
   userId: string;
   credentialId: number | null;
   authType: string;
@@ -20,7 +20,7 @@ export interface HostUpdateStateRecord {
   folder: string | null;
   socks5ProxyChain: string | null;
 }
-export interface HostListAccessEntry {
+interface HostListAccessEntry {
   hostId: number;
   permissionLevel: string;
   expiresAt: string | null;
@@ -47,7 +47,7 @@ function preferHostAccess(
   return candidate.expiresAt > current.expiresAt ? candidate : current;
 }
 
-export type HostListRow = HostResolutionHostRecord & {
+type HostListRow = HostResolutionHostRecord & {
   ownerId: string;
   isShared: boolean;
   permissionLevel?: string;

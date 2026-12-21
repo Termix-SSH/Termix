@@ -10,11 +10,11 @@
 import type { SqlDialect } from "./sql-guard.js";
 import { nanToNull } from "../../database/db/nan-params.js";
 
-export interface SqlResult {
+interface SqlResult {
   rows: unknown;
 }
 
-export interface SqlStatement {
+interface SqlStatement {
   sql: string;
   params: unknown[];
   method: string;

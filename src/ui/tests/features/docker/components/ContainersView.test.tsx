@@ -1,0 +1,72 @@
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+
+const api = vi.hoisted(() => ({
+  containerAction: vi.fn(async () => ({})),
+  allStats: vi.fn(async () => ({})),
+}));
+vi.mock("@/features/docker/docker-api", () => ({
+  useDockerApi: () => api,
+}));
+
+import { ContainersView } from "@/features/docker/containers/ContainersView";
+import type { DockerContainer } from "@/features/docker/types";
+
+const make = (name: string, state: string) =>
+  ({
+    id: `${name}-id`,
+    name: `/${name}`,
+    image: `${name}:latest`,
+    state,
+    status: "",
+    ports: "0.0.0.0:8080->80/tcp",
+    created: "",
+  }) as unknown as DockerContainer;
+
+const containers = [make("web", "running"), make("db", "exited")];
+
+function view(onOpen = vi.fn(), onRefresh = vi.fn()) {
+  return render(
+    <ContainersView
+      nav={null}
+      sessionId="s1"
+      containers={containers}
+      loaded
+      onRefresh={onRefresh}
+      onOpen={onOpen}
+    />,
+  );
+}
+
+describe("ContainersView", () => {
+  it("shows one row per container and filters by search", () => {
+    view();
+    expect(screen.getByText("web")).toBeTruthy();
+    expect(screen.getByText("db")).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText("docker.searchPlaceholder"), {
+      target: { value: "db" },
+    });
+    expect(screen.queryByText("web")).toBeNull();
+    expect(screen.getByText("db")).toBeTruthy();
+  });
+
+  it("stops a running container from its row", async () => {
+    const onRefresh = vi.fn();
+    view(vi.fn(), onRefresh);
+    fireEvent.click(screen.getByLabelText("docker.stop"));
+    await waitFor(() =>
+      expect(api.containerAction).toHaveBeenCalledWith("s1", "web-id", "stop"),
+    );
+    await waitFor(() => expect(onRefresh).toHaveBeenCalled());
+  });
+
+  it("opens the logs of a container", () => {
+    const onOpen = vi.fn();
+    view(onOpen);
+    fireEvent.click(screen.getAllByLabelText("docker.logs")[0]);
+    expect(onOpen).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "web-id" }),
+      "logs",
+    );
+  });
+});

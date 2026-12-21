@@ -1,0 +1,298 @@
+import { WebSocket } from "ws";
+import { type ClientChannel, type PseudoTtyOptions } from "ssh2";
+import { getErrorMessage } from "./helpers.js";
+import { bridgeX11 } from "../shared/x11.js";
+import { stripTerminalQueries } from "./terminal-queries.js";
+
+import { tmuxSessionOf } from "./socket-tmux.js";
+import { cleanupAuthState } from "./socket-auth.js";
+
+import type {
+  ConnectAttempt,
+  TerminalConnection,
+} from "./terminal-connection.js";
+import { onShellOpened } from "./connect-shell.js";
+
+export function onConnectionReady(c: TerminalConnection, a: ConnectAttempt) {
+  // The tab closed during the handshake: nobody will attach, so
+  // don't open a shell that would sit detached until the timeout.
+  if (c.ws.readyState !== WebSocket.OPEN) {
+    clearTimeout(a.connectionTimeout);
+    a.pendingConn.end();
+    return;
+  }
+  if (a.serverHostId != null) {
+    a.clearOnlineStatus ??= c.ctx.hosts.trackSession(a.serverHostId);
+  }
+  clearTimeout(a.connectionTimeout);
+  a.isAuthRetrying = false;
+  if (a.bannerHoldPending) {
+    a.bannerHoldPending = false;
+    c.ws.send(
+      JSON.stringify({
+        type: `${a.prepared?.authType}_check_completed`,
+        hostId: a.id,
+      }),
+    );
+  }
+  c.sshLogger.success("SSH connection established", {
+    operation: "terminal_ssh_connected",
+    sessionId: c.sessionId,
+    userId: c.userId,
+    hostId: a.id,
+    ip: a.ip,
+  });
+
+  // SSH callbacks use the session owner for deferred audit work.
+  void c
+    .asSessionOwner(async () => {
+      await c.ctx.audit.record({
+        action: "ssh_connect",
+        resourceType: "host",
+        resourceId: String(a.id),
+        resourceName: `${a.username}@${a.ip}:${a.port}`,
+        success: true,
+      });
+    })
+    .catch((error) => {
+      c.sshLogger.warn("Failed to record the SSH connect audit entry", {
+        operation: "audit_record_error",
+        hostId: a.id,
+        error: getErrorMessage(error),
+      });
+    });
+  if (c.totpPromptSent) {
+    c.authLogger.success("TOTP verification successful for SSH session", {
+      operation: "terminal_totp_success",
+      sessionId: c.sessionId,
+      userId: c.userId,
+      hostId: a.id,
+    });
+  }
+  a.sendLog("handshake", "success", "SSH handshake completed");
+  a.sendLog("auth", "success", `Authentication successful for ${a.username}`);
+  a.sendLog("connected", "success", "Connection established");
+
+  a.hostDisplayName = `${a.username}@${a.ip}:${a.port}`;
+  a.tabInstanceId = a.hostConfig.instanceId;
+  // The recordings.writer provider decides per host and user.
+  a.sessionLoggingEnabled = true;
+  c.currentSessionId = c.sessionManager.createSession(
+    c.userId,
+    a.id,
+    a.hostDisplayName,
+    a.connectData.cols,
+    a.connectData.rows,
+    a.tabInstanceId,
+    a.sessionLoggingEnabled,
+  );
+  a.createdSession = c.sessionManager.getSession(c.currentSessionId);
+  if (a.createdSession && !a.createdSession.hostSyncId) {
+    a.createdSession.hostSyncId = a.hostSyncId ?? null;
+  }
+
+  // If createSession returned an existing live session (duplicate tabInstanceId),
+  // close the newly-established SSH connection and attach this WS to the live session instead.
+  a.existingSession = c.sessionManager.getSession(c.currentSessionId);
+  if (
+    a.existingSession &&
+    a.existingSession.sshStream &&
+    !a.existingSession.sshStream.destroyed &&
+    a.existingSession.sshConn !== c.sshConn
+  ) {
+    const reusedSessionId = c.currentSessionId;
+    c.sshLogger.info(
+      "Reusing existing live session after duplicate connectToHost, closing new SSH conn",
+      {
+        operation: "terminal_reuse_existing_session",
+        sessionId: reusedSessionId,
+        tabInstanceId: a.tabInstanceId,
+        userId: c.userId,
+      },
+    );
+    // Null out currentSessionId before ending the duplicate connection so
+    // the sshConn "close" handler does not destroy the reused session.
+    // Set isDuplicateConnDiscarded so the close handler does not send a
+    // "disconnected" message to the new WS that is now attached to the live session.
+    // Null out currentSessionId before ending the duplicate connection so
+    // the sshConn "close" handler does not destroy the reused session.
+    // Set isDuplicateConnDiscarded so the close handler exits without
+    // sending a "disconnected" message to the new WS.
+    c.currentSessionId = null;
+    c.isDuplicateConnDiscarded = true;
+    clearTimeout(a.connectionTimeout);
+    try {
+      c.sshConn?.end();
+    } catch {
+      /* ignore */
+    }
+    try {
+      c.lastJumpClient?.end();
+    } catch {
+      /* ignore */
+    }
+    c.lastJumpClient = null;
+    c.sshConn = null;
+    c.sshStream = null;
+
+    // Point this WS handler's closure at the live session so the input
+    // handler can forward keystrokes via currentSessionId.
+    c.currentSessionId = reusedSessionId;
+    c.sshStream = a.existingSession.sshStream;
+    c.sshConn = a.existingSession.sshConn;
+    c.isConnecting = false;
+    c.isConnected = true;
+    c.sessionManager.attachWs(reusedSessionId, c.userId, c.ws, a.tabInstanceId);
+
+    const buffered = stripTerminalQueries(
+      c.sessionManager.getBuffer(a.existingSession),
+    );
+    if (buffered) {
+      c.ws.send(JSON.stringify({ type: "data", data: buffered }));
+    }
+    c.ws.send(
+      JSON.stringify({
+        type: "sessionCreated",
+        sessionId: reusedSessionId,
+      }),
+    );
+    c.ws.send(
+      JSON.stringify({
+        type: "sessionAttached",
+        sessionId: reusedSessionId,
+        tmuxSession: tmuxSessionOf(a.existingSession),
+      }),
+    );
+    c.ws.send(
+      JSON.stringify({
+        type: "connected",
+        message: "Session reattached",
+      }),
+    );
+    return;
+  }
+
+  c.sshLogger.info("Terminal session created after SSH ready", {
+    operation: "terminal_session_created",
+    sessionId: c.currentSessionId,
+    userId: c.userId,
+    hostId: a.id,
+    tabInstanceId: a.tabInstanceId,
+    ip: a.ip,
+    port: a.port,
+  });
+
+  a.conn = c.sshConn;
+
+  if (!a.conn || c.isCleaningUp || !c.sshConn) {
+    c.sshLogger.warn(
+      "SSH connection was cleaned up before shell could be created",
+      {
+        operation: "ssh_shell",
+        hostId: a.id,
+        ip: a.ip,
+        port: a.port,
+        username: a.username,
+        isCleaningUp: c.isCleaningUp,
+        connNull: !a.conn,
+        sshConnNull: !c.sshConn,
+      },
+    );
+    c.ws.send(
+      JSON.stringify({
+        type: "error",
+        message: "SSH connection was closed before terminal could be created",
+      }),
+    );
+    if (c.currentSessionId) {
+      c.sessionManager.destroySession(c.currentSessionId);
+      c.currentSessionId = null;
+    }
+    cleanupAuthState(c, a.connectionTimeout);
+    return;
+  }
+
+  c.isShellInitializing = true;
+  c.isConnecting = false;
+  c.isConnected = true;
+
+  if (!c.sshConn) {
+    c.sshLogger.error(
+      "SSH connection became null right before shell creation",
+      {
+        operation: "ssh_shell",
+        hostId: a.id,
+      },
+    );
+    c.ws.send(
+      JSON.stringify({
+        type: "error",
+        message: "SSH connection lost during setup",
+      }),
+    );
+    c.isShellInitializing = false;
+    if (c.currentSessionId) {
+      c.sessionManager.destroySession(c.currentSessionId);
+      c.currentSessionId = null;
+    }
+    cleanupAuthState(c, a.connectionTimeout);
+    return;
+  }
+
+  c.sshLogger.info("Creating shell", {
+    operation: "ssh_shell_start",
+    hostId: a.id,
+    ip: a.ip,
+    port: a.port,
+    username: a.username,
+  });
+
+  a.shellCallbackReceived = false;
+  a.shellTimeout = setTimeout(() => {
+    if (!a.shellCallbackReceived && c.isShellInitializing) {
+      c.sshLogger.error("Shell creation timeout - no response from server", {
+        operation: "ssh_shell_timeout",
+        hostId: a.id,
+        ip: a.ip,
+        port: a.port,
+        username: a.username,
+      });
+      c.isShellInitializing = false;
+      c.ws.send(
+        JSON.stringify({
+          type: "error",
+          message:
+            "Shell creation timeout. The server may not support interactive shells or the connection was interrupted.",
+        }),
+      );
+      if (c.currentSessionId) {
+        c.sessionManager.destroySession(c.currentSessionId);
+        c.currentSessionId = null;
+      }
+      cleanupAuthState(c, a.connectionTimeout);
+    }
+  }, 15000);
+
+  if (a.x11Display) {
+    const stopX11 = bridgeX11(a.conn as never, a.x11Display, (error) =>
+      c.sshLogger.warn("X11 channel could not reach the X server", {
+        operation: "ssh_x11",
+        hostId: a.id,
+        error: getErrorMessage(error),
+      }),
+    );
+    a.conn.once("close", stopX11);
+  }
+
+  a.conn.shell(
+    {
+      rows: a.connectData.rows,
+      cols: a.connectData.cols,
+      term: "xterm-256color",
+    } as PseudoTtyOptions,
+    a.x11Display ? { x11: { single: false, screen: a.x11Display.screen } } : {},
+    c.bind((err: Error | undefined, stream: ClientChannel) =>
+      onShellOpened(c, a, err, stream),
+    ),
+  );
+}

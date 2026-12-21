@@ -18,7 +18,7 @@ export interface SplitDropHover {
   rect: { left: number; top: number; width: number; height: number };
 }
 
-export interface SplitDragState {
+interface SplitDragState {
   source: SplitDragSource;
   x: number;
   y: number;

@@ -1,0 +1,240 @@
+{
+  "nav": {
+    "alerts": "Alerty"
+  },
+  "permissions": {
+    "use": {
+      "title": "Używanie alertów",
+      "description": "Otrzymuj alerty w skrzynce odbiorczej i wysyłaj je do własnych kanałów."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Ogólne",
+      "email": "E-mail",
+      "mobile": "Aplikacja mobilna"
+    },
+    "mobileHint": "Telefon połączony z aplikacją Termix. Możesz go wyłączyć lub zmienić, jakie powiadomienia ma otrzymywać, w ustawieniach aplikacji.",
+    "admin": {
+      "announcements": {
+        "label": "Komunikaty Termix",
+        "description": "Wyświetlaj wiadomości od zespołu Termix, takie jak komunikaty bezpieczeństwa i informacje o wydaniach, w skrzynce odbiorczej wszystkich użytkowników."
+      },
+      "retentionDays": {
+        "label": "Czas przechowywania alertów (dni)",
+        "description": "Starsze alerty są usuwane ze skrzynek odbiorczych."
+      },
+      "smtpHost": {
+        "label": "Serwer SMTP",
+        "description": "Wymagany dla kanałów e-mail. Pozostaw puste, aby wyłączyć e-maile.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "Port SMTP",
+        "description": "Zazwyczaj 587 z STARTTLS lub 465 z TLS."
+      },
+      "smtpSecure": {
+        "label": "Używaj TLS od początku",
+        "description": "Włącz dla portu 465. Pozostaw wyłączone dla portu 587, który automatycznie aktualizuje połączenie do TLS."
+      },
+      "smtpUser": {
+        "label": "Nazwa użytkownika SMTP",
+        "description": "Pozostaw puste, jeśli serwer nie wymaga logowania."
+      },
+      "smtpPassword": {
+        "label": "Hasło SMTP",
+        "description": "Przechowywane w zaszyfrowanej formie."
+      },
+      "smtpFrom": {
+        "label": "Adres nadawcy",
+        "description": "Adres, z którego wysyłane są alerty.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Powiadomienia o alertach",
+        "description": "Które nowe alerty mają się pojawiać jako powiadomienia podczas korzystania z Termix. Wszystkie trafiają również do skrzynki odbiorczej.",
+        "all": "Wszystkie alerty",
+        "warning": "Ostrzeżenia i krytyczne",
+        "critical": "Tylko krytyczne",
+        "off": "Brak"
+      },
+      "alwaysShowActions": {
+        "label": "Zawsze pokazuj przyciski",
+        "description": "Utrzymuj przyciski pod każdym alertem, kanałem i regułą widoczne. Wyłącz, aby pokazywać je tylko po najechaniu kursorem."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Skrzynka odbiorcza",
+    "channels": "Kanały",
+    "rules": "Reguły dostarczania"
+  },
+  "severity": {
+    "info": "Info",
+    "success": "Sukces",
+    "warning": "Ostrzeżenie",
+    "critical": "Krytyczne"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Otwórz",
+    "view": "Podgląd",
+    "viewInInbox": "Podgląd w skrzynce odbiorczej",
+    "close": "Zamknij",
+    "unread": "Nieprzeczytane",
+    "deliveryFailed_one": "{{count}} kanał nieudany",
+    "deliveryFailed_few": "{{count}} kanały nieudane",
+    "deliveryFailed_many": "{{count}} kanałów nieudanych",
+    "deliveryFailed_other": "{{count}} kanałów nieudanych",
+    "markRead": "Oznacz jako przeczytane",
+    "markUnread": "Oznacz jako nieprzeczytane",
+    "markAllRead": "Oznacz wszystkie jako przeczytane",
+    "delete": "Usuń",
+    "clearRead": "Usuń przeczytane alerty",
+    "cleared_one": "Usunięto {{count}} alert",
+    "cleared_few": "Usunięto {{count}} alerty",
+    "cleared_many": "Usunięto {{count}} alertów",
+    "cleared_other": "Usunięto {{count}} alertów",
+    "filterAll": "Wszystkie",
+    "filterUnread": "Nieprzeczytane",
+    "anySeverity": "Każdy poziom ważności",
+    "anySource": "Każde źródło",
+    "openAll": "Otwórz w karcie",
+    "empty": "Brak alertów.",
+    "emptyUnread": "Masz wszystko na bieżąco.",
+    "loadMore": "Załaduj więcej",
+    "deleteConfirm": "Usunąć alert {{title}}?",
+    "clearReadConfirm": "Usunąć wszystkie przeczytane alerty?",
+    "search": "Szukaj alertów",
+    "noMatches": "Żaden alert nie pasuje do wyszukiwania."
+  },
+  "channels": {
+    "intro": "Kanały to miejsca, gdzie alerty mogą być wysyłane poza Termix. Zasady dostawy decydują, które alerty z nich korzystają.",
+    "add": "Dodaj kanał",
+    "edit": "Edytuj kanał",
+    "test": "Wyślij test",
+    "testSent": "Testowy alert wysłany",
+    "testFailed": "Test nieudany: {{error}}",
+    "deleteConfirm": "Usunąć kanał „{{name}}”?",
+    "deleted": "Kanał usunięty",
+    "empty": "Brak kanałów.",
+    "enabled": "Włączony",
+    "needsSave": "Ten kanał musi zostać otwarty i zapisany ponownie, zanim będzie mógł wysyłać wiadomości.",
+    "name": "Nazwa",
+    "nameRequired": "Nazwa jest wymagana",
+    "type": "Typ",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "E-mail"
+    },
+    "emailUnavailable": "E-mail wymaga serwera SMTP, który administrator konfiguruje w ustawieniach alertów.",
+    "webhookUrl": "URL",
+    "webhookHint": "Otrzymuje ciało JSON dla każdego alertu.",
+    "method": "Metoda",
+    "headers": "Nagłówki",
+    "headersHint": "Po jednym w wierszu, np. Nazwa: wartość. Zapisana wartość jest ukryta; pozostaw pole puste, aby ją zachować.",
+    "savedKeep": "Zapisano. Pozostaw puste, aby zachować.",
+    "savedUrl": "Zapisano dla {{origin}}. Pozostaw puste, aby zachować.",
+    "bodyTemplate": "Szablon treści (opcjonalnie)",
+    "bodyTemplateHint": "Własny szablon treści w formacie JSON, dla usług takich jak Mattermost. Umieść wartości w cudzysłowie: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Puste pole wysyła standardową treść.",
+    "telegramToken": "Token bota",
+    "telegramTokenHint": "Utwórz bota za pomocą BotFather w Telegramie i wklej otrzymany token.",
+    "telegramChat": "ID czatu",
+    "telegramChatHint": "Czat, grupa lub kanał, w którym ma zostać opublikowana wiadomość, np. -1001234567890 lub @mychannel. Najpierw dodaj bota do tego czatu.",
+    "ntfyServer": "URL serwera",
+    "ntfyTopic": "Temat",
+    "ntfyToken": "Token dostępu (opcjonalnie)",
+    "slackUrl": "Adres URL webhooka Slack",
+    "slackHint": "Dodaj aplikację Incoming Webhooks do przestrzeni roboczej Slack i wybierz kanał.",
+    "teamsUrl": "Adres URL przepływu pracy Teams",
+    "teamsHint": "W kanale Teams dodaj przepływ pracy „Post to a channel when a webhook request is received” i wklej jego adres URL.",
+    "gotifyServer": "Adres URL serwera",
+    "gotifyToken": "Token aplikacji",
+    "gotifyTokenHint": "Utwórz aplikację w Gotify w sekcji Apps i wklej jej token.",
+    "pushoverToken": "Token aplikacji",
+    "pushoverTokenHint": "Utwórz aplikację na pushover.net i wklej jej token API.",
+    "pushoverUser": "Klucz użytkownika lub grupy",
+    "pushoverUserHint": "Wyświetlany na pulpicie nawigacyjnym pushover.net.",
+    "matrixServer": "Adres URL domowego serwera",
+    "matrixRoom": "Identyfikator pokoju",
+    "matrixRoomHint": "Ustawienia pokoju, Zaawansowane, np. !abcdef:matrix.org. Najpierw zaprosz konto bota do pokoju.",
+    "matrixToken": "Token dostępu",
+    "matrixTokenHint": "Token dostępu konta, które publikuje wiadomości. Użyj osobnego konta bota.",
+    "discordUrl": "URL webhooka Discord",
+    "discordHint": "Z ustawień kanału w Discordzie, w sekcji Integracje.",
+    "discordUsername": "Nazwa wyświetlana (opcjonalnie)",
+    "discordAvatar": "URL awatara (opcjonalnie)",
+    "emailTo": "Wyślij do",
+    "emailHint": "Oddziel wiele adresów przecinkami.",
+    "privateNetwork": "Zezwól na adres sieci prywatnej",
+    "privateNetworkHint": "Działa tylko dla hostów, które administrator dodał do listy punktów końcowych prywatnych."
+  },
+  "rules": {
+    "intro": "Zasada dostawy wysyła pasujące alerty do Twoich kanałów. Alerty zawsze pozostają również w skrzynce odbiorczej.",
+    "add": "Dodaj zasadę",
+    "edit": "Edytuj zasadę",
+    "empty": "Brak zasad, więc alerty pojawiają się tylko w skrzynce odbiorczej.",
+    "needChannel": "Najpierw dodaj kanał.",
+    "enabled": "Włączony",
+    "name": "Nazwa",
+    "nameRequired": "Nazwa jest wymagana",
+    "match": "Alerty do wysłania",
+    "matchHint": "* dla wszystkich, automations.* dla wszystkich z automatyzacji lub jedna konkretna kategoria.",
+    "minSeverity": "Przynajmniej",
+    "channels": "Wyślij do",
+    "channelRequired": "Wybierz przynajmniej jeden kanał",
+    "deleteConfirm": "Usunąć zasadę „{{name}}”?",
+    "everything": "Wszystko",
+    "summary": "{{match}}, {{severity}} lub wyższy, do {{channels}}"
+  },
+  "actions": {
+    "cancel": "Anuluj",
+    "save": "Zapisz",
+    "delete": "Usuń"
+  },
+  "widget": {
+    "name": "Strumień alertów",
+    "description": "Twoje najnowsze alerty z szybką opcją oznaczania jako przeczytane",
+    "maxItems": "Maks. liczba elementów",
+    "showRead": "Pokaż odczytane alerty",
+    "allClear": "Wszystko w porządku",
+    "loading": "Ładowanie..."
+  },
+  "plugin": {
+    "name": "Alerty",
+    "description": "Jedna skrzynka odbiorcza dla wszystkich powiadomień w Termix, z dostarczaniem do webhooków, ntfy, Discorda i e-maila."
+  },
+  "alertSettings": {
+    "title": "Ustawienia alertów",
+    "display": "Wyświetlanie"
+  },
+  "card": {
+    "title": "Alerty",
+    "denied": "Nie możesz wyświetlać alertów."
+  },
+  "operations": {
+    "unread": {
+      "title": "Nieprzeczytane alerty"
+    },
+    "send": {
+      "title": "Wyślij mi alert",
+      "alertTitle": "Tytuł",
+      "body": "Wiadomość",
+      "severity": "Poziom ważności",
+      "info": "Info",
+      "success": "Sukces",
+      "warning": "Ostrzeżenie",
+      "critical": "Krytyczny"
+    }
+  }
+}

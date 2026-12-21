@@ -14,7 +14,6 @@ vi.mock("@/main-axios", async (importOriginal) => ({
 import {
   ForeignViewHost,
   ensureForeignConsumer,
-  foreignStateFor,
   mountForeignView,
   placeForeignViews,
   resetForeignViews,
@@ -88,24 +87,6 @@ afterEach(() => {
 });
 
 describe("granted web views in frames", () => {
-  it("takes only a grant, never an address, from the frame", () => {
-    consumer();
-    expect(mountForeignView("c1", { id: "w1", web: GRANT })).toBe(true);
-    expect(
-      mountForeignView("c1", { id: "w2", web: "https://evil.example/" }),
-    ).toBe(false);
-    expect(mountForeignView("c1", { id: "w3", web: "A".repeat(48) })).toBe(
-      false,
-    );
-    // An id already used for a grant can't be swapped to another page.
-    expect(mountForeignView("c1", { id: "w1", web: "b".repeat(48) })).toBe(
-      false,
-    );
-    expect(foreignStateFor("c1")?.views).toEqual([
-      expect.objectContaining({ id: "w1", web: GRANT }),
-    ]);
-  });
-
   it("asks core for the page as the frame's own plugin, in a credentialless sandbox", async () => {
     consumer("web-endpoint");
     render(<ForeignViewHost />);

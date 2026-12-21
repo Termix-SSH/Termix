@@ -11,7 +11,7 @@ import type {
   PluginConnectPolicyDecision,
   PluginConnectPolicyInput,
   PluginConnectPolicyProvider,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../plugins/sdk/backend.js";
 import { pluginLogger } from "../utils/logger.js";
 import { stepUpAt } from "../auth/step-up.js";
 
@@ -22,7 +22,7 @@ interface Entry {
 
 const providers = new Map<symbol, Entry>();
 
-export type ConnectPolicyResult =
+type ConnectPolicyResult =
   | { decision: "allow" }
   | {
       decision: "deny" | "request";

@@ -16,10 +16,6 @@ export function publishShellController(next: ShellController | null): void {
   for (const listener of listeners) listener();
 }
 
-export function getShellController(): ShellController | null {
-  return current;
-}
-
 export function useShellSnapshot(): ShellController | null {
   return useSyncExternalStore(
     (listener) => {

@@ -16,7 +16,7 @@ import {
   utf8Decode,
   utf8Encode,
   watchdog,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../../hosts/scripts/index.js";
 
 describe("text helpers", () => {
   it("encodes base64 like Buffer does", () => {

@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Solarized",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#002b36",
+    "frame": "#073642",
+    "field": "#00212b",
+    "group": "#0b3c49",
+    "hover": "#0f4250",
+    "line": "#1f4e5a",
+    "fg": "#d3dcdc",
+    "fg-dim": "#a9b8b8",
+    "selected": "#0d4466",
+    "selected-fg": "#ffffff",
+    "primary": "#24596a",
+    "primary-fg": "#ffffff",
+    "accent": "#268bd2",
+    "accent-fg": "#001f27",
+    "link": "#6ab8ef",
+    "ok": "#a8bd2c",
+    "warn": "#dcab2a",
+    "error": "#f88f88",
+    "focus": "#268bd2",
+    "scrollbar": "#2f5f6b"
+  }
+}

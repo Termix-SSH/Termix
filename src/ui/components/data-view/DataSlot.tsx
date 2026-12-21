@@ -127,7 +127,7 @@ export function useDataSlotValues(
   return { reporters, shown, legacy, context: stableContext };
 }
 
-export interface DataSlotProps {
+interface DataSlotProps {
   slotId: string;
   /** The host id or tab id. */
   rowKey: string | number;
@@ -274,18 +274,20 @@ function FrameDataSlot({
 /**
  * Draws host badges, status indicators or editor toolbar items for one host:
  * plain values through DataValues, and components from in-page plugins as is.
- * Dot only badges are left to the row's dot group.
  */
 export function HostDataItems({
   host,
   items,
   layout = "row",
   className,
+  noDots = false,
 }: {
   host: Host;
   items: HostBadgeDef[];
   layout?: DataLayout;
   className?: string;
+  /** Leaves out dot values. Host rows show status only with their stripe. */
+  noDots?: boolean;
 }) {
   const context = useMemo(() => ({ host }), [host]);
   const row = String(host.id);
@@ -302,7 +304,11 @@ export function HostDataItems({
                 rowKey={row}
                 draw={(parts) => (
                   <DataValues
-                    values={parts}
+                    values={
+                      noDots
+                        ? parts?.filter((part) => part.shape !== "dot")
+                        : parts
+                    }
                     layout={layout}
                     className={className}
                     onAction={(actionId) =>

@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Nord",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#2e3440",
+    "frame": "#353b49",
+    "field": "#272c36",
+    "group": "#3a404e",
+    "hover": "#3f4656",
+    "line": "#4c566a",
+    "fg": "#eceff4",
+    "fg-dim": "#bcc5d6",
+    "selected": "#3a4d68",
+    "selected-fg": "#ffffff",
+    "primary": "#4c566a",
+    "primary-fg": "#ffffff",
+    "accent": "#88c0d0",
+    "accent-fg": "#2e3440",
+    "link": "#8fcbdb",
+    "ok": "#b0cc98",
+    "warn": "#ebcb8b",
+    "error": "#f0a0a6",
+    "focus": "#88c0d0",
+    "scrollbar": "#4c566a"
+  }
+}

@@ -19,7 +19,7 @@ export class ProviderBridgeError extends Error {
   readonly code = "SANDBOX_VALUE";
 }
 
-export interface LockSnapshot {
+interface LockSnapshot {
   locked: Map<number, string | null>;
   allowManualCreate: boolean;
 }
@@ -65,7 +65,7 @@ export class SnapshotLockProvider implements PluginHostLockProvider {
 
 const STATUSES = new Set(["online", "reachable", "offline"]);
 
-export function readStatusEntry(raw: unknown): PluginHostStatusEntry | null {
+function readStatusEntry(raw: unknown): PluginHostStatusEntry | null {
   if (!raw || typeof raw !== "object") return null;
   const { status, lastChecked } = raw as Record<string, unknown>;
   if (typeof status !== "string" || !STATUSES.has(status)) return null;

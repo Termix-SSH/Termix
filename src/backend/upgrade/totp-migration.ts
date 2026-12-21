@@ -30,7 +30,7 @@ const PLUGIN_ID = "totp";
 const FACTOR_ID = "totp";
 const ENROLLMENTS_TABLE = "p_totp_enrollments";
 
-export interface TotpMigrationResult {
+interface TotpMigrationResult {
   /** user_second_factors rows written or moved to the plugin. */
   factors: number;
   /** Secrets moved into the plugin's table. */

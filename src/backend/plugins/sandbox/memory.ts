@@ -8,7 +8,7 @@ import os from "node:os";
 import type { SandboxStatus } from "./supervisor.js";
 
 /** Over this share of the limit the plugins page warns and admins get told. */
-export const MEMORY_WARN_SHARE = 0.8;
+const MEMORY_WARN_SHARE = 0.8;
 const CHECK_MS = 10 * 60_000;
 const ALERT_EVERY_MS = 24 * 60 * 60_000;
 
@@ -202,11 +202,6 @@ export function startMemoryWatch(): void {
   if (timer) return;
   timer = setInterval(() => void checkMemoryOnce().catch(() => {}), CHECK_MS);
   timer.unref?.();
-}
-
-export function stopMemoryWatch(): void {
-  if (timer) clearInterval(timer);
-  timer = null;
 }
 
 /** Test seam. */

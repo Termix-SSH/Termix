@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button } from "@/components/button.tsx";
+import { Button, ButtonGroup } from "@/components/button.tsx";
 import { PasswordInput } from "@/components/password-input.tsx";
 import { Label } from "@/components/label.tsx";
 import { PanePrompt } from "@/components/surface/surface-scope";
@@ -7,17 +7,9 @@ import {
   PROMPT_BUTTON,
   PROMPT_PRIMARY_BUTTON,
 } from "@/components/surface/prompt-styles";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/tabs.tsx";
-import { Shield, AlertCircle, Upload } from "lucide-react";
+import { KeyIcon, UploadIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
-import CodeMirror from "@uiw/react-codemirror";
-import { oneDark } from "@codemirror/theme-one-dark";
-import { EditorView } from "@codemirror/view";
+import { Textarea } from "@/components/textarea";
 
 interface SSHAuthDialogProps {
   isOpen: boolean;
@@ -124,160 +116,106 @@ export function SSHAuthDialog({
     }
   };
 
+  const field = (label: string, input: React.ReactNode, hint?: string) => (
+    <div className="flex flex-col gap-1">
+      <Label className="text-small text-fg-dim">{label}</Label>
+      {input}
+      {hint && <p className="text-small text-fg-dim">{hint}</p>}
+    </div>
+  );
+
   return (
     <PanePrompt
       open
       layer="connection"
       backgroundColor={backgroundColor}
-      icon={<Shield className="size-4" />}
-      title={t("auth.sshAuthenticationRequired")}
-      description={<span className="font-mono">{hostDisplay}</span>}
-      className="max-w-xl"
+      icon={<KeyIcon className="size-icon" />}
+      title={getReasonMessage()}
+      description={
+        <div className="flex flex-col gap-1">
+          <span className={reason === "auth_failed" ? "text-error" : undefined}>
+            {getReasonDescription()}
+          </span>
+          <span className="truncate font-mono text-small">{hostDisplay}</span>
+        </div>
+      }
     >
-      <form onSubmit={handleSubmit}>
-        <div className="flex flex-col gap-3">
-          <div
-            className={`flex items-start gap-3 p-3 border ${
-              reason === "auth_failed"
-                ? "border-destructive/20 bg-destructive/10"
-                : "border-border bg-muted/10"
-            }`}
-          >
-            <AlertCircle
-              className={`size-4 shrink-0 mt-0.5 ${reason === "auth_failed" ? "text-destructive" : "text-accent-brand"}`}
-            />
-            <div>
-              <p
-                className={`text-[10px] font-bold uppercase tracking-widest ${reason === "auth_failed" ? "text-destructive" : ""}`}
-              >
-                {getReasonMessage()}
-              </p>
-              <p
-                className={`text-xs mt-1 ${reason === "auth_failed" ? "text-destructive/80" : "text-muted-foreground"}`}
-              >
-                {getReasonDescription()}
-              </p>
-            </div>
-          </div>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <ButtonGroup<"password" | "key">
+          tabs
+          label={t("auth.sshAuthenticationRequired")}
+          value={authTab}
+          onChange={setAuthTab}
+          className="w-full [&>*]:flex-1"
+          items={[
+            { value: "password", label: t("credentials.password") },
+            { value: "key", label: t("credentials.sshKey") },
+          ]}
+        />
 
-          <Tabs
-            value={authTab}
-            onValueChange={(v) => setAuthTab(v as "password" | "key")}
-          >
-            <TabsList className="w-full rounded-none">
-              <TabsTrigger
-                value="password"
-                className="flex-1 rounded-none text-[10px] font-bold uppercase tracking-widest"
-              >
-                {t("credentials.password")}
-              </TabsTrigger>
-              <TabsTrigger
-                value="key"
-                className="flex-1 rounded-none text-[10px] font-bold uppercase tracking-widest"
-              >
-                {t("credentials.sshKey")}
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="password" className="mt-3 flex flex-col gap-2">
-              <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                {t("credentials.password")}
-              </Label>
-              <PasswordInput
-                placeholder={t("placeholders.enterPassword")}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoFocus
-                className="rounded-none bg-muted/50 border-border text-xs"
-              />
-              <p className="text-[10px] text-muted-foreground">
-                {t("auth.sshPasswordDescription")}
-              </p>
-            </TabsContent>
-
-            <TabsContent value="key" className="mt-3 flex flex-col gap-3">
-              <div className="flex flex-col gap-2">
-                <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                  {t("credentials.sshPrivateKey")}
-                </Label>
+        {authTab === "password" ? (
+          field(
+            t("credentials.password"),
+            <PasswordInput
+              placeholder={t("placeholders.enterPassword")}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoFocus
+            />,
+            t("auth.sshPasswordDescription"),
+          )
+        ) : (
+          <>
+            {field(
+              t("credentials.sshPrivateKey"),
+              <>
                 <div className="relative">
                   <input
                     id="key-upload"
                     type="file"
                     accept="*,.pem,.key,.ppk,.txt"
                     onChange={handleKeyFileUpload}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                   />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="w-full justify-start rounded-none text-[10px] font-bold uppercase tracking-widest border-border"
-                  >
-                    <Upload className="size-3.5 mr-2" />
+                  <Button type="button" className="w-full justify-start">
+                    <UploadIcon />
                     <span className="truncate">
                       {t("credentials.uploadPrivateKeyFile")}
                     </span>
                   </Button>
                 </div>
-                <CodeMirror
+                <Textarea
+                  aria-label={t("placeholders.pastePrivateKey")}
                   value={sshKey}
-                  onChange={(value) => setSshKey(value)}
+                  onChange={(e) => setSshKey(e.target.value)}
                   placeholder={t("placeholders.pastePrivateKey")}
-                  theme={oneDark}
-                  className="border border-border text-xs"
-                  minHeight="160px"
-                  maxHeight="260px"
-                  basicSetup={{
-                    lineNumbers: true,
-                    foldGutter: false,
-                    dropCursor: false,
-                    allowMultipleSelections: false,
-                    highlightSelectionMatches: false,
-                    searchKeymap: false,
-                  }}
-                  extensions={[
-                    EditorView.theme({
-                      ".cm-scroller": {
-                        overflow: "auto",
-                        scrollbarWidth: "thin",
-                        scrollbarColor:
-                          "var(--scrollbar-thumb) var(--scrollbar-track)",
-                      },
-                    }),
-                  ]}
+                  rows={6}
+                  spellCheck={false}
+                  className="resize-none font-mono text-small"
                 />
-              </div>
+              </>,
+            )}
+            {field(
+              `${t("credentials.keyPassword")} (${t("common.optional")})`,
+              <PasswordInput
+                placeholder={t("placeholders.keyPassword")}
+                value={keyPassword}
+                onChange={(e) => setKeyPassword(e.target.value)}
+              />,
+              t("auth.sshKeyPasswordDescription"),
+            )}
+            {field(
+              `${t("credentials.password")} (${t("common.optional")})`,
+              <PasswordInput
+                placeholder={t("placeholders.enterPassword")}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />,
+            )}
+          </>
+        )}
 
-              <div className="flex flex-col gap-2">
-                <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                  {t("credentials.keyPassword")} ({t("common.optional")})
-                </Label>
-                <PasswordInput
-                  placeholder={t("placeholders.keyPassword")}
-                  value={keyPassword}
-                  onChange={(e) => setKeyPassword(e.target.value)}
-                  className="rounded-none bg-muted/50 border-border text-xs"
-                />
-                <p className="text-[10px] text-muted-foreground">
-                  {t("auth.sshKeyPasswordDescription")}
-                </p>
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                  {t("credentials.password")} ({t("common.optional")})
-                </Label>
-                <PasswordInput
-                  placeholder={t("placeholders.enterPassword")}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="rounded-none bg-muted/50 border-border text-xs"
-                />
-              </div>
-            </TabsContent>
-          </Tabs>
-        </div>
-
-        <div className="flex justify-end gap-2 pt-3">
+        <div className="flex justify-end gap-2">
           <button
             type="button"
             onClick={onCancel}

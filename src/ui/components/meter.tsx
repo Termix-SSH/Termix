@@ -1,55 +1,84 @@
 import { cn } from "@/lib/utils";
-import { usageBarColor, usageColor } from "@/lib/usage-color";
 
-/** A usage bar on the shared color ramp. */
+/** The state a usage percent is in: ok, then warn from 75, error from 90. */
+export function meterTone(
+  percent: number | null,
+): "ok" | "warn" | "error" | "none" {
+  if (percent === null) return "none";
+  if (percent >= 90) return "error";
+  if (percent >= 75) return "warn";
+  return "ok";
+}
+
+const FILL = {
+  ok: "bg-ok",
+  warn: "bg-warn",
+  error: "bg-error",
+  none: "bg-fg-dim",
+} as const;
+
+/**
+ * A usage bar with a muted track and a status or accent fill.
+ * With a label it shows the label and the value above the bar.
+ */
 export function Meter({
   percent,
+  fill = "status",
+  label,
+  name,
+  value,
   className,
 }: {
   percent: number | null;
+  fill?: "status" | "accent";
+  label?: string;
+  /**
+   * What a screen reader hears when there is no label. Without either, or
+   * without a value, the bar is only decoration next to text that says it.
+   */
+  name?: string;
+  /** Text for the value, like "3.1 of 8 GB". Defaults to the percent. */
+  value?: string;
   className?: string;
 }) {
   const clamped = percent === null ? 0 : Math.min(100, Math.max(0, percent));
-  return (
-    <div className={cn("h-1.5 w-full overflow-hidden bg-muted", className)}>
+  const spoken = label ?? name;
+  const bar = (
+    <div
+      {...(spoken && percent !== null
+        ? {
+            role: "meter",
+            "aria-label": spoken,
+            "aria-valuemin": 0,
+            "aria-valuemax": 100,
+            "aria-valuenow": Math.round(clamped),
+          }
+        : { "aria-hidden": true })}
+      data-slot="meter"
+      className={cn(
+        "h-1 w-full overflow-hidden rounded-pill bg-hover",
+        !label && className,
+      )}
+    >
       <div
-        className={cn("motion-meter h-full", usageBarColor(percent))}
+        className={cn(
+          "h-full",
+          fill === "accent" ? "bg-accent" : FILL[meterTone(percent)],
+        )}
         style={{ width: `${clamped}%` }}
       />
     </div>
   );
-}
-
-/**
- * A meter with its readout. Pass `label` for the stacked card form; leave it off
- * for the bare form a table cell wants.
- */
-export function UsagePair({
-  label,
-  percent,
-  detail,
-}: {
-  label?: string;
-  percent: number;
-  detail?: string;
-}) {
-  const clamped = Math.min(100, Math.max(0, percent));
+  if (!label) return bar;
   return (
-    <div className="flex min-w-0 items-center gap-2">
-      {label && (
-        <span className="w-10 shrink-0 text-[10px] uppercase text-muted-foreground">
-          {label}
+    <div className={cn("flex flex-col gap-1", className)}>
+      <div className="flex items-baseline justify-between gap-2 text-small">
+        <span className="text-fg-dim">{label}</span>
+        <span className="font-mono text-fg">
+          {value ?? (percent === null ? "-" : `${Math.round(clamped)}%`)}
         </span>
-      )}
-      <Meter percent={clamped} className="flex-1" />
-      <span
-        className={cn(
-          "shrink-0 text-right text-[11px] tabular-nums",
-          detail ? "text-muted-foreground" : usageColor(clamped),
-        )}
-      >
-        {detail ?? `${Math.round(clamped)}%`}
-      </span>
+      </div>
+      {bar}
     </div>
   );
 }

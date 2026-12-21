@@ -14,7 +14,7 @@
  */
 
 /** Registration calls core may invoke without a request to the plugin. */
-export const DURABLE_PATHS = new Set([
+const DURABLE_PATHS = new Set([
   "operations.register",
   "operations.onEvent",
   "services.provide",
@@ -46,7 +46,7 @@ interface Entry {
   release: (() => unknown) | null;
 }
 
-export interface DurableHost {
+interface DurableHost {
   /** The long-lived context the registrations go through. */
   ctx: () => Record<string, unknown>;
   /** Starts the process; resolves once activate finished. */

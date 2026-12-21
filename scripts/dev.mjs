@@ -2,8 +2,8 @@
  * npm run dev, one command for manual testing. Run with --help for the targets
  * and options.
  *
- * Every target builds the SDK and stages plugins (local builds from
- * ../Plugins when it exists), then:
+ * Every target builds the SDK and stages plugins (none by default, local
+ * builds from ../Plugins with --local), then:
  *
  * - web: compiles the backend in watch mode, starts it, then starts Vite. A
  *   backend or SDK change restarts the backend. A plugin change rebuilds that
@@ -277,6 +277,7 @@ async function restartBackend(reason) {
     path.join(root, "src", "backend", "package.json"),
     path.join(root, "dist", "backend", "package.json"),
   );
+  require("./copy-feature-assets.cjs").run();
   const state = startBackend();
   try {
     await state.readyPromise;
@@ -302,11 +303,10 @@ async function startVite() {
   });
   await vite.listen();
   vite.printUrls();
-  // Plugins with sandboxed views load this page from the backend, so it is
-  // built (and rebuilt on change) into dist/frame rather than served by Vite.
+  // Plugins with sandboxed views load this page from the backend, so the kit
+  // is built (and rebuilt on change) into dist/frame rather than served by Vite.
   void build({
-    root,
-    configFile: path.join(root, "vite.frame.config.ts"),
+    configFile: path.join(root, "packages", "plugin-kit", "vite.config.ts"),
     logLevel: "warn",
     build: { watch: {} },
   }).catch((error) => warn(`frame page build failed: ${error.message}`));
@@ -687,16 +687,19 @@ async function main() {
   process.on("SIGINT", () => shutdown());
   process.on("SIGTERM", () => shutdown());
 
-  const pluginsDir = options.local
-    ? path.resolve(
-        root,
-        options.pluginsDir ?? process.env.TERMIX_LOCAL_PLUGINS ?? "../Plugins",
-      )
-    : null;
+  const pluginsDir =
+    options.plugins === "local"
+      ? path.resolve(
+          root,
+          options.pluginsDir ??
+            process.env.TERMIX_LOCAL_PLUGINS ??
+            "../Plugins",
+        )
+      : null;
   const localPlugins =
     pluginsDir && fs.existsSync(pluginsDir) ? pluginsDir : null;
   if (pluginsDir && !localPlugins)
-    warn(`${pluginsDir} not found, using pinned plugins`);
+    warn(`${pluginsDir} not found, starting with no plugins`);
 
   if (needsDocker(options)) {
     assertDocker();
@@ -708,7 +711,7 @@ async function main() {
   log(
     localPlugins
       ? `staging plugins with local builds from ${localPlugins}`
-      : "staging pinned plugins",
+      : "starting with no plugins (--local loads ../Plugins)",
   );
   await run(process.execPath, [
     "scripts/build-plugins.cjs",

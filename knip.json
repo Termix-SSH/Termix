@@ -1,0 +1,45 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "src/main.tsx",
+        "src/backend/starter.ts",
+        "src/backend/recovery/cli.ts",
+        "src/backend/plugins/sandbox/launcher/main.ts",
+        "src/backend/features/remote-desktop/engine/worker.ts",
+        "src/backend/features/remote-desktop/engine/worker/rdp/kdc-worker.mjs",
+        "electron/*.{cjs,js}",
+        "scripts/**/*.{cjs,mjs,ts}",
+        "docker/*.js",
+        "src/backend/plugins/sandbox/child/runtime.ts",
+        "src/backend/plugins/sandbox/child/harden.ts",
+        "src/backend/database/db/snapshot-worker.ts",
+        "vite.config.ts",
+        "vitest.config.ts",
+        "src/**/*.test.{ts,tsx}",
+        "src/backend/tests/fixtures/in-process-runner.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}",
+        "electron/**/*.{cjs,js}",
+        "scripts/**/*.{cjs,mjs,ts}"
+      ],
+      "ignore": ["**/*.d.ts", "src/backend/database/db/schema*.ts"],
+      "ignoreDependencies": [
+        "node-pty",
+        "serialport",
+        "@deadendjs/swagger-jsdoc",
+        "@fontsource-variable/jetbrains-mono",
+        "@fontsource/fira-code",
+        "@fontsource/jetbrains-mono",
+        "@fontsource/source-code-pro",
+        "postcss-pxtorem",
+        "tailwindcss"
+      ]
+    },
+    "packages/*": {
+      "ignore": ["**"]
+    }
+  }
+}

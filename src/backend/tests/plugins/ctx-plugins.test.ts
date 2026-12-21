@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 
 vi.mock("../../plugins/permissions.js", async () => {
   const { PluginCapabilityError } =
-    await import("@termix-ssh/plugin-sdk/backend");
+    await import("../../plugins/sdk/backend.js");
   return {
     assertCapability: async (
       pluginId: string,
@@ -41,8 +41,7 @@ vi.mock("../../plugins/index.js", () => ({
 }));
 
 const { createPluginPlugins } = await import("../../plugins/ctx-plugins.js");
-const { PluginCapabilityError } =
-  await import("@termix-ssh/plugin-sdk/backend");
+const { PluginCapabilityError } = await import("../../plugins/sdk/backend.js");
 
 const manifest = (capabilities: string[]) =>
   ({ id: "reader", capabilities }) as unknown as PluginManifest;

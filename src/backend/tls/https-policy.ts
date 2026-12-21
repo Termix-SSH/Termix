@@ -9,10 +9,7 @@ import type { NextFunction, Request, Response } from "express";
 import { createCurrentSettingsRepository } from "../database/repositories/factory.js";
 import { getTlsConfig } from "./tls-service.js";
 import { HSTS_VALUE, isSecureRequest } from "../http/security-headers.js";
-
-export { isSecureRequest };
-
-export const FORCE_HTTPS_KEY = "force_https";
+const FORCE_HTTPS_KEY = "force_https";
 // Certificate checks and health probes must still work over plain HTTP.
 const EXEMPT = [/^\/\.well-known\/acme-challenge\//, /^\/health$/];
 

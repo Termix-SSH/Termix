@@ -16,11 +16,20 @@ describe("backend listeners", () => {
       fs
         .readFileSync(file, "utf8")
         .split("\n")
-        .filter((line) => /\.listen\(/.test(line))
-        .map((line) => ({ file, line: line.trim() })),
+        .map((line, i, lines) => ({ line, before: lines[i - 1] ?? "" }))
+        .filter(({ line }) => /\.listen\(/.test(line))
+        .map(({ line, before }) => ({ file, line: line.trim(), before })),
     );
     expect(calls.length).toBeGreaterThan(0);
     for (const call of calls) {
+      // The sync feed subscribes an existing response to change events.
+      if (call.line === "remove = await host.feed.listen(userId, res);")
+        continue;
+      // Remote desktop opens wider only for an external guacd, tunnels bind what the user set.
+      if (/listen-host-ok: \S/.test(call.before)) {
+        expect(call.file).toMatch(/features[\\/](remote-desktop|tunnels)[\\/]/);
+        continue;
+      }
       expect(call.line, call.file).toMatch(/\.listen\([^,]+,\s*"127\.0\.0\.1"/);
     }
   });

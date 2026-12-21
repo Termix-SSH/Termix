@@ -1,24 +1,24 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { ListBadge } from "@/components/list-kit";
+import { Badge } from "@/components/badge";
 
 export type StatusTone = "ok" | "warn" | "bad" | "info" | "idle";
 
 const DOT: Record<StatusTone, string> = {
-  ok: "bg-green-500",
-  warn: "bg-warning",
-  bad: "bg-destructive",
-  info: "bg-accent-brand",
-  idle: "bg-muted-foreground/50",
+  ok: "bg-ok",
+  warn: "bg-warn",
+  bad: "bg-error",
+  info: "bg-accent",
+  idle: "bg-hover",
 };
 
 const BADGE = {
-  ok: "success",
-  warn: "warning",
-  bad: "destructive",
-  info: "brand",
-  idle: "muted",
+  ok: "ok",
+  warn: "warn",
+  bad: "error",
+  info: "accent",
+  idle: "neutral",
 } as const;
 
 // Common state words, so most callers only pass the state.
@@ -95,9 +95,9 @@ export function StatusDot({
       title={title}
       aria-hidden={title ? undefined : true}
       className={cn(
-        "inline-block size-2 shrink-0 rounded-full",
+        "inline-block size-2 shrink-0 rounded-pill",
         DOT[resolved],
-        pulse && "animate-pulse",
+        pulse && "",
         className,
       )}
     />
@@ -118,8 +118,8 @@ export function StatusBadge({
 }) {
   const resolved = tone ?? statusTone(state);
   return (
-    <ListBadge tone={BADGE[resolved]} className={className}>
+    <Badge variant={BADGE[resolved]} className={className}>
       {children ?? state}
-    </ListBadge>
+    </Badge>
   );
 }

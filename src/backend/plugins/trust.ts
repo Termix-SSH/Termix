@@ -77,7 +77,7 @@ export function isPluginPublicKey(value: unknown): value is string {
   );
 }
 
-export type ArtifactVerification =
+type ArtifactVerification =
   { ok: true; keyId: string } | { ok: false; reason: string };
 
 // DER prefix of an Ed25519 SubjectPublicKeyInfo; the raw key follows.
@@ -161,7 +161,7 @@ export interface TrustOptions {
   now?: number;
 }
 
-export type TrustResult =
+type TrustResult =
   | { ok: true; keyId: string; tier: KeyTier; rootId?: string }
   | { ok: false; reason: string };
 

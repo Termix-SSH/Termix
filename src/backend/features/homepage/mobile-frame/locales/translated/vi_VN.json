@@ -1,0 +1,328 @@
+{
+  "nav": {
+    "homepage": "Trang chủ"
+  },
+  "dashboard": {
+    "serviceLinks": "Liên kết dịch vụ",
+    "homepagePreview": "Xem trước trang chủ"
+  },
+  "dashboardTab": {
+    "serviceLinksTitle": "Liên kết dịch vụ",
+    "serviceLinksEmpty": "Chưa có liên kết dịch vụ nào",
+    "serviceLinksAdd": "Thêm",
+    "serviceLinksLabelPlaceholder": "Dịch vụ của tôi",
+    "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+    "serviceLinksInvalidUrl": "Nhập địa chỉ web hợp lệ",
+    "serviceLinksAddFailed": "Không thể thêm liên kết dịch vụ",
+    "serviceLinksDeleteConfirm": "Xóa liên kết {{name}}?"
+  },
+  "homepage": {
+    "addWidget": "Thêm tiện ích",
+    "noWidgetsInCategory": "Không có tiện ích nào trong danh mục này",
+    "editWidget": "Chỉnh sửa tiện ích",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ",
+    "resetView": "Đặt lại chế độ xem",
+    "lockLayout": "Khóa bố cục",
+    "unlockLayout": "Mở khóa bố cục",
+    "noWidgets": "Mở Tùy chỉnh để thêm widget đầu tiên của bạn",
+    "openFullView": "Mở chế độ xem toàn màn hình",
+    "previewTitle": "Xem trước trang chủ",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "title_label": "Tiêu đề",
+    "widgetTitlePlaceholder": "Tiêu đề tiện ích (tùy chọn)",
+    "url": "URL",
+    "imageUrl": "URL hình ảnh tùy chỉnh",
+    "imageUrlHint": "Để trống để tự động sử dụng favicon của trang web",
+    "showImage": "Hiển thị hình ảnh",
+    "description": "Mô tả",
+    "color": "Màu sắc",
+    "timezone": "Múi giờ",
+    "invalidTimezone": "Múi giờ không hợp lệ. Sử dụng tên IANA như America/New_York",
+    "showSeconds": "Hiển thị giây",
+    "format12h": "12 giờ",
+    "content": "Nội dung",
+    "backgroundColor": "Màu nền",
+    "addLink": "Thêm liên kết",
+    "linkLabel": "Nhãn",
+    "categoryLinks": "Liên kết",
+    "categoryInfo": "Thông tin",
+    "categorySystem": "Hệ thống",
+    "copyLink": "Sao chép liên kết",
+    "linkCopied": "Đã sao chép liên kết!",
+    "location": "Vị trí",
+    "temperatureUnit": "Đơn vị nhiệt độ",
+    "showForecast": "Hiển thị dự báo 3 ngày",
+    "scrolling": "Cho phép cuộn",
+    "feedUrl": "URL nguồn cấp",
+    "maxItems": "Số mục tối đa",
+    "showDescription": "Hiển thị mô tả",
+    "widgetRssName": "Nguồn cấp RSS",
+    "rssNoFeedUrl": "Cấu hình URL nguồn cấp trong cài đặt tiện ích",
+    "rssLoadError": "Không thể tải nguồn cấp",
+    "rssNoItems": "Không có mục nào",
+    "noHostSelected": "Chưa chọn máy chủ",
+    "displayedMetrics": "Chỉ số hiển thị",
+    "metricCpu": "CPU",
+    "metricMemory": "Bộ nhớ",
+    "metricDisk": "Đĩa",
+    "metricUptime": "Thời gian hoạt động",
+    "metricSystem": "Hệ thống",
+    "metricNetwork": "Mạng",
+    "metricProcesses": "Quá trình",
+    "categoryMonitoring": "Giám sát",
+    "noPingUrls": "Chưa cấu hình URL nào",
+    "pingLabel": "Nhãn",
+    "addPingUrl": "Thêm URL",
+    "showLatency": "Hiển thị độ trễ",
+    "refreshInterval": "Khoảng thời gian làm mới",
+    "seconds": "giây",
+    "filterActivityTypes": "Lọc loại",
+    "filterTypesHint": "Để trống để hiển thị tất cả",
+    "showTimestamp": "Hiển thị dấu thời gian",
+    "uptimeUnavailable": "Không có dữ liệu thời gian hoạt động",
+    "uptimeLabel": "Thời gian hoạt động",
+    "overviewVersion": "Phiên bản",
+    "overviewUpdateLabel": "Cập nhật",
+    "overviewUpdateAvailable": "Có bản cập nhật mới",
+    "overviewDatabase": "Cơ sở dữ liệu",
+    "overviewUptime": "Thời gian hoạt động",
+    "noHosts": "Chưa cấu hình host nào",
+    "hostGridHosts": "Host",
+    "hostGridAllHint": "Để trống để hiển thị tất cả host",
+    "columns": "Cột",
+    "showIp": "Hiển thị địa chỉ IP",
+    "layout": "Bố cục",
+    "showStatus": "Hiển thị trạng thái",
+    "noActivity": "Không có hoạt động",
+    "widgetPingStatusName": "Trạng thái Ping",
+    "widgetRecentActivityName": "Hoạt động gần đây",
+    "sshTerminalNoHost": "Chưa cấu hình host",
+    "sshTerminalConnect": "Kết nối",
+    "sshTerminalAutoConnect": "Tự động kết nối khi tải",
+    "connectionTypes": "Loại kết nối",
+    "calMon": "Hai",
+    "calTue": "Ba",
+    "calWed": "Tư",
+    "calThu": "Năm",
+    "calFri": "Sáu",
+    "calSat": "Bảy",
+    "calSun": "CN",
+    "startOnMonday": "Bắt đầu tuần từ thứ Hai",
+    "countdownNoDate": "Chưa đặt ngày mục tiêu",
+    "countdownPast": "Sự kiện đã kết thúc",
+    "countdownDays": "ngày",
+    "countdownHours": "giờ",
+    "countdownMinutes": "phút",
+    "countdownSeconds": "giây",
+    "countdownLabel": "Nhãn",
+    "countdownLabelPlaceholder": "ví dụ: Ngày ra mắt",
+    "countdownShowDays": "Hiển thị ngày",
+    "countdownShowHours": "Hiển thị giờ",
+    "targetDate": "Ngày mục tiêu",
+    "searchEngine": "Công cụ tìm kiếm",
+    "customSearchUrl": "URL tìm kiếm tùy chỉnh",
+    "searchPlaceholder": "Tìm kiếm...",
+    "searchGo": "Đi",
+    "searchPlaceholderLabel": "Văn bản giữ chỗ",
+    "searchPlaceholderHint": "Văn bản hiển thị bên trong ô tìm kiếm",
+    "openInNewTab": "Mở trong tab mới",
+    "searchQueryPlaceholder": "Nhập từ khóa tìm kiếm...",
+    "noSearchShortcuts": "Chưa cấu hình phím tắt nào",
+    "addSearchShortcut": "Thêm phím tắt",
+    "fontSize": "Cỡ chữ",
+    "textAlign": "Canh lề văn bản",
+    "fontWeight": "Độ đậm chữ",
+    "clearColor": "Xóa màu",
+    "imageFit": "Cách hiển thị ảnh",
+    "imageLinkUrl": "URL liên kết",
+    "noImage": "Chưa đặt URL ảnh",
+    "altText": "Văn bản thay thế (Alt Text)",
+    "altTextPlaceholder": "Mô tả hình ảnh",
+    "renderMarkdown": "Hiển thị Markdown",
+    "displayMode": "Chế độ hiển thị",
+    "displayField": "Trường hiển thị",
+    "jsonPath": "Đường dẫn JSON",
+    "customApiLabel": "Nhãn",
+    "customApiLabelPlaceholder": "ví dụ: Nhiệt độ",
+    "customApiUnit": "Đơn vị",
+    "customApiNoUrl": "Chưa cấu hình URL API",
+    "customApiError": "Lấy dữ liệu thất bại",
+    "customApiNotArray": "Phản hồi không phải là mảng",
+    "addService": "Thêm dịch vụ",
+    "showLabels": "Hiển thị nhãn",
+    "iconSize": "Kích thước biểu tượng",
+    "noDashboardLinks": "Chưa cấu hình liên kết bảng điều khiển",
+    "noLimit": "Không giới hạn",
+    "sectionHeading": "Tiêu đề phần",
+    "addSection": "Thêm phần",
+    "compactMode": "Chế độ gọn",
+    "selectHosts": "Chọn máy chủ",
+    "listLayout": "Danh sách",
+    "gridLayout": "Lưới",
+    "configureUrl": "Đặt URL trong cài đặt tiện ích",
+    "embedFailed": "Không thể mở trang này",
+    "embeddedContent": "Nội dung nhúng",
+    "noBookmarks": "Không có dấu trang",
+    "noSections": "Chưa thiết lập phần nào",
+    "noServices": "Chưa thiết lập dịch vụ nào",
+    "configureLocation": "Đặt vị trí trong cài đặt tiện ích",
+    "bannerTextPlaceholder": "Văn bản banner",
+    "serviceNamePlaceholder": "Dịch vụ của tôi",
+    "emptyNote": "Ghi chú trống...",
+    "weatherLoadFailed": "Không thể tải thời tiết cho \"{{location}}\"",
+    "feelsLike": "Cảm giác như {{temperature}}",
+    "timezonePlaceholder": "America/New_York (để trống để dùng múi giờ địa phương)",
+    "notesPlaceholder": "Viết ghi chú của bạn ở đây...",
+    "locationPlaceholder": "New York, London, Tokyo...",
+    "widgets": {
+      "bookmark_list": {
+        "name": "Dấu trang",
+        "description": "Danh sách các liên kết nhanh"
+      },
+      "calendar": {
+        "name": "Lịch",
+        "description": "Lịch tháng với ngày hôm nay được làm nổi bật"
+      },
+      "clock": {
+        "name": "Đồng hồ",
+        "description": "Đồng hồ thời gian thực với múi giờ có thể cấu hình"
+      },
+      "countdown": {
+        "name": "Đếm ngược",
+        "description": "Đếm ngược đến ngày và giờ mục tiêu"
+      },
+      "custom_api": {
+        "name": "API tùy chỉnh",
+        "description": "Lấy và hiển thị dữ liệu từ bất kỳ API JSON nào"
+      },
+      "dashboard_links": {
+        "name": "Liên kết bảng điều khiển",
+        "description": "Hiển thị các liên kết dịch vụ bảng điều khiển đã lưu của bạn"
+      },
+      "folder": {
+        "name": "Thư mục",
+        "description": "Tiêu đề cho một nhóm widget"
+      },
+      "host_grid": {
+        "name": "Lưới máy chủ",
+        "description": "Lưới tổng quan trạng thái thời gian thực cho tất cả máy chủ SSH của bạn"
+      },
+      "host_status": {
+        "name": "Trạng thái máy chủ",
+        "description": "Hiển thị trạng thái và chỉ số thời gian thực cho một máy chủ SSH"
+      },
+      "iframe_embed": {
+        "name": "Nhúng iFrame",
+        "description": "Nhúng bất kỳ URL nào trong một iframe"
+      },
+      "image_widget": {
+        "name": "Hình ảnh",
+        "description": "Hiển thị bất kỳ hình ảnh nào từ một URL"
+      },
+      "link_tree": {
+        "name": "Cây liên kết",
+        "description": "Các liên kết được nhóm và sắp xếp thành các phần có nhãn"
+      },
+      "markdown_notes": {
+        "name": "Ghi chú Markdown",
+        "description": "Ghi chú với tùy chọn hiển thị Markdown và chỉnh sửa nội tuyến"
+      },
+      "notes": {
+        "name": "Ghi chú",
+        "description": "Một tiện ích ghi chú văn bản"
+      },
+      "ping_status": {
+        "name": "Trạng thái Ping",
+        "description": "Kiểm tra xem các URL hoặc dịch vụ có thể truy cập được không"
+      },
+      "quick_connect": {
+        "name": "Kết nối nhanh",
+        "description": "Khởi chạy terminal, tệp tin, Docker, đường hầm và hơn thế nữa cho các máy chủ của bạn"
+      },
+      "recent_activity": {
+        "name": "Hoạt động gần đây",
+        "description": "Hiển thị hoạt động gần đây của terminal, Docker, tệp tin và đường hầm"
+      },
+      "rss_feed": {
+        "name": "Bản tin RSS",
+        "description": "Hiển thị các mục từ một bản tin RSS hoặc Atom"
+      },
+      "search_bar": {
+        "name": "Thanh tìm kiếm",
+        "description": "Tìm kiếm nhanh với Google, DuckDuckGo, Bing hoặc một công cụ tùy chỉnh"
+      },
+      "search_links": {
+        "name": "Phím tắt tìm kiếm",
+        "description": "Các nút nhanh để tìm kiếm trên các công cụ khác nhau"
+      },
+      "service_grid": {
+        "name": "Lưới dịch vụ",
+        "description": "Một lưới các ô dịch vụ với biểu tượng và liên kết"
+      },
+      "service_link": {
+        "name": "Liên kết dịch vụ",
+        "description": "Một ô có thể nhấp dẫn đến URL của một dịch vụ"
+      },
+      "ssh_terminal": {
+        "name": "Terminal SSH",
+        "description": "Một terminal SSH nội tuyến kết nối với một máy chủ đã cấu hình"
+      },
+      "system_overview": {
+        "name": "Tổng quan hệ thống",
+        "description": "Phiên bản Termix, sức khỏe cơ sở dữ liệu và thời gian hoạt động trong một cái nhìn tổng quan"
+      },
+      "termix_uptime": {
+        "name": "Thời gian hoạt động của Termix",
+        "description": "Hiển thị thời gian máy chủ Termix đã chạy"
+      },
+      "text_banner": {
+        "name": "Banner văn bản",
+        "description": "Một nhãn văn bản được định dạng cho các phần và tiêu đề"
+      },
+      "weather": {
+        "name": "Thời tiết",
+        "description": "Thời tiết thời gian thực cho bất kỳ vị trí nào"
+      },
+      "docker_widget": {
+        "name": "Quản lý Docker",
+        "description": "Trình quản lý container Docker nhúng cho một máy chủ đã cấu hình"
+      },
+      "file_manager_widget": {
+        "name": "Quản lý tệp tin",
+        "description": "Trình quản lý tệp tin SFTP nhúng cho một máy chủ đã cấu hình"
+      },
+      "tunnel_widget": {
+        "name": "Quản lý đường hầm",
+        "description": "Trình quản lý đường hầm SSH nhúng cho một máy chủ đã cấu hình"
+      },
+      "metrics_chart": {
+        "name": "Biểu đồ chỉ số",
+        "description": "Biểu đồ lịch sử CPU, bộ nhớ, đĩa hoặc mạng cho một máy chủ"
+      }
+    },
+    "deleteWidgetConfirm": "Xóa tiện ích này?",
+    "customize": "Tùy chỉnh"
+  },
+  "permissions": {
+    "use": {
+      "title": "Sử dụng trang chủ",
+      "description": "Xem và chỉnh sửa trang chủ cùng các liên kết dịch vụ trên bảng điều khiển."
+    }
+  },
+  "settings": {
+    "privateEndpoints": {
+      "label": "Các máy chủ riêng được phép",
+      "description": "Tên máy chủ/IP riêng hoặc loopback chính xác cho các tiện ích Trạng thái Ping và API tùy chỉnh. Tách các mục bằng dấu phẩy hoặc dòng mới; bỏ qua lược đồ, cổng và đường dẫn. Để trống sẽ chặn các đích riêng."
+    },
+    "privateCertificateAuthority": {
+      "label": "Cơ quan cấp chứng chỉ riêng (PEM)",
+      "description": "Bó CA đáng tin cậy tùy chọn cho các máy chủ trong danh sách cho phép. Xác minh chứng chỉ vẫn được bật. Để trống để sử dụng kho lưu trữ tin cậy của hệ thống."
+    }
+  },
+  "plugin": {
+    "name": "Trang chủ",
+    "description": "Trang widget kéo và thả cho các máy chủ và dịch vụ của bạn, cùng với các liên kết dịch vụ cho bảng điều khiển."
+  }
+}

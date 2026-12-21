@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   CAPABILITY_PROCESS_GRANTS,
   CAPABILITY_CATALOG,
-} from "@termix-ssh/plugin-sdk/capabilities";
+} from "../../../plugins/sdk/capabilities.js";
 import { buildChildFlags } from "../../../plugins/sandbox/capability-flags.js";
 
 const base = {

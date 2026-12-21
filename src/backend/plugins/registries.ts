@@ -38,7 +38,7 @@ const MAX_ID_LENGTH = 40;
 const MAX_NAME_LENGTH = 80;
 const MAX_CUSTOM = 20;
 
-export interface CustomRegistry {
+interface CustomRegistry {
   id: string;
   name: string;
   url: string;
@@ -48,8 +48,8 @@ export interface CustomRegistry {
   addedAt: string;
 }
 
-export interface RegistriesConfig {
-  community: { enabled: boolean };
+interface RegistriesConfig {
+  community: { enabled: boolean; answered?: boolean };
   custom: CustomRegistry[];
 }
 
@@ -102,6 +102,7 @@ export function parseRegistriesConfig(raw: string | null): RegistriesConfig {
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     const community = parsed?.community as Record<string, unknown> | undefined;
     config.community.enabled = community?.enabled === true;
+    if (community?.answered === true) config.community.answered = true;
     if (Array.isArray(parsed?.custom)) {
       config.custom = parsed.custom
         .map(parseCustom)
@@ -191,7 +192,7 @@ export async function setSyncedRegistryKeys(
   await applyCustomKeys(await readRegistriesConfig());
 }
 
-export function customSource(entry: CustomRegistry): RegistrySource {
+function customSource(entry: CustomRegistry): RegistrySource {
   return {
     id: entry.id,
     name: entry.name,
@@ -222,7 +223,7 @@ export async function pinnedKeyOf(id: string): Promise<string | null> {
   return config.custom.find((entry) => entry.id === id)?.publicKey ?? null;
 }
 
-export interface RegistryPreview {
+interface RegistryPreview {
   id: string;
   name: string;
   url: string;
@@ -380,6 +381,7 @@ export async function setRegistryEnabled(
   }
   if (id === COMMUNITY_REGISTRY_ID) {
     config.community.enabled = enabled;
+    config.community.answered = true;
   } else {
     const entry = config.custom.find((candidate) => candidate.id === id);
     if (!entry) {

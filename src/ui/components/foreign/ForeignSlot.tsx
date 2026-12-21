@@ -40,7 +40,7 @@ export function ForeignInteractive({
   );
 }
 
-export interface ForeignSlotProps {
+interface ForeignSlotProps {
   /** A component from useSlotContributions, useExtensions or usePluginComponent. */
   of: ComponentType<Record<string, unknown>> | undefined;
   props?: Record<string, unknown>;
@@ -75,11 +75,6 @@ export function ForeignSlot({
   }
   const Component = of;
   return <Component {...(props ?? {})} />;
-}
-
-/** Whether interactive is on here (for placeholders). */
-export function useForeignInteractive(): boolean {
-  return useContext(InteractiveContext);
 }
 
 function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {

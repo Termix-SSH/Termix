@@ -1,8 +1,7 @@
 name: Reproduce Docker image
 
 # Builds the image twice on separate machines from the same commit and fails
-# if the two image digests differ. Uses the minimal profile, because bundled
-# plugin downloads count in the plugin store.
+# if the two image digests differ.
 
 on:
   workflow_dispatch:
@@ -42,7 +41,6 @@ jobs:
             --provenance=false \
             --sbom=false \
             --build-arg SOURCE_DATE_EPOCH \
-            --build-arg PLUGIN_PROFILE=minimal \
             --output "type=oci,dest=image-${RUN_ID}.tar,rewrite-timestamp=true" \
             -f docker/Dockerfile .
           tar -xOf "image-${RUN_ID}.tar" index.json | jq -r '.manifests[0].digest' | tee "digest-${RUN_ID}.txt"

@@ -17,6 +17,7 @@ import {
   unregisterPluginHttp,
 } from "./http.js";
 import { PluginLoader, type LoadedPlugin } from "./loader.js";
+import { getBuiltInFeature } from "../features/list.js";
 import type { PluginPermissionContribution } from "./manifest.js";
 import { invalidatePluginPermissionCache } from "./permissions.js";
 import { setSshAuthTypeOwnerSource } from "../hosts/connect/auth-provider-registry.js";
@@ -165,25 +166,30 @@ async function handlePluginFailed(plugin: LoadedPlugin): Promise<void> {
  * `state` is only ever set on insert. Once the row exists whatever the user
  * chose wins, because re-enabling a plugin they disabled on every restart
  * would be a bug rather than a default.
- *
- * A fresh install (no users, no plugin rows) is different: only the bundled
- * plugins marked recommended start enabled, and the first admin picks the
- * rest in onboarding. Consent plugins wait for that choice too, even when
- * the picker checks them by default.
  */
 async function seedPlugins(
   loaded: LoadedPlugin[],
   freshInstall: boolean,
-): Promise<boolean> {
+): Promise<void> {
   const { createCurrentPluginRepository } =
     await import("../database/repositories/factory.js");
   const repository = createCurrentPluginRepository();
   const fresh = freshInstall && (await repository.listAll()).length === 0;
-  const { initialPluginState } = await import("./bundled-index.js");
 
   for (const plugin of loaded) {
     const manifestJson = JSON.stringify(plugin.manifest);
     const existing = await repository.findById(plugin.id);
+
+    if (
+      plugin.source === "builtin" &&
+      (existing
+        ? existing.source !== "builtin" && existing.state !== "enabled"
+        : !fresh) &&
+      getBuiltInFeature(plugin.id)?.keepsPluginOff
+    ) {
+      const { markPluginWasOff } = await import("../features/prior-state.js");
+      await markPluginWasOff(plugin.id);
+    }
 
     if (existing) {
       // Unconditionally, not just on a version change: a manifest edited
@@ -194,6 +200,11 @@ async function seedPlugins(
         version: plugin.manifest.version,
         source: plugin.source,
         manifestJson,
+        // A built-in feature is part of core and always on, whatever its
+        // plugin was before.
+        ...(plugin.source === "builtin" && existing.state !== "enabled"
+          ? { state: "enabled", lastError: null }
+          : {}),
       });
       continue;
     }
@@ -202,9 +213,11 @@ async function seedPlugins(
       id: plugin.id,
       name: plugin.manifest.name,
       version: plugin.manifest.version,
-      tier: plugin.source === "bundled" ? "bundled" : "community",
+      tier: plugin.source === "user" ? "community" : "bundled",
       source: plugin.source,
-      state: initialPluginState(plugin.id, plugin.source, fresh),
+      // Built-ins and plugins staged in dist/plugins (development and test
+      // runs) start on. One dropped into the data directory waits for an admin.
+      state: plugin.source === "user" ? "disabled" : "enabled",
       manifestJson,
     });
 
@@ -212,8 +225,6 @@ async function seedPlugins(
       operation: "plugin_seed",
     });
   }
-
-  return fresh;
 }
 
 /**
@@ -242,7 +253,7 @@ async function syncCapabilityGrants(loaded: LoadedPlugin[]): Promise<void> {
       );
     }
 
-    if (plugin.source !== "bundled") continue;
+    if (plugin.source === "user") continue;
 
     const granted = new Set(existing.map((grant) => grant.capability));
     for (const capability of declared) {
@@ -276,33 +287,26 @@ export async function initializePlugins(
   const { loadStoredRevocations } = await import("./revocations.js");
   await loadStoredRevocations();
 
-  const { loadCommunityLooks } = await import("./community-looks.js");
-  await loadCommunityLooks();
-
   const loaded = await pluginLoader.loadAll();
+  try {
+    const { decideOldPlugins } =
+      await import("../upgrade/old-plugins/decide.js");
+    await decideOldPlugins(loaded, { freshInstall: options.freshInstall });
+  } catch (error) {
+    pluginLogger.warn("Could not sort out the plugins from before the update", {
+      operation: "old_plugins_decide",
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
   if (loaded.length === 0) {
     startupDone = true;
     return [];
   }
 
-  const fresh = await seedPlugins(loaded, options.freshInstall === true);
-  if (!fresh) {
-    const { installNewShippedPlugins, restoreMissingPlugins } =
-      await import("./manage.js");
-    for (const plugin of [
-      ...(await restoreMissingPlugins()),
-      ...(await installNewShippedPlugins()),
-    ]) {
-      loaded.push(plugin);
-    }
-  }
+  await seedPlugins(loaded, options.freshInstall === true);
   await syncCapabilityGrants(loaded);
   const { noteSignerChanges } = await import("./signers.js");
   await noteSignerChanges(loaded);
-  if (loaded.some((plugin) => plugin.source === "bundled")) {
-    const { offerPluginSetup } = await import("./onboarding.js");
-    await offerPluginSetup(fresh);
-  }
 
   const { createCurrentPluginRepository } =
     await import("../database/repositories/factory.js");
@@ -336,9 +340,6 @@ export async function initializePlugins(
     startupDone = true;
   }
   await persistRuntimeState(loaded);
-
-  const { updateStuckSyncProvider } = await import("./manage.js");
-  void updateStuckSyncProvider().catch(() => {});
 
   if (result.blocked.size > 0 || result.failed.size > 0) {
     pluginLogger.warn(

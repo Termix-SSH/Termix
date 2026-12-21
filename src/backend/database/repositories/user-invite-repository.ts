@@ -4,10 +4,10 @@ import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 import { insertReturning } from "./returning.js";
 
-export type UserInviteRecord = typeof userInvites.$inferSelect;
-export type NewUserInviteRecord = typeof userInvites.$inferInsert;
+type UserInviteRecord = typeof userInvites.$inferSelect;
+type NewUserInviteRecord = typeof userInvites.$inferInsert;
 
-export interface UserInviteListRecord {
+interface UserInviteListRecord {
   id: string;
   note: string | null;
   roleIds: string | null;

@@ -1,0 +1,599 @@
+import { useState, useEffect, useCallback } from "react";
+import {
+  getFolderAccess,
+  revokeFolderAccess,
+  type FolderAccessRule,
+  getRoles,
+  type ShareTarget,
+} from "@/api/rbac-api";
+import { SectionCard } from "@/components/section-card";
+import { ListCard } from "@/components/list";
+import { ShareRecipients, toggleTarget } from "./ShareRecipients";
+import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { Button, IconButton } from "@/components/button";
+import { Input } from "@/components/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/dropdown-menu";
+import {
+  getHostAccess,
+  shareHost,
+  shareFolder,
+  updateHostAccess,
+  revokeHostAccess,
+  getUserList,
+  getUserInfo,
+  type AccessRecord,
+} from "@/main-axios";
+import { type SharePermissionLevel, type Host } from "@/types/ui-types";
+import { Select } from "@/components/select";
+import { roleLabel } from "@/lib/role-label";
+import { useTranslation } from "@/app-api";
+import {
+  CheckIcon,
+  ChecklistIcon,
+  PeopleIcon,
+  PersonIcon,
+  ShareAndroidIcon,
+  ShieldIcon,
+  XIcon,
+} from "@/components/icons";
+import { toast } from "sonner";
+
+import { kit } from "@/components/kit-looks";
+const PERMISSION_LEVELS: SharePermissionLevel[] = [
+  "connect",
+  "view",
+  "edit",
+  "manage",
+];
+
+const EXPIRY_PRESETS = [
+  { key: "never", hours: null },
+  { key: "oneHour", hours: 1 },
+  { key: "oneDay", hours: 24 },
+  { key: "sevenDays", hours: 24 * 7 },
+  { key: "thirtyDays", hours: 24 * 30 },
+  { key: "custom", hours: undefined },
+] as const;
+
+type ExpiryPresetKey = (typeof EXPIRY_PRESETS)[number]["key"];
+
+export function HostShareModal({
+  open,
+  onClose,
+  host,
+  extraHosts,
+  folder,
+}: {
+  open: boolean;
+  onClose: () => void;
+  host: Host | null;
+  extraHosts?: Host[];
+  folder?: string | null;
+}) {
+  const { t } = useTranslation();
+  const confirm = useConfirm();
+  const bulk = !!extraHosts?.length;
+  const isFolderShare = !host && !!folder;
+  const [search, setSearch] = useState("");
+  const [selectedUserIds, setSelectedUserIds] = useState<Set<string>>(
+    new Set(),
+  );
+  const [selectedRoleIds, setSelectedRoleIds] = useState<Set<number>>(
+    new Set(),
+  );
+  const [permissionLevel, setPermissionLevel] =
+    useState<SharePermissionLevel>("connect");
+  const [expiryPreset, setExpiryPreset] = useState<ExpiryPresetKey>("never");
+  const [customHours, setCustomHours] = useState("");
+  const [accessList, setAccessList] = useState<AccessRecord[]>([]);
+  const [shareUsers, setShareUsers] = useState<
+    { id: string; username: string }[]
+  >([]);
+  const [shareRoles, setShareRoles] = useState<
+    { id: number; name: string; displayName?: string }[]
+  >([]);
+  const [sharingLoaded, setSharingLoaded] = useState(false);
+  const [sharingLoadError, setSharingLoadError] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [folderShareSummary, setFolderShareSummary] = useState<{
+    hostsShared: number;
+    hostsTotal: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!open || (!host && !folder)) return;
+    if (sharingLoaded) return;
+    setSharingLoaded(true);
+    Promise.all([
+      host && !bulk
+        ? getHostAccess(Number(host.id), host.syncId).catch(() => ({
+            accessList: [],
+          }))
+        : Promise.resolve({ accessList: [] }),
+      getUserList().catch(() => ({ users: [] })),
+      getRoles().catch(() => ({ roles: [] })),
+      getUserInfo().catch(() => null),
+    ])
+      .then(([accessRes, usersRes, rolesRes, me]) => {
+        setAccessList(accessRes.accessList ?? []);
+        // Nobody shares with themselves.
+        setShareUsers(
+          (usersRes.users ?? [])
+            .map((u) => ({
+              id: String(u.id ?? u.userId),
+              username: u.username,
+            }))
+            .filter((u) => u.id !== me?.userId),
+        );
+        setShareRoles(
+          (rolesRes.roles ?? [])
+            .filter((r) => !r.isSystem)
+            .map((r) => ({
+              id: Number(r.id),
+              name: r.name,
+              displayName: r.displayName,
+            })),
+        );
+      })
+      .catch(() => setSharingLoadError(true));
+  }, [open, host, folder, sharingLoaded, bulk]);
+
+  useEffect(() => {
+    setSharingLoaded(false);
+    setSharingLoadError(false);
+    setAccessList([]);
+    setSearch("");
+    setSelectedUserIds(new Set());
+    setSelectedRoleIds(new Set());
+    setPermissionLevel("connect");
+    setExpiryPreset("never");
+    setCustomHours("");
+    setFolderShareSummary(null);
+  }, [host?.id, folder]);
+
+  const selectedCount = selectedUserIds.size + selectedRoleIds.size;
+
+  const durationHours = (() => {
+    if (expiryPreset === "never") return undefined;
+    if (expiryPreset === "custom") {
+      const hours = Number(customHours);
+      return Number.isFinite(hours) && hours > 0 ? hours : undefined;
+    }
+    return (
+      EXPIRY_PRESETS.find((p) => p.key === expiryPreset)?.hours ?? undefined
+    );
+  })();
+
+  async function refreshAccessList() {
+    if (!host) return;
+    const res = await getHostAccess(Number(host.id), host.syncId);
+    setAccessList(res.accessList ?? []);
+  }
+
+  const [folderRules, setFolderRules] = useState<FolderAccessRule[]>([]);
+  const refreshFolderRules = useCallback(async () => {
+    if (!isFolderShare || !folder) return;
+    try {
+      setFolderRules((await getFolderAccess(folder)).rules);
+    } catch {
+      setFolderRules([]);
+    }
+  }, [isFolderShare, folder]);
+  useEffect(() => {
+    if (open) void refreshFolderRules();
+  }, [open, refreshFolderRules]);
+
+  async function handleShare() {
+    if ((!host && !folder) || selectedCount === 0) return;
+    const targets: ShareTarget[] = [
+      ...[...selectedUserIds].map(
+        (id) => ({ type: "user", id }) as ShareTarget,
+      ),
+      ...[...selectedRoleIds].map(
+        (id) => ({ type: "role", id }) as ShareTarget,
+      ),
+    ];
+
+    setSubmitting(true);
+    try {
+      if (isFolderShare && folder) {
+        const result = await shareFolder(folder, {
+          targets,
+          permissionLevel,
+          ...(durationHours ? { durationHours } : {}),
+        });
+        await refreshFolderRules();
+        setFolderShareSummary({
+          hostsShared: result.hostsShared,
+          hostsTotal: result.hostsTotal,
+        });
+        setSelectedUserIds(new Set());
+        setSelectedRoleIds(new Set());
+        toast.success(
+          t("hosts.folderSharedSuccessfully", {
+            count: result.hostsShared,
+          }),
+        );
+      } else if (host) {
+        for (const target of [host, ...(extraHosts ?? [])])
+          await shareHost(
+            Number(target.id),
+            {
+              targets,
+              permissionLevel,
+              ...(durationHours ? { durationHours } : {}),
+            },
+            target.syncId,
+          );
+        if (bulk) onClose();
+        else await refreshAccessList();
+        setSelectedUserIds(new Set());
+        setSelectedRoleIds(new Set());
+        toast.success(t("hosts.hostSharedSuccessfully"));
+      }
+    } catch {
+      toast.error(
+        isFolderShare
+          ? t("hosts.failedToShareFolder")
+          : t("hosts.failedToShareHost"),
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleLevelChange(
+    record: AccessRecord,
+    level: SharePermissionLevel,
+  ) {
+    if (!host || record.permissionLevel === level) return;
+    try {
+      await updateHostAccess(
+        Number(host.id),
+        record.id,
+        {
+          permissionLevel: level,
+        },
+        host.syncId,
+      );
+      setAccessList((prev) =>
+        prev.map((entry) =>
+          entry.id === record.id ? { ...entry, permissionLevel: level } : entry,
+        ),
+      );
+      toast.success(t("hosts.sharing.accessUpdated"));
+    } catch {
+      toast.error(t("hosts.sharing.accessUpdateFailed"));
+    }
+  }
+
+  return (
+    <InlineView
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      icon={<ShareAndroidIcon className="size-4" />}
+      title={
+        isFolderShare
+          ? t("hosts.shareFolderTitle", { name: folder ?? "" })
+          : bulk
+            ? t("hostsPage.shareSelected", { count: 1 + extraHosts!.length })
+            : t("hosts.shareHostTitle", { name: host?.name ?? "" })
+      }
+    >
+      {sharingLoadError && (
+        <div
+          className={`flex items-start gap-2 px-3 py-2 shrink-0 text-small text-error ${kit.errorBottom}`}
+        >
+          <ShieldIcon className="size-icon shrink-0 mt-0" />
+          <div>{t("hosts.sharing.loadError")}</div>
+        </div>
+      )}
+
+      <SectionCard
+        title={t("hosts.sharing.shareWithSection")}
+        icon={<PeopleIcon />}
+        help={{ core: "sharing" }}
+      >
+        <ShareRecipients
+          users={shareUsers}
+          roles={shareRoles.map((role) => ({
+            ...role,
+            label: roleLabel(t, role.displayName || role.name),
+          }))}
+          selectedUsers={selectedUserIds}
+          selectedRoles={selectedRoleIds}
+          search={search}
+          onSearch={setSearch}
+          onUserToggle={(id) =>
+            setSelectedUserIds((previous) => toggleTarget(previous, id))
+          }
+          onRoleToggle={(id) =>
+            setSelectedRoleIds((previous) => toggleTarget(previous, id))
+          }
+        />
+
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="flex flex-col gap-1 basis-full min-w-0">
+            <span className="text-small font-strong text-fg-dim">
+              {t("hosts.sharing.permissionLevelLabel")}
+            </span>
+            <Select
+              value={permissionLevel}
+              onChange={(e) =>
+                setPermissionLevel(e.target.value as SharePermissionLevel)
+              }
+              className="w-full"
+            >
+              {PERMISSION_LEVELS.map((level) => (
+                <option key={level} value={level}>
+                  {t(`hosts.sharing.levels.${level}.label`)}
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1 shrink-0">
+            <span className="text-small text-fg-dim">
+              {t("hosts.sharing.expiryLabel")}
+            </span>
+            <Select
+              value={expiryPreset}
+              onValueChange={(next) =>
+                setExpiryPreset(next as typeof expiryPreset)
+              }
+              options={EXPIRY_PRESETS.map((preset) => ({
+                value: preset.key,
+                label: t(`hosts.sharing.expiry.${preset.key}`),
+              }))}
+            />
+          </div>
+
+          <Button
+            variant="primary"
+            busy={submitting}
+            disabled={
+              selectedCount === 0 ||
+              submitting ||
+              (expiryPreset === "custom" && !durationHours)
+            }
+            onClick={handleShare}
+          >
+            <ShareAndroidIcon className="size-icon mr-1" />
+            {selectedCount > 0
+              ? t("hosts.sharing.shareWithCount", { count: selectedCount })
+              : t("hosts.sharing.shareButton")}
+          </Button>
+        </div>
+
+        <p className="text-small text-fg-dim">
+          {t(`hosts.sharing.levels.${permissionLevel}.description`)}
+        </p>
+
+        {expiryPreset === "custom" && (
+          <Input
+            type="number"
+            autoFocus
+            placeholder={t("hosts.sharing.customHoursPlaceholder")}
+            value={customHours}
+            onChange={(e) => setCustomHours(e.target.value)}
+            className="number-plain [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+          />
+        )}
+      </SectionCard>
+
+      {/* Folder share summary */}
+      {isFolderShare && folderShareSummary && (
+        <div className="flex items-center gap-1 px-3 py-2 shrink-0 text-small text-fg-dim">
+          <ChecklistIcon className="size-icon shrink-0" />
+          {t("hosts.sharing.folderShareSummary", {
+            shared: folderShareSummary.hostsShared,
+            total: folderShareSummary.hostsTotal,
+          })}
+        </div>
+      )}
+
+      {isFolderShare && folderRules.length > 0 && (
+        <SectionCard
+          title={t("hosts.sharing.folderRulesTitle")}
+          icon={<ChecklistIcon />}
+        >
+          <span className="text-small text-fg-dim">
+            {t("hosts.sharing.folderRulesHint")}
+          </span>
+          {folderRules.map((rule) => (
+            <ListCard
+              key={rule.id}
+              className="flex items-center gap-2 px-3 py-1 text-small"
+            >
+              <span className="flex-1 truncate">
+                {rule.targetType === "role"
+                  ? roleLabel(t, rule.roleDisplayName) || rule.roleName
+                  : rule.username}
+              </span>
+              <span className="text-small text-fg-dim">
+                {t(`hosts.sharing.levels.${rule.permissionLevel}.label`, {
+                  defaultValue: rule.permissionLevel,
+                })}
+              </span>
+              <IconButton
+                label={t("hosts.sharing.folderRuleRemove")}
+                className="hover:text-error"
+                onClick={async () => {
+                  let fromHosts = false;
+                  const ok = await confirm({
+                    title: t("sharing.revokeConfirm", {
+                      name:
+                        rule.username ??
+                        roleLabel(t, rule.roleDisplayName) ??
+                        rule.roleName ??
+                        "",
+                    }),
+                    description: (
+                      <label className="flex items-center gap-2 text-small">
+                        <input
+                          type="checkbox"
+                          onChange={(event) => {
+                            fromHosts = event.target.checked;
+                          }}
+                        />
+                        {t("hosts.sharing.folderRuleRemoveFromHosts")}
+                      </label>
+                    ),
+                    confirmLabel: t("sharing.revoke"),
+                  });
+                  if (ok)
+                    void (
+                      revokeFolderAccess as (
+                        id: number,
+                        options?: { fromHosts?: boolean },
+                      ) => Promise<void>
+                    )(rule.id, { fromHosts })
+                      .then(refreshFolderRules)
+                      .catch(() =>
+                        toast.error(t("hosts.failedToRevokeAccess")),
+                      );
+                }}
+              >
+                <XIcon className="size-icon" />
+              </IconButton>
+            </ListCard>
+          ))}
+        </SectionCard>
+      )}
+
+      {/* Current access: takes remaining space, scrolls independently */}
+      {!isFolderShare && !bulk && (
+        <SectionCard
+          title={t("hosts.sharing.currentAccess")}
+          icon={<ChecklistIcon />}
+        >
+          <div className="flex flex-col gap-2">
+            {accessList.length === 0 && (
+              <div className="px-3 py-6 text-small text-fg-dim text-center">
+                {t("hosts.sharing.noAccessEntries")}
+              </div>
+            )}
+            {accessList.map((record) => {
+              const expired =
+                record.expiresAt && new Date(record.expiresAt) < new Date();
+              return (
+                <ListCard
+                  key={record.id}
+                  className="flex flex-col gap-1 px-3 py-2 text-small"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1 min-w-0">
+                      {record.targetType === "user" ? (
+                        <PersonIcon className="size-3 text-fg-dim shrink-0" />
+                      ) : (
+                        <ShieldIcon className="size-3 text-fg-dim shrink-0" />
+                      )}
+                      <span className="font-strong truncate">
+                        {record.username ??
+                          roleLabel(t, record.roleDisplayName) ??
+                          record.roleName ??
+                          record.userId ??
+                          record.roleId}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button size="sm">
+                            {t(
+                              `hosts.sharing.levels.${record.permissionLevel ?? "connect"}.label`,
+                            )}
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="text-small">
+                          {PERMISSION_LEVELS.map((level) => (
+                            <DropdownMenuItem
+                              key={level}
+                              onClick={() => handleLevelChange(record, level)}
+                            >
+                              {record.permissionLevel === level ? (
+                                <CheckIcon className="size-3 mr-1" />
+                              ) : (
+                                <span className="size-3 mr-1" />
+                              )}
+                              {t(`hosts.sharing.levels.${level}.label`)}
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-error"
+                        onClick={async () => {
+                          const ok = await confirm({
+                            title: t("sharing.revokeConfirm", {
+                              name:
+                                record.username ??
+                                roleLabel(t, record.roleDisplayName) ??
+                                record.roleName ??
+                                "",
+                            }),
+                            confirmLabel: t("sharing.revoke"),
+                          });
+                          if (!ok) return;
+                          try {
+                            await revokeHostAccess(
+                              Number(host!.id),
+                              record.id,
+                              host!.syncId,
+                            );
+                            setAccessList((prev) =>
+                              prev.filter((entry) => entry.id !== record.id),
+                            );
+                            toast.success(t("hosts.accessRevoked"));
+                          } catch {
+                            toast.error(t("hosts.failedToRevokeAccess"));
+                          }
+                        }}
+                      >
+                        {t("hosts.sharing.revoke")}
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 text-small text-fg-dim pl-4">
+                    <span>
+                      {t("hosts.sharing.grantedBy")}:{" "}
+                      <span className="text-fg">
+                        {record.grantedByUsername ?? "?"}
+                      </span>
+                    </span>
+                    <span className={expired ? "text-error" : ""}>
+                      {t("hosts.sharing.expires")}:{" "}
+                      {expired ? (
+                        <span className="inline-flex items-center gap-1 text-error">
+                          <XIcon className="size-3" />
+                          {t("hosts.sharing.expired")}
+                        </span>
+                      ) : record.expiresAt ? (
+                        <span className="text-fg">
+                          {new Date(record.expiresAt).toLocaleString()}
+                        </span>
+                      ) : (
+                        <span className="text-fg">
+                          {t("hosts.sharing.never")}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                </ListCard>
+              );
+            })}
+          </div>
+        </SectionCard>
+      )}
+    </InlineView>
+  );
+}

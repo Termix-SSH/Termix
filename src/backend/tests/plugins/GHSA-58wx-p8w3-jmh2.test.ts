@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { findUnownedTableWrites } from "@termix-ssh/plugin-sdk/ddl";
+import { findUnownedTableWrites } from "../../plugins/sdk/ddl.js";
 import { assertOwnedTables } from "../../plugins/migrations.js";
 
 describe("GHSA-58wx-p8w3-jmh2", () => {

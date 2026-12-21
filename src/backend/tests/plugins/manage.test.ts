@@ -265,38 +265,40 @@ afterEach(async () => {
 
 describe("uninstall and reinstall of a bundled plugin", () => {
   it("deletes it, keeps it gone after a restart, and downloads it again", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
-    registry.index.plugins = [registryEntry("docker", [{ version: "1.0.0" }])];
+    createFixturePlugin({ id: "container-tool", root: bundled });
+    registry.index.plugins = [
+      registryEntry("container-tool", [{ version: "1.0.0" }]),
+    ];
     let loader = await boot();
-    expect(loader.get("docker")?.state).toBe("active");
+    expect(loader.get("container-tool")?.state).toBe("active");
 
-    await manage.uninstallPlugin("docker");
-    expect(loader.get("docker")).toBeUndefined();
-    expect(db.rows.has("docker")).toBe(false);
-    expect(fs.existsSync(path.join(bundled, "docker"))).toBe(false);
+    await manage.uninstallPlugin("container-tool");
+    expect(loader.get("container-tool")).toBeUndefined();
+    expect(db.rows.has("container-tool")).toBe(false);
+    expect(fs.existsSync(path.join(bundled, "container-tool"))).toBe(false);
     expect(JSON.parse(db.settings.get("plugins_uninstalled")!)).toEqual([
-      "docker",
+      "container-tool",
     ]);
 
     await loader.shutdown();
     for (const plugin of loader.list()) loader.forget(plugin.id);
     // A recreated container brings the image's copy back; it stays ignored.
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     loader = await boot();
-    expect(loader.get("docker")).toBeUndefined();
+    expect(loader.get("container-tool")).toBeUndefined();
 
-    registry.download.mockImplementation(() => stageArtifact("docker"));
-    const result = await manage.installPlugin("docker", {
+    registry.download.mockImplementation(() => stageArtifact("container-tool"));
+    const result = await manage.installPlugin("container-tool", {
       userId: "admin",
       capabilities: DEFAULT_CAPS,
     });
     expect(result.state).toBe("active");
     expect(registry.download).toHaveBeenCalledOnce();
-    expect(loader.get("docker")?.source).toBe("user");
-    expect(fs.existsSync(path.join(data, "plugins", "docker.tmxplug"))).toBe(
-      true,
-    );
-    expect(db.rows.get("docker")).toMatchObject({
+    expect(loader.get("container-tool")?.source).toBe("user");
+    expect(
+      fs.existsSync(path.join(data, "plugins", "container-tool.tmxplug")),
+    ).toBe(true);
+    expect(db.rows.get("container-tool")).toMatchObject({
       registryId: "official",
       tier: "official",
     });
@@ -308,34 +310,8 @@ describe("uninstall and reinstall of a bundled plugin", () => {
     await loader.shutdown();
     for (const plugin of loader.list()) loader.forget(plugin.id);
     loader = await boot();
-    expect(loader.get("docker")?.source).toBe("user");
+    expect(loader.get("container-tool")?.source).toBe("user");
   }, 20_000);
-
-  it("refuses to uninstall the default look but lets it be turned off", async () => {
-    createFixturePlugin({ id: "some-look", root: bundled });
-    fs.writeFileSync(
-      path.join(bundled, "bundled-index.json"),
-      JSON.stringify({
-        version: 1,
-        plugins: { "some-look": { defaultLook: true } },
-      }),
-    );
-    const { resetBundledIndexCache } =
-      await import("../../plugins/bundled-index.js");
-    resetBundledIndexCache();
-    try {
-      const loader = await boot();
-      await expect(manage.uninstallPlugin("some-look")).rejects.toMatchObject({
-        code: "DEFAULT_LOOK",
-        status: 409,
-      });
-      expect(loader.get("some-look")?.state).toBe("active");
-      expect(fs.existsSync(path.join(bundled, "some-look"))).toBe(true);
-    } finally {
-      fs.rmSync(path.join(bundled, "bundled-index.json"), { force: true });
-      resetBundledIndexCache();
-    }
-  });
 
   it("deletes a plugin dropped in as a plain folder", async () => {
     createFixturePlugin({ id: "notes", root: path.join(data, "plugins") });
@@ -349,11 +325,13 @@ describe("uninstall and reinstall of a bundled plugin", () => {
   });
 
   it("refuses to install something already installed", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
-    registry.index.plugins = [registryEntry("docker", [{ version: "1.0.0" }])];
+    createFixturePlugin({ id: "container-tool", root: bundled });
+    registry.index.plugins = [
+      registryEntry("container-tool", [{ version: "1.0.0" }]),
+    ];
     await boot();
     await expect(
-      manage.installPlugin("docker", { userId: "admin" }),
+      manage.installPlugin("container-tool", { userId: "admin" }),
     ).rejects.toMatchObject({ code: "ALREADY_INSTALLED" });
   });
 });
@@ -451,9 +429,9 @@ describe("installing from the registry", () => {
 
 describe("updates", () => {
   it("waits for consent when a release asks for new capabilities", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     registry.index.plugins = [
-      registryEntry("docker", [
+      registryEntry("container-tool", [
         {
           version: "1.1.0",
           capabilities: ["hosts:read", "kv:own", "notify:send"],
@@ -464,7 +442,7 @@ describe("updates", () => {
     await boot();
 
     await expect(
-      manage.updatePlugin("docker", { userId: "admin" }),
+      manage.updatePlugin("container-tool", { userId: "admin" }),
     ).rejects.toMatchObject({
       code: "CAPABILITIES_ADDED",
       details: { capabilities: ["notify:send"] },
@@ -473,12 +451,14 @@ describe("updates", () => {
   });
 
   it("never moves to an older version unless the admin names it", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
-    registry.index.plugins = [registryEntry("docker", [{ version: "0.9.0" }])];
+    createFixturePlugin({ id: "container-tool", root: bundled });
+    registry.index.plugins = [
+      registryEntry("container-tool", [{ version: "0.9.0" }]),
+    ];
     await boot();
 
     await expect(
-      manage.updatePlugin("docker", { userId: "admin" }),
+      manage.updatePlugin("container-tool", { userId: "admin" }),
     ).rejects.toMatchObject({ code: "NOT_NEWER" });
     expect(registry.download).not.toHaveBeenCalled();
     const result = await manage.updateAllPlugins({ userId: "admin" });
@@ -487,9 +467,12 @@ describe("updates", () => {
   });
 
   it("lists an update and skips it in update-all when pinned", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     registry.index.plugins = [
-      registryEntry("docker", [{ version: "1.1.0" }, { version: "1.0.0" }]),
+      registryEntry("container-tool", [
+        { version: "1.1.0" },
+        { version: "1.0.0" },
+      ]),
     ];
     await boot();
 
@@ -503,41 +486,19 @@ describe("updates", () => {
       bundled: true,
     });
 
-    await manage.setPluginOptions("docker", { pinned: true });
+    await manage.setPluginOptions("container-tool", { pinned: true });
     const result = await manage.updateAllPlugins({ userId: "admin" });
     expect(result.updated).toEqual([]);
     expect(registry.download).not.toHaveBeenCalled();
   });
 });
 
-describe("plugins stuck on API 1", () => {
-  it("get their update from the auto-update run even with auto-update off", async () => {
-    createFixturePlugin({
-      id: "docker",
-      root: bundled,
-      manifestOverrides: { engine: { termix: ">=2.9.0", api: "^1.13" } },
-    });
-    createFixturePlugin({ id: "cron", root: bundled });
-    registry.index.plugins = [
-      registryEntry("docker", [{ version: "1.1.0" }, { version: "1.0.0" }]),
-      registryEntry("cron", [{ version: "1.1.0" }, { version: "1.0.0" }]),
-    ];
-    await boot();
-
-    const result = await manage.updateAllPlugins({
-      userId: null,
-      onlyAutoUpdate: true,
-    });
-    expect(result.updated.map((entry) => entry.id)).toEqual(["docker"]);
-  });
-});
-
 describe("beta channel", () => {
   it("offers betas only to a plugin on the beta channel", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     registry.index.plugins = [
       registryEntry(
-        "docker",
+        "container-tool",
         [{ version: "1.0.0" }],
         [{ version: "1.1.0-beta.1" }],
       ),
@@ -560,7 +521,7 @@ describe("beta channel", () => {
       ["1.0.0", false],
     ]);
 
-    await manage.setPluginOptions("docker", { channel: "beta" });
+    await manage.setPluginOptions("container-tool", { channel: "beta" });
     expect((await manage.listRegistry()).plugins[0]).toMatchObject({
       channel: "beta",
       latestVersion: "1.1.0-beta.1",
@@ -570,13 +531,13 @@ describe("beta channel", () => {
 
   it("keeps an installed beta after going back to stable", async () => {
     createFixturePlugin({
-      id: "docker",
+      id: "container-tool",
       root: bundled,
       manifestOverrides: { version: "1.1.0-beta.1" },
     });
     registry.index.plugins = [
       registryEntry(
-        "docker",
+        "container-tool",
         [{ version: "1.0.0" }],
         [{ version: "1.1.0-beta.1" }],
       ),
@@ -593,7 +554,10 @@ describe("beta channel", () => {
     expect(registry.download).not.toHaveBeenCalled();
 
     registry.index.plugins = [
-      registryEntry("docker", [{ version: "1.1.0" }, { version: "1.0.0" }]),
+      registryEntry("container-tool", [
+        { version: "1.1.0" },
+        { version: "1.0.0" },
+      ]),
     ];
     expect((await manage.listRegistry()).plugins[0]).toMatchObject({
       latestVersion: "1.1.0",
@@ -627,15 +591,15 @@ describe("beta channel", () => {
   });
 
   it("moves every installed plugin to one channel", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     createFixturePlugin({ id: "notes", root: bundled });
     await boot();
 
     expect((await manage.setAllPluginChannels("beta")).changed.sort()).toEqual([
-      "docker",
+      "container-tool",
       "notes",
     ]);
-    expect(db.rows.get("docker")?.channel).toBe("beta");
+    expect(db.rows.get("container-tool")?.channel).toBe("beta");
     expect((await manage.setAllPluginChannels("beta")).changed).toEqual([]);
   });
 });
@@ -792,23 +756,23 @@ describe("reloading a bundled plugin for the dev runner", () => {
 
 describe("saved frame registrations", () => {
   it("are dropped when a plugin and what depends on it stop", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     createFixturePlugin({
       id: "fleets",
       root: bundled,
-      manifestOverrides: { dependencies: { docker: ">=1.0.0" } },
+      manifestOverrides: { dependencies: { "container-tool": ">=1.0.0" } },
     });
     await boot();
-    await manage.setPluginState("docker", false);
-    expect(db.forgotFrames.sort()).toEqual(["docker", "fleets"]);
+    await manage.setPluginState("container-tool", false);
+    expect(db.forgotFrames.sort()).toEqual(["container-tool", "fleets"]);
   });
 
   it("are kept when a plugin starts", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     await boot();
-    await manage.setPluginState("docker", false);
+    await manage.setPluginState("container-tool", false);
     db.forgotFrames.length = 0;
-    await manage.setPluginState("docker", true);
+    await manage.setPluginState("container-tool", true);
     expect(db.forgotFrames).toEqual([]);
   });
 
@@ -837,42 +801,46 @@ describe("saved frame registrations", () => {
   });
 
   it("are dropped when the bundled copy is restored", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     await boot();
-    await manage.restoreBundledPlugin("docker");
-    expect(db.forgotFrames).toEqual(["docker"]);
+    await manage.restoreBundledPlugin("container-tool");
+    expect(db.forgotFrames).toEqual(["container-tool"]);
   });
 });
 
 describe("restoring the bundled copy", () => {
   it("drops a downloaded update, loads the shipped copy and pins it", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     const loader = await boot();
     // What a signed update leaves behind next to the shipped copy.
-    const artifact = path.join(data, "plugins", "docker.tmxplug");
+    const artifact = path.join(data, "plugins", "container-tool.tmxplug");
     fs.mkdirSync(path.dirname(artifact), { recursive: true });
     fs.writeFileSync(artifact, "update");
     fs.writeFileSync(`${artifact}.sig`, "sig");
 
-    const result = await manage.restoreBundledPlugin("docker");
+    const result = await manage.restoreBundledPlugin("container-tool");
 
-    expect(result).toEqual({ id: "docker", version: "1.0.0", state: "active" });
-    expect(loader.get("docker")?.manifest.version).toBe("1.0.0");
+    expect(result).toEqual({
+      id: "container-tool",
+      version: "1.0.0",
+      state: "active",
+    });
+    expect(loader.get("container-tool")?.manifest.version).toBe("1.0.0");
     expect(fs.existsSync(artifact)).toBe(false);
     expect(fs.existsSync(`${artifact}.sig`)).toBe(false);
-    expect(db.rows.get("docker")).toMatchObject({
+    expect(db.rows.get("container-tool")).toMatchObject({
       pinnedVersion: "1.0.0",
       autoUpdate: false,
     });
   });
 
   it("keeps a plugin that is turned off stopped", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     const loader = await boot();
-    await manage.setPluginState("docker", false);
-    const result = await manage.restoreBundledPlugin("docker");
+    await manage.setPluginState("container-tool", false);
+    const result = await manage.restoreBundledPlugin("container-tool");
     expect(result.state).toBe("stopped");
-    expect(loader.get("docker")?.state).toBe("loaded");
+    expect(loader.get("container-tool")?.state).toBe("loaded");
   });
 
   it("refuses a plugin that has no bundled copy", async () => {
@@ -934,9 +902,9 @@ describe("consent", () => {
   });
 
   it("needs the added capabilities listed to accept an update", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     registry.index.plugins = [
-      registryEntry("docker", [
+      registryEntry("container-tool", [
         {
           version: "1.1.0",
           capabilities: ["hosts:read", "kv:own", "notify:send"],
@@ -947,14 +915,14 @@ describe("consent", () => {
     await boot();
 
     await expect(
-      manage.updatePlugin("docker", {
+      manage.updatePlugin("container-tool", {
         userId: "admin",
         acceptCapabilities: true,
         capabilities: ["ssh:connect"],
       }),
     ).rejects.toMatchObject({ code: "CONSENT_MISMATCH" });
     await expect(
-      manage.updatePlugin("docker", {
+      manage.updatePlugin("container-tool", {
         userId: "admin",
         acceptCapabilities: true,
       }),
@@ -1040,12 +1008,12 @@ describe("installing from a file", () => {
   });
 
   it("replaces an earlier upload but never a bundled plugin", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     const loader = await boot();
     await manage.setDeveloperMode(true);
 
     await expect(
-      manage.stageUpload(await artifactBuffer("docker")),
+      manage.stageUpload(await artifactBuffer("container-tool")),
     ).rejects.toMatchObject({ code: "BUNDLED_ID" });
 
     const first = await manage.stageUpload(await artifactBuffer("notes"));
@@ -1141,13 +1109,13 @@ describe("installing from a file", () => {
 
 describe("release notes", () => {
   it("reads an installed plugin's CHANGELOG.md", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     fs.writeFileSync(
-      path.join(bundled, "docker", "CHANGELOG.md"),
+      path.join(bundled, "container-tool", "CHANGELOG.md"),
       "# Changelog\n\n## 1.1.0 - 2026-10-06\n\n### Fixed\n- A bug\n\n## 1.0.0\n\n### Added\n- First\n",
     );
     await boot();
-    expect(await manage.getPluginChangelog("docker")).toEqual([
+    expect(await manage.getPluginChangelog("container-tool")).toEqual([
       {
         version: "1.1.0",
         date: "2026-10-06",
@@ -1158,9 +1126,9 @@ describe("release notes", () => {
   });
 
   it("is empty without a changelog and 404s for an unknown plugin", async () => {
-    createFixturePlugin({ id: "docker", root: bundled });
+    createFixturePlugin({ id: "container-tool", root: bundled });
     await boot();
-    expect(await manage.getPluginChangelog("docker")).toEqual([]);
+    expect(await manage.getPluginChangelog("container-tool")).toEqual([]);
     await expect(manage.getPluginChangelog("nope")).rejects.toMatchObject({
       status: 404,
     });
@@ -1193,19 +1161,21 @@ describe("more registries", () => {
   }
 
   it("lists community plugins only when it is on, never official ids", async () => {
-    registry.index.plugins = [registryEntry("docker", [{ version: "1.0.0" }])];
+    registry.index.plugins = [
+      registryEntry("container-tool", [{ version: "1.0.0" }]),
+    ];
     registry.others.community = {
       registry: "community",
       name: "Community",
       plugins: [
-        registryEntry("docker", [{ version: "9.0.0" }]),
+        registryEntry("container-tool", [{ version: "9.0.0" }]),
         registryEntry("neat", [{ version: "1.0.0" }]),
       ],
     };
     await boot();
 
     let listing = await manage.listRegistry();
-    expect(listing.plugins.map((p) => p.id)).toEqual(["docker"]);
+    expect(listing.plugins.map((p) => p.id)).toEqual(["container-tool"]);
     expect(listing.registries.map((r) => r.id)).toEqual(["official"]);
 
     turnOnCommunity();
@@ -1213,7 +1183,7 @@ describe("more registries", () => {
     expect(
       listing.plugins.map((p) => [p.id, p.registryId, p.tier, p.latestVersion]),
     ).toEqual([
-      ["docker", "official", "official", "1.0.0"],
+      ["container-tool", "official", "official", "1.0.0"],
       ["neat", "community", "community", "1.0.0"],
     ]);
     expect(listing.registries.find((r) => r.id === "community")).toMatchObject({
@@ -1224,11 +1194,13 @@ describe("more registries", () => {
   });
 
   it("keeps listing official plugins when another registry is down", async () => {
-    registry.index.plugins = [registryEntry("docker", [{ version: "1.0.0" }])];
+    registry.index.plugins = [
+      registryEntry("container-tool", [{ version: "1.0.0" }]),
+    ];
     turnOnCommunity();
     await boot();
     const listing = await manage.listRegistry();
-    expect(listing.plugins.map((p) => p.id)).toEqual(["docker"]);
+    expect(listing.plugins.map((p) => p.id)).toEqual(["container-tool"]);
     expect(listing.registries.find((r) => r.id === "community")?.error).toMatch(
       /offline/,
     );
@@ -1319,15 +1291,17 @@ describe("more registries", () => {
   });
 
   it("refuses an official id from another registry", async () => {
-    registry.index.plugins = [registryEntry("docker", [{ version: "1.0.0" }])];
+    registry.index.plugins = [
+      registryEntry("container-tool", [{ version: "1.0.0" }]),
+    ];
     registry.others.community = {
       registry: "community",
-      plugins: [registryEntry("docker", [{ version: "9.0.0" }])],
+      plugins: [registryEntry("container-tool", [{ version: "9.0.0" }])],
     };
     turnOnCommunity();
     await boot();
     await expect(
-      manage.installPlugin("docker", {
+      manage.installPlugin("container-tool", {
         userId: "admin",
         registryId: "community",
         capabilities: DEFAULT_CAPS,
@@ -1448,101 +1422,194 @@ describe("plugins made for plugin API 1", () => {
 
   it("keeps an official API 1 plugin off, with no way to run it inside the server", async () => {
     createFixturePlugin({
-      id: "docker",
+      id: "container-tool",
       root: bundled,
       manifestOverrides: legacy,
     });
     const loader = await boot();
-    expect(loader.get("docker")).toMatchObject({
+    expect(loader.get("container-tool")).toMatchObject({
       state: "blocked",
       lastError: LEGACY_OFFICIAL_ERROR,
     });
 
-    const options = await manage.setPluginOptions("docker", {
+    const options = await manage.setPluginOptions("container-tool", {
       runUnisolated: true,
     } as never);
     expect(options).not.toHaveProperty("runUnisolated");
-    expect(loader.get("docker")?.state).toBe("blocked");
+    expect(loader.get("container-tool")?.state).toBe("blocked");
+  });
+});
+
+describe("built-in features", () => {
+  const refused = { status: 409, code: "BUILT_IN" };
+
+  it("never installs, updates, removes or turns off a built-in", async () => {
+    registry.index.plugins = [registryEntry("totp", [{ version: "9.0.0" }])];
+    await boot();
+    const admin = { userId: "admin" };
+
+    await expect(manage.installPlugin("totp", admin)).rejects.toMatchObject(
+      refused,
+    );
+    await expect(manage.updatePlugin("totp", admin)).rejects.toMatchObject(
+      refused,
+    );
+    await expect(manage.uninstallPlugin("webauthn")).rejects.toMatchObject(
+      refused,
+    );
+    await expect(
+      manage.setPluginState("host-status", false),
+    ).rejects.toMatchObject(refused);
+    await expect(
+      manage.deletePluginData("totp", "admin"),
+    ).rejects.toMatchObject(refused);
+    await expect(manage.restoreBundledPlugin("totp")).rejects.toMatchObject(
+      refused,
+    );
+    expect(registry.download).not.toHaveBeenCalled();
   });
 
-  describe("the sync provider on a linked desktop", () => {
-    const syncCaps = ["sync:provide", "kv:own"];
+  it("refuses an uploaded package that uses a built-in id", async () => {
+    await boot();
+    await manage.setDeveloperMode(true);
+    const staged = await stageArtifact("webauthn");
+    await expect(
+      manage.stageUpload(fs.readFileSync(staged.file)),
+    ).rejects.toMatchObject(refused);
+    manage.resetUploads();
+  });
 
-    function stuckSync() {
-      // A copy the desktop once took from its server, signed by the
-      // official key.
-      createFixturePlugin({
-        id: "sync",
-        root: path.join(data, "plugins"),
-        capabilities: syncCaps,
-        manifestOverrides: legacy,
-      });
-      db.rows.set("sync", {
-        id: "sync",
-        name: "Sync",
-        version: "1.0.0",
-        tier: "official",
-        source: "user",
-        state: "enabled",
-        lastError: null,
-        registryId: "official",
-        autoUpdate: false,
-        pinnedVersion: null,
-        manifestJson: "{}",
-      });
-      registry.index.plugins = [
-        registryEntry("sync", [
-          { version: "1.1.0", capabilities: [...syncCaps, "notify:send"] },
-        ]),
-      ];
-      registry.download.mockImplementation(() =>
-        stageArtifact("sync", {
-          version: "1.1.0",
-          capabilities: [...syncCaps, "notify:send"],
-        }),
+  it("moves no built-in to the beta channel", async () => {
+    createFixturePlugin({ id: "notes", root: bundled });
+    await boot();
+    expect((await manage.setAllPluginChannels("beta")).changed).toEqual([
+      "notes",
+    ]);
+  });
+});
+
+describe("bringing back a plugin from before the update", () => {
+  it("installs the version it ran before and keeps its stored grants", async () => {
+    registry.index.plugins = [
+      registryEntry("notes", [{ version: "1.1.0" }, { version: "1.0.0" }]),
+    ];
+    registry.download.mockImplementation(() =>
+      stageArtifact("notes", { capabilities: ["kv:own", "hosts:read"] }),
+    );
+    db.grants.push({ pluginId: "notes", capability: "kv:own" });
+    const loader = await boot();
+    const result = await manage.bringBackPlugin("notes", { version: "1.0.0" });
+    expect(result.state).toBe("active");
+    expect(registry.download.mock.calls[0][1]).toMatchObject({
+      version: "1.0.0",
+    });
+    expect(loader.get("notes")?.state).toBe("active");
+    expect(db.rows.get("notes")).toMatchObject({
+      tier: "official",
+      registryId: "official",
+      pinnedVersion: null,
+    });
+    expect(db.grants).toEqual([{ pluginId: "notes", capability: "kv:own" }]);
+  });
+
+  it("takes the newest release when the old version is gone", async () => {
+    registry.index.plugins = [registryEntry("notes", [{ version: "1.1.0" }])];
+    registry.download.mockImplementation(() => stageArtifact("notes"));
+    await boot();
+    await manage.bringBackPlugin("notes", { version: "0.9.0" });
+    expect(registry.download.mock.calls[0][1]).toMatchObject({
+      version: "1.1.0",
+    });
+  });
+
+  it("explains when every listed release is incompatible", async () => {
+    const entry = registryEntry("notes", [{ version: "1.0.0" }]);
+    entry.versions[0].api = "99";
+    registry.index.plugins = [entry];
+    await boot();
+    await expect(
+      manage.bringBackPlugin("notes", { version: "1.0.0" }),
+    ).rejects.toMatchObject({
+      code: "INCOMPATIBLE",
+    });
+  });
+
+  it("fails when the registry does not have it at all", async () => {
+    await boot();
+    await expect(
+      manage.bringBackPlugin("notes", { version: "1.0.0" }),
+    ).rejects.toMatchObject({ code: "NOT_IN_REGISTRY" });
+  });
+
+  it("refuses a feature built into Termix", async () => {
+    await expect(manage.bringBackPlugin("snippets")).rejects.toMatchObject({
+      code: "BUILT_IN",
+    });
+  });
+
+  describe("from the old plugins file", () => {
+    async function signedPackage(id: string, tier: "official" | "community") {
+      const { makeCert, makeOnlineKey, makeRoot, envelopeFor, rootsFor } =
+        await import("../fixtures/trust-chain.js");
+      const { setTrustRootsForTests } = await import("../../plugins/trust.js");
+      const root = makeRoot();
+      const online = makeOnlineKey();
+      const cert = makeCert(root, online, { tier });
+      setTrustRootsForTests(
+        tier === "official" ? rootsFor([root]) : rootsFor([], [root]),
       );
+      const staged = await stageArtifact(id, { capabilities: ["kv:own"] });
+      const buffer = fs.readFileSync(staged.file);
+      fs.rmSync(staged.file);
+      return {
+        buffer,
+        signature: JSON.stringify(envelopeFor(buffer, online, cert)),
+      };
     }
 
-    it("updates an official API 1 sync provider from the registry", async () => {
-      process.env.ELECTRON_EMBEDDED = "true";
-      desktopLink.linked = true;
-      stuckSync();
-      const loader = await boot();
-      loader.get("sync")!.signedTier = "official";
-      expect(loader.get("sync")?.state).toBe("blocked");
-
-      expect(await manage.updateStuckSyncProvider()).toEqual(["sync"]);
-      expect(loader.get("sync")).toMatchObject({
-        state: "active",
-        manifest: { version: "1.1.0" },
-      });
+    afterEach(async () => {
+      const { setTrustRootsForTests } = await import("../../plugins/trust.js");
+      setTrustRootsForTests(null);
     });
 
-    it("leaves it alone when the desktop is not linked", async () => {
-      process.env.ELECTRON_EMBEDDED = "true";
-      stuckSync();
+    it("installs an officially signed package without creating grants", async () => {
+      const file = await signedPackage("notes", "official");
       const loader = await boot();
-      loader.get("sync")!.signedTier = "official";
-
-      expect(await manage.updateStuckSyncProvider()).toEqual([]);
+      const result = await manage.bringBackPlugin("notes", { file });
+      expect(result.state).toBe("active");
       expect(registry.download).not.toHaveBeenCalled();
+      expect(loader.get("notes")?.source).toBe("user");
+      expect(db.rows.get("notes")).toMatchObject({ tier: "official" });
+      expect(db.grants).toEqual([]);
     });
 
-    it("leaves other API 1 plugins to the sync", async () => {
-      process.env.ELECTRON_EMBEDDED = "true";
-      desktopLink.linked = true;
-      createFixturePlugin({
-        id: "docker",
-        root: bundled,
-        manifestOverrides: legacy,
-      });
-      registry.index.plugins = [
-        registryEntry("docker", [{ version: "1.1.0" }]),
-      ];
+    it("refuses a package signed by a community key", async () => {
+      const file = await signedPackage("notes", "community");
       await boot();
+      await expect(
+        manage.bringBackPlugin("notes", { file }),
+      ).rejects.toMatchObject({ code: "NOT_OFFICIAL" });
+    });
 
-      expect(await manage.updateStuckSyncProvider()).toEqual([]);
-      expect(registry.download).not.toHaveBeenCalled();
+    it("refuses a signature that does not match the file", async () => {
+      const file = await signedPackage("notes", "official");
+      await boot();
+      await expect(
+        manage.bringBackPlugin("notes", {
+          file: {
+            ...file,
+            buffer: Buffer.concat([file.buffer, Buffer.from("x")]),
+          },
+        }),
+      ).rejects.toMatchObject({ code: "INVALID_SIGNATURE" });
+    });
+
+    it("refuses a package of another plugin", async () => {
+      const file = await signedPackage("cron", "official");
+      await boot();
+      await expect(
+        manage.bringBackPlugin("notes", { file }),
+      ).rejects.toMatchObject({ code: "WRONG_PLUGIN" });
     });
   });
 });

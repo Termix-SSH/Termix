@@ -10,16 +10,13 @@
 
 import type { ReactElement } from "react";
 import { render } from "@testing-library/react";
-import type {
-  HostActionContribution,
-  PluginManifest,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { HostActionContribution, PluginManifest } from "@/app-api";
 import type {
   FrontendPluginModule,
   RenderWithAppOptions,
   RenderedPluginApp,
   ShellCall,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../backend/plugins/sdk/testing";
 import i18n from "@/i18n/i18n";
 import { createFrameApp } from "@/plugin-frame/frame-app";
 import { encode } from "@/plugin-frame/wire";
@@ -95,7 +92,7 @@ import {
   registerExtension as addExtension,
 } from "./extension-registry";
 import { registerPluginComponent } from "./component-registry";
-import { onboardingSteps } from "@/onboarding/onboarding-registry";
+import { onboardingSteps } from "@/plugin-host/onboarding-registry";
 import {
   renderFrameViews,
   type FrameViewsOptions,
@@ -664,11 +661,6 @@ export {
   resetHostContributions,
 } from "@/sidebar/host-contributions";
 export { registerHostProtocol } from "@/sidebar/host-protocols";
-export { registerHostSection, resetHostSections } from "@/shell/host-sections";
-export {
-  registerHostTreeChildren,
-  resetHostTreeChildren,
-} from "@/shell/host-tree-children";
 export {
   RAIL_ITEMS,
   registerRailItem,
@@ -697,7 +689,6 @@ export {
   setPluginSummaries,
 } from "@/plugin-host/plugin-store";
 export { setPermissionsForTesting } from "@/hooks/use-permissions";
-export { getRegisteredLayout } from "@/look/layout-registry";
 export { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
 export { ServerStatusProvider } from "@/lib/ServerStatusContext";
 export { TabPortals } from "@/shell/stage/TabPortals";

@@ -267,6 +267,18 @@ const pluginHosts = () =>
   });
 
 describe("host routes", () => {
+  it("saves only the notes from the overview", async () => {
+    const id = await legacyHost();
+    const before = await stored(id);
+    const reply = await request(app)
+      .patch(`/host/db/host/${id}/notes`)
+      .send({ notes: "rack 4", port: 123 });
+    expect(reply.status).toBe(204);
+    const { body } = await request(app).get(`/host/db/host/${id}`);
+    expect(body.notes).toBe("rack 4");
+    expect(await stored(id)).toEqual(before);
+  });
+
   it("returns the port the host dials", async () => {
     const id = await legacyHost();
     const res = await request(app).get(`/host/db/host/${id}`);

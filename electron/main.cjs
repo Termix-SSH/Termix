@@ -15,6 +15,7 @@ const {
   clipboard,
   nativeImage,
   Notification,
+  screen,
 } = require("electron");
 const path = require("path");
 const { getUnpackedAppRoot } = require("./backend-paths.cjs");
@@ -69,6 +70,12 @@ const { hardwareAccelerationOff, watchGpuCrashes } = require("./gpu.cjs");
 const autoUpdates = require("./auto-updater.cjs");
 const { windowsLinuxMenuTemplate } = require("./keyboard-shortcuts.cjs");
 const { quitApp, closeAction, showTrayNotice } = require("./app-quit.cjs");
+const {
+  restorePlace,
+  placeOf,
+  MIN_WIDTH,
+  MIN_HEIGHT,
+} = require("./window-place.cjs");
 const { selectLinuxPasswordStore } = require("./linux-password-store.cjs");
 const { forcedScaleFactor } = require("./linux-scale.cjs");
 const { createTempFileManager } = require("./temp-files.cjs");
@@ -77,7 +84,7 @@ const EXTERNAL_EDITOR_SETTING = "fileManager.externalEditorPath";
 
 // The height of the title bar the app draws itself. The renderer uses the
 // same number, so the bar and the window controls always line up.
-const TITLE_BAR_HEIGHT = 40;
+const TITLE_BAR_HEIGHT = 28;
 const {
   isExternalLoginUrl,
   isCallbackPort,
@@ -1159,6 +1166,21 @@ function startBackendServer() {
     logToFile("  dataDir exists:", fs.existsSync(dataDir));
     logToFile("  backendCwd exists:", fs.existsSync(backendCwd));
 
+    const getRuntime = () =>
+      checkRuntime({
+        isPackaged: app.isPackaged,
+        resourcesPath: process.resourcesPath,
+        appRoot,
+        appBundle:
+          process.platform === "darwin" && app.isPackaged
+            ? path.resolve(process.execPath, "..", "..", "..")
+            : null,
+      });
+    const needsSqliteConversion =
+      ["db.sqlite.encrypted", "db.sqlite"].some((name) =>
+        fs.existsSync(path.join(dataDir, name)),
+      ) && !fs.existsSync(path.join(dataDir, "db.sqlite.pages"));
+
     // A utility process runs Node without the runAsNode fuse, so that fuse
     // stays off and the app binary can never be used as a plain node.
     backendProcess = wrapUtilityProcess(
@@ -1172,6 +1194,9 @@ function startBackendServer() {
           DATA_DIR: dataDir,
           NODE_ENV: "production",
           ELECTRON_EMBEDDED: "true",
+          TERMIX_CONVERSION_NODE: needsSqliteConversion
+            ? (getRuntime().node ?? "")
+            : "",
           TERMIX_DESKTOP_LAUNCH_SECRET: LAUNCH_SECRET,
           PORT: String(backendPort),
           EMBEDDED_BACKEND_PORT: String(backendPort),
@@ -1195,16 +1220,7 @@ function startBackendServer() {
       backendDir: path.dirname(entryPath),
       dataRoot: dataDir,
       mas: process.mas === true,
-      getRuntime: () =>
-        checkRuntime({
-          isPackaged: app.isPackaged,
-          resourcesPath: process.resourcesPath,
-          appRoot,
-          appBundle:
-            process.platform === "darwin" && app.isPackaged
-              ? path.resolve(process.execPath, "..", "..", "..")
-              : null,
-        }),
+      getRuntime,
       log: logToFile,
     });
 
@@ -1536,18 +1552,29 @@ function createWindow() {
 
   const isMac = process.platform === "darwin";
 
+  let place = null;
+  try {
+    place = restorePlace(
+      desktopSettings.getDesktopSettings().windowPlace,
+      screen.getAllDisplays().map((display) => display.workArea),
+    );
+  } catch (error) {
+    logToFile("Could not read the saved window place:", String(error));
+  }
+
   mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    minWidth: 800,
-    minHeight: 600,
+    width: place?.width ?? 1200,
+    height: place?.height ?? 800,
+    ...(place ? { x: place.x, y: place.y } : {}),
+    minWidth: MIN_WIDTH,
+    minHeight: MIN_HEIGHT,
     title: "Termix",
     // The app draws its own title bar so it follows the active theme. macOS
     // keeps the traffic lights on top of it, Windows and Linux get the
     // native controls as an overlay whose colors the renderer keeps in sync.
     titleBarStyle: isMac ? "hiddenInset" : "hidden",
     ...(isMac
-      ? { trafficLightPosition: { x: 14, y: 16 } }
+      ? { trafficLightPosition: { x: 12, y: 8 } }
       : {
           titleBarOverlay: {
             color: "#0f0f14",
@@ -1574,6 +1601,7 @@ function createWindow() {
     },
     show: true,
   });
+  if (place?.maximized) mainWindow.maximize();
 
   const ses = mainWindow.webContents.session;
   ses.setPermissionRequestHandler((_contents, permission, callback) => {
@@ -1740,6 +1768,11 @@ function createWindow() {
   });
 
   mainWindow.on("close", (event) => {
+    try {
+      desktopSettings.saveDesktopSettings({ windowPlace: placeOf(mainWindow) });
+    } catch (error) {
+      logToFile("Could not save the window place:", String(error));
+    }
     const action = closeAction({
       isQuitting,
       hasTray: !!tray && !tray.isDestroyed(),
@@ -2326,8 +2359,10 @@ app.whenReady().then(async () => {
 
   if (!isDev) {
     backendPort = await findBackendPort();
-    const result = await startBackendServer();
-    logToFile("startBackendServer result:", result);
+    // The window loads while the backend starts; the page waits for it.
+    void startBackendServer().then((result) =>
+      logToFile("startBackendServer result:", result),
+    );
   } else {
     logToFile(
       "Skipping embedded backend (isDev=true) - expecting the dev runner's backend",
@@ -2368,9 +2403,9 @@ app.whenReady().then(async () => {
     }
   }
 
-  createTray();
   canOpenWindow = true;
   createWindow();
+  createTray();
   startAppUpdater();
   desktopSettings.removeOldSyncFiles();
   tempFileManager.cleanupExpired();

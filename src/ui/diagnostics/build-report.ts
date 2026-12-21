@@ -164,7 +164,7 @@ export async function collectReport(
   };
 }
 
-export function reportMasker(data: ReportData, mask: boolean): ReportMasker {
+function reportMasker(data: ReportData, mask: boolean): ReportMasker {
   if (!mask) return noMask;
   const hosts = data.context.hosts ?? [];
   return new Masker({
@@ -199,7 +199,7 @@ function keepLog(line: ServerLogLine, options: ReportOptions): boolean {
   return true;
 }
 
-export interface BuiltReport {
+interface BuiltReport {
   text: string;
   findings: Finding[];
   bytes: number;

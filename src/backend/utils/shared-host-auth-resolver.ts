@@ -19,7 +19,7 @@ import {
   type SharedSecretData,
 } from "./shared-host-secrets-manager.js";
 
-export type RecipientSharedHostAuthResolution =
+type RecipientSharedHostAuthResolution =
   | {
       source: "personal-override";
       credentialId: number;

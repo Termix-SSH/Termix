@@ -5,7 +5,7 @@ import {
   ElevationError,
   execElevated,
   sudoStdin,
-} from "../../../../packages/plugin-sdk/src/host-commands.js";
+} from "../../hosts/commands.js";
 
 const PASSWORD = "s3cret'pw";
 

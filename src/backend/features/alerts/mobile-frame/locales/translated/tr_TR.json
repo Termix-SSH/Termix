@@ -1,0 +1,236 @@
+{
+  "nav": {
+    "alerts": "Uyarılar"
+  },
+  "permissions": {
+    "use": {
+      "title": "Uyarıları kullan",
+      "description": "Gelen kutusuna uyarı alın ve bunları kendi kanallarınıza gönderin."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Genel",
+      "email": "E-posta",
+      "mobile": "Mobil uygulama"
+    },
+    "mobileHint": "Termix uygulamasından bağlanmış bir telefon. Uygulamanın ayarlarından bildirimleri kapatın veya hangi bildirimleri alacağını değiştirin.",
+    "admin": {
+      "announcements": {
+        "label": "Termix duyuruları",
+        "description": "Güvenlik uyarıları ve sürüm duyuruları gibi Termix ekibinden haberleri herkesin gelen kutusunda göster."
+      },
+      "retentionDays": {
+        "label": "Uyarıları saklama süresi (gün)",
+        "description": "Eski uyarılar tüm gelen kutularından kaldırılır."
+      },
+      "smtpHost": {
+        "label": "SMTP sunucusu",
+        "description": "E-posta kanalları için gereklidir. E-postayı kapatmak için boş bırakın.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "SMTP bağlantı noktası",
+        "description": "Genellikle STARTTLS ile 587 veya TLS ile 465."
+      },
+      "smtpSecure": {
+        "label": "Başlangıçtan itibaren TLS kullan",
+        "description": "465 bağlantı noktası için açın. Kendiliğinden TLS'ye yükselten 587 için kapalı bırakın."
+      },
+      "smtpUser": {
+        "label": "SMTP kullanıcı adı",
+        "description": "Sunucu giriş gerektirmiyorsa boş bırakın."
+      },
+      "smtpPassword": {
+        "label": "SMTP şifresi",
+        "description": "Şifreli olarak saklanır."
+      },
+      "smtpFrom": {
+        "label": "Gönderen adresi",
+        "description": "Uyarıların geldiği gönderen adresi.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Uyarı açılır pencereleri",
+        "description": "Termix'i kullanırken hangi yeni uyarıların açılır pencere olarak gösterileceği. Hepsi her zaman gelen kutusuna düşer.",
+        "all": "Tüm uyarılar",
+        "warning": "Uyarılar ve kritik",
+        "critical": "Sadece kritik",
+        "off": "Hiçbiri"
+      },
+      "alwaysShowActions": {
+        "label": "Düğmeleri her zaman göster",
+        "description": "Her uyarı, kanal ve kuralın altındaki düğmeleri görünür tutun. Sadece üzerine gelindiğinde göstermek için kapatın."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Gelen Kutusu",
+    "channels": "Kanallar",
+    "rules": "Teslim kuralları"
+  },
+  "severity": {
+    "info": "Bilgi",
+    "success": "Başarılı",
+    "warning": "Uyarı",
+    "critical": "Kritik"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Aç",
+    "view": "Görüntüle",
+    "viewInInbox": "Gelen kutusunda görüntüle",
+    "close": "Kapat",
+    "unread": "Okunmamış",
+    "deliveryFailed_one": "{{count}} kanal başarısız oldu",
+    "deliveryFailed_other": "{{count}} kanal başarısız oldu",
+    "markRead": "Okundu olarak işaretle",
+    "markUnread": "Okunmamış olarak işaretle",
+    "markAllRead": "Tümünü okundu olarak işaretle",
+    "delete": "Sil",
+    "clearRead": "Okunan uyarıları sil",
+    "cleared_one": "{{count}} uyarı silindi",
+    "cleared_other": "{{count}} uyarı silindi",
+    "filterAll": "Tümü",
+    "filterUnread": "Okunmamış",
+    "anySeverity": "Herhangi bir önem derecesi",
+    "anySource": "Herhangi bir kaynak",
+    "openAll": "Yeni sekmede aç",
+    "empty": "Henüz uyarı yok.",
+    "emptyUnread": "Her şey güncel.",
+    "loadMore": "Daha fazla yükle",
+    "deleteConfirm": "{{title}} uyarısı silinsin mi?",
+    "clearReadConfirm": "Okunmuş tüm uyarılar silinsin mi?",
+    "search": "Uyarılarda ara",
+    "noMatches": "Aramanızla eşleşen uyarı yok."
+  },
+  "channels": {
+    "intro": "Kanallar, uyarıların Termix dışında gidebileceği yerlerdir. Dağıtım kuralları hangi uyarıların bunları kullanacağını belirler.",
+    "add": "Kanal ekle",
+    "edit": "Kanalı düzenle",
+    "test": "Test gönder",
+    "testSent": "Test uyarısı gönderildi",
+    "testFailed": "Test başarısız: {{error}}",
+    "deleteConfirm": "\"{{name}}\" kanalı silinsin mi?",
+    "deleted": "Kanal silindi",
+    "empty": "Henüz kanal yok.",
+    "enabled": "Etkin",
+    "needsSave": "Bu kanalın gönderebilmesi için açılıp tekrar kaydedilmesi gerekiyor.",
+    "name": "Ad",
+    "nameRequired": "Ad gerekli",
+    "type": "Tür",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "E-posta"
+    },
+    "emailUnavailable": "E-posta, yöneticinin Uyarılar ayarlarında kurduğu bir SMTP sunucusu gerektirir.",
+    "webhookUrl": "URL",
+    "webhookHint": "Her uyarı için bir JSON gövdesi alır.",
+    "method": "Yöntem",
+    "headers": "Başlıklar",
+    "headersHint": "Her satırda bir tane, ad: değer şeklinde. Kaydedilmiş bir değer gizlenir, korumak için boş bırakın.",
+    "savedKeep": "Kaydedildi. Korumak için boş bırakın",
+    "savedUrl": "{{origin}} için kaydedildi. Korumak için boş bırakın",
+    "bodyTemplate": "İçerik şablonu (isteğe bağlı)",
+    "bodyTemplateHint": "Kendi JSON içeriğiniz, Mattermost gibi hizmetler için. Değerleri tırnak içinde yazın: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Boş bırakılırsa standart içerik gönderilir.",
+    "telegramToken": "Bot belirteci",
+    "telegramTokenHint": "Telegram'da BotFather ile bir bot oluşturun ve size verdiği belirteci buraya yapıştırın.",
+    "telegramChat": "Sohbet kimliği",
+    "telegramChatHint": "Gönderi yapılacak sohbet, grup veya kanal, örneğin -1001234567890 veya @mychannel. Önce botu bu kanala ekleyin.",
+    "ntfyServer": "Sunucu URL'si",
+    "ntfyTopic": "Konu",
+    "ntfyToken": "Erişim belirteci (isteğe bağlı)",
+    "slackUrl": "Slack webhook URL'si",
+    "slackHint": "Slack çalışma alanınıza Gelen Webhooks uygulamasını ekleyin ve bir kanal seçin.",
+    "teamsUrl": "Teams iş akışı URL'si",
+    "teamsHint": "Teams kanalında, webhook isteği alındığında bir kanala gönder iş akışını ekleyin ve URL'sini yapıştırın.",
+    "gotifyServer": "Sunucu URL'si",
+    "gotifyToken": "Uygulama belirteci",
+    "gotifyTokenHint": "Gotify'de Uygulamalar altında bir uygulama oluşturun ve belirtecini yapıştırın.",
+    "pushoverToken": "Uygulama belirteci",
+    "pushoverTokenHint": "pushover.net üzerinde bir uygulama oluşturun ve API belirtecini yapıştırın.",
+    "pushoverUser": "Kullanıcı veya grup anahtarı",
+    "pushoverUserHint": "pushover.net kontrol panelinizde gösterilir.",
+    "matrixServer": "Homeserver URL'si",
+    "matrixRoom": "Oda kimliği",
+    "matrixRoomHint": "Oda ayarları, Gelişmiş, örneğin !abcdef:matrix.org. Önce bot hesabını odaya davet edin.",
+    "matrixToken": "Erişim belirteci",
+    "matrixTokenHint": "Gönderi yapan hesabın erişim belirteci. Ayrı bir bot hesabı kullanın.",
+    "discordUrl": "Discord webhook URL'si",
+    "discordHint": "Discord'da kanal ayarlarından, Entegrasyonlar altında alınır.",
+    "discordUsername": "Görünen ad (isteğe bağlı)",
+    "discordAvatar": "Avatar URL'si (isteğe bağlı)",
+    "emailTo": "Gönderilecek",
+    "emailHint": "Birden fazla adresi virgülle ayırın.",
+    "privateNetwork": "Özel ağ adresine izin ver",
+    "privateNetworkHint": "Sadece yöneticinin özel uç nokta listesinde izin verdiği ana bilgisayarlar için çalışır."
+  },
+  "rules": {
+    "intro": "Bir dağıtım kuralı, eşleşen uyarıları kanallarınıza gönderir. Uyarılar aynı zamanda gelen kutusunda da kalır.",
+    "add": "Kural ekle",
+    "edit": "Kuralı düzenle",
+    "empty": "Henüz kural yok, bu yüzden uyarılar sadece gelen kutusunda görünür.",
+    "needChannel": "Önce bir kanal ekleyin.",
+    "enabled": "Etkin",
+    "name": "Ad",
+    "nameRequired": "Ad gerekli",
+    "match": "Gönderilecek uyarılar",
+    "matchHint": "Her şey için *, otomasyonlardan gelen her şey için otomasyonlar.* veya tam bir tür.",
+    "minSeverity": "En az",
+    "channels": "Gönderilecek",
+    "channelRequired": "En az bir kanal seçin",
+    "deleteConfirm": "\"{{name}}\" kuralı silinsin mi?",
+    "everything": "Her şey",
+    "summary": "{{match}}, {{severity}} veya daha yüksek, {{channels}} adresine"
+  },
+  "actions": {
+    "cancel": "İptal",
+    "save": "Kaydet",
+    "delete": "Sil"
+  },
+  "widget": {
+    "name": "Uyarı Akışı",
+    "description": "En son uyarılarınız, okundu olarak işaretlemek için hızlı bir yol ile",
+    "maxItems": "Maksimum öğe",
+    "showRead": "Okunan uyarıları göster",
+    "allClear": "Her şey yolunda",
+    "loading": "Yükleniyor..."
+  },
+  "plugin": {
+    "name": "Uyarılar",
+    "description": "Termix'teki tüm uyarılar için tek bir gelen kutusu; web kancaları, ntfy, Discord ve e-posta ile teslimat."
+  },
+  "alertSettings": {
+    "title": "Uyarı ayarları",
+    "display": "Görünüm"
+  },
+  "card": {
+    "title": "Uyarılar",
+    "denied": "Uyarıları görüntüleyemezsiniz."
+  },
+  "operations": {
+    "unread": {
+      "title": "Okunmamış uyarılar"
+    },
+    "send": {
+      "title": "Bana bir uyarı gönder",
+      "alertTitle": "Başlık",
+      "body": "Mesaj",
+      "severity": "Önem Derecesi",
+      "info": "Bilgi",
+      "success": "Başarılı",
+      "warning": "Uyarı",
+      "critical": "Kritik"
+    }
+  }
+}

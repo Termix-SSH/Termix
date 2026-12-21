@@ -166,7 +166,7 @@ export async function isLinked(userId: string): Promise<boolean> {
   return Boolean(row);
 }
 
-export interface NewLink {
+interface NewLink {
   userId: string;
   serverUrl: string;
   serverName?: string | null;
@@ -181,7 +181,7 @@ export interface NewLink {
 }
 
 /** Throws when the PFX is unreadable or the passphrase is wrong. */
-export function assertClientCert(cert: ClientCert): void {
+function assertClientCert(cert: ClientCert): void {
   try {
     createSecureContext({
       pfx: Buffer.from(cert.pfx, "base64"),
@@ -236,7 +236,7 @@ export async function createLink(link: NewLink): Promise<SyncLink> {
   return (await getLink(link.userId))!;
 }
 
-export interface LinkPatch {
+interface LinkPatch {
   serverName?: string | null;
   serverVersion?: string | null;
   sessionToken?: string | null;

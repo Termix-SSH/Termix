@@ -13,7 +13,7 @@ export type SplitOpenTarget =
   /** A new split holding the active tab and the opened one. */
   | { kind: "newSplit" };
 
-export interface SplitTargetsSnapshot {
+interface SplitTargetsSnapshot {
   splits: SplitSummary[];
   /** The active tab can start a new split. */
   canStartSplit: boolean;

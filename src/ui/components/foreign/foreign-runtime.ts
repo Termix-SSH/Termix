@@ -8,10 +8,10 @@ import type { ComponentType } from "react";
 import type { SlotContribution } from "@/shell/action-registry";
 import type { RegisteredExtension } from "@/plugin-host/extension-registry";
 
-export type ForeignPartFit = "fill" | "content" | "inline" | "overlay";
+type ForeignPartFit = "fill" | "content" | "inline" | "overlay";
 
 /** Which part a placeholder stands for. */
-export interface ForeignTarget {
+interface ForeignTarget {
   listId: string;
   itemKey: string;
   fit: ForeignPartFit;
@@ -19,7 +19,7 @@ export interface ForeignTarget {
   web?: string;
 }
 
-export interface PlaceholderProps {
+interface PlaceholderProps {
   target: ForeignTarget;
   props: Record<string, unknown>;
   interactive?: boolean;
@@ -27,7 +27,7 @@ export interface PlaceholderProps {
   style?: React.CSSProperties;
 }
 
-export interface ForeignRuntime {
+interface ForeignRuntime {
   /**
    * The page also runs the plugin's own parts (the mobile web view), so
    * lists merge them with the foreign ones.
@@ -70,13 +70,6 @@ export function getForeignRuntime(): ForeignRuntime | null {
 }
 
 const TARGET = Symbol.for("termix.foreignTarget");
-
-export function markForeign(
-  component: ComponentType<Record<string, unknown>>,
-  target: ForeignTarget,
-): void {
-  (component as unknown as Record<symbol, ForeignTarget>)[TARGET] = target;
-}
 
 /** The part a component stands for, when it is another plugin's. */
 export function foreignTargetOf(component: unknown): ForeignTarget | undefined {

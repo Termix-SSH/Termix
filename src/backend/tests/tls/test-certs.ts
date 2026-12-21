@@ -10,7 +10,7 @@ x509.cryptoProvider.set(webcrypto as unknown as Crypto);
 const ALG = { name: "ECDSA", namedCurve: "P-256", hash: "SHA-256" };
 const DAY = 86_400_000;
 
-export interface TestPair {
+interface TestPair {
   certificate: string;
   privateKey: string;
 }

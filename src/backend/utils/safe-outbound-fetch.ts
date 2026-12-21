@@ -1,6 +1,5 @@
 import { lookup, type LookupAddress, type LookupOptions } from "dns";
 import { BlockList, isIP } from "net";
-import { Agent, fetch as undiciFetch } from "undici";
 import type { Dispatcher } from "undici-types";
 import { resolveProxyAgent } from "./proxy-agent.js";
 
@@ -225,7 +224,7 @@ export function createDnsLookupHook(
   };
 }
 
-export interface OutboundTlsOptions {
+interface OutboundTlsOptions {
   /** PEM bundle to trust instead of the system store (private CAs). */
   ca?: string;
   /**
@@ -311,6 +310,7 @@ export async function safeOutboundFetch(
   // when there is one, the same way core's own outbound calls do. A public
   // host never does: the proxy would resolve it, skipping the check above.
   // A proxy resolves names itself, so a caller with its own refusals skips it.
+  const { Agent, fetch: undiciFetch } = await import("undici");
   const proxy =
     allowPrivate &&
     !refuseAddress &&

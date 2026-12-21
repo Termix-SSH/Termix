@@ -30,20 +30,32 @@ export async function copyToClipboard(text: string): Promise<boolean> {
 }
 
 function legacyCopy(text: string): boolean {
+  const textarea = document.createElement("textarea");
+  const previousFocus = document.activeElement;
+  // A modal menu or dialog keeps focus inside itself until it closes.
+  const container =
+    previousFocus?.closest(
+      '[role="menu"], [role="dialog"], [role="alertdialog"], dialog',
+    ) ?? document.body;
   try {
-    const textarea = document.createElement("textarea");
     textarea.value = text;
     textarea.setAttribute("readonly", "");
+    textarea.tabIndex = -1;
     textarea.style.position = "fixed";
-    textarea.style.top = "-9999px";
-    textarea.style.left = "-9999px";
-    document.body.appendChild(textarea);
+    textarea.style.inset = "0 auto auto 0";
+    textarea.style.opacity = "0";
+    container.appendChild(textarea);
+    textarea.focus({ preventScroll: true });
     textarea.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(textarea);
-    return ok;
+    return document.activeElement === textarea && document.execCommand("copy");
   } catch {
     return false;
+  } finally {
+    const restoreFocus = document.activeElement === textarea;
+    textarea.remove();
+    if (restoreFocus && previousFocus instanceof HTMLElement) {
+      previousFocus.focus({ preventScroll: true });
+    }
   }
 }
 
@@ -81,8 +93,8 @@ function legacyPaste(): string {
     const textarea = document.createElement("textarea");
     textarea.setAttribute("readonly", "");
     textarea.style.position = "fixed";
-    textarea.style.top = "-9999px";
-    textarea.style.left = "-9999px";
+    textarea.style.inset = "0 auto auto 0";
+    textarea.style.opacity = "0";
     document.body.appendChild(textarea);
     textarea.focus();
     const ok = document.execCommand("paste");

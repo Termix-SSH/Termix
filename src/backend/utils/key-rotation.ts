@@ -8,8 +8,7 @@
  * pass rewrites everything with the new one. Once it reports nothing left on
  * an old key, ENCRYPTION_KEY_PREVIOUS can be removed.
  *
- * DATABASE_KEY only seals the SQLite file, which is rewritten on every save,
- * so a forced save is all it needs.
+ * SQLite checks DATABASE_KEY_PREVIOUS and rotates the file key when opening it.
  */
 
 import { sql, type SQL } from "drizzle-orm";
@@ -27,13 +26,13 @@ export const SEALED =
   /sysenc:v1:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]*/g;
 const MARKERS = ["%sysenc:v1:%", "%psenc:v1:%"];
 
-export interface RotationResult {
+interface RotationResult {
   rewrappedKeys: number;
   resealedValues: number;
   failedValues: number;
 }
 
-export interface RawDb {
+interface RawDb {
   all?: (query: SQL) => Promise<Array<Record<string, unknown>>>;
   run?: (query: SQL) => Promise<unknown>;
   execute?: (query: SQL) => Promise<unknown>;

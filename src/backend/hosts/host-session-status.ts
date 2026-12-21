@@ -2,7 +2,7 @@ import { pluginEvents, TOPICS } from "../plugins/events.js";
 
 type HostSessionStatusListener = (hostId: number, online: boolean) => void;
 
-export interface HostSessionStatusPayload {
+interface HostSessionStatusPayload {
   hostId: number;
   online: boolean;
 }

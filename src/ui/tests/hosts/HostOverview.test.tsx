@@ -1,0 +1,334 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Host } from "@/types/ui-types";
+import type { TabProps } from "@/app-api";
+
+const m = vi.hoisted(() => ({
+  list: [] as Host[],
+  calls: [] as { plugin: string; path: string; params?: unknown }[],
+  docker: null as { name: string; state: string }[] | null,
+  patch: vi.fn(async () => ({})),
+  reload: vi.fn(async () => undefined),
+  open: vi.fn(),
+  status: "online" as string | null,
+  reason: undefined as string | undefined,
+  tools: [] as unknown[],
+  run: vi.fn(),
+  editHost: vi.fn(),
+  confirm: vi.fn(async () => true),
+  tiles: [] as unknown[],
+  access: vi.fn(async () => ({
+    accessList: [{ username: "bob" }, { roleDisplayName: "Ops" }],
+  })),
+}));
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+  useShellController: () => ({
+    hosts: { list: m.list, reload: m.reload },
+    tabs: { open: m.open },
+    callbacks: { editHost: m.editHost },
+  }),
+}));
+vi.mock("@/lib/plugin-transport", () => ({
+  createPluginApi: (plugin: string) => ({
+    get: async (path: string, config?: { params?: unknown }) => {
+      m.calls.push({ plugin, path, params: config?.params });
+      if (plugin === "docker") return { data: { items: m.docker } };
+      if (plugin === "alerts") return { data: { items: [] } };
+      return {
+        data: { uptime: { formatted: "3 days" }, cpu: { load: [0.5] } },
+      };
+    },
+  }),
+}));
+vi.mock("@/main-axios", () => ({ sshHostApi: { patch: m.patch } }));
+vi.mock("@/lib/hosts-request-cache", () => ({
+  invalidateHostsAndStatusCaches: vi.fn(),
+}));
+vi.mock("@/hooks/use-permissions", () => ({
+  usePermissions: () => ({ has: () => true }),
+}));
+vi.mock("@/hooks/use-action-slot", () => ({ useActionSlot: () => m.tiles }));
+vi.mock("@/components/foreign/ForeignSlot", () => ({
+  ForeignSlot: ({ of: Of }: { of: () => React.ReactNode }) => <Of />,
+  ForeignInteractive: ({ children }: { children: React.ReactNode }) => children,
+  useForeignOccluder: () => undefined,
+}));
+vi.mock("@/lib/ServerStatusContext", () => ({
+  useHostStatus: () => m.status,
+  useServerStatus: () => ({
+    statuses: new Map([[1, { status: "online", reason: m.reason }]]),
+  }),
+}));
+vi.mock("@/sidebar/host-contributions", () => ({
+  useHostActions: () => m.tools,
+  hostActionsFor: (tools: unknown) => tools,
+  runHostAction: m.run,
+}));
+vi.mock("@/components/surface/surface-scope", () => ({
+  useConfirm: () => m.confirm,
+}));
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));
+vi.mock("@/sidebar/HostLeadingIcon", () => ({ HostLeadingIcon: () => null }));
+vi.mock("@/features/classic-layout/sidebar/HostShareModal", () => ({
+  HostShareModal: () => <div>share form</div>,
+}));
+vi.mock("@/api/dashboard-api", () => ({
+  getRecentActivity: async () => [
+    { hostId: 1, type: "terminal", timestamp: "2026-12-01T10:00:00Z" },
+    { hostId: 2, type: "terminal", timestamp: "2026-12-01T11:00:00Z" },
+  ],
+}));
+vi.mock("@/api/rbac-api", () => ({ getHostAccess: m.access }));
+vi.mock("@/api/credentials-api", () => ({
+  getCredentials: async () => [{ id: 5, name: "deploy key" }],
+}));
+vi.mock("@/sidebar/HostManagerData", () => ({
+  mapCredentials: (list: unknown) => list,
+}));
+vi.mock("@/jobs", () => ({ useAppJobs: () => [] }));
+
+import { HostOverview } from "@/hosts/HostOverview";
+
+const dockerTool = {
+  id: "docker",
+  tabType: "docker",
+  titleKey: "docker.title",
+  icon: () => null,
+};
+
+const base = {
+  id: "1",
+  name: "web",
+  ip: "10.0.0.1",
+  port: 22,
+  username: "root",
+  credentialId: 5,
+  tags: ["prod"],
+  notes: "rack 4",
+  isShared: false,
+} as unknown as Host;
+
+function show(extra: Partial<Host> = {}) {
+  m.list = [{ ...base, ...extra } as Host];
+  return render(
+    <HostOverview
+      {...({ host: m.list[0], isVisible: true } as unknown as TabProps)}
+    />,
+  );
+}
+
+beforeEach(() => {
+  m.calls = [];
+  m.docker = null;
+  m.status = "online";
+  m.reason = undefined;
+  m.tools = [dockerTool];
+  m.tiles = [];
+  vi.clearAllMocks();
+});
+afterEach(cleanup);
+
+describe("HostOverview", () => {
+  it("keeps the overview mounted when another tool is selected", async () => {
+    const view = show();
+    await screen.findByText("3 days");
+    const props = { host: m.list[0], isVisible: false } as unknown as TabProps;
+    view.rerender(<HostOverview {...props} />);
+    view.rerender(<HostOverview {...props} isVisible />);
+    expect(screen.getByText("3 days")).toBeTruthy();
+    expect(m.calls.filter((call) => call.path === "/metrics/1")).toHaveLength(
+      1,
+    );
+  });
+
+  it("shows state, details and activity from what is already known", async () => {
+    show();
+    expect(await screen.findByText("3 days")).toBeTruthy();
+    expect(screen.getByText("0.50")).toBeTruthy();
+    expect(screen.getByText("hostsPage.online")).toBeTruthy();
+    expect(await screen.findByText("deploy key")).toBeTruthy();
+    expect(await screen.findByText("bob, Ops")).toBeTruthy();
+    expect(screen.getByText("prod")).toBeTruthy();
+    expect(screen.getByText("10.0.0.1")).toBeTruthy();
+    expect(screen.getByText("hosts.port").nextElementSibling?.textContent).toBe(
+      "22",
+    );
+    expect(
+      screen.getByText("hosts.username").nextElementSibling?.textContent,
+    ).toBe("root");
+    const lastFact = screen.getByText("bob, Ops").parentElement;
+    expect(lastFact?.classList.contains("line-b")).toBe(true);
+    expect(lastFact?.classList.contains("last:border-b-0")).toBe(false);
+    expect(screen.getAllByText("terminal")).toHaveLength(1);
+  });
+
+  it("reads cached stats and cached containers first", async () => {
+    show();
+    await waitFor(() =>
+      expect(m.calls).toEqual(
+        expect.arrayContaining([
+          { plugin: "host-metrics", path: "/metrics/1", params: undefined },
+          {
+            plugin: "docker",
+            path: "/tree",
+            params: { hostId: 1, cached: 1 },
+          },
+        ]),
+      ),
+    );
+    await waitFor(() =>
+      expect(m.calls).toContainEqual({
+        plugin: "docker",
+        path: "/tree",
+        params: { hostId: 1 },
+      }),
+    );
+  });
+
+  it("lists containers and links to Docker", async () => {
+    m.docker = Array.from({ length: 9 }, (_, i) => ({
+      name: `c${i}`,
+      state: "running",
+    }));
+    show();
+    expect(await screen.findByText("c7")).toBeTruthy();
+    expect(screen.queryByText("c8")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "hostsPage.openDocker" }),
+    );
+    expect(m.open).toHaveBeenCalledWith(m.list[0], "docker");
+  });
+
+  it("runs a tool from the tools card", () => {
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "docker.title" }));
+    expect(m.run).toHaveBeenCalledWith(
+      dockerTool,
+      m.list[0],
+      expect.objectContaining({ editHost: m.editHost }),
+    );
+  });
+
+  it("hides containers when Docker is off for the host", () => {
+    m.tools = [];
+    show();
+    expect(screen.queryByText("hostsPage.containers")).toBeNull();
+    expect(screen.getByText("hostsPage.noTools")).toBeTruthy();
+  });
+
+  it("saves notes in place", async () => {
+    show();
+    const notes = screen.getAllByRole("button", { name: "common.edit" });
+    fireEvent.click(notes[notes.length - 1]);
+    fireEvent.change(screen.getByRole("textbox", { name: "hostsPage.notes" }), {
+      target: { value: "rack 5" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() =>
+      expect(m.patch).toHaveBeenCalledWith("/db/host/1/notes", {
+        notes: "rack 5",
+      }),
+    );
+    expect(m.reload).toHaveBeenCalled();
+  });
+
+  it("opens the host editor from the details card", () => {
+    show();
+    fireEvent.click(screen.getAllByRole("button", { name: "common.edit" })[0]);
+    expect(m.editHost).toHaveBeenCalledWith(1);
+  });
+
+  it("is read only for a view share and names the owner", async () => {
+    show({
+      isShared: true,
+      permissionLevel: "view",
+      ownerUsername: "alice",
+    } as Partial<Host>);
+    expect(await screen.findByText("alice")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "common.edit" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "hosts.shareHost" }),
+    ).toBeNull();
+    expect(m.access).not.toHaveBeenCalled();
+  });
+
+  it("opens sharing for a manage share", async () => {
+    show({ isShared: true, permissionLevel: "manage" } as Partial<Host>);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "hosts.shareHost" }),
+    );
+    expect(screen.getByText("share form")).toBeTruthy();
+  });
+
+  it("warns about a changed host key and shows offline hosts", async () => {
+    m.reason = "host_key_changed";
+    const view = show();
+    expect(await screen.findByText("hostKey.keyChangedWarning")).toBeTruthy();
+    view.unmount();
+    m.reason = undefined;
+    m.status = "offline";
+    show();
+    expect(await screen.findByText("hostsPage.offline")).toBeTruthy();
+  });
+
+  it("shows live tiles by default and leaves the extra ones in the add list", () => {
+    const tile = (pluginId: string, actionId: string) => ({
+      actionId,
+      pluginId,
+      titleKey: actionId,
+      kind: "component",
+      component: () => <p>{actionId} body</p>,
+    });
+    m.tiles = [
+      tile("host-metrics", "host-metrics.cpu"),
+      tile("host-metrics", "host-metrics.swap"),
+      tile("tunnels", "tunnels.list"),
+    ];
+    show();
+    expect(screen.getByText("host-metrics.cpu body")).toBeTruthy();
+    expect(screen.getByText("tunnels.list body")).toBeTruthy();
+    expect(screen.queryByText("host-metrics.swap body")).toBeNull();
+  });
+
+  it("edits the shared layout and keeps a host's own layout apart", async () => {
+    show();
+    fireEvent.click(
+      screen.getByRole("button", { name: "dashboard.edit.start" }),
+    );
+    const own = screen.getByRole("switch", { name: "hostsPage.onlyThisHost" });
+    expect(own.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(own);
+    await waitFor(() => expect(own.getAttribute("aria-checked")).toBe("true"));
+    expect(m.confirm).not.toHaveBeenCalled();
+    fireEvent.click(own);
+    await waitFor(() => expect(own.getAttribute("aria-checked")).toBe("false"));
+    expect(m.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "hostsPage.overviewUseShared" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "tileGrid.reset" }));
+    await waitFor(() =>
+      expect(m.confirm).toHaveBeenLastCalledWith(
+        expect.objectContaining({ title: "hostsPage.overviewResetShared" }),
+      ),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "tileGrid.done" }));
+    expect(
+      screen.getByRole("button", { name: "dashboard.edit.start" }),
+    ).toBeTruthy();
+  });
+
+  it("shows a lock note from a host lock plugin", () => {
+    show({ lock: { pluginName: "Hosts Config", note: "from git" } } as never);
+    expect(screen.getByText("Hosts Config | from git")).toBeTruthy();
+  });
+});

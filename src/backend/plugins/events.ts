@@ -50,7 +50,7 @@ export const TOPICS = {
   userDeleted: "user.deleted",
 } as const;
 
-export type EventListener = (payload: unknown) => void;
+type EventListener = (payload: unknown) => void;
 
 class PluginEventBus {
   private readonly listeners = new Map<string, Set<EventListener>>();

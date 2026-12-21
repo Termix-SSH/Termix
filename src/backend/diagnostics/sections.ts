@@ -4,19 +4,19 @@
  */
 import { redactData } from "../utils/logger.js";
 
-export interface DiagnosticsSectionProvider {
+interface DiagnosticsSectionProvider {
   title?: string;
   collect: () => unknown;
 }
 
-export interface CollectedSection {
+interface CollectedSection {
   pluginId: string;
   title: string;
   data?: unknown;
   error?: string;
 }
 
-export const SECTION_TIMEOUT_MS = 3000;
+const SECTION_TIMEOUT_MS = 3000;
 export const MAX_SECTION_BYTES = 64 * 1024;
 const MAX_TITLE = 80;
 

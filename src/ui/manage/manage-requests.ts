@@ -1,4 +1,4 @@
-import type { HostDraft } from "@termix-ssh/plugin-sdk/frontend";
+import type { HostDraft } from "@/app-api";
 import type { HostDefaultsLevel } from "@/types/host-defaults";
 
 export type ManageMode = "hosts" | "credentials" | "defaults";
@@ -6,7 +6,7 @@ export type ManageMode = "hosts" | "credentials" | "defaults";
 /** What to open in the Manage tab. */
 export type ManageRequest =
   | { kind: "host"; hostId: string | null; draft?: HostDraft }
-  | { kind: "credential"; credentialId: string | null }
+  | { kind: "credential"; credentialId: string | null; forHostId?: string }
   | { kind: "defaults"; level: HostDefaultsLevel; folderName?: string }
   | { kind: "browse"; mode: ManageMode };
 
@@ -65,6 +65,21 @@ export function requestFromLegacyEvent(
     default:
       return null;
   }
+}
+
+/** The parked request, left in place. */
+export function peekManageRequest(): ManageRequest | null {
+  return pending;
+}
+
+/** Takes the parked request only when it is one the caller handles. */
+export function takeManageRequest<K extends ManageRequest["kind"]>(
+  match: (request: ManageRequest) => boolean,
+): Extract<ManageRequest, { kind: K }> | null {
+  if (!pending || !match(pending)) return null;
+  const request = pending;
+  pending = null;
+  return request as Extract<ManageRequest, { kind: K }>;
 }
 
 /** Test seam. */

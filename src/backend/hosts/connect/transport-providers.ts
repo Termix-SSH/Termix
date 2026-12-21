@@ -10,7 +10,7 @@ import type { Duplex } from "node:stream";
 import type {
   PluginSshTransportHost,
   PluginSshTransportProvider,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 
 interface Entry {
   pluginId: string;
@@ -36,7 +36,7 @@ export function clearSshTransports(): void {
 }
 
 /** A provider that takes longer than this to answer claims counts as no. */
-export const CLAIM_TIMEOUT_MS = 2000;
+const CLAIM_TIMEOUT_MS = 2000;
 
 async function claimedBy(
   provider: PluginSshTransportProvider,

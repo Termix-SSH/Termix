@@ -22,7 +22,7 @@ describe("statusTone", () => {
 describe("StatusBadge", () => {
   it("shows the state with its tone", () => {
     render(<StatusBadge state="failed" />);
-    expect(screen.getByText("failed")).toHaveClass("text-destructive");
+    expect(screen.getByText("failed")).toHaveClass("text-error");
   });
 
   it("lets a tone win over the state", () => {
@@ -31,13 +31,13 @@ describe("StatusBadge", () => {
         Fine
       </StatusBadge>,
     );
-    expect(screen.getByText("Fine")).toHaveClass("text-green-500");
+    expect(screen.getByText("Fine")).toHaveClass("text-ok");
   });
 });
 
 describe("StatusDot", () => {
   it("colors by state", () => {
     render(<StatusDot state="running" title="up" />);
-    expect(screen.getByTitle("up")).toHaveClass("bg-green-500");
+    expect(screen.getByTitle("up")).toHaveClass("bg-ok");
   });
 });

@@ -136,17 +136,6 @@ export interface RoleMember {
   grantedBy: string | null;
 }
 
-export async function getRoleMembers(
-  roleId: number,
-): Promise<{ members: RoleMember[] }> {
-  try {
-    const response = await rbacApi.get(`/rbac/roles/${roleId}/members`);
-    return response.data;
-  } catch (error) {
-    throw handleApiError(error, "get role members");
-  }
-}
-
 export type SharePermissionLevel = "connect" | "view" | "edit" | "manage";
 
 export interface ShareTarget {
@@ -332,30 +321,6 @@ export async function getMyPermissions(): Promise<MyPermissions> {
   }
 }
 
-export async function getSharedHosts(): Promise<{
-  sharedHosts: Array<{
-    id: number;
-    name: string | null;
-    ip: string;
-    port: number;
-    username: string;
-    folder: string | null;
-    tags: string | null;
-    permissionLevel: SharePermissionLevel;
-    expiresAt: string | null;
-    grantedBy: string;
-    ownerUsername: string;
-  }>;
-}> {
-  try {
-    const api = (await getConnectedRemoteApi()) ?? rbacApi;
-    const response = await api.get("/rbac/shared-hosts");
-    return response.data;
-  } catch (error) {
-    throw handleApiError(error, "fetch shared hosts");
-  }
-}
-
 export async function revokeHostAccess(
   hostId: number,
   accessId: number,
@@ -385,54 +350,6 @@ export async function getHostAuthOverride(
     return response.data;
   } catch (error) {
     throw handleApiError(error, "fetch host authentication override");
-  }
-}
-
-/**
- * The user's own login for hosts shared with them in a folder. On a desktop
- * linked to a server, pass a shared host from the folder so the call goes to
- * that server.
- */
-export async function getFolderAuthOverride(
-  folder: string,
-  protocol: AuthOverrideProtocol,
-  sharedCopySyncId?: string | null,
-): Promise<{
-  folder: string;
-  protocol: AuthOverrideProtocol;
-  credentialId: number | null;
-}> {
-  try {
-    const target = await getSharedCopyTarget(0, sharedCopySyncId);
-    const response = await target.api.get(`/rbac/folder-auth/${protocol}`, {
-      params: { folder },
-    });
-    return response.data;
-  } catch (error) {
-    throw handleApiError(error, "fetch folder authentication override");
-  }
-}
-
-export async function setFolderAuthOverride(
-  folder: string,
-  protocol: AuthOverrideProtocol,
-  credentialId: number | null,
-  sharedCopySyncId?: string | null,
-): Promise<{
-  success: boolean;
-  folder: string;
-  protocol: AuthOverrideProtocol;
-  credentialId: number | null;
-}> {
-  try {
-    const target = await getSharedCopyTarget(0, sharedCopySyncId);
-    const response = await target.api.put(`/rbac/folder-auth/${protocol}`, {
-      folder,
-      credentialId,
-    });
-    return response.data;
-  } catch (error) {
-    throw handleApiError(error, "update folder authentication override");
   }
 }
 

@@ -6,6 +6,7 @@ import {
   isSplitTab,
   makeSplitTab,
   nextSplitNumber,
+  paneToolMove,
   placeTabInPane,
   removeTab,
   restoreSplitTabs,
@@ -162,6 +163,90 @@ describe("placeTabInPane", () => {
     const s = tabs.find((t) => t.id === "split-x") as SplitTab;
     const pane = listPanes(s.split.root)[0];
     expect(placeTabInPane(tabs, "split-x", pane.id, "dashboard")).toBe(tabs);
+  });
+});
+
+describe("paneToolMove", () => {
+  const host = { id: 7, name: "web" } as unknown as Tab["host"];
+  const other = { id: 8, name: "db" } as unknown as Tab["host"];
+  function setup(extra: Tab[] = []) {
+    const tabs = addSplitTab(
+      [
+        tab("term", { host }),
+        tab("files", { type: "file_manager", host }),
+        ...extra,
+      ],
+      split("x", ["term", "files"]),
+    );
+    const s = tabs.find((t) => t.id === "split-x") as SplitTab;
+    const [left, right] = listPanes(s.split.root);
+    return { tabs, s, left, right };
+  }
+
+  it("stays when the pane already shows the tool", () => {
+    const { tabs, s, left } = setup();
+    expect(paneToolMove(tabs, s, left.id, "7", { type: "terminal" })).toEqual({
+      kind: "stay",
+    });
+    expect(paneToolMove(tabs, s, left.id, "7", { tabId: "term" })).toEqual({
+      kind: "stay",
+    });
+  });
+
+  it("moves a free tab of the tool into the pane", () => {
+    const { tabs, s, left } = setup([
+      tab("metrics", { type: "server_stats", host }),
+    ]);
+    expect(
+      paneToolMove(tabs, s, left.id, "7", { type: "server_stats" }),
+    ).toEqual({ kind: "move", tabId: "metrics" });
+    expect(paneToolMove(tabs, s, left.id, "7", { tabId: "metrics" })).toEqual({
+      kind: "move",
+      tabId: "metrics",
+    });
+  });
+
+  it("opens a new tab when the host has none of that tool free", () => {
+    const { tabs, s, left } = setup([
+      tab("other-metrics", { type: "server_stats", host: other }),
+    ]);
+    expect(
+      paneToolMove(tabs, s, left.id, "7", { type: "server_stats" }),
+    ).toEqual({ kind: "open" });
+    // The files tab sits in the other pane, so it is not free to move.
+    expect(
+      paneToolMove(tabs, s, left.id, "7", { type: "file_manager" }),
+    ).toEqual({ kind: "open" });
+  });
+
+  it("focuses the other pane when the picked tab sits there", () => {
+    const { tabs, s, left, right } = setup();
+    expect(paneToolMove(tabs, s, left.id, "7", { tabId: "files" })).toEqual({
+      kind: "focus",
+      paneId: right.id,
+    });
+  });
+
+  it("shows a tab that lives in another split or can't join one", () => {
+    const { tabs, s, left } = setup([tab("away", { host }), dashboard]);
+    const withOther = addSplitTab(tabs, split("y", ["away", null]));
+    const current = withOther.find((t) => t.id === "split-x") as SplitTab;
+    expect(
+      paneToolMove(withOther, current, left.id, "7", { tabId: "away" }),
+    ).toEqual({ kind: "show", tabId: "away" });
+    expect(paneToolMove(tabs, s, left.id, "7", { tabId: "dashboard" })).toEqual(
+      { kind: "show", tabId: "dashboard" },
+    );
+  });
+
+  it("does nothing for a pane that is gone or a tab that closed", () => {
+    const { tabs, s, left } = setup();
+    expect(paneToolMove(tabs, s, "gone", "7", { type: "terminal" })).toEqual({
+      kind: "stay",
+    });
+    expect(paneToolMove(tabs, s, left.id, "7", { tabId: "nope" })).toEqual({
+      kind: "stay",
+    });
   });
 });
 

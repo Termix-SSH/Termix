@@ -18,7 +18,7 @@
 
 import { useEffect, useMemo, type ComponentType } from "react";
 import type { PluginSummary } from "@/api/plugins-api";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/frontend";
+import type { PluginManifest } from "@/app-api";
 import {
   isWireComponent,
   isWireFn,
@@ -63,9 +63,6 @@ import { isGuestRuntime } from "../guest-runtime";
 
 import { extensionFit } from "./slot-fit";
 import { hasUserActivation } from "./user-activation";
-
-export { resolveSlotFit, slotFit, splitFallback } from "./slot-fit";
-
 type UseNeed = () => void;
 
 /** A host value the frame sent, as a hook. */
@@ -124,7 +121,7 @@ const IDLE_CHECK_MS = 5_000;
 /** A frame that called the shell this recently is still working. */
 export const FRAME_BUSY_MS = 3_000;
 /** Idle background frames kept at once; the least recently used stop first. */
-export const MAX_IDLE_FRAMES = 4;
+const MAX_IDLE_FRAMES = 4;
 /** Registrations a fresh frame did not report again by then are dropped. */
 const STALE_GRACE_MS = 1_500;
 /**
@@ -136,9 +133,9 @@ export const VALUE_GRACE_MS = 1_500;
  * Redraws per registration per second. A caller that builds new arguments
  * every render (a fresh host object) would otherwise redraw forever.
  */
-export const REFRESH_LIMIT = 20;
+const REFRESH_LIMIT = 20;
 
-export interface FramedPlugin {
+interface FramedPlugin {
   handle: PluginAppHandle;
   dispose: () => void;
   /**
@@ -158,8 +155,36 @@ interface Registration {
   data: Record<string, unknown>;
   dispose: () => void;
   memos: Map<string, (...args: unknown[]) => unknown>;
-  refreshTimer: ReturnType<typeof setTimeout> | null;
+  /** A redraw is queued on the shared timer. */
+  refreshQueued: boolean;
   refreshes: number[];
+}
+
+/**
+ * Redraws from every frame share one timer, so answers that land together
+ * re-register in one task and React draws the host rows once, not once per
+ * plugin. While answers keep coming, like when a long host list scrolls,
+ * the timer waits for a pause, up to REDRAW_MAX_WAIT_MS.
+ */
+const REDRAW_PAUSE_MS = 30;
+const REDRAW_MAX_WAIT_MS = 250;
+const queuedRedraws: Array<() => void> = [];
+let redrawTimer: ReturnType<typeof setTimeout> | null = null;
+let redrawFirstQueued = 0;
+function flushRedraws(): void {
+  redrawTimer = null;
+  for (const next of queuedRedraws.splice(0)) next();
+}
+function queueRedraw(run: () => void): void {
+  queuedRedraws.push(run);
+  const now = Date.now();
+  if (redrawTimer) clearTimeout(redrawTimer);
+  else redrawFirstQueued = now;
+  const left = REDRAW_MAX_WAIT_MS - (now - redrawFirstQueued);
+  redrawTimer = setTimeout(
+    flushRedraws,
+    Math.max(0, Math.min(REDRAW_PAUSE_MS, left)),
+  );
 }
 
 interface LiveFrame {
@@ -183,7 +208,7 @@ function container(): HTMLElement {
 const HIDDEN_STYLE =
   "position:fixed;left:0;top:0;width:0;height:0;border:0;opacity:0;pointer-events:none;";
 const OVERLAY_STYLE =
-  "position:fixed;inset:0;width:100vw;height:100vh;border:0;opacity:1;pointer-events:auto;z-index:60;background:transparent;color-scheme:normal;";
+  "position:fixed;inset:0;width:100vw;height:100vh;border:0;opacity:1;pointer-events:auto;z-index:60;background:transparent;";
 
 /**
  * A background frame covers the whole shell while it shows a dialog, so it
@@ -200,7 +225,7 @@ const ASKING_KINDS = new Set([
   "slotContribution",
   "railItem",
 ]);
-export const OVERLAY_ASK_MS = 10_000;
+const OVERLAY_ASK_MS = 10_000;
 
 /**
  * Host fields that change all the time and would make every answer new, which
@@ -1221,7 +1246,7 @@ export async function startFramedPlugin(
   };
 
   const scheduleRefresh = (record: Registration) => {
-    if (record.refreshTimer) return;
+    if (record.refreshQueued) return;
     const now = Date.now();
     record.refreshes = record.refreshes.filter((time) => now - time < 1000);
     if (record.refreshes.length >= REFRESH_LIMIT) {
@@ -1234,13 +1259,15 @@ export async function startFramedPlugin(
       return;
     }
     record.refreshes.push(now);
-    record.refreshTimer = setTimeout(() => {
-      record.refreshTimer = null;
-      if (![...registrations.values()].includes(record)) return;
+    record.refreshQueued = true;
+    queueRedraw(() => {
+      if (!record.refreshQueued) return;
+      record.refreshQueued = false;
+      if (disposed || registrations.get(record.rid) !== record) return;
       // Registering the same id again replaces it, so lists redraw with the
       // answers the frame just gave.
       record.dispose = replay(record);
-    }, 30);
+    });
   };
 
   const fit = (
@@ -1348,9 +1375,6 @@ export async function startFramedPlugin(
           id: data.id,
           order: data.order,
           when: m("when", false),
-          useDot: data.dotKey
-            ? hostTableValue(pluginId, String(data.dotKey), useNeed)
-            : undefined,
           useValue: data.valueKey
             ? hostTableValue(pluginId, String(data.valueKey), useNeed)
             : undefined,
@@ -1529,7 +1553,7 @@ export async function startFramedPlugin(
       data: decodeLazy(rid, entry.data),
       dispose: () => {},
       memos: new Map(),
-      refreshTimer: null,
+      refreshQueued: false,
       refreshes: [],
     };
     try {
@@ -1546,7 +1570,7 @@ export async function startFramedPlugin(
     const record = registrations.get(rid);
     if (!record) return;
     registrations.delete(rid);
-    if (record.refreshTimer) clearTimeout(record.refreshTimer);
+    record.refreshQueued = false;
     try {
       record.dispose();
     } catch {
@@ -1570,9 +1594,7 @@ export async function startFramedPlugin(
     setFrameDemand(pluginId, null);
     abortBoot?.(new Error("Plugin stopped"));
     stopFrame();
-    for (const record of registrations.values()) {
-      if (record.refreshTimer) clearTimeout(record.refreshTimer);
-    }
+    for (const record of registrations.values()) record.refreshQueued = false;
     registrations.clear();
     handle.dispose();
     clearFrameValues(pluginId);

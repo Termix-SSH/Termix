@@ -7,8 +7,8 @@ import {
 import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
 import { ForeignSlot } from "@/components/foreign/ForeignSlot";
 
-const titleClass =
-  "text-[10px] font-bold uppercase tracking-widest text-muted-foreground";
+import { kit } from "@/components/kit-looks";
+const titleClass = "text-small font-strong text-fg-dim";
 
 /**
  * Inside a plugin frame the screens belong to other plugins, so the shell
@@ -25,7 +25,7 @@ function FramedEnrollmentSections({ factorsOnly }: { factorsOnly: boolean }) {
     );
   if (sections.length === 0) return null;
   return (
-    <div className="flex flex-col divide-y divide-border">
+    <div className={`flex flex-col ${kit.linesBetween}`}>
       {sections.map((entry) => (
         <div
           key={entry.actionId}
@@ -64,7 +64,7 @@ function PageEnrollmentSections({ factorsOnly }: { factorsOnly: boolean }) {
   );
   if (sections.length === 0) return null;
   return (
-    <div className="flex flex-col divide-y divide-border">
+    <div className={`flex flex-col ${kit.linesBetween}`}>
       {sections.map((entry) => {
         const Enrollment = entry.enrollment!;
         return (

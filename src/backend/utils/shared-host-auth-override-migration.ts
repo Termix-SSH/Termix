@@ -19,8 +19,7 @@ const createProtocolAwareTableSql = `
     ON shared_host_auth_overrides (host_id, user_id, protocol);
 `;
 
-export type SharedHostAuthOverrideSchemaResult =
-  "created" | "migrated" | "current";
+type SharedHostAuthOverrideSchemaResult = "created" | "migrated" | "current";
 
 /**
  * Keeps the override storage protocol-capable without enabling any additional

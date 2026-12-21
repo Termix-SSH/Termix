@@ -32,7 +32,7 @@ export interface PluginHostSettingsSync {
 }
 
 /** Who a shared host's copy is for, and at what share level. */
-export interface SharedHostViewer {
+interface SharedHostViewer {
   userId: string;
   permissionLevel: string;
 }

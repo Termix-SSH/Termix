@@ -62,6 +62,18 @@ describe("database restore paths", () => {
     ).toBeNull();
   });
 
+  it("protects the open SQLite database and its journals", () => {
+    fs.writeFileSync(path.join(dataDir, "db.sqlite.pages"), "existing");
+    for (const suffix of ["", "-wal", "-shm", "-journal"])
+      expect(
+        resolveRestorePaths(
+          dataDir,
+          "backup.sqlite.encrypted",
+          "db.sqlite.pages" + suffix,
+        ),
+      ).toBeNull();
+  });
+
   it("is used by the restore route", () => {
     const source = fs.readFileSync(
       new URL("../../database/database.ts", import.meta.url),

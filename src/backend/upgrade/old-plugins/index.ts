@@ -1,0 +1,145 @@
+/**
+ * Old plugins after the update: what runs once the first start of this
+ * version went well, and what the admin page and login screen read.
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { systemLogger } from "../../utils/logger.js";
+import { getPluginsDir, getUnpackedPluginsDir } from "../../plugins/paths.js";
+import { getBuiltInFeature } from "../../features/list.js";
+import { PROVENANCE_SUFFIX } from "../../plugins/registry-index.js";
+import { LAST_VERSION_KEY, startCopyCleanup } from "../before-upgrade.js";
+import { findOfflineFile } from "./offline.js";
+import { readRecord, updateRecord, type OldPluginEntry } from "./record.js";
+import { dataDir, startOldPluginRestore } from "./restore.js";
+
+/** Removes the plugin copies of features built in now. Leaves their data. */
+export function removeBuiltInCopies(ids: string[]): string[] {
+  const removed: string[] = [];
+  for (const id of ids) {
+    if (!getBuiltInFeature(id)) continue;
+    const file = path.join(getPluginsDir(), `${id}.tmxplug`);
+    for (const target of [
+      file,
+      `${file}.sig`,
+      `${file}${PROVENANCE_SUFFIX}`,
+      path.join(getPluginsDir(), id),
+      path.join(getUnpackedPluginsDir(), id),
+    ]) {
+      if (!fs.existsSync(target)) continue;
+      fs.rmSync(target, { recursive: true, force: true });
+      removed.push(path.basename(target));
+    }
+  }
+  return removed;
+}
+
+async function sendNotice(entries: OldPluginEntry[]): Promise<void> {
+  const back = entries.filter((entry) => entry.used).length;
+  const { sendCoreAlert } = await import("../../notify/core-notify.js");
+  await sendCoreAlert({
+    title: "Plugins after the update",
+    body:
+      back > 0
+        ? `Termix is bringing back the ${back} plugin(s) you used. The Plugins page shows what came back and what stays off.`
+        : "Plugins you did not use stay off. The Plugins page shows what moved into Termix and what you can turn on.",
+    severity: "info",
+    category: "termix.plugins_after_update",
+    dedupeKey: "plugins-after-update",
+    audience: "admins",
+    link: { tab: "plugins" },
+  });
+}
+
+/**
+ * Called once the start went well: marks this version on the database,
+ * tidies the files this version no longer reads, tells the admins once and
+ * brings back the used plugins in the background.
+ */
+export async function afterGoodStart(): Promise<void> {
+  try {
+    const version = process.env.VERSION;
+    if (version && version !== "unknown") {
+      const { createCurrentSettingsRepository } =
+        await import("../../database/repositories/factory.js");
+      await createCurrentSettingsRepository().set(LAST_VERSION_KEY, version);
+    }
+    startCopyCleanup(dataDir());
+
+    const record = await readRecord();
+    if (!record) return;
+    if (!record.builtInFilesRemoved) {
+      const removed = removeBuiltInCopies(record.builtIn);
+      if (removed.length > 0) {
+        systemLogger.info(
+          `Removed plugin copies of features built into Termix now: ${removed.join(", ")}`,
+          { operation: "old_plugins_tidy" },
+        );
+      }
+    }
+    const entries = Object.values(record.plugins);
+    const tellAdmins =
+      !record.noticeSent &&
+      !record.linked &&
+      (entries.length > 0 || record.builtIn.length > 0);
+    if (tellAdmins) await sendNotice(entries);
+    if (!record.builtInFilesRemoved || !record.noticeSent) {
+      await updateRecord((current) => {
+        current.builtInFilesRemoved = true;
+        current.noticeSent = true;
+      });
+    }
+    if (!record.linked) startOldPluginRestore();
+  } catch (error) {
+    systemLogger.warn("Could not finish the work after the update", {
+      operation: "old_plugins_after_start",
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+interface AfterUpdateView {
+  fromVersion: string | null;
+  decidedAt: string;
+  builtIn: Array<{ id: string; name: string }>;
+  plugins: OldPluginEntry[];
+  offlineFile: string | null;
+}
+
+/** What the admin page shows. Null when this server never updated. */
+export async function afterUpdateView(): Promise<AfterUpdateView | null> {
+  const record = await readRecord();
+  if (!record || record.linked) return null;
+  const plugins = Object.values(record.plugins).sort(
+    (a, b) => a.group - b.group || a.name.localeCompare(b.name),
+  );
+  if (plugins.length === 0 && record.builtIn.length === 0) return null;
+  const file = findOfflineFile(dataDir());
+  return {
+    fromVersion: record.fromVersion,
+    decidedAt: record.decidedAt,
+    builtIn: record.builtIn.map((id) => ({
+      id,
+      name: getBuiltInFeature(id)?.manifest.name ?? id,
+    })),
+    plugins,
+    offlineFile: file ? path.basename(file) : null,
+  };
+}
+
+/** Login plugins still on their way back, or that could not come back. */
+export async function loginPluginsAfterUpdate(): Promise<
+  Array<{ name: string; failed: boolean }>
+> {
+  const record = await readRecord().catch(() => null);
+  const entries: OldPluginEntry[] = Object.values(record?.plugins ?? {});
+  return entries
+    .filter(
+      (entry) =>
+        entry.used &&
+        entry.group === 0 &&
+        (entry.status === "waiting" || entry.status === "failed"),
+    )
+    .map((entry) => ({ name: entry.name, failed: entry.status === "failed" }));
+}

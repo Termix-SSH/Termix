@@ -79,7 +79,7 @@ const PLUGINS_LISTED_POLL_MS = 250;
  * them (or nothing is known to wait for), "pending" while it is still
  * looking, "failed" when the server is gone for good.
  */
-export type EmbeddedPluginsState = "listed" | "pending" | "failed";
+type EmbeddedPluginsState = "listed" | "pending" | "failed";
 
 /**
  * In the desktop app, resolves once the local server has found the plugins

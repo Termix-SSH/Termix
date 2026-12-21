@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { MemoryStick } from "lucide-react";
+import { CpuIcon } from "@/components/icons";
 import { NoticePanel } from "@/components/notice-panel";
 import type { PluginProcessReport } from "@/api/plugins-api";
 import { formatMb } from "./plugin-memory";
 
+import { kit } from "@/components/kit-looks";
 /** One line with the total, and a warning when the box is too small. */
 export function PluginMemorySummary({
   report,
@@ -21,10 +22,10 @@ export function PluginMemorySummary({
   return (
     <>
       <div
-        className="flex items-center gap-2 border-b border-border px-3 py-1.5 text-xs text-muted-foreground"
+        className={`flex items-center gap-2 px-3 py-1 text-small text-fg-dim ${kit.lineBottom}`}
         data-testid="plugin-memory"
       >
-        <MemoryStick className="size-3.5" />
+        <CpuIcon className="size-icon" />
         <span className="tabular-nums">
           {/* A container's total is its cgroup's use, so the plugin RSS sum
               (shared pages counted in each) is labeled as separate. */}
@@ -38,10 +39,10 @@ export function PluginMemorySummary({
       </div>
       {report.low && (
         <NoticePanel
-          icon={MemoryStick}
+          icon={CpuIcon}
           tone="warning"
           title={t("plugins.manager.memory.lowTitle")}
-          className="border-b border-border"
+          className={kit.lineBottom}
         >
           {t("plugins.manager.memory.lowBody", values)}
         </NoticePanel>
@@ -61,12 +62,12 @@ export function PluginMemoryCell({
   const { t } = useTranslation();
   const entry = report?.plugins.find((p) => p.pluginId === pluginId);
   if (!entry) {
-    return <span className="text-muted-foreground">-</span>;
+    return <span className="text-fg-dim">-</span>;
   }
   if (entry.state !== "ready" || entry.rssMb === null) {
     return (
       <span
-        className="text-muted-foreground"
+        className="text-fg-dim"
         title={t("plugins.manager.memory.idleHint")}
       >
         {t("plugins.manager.memory.idle")}
@@ -75,7 +76,7 @@ export function PluginMemoryCell({
   }
   return (
     <span
-      className="tabular-nums text-muted-foreground"
+      className="tabular-nums text-fg-dim"
       title={
         entry.keepOnReason
           ? t("plugins.manager.memory.keptOn", { reason: entry.keepOnReason })

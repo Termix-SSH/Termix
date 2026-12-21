@@ -1,0 +1,492 @@
+import { SmoothSparkline as Sparkline } from "../SmoothCharts";
+import { Button, AddButton } from "@/components/button";
+import { Select } from "@/components/select";
+import { useEffect, useMemo, useState } from "react";
+import {
+  AlertIcon,
+  CheckCircleIcon,
+  PencilIcon,
+  PlayIcon,
+  PulseIcon,
+  TrashIcon,
+  XCircleIcon,
+} from "@/components/icons";
+import { useTranslation } from "@/app-api";
+import { toast } from "sonner";
+import { useHostMetricsApi } from "../../host-metrics-api";
+import { useManagerData, extractError } from "./useManagerData";
+import { ManagerCardShell } from "./ManagerShell";
+
+import { fieldClass, fieldHeightClass } from "@/components/control-styles";
+import { cn } from "@/lib/utils";
+import { kit } from "@/components/kit-looks";
+type ScriptKind = "status" | "number" | "text";
+
+interface HealthCheck {
+  id: string;
+  name: string;
+  type: "tcp" | "http" | "script";
+  target: string;
+  port?: number;
+  path?: string;
+  command?: string;
+  kind?: ScriptKind;
+  unit?: string;
+  warn?: number | null;
+  crit?: number | null;
+  below?: boolean;
+  dashboard?: boolean;
+}
+interface HealthResult {
+  checkId: string;
+  ok: boolean;
+  latencyMs: number | null;
+  detail: string;
+  value?: number | null;
+  level?: "ok" | "warn" | "crit";
+}
+interface HistoryRow {
+  checkId: string;
+  ts: string;
+  ok: boolean;
+  latencyMs: number | null;
+  detail?: string | null;
+}
+
+const inputClass = cn(fieldClass, fieldHeightClass);
+
+function optionalNumber(value: string): number | null {
+  if (value.trim() === "") return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+/** What a check row shows next to its name. */
+function checkSummary(check: HealthCheck): string {
+  if (check.type === "tcp") return `${check.target}:${check.port}`;
+  if (check.type === "script") return check.command ?? "";
+  return check.target;
+}
+
+/** The numbers to chart for a check: latency, or a script's value. */
+function chartValues(check: HealthCheck, rows: HistoryRow[]): number[] {
+  if (check.type !== "script") return rows.map((h) => h.latencyMs ?? 0);
+  if (check.kind !== "number") return [];
+  return rows
+    .map((h) => Number.parseFloat(h.detail ?? ""))
+    .filter((v) => Number.isFinite(v));
+}
+interface HealthData {
+  checks: HealthCheck[];
+  intervalSeconds?: number;
+  results: HealthResult[];
+  history: HistoryRow[];
+}
+
+function newCheck(): HealthCheck {
+  return {
+    id: `c_${Math.random().toString(36).slice(2, 9)}`,
+    name: "",
+    type: "tcp",
+    target: "",
+    port: 80,
+  };
+}
+
+export function HealthCheckCard({ hostId }: { hostId: number | null }) {
+  const { managerPost } = useHostMetricsApi();
+  const { t } = useTranslation();
+  const { data, loading, error, refresh } = useManagerData<HealthData>(
+    hostId,
+    "health",
+  );
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<HealthCheck[]>([]);
+  const [intervalMinutes, setIntervalMinutes] = useState(5);
+  const [saving, setSaving] = useState(false);
+  const [running, setRunning] = useState(false);
+
+  useEffect(() => {
+    if (data?.checks && !editing) setDraft(data.checks);
+  }, [data?.checks, editing]);
+
+  useEffect(() => {
+    if (data?.intervalSeconds && !editing) {
+      setIntervalMinutes(Math.max(1, Math.round(data.intervalSeconds / 60)));
+    }
+  }, [data?.intervalSeconds, editing]);
+
+  const byCheck = useMemo(() => {
+    const map = new Map<string, HistoryRow[]>();
+    for (const h of data?.history ?? []) {
+      const arr = map.get(h.checkId) ?? [];
+      arr.push(h);
+      map.set(h.checkId, arr);
+    }
+    return map;
+  }, [data?.history]);
+
+  const save = async () => {
+    if (hostId == null) return;
+    for (const c of draft) {
+      const missing =
+        c.type === "script"
+          ? !c.name.trim() || !c.command?.trim()
+          : !c.name.trim() || !c.target.trim();
+      if (missing) {
+        toast.error(t("hostMetrics.managers.healthMissingFields"));
+        return;
+      }
+    }
+    setSaving(true);
+    try {
+      const res = await managerPost<{ success: boolean }>(
+        hostId,
+        "health",
+        {
+          checks: draft,
+          intervalSeconds:
+            Math.min(1440, Math.max(1, Math.round(intervalMinutes) || 5)) * 60,
+        },
+        "config",
+      );
+      if (res.success) {
+        toast.success(t("hostMetrics.managers.healthSaved"));
+        setEditing(false);
+        refresh();
+      } else {
+        toast.error(t("hostMetrics.managers.actionFailed"));
+      }
+    } catch (e) {
+      toast.error(extractError(e, t).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const runNow = async () => {
+    if (hostId == null) return;
+    setRunning(true);
+    try {
+      await managerPost(hostId, "health", {}, "run");
+      refresh();
+    } catch (e) {
+      toast.error(extractError(e, t).message);
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const updateDraft = (id: string, patch: Partial<HealthCheck>) =>
+    setDraft((d) => d.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+
+  return (
+    <ManagerCardShell
+      title={t("hostMetrics.managers.healthCheck")}
+      icon={<PulseIcon className="size-icon" />}
+      loading={loading}
+      error={error}
+      onRefresh={refresh}
+      headerExtra={
+        editing ? (
+          <>
+            <Button
+              variant="ghost"
+              size="xs"
+              onClick={() => {
+                setEditing(false);
+                setDraft(data?.checks ?? []);
+              }}
+            >
+              {t("common.cancel")}
+            </Button>
+            <Button
+              variant="outline"
+              size="xs"
+              disabled={saving}
+              onClick={save}
+            >
+              {t("common.save")}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              variant="ghost"
+              size="xs"
+              disabled={running || (data?.checks?.length ?? 0) === 0}
+              onClick={runNow}
+            >
+              <PlayIcon className="size-3" />
+              {t("hostMetrics.managers.healthRun")}
+            </Button>
+            <Button variant="ghost" size="xs" onClick={() => setEditing(true)}>
+              <PencilIcon className="size-3" />
+              {t("common.edit")}
+            </Button>
+          </>
+        )
+      }
+    >
+      {editing ? (
+        <div className="flex flex-col gap-2">
+          <label className="flex items-center gap-2 text-small text-fg-dim">
+            {t("hostMetrics.managers.healthInterval")}
+            <input
+              type="number"
+              min={1}
+              max={1440}
+              value={intervalMinutes}
+              onChange={(e) => setIntervalMinutes(Number(e.target.value))}
+              className={cn(fieldClass, "h-control w-short-field")}
+            />
+          </label>
+          {draft.map((c) => (
+            <div
+              key={c.id}
+              className={`flex flex-col gap-1 p-2 ${kit.hoverFill} ${kit.lineBox}`}
+            >
+              <div className="flex items-center gap-1">
+                <input
+                  value={c.name}
+                  onChange={(e) => updateDraft(c.id, { name: e.target.value })}
+                  placeholder={t("hostMetrics.managers.healthName")}
+                  className={cn(fieldClass, "h-control flex-1")}
+                />
+                <Select
+                  value={c.type}
+                  onChange={(e) => {
+                    const type = e.target.value as HealthCheck["type"];
+                    updateDraft(
+                      c.id,
+                      type === "script"
+                        ? { type, kind: c.kind ?? "status" }
+                        : { type },
+                    );
+                  }}
+                >
+                  <option value="tcp">TCP</option>
+                  <option value="http">HTTP</option>
+                  <option value="script">
+                    {t("hostMetrics.managers.healthScript")}
+                  </option>
+                </Select>
+                <button
+                  onClick={() =>
+                    setDraft((d) => d.filter((x) => x.id !== c.id))
+                  }
+                  className="flex size-control items-center justify-center text-fg-dim hover:text-error"
+                >
+                  <TrashIcon className="size-icon" />
+                </button>
+              </div>
+              {c.type === "script" ? (
+                <div className="flex flex-col gap-1">
+                  <textarea
+                    value={c.command ?? ""}
+                    onChange={(e) =>
+                      updateDraft(c.id, { command: e.target.value })
+                    }
+                    placeholder={t("hostMetrics.managers.healthCommand")}
+                    rows={2}
+                    className={cn(
+                      fieldClass,
+                      "min-h-touch resize-y py-1 font-mono",
+                    )}
+                  />
+                  <div className="flex flex-wrap items-center gap-1">
+                    <Select
+                      value={c.kind ?? "status"}
+                      onChange={(e) =>
+                        updateDraft(c.id, {
+                          kind: e.target.value as ScriptKind,
+                        })
+                      }
+                    >
+                      <option value="status">
+                        {t("hostMetrics.managers.healthKindStatus")}
+                      </option>
+                      <option value="number">
+                        {t("hostMetrics.managers.healthKindNumber")}
+                      </option>
+                      <option value="text">
+                        {t("hostMetrics.managers.healthKindText")}
+                      </option>
+                    </Select>
+                    {c.kind === "number" && (
+                      <>
+                        <input
+                          value={c.unit ?? ""}
+                          onChange={(e) =>
+                            updateDraft(c.id, { unit: e.target.value })
+                          }
+                          placeholder={t("hostMetrics.managers.healthUnit")}
+                          className={`${inputClass} w-touch`}
+                        />
+                        <input
+                          type="number"
+                          value={c.warn ?? ""}
+                          onChange={(e) =>
+                            updateDraft(c.id, {
+                              warn: optionalNumber(e.target.value),
+                            })
+                          }
+                          placeholder={t("hostMetrics.managers.healthWarn")}
+                          className={`${inputClass} w-short-field`}
+                        />
+                        <input
+                          type="number"
+                          value={c.crit ?? ""}
+                          onChange={(e) =>
+                            updateDraft(c.id, {
+                              crit: optionalNumber(e.target.value),
+                            })
+                          }
+                          placeholder={t("hostMetrics.managers.healthCrit")}
+                          className={`${inputClass} w-short-field`}
+                        />
+                        <label className="flex items-center gap-1 text-small text-fg-dim">
+                          <input
+                            type="checkbox"
+                            checked={c.below === true}
+                            onChange={(e) =>
+                              updateDraft(c.id, { below: e.target.checked })
+                            }
+                          />
+                          {t("hostMetrics.managers.healthBelow")}
+                        </label>
+                      </>
+                    )}
+                  </div>
+                  <span className="text-small text-fg-dim">
+                    {t(
+                      `hostMetrics.managers.healthKindHint.${c.kind ?? "status"}`,
+                    )}
+                  </span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1">
+                  <input
+                    value={c.target}
+                    onChange={(e) =>
+                      updateDraft(c.id, { target: e.target.value })
+                    }
+                    placeholder={t("hostMetrics.managers.healthTarget")}
+                    className={cn(fieldClass, "h-control flex-1 font-mono")}
+                  />
+                  {c.type === "tcp" ? (
+                    <input
+                      type="number"
+                      value={c.port ?? ""}
+                      onChange={(e) =>
+                        updateDraft(c.id, { port: Number(e.target.value) })
+                      }
+                      placeholder={t("hostMetrics.ports.port")}
+                      className={cn(fieldClass, "h-control w-short-field")}
+                    />
+                  ) : (
+                    <input
+                      value={c.path ?? ""}
+                      onChange={(e) =>
+                        updateDraft(c.id, { path: e.target.value })
+                      }
+                      placeholder="/health"
+                      className={cn(
+                        fieldClass,
+                        "h-control w-compact-list font-mono",
+                      )}
+                    />
+                  )}
+                </div>
+              )}
+              <label className="flex items-center gap-1 text-small text-fg-dim">
+                <input
+                  type="checkbox"
+                  checked={c.dashboard === true}
+                  onChange={(e) =>
+                    updateDraft(c.id, { dashboard: e.target.checked })
+                  }
+                />
+                {t("hostMetrics.managers.healthDashboard")}
+              </label>
+            </div>
+          ))}
+          <AddButton
+            className="self-start"
+            onClick={() => setDraft((d) => [...d, newCheck()])}
+            label={t("hostMetrics.managers.healthAddCheck")}
+          />
+        </div>
+      ) : (data?.checks?.length ?? 0) === 0 ? (
+        <div className="flex flex-col items-center gap-2 py-6 text-center">
+          <span className="text-small text-fg-dim">
+            {t("hostMetrics.managers.noHealthChecks")}
+          </span>
+          <AddButton
+            onClick={() => setEditing(true)}
+            label={t("hostMetrics.managers.healthAddCheck")}
+          />
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          {(data?.checks ?? []).map((check) => {
+            const result = data?.results?.find((r) => r.checkId === check.id);
+            const hist = (byCheck.get(check.id) ?? []).slice().reverse();
+            const chart = chartValues(check, hist);
+            const level =
+              result?.level ?? (result ? (result.ok ? "ok" : "crit") : null);
+            const upPct =
+              hist.length > 0
+                ? Math.round(
+                    (hist.filter((h) => h.ok).length / hist.length) * 100,
+                  )
+                : null;
+            return (
+              <div
+                key={check.id}
+                className={`flex flex-col gap-1 p-2 ${kit.hoverFill} ${kit.lineBox}`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    {level === "ok" ? (
+                      <CheckCircleIcon className="size-icon text-accent" />
+                    ) : level === "warn" ? (
+                      <AlertIcon className="size-icon text-warn" />
+                    ) : (
+                      <XCircleIcon className="size-icon text-error" />
+                    )}
+                    <span className="text-small font-strong">{check.name}</span>
+                    <span className="max-w-menu truncate font-mono text-small text-fg-dim">
+                      {checkSummary(check)}
+                    </span>
+                  </div>
+                  <span className="flex gap-2 font-mono text-small text-fg-dim">
+                    <span
+                      className={
+                        level === "warn"
+                          ? "text-warn"
+                          : level === "crit" && check.type === "script"
+                            ? "text-error"
+                            : undefined
+                      }
+                    >
+                      {check.type === "script"
+                        ? (result?.detail ?? "-")
+                        : result?.latencyMs != null
+                          ? `${result.latencyMs}ms`
+                          : "-"}
+                    </span>
+                    {upPct != null && <span>{upPct}%</span>}
+                  </span>
+                </div>
+                {chart.length > 1 && (
+                  <Sparkline data={chart} height={28} showLastDot={false} />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </ManagerCardShell>
+  );
+}

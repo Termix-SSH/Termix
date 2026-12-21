@@ -1,0 +1,236 @@
+{
+  "nav": {
+    "alerts": "Meldingen"
+  },
+  "permissions": {
+    "use": {
+      "title": "Meldingen gebruiken",
+      "description": "Ontvang meldingen in de inbox en stuur ze naar je eigen kanalen."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Algemeen",
+      "email": "E-mail",
+      "mobile": "Mobiele app"
+    },
+    "mobileHint": "Een telefoon gekoppeld vanuit de Termix-app. Schakel deze uit of wijzig welke meldingen deze ontvangt in de instellingen van de app.",
+    "admin": {
+      "announcements": {
+        "label": "Termix-berichten",
+        "description": "Toon nieuws van het Termix-team, zoals beveiligingsadviezen en releases, in de inbox van iedereen."
+      },
+      "retentionDays": {
+        "label": "Meldingen bewaren (dagen)",
+        "description": "Oudere meldingen worden uit elke inbox verwijderd."
+      },
+      "smtpHost": {
+        "label": "SMTP-server",
+        "description": "Vereist voor e-mailkanalen. Laat leeg om e-mail uit te schakelen.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "SMTP-poort",
+        "description": "Meestal 587 met STARTTLS of 465 met TLS."
+      },
+      "smtpSecure": {
+        "label": "TLS vanaf het begin gebruiken",
+        "description": "Zet aan voor poort 465. Zet uit voor 587, die automatisch naar TLS upgradet."
+      },
+      "smtpUser": {
+        "label": "SMTP-gebruikersnaam",
+        "description": "Laat leeg als de server geen inloggegevens vereist."
+      },
+      "smtpPassword": {
+        "label": "SMTP-wachtwoord",
+        "description": "Versleuteld opgeslagen."
+      },
+      "smtpFrom": {
+        "label": "Afzenderadres",
+        "description": "Het adres waar de meldingen vandaan komen.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Meldingspop-ups",
+        "description": "Welke nieuwe meldingen er als pop-up verschijnen terwijl je Termix gebruikt. Ze komen altijd in de inbox terecht.",
+        "all": "Alle meldingen",
+        "warning": "Waarschuwingen en kritiek",
+        "critical": "Alleen kritiek",
+        "off": "Geen"
+      },
+      "alwaysShowActions": {
+        "label": "Knoppen altijd tonen",
+        "description": "Houd de knoppen onder elke melding, kanaal en regel zichtbaar. Zet uit om ze alleen bij hover te tonen."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Inbox",
+    "channels": "Kanalen",
+    "rules": "Verzendregels"
+  },
+  "severity": {
+    "info": "Info",
+    "success": "Succes",
+    "warning": "Waarschuwing",
+    "critical": "Kritiek"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Openen",
+    "view": "Bekijken",
+    "viewInInbox": "Bekijken in inbox",
+    "close": "Sluiten",
+    "unread": "Ongelezen",
+    "deliveryFailed_one": "{{count}} kanaal mislukt",
+    "deliveryFailed_other": "{{count}} kanalen mislukt",
+    "markRead": "Markeren als gelezen",
+    "markUnread": "Markeren als ongelezen",
+    "markAllRead": "Alles markeren als gelezen",
+    "delete": "Verwijderen",
+    "clearRead": "Gelezen meldingen verwijderen",
+    "cleared_one": "{{count}} melding verwijderd",
+    "cleared_other": "{{count}} meldingen verwijderd",
+    "filterAll": "Alles",
+    "filterUnread": "Ongelezen",
+    "anySeverity": "Elke ernst",
+    "anySource": "Elke bron",
+    "openAll": "Openen in een tabblad",
+    "empty": "Nog geen meldingen.",
+    "emptyUnread": "Je bent helemaal bij.",
+    "loadMore": "Meer laden",
+    "deleteConfirm": "Melding {{title}} verwijderen?",
+    "clearReadConfirm": "Alle gelezen meldingen verwijderen?",
+    "search": "Meldingen zoeken",
+    "noMatches": "Geen meldingen gevonden die overeenkomen met je zoekopdracht."
+  },
+  "channels": {
+    "intro": "Kanalen zijn bestemmingen voor meldingen buiten Termix. Bezorgingsregels bepalen welke meldingen via deze kanalen worden verstuurd.",
+    "add": "Kanaal toevoegen",
+    "edit": "Kanaal bewerken",
+    "test": "Test versturen",
+    "testSent": "Testmelding verstuurd",
+    "testFailed": "Test mislukt: {{error}}",
+    "deleteConfirm": "Kanaal \"{{name}}\" verwijderen?",
+    "deleted": "Kanaal verwijderd",
+    "empty": "Nog geen kanalen.",
+    "enabled": "Ingeschakeld",
+    "needsSave": "Dit kanaal moet opnieuw worden geopend en opgeslagen voordat het meldingen kan versturen.",
+    "name": "Naam",
+    "nameRequired": "Naam is verplicht",
+    "type": "Type",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "E-mail"
+    },
+    "emailUnavailable": "E-mail vereist een SMTP-server, die een beheerder instelt in de instellingen voor Meldingen.",
+    "webhookUrl": "URL",
+    "webhookHint": "Ontvangt een JSON-body voor elke melding.",
+    "method": "Methode",
+    "headers": "Headers",
+    "headersHint": "Eén per regel, zoals Naam: waarde. Een opgeslagen waarde is verborgen; laat het leeg om het te behouden.",
+    "savedKeep": "Opgeslagen. Laat leeg om het te behouden",
+    "savedUrl": "Opgeslagen voor {{origin}}. Laat leeg om het te behouden",
+    "bodyTemplate": "Lichaamssjabloon (optioneel)",
+    "bodyTemplateHint": "Je eigen JSON-lichaam, voor diensten zoals Mattermost. Plaats waarden tussen aanhalingstekens: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Als dit leeg is, wordt het standaardlichaam verzonden.",
+    "telegramToken": "Bot-token",
+    "telegramTokenHint": "Maak een bot aan met BotFather in Telegram en plak de token die je ontvangt.",
+    "telegramChat": "Chat-ID",
+    "telegramChatHint": "De chat, groep of kanaal waarin je wilt posten, zoals -1001234567890 of @mijnkanaal. Voeg eerst de bot toe aan deze chat.",
+    "ntfyServer": "Server-URL",
+    "ntfyTopic": "Onderwerp",
+    "ntfyToken": "Toegangstoken (optioneel)",
+    "slackUrl": "Slack webhook-URL",
+    "slackHint": "Voeg een Incoming Webhooks-app toe aan je Slack-werkruimte en kies een kanaal.",
+    "teamsUrl": "Teams-workflow-URL",
+    "teamsHint": "Voeg in het Teams-kanaal de workflow 'Post naar een kanaal wanneer een webhook-verzoek wordt ontvangen' toe en plak de URL.",
+    "gotifyServer": "Server-URL",
+    "gotifyToken": "App-token",
+    "gotifyTokenHint": "Maak een app aan in Gotify onder Apps en plak het token.",
+    "pushoverToken": "Applicatietoken",
+    "pushoverTokenHint": "Maak een applicatie aan op pushover.net en plak het API-token.",
+    "pushoverUser": "Gebruikers- of groepssleutel",
+    "pushoverUserHint": "Getoond op je pushover.net-dashboard.",
+    "matrixServer": "Homeserver-URL",
+    "matrixRoom": "Kamer-ID",
+    "matrixRoomHint": "Kamerinstellingen, Geavanceerd, zoals !abcdef:matrix.org. Nodig eerst het bot-account uit in de kamer.",
+    "matrixToken": "Toegangstoken",
+    "matrixTokenHint": "Het toegangstoken van het account dat berichten plaatst. Gebruik een apart bot-account.",
+    "discordUrl": "Discord webhook-URL",
+    "discordHint": "Te vinden in de kanaalinstellingen van Discord, onder Integraties.",
+    "discordUsername": "Weergavenaam (optioneel)",
+    "discordAvatar": "Avatar-URL (optioneel)",
+    "emailTo": "Versturen naar",
+    "emailHint": "Scheid meerdere adressen met komma's.",
+    "privateNetwork": "Privé-netwerkadres toestaan",
+    "privateNetworkHint": "Werkt alleen voor hosts die een beheerder heeft toegestaan in de lijst met privé-eindpunten."
+  },
+  "rules": {
+    "intro": "Een bezorgingsregel stuurt overeenkomende meldingen naar je kanalen. Meldingen blijven ook altijd in de inbox staan.",
+    "add": "Regel toevoegen",
+    "edit": "Regel bewerken",
+    "empty": "Nog geen regels, dus meldingen verschijnen alleen in de inbox.",
+    "needChannel": "Voeg eerst een kanaal toe.",
+    "enabled": "Ingeschakeld",
+    "name": "Naam",
+    "nameRequired": "Naam is verplicht",
+    "match": "Meldingen om te versturen",
+    "matchHint": "* voor alles, automations.* voor alles van automatiseringen, of één exact type.",
+    "minSeverity": "Minimaal",
+    "channels": "Versturen naar",
+    "channelRequired": "Selecteer minimaal één kanaal",
+    "deleteConfirm": "Regel \"{{name}}\" verwijderen?",
+    "everything": "Alles",
+    "summary": "{{match}}, {{severity}} of hoger, naar {{channels}}"
+  },
+  "actions": {
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "delete": "Verwijderen"
+  },
+  "widget": {
+    "name": "Meldingenfeed",
+    "description": "Je nieuwste meldingen, met een snelle manier om ze als gelezen te markeren",
+    "maxItems": "Max. items",
+    "showRead": "Toon gelezen meldingen",
+    "allClear": "Alles helder",
+    "loading": "Laden..."
+  },
+  "plugin": {
+    "name": "Meldingen",
+    "description": "Één inbox voor alle meldingen in Termix, met verzending naar webhooks, ntfy, Discord en e-mail."
+  },
+  "alertSettings": {
+    "title": "Meldingsinstellingen",
+    "display": "Weergave"
+  },
+  "card": {
+    "title": "Waarschuwingen",
+    "denied": "Je kunt geen waarschuwingen bekijken."
+  },
+  "operations": {
+    "unread": {
+      "title": "Ongelezen waarschuwingen"
+    },
+    "send": {
+      "title": "Stuur mij een waarschuwing",
+      "alertTitle": "Titel",
+      "body": "Bericht",
+      "severity": "Ernst",
+      "info": "Informatie",
+      "success": "Succes",
+      "warning": "Waarschuwing",
+      "critical": "Kritiek"
+    }
+  }
+}

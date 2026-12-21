@@ -1,142 +1,142 @@
-import { useSyncExternalStore } from "react";
 import type { TFunction } from "i18next";
+import { useMemo } from "react";
+import type { LookResponse } from "@/api/look-api";
+import { TOKENS_BY_NAME } from "@/theme/tokens";
+import type { ThemeBase, ThemeFile } from "@/theme/theme-file";
+import { THEME_PRESETS } from "@/theme/presets";
+import { getLookState, useLookState } from "./theme-choice";
 
-/** Follows the OS between the light and dark theme. Not a real theme. */
+/** Follows the OS between Dark and Light. Not a real theme. */
 export const SYSTEM_THEME = "system";
+/** The user's own theme, made in the theme editor or imported. */
+export const OWN_THEME = "own";
 
 export interface ThemeSwatch {
   background: string;
   panel: string;
   text: string;
+  accent: string;
 }
 
 export interface ThemeDef {
-  /** Also the class put on <html> while the theme is active. */
   id: string;
-  /** i18n key: core's for built-ins, the plugin namespace's for plugins. */
+  /** An i18n key for the built in themes, the file's own name otherwise. */
   label: string;
-  mode: "light" | "dark";
+  builtin: boolean;
+  mode: ThemeBase;
+  /** Only the tokens this theme changes from its base. */
+  tokens: ThemeFile["tokens"];
   swatch: ThemeSwatch;
-  /** Set for a plugin theme. */
-  pluginId?: string;
-  /** Where a plugin theme's CSS is served. Built-ins live in index.css. */
-  cssHref?: string;
+  /** The terminal scheme a preset brings; the Termix terminal theme follows it. */
+  terminal?: string;
 }
 
-/**
- * The two themes core keeps as a fallback, with their tokens in index.css.
- * The rest come from theme plugins. A plugin theme with the same id takes
- * the built-in's place while it is installed.
- */
-export const BUILTIN_THEMES: readonly ThemeDef[] = [
-  {
-    id: "light",
-    label: "newUi.sidebar.userProfile.themeLight",
-    mode: "light",
-    swatch: { background: "#ffffff", panel: "#eef0f3", text: "#1f2937" },
-  },
-  {
-    id: "dark",
-    label: "newUi.sidebar.userProfile.themeDark",
-    mode: "dark",
-    swatch: { background: "#1a1c22", panel: "#25272e", text: "#e5e7eb" },
-  },
-];
-
-const builtins = new Map(BUILTIN_THEMES.map((theme) => [theme.id, theme]));
-let pluginThemes = new Map<string, ThemeDef>();
-/** False until the plugin list has been read once this session. */
-let pluginThemesKnown = false;
-const listeners = new Set<() => void>();
-let snapshot: ThemeDef[] | null = null;
-
-function emit() {
-  snapshot = null;
-  for (const listener of listeners) listener();
+function tokenValue(
+  base: ThemeBase,
+  tokens: ThemeFile["tokens"],
+  name: string,
+): string {
+  const own = tokens[name];
+  if (typeof own === "string") return own;
+  return String(TOKENS_BY_NAME.get(name)?.[base] ?? "");
 }
 
-/** Built-ins in their order, a plugin theme in a built-in's place, then the rest as declared. */
-export function listThemes(): ThemeDef[] {
-  if (!snapshot) {
-    const replaced = BUILTIN_THEMES.map(
-      (theme) => pluginThemes.get(theme.id) ?? theme,
-    );
-    const extra = [...pluginThemes.values()].filter(
-      (theme) => !builtins.has(theme.id),
-    );
-    snapshot = [...replaced, ...extra];
-  }
-  return snapshot;
-}
-
-export function getTheme(id: string): ThemeDef | undefined {
-  return pluginThemes.get(id) ?? builtins.get(id);
-}
-
-/** Replaces every plugin theme at once, from the plugin list. */
-export function setPluginThemes(themes: ThemeDef[]): void {
-  const first = !pluginThemesKnown;
-  pluginThemesKnown = true;
-  const next = new Map(themes.map((theme) => [theme.id, theme]));
-  const same =
-    next.size === pluginThemes.size &&
-    [...next].every(([id, theme]) => {
-      const current = pluginThemes.get(id);
-      return (
-        current?.cssHref === theme.cssHref &&
-        current?.pluginId === theme.pluginId &&
-        current?.label === theme.label &&
-        current?.mode === theme.mode
-      );
-    });
-  if (same && !first) return;
-  pluginThemes = next;
-  emit();
-}
-
-export function subscribeThemes(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
+function swatchFor(base: ThemeBase, tokens: ThemeFile["tokens"]): ThemeSwatch {
+  return {
+    background: tokenValue(base, tokens, "content"),
+    panel: tokenValue(base, tokens, "frame"),
+    text: tokenValue(base, tokens, "fg"),
+    accent: tokenValue(base, tokens, "accent"),
   };
 }
 
+function builtin(id: ThemeBase): ThemeDef {
+  return {
+    id,
+    label: `looks.theme.${id}`,
+    builtin: true,
+    mode: id,
+    tokens: {},
+    swatch: swatchFor(id, {}),
+  };
+}
+
+/**
+ * Dark and Light (the token defaults), then the presets. The preset ids are
+ * the 26.12 theme ids, so someone who used Dracula gets Dracula back.
+ */
+export const BUILTIN_THEMES: readonly ThemeDef[] = [
+  builtin("dark"),
+  builtin("light"),
+  ...THEME_PRESETS.map(({ id, theme, terminal }) => ({
+    id,
+    label: `looks.theme.${id}`,
+    builtin: true,
+    mode: theme.base,
+    tokens: theme.tokens,
+    swatch: swatchFor(theme.base, theme.tokens),
+    terminal,
+  })),
+];
+
+function fromFile(id: string, theme: ThemeFile): ThemeDef {
+  return {
+    id,
+    label: theme.name,
+    builtin: false,
+    mode: theme.base,
+    tokens: theme.tokens,
+    swatch: swatchFor(theme.base, theme.tokens),
+  };
+}
+
+/** Built in themes, then the user's own, then the ones an admin added. */
+export function listThemes(look: LookResponse | null): ThemeDef[] {
+  const out = [...BUILTIN_THEMES];
+  if (look?.own) out.push(fromFile(OWN_THEME, look.own));
+  for (const entry of look?.themes ?? [])
+    out.push(fromFile(entry.id, entry.theme));
+  return out;
+}
+
 export function useThemes(): ThemeDef[] {
-  return useSyncExternalStore(subscribeThemes, listThemes, listThemes);
+  const look = useLookState().response;
+  return useMemo(() => listThemes(look), [look]);
 }
 
-/** The light or dark mode a theme id stands for, following the OS for system. */
-export function themeMode(id: string): "light" | "dark" {
-  if (id === SYSTEM_THEME) {
-    return typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  }
-  const theme = getTheme(id);
-  if (theme) return theme.mode;
-  // A theme that went away follows the OS, once the plugins have said so.
-  return pluginThemesKnown ? themeMode(SYSTEM_THEME) : "dark";
+export function getTheme(
+  id: string,
+  look: LookResponse | null = getLookState().response,
+): ThemeDef | undefined {
+  return listThemes(look).find((theme) => theme.id === id);
 }
 
-/** The theme to show for a saved id: itself, or System when it is gone. */
-export function effectiveThemeId(id: string): string {
-  if (id === SYSTEM_THEME || getTheme(id) || !pluginThemesKnown) return id;
-  return SYSTEM_THEME;
+function systemMode(): ThemeBase {
+  return typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
+/** The theme to show for a saved id, or System when it is gone. */
+export function effectiveThemeId(
+  id: string,
+  look: LookResponse | null = getLookState().response,
+): string {
+  if (id === SYSTEM_THEME) return id;
+  return getTheme(id, look) ? id : SYSTEM_THEME;
+}
+
+/** The theme drawn for an id, with System settled by the OS. */
+export function resolveTheme(
+  id: string,
+  look: LookResponse | null = getLookState().response,
+): ThemeDef {
+  const shown = effectiveThemeId(id, look);
+  const theme = shown === SYSTEM_THEME ? undefined : getTheme(shown, look);
+  return theme ?? builtin(systemMode());
 }
 
 export function themeLabel(theme: ThemeDef, t: TFunction): string {
-  if (!theme.pluginId) return t(theme.label);
-  return t(`${theme.pluginId}:${theme.label}`, { defaultValue: theme.label });
-}
-
-export function arePluginThemesKnown(): boolean {
-  return pluginThemesKnown;
-}
-
-/** On logout, and a test seam. */
-export function resetPluginThemes(): void {
-  pluginThemes = new Map();
-  pluginThemesKnown = false;
-  emit();
+  return theme.builtin ? t(theme.label) : theme.label;
 }

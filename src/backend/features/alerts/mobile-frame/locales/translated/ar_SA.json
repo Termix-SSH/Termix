@@ -1,0 +1,244 @@
+{
+  "nav": {
+    "alerts": "التنبيهات"
+  },
+  "permissions": {
+    "use": {
+      "title": "استخدام التنبيهات",
+      "description": "استلام التنبيهات في صندوق الوارد وإرسالها إلى قنواتك الخاصة."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "عام",
+      "email": "البريد الإلكتروني",
+      "mobile": "تطبيق الهاتف المحمول"
+    },
+    "mobileHint": "هاتف مرتبط من تطبيق Termix. يمكنك تعطيله أو تغيير الإشعارات التي يتلقاها من خلال إعدادات التطبيق.",
+    "admin": {
+      "announcements": {
+        "label": "إعلانات Termix",
+        "description": "عرض الأخبار من فريق Termix، مثل إشعارات الأمان والإصدارات، في صندوق وارد الجميع."
+      },
+      "retentionDays": {
+        "label": "احتفاظ التنبيهات (بالأيام)",
+        "description": "يتم إزالة التنبيهات القديمة من جميع صناديق الوارد."
+      },
+      "smtpHost": {
+        "label": "خادم SMTP",
+        "description": "مطلوب لقنوات البريد الإلكتروني. اتركه فارغًا لإيقاف البريد الإلكتروني.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "منفذ SMTP",
+        "description": "عادةً 587 مع STARTTLS أو 465 مع TLS."
+      },
+      "smtpSecure": {
+        "label": "استخدام TLS منذ البداية",
+        "description": "قم بالتفعيل للمنفذ 465. اتركه معطلاً للمنفذ 587، الذي يترقى إلى TLS تلقائيًا."
+      },
+      "smtpUser": {
+        "label": "اسم مستخدم SMTP",
+        "description": "اتركه فارغًا إذا لم يتطلب الخادم تسجيل الدخول."
+      },
+      "smtpPassword": {
+        "label": "كلمة مرور SMTP",
+        "description": "يتم تخزينها مشفرة."
+      },
+      "smtpFrom": {
+        "label": "عنوان المرسل",
+        "description": "العنوان الذي تأتي منه التنبيهات.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "نوافذ منبثقة للتنبيهات",
+        "description": "أي التنبيهات الجديدة تظهر كنافذة منبثقة أثناء استخدامك لـ Termix. تصل دائمًا إلى صندوق الوارد.",
+        "all": "جميع التنبيهات",
+        "warning": "تحذيرات وحرجة",
+        "critical": "حرجة فقط",
+        "off": "لا شيء"
+      },
+      "alwaysShowActions": {
+        "label": "إظهار الأزرار دائمًا",
+        "description": "إبقاء الأزرار تحت كل تنبيه وقناة وقاعدة مرئية. قم بالتعطيل لإظهارها فقط عند التمرير فوقها."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "صندوق الوارد",
+    "channels": "القنوات",
+    "rules": "قواعد التسليم"
+  },
+  "severity": {
+    "info": "معلومات",
+    "success": "نجاح",
+    "warning": "تحذير",
+    "critical": "حرج"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "فتح",
+    "view": "عرض",
+    "viewInInbox": "عرض في صندوق الوارد",
+    "close": "إغلاق",
+    "unread": "غير مقروء",
+    "deliveryFailed_zero": "فشل {{count}} قناة",
+    "deliveryFailed_one": "فشل قناة واحدة",
+    "deliveryFailed_two": "فشلت قناتان",
+    "deliveryFailed_few": "فشلت {{count}} قنوات",
+    "deliveryFailed_many": "فشلت {{count}} قناة",
+    "deliveryFailed_other": "فشل {{count}} قناة",
+    "markRead": "تحديد كمقروء",
+    "markUnread": "تحديد كغير مقروء",
+    "markAllRead": "تحديد الكل كمقروء",
+    "delete": "حذف",
+    "clearRead": "حذف التنبيهات المقروءة",
+    "cleared_zero": "تم حذف {{count}} تنبيه",
+    "cleared_one": "تم حذف تنبيه واحد",
+    "cleared_two": "تم حذف تنبيهين",
+    "cleared_few": "تم حذف {{count}} تنبيهات",
+    "cleared_many": "تم حذف {{count}} تنبيهًا",
+    "cleared_other": "تم حذف {{count}} تنبيه",
+    "filterAll": "الكل",
+    "filterUnread": "غير مقروء",
+    "anySeverity": "أي مستوى خطورة",
+    "anySource": "أي مصدر",
+    "openAll": "فتح في علامة تبويب",
+    "empty": "لا توجد تنبيهات بعد.",
+    "emptyUnread": "لقد أتممت مراجعة كل شيء.",
+    "loadMore": "تحميل المزيد",
+    "deleteConfirm": "حذف التنبيه {{title}}؟",
+    "clearReadConfirm": "حذف كل التنبيهات التي تمت قراءتها؟",
+    "search": "البحث في التنبيهات",
+    "noMatches": "لا توجد تنبيهات تطابق بحثك."
+  },
+  "channels": {
+    "intro": "القنوات هي الوجهات التي يمكن إرسال التنبيهات إليها خارج Termix. تحدد قواعد التسليم أي التنبيهات تستخدمها.",
+    "add": "إضافة قناة",
+    "edit": "تعديل القناة",
+    "test": "إرسال اختبار",
+    "testSent": "تم إرسال تنبيه الاختبار",
+    "testFailed": "فشل الاختبار: {{error}}",
+    "deleteConfirm": "حذف القناة \"{{name}}\"؟",
+    "deleted": "تم حذف القناة",
+    "empty": "لا توجد قنوات بعد.",
+    "enabled": "مفعّلة",
+    "needsSave": "يجب فتح هذه القناة وحفظها مرة أخرى قبل أن تتمكن من الإرسال.",
+    "name": "الاسم",
+    "nameRequired": "الاسم مطلوب",
+    "type": "النوع",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "البريد الإلكتروني"
+    },
+    "emailUnavailable": "يتطلب البريد الإلكتروني خادم SMTP، يقوم المسؤول بإعداده في إعدادات التنبيهات.",
+    "webhookUrl": "URL",
+    "webhookHint": "يتلقى جسم JSON لكل تنبيه.",
+    "method": "الطريقة",
+    "headers": "الترويسات",
+    "headersHint": "واحد في كل سطر، مثل Name: value. القيمة المحفوظة مخفية، اتركها فارغة للحفاظ عليها.",
+    "savedKeep": "تم الحفظ. اتركها فارغة لإبقائها كما هي",
+    "savedUrl": "تم الحفظ لـ {{origin}}. اتركها فارغة لإبقائها كما هي",
+    "bodyTemplate": "قالب النص (اختياري)",
+    "bodyTemplateHint": "نص JSON مخصص، لخدمات مثل Mattermost. ضع القيم بين علامات اقتباس: {{title}}، {{message}}، {{severity}}، {{category}}، {{source}}، {{link}}، {{hostName}}، {{hostId}}، {{ruleName}}، {{value}}، {{threshold}}، {{timestamp}}. إذا تركته فارغاً، سيتم إرسال النص الافتراضي.",
+    "telegramToken": "رمز البوت",
+    "telegramTokenHint": "أنشئ بوتاً باستخدام BotFather في Telegram والصق الرمز الذي يمنحك إياه.",
+    "telegramChat": "معرف الدردشة",
+    "telegramChatHint": "الدردشة أو المجموعة أو القناة التي تريد النشر فيها، مثل -1001234567890 أو @mychannel. أضف البوت إليها أولاً.",
+    "ntfyServer": "عنوان URL للخادم",
+    "ntfyTopic": "الموضوع",
+    "ntfyToken": "رمز الوصول (اختياري)",
+    "slackUrl": "رابط Webhook الخاص بـ Slack",
+    "slackHint": "أضف تطبيق Incoming Webhooks إلى مساحة عمل Slack وحدد قناة.",
+    "teamsUrl": "رابط سير عمل Teams",
+    "teamsHint": "في قناة Teams، أضف سير العمل \"Post to a channel when a webhook request is received\" والصق رابطه.",
+    "gotifyServer": "رابط الخادم",
+    "gotifyToken": "رمز التطبيق",
+    "gotifyTokenHint": "أنشئ تطبيقًا في Gotify تحت قسم Apps والصق رمزه.",
+    "pushoverToken": "رمز التطبيق",
+    "pushoverTokenHint": "أنشئ تطبيقًا على pushover.net والصق رمز API الخاص به.",
+    "pushoverUser": "مفتاح المستخدم أو المجموعة",
+    "pushoverUserHint": "يظهر في لوحة تحكم pushover.net الخاصة بك.",
+    "matrixServer": "رابط خادم المنزل (Homeserver)",
+    "matrixRoom": "معرف الغرفة",
+    "matrixRoomHint": "إعدادات الغرفة، متقدم، مثل !abcdef:matrix.org. قم بدعوة حساب البوت إلى الغرفة أولاً.",
+    "matrixToken": "رمز الوصول",
+    "matrixTokenHint": "رمز الوصول للحساب الذي ينشر. استخدم حساب بوت منفصل.",
+    "discordUrl": "عنوان URL لـ Webhook في Discord",
+    "discordHint": "من إعدادات القناة في Discord، تحت قسم التكاملات.",
+    "discordUsername": "اسم العرض (اختياري)",
+    "discordAvatar": "عنوان URL للصورة الرمزية (اختياري)",
+    "emailTo": "الإرسال إلى",
+    "emailHint": "افصل بين أكثر من عنوان بفاصلة.",
+    "privateNetwork": "السماح بعنوان شبكة خاصة",
+    "privateNetworkHint": "يعمل فقط مع الأجهزة المسموح بها من قبل المسؤول في قائمة نقاط النهاية الخاصة."
+  },
+  "rules": {
+    "intro": "تقوم قاعدة التسليم بإرسال التنبيهات المطابقة إلى قنواتك. تظل التنبيهات موجودة في صندوق الوارد أيضًا.",
+    "add": "إضافة قاعدة",
+    "edit": "تعديل القاعدة",
+    "empty": "لا توجد قواعد بعد، لذا تظهر التنبيهات فقط في صندوق الوارد.",
+    "needChannel": "أضف قناة أولاً.",
+    "enabled": "مفعّلة",
+    "name": "الاسم",
+    "nameRequired": "الاسم مطلوب",
+    "match": "التنبيهات المراد إرسالها",
+    "matchHint": "* لكل شيء، automations.* لكل شيء من الأتمتة، أو نوع واحد محدد.",
+    "minSeverity": "على الأقل",
+    "channels": "الإرسال إلى",
+    "channelRequired": "اختر قناة واحدة على الأقل",
+    "deleteConfirm": "حذف القاعدة \"{{name}}\"؟",
+    "everything": "الكل",
+    "summary": "{{match}}، {{severity}} أو أعلى، إلى {{channels}}"
+  },
+  "actions": {
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "delete": "حذف"
+  },
+  "widget": {
+    "name": "تغذية التنبيهات",
+    "description": "أحدث تنبيهاتك، مع طريقة سريعة لوضع علامة على أنها تمت قراءتها",
+    "maxItems": "الحد الأقصى للعناصر",
+    "showRead": "إظهار التنبيهات المقروءة",
+    "allClear": "لا توجد تنبيهات",
+    "loading": "جارٍ التحميل..."
+  },
+  "plugin": {
+    "name": "التنبيهات",
+    "description": "صندوق وارد واحد لكل تنبيه في Termix، مع الإرسال إلى webhooks و ntfy و Discord والبريد الإلكتروني."
+  },
+  "alertSettings": {
+    "title": "إعدادات التنبيهات",
+    "display": "العرض"
+  },
+  "card": {
+    "title": "التنبيهات",
+    "denied": "لا يمكنك عرض التنبيهات."
+  },
+  "operations": {
+    "unread": {
+      "title": "تنبيهات غير مقروءة"
+    },
+    "send": {
+      "title": "أرسل لي تنبيهاً",
+      "alertTitle": "العنوان",
+      "body": "الرسالة",
+      "severity": "مستوى الخطورة",
+      "info": "معلومات",
+      "success": "نجاح",
+      "warning": "تحذير",
+      "critical": "حرج"
+    }
+  }
+}

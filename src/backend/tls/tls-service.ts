@@ -15,7 +15,7 @@ import {
 } from "./certificate.js";
 import { persistSSLEnv, reloadNginxWithSSL } from "./nginx-reload.js";
 
-export interface TlsConfig {
+interface TlsConfig {
   enabled: boolean;
   port: number;
   certPath: string;
@@ -25,18 +25,18 @@ export interface TlsConfig {
   terminatedByNginx: boolean;
 }
 
-export interface TlsRenewer {
+interface TlsRenewer {
   pluginId: string;
   pluginName: string;
 }
 
-export interface TlsStatus {
+interface TlsStatus {
   enabled: boolean;
   certificate: TlsCertificateInfo | null;
   renewal: TlsRenewer | null;
 }
 
-export interface TlsReloadResult {
+interface TlsReloadResult {
   applied: boolean;
   message: string;
 }

@@ -22,7 +22,7 @@ const PROXY_SIGNS: [RegExp, string][] = [
   [/^via$/, "a proxy that sets Via"],
 ];
 
-export type IpClass = "loopback" | "private" | "public" | "unknown";
+type IpClass = "loopback" | "private" | "public" | "unknown";
 
 export function classifyIp(raw: string): IpClass {
   const ip = raw.replace(/^::ffff:/, "");
@@ -48,7 +48,7 @@ export function classifyIp(raw: string): IpClass {
   return "public";
 }
 
-export interface RequestInfo {
+interface RequestInfo {
   method: string;
   protocol: string;
   headerNames: string[];

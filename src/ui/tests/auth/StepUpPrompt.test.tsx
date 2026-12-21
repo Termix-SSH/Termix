@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { SecondFactorUIProps } from "@termix-ssh/plugin-sdk/frontend";
+import type { SecondFactorUIProps } from "@/app-api";
 
 const api = vi.hoisted(() => ({
   listStepUpFactors: vi.fn(async () => [

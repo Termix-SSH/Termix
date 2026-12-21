@@ -13,7 +13,7 @@ import { PermissionManager } from "../utils/permission-manager.js";
 import { pluginLogger } from "../utils/logger.js";
 import { createCurrentOperationRepository } from "../database/repositories/factory.js";
 
-export interface OperationEventInput {
+interface OperationEventInput {
   eventId: string;
   pluginId: string;
   hostId?: number;
@@ -23,7 +23,7 @@ export interface OperationEventInput {
   depth?: number;
 }
 
-export interface DeliveredEvent {
+interface DeliveredEvent {
   id: string;
   eventId: string;
   pluginId: string;
@@ -35,7 +35,7 @@ export interface DeliveredEvent {
   at: string;
 }
 
-export interface OperationEventSubscription {
+interface OperationEventSubscription {
   /** Exact id, `<pluginId>.*` or `*`. */
   pattern: string;
   handler: (event: DeliveredEvent) => void | Promise<void>;
@@ -147,9 +147,4 @@ export async function emitOperationEvent(
       error: error instanceof Error ? error.message : String(error),
     });
   }
-}
-
-/** Test seam. */
-export function clearOperationEvents(): void {
-  subscribers.clear();
 }

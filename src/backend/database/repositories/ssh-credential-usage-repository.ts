@@ -4,7 +4,7 @@ import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 import { insertReturning } from "./returning.js";
 
-export type SshCredentialUsageRecord = typeof sshCredentialUsage.$inferSelect;
+type SshCredentialUsageRecord = typeof sshCredentialUsage.$inferSelect;
 
 export class SshCredentialUsageRepository {
   constructor(

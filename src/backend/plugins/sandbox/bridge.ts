@@ -69,7 +69,7 @@ import {
 } from "../exec-capture.js";
 
 /** Grace after a call ends before its token stops working. */
-export const REQUEST_TOKEN_GRACE_MS = 30_000;
+const REQUEST_TOKEN_GRACE_MS = 30_000;
 /** Shortest gap between pings a plugin may ask of the browser. */
 const PING_GAP_MS = 1_000;
 export const SOCKET_TOKEN_MS = 60 * 60 * 1000;
@@ -137,11 +137,7 @@ const SECRET_SCRUB_PREFIXES = ["hosts.", "ssh.", "credentials.", "users."];
 /** Values on ctx copied to the child once at start. */
 const COPIED_VALUES = ["pluginId", "manifest", "db.dialect"];
 
-export function ctxFunctionPaths(
-  ctx: object,
-  prefix = "",
-  depth = 0,
-): string[] {
+function ctxFunctionPaths(ctx: object, prefix = "", depth = 0): string[] {
   const out: string[] = [];
   if (depth > 3) return out;
   for (const key of Object.keys(ctx)) {
@@ -296,7 +292,7 @@ export function scrubSecrets(value: unknown, depth = 0): unknown {
   return out;
 }
 
-export class SandboxError extends Error {
+class SandboxError extends Error {
   constructor(
     message: string,
     readonly code: string,
@@ -306,7 +302,7 @@ export class SandboxError extends Error {
   }
 }
 
-export interface BridgeOptions {
+interface BridgeOptions {
   manifest: PluginManifest;
   ctx: CtxObject;
   tokens: SandboxTokenStore;

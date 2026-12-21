@@ -20,6 +20,20 @@ import { assertHostsUnlocked, sendHostLocked } from "../../hosts/locks.js";
 
 import { setHostPluginEnabled } from "./host-plugin-settings.js";
 
+export function readAddTags(value: unknown): string[] | null {
+  if (!Array.isArray(value) || value.length === 0 || value.length > 50) {
+    return null;
+  }
+  const tags: string[] = [];
+  for (const raw of value) {
+    if (typeof raw !== "string") return null;
+    const tag = raw.trim();
+    if (!tag || tag.length > 100 || tag.includes(",")) return null;
+    if (!tags.includes(tag)) tags.push(tag);
+  }
+  return tags;
+}
+
 export function registerHostBulkRoutes(
   router: Router,
   authenticateJWT: RequestHandler,
@@ -82,6 +96,11 @@ export function registerHostBulkRoutes(
    *                     type: boolean
    *                   pin:
    *                     type: boolean
+   *                   addTags:
+   *                     type: array
+   *                     description: Tags to add to each host. Tags a host already has are kept once.
+   *                     items:
+   *                       type: string
    *                   pluginEnable:
    *                     type: object
    *                     description: Plugin id to on or off, for each plugin that declares a host enable switch.
@@ -145,6 +164,17 @@ export function registerHostBulkRoutes(
           error:
             "updates object is required and must contain at least one field",
         });
+      }
+
+      let addTags: string[] | null = null;
+      if (updates.addTags !== undefined) {
+        addTags = readAddTags(updates.addTags);
+        if (!addTags) {
+          return res.status(400).json({
+            error:
+              "addTags must be up to 50 non-empty tags of at most 100 characters",
+          });
+        }
       }
 
       try {
@@ -223,6 +253,16 @@ export function registerHostBulkRoutes(
             ownedIds,
             simpleUpdates,
           );
+        }
+        if (addTags) {
+          for (const host of ownedHosts) {
+            const current = (host.tags ?? "").split(",").filter(Boolean);
+            const merged = [...new Set([...current, ...addTags])];
+            if (merged.length === current.length) continue;
+            await hostRepository.updateManyForUser(userId, [host.id], {
+              tags: merged.join(","),
+            });
+          }
         }
         if (typeof updates.statusCheckEnabled === "boolean") {
           await changeHostOverrides(ownedIds, {

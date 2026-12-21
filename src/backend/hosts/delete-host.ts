@@ -9,7 +9,7 @@ import { recentActivity } from "../plugins/activity-provider.js";
 import { sshLogger } from "../utils/logger.js";
 import { emitInternalEvent } from "./internal-events.js";
 
-export interface DeletedHost {
+interface DeletedHost {
   id: number;
   name: string;
 }

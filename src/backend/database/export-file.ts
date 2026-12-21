@@ -9,12 +9,12 @@ export interface ExportFile {
   path: string;
 }
 
-export function exportRoot(): string {
+function exportRoot(): string {
   return path.join(os.tmpdir(), "termix-exports");
 }
 
 /** Joins a name onto a folder and refuses anything that lands outside it. */
-export function resolveInside(dir: string, name: string): string {
+function resolveInside(dir: string, name: string): string {
   const base = path.resolve(dir);
   const full = path.resolve(base, name);
   if (path.dirname(full) !== base) {
