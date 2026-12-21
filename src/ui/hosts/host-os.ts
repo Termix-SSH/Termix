@@ -70,7 +70,7 @@ export function resetHostOs(): void {
 // Debian, and so on.
 const MATCHES: [RegExp, string][] = [
   [/raspbian|raspberry/i, "raspberrypi"],
-  [/proxmox|\bpve\b/i, "proxmox"],
+  [/proxmox|\bpve\b/i, "proxmox"], // plugin-id-ok: OS logo id
   [/truenas|freenas/i, "truenas"],
   [/unraid/i, "unraid"],
   [/openwrt|\blede\b/i, "openwrt"],

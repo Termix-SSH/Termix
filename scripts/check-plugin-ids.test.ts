@@ -96,6 +96,17 @@ describe("scan beyond src", () => {
     expect(scan(dir)["electron/main.cjs"]).toEqual(["/plugin-api/tunnels"]);
   });
 
+  it("allows the Proxmox OS logo without allowing its plugin routes", () => {
+    const dir = fixture({
+      "src/ui/hosts/host-os.ts":
+        'const logo = "proxmox"; // plugin-id-ok: OS logo id\n',
+      "src/ui/other.ts": 'open("/plugin-api/proxmox/list");\n',
+    });
+    expect(scan(dir)).toEqual({
+      "src/ui/other.ts": ["/plugin-api/proxmox"],
+    });
+  });
+
   it("skips a line marked plugin-id-ok with a reason", () => {
     const dir = fixture({
       "src/types/a.ts": 'const legacy = "docker"; // plugin-id-ok: 2.8 key\n',
