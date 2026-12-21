@@ -263,12 +263,12 @@
 - Host metrics card settings and layout templates use section cards with a label column and switches
 
 ### Fixed
-- Credential search works with credentials that have no username
 
 - Layout and Overview changes made just before a reload are no longer lost
 - Switching back to a terminal no longer shows old frames or a half drawn line until the window is resized
 - The bottom bar no longer says disconnected for a few seconds after a terminal connects
 - Reloading no longer piles up old tabs with nothing running under Background on the Connections page
+- Credential search works with credentials that have no username
 - Saving remote files to the desktop keeps empty files and accepts any file extension
 - The boot list in a host journal shows when each boot ended
 - Screen readers announce the alert count and the selected host list on the dashboard
