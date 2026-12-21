@@ -55,6 +55,15 @@ describe("contributes.settings", () => {
           },
           { key: "notes", type: "textarea", labelKey: "k" },
           { key: "raw", type: "json", labelKey: "k" },
+          {
+            key: "paths",
+            type: "list",
+            labelKey: "k",
+            placeholderKey: "k",
+            addLabelKey: "k",
+            maxItems: 10,
+            default: ["/a"],
+          },
           { key: "browser", type: "custom", component: "devices" },
         ],
         user: [{ key: "theme", type: "string", labelKey: "k" }],
@@ -206,6 +215,40 @@ describe("contributes.settings", () => {
     );
 
     expect(errors.join(" ")).toContain("must not be greater than");
+  });
+
+  it("rejects addLabelKey or maxItems on a field that is not a list", () => {
+    const errors = validateManifest(
+      withSettings({
+        admin: [{ key: "a", type: "textarea", labelKey: "k", maxItems: 3 }],
+      }),
+    );
+
+    expect(errors.join(" ")).toContain("only valid for list fields");
+  });
+
+  it("rejects a list maxItems that is not a positive integer", () => {
+    for (const maxItems of [0, 1.5, "3"]) {
+      const errors = validateManifest(
+        withSettings({
+          admin: [{ key: "a", type: "list", labelKey: "k", maxItems }],
+        }),
+      );
+
+      expect(errors.join(" ")).toContain("maxItems must be a positive integer");
+    }
+  });
+
+  it("rejects a list default that is not an array of strings", () => {
+    for (const value of ["/a", [1], { a: 1 }]) {
+      const errors = validateManifest(
+        withSettings({
+          admin: [{ key: "a", type: "list", labelKey: "k", default: value }],
+        }),
+      );
+
+      expect(errors.join(" ")).toContain("default must be an array of strings");
+    }
   });
 
   it("rejects min or max on a non-number field", () => {

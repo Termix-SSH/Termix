@@ -170,6 +170,108 @@ describe("field types", () => {
   });
 });
 
+describe("lists", () => {
+  const field: PluginSettingsField = {
+    key: "paths",
+    type: "list",
+    labelKey: "k",
+    placeholderKey: "paths.placeholder",
+  };
+
+  it("renders one input per entry and reports an edit", () => {
+    const { setValue } = renderField(field, { paths: ["/a", "/b"] });
+
+    expect(screen.getAllByRole("textbox")).toHaveLength(2);
+    fireEvent.change(screen.getByDisplayValue("/b"), {
+      target: { value: "/c" },
+    });
+
+    expect(setValue).toHaveBeenCalledWith("paths", ["/a", "/c"]);
+  });
+
+  it("shows one empty line for an empty list, with the placeholder", () => {
+    renderField(field, {});
+
+    const input = screen.getByRole("textbox") as HTMLInputElement;
+    expect(input.value).toBe("");
+    expect(input.placeholder).toBe("sample:paths.placeholder");
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "common.remove",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+  });
+
+  it("shows a value saved as newline text one entry per line", () => {
+    renderField(field, { paths: "/a\n\n /b \n" });
+
+    expect(screen.getByDisplayValue("/a")).toBeTruthy();
+    expect(screen.getByDisplayValue("/b")).toBeTruthy();
+    expect(screen.getAllByRole("textbox")).toHaveLength(2);
+  });
+
+  it("adds an empty entry with the Add button", () => {
+    const { setValue } = renderField(field, { paths: ["/a"] });
+
+    fireEvent.click(screen.getByRole("button", { name: "common.add" }));
+
+    expect(setValue).toHaveBeenCalledWith("paths", ["/a", ""]);
+  });
+
+  it("uses the field's own add label", () => {
+    renderField({ ...field, addLabelKey: "paths.add" }, { paths: ["/a"] });
+
+    expect(
+      screen.getByRole("button", { name: "sample:paths.add" }),
+    ).toBeTruthy();
+  });
+
+  it("removes the entry whose button was pressed", () => {
+    const { setValue } = renderField(field, { paths: ["/a", "/b", "/c"] });
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "common.remove" })[1],
+    );
+
+    expect(setValue).toHaveBeenCalledWith("paths", ["/a", "/c"]);
+  });
+
+  it("adds an entry on Enter in the last line only", () => {
+    const { setValue } = renderField(field, { paths: ["/a", "/b"] });
+
+    fireEvent.keyDown(screen.getByDisplayValue("/a"), { key: "Enter" });
+    expect(setValue).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(screen.getByDisplayValue("/b"), { key: "Enter" });
+    expect(setValue).toHaveBeenCalledWith("paths", ["/a", "/b", ""]);
+  });
+
+  it("stops adding at maxItems", () => {
+    const { setValue } = renderField(
+      { ...field, maxItems: 2 },
+      { paths: ["/a", "/b"] },
+    );
+
+    const add = screen.getByRole("button", { name: "common.add" });
+    expect((add as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.keyDown(screen.getByDisplayValue("/b"), { key: "Enter" });
+    expect(setValue).not.toHaveBeenCalled();
+  });
+
+  it("disables every input and button while the plugin is not running", () => {
+    renderField(field, { paths: ["/a"] }, { running: false });
+
+    expect((screen.getByDisplayValue("/a") as HTMLInputElement).disabled).toBe(
+      true,
+    );
+    for (const button of screen.getAllByRole("button")) {
+      expect((button as HTMLButtonElement).disabled).toBe(true);
+    }
+  });
+});
+
 describe("secrets", () => {
   const field: PluginSettingsField = {
     key: "apiKey",

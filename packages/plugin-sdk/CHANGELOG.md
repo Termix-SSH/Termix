@@ -6,6 +6,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 
 ### Added
 
+- The `list` settings field stores an array of strings and reads newline-separated values from existing textarea settings
 - Report progress in the bottom bar with `ctx.jobs`
 
 - `stable-api.json` lists every `ctx` and `app` member, bridge message, `/ui` export, theme token, service id, slot, `uses` id, action and extension plugins can rely on. Removing or changing one needs a deprecation at least 6 months ahead, or a security reason

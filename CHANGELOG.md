@@ -4,6 +4,7 @@
 
 ### Added
 
+- Plugin settings can show editable lists of text values
 - Plugin lists show their empty message when a row component returns no rows
 - More tools shows the targets a plugin offers for that host
 - Opening a plugin from the Pages menu shows its connection picker when the plugin also has a session tab with the same name

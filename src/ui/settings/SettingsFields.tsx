@@ -6,7 +6,9 @@
  * page disappear cleanly when its plugin does.
  */
 
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Plus, Trash2 } from "lucide-react";
 import { Input } from "@/components/input";
 import { Textarea } from "@/components/textarea";
 import { Checkbox } from "@/components/checkbox";
@@ -20,6 +22,7 @@ import {
   getSettingsComponent,
   useSettingsComponents,
 } from "./settings-components";
+import { listEntries } from "./settings-fields-util";
 
 interface SettingsFieldProps {
   pluginId: string;
@@ -206,6 +209,18 @@ export function FieldControl({
         />
       );
 
+    case "list":
+      return (
+        <ListControl
+          pluginId={pluginId}
+          field={field}
+          value={value}
+          setValue={setValue}
+          readOnly={readOnly}
+          placeholder={placeholder}
+        />
+      );
+
     case "textarea":
     case "json":
       return (
@@ -235,6 +250,110 @@ export function FieldControl({
         />
       );
   }
+}
+
+/**
+ * One input per entry, each with its own remove button, and an Add button.
+ * Blank entries are kept while editing, so Add and Enter can open an empty
+ * line; the server drops them on save.
+ */
+function ListControl({
+  pluginId,
+  field,
+  value,
+  setValue,
+  readOnly,
+  placeholder,
+}: {
+  pluginId: string;
+  field: PluginSettingsField;
+  value: unknown;
+  setValue: (key: string, value: unknown) => void;
+  readOnly: boolean;
+  placeholder?: string;
+}) {
+  const { t } = useTranslation();
+  const inputs = useRef<(HTMLInputElement | null)[]>([]);
+  const [focusIndex, setFocusIndex] = useState<number | null>(null);
+  const stored = listEntries(value);
+  // An empty list still shows one line, so the first entry can be typed in.
+  const entries = stored.length === 0 ? [""] : stored;
+  const full = field.maxItems !== undefined && stored.length >= field.maxItems;
+  const addLabel = field.addLabelKey
+    ? t(pluginKey(pluginId, field.addLabelKey))
+    : t("common.add");
+
+  useEffect(() => {
+    if (focusIndex === null) return;
+    inputs.current[focusIndex]?.focus();
+    setFocusIndex(null);
+  }, [focusIndex]);
+
+  const update = (next: string[]) => setValue(field.key, next);
+  const add = () => {
+    if (full) return;
+    update([...entries, ""]);
+    setFocusIndex(entries.length);
+  };
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      {entries.map((entry, index) => (
+        <div key={index} className="flex items-center gap-1.5 min-w-0">
+          <Input
+            ref={(element) => {
+              inputs.current[index] = element;
+            }}
+            className="h-8 min-w-0 flex-1 text-sm"
+            disabled={readOnly}
+            placeholder={placeholder}
+            value={entry}
+            onChange={(event) =>
+              update(
+                entries.map((other, i) =>
+                  i === index ? event.target.value : other,
+                ),
+              )
+            }
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.nativeEvent.isComposing) {
+                return;
+              }
+              event.preventDefault();
+              if (index < entries.length - 1) {
+                inputs.current[index + 1]?.focus();
+              } else {
+                add();
+              }
+            }}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            title={t("common.remove")}
+            aria-label={t("common.remove")}
+            disabled={readOnly || (stored.length === 0 && entry === "")}
+            onClick={() => update(entries.filter((_, i) => i !== index))}
+            className="text-muted-foreground hover:text-destructive"
+          >
+            <Trash2 className="size-3.5" />
+          </Button>
+        </div>
+      ))}
+      <Button
+        type="button"
+        variant="outline"
+        size="xs"
+        className="self-start"
+        disabled={readOnly || full}
+        onClick={add}
+      >
+        <Plus className="mr-1 size-3" />
+        {addLabel}
+      </Button>
+    </div>
+  );
 }
 
 /**

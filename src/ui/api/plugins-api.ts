@@ -26,6 +26,7 @@ export type PluginSettingsFieldType =
   | "secret"
   | "textarea"
   | "json"
+  | "list"
   | "custom";
 
 export interface PluginSettingsField {
@@ -38,6 +39,8 @@ export interface PluginSettingsField {
   options?: { value: string; labelKey: string }[];
   min?: number;
   max?: number;
+  addLabelKey?: string;
+  maxItems?: number;
   requires?: string;
   permission?: string;
   group?: string;
