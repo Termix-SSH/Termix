@@ -303,6 +303,7 @@
 - Two Files tabs opened with Quick Connect no longer share one connection
 - Home in Files opens your home folder instead of failing to load, and paths with ~ or $HOME are expanded
 - Searching credentials no longer crashes when a credential has no username
+- Plain HTTP installs no longer send a Cross-Origin-Opener-Policy header that browsers ignore and warn about
 
 ### Removed
 
