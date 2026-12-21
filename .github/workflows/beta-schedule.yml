@@ -1,10 +1,7 @@
 name: Beta schedule
 
-# Tuesday: a new beta of the coming release, but only when a person already
-# started a beta of that version by hand, the branch moved since the last
-# beta, and CI on the branch head is green (scripts/release-policy.cjs
-# schedule). So a half built branch never goes out on its own. Branches of an
-# older line (dev-26.12.N after 27.1.0) are maintenance and never get betas.
+# Every Tuesday: a new beta from the newest dev branch that is not out yet.
+# Branches of an older line (dev-26.12.N after 27.1.0) are skipped.
 # Scheduled workflows run from main, so this takes effect once it is there.
 
 on:
@@ -35,18 +32,16 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
-      - name: Should a beta go out
-        id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/release-policy.cjs schedule
-
       - name: Start the beta
-        if: ${{ steps.check.outputs.start == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          DEV_BRANCH: ${{ steps.check.outputs.branch }}
         run: |
+          STABLE=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName 2>/dev/null || true)
+          DEV_BRANCH=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/heads/dev-" -q '.[].ref' \
+            | node scripts/latest-dev-branch.cjs ${STABLE:+--stable "$STABLE"}) || {
+            echo "No unreleased dev branch, no beta this week."
+            exit 0
+          }
           echo "Starting a beta from $DEV_BRANCH"
           gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$DEV_BRANCH" \
             -f channel=Beta -f mode=Everything
