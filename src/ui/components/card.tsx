@@ -27,11 +27,6 @@ export function useFlushCard(): boolean {
   return React.useContext(CardContext)?.flush ?? false;
 }
 
-/** Ends a card context, for a part that opens its own page inside a card. */
-export function CardBoundary({ children }: { children: React.ReactNode }) {
-  return <CardContext.Provider value={null}>{children}</CardContext.Provider>;
-}
-
 export const cardHeadClass =
   "card-head flex h-row shrink-0 items-center gap-2 line-b px-3 pointer-coarse:h-auto pointer-coarse:min-h-row pointer-coarse:py-1";
 

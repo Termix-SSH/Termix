@@ -44,6 +44,7 @@ function expectedHeaders(headers, https) {
     ["Content-Security-Policy", headers.appCsp()],
     ["X-Frame-Options", "DENY"],
     ...Object.entries(headers.COMMON_HEADERS),
+    ["Cross-Origin-Opener-Policy", https ? headers.COOP_VALUE : "$coop_header"],
   ];
   if (https) list.push(["Strict-Transport-Security", headers.HSTS_VALUE]);
   return list;

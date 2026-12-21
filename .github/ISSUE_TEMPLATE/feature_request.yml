@@ -1,14 +1,8 @@
 name: Idea
-description: A small improvement to something Termix already does
+description: Suggest a new feature or improvement
 labels: [feature]
 type: Feature
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Only small improvements are taken: an option, a column, a shortcut, or a fix to how a screen works.
-
-        Large ideas, like a new page or tool, a new protocol, an integration with another product or a rework of a whole screen, have to be a [community plugin](https://github.com/Termix-SSH/Termix-Registry). The bot closes requests for them. [GOALS.md](https://github.com/Termix-SSH/Termix/blob/main/GOALS.md) says why.
   - type: textarea
     id: problem
     attributes:

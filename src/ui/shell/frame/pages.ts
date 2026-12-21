@@ -163,17 +163,6 @@ export function pageTabType(id: string): string {
   return id;
 }
 
-/** Tab types that are pages, not host tools, for the open page list. */
-export function isPageTab(type: string, pages: PageDef[]): boolean {
-  return (
-    type === "hosts" ||
-    type === "add-host" ||
-    type === "host-defaults" ||
-    type === "settings" ||
-    pages.some((page) => page.tabType === type)
-  );
-}
-
 interface OldRailPins extends Record<string, unknown> {
   railPins?: string[];
   railPinsSet?: boolean;

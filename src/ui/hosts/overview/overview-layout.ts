@@ -9,16 +9,6 @@ import {
   type OverviewLayouts,
 } from "@/types/overview-layout";
 
-/** Card ids of the Overview's own cards. Tiles from features are `tile:<actionId>`. */
-export const CORE_OVERVIEW_CARDS = [
-  "status",
-  "details",
-  "tools",
-  "activity",
-  "notes",
-  "containers",
-] as const;
-
 export const tileCardId = (actionId: string) => `tile:${actionId}`;
 
 /** What a new user sees, in this order, on hosts that have each card. */

@@ -27,7 +27,6 @@
 - Find anything searches hosts, settings, snippets and plugin commands from the sidebar or the keyboard
 - A menu button at the end of each host row opens the same menu as right click. Layout settings can hide it
 - The bottom bar shows the host in front with its delay, file transfers, jobs, tunnels, open connections and when an update is ready. Sessions left running from before a reload show when they started
-- GOALS.md says what Termix is for and which feature requests fit
 - The plugin SDK lists everything plugins can rely on, and nothing on that list is removed or changed without 6 months notice
 - Admins can require two-step login for everyone. People without a second factor set one up right after they sign in. Single sign-on logins are included only when second factors run after external logins
 - Plugins that were on before the update and hold data come back by themselves from the official registry, signed and with the same permissions. Sign in plugins come first, and the login page says when one is still coming back
@@ -240,7 +239,7 @@
 - One stable release a month after a beta of at least a week, and security fixes any day. 27.1.0 stays in beta for at least 4 weeks
 - Send beta feedback opens one short form: version, what happened, what you expected, and a diagnostics report
 - The app, desktop and store descriptions say what Termix is for now: connect to and manage your servers from web, desktop and phone
-- The GitHub bug form is shorter, and the idea form only takes small improvements. Larger ideas belong in a community plugin
+- The GitHub bug and idea forms are shorter
 - Screen readers name every list, tool tab, slider, switch, meter and menu, and rows with their own buttons no longer read as one big button
 - Links, open hosts and selected rows use colors that are easier to read
 - Every list uses one row style with the same height. Row buttons are always shown and the row menu matches the right click menu, with no rows that open on hover
@@ -267,16 +266,22 @@
 
 - Layout and Overview changes made just before a reload are no longer lost
 - Switching back to a terminal no longer shows old frames or a half drawn line until the window is resized
+- GitHub update checks work through an outbound proxy
 - The bottom bar no longer says disconnected for a few seconds after a terminal connects
 - Reloading no longer piles up old tabs with nothing running under Background on the Connections page
+- Credential search works with credentials that have no username
 - Saving remote files to the desktop keeps empty files and accepts any file extension
 - The boot list in a host journal shows when each boot ended
+- The tmux session picker uses host settings from the linked server
 - Screen readers announce the alert count and the selected host list on the dashboard
 - Copy password on a host with SSH off copies the password saved for its other protocol
+- Mouse wheel scrolling works in tmux with mouse support off
 - Receiving a file with sz in a terminal saves the completed download
 - Scrolling a host list with hundreds of hosts no longer stutters
+- Plain HTTP pages no longer log a browser warning about the opener policy
 - Reloading right after opening several tabs on one host no longer makes one restored tab take over another's session
 - SQLite mode writes only the changed parts of the encrypted database instead of the whole file on every save
+- Plugin frames can send requests to the linked server on desktop
 - Terminals that print many small pieces of output for a long time no longer use more CPU as the scrollback fills
 - A terminal tab reopened after a page reload now shows when the SSH connection drops instead of looking connected
 - Closing a terminal tab frees its scrollback memory while plugin pages are open
@@ -297,6 +302,7 @@
 - Files on a Quick Connect SSH host trusts the host key you just accepted in a terminal instead of refusing it
 - Two Files tabs opened with Quick Connect no longer share one connection
 - Home in Files opens your home folder instead of failing to load, and paths with ~ or $HOME are expanded
+- Searching credentials no longer crashes when a credential has no username
 
 ### Removed
 

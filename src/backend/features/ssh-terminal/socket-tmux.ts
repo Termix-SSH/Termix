@@ -2,7 +2,7 @@ import { asObject, asString } from "./helpers.js";
 
 import { readTmuxSessionRef, type TmuxSessionRef } from "./tmux-attach-plan.js";
 import type { TmuxSessionsV1 } from "./services.js";
-import { tmuxScrollCommand } from "./tmux-scroll.js";
+import { tmuxScrollScript } from "./tmux-scroll.js";
 import {
   TMUX_CAPTURE_MAX_BYTES,
   tidyCapture,
@@ -57,9 +57,10 @@ export async function onTmuxAttach(c: TerminalConnection, data: unknown) {
   if (session?.sshStream && tmux) {
     const shell = tmuxHandle(session.sshConn, session.sshStream);
     const existingName = tmuxData.sessionName || undefined;
+    const tmuxHostId = session.serverHostId ?? session.hostId;
     if (existingName) {
       void tmux
-        .attachOrCreate(shell, existingName, undefined, session.hostId)
+        .attachOrCreate(shell, existingName, undefined, tmuxHostId)
         .catch(() => {});
       session.tmuxSessionName = existingName;
       session.tmuxSessionCreated =
@@ -82,7 +83,7 @@ export async function onTmuxAttach(c: TerminalConnection, data: unknown) {
     } else {
       const newName = `termix-${session.hostId}-${Date.now().toString(36).slice(-4)}`;
       void tmux
-        .attachOrCreate(shell, undefined, newName, session.hostId)
+        .attachOrCreate(shell, undefined, newName, tmuxHostId)
         .catch(() => {});
       const sshConn = session.sshConn;
       if (sshConn) {
@@ -144,14 +145,12 @@ export function onTmuxScroll(c: TerminalConnection, data: unknown) {
   const direction = scroll.direction === "down" ? "down" : "up";
   const conn = session?.sshConn ?? c.sshConn;
   if (!conn || !name || name === "(active)") return;
-  conn.exec(
-    tmuxScrollCommand(name, direction, Number(scroll.lines)),
-    (err, execStream) => {
-      if (err) return;
-      execStream.on("data", () => {});
-      execStream.stderr.on("data", () => {});
-    },
-  );
+  conn.exec("sh -s", (err, execStream) => {
+    if (err) return;
+    execStream.on("data", () => {});
+    execStream.stderr.on("data", () => {});
+    execStream.end(tmuxScrollScript(name, direction, Number(scroll.lines)));
+  });
 }
 
 export function onTmuxCapture(c: TerminalConnection, data: unknown) {

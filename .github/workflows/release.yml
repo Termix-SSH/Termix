@@ -117,7 +117,7 @@ jobs:
 
           # An older line than the newest stable (26.12.3 after 27.1.0) is a
           # maintenance release.
-          STABLE=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName 2>/dev/null || true)
+          STABLE=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
           LINE=current
           if [ -n "$STABLE" ] && node -e 'process.exit(require("./scripts/latest-dev-branch.cjs").lineOlderThan(process.argv[1], process.argv[2]) ? 0 : 1)' "$VERSION" "$STABLE"; then
             LINE=maintenance

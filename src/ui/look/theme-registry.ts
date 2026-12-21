@@ -137,11 +137,6 @@ export function resolveTheme(
   return theme ?? builtin(systemMode());
 }
 
-/** The light or dark mode a theme id stands for. */
-export function themeMode(id: string): ThemeBase {
-  return resolveTheme(id).mode;
-}
-
 export function themeLabel(theme: ThemeDef, t: TFunction): string {
   return theme.builtin ? t(theme.label) : theme.label;
 }

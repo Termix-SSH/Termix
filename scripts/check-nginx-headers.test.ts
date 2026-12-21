@@ -67,4 +67,28 @@ describe("check-nginx-headers", () => {
     expect(conf).toContain("base-uri 'none'");
     expect(conf).toContain("Cross-Origin-Opener-Policy");
   });
+
+  it("gates Cross-Origin-Opener-Policy on HTTPS in docker/nginx.conf", () => {
+    const httpConf = fs.readFileSync(
+      path.join(ROOT, "docker/nginx.conf"),
+      "utf8",
+    );
+    expect(httpConf).toMatch(
+      /map \$proxy_x_forwarded_proto \$coop_header \{[\s\S]*~\*\^\\s\*https\(\\s\*,\|\$\)\s+"same-origin";[\s\S]*default\s+"";[\s\S]*\}/,
+    );
+    expect(httpConf).toContain(
+      'add_header Cross-Origin-Opener-Policy "$coop_header" always;',
+    );
+    expect(httpConf).not.toContain(
+      'add_header Cross-Origin-Opener-Policy "same-origin" always;',
+    );
+
+    const httpsConf = fs.readFileSync(
+      path.join(ROOT, "docker/nginx-https.conf"),
+      "utf8",
+    );
+    expect(httpsConf).toContain(
+      'add_header Cross-Origin-Opener-Policy "same-origin" always;',
+    );
+  });
 });

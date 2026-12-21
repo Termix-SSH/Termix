@@ -1,3 +1,4 @@
+import { TMUX_PATH_LINE } from "./tmux-path.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
 /** Most text a pane history copy sends back. */
 export const TMUX_CAPTURE_MAX_BYTES = 8 * 1024 * 1024;
@@ -17,6 +18,7 @@ export function tmuxCaptureScript(sessionName?: string | null): string {
     ? `pane=${name}`
     : `pane=$(tmux list-clients -F '#{client_activity} #{pane_id}' 2>/dev/null | sort -rn | head -n 1 | cut -d' ' -f2)`;
   return [
+    TMUX_PATH_LINE,
     "command -v tmux >/dev/null 2>&1 || exit 0",
     pick,
     '[ -n "$pane" ] || exit 0',
