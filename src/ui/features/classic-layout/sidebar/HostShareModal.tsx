@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   getFolderAccess,
   revokeFolderAccess,
@@ -7,10 +7,10 @@ import {
   type ShareTarget,
 } from "@/api/rbac-api";
 import { SectionCard } from "@/components/section-card";
-import { List, ListCard, ListRow } from "@/components/list";
-import { SearchBox } from "@/components/search-box";
+import { ListCard } from "@/components/list";
+import { ShareRecipients, toggleTarget } from "./ShareRecipients";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
-import { Button } from "@/components/button";
+import { Button, IconButton } from "@/components/button";
 import { Input } from "@/components/input";
 import {
   DropdownMenu,
@@ -61,13 +61,6 @@ const EXPIRY_PRESETS = [
 ] as const;
 
 type ExpiryPresetKey = (typeof EXPIRY_PRESETS)[number]["key"];
-
-function toggleTarget<T>(previous: Set<T>, id: T) {
-  const next = new Set(previous);
-  if (next.has(id)) next.delete(id);
-  else next.add(id);
-  return next;
-}
 
 export function HostShareModal({
   open,
@@ -162,24 +155,6 @@ export function HostShareModal({
     setCustomHours("");
     setFolderShareSummary(null);
   }, [host?.id, folder]);
-
-  const filteredUsers = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return q
-      ? shareUsers.filter((u) => u.username.toLowerCase().includes(q))
-      : shareUsers;
-  }, [shareUsers, search]);
-
-  const filteredRoles = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return q
-      ? shareRoles.filter(
-          (r) =>
-            r.name.toLowerCase().includes(q) ||
-            (r.displayName ?? "").toLowerCase().includes(q),
-        )
-      : shareRoles;
-  }, [shareRoles, search]);
 
   const selectedCount = selectedUserIds.size + selectedRoleIds.size;
 
@@ -326,59 +301,23 @@ export function HostShareModal({
         icon={<PeopleIcon />}
         help={{ core: "sharing" }}
       >
-        <SearchBox
-          placeholder={t("hosts.sharing.searchPlaceholder")}
-          value={search}
-          onChange={setSearch}
-        />
-
-        <List
-          className={`max-h-list overflow-y-auto ${kit.field}`}
-          label={t("hosts.sharing.shareWithSection")}
-          empty={
-            <span className="p-2 text-fg-dim">
-              {t("hosts.sharing.noMatches")}
-            </span>
+        <ShareRecipients
+          users={shareUsers}
+          roles={shareRoles.map((role) => ({
+            ...role,
+            label: roleLabel(t, role.displayName || role.name),
+          }))}
+          selectedUsers={selectedUserIds}
+          selectedRoles={selectedRoleIds}
+          search={search}
+          onSearch={setSearch}
+          onUserToggle={(id) =>
+            setSelectedUserIds((previous) => toggleTarget(previous, id))
           }
-        >
-          {[
-            ...filteredUsers.map((user) => ({
-              id: user.id,
-              label: user.username,
-              kind: "user" as const,
-            })),
-            ...filteredRoles.map((role) => ({
-              id: role.id,
-              label: roleLabel(t, role.displayName || role.name),
-              kind: "role" as const,
-            })),
-          ].map((target) => {
-            const selected =
-              target.kind === "user"
-                ? selectedUserIds.has(target.id)
-                : selectedRoleIds.has(target.id);
-            return (
-              <ListRow
-                key={target.kind + target.id}
-                selected={selected}
-                aria-pressed={selected}
-                title={target.label}
-                icon={target.kind === "user" ? <PersonIcon /> : <ShieldIcon />}
-                badges={selected ? <CheckIcon /> : undefined}
-                onSelect={() => {
-                  if (target.kind === "user")
-                    setSelectedUserIds((previous) =>
-                      toggleTarget(previous, target.id),
-                    );
-                  else
-                    setSelectedRoleIds((previous) =>
-                      toggleTarget(previous, target.id),
-                    );
-                }}
-              />
-            );
-          })}
-        </List>
+          onRoleToggle={(id) =>
+            setSelectedRoleIds((previous) => toggleTarget(previous, id))
+          }
+        />
 
         <div className="flex flex-wrap items-end gap-2">
           <div className="flex flex-col gap-1 basis-full min-w-0">
@@ -461,17 +400,17 @@ export function HostShareModal({
       )}
 
       {isFolderShare && folderRules.length > 0 && (
-        <div className="flex flex-col gap-1 px-3 pb-2 shrink-0">
-          <span className="text-small font-strong text-fg-dim">
-            {t("hosts.sharing.folderRulesTitle")}
-          </span>
+        <SectionCard
+          title={t("hosts.sharing.folderRulesTitle")}
+          icon={<ChecklistIcon />}
+        >
           <span className="text-small text-fg-dim">
             {t("hosts.sharing.folderRulesHint")}
           </span>
           {folderRules.map((rule) => (
-            <div
+            <ListCard
               key={rule.id}
-              className="flex items-center gap-2 text-small px-1 py-0"
+              className="flex items-center gap-2 px-3 py-1 text-small"
             >
               <span className="flex-1 truncate">
                 {rule.targetType === "role"
@@ -483,11 +422,9 @@ export function HostShareModal({
                   defaultValue: rule.permissionLevel,
                 })}
               </span>
-              <button
-                type="button"
-                className="text-small text-fg-dim hover:text-error"
-                title={t("hosts.sharing.folderRuleRemove")}
-                aria-label={t("hosts.sharing.folderRuleRemove")}
+              <IconButton
+                label={t("hosts.sharing.folderRuleRemove")}
+                className="hover:text-error"
                 onClick={async () => {
                   let fromHosts = false;
                   const ok = await confirm({
@@ -525,10 +462,10 @@ export function HostShareModal({
                 }}
               >
                 <XIcon className="size-icon" />
-              </button>
-            </div>
+              </IconButton>
+            </ListCard>
           ))}
-        </div>
+        </SectionCard>
       )}
 
       {/* Current access: takes remaining space, scrolls independently */}

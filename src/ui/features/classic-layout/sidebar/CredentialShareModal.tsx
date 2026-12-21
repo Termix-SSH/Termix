@@ -1,14 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/button";
-import { SearchBox } from "@/components/search-box";
+import { ErrorLine, FormActions, FormRow } from "@/components/form-row";
+import { SectionCard } from "@/components/section-card";
+import { ListCard, ListRow } from "@/components/list";
+import { LoadingState } from "@/components/loading-state";
+import { ShareRecipients, toggleTarget } from "./ShareRecipients";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { Input } from "@/components/input";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/dropdown-menu";
 import { Select } from "@/components/select";
 import {
   getCredentialAccess,
@@ -21,21 +19,17 @@ import {
 import { getUserInfo, getUserList, type AccessRecord } from "@/main-axios";
 import { type Credential } from "@/types/ui-types";
 import { getErrorMessage } from "@/lib/error-message";
-import { DocsLink } from "@/components/docs-link";
 import { roleLabel } from "@/lib/role-label";
 import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import {
-  CheckIcon,
   ChecklistIcon,
   PeopleIcon,
   PersonIcon,
   ShareAndroidIcon,
   ShieldIcon,
-  XIcon,
 } from "@/components/icons";
 
-import { kit } from "@/components/kit-looks";
 const PERMISSION_LEVELS: CredentialPermissionLevel[] = ["use", "manage"];
 
 const LEVEL_KEYS: Record<
@@ -76,7 +70,6 @@ export function CredentialShareModal({
 }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
-  const [targetTab, setTargetTab] = useState<"user" | "role">("user");
   const [search, setSearch] = useState("");
   const [shareUsers, setShareUsers] = useState<
     { id: string; username: string }[]
@@ -95,7 +88,9 @@ export function CredentialShareModal({
   const [expiryPreset, setExpiryPreset] = useState<ExpiryPresetKey>("never");
   const [customHours, setCustomHours] = useState("");
   const [accessList, setAccessList] = useState<AccessRecord[]>([]);
-  const [loadError, setLoadError] = useState(false);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
   const [submitting, setSubmitting] = useState(false);
 
   const credentialId = credential ? Number(credential.id) : null;
@@ -112,24 +107,26 @@ export function CredentialShareModal({
     setPermissionLevel("use");
     setExpiryPreset("never");
     setCustomHours("");
-    setTargetTab("user");
     setAccessList([]);
-    setLoadError(false);
+    setLoadState("loading");
     if (!credentialId) return;
-
+    let cancelled = false;
     Promise.all([
-      getCredentialAccess(credentialId).catch(() => ({ access: [] })),
-      getUserList().catch(() => ({ users: [] })),
-      getRoles().catch(() => ({ roles: [] })),
-      getUserInfo().catch(() => null),
+      getCredentialAccess(credentialId),
+      getUserList(),
+      getRoles(),
+      getUserInfo(),
     ])
       .then(([accessRes, usersRes, rolesRes, me]) => {
+        if (cancelled) return;
         setAccessList(accessRes.access ?? []);
-        // Nobody shares a credential with themselves.
         setShareUsers(
           (usersRes.users ?? [])
-            .map((u) => ({ id: String(u.userId), username: u.username }))
-            .filter((u) => u.id !== me?.userId),
+            .map((u) => ({
+              id: String(u.userId),
+              username: u.username,
+            }))
+            .filter((u) => u.id !== String(me?.userId)),
         );
         setShareRoles(
           (rolesRes.roles ?? [])
@@ -140,27 +137,15 @@ export function CredentialShareModal({
               displayName: r.displayName,
             })),
         );
+        setLoadState("ready");
       })
-      .catch(() => setLoadError(true));
+      .catch(() => {
+        if (!cancelled) setLoadState("error");
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [credentialId]);
-
-  const filteredUsers = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return q
-      ? shareUsers.filter((u) => u.username.toLowerCase().includes(q))
-      : shareUsers;
-  }, [shareUsers, search]);
-
-  const filteredRoles = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return q
-      ? shareRoles.filter(
-          (r) =>
-            r.name.toLowerCase().includes(q) ||
-            (r.displayName ?? "").toLowerCase().includes(q),
-        )
-      : shareRoles;
-  }, [shareRoles, search]);
 
   const selectedCount = selectedUserIds.size + selectedRoleIds.size;
 
@@ -252,332 +237,185 @@ export function CredentialShareModal({
     }
   }
 
+  const permissionOptions = PERMISSION_LEVELS.map((level) => ({
+    value: level,
+    label: t(LEVEL_KEYS[level].label),
+  }));
+
   return (
     <InlineView
       open={!!credential}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      icon={<ShareAndroidIcon className="size-4" />}
+      icon={<ShareAndroidIcon />}
       title={t("credentials.share.title", { name: credential?.name ?? "" })}
-      bare
     >
-      {loadError && (
-        <div
-          className={`flex items-start gap-2 px-3 py-2 shrink-0 text-small text-error ${kit.errorBottom}`}
-        >
-          <ShieldIcon className="size-icon shrink-0 mt-0" />
-          <div>{t("hosts.sharing.loadError")}</div>
-        </div>
+      {loadState === "loading" && <LoadingState />}
+      {loadState === "error" && (
+        <ErrorLine>{t("hosts.sharing.loadError")}</ErrorLine>
       )}
-
-      <div className={`flex flex-col gap-2 p-3 shrink-0 ${kit.lineBottom}`}>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 text-small font-strong text-fg-dim">
-            <PeopleIcon className="size-icon" />
-            {t("hosts.sharing.shareWithSection")}
-          </div>
-          <DocsLink core="sharing">{t("hosts.docsLink")}</DocsLink>
-        </div>
-
-        <p className="text-small text-fg-dim">
-          {t("credentials.share.description")}
-        </p>
-
-        <div className="flex gap-1">
-          {(["user", "role"] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setTargetTab(tab)}
-              className={`flex-1 flex items-center justify-center gap-1 px-2 py-1 text-small font-strong ${kit.lineBox} ${targetTab === tab ? `text-link ${kit.selected} ${kit.pickedColor}` : `text-fg-dim hover:text-fg ${kit.lineColor}`}`}
-            >
-              {tab === "user" ? (
-                <PersonIcon className="size-3 shrink-0" />
-              ) : (
-                <ShieldIcon className="size-3 shrink-0" />
-              )}
-              {tab === "user"
-                ? t("hosts.sharing.usersTab")
-                : t("hosts.sharing.rolesTab")}
-              {tab === "user" && selectedUserIds.size > 0 && (
-                <span>({selectedUserIds.size})</span>
-              )}
-              {tab === "role" && selectedRoleIds.size > 0 && (
-                <span>({selectedRoleIds.size})</span>
-              )}
-            </button>
-          ))}
-        </div>
-
-        <SearchBox
-          placeholder={t("hosts.sharing.searchPlaceholder")}
-          value={search}
-          onChange={setSearch}
-        />
-
-        <div
-          className={`flex flex-col h-compact-list overflow-y-auto ${kit.lineBox}`}
-        >
-          {targetTab === "user" &&
-            (filteredUsers.length === 0 ? (
-              <div className="px-3 py-4 text-small text-fg-dim text-center">
-                {t("hosts.sharing.noMatches")}
-              </div>
-            ) : (
-              filteredUsers.map((user) => {
-                const isSelected = selectedUserIds.has(user.id);
-                return (
-                  <button
-                    key={user.id}
-                    onClick={() =>
-                      setSelectedUserIds((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(user.id)) next.delete(user.id);
-                        else next.add(user.id);
-                        return next;
-                      })
-                    }
-                    className={`flex items-center gap-2 px-2 py-1 text-small text-left last:border-0 shrink-0 ${kit.lineBottom} ${isSelected ? `text-link ${kit.selected}` : kit.hover}`}
-                  >
-                    <div
-                      className={`size-icon flex items-center justify-center shrink-0 ${kit.lineBox} ${isSelected ? `${kit.accentFill} ${kit.pickedColor}` : `${kit.content} ${kit.lineColor}`}`}
-                    >
-                      {isSelected && (
-                        <CheckIcon className="size-3 text-accent-fg" />
-                      )}
-                    </div>
-                    <PersonIcon className="size-3 text-fg-dim shrink-0" />
-                    <span className="truncate">{user.username}</span>
-                  </button>
-                );
-              })
-            ))}
-          {targetTab === "role" &&
-            (filteredRoles.length === 0 ? (
-              <div className="px-3 py-4 text-small text-fg-dim text-center">
-                {t("hosts.sharing.noMatches")}
-              </div>
-            ) : (
-              filteredRoles.map((role) => {
-                const isSelected = selectedRoleIds.has(role.id);
-                return (
-                  <button
-                    key={role.id}
-                    onClick={() =>
-                      setSelectedRoleIds((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(role.id)) next.delete(role.id);
-                        else next.add(role.id);
-                        return next;
-                      })
-                    }
-                    className={`flex items-center gap-2 px-2 py-1 text-small text-left last:border-0 shrink-0 ${kit.lineBottom} ${isSelected ? `text-link ${kit.selected}` : kit.hover}`}
-                  >
-                    <div
-                      className={`size-icon flex items-center justify-center shrink-0 ${kit.lineBox} ${isSelected ? `${kit.accentFill} ${kit.pickedColor}` : `${kit.content} ${kit.lineColor}`}`}
-                    >
-                      {isSelected && (
-                        <CheckIcon className="size-3 text-accent-fg" />
-                      )}
-                    </div>
-                    <ShieldIcon className="size-3 text-fg-dim shrink-0" />
-                    <span className="truncate">
-                      {roleLabel(t, role.displayName || role.name)}
-                    </span>
-                  </button>
-                );
-              })
-            ))}
-        </div>
-
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="flex flex-col gap-1 basis-full min-w-0">
-            <span className="text-small font-strong text-fg-dim">
-              {t("hosts.sharing.permissionLevelLabel")}
-            </span>
-            <Select
-              value={permissionLevel}
-              onChange={(e) =>
-                setPermissionLevel(e.target.value as CredentialPermissionLevel)
-              }
-              className="w-full"
-            >
-              {PERMISSION_LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  {t(LEVEL_KEYS[level].label)}
-                </option>
-              ))}
-            </Select>
-          </div>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="flex flex-col gap-1 shrink-0">
-                <span className="text-small font-strong text-fg-dim text-left">
-                  {t("hosts.sharing.expiryLabel")}
-                </span>
-                <span
-                  className={`h-control flex items-center justify-center px-2 text-small whitespace-nowrap ${kit.lineBox} ${kit.hover}`}
-                >
-                  {t(`hosts.sharing.expiry.${expiryPreset}`)}
-                </span>
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="text-small">
-              {EXPIRY_PRESETS.map((preset) => (
-                <DropdownMenuItem
-                  key={preset.key}
-                  onClick={() => setExpiryPreset(preset.key)}
-                >
-                  {expiryPreset === preset.key ? (
-                    <CheckIcon className="size-3 mr-1" />
-                  ) : (
-                    <span className="size-3 mr-1" />
-                  )}
-                  {t(`hosts.sharing.expiry.${preset.key}`)}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <Button
-            variant="outline"
-            className={`h-control shrink-0 text-link hover:text-link ${kit.pickedColor} ${kit.hoverSelected}`}
-            disabled={
-              selectedCount === 0 ||
-              submitting ||
-              (expiryPreset === "custom" && !durationHours)
-            }
-            onClick={handleShare}
+      {loadState === "ready" && (
+        <>
+          <SectionCard
+            title={t("hosts.sharing.shareWithSection")}
+            icon={<PeopleIcon />}
+            help={{ core: "sharing" }}
           >
-            <ShareAndroidIcon className="size-icon mr-1" />
-            {selectedCount > 0
-              ? t("hosts.sharing.shareWithCount", { count: selectedCount })
-              : t("hosts.sharing.shareButton")}
-          </Button>
-        </div>
-
-        <p className="text-small text-fg-dim">
-          {t(LEVEL_KEYS[permissionLevel].description)}
-        </p>
-
-        {expiryPreset === "custom" && (
-          <Input
-            type="number"
-            autoFocus
-            placeholder={t("hosts.sharing.customHoursPlaceholder")}
-            value={customHours}
-            onChange={(e) => setCustomHours(e.target.value)}
-            className="number-plain [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-          />
-        )}
-      </div>
-
-      <div className="flex flex-col flex-1 min-h-0">
-        <div
-          className={`flex items-center gap-1 px-3 py-2 shrink-0 text-small font-strong text-fg-dim ${kit.lineBottom}`}
-        >
-          <ChecklistIcon className="size-icon" />
-          {t("hosts.sharing.currentAccess")}
-          {accessList.length > 0 && (
-            <span className="text-fg-dim">({accessList.length})</span>
-          )}
-        </div>
-        <div className="flex-1 min-h-0 overflow-y-auto">
-          {accessList.length === 0 && (
-            <div className="px-3 py-6 text-small text-fg-dim text-center">
-              {t("credentials.share.noAccessEntries")}
-            </div>
-          )}
-          {accessList.map((record) => {
-            const expired =
-              record.expiresAt && new Date(record.expiresAt) < new Date();
-            const recordLevel = levelOf(record);
-            return (
-              <div
-                key={record.id}
-                className={`flex flex-col gap-1 px-3 py-2 last:border-0 text-small ${kit.lineBottom}`}
+            <p className="text-small text-fg-dim">
+              {t("credentials.share.description")}
+            </p>
+            <ShareRecipients
+              users={shareUsers}
+              roles={shareRoles.map((role) => ({
+                ...role,
+                label: roleLabel(t, role.displayName || role.name),
+              }))}
+              selectedUsers={selectedUserIds}
+              selectedRoles={selectedRoleIds}
+              search={search}
+              onSearch={setSearch}
+              onUserToggle={(id) =>
+                setSelectedUserIds((previous) => toggleTarget(previous, id))
+              }
+              onRoleToggle={(id) =>
+                setSelectedRoleIds((previous) => toggleTarget(previous, id))
+              }
+            />
+            <FormRow
+              label={t("hosts.sharing.permissionLevelLabel")}
+              hint={t(LEVEL_KEYS[permissionLevel].description)}
+            >
+              <Select
+                aria-label={t("hosts.sharing.permissionLevelLabel")}
+                value={permissionLevel}
+                options={permissionOptions}
+                onValueChange={(value) =>
+                  setPermissionLevel(value as CredentialPermissionLevel)
+                }
+              />
+            </FormRow>
+            <FormRow label={t("hosts.sharing.expiryLabel")}>
+              <Select
+                aria-label={t("hosts.sharing.expiryLabel")}
+                value={expiryPreset}
+                onValueChange={(value) =>
+                  setExpiryPreset(value as ExpiryPresetKey)
+                }
+                options={EXPIRY_PRESETS.map(({ key }) => ({
+                  value: key,
+                  label: t(`hosts.sharing.expiry.${key}`),
+                }))}
+              />
+            </FormRow>
+            {expiryPreset === "custom" && (
+              <FormRow label={t("hosts.sharing.customHoursPlaceholder")}>
+                <Input
+                  type="number"
+                  min={0}
+                  step="any"
+                  autoFocus
+                  value={customHours}
+                  onChange={(event) => setCustomHours(event.target.value)}
+                />
+              </FormRow>
+            )}
+            <FormActions>
+              <Button
+                variant="primary"
+                busy={submitting}
+                disabled={
+                  selectedCount === 0 ||
+                  submitting ||
+                  (expiryPreset === "custom" && !durationHours)
+                }
+                onClick={() => void handleShare()}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1 min-w-0">
-                    {record.targetType === "user" ? (
-                      <PersonIcon className="size-3 text-fg-dim shrink-0" />
-                    ) : (
-                      <ShieldIcon className="size-3 text-fg-dim shrink-0" />
-                    )}
-                    <span className="font-strong truncate">
-                      {record.username ??
-                        roleLabel(t, record.roleDisplayName) ??
-                        record.roleName ??
-                        record.userId ??
-                        record.roleId}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <button
-                          className={`px-1 py-0 text-small font-strong text-link ${kit.selected} ${kit.pickedBox} ${kit.hoverSelected}`}
-                        >
-                          {t(LEVEL_KEYS[recordLevel].label)}
-                        </button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="text-small">
-                        {PERMISSION_LEVELS.map((level) => (
-                          <DropdownMenuItem
-                            key={level}
-                            onClick={() => handleLevelChange(record, level)}
+                <ShareAndroidIcon />
+                {selectedCount > 0
+                  ? t("hosts.sharing.shareWithCount", { count: selectedCount })
+                  : t("hosts.sharing.shareButton")}
+              </Button>
+            </FormActions>
+          </SectionCard>
+
+          <SectionCard
+            title={t("hosts.sharing.currentAccess")}
+            icon={<ChecklistIcon />}
+          >
+            {accessList.length === 0 ? (
+              <p className="text-small text-fg-dim">
+                {t("credentials.share.noAccessEntries")}
+              </p>
+            ) : (
+              accessList.map((record) => {
+                const name =
+                  record.username ??
+                  roleLabel(t, record.roleDisplayName) ??
+                  record.roleName ??
+                  record.userId ??
+                  record.roleId;
+                const expires = record.expiresAt
+                  ? new Date(record.expiresAt)
+                  : null;
+                const expired =
+                  expires !== null && expires.getTime() < Date.now();
+                return (
+                  <ListCard key={record.id}>
+                    <ListRow
+                      title={name}
+                      icon={
+                        record.targetType === "user" ? (
+                          <PersonIcon />
+                        ) : (
+                          <ShieldIcon />
+                        )
+                      }
+                      className="h-auto min-h-row flex-wrap py-1 pointer-coarse:h-auto"
+                      actions={
+                        <div className="flex items-center gap-1">
+                          <Select
+                            aria-label={t("hosts.sharing.permissionLevelLabel")}
+                            value={levelOf(record)}
+                            options={permissionOptions}
+                            onValueChange={(value) =>
+                              void handleLevelChange(
+                                record,
+                                value as CredentialPermissionLevel,
+                              )
+                            }
+                          />
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-error"
+                            onClick={() => void handleRevoke(record)}
                           >
-                            {recordLevel === level ? (
-                              <CheckIcon className="size-3 mr-1" />
-                            ) : (
-                              <span className="size-3 mr-1" />
-                            )}
-                            {t(LEVEL_KEYS[level].label)}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 text-small px-2 text-error"
-                      onClick={() => void handleRevoke(record)}
-                    >
-                      {t("hosts.sharing.revoke")}
-                    </Button>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 text-small text-fg-dim pl-4">
-                  <span>
-                    {t("hosts.sharing.grantedBy")}:{" "}
-                    <span className="text-fg">
-                      {record.grantedByUsername ?? "?"}
-                    </span>
-                  </span>
-                  <span className={expired ? "text-error" : ""}>
-                    {t("hosts.sharing.expires")}:{" "}
-                    {expired ? (
-                      <span className="inline-flex items-center gap-1 text-error">
-                        <XIcon className="size-3" />
-                        {t("hosts.sharing.expired")}
+                            {t("hosts.sharing.revoke")}
+                          </Button>
+                        </div>
+                      }
+                    />
+                    <div className="flex flex-wrap items-center gap-x-3 px-3 py-2 text-small text-fg-dim">
+                      <span>
+                        {t("hosts.sharing.grantedBy")}{" "}
+                        {record.grantedByUsername || "?"}
                       </span>
-                    ) : record.expiresAt ? (
-                      <span className="text-fg">
-                        {new Date(record.expiresAt).toLocaleString()}
+                      <span className={expired ? "text-error" : undefined}>
+                        {t("hosts.sharing.expires")}{" "}
+                        {expired
+                          ? t("hosts.sharing.expired")
+                          : (expires?.toLocaleString() ??
+                            t("hosts.sharing.never"))}
                       </span>
-                    ) : (
-                      <span className="text-fg">
-                        {t("hosts.sharing.never")}
-                      </span>
-                    )}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+                    </div>
+                  </ListCard>
+                );
+              })
+            )}
+          </SectionCard>
+        </>
+      )}
     </InlineView>
   );
 }

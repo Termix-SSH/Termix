@@ -56,6 +56,7 @@
 
 ### Changed
 
+- Credential and host sharing use the same recipient picker, and credential grants and folder rules appear in rounded cards
 - Credential menus copy public keys and deploy commands on HTTP connections
 - Subpage history cleanup runs on a browser timer that stops when the page closes
 - Quick actions has larger icons and full tile click targets, and Fleet readings fill their available space

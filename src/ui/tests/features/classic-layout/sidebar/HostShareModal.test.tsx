@@ -60,6 +60,16 @@ vi.mock("@/main-axios", async (importOriginal) => ({
 }));
 vi.mock("@/api/rbac-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  getFolderAccess: vi.fn(async () => ({
+    rules: [
+      {
+        id: 1,
+        targetType: "role",
+        roleName: "Ops",
+        permissionLevel: "connect",
+      },
+    ],
+  })),
   getRoles: vi.fn(async () => ({
     roles: [{ id: 2, name: "operators", displayName: "Operators" }],
   })),
@@ -126,4 +136,16 @@ it("shares every selected host with the same recipient", async () => {
       { targets: [{ type: "user", id: "u2" }], permissionLevel: "connect" },
       undefined,
     );
+});
+
+it("shows existing folder rules in their own section and rounded rows", async () => {
+  render(
+    <SurfaceScope>
+      <HostShareModal open onClose={() => {}} folder="Lab" host={null} />
+    </SurfaceScope>,
+  );
+  const title = await screen.findByText("hosts.sharing.folderRulesTitle");
+  const rule = screen.getByText("Ops");
+  expect(title.closest("[data-slot=section-card]")?.contains(rule)).toBe(true);
+  expect(rule.closest("[data-slot=list-card]")).toBeTruthy();
 });
