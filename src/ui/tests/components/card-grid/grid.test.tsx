@@ -252,6 +252,24 @@ describe("TileGrid", () => {
     expect(document.querySelector("[data-tg-line]")).toBeNull();
   });
 
+  it("shows card actions only outside layout editing", () => {
+    const grid = (editMode: boolean) => (
+      <TileGrid
+        slots={three}
+        editMode={editMode}
+        tileLabel={(id) => id}
+        onChange={() => {}}
+        renderTile={(id) => (
+          <Card title={id} actions={<button>Filter {id}</button>} />
+        )}
+      />
+    );
+    const view = render(grid(true));
+    expect(screen.getByText("Filter cpu")).not.toBeVisible();
+    view.rerender(grid(false));
+    expect(screen.getByText("Filter cpu")).toBeVisible();
+  });
+
   it("keeps the card's own box while it is resized", () => {
     render(
       <TileGrid
@@ -314,6 +332,25 @@ describe("TileGrid", () => {
     const tile = screen.getByTestId("part").parentElement!;
     expect(tile.style.height).toBe("");
     expect(tile.style.minHeight).not.toBe("");
+  });
+
+  it("gives small cards half a row on middle widths outside edit mode", () => {
+    gridWidth = 900;
+    const pitch = (900 + 12) / 12;
+    mount(three, false);
+    expect(position(tile("cpu"))).toEqual({ x: 0, y: 0 });
+    expect(position(tile("memory"))).toEqual({ x: 6 * pitch, y: 0 });
+    expect(tile("cpu").style.width).toBe(`${6 * pitch - 12}px`);
+    expect(position(tile("disk")).x).toBe(0);
+    expect(position(tile("disk")).y).toBeGreaterThan(0);
+    expect(tile("disk").style.width).toBe(`${12 * pitch - 12}px`);
+  });
+
+  it("keeps the saved columns on middle widths while editing", () => {
+    gridWidth = 900;
+    const pitch = (900 + 12) / 12;
+    mount(three, true);
+    expect(position(tile("memory"))).toEqual({ x: 4 * pitch, y: 0 });
   });
 
   it("goes back to the grid when it gets wide again after stacking", () => {

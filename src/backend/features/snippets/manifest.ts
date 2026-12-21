@@ -191,11 +191,6 @@ export const manifest: PluginManifest = {
           descriptionKey: "settings.companionEdgeButton.description",
           default: true,
         },
-        {
-          key: "secrets",
-          type: "custom",
-          component: "secrets",
-        },
       ],
       host: {
         editorGroup: "ssh",

@@ -1,9 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 /* eslint-disable react-hooks/exhaustive-deps */
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -32,10 +30,7 @@ import {
 import { pluginsBooted } from "@/plugin-host/loader";
 import { usePluginStore } from "@/plugin-host/plugin-store";
 import { setShellCallbacks } from "@/plugin-host/shell-bridge";
-import {
-  createTabStageStore,
-  type TabStageStore,
-} from "@/shell/stage/tab-stage-store";
+import { createTabStageStore } from "@/shell/stage/tab-stage-store";
 import { useRegions } from "./use-regions";
 import { useHostList } from "./use-hosts";
 import { useTabs } from "./use-tabs";
@@ -47,26 +42,17 @@ import { useShellLifecycle } from "./use-shell-lifecycle";
 import { publishShellController } from "./shell-store";
 import type { ShellController, ShellPalette } from "./types";
 
-const ShellControllerContext = createContext<ShellController | null>(null);
-const TabStageContext = createContext<TabStageStore | null>(null);
-
-/** The live shell, for core layout code. Throws outside the shell. */
-export function useShellController(): ShellController {
-  const controller = useContext(ShellControllerContext);
-  if (!controller) throw new Error("useShellController outside the shell");
-  return controller;
-}
-
-/** The live shell, or null outside it. */
-export function useOptionalShellController(): ShellController | null {
-  return useContext(ShellControllerContext);
-}
-
-export function useTabStageStore(): TabStageStore {
-  const store = useContext(TabStageContext);
-  if (!store) throw new Error("useTabStageStore outside the shell");
-  return store;
-}
+// Keep context identity stable during React Fast Refresh.
+import {
+  ShellControllerContext,
+  TabStageContext,
+  useOptionalShellController,
+} from "./shell-context";
+export {
+  useShellController,
+  useOptionalShellController,
+  useTabStageStore,
+} from "./shell-context";
 
 /**
  * Hands the main area's confirm to code outside it, like closeTab. A layout

@@ -66,12 +66,25 @@ export function resetHostOs(): void {
   names = null;
 }
 
+// Most specific first: Pop!_OS, Zorin and Mint say Ubuntu too, Proxmox says
+// Debian, and so on.
 const MATCHES: [RegExp, string][] = [
   [/raspbian|raspberry/i, "raspberrypi"],
+  [/proxmox|\bpve\b/i, "proxmox"], // plugin-id-ok: OS logo id
+  [/truenas|freenas/i, "truenas"],
+  [/unraid/i, "unraid"],
+  [/openwrt|\blede\b/i, "openwrt"],
+  [/pfsense/i, "pfsense"],
+  [/opnsense/i, "opnsense"],
+  [/pop!?_?os/i, "popos"],
+  [/zorin/i, "zorin"],
+  [/elementary/i, "elementary"],
   [/mint/i, "mint"],
   [/ubuntu/i, "ubuntu"],
   [/kali/i, "kali"],
+  [/deepin/i, "deepin"],
   [/debian/i, "debian"],
+  [/qubes/i, "qubes"],
   [/fedora/i, "fedora"],
   [/alpine/i, "alpine"],
   [/rocky/i, "rocky"],
@@ -80,7 +93,11 @@ const MATCHES: [RegExp, string][] = [
   [/red ?hat|rhel/i, "redhat"],
   [/suse/i, "opensuse"],
   [/manjaro/i, "manjaro"],
+  [/endeavour/i, "endeavouros"],
   [/arch/i, "arch"],
+  [/void linux/i, "void"],
+  [/solus/i, "solus"],
+  [/slackware/i, "slackware"],
   [/nixos/i, "nixos"],
   [/gentoo/i, "gentoo"],
   [/freebsd/i, "freebsd"],

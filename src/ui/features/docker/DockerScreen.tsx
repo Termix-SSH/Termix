@@ -3,7 +3,6 @@ import { useHost, useTabs, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { ToolStatus } from "@/shell/frame/ToolStatus";
 import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
 import { BrowserSignInDialog } from "@/ssh/dialogs/BrowserSignInDialog";
@@ -37,6 +36,8 @@ export interface DockerScreenProps {
   host?: DockerHost;
   isVisible?: boolean;
   onClose?: () => void;
+  /** Opens the host editor from the connection screen. */
+  onEditHost?: () => void;
   /** A container to open, by name, like one picked in a host tree. */
   focus?: { container?: string };
 }
@@ -120,12 +121,12 @@ function DockerScreenInner({
   host,
   isVisible = true,
   onClose,
+  onEditHost,
   focus,
 }: DockerScreenProps): React.ReactElement {
   const { t } = useTranslation();
   const docker = useDockerApi();
   const tabs = useTabs();
-  const isMobile = useIsMobile();
   // The shell keeps the host current after an edit. A standalone window has
   // no shell, so it keeps the host it was given.
   const record = useHost(host?.id);
@@ -270,11 +271,13 @@ function DockerScreenInner({
               ? t("docker.validating")
               : t("docker.connecting")
           }
+          host={current.name || current.ip}
           detail={target}
           attempt={retry.attempt}
           maxAttempts={retry.maxAttempts}
           nextRetryInMs={retry.nextRetryInMs}
           onManualRetry={retry.retryNow}
+          onEditHost={onEditHost}
           onClose={onClose ?? undefined}
         />
         {prompts}
@@ -323,23 +326,7 @@ function DockerScreenInner({
           />
         ) : view === "containers" ? (
           <ContainersView
-            nav={
-              <>
-                {viewTabs}
-                {!isMobile && (
-                  <Button
-                    busy={updates.checking}
-                    onClick={() => void updates.check(true)}
-                  >
-                    {updates.available > 0
-                      ? t("docker.updates.available", {
-                          count: updates.available,
-                        })
-                      : t("docker.updates.check")}
-                  </Button>
-                )}
-              </>
-            }
+            nav={viewTabs}
             sessionId={sessionId}
             containers={containers}
             loaded={loaded}

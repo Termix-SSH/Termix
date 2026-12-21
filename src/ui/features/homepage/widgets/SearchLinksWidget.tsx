@@ -12,7 +12,6 @@ import type {
 import { GRID_SIZE } from "../types.js";
 import { WidgetTitle } from "@/lib/widget-title";
 
-import { kit } from "@/components/kit-looks";
 import { tokenColor } from "@/theme/token-color";
 function SearchLinksWidget({
   widget,
@@ -63,10 +62,11 @@ function SearchLinksWidget({
             const accent = s.accentColor || tokenColor("accent");
             const isActive = activeIdx === i;
             return (
-              <button
+              <Button
                 key={i}
+                aria-pressed={isActive}
                 onClick={() => handleButtonClick(i)}
-                className={`flex items-center gap-1 px-2 py-1 text-small font-strong ${kit.lineBox}`}
+                className="font-strong"
                 style={
                   isActive
                     ? {
@@ -74,15 +74,12 @@ function SearchLinksWidget({
                         borderColor: accent,
                         color: "var(--tmx-accent-fg)",
                       }
-                    : {
-                        borderColor: `${accent}50`,
-                        color: "var(--text-primary, currentColor)",
-                      }
+                    : undefined
                 }
               >
                 {s.icon && <span className="text-small">{s.icon}</span>}
                 {s.label}
-              </button>
+              </Button>
             );
           })}
         </div>

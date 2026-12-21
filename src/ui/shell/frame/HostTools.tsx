@@ -3,6 +3,7 @@ import { useToolDrag } from "./tool-drag";
 import { useTranslation } from "@/app-api";
 import { Button, IconButton } from "@/components/button";
 import { ToolTab } from "@/components/frame-kit";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { Pane, ToolRow } from "@/components/pane";
 import {
   CodeSquareIcon,
@@ -10,6 +11,7 @@ import {
   DashboardIcon,
   KebabHorizontalIcon,
   PencilIcon,
+  SidebarExpandIcon,
   SyncIcon,
   XIcon,
 } from "@/components/icons";
@@ -39,8 +41,10 @@ import { useShellController } from "../controller/ShellControllerProvider";
 import { SplitLayoutMenu } from "../split/SplitLayoutMenu";
 import {
   companionApplies,
+  companionKey,
   toggleCompanion,
   useCompanionDefs,
+  useCompanionState,
 } from "../terminal-side-list";
 import { ActionSlot, ComponentSlot } from "../ActionSlot";
 import { getTabType } from "../tab-registry";
@@ -61,7 +65,7 @@ function WithTabMenu({ tab, children }: { tab?: Tab; children: ReactNode }) {
     <ContextMenu>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
       <ContextMenuContent>
-        <TabMenuItems tab={tab} menu="context" />
+        <TabMenuItems tab={tab} menu="context" hostTool />
       </ContextMenuContent>
     </ContextMenu>
   );
@@ -75,6 +79,10 @@ export function HostTools({ side }: { side: boolean }) {
   const active = frontTab(tabs.list, tabs.activeId);
   const host = active?.host;
   const drag = useToolDrag(tabs.list);
+  const sideList = useCompanionState(active ? companionKey(active) : "");
+  const sideLists = active
+    ? lists.filter((def) => companionApplies(def, active))
+    : [];
   const splitMenu = (
     <SplitLayoutMenu
       activeIsSplit={!!split.active}
@@ -177,8 +185,8 @@ export function HostTools({ side }: { side: boolean }) {
       <DropdownMenuTrigger asChild>
         {side ? (
           <Button variant="ghost" className="w-full justify-start gap-2 px-3">
-            <KebabHorizontalIcon />
-            {t("frame.moreTools")}
+            <KebabHorizontalIcon className="self-center" />
+            <span>{t("frame.moreTools")}</span>
           </Button>
         ) : (
           <IconButton label={t("frame.moreTools")}>
@@ -250,13 +258,12 @@ export function HostTools({ side }: { side: boolean }) {
           slotId="terminal.tools"
           props={{
             targetTab: active,
-            lists: lists
-              .filter((def) => companionApplies(def, active))
-              .map((def) => ({
-                id: def.id,
-                label: def.titleKey ? t(def.titleKey) : def.id,
-                open: () => toggleCompanion(active, def.id),
-              })),
+            lists: sideLists.map((def) => ({
+              id: def.id,
+              label: def.titleKey ? t(def.titleKey) : def.id,
+              icon: def.icon,
+              open: () => toggleCompanion(active, def.id),
+            })),
             onSplit: split.activeFull
               ? undefined
               : () =>
@@ -265,16 +272,30 @@ export function HostTools({ side }: { side: boolean }) {
         />
       )}
       {splitMenu}
-      <IconButton
-        label={t("frame.snippets")}
-        onClick={() =>
-          active.type === "terminal"
-            ? toggleCompanion(active, "snippets.snippets")
-            : callbacks.openRailView("snippets")
-        }
-      >
-        <CodeSquareIcon />
-      </IconButton>
+      {active.type === "terminal" && sideLists.length > 0 ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("frame.sideList")}
+              aria-pressed={sideList.openId !== null}
+              aria-keyshortcuts="Control+Shift+L"
+              onClick={() => toggleCompanion(active)}
+            >
+              <SidebarExpandIcon />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{t("frame.sideListHint")}</TooltipContent>
+        </Tooltip>
+      ) : (
+        <IconButton
+          label={t("frame.snippets")}
+          onClick={() => callbacks.openRailView("snippets")}
+        >
+          <CodeSquareIcon />
+        </IconButton>
+      )}
       {canOpenHostEditor(host) && (
         <IconButton
           label={t("hosts.editHostAction")}

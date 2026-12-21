@@ -6,8 +6,10 @@ import { toast } from "sonner";
 import { FormRow, SectionHeading } from "@/components/form-row";
 import { Switch } from "@/components/switch";
 import { RowLabelContext } from "@/components/row-label";
-import { AdvancedBlock } from "@/components/section-card";
-import { LoadingState } from "@/components/loading-state";
+import { useInCard } from "@/components/card";
+import { createPortal } from "react-dom";
+import { AdvancedBlock, SectionCard } from "@/components/section-card";
+import { Skeleton } from "@/components/skeleton";
 import { cn } from "@/lib/utils";
 import { isAdminHoldTicket } from "@/api/user-management-api";
 import { anchorOf } from "./places";
@@ -24,6 +26,7 @@ export function SettingRow({
   hint,
   error,
   children,
+  help,
   wide = false,
 }: {
   id: string;
@@ -33,8 +36,24 @@ export function SettingRow({
   children: React.ReactNode;
   /** Puts the control under the label, for lists and editors. */
   wide?: boolean;
+  help?: DocsPage;
 }) {
   const labelId = React.useId();
+  const inCard = useInCard();
+  if (wide && !inCard)
+    return (
+      <div id={anchorOf(id)} data-setting={id} className="scroll-mt-3">
+        <SectionCard
+          title={<span id={labelId}>{label}</span>}
+          help={help ? { core: help } : undefined}
+        >
+          {hint && <Muted>{hint}</Muted>}
+          <RowLabelContext.Provider value={labelId}>
+            {children}
+          </RowLabelContext.Provider>
+        </SectionCard>
+      </div>
+    );
   return (
     <div id={anchorOf(id)} data-setting={id} className="scroll-mt-3">
       <RowLabelContext.Provider value={labelId}>
@@ -43,6 +62,7 @@ export function SettingRow({
             <SectionHeading
               id={labelId}
               title={label}
+              actions={help && <DocsLink core={help} />}
               description={hint}
               className="pt-1"
             />
@@ -75,16 +95,10 @@ export function Block({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3">
-      {title && (
-        <SectionHeading
-          title={title}
-          description={description}
-          actions={actions}
-        />
-      )}
+    <SectionCard title={title} actions={actions}>
+      {description && <Muted>{description}</Muted>}
       {children}
-    </section>
+    </SectionCard>
   );
 }
 
@@ -94,40 +108,26 @@ export const PlaceDocsContext = React.createContext<{
   href?: string | null;
 } | null>(null);
 
-/**
- * The detail side of a place: blocks stacked with room between them. The
- * place's docs link goes in the first block's header, or at the top right
- * when the place starts with something else.
- */
+/** Keep the place help button in the first visible card header as sections load. */
 export function PlaceBody({ children }: { children: React.ReactNode }) {
   const docs = React.useContext(PlaceDocsContext);
-  let body = children;
-  if (docs && (docs.core || docs.href)) {
-    const link = <DocsLink core={docs.core} href={docs.href} />;
-    const items = React.Children.toArray(children);
-    const index = items.findIndex(React.isValidElement);
-    const first = items[index] as
-      React.ReactElement<React.ComponentProps<typeof Block>> | undefined;
-    if (first && first.type === Block && first.props.title) {
-      items[index] = React.cloneElement(first, {
-        actions: (
-          <>
-            {first.props.actions}
-            {link}
-          </>
-        ),
-      });
-      body = items;
-    } else {
-      body = (
-        <>
-          <div className="-mb-4 flex justify-end">{link}</div>
-          {children}
-        </>
-      );
-    }
-  }
-  return <div className="flex flex-col gap-6 p-4">{body}</div>;
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [slot, setSlot] = React.useState<HTMLElement | null>(null);
+  React.useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root || !(docs?.core || docs?.href)) return;
+    const find = () => setSlot(root.querySelector("[data-slot=card-actions]"));
+    find();
+    const observer = new MutationObserver(find);
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [docs]);
+  return (
+    <div ref={ref} className="flex flex-col gap-3 p-3">
+      {children}
+      {slot && docs && createPortal(<DocsLink {...docs} />, slot)}
+    </div>
+  );
 }
 
 /** Settings few people change, in their own block. */
@@ -217,7 +217,16 @@ export function ServerSwitch({
 /** Loading text for a place that waits on the server. */
 export function PlaceLoading() {
   const { t } = useTranslation();
-  return <LoadingState label={t("common.loading")} />;
+  return (
+    <div
+      role="status"
+      aria-label={t("common.loading")}
+      className="flex flex-col gap-2"
+    >
+      <Skeleton className="h-control w-form-label max-w-full rounded-control" />
+      <Skeleton className="h-control w-form-width max-w-full rounded-control" />
+    </div>
+  );
 }
 
 export function Muted({

@@ -4,12 +4,9 @@
 
 ### Added
 
-- The host menu keeps actions such as Wake when host tools open inside the Host page
 - Plugin lists show their empty message when a row component returns no rows
-- A card or tab a running plugin does not offer right now no longer says the plugin was removed
 - More tools shows the targets a plugin offers for that host
-- The active tab in Settings uses the selection color and shares the line under the tab row
-- Opening a plugin from More pages shows its connection picker when the plugin also has a session tab with the same name
+- Opening a plugin from the Pages menu shows its connection picker when the plugin also has a session tab with the same name
 - Open the bell to read recent alerts or mark them read. The Alerts page has history, rules and channels
 - Remote desktop settings can test the connection to guacd
 - GUACD_TUNNEL_PEERS lists extra addresses an external guacd connects from, for setups behind NAT or a proxy
@@ -17,6 +14,8 @@
 - Hosts has a searchable table with folder groups, column choices and stats for visible rows
 - Select several hosts to add a tag or move them to a folder
 - Host Overview shows container state, activity, sharing details and editable notes
+- Edit the host Overview like the dashboard: add, remove, move and resize cards. One layout applies to every host, Only this host gives a host its own, and Reset goes back to the default
+- Host Overview cards for temperature and SSH logins
 - Share several hosts with the same people or roles in one form
 - Click the logo to see every page and pin the ones you want at the top of the sidebar, then drag them into order. Drag the line under the pins to set how much room they take. Settings under Layout control where the sidebar, tabs and host tools appear
 - The sidebar starts with Dashboard, Hosts and Credentials pinned. Pages you pinned to the old rail stay pinned, and opening a page no longer adds it to the sidebar
@@ -27,13 +26,12 @@
 - Hosts in the sidebar show their system logo (Ubuntu, Debian, Windows and more) once Termix has read their stats, or a server icon
 - Find anything searches hosts, settings, snippets and plugin commands from the sidebar or the keyboard
 - A menu button at the end of each host row opens the same menu as right click. Layout settings can hide it
-- The bottom bar shows the host in front with its delay, file transfers, jobs, tunnels, open connections and when an update is ready
-- GOALS.md says what Termix is for and which feature requests fit
+- The bottom bar shows the host in front with its delay, file transfers, jobs, tunnels, open connections and when an update is ready. Sessions left running from before a reload show when they started
 - The plugin SDK lists everything plugins can rely on, and nothing on that list is removed or changed without 6 months notice
 - Admins can require two-step login for everyone. People without a second factor set one up right after they sign in. Single sign-on logins are included only when second factors run after external logins
 - Plugins that were on before the update and hold data come back by themselves from the official registry, signed and with the same permissions. Sign in plugins come first, and the login page says when one is still coming back
-- An After the update page on the Plugins page lists what moved into Termix, what came back, what stayed off with a Turn on button, and what could not come back with the reason and Retry
-- Servers without internet can bring old plugins back with the termix-old-plugins.tar file from the release, put in the data folder or picked on the After the update page
+- After an update, Installed on the Plugins page lists what moved into Termix, what came back, what stayed off with a Turn on button, and what could not come back with the reason and Retry
+- Servers without internet can bring old plugins back with the termix-old-plugins.tar file from the release, put in the data folder or picked in Installed on the Plugins page
 - Before an update, SQLite installs keep one copy of the database named after the old version for 30 days. Postgres and MySQL installs log a reminder to take a dump first
 - Old official plugins show in a No longer maintained group on the Plugins page and still install. A note from the registry, like a known problem, shows on the plugin's page
 - When a community developer takes over an old official plugin, its page says New maintainer with a Switch button. Switching installs their version and keeps the plugin's data, settings and permissions, and Switch back returns to the official copy
@@ -44,18 +42,74 @@
 - Add and edit host are one form: Save and connect, Save, Test and Cancel on top, connection and authentication at the left, enabled tools and general options at the right, and every other setting under Advanced settings. Paste a command like ssh user@host -p 2222 to fill it in
 - The Credentials page lists every credential with its kind, user and how many hosts use it. It can make a new Ed25519, RSA or ECDSA key and put a public key on a host
 - The dashboard starts with Fleet numbers (hosts on and off, server facts and active terminals), All hosts, Alerts, Recent activity and Your links. Saved dashboards keep their own cards
-- Edit on the dashboard and on Stats turns on dragging, resizing, adding and removing cards, with Undo and Redo, until Done. On a phone the dashboard edits as a list with Up, Down and Remove
+- Edit on the dashboard and on Host metrics turns on dragging, resizing, adding and removing cards, with Undo and Redo, until Done. On a phone the dashboard edits as a list with Up, Down and Remove
 - Your links show each site's icon and whether it answers
-- Stats has one time range for every chart, with Live, 1h, 6h, 24h and 7d next to Edit and Refresh
+- Host metrics has one time range for every chart, with Live, 1h, 6h, 24h and 7d next to Edit and Refresh
 - The desktop app opens where you last closed it, at the same size and on the same screen
 - Beta builds ask once, two days in, how the beta is going, with a link to send feedback
 - The Docker image also gets a tag for its release line, like 27.1, that follows that line's patches
 - Each split screen pane has its own small tool row, and the main tool row works on the pane you are in
 - Quick Connect offers every protocol a saved host can use: SSH, RDP, VNC, Telnet, and files over FTP, WebDAV and SMB, with each protocol's own options like the SMB share
 - Quick Connect looks like the host form, with Connection and Authentication cards and its connect buttons on top
+- Host metrics can send a process TERM, KILL, HUP, INT, STOP or CONT from its row menu, after asking first
 
 ### Changed
 
+- Desktop first run and the host editor can open folder and parent host pickers
+- Credential and host sharing use the same recipient picker, and credential grants and folder rules appear in rounded cards
+- Credential menus copy public keys and deploy commands on HTTP connections
+- Subpage history cleanup runs on a browser timer that stops when the page closes
+- Quick actions has larger icons and full tile click targets, and Fleet readings fill their available space
+- Docker can update a container from its name and update all available containers, with a quieter update count
+- Tunnels show starting or stopping until the server confirms their state
+- Snippet secrets and runs use shared table and form layouts
+- Files combines Places with shortcuts and uses a table for Trash
+- Host sharing uses separate recipient and access cards
+- Plugins groups upgrade recovery in an After update tab and uses shared lists and filters
+- Find anything is centered and shows registered commands when opened
+- Alerts rules and channels use rounded lists
+- Hidden Overview tabs keep their data without subscribing to live metrics
+- Settings loads pages on demand and shows 25 sessions at a time
+- Settings lists have separate rounded rows and clearer audit log and SSO details
+- Fleet spreads all counts, version, uptime and database across one responsive row
+- The card picker shows every card in one compact row with searchable descriptions
+- The shell keeps its context through development hot reloads and diagnostics records caught React errors
+- Host filter menus keep their size and position while filters change
+- Closing a host can show unsaved changes from a hidden tab
+- Terminal history refreshes when commands are saved, and the History and Macros headers are simpler
+- Host filters apply together without losing changes while preferences load
+- Split views only show the tools in their own pane headers
+- Host tool menus can open another tab of the same tool
+- The bottom tab bar keeps its dragged tab aligned with the content edge
+- Open sync takes web admins to the server settings and only opens account sync in the desktop app
+- The host picker and usage report preview have their own background
+- The sidebar logo opens the page menu with a corner arrow and dims on hover
+- Hosts can use a custom icon, and more operating systems have automatic logos
+- Host Overview keeps its cards loaded while another tool is open
+- Loading states show their text immediately
+- Diagnostics skips bundle probes for built-in features
+- Screen readers announce divider positions and remote desktop zoom, and Dashboard status text has better contrast
+- Labels, buttons and badges use sentence case everywhere
+- Tooltips open when the keyboard reaches a button, not when focus comes back after a click
+- Search boxes no longer end in dots, buttons in setting rows keep their own width, and full pages put the add button first
+- Plugin rows show their badges under the name
+- Settings Shortcuts shows each list once with the keys drawn as keys, and audit log filters say what they filter
+- Card bodies that scroll can be reached with the keyboard
+- On a phone the account menu opens Settings, and screen readers name icon only table columns and the sidebars
+- The alerts menu draws one outline, and list rows keep their badges clear of the line below
+- Remote desktop groups keyboard and display controls in a compact toolbar with disconnect and reconnect
+- Docker container and stack details open in place, with state pills, usage meters and image pulls in the jobs bar
+- VNC sessions can copy text from TigerVNC to the local clipboard
+- Places closes when opening a file or Trash on a phone
+- Moving files between hosts finishes only after the source is removed
+- Files shows a general message when a remote file service fails
+- The terminal side list resizes with the same drag line as split panes, and a double click resets its width
+- Terminal setting sliders show their value at the end of the bar, and every terminal setting row lines up in one label column
+- Plugins shows upgrade results in Installed, asks once about Community and groups custom registries under Advanced
+- Settings groups controls in labeled cards, shows loading rows when a place opens and hides settings for stopped plugins
+- The Connections page groups open and background sessions as plain lists. Each row has a close button and a menu with Show or Reconnect, Rename and Close, also on right click
+- X11 apps opens as a page in the Tunnels tab with a Start a program form and a Programs list with state pills
+- The History page has a host picker, so any host's command history can be read without an open terminal
 - Add and edit credential and tunnel use the same form look as a host, with Save and Cancel on top and problems shown under their field
 - Choice buttons that do not fit scroll sideways instead of being cut off
 - Feature settings put their label in the label column like every other setting
@@ -79,20 +133,36 @@
 - Open folders and striped rows in the host tree have their own color, so the hover color stands out from them, and folders keep their height on hover
 - Share in the sidebar opens the share form on the Hosts page
 - The account switcher and the alerts panel look like the other menus, with clear text and round corners
+- Homepage link, grid and folder widgets use round tiles with a solid accent mark, and their settings use the shared switches and buttons
+- File editor windows, folder and terminal color pickers and the host row buttons in the sidebar have round corners
+- A tool tab with a close button closes with the Delete key, and long joined button rows like Auth method scroll inside their card on phones
+- View tabs on every page (Docker, Tunnels, Snippets, Alerts, Plugins, users, diagnostics, the host form) use the shared button group
+- The SSH login prompt uses one title, the button group for password or key, and plain fields
+- Diagnostics no longer reports old layout and theme plugins, which never run
+- Sign in and other short forms put labels above their fields
+- The logo button looks like a button with a small arrow, a line sits under the sidebar search row, and every account menu item has an icon
+- The host you are using is marked in the sidebar, apart from other open hosts
+- New and edit folder open in a dialog instead of inside the sidebar, and folders use the accent color unless you pick one
+- The Fleet card shows every count in one row, tunnels and terminals included, with version, uptime and database under it
+- Quick actions spread out when the card is wide, and the Add tiles list is plain text with a line under every group
+- Every card on a settings page and in the host form has a header icon, and the empty Tunnels group is gone from the host form
+- Memory, GPU and process cards have their own icons instead of the CPU one
+- Every Docker container and stack menu item has an icon, the theme editor search is a normal width, and the file list's .. row looks like the other rows
 - Search boxes, selects, button groups, menus, badges, add buttons and help links look the same on every screen. Menus have an icon column and docs links sit in page headers
 - Built-in feature guides and API routes are grouped by feature in the docs
 - Docker starts with less memory and ships smaller web assets
 - A new Docker container answers in a few seconds on its first start instead of about 15
 - Busy terminals and simultaneous SFTP downloads use less memory
-- Settings opens the plugin list and After the update page in place
+- Settings opens the plugin list in place
 - The installed plugin list shows name, maker, status, memory and actions, with the description on the plugin's page
 - Plugin pages follow the colors, font and corner size from Look
 - The Status bar, Counters bar and Busiest hosts dashboard cards are now one Fleet card, and Host status is the All hosts view of Pinned and recent hosts. Saved dashboards get the new card in the same spot
-- A new Stats page starts with CPU, memory, disk and network charts on top, then processes, then system facts. Saved Stats layouts stay as they are
-- Stats charts place points by their time and show a gap where samples stopped, and new points no longer slide in
-- Files has buttons for New file, New folder and Upload. Use the arrow keys to select files or type a name to jump
-- Files opens documents in tabs and checks for changes on disk before saving. The editor supports UTF-8, UTF-16 and Latin-1
+- Host metrics charts place points by their time and show a gap where samples stopped, and new points no longer slide in
+- Files groups New file and New folder in the New menu and keeps Upload beside it. Use the arrow keys to select files or type a name to jump
+- Documents open inside Files. Use Back to return to the list or the picker to switch files. Files asks before discarding edits and checks for changes on disk before saving. The editor supports UTF-8, UTF-16 and Latin-1
 - The bottom bar shows file counts, free space and transfer progress. SFTP copies between hosts can pause and resume
+- The SFTP page has two sides, each showing a host or this computer with the same file list as Files. Copy or Move with the buttons, the right-click menu or by dragging between sides. Copies run as jobs in the bottom bar and name clashes are asked once with Apply to all. Phones show one side at a time
+- Files on a phone, and each SFTP side, show the folder path on its own row
 - Settings is one tab with a search box and about 20 places in two groups, You and Server. Rare settings sit under Advanced, and people only see places they can open
 - Look has a theme editor: Make your own theme from this one opens every color, line, corner, size and font in groups with a search, a preview and a reset for each, and changes show at once. Save it as your theme, export or import it. Admins can share a theme with everyone and set the server default
 - Single sign-on providers under Server, Login have a Test button
@@ -104,7 +174,9 @@
 - There is one Docker image. The -full and -minimal tags (like latest-full) now point at it, so compose files need no change
 - The Docker image uses less disk space. OPKSSH downloads its verified helper on first use
 - There is one desktop installer per platform. Full installs update to it by themselves
-- The terminal fills its pane with no toolbar or frame. Connection progress is one line over the shell that opens into the log, and a dropped connection shows Reconnect there
+- The terminal fills its pane with no toolbar or frame
+- Every row in the terminal Tools menu has an icon, and the Send key rows have none, so the labels line up
+- Terminal, files, host metrics, Docker and remote desktop share one connection screen: the host, where it is (resolving, connecting, signing in, opening), Retry, Edit host, Cancel or Close, and the connection log. Common failures like a refused port read the same in every tool
 - Password, two-step, host key and passphrase prompts open inside the terminal pane
 - The terminal menu has search, split, snippets, macros, history, broadcast, watch rules, font size, clear, reconnect and file upload. Broadcast marks every terminal that receives your typing
 - Terminal settings in Settings show a live preview
@@ -116,7 +188,7 @@
 - Remote desktop opens directly in the app: RDP, VNC and Telnet with clipboard, audio, drives and resize. Saved connections, recording settings and guest links are kept
 - The remote desktop picture fills its pane under one thin bar. Keys like Esc, Tab, function keys and sticky Ctrl, Alt and Shift sit in a Keys menu, and full screen hides the bar until the pointer reaches the top edge
 - A remote session's picture quality and sound can be changed from the bar, which reconnects the session
-- Remote desktop connection progress and a lost connection are one line over the picture with Reconnect and the log. A host that asks for a login shows the form inside the pane
+- A remote desktop host that asks for a login shows the form inside the pane
 - Docker opens directly in the app: containers, images, volumes, networks, stacks, logs, stats and a container shell. Host settings and dashboard cards are kept
 - Docker shows every container in one table with state, image, ports, CPU and memory, and Start, Stop, Restart, Logs and Shell on each row. Containers, Stacks, Images, Volumes and Networks sit in one small row of views
 - Docker logs follow as they come and can be searched. The stack editor is the same text editor as Files
@@ -131,7 +203,12 @@
 - The Snippets page has folders on the left and the picked snippet on the right, with Runs and Secrets beside them. Drag a snippet to reorder it or move it to a folder
 - Running a snippet on many hosts is one job in the bottom bar, and each host's result and output stay under Runs
 - The snippets list beside a terminal shows folders, adds and edits snippets in place, and can send a snippet to several picked terminals
-- Host stats open directly in the app: live CPU, memory, disk, network and GPU cards, history, health checks and the card grid. Saved layouts and templates are kept
+- Creating, editing and sharing a snippet opens beside the list instead of a full page
+- Target hosts and Run on hosts use one host picker with search, folders with a box that picks the whole folder, and a count. Run on hosts shows a summary of the command and hosts before it starts
+- Macros open in a form with Details and Steps. Add step is a menu of step types with an icon and a short hint each
+- The terminal tool row has a Side list button, and Ctrl+Shift+L opens or closes History, Macros and Snippets beside the terminal. The shortcut is in the App Shortcuts list
+- History, Macros and Snippets beside a terminal use the same rows, search and add button as their pages, and keep one width when you switch between them
+- Host metrics open directly in the app: live CPU, memory, disk, network and GPU cards, history, health checks and the card grid. Saved layouts and templates are kept
 - Alerts are available on every install: email, webhook, Discord, Telegram, ntfy and mobile push channels, rules and history. Saved channels and paired phones are kept
 - Host import and export is available on every install: files from Termix, SSH config, Termius, MobaXterm, PuTTY, SecureCRT and mRemoteNG, exports and scheduled S3 backups. Backup settings are kept
 - Single sign-on is available on every install: OpenID Connect and SAML providers, GitHub, Google, group to role mapping and linked accounts. Existing providers keep working, and SSO that was turned off stays off
@@ -148,10 +225,12 @@
 - Every plugin screen now runs in its own sandboxed frame. Only the built-in features run in the page
 - A new login page: one small form, with single sign-on, passkeys, the second factor, sign up, invites and password reset on the same page. It loads much less code, so it shows faster
 - A new install asks for at most two short screens after making the account: add a first host (or import or link a server), then done. Both can be skipped. Admins see that usage statistics are on, what is sent, and a switch to turn them off
+- The desktop first run starts with a choice between adding a first host and linking a remote server
+- The account menu on the desktop has Sync, which opens the Sync panel
 - Updated installs open straight to the app with no setup steps. A What's new link sits in the account menu
-- Edit host opens as a page in the host's tab with a list of sections on the left, instead of a large dialog. A setting that comes from host defaults says so and has a Reset
+- Edit host opens as a page in the host's tab instead of a large dialog. A setting that comes from host defaults says so and has a Reset
 - Host defaults for the server, for you and for a folder open as their own page
-- The Host stats and Docker screens load only when you open them, so the app starts faster
+- The Host metrics and Docker screens load only when you open them, so the app starts faster
 - The hosts page shows about twice as fast after sign in or a reload. Each screen loads its code and English text only when you open it, and the host list loads while the app starts
 - With hundreds of hosts, a host going online or offline redraws only its own row, and typing in Find or opening Hosts no longer stalls
 - The app sends fewer requests while it starts
@@ -159,27 +238,36 @@
 - The app says sign in, sign out and folder the same way on every screen
 - One stable release a month after a beta of at least a week, and security fixes any day. 27.1.0 stays in beta for at least 4 weeks
 - Send beta feedback opens one short form: version, what happened, what you expected, and a diagnostics report
-- The app, desktop and store descriptions say what Termix is for now: connect to and look after your own servers from web, desktop and phone
-- The GitHub bug form is shorter, and the idea form only takes small improvements. Larger ideas belong in a community plugin
+- The app, desktop and store descriptions say what Termix is for now: connect to and manage your servers from web, desktop and phone
+- The GitHub bug and idea forms are shorter
 - Screen readers name every list, tool tab, slider, switch, meter and menu, and rows with their own buttons no longer read as one big button
 - Links, open hosts and selected rows use colors that are easier to read
 - Every list uses one row style with the same height. Row buttons are always shown and the row menu matches the right click menu, with no rows that open on hover
 - Host rows all have one height and show free root disk and failed units on one line. Grouped hosts have a box per folder that selects the whole folder
 - Table headers show a line between columns you can resize, and the last row keeps its bottom line
 - Pages opened from a screen (import, snippet editor and share, snippet runs, X11 apps, container and stack pages, the user page) open inside the tab with Back, and Escape or the browser back button goes back
-- Import from another app, file import, export and backup open inside Hosts, with the sidebar still showing
 - Forms use rounded section cards with a label column and the hint under each field. Advanced settings sit in their own block you click to open
-- Dashboard, Overview and host stats cards share one card: a rounded box with one header, its buttons at the right and any bottom buttons pinned to the bottom
+- Dashboard, Overview and Host metrics cards share one card: a rounded box with one header, its buttons at the right and any bottom buttons pinned to the bottom
 - Cards keep their lines while you drag or resize them, and the add tiles list runs the full height of the page
 - Dashboard cards follow Real status colors. Alerts and Your links have their actions in the header, and recent activity shows each tool icon
 - Allowed private hosts and the trusted certificate authority for dashboard widgets are under Settings, Security
 - Sign in shows the app logo, centers provider buttons and shows notices as toasts. The diagnostics report is still available from its shortcut and URL
 - The shell opens while community plugins start. Saved tabs wait for their plugins
 - Dashboard cards show loading inside their own box until their data is there
-- Live cards on the host Overview have one header instead of two
+- Live cards on the host Overview have one header instead of two. They show the number big with a small chart and are on by default
+- Host Overview shows status, address, system, CPU, memory, disk, network, activity, notes and tool buttons by default. Share host moved into the button row
+- Host metrics starts with fewer, bigger cards: CPU, memory, disk, system, processes, listening ports and network. Old saved layouts still load
+- Processes and listening ports use the shared table with a search row, sort by clicking a column, and long text shows in full on hover
+- Processes switch between a list and a tree from a button group. Network interfaces are a plain list
+- On medium width screens, small dashboard and Host metrics cards take half a row instead of a narrow quarter
+- Host metrics card settings and layout templates use section cards with a label column and switches
 
 ### Fixed
 
+- Layout and Overview changes made just before a reload are no longer lost
+- Switching back to a terminal no longer shows old frames or a half drawn line until the window is resized
+- The bottom bar no longer says disconnected for a few seconds after a terminal connects
+- Reloading no longer piles up old tabs with nothing running under Background on the Connections page
 - Saving remote files to the desktop keeps empty files and accepts any file extension
 - The boot list in a host journal shows when each boot ended
 - Screen readers announce the alert count and the selected host list on the dashboard
@@ -207,6 +295,7 @@
 - The desktop plugin sandbox helper uses serde_json 1.0.157, which fixes three known parsing bugs
 - Files on a Quick Connect SSH host trusts the host key you just accepted in a terminal instead of refusing it
 - Two Files tabs opened with Quick Connect no longer share one connection
+- Home in Files opens your home folder instead of failing to load, and paths with ~ or $HOME are expanded
 
 ### Removed
 

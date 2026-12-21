@@ -1,5 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, waitFor, cleanup } from "@testing-library/react";
+import {
+  render,
+  screen,
+  waitFor,
+  cleanup,
+  fireEvent,
+} from "@testing-library/react";
+import type { Tab } from "@/types/ui-types";
+import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
 import { type ActiveSessionInfo } from "@/main-axios";
 
 const mainAxios = vi.hoisted(() => ({
@@ -71,6 +79,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  resetTabTypes();
 });
 
 function renderPanel() {
@@ -114,5 +123,111 @@ describe("ConnectionsPanel - plugin sections", () => {
       expect(mainAxios.getActiveSessions).toHaveBeenCalled();
     });
     expect(screen.getByText("connections.noConnections")).toBeTruthy();
+  });
+});
+
+describe("ConnectionsPanel - rows", () => {
+  const Empty = () => null;
+  const tab: Tab = {
+    id: "t1",
+    instanceId: "i1",
+    type: "terminal",
+    label: "web",
+    openedAt: Date.now(),
+  };
+  const record = {
+    id: "r1",
+    userId: "u",
+    tabType: "terminal",
+    hostId: null,
+    label: "db",
+    tabOrder: 0,
+    backendSessionId: null,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  function renderRows(props: Partial<Parameters<typeof ConnectionsPanel>[0]>) {
+    registerTabType({
+      id: "terminal",
+      component: Empty,
+      persistent: true,
+      titleKey: "nav.terminal",
+    });
+    return render(
+      <ConnectionsPanel
+        tabs={[tab]}
+        activeTabId=""
+        allHosts={[]}
+        backgroundTabRecords={[record]}
+        onSwitchToTab={() => {}}
+        onCloseTab={() => {}}
+        onReopenTab={() => {}}
+        onForgetBackground={() => {}}
+        onRenameTab={() => {}}
+        {...props}
+      />,
+    );
+  }
+
+  it("groups open and background sessions with one close button each", () => {
+    renderRows({});
+    expect(screen.getByText("connections.sectionOpen")).toBeTruthy();
+    expect(screen.getByText("connections.sectionBackground")).toBeTruthy();
+    expect(
+      screen.getByText('connections.backgroundDesc:{"minutes":30}'),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "common.close" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "connections.forget" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "connections.rename" })).toBe(
+      null,
+    );
+  });
+
+  it("keeps show, rename and close in the row menu", async () => {
+    const onSwitchToTab = vi.fn();
+    const onCloseTab = vi.fn();
+    renderRows({ onSwitchToTab, onCloseTab, backgroundTabRecords: [] });
+    fireEvent.contextMenu(screen.getByText("web"));
+    const items = await screen.findAllByRole("menuitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "connections.show",
+      "connections.rename",
+      "common.close",
+    ]);
+    fireEvent.click(items[0]);
+    expect(onSwitchToTab).toHaveBeenCalledWith("t1");
+  });
+
+  it("renames from the row menu", async () => {
+    const onRenameTab = vi.fn();
+    renderRows({ onRenameTab, backgroundTabRecords: [] });
+    fireEvent.contextMenu(screen.getByText("web"));
+    fireEvent.click(
+      (await screen.findAllByRole("menuitem")).find(
+        (item) => item.textContent === "connections.rename",
+      )!,
+    );
+    const input = await screen.findByRole("textbox", {
+      name: "connections.rename",
+    });
+    fireEvent.change(input, { target: { value: "web 2" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(onRenameTab).toHaveBeenCalledWith("t1", "web 2");
+  });
+
+  it("offers Reconnect for a background session", async () => {
+    const onReopenTab = vi.fn();
+    renderRows({ onReopenTab, tabs: [] });
+    fireEvent.contextMenu(screen.getByText("db"));
+    const items = await screen.findAllByRole("menuitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "connections.reconnect",
+      "connections.forget",
+    ]);
+    fireEvent.click(items[0]);
+    expect(onReopenTab).toHaveBeenCalledWith(record, null);
   });
 });

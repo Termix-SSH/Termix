@@ -270,9 +270,9 @@ export function DraggableWindow({
     <div
       ref={windowRef}
       className={cn(
-        `absolute rounded-none ${kit.content} ${kit.dialogShadow}`,
+        `absolute ${kit.content} ${kit.dialogShadow}`,
         "select-none overflow-hidden flex flex-col",
-        isMaximized ? "inset-0" : kit.lineBox,
+        isMaximized ? "inset-0" : `rounded-card ${kit.lineBox}`,
       )}
       style={{
         left: isMaximized ? 0 : position.x,
@@ -304,7 +304,7 @@ export function DraggableWindow({
 
           {onMinimize && (
             <button
-              className={`size-6 flex items-center justify-center rounded-none hover:text-link text-fg-dim ${kit.hoverSelected}`}
+              className={`size-6 flex items-center justify-center rounded-control hover:text-link text-fg-dim ${kit.hoverSelected}`}
               onClick={(e) => {
                 e.stopPropagation();
                 onMinimize();
@@ -318,7 +318,7 @@ export function DraggableWindow({
 
           {onMaximize && (
             <button
-              className={`size-6 flex items-center justify-center rounded-none hover:text-link text-fg-dim ${kit.hoverSelected}`}
+              className={`size-6 flex items-center justify-center rounded-control hover:text-link text-fg-dim ${kit.hoverSelected}`}
               onClick={(e) => {
                 e.stopPropagation();
                 onMaximize();
@@ -337,7 +337,7 @@ export function DraggableWindow({
           )}
 
           <button
-            className={`size-6 flex items-center justify-center rounded-none hover:text-link text-fg-dim ${kit.hoverSelected}`}
+            className={`size-6 flex items-center justify-center rounded-control hover:text-link text-fg-dim ${kit.hoverSelected}`}
             onClick={(e) => {
               e.stopPropagation();
               onClose();

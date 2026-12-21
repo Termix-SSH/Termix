@@ -240,6 +240,7 @@ export function SplitView({
   onPaneContentRef,
   renderEmptyPane,
   renderPaneTools,
+  renderPaneLayout,
 }: {
   splitTab: SplitTab;
   tabs: Tab[];
@@ -247,12 +248,13 @@ export function SplitView({
   actions: SplitViewActions;
   onPaneContentRef: (paneId: string, el: HTMLDivElement | null) => void;
   renderEmptyPane: (paneId: string, paneIndex: number) => React.ReactNode;
-  /** A host pane's own tool row; phones use the main one instead. */
+  /** A host pane's own tool row. */
   renderPaneTools?: (
     paneId: string,
     paneIndex: number,
     tab: Tab,
   ) => React.ReactNode;
+  renderPaneLayout?: (paneId: string) => React.ReactNode;
 }) {
   const [resizing, setResizing] = useState(false);
   const focusRef = useRef(actions.focusPane);
@@ -293,6 +295,7 @@ export function SplitView({
     onPaneContentRef,
     renderEmptyPane,
     renderPaneTools,
+    renderPaneLayout,
     setResizing,
   };
 

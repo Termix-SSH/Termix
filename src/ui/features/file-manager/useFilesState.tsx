@@ -39,7 +39,6 @@ const SIDEBAR_DEFAULT_WIDTH = 224;
 export function useFilesState({
   initialHost,
   initialFilePath,
-  onOpenFileTab,
   initialPath,
   onClose,
   onOpenTerminalTab,
@@ -47,14 +46,13 @@ export function useFilesState({
   compact = false,
   externalPath,
   onPathChange,
+  link,
 }: FileManagerProps) {
   const { openWindow } = useWindowManager();
   const { t } = useTranslation();
   const confirm = useConfirm();
   const userSettings = useSettings("user").values;
   const confirmBeforeTrash = userSettings.confirmBeforeTrash !== false;
-  const openEditorMaximized =
-    compact || userSettings.openEditorMaximized === true;
   const openExternallyTypes = userSettings.openExternallyTypes;
   const { addLog, clearLogs } = useConnectionLog();
 
@@ -392,9 +390,7 @@ export function useFilesState({
     localPanePath,
     confirm,
     initialFilePath,
-    onOpenFileTab,
     openWindow,
-    openEditorMaximized,
     openExternallyTypes,
     setUndoHistory,
     setClipboard,
@@ -408,6 +404,7 @@ export function useFilesState({
     transferMove,
     undoHistory,
     compact,
+    link,
     onOpenTerminalTab,
     updateDeletingPaths,
     deletingPathsRef,

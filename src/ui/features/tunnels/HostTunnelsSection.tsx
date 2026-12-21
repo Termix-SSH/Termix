@@ -32,6 +32,7 @@ export function HostTunnelsSection({
       };
     });
 
+  if (switchShown) return null;
   return (
     <SectionCard
       title={t("hosts.tunnelSettings")}

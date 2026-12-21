@@ -281,4 +281,20 @@ describe("onboarding state", () => {
     unmount();
     await waitFor(() => expect(api.saveUiPreferences).toHaveBeenCalled());
   });
+
+  it("sends a queued change with keepalive when the page unloads", async () => {
+    api.getUserPreferences.mockResolvedValue({ storageMode: "cloud" });
+    const { result } = renderHook(() => useUiPreferencesContext(), { wrapper });
+    await waitFor(() => expect(result.current?.loaded).toBe(true));
+    act(() => {
+      result.current?.markOnboardingSeen({ layout: 1 });
+    });
+    window.dispatchEvent(new Event("pagehide"));
+    await waitFor(() =>
+      expect(api.saveUiPreferences).toHaveBeenCalledWith(
+        expect.objectContaining({ onboarding: expect.anything() }),
+        true,
+      ),
+    );
+  });
 });

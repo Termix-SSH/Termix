@@ -55,7 +55,7 @@ describe(`${manifest.id} activate`, () => {
     expect(rendered.registered.paletteGroups()).toEqual(["snippets"]);
     expect(rendered.registered.keybindingActions()).toEqual(["runSnippet"]);
     expect(rendered.registered.hostEditorSections()).toEqual(["snippets"]);
-    expect(rendered.registered.settingsComponents()).toEqual(["secrets"]);
+    expect(rendered.registered.settingsComponents()).toEqual([]);
     expect(rendered.registered.slot("host-metrics.toolbar")).toEqual([
       "snippets.quickActions",
     ]);
@@ -182,7 +182,7 @@ describe("the host editor's Snippets tab", () => {
     };
     rendered.renderHostEditorSection("snippets", { form, updateForm });
     // The core Select keeps a hidden native select that drives onChange.
-    await screen.findByRole("combobox", { name: "Startup Snippet" });
+    await screen.findByRole("combobox", { name: "Startup snippet" });
     const deployOption = await screen.findByRole("option", {
       name: "Deploy",
       hidden: true,

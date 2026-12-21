@@ -7,7 +7,7 @@ import {
   setNotificationPrivateEndpoints,
 } from "@/api/private-endpoints-api";
 import { PlaceFields } from "../PlaceFields";
-import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
+import { Block, PlaceBody, PlaceLoading, SettingRow } from "../parts";
 
 function splitHosts(text: string): string[] {
   return text
@@ -24,7 +24,7 @@ function PrivateHosts() {
       .then(setHosts)
       .catch(() => setHosts([]));
   }, []);
-  if (!hosts) return null;
+  if (!hosts) return <PlaceLoading />;
   const save = async (text: string) => {
     const next = splitHosts(text);
     if (next.join(",") === hosts.join(",")) return;
@@ -42,7 +42,6 @@ function PrivateHosts() {
       id="email.privateHosts"
       label={t("admin.notificationPrivateEndpoints")}
       hint={t("admin.notificationPrivateEndpointsDesc")}
-      wide
     >
       <Input
         key={hosts.join(",")}
@@ -62,9 +61,7 @@ export default function EmailPlace() {
     <PlaceBody>
       <PlaceFields place="email" />
       <Block title={t("settings.email.delivery")}>
-        <Advanced>
-          <PrivateHosts />
-        </Advanced>
+        <PrivateHosts />
       </Block>
     </PlaceBody>
   );

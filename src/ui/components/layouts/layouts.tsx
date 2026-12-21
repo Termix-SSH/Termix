@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { XIcon } from "@/components/icons";
 import { IconButton } from "@/components/button";
 import { ActionRow, Pane } from "@/components/pane";
+import { FormStackContext } from "@/components/form-row";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
@@ -103,6 +104,7 @@ export function TableLayout({
 export function ListDetailLayout({
   list,
   listHeader,
+  widerList = false,
   detail,
   footer,
   showDetail,
@@ -112,6 +114,7 @@ export function ListDetailLayout({
   list: React.ReactNode;
   /** A search box above a long list. */
   listHeader?: React.ReactNode;
+  widerList?: boolean;
   detail: React.ReactNode;
   /** Buttons pinned under the detail, Save last. */
   footer?: React.ReactNode;
@@ -131,8 +134,17 @@ export function ListDetailLayout({
         "flex min-h-0 flex-col",
         isMobile ? "flex-1" : "w-list shrink-0",
       )}
+      style={
+        !isMobile && widerList
+          ? { width: "calc(var(--tmx-list) + var(--tmx-space-6))" }
+          : undefined
+      }
     >
-      {listHeader && <div className="shrink-0 p-2">{listHeader}</div>}
+      {listHeader && (
+        <Pane edge="none" className="shrink-0 p-2 line-b">
+          {listHeader}
+        </Pane>
+      )}
       <div className="min-h-0 flex-1 overflow-y-auto">{list}</div>
     </Pane>
   );
@@ -239,7 +251,7 @@ export function ShortFormLayout({
     >
       <div className="my-auto flex w-form-width max-w-full flex-col gap-4 py-6">
         {header}
-        {children}
+        <FormStackContext.Provider value>{children}</FormStackContext.Provider>
         {footer && (
           <div className="flex items-center justify-end gap-2">{footer}</div>
         )}

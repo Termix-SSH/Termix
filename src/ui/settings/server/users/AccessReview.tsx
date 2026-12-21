@@ -166,9 +166,10 @@ export function AccessReview({
       ) : rows.length === 0 ? (
         <Muted>{t("admin.accessEmpty")}</Muted>
       ) : (
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-2">
           {rows.map((row) => (
             <ListRow
+              boxed
               key={`${row.kind}-${row.accessId}`}
               title={row.targetName}
               detail={

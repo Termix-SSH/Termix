@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { useShellController } from "../controller/ShellControllerProvider";
 import { togglePinnedPage } from "../layout/use-layout";
 import { usePagePins, usePages, type PageDef } from "./pages";
-import { Logo } from "./SidebarFooter";
+import { BrandMenuButton } from "@/components/brand-logo";
 
 /** Over this many pages the menu gets a search box. */
 const SEARCH_FROM = 10;
@@ -120,9 +120,11 @@ export function PageMenu({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <IconButton label={t("frame.pagesMenu")} aria-haspopup="dialog">
-          <Logo />
-        </IconButton>
+        <BrandMenuButton
+          aria-label={t("frame.pagesMenu")}
+          title={t("frame.pagesMenu")}
+          aria-haspopup="dialog"
+        />
       </PopoverTrigger>
       <PopoverContent
         side={side}

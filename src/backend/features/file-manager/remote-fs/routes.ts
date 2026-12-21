@@ -186,9 +186,7 @@ export function registerRemoteRoutes<S>(
           .status(403)
           .json(body ?? { error: message(error, "Access denied") });
       }
-      return res
-        .status(500)
-        .json({ error: message(error, `Could not read the ${label} login`) });
+      return res.status(500).json({});
     }
     if (!target) return res.status(404).json({ error: "Host not found" });
 
@@ -196,10 +194,8 @@ export function registerRemoteRoutes<S>(
     try {
       const settings = await protocol.readSettings(ctx, Number(hostId));
       fs = await protocol.connect(target, settings);
-    } catch (error) {
-      return res
-        .status(502)
-        .json({ error: message(error, `${label} connection failed`) });
+    } catch {
+      return res.status(502).json({});
     }
 
     sessions[sessionId] = {
@@ -273,10 +269,8 @@ export function registerRemoteRoutes<S>(
         bare,
       );
       fs = await protocol.connect(target, settings);
-    } catch (error) {
-      return res
-        .status(502)
-        .json({ error: message(error, `${label} connection failed`) });
+    } catch {
+      return res.status(502).json({});
     }
     sessions[sessionId] = {
       fs,
@@ -340,8 +334,8 @@ export function registerRemoteRoutes<S>(
         return { path: dir, files: await fs.list(dir) };
       });
       res.json(files);
-    } catch (error) {
-      res.status(500).json({ error: message(error, "Could not list files") });
+    } catch {
+      res.status(500).json({});
     }
   });
 
@@ -350,12 +344,17 @@ export function registerRemoteRoutes<S>(
     if (!found) return;
     const path = (req.query.path as string) || ".";
     try {
-      const resolved = await run(found.session, async (fs) =>
-        path === "." ? fs.home() : path,
-      );
+      const resolved = await run(found.session, async (fs) => {
+        if (path === "." || path === "~") return fs.home();
+        if (path.startsWith("~/")) {
+          const home = await fs.home();
+          return `${home.replace(/\/$/, "")}${path.slice(1)}`;
+        }
+        return path;
+      });
       res.json({ resolvedPath: resolved });
-    } catch (error) {
-      res.status(500).json({ error: message(error, "Could not resolve path") });
+    } catch {
+      res.status(500).json({});
     }
   });
 
@@ -398,9 +397,9 @@ export function registerRemoteRoutes<S>(
       });
     } catch (error) {
       const text = message(error, "Could not read file");
-      res
-        .status(/550|404|not found|no such/i.test(text) ? 404 : 500)
-        .json({ error: text });
+      if (/550|404|not found|no such/i.test(text))
+        res.status(404).json({ error: text });
+      else res.status(500).json({});
     }
   });
 
@@ -423,8 +422,8 @@ export function registerRemoteRoutes<S>(
         Buffer.from(content, encoding === "base64" ? "base64" : "utf8"),
       );
       res.json({ message: "File written successfully", path });
-    } catch (error) {
-      res.status(500).json({ error: message(error, "Could not write file") });
+    } catch {
+      res.status(500).json({});
     }
   });
 
@@ -444,8 +443,8 @@ export function registerRemoteRoutes<S>(
         message: "File created successfully",
         path: joinPath(path, fileName),
       });
-    } catch (error) {
-      res.status(500).json({ error: message(error, "Could not create file") });
+    } catch {
+      res.status(500).json({});
     }
   });
 
@@ -461,10 +460,8 @@ export function registerRemoteRoutes<S>(
       const full = joinPath(path, folderName);
       await run(found.session, (fs) => fs.mkdir(full));
       res.json({ message: "Folder created successfully", path: full });
-    } catch (error) {
-      res
-        .status(500)
-        .json({ error: message(error, "Could not create folder") });
+    } catch {
+      res.status(500).json({});
     }
   });
 
@@ -476,8 +473,8 @@ export function registerRemoteRoutes<S>(
     try {
       await run(found.session, (fs) => fs.remove(path, isDirectory === true));
       res.json({ message: "Item deleted successfully", path });
-    } catch (error) {
-      res.status(500).json({ error: message(error, "Could not delete item") });
+    } catch {
+      res.status(500).json({});
     }
   });
 
@@ -537,8 +534,8 @@ export function registerRemoteRoutes<S>(
     try {
       await run(found.session, (fs) => fs.rename(oldPath, newPath));
       res.json({ message: "Item renamed successfully", oldPath, newPath });
-    } catch (error) {
-      res.status(500).json({ error: message(error, "Could not rename item") });
+    } catch {
+      res.status(500).json({});
     }
   }
 
@@ -576,8 +573,8 @@ export function registerRemoteRoutes<S>(
         mimeType: getMimeType(fileName),
         path,
       });
-    } catch (error) {
-      res.status(500).json({ error: message(error, "Download failed") });
+    } catch {
+      res.status(500).json({});
     }
   });
 
@@ -625,7 +622,7 @@ export function registerRemoteRoutes<S>(
       });
     } catch (error) {
       if (!res.headersSent) {
-        res.status(500).json({ error: message(error, "Download failed") });
+        res.status(500).json({});
       } else {
         res.destroy();
         close(found.sessionId);
@@ -652,7 +649,7 @@ export function registerRemoteRoutes<S>(
     const fail = (status: number, error: string) => {
       if (failed || res.headersSent) return;
       failed = true;
-      res.status(status).json({ error });
+      res.status(status).json(status >= 500 ? {} : { error });
     };
     const bb = Busboy({ headers: req.headers, defParamCharset: "utf8" });
     bb.on("field", (name, value) => {

@@ -143,7 +143,7 @@ describe("GuacamoleToolbar", () => {
       getByRole("button", { name: "remoteDesktop.toolbar.zoomIn" }),
     );
     fireEvent.click(
-      getByRole("button", { name: "remoteDesktop.toolbar.resetZoom" }),
+      getByRole("button", { name: "remoteDesktop.toolbar.resetZoomFrom" }),
     );
     expect(ref.current!.zoomOut).toHaveBeenCalledOnce();
     expect(ref.current!.zoomIn).toHaveBeenCalledOnce();
@@ -428,5 +428,40 @@ describe("GuacamoleToolbar on a Mac", () => {
     );
     getByRole("button", { name: "remoteDesktop.toolbar.showKeyboard" }).click();
     expect(ref.current!.openSoftKeyboard).toHaveBeenCalledOnce();
+  });
+
+  it("ends the session from the Disconnect button", () => {
+    const onDisconnect = vi.fn();
+    const { getByRole } = render(
+      <GuacamoleToolbar
+        displayRef={display()}
+        protocol="rdp"
+        onDisconnect={onDisconnect}
+      />,
+    );
+    fireEvent.click(
+      getByRole("button", { name: "remoteDesktop.toolbar.disconnect" }),
+    );
+    expect(onDisconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it("floats as a small box in full screen and joins zoom into one group", () => {
+    const { getByRole } = render(
+      <GuacamoleToolbar
+        displayRef={display()}
+        protocol="rdp"
+        floating
+        fullscreen
+        onToggleFullscreen={() => {}}
+      />,
+    );
+    const toolbar = getByRole("toolbar");
+    expect(toolbar.getAttribute("data-position")).toBe("floating");
+    expect(toolbar.getAttribute("data-area")).toBe("float");
+    const zoom = getByRole("group", {
+      name: "remoteDesktop.toolbar.items.zoom",
+    });
+    expect(zoom.getAttribute("data-slot")).toBe("button-group");
+    expect(zoom.querySelectorAll("button")).toHaveLength(3);
   });
 });

@@ -1,15 +1,39 @@
 import { useTranslation } from "react-i18next";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
+import { pluginName } from "@/lib/plugin-i18n";
+import { Block, Muted, PlaceLoading } from "./parts";
 import { FeatureFields } from "./FeatureFields";
 import { getPlace } from "./places";
 import { useSettings } from "./context";
 
 /** The feature settings a place shows, each feature as its own block. */
-export function PlaceFields({ place }: { place: string }) {
+export function PlaceFields({
+  place,
+  standalone = false,
+}: {
+  place: string;
+  standalone?: boolean;
+}) {
   const { t } = useTranslation();
   const { viewer } = useSettings();
   const plugins = useInstalledPlugins();
   const def = getPlace(place);
+  if (
+    standalone &&
+    !def?.fields?.some((field) =>
+      plugins.some((plugin) => plugin.id === field.feature),
+    )
+  ) {
+    return (
+      <Block title={t(`settings.place.${place}`)}>
+        {plugins.length ? (
+          <Muted>{t("settings.nothingHere")}</Muted>
+        ) : (
+          <PlaceLoading />
+        )}
+      </Block>
+    );
+  }
   return (
     <>
       {(def?.fields ?? []).map((fields) => {
@@ -22,7 +46,14 @@ export function PlaceFields({ place }: { place: string }) {
             plugin={plugin}
             scope={fields.scope}
             advanced={fields.advanced}
-            title={fields.headingKey ? t(fields.headingKey) : undefined}
+            help={fields.docs}
+            title={
+              fields.headingKey
+                ? t(fields.headingKey)
+                : def?.fields?.length === 1
+                  ? t(`settings.place.${place}`)
+                  : pluginName(t, plugin)
+            }
           />
         );
       })}

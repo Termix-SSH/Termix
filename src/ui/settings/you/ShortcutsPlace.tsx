@@ -27,14 +27,20 @@ import type {
 import { fixedShortcuts } from "./fixed-shortcuts";
 import { Block, Muted, PlaceBody, PlaceLoading, SettingRow } from "../parts";
 
-export function formatCombo(combo: KeyCombo): string {
+/** The keys of a combo in order, with key codes like KeyB shown as B. */
+export function comboKeys(combo: KeyCombo): string[] {
   const parts: string[] = [];
   if (combo.ctrl) parts.push("Ctrl");
   if (combo.alt) parts.push("Alt");
   if (combo.shift) parts.push("Shift");
   if (combo.meta) parts.push("Cmd");
-  parts.push(combo.key.length === 1 ? combo.key.toUpperCase() : combo.key);
-  return parts.join(" + ");
+  const key = combo.key.replace(/^(Key|Digit)(.)$/, "$2");
+  parts.push(key.length === 1 ? key.toUpperCase() : key);
+  return parts;
+}
+
+export function formatCombo(combo: KeyCombo): string {
+  return comboKeys(combo).join(" + ");
 }
 
 function newId(): string {
@@ -283,39 +289,125 @@ export default function ShortcutsPlace() {
   const custom = bindings.filter((b) => !b.overridesDefaultId);
   return (
     <PlaceBody>
-      <Block
-        title={t("settings.shortcuts.defaults")}
-        description={t("settings.shortcuts.intro")}
+      <SettingRow
+        id="shortcuts.defaults"
+        label={t("settings.shortcuts.defaults")}
+        hint={t("settings.shortcuts.intro")}
+        wide
       >
-        <SettingRow
-          id="shortcuts.defaults"
-          label={t("settings.shortcuts.defaults")}
-          wide
+        <div
+          className="flex flex-col gap-2"
+          role="group"
+          aria-label={t("settings.shortcuts.defaults")}
         >
-          <div role="group" aria-label={t("settings.shortcuts.defaults")}>
-            {defaults.map((def) => {
-              const override = bindings.find(
-                (b) => b.overridesDefaultId === def.id,
-              );
+          {defaults.map((def) => {
+            const override = bindings.find(
+              (b) => b.overridesDefaultId === def.id,
+            );
+            return (
+              <ListRow
+                boxed
+                key={def.id}
+                icon={<KeyIcon />}
+                title={t(def.descriptionKey)}
+                badges={
+                  override && (
+                    <Badge variant="accent">
+                      {t("settings.shortcuts.changed")}
+                    </Badge>
+                  )
+                }
+                end={<KeyHint keys={comboKeys(override?.combo ?? def.combo)} />}
+                onOpen={() =>
+                  setDraft({
+                    id: override?.id ?? null,
+                    overridesDefaultId: def.id,
+                    combo: override?.combo ?? def.combo,
+                    action: override?.action ?? { type: def.id },
+                  })
+                }
+                menu={[
+                  {
+                    id: "edit",
+                    label: t("settings.shortcuts.change"),
+                    icon: <PencilIcon />,
+                    onSelect: () =>
+                      setDraft({
+                        id: override?.id ?? null,
+                        overridesDefaultId: def.id,
+                        combo: override?.combo ?? def.combo,
+                        action: override?.action ?? { type: def.id },
+                      }),
+                  },
+                  ...(override
+                    ? [
+                        {
+                          id: "reset",
+                          label: t("settings.shortcuts.reset"),
+                          icon: <TrashIcon />,
+                          onSelect: () =>
+                            void remove(
+                              override.id,
+                              t("settings.shortcuts.resetConfirm"),
+                            ),
+                        },
+                      ]
+                    : []),
+                ]}
+              />
+            );
+          })}
+        </div>
+      </SettingRow>
+      <SettingRow
+        id="shortcuts.custom"
+        label={t("settings.shortcuts.custom")}
+        wide
+      >
+        <AddButton
+          className="w-fit"
+          onClick={() =>
+            setDraft({
+              id: null,
+              combo: null,
+              action: { type: actions[0]?.id ?? "" },
+            })
+          }
+          label={t("settings.shortcuts.add")}
+        />
+        {custom.length ? (
+          <div
+            className="flex flex-col gap-2"
+            role="group"
+            aria-label={t("settings.shortcuts.custom")}
+          >
+            {custom.map((binding) => {
+              const Summary = byId.get(binding.action.type)?.summary;
               return (
                 <ListRow
-                  key={def.id}
+                  boxed
+                  key={binding.id}
                   icon={<KeyIcon />}
-                  title={t(def.descriptionKey)}
-                  detail={formatCombo(override?.combo ?? def.combo)}
-                  end={
-                    override && (
-                      <Badge variant="accent">
-                        {t("settings.shortcuts.changed")}
-                      </Badge>
-                    )
+                  title={
+                    <>
+                      {label(binding.action.type)}
+                      {Summary && (
+                        <>
+                          {" "}
+                          <Summary
+                            action={binding.action}
+                            onChange={() => {}}
+                          />
+                        </>
+                      )}
+                    </>
                   }
+                  end={<KeyHint keys={comboKeys(binding.combo)} />}
                   onOpen={() =>
                     setDraft({
-                      id: override?.id ?? null,
-                      overridesDefaultId: def.id,
-                      combo: override?.combo ?? def.combo,
-                      action: override?.action ?? { type: def.id },
+                      id: binding.id,
+                      combo: binding.combo,
+                      action: { ...binding.action },
                     })
                   }
                   menu={[
@@ -325,151 +417,64 @@ export default function ShortcutsPlace() {
                       icon: <PencilIcon />,
                       onSelect: () =>
                         setDraft({
-                          id: override?.id ?? null,
-                          overridesDefaultId: def.id,
-                          combo: override?.combo ?? def.combo,
-                          action: override?.action ?? { type: def.id },
+                          id: binding.id,
+                          combo: binding.combo,
+                          action: { ...binding.action },
                         }),
                     },
-                    ...(override
-                      ? [
-                          {
-                            id: "reset",
-                            label: t("settings.shortcuts.reset"),
-                            icon: <TrashIcon />,
-                            onSelect: () =>
-                              void remove(
-                                override.id,
-                                t("settings.shortcuts.resetConfirm"),
-                              ),
-                          },
-                        ]
-                      : []),
+                    {
+                      id: "delete",
+                      label: t("common.delete"),
+                      icon: <TrashIcon />,
+                      danger: true,
+                      onSelect: () =>
+                        void remove(
+                          binding.id,
+                          t("settings.shortcuts.deleteConfirm"),
+                        ),
+                    },
                   ]}
                 />
               );
             })}
           </div>
-        </SettingRow>
-      </Block>
-      <Block
-        title={t("settings.shortcuts.custom")}
-        actions={
-          <AddButton
-            onClick={() =>
-              setDraft({
-                id: null,
-                combo: null,
-                action: { type: actions[0]?.id ?? "" },
-              })
-            }
-            label={t("settings.shortcuts.add")}
-          />
-        }
-      >
-        <SettingRow
-          id="shortcuts.custom"
-          label={t("settings.shortcuts.custom")}
-          wide
-        >
-          {custom.length ? (
-            <div role="group" aria-label={t("settings.shortcuts.custom")}>
-              {custom.map((binding) => {
-                const Summary = byId.get(binding.action.type)?.summary;
-                return (
-                  <ListRow
-                    key={binding.id}
-                    icon={<KeyIcon />}
-                    title={
-                      <>
-                        {label(binding.action.type)}
-                        {Summary && (
-                          <>
-                            {" "}
-                            <Summary
-                              action={binding.action}
-                              onChange={() => {}}
-                            />
-                          </>
-                        )}
-                      </>
-                    }
-                    detail={formatCombo(binding.combo)}
-                    onOpen={() =>
-                      setDraft({
-                        id: binding.id,
-                        combo: binding.combo,
-                        action: { ...binding.action },
-                      })
-                    }
-                    menu={[
-                      {
-                        id: "edit",
-                        label: t("settings.shortcuts.change"),
-                        icon: <PencilIcon />,
-                        onSelect: () =>
-                          setDraft({
-                            id: binding.id,
-                            combo: binding.combo,
-                            action: { ...binding.action },
-                          }),
-                      },
-                      {
-                        id: "delete",
-                        label: t("common.delete"),
-                        icon: <TrashIcon />,
-                        danger: true,
-                        onSelect: () =>
-                          void remove(
-                            binding.id,
-                            t("settings.shortcuts.deleteConfirm"),
-                          ),
-                      },
-                    ]}
-                  />
-                );
-              })}
-            </div>
-          ) : (
-            <Muted>{t("settings.shortcuts.noCustom")}</Muted>
-          )}
-          {bindings.length > 0 && (
-            <div>
-              <Button
-                variant="ghost"
-                onClick={async () => {
-                  const ok = await confirm({
-                    title: t("settings.shortcuts.resetAllConfirm"),
-                    confirmLabel: t("settings.shortcuts.resetAll"),
-                  });
-                  if (ok) void persist([]);
-                }}
-              >
-                {t("settings.shortcuts.resetAll")}
-              </Button>
-            </div>
-          )}
-        </SettingRow>
-      </Block>
-      <Block title={t("settings.shortcuts.fixed")}>
-        <SettingRow
-          id="shortcuts.fixed"
-          label={t("settings.shortcuts.fixed")}
-          wide
-        >
-          {fixedShortcuts().map(({ keys, labelKey }) => (
-            <div
-              key={labelKey}
-              className="flex h-row items-center justify-between gap-2 text-normal text-fg"
+        ) : (
+          <Muted>{t("settings.shortcuts.noCustom")}</Muted>
+        )}
+        {bindings.length > 0 && (
+          <div>
+            <Button
+              variant="ghost"
+              onClick={async () => {
+                const ok = await confirm({
+                  title: t("settings.shortcuts.resetAllConfirm"),
+                  confirmLabel: t("settings.shortcuts.resetAll"),
+                });
+                if (ok) void persist([]);
+              }}
             >
-              <span className="min-w-0 truncate">
-                {t(`settings.shortcuts.fixedList.${labelKey}`)}
-              </span>
-              <KeyHint keys={keys} />
-            </div>
-          ))}
-        </SettingRow>
-      </Block>
+              {t("settings.shortcuts.resetAll")}
+            </Button>
+          </div>
+        )}
+      </SettingRow>
+      <SettingRow
+        id="shortcuts.fixed"
+        label={t("settings.shortcuts.fixed")}
+        wide
+      >
+        {fixedShortcuts().map(({ keys, labelKey }) => (
+          <div
+            key={labelKey}
+            className="flex h-row items-center justify-between gap-2 text-normal text-fg"
+          >
+            <span className="min-w-0 truncate">
+              {t(`settings.shortcuts.fixedList.${labelKey}`)}
+            </span>
+            <KeyHint keys={keys} />
+          </div>
+        ))}
+      </SettingRow>
     </PlaceBody>
   );
 }

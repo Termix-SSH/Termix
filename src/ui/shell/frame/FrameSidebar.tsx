@@ -31,6 +31,7 @@ import { clampPinnedHeight, PinnedPages } from "./PinnedPages";
 import { FindList, useFindKeys } from "./FindList";
 import { useFindSections } from "./find";
 import { HostRowFrameContext } from "./host-row-frame";
+import { hasTabCloseGuard } from "../tab-close-guards";
 import { frontTab } from "./open-page";
 import { Footer } from "./SidebarFooter";
 import { OpenSessions, useOpenSessions } from "./OpenSessions";
@@ -59,6 +60,7 @@ export function FrameSidebar({
   // While dragging, the height lives here; it is saved once on release.
   const [dragHeight, setDragHeight] = useState<number | null>(null);
   const pinnedHeight = dragHeight ?? layout.pinnedHeight;
+  const pendingHeight = useRef<number | null>(null);
   const resizePinned = (delta: number) => {
     const box = pinBox.current;
     if (!box) return;
@@ -70,10 +72,13 @@ export function FrameSidebar({
       box.scrollHeight,
       room,
     );
-    setDragHeight(next / scale);
+    pendingHeight.current = next / scale;
+    setDragHeight(pendingHeight.current);
   };
   const savePinnedHeight = () => {
-    if (dragHeight !== null) setLayout({ pinnedHeight: dragHeight });
+    if (pendingHeight.current !== null)
+      setLayout({ pinnedHeight: pendingHeight.current });
+    pendingHeight.current = null;
     setDragHeight(null);
   };
   const [folder, setFolder] = useState<string>();
@@ -125,6 +130,7 @@ export function FrameSidebar({
   const frame = useMemo(
     () => ({
       searchHostId,
+      frontHostId,
       activate: (hostId: string) => {
         const group = openByHost.get(hostId);
         const tab =
@@ -136,8 +142,10 @@ export function FrameSidebar({
         return true;
       },
       close: async (hostId: string) => {
-        for (const tab of openByHost.get(hostId) ?? [])
+        for (const tab of openByHost.get(hostId) ?? []) {
+          if (hasTabCloseGuard(tab.id)) latest.current.onNavigate();
           await latest.current.tabs.close(tab.id);
+        }
       },
       openCount: (hostId: string) => openByHost.get(hostId)?.length ?? 0,
       showClose: layout.tabBar === "off",
@@ -148,6 +156,7 @@ export function FrameSidebar({
     }),
     [
       searchHostId,
+      frontHostId,
       openByHost,
       layout.tabBar,
       layout.openInTree,
@@ -163,6 +172,7 @@ export function FrameSidebar({
       <Pane
         as="aside"
         area="frame"
+        aria-label={t("common.sidebar")}
         edge={right ? "left" : "none"}
         className="flex w-touch shrink-0 flex-col items-center gap-1 overflow-y-auto py-2"
       >
@@ -204,6 +214,7 @@ export function FrameSidebar({
       ref={aside}
       as="aside"
       area="frame"
+      aria-label={t("common.sidebar")}
       edge={right ? "left" : isMobile ? "top" : "none"}
       className="relative flex shrink-0 flex-col overflow-hidden"
       style={isMobile ? { flex: 1 } : { width: rem(left.width) }}
@@ -230,8 +241,10 @@ export function FrameSidebar({
         )}
       </div>
       {!query && pinned.length > 0 && (
-        <div
+        <Pane
           ref={pinBox}
+          area="frame"
+          edge="top"
           data-testid="pinned-pages"
           className={
             "shrink-0 overflow-y-auto" +
@@ -244,6 +257,16 @@ export function FrameSidebar({
           }
         >
           <PinnedPages onNavigate={onNavigate} />
+        </Pane>
+      )}
+      {!query && !isMobile && pinned.length > 0 && (
+        <div className="relative shrink-0">
+          <SplitHandle
+            orientation="horizontal"
+            label={t("frame.resizePinned")}
+            onResize={resizePinned}
+            onResizeEnd={savePinnedHeight}
+          />
         </div>
       )}
       {!query && <OpenSessions sessions={sessions} onNavigate={onNavigate} />}
@@ -258,14 +281,6 @@ export function FrameSidebar({
               )
             }
           >
-            {!query && !isMobile && pinned.length > 0 && (
-              <SplitHandle
-                orientation="horizontal"
-                label={t("frame.resizePinned")}
-                onResize={resizePinned}
-                onResizeEnd={savePinnedHeight}
-              />
-            )}
             <HostRowFrameContext.Provider value={frame}>
               <SurfaceScope
                 kind="panel"

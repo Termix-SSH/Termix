@@ -224,3 +224,120 @@ describe("every homepage widget", () => {
     }
   });
 });
+
+const forms = {
+  ...(await import("@/features/homepage/dialogs/ServiceGridEditForm")),
+  ...(await import("@/features/homepage/dialogs/HostGridEditForm")),
+  ...(await import("@/features/homepage/dialogs/DashboardLinksEditForm")),
+  ...(await import("@/features/homepage/dialogs/ImageWidgetEditForm")),
+  ...(await import("@/features/homepage/dialogs/WeatherEditForm")),
+  ...(await import("@/features/homepage/dialogs/CustomApiEditForm")),
+  ...(await import("@/features/homepage/dialogs/SearchBarEditForm")),
+  ...(await import("@/features/homepage/dialogs/TextBannerEditForm")),
+} as unknown as Record<string, React.ComponentType<Record<string, unknown>>>;
+
+describe("link and grid widget looks", () => {
+  const def = (id: string) => defs.find((d) => d.id === id)!;
+  const draw = (id: string, config: Record<string, unknown>) => {
+    const Widget = def(id).component as unknown as React.ComponentType<
+      Record<string, unknown>
+    >;
+    const full = { ...(def(id).defaultConfig as object), ...config };
+    return render(
+      <Widget
+        widget={{ id: 1, typeId: id, title: "T", config: full }}
+        config={full}
+        onConfigUpdate={() => {}}
+      />,
+    );
+  };
+
+  it("marks tiles with a solid accent instead of a see-through top line", () => {
+    for (const [id, config] of [
+      ["service_link", { url: "https://example.com", accentColor: "#22c55e" }],
+      [
+        "service_grid",
+        {
+          services: [
+            {
+              label: "A",
+              url: "https://a.example.com",
+              accentColor: "#22c55e",
+            },
+          ],
+        },
+      ],
+      ["folder", { color: "#22c55e" }],
+    ] as const) {
+      const view = draw(id, config);
+      const styled = Array.from(
+        view.container.querySelectorAll<HTMLElement>("[style]"),
+      );
+      expect(
+        styled.some((el) => el.style.borderTopColor),
+        id,
+      ).toBe(false);
+      expect(
+        styled.some((el) => el.style.boxShadow.includes("#22c55e")),
+        id,
+      ).toBe(true);
+      view.unmount();
+    }
+  });
+
+  it("rounds the host grid rows", () => {
+    const view = draw("host_grid", { hostIds: [1] });
+    expect(view.getByText("web").closest(".rounded-control")).not.toBeNull();
+    view.unmount();
+  });
+
+  it("uses the shared button group in the edit forms", () => {
+    const cases: [
+      React.ComponentType<Record<string, unknown>>,
+      string,
+      string,
+      Record<string, unknown>,
+    ][] = [
+      [forms.ServiceGridEditForm, "service_grid", "3", { columns: 3 }],
+      [
+        forms.ServiceGridEditForm,
+        "service_grid",
+        "homepage.sizeLarge",
+        { iconSize: "lg" },
+      ],
+      [forms.HostGridEditForm, "host_grid", "4", { columns: 4 }],
+      [forms.DashboardLinksEditForm, "dashboard_links", "2", { columns: 2 }],
+      [
+        forms.ImageWidgetEditForm,
+        "image_widget",
+        "homepage.fitCover",
+        { fit: "cover" },
+      ],
+      [forms.WeatherEditForm, "weather", "°F", { unit: "F" }],
+      [
+        forms.CustomApiEditForm,
+        "custom_api",
+        "homepage.displayTable",
+        { displayMode: "table" },
+      ],
+      [forms.SearchBarEditForm, "search_bar", "Bing", { engine: "bing" }],
+      [
+        forms.TextBannerEditForm,
+        "text_banner",
+        "homepage.alignRight",
+        { textAlign: "right" },
+      ],
+    ];
+    for (const [Form, id, option, expected] of cases) {
+      const onChange = vi.fn();
+      const config = { ...(def(id).defaultConfig as object), unit: "C" };
+      const view = render(<Form config={config} onChange={onChange} />);
+      expect(view.getAllByRole("radiogroup").length, id).toBeGreaterThan(0);
+      fireEvent.click(view.getByRole("radio", { name: option }));
+      expect(onChange, id).toHaveBeenCalledWith(
+        expect.objectContaining(expected),
+      );
+      view.unmount();
+    }
+  });
+});

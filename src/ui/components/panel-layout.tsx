@@ -153,7 +153,7 @@ export function PanelShell({
   leading?: React.ReactNode;
   actions?: React.ReactNode;
   toolbar?: React.ReactNode;
-  /** A full-bleed tab strip in place of a toolbar. */
+  /** A row of view tabs (a button group) in place of a toolbar. */
   tabs?: React.ReactNode;
   /** A bar pinned under the body, like Cancel and Save. */
   footer?: React.ReactNode;
@@ -179,7 +179,9 @@ export function PanelShell({
   const bands = (
     <>
       {tabs && (
-        <div className={`shrink-0 border-b border-line px-1 ${TOOLBAR_FIT}`}>
+        <div
+          className={`flex shrink-0 items-center border-b border-line ${PANEL.band} ${TOOLBAR_FIT}`}
+        >
           {tabs}
         </div>
       )}
@@ -309,7 +311,8 @@ export function RefreshButton({
 
 /**
  * A sidebar panel's toolbar on one row: search, the panel's own icon
- * buttons, then an icon only add button. `below` holds anything that needs
+ * buttons, then an icon only add button. On a full page the labeled add
+ * button comes first, like every other action row. `below` holds anything that needs
  * its own line, like a target picker.
  */
 export function PanelToolbar({
@@ -318,6 +321,7 @@ export function PanelToolbar({
   searchPlaceholder,
   onAdd,
   addLabel,
+  addText = false,
   children,
   below,
   className,
@@ -328,6 +332,8 @@ export function PanelToolbar({
   /** Shows the add button. */
   onAdd?: () => void;
   addLabel?: string;
+  /** The main add button with its label, for a full page; icon only beside a terminal. */
+  addText?: boolean;
   /** Icon buttons and menus, between search and add. */
   children?: React.ReactNode;
   below?: React.ReactNode;
@@ -343,6 +349,14 @@ export function PanelToolbar({
       )}
     >
       <div className="flex min-w-0 items-center gap-1">
+        {onAdd && addText && (
+          <AddButton
+            variant="primary"
+            label={addLabel}
+            onClick={onAdd}
+            className="mr-1"
+          />
+        )}
         <SearchBox
           value={search}
           onChange={onSearchChange}
@@ -350,7 +364,9 @@ export function PanelToolbar({
           className="flex-1"
         />
         {children}
-        {onAdd && <AddButton compact label={addLabel} onClick={onAdd} />}
+        {onAdd && !addText && (
+          <AddButton compact label={addLabel} onClick={onAdd} />
+        )}
       </div>
       {below}
     </div>

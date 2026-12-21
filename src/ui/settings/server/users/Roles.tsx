@@ -5,7 +5,7 @@ import { Badge } from "@/components/badge";
 import { Button, AddButton } from "@/components/button";
 import { Input } from "@/components/input";
 import { KeyIcon, PeopleIcon, TrashIcon } from "@/components/icons";
-import { ListRow } from "@/components/list";
+import { ListCard, ListRow } from "@/components/list";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
   createRole,
@@ -186,11 +186,11 @@ export function Roles({
           label={t("admin.createRole")}
         />
       )}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {roles.map((role) => {
           const permissions = rolePermissions(role);
           return (
-            <React.Fragment key={role.id}>
+            <ListCard key={role.id}>
               <ListRow
                 icon={<PeopleIcon />}
                 title={roleLabel(t, role.displayName)}
@@ -242,7 +242,7 @@ export function Roles({
                   onCancel={() => setEditing(null)}
                 />
               )}
-            </React.Fragment>
+            </ListCard>
           );
         })}
       </div>

@@ -71,6 +71,41 @@ export function tileBoxes(
   }));
 }
 
+/**
+ * The grid on a middle width screen, where a quarter of the row is too
+ * narrow to read: cards up to half a row take half, wider ones the whole row, in
+ * reading order, and the last card of a row fills what is left.
+ */
+export function flowTiles(boxes: TileBox[], gap = 0): TileBox[] {
+  const order = [...boxes].sort(
+    (a, b) => a.y - b.y || a.x - b.x || (a.id < b.id ? -1 : 1),
+  );
+  const half = TILE_COLUMNS / 2;
+  const rows: TileBox[][] = [];
+  let row: TileBox[] = [];
+  let used = 0;
+  for (const box of order) {
+    const w = box.w <= half ? half : TILE_COLUMNS;
+    if (used + w > TILE_COLUMNS) {
+      rows.push(row);
+      row = [];
+      used = 0;
+    }
+    row.push({ ...box, x: used, w });
+    used += w;
+  }
+  if (row.length) rows.push(row);
+  const out: TileBox[] = [];
+  let top = 0;
+  for (const line of rows) {
+    const last = line[line.length - 1];
+    last.w = TILE_COLUMNS - last.x;
+    for (const box of line) out.push({ ...box, y: top });
+    top += Math.max(...line.map((box) => box.h)) + gap;
+  }
+  return out;
+}
+
 export function tileBottom(boxes: TileBox[], gap = 0) {
   return boxes.reduce((max, box) => Math.max(max, box.y + box.h + gap), 0);
 }

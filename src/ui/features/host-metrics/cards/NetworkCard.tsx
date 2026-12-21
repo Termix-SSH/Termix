@@ -2,6 +2,8 @@ import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { NetworkPerformance } from "./PerformanceDetails";
 import { useCardSettings, chartHeight } from "../card-settings";
 import { Card } from "@/components/card";
+import { List, ListRow } from "@/components/list";
+import { cn } from "@/lib/utils";
 import { type LineChartSeries } from "@/components/charts/LineChart";
 import { LoadingState } from "@/components/loading-state";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
@@ -16,15 +18,12 @@ import { useTranslation } from "@/app-api";
 import { type MetricsHistoryRow } from "../host-metrics-api";
 import { useHistoryRange } from "./history-range";
 
-import { kit } from "@/components/kit-looks";
 function ifaceIcon(name: string) {
-  if (/^(wl|wlan|wifi|ath)/.test(name))
-    return <BroadcastIcon className="size-3 text-fg-dim" />;
-  if (/^(eth|en|enp|eno|ens)/.test(name))
-    return <PlugIcon className="size-3 text-fg-dim" />;
+  if (/^(wl|wlan|wifi|ath)/.test(name)) return <BroadcastIcon />;
+  if (/^(eth|en|enp|eno|ens)/.test(name)) return <PlugIcon />;
   if (/^(docker|br-|veth|virbr|vlan|bond|tun|tap|wg|lo)/.test(name))
-    return <ContainerIcon className="size-3 text-fg-dim" />;
-  return <GlobeIcon className="size-3 text-fg-dim" />;
+    return <ContainerIcon />;
+  return <GlobeIcon />;
 }
 
 function computeNetRates(rows: MetricsHistoryRow[]): {
@@ -109,69 +108,68 @@ export function NetworkCard({
     data: txRates,
   };
 
+  const rates = (iface: (typeof interfaces)[number]) =>
+    iface.rxRateBps == null && iface.txRateBps == null
+      ? null
+      : `\u2193 ${iface.rxRateBps == null ? "-" : formatBytes(iface.rxRateBps)}  \u2191 ${iface.txRateBps == null ? "-" : formatBytes(iface.txRateBps)}`;
+
   return (
     <Card
       title={t("hostMetrics.networkInterfaces")}
       icon={<GlobeIcon className="size-icon" />}
       maxBodyHeight={activeTab === "live" ? 360 : undefined}
+      flush
     >
       {activeTab === "live" &&
         (interfaces.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-6 text-fg-dim">
-            <CloudOfflineIcon className="size-6 opacity-40" />
-            <span className="text-small">
+          <div className="flex flex-col items-center justify-center gap-2 p-6 text-fg-dim">
+            <CloudOfflineIcon className="size-6" />
+            <span className="text-normal">
               {t("hostMetrics.noInterfacesFound")}
             </span>
           </div>
         ) : (
-          <div className={`flex flex-col ${kit.linesBetween}`}>
+          <List label={t("hostMetrics.networkInterfaces")}>
             {interfaces.map((iface, i) => (
-              <div
+              <ListRow
                 key={`${iface.name}-${i}`}
-                className="flex flex-col gap-1 py-2 first:pt-0 last:pb-0"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    {ifaceIcon(iface.name)}
-                    <span
-                      className={`size-2 rounded-pill ${iface.state === "UP" ? kit.accentFill : kit.hoverFill}`}
-                    />
-                    <span className="font-mono text-normal font-strong">
-                      {iface.name}
-                    </span>
-                  </div>
+                icon={ifaceIcon(iface.name)}
+                title={
                   <span
-                    className={`rounded-pill px-2 text-small font-strong text-fg-dim ${kit.lineBox}`}
+                    className={cn(
+                      "font-mono",
+                      iface.state !== "UP" && "text-dim",
+                    )}
+                    title={iface.state}
                   >
-                    {iface.state}
+                    {iface.name}
                   </span>
-                </div>
-                <div className="flex justify-between font-mono text-small text-fg-dim">
-                  {settings.showDetails !== false && (
-                    <span className="truncate">{iface.ip}</span>
-                  )}
-                  {(iface.rxRateBps != null || iface.txRateBps != null) && (
-                    <span className="shrink-0">
-                      &#8595;{" "}
-                      {iface.rxRateBps == null
-                        ? "-"
-                        : formatBytes(iface.rxRateBps)}{" "}
-                      / &#8593;{" "}
-                      {iface.txRateBps == null
-                        ? "-"
-                        : formatBytes(iface.txRateBps)}
+                }
+                detail={
+                  settings.showDetails !== false && iface.ip ? (
+                    <span className="font-mono" title={iface.ip}>
+                      {iface.ip}
                     </span>
-                  )}
-                </div>
-              </div>
+                  ) : undefined
+                }
+                end={
+                  rates(iface) && (
+                    <span className="font-mono text-small text-fg-dim tabular-nums">
+                      {rates(iface)}
+                    </span>
+                  )
+                }
+              />
             ))}
-          </div>
+          </List>
         ))}
       {activeTab === "live" && (
-        <NetworkPerformance metrics={metrics} hostId={hostId} />
+        <div className="p-3">
+          <NetworkPerformance metrics={metrics} hostId={hostId} />
+        </div>
       )}
       {activeTab !== "live" && (
-        <>
+        <div className="p-3">
           {loading && <LoadingState compact label={t("common.loading")} />}
           {!loading && rows !== null && !hasNetData && (
             <div className="flex h-form-label items-center justify-center text-small text-fg-dim">
@@ -187,7 +185,7 @@ export function NetworkCard({
               height={chartHeight(settings, 160)}
             />
           )}
-        </>
+        </div>
       )}
     </Card>
   );

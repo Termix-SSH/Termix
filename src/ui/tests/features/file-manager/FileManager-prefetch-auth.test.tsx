@@ -1,6 +1,12 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { toast } from "sonner";
 import type { FileItem, SSHHost } from "@/features/file-manager/host-types";
 
@@ -9,6 +15,7 @@ const mocks = vi.hoisted(() => ({
     options?.type ? `${key}:${options.type}` : key,
   get: vi.fn(),
   openWindow: vi.fn(),
+  confirm: vi.fn(),
   settings: { confirmBeforeTrash: false, openEditorMaximized: false },
   connect: vi.fn(),
   status: vi.fn(),
@@ -110,20 +117,13 @@ vi.mock(
     useConnectionLog: () => ({ addLog: vi.fn(), clearLogs: vi.fn() }),
   }),
 );
-vi.mock(
-  "@/components/connection/ConnectionLogPanel",
-  async (importOriginal) => ({
-    ...(await importOriginal<object>()),
-    ConnectionLogPanel: () => null,
-  }),
-);
 vi.mock("@/components/connection/ConnectionScreen", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ConnectionScreen: () => null,
 }));
 vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useConfirm: () => vi.fn(),
+  useConfirm: () => mocks.confirm,
 }));
 vi.mock("@/ssh/dialogs/PassphraseDialog", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -156,7 +156,9 @@ vi.mock("@/features/file-manager/FileManagerDialogs", () => ({
   FileManagerDialogs: mocks.dialogs,
 }));
 vi.mock("@/features/file-manager/FileManagerSidebar", () => ({
-  FileManagerSidebar: () => null,
+  FileManagerSidebar: ({ onOpenTrash }: { onOpenTrash?: () => void }) => (
+    <button onClick={onOpenTrash}>Open trash</button>
+  ),
 }));
 vi.mock("@/features/file-manager/FileManagerContextMenu", () => ({
   FileManagerContextMenu: () => null,
@@ -165,13 +167,18 @@ vi.mock("@/features/file-manager/LocalFilePane", () => ({
   LocalFilePane: () => null,
 }));
 vi.mock("@/features/file-manager/FileManagerTrashDialog", () => ({
-  FileManagerTrashDialog: () => null,
+  FileManagerTrashDialog: ({ open }: { open: boolean }) =>
+    open ? <p>Trash contents</p> : null,
 }));
 vi.mock("@/features/file-manager/components/TransferToHostDialog", () => ({
   TransferToHostDialog: () => null,
 }));
-vi.mock("@/features/file-manager/components/FileWindow", () => ({
-  FileWindow: () => null,
+vi.mock("@/features/file-manager/components/FileDocument", () => ({
+  FileDocument: ({
+    onDirtyChange,
+  }: {
+    onDirtyChange: (dirty: boolean) => void;
+  }) => <button onClick={() => onDirtyChange(true)}>Document body</button>,
 }));
 vi.mock("@/features/file-manager/components/DiffWindow", () => ({
   DiffWindow: () => null,
@@ -260,8 +267,19 @@ it.each([
   );
 });
 
+it("closes mobile Places when opening Trash", async () => {
+  render(<FileManager initialHost={host} />);
+  await tick();
+  act(() => toolbar().setMobileSidebarOpen(() => true));
+  const places = screen.getByText("Open trash");
+  expect(places.closest(".fixed")).toBeTruthy();
+  fireEvent.click(places);
+  expect(screen.getByText("Trash contents")).toBeTruthy();
+  expect(places.closest(".fixed")).toBeNull();
+});
+
 it.each([true, false])(
-  "uses the editor maximize setting (%s) when opening a file",
+  "opens inside Files regardless of the legacy maximize setting (%s)",
   async (maximized) => {
     mocks.settings.openEditorMaximized = maximized;
     render(<FileManager initialHost={host} />);
@@ -270,9 +288,16 @@ it.each([true, false])(
       await grid().onFileOpen({ ...child, type: "file" });
     });
 
-    expect(mocks.openWindow).toHaveBeenCalledWith(
-      expect.objectContaining({ isMaximized: maximized }),
-    );
+    expect(mocks.openWindow).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("Document body"));
+    mocks.confirm.mockResolvedValueOnce(false);
+    await act(async () => fireEvent.click(screen.getByText("common.back")));
+    expect(screen.getByText("Document body")).toBeTruthy();
+    expect(mocks.confirm).toHaveBeenCalledOnce();
+    mocks.confirm.mockResolvedValueOnce(true);
+    await act(async () => fireEvent.click(screen.getByText("common.back")));
+    expect(screen.queryByText("Document body")).toBeNull();
+    expect(toolbar().openFiles).toBeTruthy();
   },
 );
 

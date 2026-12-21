@@ -1,4 +1,7 @@
-type Guard = () => boolean | Promise<boolean>;
+import type { ConfirmOptions } from "@/components/surface/surface-scope";
+
+type Confirm = (options: ConfirmOptions) => Promise<boolean>;
+type Guard = (confirm?: Confirm) => boolean | Promise<boolean>;
 
 const guards = new Map<string, Guard>();
 const dirtyProbes = new Map<string, () => boolean>();
@@ -23,9 +26,12 @@ export function registerTabCloseGuard(
 }
 
 /** Whether the tab may close: true when it has no guard or the guard agrees. */
-export async function canCloseTab(tabId: string): Promise<boolean> {
+export async function canCloseTab(
+  tabId: string,
+  confirm?: Confirm,
+): Promise<boolean> {
   const guard = guards.get(tabId);
-  return guard ? await guard() : true;
+  return guard ? await guard(confirm) : true;
 }
 
 /** Whether closing the tab now would ask first (it holds unsaved work). */

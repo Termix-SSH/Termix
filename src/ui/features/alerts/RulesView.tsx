@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/empty-state";
 import { ZapIcon } from "@/components/icons";
 import { ListDetailLayout } from "@/components/layouts/layouts";
 import { FormFooter } from "@/components/form-row";
-import { ListRow } from "@/components/list";
+import { List, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane } from "@/components/pane";
 import { useConfirm } from "@/components/surface/surface-scope";
@@ -164,7 +164,7 @@ export function RulesView({
       title={channels.length === 0 ? t("rules.needChannel") : t("rules.empty")}
     />
   ) : (
-    <div role="group" aria-label={t("sections.rules")}>
+    <List className="m-2" label={t("sections.rules")}>
       {rules.map((rule) => (
         <ListRow
           key={rule.id}
@@ -188,7 +188,7 @@ export function RulesView({
           ]}
         />
       ))}
-    </div>
+    </List>
   );
 
   const detail =

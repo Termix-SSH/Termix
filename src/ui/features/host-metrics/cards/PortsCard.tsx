@@ -2,6 +2,7 @@ import { useCardSettings } from "../card-settings";
 import { Card } from "@/components/card";
 import { SearchBox } from "@/components/search-box";
 import { Select } from "@/components/select";
+import { Table, type TableColumn } from "@/components/table";
 import {
   type ServerMetrics,
   type ListeningPort,
@@ -10,104 +11,143 @@ import { useMemo, useState } from "react";
 import { PlugIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 
-import { kit } from "@/components/kit-looks";
+type Protocol = "all" | "tcp" | "udp";
+
 function formatAddress(addr: string) {
   return addr === "0.0.0.0" || addr === "*" || addr === "::" ? "*" : addr;
 }
 
-function PortRow({ port }: { port: ListeningPort }) {
-  const settings = useCardSettings();
-  return (
-    <div
-      className={`grid ${settings.showDetails === false ? "grid-cols-[3.5rem_3rem_1fr]" : "grid-cols-[3.5rem_3rem_1fr_4rem]"} gap-2 overflow-hidden py-1 font-mono text-small last:border-0 ${kit.lineBottom}`}
-    >
-      <span className="truncate font-strong text-link">{port.localPort}</span>
-      <span className="truncate text-fg-dim">
-        {port.protocol.toUpperCase()}
-      </span>
-      <span className="truncate font-strong">
-        {port.process ?? (port.pid ? `PID:${port.pid}` : "-")}
-      </span>
-      {settings.showDetails !== false && (
-        <span className="truncate text-right text-fg-dim">
-          {formatAddress(port.localAddress)}
-        </span>
-      )}
-    </div>
-  );
+const processOf = (port: ListeningPort) =>
+  port.process ?? (port.pid ? `PID ${port.pid}` : "-");
+
+export function filterPorts(
+  ports: ListeningPort[],
+  query: string,
+  proto: Protocol,
+): ListeningPort[] {
+  const q = query.trim().toLowerCase();
+  return ports.filter((p) => {
+    if (proto !== "all" && p.protocol.toLowerCase() !== proto) return false;
+    if (!q) return true;
+    return (
+      String(p.localPort).includes(q) ||
+      (p.process ?? "").toLowerCase().includes(q) ||
+      String(p.pid ?? "").includes(q) ||
+      p.localAddress.toLowerCase().includes(q)
+    );
+  });
 }
 
 export function PortsCard({ metrics }: { metrics: ServerMetrics | null }) {
   const { t } = useTranslation();
   const settings = useCardSettings();
   const [query, setQuery] = useState("");
-  const [proto, setProto] = useState<"all" | "tcp" | "udp">("all");
+  const [proto, setProto] = useState<Protocol>("all");
   const ports = useMemo(() => metrics?.ports?.ports ?? [], [metrics]);
+  const filtered = useMemo(
+    () => filterPorts(ports, query, proto),
+    [ports, query, proto],
+  );
+  // ss can list the same socket twice, so each row gets its own key.
+  const keys = useMemo(() => {
+    const seen = new Map<string, number>();
+    return new Map(
+      filtered.map((port) => {
+        const base = `${port.protocol}-${port.localAddress}-${port.localPort}-${port.pid ?? ""}`;
+        const count = seen.get(base) ?? 0;
+        seen.set(base, count + 1);
+        return [port, count ? `${base}#${count}` : base] as const;
+      }),
+    );
+  }, [filtered]);
 
-  const filtered = useMemo(() => {
-    const q = query.toLowerCase();
-    return ports.filter((p) => {
-      if (proto !== "all" && p.protocol.toLowerCase() !== proto) return false;
-      if (!q) return true;
-      return (
-        String(p.localPort).includes(q) ||
-        (p.process ?? "").toLowerCase().includes(q) ||
-        String(p.pid ?? "").includes(q) ||
-        p.localAddress.toLowerCase().includes(q)
-      );
-    });
-  }, [ports, query, proto]);
+  const columns: TableColumn<ListeningPort>[] = [
+    {
+      id: "port",
+      header: t("hostMetrics.ports.port"),
+      cell: (port) => port.localPort,
+      sortValue: (port) => Number(port.localPort),
+      width: 72,
+      align: "end",
+      mono: true,
+    },
+    {
+      id: "protocol",
+      header: t("hostMetrics.ports.protocol"),
+      cell: (port) => port.protocol.toUpperCase(),
+      sortValue: (port) => port.protocol,
+      width: 88,
+      dim: true,
+    },
+    {
+      id: "process",
+      header: t("hostMetrics.ports.process"),
+      cell: processOf,
+      sortValue: processOf,
+      width: 140,
+    },
+    ...(settings.showDetails !== false
+      ? [
+          {
+            id: "address",
+            header: t("hostMetrics.ports.address"),
+            cell: (port: ListeningPort) => formatAddress(port.localAddress),
+            sortValue: (port: ListeningPort) => port.localAddress,
+            minWidth: 96,
+            mono: true,
+            dim: true,
+          },
+        ]
+      : []),
+  ];
 
   return (
     <Card
       title={t("hostMetrics.ports.title")}
       icon={<PlugIcon className="size-icon" />}
-      maxBodyHeight={360}
-    >
-      <div className="mb-2 flex items-center gap-1">
+      actions={
+        <>
+          <span className="text-small text-fg-dim tabular-nums">
+            {filtered.length}
+          </span>
+          <Select
+            aria-label={t("hostMetrics.ports.filter")}
+            value={proto}
+            onValueChange={(value) => setProto(value as Protocol)}
+            options={[
+              { value: "all", label: t("hostMetrics.ports.allProtocols") },
+              { value: "tcp", label: "TCP" },
+              { value: "udp", label: "UDP" },
+            ]}
+            className="w-short-field shrink-0"
+          />
+        </>
+      }
+      toolbar={
         <SearchBox
           value={query}
           onChange={setQuery}
           placeholder={t("hostMetrics.ports.search")}
           className="min-w-0 flex-1"
         />
-        <Select
-          value={proto}
-          onChange={(e) => setProto(e.target.value as "all" | "tcp" | "udp")}
-          className="w-compact-list shrink-0"
-        >
-          <option value="all">{t("hostMetrics.ports.allProtocols")}</option>
-          <option value="tcp">TCP</option>
-          <option value="udp">UDP</option>
-        </Select>
-        <span className="shrink-0 text-small tabular-nums text-fg-dim">
-          {filtered.length}
-        </span>
-      </div>
-      <div className="flex flex-col">
-        <div
-          className={`grid ${settings.showDetails === false ? "grid-cols-[3.5rem_3rem_1fr]" : "grid-cols-[3.5rem_3rem_1fr_4rem]"} gap-2 pb-1 text-small font-strong text-fg-dim ${kit.lineBottom}`}
-        >
-          <span>{t("hostMetrics.ports.port")}</span>
-          <span>{t("hostMetrics.ports.protocol")}</span>
-          <span>{t("hostMetrics.ports.process")}</span>
-          {settings.showDetails !== false && (
-            <span className="text-right">{t("hostMetrics.ports.address")}</span>
-          )}
-        </div>
-        {filtered.length === 0 ? (
-          <span className="py-2 text-small italic text-fg-dim">
-            {t("hostMetrics.ports.noData")}
-          </span>
-        ) : (
-          filtered.map((port, i) => (
-            <PortRow
-              key={`${port.protocol}-${port.localPort}-${i}`}
-              port={port}
-            />
-          ))
-        )}
-      </div>
+      }
+      flush
+      scroll={false}
+      maxBodyHeight={420}
+    >
+      <Table
+        label={t("hostMetrics.ports.title")}
+        columns={columns}
+        rows={filtered}
+        rowKey={(port) => keys.get(port) ?? ""}
+        state={
+          <div className="p-6 text-center text-normal text-fg-dim">
+            {ports.length === 0
+              ? t("hostMetrics.ports.noData")
+              : t("hostMetrics.ports.noMatch")}
+          </div>
+        }
+      />
     </Card>
   );
 }

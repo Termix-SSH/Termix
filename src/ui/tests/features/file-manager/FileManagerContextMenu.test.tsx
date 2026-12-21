@@ -48,3 +48,39 @@ describe("FileManagerContextMenu download", () => {
     expect(screen.getByText("fileManager.downloadToLocalFolder")).toBeTruthy();
   });
 });
+
+describe("FileManagerContextMenu other side", () => {
+  const file = { name: "a.txt", path: "/srv/a.txt", type: "file" as const };
+
+  it("copies and moves picked files to the other SFTP side", () => {
+    const onSend = vi.fn();
+    render(
+      <FileManagerContextMenu
+        x={10}
+        y={10}
+        files={[file]}
+        isVisible
+        onClose={vi.fn()}
+        peer={{ peerName: "beta", onSend }}
+      />,
+    );
+    fireEvent.click(screen.getByText("sftpTransfer.copyTo"));
+    expect(onSend).toHaveBeenLastCalledWith([file], false);
+    fireEvent.click(screen.getByText("sftpTransfer.moveTo"));
+    expect(onSend).toHaveBeenLastCalledWith([file], true);
+  });
+
+  it("has no other side entries without one", () => {
+    render(
+      <FileManagerContextMenu
+        x={10}
+        y={10}
+        files={[file]}
+        isVisible
+        onClose={vi.fn()}
+        peer={{ onSend: vi.fn() }}
+      />,
+    );
+    expect(screen.queryByText("sftpTransfer.copyTo")).toBeNull();
+  });
+});

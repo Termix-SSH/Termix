@@ -1,8 +1,16 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 import { FormRow, StickyFooter } from "@/components/form-row";
+import { List, ListRow } from "@/components/list";
 import { Input } from "@/components/input";
+import { Card } from "@/components/card";
 import {
   AdvancedBlock,
   FakeSwitch,
@@ -33,6 +41,19 @@ describe("SectionCard", () => {
     expect(head).toHaveClass("line-b");
     expect(head.textContent).toContain("Test");
     expect(screen.getByLabelText("Address")).toBeTruthy();
+  });
+
+  it("keeps a list rounded inside its padded body", () => {
+    render(
+      <SectionCard title="Providers">
+        <List label="Providers">
+          <ListRow title="Example" />
+        </List>
+      </SectionCard>,
+    );
+    expect(screen.getByRole("group", { name: "Providers" })).toHaveClass(
+      "rounded-card",
+    );
   });
 
   it("puts the label in the label column with the hint under the field", () => {
@@ -172,5 +193,58 @@ describe("Input", () => {
     );
     expect(screen.getByRole("textbox", { name: "Port" })).toBeTruthy();
     expect(screen.getByRole("textbox", { name: "Own name" })).toBeTruthy();
+  });
+});
+
+describe("Card scrolling", () => {
+  it("is a tab stop only while its body overflows", async () => {
+    const size = (name: string, value: () => number) =>
+      vi
+        .spyOn(HTMLElement.prototype, name as "scrollHeight", "get")
+        .mockImplementation(value);
+    let content = 100;
+    size("clientHeight", () => 100);
+    size("scrollHeight", () => content);
+    const card = (rows: number) => (
+      <Card title="Activity">
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i}>row {i}</div>
+        ))}
+      </Card>
+    );
+    const view = render(card(1));
+    const body = document.querySelector("[data-slot=card-body]")!;
+    expect(body).not.toHaveAttribute("tabindex");
+    content = 400;
+    view.rerender(card(2));
+    await waitFor(() => expect(body).toHaveAttribute("tabindex", "0"));
+    vi.restoreAllMocks();
+  });
+});
+
+describe("Card toolbar", () => {
+  it("puts a row under the header with a line, above the body", () => {
+    render(
+      <Card title="Processes" toolbar={<input aria-label="Search" />}>
+        <div>rows</div>
+      </Card>,
+    );
+    const bar = document.querySelector("[data-slot=card-toolbar]")!;
+    expect(bar).toContainElement(screen.getByLabelText("Search"));
+    expect(bar.className).toContain("line-b");
+    const body = document.querySelector("[data-slot=card-body]")!;
+    expect(
+      bar.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("gives a body only card a toolbar too", () => {
+    render(
+      <Card toolbar={<span>filters</span>}>
+        <div>rows</div>
+      </Card>,
+    );
+    expect(document.querySelector("[data-slot=card-toolbar]")).not.toBeNull();
+    expect(document.querySelector("[data-slot=card-body]")).not.toBeNull();
   });
 });

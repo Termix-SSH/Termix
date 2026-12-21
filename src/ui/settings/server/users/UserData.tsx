@@ -1,4 +1,3 @@
-import { SubPageHeader } from "@/components/sub-page";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -76,20 +75,11 @@ export function UserData({
   if (editor) {
     const close = () => setEditor(null);
     return (
-      <div
-        className="flex flex-col gap-3"
-        onKeyDown={(event) => {
-          if (event.key !== "Escape" || event.defaultPrevented) return;
-          event.stopPropagation();
-          close();
-        }}
-      >
-        <SubPageHeader
-          onBack={close}
-          title={t("admin.manageEditorBack", { username: user.username })}
-        />
+      <>
         {editor.kind === "host" ? (
           <HostEditView
+            title={t("admin.managingUserData", { username: user.username })}
+            subPage
             key={editor.host ? editor.host.id : "new-host"}
             host={editor.host}
             hosts={hosts}
@@ -102,6 +92,8 @@ export function UserData({
           />
         ) : (
           <CredentialForm
+            title={t("admin.managingUserData", { username: user.username })}
+            subPage
             key={editor.credential ? editor.credential.id : "new-credential"}
             credential={editor.credential}
             folders={[
@@ -119,7 +111,7 @@ export function UserData({
             }}
           />
         )}
-      </div>
+      </>
     );
   }
 
@@ -193,10 +185,11 @@ export function UserData({
       {loaded && !isHosts && credentials.length === 0 && (
         <Muted>{t("admin.noCredentialsForUser")}</Muted>
       )}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {isHosts
           ? hosts.map((host) => (
               <ListRow
+                boxed
                 key={host.id}
                 icon={<ServerIcon />}
                 title={host.name || host.ip}
@@ -231,6 +224,7 @@ export function UserData({
             ))
           : credentials.map((credential) => (
               <ListRow
+                boxed
                 key={credential.id}
                 icon={<KeyIcon />}
                 title={credential.name}

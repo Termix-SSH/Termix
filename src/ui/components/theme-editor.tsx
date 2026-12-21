@@ -5,7 +5,7 @@ import { Badge } from "@/components/badge";
 import { Button, ButtonGroup, IconButton } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { EmptyState } from "@/components/empty-state";
-import { ErrorLine, FormRow } from "@/components/form-row";
+import { ErrorLine, FormActions, FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { List, ListRow } from "@/components/list";
 import { ColorField } from "@/components/look-controls";
@@ -391,6 +391,13 @@ export function ThemeEditor({
               </Button>
             </div>
           </FormRow>
+          <FormActions>
+            <SearchBox
+              value={query}
+              onChange={setQuery}
+              placeholder={t("themeEditor.search")}
+            />
+          </FormActions>
           {importError && <ErrorLine>{importError}</ErrorLine>}
           {warnings.length > 0 && (
             <ErrorLine>
@@ -409,12 +416,6 @@ export function ThemeEditor({
             }}
           />
         </SectionCard>
-        <SearchBox
-          value={query}
-          onChange={setQuery}
-          placeholder={t("themeEditor.search")}
-          label={t("themeEditor.search")}
-        />
         {groups.length === 0 && <EmptyState title={t("themeEditor.noMatch")} />}
         {groups.map(({ group, label, defs }) => (
           <SectionCard key={group} title={label}>

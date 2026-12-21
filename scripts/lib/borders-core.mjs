@@ -274,6 +274,7 @@ export function extractBoxes() {
       borders,
       shadows,
       scroll: scrollOf(el),
+      stickyHead: !!el.closest("thead.sticky, [role=row].sticky"),
       skipBg: !!el.closest(
         "[data-check-bg=skip], img, video, input[type=color]",
       ),
@@ -398,6 +399,15 @@ function byChance(a, b) {
     [b, a],
   ]) {
     const s = inner.box.scroll;
+    if (
+      inner.o === "h" &&
+      s?.y &&
+      !s.atStartY &&
+      s.id === outer.box.scroll?.id &&
+      outer.box.stickyHead &&
+      !inner.box.stickyHead
+    )
+      return true;
     if (!s || s.id === outer.box.scroll?.id) continue;
     const h = inner.o === "h";
     if (!(h ? s.y : s.x)) continue;
@@ -562,6 +572,10 @@ export function analyzeBoxes({ tokens, boxes, fields = [], menus = [] }) {
       if (v.box === h.box || v.box.layer !== h.box.layer) continue;
       // Lines in different scroll boxes only meet by chance.
       if ((v.box.scroll?.id ?? -1) !== (h.box.scroll?.id ?? -1)) continue;
+      // So do a sticky header and what scrolls under it.
+      const s = v.box.scroll;
+      if (s?.y && !s.atStartY && !!v.box.stickyHead !== !!h.box.stickyHead)
+        continue;
       // A vertical line that stops just short of a horizontal one.
       if (v.pos >= h.from - 0.5 && v.pos + v.width <= h.to + 0.5) {
         const above = v.from - (h.pos + h.width);

@@ -26,7 +26,7 @@ import { ActionSlot } from "../ActionSlot";
 import { useShellController } from "../controller/ShellControllerProvider";
 import { canJoinSplit, isSplitTab } from "../split/split-tabs";
 import { MAX_PANES } from "../split/split-tree";
-import { isSessionTabType } from "../tab-registry";
+import { getTabType, isSessionTabType } from "../tab-registry";
 
 const PARTS = {
   context: {
@@ -49,11 +49,13 @@ export function TabMenuItems({
   tab,
   menu,
   onRename,
+  hostTool = false,
 }: {
   tab: Tab;
   menu: keyof typeof PARTS;
   /** Rename in place, where the tab shows its label. */
   onRename?: () => void;
+  hostTool?: boolean;
 }) {
   const { t } = useTranslation();
   const { tabs, hosts, split } = useShellController();
@@ -62,6 +64,19 @@ export function TabMenuItems({
   const editable = saved && canOpenHostEditor(saved) ? saved : undefined;
   const run = split.handleAction;
   const handle = tabs.handleFor(tab.id);
+  const canOpenMore =
+    hostTool &&
+    tab.host &&
+    [
+      "terminal",
+      "files",
+      "host-metrics",
+      "rdp",
+      "vnc",
+      "ard",
+      "telnet",
+      "docker",
+    ].includes(tab.type);
   return (
     <>
       {isSessionTabType(tab.type) && (
@@ -80,16 +95,39 @@ export function TabMenuItems({
           {t("hosts.editHostAction")}
         </Item>
       )}
+      {canOpenMore && (
+        <Item
+          onSelect={() =>
+            tabs.connectHost(tab.host!, tab.type, { forceNewTab: true })
+          }
+        >
+          <PlusIcon />
+          {t("frame.newToolTab", {
+            tool: t(getTabType(tab.type)?.titleKey ?? tab.type),
+          })}
+        </Item>
+      )}
       <ActionSlot
         slotId="tab.menu"
         when={{ tab, handle }}
         context={() => [tabs.handleFor(tab.id), tab]}
-        renderItem={(item, invoke) => (
-          <Item onSelect={invoke}>
-            {item.icon && <PluginIcon icon={item.icon} />}
-            {t(item.titleKey)}
-          </Item>
-        )}
+        renderItem={(item, invoke) => {
+          if (
+            hostTool &&
+            [
+              "terminal.duplicateTab",
+              "snippets.togglePanel",
+              "file-manager.openFromTab",
+            ].includes(item.actionId)
+          )
+            return null;
+          return (
+            <Item onSelect={invoke}>
+              {item.icon && <PluginIcon icon={item.icon} />}
+              {t(item.titleKey)}
+            </Item>
+          );
+        }}
       />
       {onRename && (
         <Item onSelect={onRename}>

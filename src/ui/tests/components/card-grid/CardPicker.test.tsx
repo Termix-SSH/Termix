@@ -30,6 +30,27 @@ describe("CardPicker", () => {
     expect(screen.getByText("Firing")).toBeTruthy();
   });
 
+  it("shows only card names while keeping descriptions searchable", () => {
+    render(
+      <CardPicker
+        entries={[
+          entry("Dashboard", "Fleet"),
+          { ...entry("Info", "Clock"), description: "Shows the time" },
+        ]}
+        onAdd={() => {}}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: "Clock" }).getAttribute("title"),
+    ).toBe("Shows the time");
+    expect(screen.queryByText("Shows the time")).toBeNull();
+    fireEvent.change(screen.getByLabelText("tileGrid.search"), {
+      target: { value: "time" },
+    });
+    expect(screen.getByRole("button", { name: "Clock" })).toBeTruthy();
+    expect(screen.queryByText("Fleet")).toBeNull();
+  });
+
   it("folds every group when there are many, and opens one on click", () => {
     const groups = ["A", "B", "C", "D", "E"];
     render(

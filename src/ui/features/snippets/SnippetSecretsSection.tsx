@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { usePluginApi, useTranslation } from "@/app-api";
+import {
+  usePluginApi,
+  useTranslation,
+  type SettingsComponentProps,
+} from "@/app-api";
 import { Button, AddButton } from "@/components/button";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
-import {
-  ErrorLine,
-  FormActions,
-  FormRow,
-  SectionHeading,
-} from "@/components/form-row";
+import { ErrorLine, FormRow } from "@/components/form-row";
 import { KeyIcon, PencilIcon, TrashIcon } from "@/components/icons";
-import { ListRow } from "@/components/list";
+import { Table } from "@/components/table";
+import { TableLayout } from "@/components/layouts/layouts";
+import { FormPage } from "@/components/form-page";
+import { SectionCard } from "@/components/section-card";
+import { LoadingState } from "@/components/loading-state";
+import { EmptyState } from "@/components/empty-state";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { isSecretName } from "../../../types/snippets/variables.js";
 import { createSnippetsApi, type SnippetSecret } from "./snippets-api";
@@ -30,12 +34,14 @@ const EMPTY: Draft = { id: null, name: "", value: "", description: "" };
  * The user's saved secrets for {{NAME}} in snippets. Values can be set or
  * replaced but are never shown again.
  */
-export function SnippetSecretsSection() {
+export function SnippetSecretsSection({
+  nav,
+}: Partial<SettingsComponentProps> & { nav?: React.ReactNode } = {}) {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const api = usePluginApi();
   const client = useMemo(() => createSnippetsApi(api), [api]);
-  const [secrets, setSecrets] = useState<SnippetSecret[]>([]);
+  const [secrets, setSecrets] = useState<SnippetSecret[] | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -102,54 +108,27 @@ export function SnippetSecretsSection() {
       description: secret.description ?? "",
     });
 
-  return (
-    <div className="flex flex-col gap-3">
-      <SectionHeading
-        title={t("secrets.title")}
-        description={t("secrets.description", { example: "{{NAME}}" })}
+  if (draft)
+    return (
+      <FormPage
+        title={t(draft.id === null ? "secrets.add" : "secrets.edit")}
+        subPage
+        onCancel={() => setDraft(null)}
         actions={
-          !draft && (
-            <AddButton
-              onClick={() => setDraft(EMPTY)}
-              label={t("secrets.add")}
-            />
-          )
+          <Button
+            variant="primary"
+            busy={saving}
+            disabled={!canSave || saving}
+            onClick={() => void save()}
+          >
+            {t("secrets.save")}
+          </Button>
         }
-      />
-      {secrets.length === 0 && !draft && (
-        <p className="text-normal text-fg-dim">{t("secrets.empty")}</p>
-      )}
-      {secrets.length > 0 && (
-        <div role="group" aria-label={t("secrets.title")}>
-          {secrets.map((secret) => (
-            <ListRow
-              key={secret.id}
-              icon={<KeyIcon />}
-              title={<span className="font-mono">{`{{${secret.name}}}`}</span>}
-              detail={secret.description ?? undefined}
-              onOpen={() => editRow(secret)}
-              menu={[
-                {
-                  id: "edit",
-                  label: t("secrets.edit"),
-                  icon: <PencilIcon />,
-                  onSelect: () => editRow(secret),
-                },
-                {
-                  id: "delete",
-                  label: t("secrets.delete"),
-                  icon: <TrashIcon />,
-                  danger: true,
-                  separator: true,
-                  onSelect: () => void remove(secret),
-                },
-              ]}
-            />
-          ))}
-        </div>
-      )}
-      {draft && (
-        <div className="flex flex-col gap-3">
+        end={
+          <Button onClick={() => setDraft(null)}>{t("secrets.cancel")}</Button>
+        }
+      >
+        <SectionCard title={t("secrets.title")} icon={<KeyIcon />}>
           <FormRow label={t("secrets.name")} htmlFor="snippet-secret-name">
             <Input
               id="snippet-secret-name"
@@ -193,20 +172,69 @@ export function SnippetSecretsSection() {
               }
             />
           </FormRow>
-          <FormActions>
-            <Button
-              variant="primary"
-              disabled={!canSave || saving}
-              onClick={() => void save()}
-            >
-              {t("secrets.save")}
-            </Button>
-            <Button variant="ghost" onClick={() => setDraft(null)}>
-              {t("secrets.cancel")}
-            </Button>
-          </FormActions>
-        </div>
-      )}
-    </div>
+        </SectionCard>
+      </FormPage>
+    );
+  return (
+    <TableLayout
+      actions={
+        <>
+          {nav}
+          <AddButton
+            variant="primary"
+            onClick={() => setDraft(EMPTY)}
+            label={t("secrets.add")}
+          />
+        </>
+      }
+    >
+      <Table<SnippetSecret>
+        label={t("secrets.title")}
+        rows={secrets ?? []}
+        rowKey={(secret) => String(secret.id)}
+        columns={[
+          {
+            id: "name",
+            header: t("secrets.name"),
+            cell: (secret) => (
+              <span className="font-mono">{`{{${secret.name}}}`}</span>
+            ),
+            sortValue: (secret) => secret.name,
+          },
+          {
+            id: "description",
+            header: t("secrets.descriptionLabel"),
+            cell: (secret) => secret.description ?? "",
+          },
+        ]}
+        onRowOpen={editRow}
+        rowActions={(secret) => [
+          {
+            id: "edit",
+            label: t("secrets.edit"),
+            icon: <PencilIcon />,
+            onSelect: () => editRow(secret),
+          },
+          {
+            id: "delete",
+            label: t("secrets.delete"),
+            icon: <TrashIcon />,
+            danger: true,
+            onSelect: () => void remove(secret),
+          },
+        ]}
+        state={
+          secrets ? (
+            <EmptyState
+              icon={KeyIcon}
+              title={t("secrets.empty")}
+              hint={t("secrets.description", { example: "{{NAME}}" })}
+            />
+          ) : (
+            <LoadingState />
+          )
+        }
+      />
+    </TableLayout>
   );
 }

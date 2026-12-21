@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
-import { DocsLink } from "@/components/docs-link";
 import { Textarea } from "@/components/textarea";
 import { Facts } from "@/components/panel-layout";
 import {
@@ -95,12 +94,8 @@ export function Tls() {
     <SettingRow
       id="security.tls"
       label={t("admin.sectionSsl")}
-      hint={
-        <>
-          {t("admin.sslDescription")}{" "}
-          <DocsLink core="https">{t("admin.sslDocsLink")}</DocsLink>
-        </>
-      }
+      hint={t("admin.sslDescription")}
+      help="https"
       wide
     >
       <div className="flex flex-wrap items-center gap-2 text-normal">

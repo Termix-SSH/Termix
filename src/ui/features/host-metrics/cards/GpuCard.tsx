@@ -8,7 +8,7 @@ import {
   type GpuProcess,
 } from "../../../../types/host-metrics/stats-widgets.js";
 import { useId } from "react";
-import { CpuIcon } from "@/components/icons";
+import { ZapIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import type { GpuHistories, GpuHistory } from "./gpu-history";
 
@@ -151,7 +151,7 @@ export function GpuCard({
   return (
     <Card
       title={t("hostMetrics.gpu.title")}
-      icon={<CpuIcon className="size-icon" />}
+      icon={<ZapIcon className="size-icon" />}
       actions={
         driverVersion ? (
           <span className="font-mono text-small text-fg-dim">

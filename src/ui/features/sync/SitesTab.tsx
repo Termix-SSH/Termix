@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { usePluginApi, useTranslation } from "@/app-api";
 import type { SettingsComponentProps } from "@/app-api";
 import { ListRow } from "@/components/list";
-import { FormFooter } from "@/components/form-row";
+import { FormFooter, SectionHeading } from "@/components/form-row";
 import { AddButton } from "@/components/button";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
@@ -176,12 +176,12 @@ export function SitesSetting(_props: SettingsComponentProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-normal font-strong">{t("sites.title")}</h2>
-        <AddButton label={t("sites.add")} onClick={() => setForm(EMPTY)} />
-      </div>
-
-      <p className="text-small text-fg-dim">{t("sites.intro")}</p>
+      <SectionHeading title={t("sites.title")} description={t("sites.intro")} />
+      <AddButton
+        className="w-fit"
+        label={t("sites.add")}
+        onClick={() => setForm(EMPTY)}
+      />
 
       {overview && overview.sites > 0 && (
         <div className="flex flex-wrap gap-6">

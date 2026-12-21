@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/status";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SearchBox } from "@/components/search-box";
@@ -9,6 +10,7 @@ import {
   SortDescIcon,
   XIcon,
 } from "@/components/icons";
+import { List, ListRow } from "@/components/list";
 import { Button } from "@/components/button";
 import { Select } from "@/components/select";
 import { FakeSwitch } from "@/components/section-card";
@@ -118,18 +120,9 @@ export function Group({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col">
-      <GroupHeading
-        plain
-        title={title}
-        count={count}
-        className={`px-3 py-1 ${kit.lineBottom}`}
-      />
-      {hint && (
-        <p className={`px-3 py-1 text-small text-fg-dim ${kit.lineBottom}`}>
-          {hint}
-        </p>
-      )}
+    <section className="flex flex-col gap-2 py-2">
+      <GroupHeading plain title={title} count={count} className="px-1 py-1" />
+      {hint && <p className="px-1 py-1 text-small text-fg-dim">{hint}</p>}
       {children}
     </section>
   );
@@ -172,6 +165,7 @@ export function PluginCollection({
       <DataView
         items={plugins}
         view="list"
+        framed
         getKey={(p) => p.id}
         renderCard={renderCard}
         columns={{}}
@@ -200,23 +194,35 @@ export function NameCell({
   plugin,
   muted,
   manager,
+  children,
 }: {
   plugin: PluginEntry;
   muted?: boolean;
   manager: PluginsManager;
+  children?: React.ReactNode;
 }) {
   return (
-    <>
+    <div className="min-w-0 py-2">
       <div className="flex min-w-0 items-center gap-2">
         <PluginIconBox name={plugin.icon} size="row" muted={muted} />
-        <span className={cn("truncate font-strong", muted && "text-fg-dim")}>
-          {plugin.name}
+        <div className="flex min-w-0 flex-col">
+          <span className={cn("truncate font-strong", muted && "text-fg-dim")}>
+            {plugin.name}
+          </span>
+          <span
+            className="truncate text-small text-fg-dim"
+            title={plugin.description}
+          >
+            {plugin.description}
+          </span>
           {plugin.author && (
-            <span className="block truncate text-small font-normal text-fg-dim">
+            <span className="truncate text-small text-fg-dim">
               {plugin.author}
             </span>
           )}
-        </span>
+          <AdoptionLine plugin={plugin} manager={manager} />
+          {children}
+        </div>
         {plugin.unverified && <UnverifiedBadge />}
         <SourceBadge
           source={plugin.source}
@@ -224,16 +230,7 @@ export function NameCell({
         />
         {plugin.isBeta && <BetaBadge />}
       </div>
-      <AdoptionLine plugin={plugin} manager={manager} />
-    </>
-  );
-}
-
-export function DescriptionCell({ plugin }: { plugin: PluginEntry }) {
-  return (
-    <span className="text-fg-dim" title={plugin.description}>
-      {plugin.description}
-    </span>
+    </div>
   );
 }
 
@@ -254,30 +251,28 @@ export function FacetGroup<T extends string>({
   const row = (key: T | null, label: string, count?: number) => {
     const active = value === key;
     return (
-      <button
+      <ListRow
         key={key ?? "__all"}
-        type="button"
+        role="button"
         aria-pressed={active}
-        onClick={() => onChange(key)}
-        className={cn(
-          "flex w-full items-center gap-2 px-2 py-1 text-left text-small",
-          active
-            ? `text-link ${kit.selected}`
-            : `text-fg-dim hover:text-fg ${kit.hover}`,
-        )}
-      >
-        <span className="min-w-0 flex-1 truncate">{label}</span>
-        {count !== undefined && (
-          <span className="shrink-0 text-small tabular-nums">{count}</span>
-        )}
-      </button>
+        selected={active}
+        title={label}
+        onSelect={() => onChange(key)}
+        end={
+          count === undefined ? undefined : (
+            <span className="text-small tabular-nums">{count}</span>
+          )
+        }
+      />
     );
   };
   return (
     <div className="flex flex-col gap-1">
       <span className="px-2 pb-1 text-small text-fg-dim">{title}</span>
-      {row(null, allLabel)}
-      {options.map((o) => row(o.value, o.label, o.count))}
+      <List label={title}>
+        {row(null, allLabel)}
+        {options.map((o) => row(o.value, o.label, o.count))}
+      </List>
     </div>
   );
 }
@@ -312,7 +307,7 @@ export function FilterRail({
   }));
   const byRegistry = applyFacets(rows, facets, "registry");
   const registryOptions =
-    registries && registries.length > 1
+    registries && registries.length > 0
       ? registries.map((r) => ({
           value: r.id,
           label: r.name,
@@ -320,7 +315,7 @@ export function FilterRail({
         }))
       : [];
   return (
-    <div className="flex flex-col gap-4 py-3">
+    <div className="flex flex-col gap-3 p-3">
       <FacetGroup
         title={t("plugins.manager.filters.type")}
         allLabel={t("plugins.manager.filters.allTypes")}
@@ -365,7 +360,7 @@ export function RailToggle({
   return (
     <label className="flex items-center justify-between gap-2" title={hint}>
       <span className="text-small text-fg-dim">{label}</span>
-      <FakeSwitch checked={checked} onChange={onChange} />
+      <FakeSwitch aria-label={label} checked={checked} onChange={onChange} />
     </label>
   );
 }
@@ -411,7 +406,7 @@ export function ActiveFilters({
           key={chip.key}
           type="button"
           onClick={() => onFacets({ ...facets, [chip.key]: null })}
-          className={`flex items-center gap-1 px-1 py-0 text-small text-link ${kit.selected} ${kit.pickedBox} ${kit.hoverSelected}`}
+          className={`flex items-center gap-1 rounded-control px-1 py-0 text-small text-link ${kit.selected} ${kit.pickedBox} ${kit.hoverSelected}`}
           aria-label={t("plugins.manager.filters.remove", {
             name: chip.label,
           })}
@@ -535,13 +530,14 @@ export function FilteredLayout({
   return (
     <div className="@container flex min-h-0 flex-1">
       <aside
+        aria-label={t("plugins.manager.filters.button")}
         className={`hidden w-menu shrink-0 overflow-y-auto thin-scrollbar @3xl:block ${kit.lineRight}`}
       >
         {rail}
       </aside>
       <div
         ref={scrollRef}
-        className="min-h-0 flex-1 overflow-y-auto thin-scrollbar"
+        className="min-h-0 min-w-0 flex-1 overflow-y-auto thin-scrollbar p-3"
       >
         {open && <div className={`@3xl:hidden ${kit.lineBottom}`}>{rail}</div>}
         {children(button)}
@@ -565,7 +561,7 @@ export function CardHead({
     <button
       type="button"
       onClick={onOpen}
-      className="group/open flex flex-1 items-start gap-3 p-3 text-left"
+      className="group/open flex min-w-0 flex-1 items-start gap-3 p-3 text-left"
     >
       <PluginIconBox name={plugin.icon} muted={muted} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -577,7 +573,7 @@ export function CardHead({
         >
           {plugin.name}
         </span>
-        <span className="line-clamp-2 text-small text-fg-dim">
+        <span className="line-clamp-1 text-small text-fg-dim">
           {plugin.description}
         </span>
         <Facts className="text-small text-fg-dim">{facts}</Facts>
@@ -599,23 +595,10 @@ export function StatusCell({ plugin }: { plugin: PluginEntry }) {
   const running = plugin.status === "running";
   const failed = plugin.status === "failed" || plugin.status === "blocked";
   return (
-    <span
-      className="flex min-w-0 items-center gap-1 text-fg-dim"
-      title={failed ? (plugin.lastError ?? undefined) : undefined}
-    >
-      {failed ? (
-        <AlertIcon className="size-3 shrink-0 text-error" />
-      ) : (
-        <span
-          className={cn(
-            "size-2 shrink-0",
-            running ? kit.okFill : kit.hoverFill,
-          )}
-        />
-      )}
-      <span className="truncate">
+    <span title={failed ? (plugin.lastError ?? undefined) : undefined}>
+      <StatusBadge tone={failed ? "bad" : running ? "ok" : "idle"}>
         <PluginStatusLabel plugin={plugin} />
-      </span>
+      </StatusBadge>
     </span>
   );
 }

@@ -76,7 +76,7 @@ export function LiveUsage({
         {stats.map((stat) => (
           <div key={stat.caption} className="flex min-w-0 flex-col">
             <span className="text-small text-fg-dim">{stat.caption}</span>
-            <span className="truncate font-mono text-small font-strong tabular-nums">
+            <span className="truncate font-mono text-normal tabular-nums">
               {stat.value}
             </span>
           </div>

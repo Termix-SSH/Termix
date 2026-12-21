@@ -1,3 +1,4 @@
+import { ToolsIcon } from "@/components/icons";
 /* eslint-disable react-refresh/only-export-components */
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -90,7 +91,7 @@ export function ToolsSection({
   const { t } = useTranslation();
   if (tools.length === 0) return null;
   return (
-    <SectionCard title={t("hostEditor.toolsOnHost")}>
+    <SectionCard title={t("hostEditor.toolsOnHost")} icon={<ToolsIcon />}>
       <div
         role="group"
         aria-label={t("hostEditor.toolsOnHost")}

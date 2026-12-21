@@ -194,7 +194,6 @@ export function buildToolEntries(t: Translate, ctx: ToolContext): ToolEntry[] {
     {
       key: "sendCustomKey",
       group: "keys",
-      icon: TypographyIcon,
       label: t("terminalTools.keys.custom"),
       run: withHandle((handle) => handle.openTool("sendKey")),
     },

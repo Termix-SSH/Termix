@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import {
   gridSizeStyle,
@@ -98,6 +99,7 @@ export function DataView<T>({
   items,
   view,
   density,
+  framed = false,
   getKey,
   renderCard,
   columns,
@@ -112,6 +114,7 @@ export function DataView<T>({
   items: T[];
   view: PanelViewMode;
   density?: PanelDensity;
+  framed?: boolean;
   getKey: (item: T) => string;
   renderCard: (item: T) => React.ReactNode;
   /** Breakpoint columns, used when no size is given. */
@@ -126,6 +129,7 @@ export function DataView<T>({
   empty: React.ReactNode;
   className?: string;
 }) {
+  const { t } = useTranslation();
   if (items.length === 0) {
     return (
       <div className="flex flex-1 items-center justify-center">{empty}</div>
@@ -157,7 +161,11 @@ export function DataView<T>({
   return (
     <div className="min-w-0">
       <div
-        className={cn("@container", className)}
+        className={cn(
+          "@container",
+          framed && "rounded-card line-box overflow-hidden bg-frame",
+          className,
+        )}
         style={
           {
             "--data-view-cols": templates.base,
@@ -171,7 +179,8 @@ export function DataView<T>({
           role="row"
           className={cn(
             LIST_GRID_CLASS,
-            "sticky top-0 z-10 items-center border-b border-line bg-content text-small font-strong text-fg-dim",
+            "sticky top-0 z-10 items-center border-b border-line text-small font-strong text-fg-dim",
+            framed ? "bg-frame" : "bg-content",
           )}
         >
           {listColumns.map((column) => (
@@ -184,7 +193,11 @@ export function DataView<T>({
                 columnVisibility(column.hideBelow),
               )}
             >
-              {column.header}
+              {column.header === "" ? (
+                <span className="sr-only">{t("common.actions")}</span>
+              ) : (
+                column.header
+              )}
             </span>
           ))}
         </div>
@@ -199,7 +212,8 @@ export function DataView<T>({
                 onClick={onRowClick ? () => onRowClick(item) : undefined}
                 className={cn(
                   LIST_GRID_CLASS,
-                  "items-center border-b border-line text-small last:border-line",
+                  "items-center border-b border-line py-1 text-small",
+                  framed && "last:border-b-0",
                   rowHeight,
                   onRowClick && "cursor-pointer",
                   active ? "bg-selected" : "hover:bg-hover",

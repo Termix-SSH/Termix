@@ -225,6 +225,14 @@ export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
           className,
         )}
         {...props}
+        aria-keyshortcuts={onClose ? "Delete" : props["aria-keyshortcuts"]}
+        onKeyDown={(event) => {
+          props.onKeyDown?.(event);
+          if (onClose && event.key === "Delete" && !event.defaultPrevented) {
+            event.preventDefault();
+            onClose();
+          }
+        }}
         // After the props, so a menu trigger around it keeps these.
         data-slot="tool-tab"
         data-active={active || undefined}
@@ -241,7 +249,15 @@ export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
         className={cn(pill, "pr-2")}
       >
         {button}
-        <RowEndButton always label={closeLabel ?? ""} onClick={onClose}>
+        {/* A tab list may only hold tabs, so screen readers and the
+            keyboard close the tab with Delete instead. */}
+        <RowEndButton
+          always
+          label={closeLabel ?? ""}
+          onClick={onClose}
+          aria-hidden
+          tabIndex={-1}
+        >
           <XIcon />
         </RowEndButton>
       </span>
@@ -372,7 +388,7 @@ export function OverlayBox({
 }) {
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-overlay px-4 pt-tab-bar"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -382,7 +398,7 @@ export function OverlayBox({
         aria-label={label}
         data-area="float"
         className={cn(
-          "mt-tab-bar flex max-h-dialog w-full max-w-dialog flex-col overflow-hidden rounded-card line-box bg-frame text-fg shadow-dialog",
+          "flex max-h-dialog w-full max-w-dialog flex-col overflow-hidden rounded-card line-box bg-frame text-fg shadow-dialog",
           className,
         )}
         {...props}

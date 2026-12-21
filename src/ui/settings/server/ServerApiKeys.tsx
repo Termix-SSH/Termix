@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Badge } from "@/components/badge";
 import { AddButton } from "@/components/button";
-import { DocsLink } from "@/components/docs-link";
 import { KeyIcon, TrashIcon } from "@/components/icons";
 import { ListRow } from "@/components/list";
 import { Facts } from "@/components/panel-layout";
@@ -66,12 +65,8 @@ export function ServerApiKeys({ userId }: { userId: string }) {
     <SettingRow
       id="security.apiKeys"
       label={t("admin.sectionApiKeys")}
-      hint={
-        <>
-          {t("admin.apiKeysCount", { count: keys?.length ?? 0 })}{" "}
-          <DocsLink core="apiKeys">{t("admin.apiKeysDocsLink")}</DocsLink>
-        </>
-      }
+      hint={t("admin.apiKeysCount", { count: keys?.length ?? 0 })}
+      help="apiKeys"
       wide
     >
       {users ? (
@@ -89,9 +84,10 @@ export function ServerApiKeys({ userId }: { userId: string }) {
         />
       )}
       {keys?.length === 0 && <Muted>{t("settings.nothingHere")}</Muted>}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {keys?.map((key) => (
           <ListRow
+            boxed
             key={key.id}
             icon={<KeyIcon />}
             title={key.name}

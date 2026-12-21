@@ -544,20 +544,17 @@ export function HostsPanel({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="start"
-                  className="text-small min-w-menu"
+                  className="text-small w-menu"
                 >
-                  {filterActive && (
-                    <>
-                      <DropdownMenuItem
-                        onClick={handleFilterClear}
-                        className="flex items-center gap-1 text-link"
-                      >
-                        <XIcon className="size-3 shrink-0" />
-                        {t("hosts.filterClearAll")}
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                    </>
-                  )}
+                  <DropdownMenuItem
+                    disabled={!filterActive}
+                    onSelect={handleFilterClear}
+                    className="text-link"
+                  >
+                    <XIcon />
+                    {t("hosts.filterClearAll")}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuLabel>
                     {t("hosts.filterStatusGroup")}
                   </DropdownMenuLabel>
@@ -665,7 +662,7 @@ export function HostsPanel({
                   className="text-small min-w-menu"
                 >
                   <DropdownMenuSub>
-                    <DropdownMenuSubTrigger className="flex items-center gap-2">
+                    <DropdownMenuSubTrigger>
                       <StackIcon className="size-icon shrink-0" />
                       {t("hosts.groupBy")}
                       {groupKey !== "folder" && (
@@ -709,7 +706,7 @@ export function HostsPanel({
                       )
                     }
                   >
-                    <FileDirectoryIcon className="size-icon mr-2" />
+                    <FileDirectoryIcon className="size-icon" />
                     {t("hosts.newFolder")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -717,7 +714,7 @@ export function HostsPanel({
                       window.dispatchEvent(new CustomEvent("hosts:expand-all"))
                     }
                   >
-                    <UnfoldIcon className="size-icon mr-2" />
+                    <UnfoldIcon className="size-icon" />
                     {t("hosts.expandAll")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -727,7 +724,7 @@ export function HostsPanel({
                       )
                     }
                   >
-                    <FoldIcon className="size-icon mr-2" />
+                    <FoldIcon className="size-icon" />
                     {t("hosts.collapseAll")}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
@@ -735,7 +732,7 @@ export function HostsPanel({
                     onClick={toggleSelectionMode}
                     className={selectionMode ? "text-link" : ""}
                   >
-                    <ChecklistIcon className="size-icon mr-2" />
+                    <ChecklistIcon className="size-icon" />
                     {selectionMode
                       ? t("hosts.exitSelectionTitle")
                       : t("hosts.selectHosts")}
@@ -749,13 +746,13 @@ export function HostsPanel({
                       )
                     }
                   >
-                    <SlidersIcon className="size-icon mr-2" />
+                    <SlidersIcon className="size-icon" />
                     {t("hostDefaults.menuMyDefaults")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => openSettingsPage("host-list")}
                   >
-                    <SlidersIcon className="size-icon mr-2" />
+                    <SlidersIcon className="size-icon" />
                     {t("settings.openHostList")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -764,13 +761,13 @@ export function HostsPanel({
                   >
                     <RefreshIcon
                       busy={Boolean(refreshing)}
-                      className="size-icon mr-2"
+                      className="size-icon"
                     />
                     {t("hosts.refreshBtn2")}
                   </DropdownMenuItem>
                   {hasImportMenu && (
                     <DropdownMenuSub>
-                      <DropdownMenuSubTrigger className="flex items-center gap-2">
+                      <DropdownMenuSubTrigger>
                         <UploadIcon className="size-icon shrink-0" />
                         {t("hosts.importExportBtn")}
                       </DropdownMenuSubTrigger>
@@ -792,7 +789,7 @@ export function HostsPanel({
                                 )
                               }
                             >
-                              {Icon && <Icon className="size-icon mr-2" />}
+                              {Icon && <Icon className="size-icon" />}
                               {t(item.titleKey)}
                             </DropdownMenuItem>
                           );

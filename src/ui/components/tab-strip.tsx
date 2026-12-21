@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
-import { useTranslation } from "react-i18next";
+import type { ReactNode } from "react";
+import { ButtonGroup } from "@/components/button";
 import { cn } from "@/lib/utils";
 
 interface TabStripItem {
@@ -11,139 +10,53 @@ interface TabStripItem {
   count?: number;
 }
 
-/** Scrollable tabs with overflow arrows. */
+/**
+ * View tabs as the shared button group. It scrolls sideways when it does
+ * not fit.
+ */
 export function TabStrip({
   tabs,
   activeTab,
   onTabChange,
   isActive,
-  variant = "primary",
   trailing,
   className,
+  label,
 }: {
   tabs: TabStripItem[];
   activeTab: string;
   onTabChange: (id: string) => void;
   isActive?: (id: string) => boolean;
+  /** Kept for old callers; there is one look now. */
   variant?: "primary" | "secondary";
-  /** Sits after the tabs, outside the scroll area. */
+  /** Sits after the tabs. */
   trailing?: ReactNode;
   className?: string;
+  label?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { t } = useTranslation();
-  const [scroll, setScroll] = useState({ left: false, right: false });
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const update = () =>
-      setScroll({
-        left: el.scrollLeft > 1,
-        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
-      });
-    const observer =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    observer?.observe(el);
-    if (el.firstElementChild) observer?.observe(el.firstElementChild);
-    el.addEventListener("scroll", update);
-    update();
-    return () => {
-      observer?.disconnect();
-      el.removeEventListener("scroll", update);
-    };
-  }, [tabs]);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      // Only a strip that overflows turns the wheel sideways; otherwise the
-      // page under it keeps scrolling.
-      if (e.deltaY === 0 || el.scrollWidth <= el.clientWidth) return;
-      e.preventDefault();
-      el.scrollLeft += e.deltaY;
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, []);
-
-  const renderTab = (tab: TabStripItem) => {
-    const active = isActive ? isActive(tab.id) : activeTab === tab.id;
-    return (
-      <button
-        key={tab.id}
-        type="button"
-        data-slot="tab-strip-tab"
-        data-state={active ? "active" : "inactive"}
-        onClick={() => onTabChange(tab.id)}
-        className={`flex items-center gap-1 rounded-control px-3 ${
-          variant === "secondary" ? "py-1 text-small" : "py-2 text-small"
-        } font-strong whitespace-nowrap shrink-0 ${
-          active ? "bg-selected text-selected-fg" : "text-fg-dim hover:text-fg"
-        }`}
-      >
-        {tab.icon}
-        {tab.label}
-        {tab.count !== undefined && (
-          <span className="text-small tabular-nums opacity-60">
-            {tab.count}
-          </span>
-        )}
-      </button>
-    );
-  };
-
-  const overflow = scroll.left || scroll.right;
+  const value = isActive
+    ? (tabs.find((tab) => isActive(tab.id))?.id ?? "")
+    : activeTab;
   return (
     <div
       data-slot="tab-strip"
-      className={cn(
-        "flex min-w-0 items-center",
-        variant === "secondary" && "border-t border-line",
-        className,
-      )}
+      className={cn("flex min-w-0 items-center gap-2", className)}
     >
-      {overflow && (
-        <button
-          type="button"
-          aria-label={t("common.scrollTabsLeft")}
-          title={t("common.scrollTabsLeft")}
-          disabled={!scroll.left}
-          className="shrink-0 p-1 disabled:opacity-30"
-          onClick={() =>
-            ref.current?.scrollBy({
-              left: -ref.current.clientWidth * 0.75,
-              behavior: "instant",
-            })
-          }
-        >
-          <ChevronLeftIcon className="size-4" />
-        </button>
-      )}
-      <div ref={ref} className="min-w-0 flex-1 overflow-x-auto scrollbar-none">
-        <div data-slot="tab-strip-list" className="flex min-w-max gap-1 px-1">
-          {tabs.map(renderTab)}
-        </div>
-      </div>
-      {overflow && (
-        <button
-          type="button"
-          aria-label={t("common.scrollTabsRight")}
-          title={t("common.scrollTabsRight")}
-          disabled={!scroll.right}
-          className="shrink-0 p-1 disabled:opacity-30"
-          onClick={() =>
-            ref.current?.scrollBy({
-              left: ref.current.clientWidth * 0.75,
-              behavior: "instant",
-            })
-          }
-        >
-          <ChevronRightIcon className="size-4" />
-        </button>
-      )}
+      <ButtonGroup
+        tabs
+        value={value}
+        onChange={onTabChange}
+        label={label}
+        className="min-w-0"
+        items={tabs.map((tab) => ({
+          value: tab.id,
+          label: tab.label,
+          icon: tab.icon,
+          count: tab.count,
+        }))}
+      />
       {trailing && (
-        <div className="flex shrink-0 items-center gap-1 px-2 [&_[data-slot=button]]:!h-6 [&_[data-slot=button][data-size^=icon]]:!size-6 [&_[data-slot=input]]:!h-6 [&_[data-slot=select-trigger]]:!h-6 [&_[data-slot=segmented]]:!h-6 [&_[data-slot=view-toggle]]:!h-6">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           {trailing}
         </div>
       )}

@@ -227,9 +227,10 @@ export function defaultGrid(
   registered: string[],
   room = 0,
   previous = false,
+  fleetHeight = previous ? FLEET_HEIGHT : 104,
 ): GridCard[] {
   const has = (id: string) => registered.includes(id);
-  const height = previous ? FLEET_HEIGHT : 104;
+  const height = fleetHeight;
   const cards: GridCard[] = [
     { key: "fleet_0", id: "fleet", x: 0, y: 0, w: 12, h: height },
   ];

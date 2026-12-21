@@ -22,6 +22,7 @@ export interface CardPickerEntry {
   /** Group heading, usually the plugin name. */
   group: string;
   kind: CardKind;
+  /** Not shown: some entries have none, and the list reads cleaner as text. */
   icon?: ReactNode;
   /** Already on the grid; shown checked and not added twice. */
   placed?: boolean;
@@ -156,7 +157,7 @@ export function CardPicker({
             searching ||
             (foldByDefault ? folded.has(group) : !folded.has(group));
           return (
-            <div key={group} className="border-b border-line last:border-b-0">
+            <div key={group} className="border-b border-line">
               <button
                 type="button"
                 onClick={() => toggle(group)}
@@ -184,18 +185,10 @@ export function CardPicker({
                         disabled={entry.placed}
                         onClick={() => onAdd(entry)}
                         title={entry.description}
-                        className="flex w-full items-center gap-2 px-3 py-1 text-left text-small hover:bg-hover disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent"
+                        className="flex h-control w-full items-center gap-2 px-3 text-left text-small hover:bg-hover disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent"
                       >
-                        <span className="flex size-4 shrink-0 items-center justify-center text-fg-dim [&_svg]:size-3">
-                          {entry.icon}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate">{entry.title}</span>
-                          {entry.description && (
-                            <span className="block truncate text-small text-fg-dim">
-                              {entry.description}
-                            </span>
-                          )}
+                        <span className="min-w-0 flex-1 truncate">
+                          {entry.title}
                         </span>
                         {entry.placed ? (
                           <CheckIcon className="size-3 shrink-0 text-accent" />

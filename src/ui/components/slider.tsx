@@ -3,7 +3,10 @@ import * as SliderPrimitive from "@radix-ui/react-slider";
 
 import { cn } from "@/lib/utils";
 
-/** The name goes on each thumb, which is what a screen reader focuses. */
+/**
+ * The name goes on each thumb, which is what a screen reader focuses.
+ * `valueText` shows the value at the right end of the bar, on the same row.
+ */
 function Slider({
   className,
   defaultValue,
@@ -11,8 +14,11 @@ function Slider({
   min = 0,
   max = 100,
   "aria-label": ariaLabel,
+  valueText,
   ...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) {
+}: React.ComponentProps<typeof SliderPrimitive.Root> & {
+  valueText?: React.ReactNode;
+}) {
   const _values = React.useMemo(
     () =>
       Array.isArray(value)
@@ -23,7 +29,8 @@ function Slider({
     [value, defaultValue, min, max],
   );
 
-  return (
+  const withValue = valueText !== undefined;
+  const slider = (
     <SliderPrimitive.Root
       data-slot="slider"
       defaultValue={defaultValue}
@@ -32,6 +39,7 @@ function Slider({
       max={max}
       className={cn(
         "relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50 data-[orientation=horizontal]:h-control data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-form-label data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col",
+        withValue && "min-w-0 flex-1",
         className,
       )}
       {...props}
@@ -58,6 +66,21 @@ function Slider({
         />
       ))}
     </SliderPrimitive.Root>
+  );
+  if (!withValue) return slider;
+  return (
+    <div
+      data-slot="slider-field"
+      className="flex w-full min-w-0 items-center gap-3"
+    >
+      {slider}
+      <output
+        aria-hidden
+        className="min-w-short-field shrink-0 whitespace-nowrap text-right text-small tabular-nums text-fg-dim"
+      >
+        {valueText}
+      </output>
+    </div>
   );
 }
 

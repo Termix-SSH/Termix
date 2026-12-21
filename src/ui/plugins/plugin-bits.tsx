@@ -37,7 +37,7 @@ export function PluginIconBox({
     <div
       className={cn(
         box,
-        `flex shrink-0 items-center justify-center ${kit.hoverFill} ${kit.lineBox}`,
+        `flex shrink-0 items-center justify-center rounded-control ${kit.hoverFill} ${kit.lineBox}`,
         muted && "opacity-40",
       )}
     >

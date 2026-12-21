@@ -1,4 +1,4 @@
-import { SubPageHeader, useSubPage } from "@/components/sub-page";
+import { SubPage } from "@/components/sub-page";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -78,9 +78,10 @@ function UserSessions({ user }: { user: AdminUser }) {
       }
     >
       {sessions?.length === 0 && <Muted>{t("admin.noSessionsForUser")}</Muted>}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {sessions?.map((session) => (
           <ListRow
+            boxed
             key={session.id}
             icon={<DeviceDesktopIcon />}
             title={session.deviceInfo}
@@ -211,7 +212,7 @@ export function UserPage({
   const canManage = isAdmin || has("admin.users.manage");
   const canManageSessions = isAdmin || has("admin.sessions.manage");
   const [tab, setTab] = React.useState("account");
-  const subPage = useSubPage(onBack);
+
   const unlocked = user.dataUnlocked !== false;
   const pluginTabs = useActionSlot("admin.userTabs").filter(
     (entry) => entry.kind === "component" && entry.component,
@@ -247,33 +248,30 @@ export function UserPage({
   const PluginView = pluginTab?.component;
 
   return (
-    <div {...subPage} className="flex min-h-0 flex-col outline-none">
-      <SubPageHeader
-        onBack={onBack}
-        backLabel={t("admin.backToUsers")}
-        title={user.displayName || user.username}
-      >
-        {user.isAdmin && (
-          <Badge variant="accent">{t("admin.adminBadge")}</Badge>
-        )}
-        {user.disabled && (
-          <Badge variant="error">
-            {user.disabledReason === "pending_approval"
-              ? t("admin.pendingBadge")
-              : t("admin.disabledBadge")}
-          </Badge>
-        )}
-        {!unlocked && (
-          <Badge variant="warn">{t("admin.dataLockedBadge")}</Badge>
-        )}
-      </SubPageHeader>
-      <TabStrip
-        variant="secondary"
-        tabs={tabs}
-        activeTab={tab}
-        onTabChange={setTab}
-      />
+    <SubPage
+      onBack={onBack}
+      backLabel={t("admin.backToUsers")}
+      title={user.displayName || user.username}
+      status={
+        <>
+          {user.isAdmin && (
+            <Badge variant="accent">{t("admin.adminBadge")}</Badge>
+          )}
+          {user.disabled && (
+            <Badge variant="error">
+              {user.disabledReason === "pending_approval"
+                ? t("admin.pendingBadge")
+                : t("admin.disabledBadge")}
+            </Badge>
+          )}
+          {!unlocked && (
+            <Badge variant="warn">{t("admin.dataLockedBadge")}</Badge>
+          )}
+        </>
+      }
+    >
       <PlaceBody>
+        <TabStrip tabs={tabs} activeTab={tab} onTabChange={setTab} />
         {tab === "account" && (
           <UserAccount
             user={user}
@@ -303,6 +301,6 @@ export function UserPage({
           <DeleteUser user={user} isAdmin={isAdmin} onDeleted={onDeleted} />
         )}
       </PlaceBody>
-    </div>
+    </SubPage>
   );
 }

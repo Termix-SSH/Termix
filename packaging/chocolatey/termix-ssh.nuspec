@@ -15,7 +15,7 @@
     <docsUrl>https://docs.termix.site/install</docsUrl>
     <bugTrackerUrl>https://github.com/Termix-SSH/Termix/issues</bugTrackerUrl>
     <tags>docker ssh terminal telnet self-hosted rdp file-management vnc ssh-tunnel server-stats termix</tags>
-    <summary>Connect to and look after your own servers from web, desktop and phone.</summary>
+    <summary>Connect to and manage your servers from web, desktop and phone.</summary>
     <description>
 Termix is a free, open source, self-hosted app for your own servers. Add a host once, then open a terminal, move files, use its remote desktop (RDP, VNC, Telnet), manage Docker, run tunnels and watch its stats. It runs in the browser, as a desktop app and on your phone, and it is a free, self-hosted alternative to Termius.
 

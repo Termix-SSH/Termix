@@ -190,6 +190,8 @@ type ChoiceGroupProps<T extends string> = {
   label?: string;
   disabled?: boolean;
   className?: string;
+  /** Switches views (tabs) instead of picking a value. Same look. */
+  tabs?: boolean;
 };
 
 function ButtonGroup<T extends string>(
@@ -201,6 +203,7 @@ function ButtonGroup<T extends string>(
         label?: string;
         disabled?: boolean;
         className?: string;
+        tabs?: boolean;
         children?: never;
       }
     | {
@@ -217,7 +220,7 @@ function ButtonGroup<T extends string>(
         aria-label={props.label}
         data-slot="button-group"
         className={cn(
-          "inline-flex w-fit shrink-0 items-stretch [&>*]:rounded-none [&>*:first-child]:rounded-l-control [&>*:last-child]:rounded-r-control [&>*:not(:first-child)]:border-l-0",
+          "inline-flex w-fit max-w-full shrink-0 items-stretch overflow-x-auto scrollbar-none [&>*]:rounded-none [&>*:first-child]:rounded-l-control [&>*:last-child]:rounded-r-control [&>*:not(:first-child)]:border-l-0",
           props.className,
         )}
       >
@@ -225,7 +228,7 @@ function ButtonGroup<T extends string>(
       </div>
     );
   }
-  const { value, onChange, items, label, disabled, className } =
+  const { value, onChange, items, label, disabled, className, tabs } =
     props as ChoiceGroupProps<T>;
   const move = (event: React.KeyboardEvent, index: number) => {
     const step =
@@ -249,7 +252,7 @@ function ButtonGroup<T extends string>(
   };
   return (
     <div
-      role="radiogroup"
+      role={tabs ? "tablist" : "radiogroup"}
       aria-label={label}
       data-slot="button-group"
       className={cn(
@@ -264,8 +267,10 @@ function ButtonGroup<T extends string>(
           <button
             key={item.value}
             type="button"
-            role="radio"
-            aria-checked={active}
+            role={tabs ? "tab" : "radio"}
+            aria-checked={tabs ? undefined : active}
+            aria-selected={tabs ? active : undefined}
+            data-state={active ? "active" : "inactive"}
             aria-label={item.iconOnly ? item.label : undefined}
             title={item.iconOnly ? undefined : item.title}
             data-value={item.value}

@@ -52,6 +52,8 @@ export function useHostSidebarPreferences() {
     () => readCache() ?? defaultHostSidebarPreferences(),
   );
   const [loaded, setLoaded] = useState(false);
+  const current = useRef(preferences);
+  const changed = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -59,7 +61,8 @@ export function useHostSidebarPreferences() {
 
     getHostSidebarPreferences()
       .then((remote) => {
-        if (cancelled) return;
+        if (cancelled || changed.current) return;
+        current.current = remote;
         setPreferences(remote);
         writeCache(remote);
       })
@@ -78,7 +81,11 @@ export function useHostSidebarPreferences() {
   useEffect(() => {
     const handler = () => {
       const cached = readCache();
-      if (cached) setPreferences(cached);
+      if (cached) {
+        changed.current = true;
+        current.current = cached;
+        setPreferences(cached);
+      }
     };
     window.addEventListener(SYNC_EVENT, handler);
     return () => window.removeEventListener(SYNC_EVENT, handler);
@@ -90,27 +97,25 @@ export function useHostSidebarPreferences() {
         | Partial<HostSidebarPreferences>
         | ((prev: HostSidebarPreferences) => HostSidebarPreferences),
     ) => {
-      setPreferences((prev) => {
-        const next = sanitizeHostSidebarPreferences(
-          typeof patch === "function" ? patch(prev) : { ...prev, ...patch },
-        );
-        writeCache(next);
-        window.dispatchEvent(new Event(SYNC_EVENT));
+      const prev = current.current;
+      const next = sanitizeHostSidebarPreferences(
+        typeof patch === "function" ? patch(prev) : { ...prev, ...patch },
+      );
+      changed.current = true;
+      current.current = next;
+      setPreferences(next);
+      writeCache(next);
+      window.dispatchEvent(new Event(SYNC_EVENT));
 
-        if (saveTimer.current) clearTimeout(saveTimer.current);
-        saveTimer.current = setTimeout(() => {
-          getUserPreferences()
-            .then((prefs) => {
-              if (prefs.storageMode !== "cloud") return;
-              return saveHostSidebarPreferences(next);
-            })
-            .catch(() => {
-              /* best-effort; cache already holds it */
-            });
-        }, SAVE_DEBOUNCE_MS);
-
-        return next;
-      });
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      saveTimer.current = setTimeout(() => {
+        getUserPreferences()
+          .then((prefs) => {
+            if (prefs.storageMode !== "cloud") return;
+            return saveHostSidebarPreferences(next);
+          })
+          .catch(() => {});
+      }, SAVE_DEBOUNCE_MS);
     },
     [],
   );

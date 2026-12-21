@@ -36,6 +36,31 @@ export function SplitHandle({
   const frame = React.useRef(0);
   const [dragging, setDragging] = React.useState(false);
   const vertical = orientation === "vertical";
+  const handle = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const element = handle.current;
+    const track = element?.parentElement?.parentElement;
+    if (!element || !track) return;
+    const reportPosition = () => {
+      const box = element.getBoundingClientRect();
+      const bounds = track.getBoundingClientRect();
+      const offset = vertical
+        ? box.left + box.width / 2 - bounds.left
+        : box.top + box.height / 2 - bounds.top;
+      const length = vertical ? bounds.width : bounds.height;
+      const percent = length ? Math.round((100 * offset) / length) : 0;
+      element.setAttribute(
+        "aria-valuenow",
+        String(Math.max(0, Math.min(100, percent))),
+      );
+    };
+    reportPosition();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(reportPosition);
+    observer.observe(track);
+    for (const pane of track.children) observer.observe(pane);
+    return () => observer.disconnect();
+  }, [vertical]);
   const resize = React.useRef(onResize);
   resize.current = onResize;
 
@@ -99,6 +124,7 @@ export function SplitHandle({
 
   return (
     <div
+      ref={handle}
       role="separator"
       tabIndex={0}
       aria-label={label}

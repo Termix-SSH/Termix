@@ -187,6 +187,7 @@ describe("transfers between two hosts", { timeout: 60_000 }, () => {
       move: true,
     });
     expect(done.status, JSON.stringify(done)).toBe("success");
+    expect(done.sourceDeleted).toBe(true);
     expect(fs.existsSync(path.join(to, "m.txt"))).toBe(true);
     expect(fs.existsSync(path.join(from, "m.txt"))).toBe(false);
   });

@@ -132,42 +132,29 @@ const DEFAULT_COLSPAN: Partial<Record<HostMetricsCardId, HostMetricsColSpan>> =
 const DEFAULT_HEIGHT: Partial<Record<HostMetricsCardId, number | null>> = {};
 
 /**
- * Rows of the default layout: cards that sit well side by side, their widths
- * out of 12 columns and one height per row, so every row ends on one line.
- * Four charts on top, then processes, then the system facts. The other
- * cards follow; swap and GPU only show when a host turns them on.
+ * Rows of the default layout: a few big cards that fit one screen. The usage
+ * cards and the system facts on top, then the lists. Swap and GPU only show
+ * when a host turns them on; every other card waits in the add list.
  */
 const DEFAULT_ROWS: {
   height: number;
   cards: [HostMetricCardId, number][];
 }[] = [
   {
-    height: 320,
+    height: 300,
     cards: [
       ["cpu", 3],
       ["memory", 3],
       ["disk", 3],
-      ["network", 3],
+      ["system", 3],
     ],
   },
   {
-    height: 360,
-    cards: [["processes", 12]],
-  },
-  {
-    height: 170,
+    height: 440,
     cards: [
-      ["system", 6],
-      ["uptime", 3],
-      ["temperature", 3],
-    ],
-  },
-  {
-    height: 340,
-    cards: [
-      ["login_stats", 4],
-      ["ports", 4],
-      ["firewall", 4],
+      ["processes", 5],
+      ["ports", 3],
+      ["network", 4],
     ],
   },
   {
@@ -182,8 +169,8 @@ const DEFAULT_ROWS: {
 /**
  * Build a default layout from a list of enabled metric-card ids (e.g. the
  * host's `enabledWidgets` setting). Cards go in rows with one height each;
- * a row missing a card lets the others widen to fill it. Manager cards are
- * not added by default.
+ * a row missing a card lets the others widen to fill it. Cards outside the
+ * default rows and manager cards are not added by default.
  */
 export function defaultLayoutFromWidgets(
   enabledWidgets: string[],

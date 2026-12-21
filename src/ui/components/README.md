@@ -48,10 +48,10 @@ Every screen is one of five, from `layouts/layouts.tsx`:
 
 - `FullLayout`: content fills the area. Terminal, remote desktop, editors and viewers.
 - `TableLayout`: one action row, then a table edge to edge.
-- `ListDetailLayout`: a list at the left, the item at the right as section cards, Save pinned at the bottom.
-- `CardsLayout`: one action row, then cards on the shared grid. Dashboard, Host Metrics and a host's Overview can all
+- `ListDetailLayout`: a list at the left, the item at the right as section cards. On a phone the item is a sub page.
+- `CardsLayout`: one action row, then cards on the shared grid. Dashboard, Host metrics and a host's Overview can all
   be edited and dragged.
-- `ShortFormLayout`: one narrow centered column. Login, first run, Add host.
+- `ShortFormLayout`: one narrow centered column. Login, second factor setup and the first host in first run.
 
 On top of those only: `SideList`, menus, small dialogs, confirms and toasts. No page titles.
 
@@ -59,21 +59,36 @@ On top of those only: `SideList`, menus, small dialogs, confirms and toasts. No 
 
 - `Card` has one header: icon and title once, actions at the right. Then the body, and an optional footer pinned to
   the bottom. Never a second box inside it.
-- Every card grid is `CardGrid`.
+- A card's search and filters go in its `toolbar` row. Header buttons sit in the `card-head` row.
+- Every card grid is `CardGrid` (`card-grid/`). Its layouts read every older saved shape in `card-grid/layout.ts`.
 
 ## Forms and settings
 
 - Each group of fields is a `SectionCard`: a header row with the title and optional actions at the right, then rows.
 - Each row is a `FormRow`: a fixed label column (`form-label`) and the field beside it. On a phone the label goes
   above the field.
-- Advanced fields go in their own block inside the same card, full width with its own background. Never indented.
-- Save and Cancel are pinned at the bottom (`FormActions`).
+- Advanced fields go in their own block (`AdvancedBlock`) inside the same card, full width with its own background.
+  Never indented.
+- Add and edit forms are a `FormPage`: the `FormActionRow` on top (title, main action first, then the others, Cancel
+  at the end), then the scrolling cards. Small forms inside a card end with `FormActions`.
 
 ## Sub pages
 
 - Import, editors, share, copy to host, run on hosts and other pages opened from a screen open inside their tab with
-  `InlineView`: a header row with Back, the title and actions at the right.
-- Nothing covers the sidebar or the frame. Full screen is only for pop-out windows.
+  `InlineView` or `SubPage` (`sub-page.tsx`): a header row with Back, the title and actions at the right. Escape and
+  the browser back button go back.
+- Nothing covers the sidebar or the frame. Full screen is only for pop-out windows (`StandaloneWindow`) and the
+  diagnostics page.
+
+## One of each
+
+- `Select` (`select.tsx`) is the only select, searchable once it has more than 8 options. `SearchBox` is the only
+  search input. `ButtonGroup` (`button.tsx`) is both the segmented choice and the joined buttons.
+- `List`, `ListGroup` and `ListRow` (`list.tsx`) are the only list rows. `Table` is the only table.
+- `ConnectionScreen` (`connection/`) is the only connecting, failed and dropped screen for every tool.
+- `EmptyState` for every empty view, with one main action. `Slider` shows its value with `valueText`.
+- `ToolTab` is a tool pill, `BarTab` a window tab (`frame-kit.tsx`). `BarMenu` is every menu that opens up from the
+  bottom bar. `Facts` and `StatStrip` show label and value pairs.
 
 ## Buttons, links and menus
 

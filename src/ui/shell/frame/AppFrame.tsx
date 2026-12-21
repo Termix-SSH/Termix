@@ -42,8 +42,8 @@ export function AppFrame() {
     layout.bottomBar === "always" || (layout.bottomBar === "busy" && busy);
   const right = layout.sidebarSide === "right";
   const side = layout.toolRow === "left";
-  const hasTool =
-    !!shell.split.active || !!frontTab(tabs.list, tabs.activeId)?.host;
+  const inSplit = !!shell.split.active;
+  const hasTool = !inSplit && !!frontTab(tabs.list, tabs.activeId)?.host;
   const tree = isMobile && phoneTree;
   const tabBar = (
     <TabBar
@@ -101,7 +101,7 @@ export function AppFrame() {
                 "flex min-h-0 flex-1 " + (side ? "flex-row" : "flex-col")
               }
             >
-              <HostTools side={side} />
+              {!inSplit && <HostTools side={side} />}
               <Pane
                 edge={hasTool ? (side ? "left" : "top") : "none"}
                 className="flex min-w-0 flex-1 flex-col"

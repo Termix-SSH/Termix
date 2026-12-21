@@ -1,12 +1,11 @@
 import { useTabs, useTranslation } from "@/app-api";
 import { Button, IconButton } from "@/components/button";
 import { BellIcon, CheckIcon, ArrowRightIcon } from "@/components/icons";
-import { RowContextMenu, RowMenuButton } from "@/components/row-actions";
+import { List, ListRow } from "@/components/list";
+import { kit } from "@/components/kit-looks";
 import { LoadingState } from "@/components/loading-state";
 import { EmptyState } from "@/components/empty-state";
-import { Pane } from "@/components/pane";
 import { Card } from "@/components/card";
-import { menuButtonClass } from "@/components/menu-styles";
 import { cn } from "@/lib/utils";
 import type { AlertItem } from "../../../types/alerts/types.js";
 import { timeAgo } from "./format";
@@ -49,57 +48,64 @@ export function BellMenu({
   };
 
   const list = (
-    <>
-      {loading ? (
-        <LoadingState />
-      ) : error ? (
-        <EmptyState title={error} />
-      ) : items.length === 0 ? (
-        <EmptyState icon={BellIcon} title={t("inbox.empty")} />
-      ) : (
-        <ul aria-label={t("nav.alerts")} className="p-1">
-          {items.map((item) => {
-            const actions = [
+    <List
+      label={t("nav.alerts")}
+      endLine={!title}
+      className={
+        title ? `max-h-dialog overflow-y-auto ${kit.content}` : undefined
+      }
+      empty={
+        loading ? (
+          <LoadingState />
+        ) : error ? (
+          <EmptyState title={error} />
+        ) : (
+          <EmptyState icon={BellIcon} title={t("inbox.empty")} />
+        )
+      }
+    >
+      {!(loading || error) &&
+        items.map((item) => (
+          <ListRow
+            key={item.id}
+            data-menu-close=""
+            tabIndex={-1}
+            onSelect={() => open(item)}
+            title={
+              <button
+                type="button"
+                onClick={() => open(item)}
+                className={cn(
+                  "flex w-full min-w-0 items-center gap-2 rounded-control text-left outline-none",
+                  kit.focusHover,
+                  !item.readAt && "font-strong",
+                )}
+              >
+                <SeverityIcon severity={item.severity} />
+                <span className="min-w-0 truncate">{item.title}</span>
+              </button>
+            }
+            end={
+              <time
+                dateTime={item.createdAt}
+                className="text-small text-fg-dim"
+              >
+                {timeAgo(item.createdAt, language)}
+              </time>
+            }
+            menu={[
               {
                 id: "read",
                 label: t(item.readAt ? "inbox.markUnread" : "inbox.markRead"),
                 onSelect: () =>
                   void setRead([item.id], !item.readAt).catch(() => {}),
               },
-            ];
-            return (
-              <RowContextMenu key={item.id} actions={actions}>
-                <li data-slot="list-row" className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    data-menu-close
-                    onClick={() => open(item)}
-                    className={cn(menuButtonClass, "min-w-0 flex-1")}
-                  >
-                    <SeverityIcon severity={item.severity} />
-                    <span
-                      className={
-                        item.readAt
-                          ? "flex-1 truncate"
-                          : "flex-1 truncate font-strong"
-                      }
-                    >
-                      {item.title}
-                    </span>
-                    <span className="shrink-0 text-small text-fg-dim">
-                      {timeAgo(item.createdAt, language)}
-                    </span>
-                  </button>
-                  <RowMenuButton actions={actions} />
-                </li>
-              </RowContextMenu>
-            );
-          })}
-        </ul>
-      )}
-    </>
+            ]}
+          />
+        ))}
+    </List>
   );
-  const footer = (
+  const actions = (
     <>
       <Button
         variant="ghost"
@@ -142,20 +148,15 @@ export function BellMenu({
     );
 
   return (
-    <div className="flex flex-col" data-testid="alerts-bell-menu">
-      <div className="flex h-tool-row shrink-0 items-center px-3 font-strong">
-        {t("nav.alerts")}
+    <div
+      className="flex min-w-0 flex-col gap-2 p-2"
+      data-testid="alerts-bell-menu"
+    >
+      <div className="px-1 font-strong">{t("nav.alerts")}</div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {actions}
       </div>
-      <Pane area="float" edge="top" className="min-h-0 flex-1 overflow-y-auto">
-        {list}
-      </Pane>
-      <Pane
-        area="float"
-        edge="top"
-        className="flex h-action-row shrink-0 items-center justify-between gap-2 px-2 pointer-coarse:h-auto pointer-coarse:min-h-action-row pointer-coarse:py-1"
-      >
-        {footer}
-      </Pane>
+      {list}
     </div>
   );
 }

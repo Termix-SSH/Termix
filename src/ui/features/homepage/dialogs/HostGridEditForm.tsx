@@ -1,3 +1,4 @@
+import { ButtonGroup } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { useHosts, useTranslation } from "@/app-api";
 import type { HostGridConfig, WidgetEditFormProps } from "../types.js";
@@ -56,18 +57,18 @@ export function HostGridEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.columns")}
         </label>
-        <div className="flex gap-1">
-          {([2, 3, 4] as const).map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => onChange({ ...config, columns: c })}
-              className={`px-3 py-0 text-small font-strong ${kit.lineBox} ${config.columns === c ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
+        <ButtonGroup<"2" | "3" | "4">
+          label={t("homepage.columns")}
+          value={String(config.columns) as "2" | "3" | "4"}
+          onChange={(next) =>
+            onChange({ ...config, columns: Number(next) as 2 | 3 | 4 })
+          }
+          items={[
+            { value: "2", label: "2" },
+            { value: "3", label: "3" },
+            { value: "4", label: "4" },
+          ]}
+        />
       </div>
 
       <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">

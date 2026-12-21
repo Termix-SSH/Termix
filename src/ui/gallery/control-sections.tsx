@@ -1,5 +1,6 @@
 import * as React from "react";
 import { AddButton, Button, ButtonGroup } from "@/components/button";
+import { ActionRow } from "@/components/pane";
 import { Badge } from "@/components/badge";
 import { DocsLink } from "@/components/docs-link";
 import {
@@ -26,7 +27,17 @@ import { Select, type SelectOption } from "@/components/select";
 import { Slider } from "@/components/slider";
 import { StatusBadge } from "@/components/status";
 import { Card } from "@/components/card";
+import { HostPickerView } from "@/components/host-picker";
+import { featureStrings } from "@/i18n/i18n";
 import { Section, type GalleryOpen } from "./component-sections";
+
+const PICKER_HOSTS = [
+  { id: "1", name: "web-01", ip: "10.0.0.11", folder: "Production" },
+  { id: "2", name: "web-02", ip: "10.0.0.12", folder: "Production" },
+  { id: "3", name: "db-01", ip: "10.0.0.21", folder: "Production" },
+  { id: "4", name: "pi", ip: "192.168.1.40", folder: "Lab" },
+  { id: "5", name: "nas", ip: "192.168.1.10" },
+];
 
 const REGIONS: SelectOption[] = [
   ...["Frankfurt", "Helsinki", "Nuremberg", "Falkenstein"].map((label) => ({
@@ -53,8 +64,19 @@ export function ControlSection({ open }: { open: GalleryOpen }) {
   const [query, setQuery] = React.useState("");
   const [volume, setVolume] = React.useState([40]);
   const [password, setPassword] = React.useState("hunter2");
+  const [destination, setDestination] = React.useState<number[]>([]);
+  const [picked, setPicked] = React.useState<number[]>([1, 5]);
+  // Feature strings load when a feature starts; the gallery starts none.
+  const [, setStrings] = React.useState(false);
+  React.useEffect(() => {
+    void featureStrings("snippets", "en").then(() => setStrings(true));
+  }, []);
   return (
     <Section id="controls" title="Controls">
+      <ActionRow floating className="self-start" aria-label="Floating toolbar">
+        <Button onClick={() => setView("cards")}>Cards</Button>
+        <Button onClick={() => setView("status")}>Status</Button>
+      </ActionRow>
       <div className="flex flex-wrap items-center gap-2">
         <ButtonGroup<"cards" | "status" | "actions">
           label="Show"
@@ -137,6 +159,14 @@ export function ControlSection({ open }: { open: GalleryOpen }) {
         <FormRow label="Volume">
           <Slider value={volume} onValueChange={setVolume} max={100} />
         </FormRow>
+        <FormRow label="Volume with value">
+          <Slider
+            value={volume}
+            onValueChange={setVolume}
+            max={100}
+            valueText={`${volume[0]}%`}
+          />
+        </FormRow>
       </div>
       <div className="flex flex-wrap items-start gap-3">
         <DropdownMenu>
@@ -164,6 +194,21 @@ export function ControlSection({ open }: { open: GalleryOpen }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <div className="flex w-side-list flex-col gap-3">
+          <HostPickerView
+            hosts={PICKER_HOSTS}
+            value={picked}
+            onChange={setPicked}
+            label="Hosts to run on"
+          />
+          <HostPickerView
+            single
+            hosts={PICKER_HOSTS}
+            value={destination}
+            onChange={setDestination}
+            label="Destination host"
+          />
+        </div>
         <div className="h-list w-side-list">
           <Card
             className="h-full"

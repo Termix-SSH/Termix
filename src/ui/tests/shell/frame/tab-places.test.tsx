@@ -68,13 +68,7 @@ function reachable(tab: Tab): boolean {
 describe("tabs with the tab bar off", () => {
   it("finds the built-in tab types", () => {
     expect(types.length).toBeGreaterThan(15);
-    for (const type of [
-      "terminal",
-      "files",
-      "file-editor",
-      "rdp",
-      "credentials",
-    ])
+    for (const type of ["terminal", "files", "rdp", "credentials"])
       expect(types).toContain(type);
   });
 

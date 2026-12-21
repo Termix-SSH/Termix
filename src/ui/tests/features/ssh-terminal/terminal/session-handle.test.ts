@@ -37,6 +37,7 @@ import {
   openToolView,
 } from "../../../../features/ssh-terminal/terminal/session/session-handle";
 import type { TerminalSession } from "../../../../features/ssh-terminal/terminal/session/terminal-session";
+import { createStore } from "../../../../features/ssh-terminal/terminal/session/store";
 
 function fakeTerm() {
   return {
@@ -189,6 +190,8 @@ describe("extraTools", () => {
       "detachTmux",
       "plugin.run",
     ]);
+    // The tools menu lines up an icon on every row.
+    expect(tools.every((tool) => !!tool.icon)).toBe(true);
     const run = (key: string) => tools.find((tool) => tool.key === key)!.run();
     run("zoomIn");
     run("zoomOut");
@@ -406,6 +409,30 @@ describe("createSessionHandle", () => {
     expect(handle.reconnectIfDisconnected!()).toBe(false);
     session.state.isConnected = false;
     expect(handle.connectedSince?.()).toBeUndefined();
+  });
+
+  it("tells listeners only when connected or connecting changes", () => {
+    const store = createStore({
+      isConnected: false,
+      isConnecting: true,
+      title: "",
+    });
+    const { s } = fakeSession({ store });
+    Object.defineProperty(s, "state", { get: () => store.get() });
+    const handle = createSessionHandle(s);
+    expect(handle.isConnecting()).toBe(true);
+    const listener = vi.fn();
+    const off = handle.subscribeConnection(listener);
+    store.set({ title: "vim" });
+    expect(listener).not.toHaveBeenCalled();
+    store.set({ isConnected: true, isConnecting: false });
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(handle.isConnected()).toBe(true);
+    store.set({ isConnected: false });
+    expect(listener).toHaveBeenCalledTimes(2);
+    off();
+    store.set({ isConnecting: true });
+    expect(listener).toHaveBeenCalledTimes(2);
   });
 
   it("reconnects only an idle, dropped session", () => {

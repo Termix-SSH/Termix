@@ -5,7 +5,6 @@ import { Button, AddButton } from "@/components/button";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
 import { Badge } from "@/components/badge";
-import { DocsLink } from "@/components/docs-link";
 import { ListRow } from "@/components/list";
 import { FormActions, FormRow } from "@/components/form-row";
 import { KeyIcon, TrashIcon } from "@/components/icons";
@@ -92,7 +91,16 @@ function Profile({ info }: { info: UserInfo }) {
 
   return (
     <Block title={t("settings.account.profile")}>
-      <SettingRow id="account.profile" label={t("settings.account.username")}>
+      <SettingRow
+        id="account.profile"
+        label={t("settings.account.username")}
+        hint={
+          linked &&
+          t("settings.account.linkedTo", {
+            server: linked.serverName || linked.serverUrl,
+          })
+        }
+      >
         <div className="flex min-h-control flex-wrap items-center gap-2 text-normal text-fg">
           <span>{linked?.username || info.username}</span>
           <Badge variant={isAdmin ? "accent" : "neutral"}>
@@ -106,13 +114,6 @@ function Profile({ info }: { info: UserInfo }) {
           <span className="text-fg-dim">{method}</span>
         </div>
       </SettingRow>
-      {linked && (
-        <Muted>
-          {t("settings.account.linkedTo", {
-            server: linked.serverName || linked.serverUrl,
-          })}
-        </Muted>
-      )}
       {editable && (
         <>
           <FormRow label={t("settings.account.displayName")}>
@@ -222,17 +223,23 @@ function SignInMethods() {
   });
   return (
     <>
-      {entries.map((entry) => {
-        const Enrollment = entry.enrollment!;
-        const id =
-          ENROLLMENT_SETTING[entry.pluginId ?? entry.id] ??
-          `account:${entry.pluginId ?? entry.id}`;
-        return (
-          <SettingRow key={id} id={id} label={t(entry.titleKey)} wide>
-            <Enrollment />
-          </SettingRow>
-        );
-      })}
+      {entries
+        .sort(
+          (a, b) =>
+            t(a.titleKey).localeCompare(t(b.titleKey)) ||
+            a.id.localeCompare(b.id),
+        )
+        .map((entry) => {
+          const Enrollment = entry.enrollment!;
+          const id =
+            ENROLLMENT_SETTING[entry.pluginId ?? entry.id] ??
+            `account:${entry.pluginId ?? entry.id}`;
+          return (
+            <SettingRow key={id} id={id} label={t(entry.titleKey)} wide>
+              <Enrollment />
+            </SettingRow>
+          );
+        })}
     </>
   );
 }
@@ -271,18 +278,19 @@ function ApiKeys({ info }: { info: UserInfo }) {
     <SettingRow
       id="account.apiKeys"
       label={t("settings.account.apiKeys")}
-      hint={
-        <>
-          {t("settings.account.apiKeysHint")}{" "}
-          <DocsLink core="apiKeys">{t("admin.apiKeysDocsLink")}</DocsLink>
-        </>
-      }
+      hint={t("settings.account.apiKeysHint")}
+      help="apiKeys"
       wide
     >
       {keys?.length ? (
-        <div role="group" aria-label={t("settings.account.apiKeys")}>
+        <div
+          className="flex flex-col gap-2"
+          role="group"
+          aria-label={t("settings.account.apiKeys")}
+        >
           {keys.map((key) => (
             <ListRow
+              boxed
               key={key.id}
               icon={<KeyIcon />}
               title={key.name}

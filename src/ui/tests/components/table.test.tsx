@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { Table } from "@/components/table";
+import { Card } from "@/components/card";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -70,6 +71,20 @@ it("counts the row menu column in the table's smallest width", () => {
   expect(screen.getByRole("table").style.minWidth).toBe(
     "calc(272px + 1 * max(var(--spacing-action-row), var(--spacing-touch)))",
   );
+});
+
+it("names an empty header for screen readers", () => {
+  const wide = [
+    { id: "name", header: "Name", cell: keyOf },
+    { id: "go", header: "", cell: keyOf },
+  ];
+  render(<Table {...props} columns={wide} />);
+  const headers = screen.getAllByRole("columnheader");
+  expect(headers.map((header) => header.textContent)).toEqual([
+    "Name",
+    "common.actions",
+  ]);
+  expect(headers[1].querySelector(".sr-only")).not.toBeNull();
 });
 
 it("keeps every row at one height, whatever a cell holds", () => {
@@ -145,4 +160,55 @@ it("shows a visible line between resizable column heads", () => {
   render(<Table {...props} columns={two} />);
   const handle = screen.getByRole("separator", { name: "common.resizeColumn" });
   expect(handle.querySelector(".line-l")).not.toBeNull();
+});
+
+it("keeps the given order when presorted and still reports header clicks", () => {
+  const changed = vi.fn();
+  render(
+    <Table
+      {...props}
+      presorted
+      sort={{ column: "name", direction: "asc" }}
+      onSortChange={changed}
+    />,
+  );
+  expect(screen.getAllByRole("cell").map((cell) => cell.textContent)).toEqual(
+    rows,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /Name/ }));
+  expect(changed).toHaveBeenCalled();
+});
+
+it("gives cut cells a tooltip with the full text", () => {
+  render(
+    <Table
+      {...props}
+      columns={[
+        ...columns,
+        {
+          id: "path",
+          header: "Path",
+          cell: () => <b>short</b>,
+          title: (row: string) => `/very/long/${row}`,
+        },
+      ]}
+    />,
+  );
+  expect(screen.getByText("b2").getAttribute("title")).toBe("b2");
+  expect(
+    screen.getAllByText("short")[0].parentElement!.getAttribute("title"),
+  ).toBe("/very/long/b2");
+});
+
+it("takes the card color and leaves the last line to the card", () => {
+  render(
+    <Card title="Ports">
+      <Table {...props} />
+    </Card>,
+  );
+  const table = document.querySelector("[data-slot=table]")!;
+  expect(table.className).toContain("bg-frame");
+  expect(table.className).not.toContain("bg-content");
+  const last = screen.getAllByRole("cell").at(-1)!;
+  expect(last.className).not.toContain("line-b");
 });

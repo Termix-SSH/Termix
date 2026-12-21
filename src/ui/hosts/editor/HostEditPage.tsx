@@ -15,15 +15,18 @@ export function useUnsavedGuard(tabId: string) {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const dirty = useRef(false);
-  const ask = useCallback(async () => {
-    if (!dirty.current) return true;
-    return confirm({
-      title: t("common.unsavedChanges"),
-      description: t("hosts.unsavedChangesDescription"),
-      confirmLabel: t("hosts.discardChanges"),
-      cancelLabel: t("hosts.keepEditing"),
-    });
-  }, [confirm, t]);
+  const ask = useCallback(
+    async (showConfirm = confirm) => {
+      if (!dirty.current) return true;
+      return showConfirm({
+        title: t("common.unsavedChanges"),
+        description: t("hosts.unsavedChangesDescription"),
+        confirmLabel: t("hosts.discardChanges"),
+        cancelLabel: t("hosts.keepEditing"),
+      });
+    },
+    [confirm, t],
+  );
   useEffect(
     () => registerTabCloseGuard(tabId, ask, () => dirty.current),
     [tabId, ask],

@@ -84,7 +84,7 @@ try {
     "-leading-dash.txt",
   ];
   for (const name of names) await (await entry(root + "/" + name)).waitFor();
-  const search = page.getByPlaceholder("Search files...");
+  const search = page.getByPlaceholder("Search files");
   await search.fill("readme");
   await (await entry(root + "/readme.md")).waitFor();
   assert.equal(await (await entry(root + "/data.json")).count(), 0);
@@ -160,7 +160,7 @@ try {
     lastBox.y + lastBox.height + 120,
     { button: "right" },
   );
-  for (const label of ["New File", "New Folder", "Upload File"])
+  for (const label of ["New file", "New folder", "Upload file"])
     await menuItem(label).waitFor();
   await page.keyboard.press("Escape");
 
@@ -195,7 +195,7 @@ try {
   if (exec) assert.equal(exists(folder + "/uploaded.txt"), false);
   await (await entry(sub + "/after.txt")).click();
   const trashConfirm = page.getByRole("button", {
-    name: "Move to Trash",
+    name: "Move to trash",
     exact: true,
   });
   await page.keyboard.press("Delete");
@@ -242,7 +242,7 @@ try {
   // On a phone the places close after each move.
   const showPlaces = async () => {
     await pin.waitFor({ timeout: 5000 }).catch(() => {});
-    if (!(await pin.isVisible())) await button("Toggle Sidebar").click();
+    if (!(await pin.isVisible())) await button("Toggle sidebar").click();
   };
   await showPlaces();
   await pin.click({ button: "right" });

@@ -1,3 +1,4 @@
+import { Button } from "@/components/button";
 import { useActivityTypes, useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import { Checkbox } from "@/components/checkbox";
@@ -7,7 +8,6 @@ import type {
   WidgetEditFormProps,
 } from "../types.js";
 
-import { kit } from "@/components/kit-looks";
 export function RecentActivityEditForm({
   config,
   onChange,
@@ -49,19 +49,17 @@ export function RecentActivityEditForm({
         </label>
         <div className="flex flex-wrap gap-1">
           {activityTypes.map((type) => (
-            <button
+            <Button
               key={type}
               type="button"
-              onClick={() => toggleType(type)}
-              className={`px-2 py-0 text-small ${kit.lineBox} ${
+              aria-pressed={
                 config.filterTypes.includes(type) ||
                 config.filterTypes.length === 0
-                  ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}`
-                  : `text-fg-dim ${kit.lineColor}`
-              }`}
+              }
+              onClick={() => toggleType(type)}
             >
               {type.replace("_", " ")}
-            </button>
+            </Button>
           ))}
         </div>
         <span className="text-small text-fg-dim">

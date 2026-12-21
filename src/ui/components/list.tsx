@@ -22,6 +22,8 @@ export function List({
   label,
   empty,
   fill = false,
+  endLine = false,
+  separated = false,
   className,
   children,
 }: {
@@ -31,13 +33,17 @@ export function List({
   empty?: React.ReactNode;
   /** Fills its pane: scrolls, no box. */
   fill?: boolean;
+  /** Keep the divider under the final row. */
+  endLine?: boolean;
+  separated?: boolean;
   className?: string;
   children?: React.ReactNode;
 }) {
   const inFlushCard = useFlushCard();
   const hasRows = React.Children.toArray(children).some(Boolean);
   if (!hasRows && empty === undefined) return null;
-  const lastLine =
+  const hideEndLine =
+    !endLine &&
     "[&>[data-slot=list-row]:last-child]:border-b-0 [&>[data-slot=list-group]:last-child]:border-b-0";
   return (
     <div
@@ -48,11 +54,13 @@ export function List({
       data-bare={(!fill && inFlushCard) || undefined}
       className={cn(
         "flex min-w-0 flex-col",
-        fill
-          ? "min-h-0 flex-1 overflow-y-auto thin-scrollbar"
-          : inFlushCard
-            ? lastLine
-            : cn("overflow-hidden rounded-card line-box", lastLine),
+        separated
+          ? "gap-2"
+          : fill
+            ? "min-h-0 flex-1 overflow-y-auto thin-scrollbar"
+            : inFlushCard
+              ? hideEndLine
+              : cn("overflow-hidden rounded-card line-box", hideEndLine),
         className,
       )}
     >
@@ -87,6 +95,8 @@ export function ListRow({
   menu,
   tone = "none",
   color,
+  navigation = false,
+  boxed = false,
   selected = false,
   active = false,
   dimmed = false,
@@ -119,6 +129,9 @@ export function ListRow({
   tone?: ListTone;
   /** A dot in this color, like a group's own color. */
   color?: string;
+  navigation?: boolean;
+  /** A separate outlined row for lists inside settings. */
+  boxed?: boolean;
   selected?: boolean;
   /** Shows the hover color, like while its menu is open. */
   active?: boolean;
@@ -174,7 +187,12 @@ export function ListRow({
           }
         }}
         className={cn(
-          "group flex h-row min-w-0 shrink-0 select-none items-center gap-2 line-b px-2 text-normal text-fg outline-none pointer-coarse:h-touch",
+          boxed
+            ? "rounded-card line-box bg-content"
+            : navigation
+              ? "rounded-control"
+              : "line-b",
+          "group flex h-row min-w-0 shrink-0 select-none items-center gap-2 px-2 text-normal text-fg outline-none pointer-coarse:h-touch",
           clickable ? "cursor-pointer" : "cursor-default",
           "hover:bg-hover focus-visible:bg-hover",
           active && "bg-hover",
@@ -448,5 +466,22 @@ export function ListRowAction({
     >
       {children}
     </IconButton>
+  );
+}
+
+/** An individual list item with secondary content beneath its row. */
+export function ListCard({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      data-slot="list-card"
+      className={cn(
+        "min-w-0 overflow-hidden rounded-card line-box bg-content [&>[data-slot=list-row]:last-child]:border-b-0",
+        className,
+      )}
+      {...props}
+    />
   );
 }

@@ -13,6 +13,12 @@ import type React from "react";
 const InCardContext = createContext(false);
 
 /**
+ * The icon a titled section card shows when it names none, so every card on
+ * a page has one. Settings pages and host editor groups set their own.
+ */
+export const CardIconContext = createContext<React.ReactNode>(null);
+
+/**
  * The one form section: a rounded box in the frame color with a header
  * (title, actions, help button) and its rows under a line. It is a Card, so
  * inside another card it draws no second box.
@@ -45,6 +51,7 @@ export function SectionCard({
   /** Lets settings search jump to this card. */
   rowId?: string;
 }) {
+  const fallbackIcon = useContext(CardIconContext);
   return (
     <Card
       as="section"
@@ -52,7 +59,7 @@ export function SectionCard({
       data-setting-row={rowId}
       title={title}
       titleAs="h2"
-      icon={icon ?? undefined}
+      icon={icon ?? (title ? fallbackIcon : null) ?? undefined}
       actions={
         actions || action || help ? (
           <>
@@ -64,14 +71,10 @@ export function SectionCard({
       }
       footer={footer}
       scroll={false}
-      flush
+      bodyClassName={cn("gap-3", bodyClassName)}
       className={className}
     >
-      <InCardContext.Provider value>
-        <div className={cn("flex flex-col gap-3 p-3", bodyClassName)}>
-          {children}
-        </div>
-      </InCardContext.Provider>
+      <InCardContext.Provider value>{children}</InCardContext.Provider>
     </Card>
   );
 }
@@ -196,7 +199,7 @@ export function SettingRow({
         <div className="flex flex-col gap-1 @md:flex-row @md:gap-3">
           <span
             id={labelId}
-            className="text-normal text-fg @md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:justify-end @md:self-start @md:text-right @md:text-fg-dim"
+            className="text-normal text-fg @md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:self-start @md:text-fg-dim"
           >
             {label}
           </span>

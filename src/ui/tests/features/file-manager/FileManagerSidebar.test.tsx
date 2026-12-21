@@ -1,6 +1,12 @@
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 
 const mocks = vi.hoisted(() => ({
   listSSHFiles: vi.fn(),
@@ -8,6 +14,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/features/file-manager/api/ssh-file-operations-api", () => ({
   listSSHFiles: mocks.listSSHFiles,
+  resolveSSHPath: async () => "/home/alice",
 }));
 vi.mock("@/features/file-manager/api/file-manager-data-api", () => ({
   getRecentFiles: async () => [],
@@ -38,6 +45,23 @@ const dir = (name: string) => ({
 afterEach(cleanup);
 
 describe("FileManagerSidebar", () => {
+  it("opens Home at the home path reported by the session", async () => {
+    mocks.listSSHFiles.mockResolvedValue({ files: [] });
+    const navigate = vi.fn();
+    render(
+      <FileManagerSidebar
+        currentHost={{ id: 1 } as never}
+        currentPath="/home/alice"
+        onPathChange={navigate}
+        sshSessionId="s1"
+      />,
+    );
+    const home = screen.getByText("fileManager.home").closest("button")!;
+    await waitFor(() => expect(home.dataset.selected).toBe("true"));
+    fireEvent.click(home);
+    expect(navigate).toHaveBeenCalledWith("/home/alice");
+  });
+
   it("drops a deleted folder from the tree on refresh", async () => {
     mocks.listSSHFiles.mockResolvedValue({ files: [dir("keep"), dir("gone")] });
     const props = {

@@ -107,3 +107,32 @@ describe("HostLeadingIcon OS logo", () => {
     expect(getByTestId("fallback")).toBeTruthy();
   });
 });
+
+describe("HostLeadingIcon picked icon", () => {
+  it("draws the icon the user picked over plugin icons and the OS logo", () => {
+    rememberHostOs(1, "Debian GNU/Linux 13");
+    icon("a", { shape: "icon", image: PNG });
+    const picked = { ...host, icon: "ubuntu" } as Host;
+    const { container } = render(<HostLeadingIcon host={picked} />);
+    expect(
+      container.querySelector("[data-os-logo]")?.getAttribute("data-os-logo"),
+    ).toBe("ubuntu");
+    expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("draws a glyph, including old Lucide names", () => {
+    const picked = { ...host, icon: "flask-conical" } as Host;
+    const { container } = render(<HostLeadingIcon host={picked} />);
+    expect(container.querySelector("svg")).not.toBeNull();
+    expect(container.querySelector("[data-os-logo]")).toBeNull();
+  });
+
+  it("ignores a name it can't draw", () => {
+    rememberHostOs(1, "Ubuntu 24.04 LTS");
+    const picked = { ...host, icon: "not-a-real-icon" } as Host;
+    const { container } = render(<HostLeadingIcon host={picked} />);
+    expect(
+      container.querySelector("[data-os-logo]")?.getAttribute("data-os-logo"),
+    ).toBe("ubuntu");
+  });
+});

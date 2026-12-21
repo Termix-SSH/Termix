@@ -189,6 +189,33 @@ describe("resource routes", () => {
     expect(failed.body.error).toMatch(/in use/);
   });
 
+  it("shows an image pull as a job in the bottom bar", async () => {
+    server = await connected();
+    const { jobs } = await import("../../../jobs/jobs.js");
+    const ok = await server.request("POST", "/resources/s1/pull-image", {
+      body: { image: "redis:7" },
+    });
+    expect(ok.status).toBe(200);
+    const done = (await jobs.list("user-1")).filter(
+      (job) => job.kind === "docker-pull",
+    );
+    expect(done.map((job) => job.state)).toEqual(["done"]);
+
+    server.client.reply(/ docker pull nope:1$/, {
+      code: 1,
+      stderr: "manifest unknown",
+    });
+    const failed = await server.request("POST", "/resources/s1/pull-image", {
+      body: { image: "nope:1" },
+    });
+    expect(failed.status).toBe(422);
+    const states = (await jobs.list("user-1"))
+      .filter((job) => job.kind === "docker-pull")
+      .map((job) => job.state)
+      .sort();
+    expect(states).toEqual(["done", "failed"]);
+  });
+
   it("needs a session the caller owns", async () => {
     server = await connected();
     const other = await server.request("GET", "/images/s1", { user: "user-2" });

@@ -171,6 +171,31 @@ describe("HostsPanel", () => {
     await settle();
   });
 
+  it("keeps the clear-filter row in the menu as filters change", async () => {
+    renderPanel();
+    await settle();
+    fireEvent.pointerDown(
+      screen.getByTitle(/filter hosts|hosts.filterHosts/i),
+      {
+        button: 0,
+        ctrlKey: false,
+      },
+    );
+    const clear = await screen.findByRole("menuitem", {
+      name: /clear filters|hosts.filterClearAll/i,
+    });
+    expect(clear.getAttribute("aria-disabled")).toBe("true");
+    const pinned = screen.getByRole("menuitemcheckbox", {
+      name: /pinned|hosts.filterPinned/i,
+    });
+    fireEvent.click(pinned);
+    expect(pinned.getAttribute("aria-checked")).toBe("true");
+    expect(clear.getAttribute("aria-disabled")).toBeNull();
+    fireEvent.click(pinned);
+    expect(pinned.getAttribute("aria-checked")).toBe("false");
+    expect(clear.getAttribute("aria-disabled")).toBe("true");
+  });
+
   it("opens the toolbar menus", async () => {
     renderPanel();
     await settle();

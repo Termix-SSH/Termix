@@ -1,5 +1,12 @@
-import { useSyncExternalStore } from "react";
-import { ToolsIcon } from "@/components/icons";
+import { useSyncExternalStore, type ComponentType } from "react";
+import {
+  BellIcon,
+  ListUnorderedIcon,
+  SearchIcon,
+  SplitViewIcon,
+  SyncIcon,
+  ToolsIcon,
+} from "@/components/icons";
 import { Button } from "@/components/button";
 import {
   DropdownMenu,
@@ -33,7 +40,12 @@ export function TabBarToolsButton({
   targetTab,
   className,
 }: {
-  lists?: Array<{ id: string; label: string; open: () => void }>;
+  lists?: Array<{
+    id: string;
+    label: string;
+    icon?: ComponentType<{ className?: string }>;
+    open: () => void;
+  }>;
   onSplit?: () => void;
   targetTab?: { id: string };
   className?: string;
@@ -80,27 +92,35 @@ export function TabBarToolsButton({
           <DropdownMenuItem
             onSelect={() => getSessionHandle(session.id)?.openTool("find")}
           >
+            <SearchIcon className="size-icon" />
             {t("terminal.find")}
           </DropdownMenuItem>
           {onSplit && (
             <DropdownMenuItem onSelect={onSplit}>
+              <SplitViewIcon className="size-icon" />
               {t("terminal.splitPane")}
             </DropdownMenuItem>
           )}
-          {lists.map((list) => (
-            <DropdownMenuItem key={list.id} onSelect={list.open}>
-              {list.label}
-            </DropdownMenuItem>
-          ))}
+          {lists.map((list) => {
+            const Icon = list.icon ?? ListUnorderedIcon;
+            return (
+              <DropdownMenuItem key={list.id} onSelect={list.open}>
+                <Icon className="size-icon" />
+                {list.label}
+              </DropdownMenuItem>
+            );
+          })}
           <DropdownMenuItem
             onSelect={() => getSessionHandle(session.id)?.reconnect()}
           >
+            <SyncIcon className="size-icon" />
             {t("terminal.reconnect")}
           </DropdownMenuItem>
           {watchCount > 0 && (
             <DropdownMenuItem
               onSelect={() => getSessionHandle(session.id)?.openTool("watch")}
             >
+              <BellIcon className="size-icon" />
               {t("terminalTools.watch.active", { count: watchCount })}
             </DropdownMenuItem>
           )}

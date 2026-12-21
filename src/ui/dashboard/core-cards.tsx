@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { DataSlot } from "@/components/data-view/DataSlot";
 import { VersionBadge } from "@/components/version-badge";
+import { StatStrip } from "@/components/facts";
 import { StatusDot } from "@/components/status";
 import { RowButton } from "@/components/list";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -37,7 +38,8 @@ export interface ServerFacts {
   database: "healthy" | "error";
 }
 
-function Count({
+/** One number in the Fleet card, with its caption. Features add their own. */
+export function FleetCount({
   label,
   value,
   of,
@@ -50,11 +52,10 @@ function Count({
   tone?: "ok" | "error";
   onClick?: () => void;
 }) {
-  return (
-    <RowButton
-      onClick={() => onClick?.()}
-      className="h-auto flex-col items-start gap-1 rounded-control px-2 py-1"
-    >
+  const className =
+    "flex h-auto min-h-touch flex-auto flex-col items-start justify-center gap-1 rounded-control px-2 py-1 pointer-coarse:h-auto";
+  const content = (
+    <>
       <span className="flex items-baseline gap-1">
         <span
           className={cn(
@@ -70,7 +71,14 @@ function Count({
         )}
       </span>
       <span className="truncate text-small text-fg-dim">{label}</span>
+    </>
+  );
+  return onClick ? (
+    <RowButton onClick={onClick} className={className}>
+      {content}
     </RowButton>
+  ) : (
+    <div className={className}>{content}</div>
   );
 }
 
@@ -94,52 +102,65 @@ export function FleetCard({
     ? 0
     : checked.filter((host) => host.status === "offline").length;
   return (
-    <div className="@container h-full min-h-0 overflow-y-auto p-2">
-      {/* Goes by the card width: the edit panel can make it narrow on a wide screen. */}
-      <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-[auto_auto_auto_1fr]">
-        <Count
-          label={t("dashboard.fleet.online")}
-          value={online}
-          of={checked.length}
-          tone="ok"
-          onClick={() => onOpenSingletonTab("hosts" as TabType)}
+    <div className="flex h-full min-h-0 flex-wrap items-stretch gap-2 overflow-y-auto p-2">
+      <FleetCount
+        label={t("dashboard.fleet.online")}
+        value={online}
+        of={checked.length}
+        tone="ok"
+        onClick={() => onOpenSingletonTab("hosts" as TabType)}
+      />
+      <FleetCount
+        label={t("dashboard.fleet.offline")}
+        value={offline}
+        tone="error"
+        onClick={() => onOpenSingletonTab("hosts" as TabType)}
+      />
+      <FleetCount
+        label={t("dashboard.totalCredentials")}
+        value={credentialCount}
+        onClick={() => onOpenSingletonTab("credentials" as TabType)}
+      />
+      {server.activeTerminals !== undefined && (
+        <FleetCount
+          label={t("dashboard.fleet.terminals")}
+          value={server.activeTerminals}
         />
-        <Count
-          label={t("dashboard.fleet.offline")}
-          value={offline}
-          tone="error"
-          onClick={() => onOpenSingletonTab("hosts" as TabType)}
-        />
-        <Count
-          label={t("dashboard.totalCredentials")}
-          value={credentialCount}
-          onClick={() => onOpenSingletonTab("credentials" as TabType)}
-        />
-        <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-2 text-small text-fg-dim @2xl:col-span-1">
-          <span className="inline-flex items-center gap-1">
-            Termix {server.version || "-"}
-            <VersionBadge
-              status={server.versionStatus}
-              releaseUrl={server.releaseUrl}
-            />
-          </span>
-          <span>{t("dashboard.fleet.up", { time: server.uptime || "-" })}</span>
-          <span
-            className={server.database === "error" ? "text-error" : undefined}
-          >
-            {server.database === "healthy"
-              ? t("dashboard.fleet.databaseOk")
-              : t("dashboard.fleet.databaseError")}
-          </span>
-          <span>
-            {t("dashboard.fleet.activeTerminals", {
-              total: server.activeTerminals ?? "-",
-            })}
-          </span>
-          {/* Counters other features add, like running tunnels. */}
-          <ComponentSlot slotId="dashboard.counters" />
-        </div>
-      </div>
+      )}
+      {/* Counts other features add, like running tunnels. */}
+      <ComponentSlot slotId="dashboard.counters" />
+      <StatStrip
+        className="contents [&>div]:flex-auto [&>div]:flex-col-reverse [&>div]:justify-center [&>div]:gap-1 [&>div]:px-2 [&>div]:py-1 [&_dd]:text-title"
+        stats={[
+          {
+            key: "version",
+            label: t("dashboard.fleet.version"),
+            value: (
+              <span className="inline-flex items-center gap-1">
+                {server.version || "-"}
+                <VersionBadge
+                  status={server.versionStatus}
+                  releaseUrl={server.releaseUrl}
+                />
+              </span>
+            ),
+          },
+          {
+            key: "uptime",
+            label: t("dashboard.fleet.uptime"),
+            value: server.uptime || "-",
+          },
+          {
+            key: "database",
+            label: t("dashboard.fleet.database"),
+            value:
+              server.database === "healthy"
+                ? t("dashboard.fleet.ok")
+                : t("dashboard.fleet.error"),
+            tone: server.database === "error" ? "text-error" : undefined,
+          },
+        ]}
+      />
     </div>
   );
 }
@@ -390,17 +411,25 @@ export function QuickActions({
     },
   ];
   return (
-    <div className="flex flex-col py-1">
-      {actions.map(({ icon: Icon, label, onClick }) => (
-        <RowButton
-          key={label}
-          onClick={onClick}
-          className="[&_svg]:size-icon [&_svg]:text-fg-dim"
-        >
-          <Icon />
-          <span className="truncate">{label}</span>
-        </RowButton>
-      ))}
+    // A wide card lays the actions out side by side instead of a short stack.
+    <div className="@container h-full min-h-0 overflow-y-auto p-1">
+      <div
+        className={cn(
+          "grid min-h-full auto-rows-fr grid-cols-2 gap-1",
+          isAdmin ? "@3xl:grid-cols-4" : "@3xl:grid-cols-3",
+        )}
+      >
+        {actions.map(({ icon: Icon, label, onClick }) => (
+          <RowButton
+            key={label}
+            onClick={onClick}
+            className="h-auto min-h-touch flex-col justify-center gap-1 rounded-control p-1 text-center pointer-coarse:h-auto [&_svg]:size-6 [&_svg]:shrink-0 [&_svg]:text-fg-dim @3xl:[&_svg]:size-tool-row"
+          >
+            <Icon />
+            <span className="min-w-0">{label}</span>
+          </RowButton>
+        ))}
+      </div>
     </div>
   );
 }

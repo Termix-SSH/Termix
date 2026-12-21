@@ -5,10 +5,13 @@ import { Pane } from "@/components/pane";
 import {
   ArrowLeftIcon,
   ChevronUpIcon,
+  CloudIcon,
   GearIcon,
+  MegaphoneIcon,
   PaintbrushIcon,
   PersonIcon,
   SearchIcon,
+  SignOutIcon,
   SidebarCollapseIcon,
   SidebarExpandIcon,
 } from "@/components/icons";
@@ -83,15 +86,17 @@ export function Footer({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
   const {
     tabs,
+    callbacks,
     username,
     logout,
     isMobile,
     isElectron,
     regions: { left },
   } = useShellController();
-  const alerts = useRailItems().find(
-    (item) => item.id === "alerts" && !item.hidden,
-  );
+  const railItems = useRailItems();
+  const alerts = railItems.find((item) => item.id === "alerts" && !item.hidden);
+  // Desktop only, and gone when the Sync feature is off.
+  const sync = railItems.find((item) => item.id === "sync" && !item.hidden);
   const layout = useLayout();
   const right = layout.sidebarSide === "right";
   // The arrow points the way the sidebar moves.
@@ -128,6 +133,13 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent>
+          {/* A phone has no Settings button beside this menu. */}
+          {isMobile && (
+            <DropdownMenuItem onSelect={() => tabs.openSingleton("settings")}>
+              <GearIcon />
+              {t("nav.settings")}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem
             onSelect={() =>
               tabs.openSingleton("settings", undefined, undefined, {
@@ -136,6 +148,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
               })
             }
           >
+            <PersonIcon />
             {t("settings.place.account")}
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -143,11 +156,19 @@ export function Footer({ compact = false }: { compact?: boolean }) {
               window.open(whatsNewUrl(), "_blank", "noopener,noreferrer")
             }
           >
+            <MegaphoneIcon />
             {t("frame.whatsNew")}
           </DropdownMenuItem>
+          {sync && (
+            <DropdownMenuItem onSelect={() => callbacks.openRailView("sync")}>
+              <CloudIcon />
+              {t("frame.sync")}
+            </DropdownMenuItem>
+          )}
           <ComponentSlot slotId="shell.accountSwitcher" />
           {!isElectron && (
             <DropdownMenuItem onSelect={() => logout({ manual: true })}>
+              <SignOutIcon />
               {t("common.logout")}
             </DropdownMenuItem>
           )}

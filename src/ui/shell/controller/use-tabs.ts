@@ -403,8 +403,16 @@ export function useTabs({
             // Restored tabs are in the tab bar, not in background records
           }
         } else {
-          // Not restoring to tab bar, keep as background records for ConnectionsPanel
-          setBackgroundTabRecords(savedTabs as OpenTabRecord[]);
+          // Keep the sessions still running on the server to reopen. The rest
+          // can never come back, so forget them or they pile up per reload.
+          const open = new Set(tabsRef.current.map((tab) => tab.instanceId));
+          const running: OpenTabRecord[] = [];
+          for (const saved of savedTabs as OpenTabRecord[]) {
+            if (sessionByInstanceId.has(saved.id)) running.push(saved);
+            else if (!open.has(saved.id))
+              deleteOpenTab(saved.id).catch(() => {});
+          }
+          setBackgroundTabRecords(running);
         }
       } catch {
         // silently fail
@@ -857,7 +865,11 @@ export function useTabs({
   function doCloseTab(id: string) {
     const tabToClose = tabs.find((t) => t.id === id);
     if (tabToClose?.terminalRef?.current?.disconnect) {
-      tabToClose.terminalRef.current.disconnect();
+      try {
+        tabToClose.terminalRef.current.disconnect();
+      } catch (error) {
+        console.error("Could not disconnect the closing tab", error);
+      }
     }
     if (tabToClose?.instanceId && isPersistentTabType(tabToClose.type)) {
       deleteOpenTab(tabToClose.instanceId).catch(() => {});
@@ -922,7 +934,7 @@ export function useTabs({
     const tab = tabsRef.current.find((t) => t.id === id);
     const guard = tab?.terminalRef?.current?.confirmClose;
     if (guard && !(await guard())) return;
-    if (!(await canCloseTab(id))) return;
+    if (!(await canCloseTab(id, confirmRef.current ?? undefined))) return;
     const confirmEnabled = localStorage.getItem("confirmTabClose") === "true";
     const connected =
       !!tab &&

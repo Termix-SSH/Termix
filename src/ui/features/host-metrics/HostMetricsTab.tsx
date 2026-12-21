@@ -11,6 +11,7 @@ import {
   useConnectionLog,
 } from "@/ssh/connection-log/ConnectionLogContext";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
+import { connectionTarget } from "@/components/connection/connection-status";
 import { runAdaptivePolling } from "@/lib/adaptive-polling";
 import { readHostMetricsSettings } from "../../../types/host-metrics/stats-widgets.js";
 import {
@@ -88,11 +89,14 @@ interface HostMetricsProps {
   hostConfig?: HostConfig;
   title?: string;
   isVisible?: boolean;
+  /** Opens the host editor from the connection screen. */
+  onEditHost?: () => void;
 }
 
 function HostMetricsInner({
   hostConfig,
   isVisible = true,
+  onEditHost,
 }: HostMetricsProps): React.ReactElement {
   const { t } = useTranslation();
   const metricsApi = useHostMetricsApi();
@@ -750,23 +754,18 @@ function HostMetricsInner({
           {metricsEnabled && !totpRequired && (
             <ConnectionScreen
               status={showOffline ? "error" : connectionStatus}
+              host={currentHostConfig?.name || currentHostConfig?.ip}
               message={t("hostMetrics.connecting")}
               detail={
-                currentHostConfig?.ip
-                  ? `${currentHostConfig.username ? `${currentHostConfig.username}@` : ""}${currentHostConfig.ip}${currentHostConfig.port ? `:${currentHostConfig.port}` : ""}`
+                currentHostConfig
+                  ? connectionTarget(currentHostConfig)
                   : undefined
               }
               attempt={metricsRetry.attempt}
               maxAttempts={metricsRetry.maxAttempts}
               nextRetryInMs={metricsRetry.nextRetryInMs}
               onManualRetry={metricsRetry.retryNow}
-              logPosition={
-                showOffline ||
-                connectionStatus === "error" ||
-                connectionStatus === "disconnected"
-                  ? "top"
-                  : "bottom"
-              }
+              onEditHost={onEditHost}
             />
           )}
         </div>

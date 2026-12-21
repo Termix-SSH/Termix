@@ -1,7 +1,7 @@
 {
   "name": "Termix",
   "short_name": "Termix",
-  "description": "Connect to and look after your own servers from web, desktop and phone.",
+  "description": "Connect to and manage your servers from web, desktop and phone.",
   "theme_color": "#09090b",
   "background_color": "#09090b",
   "display": "standalone",

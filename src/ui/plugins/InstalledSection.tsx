@@ -1,7 +1,8 @@
+import type { AfterUpdateView } from "@/api/plugins-after-update-api";
+import { StatusBadge } from "@/components/status";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  AlertIcon,
   DownloadIcon,
   PlugIcon,
   TrashIcon,
@@ -12,7 +13,6 @@ import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
 import { type DataColumn } from "@/components/data-view";
-import { StatusDot } from "@/components/status";
 import { BetaBadge, SourceBadge, UnverifiedBadge } from "./plugin-bits";
 import { AdoptionLine } from "./adoption-bits";
 import { PluginMemoryCell, PluginMemorySummary } from "./PluginMemory";
@@ -35,7 +35,6 @@ import {
   Group,
   NameCell,
   PluginCollection,
-  PluginStatusLabel,
   SortSelect,
   StatusCell,
   Toolbar,
@@ -50,7 +49,10 @@ import {
 } from "./plugin-list-state";
 
 import { kit } from "@/components/kit-looks";
+import { cn } from "@/lib/utils";
+
 export function InstalledSection({
+  afterUpdate,
   plugins,
   manager,
   query,
@@ -59,6 +61,7 @@ export function InstalledSection({
   layout,
   layoutControls,
 }: {
+  afterUpdate: AfterUpdateView | null;
   plugins: PluginEntry[];
   manager: PluginsManager;
   query: string;
@@ -80,17 +83,44 @@ export function InstalledSection({
   const pending = plugins.filter((p) => p.updateAvailable && !p.pinnedVersion);
   const memory = usePluginMemory(!manager.managedByServer);
 
+  const recoveryBadge = (plugin: PluginEntry) => {
+    const entry = afterUpdate?.plugins.find((old) => old.id === plugin.id);
+    return (
+      entry && (
+        <StatusBadge tone={entry.status === "failed" ? "bad" : "idle"}>
+          {t(`plugins.manager.recoveryBadge.${entry.status}`)}
+        </StatusBadge>
+      )
+    );
+  };
   const listColumns: DataColumn<PluginEntry>[] = [
     {
       key: "name",
       header: t("plugins.manager.table.name"),
       width: "minmax(0,1fr)",
-      cell: (p) => (
-        <NameCell manager={manager} plugin={p} muted={p.status !== "running"} />
-      ),
+      cell: (p) => {
+        const recovery = recoveryBadge(p);
+        return (
+          <NameCell manager={manager} plugin={p} muted={p.status !== "running"}>
+            <div
+              className={cn(
+                "flex flex-wrap items-center gap-1 pt-1",
+                !recovery && "@3xl:hidden",
+              )}
+            >
+              <span className="@3xl:hidden text-fg-dim">v{p.version}</span>
+              <span className="@3xl:hidden">
+                <StatusCell plugin={p} />
+              </span>
+              {recovery}
+            </div>
+          </NameCell>
+        );
+      },
     },
     {
       key: "version",
+      hideBelow: "md",
       header: t("plugins.manager.table.version"),
       width: "var(--tmx-short-field)",
       cell: (p) => (
@@ -131,6 +161,7 @@ export function InstalledSection({
       layout={layout}
       renderCard={(p) => (
         <InstalledCard
+          recovery={recoveryBadge(p)}
           plugin={p}
           manager={manager}
           onOpen={() => onOpen(p.id)}
@@ -154,7 +185,7 @@ export function InstalledSection({
             placeholder={t("plugins.manager.searchInstalled")}
           >
             {filtersButton}
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex flex-wrap items-center gap-2">
               <SortSelect value={sort} onChange={setSort} />
               {layoutControls}
               {manager.developerMode && !manager.signedOnly && (
@@ -263,12 +294,14 @@ export function UploadButton({ manager }: { manager: PluginsManager }) {
 }
 
 export function InstalledCard({
+  recovery,
   plugin,
   manager,
   onOpen,
 }: {
   plugin: PluginEntry;
   manager: PluginsManager;
+  recovery?: React.ReactNode;
   onOpen: () => void;
 }) {
   const { t } = useTranslation();
@@ -288,6 +321,7 @@ export function InstalledCard({
         onOpen={onOpen}
         facts={
           <>
+            {recovery}
             {plugin.unverified && <UnverifiedBadge />}
             {hasSourceBadge(plugin.source) && (
               <SourceBadge
@@ -305,26 +339,7 @@ export function InstalledCard({
       <AdoptionLine plugin={plugin} manager={manager} className="px-3 pb-2" />
 
       <div className="flex items-center gap-1 px-3 pb-2">
-        {failed ? (
-          <span
-            className="flex min-w-0 items-center gap-1 text-small text-error"
-            title={plugin.lastError ?? undefined}
-          >
-            <AlertIcon className="size-3 shrink-0" />
-            <span className="truncate">
-              {plugin.status === "blocked"
-                ? t("plugins.manager.status.blocked")
-                : t("plugins.manager.status.failed")}
-            </span>
-          </span>
-        ) : (
-          <span className="flex min-w-0 items-center gap-1 text-small text-fg-dim">
-            <StatusDot tone={running ? "ok" : "idle"} className="size-2" />
-            <span className="truncate">
-              <PluginStatusLabel plugin={plugin} />
-            </span>
-          </span>
-        )}
+        <StatusCell plugin={plugin} />
         <div className="flex-1" />
         {plugin.updateAvailable && !plugin.pinnedVersion && (
           <Button

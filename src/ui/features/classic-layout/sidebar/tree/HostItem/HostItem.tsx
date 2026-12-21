@@ -88,6 +88,7 @@ import {
   ChevronRightIcon,
   CopyIcon,
   CpuIcon,
+  MeterIcon,
   CursorIcon,
   DuplicateIcon,
   GrabberIcon,
@@ -332,6 +333,7 @@ export function HostItem({
   }>();
   const frame = useHostRowFrame();
   const openCount = frame?.openCount(host.id) ?? 0;
+  const inFront = openCount > 0 && frame?.frontHostId === host.id;
   // An open host's name takes the accent color; the row draws no dots.
   const markOpen =
     openCount > 0 && !!frame?.openInTree && frame.searchHostId !== host.id;
@@ -461,7 +463,7 @@ export function HostItem({
   const depthStyle =
     depth > 0 ? ({ paddingLeft: rem(depth * 12) } as const) : undefined;
 
-  const trayButtonClass = `flex items-center justify-center ${isCompact ? "size-4" : "size-6"} text-fg-dim hover:text-fg ${kit.hover}`;
+  const trayButtonClass = `flex items-center justify-center ${isCompact ? "size-4" : "size-6"} rounded-control text-fg-dim hover:text-fg ${kit.hover}`;
 
   const availableActions: TabType[] = pluginActions.flatMap((action) =>
     action.tabType ? [action.tabType] : [],
@@ -1360,15 +1362,16 @@ export function HostItem({
         onMenuOpenChange?.(true);
       }}
       data-host-id={host.id}
-      className={`group relative flex items-stretch select-none ${kit.hover} ${
+      aria-current={inFront || undefined}
+      className={`group relative flex items-stretch select-none ${inFront ? kit.hoverSelected : kit.hover} ${
         canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
       } ${
         selected
           ? kit.selected
-          : stripeIndex % 2 === 1 && !isMenuOpen
+          : stripeIndex % 2 === 1 && !isMenuOpen && !inFront
             ? kit.groupFill
             : ""
-      } ${frame?.searchHostId === host.id ? `text-selected-fg ${kit.selected}` : ""} ${isMenuOpen ? kit.hoverFill : ""} ${parentDragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
+      } ${frame?.searchHostId === host.id || (inFront && !selected) ? `text-selected-fg ${kit.selected}` : ""} ${isMenuOpen && !inFront ? kit.hoverFill : ""} ${parentDragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
       onMouseDown={(e) => {
         // Middle-click always opens a new tab, matching browser tab behavior.
         if (e.button === 1 && !selectionMode && !isTouchOnly) {
@@ -1695,7 +1698,7 @@ export function HostItem({
                   )}
                   {host.ram != null && host.ram > 0 && (
                     <div className="flex items-center gap-1">
-                      <CpuIcon className="size-3 shrink-0 text-fg-dim" />
+                      <MeterIcon className="size-3 shrink-0 text-fg-dim" />
                       <div
                         className={`w-control h-1 rounded-pill overflow-hidden ${kit.hoverFill}`}
                       >

@@ -233,7 +233,10 @@ export function useHomepageWidgets() {
     if (!widget) return String(itemId);
     return (
       widget.title ||
-      typeLabel(widget.typeId, getWidgetType(widget.typeId)?.name ?? "")
+      typeLabel(
+        widget.typeId,
+        getWidgetType(widget.typeId)?.name ?? widget.typeId,
+      )
     );
   };
 

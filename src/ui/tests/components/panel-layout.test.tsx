@@ -45,6 +45,26 @@ describe("PanelToolbar", () => {
     expect(onAdd).toHaveBeenCalledOnce();
   });
 
+  it("puts a full page's labeled add button first", () => {
+    render(
+      <PanelToolbar
+        search=""
+        onSearchChange={() => {}}
+        onAdd={() => {}}
+        addLabel="New macro"
+        addText
+      />,
+    );
+    const add = screen.getByRole("button", { name: "New macro" });
+    expect(add.textContent).toBe("New macro");
+    const box = screen
+      .getByRole("searchbox")
+      .closest("[data-slot=search-box]")!;
+    expect(
+      add.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("leaves out the add button without onAdd", () => {
     render(<PanelToolbar search="" onSearchChange={() => {}} />);
     expect(screen.queryByLabelText("common.new")).toBeNull();

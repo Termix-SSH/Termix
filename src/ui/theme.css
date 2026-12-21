@@ -276,7 +276,7 @@ html.fs-xl {
 
 /* Dashboard cards inherit the user's status colors, including native widgets. */
 [data-status-colors="accent"] {
-  --tmx-ok: var(--tmx-accent);
+  --tmx-ok: var(--tmx-link);
   --tmx-warn: var(--tmx-fg-dim);
   --tmx-error: var(--tmx-fg-dim);
 }

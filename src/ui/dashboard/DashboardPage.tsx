@@ -195,10 +195,13 @@ export function DashboardPage({
   // How tall the view is, so a dashboard nobody arranged fills it.
   const [viewElement, viewRef] = useState<HTMLElement | null>(null);
   const [room, setRoom] = useState(0);
+  const [fleetHeight, setFleetHeight] = useState(104);
   useLayoutEffect(() => {
     if (!viewElement) return;
-    const update = () =>
+    const update = () => {
       setRoom(Math.min(viewElement.clientHeight, window.innerHeight));
+      setFleetHeight(viewElement.clientWidth < 720 ? FLEET_HEIGHT : 104);
+    };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(viewElement);
@@ -206,8 +209,8 @@ export function DashboardPage({
   }, [viewElement]);
 
   const auto = useMemo(
-    () => defaultGrid(registeredIds.split(","), room),
-    [registeredIds, room],
+    () => defaultGrid(registeredIds.split(","), room, false, fleetHeight),
+    [registeredIds, room, fleetHeight],
   );
   // Layouts that only ever were a default, old ones too, so nobody who never
   // arranged their dashboard keeps an old default.
@@ -215,6 +218,7 @@ export function DashboardPage({
     const ids = registeredIds.split(",");
     return [
       defaultGrid(ids),
+      defaultGrid(ids, 0, false, FLEET_HEIGHT),
       defaultGrid(ids, 0, true),
       legacyDefaultGrid([]),
       legacyDefaultGrid(ids),

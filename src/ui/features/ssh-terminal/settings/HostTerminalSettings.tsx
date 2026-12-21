@@ -1,7 +1,7 @@
 import { TerminalBehaviorSettings } from "./TerminalBehaviorSettings";
 import { useMemo, useState, useEffect } from "react";
 import { setThemePreview } from "../look/theme-preview";
-import { InfoIcon, PaintbrushIcon, XIcon } from "@/components/icons";
+import { PaintbrushIcon, XIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
@@ -9,12 +9,6 @@ import { HostDefaultBadge } from "@/lib/host-defaults-context";
 import { Input } from "@/components/input";
 import { Select } from "@/components/select";
 import { Slider } from "@/components/slider";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/tooltip";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
   useSettings,
@@ -177,12 +171,8 @@ export function HostTerminalSettings({
                 customThemeColors={form.customThemeColors ?? undefined}
               />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex flex-col gap-1">
-                <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                  {t("hosts.colorTheme")}
-                  <HostDefaultBadge settingKey="theme" />
-                </label>
+            <div className="flex flex-col gap-3">
+              <SettingRow label={t("hosts.colorTheme")} defaultKey="theme">
                 <Select
                   value={form.theme}
                   onChange={(e) => {
@@ -207,24 +197,12 @@ export function HostTerminalSettings({
                       </option>
                     ))}
                 </Select>
-              </div>
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center gap-1">
-                  <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                    {t("hosts.fontFamilyLabel")}
-                    <HostDefaultBadge settingKey="fontFamily" />
-                  </label>
-                  <TooltipProvider delayDuration={200}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <InfoIcon className="size-3 text-fg-dim" />
-                      </TooltipTrigger>
-                      <TooltipContent side="top">
-                        {t("hosts.fontFamilyCustomHint")}
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </div>
+              </SettingRow>
+              <SettingRow
+                label={t("hosts.fontFamilyLabel")}
+                defaultKey="fontFamily"
+                description={t("hosts.fontFamilyCustomHint")}
+              >
                 <Select
                   value={isCustomFont ? CUSTOM_FONT_OPTION : form.fontFamily}
                   onChange={(e) => {
@@ -255,18 +233,13 @@ export function HostTerminalSettings({
                     className="h-control text-small font-mono"
                   />
                 )}
-              </div>
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                    {t("hosts.fontSizeLabel")}
-                    <HostDefaultBadge settingKey="fontSize" />
-                  </label>
-                  <span className="text-small text-fg-dim tabular-nums">
-                    {form.fontSize}px
-                  </span>
-                </div>
+              </SettingRow>
+              <SettingRow
+                label={t("hosts.fontSizeLabel")}
+                defaultKey="fontSize"
+              >
                 <Slider
+                  valueText={`${form.fontSize}px`}
                   aria-label={t("hosts.fontSizeLabel")}
                   min={TERMINAL_FONT_ZOOM_MIN}
                   max={TERMINAL_FONT_ZOOM_MAX}
@@ -274,14 +247,13 @@ export function HostTerminalSettings({
                   value={[form.fontSize]}
                   onValueChange={([v]) => setField("fontSize", v)}
                 />
-              </div>
+              </SettingRow>
               {advanced && (
                 <>
-                  <div className="flex flex-col gap-1">
-                    <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                      {t("hosts.cursorStyleLabel")}
-                      <HostDefaultBadge settingKey="cursorStyle" />
-                    </label>
+                  <SettingRow
+                    label={t("hosts.cursorStyleLabel")}
+                    defaultKey="cursorStyle"
+                  >
                     <Select
                       value={form.cursorStyle}
                       onChange={(e) =>
@@ -295,18 +267,13 @@ export function HostTerminalSettings({
                         </option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center justify-between">
-                      <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                        {t("hosts.letterSpacingPx")}
-                        <HostDefaultBadge settingKey="letterSpacing" />
-                      </label>
-                      <span className="text-small text-fg-dim tabular-nums">
-                        {form.letterSpacing}px
-                      </span>
-                    </div>
+                  </SettingRow>
+                  <SettingRow
+                    label={t("hosts.letterSpacingPx")}
+                    defaultKey="letterSpacing"
+                  >
                     <Slider
+                      valueText={`${form.letterSpacing}px`}
                       aria-label={t("hosts.letterSpacingPx")}
                       min={-2}
                       max={10}
@@ -314,18 +281,10 @@ export function HostTerminalSettings({
                       value={[form.letterSpacing]}
                       onValueChange={([v]) => setField("letterSpacing", v)}
                     />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center justify-between">
-                      <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                        {t("hosts.paddingPx")}
-                        <HostDefaultBadge settingKey="padding" />
-                      </label>
-                      <span className="text-small text-fg-dim tabular-nums">
-                        {form.padding}px
-                      </span>
-                    </div>
+                  </SettingRow>
+                  <SettingRow label={t("hosts.paddingPx")} defaultKey="padding">
                     <Slider
+                      valueText={`${form.padding}px`}
                       aria-label={t("hosts.paddingPx")}
                       min={0}
                       max={MAX_TERMINAL_PADDING}
@@ -333,18 +292,13 @@ export function HostTerminalSettings({
                       value={[form.padding]}
                       onValueChange={([v]) => setField("padding", v)}
                     />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center justify-between">
-                      <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                        {t("hosts.lineHeightLabel")}
-                        <HostDefaultBadge settingKey="lineHeight" />
-                      </label>
-                      <span className="text-small text-fg-dim tabular-nums">
-                        {form.lineHeight.toFixed(1)}
-                      </span>
-                    </div>
+                  </SettingRow>
+                  <SettingRow
+                    label={t("hosts.lineHeightLabel")}
+                    defaultKey="lineHeight"
+                  >
                     <Slider
+                      valueText={form.lineHeight.toFixed(1)}
                       aria-label={t("hosts.lineHeightLabel")}
                       min={1.0}
                       max={2.0}
@@ -352,12 +306,11 @@ export function HostTerminalSettings({
                       value={[form.lineHeight]}
                       onValueChange={([v]) => setField("lineHeight", v)}
                     />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                      {t("hosts.bellStyleLabel")}
-                      <HostDefaultBadge settingKey="bellStyle" />
-                    </label>
+                  </SettingRow>
+                  <SettingRow
+                    label={t("hosts.bellStyleLabel")}
+                    defaultKey="bellStyle"
+                  >
                     <Select
                       value={form.bellStyle}
                       onChange={(e) =>
@@ -371,12 +324,11 @@ export function HostTerminalSettings({
                         </option>
                       ))}
                     </Select>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                      {t("hosts.backspaceModeLabel")}
-                      <HostDefaultBadge settingKey="backspaceMode" />
-                    </label>
+                  </SettingRow>
+                  <SettingRow
+                    label={t("hosts.backspaceModeLabel")}
+                    defaultKey="backspaceMode"
+                  >
                     <Select
                       value={form.backspaceMode}
                       onChange={(e) =>
@@ -394,7 +346,7 @@ export function HostTerminalSettings({
                         {t("hosts.backspaceModeControlH")}
                       </option>
                     </Select>
-                  </div>
+                  </SettingRow>
                 </>
               )}
             </div>
@@ -520,7 +472,7 @@ export function HostTerminalSettings({
                           [key]: e.target.value,
                         })
                       }
-                      className={`h-control w-action-row cursor-pointer p-0 ${kit.content} ${kit.lineBox}`}
+                      className={`h-control w-action-row cursor-pointer rounded-control p-0 ${kit.content} ${kit.lineBox}`}
                     />
                     <span className="text-small font-mono text-fg-dim w-short-field tabular-nums">
                       {form.customThemeColors?.[key] ??
@@ -574,7 +526,7 @@ export function HostTerminalSettings({
                             [key]: e.target.value,
                           })
                         }
-                        className={`h-control w-action-row cursor-pointer p-0 ${kit.content} ${kit.lineBox}`}
+                        className={`h-control w-action-row cursor-pointer rounded-control p-0 ${kit.content} ${kit.lineBox}`}
                       />
                       <span className="text-small font-mono text-fg-dim w-short-field tabular-nums">
                         {form.customThemeColors?.[key] ??
@@ -639,7 +591,7 @@ export function HostTerminalSettings({
                 />
               </SettingRow>
               {form.syntaxHighlighting && (
-                <div className="flex flex-col ml-4">
+                <>
                   {(
                     [
                       [
@@ -687,36 +639,28 @@ export function HostTerminalSettings({
                       />
                     </SettingRow>
                   ))}
-                </div>
+                </>
               )}
-              <div className="flex flex-col gap-1">
-                <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                  {t("hosts.backgroundImageLabel")}
-                  <HostDefaultBadge settingKey="backgroundImage" />
-                </label>
-                <p className="text-small text-fg-dim">
-                  {t("hosts.backgroundImageDesc")}
-                </p>
-                <input
+              <SettingRow
+                label={t("hosts.backgroundImageLabel")}
+                defaultKey="backgroundImage"
+                description={t("hosts.backgroundImageDesc")}
+              >
+                <Input
                   type="url"
                   value={form.backgroundImage}
                   onChange={(e) => setField("backgroundImage", e.target.value)}
                   placeholder="https://example.com/image.jpg"
-                  className={`flex h-control w-full px-3 py-1 text-small outline-none font-mono ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+                  className="w-full font-mono"
                 />
-              </div>
+              </SettingRow>
               {form.backgroundImage && (
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between">
-                    <label className="flex items-center gap-1 text-small font-strong text-fg-dim">
-                      {t("hosts.backgroundImageOpacityLabel")}
-                      <HostDefaultBadge settingKey="backgroundImageOpacity" />
-                    </label>
-                    <span className="text-small text-fg-dim tabular-nums">
-                      {Math.round(form.backgroundImageOpacity * 100)}%
-                    </span>
-                  </div>
+                <SettingRow
+                  label={t("hosts.backgroundImageOpacityLabel")}
+                  defaultKey="backgroundImageOpacity"
+                >
                   <Slider
+                    valueText={`${Math.round(form.backgroundImageOpacity * 100)}%`}
                     aria-label={t("hosts.backgroundImageOpacityLabel")}
                     min={0.05}
                     max={1}
@@ -726,7 +670,7 @@ export function HostTerminalSettings({
                       setField("backgroundImageOpacity", v)
                     }
                   />
-                </div>
+                </SettingRow>
               )}
             </>
           )}

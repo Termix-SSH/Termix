@@ -14,6 +14,8 @@ const m = vi.hoisted(() => {
   return {
     target: vi.fn(),
     close: vi.fn(),
+    toggle: vi.fn(),
+    sideOpen: null as null | string,
     host,
     tool,
     split: {
@@ -111,7 +113,9 @@ vi.mock("@/shell/ActionSlot", () => ({
 vi.mock("@/shell/terminal-side-list", () => ({
   useCompanionDefs: () => [{ id: "snippets.snippets", titleKey: "Snippets" }],
   companionApplies: () => true,
-  toggleCompanion: vi.fn(),
+  companionKey: (tab: { id: string }) => tab.id,
+  useCompanionState: () => ({ openId: m.sideOpen, seen: true }),
+  toggleCompanion: m.toggle,
 }));
 vi.mock("@/shell/split/SplitLayoutMenu", () => ({
   SplitLayoutMenu: () => <span data-testid="split-menu" />,
@@ -162,10 +166,14 @@ describe("HostTools row", () => {
 
   it("shows a second terminal and an opened file as tabs with a close", () => {
     render(<HostTools side={false} />);
-    const closes = within(row()).getAllByRole("button", { name: "nav.close" });
+    const closes = within(row()).getAllByTitle("nav.close");
     expect(closes).toHaveLength(2);
     fireEvent.click(closes[0]);
     expect(m.close).toHaveBeenCalledWith("t2");
+    m.close.mockClear();
+    const tab = closes[1].parentElement!.querySelector("[role=tab]")!;
+    fireEvent.keyDown(tab, { key: "Delete" });
+    expect(m.close).toHaveBeenCalledTimes(1);
   });
 
   it("stacks the same round tool pills in the left list", () => {
@@ -178,15 +186,35 @@ describe("HostTools row", () => {
       expect(tab.dataset.slot).toBe("tool-tab");
       expect(tab.className).toContain("rounded-control");
     }
-    expect(
-      within(list).getAllByRole("button", { name: "nav.close" }),
-    ).toHaveLength(2);
+    expect(within(list).getAllByTitle("nav.close")).toHaveLength(2);
   });
 
   it("gives a terminal tab the terminal menu with its side lists", () => {
     render(<HostTools side={false} />);
     const slot = screen.getByTestId("slot-terminal.tools");
     expect(slot.getAttribute("data-lists")).toBe("1");
+  });
+
+  it("opens the side list from a labeled button with its shortcut", () => {
+    m.toggle.mockClear();
+    render(<HostTools side={false} />);
+    const button = screen.getByRole("button", { name: "frame.sideList" });
+    expect(button.textContent).toBe("");
+    expect(button.getAttribute("aria-keyshortcuts")).toBe("Control+Shift+L");
+    expect(button.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(button);
+    expect(m.toggle).toHaveBeenCalledWith(m.tabs[0]);
+  });
+
+  it("marks the side list button pressed while a list is open", () => {
+    m.sideOpen = "history";
+    try {
+      render(<HostTools side={false} />);
+      const button = screen.getByRole("button", { name: "frame.sideList" });
+      expect(button.getAttribute("aria-pressed")).toBe("true");
+    } finally {
+      m.sideOpen = null;
+    }
   });
 
   it("shows no host tools for a plugin session on a made up host", () => {

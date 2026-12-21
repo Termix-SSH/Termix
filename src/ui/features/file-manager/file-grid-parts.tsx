@@ -274,7 +274,7 @@ export function CreateIntentGridItem({
 
   return (
     <div
-      className="group flex flex-col items-center p-3 rounded-none"
+      className="group flex flex-col items-center p-3 rounded-control"
       onClick={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
     >
@@ -292,7 +292,7 @@ export function CreateIntentGridItem({
         onChange={(e) => setInputName(e.target.value)}
         onKeyDown={handleKeyDown}
         onBlur={() => commit(inputName.trim())}
-        className="w-full max-w-full px-2 py-1 text-small text-center rounded-none"
+        className="w-full max-w-full px-2 py-1 text-small text-center rounded-control"
         placeholder={
           intent.type === "directory"
             ? t("fileManager.folderName")
@@ -358,7 +358,7 @@ export function CreateIntentListItem({
 
   return (
     <div
-      className="grid gap-2 px-3 py-2 items-center rounded-none"
+      className="grid gap-2 px-3 py-2 items-center rounded-control"
       style={{
         gridTemplateColumns: gridTemplateColumns ?? "minmax(0, 1fr)",
       }}
@@ -380,7 +380,7 @@ export function CreateIntentListItem({
           onChange={(e) => setInputName(e.target.value)}
           onKeyDown={handleKeyDown}
           onBlur={() => commit(inputName.trim())}
-          className="flex-1 min-w-0 max-w-full px-2 py-1 text-small rounded-none"
+          className="flex-1 min-w-0 max-w-full px-2 py-1 text-small rounded-control"
           placeholder={
             intent.type === "directory"
               ? t("fileManager.folderName")

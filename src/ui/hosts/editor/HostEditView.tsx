@@ -3,8 +3,25 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { FormPage } from "@/components/form-page";
 import { ErrorLine, SectionHeading } from "@/components/form-row";
-import { LockIcon, PeopleIcon } from "@/components/icons";
-import { SectionCard, SectionColumns } from "@/components/section-card";
+import {
+  ArrowSwitchIcon,
+  ContainerIcon,
+  DeviceDesktopIcon,
+  FileDirectoryIcon,
+  GearIcon,
+  GlobeIcon,
+  KeyIcon,
+  LockIcon,
+  PeopleIcon,
+  PulseIcon,
+  SlidersIcon,
+  TerminalIcon,
+} from "@/components/icons";
+import {
+  CardIconContext,
+  SectionCard,
+  SectionColumns,
+} from "@/components/section-card";
 import { TabStrip } from "@/components/tab-strip";
 import { HostDataItems } from "@/components/data-view/DataSlot";
 import { HostDefaultsContext } from "@/lib/host-defaults-context";
@@ -62,6 +79,7 @@ export interface HostEditViewProps {
   cancelAsks?: boolean;
   /** Opened over a list in the same tab: Escape and back cancel. */
   subPage?: boolean;
+  title?: string;
   onEditCredential?: (credentialId: string) => void;
   /** Text above the form, like what a defaults level is. */
   banner?: React.ReactNode;
@@ -138,6 +156,7 @@ function HostEditBody({
   onCancel,
   cancelAsks = true,
   subPage = false,
+  title,
   onEditCredential,
   banner,
   state,
@@ -304,7 +323,7 @@ function HostEditBody({
   ) : undefined;
 
   const signIn = ssh ? (
-    <SectionCard title={t("hostEditor.signIn")}>
+    <SectionCard title={t("hostEditor.signIn")} icon={<KeyIcon />}>
       <LoginSection
         state={state}
         host={host}
@@ -321,6 +340,7 @@ function HostEditBody({
     <HostDefaultsContext.Provider value={state.defaults}>
       <ToolSwitchesContext.Provider value={switches}>
         <FormPage
+          title={title}
           actions={actions}
           status={status}
           end={end}
@@ -363,13 +383,20 @@ function HostEditBody({
               const list = group.sections.flatMap((section) => {
                 const inMain = mainSections.includes(section);
                 if (inMain && !SPLIT_SECTIONS.has(section.id)) return [];
+                // Its only setting is the switch already on the main form.
+                if (
+                  section.id === "tunnels" &&
+                  switches.has("tunnels.enableTunnel")
+                )
+                  return [];
                 return [
                   renderSection(section, { advanced: true, rest: inMain }),
                 ];
               });
               if (!own && list.length === 0) return null;
+              const GroupIcon = GROUP_ICONS[group.id] ?? SlidersIcon;
               return (
-                <>
+                <CardIconContext.Provider value={<GroupIcon />}>
                   {own && (
                     <SectionCard
                       title={t(group.labelKey, {
@@ -380,7 +407,7 @@ function HostEditBody({
                     </SectionCard>
                   )}
                   {list}
-                </>
+                </CardIconContext.Provider>
               );
             }}
           />
@@ -396,6 +423,20 @@ function HostEditBody({
     </HostDefaultsContext.Provider>
   );
 }
+
+/** The header icon of a group's cards when a card names none. */
+const GROUP_ICONS: Record<string, React.ComponentType> = {
+  general: GearIcon,
+  login: KeyIcon,
+  terminal: TerminalIcon,
+  files: FileDirectoryIcon,
+  remote: DeviceDesktopIcon,
+  docker: ContainerIcon,
+  stats: PulseIcon,
+  tunnels: ArrowSwitchIcon,
+  network: GlobeIcon,
+  sharing: PeopleIcon,
+};
 
 /** Core rows of a settings group, the ones no registered section owns. */
 function coreFields(

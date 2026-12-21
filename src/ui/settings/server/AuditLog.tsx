@@ -9,7 +9,7 @@ import {
   XIcon,
 } from "@/components/icons";
 import { Input } from "@/components/input";
-import { ListRow } from "@/components/list";
+import { ListCard, ListRow } from "@/components/list";
 import { Facts, ToolbarSelect } from "@/components/panel-layout";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import {
@@ -130,7 +130,7 @@ export function AuditLog() {
   const filtered = Object.keys(NO_FILTERS).some(
     (key) => filters[key as keyof Filters] !== NO_FILTERS[key as keyof Filters],
   );
-  const all = { value: ALL, label: t("admin.auditLogFilterAll") };
+  const any = (key: string) => ({ value: ALL, label: t(key) });
 
   return (
     <SettingRow
@@ -145,7 +145,7 @@ export function AuditLog() {
           value={filters.userId}
           onChange={set("userId")}
           options={[
-            all,
+            any("admin.accessAnyUser"),
             ...users.map((user) => ({ value: user.id, label: user.name })),
           ]}
         />
@@ -154,7 +154,7 @@ export function AuditLog() {
           value={filters.action}
           onChange={set("action")}
           options={[
-            all,
+            any("admin.auditLogAnyAction"),
             ...actions.map((action) => ({
               value: action,
               label: action.replace(/_/g, " "),
@@ -166,7 +166,7 @@ export function AuditLog() {
           value={filters.resourceType}
           onChange={set("resourceType")}
           options={[
-            all,
+            any("admin.auditLogAnyResource"),
             ...RESOURCE_TYPES.map((type) => ({ value: type, label: type })),
           ]}
         />
@@ -175,7 +175,7 @@ export function AuditLog() {
           value={filters.success}
           onChange={set("success")}
           options={[
-            all,
+            any("admin.auditLogAnyStatus"),
             { value: "true", label: t("admin.auditLogSuccess") },
             { value: "false", label: t("admin.auditLogFailed") },
           ]}
@@ -217,21 +217,13 @@ export function AuditLog() {
       {logs.length === 0 && !loading && (
         <Muted>{t("admin.auditLogEmpty")}</Muted>
       )}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {logs.map((log) => (
-          <React.Fragment key={log.id}>
+          <ListCard key={log.id}>
             <ListRow
               title={(log.action || "unknown").replace(/_/g, " ")}
               selected={open === log.id}
               onSelect={() => setOpen(open === log.id ? null : log.id)}
-              detail={
-                <Facts>
-                  {log.resourceType}
-                  {log.resourceName || null}
-                  {log.username}
-                  {when(log.timestamp)}
-                </Facts>
-              }
               end={
                 <Badge variant={log.success ? "ok" : "error"}>
                   {log.success
@@ -240,6 +232,14 @@ export function AuditLog() {
                 </Badge>
               }
             />
+            <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-small text-fg-dim">
+              <Facts>
+                {log.resourceType}
+                {log.resourceName || null}
+                {log.username}
+                {when(log.timestamp)}
+              </Facts>
+            </div>
             {open === log.id && (
               <div className="flex flex-col gap-1 px-2 py-2 text-small text-fg-dim">
                 {log.ipAddress && (
@@ -260,7 +260,7 @@ export function AuditLog() {
                 )}
               </div>
             )}
-          </React.Fragment>
+          </ListCard>
         ))}
       </div>
       {pages > 1 && (

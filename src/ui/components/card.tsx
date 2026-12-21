@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
 import { LoadingState } from "@/components/loading-state";
+import { useFocusableWhileScrolling } from "@/lib/scroll-focus";
 
 interface CardContextValue {
   /** The outer card shows a header, so an inner one leaves its own out. */
@@ -26,11 +27,6 @@ export function useFlushCard(): boolean {
   return React.useContext(CardContext)?.flush ?? false;
 }
 
-/** Ends a card context, for a part that opens its own page inside a card. */
-export function CardBoundary({ children }: { children: React.ReactNode }) {
-  return <CardContext.Provider value={null}>{children}</CardContext.Provider>;
-}
-
 export const cardHeadClass =
   "card-head flex h-row shrink-0 items-center gap-2 line-b px-3 pointer-coarse:h-auto pointer-coarse:min-h-row pointer-coarse:py-1";
 
@@ -42,6 +38,8 @@ type CardProps = Omit<React.ComponentProps<"div">, "title"> & {
   icon?: React.ReactNode;
   /** Buttons, menus and filters at the right of the header. */
   actions?: React.ReactNode;
+  /** A row under the header for search and filters, with a line under it. */
+  toolbar?: React.ReactNode;
   /** A row pinned to the bottom of the card, under a line. */
   footer?: React.ReactNode;
   onTitleClick?: () => void;
@@ -76,6 +74,7 @@ export function Card({
   title,
   icon,
   actions,
+  toolbar,
   footer,
   onTitleClick,
   titleAs = "span",
@@ -106,8 +105,12 @@ export function Card({
     [ownHeader, slot, flush],
   );
 
+  const simple = !ownHeader && footer == null && toolbar == null && !nested;
+  const body = React.useRef<HTMLDivElement>(null);
+  useFocusableWhileScrolling(body, scroll && !simple);
+
   // A card with only a body keeps the old simple look: padded children.
-  if (!ownHeader && footer == null && !nested) {
+  if (simple) {
     const plain = loading || error != null || empty != null;
     return (
       <Frame
@@ -176,6 +179,7 @@ export function Card({
             </Title>
           )}
           <span
+            data-slot="card-actions"
             ref={setSlot}
             className="flex shrink-0 items-center gap-1 empty:hidden"
           >
@@ -184,7 +188,16 @@ export function Card({
         </div>
       )}
       {movedActions}
+      {toolbar != null && (
+        <div
+          data-slot="card-toolbar"
+          className="flex min-h-row shrink-0 items-center gap-2 line-b px-3 py-2"
+        >
+          {toolbar}
+        </div>
+      )}
       <div
+        ref={body}
         data-slot="card-body"
         className={cn(
           "flex min-h-0 flex-1 flex-col",

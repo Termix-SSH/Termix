@@ -311,7 +311,7 @@ export function FolderItem({
           )}
           <FolderIconEl
             icon={folder.icon ?? "folder"}
-            className={`size-4 shrink-0 ${folder.color ? "" : isOpen ? "text-accent" : "text-fg-dim"}`}
+            className={`size-4 shrink-0 ${folder.color ? "" : "text-accent"}`}
             style={folder.color ? { color: folder.color } : undefined}
           />
           {

@@ -1,10 +1,24 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
   mobile: false,
   credentials: [] as unknown[],
   hosts: [] as unknown[],
+  copy: vi.fn(),
+  copySuccess: vi.fn(),
+  copyError: vi.fn(),
+}));
+
+vi.mock("@/lib/clipboard", () => ({ copyToClipboard: m.copy }));
+vi.mock("sonner", () => ({
+  toast: { success: m.copySuccess, error: m.copyError },
 }));
 
 vi.mock("react-i18next", () => ({
@@ -48,11 +62,17 @@ vi.mock("@/credential/CredentialForm", () => ({
 }));
 
 import { CredentialsPage } from "@/credential/CredentialsPage";
+import { deployKeyCommand } from "@/credential/credential-columns";
+
+const publicKey = "ssh-ed25519 test-public-key";
 
 beforeEach(() => {
   m.mobile = false;
+  m.copy.mockReset().mockResolvedValue(true);
+  m.copySuccess.mockClear();
+  m.copyError.mockClear();
   m.credentials = [
-    { id: 1, name: "Main Key", username: "root", authType: "key" },
+    { id: 1, name: "Main Key", username: "root", authType: "key", publicKey },
     { id: 2, name: "Backup", username: "ops", authType: "password" },
   ];
   m.hosts = [
@@ -79,6 +99,34 @@ describe("CredentialsPage", () => {
     fireEvent.click(await screen.findByText("Main Key"));
     expect(screen.queryByText("credentials.columnUser")).toBeNull();
     expect(await screen.findByText("credential form")).toBeTruthy();
+  });
+
+  it.each([
+    ["credentials.copyPublicKey", publicKey, "hosts.publicKeyCopied"],
+    [
+      "credentials.copyDeployCommand",
+      deployKeyCommand(publicKey),
+      "credentials.deployCommandCopied",
+    ],
+  ])("copies the intended text from %s", async (label, text, success) => {
+    render(<CredentialsPage />);
+    fireEvent.contextMenu(await screen.findByText("Main Key"));
+    fireEvent.click(screen.getByRole("menuitem", { name: label }));
+    await waitFor(() => expect(m.copySuccess).toHaveBeenCalledWith(success));
+    expect(m.copy).toHaveBeenCalledWith(text);
+  });
+
+  it("shows an error when the credential could not be copied", async () => {
+    m.copy.mockResolvedValue(false);
+    render(<CredentialsPage />);
+    fireEvent.contextMenu(await screen.findByText("Main Key"));
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "credentials.copyPublicKey" }),
+    );
+    await waitFor(() =>
+      expect(m.copyError).toHaveBeenCalledWith("common.copyFailed"),
+    );
+    expect(m.copySuccess).not.toHaveBeenCalled();
   });
 
   it("opens the short form from Add credential", async () => {

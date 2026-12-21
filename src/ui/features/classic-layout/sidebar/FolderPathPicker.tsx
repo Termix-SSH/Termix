@@ -5,7 +5,7 @@ import { menuButtonClass, menuSearchRowClass } from "@/components/menu-styles";
 import { cn } from "@/lib/utils";
 import { fieldClass, fieldHeightClass } from "@/components/control-styles";
 import { FolderIconEl } from "@/components/folder-style";
-import { useTranslation } from "@/app-api";
+import { useTranslation } from "react-i18next";
 import {
   ChevronRightIcon,
   FileDirectoryIcon,
@@ -117,8 +117,8 @@ export function FolderPathPicker({
         {value && (
           <button
             type="button"
-            aria-label={t("manage.clearChoice")}
-            title={t("manage.clearChoice")}
+            aria-label={t("common.clear")}
+            title={t("common.clear")}
             onClick={() => onChange("")}
             className="absolute right-6 top-1/2 -translate-y-1/2 text-fg-dim hover:text-fg"
           >

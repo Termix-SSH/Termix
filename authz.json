@@ -3363,6 +3363,23 @@
         "id": "host"
       }
     },
+    "POST /plugin-api/host-metrics/host-metrics/managers/process-signal/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "params": {
+        "id": "host"
+      },
+      "body": {
+        "pid": 999999,
+        "signal": "CONT",
+        "name": "authz-none"
+      },
+      "destructive": true
+    },
     "GET /plugin-api/host-metrics/host-metrics/managers/top-memory/:id": {
       "access": "user",
       "permission": "host-metrics.use",

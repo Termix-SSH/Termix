@@ -10,6 +10,15 @@ import { getTerminalBufferText } from "../terminal-buffer-text";
 import { readBufferLines } from "../../terminal-tools/buffer-lines";
 import { noteWatchInput } from "../../terminal-tools/watch/watch-store";
 import { invokeAction } from "@/app-api";
+import {
+  ImageIcon,
+  PasteIcon,
+  SignOutIcon,
+  ToolsIcon,
+  UploadIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+} from "@/components/icons";
 
 function requestCwd(s: TerminalSession): Promise<string | null> {
   const socket = s.ws;
@@ -90,18 +99,21 @@ export function extraTools(s: TerminalSession): ToolEntry[] {
     {
       key: "zoomIn",
       group: "session",
+      icon: ZoomInIcon,
       label: t("terminal.zoomIn"),
       run: () => s.changeFontSize(1),
     },
     {
       key: "zoomOut",
       group: "session",
+      icon: ZoomOutIcon,
       label: t("terminal.zoomOut"),
       run: () => s.changeFontSize(-1),
     },
     {
       key: "sendFile",
       group: "session",
+      icon: UploadIcon,
       label: t("terminal.sendFile"),
       run: () => {
         const input = document.createElement("input");
@@ -115,12 +127,14 @@ export function extraTools(s: TerminalSession): ToolEntry[] {
     {
       key: "uploadImage",
       group: "session",
+      icon: ImageIcon,
       label: t("terminalToolbar.upload"),
       run: () => pickImage(s),
     },
     {
       key: "pasteImage",
       group: "session",
+      icon: PasteIcon,
       label: t("terminalToolbar.paste"),
       run: () => void pasteClipboardImage(s),
     },
@@ -129,6 +143,7 @@ export function extraTools(s: TerminalSession): ToolEntry[] {
     tools.push({
       key: "detachTmux",
       group: "session",
+      icon: SignOutIcon,
       label: t("terminalToolbar.detachTmuxDescription"),
       run: () => void s.send({ type: "tmux_detach" }),
     });
@@ -137,6 +152,7 @@ export function extraTools(s: TerminalSession): ToolEntry[] {
     tools.push({
       key: button.actionId,
       group: "session",
+      icon: button.icon ?? ToolsIcon,
       label: t(button.titleKey),
       run: () => void invokeAction(button.actionId, s.slotApi),
     });
@@ -241,6 +257,18 @@ export function createSessionHandle(s: TerminalSession): TerminalHandle {
       return true;
     },
     isConnected: () => s.state.isConnected,
+    isConnecting: () => s.state.isConnecting,
+    subscribeConnection: (listener) => {
+      let prev = s.state;
+      return s.store.subscribe(() => {
+        const next = s.state;
+        const changed =
+          next.isConnected !== prev.isConnected ||
+          next.isConnecting !== prev.isConnecting;
+        prev = next;
+        if (changed) listener();
+      });
+    },
     connectedSince: () => (s.state.isConnected ? s.connectedAt : undefined),
     delay: () => measureDelay(s),
     fit: () => s.performFit(false),

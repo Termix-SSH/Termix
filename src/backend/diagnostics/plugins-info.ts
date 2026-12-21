@@ -52,7 +52,21 @@ export async function describePlugins(): Promise<{
     statuses = [];
   }
   const processes = new Map(statuses.map((s) => [s.pluginId, s]));
-  const ids = new Set([...records.map((r) => r.id), ...live.keys()]);
+  const { isRetiredLookRecord } = await import("../plugins/loader.js");
+  // Old layout and theme plugins are refused at load and never run, so a
+  // saved error from them is not a problem worth reporting.
+  const retired = (record: (typeof records)[number]): boolean => {
+    try {
+      return isRetiredLookRecord(record.id, JSON.parse(record.manifestJson));
+    } catch {
+      return false;
+    }
+  };
+  const ids = new Set([
+    ...records.filter((r) => !live.has(r.id) && !retired(r)).map((r) => r.id),
+    ...records.filter((r) => live.has(r.id)).map((r) => r.id),
+    ...live.keys(),
+  ]);
 
   const plugins = [...ids].sort().map((id): PluginDiagnostics => {
     const record = records.find((r) => r.id === id);
@@ -103,11 +117,14 @@ export async function describePlugins(): Promise<{
     };
   });
 
-  const skipped = loader.skipped().map((entry) => ({
-    id: entry.id,
-    version: entry.version,
-    error: clean(entry.error) ?? "",
-  }));
+  const skipped = loader
+    .skipped()
+    .filter((entry) => !entry.layouts?.length && !entry.themes?.length)
+    .map((entry) => ({
+      id: entry.id,
+      version: entry.version,
+      error: clean(entry.error) ?? "",
+    }));
 
   return { plugins, skipped };
 }

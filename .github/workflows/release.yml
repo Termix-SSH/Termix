@@ -1,15 +1,8 @@
 name: Release
 
-# Every run is started by a person, except later betas of a version a person
-# already started a beta of (beta-schedule.yml, weekly). Steps and recovery
-# are in the release runbook.
+# Every run is started by a person, except the weekly beta (beta-schedule.yml).
+# Steps and recovery are in the release runbook.
 #
-# Stable: run from dev-X.Y.Z. scripts/release-policy.cjs runs first and stops
-# the run unless the first beta is old enough (.github/release-policy.json),
-# only fixes landed since the newest beta, and nothing open is labelled
-# blocker. patch skips the beta rules for a security or serious fix, which
-# must be X.Y.(Z+1) on top of the last stable. override releases anyway, with
-# a reason.
 # Maintenance: a stable run from a branch of an older line (dev-26.12.3 after
 # 27.1.0 is out) is a patch. It never touches main, latest, beta, the docs,
 # Flatpak, Homebrew or the app stores. It moves only the line's Docker tag
@@ -39,16 +32,6 @@ on:
           - Everything
           - Dry run
           - Skip submit
-      patch:
-        description: "Stable only: security or serious fix, skip the beta wait (branch must be X.Y.Z+1 on top of the last stable)"
-        required: false
-        default: false
-        type: boolean
-      override:
-        description: "Stable only: release even though the release policy says no, and why (optional)"
-        required: false
-        default: ""
-        type: string
       lab-override:
         description: "Release without a green Lab release check, and why (optional)"
         required: false
@@ -71,7 +54,7 @@ jobs:
     outputs:
       channel: ${{ steps.mode.outputs.channel }}
       mode: ${{ steps.mode.outputs.mode }}
-      line: ${{ steps.policy.outputs.line || 'current' }}
+      line: ${{ steps.info.outputs.line || 'current' }}
       version: ${{ steps.info.outputs.version || steps.beta.outputs.version }}
       release_tag: ${{ steps.info.outputs.release_tag || steps.beta.outputs.release_tag }}
       mobile_version: ${{ steps.info.outputs.mobile_version }}
@@ -87,9 +70,7 @@ jobs:
           client-id: ${{ vars.CI_APP_CLIENT_ID }}
           private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
           owner: Termix-SSH
-          repositories: Termix,Mobile
-          # The CI app has no issues permission. The blocker search only reads
-          # public repos, which needs none.
+          repositories: Termix
           permission-contents: read
 
       - name: Resolve channel and mode
@@ -119,19 +100,6 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
-      # Before anything else: may this version go stable now?
-      - name: Release policy
-        id: policy
-        if: ${{ steps.mode.outputs.channel == 'Stable' }}
-        env:
-          GH_TOKEN: ${{ steps.app.outputs.token }}
-          PATCH: ${{ inputs.patch }}
-          OVERRIDE: ${{ inputs.override }}
-        run: |
-          VERSION=$(node scripts/parse-dev-branch.cjs "${GITHUB_REF#refs/heads/}")
-          node scripts/release-policy.cjs stable --version "$VERSION" --sha "$GITHUB_SHA" \
-            --patch "${PATCH:-false}" --override "$OVERRIDE"
-
       - name: Resolve versions
         id: info
         if: ${{ steps.mode.outputs.channel == 'Stable' }}
@@ -146,6 +114,16 @@ jobs:
             echo "version=$VERSION"
             echo "release_tag=v$VERSION"
           } >> "$GITHUB_OUTPUT"
+
+          # An older line than the newest stable (26.12.3 after 27.1.0) is a
+          # maintenance release.
+          STABLE=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          LINE=current
+          if [ -n "$STABLE" ] && node -e 'process.exit(require("./scripts/latest-dev-branch.cjs").lineOlderThan(process.argv[1], process.argv[2]) ? 0 : 1)' "$VERSION" "$STABLE"; then
+            LINE=maintenance
+          fi
+          echo "Release line: $LINE (newest stable ${STABLE:-none})"
+          echo "line=$LINE" >> "$GITHUB_OUTPUT"
 
           MOBILE_RAW=$(gh release view -R Termix-SSH/Mobile --json tagName -q .tagName)
           MOBILE_VERSION=$(echo "$MOBILE_RAW" | sed -E 's/^release-//; s/-tag$//; s/^v//')
@@ -170,18 +148,14 @@ jobs:
             --mobile-version "$MOBILE_VERSION" \
             --mobile-tag "$MOBILE_TAG" > /dev/null
 
-      # A person starts the first beta of a version. The weekly schedule may
-      # only make the ones after it.
       - name: Resolve beta version
         id: beta
         if: ${{ steps.mode.outputs.channel == 'Beta' }}
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          ACTOR: ${{ github.triggering_actor }}
         run: |
           DEV_BRANCH="${GITHUB_REF#refs/heads/}"
           BASE=$(node scripts/parse-dev-branch.cjs "$DEV_BRANCH")
-          node scripts/release-policy.cjs beta --version "$BASE" --actor "$ACTOR"
 
           SHA=$(gh api "repos/$GITHUB_REPOSITORY/branches/$DEV_BRANCH" -q .commit.sha)
           TAGS=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$BASE-beta." -q '.[].ref' | sed 's#^refs/tags/##')

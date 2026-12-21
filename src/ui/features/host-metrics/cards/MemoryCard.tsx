@@ -5,7 +5,7 @@ import { Card } from "@/components/card";
 import { type LineChartSeries } from "@/components/charts/LineChart";
 import { LoadingState } from "@/components/loading-state";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { CpuIcon } from "@/components/icons";
+import { MeterIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { useHistoryRange } from "./history-range";
 import { memParts } from "../live-metrics";
@@ -56,7 +56,7 @@ export function MemoryCard({
     <Card
       maxBodyHeight={activeTab === "live" ? 360 : undefined}
       title={t("hostMetrics.memoryUsage")}
-      icon={<CpuIcon className="size-icon" />}
+      icon={<MeterIcon className="size-icon" />}
     >
       <div className="flex flex-col gap-3">
         {activeTab === "live" && (

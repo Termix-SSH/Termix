@@ -6,13 +6,7 @@
  *   node scripts/generate-icons.mjs
  */
 import sharp from "sharp";
-import {
-  readFileSync,
-  writeFileSync,
-  mkdirSync,
-  copyFileSync,
-  renameSync,
-} from "fs";
+import { readFileSync, writeFileSync, mkdirSync, renameSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 
@@ -55,7 +49,6 @@ for (const size of pngSizes) {
 }
 writeFileSync(join(publicDir, "icon.png"), png[1024]);
 writeFileSync(join(publicDir, "full-icon.png"), png[1024]);
-writeFileSync(join(publicDir, "icon-mac.png"), png[512]);
 
 // The browser tab icon is rounded like icon.svg; app icons stay square.
 const faviconSizes = [16, 32, 48];
@@ -90,8 +83,6 @@ writeFileSync(
     ["ic14", png[512]],
   ]),
 );
-copyFileSync(join(publicDir, "icon.ico"), join(iconsDir, "icon.ico"));
-copyFileSync(join(publicDir, "icon.icns"), join(iconsDir, "icon.icns"));
 
 // Transparent foreground from the same shapes; macOS colors this template.
 const traySvg = readFileSync(join(iconsDir, "trayTemplate.svg"));

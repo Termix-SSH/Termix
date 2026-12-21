@@ -404,23 +404,28 @@ describe("VncClient with a hostile server", () => {
     expect(raw.fail).not.toHaveBeenCalled();
   });
 
-  it("drops trailing NULs from extended clipboard text", async () => {
-    const text = Buffer.from("a\0b\0\0\0");
-    const inner = Buffer.alloc(4);
-    inner.writeUInt32BE(text.length, 0);
-    const data = zlib.deflateSync(Buffer.concat([inner, text]));
-    const flags = Buffer.alloc(4);
-    flags.writeUInt32BE((1 << 28) | 1, 0);
-    const head = Buffer.alloc(8);
-    head[0] = 3;
-    head.writeInt32BE(-(4 + data.length), 4);
-    const { raw, ready } = await serveInit(4, 2, async (socket) => {
-      socket.write(Buffer.concat([head, flags, data]));
-      await new Promise(() => {});
-    });
-    await ready;
-    const clipboard = raw.clipboard as ReturnType<typeof vi.fn>;
-    await until(() => clipboard.mock.calls.length > 0);
-    expect(clipboard).toHaveBeenCalledWith("a\0b");
-  });
+  it.each([zlib.constants.Z_FINISH, zlib.constants.Z_SYNC_FLUSH])(
+    "reads complete clipboard text with zlib flush mode %i and drops trailing NULs",
+    async (finishFlush) => {
+      const text = Buffer.from("a\0b\0\0\0");
+      const inner = Buffer.alloc(4);
+      inner.writeUInt32BE(text.length, 0);
+      const data = zlib.deflateSync(Buffer.concat([inner, text]), {
+        finishFlush,
+      });
+      const flags = Buffer.alloc(4);
+      flags.writeUInt32BE((1 << 28) | 1, 0);
+      const head = Buffer.alloc(8);
+      head[0] = 3;
+      head.writeInt32BE(-(4 + data.length), 4);
+      const { raw, ready } = await serveInit(4, 2, async (socket) => {
+        socket.write(Buffer.concat([head, flags, data]));
+        await new Promise(() => {});
+      });
+      await ready;
+      const clipboard = raw.clipboard as ReturnType<typeof vi.fn>;
+      await until(() => clipboard.mock.calls.length > 0);
+      expect(clipboard).toHaveBeenCalledWith("a\0b");
+    },
+  );
 });

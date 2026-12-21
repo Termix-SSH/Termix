@@ -86,11 +86,13 @@ export function UserList({
   canManage,
   onOpen,
   version,
+  children,
 }: {
   canManage: boolean;
   onOpen: (user: AdminUser) => void;
   /** Bumped by the parent to load again after a change elsewhere. */
   version: number;
+  children?: React.ReactNode;
 }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
@@ -196,9 +198,10 @@ export function UserList({
       {users.length === 0 && (
         <Muted>{search ? t("admin.noUsersMatch") : t("admin.noUsers")}</Muted>
       )}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {users.map((user) => (
           <ListRow
+            boxed
             key={user.id}
             icon={<PersonIcon />}
             title={user.displayName || user.username}
@@ -246,6 +249,7 @@ export function UserList({
         pages={Math.max(1, Math.ceil(total / PAGE_SIZE))}
         onPage={setPage}
       />
+      {children}
     </SettingRow>
   );
 }

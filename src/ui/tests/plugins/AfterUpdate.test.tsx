@@ -99,7 +99,7 @@ describe("AfterUpdateSection", () => {
 
   it("groups old plugins and marks each as no longer maintained", async () => {
     await renderSection(view());
-    expect(screen.getByText(/Termix 26.12 came with plugins/)).toBeTruthy();
+    expect(screen.getByText(/We're retiring official plugins/)).toBeTruthy();
     for (const title of [
       "Could not come back",
       "Coming back",
@@ -199,11 +199,9 @@ describe("AfterUpdateSection", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("words the intro without a version", async () => {
+  it("explains plugin retirement even without an upgrade version", async () => {
     await renderSection(view({ fromVersion: null }));
-    expect(
-      screen.getByText(/Older versions of Termix came with plugins/),
-    ).toBeTruthy();
+    expect(screen.getByText(/We're retiring official plugins/)).toBeTruthy();
   });
 });
 

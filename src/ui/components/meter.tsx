@@ -18,17 +18,19 @@ const FILL = {
 } as const;
 
 /**
- * A usage bar: the hover color as the track, the fill in the state color.
+ * A usage bar with a muted track and a status or accent fill.
  * With a label it shows the label and the value above the bar.
  */
 export function Meter({
   percent,
+  fill = "status",
   label,
   name,
   value,
   className,
 }: {
   percent: number | null;
+  fill?: "status" | "accent";
   label?: string;
   /**
    * What a screen reader hears when there is no label. Without either, or
@@ -59,7 +61,10 @@ export function Meter({
       )}
     >
       <div
-        className={cn("h-full", FILL[meterTone(percent)])}
+        className={cn(
+          "h-full",
+          fill === "accent" ? "bg-accent" : FILL[meterTone(percent)],
+        )}
         style={{ width: `${clamped}%` }}
       />
     </div>

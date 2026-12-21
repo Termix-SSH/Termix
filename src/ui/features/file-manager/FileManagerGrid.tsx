@@ -1,5 +1,7 @@
+import { fieldClass } from "@/components/control-styles";
 import { LoadingState } from "@/components/loading-state";
 import { cn } from "@/lib/utils";
+import { Pane } from "@/components/pane";
 import { ToolStatus } from "@/shell/frame/ToolStatus";
 import {
   ArrowSwitchIcon,
@@ -138,8 +140,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
         title={t("fileManager.goToParentFolder")}
         style={{ gridTemplateColumns: listColumns.gridTemplateColumns }}
         className={cn(
-          `grid gap-2 items-center cursor-pointer rounded-none select-none text-small ${kit.hover}`,
-          compact ? "px-3 py-1" : "px-3 py-2",
+          `grid h-row gap-2 px-3 items-center cursor-pointer select-none text-normal ${kit.hover}`,
           isParentTarget && `${kit.selected} ${kit.dropBox} ${kit.pickedColor}`,
         )}
         {...parentEntryHandlers}
@@ -159,7 +160,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
         data-parent-entry
         title={t("fileManager.goToParentFolder")}
         className={cn(
-          `flex items-center gap-2 rounded-none cursor-pointer select-none text-small ${kit.hover}`,
+          `flex items-center gap-2 rounded-control cursor-pointer select-none text-small ${kit.hover}`,
           compact ? "-mx-2 -mt-2 px-2 py-1" : "-mx-3 -mt-3 px-3 py-1",
           isParentTarget && `${kit.selected} ${kit.dropBox} ${kit.pickedColor}`,
         )}
@@ -196,7 +197,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
           ref={gridRef}
           className={cn(
             "absolute inset-0 overflow-y-auto thin-scrollbar",
-            compact ? "p-2" : "p-3",
+            viewMode === "grid" && (compact ? "p-2" : "p-3"),
             (dragState.type === "external" || dragState.type === "local") &&
               `${kit.hoverFill} ${kit.dropBox} ${kit.pickedColor}`,
           )}
@@ -231,7 +232,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                     role="alert"
                     className="flex max-w-dialog flex-col items-center gap-1 px-4 text-center"
                   >
-                    <FileDirectoryIcon className="size-control text-error" />
+                    <FileDirectoryIcon className="size-control text-fg-dim" />
                     <span className="text-small font-strong text-fg">
                       {t("fileManager.failedToLoadDirectory")}
                     </span>
@@ -305,7 +306,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                               // A row being renamed can't drag, so the mouse selects text.
                               draggable={editingFile?.path !== file.path}
                               className={cn(
-                                `group flex flex-col items-center overflow-hidden rounded-none cursor-pointer select-none ${kit.hoverFill} ${kit.lineBox} ${kit.hover}`,
+                                `group flex flex-col items-center overflow-hidden rounded-card cursor-pointer select-none ${kit.hoverFill} ${kit.lineBox} ${kit.hover}`,
                                 compact ? "p-1" : "p-2",
                                 isSelected &&
                                   `${kit.selected} ${kit.pickedColor} ${kit.hoverSelected}`,
@@ -357,7 +358,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                                     }
                                     onKeyDown={handleEditKeyDown}
                                     onBlur={handleEditConfirm}
-                                    className={`max-w-compact-list min-w-touch w-fit px-2 py-1 text-small rounded-none outline-none text-center pointer-events-auto select-text ${kit.content} ${kit.pickedBox} ${kit.focusRing}`}
+                                    className={`max-w-compact-list min-w-touch w-fit px-2 py-1 text-small rounded-control outline-none text-center pointer-events-auto select-text ${fieldClass}`}
                                     onClick={(e) => e.stopPropagation()}
                                     onMouseDown={(e) => e.stopPropagation()}
                                   />
@@ -510,7 +511,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                               onKeyDown={handleEditKeyDown}
                               onBlur={handleEditConfirm}
                               className={cn(
-                                `flex-1 min-w-0 px-2 py-0 text-small rounded-none outline-none pointer-events-auto select-text ${kit.content} ${kit.pickedBox} ${kit.focusRing}`,
+                                `flex-1 min-w-0 px-2 py-0 text-small rounded-control outline-none pointer-events-auto select-text ${fieldClass}`,
                                 compact ? "h-icon" : "h-6",
                               )}
                               onClick={(e) => e.stopPropagation()}
@@ -629,9 +630,12 @@ export function FileManagerGrid(props: FileManagerGridProps) {
 
       <ToolStatus
         fallback={
-          <div className="flex shrink-0 items-center justify-between px-3 py-1">
+          <Pane
+            edge="top"
+            className="flex shrink-0 items-center justify-between px-3 py-1"
+          >
             {counts}
-          </div>
+          </Pane>
         }
       >
         {counts}
@@ -659,7 +663,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
             }}
           >
             <div
-              className={`rounded-none px-3 py-2 flex items-center gap-2 ${kit.content} ${kit.floatShadow} ${kit.lineBox}`}
+              className={`rounded-control px-3 py-2 flex items-center gap-2 ${kit.content} ${kit.floatShadow} ${kit.lineBox}`}
             >
               {(() => {
                 const files =

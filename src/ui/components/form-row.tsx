@@ -28,8 +28,11 @@ export function ErrorLine({
   );
 }
 
+/** Inside a narrow short form, labels sit above their fields. */
+export const FormStackContext = React.createContext(false);
+
 /**
- * One setting in a form: the label right aligned in a left column, the
+ * One setting in a form: the label in a left column, the
  * control at the right. On a phone the label sits above the control.
  */
 export function FormRow({
@@ -49,6 +52,7 @@ export function FormRow({
   children: React.ReactNode;
 }) {
   const autoId = React.useId();
+  const stacked = React.useContext(FormStackContext);
   // With one control and no htmlFor, the label names that control.
   const single =
     !htmlFor &&
@@ -64,14 +68,28 @@ export function FormRow({
   // small screens.
   return (
     <div data-slot="form-row" className={cn("@container", className)}>
-      <div className="flex flex-col gap-1 @md:flex-row @md:gap-3">
+      <div
+        className={cn(
+          "flex flex-col gap-1",
+          !stacked && "@md:flex-row @md:gap-3",
+        )}
+      >
         <label
           htmlFor={single ? autoId : htmlFor}
-          className="text-normal text-fg @md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:justify-end @md:self-start @md:text-right @md:text-fg-dim"
+          className={cn(
+            "text-normal text-fg",
+            !stacked &&
+              "@md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:self-start @md:text-fg-dim",
+          )}
         >
           {label}
         </label>
-        <div className="flex min-w-0 flex-1 flex-col gap-1 @md:max-w-form-width">
+        <div
+          className={cn(
+            "flex min-w-0 flex-1 flex-col gap-1 [&>[data-slot=button]]:self-start",
+            !stacked && "@md:max-w-form-width",
+          )}
+        >
           {control}
           {hint && !error && (
             <span className="text-small text-fg-dim">{hint}</span>
@@ -91,13 +109,18 @@ export function FormActions({
   className?: string;
   children: React.ReactNode;
 }) {
+  const stacked = React.useContext(FormStackContext);
   return (
     <div data-slot="form-actions" className={cn("@container", className)}>
-      <div className="flex flex-col @md:flex-row @md:gap-3">
-        <span
-          aria-hidden
-          className="hidden @md:block @md:w-form-label @md:shrink-0"
-        />
+      <div
+        className={cn("flex flex-col", !stacked && "@md:flex-row @md:gap-3")}
+      >
+        {!stacked && (
+          <span
+            aria-hidden
+            className="hidden @md:block @md:w-form-label @md:shrink-0"
+          />
+        )}
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 @md:max-w-form-width">
           {children}
         </div>

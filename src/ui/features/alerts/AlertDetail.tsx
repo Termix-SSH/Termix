@@ -2,7 +2,6 @@ import { useTabs, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { LinkExternalIcon } from "@/components/icons";
 import { InlineView } from "@/components/surface/surface-scope";
-import { FormRow } from "@/components/form-row";
 import {
   ANNOUNCEMENT_SOURCE,
   type AlertItem,
@@ -58,16 +57,14 @@ export function AlertDetail({
       }
     >
       <div className="flex flex-col gap-3 p-4">
-        <FormRow label={t("history.source")}>
-          <span className="flex min-h-control items-center">
-            {sourceLabel(item.source, t)}
-          </span>
-        </FormRow>
-        <FormRow label={t("history.time")}>
-          <span className="flex min-h-control items-center">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-normal">
+          <dt className="text-fg-dim">{t("history.source")}</dt>
+          <dd className="min-w-0 truncate">{sourceLabel(item.source, t)}</dd>
+          <dt className="text-fg-dim">{t("history.time")}</dt>
+          <dd className="min-w-0 truncate">
             {timeAgo(item.createdAt, language)}
-          </span>
-        </FormRow>
+          </dd>
+        </dl>
         {item.body &&
           (item.source === ANNOUNCEMENT_SOURCE ? (
             <Markdown text={item.body} className="text-normal" />

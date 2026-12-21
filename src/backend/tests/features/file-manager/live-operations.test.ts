@@ -115,7 +115,24 @@ describe("file manager operations on a live host", { timeout: 30_000 }, () => {
       "GET",
       `/resolvePath?sessionId=${S}&path=${q("~")}`,
     );
-    expect(resolved.status, JSON.stringify(resolved.body)).toBeLessThan(500);
+    expect(resolved.status, JSON.stringify(resolved.body)).toBe(200);
+    const home = fs.realpathSync(root);
+    expect(resolved.body).toEqual({ resolvedPath: home });
+    const below = await server.request(
+      "GET",
+      `/resolvePath?sessionId=${S}&path=${q("~/links")}`,
+    );
+    expect(below.body).toEqual({ resolvedPath: `${home}/links` });
+    const variable = await server.request(
+      "GET",
+      `/resolvePath?sessionId=${S}&path=${q("${HOME}/a b")}`,
+    );
+    expect(variable.body).toEqual({ resolvedPath: `${root}/a b` });
+    const literal = await server.request(
+      "GET",
+      `/resolvePath?sessionId=${S}&path=${q("/x/$(id)")}`,
+    );
+    expect(literal.body).toEqual({ resolvedPath: "/x/$(id)" });
     const plain = await server.request(
       "GET",
       `/resolvePath?sessionId=${S}&path=${q(base + "/../links")}`,

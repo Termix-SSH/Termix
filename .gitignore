@@ -7,9 +7,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-src/mcp-server/node_modules
 dist
-dist-ssr
 coverage
 *.local
 
@@ -55,3 +53,5 @@ native/remote-desktop-engine/target/
 /scripts/auto-fix-state.json
 /scripts/auto-fix-report-*.json
 /sbom.cdx.json
+
+.vitest/

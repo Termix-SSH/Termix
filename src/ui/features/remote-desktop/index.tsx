@@ -30,6 +30,7 @@ import { Pane } from "@/components/pane";
 import { isElectron } from "@/lib/electron";
 import { toast } from "sonner";
 import type { GuacamoleAppHandle } from "./GuacamoleApp";
+import { editHostAction } from "@/components/connection/connection-status";
 import { GuacdCheck } from "./GuacdCheck";
 import {
   getGuacamoleTokenFromHost,
@@ -153,7 +154,13 @@ function RetiredProtocolNotice() {
   );
 }
 
-function RemoteDesktopTab({ tab, host, isVisible, handleRef }: TabProps) {
+function RemoteDesktopTab({
+  tab,
+  host,
+  isVisible,
+  handleRef,
+  shell,
+}: TabProps) {
   const record: RemoteHostLogin | undefined = host;
   return (
     <Suspense fallback={null}>
@@ -163,6 +170,7 @@ function RemoteDesktopTab({ tab, host, isVisible, handleRef }: TabProps) {
         tabId={tab.id}
         protocol={tab.type as Protocol}
         isVisible={isVisible}
+        onEditHost={editHostAction(shell, host?.id)}
         quickConnectHost={
           record && isQuickConnectHost(record)
             ? quickConnectGuacHost(record, tab.type as Protocol)

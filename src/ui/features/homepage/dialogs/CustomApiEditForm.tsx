@@ -1,3 +1,4 @@
+import { ButtonGroup } from "@/components/button";
 import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import type {
@@ -6,11 +7,10 @@ import type {
   WidgetEditFormProps,
 } from "../types.js";
 
-import { kit } from "@/components/kit-looks";
 const MODES: { id: CustomApiDisplayMode; label: string }[] = [
-  { id: "value", label: "Value" },
+  { id: "value", label: "homepage.displayValue" },
   { id: "json", label: "JSON" },
-  { id: "table", label: "Table" },
+  { id: "table", label: "homepage.displayTable" },
 ];
 
 export function CustomApiEditForm({
@@ -36,18 +36,12 @@ export function CustomApiEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.displayMode")}
         </label>
-        <div className="flex gap-1">
-          {MODES.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => onChange({ ...config, displayMode: m.id })}
-              className={`px-2 py-0 text-small ${kit.lineBox} ${config.displayMode === m.id ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
+        <ButtonGroup<CustomApiDisplayMode>
+          label={t("homepage.displayMode")}
+          value={config.displayMode}
+          onChange={(next) => onChange({ ...config, displayMode: next })}
+          items={MODES.map((m) => ({ value: m.id, label: t(m.label) }))}
+        />
       </div>
 
       {config.displayMode === "value" && (

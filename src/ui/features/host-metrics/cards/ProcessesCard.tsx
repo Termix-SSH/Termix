@@ -1,135 +1,235 @@
 import { useCardSettings } from "../card-settings";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import { Card } from "@/components/card";
 import { SearchBox } from "@/components/search-box";
-import { Button } from "@/components/button";
+import { ButtonGroup } from "@/components/button";
+import { Table, type TableColumn, type TableSort } from "@/components/table";
+import type { RowAction } from "@/components/row-actions";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { copyToClipboard } from "@/lib/clipboard";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { CpuIcon } from "@/components/icons";
+import {
+  CopyIcon,
+  ListUnorderedIcon,
+  StopIcon,
+  XCircleIcon,
+} from "@/components/icons";
 import { useTranslation } from "@/app-api";
-import { type ProcSort, viewProcesses } from "../process-view";
+import { useHostMetricsApi } from "../host-metrics-api";
+import {
+  type Proc,
+  type ProcColumn,
+  type ProcRow,
+  viewProcesses,
+} from "../process-view";
 
-import { kit } from "@/components/kit-looks";
-export function ProcessesCard({ metrics }: { metrics: ServerMetrics | null }) {
+const SIGNALS = ["TERM", "KILL", "HUP", "INT", "STOP", "CONT"] as const;
+type Signal = (typeof SIGNALS)[number];
+const DEFAULT_SORT: TableSort = { column: "cpu", direction: "desc" };
+
+function errorText(error: unknown): string | undefined {
+  const data = (error as { response?: { data?: { error?: unknown } } })
+    ?.response?.data;
+  return typeof data?.error === "string" ? data.error : undefined;
+}
+
+/** Sends a signal to a process after the user says yes. */
+function useProcessSignal(hostId: number | null) {
+  const { t } = useTranslation();
+  const api = useHostMetricsApi();
+  const confirm = useConfirm();
+  return async (proc: Proc, signal: Signal) => {
+    if (hostId == null) return;
+    const names = { signal, name: proc.command, pid: proc.pid };
+    const ok = await confirm({
+      title: t("hostMetrics.process.confirmTitle", names),
+      description: t("hostMetrics.process.confirmBody", names),
+      confirmLabel: t("hostMetrics.process.send"),
+      cancelLabel: t("common.cancel"),
+      destructive: signal === "TERM" || signal === "KILL",
+    });
+    if (!ok) return;
+    try {
+      const result = await api.managerPost<{ ok: boolean; error?: string }>(
+        hostId,
+        "process-signal",
+        { pid: Number(proc.pid), signal, name: proc.command },
+      );
+      if (result.ok) toast.success(t("hostMetrics.process.sent", names));
+      else
+        toast.error(t("hostMetrics.process.failed", names), {
+          description: result.error,
+        });
+    } catch (error) {
+      toast.error(t("hostMetrics.process.failed", names), {
+        description: errorText(error),
+      });
+    }
+  };
+}
+
+export function ProcessesCard({
+  metrics,
+  hostId = null,
+}: {
+  metrics: ServerMetrics | null;
+  hostId?: number | null;
+}) {
   const { t } = useTranslation();
   const settings = useCardSettings();
   const procs = metrics?.processes;
   const top = procs?.top;
-  const [sort, setSort] = useState<ProcSort>("cpu");
+  const [sort, setSort] = useState<TableSort | null>(DEFAULT_SORT);
   const [query, setQuery] = useState("");
-  const [tree, setTree] = useState(false);
+  const [view, setView] = useState<"list" | "tree">("list");
+  const send = useProcessSignal(hostId);
+  const active = sort ?? DEFAULT_SORT;
   const rows = useMemo(
-    () => viewProcesses(top ?? [], sort, query, tree),
-    [top, sort, query, tree],
+    () =>
+      viewProcesses(
+        top ?? [],
+        { column: active.column as ProcColumn, direction: active.direction },
+        query,
+        view === "tree",
+      ),
+    [top, active.column, active.direction, query, view],
   );
-  const head = (s: ProcSort, text: string, right = false) => (
-    <th
-      scope="col"
-      aria-sort={sort !== s ? "none" : s === "pid" ? "ascending" : "descending"}
-      className={right ? "text-right" : "text-left"}
-    >
-      <button
-        type="button"
-        onClick={() => setSort(s)}
-        className={"font-strong " + (sort === s ? "text-link" : "")}
-      >
-        {text}
-      </button>
-    </th>
-  );
+
+  const columns: TableColumn<ProcRow>[] = [
+    {
+      id: "pid",
+      header: t("hostMetrics.processesPid"),
+      cell: (row) => row.proc.pid,
+      sortValue: (row) => Number(row.proc.pid),
+      width: 72,
+      align: "end",
+      mono: true,
+      dim: true,
+    },
+    {
+      id: "cpu",
+      header: t("hostMetrics.processesCpu"),
+      cell: (row) => row.proc.cpu,
+      sortValue: (row) => Number(row.proc.cpu),
+      width: 88,
+      align: "end",
+      mono: true,
+    },
+    {
+      id: "mem",
+      header: t("hostMetrics.processesMem"),
+      cell: (row) => row.proc.mem,
+      sortValue: (row) => Number(row.proc.mem),
+      width: 88,
+      align: "end",
+      mono: true,
+    },
+    {
+      id: "command",
+      header: t("hostMetrics.processesCommand"),
+      cell: (row) => (
+        <span
+          className="block truncate"
+          style={{ paddingLeft: `${row.depth}em` }}
+        >
+          {row.proc.command}
+        </span>
+      ),
+      title: (row) => row.proc.command,
+      sortValue: (row) => row.proc.command,
+      minWidth: 120,
+    },
+  ];
+
+  const actions = (row: ProcRow): RowAction[] => [
+    {
+      id: "copy-pid",
+      label: t("hostMetrics.process.copyPid"),
+      icon: <CopyIcon />,
+      onSelect: () => void copyToClipboard(row.proc.pid),
+    },
+    {
+      id: "copy-name",
+      label: t("hostMetrics.process.copyName"),
+      icon: <CopyIcon />,
+      onSelect: () => void copyToClipboard(row.proc.command),
+    },
+    ...SIGNALS.map((signal, index): RowAction => ({
+      id: `signal-${signal}`,
+      label: t(`hostMetrics.process.signal.${signal}`),
+      icon:
+        signal === "KILL" ? (
+          <XCircleIcon />
+        ) : signal === "TERM" ? (
+          <StopIcon />
+        ) : undefined,
+      danger: signal === "KILL",
+      separator: index === 0 || index === 2,
+      disabled: hostId == null,
+      onSelect: () => void send(row.proc, signal),
+    })),
+  ];
+
+  const summary =
+    settings.showDetails !== false && procs?.total != null
+      ? t("hostMetrics.processesSummary", {
+          total: procs.total,
+          running: procs.running ?? 0,
+        })
+      : null;
 
   return (
     <Card
       title={t("hostMetrics.processes")}
-      icon={<CpuIcon className="size-icon" />}
-      maxBodyHeight={360}
+      icon={<ListUnorderedIcon className="size-icon" />}
+      actions={
+        summary && (
+          <span className="truncate text-small text-fg-dim tabular-nums">
+            {summary}
+          </span>
+        )
+      }
+      toolbar={
+        <>
+          <SearchBox
+            value={query}
+            onChange={setQuery}
+            placeholder={t("hostMetrics.processesSearch")}
+            className="min-w-0 flex-1"
+          />
+          <ButtonGroup
+            label={t("hostMetrics.processesView")}
+            value={view}
+            onChange={(next) => setView(next === "tree" ? "tree" : "list")}
+            items={[
+              { value: "list", label: t("hostMetrics.processesList") },
+              { value: "tree", label: t("hostMetrics.processesTree") },
+            ]}
+          />
+        </>
+      }
+      flush
+      scroll={false}
+      maxBodyHeight={420}
     >
-      {settings.showDetails !== false && (
-        <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-small">
-          {procs?.total != null && (
-            <span>
-              <span className="font-strong text-fg">{procs.total}</span>{" "}
-              <span className="text-fg-dim">
-                {t("hostMetrics.processesTotal")}
-              </span>
-            </span>
-          )}
-          {procs?.running != null && (
-            <span>
-              <span className="font-strong text-link">{procs.running}</span>{" "}
-              <span className="text-fg-dim">
-                {t("hostMetrics.processesRunning")}
-              </span>
-            </span>
-          )}
-          {metrics?.cpu?.load && (
-            <span className="text-fg-dim">
-              {t("hostMetrics.processesLoad")}{" "}
-              <span className="font-mono text-fg">
-                {metrics.cpu.load.map((l) => l.toFixed(2)).join(" ")}
-              </span>
-            </span>
-          )}
-          {metrics?.uptime?.formatted && (
-            <span className="font-mono text-fg-dim">
-              {metrics.uptime.formatted}
-            </span>
-          )}
-        </div>
-      )}
-      <div className="mb-2 flex items-center gap-1">
-        <SearchBox
-          value={query}
-          onChange={setQuery}
-          placeholder={t("hostMetrics.processesSearch")}
-          className="min-w-0 flex-1"
-        />
-        <Button aria-pressed={tree} onClick={() => setTree((v) => !v)}>
-          {t("hostMetrics.processesTree")}
-        </Button>
-      </div>
-      {!top || top.length === 0 ? (
-        <span className="text-small text-fg-dim">
-          {t("hostMetrics.noProcessesFound")}
-        </span>
-      ) : rows.length === 0 ? (
-        <span className="text-small text-fg-dim">
-          {t("hostMetrics.processesNoMatch")}
-        </span>
-      ) : (
-        <table className="w-full table-fixed font-mono text-small">
-          <thead className={`text-small text-fg-dim ${kit.lineBottom}`}>
-            <tr>
-              {head("pid", "PID")}
-              <th scope="col" className="w-6 text-left">
-                S
-              </th>
-              {head("cpu", "CPU%", true)}
-              {head("mem", "MEM%", true)}
-              <th scope="col" className="w-1/2 pl-2 text-left font-strong">
-                {t("hostMetrics.processesCommand")}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ proc: p, depth }) => (
-              <tr key={p.pid}>
-                <td className="text-fg-dim">{p.pid}</td>
-                <td className={p.state === "R" ? "text-link" : "text-fg-dim"}>
-                  {p.state ?? ""}
-                </td>
-                <td className="text-right">{p.cpu}</td>
-                <td className="text-right">{p.mem}</td>
-                <td
-                  className="truncate"
-                  style={{ paddingLeft: 8 + depth * 10 }}
-                >
-                  {p.command}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      <Table
+        label={t("hostMetrics.processes")}
+        columns={columns}
+        rows={rows}
+        rowKey={(row) => row.proc.pid}
+        sort={sort}
+        onSortChange={setSort}
+        presorted
+        rowActions={actions}
+        state={
+          <div className="p-6 text-center text-normal text-fg-dim">
+            {!top || top.length === 0
+              ? t("hostMetrics.noProcessesFound")
+              : t("hostMetrics.processesNoMatch")}
+          </div>
+        }
+      />
     </Card>
   );
 }

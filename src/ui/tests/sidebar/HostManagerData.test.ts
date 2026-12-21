@@ -50,6 +50,11 @@ describe("sshHostToHost", () => {
     expect(host.pluginSettings).toEqual(pluginSettings);
   });
 
+  it("keeps the saved host icon", () => {
+    const host = sshHostToHost({ id: 5, icon: "debian" } as SSHHostWithStatus);
+    expect(host.icon).toBe("debian");
+  });
+
   it("defaults plugin settings to an empty map", () => {
     const host = sshHostToHost({
       id: 4,

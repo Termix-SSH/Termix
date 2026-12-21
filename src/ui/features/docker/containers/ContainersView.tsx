@@ -1,11 +1,12 @@
 import React from "react";
 import { useTranslation } from "@/app-api";
-import { IconButton } from "@/components/button";
+import { Button, IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import {
   ContainerIcon,
   CopyIcon,
   ListUnorderedIcon,
+  PauseIcon,
   PlayIcon,
   PulseIcon,
   SquareIcon,
@@ -18,8 +19,9 @@ import { TableLayout } from "@/components/layouts/layouts";
 import { LoadingState } from "@/components/loading-state";
 import { ToolbarSelect } from "@/components/panel-layout";
 import type { RowAction } from "@/components/row-actions";
+import { ListRow } from "@/components/list";
+import { DockerPhoneList } from "../components/DockerPhoneList";
 import { SearchBox } from "@/components/search-box";
-import { StatusBadge } from "@/components/status";
 import { Table, type TableColumn } from "@/components/table";
 import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -28,6 +30,7 @@ import { useDockerApi } from "../docker-api";
 import type { DockerContainer, DockerStats } from "../types";
 import { UpdateBadge, useUpdates } from "../updates";
 import { containerName, useContainerActions } from "./use-container-actions";
+import { ContainerStateBadge } from "./ContainerStateBadge";
 
 export type ContainerPageTab = "logs" | "stats" | "console";
 
@@ -72,6 +75,9 @@ export function ContainersView({
   const docker = useDockerApi();
   const isMobile = useIsMobile();
   const updates = useUpdates();
+  const outdated = containers.filter(
+    (container) => updates.statusOf(container.image)?.status === "update",
+  );
   const { run, busy } = useContainerActions(sessionId, onRefresh);
   const [search, setSearch] = React.useState("");
   const [state, setState] = React.useState<string>("all");
@@ -146,6 +152,7 @@ export function ContainersView({
       {
         id: paused ? "unpause" : "pause",
         label: paused ? t("docker.resume") : t("docker.pause"),
+        icon: paused ? <PlayIcon /> : <PauseIcon />,
         disabled: !running && !paused,
         onSelect: () => void run(container, paused ? "unpause" : "pause"),
       },
@@ -155,7 +162,7 @@ export function ContainersView({
               id: "update",
               label: t("docker.updates.update"),
               icon: <UploadIcon />,
-              disabled: updates.updating.has(container.id),
+              disabled: updates.updating.size > 0,
               onSelect: () => updates.update(container),
             },
           ]
@@ -186,7 +193,7 @@ export function ContainersView({
       cell: (item) => (
         <span className="flex min-w-0 items-center gap-2">
           <span className="truncate">{containerName(item)}</span>
-          <UpdateBadge image={item.image} />
+          <UpdateBadge container={item} />
         </span>
       ),
     },
@@ -196,11 +203,9 @@ export function ContainersView({
       width: 110,
       sortValue: (item) => item.state,
       cell: (item) => (
-        <span title={item.status}>
-          <StatusBadge state={item.state}>
-            {busy[item.id] ? t("docker.working") : item.state}
-          </StatusBadge>
-        </span>
+        <ContainerStateBadge state={item.state} title={item.status}>
+          {busy[item.id] ? t("docker.working") : undefined}
+        </ContainerStateBadge>
       ),
     },
     {
@@ -307,15 +312,48 @@ export function ContainersView({
     },
   ];
 
-  const shown = isMobile
-    ? columns.filter((column) => column.id === "name" || column.id === "state")
-    : columns;
-
+  const empty = !loaded ? (
+    <LoadingState label={t("docker.loadingContainers")} />
+  ) : (
+    <EmptyState
+      icon={ContainerIcon}
+      title={t(
+        containers.length === 0
+          ? "docker.noContainersFound"
+          : "docker.noContainersMatchFilters",
+      )}
+      hint={t(
+        containers.length === 0
+          ? "docker.noContainersFoundHint"
+          : "docker.noContainersMatchFiltersHint",
+      )}
+    />
+  );
   return (
     <TableLayout
       actions={nav}
       end={
         <>
+          {outdated.length > 0 && (
+            <>
+              <span className="text-small text-fg-dim whitespace-nowrap">
+                {t("docker.updates.available", { count: outdated.length })}
+              </span>
+              <Button
+                disabled={updates.updating.size > 0}
+                onClick={() => updates.updateAll(outdated)}
+              >
+                {t("docker.updates.updateAll")}
+              </Button>
+            </>
+          )}
+          <IconButton
+            label={t("docker.updates.check")}
+            disabled={updates.checking}
+            onClick={() => void updates.check(true)}
+          >
+            <UploadIcon />
+          </IconButton>
           <SearchBox
             value={search}
             onChange={setSearch}
@@ -341,34 +379,42 @@ export function ContainersView({
         </>
       }
     >
-      <Table
-        columns={shown}
-        rows={rows}
-        rowKey={(item) => item.id}
-        label={t("docker.containers")}
-        openOnClick={isMobile}
-        onRowOpen={(item) => onOpen(item, "logs")}
-        rowActions={actionsFor}
-        state={
-          !loaded ? (
-            <LoadingState label={t("docker.loadingContainers")} />
-          ) : (
-            <EmptyState
-              icon={ContainerIcon}
-              title={t(
-                containers.length === 0
-                  ? "docker.noContainersFound"
-                  : "docker.noContainersMatchFilters",
-              )}
-              hint={t(
-                containers.length === 0
-                  ? "docker.noContainersFoundHint"
-                  : "docker.noContainersMatchFiltersHint",
-              )}
+      {isMobile ? (
+        <DockerPhoneList<DockerContainer>
+          label={t("docker.containers")}
+          rows={rows}
+          name={containerName}
+          state={(item) => item.state}
+          empty={empty}
+        >
+          {(item) => (
+            <ListRow
+              key={item.id}
+              title={containerName(item)}
+              badges={<UpdateBadge container={item} />}
+              end={
+                <ContainerStateBadge state={item.state} title={item.status}>
+                  {busy[item.id] ? t("docker.working") : undefined}
+                </ContainerStateBadge>
+              }
+              menu={actionsFor(item)}
+              onSelect={() => onOpen(item, "logs")}
             />
-          )
-        }
-      />
+          )}
+        </DockerPhoneList>
+      ) : (
+        <Table
+          className="pb-2"
+          columns={columns}
+          rows={rows}
+          rowKey={(item) => item.id}
+          label={t("docker.containers")}
+
+          onRowOpen={(item) => onOpen(item, "logs")}
+          rowActions={actionsFor}
+          state={empty}
+        />
+      )}
     </TableLayout>
   );
 }

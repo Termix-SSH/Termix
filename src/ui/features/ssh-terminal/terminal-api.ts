@@ -39,12 +39,21 @@ export async function getDefaultAppearance(api: PluginApiClient) {
   return resolveTerminalSettings(readHostTerminalSettings(data));
 }
 
+const historyChanges = new EventTarget();
+
+export function subscribeCommandHistory(hostId: number, listener: () => void) {
+  const key = String(hostId);
+  historyChanges.addEventListener(key, listener);
+  return () => historyChanges.removeEventListener(key, listener);
+}
+
 export async function saveCommandToHistory(
   api: PluginApiClient,
   hostId: number,
   command: string,
 ): Promise<void> {
   await api.post("/command-history", { hostId, command });
+  historyChanges.dispatchEvent(new Event(String(hostId)));
 }
 
 export async function getCommandHistory(
@@ -61,6 +70,7 @@ export async function deleteCommandFromHistory(
   command: string,
 ): Promise<void> {
   await api.post("/command-history/delete", { hostId, command });
+  historyChanges.dispatchEvent(new Event(String(hostId)));
 }
 
 export async function clearCommandHistory(
@@ -68,6 +78,7 @@ export async function clearCommandHistory(
   hostId: number,
 ): Promise<void> {
   await api.delete(`/command-history/${hostId}`);
+  historyChanges.dispatchEvent(new Event(String(hostId)));
 }
 
 /** A host-scope setting of this plugin, as the host payload carries it. */

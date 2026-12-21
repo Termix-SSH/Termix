@@ -49,6 +49,7 @@ export const kit = {
   ringPicked: "ring-1 ring-accent",
   ringError: "ring-1 ring-error",
   content: "bg-content",
+  field: "bg-field",
   frame: "bg-frame",
   hoverFill: "bg-hover",
   /** Open folder bars and striped rows, so hover still stands out. */
@@ -78,5 +79,3 @@ export const kit = {
   ariaSelectedHover: "aria-selected:bg-hover",
   dataSelected: "data-selected:bg-selected",
 } as const;
-
-export type KitLook = keyof typeof kit;

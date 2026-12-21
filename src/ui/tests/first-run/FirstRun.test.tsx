@@ -132,11 +132,17 @@ describe("FirstRun", () => {
     expect(shell.tabs.openSingleton).toHaveBeenCalledWith("hosts");
   });
 
-  it("shows on an empty desktop app and offers to link a server", async () => {
+  it("lets an empty desktop app pick a host or linking a server", async () => {
     electron.isElectron.mockReturnValue(true);
     render(<FirstRun />);
+    expect(
+      screen.getByRole("tablist", { name: "firstRun.startLabel" }),
+    ).toBeTruthy();
+    expect(screen.queryByText("link dialog")).toBeNull();
     fireEvent.click(screen.getByText("firstRun.linkServer"));
     expect(await screen.findByText("link dialog")).toBeTruthy();
+    fireEvent.click(screen.getByText("firstRun.addHost"));
+    expect(screen.queryByText("link dialog")).toBeNull();
   });
 
   it("stays away from a full screen view", () => {

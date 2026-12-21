@@ -14,6 +14,7 @@ import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { StackAction, StackService } from "../types";
 import { stackTone } from "./stack-utils";
+import { containerStateLabel } from "../containers/ContainerStateBadge";
 
 interface Row {
   service: string;
@@ -45,7 +46,7 @@ export function StackServices({
   const isBusy = busy !== null;
   const stateText = (row: Row) =>
     row.item
-      ? row.item.health || row.item.state
+      ? containerStateLabel(row.item.health || row.item.state, t)
       : t("docker.stacks.notCreated");
 
   const columns: TableColumn<Row>[] = [
@@ -90,7 +91,7 @@ export function StackServices({
           },
           {
             id: "actions",
-            header: t("docker.actions"),
+            header: "",
             align: "end",
             width: 160,
             cell: (row) => {

@@ -35,6 +35,7 @@ function box(
     shadows: object[];
     layer: string;
     scroll: object | null;
+    stickyHead: boolean;
     radius: number[];
     control: boolean;
     fillsWidth: boolean;
@@ -55,6 +56,7 @@ function box(
     borders: extra.borders ?? [],
     shadows: extra.shadows ?? [],
     scroll: extra.scroll ?? null,
+    stickyHead: extra.stickyHead,
     skipBg: false,
     radius: extra.radius,
     control: extra.control ?? false,
@@ -197,6 +199,42 @@ describe("check-borders analysis", () => {
     expect(kinds(page(false, 40.6))).toEqual([]);
     // Not scrolled, a field flush with the top line is a real double line.
     expect(kinds(page(true, 40.6))).toContain("double-line");
+  });
+
+  it("checks rows against a sticky header at rest but allows them to pass under it", () => {
+    const check = (atStartY: boolean) => {
+      const scroll = { id: 1, y: true, atStartY, rect: VIEW };
+      return kinds([
+        box([0, 0, 500, 30], {
+          stickyHead: true,
+          scroll,
+          borders: [line("bottom")],
+        }),
+        box([0, 31, 500, 50], { scroll, borders: [line("top")] }),
+      ]);
+    };
+    expect(check(true)).toContain("double-line");
+    expect(check(false)).not.toContain("double-line");
+  });
+
+  it("lets a badge's sides pass under a sticky header while scrolled", () => {
+    const check = (atStartY: boolean) => {
+      const scroll = { id: 1, y: true, atStartY, rect: VIEW };
+      return kinds([
+        box([0, 0, 500, 30], {
+          stickyHead: true,
+          scroll,
+          borders: [line("bottom")],
+        }),
+        box([100, 31.6, 160, 50], {
+          scroll,
+          borders: [line("top"), line("bottom"), line("left"), line("right")],
+          radius: [4, 4, 4, 4],
+        }),
+      ]);
+    };
+    expect(check(true).length).toBeGreaterThan(0);
+    expect(check(false)).toEqual([]);
   });
 
   it("skips a box scrolled out of view but for a sliver", () => {

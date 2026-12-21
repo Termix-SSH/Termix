@@ -413,7 +413,7 @@ describe("StackDetail", () => {
     );
     mount();
     await screen.findByText("docker.stacks.notFound");
-    fireEvent.click(screen.getByRole("button", { name: "docker.backToList" }));
+    fireEvent.click(screen.getByRole("button", { name: "common.back" }));
     expect(onBack).toHaveBeenCalled();
     cleanup();
     mocks.docker.getStack.mockRejectedValueOnce(Error("boom"));
