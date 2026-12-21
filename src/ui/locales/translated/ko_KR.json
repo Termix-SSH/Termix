@@ -988,7 +988,7 @@
       "noFactor": "설정된 2차 인증 요소가 없습니다. 설정에서 추가한 후 다시 시도하세요.",
       "failed": "작동하지 않았습니다. 다시 시도하세요."
     },
-    "tagline": "셀프 호스팅, 플러그인 기반 서버 관리.",
+    "tagline": "웹, 데스크톱 및 모바일 기기에서 직접 서버에 연결하고 관리하세요.",
     "loginTitle": "다시 오신 것을 환영합니다",
     "registerTitle": "계정 만들기",
     "forgotPassword": "비밀번호를 잊으셨나요?",
@@ -1269,8 +1269,6 @@
     "allowRegistrationDesc": "새 사용자가 사용자 이름과 비밀번호로 직접 등록할 수 있도록 합니다",
     "apiKeyDeleteFailed": "API 키 삭제 실패",
     "apiKeyNoExpiry": "만료 없음",
-    "apiKeysCliHint": "Termix CLI와 함께 API 키를 사용하여 터미널에서 서버를 관리합니다",
-    "apiKeysCliLink": "CLI 문서 보기",
     "apiKeysDocsLink": "문서 보기",
     "approveUser": "승인",
     "assignRoleFailed": "역할 할당에 실패했습니다.",
@@ -1760,7 +1758,7 @@
       },
       "operations:provide": {
         "title": "작업 제공",
-        "consequence": "사용이 허용된 사용자는 자동화, CLI, 모바일 앱 및 기타 위치에서 이 작업을 실행할 수 있습니다."
+        "consequence": "사용 권한이 있는 사용자는 자동화, 모바일 앱 및 기타 위치에서 이 플러그인의 작업을 실행할 수 있습니다."
       },
       "operations:invoke": {
         "title": "다른 플러그인의 작업 실행",
@@ -2307,7 +2305,7 @@
       "allPluginsBeta": "모든 플러그인에 베타 사용",
       "allPluginsStable": "모든 플러그인을 안정 버전으로 되돌리기",
       "backToStable": "안정 버전으로 돌아가기",
-      "betaIntro": "베타는 다음 Termix 버전의 초기 빌드입니다. 새로운 기능이 있을 때 화요일과 금요일에 출시됩니다. 버그가 있을 수 있으며, 귀하의 피드백은 안정 버전 출시를 더 좋게 만듭니다.",
+      "betaIntro": "베타 버전은 다음 Termix 버전의 초기 빌드입니다. 새로운 기능이 있을 때 매주 화요일에 출시됩니다. 버그가 있을 수 있으며, 귀하의 피드백은 안정 버전의 품질을 높이는 데 기여합니다.",
       "betaProgram": "베타 프로그램",
       "copied": "복사됨",
       "copy": "복사",
@@ -2333,7 +2331,9 @@
       "termixBetasHint": "안정 버전뿐만 아니라 새로운 베타에 대해 알려주세요.",
       "thisVersion": "현재 버전",
       "waitingForStable": "안정 버전으로 돌아왔습니다. 안정 릴리스가 더 새롭해질 때까지 {{version}}을 유지합니다.",
-      "allPlugins": "플러그인 베타 업데이트"
+      "allPlugins": "플러그인 베타 업데이트",
+      "askTitle": "베타 버전 사용은 어떠셨나요?",
+      "askBody": "이 베타 버전을 며칠 동안 사용해 오셨습니다. 안정 버전 출시 전에 문제가 발생하거나 불편한 점이 있다면 알려주세요."
     },
     "account": {
       "changePassword": "비밀번호 변경",
@@ -8034,9 +8034,6 @@
             "twoFaOn": "켜짐",
             "twoFaOff": "꺼짐",
             "versionLabel": "버전",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "자신의 셸에서 터미널을 열고 명령어를 실행하며 파일을 이동하세요.",
-            "cliLearnMore": "자세히 보기",
             "deleteAccount": "계정 삭제",
             "deleteAccountDescription": "계정을 영구적으로 삭제합니다",
             "deleteButton": "삭제",
@@ -8188,7 +8185,7 @@
         "openCredentialList": "자격 증명 목록 설정",
         "updates": {
           "betaProgram": "베타 프로그램",
-          "betaIntro": "베타는 다음 Termix 버전의 초기 빌드입니다. 새로운 기능이 있을 때 화요일과 금요일에 출시됩니다. 버그가 있을 수 있으며, 귀하의 피드백은 안정 버전 출시를 더 좋게 만듭니다.",
+          "betaIntro": "베타 버전은 다음 Termix 버전의 초기 빌드입니다. 새로운 기능이 있을 때 매주 화요일에 출시됩니다. 버그가 있을 수 있으며, 귀하의 피드백은 안정 버전의 품질을 높이는 데 기여합니다.",
           "termixBetas": "Termix 베타",
           "termixBetasHint": "안정 버전뿐만 아니라 새로운 베타에 대해 알려주세요.",
           "runningBetaBuild": "베타 빌드를 실행 중입니다. 종료하려면 안정 이미지 또는 설치 프로그램으로 다시 전환하세요.",
@@ -8820,6 +8817,7 @@
     "allHosts": "모든 호스트",
     "overview": "개요",
     "moreTools": "기타 도구",
+    "tools": "도구",
     "snippets": "스니펫",
     "duplicateTab": "탭 복제",
     "pin": "사이드바에 고정",
@@ -8858,6 +8856,7 @@
     "hosts_other": "{{count}}개 호스트",
     "offline_other": ", {{count}}개 오프라인",
     "connections_other": "{{count}}개 호스트 연결됨",
+    "connectionsTitle": "연결된 세션",
     "tunnels_other": "{{count}}개 활성 터널",
     "layout": {
       "title": "레이아웃",

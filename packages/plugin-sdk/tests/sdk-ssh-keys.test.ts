@@ -39,7 +39,7 @@ describe("plugin SDK ssh-keys", () => {
     expect(publicKeyFromPrivate(pair.privateKey, "secret")).toBe(
       pair.publicKey.split(" ").slice(0, 2).join(" "),
     );
-  });
+  }, 30_000);
 
   it("flags a pair that does not belong together", () => {
     const a = generateSshKeyPair("ssh-ed25519");

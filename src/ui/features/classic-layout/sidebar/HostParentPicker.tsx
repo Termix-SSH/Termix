@@ -1,10 +1,13 @@
 import { useMemo, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { SearchBox } from "@/components/search-box";
+import { menuButtonClass, menuSearchRowClass } from "@/components/menu-styles";
+import { cn } from "@/lib/utils";
+import { fieldClass, fieldHeightClass } from "@/components/control-styles";
 import { type Host } from "@/types/ui-types";
-import { useTranslation } from "@/app-api";
-import { SearchIcon, ServerIcon, UnfoldIcon, XIcon } from "@/components/icons";
+import { useTranslation } from "react-i18next";
+import { ServerIcon, UnfoldIcon, XIcon } from "@/components/icons";
 
-import { kit } from "@/components/kit-looks";
 /**
  * Walks parentHostId to collect every descendant id of `hostId`, so a host
  * can never be assigned under its own descendant (which would form a cycle).
@@ -83,75 +86,66 @@ export function HostParentPicker({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          className={`flex items-center gap-1 h-control w-full min-w-0 rounded-none px-2 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.hoverFocusLine} ${kit.focusRing} ${kit.focusLine}`}
-        >
-          {selected ? (
-            <span className="flex items-center gap-1 min-w-0 flex-1">
-              <ServerIcon className="size-icon shrink-0 text-fg-dim" />
-              <span className="truncate">{selected.name || selected.ip}</span>
-            </span>
-          ) : (
-            <span className="flex-1 text-left text-fg-dim">
-              {t("hosts.parentHostPickerPlaceholder")}
-            </span>
-          )}
-          {value && (
-            <span
-              role="button"
-              tabIndex={0}
-              aria-label={t("manage.clearChoice")}
-              title={t("manage.clearChoice")}
-              onClick={(e) => {
-                e.stopPropagation();
-                onChange("");
-              }}
-              onKeyDown={(e) => {
-                if (e.key !== "Enter" && e.key !== " ") return;
-                e.preventDefault();
-                e.stopPropagation();
-                onChange("");
-              }}
-              className="shrink-0 text-fg-dim hover:text-fg"
-            >
-              <XIcon className="size-3" />
-            </span>
-          )}
-          <UnfoldIcon className="size-3 shrink-0 text-fg-dim" />
-        </button>
-      </PopoverTrigger>
+      <div className="relative min-w-0">
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            className={cn(
+              fieldClass,
+              fieldHeightClass,
+              "flex items-center gap-1",
+            )}
+          >
+            {selected ? (
+              <span className="flex items-center gap-1 min-w-0 flex-1">
+                <ServerIcon className="size-icon shrink-0 text-fg-dim" />
+                <span className="truncate">{selected.name || selected.ip}</span>
+              </span>
+            ) : (
+              <span className="flex-1 text-left text-fg-dim">
+                {t("hosts.parentHostPickerPlaceholder")}
+              </span>
+            )}
+            {value && <span className="size-3 shrink-0" />}
+            <UnfoldIcon className="size-3 shrink-0 text-fg-dim" />
+          </button>
+        </PopoverTrigger>
+        {/* Beside the picker, not in it: a button may not hold another one. */}
+        {value && (
+          <button
+            type="button"
+            aria-label={t("common.clear")}
+            title={t("common.clear")}
+            onClick={() => onChange("")}
+            className="absolute right-6 top-1/2 -translate-y-1/2 text-fg-dim hover:text-fg"
+          >
+            <XIcon className="size-3" />
+          </button>
+        )}
+      </div>
       <PopoverContent
         align="start"
         sideOffset={4}
         collisionPadding={8}
-        className={`w-max min-w-(--radix-popover-trigger-width) max-w-form-width max-h-(--radix-popover-content-available-height) p-0 rounded-none flex flex-col overflow-hidden ${kit.floatShadow}`}
+        className="menu-box flex w-max min-w-(--radix-popover-trigger-width) max-w-form-width max-h-(--radix-popover-content-available-height) flex-col overflow-hidden p-0"
       >
-        <div
-          className={`flex items-center gap-2 px-2 h-control shrink-0 ${kit.lineBottom}`}
-        >
-          <SearchIcon className="size-3 shrink-0 text-fg-dim" />
-          <input
+        <div className={menuSearchRowClass}>
+          <SearchBox
             autoFocus
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && filtered.length > 0) {
-                e.preventDefault();
-                commit(filtered[0].id);
-              }
+            onChange={setSearch}
+            onEnter={() => {
+              if (filtered.length > 0) commit(filtered[0].id);
             }}
             placeholder={t("hosts.parentHostPickerSearch")}
-            className="flex-1 text-small bg-transparent outline-none placeholder:text-fg-dim text-fg min-w-0"
           />
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto py-1">
+        <div className="flex-1 min-h-0 overflow-y-auto p-1">
           {value && (
             <button
               type="button"
               onClick={() => commit("")}
-              className={`flex items-center gap-2 w-full px-2 py-1 text-small text-fg-dim hover:text-fg ${kit.hover}`}
+              className={cn(menuButtonClass, "text-fg-dim")}
             >
               <XIcon className="size-icon shrink-0" />
               {t("hosts.parentHostPickerNone")}
@@ -162,9 +156,8 @@ export function HostParentPicker({
               key={h.id}
               type="button"
               onClick={() => commit(h.id)}
-              className={`flex items-center gap-2 w-full px-2 py-1 text-small hover:text-fg ${kit.hover} ${
-                h.id === value ? `text-fg ${kit.hoverFill}` : "text-fg"
-              }`}
+              data-selected={h.id === value || undefined}
+              className={menuButtonClass}
             >
               <ServerIcon className="size-icon shrink-0 text-fg-dim" />
               <span className="truncate flex-1 min-w-0">{h.name || h.ip}</span>

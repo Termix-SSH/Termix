@@ -2,12 +2,7 @@ import {
   getEmbeddedServerFailure,
   waitForEmbeddedPlugins,
 } from "@/lib/embedded-server-status";
-import {
-  pluginsBooted,
-  startPluginRuntime,
-  stopPluginRuntime,
-} from "@/plugin-host/loader";
-import { settledPromise } from "@/plugin-host/plugin-store";
+import { startPluginRuntime, stopPluginRuntime } from "@/plugin-host/loader";
 import { resetShellBridge } from "@/plugin-host/shell-bridge";
 import { loadLook, refreshLook, resetLook } from "@/look/theme-choice";
 import { preloadPermissions } from "@/hooks/use-permissions";
@@ -25,8 +20,6 @@ import type { UiPreferences } from "@/types/ui-preferences";
 
 export { getEmbeddedServerFailure };
 
-/** Longest the loading screen waits for plugin frames to start. */
-const BOOT_WAIT_MS = 15_000;
 /** How often the open app checks again whether the plugins are listed. */
 const LATE_PLUGINS_CHECK_MS = 2_000;
 /** How many times the open app tries to read the look once they are. */
@@ -73,17 +66,7 @@ export async function loadApp(): Promise<UiPreferences | null> {
     if (state === "failed") throw new EmbeddedServerGone();
     if (state === "pending") void refreshOnceListed(appSession);
   });
-  const plugins = listed.then(() =>
-    startPluginRuntime()
-      .catch(() => {})
-      .then(() => settledPromise())
-      .then(() =>
-        Promise.race([
-          pluginsBooted(),
-          new Promise((resolve) => setTimeout(resolve, BOOT_WAIT_MS)),
-        ]),
-      ),
-  );
+  const plugins = listed.then(() => startPluginRuntime().catch(() => {}));
   const [, , , , preferences] = await Promise.all([
     plugins,
     preloadPermissions(),

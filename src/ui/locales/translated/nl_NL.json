@@ -1003,7 +1003,7 @@
       "noFactor": "Je hebt geen tweede factor ingesteld. Voeg er een toe in Instellingen en probeer het opnieuw.",
       "failed": "Dat is niet gelukt. Probeer het opnieuw."
     },
-    "tagline": "Zelfgehost serverbeheer op basis van plugins.",
+    "tagline": "Verbind met je eigen servers en beheer ze vanaf web, desktop en telefoon.",
     "loginTitle": "Welkom terug",
     "registerTitle": "Account aanmaken",
     "forgotPassword": "Wachtwoord vergeten?",
@@ -1293,8 +1293,6 @@
     "allowRegistrationDesc": "Laat nieuwe gebruikers zich zelf registreren met een gebruikersnaam en wachtwoord",
     "apiKeyDeleteFailed": "Verwijderen van API-sleutel mislukt",
     "apiKeyNoExpiry": "Geen vervaldatum",
-    "apiKeysCliHint": "Gebruik een API-sleutel met de Termix CLI om servers te beheren vanuit uw terminal.",
-    "apiKeysCliLink": "CLI-documentatie bekijken",
     "apiKeysDocsLink": "Documentatie bekijken",
     "approveUser": "Goedkeuren",
     "assignRoleFailed": "Rol toewijzen mislukt",
@@ -1786,7 +1784,7 @@
       },
       "operations:provide": {
         "title": "Acties aanbieden",
-        "consequence": "De acties kunnen worden uitgevoerd vanuit Automatiseringen, de CLI, de mobiele app en andere plaatsen, door gebruikers die daar toestemming voor hebben."
+        "consequence": "De acties ervan kunnen worden uitgevoerd vanuit Automatiseringen, de mobiele app en andere plaatsen, door gebruikers die daar toestemming voor hebben."
       },
       "operations:invoke": {
         "title": "Acties van andere plugins uitvoeren",
@@ -2360,7 +2358,7 @@
       "allPluginsBeta": "Bèta's gebruiken voor alle plugins",
       "allPluginsStable": "Alle plugins terug naar stabiel",
       "backToStable": "Terug naar stabiel",
-      "betaIntro": "Bèta's zijn vroege builds van de volgende Termix-versie. Ze verschijnen op dinsdag en vrijdag als er iets nieuws te proberen is. Ze kunnen bugs bevatten, en jouw feedback zorgt ervoor dat de stabiele release beter wordt.",
+      "betaIntro": "Betas zijn vroege builds van de volgende Termix-versie. Ze verschijnen op dinsdag als er iets nieuws is om uit te proberen. Ze kunnen bugs bevatten, en jouw feedback zorgt ervoor dat de stabiele release beter wordt.",
       "betaProgram": "Bètaprogramma",
       "copied": "Gekopieerd",
       "copy": "Kopiëren",
@@ -2386,7 +2384,9 @@
       "termixBetasHint": "Houd mij op de hoogte van nieuwe bèta's, niet alleen van stabiele releases.",
       "thisVersion": "Deze versie",
       "waitingForStable": "Terug op stabiel. Blijft op {{version}} tot een stabiele release nieuwer is.",
-      "allPlugins": "Plugin-beta-updates"
+      "allPlugins": "Plugin-beta-updates",
+      "askTitle": "Hoe gaat het met deze beta?",
+      "askBody": "Je gebruikt deze beta al een paar dagen. Als er iets kapot ging of niet goed voelde, laat het ons weten voordat de stabiele release verschijnt."
     },
     "account": {
       "changePassword": "Wachtwoord wijzigen",
@@ -8177,9 +8177,6 @@
             "twoFaOn": "Aan",
             "twoFaOff": "Uit",
             "versionLabel": "Versie",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Open terminals, voer opdrachten uit en verplaats bestanden vanuit je eigen shell.",
-            "cliLearnMore": "Meer informatie",
             "deleteAccount": "Account verwijderen",
             "deleteAccountDescription": "Verwijder je account permanent",
             "deleteButton": "Verwijderen",
@@ -8332,7 +8329,7 @@
         "openCredentialList": "Instellingen aanmeldgegevenslijst",
         "updates": {
           "betaProgram": "Bètaprogramma",
-          "betaIntro": "Bèta's zijn vroege builds van de volgende Termix-versie. Ze verschijnen op dinsdag en vrijdag als er iets nieuws te proberen is. Ze kunnen bugs bevatten, en jouw feedback zorgt ervoor dat de stabiele release beter wordt.",
+          "betaIntro": "Betas zijn vroege builds van de volgende Termix-versie. Ze verschijnen op dinsdag als er iets nieuws is om uit te proberen. Ze kunnen bugs bevatten, en jouw feedback zorgt ervoor dat de stabiele release beter wordt.",
           "termixBetas": "Termix-bèta's",
           "termixBetasHint": "Houd mij op de hoogte van nieuwe bèta's, niet alleen van stabiele releases.",
           "runningBetaBuild": "Je gebruikt een bètabuild. Om te stoppen, schakel je terug naar een stabiel image of installatieprogramma.",
@@ -8975,6 +8972,7 @@
     "allHosts": "Alle hosts",
     "overview": "Overzicht",
     "moreTools": "Meer hulpmiddelen",
+    "tools": "Tools",
     "snippets": "Codefragmenten",
     "duplicateTab": "Tabblad dupliceren",
     "pin": "Vastmaken aan zijbalk",
@@ -9016,6 +9014,7 @@
     "offline_other": ", {{count}} offline",
     "connections_one": "{{count}} verbonden host",
     "connections_other": "{{count}} verbonden hosts",
+    "connectionsTitle": "Open verbindingen",
     "tunnels_one": "{{count}} actieve tunnel",
     "tunnels_other": "{{count}} actieve tunnels",
     "layout": {

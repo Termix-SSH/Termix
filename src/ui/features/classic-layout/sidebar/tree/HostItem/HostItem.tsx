@@ -21,7 +21,6 @@ import {
 } from "@/sidebar/host-protocols";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -85,11 +84,11 @@ import {
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import {
-  BrowserIcon,
   CheckIcon,
   ChevronRightIcon,
   CopyIcon,
   CpuIcon,
+  MeterIcon,
   CursorIcon,
   DuplicateIcon,
   GrabberIcon,
@@ -101,8 +100,9 @@ import {
   PeopleIcon,
   PinIcon,
   PlusCircleIcon,
+  ServerIcon,
   ShareAndroidIcon,
-  SidebarExpandIcon,
+  SplitViewIcon,
   TerminalIcon,
   ThreeBarsIcon,
   TrashIcon,
@@ -333,6 +333,7 @@ export function HostItem({
   }>();
   const frame = useHostRowFrame();
   const openCount = frame?.openCount(host.id) ?? 0;
+  const inFront = openCount > 0 && frame?.frontHostId === host.id;
   // An open host's name takes the accent color; the row draws no dots.
   const markOpen =
     openCount > 0 && !!frame?.openInTree && frame.searchHostId !== host.id;
@@ -462,7 +463,7 @@ export function HostItem({
   const depthStyle =
     depth > 0 ? ({ paddingLeft: rem(depth * 12) } as const) : undefined;
 
-  const trayButtonClass = `flex items-center justify-center ${isCompact ? "size-4" : "size-6"} text-fg-dim hover:text-fg ${kit.hover}`;
+  const trayButtonClass = `flex items-center justify-center ${isCompact ? "size-4" : "size-6"} rounded-control text-fg-dim hover:text-fg ${kit.hover}`;
 
   const availableActions: TabType[] = pluginActions.flatMap((action) =>
     action.tabType ? [action.tabType] : [],
@@ -672,6 +673,7 @@ export function HostItem({
   const position = menuAnchor ?? contextMenuPosition;
   const rowMenu = (
     <DropdownMenu
+      modal={false}
       open={isMenuOpen}
       onOpenChange={(open) => {
         if (!open) setContextMenuPosition(null);
@@ -818,7 +820,7 @@ export function HostItem({
           (splitTargets.canStartSplit || splitTargets.splits.length > 0) && (
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
-                <SidebarExpandIcon className="size-icon mr-2" />
+                <SplitViewIcon className="size-icon mr-2" />
                 {t("splitScreen.openInSplit")}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="max-w-side-list">
@@ -1057,48 +1059,6 @@ export function HostItem({
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
             )}
-            {!pageOnly && canChangeHostRows() && rowEntries.length > 0 && (
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <BrowserIcon className="size-icon mr-2" />
-                  {t("hostTools.rowButtons")}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  {rowEntries.map((entry) => {
-                    const Icon = pluginIcon(entry.icon);
-                    return (
-                      <DropdownMenuCheckboxItem
-                        key={entry.key}
-                        checked={entry.tray}
-                        onSelect={(e) => e.preventDefault()}
-                        onClick={(e) => e.stopPropagation()}
-                        onCheckedChange={(checked) =>
-                          changeHostRow(String(host.id), {
-                            bar: {
-                              ...rowPrefs?.bar,
-                              [entry.key]: checked === true,
-                            },
-                          })
-                        }
-                      >
-                        <Icon className="size-icon mr-2" />
-                        {entry.label}
-                      </DropdownMenuCheckboxItem>
-                    );
-                  })}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    disabled={!rowPrefs?.bar}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      changeHostRow(String(host.id), { bar: undefined });
-                    }}
-                  >
-                    {t("hostTools.useDefaultButtons")}
-                  </DropdownMenuItem>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            )}
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         {allowDelete && (
@@ -1239,7 +1199,7 @@ export function HostItem({
           <Tooltip>
             <TooltipTrigger asChild>
               <span
-                className={`flex items-center gap-1 text-small px-1 py-0 text-accent shrink-0 ${kit.selected} ${kit.pickedBox}`}
+                className={`flex items-center gap-1 text-small px-1 py-0 text-link shrink-0 ${kit.selected} ${kit.pickedBox}`}
               >
                 <PeopleIcon className="size-3" />
                 {t("hosts.sharing.sharedBadge")}
@@ -1402,11 +1362,16 @@ export function HostItem({
         onMenuOpenChange?.(true);
       }}
       data-host-id={host.id}
-      className={`group relative flex items-stretch select-none ${kit.hover} ${
+      aria-current={inFront || undefined}
+      className={`group relative flex items-stretch select-none ${inFront ? kit.hoverSelected : kit.hover} ${
         canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
       } ${
-        selected ? kit.selected : stripeIndex % 2 === 1 ? kit.hoverFill : ""
-      } ${frame?.searchHostId === host.id ? `text-selected-fg ${kit.selected}` : ""} ${isMenuOpen ? kit.hoverFill : ""} ${parentDragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
+        selected
+          ? kit.selected
+          : stripeIndex % 2 === 1 && !isMenuOpen && !inFront
+            ? kit.groupFill
+            : ""
+      } ${frame?.searchHostId === host.id || (inFront && !selected) ? `text-selected-fg ${kit.selected}` : ""} ${isMenuOpen && !inFront ? kit.hoverFill : ""} ${parentDragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
       onMouseDown={(e) => {
         // Middle-click always opens a new tab, matching browser tab behavior.
         if (e.button === 1 && !selectionMode && !isTouchOnly) {
@@ -1486,7 +1451,12 @@ export function HostItem({
         <LeadingIcon
           host={host}
           size="large"
-          className={`ml-2 self-center ${dimmed ? "opacity-40" : ""}`}
+          className={`ml-2 self-center text-fg-dim ${dimmed ? "opacity-40" : ""}`}
+          fallback={
+            <ServerIcon
+              className={`ml-2 size-4 shrink-0 self-center text-fg-dim ${dimmed ? "opacity-40" : ""}`}
+            />
+          }
         />
       )}
       <div
@@ -1524,7 +1494,15 @@ export function HostItem({
             </div>
           )}
           {isCompact && showOsLogo && (
-            <LeadingIcon host={host} className={dimmed ? "opacity-40" : ""} />
+            <LeadingIcon
+              host={host}
+              className={`text-fg-dim ${dimmed ? "opacity-40" : ""}`}
+              fallback={
+                <ServerIcon
+                  className={`size-icon shrink-0 text-fg-dim ${dimmed ? "opacity-40" : ""}`}
+                />
+              }
+            />
           )}
           <TooltipProvider delayDuration={300}>
             {/* Hidden while the host menu is open so it never covers it. */}
@@ -1533,7 +1511,7 @@ export function HostItem({
                 <span
                   data-open={markOpen || undefined}
                   data-offline={dimmed || undefined}
-                  className={`${tokens.nameTextSize} font-strong truncate ${markOpen ? "text-accent" : dimmed ? "text-fg-dim" : "text-fg"} `}
+                  className={`${tokens.nameTextSize} font-strong truncate ${markOpen ? "text-link" : dimmed ? "text-fg-dim" : "text-fg"} `}
                 >
                   {host.name}
                 </span>
@@ -1645,7 +1623,7 @@ export function HostItem({
                     <span
                       key={tag}
                       data-testid="host-inline-tag"
-                      className={`text-small px-1 py-0 text-fg-dim lowercase truncate max-w-short-field min-w-0 shrink-0 ${kit.hoverFill}`}
+                      className={`rounded-pill px-1 text-small text-fg-dim lowercase truncate max-w-short-field min-w-0 shrink-0 ${kit.hoverFill}`}
                     >
                       {tag}
                     </span>
@@ -1669,7 +1647,7 @@ export function HostItem({
             {host.tags.slice(0, 4).map((tag) => (
               <span
                 key={tag}
-                className={`text-small px-1 py-0 text-fg-dim lowercase shrink-0 ${kit.hoverFill}`}
+                className={`rounded-pill px-1 text-small text-fg-dim lowercase shrink-0 ${kit.hoverFill}`}
               >
                 {tag}
               </span>
@@ -1720,7 +1698,7 @@ export function HostItem({
                   )}
                   {host.ram != null && host.ram > 0 && (
                     <div className="flex items-center gap-1">
-                      <CpuIcon className="size-3 shrink-0 text-fg-dim" />
+                      <MeterIcon className="size-3 shrink-0 text-fg-dim" />
                       <div
                         className={`w-control h-1 rounded-pill overflow-hidden ${kit.hoverFill}`}
                       >

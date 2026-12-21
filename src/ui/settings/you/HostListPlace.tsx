@@ -8,16 +8,14 @@ import type {
   HostDensity,
   HostRowFields,
   HostSidebarPreferences,
-  HostTrayTrigger,
 } from "@/types/host-sidebar-preferences";
 import {
   HOST_PAGE_TAB,
   hostToolsMode,
-  showsInBar,
 } from "@/features/classic-layout/sidebar/tree/host-bar-actions";
 import { stripedRows } from "@/features/classic-layout/sidebar/striped-rows";
 import { useHostSidebarPreferences } from "@/features/classic-layout/sidebar/tree/hooks/useHostSidebarPreferences";
-import { Advanced, Muted, PlaceBody, SettingRow } from "../parts";
+import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
 
 type Display = HostSidebarPreferences["display"];
 
@@ -72,167 +70,128 @@ export default function HostListPlace() {
 
   return (
     <PlaceBody>
-      <Muted>{t("hosts.customizeSidebarDescription")}</Muted>
-      <SettingRow id="hosts.density" label={t("hosts.displayDensity")}>
-        <ToolbarSelect
-          value={display.density}
-          label={t("hosts.displayDensity")}
-          onChange={(density) => set({ density: density as HostDensity })}
-          options={[
-            {
-              value: "comfortable",
-              label: t("hosts.displayDensityComfortable"),
-            },
-            { value: "compact", label: t("hosts.displayDensityCompact") },
-          ]}
-        />
-      </SettingRow>
-      <SettingRow
-        id="hosts.tags"
-        label={t("settings.hosts.tags")}
-        hint={t("settings.hosts.tagsHint")}
+      <Block
+        title={t("settings.place.hosts")}
+        description={t("hosts.customizeSidebarDescription")}
       >
-        <Switch
-          checked={display.showTags}
-          onCheckedChange={(on) => set({ showTags: on })}
-        />
-      </SettingRow>
-      <SettingRow
-        id="hosts.click"
-        label={t("hostTools.existingTabBehavior")}
-        hint={t("hosts.hostClickBehaviorDesc")}
-      >
-        <ToolbarSelect
-          value={clickBehavior}
-          disabled={pageOnly}
-          label={t("hostTools.existingTabBehavior")}
-          onChange={(value) =>
-            set({ hostClickBehavior: value as HostClickBehavior })
-          }
-          options={[
-            { value: "newTab", label: t("hosts.hostClickNewTab") },
-            {
-              value: "focusExisting",
-              label: t("hosts.hostClickFocusExisting"),
-            },
-            {
-              value: "focusExistingDoubleClickNew",
-              label: t("hosts.hostClickFocusExistingDoubleNew"),
-            },
-          ]}
-        />
-      </SettingRow>
-      {!pageOnly && actions.length > 1 && (
-        <SettingRow
-          id="hosts.clickOpens"
-          label={t("hostTools.clickOpens")}
-          hint={t("hostTools.clickOpensDesc")}
-        >
+        <SettingRow id="hosts.density" label={t("hosts.displayDensity")}>
           <ToolbarSelect
-            value={clickAction || "auto"}
-            label={t("hostTools.clickOpens")}
-            onChange={(value) => {
-              layoutPrefs.set("clickAction", value === "auto" ? null : value);
-              if (display.hostClickBehavior === "hostPage")
-                set({ hostClickBehavior: "focusExisting" });
-            }}
+            value={display.density}
+            label={t("hosts.displayDensity")}
+            onChange={(density) => set({ density: density as HostDensity })}
             options={[
-              { value: "auto", label: t("hostTools.clickAuto") },
-              ...actions.map((action) => ({
-                value: action.id,
-                label: t(action.titleKey),
-              })),
+              {
+                value: "comfortable",
+                label: t("hosts.displayDensityComfortable"),
+              },
+              { value: "compact", label: t("hosts.displayDensityCompact") },
             ]}
           />
         </SettingRow>
-      )}
-      {hostPage && (
         <SettingRow
-          id="hosts.toolsMode"
-          label={t("hostTools.mode")}
-          hint={t("hostTools.modeDesc")}
+          id="hosts.tags"
+          label={t("settings.hosts.tags")}
+          hint={t("settings.hosts.tagsHint")}
+        >
+          <Switch
+            checked={display.showTags}
+            onCheckedChange={(on) => set({ showTags: on })}
+          />
+        </SettingRow>
+        <SettingRow
+          id="hosts.click"
+          label={t("hostTools.existingTabBehavior")}
+          hint={t("hosts.hostClickBehaviorDesc")}
         >
           <ToolbarSelect
-            value={mode}
-            label={t("hostTools.mode")}
+            value={clickBehavior}
+            disabled={pageOnly}
+            label={t("hostTools.existingTabBehavior")}
             onChange={(value) =>
-              layoutPrefs.set("hostTools", value === "tab" ? null : value)
+              set({ hostClickBehavior: value as HostClickBehavior })
             }
             options={[
-              { value: "tab", label: t("hostTools.modeTab") },
-              { value: "page", label: t("hostTools.modePage") },
-              { value: "only", label: t("hostTools.modeOnly") },
+              { value: "newTab", label: t("hosts.hostClickNewTab") },
+              {
+                value: "focusExisting",
+                label: t("hosts.hostClickFocusExisting"),
+              },
+              {
+                value: "focusExistingDoubleClickNew",
+                label: t("hosts.hostClickFocusExistingDoubleNew"),
+              },
             ]}
           />
         </SettingRow>
-      )}
-      {toggle(
-        "hosts.doubleClick",
-        "openOnDoubleClick",
-        display.hostClickBehavior === "focusExistingDoubleClickNew",
-      )}
-      <Advanced>
-        {ROW_FIELDS.map(({ key, id, needsAddress }) => (
+        {!pageOnly && actions.length > 1 && (
           <SettingRow
-            key={key}
-            id={id}
-            label={t(`hosts.${key}`)}
-            hint={t(`hosts.${key}Desc`)}
+            id="hosts.clickOpens"
+            label={t("hostTools.clickOpens")}
+            hint={t("hostTools.clickOpensDesc")}
           >
-            <Switch
-              checked={display[key]}
-              disabled={needsAddress && !display.showAddress}
-              onCheckedChange={(on) => set({ [key]: on })}
+            <ToolbarSelect
+              value={clickAction || "auto"}
+              label={t("hostTools.clickOpens")}
+              onChange={(value) => {
+                layoutPrefs.set("clickAction", value === "auto" ? null : value);
+                if (display.hostClickBehavior === "hostPage")
+                  set({ hostClickBehavior: "focusExisting" });
+              }}
+              options={[
+                { value: "auto", label: t("hostTools.clickAuto") },
+                ...actions.map((action) => ({
+                  value: action.id,
+                  label: t(action.titleKey),
+                })),
+              ]}
             />
           </SettingRow>
-        ))}
-        {toggle("hosts.striped", "stripedRows")}
-        {toggle("hosts.folderPaths", "showFolderPaths")}
-        {toggle("hosts.closeOnOpen", "closeOnOpen")}
-        <SettingRow
-          id="hosts.actions"
-          label={t("hosts.actionsVisibility")}
-          hint={t("hosts.actionsVisibilityDesc")}
-        >
-          <ToolbarSelect
-            value={display.trayTrigger}
-            label={t("hosts.actionsVisibility")}
-            onChange={(value) => set({ trayTrigger: value as HostTrayTrigger })}
-            options={[
-              { value: "always", label: t("hosts.actionsAlways") },
-              { value: "actionsOnly", label: t("hosts.actionsOnly") },
-              { value: "hover", label: t("hosts.actionsHover") },
-              { value: "click", label: t("hosts.actionsClick") },
-            ]}
-          />
-        </SettingRow>
-        {actions.length > 0 && !pageOnly && (
+        )}
+        {hostPage && (
           <SettingRow
-            id="hosts.barActions"
-            label={t("hosts.connectBarTitle")}
-            hint={`${t("hosts.connectBarDesc")} ${t("hostTools.perHostHint")}`}
-            wide
+            id="hosts.toolsMode"
+            label={t("hostTools.mode")}
+            hint={t("hostTools.modeDesc")}
           >
-            {actions.map((action) => (
-              <label
-                key={action.id}
-                className="flex h-row items-center justify-between gap-2 text-normal text-fg"
-              >
-                {t(action.titleKey)}
-                <Switch
-                  aria-label={t(action.titleKey)}
-                  checked={showsInBar(display.barActions, action)}
-                  onCheckedChange={(on) =>
-                    set({
-                      barActions: { ...display.barActions, [action.id]: on },
-                    })
-                  }
-                />
-              </label>
-            ))}
+            <ToolbarSelect
+              value={mode}
+              label={t("hostTools.mode")}
+              onChange={(value) =>
+                layoutPrefs.set("hostTools", value === "tab" ? null : value)
+              }
+              options={[
+                { value: "tab", label: t("hostTools.modeTab") },
+                { value: "page", label: t("hostTools.modePage") },
+                { value: "only", label: t("hostTools.modeOnly") },
+              ]}
+            />
           </SettingRow>
         )}
-      </Advanced>
+        {toggle(
+          "hosts.doubleClick",
+          "openOnDoubleClick",
+          display.hostClickBehavior === "focusExistingDoubleClickNew",
+        )}
+        <Advanced>
+          {ROW_FIELDS.map(({ key, id, needsAddress }) => (
+            <SettingRow
+              key={key}
+              id={id}
+              label={t(`hosts.${key}`)}
+              hint={t(`hosts.${key}Desc`)}
+            >
+              <Switch
+                checked={display[key]}
+                disabled={needsAddress && !display.showAddress}
+                onCheckedChange={(on) => set({ [key]: on })}
+              />
+            </SettingRow>
+          ))}
+          {toggle("hosts.striped", "stripedRows")}
+          {toggle("hosts.folderPaths", "showFolderPaths")}
+          {toggle("hosts.closeOnOpen", "closeOnOpen")}
+        </Advanced>
+      </Block>
     </PlaceBody>
   );
 }

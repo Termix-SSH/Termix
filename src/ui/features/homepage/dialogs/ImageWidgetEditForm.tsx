@@ -1,8 +1,8 @@
+import { ButtonGroup } from "@/components/button";
 import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import type { ImageWidgetConfig, WidgetEditFormProps } from "../types.js";
 
-import { kit } from "@/components/kit-looks";
 export function ImageWidgetEditForm({
   config,
   onChange,
@@ -38,18 +38,16 @@ export function ImageWidgetEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.imageFit")}
         </label>
-        <div className="flex gap-1">
-          {(["contain", "cover", "fill"] as const).map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => onChange({ ...config, fit: f })}
-              className={`px-2 py-0 text-small capitalize ${kit.lineBox} ${config.fit === f ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
+        <ButtonGroup<"contain" | "cover" | "fill">
+          label={t("homepage.imageFit")}
+          value={config.fit}
+          onChange={(next) => onChange({ ...config, fit: next })}
+          items={[
+            { value: "contain", label: t("homepage.fitContain") },
+            { value: "cover", label: t("homepage.fitCover") },
+            { value: "fill", label: t("homepage.fitFill") },
+          ]}
+        />
       </div>
       <div className="flex flex-col gap-1">
         <label className="text-small font-strong text-fg-dim">

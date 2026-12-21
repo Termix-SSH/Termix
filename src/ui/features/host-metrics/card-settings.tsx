@@ -1,11 +1,11 @@
 import { createContext, useContext, useState } from "react";
 import { Button } from "@/components/button";
-import { Checkbox } from "@/components/checkbox";
-import { Field } from "@/components/form-fields";
-import { FormFooter } from "@/components/list-kit";
+import { SectionCard, SettingRow } from "@/components/section-card";
+import { Switch } from "@/components/switch";
+import { FormFooter } from "@/components/form-row";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Input } from "@/components/input";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { useTranslation } from "@/app-api";
 import { SlidersIcon } from "@/components/icons";
 import {
@@ -18,7 +18,6 @@ import {
   type HostMetricsLayout,
 } from "../../../types/host-metrics/host-metrics.js";
 
-import { kit } from "@/components/kit-looks";
 export const CardSettingsContext = createContext<HostMetricsCardSettings>({});
 export const useCardSettings = () => useContext(CardSettingsContext);
 export function chartHeight(
@@ -87,10 +86,16 @@ export function CardSettingsView({
         />
       }
     >
-      <div className="flex max-w-dialog flex-col gap-4">
-        <p className="text-small text-fg-dim">{text("sizeHint")}</p>
-        <Field label={text("widthColumns")}>
-          <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-3">
+        <SectionCard
+          title={text("size")}
+          actions={
+            <Button variant="ghost" size="sm" onClick={() => setHeight("")}>
+              {text("autoSize")}
+            </Button>
+          }
+        >
+          <SettingRow label={text("widthColumns")}>
             <Button
               variant="outline"
               size="icon-sm"
@@ -102,6 +107,7 @@ export function CardSettingsView({
             <Input
               type="number"
               aria-label={text("widthColumns")}
+              className="w-short-field"
               min={MIN_CARD_COLUMNS}
               max={GRID_COLUMNS}
               step={1}
@@ -120,10 +126,8 @@ export function CardSettingsView({
             >
               +
             </Button>
-          </div>
-        </Field>
-        <Field label={text("height")}>
-          <div className="flex items-center gap-2">
+          </SettingRow>
+          <SettingRow label={text("height")} description={text("sizeHint")}>
             <Button
               variant="outline"
               size="icon-sm"
@@ -139,6 +143,7 @@ export function CardSettingsView({
             <Input
               type="number"
               aria-label={text("height")}
+              className="w-short-field"
               min={80}
               max={10000}
               step={1}
@@ -165,66 +170,55 @@ export function CardSettingsView({
             >
               +
             </Button>
-          </div>
-        </Field>
-        <Button
-          variant="outline"
-          size="sm"
-          className="self-start"
-          onClick={() => setHeight("")}
-        >
-          {text("autoSize")}
-        </Button>
-        {(CARD_SETTINGS[id] ?? []).map((key) =>
-          key === "chartSize" ? (
-            <Field key={key} label={text(key)}>
-              <Select2
-                aria-label={text(key)}
-                value={draft.chartSize ?? "regular"}
-                onChange={(event) =>
-                  setDraft({
-                    ...draft,
-                    chartSize: event.target
-                      .value as HostMetricsCardSettings["chartSize"],
-                  })
-                }
-              >
-                {["compact", "regular", "large"].map((value) => (
-                  <option key={value} value={value}>
-                    {text(value)}
-                  </option>
-                ))}
-              </Select2>
-            </Field>
-          ) : (
-            <label
-              key={key}
-              className="flex cursor-pointer items-center gap-2 text-normal"
-            >
-              <Checkbox
-                className={`data-[state=checked]:text-fg ${kit.content} ${kit.lineColor} ${kit.checkedSelected}`}
-                checked={
-                  key === "showCoreGraphs"
-                    ? draft[key] === true
-                    : draft[key] !== false
-                }
-                onCheckedChange={(checked) =>
-                  setDraft({ ...draft, [key]: checked === true })
-                }
-              />
-              {text(key)}
-            </label>
-          ),
-        )}
+          </SettingRow>
+        </SectionCard>
         {!!CARD_SETTINGS[id]?.length && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="self-start"
-            onClick={() => setDraft({})}
+          <SectionCard
+            title={text("display")}
+            actions={
+              <Button variant="ghost" size="sm" onClick={() => setDraft({})}>
+                {text("defaults")}
+              </Button>
+            }
           >
-            {text("defaults")}
-          </Button>
+            {(CARD_SETTINGS[id] ?? []).map((key) =>
+              key === "chartSize" ? (
+                <SettingRow key={key} label={text(key)}>
+                  <Select
+                    aria-label={text(key)}
+                    value={draft.chartSize ?? "regular"}
+                    onChange={(event) =>
+                      setDraft({
+                        ...draft,
+                        chartSize: event.target
+                          .value as HostMetricsCardSettings["chartSize"],
+                      })
+                    }
+                  >
+                    {["compact", "regular", "large"].map((value) => (
+                      <option key={value} value={value}>
+                        {text(value)}
+                      </option>
+                    ))}
+                  </Select>
+                </SettingRow>
+              ) : (
+                <SettingRow key={key} label={text(key)}>
+                  <Switch
+                    aria-label={text(key)}
+                    checked={
+                      key === "showCoreGraphs"
+                        ? draft[key] === true
+                        : draft[key] !== false
+                    }
+                    onCheckedChange={(checked) =>
+                      setDraft({ ...draft, [key]: checked === true })
+                    }
+                  />
+                </SettingRow>
+              ),
+            )}
+          </SectionCard>
         )}
       </div>
     </InlineView>

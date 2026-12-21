@@ -46,6 +46,7 @@ vi.mock("@/shell/frame/pages", () => ({
       group: "core",
       tabType: "dashboard",
     },
+    { id: "hosts", label: "frame.allHosts", group: "core", tabType: "hosts" },
   ],
 }));
 vi.mock("@/sidebar/host-contributions", () => ({
@@ -142,6 +143,14 @@ describe("Find anything", () => {
     expect(m.closePalette).toHaveBeenCalled();
     fireEvent.change(input, { target: { value: "dash" } });
     expect(screen.getByText("Dashboard")).toBeTruthy();
+  });
+
+  it("lists the Hosts page once", () => {
+    render(<FindOverlay />);
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "frame.allHosts" },
+    });
+    expect(screen.getAllByText("frame.allHosts")).toHaveLength(1);
   });
 
   it("greys out a snippet until a terminal is in front", async () => {

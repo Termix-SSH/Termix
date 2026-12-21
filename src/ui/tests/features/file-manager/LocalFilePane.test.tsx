@@ -343,6 +343,24 @@ describe("LocalFilePane", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("reports the picked paths to the page", async () => {
+    const onSelectionChange = vi.fn();
+    render(
+      <LocalFilePane
+        onRemoteItemsDropped={vi.fn()}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    await waitFor(() =>
+      expect(screen.getByDisplayValue(HOME)).toBeInTheDocument(),
+    );
+    expect(onSelectionChange).toHaveBeenLastCalledWith([]);
+    fireEvent.click(
+      document.querySelector(`[data-local-path="${HOME}/notes.txt"]`)!,
+    );
+    expect(onSelectionChange).toHaveBeenLastCalledWith([`${HOME}/notes.txt`]);
+  });
+
   it("acts on the whole selection when right-clicking a selected row", async () => {
     const onUploadToRemote = vi.fn();
     render(

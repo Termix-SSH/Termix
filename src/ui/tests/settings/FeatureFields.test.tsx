@@ -138,6 +138,16 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+it("shows the section and loading rows before settings arrive", () => {
+  api.getPluginUserSettings.mockReturnValueOnce(new Promise(() => {}));
+  render(<FeatureFields plugin={plugin()} scope="user" title="Preferences" />);
+  const card = screen
+    .getByRole("heading", { name: "Preferences" })
+    .closest("section");
+  expect(card?.contains(screen.getByRole("status"))).toBe(true);
+  expect(card?.querySelector("[data-slot=skeleton]")).toBeTruthy();
+});
+
 describe("useFeatureSettings", () => {
   it("keeps enabled features with visible fields in the scope, sorted by name", async () => {
     api.getPlugins.mockResolvedValue([
@@ -217,6 +227,16 @@ describe("FeatureSettingsSection", () => {
         enabled: true,
       }),
     );
+  });
+
+  it("shows an advanced field directly when it is the only field", async () => {
+    api.getPluginUserSettings.mockResolvedValue({ enabled: true });
+    render(
+      <FeatureFields plugin={plugin()} scope="user" advanced={["enabled"]} />,
+    );
+    expect(
+      (await screen.findByRole("switch")).closest("[data-slot=advanced-block]"),
+    ).toBeNull();
   });
 
   it("uses the admin endpoints for the admin scope", async () => {

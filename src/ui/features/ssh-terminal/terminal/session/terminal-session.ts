@@ -19,6 +19,7 @@ import { createUploadedPathInput } from "../terminal-image-path";
 import { getNextTerminalFontSize } from "../../look/terminal-font-zoom";
 import { DEFAULT_TERMINAL_CONFIG } from "../../look/terminal-themes";
 import { saveFontSize } from "../font-size-storage";
+import { repaintTerminal } from "../../look/terminal-global-styles";
 import {
   applyTerminalOptions,
   fontSizeKey,
@@ -38,6 +39,8 @@ import { logActivity } from "@/app-api";
 import type { CustomKeybinding } from "@/types/keybindings";
 
 type Timer = ReturnType<typeof setTimeout>;
+/** Longest the canvas stays hidden while it waits for its redraw. */
+const REPAINT_WAIT_MS = 250;
 
 /**
  * One terminal: the xterm instance, its socket to the server and everything
@@ -227,6 +230,7 @@ export class TerminalSession {
   open(element: HTMLElement): void {
     this.element = element;
     if (this.term) return;
+    this.wasHidden = !this.props.isVisible;
     this.teardown.push(openTerminal(this, element));
     this.loadAutocompleteHistory();
     this.queueAutoConnect();
@@ -285,6 +289,7 @@ export class TerminalSession {
     this.isReconnecting = false;
     this.clearTimers();
     if (this.visibilityTimer) clearTimeout(this.visibilityTimer);
+    this.endRepaint?.();
     this.ws?.close();
     this.inputDisposable?.dispose();
     this.inputDisposable = null;
@@ -427,8 +432,10 @@ export class TerminalSession {
     this.hardRefresh();
   }
 
-  /** What the old visibility effect did: forget sizes when hidden, refit when shown. */
+  /** Forgets sizes when hidden; refits and redraws when shown again. */
   private visibilityTimer: Timer | null = null;
+  private wasHidden = false;
+  private endRepaint: (() => void) | null = null;
   onVisibility(): void {
     const term = this.term;
     if (!term || !this.fitAddon) return;
@@ -436,7 +443,12 @@ export class TerminalSession {
     if (!this.props.isVisible) {
       this.lastFittedSize = null;
       this.lastSentSize = null;
+      this.wasHidden = true;
       return;
+    }
+    if (this.wasHidden) {
+      this.wasHidden = false;
+      this.repaint();
     }
     this.visibilityTimer = setTimeout(() => {
       if (!this.isFitting && term.cols > 0 && term.rows > 0) {
@@ -447,6 +459,36 @@ export class TerminalSession {
         }
       }
     }, 50);
+  }
+
+  /**
+   * A hidden tab sits under content-visibility:hidden, which pauses xterm's
+   * renderer, and the GPU can drop the glyph texture meanwhile. So the canvas
+   * stays hidden until a full redraw with a fresh texture has landed;
+   * otherwise old frames and half drawn rows show until the next resize.
+   */
+  repaint(): void {
+    const term = this.term;
+    if (!term) return;
+    this.endRepaint?.();
+    this.set({ isRepainting: true });
+    let done = false;
+    const rendered = term.onRender(() => finish());
+    const fallback = setTimeout(() => finish(), REPAINT_WAIT_MS);
+    const finish = () => {
+      if (done) return;
+      done = true;
+      rendered.dispose();
+      clearTimeout(fallback);
+      this.endRepaint = null;
+      if (!this.disposed) this.set({ isRepainting: false });
+    };
+    this.endRepaint = finish;
+    repaintTerminal(term);
+    // After the tab node is shown, so the fit reads the real box.
+    requestAnimationFrame(() => {
+      if (!done && !this.disposed && this.props.isVisible) this.performFit();
+    });
   }
 
   // Input

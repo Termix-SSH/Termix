@@ -15,7 +15,7 @@ import {
   TooltipTrigger,
 } from "@/components/tooltip";
 import { useTranslation } from "@/app-api";
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   CheckIcon,
   ChevronRightIcon,
@@ -149,6 +149,7 @@ export function FolderItem({
   const online = collectAllHosts(folder.children).filter(
     (h) => statusCheckEnabled(h) && getStatus(Number(h.id)) === "online",
   ).length;
+  const nameId = useId();
   const [dragOver, setDragOver] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const reorderEdge = isReorderHovered ? reorderHoverEdge : null;
@@ -193,9 +194,11 @@ export function FolderItem({
       style={depth > 0 ? { paddingLeft: rem(depth * 12) } : undefined}
     >
       <div className="relative">
-        {/* A div, not a button: the folder actions inside are buttons. */}
+        {/* A group named by the folder, not a button: the folder actions
+            inside are buttons. Enter and Space still open it. */}
         <div
-          role="button"
+          role="group"
+          aria-labelledby={nameId}
           tabIndex={0}
           data-folder-path={isGroup ? undefined : folderPath}
           aria-expanded={isOpen}
@@ -272,13 +275,13 @@ export function FolderItem({
             }
           }}
           onClick={() => !query && onToggleFolder(folderPath)}
-          className={`group/folder @container/frow flex items-center gap-2 w-full pl-2 pr-2 py-1 text-left ${
+          className={`group/folder @container/frow flex h-row items-center gap-2 w-full pl-2 pr-2 text-left pointer-coarse:h-auto pointer-coarse:min-h-touch ${
             canDragFolder
               ? "cursor-grab active:cursor-grabbing"
               : "cursor-pointer"
-          } ${
-            isOpen ? kit.hoverFill : kit.hover
-          } ${stripeIndex % 2 === 1 && !isOpen ? kit.hoverFill : ""} ${dragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
+          } ${kit.hover} ${
+            isOpen || stripeIndex % 2 === 1 ? kit.groupFill : ""
+          } ${dragOver ? `${kit.selected} ${kit.ringFocus}` : ""} ${isDragging ? "opacity-40" : ""}`}
         >
           {canDragFolder && (
             <GrabberIcon className="size-3 shrink-0 text-fg-dim group-hover/folder:text-fg-dim" />
@@ -308,12 +311,12 @@ export function FolderItem({
           )}
           <FolderIconEl
             icon={folder.icon ?? "folder"}
-            className={`size-4 shrink-0 ${folder.color ? "" : isOpen ? "text-accent" : "text-fg-dim"}`}
+            className={`size-4 shrink-0 ${folder.color ? "" : "text-accent"}`}
             style={folder.color ? { color: folder.color } : undefined}
           />
           {
             <>
-              <span className="min-w-0 flex-1 truncate">
+              <span id={nameId} className="min-w-0 flex-1 truncate">
                 {breadcrumb && (
                   <span className="text-small text-fg-dim truncate mr-1">
                     {breadcrumb} /
@@ -341,7 +344,7 @@ export function FolderItem({
                 </TooltipProvider>
               )}
               <span
-                className={`flex items-center gap-1 text-small tabular-nums shrink-0 ml-1 px-1 py-0 ${kit.hoverFill}`}
+                className={`flex items-center gap-1 rounded-pill text-small tabular-nums shrink-0 ml-1 px-1 py-0 ${kit.hoverFill}`}
               >
                 {online > 0 && (
                   <span className="text-fg font-strong">{online}</span>

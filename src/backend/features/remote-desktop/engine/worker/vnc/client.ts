@@ -877,10 +877,19 @@ export class VncClient implements RemoteClient, Framebuffer {
     }
     if (flags & CLIP_PROVIDE && flags & CLIP_TEXT) {
       try {
-        const data = zlib.inflateSync(payload.subarray(4), {
+        // TigerVNC can flush a complete message without ending its zlib stream.
+        const compressed = payload.subarray(4);
+        const syncFlushed =
+          compressed.length >= 4 &&
+          compressed.readUInt32BE(compressed.length - 4) === 0x0000ffff;
+        const data = zlib.inflateSync(compressed, {
+          finishFlush: syncFlushed
+            ? zlib.constants.Z_SYNC_FLUSH
+            : zlib.constants.Z_FINISH,
           maxOutputLength: VNC_LIMITS.clipboard + 4,
         });
         const textSize = data.readUInt32BE(0);
+        if (textSize > data.length - 4) return;
         const text = withoutTrailingNuls(
           data.subarray(4, 4 + textSize).toString("utf8"),
         );

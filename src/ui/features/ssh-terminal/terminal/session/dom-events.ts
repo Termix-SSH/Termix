@@ -22,6 +22,7 @@ import {
 } from "../terminal-wheel";
 import { installTouchWheelCoordinator } from "../touch-wheel-coordinator";
 import { loadTouchInputSettings } from "../touch-input-settings-store";
+import { layoutDragging, onLayoutDragEnd } from "@/lib/layout-drag";
 
 function tmuxName(s: TerminalSession): string | null | undefined {
   return s.tmuxSessionName ?? s.props.tmuxSession;
@@ -264,16 +265,21 @@ export function installDomEvents(
 
   let resizeTimer: ReturnType<typeof setTimeout> | null = null;
   const observer = new ResizeObserver(() => {
-    // Hidden tabs still see layout changes; skip fit work for them.
-    if (!s.props.isVisible) return;
+    // Hidden tabs still see layout changes; skip fit work for them. While a
+    // pane line is dragged the fit waits for the drag to end.
+    if (!s.props.isVisible || layoutDragging()) return;
     if (resizeTimer) clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       if (s.props.isVisible) s.performFit();
     }, 50);
   });
   observer.observe(element.parentElement ?? element);
+  const stopDragWatch = onLayoutDragEnd(() => {
+    if (s.props.isVisible) s.performFit();
+  });
   undo.push(() => {
     observer.disconnect();
+    stopDragWatch();
     if (resizeTimer) clearTimeout(resizeTimer);
   });
 

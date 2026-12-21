@@ -1,3 +1,4 @@
+import { SubPage } from "@/components/sub-page";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -5,8 +6,8 @@ import { Badge } from "@/components/badge";
 import { Button, IconButton } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { DeviceDesktopIcon, SyncIcon, TrashIcon } from "@/components/icons";
-import { ListRow } from "@/components/list-row";
-import { BackButton, ToolbarSelect } from "@/components/panel-layout";
+import { ListRow } from "@/components/list";
+import { ToolbarSelect } from "@/components/panel-layout";
 import { TabStrip } from "@/components/tab-strip";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -77,14 +78,15 @@ function UserSessions({ user }: { user: AdminUser }) {
       }
     >
       {sessions?.length === 0 && <Muted>{t("admin.noSessionsForUser")}</Muted>}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {sessions?.map((session) => (
           <ListRow
+            boxed
             key={session.id}
             icon={<DeviceDesktopIcon />}
             title={session.deviceInfo}
             detail={t("admin.sessionActive", { time: session.lastActiveAt })}
-            actions={[
+            menu={[
               {
                 id: "revoke",
                 label: t("admin.revokeSession"),
@@ -210,6 +212,7 @@ export function UserPage({
   const canManage = isAdmin || has("admin.users.manage");
   const canManageSessions = isAdmin || has("admin.sessions.manage");
   const [tab, setTab] = React.useState("account");
+
   const unlocked = user.dataUnlocked !== false;
   const pluginTabs = useActionSlot("admin.userTabs").filter(
     (entry) => entry.kind === "component" && entry.component,
@@ -245,33 +248,30 @@ export function UserPage({
   const PluginView = pluginTab?.component;
 
   return (
-    <div className="flex min-h-0 flex-col">
-      <div className="flex h-control items-center gap-2 px-2">
-        <BackButton onClick={onBack} label={t("admin.backToUsers")} />
-        <span className="truncate text-normal font-strong">
-          {user.displayName || user.username}
-        </span>
-        {user.isAdmin && (
-          <Badge variant="accent">{t("admin.adminBadge")}</Badge>
-        )}
-        {user.disabled && (
-          <Badge variant="error">
-            {user.disabledReason === "pending_approval"
-              ? t("admin.pendingBadge")
-              : t("admin.disabledBadge")}
-          </Badge>
-        )}
-        {!unlocked && (
-          <Badge variant="warn">{t("admin.dataLockedBadge")}</Badge>
-        )}
-      </div>
-      <TabStrip
-        variant="secondary"
-        tabs={tabs}
-        activeTab={tab}
-        onTabChange={setTab}
-      />
+    <SubPage
+      onBack={onBack}
+      backLabel={t("admin.backToUsers")}
+      title={user.displayName || user.username}
+      status={
+        <>
+          {user.isAdmin && (
+            <Badge variant="accent">{t("admin.adminBadge")}</Badge>
+          )}
+          {user.disabled && (
+            <Badge variant="error">
+              {user.disabledReason === "pending_approval"
+                ? t("admin.pendingBadge")
+                : t("admin.disabledBadge")}
+            </Badge>
+          )}
+          {!unlocked && (
+            <Badge variant="warn">{t("admin.dataLockedBadge")}</Badge>
+          )}
+        </>
+      }
+    >
       <PlaceBody>
+        <TabStrip tabs={tabs} activeTab={tab} onTabChange={setTab} />
         {tab === "account" && (
           <UserAccount
             user={user}
@@ -301,6 +301,6 @@ export function UserPage({
           <DeleteUser user={user} isAdmin={isAdmin} onDeleted={onDeleted} />
         )}
       </PlaceBody>
-    </div>
+    </SubPage>
   );
 }

@@ -20,6 +20,13 @@ export default defineConfig({
         find: /^@termix-ssh\/plugin-sdk\/(changelog|docs|settings|manifest|desktop)$/,
         replacement: `${sdk}/$1.ts`,
       },
+      {
+        find: "@termix-ssh/plugin-host/testing",
+        replacement: path.resolve(
+          here,
+          "./src/ui/plugin-host/testing-host.tsx",
+        ),
+      },
       { find: "@/types", replacement: path.resolve(here, "./src/types") },
       { find: "@", replacement: path.resolve(here, "./src/ui") },
     ],

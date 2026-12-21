@@ -1,6 +1,9 @@
-import { BOTTOM, type TileSlot } from "@/components/tile-grid/layout";
+import {
+  BOTTOM,
+  slotsForItems,
+  type TileSlot,
+} from "@/components/card-grid/layout";
 import type { CanvasWidget, HomepageLayoutData } from "./types";
-import { slotsForItems } from "./grid-layout";
 
 /** A Homepage widget on the dashboard grid. Its key holds the item id. */
 export const HOMEPAGE_CARD = "homepage_item";

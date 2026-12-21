@@ -1,10 +1,24 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BarButton, NavRow, RowEndButton } from "@/components/frame-kit";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { BarButton } from "@/components/frame-kit";
+import { Popover, PopoverTrigger } from "@/components/popover";
+import { IconButton } from "@/components/button";
+import {
+  BarMenu,
+  BarMenuFacts,
+  BarMenuItem,
+  BarMenuLine,
+} from "@/components/bar-menu";
 import { StatusBar } from "@/components/pane";
 import { StatusDot } from "@/components/status";
-import { XIcon } from "@/components/icons";
+import {
+  CopyIcon,
+  HistoryIcon,
+  StopIcon,
+  SyncIcon,
+  XIcon,
+} from "@/components/icons";
+import { tabIcon } from "../tabUtils";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import {
   SLOW_DELAY_MS,
@@ -37,7 +51,7 @@ const Tunnels = withPluginContext(
 
 function RunningTunnels() {
   const { t } = useTranslation();
-  const { hosts } = useShellController();
+  const { hosts, tabs } = useShellController();
   const [count, setCount] = useState(0);
   const [open, setOpen] = useState(false);
   useEffect(
@@ -53,16 +67,26 @@ function RunningTunnels() {
       <PopoverTrigger asChild>
         <BarButton>{t("frame.tunnels", { count })}</BarButton>
       </PopoverTrigger>
-      <PopoverContent side="top" className="max-h-dialog overflow-auto">
+      <BarMenu label={t("frame.tunnels", { count })} align="end" wide>
         <Suspense>
           <Tunnels
             hosts={hosts.list as unknown as PluginHostRecord[]}
             isVisible={open}
             showHost
+            menu
             empty={null}
           />
         </Suspense>
-      </PopoverContent>
+        <BarMenuLine />
+        <BarMenuItem
+          icon={tabIcon("tunnel")}
+          label={t("frame.openTunnels")}
+          onClick={() => {
+            setOpen(false);
+            tabs.openSingleton("tunnel");
+          }}
+        />
+      </BarMenu>
     </Popover>
   );
 }
@@ -128,6 +152,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
   );
   const handle = active ? tabs.handleFor(active.id) : undefined;
   const connected = active ? states[active.id]?.connected : undefined;
+  const connecting = !connected && !!(active && states[active.id]?.connecting);
   const delay = useDelay(phone ? undefined : handle, connected);
   const background = useLiveBackground(phone ? [] : tabs.background, tabs.list);
   const reopen = useReopenBackground();
@@ -150,56 +175,86 @@ export function BottomBar({ phone }: { phone: boolean }) {
         <Popover>
           <PopoverTrigger asChild>
             <BarButton
-              tone={connected === false ? "error" : slow ? "warn" : undefined}
+              tone={
+                connected === false && !connecting
+                  ? "error"
+                  : slow
+                    ? "warn"
+                    : undefined
+              }
             >
               <StatusDot
                 tone={
-                  connected === false
-                    ? "bad"
-                    : slow
-                      ? "warn"
-                      : connected
-                        ? "ok"
-                        : "idle"
+                  connecting
+                    ? "idle"
+                    : connected === false
+                      ? "bad"
+                      : slow
+                        ? "warn"
+                        : connected
+                          ? "ok"
+                          : "idle"
                 }
               />
               {host.name}{" "}
               {connected === undefined
                 ? ""
-                : t(connected ? "frame.connected" : "frame.disconnected")}
+                : t(
+                    connected
+                      ? "frame.connected"
+                      : connecting
+                        ? "frame.connecting"
+                        : "frame.disconnected",
+                  )}
               {connected && delay !== undefined
                 ? `, ${t("frame.delayMs", { ms: delay })}`
                 : ""}
             </BarButton>
           </PopoverTrigger>
-          <PopoverContent align="start" side="top">
-            <div className="px-3 py-2">{host.ip}</div>
-            {since && (
-              <small>
-                {t("frame.connectedSince", {
-                  time: new Date(since).toLocaleTimeString(),
-                })}
-              </small>
-            )}
-            {connected && delay !== undefined && (
-              <small className="block px-3">
-                {t("frame.delay", { ms: delay })}
-              </small>
-            )}
-            <NavRow
+          <BarMenu label={host.name}>
+            <BarMenuFacts
+              facts={[
+                { label: t("frame.address"), value: host.ip },
+                ...(since
+                  ? [
+                      {
+                        label: t("frame.since"),
+                        value: new Date(since).toLocaleTimeString(),
+                      },
+                    ]
+                  : []),
+                ...(connected && delay !== undefined
+                  ? [
+                      {
+                        label: t("frame.delayLabel"),
+                        value: t("frame.delayMs", { ms: delay }),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+            <BarMenuLine />
+            <BarMenuItem
+              icon={<CopyIcon />}
               label={t("frame.copyAddress")}
               onClick={() => void copyToClipboard(host.ip)}
             />
             {handle?.reconnect && (
-              <NavRow label={t("frame.reconnect")} onClick={handle.reconnect} />
+              <BarMenuItem
+                icon={<SyncIcon />}
+                label={t("frame.reconnect")}
+                onClick={handle.reconnect}
+              />
             )}
             {handle?.disconnect && connected && (
-              <NavRow
+              <BarMenuItem
+                icon={<StopIcon />}
                 label={t("frame.disconnect")}
+                danger
                 onClick={handle.disconnect}
               />
             )}
-          </PopoverContent>
+          </BarMenu>
         </Popover>
       )}
       {active?.type === "hosts" && (
@@ -209,7 +264,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
         </span>
       )}
       <span ref={outlet} className="flex min-w-0 items-center gap-2 truncate" />
-      <div className="ml-auto flex h-full items-center">
+      <div className="ml-auto flex h-full items-center gap-1">
         <JobsButton />
         <RunningTunnels />
         {connectedTabs.length + background.length > 0 && (
@@ -224,48 +279,61 @@ export function BottomBar({ phone }: { phone: boolean }) {
                 })}
               </BarButton>
             </PopoverTrigger>
-            <PopoverContent
-              align="end"
-              side="top"
-              className="max-h-dialog overflow-y-auto"
-            >
+            <BarMenu label={t("frame.connectionsTitle")} align="end">
               {connectedTabs.map((tab) => (
-                <NavRow
+                <BarMenuItem
                   key={tab.id}
+                  icon={tabIcon(tab.type)}
                   label={tab.customLabel ?? tab.label}
                   onClick={() => tabs.setActive(tab.id)}
                   end={
-                    <RowEndButton
-                      always
+                    <IconButton
                       label={t("common.close")}
                       onClick={() => void tabs.close(tab.id)}
                     >
                       <XIcon />
-                    </RowEndButton>
+                    </IconButton>
                   }
                 />
               ))}
-              {background.map(({ record, sessionId }) => (
-                <NavRow
+              {background.map(({ record, sessionId, startedAt }) => (
+                <BarMenuItem
                   key={record.id}
+                  icon={<HistoryIcon />}
                   label={t("frame.leftRunning", { name: record.label })}
                   onClick={() => reopen(record, sessionId)}
+                  end={
+                    startedAt ? (
+                      <span className="shrink-0 px-2 text-small text-fg-dim">
+                        {new Date(startedAt).toLocaleTimeString([], {
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                    ) : undefined
+                  }
                 />
               ))}
-              <NavRow
-                label={t("frame.disconnectAll")}
-                onClick={() =>
-                  connectedTabs.forEach((tab) =>
-                    tabs.handleFor(tab.id)?.disconnect?.(),
-                  )
-                }
-              />
-            </PopoverContent>
+              {connectedTabs.length > 0 && (
+                <>
+                  <BarMenuLine />
+                  <BarMenuItem
+                    icon={<StopIcon />}
+                    label={t("frame.disconnectAll")}
+                    onClick={() =>
+                      connectedTabs.forEach((tab) =>
+                        tabs.handleFor(tab.id)?.disconnect?.(),
+                      )
+                    }
+                  />
+                </>
+              )}
+            </BarMenu>
           </Popover>
         )}
         {isElectron && <SyncNotice />}
         <UpdateReady />
-        {!tabBar && (
+        {tabBar === "off" && (
           <ComponentSlot
             slotId="tabbar.actions"
             props={{ targetTab: tabs.targetTerminal }}

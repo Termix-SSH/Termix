@@ -11,7 +11,7 @@ import { themeColorsFor } from "../session/terminal-options";
 import type { useTerminalSession } from "./use-terminal-session";
 import type { SessionProps } from "../session/session-types";
 import { useSessionState } from "./use-session-state";
-import { ConnectionLine } from "./ConnectionLine";
+import { TerminalConnection } from "./TerminalConnection";
 import { BroadcastMark, SessionOverlays } from "./SessionOverlays";
 import { SessionPrompts } from "./SessionPrompts";
 
@@ -44,6 +44,7 @@ export function SessionView({
   const st = useSessionState(session, (s) => ({
     dock: s.dock,
     fitted: s.isFitted,
+    repainting: s.isRepainting,
     connected: s.isConnected,
     recording: s.isRecording,
   }));
@@ -85,13 +86,13 @@ export function SessionView({
           className="relative h-full w-full"
           style={{
             pointerEvents: isVisible ? "auto" : "none",
-            visibility: st.fitted ? "visible" : "hidden",
+            visibility: st.fitted && !st.repainting ? "visible" : "hidden",
           }}
           onClick={() => {
             if (!props.splitScreen) session.term?.focus();
           }}
         />
-        <ConnectionLine
+        <TerminalConnection
           session={session}
           onClose={props.onClose}
           onEditHost={props.onEditHost}

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "@/app-api";
-import { ArrowLeftIcon, HistoryIcon } from "@/components/icons";
-import { IconButton } from "@/components/button";
+import { HistoryIcon } from "@/components/icons";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorLine } from "@/components/form-row";
 import { LoadingState } from "@/components/loading-state";
+import { SubPage } from "@/components/sub-page";
 import { ActionRow, Pane } from "@/components/pane";
 import { StatusBadge, type StatusTone } from "@/components/status";
 import { Table, type TableColumn } from "@/components/table";
@@ -128,23 +128,17 @@ export function RunsView({
     ];
     const shown = open.hosts.find((h) => h.hostId === openHost) ?? null;
     return (
-      <div className="flex min-h-0 flex-1 flex-col">
-        <ActionRow
-          end={
-            <StatusBadge tone={runTone(open)}>{stateLabel(open)}</StatusBadge>
-          }
-        >
-          <IconButton label={t("runs.back")} onClick={() => onOpenRun(null)}>
-            <ArrowLeftIcon />
-          </IconButton>
-          <span className="min-w-0 truncate text-normal text-fg">
-            {open.snippetName}
-          </span>
-          <span className="shrink-0 text-small text-fg-dim">
-            {new Date(open.startedAt).toLocaleString()}
-          </span>
-        </ActionRow>
-        <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
+      <SubPage
+        onBack={() => onOpenRun(null)}
+        backLabel={t("runs.back")}
+        title={open.snippetName}
+        status={new Date(open.startedAt).toLocaleString()}
+        actions={
+          <StatusBadge tone={runTone(open)}>{stateLabel(open)}</StatusBadge>
+        }
+        scroll={false}
+      >
+        <div className="flex min-h-0 flex-1 flex-col">
           <Table
             label={t("runs.hostsLabel")}
             columns={hostColumns}
@@ -155,7 +149,7 @@ export function RunsView({
             }
             openOnClick
           />
-        </Pane>
+        </div>
         {shown && (
           <Pane edge="top" className="flex max-h-dialog min-h-0 flex-col">
             <ActionRow>
@@ -169,7 +163,7 @@ export function RunsView({
             </pre>
           </Pane>
         )}
-      </div>
+      </SubPage>
     );
   }
 

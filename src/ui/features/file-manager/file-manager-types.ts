@@ -4,7 +4,7 @@ import { type LogEntry } from "@/types/connection-log";
 export interface FileManagerProps {
   initialHost?: SSHHost | null;
   initialFilePath?: string;
-  onOpenFileTab?: (file: FileItem) => void;
+  tabId?: string;
   initialPath?: string;
   onClose?: () => void;
   onOpenTerminalTab?: (path?: string) => void;
@@ -16,6 +16,36 @@ export interface FileManagerProps {
   externalPath?: { path: string; nonce: number };
   /** Called with every folder the view lands in. */
   onPathChange?: (path: string) => void;
+  /** Opens the host editor from the connection screen. */
+  onEditHost?: () => void;
+  /** Set when this view is one side of the SFTP page. */
+  link?: FilesPaneLink;
+}
+
+/** What one side of the SFTP page needs from the Files view in it. */
+export interface FilesPaneState {
+  hostId: number;
+  /** Null until connected, and for FTP, WebDAV and SMB views. */
+  sessionId: string | null;
+  path: string;
+  selected: FileItem[];
+  uploadLocal: (localPaths: string[], folder?: FileItem) => void;
+  downloadToLocal: (remotePaths: string[], localDir: string) => void;
+}
+
+export interface FilesPaneLink {
+  onState: (state: FilesPaneState) => void;
+  /** Rows dragged in from the other side. */
+  onDropFromPane: (
+    sourceSessionId: string,
+    files: FileItem[],
+    folder?: FileItem,
+  ) => void;
+  /** Name of the other side, for the "Copy to" menu items. */
+  peerName?: string;
+  onSend?: (files: FileItem[], move: boolean) => void;
+  /** Downloads to this computer finished. */
+  onLocalChanged?: () => void;
 }
 
 type ConnectionLogPayload = Omit<LogEntry, "id" | "timestamp">;

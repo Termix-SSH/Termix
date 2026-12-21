@@ -3,7 +3,7 @@ import { getWidgetType } from "../widgets/WidgetRegistry";
 import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import { InlineView } from "@/components/surface/surface-scope";
-import { FormFooter } from "@/components/list-kit";
+import { FormFooter } from "@/components/form-row";
 
 import type {
   CanvasWidget,

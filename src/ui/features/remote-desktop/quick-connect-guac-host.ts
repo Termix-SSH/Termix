@@ -8,13 +8,18 @@ import {
 /** The slice of a quick-connect host that GuacamoleApp mints a token from. */
 export function quickConnectGuacHost(
   host: RemoteHostLogin,
+  protocol?: Protocol,
 ): GuacamoleQuickHost {
   const options = hostRemoteOptions(host);
-  const connectionType: Protocol = options.enableVnc
-    ? "vnc"
-    : options.enableArd
-      ? "ard"
-      : "rdp";
+  const connectionType: Protocol =
+    protocol ??
+    (options.enableVnc
+      ? "vnc"
+      : options.enableArd
+        ? "ard"
+        : options.enableTelnet
+          ? "telnet"
+          : "rdp");
   const login =
     host.quickConnectLogin?.protocol === connectionType
       ? host.quickConnectLogin
@@ -29,7 +34,9 @@ export function quickConnectGuacHost(
         ? options.vncPort
         : connectionType === "ard"
           ? options.ardPort
-          : options.rdpPort,
+          : connectionType === "telnet"
+            ? options.telnetPort
+            : options.rdpPort,
     rdpAuthType: "direct",
     username: login?.username,
     password: login?.password,

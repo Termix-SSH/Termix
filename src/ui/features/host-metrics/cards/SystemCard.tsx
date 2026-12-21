@@ -1,6 +1,6 @@
 import { useCardSettings } from "../card-settings";
 import { StatRow } from "@/components/charts";
-import { MetricCard } from "@/components/metric-card";
+import { Card } from "@/components/card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { ServerIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
@@ -21,10 +21,10 @@ export function SystemCard({ metrics }: { metrics: ServerMetrics | null }) {
   ].filter((r, i) => r.value && (settings.showDetails !== false || i < 2));
 
   return (
-    <MetricCard
+    <Card
       title={t("hostMetrics.systemInfo")}
       icon={<ServerIcon className="size-icon" />}
-      scroll
+      maxBodyHeight={360}
     >
       {rows.length === 0 ? null : (
         <div className={`flex flex-col ${kit.linesBetween}`}>
@@ -33,6 +33,6 @@ export function SystemCard({ metrics }: { metrics: ServerMetrics | null }) {
           ))}
         </div>
       )}
-    </MetricCard>
+    </Card>
   );
 }

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { SearchIcon } from "@/components/icons";
+import { Button } from "@/components/button";
+import { SearchBox } from "@/components/search-box";
 import { useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
 import type {
@@ -10,7 +12,6 @@ import type {
 import { GRID_SIZE } from "../types.js";
 import { WidgetTitle } from "@/lib/widget-title";
 
-import { kit } from "@/components/kit-looks";
 import { tokenColor } from "@/theme/token-color";
 function SearchLinksWidget({
   widget,
@@ -61,22 +62,24 @@ function SearchLinksWidget({
             const accent = s.accentColor || tokenColor("accent");
             const isActive = activeIdx === i;
             return (
-              <button
+              <Button
                 key={i}
+                aria-pressed={isActive}
                 onClick={() => handleButtonClick(i)}
-                className={`flex items-center gap-1 px-2 py-1 text-small font-strong ${kit.lineBox}`}
+                className="font-strong"
                 style={
                   isActive
-                    ? { background: accent, borderColor: accent, color: "var(--tmx-accent-fg)" }
-                    : {
-                        borderColor: `${accent}50`,
-                        color: "var(--text-primary, currentColor)",
+                    ? {
+                        background: accent,
+                        borderColor: accent,
+                        color: "var(--tmx-accent-fg)",
                       }
+                    : undefined
                 }
               >
                 {s.icon && <span className="text-small">{s.icon}</span>}
                 {s.label}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -87,23 +90,19 @@ function SearchLinksWidget({
               e.preventDefault();
               handleOpen(shortcuts[activeIdx]);
             }}
-            className={`flex items-center gap-1 px-2 py-1 ${kit.lineBox}`}
+            className="flex items-center gap-2"
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <input
+            <SearchBox
               autoFocus
-              type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={setQuery}
               placeholder={t("homepage.searchQueryPlaceholder")}
-              className="flex-1 bg-transparent text-small text-fg placeholder:text-fg-dim outline-none border-none"
+              className="flex-1"
             />
-            <button
-              type="submit"
-              className="text-small font-strong text-accent hover:opacity-80"
-            >
+            <Button type="submit" className="shrink-0">
               {t("homepage.searchGo")}
-            </button>
+            </Button>
           </form>
         )}
       </div>

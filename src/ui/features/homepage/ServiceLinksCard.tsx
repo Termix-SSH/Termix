@@ -4,10 +4,11 @@ import {
   useTranslation,
   type DashboardCardProps,
 } from "@/app-api";
-import { Button } from "@/components/button";
+import { Button, AddButton } from "@/components/button";
+import { Card } from "@/components/card";
 import { Input } from "@/components/input";
 import { StatusDot } from "@/components/status";
-import { LinkIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { LinkIcon, TrashIcon } from "@/components/icons";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { createPluginApi } from "@/lib/plugin-transport";
 import type { ServiceLinkRecord } from "./types.js";
@@ -104,6 +105,7 @@ export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
   const confirm = useConfirm();
   const api = usePluginApi();
   const [links, setLinks] = useState<ServiceLinkRecord[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [adding, setAdding] = useState(false);
   const [label, setLabel] = useState("");
   const [url, setUrl] = useState("");
@@ -113,10 +115,19 @@ export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
 
   useEffect(() => {
     if (!isVisible) return;
+    let current = true;
     api
       .get<ServiceLinkRecord[]>("/service-links")
-      .then((res) => setLinks(res.data))
-      .catch(() => {});
+      .then((res) => {
+        if (current) setLinks(res.data);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (current) setLoaded(true);
+      });
+    return () => {
+      current = false;
+    };
     // The api client is stable for the card's life.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isVisible]);
@@ -156,100 +167,106 @@ export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
   };
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col">
-      <div className="flex min-h-0 flex-1 flex-col overflow-auto">
-        {links.length === 0 && !adding && (
-          <p className="px-3 py-2 text-small text-fg-dim">
-            {t("dashboardTab.serviceLinksEmpty")}
-          </p>
-        )}
-        {links.map((link) => {
-          const check = checks[link.id] ?? "unknown";
-          return (
-            <div
-              key={link.id}
-              className="flex h-row min-w-0 items-center gap-2 px-3 text-normal pointer-coarse:min-h-touch"
-            >
-              <StatusDot
-                tone={check === "up" ? "ok" : check === "down" ? "bad" : "idle"}
-                title={t(`dashboardTab.serviceLinksCheck.${check}`)}
-              />
-              <SiteIcon url={link.url} />
-              <a
-                href={link.url}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="min-w-0 truncate hover:text-link"
-              >
-                {link.label}
-              </a>
-              <span className="min-w-0 flex-1 truncate text-small text-fg-dim">
-                {link.url.replace(/^https?:\/\//, "")}
-              </span>
-              <Button
-                variant="ghost"
-                size="icon"
-                title={t("common.delete")}
-                aria-label={t("common.delete")}
-                onClick={() => void handleDelete(link)}
-              >
-                <TrashIcon />
-              </Button>
-            </div>
-          );
-        })}
-      </div>
-      {adding ? (
-        <form
-          className="flex shrink-0 flex-wrap items-center gap-2 px-3 py-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void handleAdd();
-          }}
-        >
-          <Input
-            value={label}
-            onChange={(event) => setLabel(event.target.value)}
-            placeholder={t("dashboardTab.serviceLinksLabelPlaceholder")}
-            aria-label={t("dashboardTab.serviceLinksLabelPlaceholder")}
-            className="min-w-0 flex-1"
-            autoFocus
+    <Card
+      flush
+      loading={!loaded}
+      className="min-h-0 flex-1"
+      actions={
+        adding || !loaded ? undefined : (
+          <AddButton
+            compact
+            onClick={() => setAdding(true)}
+            label={t("dashboardTab.serviceLinksAddLink")}
           />
-          <Input
-            value={url}
-            onChange={(event) => {
-              setUrl(event.target.value);
-              setError("");
+        )
+      }
+      footer={
+        adding ? (
+          <form
+            className="flex flex-1 flex-wrap items-center gap-2 py-1"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleAdd();
             }}
-            placeholder={t("dashboardTab.serviceLinksUrlPlaceholder")}
-            aria-label={t("dashboardTab.serviceLinksUrlPlaceholder")}
-            aria-invalid={!!error || undefined}
-            className="min-w-0 flex-2"
-          />
-          <Button
-            type="submit"
-            variant="primary"
-            disabled={!label.trim() || !url.trim() || saving}
           >
-            {t("dashboardTab.serviceLinksAdd")}
-          </Button>
-          <Button variant="ghost" onClick={() => setAdding(false)}>
-            {t("common.cancel")}
-          </Button>
-          {error && (
-            <p role="alert" className="w-full text-small text-error">
-              {error}
-            </p>
-          )}
-        </form>
-      ) : (
-        <div className="flex shrink-0 px-1 py-1">
-          <Button variant="ghost" onClick={() => setAdding(true)}>
-            <PlusIcon />
-            {t("dashboardTab.serviceLinksAddLink")}
-          </Button>
-        </div>
+            <Input
+              value={label}
+              onChange={(event) => setLabel(event.target.value)}
+              placeholder={t("dashboardTab.serviceLinksLabelPlaceholder")}
+              aria-label={t("dashboardTab.serviceLinksLabelPlaceholder")}
+              className="min-w-0 flex-1"
+              autoFocus
+            />
+            <Input
+              value={url}
+              onChange={(event) => {
+                setUrl(event.target.value);
+                setError("");
+              }}
+              placeholder={t("dashboardTab.serviceLinksUrlPlaceholder")}
+              aria-label={t("dashboardTab.serviceLinksUrlPlaceholder")}
+              aria-invalid={!!error || undefined}
+              className="min-w-0 flex-2"
+            />
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={!label.trim() || !url.trim() || saving}
+            >
+              {t("dashboardTab.serviceLinksAdd")}
+            </Button>
+            <Button variant="ghost" onClick={() => setAdding(false)}>
+              {t("common.cancel")}
+            </Button>
+            {error && (
+              <p role="alert" className="w-full text-small text-error">
+                {error}
+              </p>
+            )}
+          </form>
+        ) : undefined
+      }
+    >
+      {links.length === 0 && !adding && (
+        <p className="px-3 py-2 text-small text-fg-dim">
+          {t("dashboardTab.serviceLinksEmpty")}
+        </p>
       )}
-    </div>
+      {links.map((link) => {
+        const check = checks[link.id] ?? "unknown";
+        return (
+          <div
+            key={link.id}
+            className="flex h-row min-w-0 items-center gap-2 px-3 text-normal pointer-coarse:min-h-touch"
+          >
+            <StatusDot
+              tone={check === "up" ? "ok" : check === "down" ? "bad" : "idle"}
+              title={t(`dashboardTab.serviceLinksCheck.${check}`)}
+            />
+            <SiteIcon url={link.url} />
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="min-w-0 truncate hover:text-link"
+            >
+              {link.label}
+            </a>
+            <span className="min-w-0 flex-1 truncate text-small text-fg-dim">
+              {link.url.replace(/^https?:\/\//, "")}
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              title={t("common.delete")}
+              aria-label={t("common.delete")}
+              onClick={() => void handleDelete(link)}
+            >
+              <TrashIcon />
+            </Button>
+          </div>
+        );
+      })}
+    </Card>
   );
 }

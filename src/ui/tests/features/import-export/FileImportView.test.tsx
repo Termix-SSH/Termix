@@ -109,10 +109,20 @@ describe("FileImportView", () => {
     expect(toast.error).not.toHaveBeenCalled();
   });
 
-  it("has a Cancel button that closes the view", () => {
+  it("closes from Back without importing", () => {
     const { onClose, api } = setup({});
-    fireEvent.click(screen.getByRole("button", { name: "fileImport.cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: /back/i }));
     expect(onClose).toHaveBeenCalled();
     expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it("puts the file and sample in label column rows", () => {
+    setup({});
+    const rows = document.querySelectorAll("[data-slot=form-row]");
+    expect(rows).toHaveLength(2);
+    expect(
+      screen.getByRole("button", { name: /fileImport.pick/ }),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: /hosts.downloadSample/ }));
   });
 });

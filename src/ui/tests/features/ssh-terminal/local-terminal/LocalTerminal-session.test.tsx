@@ -49,8 +49,8 @@ vi.mock("@/components/theme-provider", () => ({
 vi.mock("@/shell/ActionSlot", () => ({
   ComponentSlot: () => null,
 }));
-vi.mock("@/components/select2", () => ({
-  Select2: () => null,
+vi.mock("@/components/select", () => ({
+  Select: () => null,
 }));
 vi.mock("@/lib/clipboard-provider", () => ({
   RobustClipboardProvider: class {

@@ -8,7 +8,7 @@ import {
   useTranslation,
   type DashboardCardProps,
 } from "@/app-api";
-import { ListRow, ListRowAction, PanelList } from "@/components/list-kit";
+import { List, ListRow, ListRowAction } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { copyToClipboard } from "@/lib/clipboard";
 import { readSnippetSettings } from "./settings";
@@ -85,7 +85,8 @@ export function SnippetsCard({ isVisible, shell }: DashboardCardProps) {
       ) : !snippets ? (
         <LoadingState compact label={t("loading")} />
       ) : (
-        <PanelList
+        <List
+          fill
           empty={
             <button
               type="button"
@@ -132,7 +133,7 @@ export function SnippetsCard({ isVisible, shell }: DashboardCardProps) {
               />
             );
           })}
-        </PanelList>
+        </List>
       )}
       {dialog}
     </div>

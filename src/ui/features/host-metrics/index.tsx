@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ComponentType } from "react";
 import { PulseIcon, ServerIcon } from "@/components/icons";
+import { editHostAction } from "@/components/connection/connection-status";
 import type {
   HostEditorSectionProps,
   PluginHostRecord,
@@ -33,13 +34,14 @@ type HostMetricsTabConfig = Parameters<
   typeof HostMetricsTabType
 >[0]["hostConfig"];
 
-function MetricsTab({ sshHost, label, isVisible }: TabProps) {
+function MetricsTab({ sshHost, host, label, isVisible, shell }: TabProps) {
   return (
     <Suspense fallback={null}>
       <HostMetricsTab
         hostConfig={sshHost as unknown as HostMetricsTabConfig}
         title={label}
         isVisible={isVisible}
+        onEditHost={editHostAction(shell, host?.id)}
       />
     </Suspense>
   );

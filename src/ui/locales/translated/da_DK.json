@@ -1003,7 +1003,7 @@
       "noFactor": "Du har ikke opsat en anden faktor. Tilføj en i Indstillinger, og prøv igen.",
       "failed": "Det virkede ikke. Prøv igen."
     },
-    "tagline": "Selvhostet, plugin-baseret serveradministration.",
+    "tagline": "Forbind til og administrer dine egne servere fra web, desktop og telefon.",
     "loginTitle": "Velkommen tilbage",
     "registerTitle": "Opret konto",
     "forgotPassword": "Glemt adgangskode?",
@@ -1293,8 +1293,6 @@
     "allowRegistrationDesc": "Lad nye brugere registrere sig selv med et brugernavn og en adgangskode",
     "apiKeyDeleteFailed": "Kunne ikke slette API-nøgle",
     "apiKeyNoExpiry": "Ingen udløb",
-    "apiKeysCliHint": "Brug en API-nøgle med Termix CLI til at administrere servere fra din terminal.",
-    "apiKeysCliLink": "Se CLI-dokumentation",
     "apiKeysDocsLink": "Se dokumentation",
     "approveUser": "Godkend",
     "assignRoleFailed": "Kunne ikke tildele rolle",
@@ -1786,7 +1784,7 @@
       },
       "operations:provide": {
         "title": "Tilbyd handlinger",
-        "consequence": "Dets handlinger kan udføres fra automatiseringer, CLI, mobilappen og andre steder af personer, der har tilladelse til at bruge dem."
+        "consequence": "Dens handlinger kan udføres fra automatiseringer, telefonappen og andre steder af personer, der har tilladelse til at bruge dem."
       },
       "operations:invoke": {
         "title": "Udfør andre plugins' handlinger",
@@ -2360,7 +2358,7 @@
       "allPluginsBeta": "Brug betas til alle plugins",
       "allPluginsStable": "Alle plugins tilbage til stabil version",
       "backToStable": "Tilbage til stabil version",
-      "betaIntro": "Betas er tidlige versioner af den næste Termix-version. De udkommer om tirsdagen og fredagen, når der er noget nyt at prøve. De kan indeholde fejl, og din feedback er det, der gør den stabile version bedre.",
+      "betaIntro": "Beta-versioner er tidlige builds af den næste Termix-version. De udgives om tirsdage, når der er noget nyt at prøve. De kan indeholde fejl, og din feedback er det, der gør den stabile udgivelse bedre.",
       "betaProgram": "Beta-program",
       "copied": "Kopieret",
       "copy": "Kopier",
@@ -2386,7 +2384,9 @@
       "termixBetasHint": "Fortæl mig om nye betas, ikke kun stabile versioner.",
       "thisVersion": "Denne version",
       "waitingForStable": "Tilbage på stabil version. Bliver på {{version}}, indtil en stabil version er nyere.",
-      "allPlugins": "Plugin beta-opdateringer"
+      "allPlugins": "Plugin beta-opdateringer",
+      "askTitle": "Hvordan går det med denne beta?",
+      "askBody": "Du har brugt denne beta i et par dage. Hvis noget gik i stykker eller føles forkert, så lad os det vide, før den stabile udgivelse."
     },
     "account": {
       "changePassword": "Skift adgangskode",
@@ -8177,9 +8177,6 @@
             "twoFaOn": "Tændt",
             "twoFaOff": "Slukket",
             "versionLabel": "Version",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Åbn terminaler, kør kommandoer og flyt filer fra din egen shell.",
-            "cliLearnMore": "Læs mere",
             "deleteAccount": "Slet konto",
             "deleteAccountDescription": "Slet din konto permanent",
             "deleteButton": "Slet",
@@ -8332,7 +8329,7 @@
         "openCredentialList": "Indstillinger for legitimationsliste",
         "updates": {
           "betaProgram": "Beta-program",
-          "betaIntro": "Betas er tidlige versioner af den næste Termix-version. De udkommer om tirsdagen og fredagen, når der er noget nyt at prøve. De kan indeholde fejl, og din feedback er det, der gør den stabile version bedre.",
+          "betaIntro": "Beta-versioner er tidlige builds af den næste Termix-version. De udgives om tirsdage, når der er noget nyt at prøve. De kan indeholde fejl, og din feedback er det, der gør den stabile udgivelse bedre.",
           "termixBetas": "Termix betas",
           "termixBetasHint": "Fortæl mig om nye betas, ikke kun stabile versioner.",
           "runningBetaBuild": "Du kører en beta-version. For at forlade den, skal du skifte tilbage til et stabilt image eller installeringsprogram.",
@@ -8975,6 +8972,7 @@
     "allHosts": "Alle værter",
     "overview": "Oversigt",
     "moreTools": "Flere værktøjer",
+    "tools": "Værktøjer",
     "snippets": "Snippets",
     "duplicateTab": "Duplikér fane",
     "pin": "Fastgør til sidebjælken",
@@ -9016,6 +9014,7 @@
     "offline_other": ", {{count}} offline",
     "connections_one": "{{count}} forbundet vært",
     "connections_other": "{{count}} forbundne værter",
+    "connectionsTitle": "Åbne forbindelser",
     "tunnels_one": "{{count}} aktiv tunnel",
     "tunnels_other": "{{count}} aktive tunneler",
     "layout": {

@@ -50,14 +50,14 @@ describe("history range", () => {
     );
     expect(screen.getByTestId("a").textContent).toBe("live:none");
     expect(getMetricsHistory).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "6h" }));
+    fireEvent.click(screen.getByRole("radio", { name: "6h" }));
     await waitFor(() =>
       expect(screen.getByTestId("c").textContent).toBe("6h:2"),
     );
     expect(getMetricsHistory).toHaveBeenCalledTimes(1);
     expect(getMetricsHistory).toHaveBeenCalledWith(4, { range: "6h" });
     expect(
-      screen.getByRole("button", { name: "6h" }).getAttribute("aria-pressed"),
+      screen.getByRole("radio", { name: "6h" }).getAttribute("aria-checked"),
     ).toBe("true");
   });
 
@@ -67,7 +67,7 @@ describe("history range", () => {
         <HistoryRangeTabs />
       </HistoryRangeProvider>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "24h" }));
+    fireEvent.click(screen.getByRole("radio", { name: "24h" }));
     first.unmount();
     render(
       <HistoryRangeProvider hostId={4}>

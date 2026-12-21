@@ -30,6 +30,7 @@ import { Pane } from "@/components/pane";
 import { isElectron } from "@/lib/electron";
 import { toast } from "sonner";
 import type { GuacamoleAppHandle } from "./GuacamoleApp";
+import { editHostAction } from "@/components/connection/connection-status";
 import { GuacdCheck } from "./GuacdCheck";
 import {
   getGuacamoleTokenFromHost,
@@ -130,6 +131,7 @@ const PROTOCOLS: {
     icon: CommentDiscussionIcon,
     priority: 30,
     order: 120,
+    quickConnect: {},
   },
 ];
 
@@ -152,7 +154,13 @@ function RetiredProtocolNotice() {
   );
 }
 
-function RemoteDesktopTab({ tab, host, isVisible, handleRef }: TabProps) {
+function RemoteDesktopTab({
+  tab,
+  host,
+  isVisible,
+  handleRef,
+  shell,
+}: TabProps) {
   const record: RemoteHostLogin | undefined = host;
   return (
     <Suspense fallback={null}>
@@ -162,9 +170,10 @@ function RemoteDesktopTab({ tab, host, isVisible, handleRef }: TabProps) {
         tabId={tab.id}
         protocol={tab.type as Protocol}
         isVisible={isVisible}
+        onEditHost={editHostAction(shell, host?.id)}
         quickConnectHost={
           record && isQuickConnectHost(record)
-            ? quickConnectGuacHost(record)
+            ? quickConnectGuacHost(record, tab.type as Protocol)
             : undefined
         }
       />
@@ -251,6 +260,11 @@ function isAdvanced(props: HostEditorSectionProps): boolean {
   return (props as { advanced?: boolean }).advanced !== false;
 }
 
+// Core's host editor shows the connection and login cards on their own.
+function isBasic(props: HostEditorSectionProps): boolean {
+  return (props as { part?: string }).part !== "rest";
+}
+
 function RdpSection(props: HostEditorSectionProps) {
   const { form, setField, setGuacField } = remoteDesktopForm(props);
   const macAddress = useWakeOnLanMac(props.host?.id);
@@ -258,6 +272,7 @@ function RdpSection(props: HostEditorSectionProps) {
     <>
       <HostEditorRdpTab
         advanced={isAdvanced(props)}
+        basic={isBasic(props)}
         form={form}
         setField={setField}
         setGuacField={setGuacField}
@@ -266,7 +281,7 @@ function RdpSection(props: HostEditorSectionProps) {
         credentials={props.credentials as never}
       />
       {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      <SectionNotes />
+      {isAdvanced(props) && <SectionNotes />}
     </>
   );
 }
@@ -278,6 +293,7 @@ function VncSection(props: HostEditorSectionProps) {
     <>
       <HostEditorVncTab
         advanced={isAdvanced(props)}
+        basic={isBasic(props)}
         form={form}
         setField={setField}
         setGuacField={setGuacField}
@@ -286,7 +302,7 @@ function VncSection(props: HostEditorSectionProps) {
         credentials={props.credentials as never}
       />
       {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      <SectionNotes />
+      {isAdvanced(props) && <SectionNotes />}
     </>
   );
 }
@@ -298,6 +314,7 @@ function ArdSection(props: HostEditorSectionProps) {
     <>
       <HostEditorVncTab
         advanced={isAdvanced(props)}
+        basic={isBasic(props)}
         variant="ard"
         form={form}
         setField={setField}
@@ -307,7 +324,7 @@ function ArdSection(props: HostEditorSectionProps) {
         credentials={props.credentials as never}
       />
       {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      <SectionNotes />
+      {isAdvanced(props) && <SectionNotes />}
     </>
   );
 }
@@ -318,6 +335,7 @@ function TelnetSection(props: HostEditorSectionProps) {
     <>
       <HostEditorTelnetTab
         advanced={isAdvanced(props)}
+        basic={isBasic(props)}
         form={form}
         setField={setField}
         setGuacField={setGuacField}
@@ -325,7 +343,7 @@ function TelnetSection(props: HostEditorSectionProps) {
         credentials={props.credentials as never}
       />
       {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      <SectionNotes />
+      {isAdvanced(props) && <SectionNotes />}
     </>
   );
 }

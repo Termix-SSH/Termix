@@ -16,6 +16,7 @@ import {
   readCachedLook,
   type AppliedLook,
 } from "@/theme/apply";
+import { accentTokens, useAccent } from "@/theme/accent";
 import type { ThemeBase, ThemeFile } from "@/theme/theme-file";
 import type { Density } from "@/theme/tokens";
 
@@ -37,6 +38,8 @@ type ThemeProviderState = {
   /** Dark or light, as drawn right now. */
   mode: ThemeBase;
   density: Density;
+  /** The accent picked over the theme, or null for the theme's own. */
+  accent: string | null;
   /** Pass persist false to show a theme without keeping it in this browser. */
   setTheme: (theme: ThemeId, persist?: boolean) => void;
   setThemePreview: (theme: ThemeId | null) => void;
@@ -47,6 +50,7 @@ const initialState: ThemeProviderState = {
   theme: "system",
   mode: "dark",
   density: "normal",
+  accent: null,
   setTheme: () => null,
   setThemePreview: () => null,
   setLookPreview: () => null,
@@ -86,6 +90,7 @@ export function ThemeProvider({
   const [lookPreview, setLookPreview] = useState<LookPreview | null>(null);
   const look = useLookState();
   const systemMode = useSystemMode();
+  const accent = useAccent();
 
   const shownTheme = effectiveThemeId(theme, look.response);
   const applied = useMemo<AppliedLook>(() => {
@@ -98,10 +103,22 @@ export function ThemeProvider({
         tokens: lookPreview.theme.tokens,
       };
     }
-    return { base: def.mode, density, tokens: def.tokens };
+    // A theme being edited shows its own accent; otherwise a picked one wins.
+    return {
+      base: def.mode,
+      density,
+      tokens: { ...def.tokens, ...accentTokens(accent) },
+    };
     // systemMode: System follows the OS when it switches.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [themePreview, shownTheme, look.response, lookPreview, systemMode]);
+  }, [
+    themePreview,
+    shownTheme,
+    look.response,
+    lookPreview,
+    systemMode,
+    accent,
+  ]);
 
   useLayoutEffect(() => {
     applyLook(applied);
@@ -112,6 +129,7 @@ export function ThemeProvider({
     theme: shownTheme,
     mode: applied.base,
     density: applied.density,
+    accent,
     setTheme: (next: ThemeId, persist = true) => {
       if (persist) localStorage.setItem(storageKey, next);
       setTheme(next);

@@ -2,11 +2,12 @@ import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
-import { ErrorLine, FormRow, SectionHeading } from "@/components/form-row";
+import { FormPage } from "@/components/form-page";
+import { ErrorLine, FormRow } from "@/components/form-row";
 import { CopyIcon, UploadIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { ShortFormLayout } from "@/components/layouts/layouts";
 import { PasswordInput } from "@/components/password-input";
+import { SectionCard, SectionColumns } from "@/components/section-card";
 import { Switch } from "@/components/switch";
 import { Textarea } from "@/components/textarea";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -67,13 +68,16 @@ export interface CredentialFormProps {
   /** Set when opened from a host's login: offers Save as new for it. */
   forHost?: Host | null;
   onDirtyChange?: (dirty: boolean) => void;
+  /** Opened over the list in the same tab: Escape and back cancel. */
+  subPage?: boolean;
+  title?: string;
   onDone: (
     saved: Record<string, unknown> | null,
     options?: { savedAsNew?: boolean },
   ) => void;
 }
 
-/** Add or edit one credential, on the short form. */
+/** Add or edit one credential, in the same form look as a host. */
 export function CredentialForm({
   credential,
   folders,
@@ -81,6 +85,8 @@ export function CredentialForm({
   adminTargetUserId,
   forHost,
   onDirtyChange,
+  subPage = false,
+  title,
   onDone,
 }: CredentialFormProps) {
   const { t } = useTranslation();
@@ -204,63 +210,10 @@ export function CredentialForm({
   const keptHint = (has: boolean) =>
     !isNew && has ? t("credentials.savedLeaveEmpty") : undefined;
 
-  return (
-    <ShortFormLayout
-      header={
-        <h1 className="text-normal font-strong text-fg">
-          {credential
-            ? t("credentials.editTitle", { name: credential.name })
-            : t("credentials.addCredential")}
-        </h1>
-      }
-      footer={
-        <>
-          <Button
-            variant="ghost"
-            disabled={!!saving}
-            onClick={() => onDone(null)}
-          >
-            {t("common.cancel")}
-          </Button>
-          {forHost && credential && !adminTargetUserId && (
-            <Button
-              busy={saving === "new"}
-              disabled={!!saving}
-              title={t("hosts.saveCredentialAsNewDesc")}
-              onClick={() => void save(true)}
-            >
-              {t("hosts.saveCredentialAsNewBtn")}
-            </Button>
-          )}
-          <Button
-            variant="primary"
-            busy={saving === "save"}
-            disabled={!!saving || (touched && hasErrors)}
-            onClick={() => void save(false)}
-          >
-            {t("common.save")}
-          </Button>
-        </>
-      }
-    >
-      {policy.credentialStorage === false && (
-        <p className="text-normal text-fg-dim">
-          {t("admin.credentialStorageOff")}
-        </p>
-      )}
-      <FormRow
-        label={t("hosts.friendlyNameLabel")}
-        htmlFor={ids.name}
-        error={touched && errors.name ? t(errors.name) : undefined}
-      >
-        <Input
-          id={ids.name}
-          autoFocus={isNew}
-          placeholder={t("placeholders.credentialName")}
-          value={form.name}
-          onChange={(event) => set("name", event.target.value)}
-        />
-      </FormRow>
+  const errorCount = [errors.name, errors.secret].filter(Boolean).length;
+
+  const general = (
+    <SectionCard title={t("credentials.sectionGeneral")}>
       <FormRow label={t("hosts.folder")}>
         <FolderPathPicker
           value={form.folder}
@@ -294,222 +247,303 @@ export function CredentialForm({
           />
         </FormRow>
       )}
+    </SectionCard>
+  );
 
-      <SectionHeading title={t("hosts.authDetailsSection")} />
-      <FormRow label={t("hosts.username")} htmlFor={ids.user}>
-        <Input
-          id={ids.user}
-          placeholder={t("placeholders.sshUsername")}
-          value={form.username}
-          onChange={(event) => set("username", event.target.value)}
-        />
-      </FormRow>
-      <FormRow
-        label={t("hosts.password")}
-        htmlFor={ids.pass}
-        hint={keptHint(stored.hasPassword)}
+  return (
+    <FormPage
+      title={
+        title ??
+        (credential
+          ? t("credentials.editTitle", { name: credential.name })
+          : t("credentials.addCredential"))
+      }
+      subPage={subPage}
+      onCancel={() => onDone(null)}
+      actions={
+        <>
+          <Button
+            variant="primary"
+            busy={saving === "save"}
+            disabled={!!saving}
+            onClick={() => void save(false)}
+          >
+            {t("common.save")}
+          </Button>
+          {forHost && credential && !adminTargetUserId && (
+            <Button
+              busy={saving === "new"}
+              disabled={!!saving}
+              title={t("hosts.saveCredentialAsNewDesc")}
+              onClick={() => void save(true)}
+            >
+              {t("hosts.saveCredentialAsNewBtn")}
+            </Button>
+          )}
+        </>
+      }
+      status={
+        touched &&
+        errorCount > 0 && (
+          <ErrorLine>
+            {t("hostEditor.fixErrors", { count: errorCount })}
+          </ErrorLine>
+        )
+      }
+      end={
+        <Button
+          variant="ghost"
+          disabled={!!saving}
+          onClick={() => onDone(null)}
+        >
+          {t("common.cancel")}
+        </Button>
+      }
+    >
+      {policy.credentialStorage === false && (
+        <p className="text-normal text-fg-dim">
+          {t("admin.credentialStorageOff")}
+        </p>
+      )}
+      <SectionColumns
+        side={
+          <>
+            {general}
+            {credential && stored.hasKey && !adminTargetUserId && (
+              <SectionCard title={t("credentials.deployTitle")}>
+                <DeployKeyRow credentialId={credential.id} hosts={hosts} />
+              </SectionCard>
+            )}
+          </>
+        }
       >
-        <div className="flex gap-2">
-          <PasswordInput
-            id={ids.pass}
-            className="flex-1"
-            value={form.password}
-            onChange={(event) => {
+        <SectionCard title={t("hostEditor.signIn")}>
+          <FormRow
+            label={t("hosts.friendlyNameLabel")}
+            htmlFor={ids.name}
+            error={touched && errors.name ? t(errors.name) : undefined}
+          >
+            <Input
+              id={ids.name}
+              autoFocus={isNew}
+              placeholder={t("placeholders.credentialName")}
+              value={form.name}
+              onChange={(event) => set("name", event.target.value)}
+            />
+          </FormRow>
+          <FormRow label={t("hosts.username")} htmlFor={ids.user}>
+            <Input
+              id={ids.user}
+              placeholder={t("placeholders.sshUsername")}
+              value={form.username}
+              onChange={(event) => set("username", event.target.value)}
+            />
+          </FormRow>
+          <FormRow
+            label={t("hosts.password")}
+            htmlFor={ids.pass}
+            hint={keptHint(stored.hasPassword)}
+            error={touched && errors.secret ? t(errors.secret) : undefined}
+          >
+            <div className="flex gap-2">
+              <PasswordInput
+                id={ids.pass}
+                className="flex-1"
+                value={form.password}
+                onChange={(event) => {
+                  setForm((prev) => ({
+                    ...prev,
+                    password: event.target.value,
+                    passwordChanged: true,
+                  }));
+                  onDirtyChange?.(true);
+                }}
+              />
+              {!isNew && stored.hasPassword && !form.password && (
+                <Button onClick={() => void showPassword()}>
+                  {t("credentials.showSaved")}
+                </Button>
+              )}
+            </div>
+            <PluginComponent
+              id="credentials.secretHint"
+              onManage={() => setSecretSources((open) => !open)}
+              onFill={(refs: { username?: string; password?: string }) => {
+                if (refs.username) set("username", refs.username);
+                if (refs.password) {
+                  setForm((prev) => ({
+                    ...prev,
+                    password: refs.password ?? "",
+                    passwordChanged: true,
+                  }));
+                }
+              }}
+            />
+          </FormRow>
+          {secretSources && (
+            <PluginComponent
+              id="credentials.secretManager"
+              onClose={() => setSecretSources(false)}
+            />
+          )}
+        </SectionCard>
+
+        <SectionCard title={t("hosts.sshPrivateKey")}>
+          <FormRow label={t("credentials.makeKey")}>
+            <div className="flex gap-2">
+              <div className="flex-1">
+                <Choice
+                  label={t("credentials.keyKind")}
+                  value={kind}
+                  onChange={(value) => setKind(value as SshKeyKind)}
+                  options={KEY_KINDS}
+                />
+              </div>
+              <Button busy={making} onClick={() => void makeKey()}>
+                {t("credentials.makeKeyButton")}
+              </Button>
+            </div>
+          </FormRow>
+          <FormRow
+            label={t("hosts.sshPrivateKey")}
+            htmlFor={ids.key}
+            hint={keptHint(stored.hasKey)}
+            error={touched && errors.secret ? t(errors.secret) : undefined}
+          >
+            <Textarea
+              id={ids.key}
+              rows={6}
+              className="font-mono"
+              placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
+              value={form.key}
+              onChange={(event) => set("key", event.target.value)}
+            />
+            <div className="flex gap-2">
+              <Button size="sm" onClick={() => keyFile.current?.click()}>
+                <UploadIcon />
+                {t("hostEditor.keyFromFile")}
+              </Button>
+            </div>
+            <input
+              ref={keyFile}
+              type="file"
+              accept=".pem,.key,.ppk,.txt"
+              className="hidden"
+              onChange={async (event) => {
+                const text = await readFile(event.target.files?.[0]);
+                if (text !== null) set("key", text);
+                event.target.value = "";
+              }}
+            />
+          </FormRow>
+          <FormRow
+            label={t("hosts.keyPassphraseOptional")}
+            hint={keptHint(stored.hasKey)}
+          >
+            <PasswordInput
+              aria-label={t("hosts.keyPassphraseOptional")}
+              value={form.passphrase}
+              onChange={(event) => {
+                setForm((prev) => ({
+                  ...prev,
+                  passphrase: event.target.value,
+                  passphraseChanged: true,
+                }));
+                onDirtyChange?.(true);
+              }}
+            />
+          </FormRow>
+          <FormRow label={t("hosts.sshPublicKeyOptional")}>
+            <Textarea
+              aria-label={t("hosts.sshPublicKeyOptional")}
+              rows={3}
+              className="font-mono"
+              placeholder="ssh-ed25519 AAAA..."
+              value={form.publicKey}
+              onChange={(event) => set("publicKey", event.target.value)}
+            />
+            <div className="flex flex-wrap gap-2">
+              {form.key.trim() && (
+                <Button size="sm" onClick={() => void fillPublicKey()}>
+                  {t("credentials.publicKeyFromPrivate")}
+                </Button>
+              )}
+              <Button
+                size="sm"
+                disabled={!form.publicKey}
+                onClick={async () => {
+                  if (await copyToClipboard(form.publicKey)) {
+                    toast.success(t("hosts.publicKeyCopied"));
+                  } else {
+                    toast.error(t("common.copyFailed"));
+                  }
+                }}
+              >
+                <CopyIcon />
+                {t("common.copy")}
+              </Button>
+              <PluginComponent
+                id="credentials.publicKeyDeriver"
+                frameFit="inline"
+                privateKey={form.key}
+                passphrase={form.passphrase}
+                onDerived={(publicKey: string) => set("publicKey", publicKey)}
+              />
+            </div>
+          </FormRow>
+          <FormRow
+            label={t("credentials.caCertificate")}
+            hint={t("credentials.caCertificateDescription")}
+          >
+            <Textarea
+              aria-label={t("credentials.caCertificate")}
+              rows={2}
+              className="font-mono"
+              placeholder={t("credentials.pasteOrUploadCert")}
+              value={form.certPublicKey}
+              onChange={(event) => set("certPublicKey", event.target.value)}
+            />
+            <div className="flex gap-2">
+              <Button size="sm" onClick={() => certFile.current?.click()}>
+                <UploadIcon />
+                {t("credentials.uploadCertFile")}
+              </Button>
+              {form.certPublicKey && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => set("certPublicKey", "")}
+                >
+                  {t("credentials.clearCert")}
+                </Button>
+              )}
+            </div>
+            <input
+              ref={certFile}
+              type="file"
+              accept=".pub,.txt"
+              className="hidden"
+              onChange={async (event) => {
+                const text = await readFile(event.target.files?.[0]);
+                if (text !== null) set("certPublicKey", text);
+                event.target.value = "";
+              }}
+            />
+          </FormRow>
+          <PluginComponent
+            id="credentials.keyGenerator"
+            passphrase={form.passphrase}
+            onGenerated={(pair: { privateKey: string; publicKey: string }) => {
               setForm((prev) => ({
                 ...prev,
-                password: event.target.value,
-                passwordChanged: true,
+                key: pair.privateKey,
+                publicKey: pair.publicKey,
               }));
               onDirtyChange?.(true);
             }}
           />
-          {!isNew && stored.hasPassword && !form.password && (
-            <Button onClick={() => void showPassword()}>
-              {t("credentials.showSaved")}
-            </Button>
-          )}
-        </div>
-        <PluginComponent
-          id="credentials.secretHint"
-          onManage={() => setSecretSources((open) => !open)}
-          onFill={(refs: { username?: string; password?: string }) => {
-            if (refs.username) set("username", refs.username);
-            if (refs.password) {
-              setForm((prev) => ({
-                ...prev,
-                password: refs.password ?? "",
-                passwordChanged: true,
-              }));
-            }
-          }}
-        />
-      </FormRow>
-      {secretSources && (
-        <PluginComponent
-          id="credentials.secretManager"
-          onClose={() => setSecretSources(false)}
-        />
-      )}
-
-      <SectionHeading title={t("hosts.sshPrivateKey")} />
-      <FormRow label={t("credentials.makeKey")}>
-        <div className="flex gap-2">
-          <div className="flex-1">
-            <Choice
-              label={t("credentials.keyKind")}
-              value={kind}
-              onChange={(value) => setKind(value as SshKeyKind)}
-              options={KEY_KINDS}
-            />
-          </div>
-          <Button busy={making} onClick={() => void makeKey()}>
-            {t("credentials.makeKeyButton")}
-          </Button>
-        </div>
-      </FormRow>
-      <FormRow
-        label={t("hosts.sshPrivateKey")}
-        htmlFor={ids.key}
-        hint={keptHint(stored.hasKey)}
-      >
-        <Textarea
-          id={ids.key}
-          rows={6}
-          className="font-mono"
-          placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
-          value={form.key}
-          onChange={(event) => set("key", event.target.value)}
-        />
-        <div className="flex gap-2">
-          <Button size="sm" onClick={() => keyFile.current?.click()}>
-            <UploadIcon />
-            {t("hostEditor.keyFromFile")}
-          </Button>
-        </div>
-        <input
-          ref={keyFile}
-          type="file"
-          accept=".pem,.key,.ppk,.txt"
-          className="hidden"
-          onChange={async (event) => {
-            const text = await readFile(event.target.files?.[0]);
-            if (text !== null) set("key", text);
-            event.target.value = "";
-          }}
-        />
-      </FormRow>
-      <FormRow
-        label={t("hosts.keyPassphraseOptional")}
-        hint={keptHint(stored.hasKey)}
-      >
-        <PasswordInput
-          aria-label={t("hosts.keyPassphraseOptional")}
-          value={form.passphrase}
-          onChange={(event) => {
-            setForm((prev) => ({
-              ...prev,
-              passphrase: event.target.value,
-              passphraseChanged: true,
-            }));
-            onDirtyChange?.(true);
-          }}
-        />
-      </FormRow>
-      <FormRow label={t("hosts.sshPublicKeyOptional")}>
-        <Textarea
-          aria-label={t("hosts.sshPublicKeyOptional")}
-          rows={3}
-          className="font-mono"
-          placeholder="ssh-ed25519 AAAA..."
-          value={form.publicKey}
-          onChange={(event) => set("publicKey", event.target.value)}
-        />
-        <div className="flex flex-wrap gap-2">
-          {form.key.trim() && (
-            <Button size="sm" onClick={() => void fillPublicKey()}>
-              {t("credentials.publicKeyFromPrivate")}
-            </Button>
-          )}
-          <Button
-            size="sm"
-            disabled={!form.publicKey}
-            onClick={async () => {
-              if (await copyToClipboard(form.publicKey)) {
-                toast.success(t("hosts.publicKeyCopied"));
-              }
-            }}
-          >
-            <CopyIcon />
-            {t("common.copy")}
-          </Button>
-          <PluginComponent
-            id="credentials.publicKeyDeriver"
-            frameFit="inline"
-            privateKey={form.key}
-            passphrase={form.passphrase}
-            onDerived={(publicKey: string) => set("publicKey", publicKey)}
-          />
-        </div>
-      </FormRow>
-      <FormRow
-        label={t("credentials.caCertificate")}
-        hint={t("credentials.caCertificateDescription")}
-      >
-        <Textarea
-          aria-label={t("credentials.caCertificate")}
-          rows={2}
-          className="font-mono"
-          placeholder={t("credentials.pasteOrUploadCert")}
-          value={form.certPublicKey}
-          onChange={(event) => set("certPublicKey", event.target.value)}
-        />
-        <div className="flex gap-2">
-          <Button size="sm" onClick={() => certFile.current?.click()}>
-            <UploadIcon />
-            {t("credentials.uploadCertFile")}
-          </Button>
-          {form.certPublicKey && (
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => set("certPublicKey", "")}
-            >
-              {t("credentials.clearCert")}
-            </Button>
-          )}
-        </div>
-        <input
-          ref={certFile}
-          type="file"
-          accept=".pub,.txt"
-          className="hidden"
-          onChange={async (event) => {
-            const text = await readFile(event.target.files?.[0]);
-            if (text !== null) set("certPublicKey", text);
-            event.target.value = "";
-          }}
-        />
-      </FormRow>
-      <PluginComponent
-        id="credentials.keyGenerator"
-        passphrase={form.passphrase}
-        onGenerated={(pair: { privateKey: string; publicKey: string }) => {
-          setForm((prev) => ({
-            ...prev,
-            key: pair.privateKey,
-            publicKey: pair.publicKey,
-          }));
-          onDirtyChange?.(true);
-        }}
-      />
-
-      {credential && stored.hasKey && !adminTargetUserId && (
-        <>
-          <SectionHeading title={t("credentials.deployTitle")} />
-          <DeployKeyRow credentialId={credential.id} hosts={hosts} />
-        </>
-      )}
-      {touched && errors.secret && <ErrorLine>{t(errors.secret)}</ErrorLine>}
-    </ShortFormLayout>
+        </SectionCard>
+      </SectionColumns>
+    </FormPage>
   );
 }

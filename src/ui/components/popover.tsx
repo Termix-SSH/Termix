@@ -3,6 +3,7 @@ import { Popover as PopoverPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 import { useForeignOccluder } from "@/components/foreign/ForeignSlot";
+import { popoverContentClass } from "@/components/menu-styles";
 
 function Popover({
   ...props
@@ -32,10 +33,7 @@ function PopoverContent({
         data-area="float"
         align={align}
         sideOffset={sideOffset}
-        className={cn(
-          "z-50 w-side-list rounded-card line-box bg-frame p-3 text-normal text-fg shadow-menu outline-none",
-          className,
-        )}
+        className={cn(popoverContentClass, className)}
         {...props}
       />
     </PopoverPrimitive.Portal>

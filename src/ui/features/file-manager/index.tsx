@@ -1,4 +1,5 @@
 import { lazyPart } from "@/lib/lazy-part";
+import { editHostAction } from "@/components/connection/connection-status";
 import { canOpenFiles } from "./host-settings";
 import { lazy, Suspense, type ComponentType } from "react";
 import {
@@ -53,8 +54,6 @@ const FileManagerWidget = lazy(() =>
   })),
 );
 
-const FileEditorTab = lazy(() => import("./FileEditorTab"));
-
 function FilesTab({ tab, host, sshHost, isVisible, shell }: TabProps) {
   const data = tab.data as
     { initialFilePath?: string; initialPath?: string } | undefined;
@@ -65,20 +64,13 @@ function FilesTab({ tab, host, sshHost, isVisible, shell }: TabProps) {
         initialFilePath={data?.initialFilePath}
         initialPath={data?.initialPath}
         isVisible={isVisible}
-        onOpenFileTab={
-          host
-            ? (file) =>
-                shell.openTab(host, "file-editor", {
-                  label: file.name,
-                  data: { path: file.path },
-                })
-            : undefined
-        }
+        tabId={tab.id}
         onOpenTerminalTab={
           host
             ? (path) => void invokeAction("terminal.open", host, { path })
             : undefined
         }
+        onEditHost={editHostAction(shell, host?.id)}
       />
     </Suspense>
   );
@@ -146,22 +138,6 @@ export function activate(app: TermixApp): void {
     activityTypes: ["file_manager"],
   });
 
-  app.registerTab(
-    "file-editor",
-    (props) => (
-      <Suspense fallback={null}>
-        <FileEditorTab {...props} />
-      </Suspense>
-    ),
-    {
-      icon: SearchIcon,
-      titleKey: "fileManager.editor",
-      requiresHost: true,
-      inLayouts: false,
-      persistent: false,
-    },
-  );
-
   app.registerTab("sftp", SftpTab as unknown as ComponentType<TabProps>, {
     icon: ArrowSwitchIcon,
     titleKey: "nav.sftp",
@@ -212,6 +188,26 @@ export function activate(app: TermixApp): void {
     connectionOriginNoteKey: "ftp.originNote",
     icon: FileDirectoryIcon,
     order: 70,
+    quickConnect: {
+      fields: [
+        {
+          key: "secure",
+          labelKey: "ftp.security",
+          kind: "select",
+          defaultValue: "none",
+          options: [
+            { value: "none", labelKey: "ftp.securityNone" },
+            { value: "explicit", labelKey: "ftp.securityExplicit" },
+            { value: "implicit", labelKey: "ftp.securityImplicit" },
+          ],
+        },
+        {
+          key: "allowSelfSigned",
+          labelKey: "ftp.allowSelfSigned",
+          kind: "switch",
+        },
+      ],
+    },
   });
 
   app.registerHostEditorSection({
@@ -236,6 +232,23 @@ export function activate(app: TermixApp): void {
     connectionOriginNoteKey: "webdav.originNote",
     icon: FileDirectoryIcon,
     order: 71,
+    quickConnect: {
+      fields: [
+        {
+          key: "https",
+          labelKey: "webdav.https",
+          hintKey: "webdav.httpsDesc",
+          kind: "switch",
+          defaultValue: "true",
+        },
+        { key: "path", labelKey: "webdav.path", hintKey: "webdav.pathHint" },
+        {
+          key: "allowSelfSigned",
+          labelKey: "ftp.allowSelfSigned",
+          kind: "switch",
+        },
+      ],
+    },
   });
 
   app.registerHostEditorSection({
@@ -259,6 +272,10 @@ export function activate(app: TermixApp): void {
     connectionOriginNoteKey: "smb.originNote",
     icon: FileDirectoryIcon,
     order: 72,
+    quickConnect: {
+      showDomain: true,
+      fields: [{ key: "share", labelKey: "smb.share", required: true }],
+    },
   });
 
   app.registerHostEditorSection({

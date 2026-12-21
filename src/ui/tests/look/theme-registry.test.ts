@@ -5,7 +5,6 @@ import en from "@/locales/en.json";
 import type { LookResponse } from "@/api/look-api";
 import {
   BUILTIN_THEMES,
-  OLD_THEME_MODES,
   OWN_THEME,
   effectiveThemeId,
   getTheme,
@@ -53,9 +52,11 @@ describe("theme registry", () => {
     localStorage.clear();
   });
 
-  it("builds in only Dark and Light", () => {
-    expect(BUILTIN_THEMES.map((theme) => theme.id)).toEqual(["dark", "light"]);
-    expect(listThemes(null)).toHaveLength(2);
+  it("builds in Dark, Light and the 13 presets", () => {
+    const ids = BUILTIN_THEMES.map((theme) => theme.id);
+    expect(ids.slice(0, 2)).toEqual(["dark", "light"]);
+    expect(ids).toHaveLength(15);
+    expect(listThemes(null)).toHaveLength(15);
   });
 
   it("has an English label for each built in theme", () => {
@@ -66,17 +67,19 @@ describe("theme registry", () => {
 
   it("lists the user's own theme and the server's themes after them", () => {
     const ids = listThemes(look).map((theme) => theme.id);
-    expect(ids).toEqual(["dark", "light", OWN_THEME, "server-blue"]);
+    expect(ids.slice(0, 2)).toEqual(["dark", "light"]);
+    expect(ids.slice(-2)).toEqual([OWN_THEME, "server-blue"]);
     const t = ((key: string) => key) as never;
     expect(themeLabel(getTheme("server-blue", look)!, t)).toBe("Blue");
     expect(getTheme(OWN_THEME, look)!.swatch.accent).toBe("#ff0000");
   });
 
-  it("turns an old theme into Dark or Light, whichever it was", () => {
-    expect(effectiveThemeId("dracula", null)).toBe("dark");
-    expect(effectiveThemeId("high-contrast-light", null)).toBe("light");
-    expect(effectiveThemeId("colorblind-light", null)).toBe("light");
-    expect(Object.keys(OLD_THEME_MODES)).toHaveLength(11);
+  it("keeps the old theme ids, so a saved old theme shows its preset", () => {
+    expect(effectiveThemeId("dracula", null)).toBe("dracula");
+    expect(resolveTheme("dracula", null).mode).toBe("dark");
+    expect(resolveTheme("high-contrast-light", null).mode).toBe("light");
+    expect(resolveTheme("colorblind-light", null).mode).toBe("light");
+    expect(getTheme("nord", null)!.terminal).toBe("nord");
   });
 
   it("falls back to System when a theme is gone", () => {

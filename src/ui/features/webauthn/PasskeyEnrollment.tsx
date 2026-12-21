@@ -3,7 +3,7 @@ import { KeyIcon, TrashIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { usePluginApi, useTranslation } from "@/app-api";
 import {
@@ -84,23 +84,23 @@ export function PasskeyEnrollment() {
           className="h-control text-small"
           disabled={loading}
         />
-        <Select2
+        <Select
           value={userVerification}
           onChange={(e) =>
             setUserVerification(e.target.value as WebAuthnUserVerification)
           }
-          className={`h-control w-compact-list text-small px-2 outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+          className="w-compact-list"
           disabled={loading}
         >
           <option value="preferred">{t("uv.preferred")}</option>
           <option value="required">{t("uv.required")}</option>
           <option value="discouraged">{t("uv.discouraged")}</option>
-        </Select2>
+        </Select>
       </div>
       <Button
         variant="outline"
         size="sm"
-        className={`h-control text-small text-accent hover:text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
+        className={`h-control text-small text-fg ${kit.pickedColor} ${kit.hoverSelected}`}
         onClick={add}
         disabled={loading}
       >

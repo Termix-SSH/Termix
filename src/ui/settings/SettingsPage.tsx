@@ -1,12 +1,13 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { ListDetailLayout } from "@/components/layouts/layouts";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { SearchBox } from "@/components/search-box";
-import { DocsLink, usePluginDocsUrl } from "@/components/docs-link";
+import { usePluginDocsUrl } from "@/components/docs-link";
+import { Block, PlaceBody, PlaceLoading, PlaceDocsContext } from "./parts";
 import { EmptyState } from "@/components/empty-state";
-import { LoadingState } from "@/components/loading-state";
 import { PluginIcon } from "@/lib/plugin-icon";
+import { CardIconContext } from "@/components/section-card";
 import { pluginName } from "@/lib/plugin-i18n";
 import { isElectron } from "@/lib/electron";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -27,7 +28,7 @@ import {
 import { resolveSection } from "./old-ids";
 import { searchItems, searchSettings, type SearchItem } from "./search";
 import { SettingsContext, type SettingsContextValue } from "./context";
-import { PLACE_VIEWS, PluginPlace } from "./place-views";
+import { viewFor, PluginPlace } from "./place-views";
 
 export interface SettingsPageProps {
   section?: string;
@@ -169,7 +170,7 @@ export function SettingsPage(props: SettingsPageProps) {
 
   const list = query.trim() ? (
     hits.length ? (
-      <div role="listbox" aria-label={t("settings.results")}>
+      <div role="group" aria-label={t("settings.results")}>
         {hits.map((hit) => (
           <ListRow
             key={`${hit.place}/${hit.entry.id}`}
@@ -185,7 +186,7 @@ export function SettingsPage(props: SettingsPageProps) {
       </p>
     )
   ) : (
-    <div role="listbox" aria-label={t("settings.places")}>
+    <div role="group" className="px-2" aria-label={t("settings.places")}>
       {GROUPS.map((group) => {
         const rows =
           group === "plugins"
@@ -213,6 +214,7 @@ export function SettingsPage(props: SettingsPageProps) {
             {rows.map((row) => (
               <ListRow
                 key={row.id}
+                navigation
                 icon={row.icon}
                 title={row.label}
                 selected={row.id === placeId}
@@ -225,23 +227,46 @@ export function SettingsPage(props: SettingsPageProps) {
     </div>
   );
 
-  const View = plugin ? null : PLACE_VIEWS[placeId];
+  const View = plugin ? null : viewFor(placeId);
+  const PlaceIcon = getPlace(placeId)?.icon;
+  const placeIcon = plugin ? (
+    <PluginIcon name={plugin.icon} />
+  ) : PlaceIcon ? (
+    <PlaceIcon />
+  ) : null;
   const docs = usePluginDocsUrl(plugin?.id);
+  const placeCore = getPlace(placeId)?.docs;
+  const placeDocs = React.useMemo(
+    () => ({ core: placeCore, href: docs }),
+    [placeCore, docs],
+  );
   const detail = (
     <div
+      data-settings-detail={placeId}
       ref={detailRef}
       className={placeId === "plugins" ? "h-full min-h-0" : "min-h-0"}
     >
-      <React.Suspense fallback={<LoadingState label={t("common.loading")} />}>
-        {plugin ? (
-          <PluginPlace key={plugin.id} plugin={plugin} />
-        ) : View ? (
-          <View key={placeId} />
-        ) : (
-          <EmptyState title={t("settings.nothingHere")} />
-        )}
-      </React.Suspense>
-      <DocsLink core={getPlace(placeId)?.docs} href={docs} className="mx-4" />
+      <PlaceDocsContext.Provider value={placeDocs}>
+        <CardIconContext.Provider value={placeIcon}>
+          <React.Suspense
+            fallback={
+              <PlaceBody>
+                <Block title={placeLabel(placeId)}>
+                  <PlaceLoading />
+                </Block>
+              </PlaceBody>
+            }
+          >
+            {plugin ? (
+              <PluginPlace key={plugin.id} plugin={plugin} />
+            ) : View ? (
+              <View key={placeId} />
+            ) : (
+              <EmptyState title={t("settings.nothingHere")} />
+            )}
+          </React.Suspense>
+        </CardIconContext.Provider>
+      </PlaceDocsContext.Provider>
     </div>
   );
 

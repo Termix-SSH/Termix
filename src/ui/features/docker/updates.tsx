@@ -1,7 +1,8 @@
 import React from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
-import { StatusBadge } from "@/components/status";
+import { IconButton } from "@/components/button";
+import { UploadIcon } from "@/components/icons";
 import { getErrorMessage } from "./error-message";
 import { useDockerApi } from "./docker-api";
 import type { DockerContainer, ImageUpdate } from "./types";
@@ -10,12 +11,18 @@ interface UpdatesValue {
   statusOf: (image: string) => ImageUpdate | undefined;
   updating: Set<string>;
   update: (container: DockerContainer) => void;
+  updateAll: (containers: DockerContainer[]) => void;
+  checking: boolean;
+  check: (refresh: boolean) => Promise<void>;
 }
 
 const UpdatesContext = React.createContext<UpdatesValue>({
   statusOf: () => undefined,
   updating: new Set(),
   update: () => {},
+  updateAll: () => {},
+  checking: false,
+  check: async () => {},
 });
 
 export const useUpdates = () => React.useContext(UpdatesContext);
@@ -73,59 +80,70 @@ export function useUpdateChecker(
     return () => clearInterval(timer);
   }, [sessionId, active, check]);
 
-  const update = React.useCallback(
-    (container: DockerContainer) => {
+  const queued = React.useRef(new Set<string>());
+  const updateAll = React.useCallback(
+    async (containers: DockerContainer[]) => {
       if (!sessionId) return;
-      const name = container.name.replace(/^\//, "");
-      setUpdating((current) => new Set(current).add(container.id));
-      docker
-        .updateContainer(sessionId, container.id)
-        .then((result) => {
+      const next = containers.filter(
+        (container) => !queued.current.has(container.id),
+      );
+      if (!next.length || queued.current.size) return;
+      for (const container of next) queued.current.add(container.id);
+      setUpdating(new Set(queued.current));
+      for (const container of next) {
+        const name = container.name.replace(/^\//, "");
+        try {
+          const result = await docker.updateContainer(sessionId, container.id);
           toast.success(
             result.recreated
               ? t("docker.updates.updated", { name })
               : t("docker.updates.pulled", { name }),
           );
-          onUpdated();
-          void check(false);
-        })
-        .catch((error) =>
+        } catch (error) {
           toast.error(
-            t("docker.updates.failed", {
-              name,
-              error: getErrorMessage(error),
-            }),
-          ),
-        )
-        .finally(() =>
-          setUpdating((current) => {
-            const next = new Set(current);
-            next.delete(container.id);
-            return next;
-          }),
-        );
+            t("docker.updates.failed", { name, error: getErrorMessage(error) }),
+          );
+        } finally {
+          queued.current.delete(container.id);
+          setUpdating(new Set(queued.current));
+        }
+      }
+      onUpdated();
+      void check(false);
     },
     [docker, sessionId, t, onUpdated, check],
   );
-
   const value = React.useMemo<UpdatesValue>(
-    () => ({ statusOf: (image) => images[image], updating, update }),
-    [images, updating, update],
+    () => ({
+      statusOf: (image) => images[image],
+      updating,
+      update: (container) => void updateAll([container]),
+      updateAll: (containers) => void updateAll(containers),
+      checking,
+      check,
+    }),
+    [images, updating, updateAll, checking, check],
   );
-  const available = Object.values(images).filter(
-    (item) => item.status === "update",
-  ).length;
-  return { value, check, checking, available };
+  return { value };
 }
 
-/** "Update" next to a container whose image has a newer version. */
-export function UpdateBadge({
-  image,
-}: {
-  image: string;
-}): React.ReactElement | null {
+/** Update the container directly from its name cell. */
+export function UpdateBadge({ container }: { container: DockerContainer }) {
   const { t } = useTranslation();
-  const { statusOf } = useUpdates();
-  if (statusOf(image)?.status !== "update") return null;
-  return <StatusBadge tone="info">{t("docker.updates.badge")}</StatusBadge>;
+  const updates = useUpdates();
+  if (updates.statusOf(container.image)?.status !== "update") return null;
+  return (
+    <IconButton
+      label={t("docker.updates.update")}
+      className="text-link"
+      busy={updates.updating.has(container.id)}
+      disabled={updates.updating.size > 0}
+      onClick={(event) => {
+        event.stopPropagation();
+        updates.update(container);
+      }}
+    >
+      <UploadIcon />
+    </IconButton>
+  );
 }

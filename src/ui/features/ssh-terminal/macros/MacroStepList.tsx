@@ -2,19 +2,16 @@ import { id } from "./macro-id";
 import { useTranslation } from "@/app-api";
 import {
   ArrowDownRightIcon,
-  ChevronDownIcon,
   ClockIcon,
   GitBranchIcon,
-  PlusIcon,
   SyncIcon,
   TerminalIcon,
   TrashIcon,
 } from "@/components/icons";
-import { Button } from "@/components/button";
+import { AddButton, ButtonGroup, IconButton } from "@/components/button";
 import { Input } from "@/components/input";
 import { Textarea } from "@/components/textarea";
 import { Checkbox } from "@/components/checkbox";
-import { ToolbarBand } from "@/components/panel-layout";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,7 +31,7 @@ const STEP_ICONS = {
   repeat: SyncIcon,
 } as const;
 
-function createStep(type: MacroStep["type"]): MacroStep {
+export function createStep(type: MacroStep["type"]): MacroStep {
   const stepId = id();
   switch (type) {
     case "send":
@@ -90,7 +87,7 @@ function SecondsInput({
     <label className="flex items-center gap-2 text-small">
       <span className="text-fg-dim">{label}</span>
       <Input
-        className="h-control w-short-field rounded-none text-small"
+        className="w-short-field"
         type="number"
         min={minMs / 1000}
         max={300}
@@ -131,9 +128,7 @@ function MatchField({
     <div className="space-y-1">
       <div className="text-small text-fg-dim">{label}</div>
       <Input
-        className={`h-control rounded-none font-mono text-small ${
-          badRegex ? kit.errorColor : ""
-        }`}
+        className={`font-mono ${badRegex ? kit.errorColor : ""}`}
         placeholder={placeholder}
         value={pattern}
         onChange={(event) => onChange({ pattern: event.target.value })}
@@ -154,7 +149,8 @@ function MatchField({
   );
 }
 
-function AddStepMenu({
+/** The step types, each with its icon and a short hint, in one menu. */
+export function AddStepMenu({
   onAdd,
   compact,
 }: {
@@ -165,31 +161,25 @@ function AddStepMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          size="sm"
-          variant="outline"
-          className={`rounded-none ${compact ? "h-control text-small" : "h-control w-full text-small"}`}
-        >
-          <PlusIcon className="mr-1 size-3" />
-          {t("macros.addStep")}
-          <ChevronDownIcon className="ml-1 size-3" />
-        </Button>
+        <AddButton compact={compact} label={t("macros.addStep")} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-side-list rounded-none">
+      <DropdownMenuContent align="start" className="w-side-list">
         {STEP_TYPES.map((type) => {
           const Icon = STEP_ICONS[type];
           return (
             <DropdownMenuItem
               key={type}
-              className="flex-col items-start gap-1 rounded-none"
+              className="h-auto items-start py-2"
               onSelect={() => onAdd(type)}
             >
-              <span className="flex items-center gap-2 text-small font-strong">
-                <Icon className="size-icon" />
-                {t(`macros.stepTypes.${type}.label`)}
-              </span>
-              <span className="pl-4 text-small text-fg-dim">
-                {t(`macros.stepTypes.${type}.help`)}
+              <Icon />
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="text-fg">
+                  {t(`macros.stepTypes.${type}.label`)}
+                </span>
+                <span className="whitespace-normal text-small text-fg-dim">
+                  {t(`macros.stepTypes.${type}.help`)}
+                </span>
               </span>
             </DropdownMenuItem>
           );
@@ -221,28 +211,34 @@ export function StepList({
       {steps.map((step, index) => {
         const Icon = STEP_ICONS[step.type];
         return (
-          <div key={step.id} className={`${kit.hoverFill} ${kit.lineBox}`}>
-            <ToolbarBand className={kit.lineColor}>
+          <div
+            key={step.id}
+            data-slot="macro-step"
+            className={`overflow-hidden rounded-card ${kit.content} ${kit.lineBox}`}
+          >
+            <div
+              className={`flex h-row items-center gap-2 pl-2 ${kit.lineBottom}`}
+            >
+              <span className="w-icon shrink-0 text-center text-small tabular-nums text-fg-dim">
+                {index + 1}
+              </span>
               <Icon className="size-icon shrink-0 text-fg-dim" />
-              <span className="text-small font-strong">
+              <span className="min-w-0 flex-1 truncate text-normal font-strong text-fg">
                 {t(`macros.stepTypes.${step.type}.label`)}
               </span>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="ml-auto size-6 rounded-none"
-                aria-label={t("macros.removeStep")}
+              <IconButton
+                label={t("macros.removeStep")}
                 onClick={() => onChange(steps.filter((_, i) => i !== index))}
               >
-                <TrashIcon className="size-3" />
-              </Button>
-            </ToolbarBand>
+                <TrashIcon />
+              </IconButton>
+            </div>
 
-            <div className="space-y-2 p-2">
+            <div className="flex flex-col gap-2 p-3">
               {step.type === "send" && (
                 <div className="space-y-2">
                   <Textarea
-                    className="min-h-compact-list rounded-none font-mono text-small"
+                    className="min-h-compact-list font-mono"
                     placeholder={t("macros.send.textPlaceholder")}
                     value={step.text}
                     onChange={(event) =>
@@ -293,23 +289,17 @@ export function StepList({
                     <div className="text-small text-fg-dim">
                       {t("macros.wait.onTimeout")}
                     </div>
-                    <div className="flex gap-1">
-                      {(["stop", "continue"] as const).map((mode) => (
-                        <Button
-                          key={mode}
-                          size="sm"
-                          variant={
-                            step.onTimeout === mode ? "default" : "outline"
-                          }
-                          className="h-control flex-1 rounded-none text-small"
-                          onClick={() =>
-                            update(index, { ...step, onTimeout: mode })
-                          }
-                        >
-                          {t(`macros.wait.${mode}`)}
-                        </Button>
-                      ))}
-                    </div>
+                    <ButtonGroup<"stop" | "continue">
+                      label={t("macros.wait.onTimeout")}
+                      value={step.onTimeout}
+                      onChange={(mode) =>
+                        update(index, { ...step, onTimeout: mode })
+                      }
+                      items={(["stop", "continue"] as const).map((mode) => ({
+                        value: mode,
+                        label: t(`macros.wait.${mode}`),
+                      }))}
+                    />
                   </div>
                 </div>
               )}
@@ -355,7 +345,7 @@ export function StepList({
                       {t("macros.repeat.count")}
                     </span>
                     <Input
-                      className="h-control w-short-field rounded-none text-small"
+                      className="w-short-field"
                       type="number"
                       min={1}
                       max={100}
@@ -391,10 +381,11 @@ export function StepList({
       })}
 
       {depth < 4 && (
-        <AddStepMenu
-          compact={depth > 0}
-          onAdd={(type) => onChange([...steps, createStep(type)])}
-        />
+        <div>
+          <AddStepMenu
+            onAdd={(type) => onChange([...steps, createStep(type)])}
+          />
+        </div>
       )}
     </div>
   );

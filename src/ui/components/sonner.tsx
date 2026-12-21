@@ -33,7 +33,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         unstyled: true,
         classNames: {
-          toast: cn("flex items-start gap-2", TOAST_BOX),
+          toast: cn("flex items-center gap-2", TOAST_BOX),
           title: "font-strong",
           description: "text-fg-dim",
           actionButton:
@@ -41,7 +41,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
           cancelButton:
             "h-control shrink-0 rounded-control line-box bg-hover px-3 text-fg hover:bg-primary",
           closeButton: "text-fg-dim hover:text-fg",
-          icon: "shrink-0",
+          // Sonner only gives the icon slot a size and position in styled mode;
+          // without it the loading spinner sits in the toast corner.
+          icon: "relative flex size-4 shrink-0 items-center justify-center",
           success: "[&_[data-icon]]:text-ok",
           info: "[&_[data-icon]]:text-link",
           warning: "[&_[data-icon]]:text-warn",
@@ -53,14 +55,17 @@ const Toaster = ({ ...props }: ToasterProps) => {
   );
 };
 
-/** The toast box for `toast.custom`, which gets no styling of its own. */
+/**
+ * The body of a `toast.custom`. Sonner puts the toast classes, and so the box,
+ * on every toast, so this adds no box of its own.
+ */
 function ToastCard({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex flex-col gap-2", TOAST_BOX, className)}
+      className={cn("flex min-w-0 flex-1 flex-col gap-2", className)}
       {...props}
     />
   );

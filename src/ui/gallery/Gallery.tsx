@@ -1,13 +1,8 @@
 import * as React from "react";
+import { ConnectionSection } from "./connection-samples";
 import { Button } from "@/components/button";
 import { Pane, StatusBar, StatusBarItem } from "@/components/pane";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { ThemeEditor } from "@/components/theme-editor";
 import { useTheme } from "@/components/theme-provider";
@@ -20,34 +15,46 @@ import {
 } from "@/theme/theme-file";
 import { DENSITIES, type Density } from "@/theme/tokens";
 import stressFile from "@/theme/test-themes/stress.json";
+import { THEME_PRESETS } from "@/theme/presets";
+import { LookSamples } from "./look-samples";
 import {
   ButtonSection,
   DialogSection,
   FieldSection,
+  FormSection,
   ListSection,
   MenuSection,
   Section,
-  SplitSection,
+  SidebarSection,
   StateSection,
   StatusSection,
   TableSection,
   TabsSection,
   type GalleryOpen,
 } from "./component-sections";
+import { ControlSection } from "./control-sections";
 import { LayoutSections, type LayoutState } from "./layout-sections";
+import { SplitSection } from "./split-samples";
+import { BarSection } from "./bar-samples";
 
 /**
  * Every part of the kit in each state, for people and for
  * scripts/check-borders.mjs. Dev only (/?gallery), never in a build.
  *
- * URL options: look=dark|light|stress|edited, density=compact|normal|roomy,
+ * URL options: look=dark|light|stress|edited|<preset id>, density=compact|normal|roomy,
  * state=full|empty|loading|error (the layouts), open=menu|dialog|confirm|
- * select|tooltip|toast|side, only=<section id>.
+ * select|tooltip|toast|side|edit, only=<section id>.
  */
 
-type Look = "dark" | "light" | "stress" | "edited";
+type Look = string;
 
-const LOOKS: Look[] = ["dark", "light", "stress", "edited"];
+const LOOKS: Look[] = [
+  "dark",
+  "light",
+  "stress",
+  "edited",
+  ...THEME_PRESETS.map((preset) => preset.id),
+];
 const STATES: LayoutState[] = ["full", "empty", "loading", "error"];
 const OPENS: Exclude<GalleryOpen, null>[] = [
   "menu",
@@ -57,25 +64,32 @@ const OPENS: Exclude<GalleryOpen, null>[] = [
   "tooltip",
   "toast",
   "side",
+  "edit",
 ];
 
 const SECTIONS = [
   { id: "buttons", title: "Buttons" },
   { id: "fields", title: "Fields" },
+  { id: "controls", title: "Controls" },
   { id: "menus", title: "Menus" },
   { id: "dialogs", title: "Dialogs" },
   { id: "tabs", title: "Tabs and rows" },
   { id: "status", title: "Badges and meters" },
   { id: "table", title: "Table" },
   { id: "lists", title: "Trees and lists" },
+  { id: "forms", title: "Form sections and sub page" },
   { id: "states", title: "States" },
-  { id: "split", title: "Split handle" },
+  { id: "connection", title: "Connection screen" },
+  { id: "split", title: "Split screen" },
+  { id: "bar", title: "Layout preview and bottom bar" },
+  { id: "sidebar", title: "Sidebar" },
   { id: "layout-full", title: "Layout: Full" },
   { id: "layout-table", title: "Layout: Table" },
+  { id: "layout-table-phone", title: "Layout: Table, phone rows" },
   { id: "layout-list-detail", title: "Layout: List and detail" },
   { id: "layout-cards", title: "Layout: Cards" },
   { id: "layout-short-form", title: "Layout: Short form" },
-  { id: "editor", title: "Theme editor" },
+  { id: "editor", title: "Themes, accent and editor" },
 ];
 
 function pick<T extends string>(
@@ -132,18 +146,14 @@ function OptionSelect<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <Select value={value} onValueChange={(next) => onChange(next as T)}>
-      <SelectTrigger aria-label={label} data-gallery={label.toLowerCase()}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option} value={option}>
-            {option}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <Select
+      value={value}
+      onValueChange={(next) => onChange(next as T)}
+      aria-label={label}
+      data-gallery={label.toLowerCase()}
+      className="w-auto"
+      options={options.map((option) => ({ value: option, label: option }))}
+    />
   );
 }
 
@@ -173,7 +183,12 @@ export default function Gallery() {
   const stress = React.useMemo(stressTheme, []);
 
   React.useLayoutEffect(() => {
-    const file = look === "stress" ? stress : look === "edited" ? edited : null;
+    const file =
+      look === "stress"
+        ? stress
+        : look === "edited"
+          ? edited
+          : (THEME_PRESETS.find((preset) => preset.id === look)?.theme ?? null);
     setLookPreview({
       theme: file
         ? { base: file.base, tokens: file.tokens }
@@ -254,25 +269,30 @@ export default function Gallery() {
                 <div className="flex flex-col">
                   {shows("buttons") && <ButtonSection />}
                   {shows("fields") && <FieldSection open={open} />}
+                  {shows("controls") && <ControlSection open={open} />}
                   {shows("menus") && <MenuSection open={open} />}
                   {shows("dialogs") && <DialogSection open={open} />}
                   {shows("tabs") && <TabsSection />}
                   {shows("status") && <StatusSection />}
                   {shows("table") && <TableSection />}
                   {shows("lists") && <ListSection />}
+                  {shows("forms") && <FormSection />}
                   {shows("states") && <StateSection />}
-                  {shows("split") && <SplitSection />}
+                  {shows("connection") && <ConnectionSection />}
+                  {shows("split") && <SplitSection open={open} />}
+                  {shows("bar") && <BarSection open={open} />}
+                  {shows("sidebar") && <SidebarSection />}
                   {(!only || only.startsWith("layout")) && (
                     <LayoutSections state={state} open={open} />
                   )}
                   {shows("editor") && (
-                    <Section id="editor" title="Theme editor">
+                    <Section id="editor" title="Themes, accent and editor">
+                      <LookSamples />
                       <p className="text-fg-dim">
                         Changes show on the whole page at once while Look is
                         edited.
                       </p>
                       <ThemeEditor
-                        className="line-box"
                         value={edited}
                         live={false}
                         density={density}

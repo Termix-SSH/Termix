@@ -1,0 +1,259 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  dialHost,
+  startLocalSshServer,
+  type LocalSshServer,
+} from "../../fixtures/local-ssh-server.js";
+import { startServer, type TestServer } from "./helpers.js";
+
+// Copies run as jobs; core's host check and job history need no database here.
+vi.mock("../../../utils/permission-manager.js", () => ({
+  PermissionManager: {
+    getInstance: () => ({ canAccessHost: async () => ({ hasAccess: true }) }),
+  },
+}));
+vi.mock("../../../database/repositories/factory.js", () => ({
+  createCurrentOperationRepository: () => ({
+    insertRun: async () => {},
+    updateRunFrom: async () => true,
+  }),
+}));
+
+let source: LocalSshServer;
+let dest: LocalSshServer;
+let server: TestServer;
+let root: string;
+
+const sshHost = (id: number, port: number) => ({
+  id,
+  ip: "127.0.0.1",
+  port,
+  username: "tester",
+  userId: "user-1",
+  authType: "password",
+  password: "secret",
+});
+
+async function connect(sessionId: string, hostId: number, port: number) {
+  const res = await server.request("POST", "/connect", {
+    body: { sessionId, hostId, ip: "127.0.0.1", port, username: "tester" },
+  });
+  expect(res.status, JSON.stringify(res.body)).toBe(200);
+}
+
+async function waitForTransfer(transferId: string) {
+  const deadline = Date.now() + 60_000;
+  for (;;) {
+    const res = await server.request("GET", `/transferStatus/${transferId}`);
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    if (res.body.status !== "running") return res.body;
+    if (Date.now() > deadline) throw new Error("transfer never finished");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
+
+async function transfer(body: Record<string, unknown>) {
+  const res = await server.request("POST", "/transferToHost", {
+    body: { sourceSessionId: "src", destSessionId: "dst", ...body },
+  });
+  expect(res.status, JSON.stringify(res.body)).toBe(200);
+  return waitForTransfer(res.body.transferId);
+}
+
+function folder(name: string) {
+  const dir = path.join(root, name);
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+beforeAll(async () => {
+  root = fs.mkdtempSync(path.join(os.tmpdir(), "fm-xfer-"));
+  source = await startLocalSshServer(root, { privateTmp: folder("src-tmp") });
+  dest = await startLocalSshServer(root, { privateTmp: folder("dst-tmp") });
+  server = await startServer({
+    sshHosts: [sshHost(1, source.port), sshHost(2, dest.port)],
+    sshConnect: dialHost,
+  });
+  await connect("src", 1, source.port);
+  await connect("dst", 2, dest.port);
+}, 30_000);
+
+afterAll(async () => {
+  for (const sessionId of ["src", "dst"]) {
+    await server.request("POST", "/disconnect", { body: { sessionId } });
+  }
+  await server.close();
+  await source.close();
+  await dest.close();
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+describe("transfers between two hosts", { timeout: 60_000 }, () => {
+  it("previews the method it would use", async () => {
+    const from = folder("preview-from");
+    fs.writeFileSync(path.join(from, "a.txt"), "a");
+    const res = await server.request("POST", "/transferMethodPreview", {
+      body: {
+        sourceSessionId: "src",
+        destSessionId: "dst",
+        sourcePaths: [from],
+        destPath: folder("preview-to"),
+      },
+    });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expect(res.body).toBeTypeOf("object");
+  });
+
+  it("copies one file", async () => {
+    const from = folder("one-from");
+    const to = folder("one-to");
+    const data = crypto.randomBytes(300_000);
+    fs.writeFileSync(path.join(from, "blob.bin"), data);
+
+    const done = await transfer({
+      sourcePaths: [path.join(from, "blob.bin")],
+      destPath: path.join(to, "blob.bin"),
+    });
+    expect(done.status, JSON.stringify(done)).toBe("success");
+    expect(fs.readFileSync(path.join(to, "blob.bin")).equals(data)).toBe(true);
+  });
+
+  it("copies a large file in parallel segments", async () => {
+    const from = folder("big-from");
+    const to = folder("big-to");
+    const data = crypto.randomBytes(24 * 1024 * 1024);
+    fs.writeFileSync(path.join(from, "big.bin"), data);
+
+    const done = await transfer({
+      sourcePaths: [path.join(from, "big.bin")],
+      destPath: path.join(to, "big.bin"),
+      parallelSegmentCount: 4,
+    });
+    expect(done.status, JSON.stringify(done)).toBe("success");
+    expect(fs.readFileSync(path.join(to, "big.bin")).equals(data)).toBe(true);
+  }, 60_000);
+
+  it("copies a folder with tar", async () => {
+    const from = folder("tar-from");
+    fs.mkdirSync(path.join(from, "inner"));
+    fs.writeFileSync(path.join(from, "inner", "x.txt"), "x");
+    fs.writeFileSync(path.join(from, "y.txt"), "y");
+    const to = folder("tar-to");
+
+    const done = await transfer({
+      sourcePaths: [from],
+      destPath: to,
+      methodPreference: "tar",
+    });
+    expect(done.status, JSON.stringify(done)).toBe("success");
+    expect(
+      fs.readFileSync(path.join(to, "tar-from", "inner", "x.txt"), "utf8"),
+    ).toBe("x");
+  });
+
+  it("copies a folder item by item over SFTP", async () => {
+    const from = folder("item-from");
+    fs.mkdirSync(path.join(from, "deep", "er"), { recursive: true });
+    fs.writeFileSync(path.join(from, "deep", "er", "z.txt"), "z");
+    fs.writeFileSync(path.join(from, "top.txt"), "top");
+    const to = folder("item-to");
+
+    const done = await transfer({
+      sourcePaths: [from],
+      destPath: to,
+      methodPreference: "item_sftp",
+    });
+    expect(done.status, JSON.stringify(done)).toBe("success");
+    expect(
+      fs.readFileSync(
+        path.join(to, "item-from", "deep", "er", "z.txt"),
+        "utf8",
+      ),
+    ).toBe("z");
+  });
+
+  it("moves files and removes the source", async () => {
+    const from = folder("move-from");
+    fs.writeFileSync(path.join(from, "m.txt"), "m");
+    const to = folder("move-to");
+
+    const done = await transfer({
+      sourcePaths: [path.join(from, "m.txt")],
+      destPath: path.join(to, "m.txt"),
+      move: true,
+    });
+    expect(done.status, JSON.stringify(done)).toBe("success");
+    expect(done.sourceDeleted).toBe(true);
+    expect(fs.existsSync(path.join(to, "m.txt"))).toBe(true);
+    expect(fs.existsSync(path.join(from, "m.txt"))).toBe(false);
+  });
+
+  it("fails cleanly when the source is missing", async () => {
+    const done = await transfer({
+      sourcePaths: [path.join(root, "nope", "gone.txt")],
+      destPath: folder("missing-to"),
+    });
+    expect(done.status).not.toBe("success");
+  });
+
+  it("lists, cancels, retries and cleans up a transfer", async () => {
+    const from = folder("cancel-from");
+    fs.writeFileSync(
+      path.join(from, "c.bin"),
+      crypto.randomBytes(16 * 1024 * 1024),
+    );
+    const to = folder("cancel-to");
+    const start = await server.request("POST", "/transferToHost", {
+      body: {
+        sourceSessionId: "src",
+        destSessionId: "dst",
+        sourcePaths: [path.join(from, "c.bin")],
+        destPath: path.join(to, "c.bin"),
+      },
+    });
+    expect(start.status).toBe(200);
+    const { transferId } = start.body;
+
+    const active = await server.request("GET", "/activeTransfers");
+    expect(active.status).toBe(200);
+
+    const cancel = await server.request(
+      "POST",
+      `/transferCancel/${transferId}`,
+    );
+    expect(cancel.status).toBe(200);
+    const done = await waitForTransfer(transferId);
+    expect(["cancelled", "success"]).toContain(done.status);
+
+    const cleanup = await server.request(
+      "POST",
+      `/transferCleanup/${transferId}`,
+    );
+    expect(cleanup.status).toBeLessThan(500);
+
+    const retry = await server.request("POST", `/transferRetry/${transferId}`);
+    expect(retry.status).toBeLessThan(500);
+    if (retry.status === 200 && retry.body.transferId) {
+      await waitForTransfer(retry.body.transferId);
+    }
+  }, 60_000);
+
+  it("refuses another user's transfer and unknown ids", async () => {
+    const res = await server.request("GET", "/transferStatus/not-a-transfer");
+    expect(res.status).toBe(404);
+    const theirs = await server.request("POST", "/transferToHost", {
+      user: "user-2",
+      body: {
+        sourceSessionId: "src",
+        destSessionId: "dst",
+        sourcePaths: [root],
+        destPath: root,
+      },
+    });
+    expect(theirs.status).toBe(403);
+  });
+});

@@ -1,6 +1,9 @@
 import crypto from "crypto";
 import { DIAL_ADDRESS_SETTING } from "./engine/worker/remote.js";
-import { typedAddress, typedAddressAllowed } from "./typed-address.js";
+import {
+  typedAddress,
+  typedAddressAllowed,
+} from "../../hosts/typed-address.js";
 import { launchNativeRdp } from "./native-rdp.js";
 import net from "net";
 import path from "path";

@@ -6,6 +6,7 @@ import { CARD_DEFINITIONS } from "./cards";
 import type { HostMetricsApi } from "./host-metrics-api";
 import { useMetricsFeed } from "./metrics-feed";
 import { liveIntervalMs } from "./live-metrics";
+import { renderLiveSummary } from "./cards/LiveSummary";
 
 interface TileProps {
   hostId: number;
@@ -46,6 +47,8 @@ export function createHostPageTile(
         </div>
       );
     }
+    const summary = renderLiveSummary(cardId, metrics, histories);
+    if (summary) return summary;
     return (
       <div className="h-full [&>div]:h-full">
         {def.render({ metrics, histories, hostId })}

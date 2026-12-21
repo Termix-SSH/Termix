@@ -10,7 +10,7 @@ import {
   type DashboardCardProps,
 } from "@/app-api";
 import { Button } from "@/components/button";
-import { ListBadge, ListRow, PanelList } from "@/components/list-kit";
+import { List, ListBadge, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 
 const POLL_MS = 60_000;
@@ -89,7 +89,8 @@ export function DockerHostsCard({ isVisible }: DashboardCardProps) {
           <RefreshIcon busy={Boolean(loading)} className="size-icon" />
         </Button>
       </div>
-      <PanelList
+      <List
+        fill
         empty={<p className="p-3 text-small text-fg-dim">{t("card.empty")}</p>}
       >
         {rows.map((row, index) => {
@@ -123,7 +124,7 @@ export function DockerHostsCard({ isVisible }: DashboardCardProps) {
             />
           );
         })}
-      </PanelList>
+      </List>
     </div>
   );
 }

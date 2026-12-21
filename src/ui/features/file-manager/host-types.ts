@@ -1,4 +1,4 @@
-import type { HostSshOptions } from "@/app-api";
+import type { HostSshOptions, QuickConnectLogin } from "@/app-api";
 
 /** A host as the shell hands it to the file manager. */
 export interface SSHHost {
@@ -40,6 +40,10 @@ export interface SSHHost {
   permissionLevel?: "connect" | "view" | "edit" | "manage";
   /** Enabled plugins' host-scope settings, keyed by plugin id. */
   pluginSettings?: Record<string, Record<string, unknown>>;
+  /** A Quick Connect host's login for FTP, WebDAV or SMB; never saved. */
+  quickConnectLogin?: QuickConnectLogin;
+  /** A Quick Connect tab's own id, since it has no saved row id. */
+  quickConnectId?: string;
 }
 
 export interface FileItem {

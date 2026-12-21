@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CARD_GAP } from "@/components/card-grid/layout";
 import {
   autoSlots,
   decodeGrid,
@@ -112,7 +113,7 @@ describe("default dashboard grid", () => {
       "hosts",
       "recent_activity",
     ]);
-    expect(grid[0]).toMatchObject({ x: 0, y: 0, w: 12 });
+    expect(grid[0]).toMatchObject({ x: 0, y: 0, w: 12, h: 104 });
     expect(grid[1]).toMatchObject({ x: 0, w: 6 });
     expect(grid[2]).toMatchObject({ x: 6, w: 6, y: grid[1].y });
   });
@@ -131,10 +132,12 @@ describe("default dashboard grid", () => {
     expect(links).toMatchObject({ x: 0, w: 12, y: end(grid.slice(0, 4)) });
   });
 
-  it("puts Needs attention under the fleet numbers", () => {
-    const grid = defaultGrid(["attention"]);
-    expect(grid[1]).toMatchObject({ id: "attention", x: 0, w: 12 });
-    expect(grid[2].y).toBe(grid[1].y + (grid[1].h ?? 0));
+  it("leaves Needs attention and Clock for the card picker", () => {
+    expect(defaultGrid(["attention", "clock"]).map((card) => card.id)).toEqual([
+      "fleet",
+      "hosts",
+      "recent_activity",
+    ]);
   });
 
   it("keeps every card inside the 12 columns", () => {
@@ -146,8 +149,9 @@ describe("default dashboard grid", () => {
   });
 
   it("grows the host row so the dashboard reaches the bottom of the view", () => {
-    expect(end(defaultGrid([], 1200))).toBe(1200);
-    expect(end(defaultGrid(["service_links"], 1300))).toBe(1300);
+    // The view's padding above and below and the gap between rows take room.
+    expect(end(defaultGrid([], 1200))).toBe(1200 - 3 * CARD_GAP);
+    expect(end(defaultGrid(["service_links"], 1300))).toBe(1300 - 4 * CARD_GAP);
     expect(end(defaultGrid([], 300))).toBe(end(defaultGrid([])));
   });
 });
@@ -196,6 +200,12 @@ describe("merged cards in saved layouts", () => {
       ["fleet", 0, 200],
       ["recent_activity", 200, 300],
     ]);
+  });
+
+  it("makes room for wrapped fleet readings on a narrow dashboard", () => {
+    const grid = defaultGrid([], 0, false, 150);
+    expect(grid[0].h).toBe(150);
+    expect(grid[1].y).toBe(150);
   });
 
   it("keeps an existing fleet card and drops the old ones", () => {

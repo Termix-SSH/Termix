@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import type { Tab } from "@/types/ui-types";
 
 const m = vi.hoisted(() => ({
   manualCreate: true,
+  pinned: [] as string[],
+  tabs: [] as Tab[],
   openHostEditor: vi.fn(),
 }));
 
@@ -12,8 +15,8 @@ vi.mock("@/app-api", async (importOriginal) => ({
 }));
 vi.mock("@/shell/controller/ShellControllerProvider", () => ({
   useShellController: () => ({
-    hosts: { tree: null, loading: false, edit: vi.fn() },
-    tabs: { list: [], activeId: null, connectHost: vi.fn() },
+    hosts: { tree: null, list: [], loading: false, edit: vi.fn() },
+    tabs: { list: m.tabs, activeId: null, connectHost: vi.fn() },
     callbacks: { openHostEditor: m.openHostEditor },
     regions: {
       left: {
@@ -35,9 +38,13 @@ vi.mock("@/features/classic-layout/sidebar/HostsPanel", () => ({
 }));
 vi.mock("@/shell/frame/pages", () => ({
   usePages: () => [],
-  usePagePins: () => ({ pinned: [] }),
+  usePagePins: () => ({ pinned: m.pinned }),
 }));
-vi.mock("@/shell/frame/PageList", () => ({ PageList: () => null }));
+vi.mock("@/shell/frame/PageMenu", () => ({ PageMenu: () => null }));
+vi.mock("@/shell/frame/PinnedPages", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shell/frame/PinnedPages")>()),
+  PinnedPages: () => null,
+}));
 vi.mock("@/shell/frame/SidebarFooter", () => ({
   Footer: () => null,
   Logo: () => null,
@@ -49,6 +56,7 @@ vi.mock("@/shell/frame/FindList", () => ({
 }));
 
 import { FrameSidebar } from "@/shell/frame/FrameSidebar";
+import { createPane, createSplitState } from "@/shell/split/split-tree";
 import { defaultLayout } from "@/shell/layout/layout-settings";
 
 const DEFAULT_LAYOUT = defaultLayout();
@@ -56,6 +64,8 @@ const DEFAULT_LAYOUT = defaultLayout();
 describe("FrameSidebar", () => {
   beforeEach(() => {
     m.manualCreate = true;
+    m.pinned = [];
+    m.tabs = [];
     m.openHostEditor.mockClear();
   });
 
@@ -72,5 +82,32 @@ describe("FrameSidebar", () => {
     m.manualCreate = false;
     render(<FrameSidebar layout={DEFAULT_LAYOUT} onNavigate={vi.fn()} />);
     expect(screen.queryByRole("button", { name: "frame.addHost" })).toBeNull();
+  });
+
+  it("places the full-width sessions section below the pinned resize handle", () => {
+    m.pinned = ["dashboard"];
+    m.tabs = [
+      {
+        id: "split-1",
+        instanceId: "split-1",
+        label: "Split 1",
+        type: "split-screen",
+        openedAt: 0,
+        split: createSplitState(createPane()),
+      },
+    ];
+    render(<FrameSidebar layout={DEFAULT_LAYOUT} onNavigate={vi.fn()} />);
+    const pinned = screen.getByTestId("pinned-pages");
+    const handle = screen.getByRole("separator", {
+      name: "frame.resizePinned",
+    });
+    const sessions = screen.getByTestId("open-sessions");
+    expect(handle.parentElement).toBe(pinned.nextElementSibling);
+    expect(sessions).toBe(handle.parentElement?.nextElementSibling);
+    expect(sessions.getAttribute("data-edge")).toBe("top");
+    expect(sessions.textContent).toContain("Split 1");
+    expect(
+      sessions.nextElementSibling?.contains(screen.getByTestId("hosts")),
+    ).toBe(true);
   });
 });

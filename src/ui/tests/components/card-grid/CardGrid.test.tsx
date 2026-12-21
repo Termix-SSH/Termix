@@ -16,14 +16,14 @@ const grid = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@/components/tile-grid/TileGrid", () => ({
-  TileGrid: (props: NonNullable<typeof grid.props>) => {
+vi.mock("@/components/card-grid/grid", () => ({
+  GridCanvas: (props: NonNullable<typeof grid.props>) => {
     grid.props = props;
     return <div data-testid="grid" />;
   },
 }));
-vi.mock("@/components/tile-grid/TilePicker", () => ({
-  TilePicker: ({
+vi.mock("@/components/card-grid/CardPicker", () => ({
+  CardPicker: ({
     entries,
     onAdd,
     onClose,

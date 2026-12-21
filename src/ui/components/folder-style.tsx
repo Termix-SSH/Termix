@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SearchBox } from "@/components/search-box";
 import {
   BeakerIcon,
   BookmarkIcon,
@@ -10,6 +11,7 @@ import {
   CodeIcon,
   ContainerIcon,
   CpuIcon,
+  DashIcon,
   DatabaseIcon,
   DeviceDesktopIcon,
   DeviceMobileIcon,
@@ -31,7 +33,6 @@ import {
   PersonIcon,
   PulseIcon,
   RocketIcon,
-  SearchIcon,
   ServerIcon,
   ShieldCheckIcon,
   ShieldIcon,
@@ -54,7 +55,7 @@ export { DEFAULT_FOLDER_COLOR };
 
 // Saved folders keep their icon names from older versions, so every old name
 // still has an icon even where two names now share one.
-const FOLDER_ICON_MAP: Record<string, Icon> = {
+export const FOLDER_ICON_MAP: Record<string, Icon> = {
   folder: FileDirectoryIcon,
   "folder-open": FileDirectoryOpenFillIcon,
   "folder-git": FileDirectoryIcon,
@@ -74,7 +75,7 @@ const FOLDER_ICON_MAP: Record<string, Icon> = {
   "globe-2": GlobeIcon,
   terminal: TerminalIcon,
   cpu: CpuIcon,
-  memory: CpuIcon,
+  memory: MeterIcon,
   shield: ShieldIcon,
   "shield-check": ShieldCheckIcon,
   lock: LockIcon,
@@ -136,6 +137,16 @@ function isValidHex(value: string): boolean {
   return HEX_RE.test(value.trim());
 }
 
+/** The accent color right now, for the color input when no color is set. */
+function accentHex(): string {
+  if (typeof document === "undefined") return DEFAULT_FOLDER_COLOR;
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue("--color-accent")
+    .trim();
+  return isValidHex(value) ? value : DEFAULT_FOLDER_COLOR;
+}
+
+/** An empty value means the accent color, which follows the theme. */
 export function HexColorPicker({
   value,
   onChange,
@@ -143,37 +154,114 @@ export function HexColorPicker({
   value: string;
   onChange: (hex: string) => void;
 }) {
-  const safe = isValidHex(value) ? value : DEFAULT_FOLDER_COLOR;
+  const { t } = useTranslation();
+  const safe = isValidHex(value) ? value : accentHex();
+  const swatch = (picked: boolean) =>
+    `size-6 rounded-control border ${
+      picked
+        ? "ring-2 ring-offset-1 ring-offset-background ring-focus"
+        : "opacity-80 hover:opacity-100"
+    }`;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
         <input
           type="color"
           value={safe}
+          aria-label={t("hosts.folderColor")}
           onChange={(e) => onChange(e.target.value)}
-          className="h-control w-action-row shrink-0 cursor-pointer rounded-none border border-line bg-transparent p-0"
+          className="h-control w-action-row shrink-0 cursor-pointer rounded-control border border-line bg-transparent p-0"
         />
         <Input
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={DEFAULT_FOLDER_COLOR}
+          placeholder={t("hosts.folderAccentColor")}
           className="font-mono"
           maxLength={7}
         />
       </div>
       <div className="flex flex-wrap gap-1">
+        <button
+          type="button"
+          onClick={() => onChange("")}
+          aria-label={t("hosts.folderAccentColor")}
+          title={t("hosts.folderAccentColor")}
+          className={`${swatch(!value)} bg-accent`}
+        />
         {SUGGESTED_FOLDER_COLORS.map((c) => (
           <button
             key={c}
             type="button"
             onClick={() => onChange(c)}
-            className={`size-6 rounded-none border ${
-              value.toLowerCase() === c.toLowerCase()
-                ? "ring-2 ring-offset-1 ring-offset-background ring-focus"
-                : "opacity-80 hover:opacity-100"
-            }`}
+            aria-label={c}
+            className={swatch(value.toLowerCase() === c.toLowerCase())}
             style={{ backgroundColor: c }}
           />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** A search box over a grid of icons. `none` adds a first "no icon" choice. */
+export function IconGridPicker({
+  ids,
+  value,
+  onChange,
+  render,
+  none,
+}: {
+  ids: readonly string[];
+  value: string;
+  onChange: (icon: string) => void;
+  render: (id: string, picked: boolean) => React.ReactNode;
+  none?: string;
+}) {
+  const { t } = useTranslation();
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const filtered = needle
+    ? ids.filter((id) => id.toLowerCase().includes(needle))
+    : ids;
+  const cell = (picked: boolean) =>
+    `flex items-center justify-center h-control rounded-control border ${
+      picked
+        ? "border-accent bg-selected"
+        : "border-line text-fg-dim hover:text-fg"
+    }`;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <SearchBox
+        value={query}
+        onChange={setQuery}
+        placeholder={t("hosts.iconSearchPlaceholder")}
+      />
+      <div className="grid grid-cols-8 gap-1 max-h-form-label overflow-y-auto pr-1">
+        {none && !needle && (
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            title={none}
+            aria-label={none}
+            aria-pressed={!value}
+            className={cell(!value)}
+          >
+            <DashIcon className="size-4" />
+          </button>
+        )}
+        {filtered.map((id) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => onChange(id)}
+            title={id}
+            aria-label={id}
+            aria-pressed={value === id}
+            className={cell(value === id)}
+          >
+            {render(id, value === id)}
+          </button>
         ))}
       </div>
     </div>
@@ -189,46 +277,18 @@ export function IconPicker({
   color?: string;
   onChange: (icon: string) => void;
 }) {
-  const { t } = useTranslation();
-  const [query, setQuery] = useState("");
-  const filtered = query.trim()
-    ? FOLDER_ICON_IDS.filter((id) =>
-        id.toLowerCase().includes(query.trim().toLowerCase()),
-      )
-    : FOLDER_ICON_IDS;
-
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-2 px-2 h-control bg-content border border-line rounded-none">
-        <SearchIcon className="size-3 text-fg-dim shrink-0" />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("hosts.iconSearchPlaceholder")}
-          className="flex-1 text-small bg-transparent outline-none placeholder:text-fg-dim text-fg min-w-0"
+    <IconGridPicker
+      ids={FOLDER_ICON_IDS}
+      value={value}
+      onChange={onChange}
+      render={(id, picked) => (
+        <FolderIconEl
+          icon={id}
+          className="size-4"
+          style={picked ? { color } : undefined}
         />
-      </div>
-      <div className="grid grid-cols-8 gap-1 max-h-form-label overflow-y-auto pr-1">
-        {filtered.map((id) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => onChange(id)}
-            title={id}
-            className={`flex items-center justify-center h-control border ${
-              value === id
-                ? "border-accent bg-selected"
-                : "border-line text-fg-dim hover:text-fg hover:border-line"
-            }`}
-          >
-            <FolderIconEl
-              icon={id}
-              className="size-4"
-              style={value === id ? { color } : undefined}
-            />
-          </button>
-        ))}
-      </div>
-    </div>
+      )}
+    />
   );
 }

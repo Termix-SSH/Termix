@@ -94,7 +94,7 @@ function SshTerminalWidget({
           </span>
         </div>
         <button
-          className={`flex h-control items-center gap-1 px-3 text-small font-strong text-accent ${kit.pickedBox} ${kit.hoverSelected}`}
+          className={`flex h-control items-center gap-1 px-3 text-small font-strong text-link ${kit.pickedBox} ${kit.hoverSelected}`}
           onClick={() => setStarted(true)}
         >
           <PlayIcon size={12} />

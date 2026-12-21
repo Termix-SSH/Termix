@@ -64,6 +64,8 @@ import {
 } from "@/plugins/open-plugins";
 import type { OpenTabOptions, RestoreTarget } from "./types";
 import { useTabHistory } from "./use-tab-history";
+import { startPageToOpen } from "./start-page";
+import { getLayout } from "@/shell/layout/use-layout";
 
 const PENDING_TARGET_MS = 60_000;
 
@@ -182,16 +184,24 @@ export function useTabs({
     paneId: string;
     at: number;
     fresh: boolean;
+    /** How long the aim holds, for clicks that may not open a tab at all. */
+    ttl: number;
   } | null>(null);
   // Set while a saved layout is applied, so its tabs stay where it puts them.
   const suppressPaneTargetRef = useRef(false);
 
-  function targetPane(splitTabId: string, paneId: string, fresh = false) {
+  function targetPane(
+    splitTabId: string,
+    paneId: string,
+    fresh = false,
+    ttl = PENDING_TARGET_MS,
+  ) {
     pendingPaneTargetRef.current = {
       splitTabId,
       paneId,
       at: Date.now(),
       fresh,
+      ttl,
     };
   }
 
@@ -212,7 +222,7 @@ export function useTabs({
     const existing = current.find((tab) => tab.id === tabId);
 
     let target: { splitTabId: string; paneId: string } | null = null;
-    if (pending && Date.now() - pending.at < PENDING_TARGET_MS) {
+    if (pending && Date.now() - pending.at < pending.ttl) {
       const split = current.find((tab) => tab.id === pending.splitTabId);
       if (
         pending.fresh ||
@@ -312,6 +322,7 @@ export function useTabs({
   // On load: always read saved tabs from DB so background sessions are preserved across refreshes.
   // If reopenTabsOnLogin is on, also restore them as open tabs in the tab bar.
   const tabRestoreAttemptedRef = useRef(false);
+  const tabsRestoredRef = useRef(false);
   useEffect(() => {
     // Waits for plugins too, so a plugin's saved tabs come back as themselves.
     if (!hostsLoaded || !userPrefsLoaded || !pluginsSettled) return;
@@ -387,12 +398,21 @@ export function useTabs({
                 return newTabs.length > 0 ? [...prev, ...newTabs] : prev;
               });
               setActiveTabId(restoredTabs[0].id);
+              tabsRestoredRef.current = true;
             }
             // Restored tabs are in the tab bar, not in background records
           }
         } else {
-          // Not restoring to tab bar, keep as background records for ConnectionsPanel
-          setBackgroundTabRecords(savedTabs as OpenTabRecord[]);
+          // Keep the sessions still running on the server to reopen. The rest
+          // can never come back, so forget them or they pile up per reload.
+          const open = new Set(tabsRef.current.map((tab) => tab.instanceId));
+          const running: OpenTabRecord[] = [];
+          for (const saved of savedTabs as OpenTabRecord[]) {
+            if (sessionByInstanceId.has(saved.id)) running.push(saved);
+            else if (!open.has(saved.id))
+              deleteOpenTab(saved.id).catch(() => {});
+          }
+          setBackgroundTabRecords(running);
         }
       } catch {
         // silently fail
@@ -778,6 +798,20 @@ export function useTabs({
   const openSingletonTabRef = useRef(openSingletonTab);
   openSingletonTabRef.current = openSingletonTab;
 
+  // Settings > Layout > Open to: the page shown after sign in.
+  const startPageDoneRef = useRef(false);
+  useEffect(() => {
+    if (!tabsReady || startPageDoneRef.current) return;
+    startPageDoneRef.current = true;
+    const page = startPageToOpen(
+      getLayout().startPage,
+      activeTabId,
+      tabsRestoredRef.current,
+    );
+    if (page) openSingletonTabRef.current(page as TabType);
+    // Runs once, when the tabs are first ready.
+  }, [tabsReady]);
+
   useEffect(() => {
     const handler = () => openSingletonTabRef.current("plugins");
     window.addEventListener(OPEN_PLUGINS_EVENT, handler);
@@ -831,7 +865,11 @@ export function useTabs({
   function doCloseTab(id: string) {
     const tabToClose = tabs.find((t) => t.id === id);
     if (tabToClose?.terminalRef?.current?.disconnect) {
-      tabToClose.terminalRef.current.disconnect();
+      try {
+        tabToClose.terminalRef.current.disconnect();
+      } catch (error) {
+        console.error("Could not disconnect the closing tab", error);
+      }
     }
     if (tabToClose?.instanceId && isPersistentTabType(tabToClose.type)) {
       deleteOpenTab(tabToClose.instanceId).catch(() => {});
@@ -896,7 +934,7 @@ export function useTabs({
     const tab = tabsRef.current.find((t) => t.id === id);
     const guard = tab?.terminalRef?.current?.confirmClose;
     if (guard && !(await guard())) return;
-    if (!(await canCloseTab(id))) return;
+    if (!(await canCloseTab(id, confirmRef.current ?? undefined))) return;
     const confirmEnabled = localStorage.getItem("confirmTabClose") === "true";
     const connected =
       !!tab &&

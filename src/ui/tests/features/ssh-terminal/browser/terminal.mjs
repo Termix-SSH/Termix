@@ -85,7 +85,7 @@ try {
       algorithm: "ssh-ed25519",
     },
   });
-  await page.getByRole("button", { name: "Accept & Continue" }).click();
+  await page.getByRole("button", { name: "Accept & continue" }).click();
   await received(
     "host_key_verification_response",
     (data) => data.action === "accept",

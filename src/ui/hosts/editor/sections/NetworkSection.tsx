@@ -28,21 +28,18 @@ const IP_FAMILY_KEYS: Record<string, string> = {
   ipv6: "manage.ipFamilyIpv6",
 };
 
-/** The way from Termix to the host: jumps, proxies, knocks, keepalive. */
+/** The way from Termix to the host: proxies, knocks, keepalive. */
 export function NetworkSection({
   state,
   hosts,
-  host,
 }: {
   state: HostFormState;
   hosts: Host[];
-  host: Host | null;
 }) {
   const { t } = useTranslation();
   const { form, setField, protocols } = state;
   const ids = useId();
   const pluginProtocols = useHostProtocols();
-  const otherHosts = hosts.filter((item) => !host || item.id !== host.id);
   const path =
     form.useSocks5 &&
     ((form.socks5ProxyMode === "single" && form.socks5Host) ||
@@ -64,43 +61,6 @@ export function NetworkSection({
 
   return (
     <>
-      <DefaultsOnly settingKey="core.jumpHosts">
-        <FormRow
-          label={
-            <DefaultLabel
-              label={t("hosts.jumpHostChainLabel")}
-              settingKey="core.jumpHosts"
-            />
-          }
-        >
-          <RowList
-            items={form.jumpHosts}
-            onChange={(items) => setField("jumpHosts", items)}
-            make={() => ({ hostId: "" })}
-            addLabel={t("hosts.addJumpBtn")}
-            empty={t("hosts.noJumpHosts")}
-          >
-            {(jump, update, index) => (
-              <div className="min-w-0 flex-1">
-                <Choice
-                  label={t("hostEditor.jumpNumber", { number: index + 1 })}
-                  value={String(jump.hostId ?? "")}
-                  onChange={(hostId) => update({ hostId })}
-                  placeholder={t("hosts.selectAServer")}
-                  options={[
-                    { value: "", label: t("hosts.selectAServer") },
-                    ...otherHosts.map((item) => ({
-                      value: String(item.id),
-                      label: item.name || item.ip,
-                    })),
-                  ]}
-                />
-              </div>
-            )}
-          </RowList>
-        </FormRow>
-      </DefaultsOnly>
-
       <SwitchField
         label={t("hosts.useSocks5Proxy")}
         hint={t("hosts.useSocks5ProxyDesc")}

@@ -15,7 +15,7 @@ import {
 } from "@/components/icons";
 import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane, ToolRow } from "@/components/pane";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import {
   downloadFile,
   listDirectory,
@@ -164,7 +164,7 @@ export function GuacamoleFileBrowser({
       </ToolRow>
       <Pane
         edge="top"
-        role="listbox"
+        role="group"
         aria-label={t("remoteDesktop.files.title")}
         className="min-h-0 flex-1 overflow-y-auto"
       >

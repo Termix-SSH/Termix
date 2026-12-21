@@ -49,9 +49,40 @@ describe("DataView", () => {
     );
     const grid = container.querySelector(".grid") as HTMLElement;
     expect(grid.className).not.toContain("md:grid-cols-2");
-    expect(grid.className).not.toContain("gap-");
+    // Cards stand apart with a gap; each draws its own box.
+    expect(grid.className).toContain("gap-3");
     // jsdom 31 folds the calc, so "/ 3" reads as "33.33...%"
     expect(grid.style.gridTemplateColumns).toMatch(/\/ 3|33\.33/);
+  });
+
+  it("gives the list table rows, headers and cells for screen readers", () => {
+    renderView("list");
+    expect(screen.getByRole("table")).toBeTruthy();
+    expect(screen.getAllByRole("row")).toHaveLength(3);
+    expect(screen.getByRole("columnheader").textContent).toBe("Name");
+    expect(screen.getAllByRole("cell").map((c) => c.textContent)).toEqual([
+      "alpha",
+      "beta",
+    ]);
+  });
+
+  it("names an empty header for screen readers", () => {
+    render(
+      <DataView
+        items={items}
+        view="list"
+        getKey={(item) => item.id}
+        renderCard={() => null}
+        columns={{ base: 1 }}
+        listColumns={[
+          { key: "name", header: "Name", width: "1fr", cell: (i) => i.name },
+          { key: "menu", header: "", width: "auto", cell: () => null },
+        ]}
+        empty={null}
+      />,
+    );
+    const headers = screen.getAllByRole("columnheader");
+    expect(headers[1].querySelector(".sr-only")?.textContent).toBeTruthy();
   });
 
   it("renders a header and clickable rows in list mode", () => {

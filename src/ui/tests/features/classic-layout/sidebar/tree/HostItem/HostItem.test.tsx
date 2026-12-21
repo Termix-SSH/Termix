@@ -970,8 +970,20 @@ describe("HostItem open mark", () => {
     renderOpen({});
     const name = screen.getByText("web-01");
     expect(name.getAttribute("data-open")).toBe("true");
-    expect(name.className).toContain("text-accent");
+    expect(name.className).toContain("text-link");
     expect(screen.queryByTestId("host-open-mark")).toBeNull();
+  });
+
+  it("marks the active row and keeps its connection status stripe", () => {
+    renderOpen({ frontHostId: baseHost.id, openInTree: false });
+    const name = screen.getByText("web-01");
+    const row = name.closest("[data-host-id]")!;
+    expect(row.getAttribute("aria-current")).toBe("true");
+    expect(row.classList.contains("bg-selected")).toBe(true);
+    expect(
+      row.querySelector(".host-status-stripe")?.classList.contains("invisible"),
+    ).toBe(false);
+    expect(name.classList.contains("text-link")).toBe(false);
   });
 
   it("keeps no tool tray and puts the close button at the row end", () => {

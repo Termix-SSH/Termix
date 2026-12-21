@@ -1,15 +1,21 @@
 import { asLocalJob } from "@/jobs";
 import { InlineView } from "@/components/surface/surface-scope";
-import { FormFooter } from "@/components/list-kit";
+import { SearchBox } from "@/components/search-box";
+import { FormFooter } from "@/components/form-row";
 import { getErrorMessage } from "@/lib/error-message";
 import { usePluginStore } from "@/plugin-host/plugin-store";
-import { Button } from "@/components/button";
+import { ButtonGroup } from "@/components/button";
+import { SectionCard, SectionColumns } from "@/components/section-card";
+import {
+  ChecklistIcon,
+  CodeIcon,
+  DownloadIcon,
+  ServerIcon,
+} from "@/components/icons";
 import { Checkbox } from "@/components/checkbox";
-import { Input } from "@/components/input";
 import { type SSHHostWithStatus } from "@/main-axios";
 import { useTranslation, type PluginApiClient } from "@/app-api";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { SearchIcon } from "@/components/icons";
 import { toast } from "sonner";
 import {
   buildExportPayload,
@@ -221,6 +227,7 @@ export function ExportDialog({
       open={open}
       onOpenChange={(next) => !next && onClose()}
       title={t("hosts.export.title")}
+      icon={<DownloadIcon className="size-icon" />}
       width="wide"
       footer={
         <FormFooter
@@ -229,116 +236,108 @@ export function ExportDialog({
           onSave={() => void handleExport()}
           saveLabel={t("hosts.export.confirm")}
           disabled={!canExport}
+          status={
+            <span className="text-fg-dim">
+              {count === 0
+                ? t("hosts.export.noneSelected")
+                : `${t("hosts.export.summary", {
+                    selected: count,
+                    total: exportableHosts.length,
+                  })} | ${
+                    withCredentials
+                      ? t("hosts.export.credentialsIncluded")
+                      : t("hosts.export.credentialsExcluded")
+                  }`}
+            </span>
+          }
         />
       }
     >
-      <div className="flex flex-col md:flex-row gap-4 flex-1 min-h-0 min-w-0 overflow-y-auto md:overflow-visible">
-        <div className="flex flex-col gap-2 md:w-list shrink-0 min-h-0">
-          <div className="text-small text-fg-dim">
-            {t("hosts.export.scope")}
-          </div>
-          <div className="flex gap-1">
-            <Button
-              aria-pressed={scope === "all"}
-              onClick={() => setScope("all")}
-            >
-              {t("hosts.export.scopeAll")}
-            </Button>
-            <Button
-              aria-pressed={scope === "selected"}
-              onClick={() => setScope("selected")}
-            >
-              {t("hosts.export.scopeSelected")}
-            </Button>
-          </div>
-          <div className="relative">
-            <SearchIcon className="size-icon absolute left-2 top-1/2 -translate-y-1/2 text-fg-dim" />
-            <Input
-              className="pl-6 h-control text-small"
-              placeholder={t("hosts.export.searchHosts")}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              disabled={scope === "all"}
+      <SectionColumns
+        side={
+          <SectionCard
+            title={t("hosts.export.preview")}
+            icon={<CodeIcon />}
+            bodyClassName="gap-0 p-0"
+          >
+            <pre className="max-h-side-list min-w-0 overflow-auto whitespace-pre p-3 font-mono text-small text-fg-dim">
+              {preview}
+            </pre>
+          </SectionCard>
+        }
+      >
+        <SectionCard
+          title={t("hosts.export.scope")}
+          icon={<ServerIcon />}
+          help={{ core: "importExport" }}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <ButtonGroup
+              label={t("hosts.export.scope")}
+              value={scope}
+              onChange={(next) => setScope(next as "all" | "selected")}
+              items={[
+                { value: "all", label: t("hosts.export.scopeAll") },
+                { value: "selected", label: t("hosts.export.scopeSelected") },
+              ]}
             />
-          </div>
-          <div className="flex-1 min-h-0 overflow-y-auto max-h-side-list flex flex-col gap-1 pr-1">
-            {visibleHosts.map((host) => {
-              const key = hostKey(host as unknown as Record<string, unknown>);
-              return (
-                <label
-                  key={String(host.id)}
-                  className="flex items-center gap-2 text-small cursor-pointer"
-                >
-                  <Checkbox
-                    checked={scope === "all" || selectedKeys.has(key)}
-                    disabled={scope === "all"}
-                    onCheckedChange={() => toggleHost(key)}
-                  />
-                  <span className="truncate">{host.name}</span>
-                </label>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2 md:w-form-label shrink-0 md:overflow-y-auto">
-          <div className="text-small text-fg-dim">
-            {t("hosts.export.include")}
-          </div>
-          <label className="flex items-center gap-2 text-small text-fg-dim">
-            <Checkbox checked disabled />
-            <span>{t("hosts.export.groupConnection")}</span>
-          </label>
-          <label className="flex items-center gap-2 text-small cursor-pointer">
-            <Checkbox
-              checked={withCredentials}
-              onCheckedChange={(v) => setWithCredentials(v === true)}
-            />
-            <span>{t("hosts.export.groupCredentials")}</span>
-          </label>
-          {GROUPS.filter((g) => g.key !== "connection").map((group) => (
-            <label
-              key={group.key}
-              className="flex items-center gap-2 text-small cursor-pointer"
-            >
-              <Checkbox
-                checked={groups.has(group.key)}
-                onCheckedChange={() => toggleGroup(group.key)}
+            {scope === "selected" && (
+              <SearchBox
+                placeholder={t("hosts.export.searchHosts")}
+                value={search}
+                onChange={setSearch}
               />
-              <span>{t(`hosts.export.${group.label}`)}</span>
-            </label>
-          ))}
-        </div>
-
-        <div className="flex flex-col gap-2 flex-1 min-w-0 min-h-0">
-          <div className="text-small text-fg-dim">
-            {t("hosts.export.preview")}
+            )}
           </div>
-          <pre className="flex-1 w-full min-w-0 overflow-auto max-h-side-list md:max-h-none font-mono text-small text-fg-dim whitespace-pre">
-            {preview}
-          </pre>
-        </div>
-      </div>
-
-      <div className="shrink-0 text-small text-fg-dim">
-        {count === 0 ? (
-          t("hosts.export.noneSelected")
-        ) : (
-          <span className="flex flex-wrap gap-x-3">
-            <span>
-              {t("hosts.export.summary", {
-                selected: count,
-                total: exportableHosts.length,
+          {scope === "selected" && (
+            <div className="flex max-h-side-list flex-col gap-2 overflow-y-auto">
+              {visibleHosts.map((host) => {
+                const key = hostKey(host as unknown as Record<string, unknown>);
+                return (
+                  <label
+                    key={String(host.id)}
+                    className="flex cursor-pointer items-center gap-2 text-normal text-fg"
+                  >
+                    <Checkbox
+                      checked={selectedKeys.has(key)}
+                      onCheckedChange={() => toggleHost(key)}
+                    />
+                    <span className="truncate">{host.name}</span>
+                  </label>
+                );
               })}
-            </span>
-            <span>
-              {withCredentials
-                ? t("hosts.export.credentialsIncluded")
-                : t("hosts.export.credentialsExcluded")}
-            </span>
-          </span>
-        )}
-      </div>
+            </div>
+          )}
+        </SectionCard>
+
+        <SectionCard title={t("hosts.export.include")} icon={<ChecklistIcon />}>
+          <div className="grid grid-cols-1 gap-2 @md:grid-cols-2">
+            <label className="flex items-center gap-2 text-normal text-fg-dim">
+              <Checkbox checked disabled />
+              <span>{t("hosts.export.groupConnection")}</span>
+            </label>
+            <label className="flex cursor-pointer items-center gap-2 text-normal text-fg">
+              <Checkbox
+                checked={withCredentials}
+                onCheckedChange={(v) => setWithCredentials(v === true)}
+              />
+              <span>{t("hosts.export.groupCredentials")}</span>
+            </label>
+            {GROUPS.filter((g) => g.key !== "connection").map((group) => (
+              <label
+                key={group.key}
+                className="flex cursor-pointer items-center gap-2 text-normal text-fg"
+              >
+                <Checkbox
+                  checked={groups.has(group.key)}
+                  onCheckedChange={() => toggleGroup(group.key)}
+                />
+                <span>{t(`hosts.export.${group.label}`)}</span>
+              </label>
+            ))}
+          </div>
+        </SectionCard>
+      </SectionColumns>
     </InlineView>
   );
 }

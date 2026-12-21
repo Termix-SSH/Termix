@@ -72,6 +72,8 @@ export interface SessionState {
   isConnected: boolean;
   isConnecting: boolean;
   isFitted: boolean;
+  /** Shown again after being hidden: the canvas stays hidden until it is redrawn. */
+  isRepainting: boolean;
   connectionError: string | null;
   showDisconnected: boolean;
   reconnectAttempt: number;
@@ -129,6 +131,7 @@ export const INITIAL_STATE: SessionState = {
   isConnected: false,
   isConnecting: false,
   isFitted: false,
+  isRepainting: false,
   connectionError: null,
   showDisconnected: false,
   reconnectAttempt: 0,

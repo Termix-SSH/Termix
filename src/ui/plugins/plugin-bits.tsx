@@ -37,7 +37,7 @@ export function PluginIconBox({
     <div
       className={cn(
         box,
-        `flex shrink-0 items-center justify-center ${kit.hoverFill} ${kit.lineBox}`,
+        `flex shrink-0 items-center justify-center rounded-control ${kit.hoverFill} ${kit.lineBox}`,
         muted && "opacity-40",
       )}
     >
@@ -96,7 +96,7 @@ export function UnverifiedBadge() {
   const { t } = useTranslation();
   return (
     <span
-      className={`inline-block shrink-0 px-1 py-0 text-small font-strong text-warn ${kit.lineBox}`}
+      className={`inline-block shrink-0 rounded-pill px-2 text-small font-strong text-warn ${kit.lineBox}`}
       title={t("plugins.manager.unverifiedHint")}
     >
       {t("plugins.manager.unverified")}
@@ -120,7 +120,7 @@ export function SourceBadge({
       : (registryName ?? t("plugins.manager.registries.customBadge"));
   return (
     <span
-      className={`inline-block max-w-form-label shrink-0 truncate px-1 py-0 align-middle text-small font-strong text-fg-dim ${kit.hoverFill} ${kit.lineBox}`}
+      className={`inline-block max-w-form-label shrink-0 truncate rounded-pill px-2 align-middle text-small font-strong text-fg-dim ${kit.hoverFill} ${kit.lineBox}`}
       title={t(`plugins.manager.registries.${source}BadgeHint`, {
         name: label,
       })}

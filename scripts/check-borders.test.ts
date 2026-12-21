@@ -21,6 +21,7 @@ const tokens = {
   link: [107, 155, 250, 1] as Color,
   scrollbar: [90, 93, 99, 1] as Color,
   overlay: [0, 0, 0, 0.6] as Color,
+  group: [49, 51, 55, 1] as Color,
 };
 const VIEW = { left: 0, top: 0, right: 1000, bottom: 800 };
 
@@ -34,6 +35,11 @@ function box(
     shadows: object[];
     layer: string;
     scroll: object | null;
+    stickyHead: boolean;
+    radius: number[];
+    control: boolean;
+    fillsWidth: boolean;
+    fillsParent: boolean;
   }> = {},
 ) {
   const [left, top, right, bottom] = rect;
@@ -50,7 +56,12 @@ function box(
     borders: extra.borders ?? [],
     shadows: extra.shadows ?? [],
     scroll: extra.scroll ?? null,
+    stickyHead: extra.stickyHead,
     skipBg: false,
+    radius: extra.radius,
+    control: extra.control ?? false,
+    fillsWidth: extra.fillsWidth ?? false,
+    fillsParent: extra.fillsParent ?? false,
   };
 }
 const line = (side: string, color: Color = LINE, width = 1) => ({
@@ -149,6 +160,10 @@ describe("check-borders analysis", () => {
     ).toEqual([]);
   });
 
+  it("takes the group color as a theme background", () => {
+    expect(kinds([box([0, 0, 10, 10], { bg: tokens.group })])).toEqual([]);
+  });
+
   it("fails a line that stops short of a corner", () => {
     expect(
       kinds([
@@ -186,6 +201,42 @@ describe("check-borders analysis", () => {
     expect(kinds(page(true, 40.6))).toContain("double-line");
   });
 
+  it("checks rows against a sticky header at rest but allows them to pass under it", () => {
+    const check = (atStartY: boolean) => {
+      const scroll = { id: 1, y: true, atStartY, rect: VIEW };
+      return kinds([
+        box([0, 0, 500, 30], {
+          stickyHead: true,
+          scroll,
+          borders: [line("bottom")],
+        }),
+        box([0, 31, 500, 50], { scroll, borders: [line("top")] }),
+      ]);
+    };
+    expect(check(true)).toContain("double-line");
+    expect(check(false)).not.toContain("double-line");
+  });
+
+  it("lets a badge's sides pass under a sticky header while scrolled", () => {
+    const check = (atStartY: boolean) => {
+      const scroll = { id: 1, y: true, atStartY, rect: VIEW };
+      return kinds([
+        box([0, 0, 500, 30], {
+          stickyHead: true,
+          scroll,
+          borders: [line("bottom")],
+        }),
+        box([100, 31.6, 160, 50], {
+          scroll,
+          borders: [line("top"), line("bottom"), line("left"), line("right")],
+          radius: [4, 4, 4, 4],
+        }),
+      ]);
+    };
+    expect(check(true).length).toBeGreaterThan(0);
+    expect(check(false)).toEqual([]);
+  });
+
   it("skips a box scrolled out of view but for a sliver", () => {
     const list = { left: 0, top: 0, right: 1000, bottom: 700 };
     const badge = box([900, 699.7, 960, 720], {
@@ -196,5 +247,106 @@ describe("check-borders analysis", () => {
     expect(kinds([badge, bar])).not.toContain("double-line");
     badge.clip = VIEW;
     expect(kinds([badge, bar])).toContain("double-line");
+  });
+  it("fails square corners on a boxed part, a float and a filled control", () => {
+    const all4 = ["top", "right", "bottom", "left"].map((s) => line(s));
+    expect(
+      kinds([
+        box([300, 100, 500, 200], { borders: all4, radius: [0, 0, 0, 0] }),
+      ]),
+    ).toEqual(["square-corner"]);
+    expect(
+      kinds([
+        box([300, 100, 500, 200], {
+          area: "float",
+          layer: "float",
+          bg: tokens.frame,
+          borders: all4,
+          radius: [6, 6, 6, 6],
+        }),
+      ]),
+    ).toEqual([]);
+    expect(
+      kinds([
+        box([300, 100, 500, 200], {
+          area: "float",
+          layer: "float",
+          bg: tokens.frame,
+          borders: all4,
+          radius: [6, 0, 6, 6],
+        }),
+      ]),
+    ).toEqual(["square-corner"]);
+    expect(
+      kinds([
+        box([300, 100, 380, 128], {
+          bg: tokens.hover,
+          control: true,
+          radius: [0, 0, 0, 0],
+        }),
+      ]),
+    ).toEqual(["square-corner"]);
+  });
+
+  it("allows square middle items of a joined button group", () => {
+    const all4 = ["top", "right", "bottom", "left"].map((s) => line(s));
+    const item = box([300, 100, 380, 128], {
+      bg: tokens.selected,
+      control: true,
+      borders: all4,
+      radius: [0, 0, 0, 0],
+    });
+    expect(kinds([item])).toEqual(["square-corner"]);
+    item.inGroup = true;
+    expect(kinds([item])).toEqual([]);
+  });
+
+  it("allows square rows, edge to edge panes and boxes with no corner data", () => {
+    const all4 = ["top", "right", "bottom", "left"].map((s) => line(s));
+    // A selected row as wide as its list.
+    expect(
+      kinds([
+        box([0, 100, 250, 130], {
+          bg: tokens.selected,
+          control: true,
+          fillsWidth: true,
+          radius: [0, 0, 0, 0],
+        }),
+      ]),
+    ).toEqual([]);
+    // A boxed pane that fills its parent.
+    expect(
+      kinds([
+        box([250, 0, 1000, 800], {
+          borders: all4,
+          fillsParent: true,
+          radius: [0, 0, 0, 0],
+        }),
+      ]),
+    ).toEqual([]);
+    // Older data without corners is not judged.
+    expect(kinds([box([300, 100, 500, 200], { borders: all4 })])).toEqual([]);
+  });
+  it("fails a field on the color under it and keeps one that stands out", () => {
+    const run = (bg: Color, under: Color) =>
+      analyzeBoxes({
+        tokens,
+        boxes: [],
+        fields: [{ desc: "input", bg, under }],
+      }).map((fault) => fault.kind);
+    expect(run(tokens.content, tokens.content)).toEqual(["field-background"]);
+    expect(run(tokens.content, tokens.frame)).toEqual([]);
+  });
+
+  it("fails menu labels that start at different places", () => {
+    const run = (starts: number[]) =>
+      analyzeBoxes({
+        tokens,
+        boxes: [],
+        menus: [{ desc: "menu", starts }],
+      }).map((fault) => fault.kind);
+    expect(run([332, 332, 333])).toEqual([]);
+    expect(run([332, 308, 332])).toEqual(["menu-align"]);
+    expect(run([308])).toEqual([]);
   });
 });

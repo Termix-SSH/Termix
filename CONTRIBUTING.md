@@ -1,19 +1,8 @@
 # Contributing
 
-This repo is all of Termix: the server, the web app, the desktop app and the plugin runtime. Read [GOALS.md](GOALS.md)
-before you suggest or build a feature.
+This repo is all of Termix: the server, the web app, the desktop app and the plugin runtime.
 
-## What gets merged
-
-Small features and fixes are welcome: an option, a column, a shortcut, a better message, a bug fix, a translation fix.
-
-Large features are not taken here, and pull requests for them are closed. That means a new page or tool, a new
-protocol, an integration with another product, a new background service, or a rework of a whole screen. Build those
-as a community plugin instead. One person maintains Termix, and every feature in it has to be kept working for years.
-
-A feature has to pass the questions in GOALS.md: it helps you connect to or look after a server, most people would use
-it, one person can maintain it, the app stays as fast, and it could not just be a plugin. If you are not sure, open an
-issue and ask before you write the code.
+Pull requests that add large new features may not be merged.
 
 ## Running it
 

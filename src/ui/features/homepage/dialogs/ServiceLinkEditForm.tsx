@@ -80,7 +80,7 @@ export function ServiceLinkEditForm({
             onChange={(e) =>
               onChange({ ...config, accentColor: e.target.value })
             }
-            className={`w-control h-control cursor-pointer ${kit.lineBox}`}
+            className={`w-control h-control cursor-pointer rounded-control ${kit.lineBox}`}
           />
           <Input
             value={config.accentColor ?? ""}

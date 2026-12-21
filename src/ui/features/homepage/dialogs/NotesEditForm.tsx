@@ -17,7 +17,7 @@ export function NotesEditForm({
           value={config.content}
           onChange={(e) => onChange({ ...config, content: e.target.value })}
           placeholder={t("homepage.notesPlaceholder")}
-          className="text-normal min-h-compact-list resize-none rounded-none"
+          className="text-normal min-h-compact-list resize-none"
         />
       </div>
     </div>

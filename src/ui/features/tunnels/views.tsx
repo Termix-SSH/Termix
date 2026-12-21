@@ -7,7 +7,7 @@ import {
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { EmptyState } from "@/components/empty-state";
 import { FormRow } from "@/components/form-row";
-import { FullScreenAppWrapper } from "@/components/FullScreenAppWrapper";
+import { StandaloneWindow } from "@/components/standalone-window";
 import { ArrowSwitchIcon } from "@/components/icons";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { WidgetTitle } from "@/lib/widget-title";
@@ -18,7 +18,7 @@ import { TunnelsScreen } from "./TunnelsScreen";
 export function TunnelStandalone({ hostId }: StandaloneViewProps) {
   const { t } = useTranslation();
   return (
-    <FullScreenAppWrapper hostId={hostId}>
+    <StandaloneWindow hostId={hostId}>
       {(hostConfig, phase) => {
         if (phase === "loading") {
           return (
@@ -46,7 +46,7 @@ export function TunnelStandalone({ hostId }: StandaloneViewProps) {
         } as unknown as PluginHostRecord;
         return <TunnelsScreen host={host} />;
       }}
-    </FullScreenAppWrapper>
+    </StandaloneWindow>
   );
 }
 

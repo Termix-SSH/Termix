@@ -58,6 +58,10 @@ vi.mock("@/api/system-status-api", async (importOriginal) => ({
   getVersionInfo: async () => ({ localVersion: "27.1.0" }),
   getDatabaseHealth: async () => ({ status: "ok" }),
 }));
+vi.mock("@/api/open-tabs-api", async (original) => ({
+  ...(await original<object>()),
+  getActiveSessions: async () => [],
+}));
 vi.mock("@/api/credentials-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getCredentials: async () => [],
@@ -169,7 +173,29 @@ describe("the one dashboard", () => {
     saved.prefs = {};
     render(<DashboardTab onOpenSingletonTab={vi.fn()} onOpenTab={vi.fn()} />);
     expect(await screen.findByText("nav.hosts")).toBeTruthy();
-    expect(screen.getByText("dashboard.hosts.pinned")).toBeTruthy();
+    expect(screen.getByText("dashboard.hosts.all")).toBeTruthy();
     expect(screen.queryByText("dashboard.cards.hosts")).toBeNull();
+  });
+
+  it("restores a pinned host list and follows changes to Real status colors", async () => {
+    saved.prefs = {
+      dashboardGrid: [
+        "hosts_0|hosts|0|0|12|300||%7B%22show%22%3A%22pinned%22%7D",
+      ],
+    };
+    const { container } = render(
+      <DashboardTab onOpenSingletonTab={vi.fn()} onOpenTab={vi.fn()} />,
+    );
+    expect(await screen.findByText("dashboard.hosts.pinned")).toBeTruthy();
+    const dashboard = container.querySelector("[data-layout=cards]")!;
+    expect(dashboard.getAttribute("data-status-colors")).toBe("accent");
+    localStorage.setItem(
+      "hostSidebarPreferences",
+      JSON.stringify({ display: { statusColorScheme: "status" } }),
+    );
+    window.dispatchEvent(new Event("hostSidebarPreferencesChanged"));
+    await waitFor(() =>
+      expect(dashboard.getAttribute("data-status-colors")).toBe("status"),
+    );
   });
 });

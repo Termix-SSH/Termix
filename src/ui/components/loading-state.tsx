@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 import { Spinner, useDelayedBusy } from "@/components/spinner";
 
 /**
- * A view waiting on its first load. Shows nothing for the first 300 ms, so
- * quick loads don't flash, then the spinner and a short line.
+ * A view waiting on its first load. The label appears immediately, with a
+ * spinner after 300 ms.
  */
 export function LoadingState({
   label,
@@ -31,12 +31,8 @@ export function LoadingState({
         className,
       )}
     >
-      {shown && (
-        <>
-          <Spinner decorative />
-          <span aria-hidden>{text}</span>
-        </>
-      )}
+      {shown && <Spinner decorative />}
+      <span aria-hidden>{text}</span>
     </div>
   );
 }

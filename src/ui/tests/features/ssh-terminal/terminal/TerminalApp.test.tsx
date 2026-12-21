@@ -13,8 +13,8 @@ vi.mock("../../../../features/ssh-terminal/terminal/Terminal", () => ({
   },
 }));
 
-vi.mock("@/components/FullScreenAppWrapper", () => ({
-  FullScreenAppWrapper: ({
+vi.mock("@/components/standalone-window", () => ({
+  StandaloneWindow: ({
     children,
   }: {
     children: (host: unknown, phase: string) => ReactNode;

@@ -70,6 +70,9 @@ describe("RegistriesSection", () => {
     await renderSection();
     const toggle = (await screen.findAllByRole("switch"))[0];
 
+    expect(
+      screen.queryByText(en.plugins.manager.registries.officialName),
+    ).toBeNull();
     fireEvent.click(toggle);
     await waitFor(() => expect(confirm).toHaveBeenCalled());
     expect(confirm.mock.calls[0][0]).toContain(

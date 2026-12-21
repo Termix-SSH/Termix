@@ -1,12 +1,37 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 
 const m = vi.hoisted(() => {
   const host = { id: "9", name: "Testing" };
+  const tool = (id: string, tabType: string) => ({
+    id,
+    titleKey: id,
+    icon: () => <svg data-testid={`${id}-icon`} />,
+    kind: "open",
+    tabType,
+    when: () => true,
+  });
   return {
     target: vi.fn(),
+    close: vi.fn(),
+    toggle: vi.fn(),
+    sideOpen: null as null | string,
     host,
-    tabs: [{ id: "t1", type: "terminal", host, label: "Testing" }],
+    tool,
+    split: {
+      active: null as null | { id: string },
+      focusedPaneId: null as null | string,
+      activeFull: false,
+      handleAction: vi.fn(),
+      summaries: [],
+      showTool: vi.fn(),
+      aimFocusedPane: vi.fn(),
+    },
+    tabs: [
+      { id: "t1", type: "terminal", host, label: "Testing" },
+      { id: "t2", type: "terminal", host, label: "Testing (password)" },
+      { id: "e1", type: "file-editor", host, label: "notes.txt" },
+    ] as Array<Record<string, unknown>>,
   };
 });
 
@@ -22,11 +47,13 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
       setActive: vi.fn(),
       connectHost: vi.fn(),
       refresh: vi.fn(),
+      reconnectAll: vi.fn(),
+      close: m.close,
       open: vi.fn(),
       handleFor: () => ({}),
     },
-    split: { active: null, activeFull: false, handleAction: vi.fn() },
-    hosts: { edit: vi.fn() },
+    split: m.split,
+    hosts: { edit: vi.fn(), list: [m.host] },
     callbacks: { openRailView: vi.fn() },
   }),
 }));
@@ -40,14 +67,13 @@ vi.mock("@/sidebar/host-contributions", () => ({
       icon: () => null,
       items: () => [{ id: "status", label: "Status", run: m.target }],
     },
-    {
-      id: "packages",
-      titleKey: "Packages",
-      icon: () => <svg data-testid="packages-icon" />,
-      kind: "open",
-      tabType: "packages",
-      when: () => true,
-    },
+    m.tool("Packages", "packages"),
+    m.tool("Files", "files"),
+    m.tool("Telnet", "telnet"),
+    m.tool("VNC", "vnc"),
+    m.tool("RDP", "rdp"),
+    m.tool("Terminal", "terminal"),
+    m.tool("Terminal again", "terminal"),
   ],
   runHostAction: vi.fn(),
 }));
@@ -64,11 +90,16 @@ vi.mock("@/shell/ActionSlot", () => ({
   }) =>
     slotId === "tab.menu" && renderItem ? (
       <>
-        {renderItem(
-          { actionId: "terminal.duplicateTab", titleKey: "dupe" },
-          () => {},
-        )}
-        {renderItem({ actionId: "share.start", titleKey: "Share" }, () => {})}
+        {[
+          ["terminal.duplicateTab", "dupe"],
+          ["snippets.togglePanel", "Snippets panel"],
+          ["file-manager.openFromTab", "Open File Manager"],
+          ["share.start", "Share"],
+        ].map(([actionId, titleKey]) => (
+          <span key={actionId}>
+            {renderItem({ actionId, titleKey }, () => {})}
+          </span>
+        ))}
       </>
     ) : null,
   ComponentSlot: ({
@@ -82,10 +113,12 @@ vi.mock("@/shell/ActionSlot", () => ({
 vi.mock("@/shell/terminal-side-list", () => ({
   useCompanionDefs: () => [{ id: "snippets.snippets", titleKey: "Snippets" }],
   companionApplies: () => true,
-  toggleCompanion: vi.fn(),
+  companionKey: (tab: { id: string }) => tab.id,
+  useCompanionState: () => ({ openId: m.sideOpen, seen: true }),
+  toggleCompanion: m.toggle,
 }));
 vi.mock("@/shell/split/SplitLayoutMenu", () => ({
-  SplitLayoutMenu: () => null,
+  SplitLayoutMenu: () => <span data-testid="split-menu" />,
 }));
 vi.mock("@/shell/frame/tool-drag", () => ({ useToolDrag: () => () => ({}) }));
 vi.mock("@/shell/frame/open-page", () => ({
@@ -94,37 +127,66 @@ vi.mock("@/shell/frame/open-page", () => ({
 vi.mock("@/hosts/editor/host-permissions", () => ({
   canOpenHostEditor: () => true,
 }));
+vi.mock("@/shell/tab-registry", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getTabType: (type: string) =>
+    type === "terminal" ? { titleKey: "Terminal" } : undefined,
+}));
 
 import { HostTools } from "@/shell/frame/HostTools";
 
 function openMore() {
   fireEvent.pointerDown(
     screen.getByRole("button", { name: "frame.moreTools" }),
-    {
-      button: 0,
-      ctrlKey: false,
-    },
+    { button: 0, ctrlKey: false },
   );
 }
 
-describe("HostTools more menu", () => {
-  it("lists other tools with icons and one Duplicate tab", () => {
+const row = () => screen.getByRole("tablist", { name: "frame.tools" });
+
+describe("HostTools row", () => {
+  it("shows a tool for every protocol the host has on, in a set order", () => {
     render(<HostTools side={false} />);
-    openMore();
-    expect(screen.getByRole("menuitem", { name: "Packages" })).toBeTruthy();
-    expect(screen.getByTestId("packages-icon")).toBeTruthy();
-    expect(
-      screen.getAllByRole("menuitem", { name: /frame.duplicateTab/ }),
-    ).toHaveLength(1);
-    expect(screen.queryByRole("menuitem", { name: "dupe" })).toBeNull();
-    expect(screen.getByRole("menuitem", { name: "Share" })).toBeTruthy();
+    // Labels are drawn twice, the bold copy only holds the width.
+    const names = within(row())
+      .getAllByRole("tab")
+      .map((tab) => tab.textContent!.slice(0, tab.textContent!.length / 2));
+    expect(names).toEqual([
+      "frame.overview",
+      "Terminal",
+      "Terminal 2",
+      "RDP",
+      "VNC",
+      "Telnet",
+      "Files",
+      "Packages",
+      "notes.txt",
+    ]);
   });
 
-  it("runs a plugin tool with one target from More tools", () => {
+  it("shows a second terminal and an opened file as tabs with a close", () => {
     render(<HostTools side={false} />);
-    openMore();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Status page" }));
-    expect(m.target).toHaveBeenCalledWith(m.host, expect.anything());
+    const closes = within(row()).getAllByTitle("nav.close");
+    expect(closes).toHaveLength(2);
+    fireEvent.click(closes[0]);
+    expect(m.close).toHaveBeenCalledWith("t2");
+    m.close.mockClear();
+    const tab = closes[1].parentElement!.querySelector("[role=tab]")!;
+    fireEvent.keyDown(tab, { key: "Delete" });
+    expect(m.close).toHaveBeenCalledTimes(1);
+  });
+
+  it("stacks the same round tool pills in the left list", () => {
+    render(<HostTools side />);
+    const list = row();
+    expect(list.getAttribute("aria-orientation")).toBe("vertical");
+    const tabs = within(list).getAllByRole("tab");
+    expect(tabs).toHaveLength(9);
+    for (const tab of tabs) {
+      expect(tab.dataset.slot).toBe("tool-tab");
+      expect(tab.className).toContain("rounded-control");
+    }
+    expect(within(list).getAllByTitle("nav.close")).toHaveLength(2);
   });
 
   it("gives a terminal tab the terminal menu with its side lists", () => {
@@ -133,9 +195,144 @@ describe("HostTools more menu", () => {
     expect(slot.getAttribute("data-lists")).toBe("1");
   });
 
-  it("lists this host's tabs only when it has more than one", () => {
+  it("opens the side list from a labeled button with its shortcut", () => {
+    m.toggle.mockClear();
+    render(<HostTools side={false} />);
+    const button = screen.getByRole("button", { name: "frame.sideList" });
+    expect(button.textContent).toBe("");
+    expect(button.getAttribute("aria-keyshortcuts")).toBe("Control+Shift+L");
+    expect(button.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(button);
+    expect(m.toggle).toHaveBeenCalledWith(m.tabs[0]);
+  });
+
+  it("marks the side list button pressed while a list is open", () => {
+    m.sideOpen = "history";
+    try {
+      render(<HostTools side={false} />);
+      const button = screen.getByRole("button", { name: "frame.sideList" });
+      expect(button.getAttribute("aria-pressed")).toBe("true");
+    } finally {
+      m.sideOpen = null;
+    }
+  });
+
+  it("shows no host tools for a plugin session on a made up host", () => {
+    const fake = { id: "serial-1", name: "/dev/ttyUSB0 (9600)" };
+    m.tabs.unshift({ id: "s1", type: "serial", host: fake, label: "Serial" });
+    try {
+      const { container } = render(<HostTools side={false} />);
+      expect(container.innerHTML).toBe("");
+    } finally {
+      m.tabs.shift();
+    }
+  });
+});
+
+describe("HostTools more menu", () => {
+  it("holds only host actions and tab actions, once each", () => {
     render(<HostTools side={false} />);
     openMore();
-    expect(screen.queryByRole("menuitem", { name: "Testing" })).toBeNull();
+    const items = screen.getAllByRole("menuitem").map((i) => i.textContent);
+    expect(items).toEqual([
+      "Status page",
+      "frame.duplicateTab",
+      "frame.reconnect",
+      "Share",
+      "frame.closeTool",
+    ]);
+  });
+
+  it("has no repeated host items, no tool tabs and no file items", () => {
+    render(<HostTools side={false} />);
+    openMore();
+    for (const name of [
+      "Testing",
+      "Testing (password)",
+      "notes.txt",
+      "Packages",
+      "RDP",
+      "Open File Manager",
+      "dupe",
+      "Snippets panel",
+    ])
+      expect(screen.queryByRole("menuitem", { name })).toBeNull();
+  });
+
+  it("starts the menu with an item, not an empty strip", () => {
+    render(<HostTools side={false} />);
+    openMore();
+    const menu = screen.getByRole("menu");
+    expect(menu.firstElementChild?.getAttribute("role")).toBe("menuitem");
+  });
+
+  it("runs a plugin tool with one target", () => {
+    render(<HostTools side={false} />);
+    openMore();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Status page" }));
+    expect(m.target).toHaveBeenCalledWith(m.host, expect.anything());
+  });
+});
+
+describe("HostTools in a split", () => {
+  function inSplit(run: () => void) {
+    m.split.active = { id: "split-1" };
+    m.split.focusedPaneId = "p1";
+    try {
+      run();
+    } finally {
+      m.split.active = null;
+      m.split.focusedPaneId = null;
+      m.split.showTool.mockClear();
+      m.split.aimFocusedPane.mockClear();
+    }
+  }
+
+  it("shows a picked tool in the focused pane", () =>
+    inSplit(() => {
+      render(<HostTools side={false} />);
+      fireEvent.click(within(row()).getByRole("tab", { name: /^Files/ }));
+      expect(m.split.showTool).toHaveBeenCalledWith(
+        "p1",
+        m.host,
+        { type: "files" },
+        expect.objectContaining({ id: "Files" }),
+      );
+      fireEvent.click(within(row()).getByRole("tab", { name: /^notes\.txt/ }));
+      expect(m.split.showTool).toHaveBeenCalledWith("p1", m.host, {
+        tabId: "e1",
+      });
+    }));
+
+  it("aims what a More item opens at the focused pane", () =>
+    inSplit(() => {
+      render(<HostTools side={false} />);
+      openMore();
+      fireEvent.click(screen.getByRole("menuitem", { name: "Status page" }));
+      expect(m.split.aimFocusedPane).toHaveBeenCalled();
+      expect(m.target).toHaveBeenCalled();
+    }));
+
+  it("keeps a row with the split menu when the focused pane has no host", () =>
+    inSplit(() => {
+      const saved = m.tabs.splice(0, m.tabs.length);
+      try {
+        render(<HostTools side={false} />);
+        expect(screen.getByRole("toolbar")).toBeTruthy();
+        expect(screen.getByTestId("split-menu")).toBeTruthy();
+        expect(screen.queryByRole("tablist")).toBeNull();
+      } finally {
+        m.tabs.push(...saved);
+      }
+    }));
+
+  it("shows nothing for a hostless tab outside a split", () => {
+    const saved = m.tabs.splice(0, m.tabs.length);
+    try {
+      const { container } = render(<HostTools side={false} />);
+      expect(container.innerHTML).toBe("");
+    } finally {
+      m.tabs.push(...saved);
+    }
   });
 });

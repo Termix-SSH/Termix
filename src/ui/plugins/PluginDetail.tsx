@@ -19,16 +19,8 @@ import {
 } from "@/components/icons";
 import { Button } from "@/components/button";
 import { Facts } from "@/components/panel-layout";
-import { TileStack } from "@/components/tile-grid/TileStack";
-import { TileWall } from "@/components/tile-grid/TileWall";
 import { FakeSwitch, SectionCard } from "@/components/section-card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/select";
+import { Select } from "@/components/select";
 import {
   getPluginData,
   type PluginDataSummary,
@@ -94,7 +86,14 @@ export function PluginDetail({
   // Only people who can manage plugins get here, and they see admin settings
   const hasSettings =
     plugin.installed &&
-    hasSettingsPage(plugin as Parameters<typeof hasSettingsPage>[0], true);
+    hasSettingsPage(
+      {
+        enabled: plugin.enabled,
+        state: running ? "active" : "stopped",
+        contributes: plugin.contributes,
+      },
+      true,
+    );
   const issueUrl = reportIssueUrl(
     plugin,
     import.meta.env.VITE_APP_VERSION || undefined,
@@ -108,7 +107,7 @@ export function PluginDetail({
   const tryableBeta = betaToTry(plugin);
 
   return (
-    <TileStack>
+    <div className="flex flex-col">
       <div className="flex flex-row flex-wrap items-start gap-3 p-3">
         <PluginIconBox
           name={plugin.icon}
@@ -154,7 +153,7 @@ export function PluginDetail({
               <Button
                 variant="outline"
                 size="sm"
-                className={`gap-1 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+                className={`gap-1 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
                 disabled={busy || locked}
                 onClick={() => void manager.requestUpdate(plugin)}
               >
@@ -242,7 +241,7 @@ export function PluginDetail({
             <Button
               variant="outline"
               size="sm"
-              className={`gap-1 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+              className={`gap-1 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
               disabled={busy || locked || !plugin.latestVersion}
               onClick={() => manager.requestInstall(plugin)}
             >
@@ -280,8 +279,8 @@ export function PluginDetail({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3">
-        <TileStack className={`overlap-b lg:col-span-2 ${kit.lineRightWide}`}>
+      <div className="grid grid-cols-1 items-start gap-3 p-3 lg:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-3 lg:col-span-2">
           <PluginVideo videoId={plugin.videoId} name={plugin.name} />
 
           {plugin.features.length > 0 && (
@@ -328,7 +327,7 @@ export function PluginDetail({
                         {v.name}
                       </code>
                       {v.required && (
-                        <span className="text-small font-strong text-accent">
+                        <span className="text-small font-strong text-link">
                           {t("plugins.manager.envRequired")}
                         </span>
                       )}
@@ -358,9 +357,9 @@ export function PluginDetail({
               onDelete={() => manager.removeData(plugin)}
             />
           )}
-        </TileStack>
+        </div>
 
-        <TileStack className="overlap-b">
+        <div className="flex min-w-0 flex-col gap-3">
           {contributions.length > 0 && (
             <SectionCard title={t("plugins.manager.addsToTermix")} icon={null}>
               <div className="flex flex-col gap-2 py-3">
@@ -368,7 +367,7 @@ export function PluginDetail({
                   {contributions.map((c) => (
                     <span
                       key={c.kind}
-                      className={`px-1 py-0 text-small text-fg-dim ${kit.lineBox}`}
+                      className={`rounded-pill px-2 text-small text-fg-dim ${kit.lineBox}`}
                     >
                       {t(`plugins.manager.contributes.${c.kind}`, {
                         count: c.count,
@@ -392,30 +391,24 @@ export function PluginDetail({
                     : t("plugins.manager.versionPickHint")}
                 </span>
                 <div className="flex items-center gap-2">
-                  <Select value={picked} onValueChange={setPicked}>
-                    <SelectTrigger size="sm" className="flex-1 text-small">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {compatible.map((v) => (
-                        <SelectItem
-                          key={v.version}
-                          value={v.version}
-                          className="text-small"
-                        >
-                          {v.version === plugin.latestVersion
-                            ? t("plugins.manager.latestVersion", {
+                  <Select
+                    value={picked}
+                    onValueChange={setPicked}
+                    className="flex-1"
+                    options={compatible.map((v) => ({
+                      value: v.version,
+                      label:
+                        v.version === plugin.latestVersion
+                          ? t("plugins.manager.latestVersion", {
+                              version: v.version,
+                            })
+                          : v.prerelease
+                            ? t("plugins.manager.beta.versionLabel", {
                                 version: v.version,
                               })
-                            : v.prerelease
-                              ? t("plugins.manager.beta.versionLabel", {
-                                  version: v.version,
-                                })
-                              : v.version}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                            : v.version,
+                    }))}
+                  />
                   <Button
                     size="sm"
                     variant="outline"
@@ -603,9 +596,9 @@ export function PluginDetail({
               </span>
             </a>
           )}
-        </TileStack>
+        </div>
       </div>
-    </TileStack>
+    </div>
   );
 }
 
@@ -672,7 +665,7 @@ function DataCard({
         </div>
       ) : (
         <div className="-mx-3 -my-1 flex flex-col">
-          <TileWall gridClassName="grid-cols-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4">
             <Stat
               label={t("plugins.manager.data.tables")}
               value={`${data.tables.length}`}
@@ -693,7 +686,7 @@ function DataCard({
               label={t("plugins.manager.data.files")}
               value={formatBytes(data.filesBytes)}
             />
-          </TileWall>
+          </div>
           {data.tables.length > 0 && (
             <div className={`${kit.lineTop} ${kit.linesBetween}`}>
               {data.tables.map((table) => (

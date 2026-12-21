@@ -308,5 +308,3 @@ export function useSnippetLibrary(enabled: boolean) {
     importFile,
   };
 }
-
-export type SnippetLibrary = ReturnType<typeof useSnippetLibrary>;

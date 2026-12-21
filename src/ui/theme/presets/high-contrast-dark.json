@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "High contrast dark",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#000000",
+    "frame": "#0d0d0d",
+    "field": "#1a1a1a",
+    "group": "#151515",
+    "hover": "#262626",
+    "line": "#9a9a9a",
+    "fg": "#ffffff",
+    "fg-dim": "#d4d4d4",
+    "selected": "#003a75",
+    "selected-fg": "#ffffff",
+    "primary": "#ffffff",
+    "primary-fg": "#000000",
+    "accent": "#ffd60a",
+    "accent-fg": "#000000",
+    "link": "#6cd2ff",
+    "ok": "#7cff9e",
+    "warn": "#ffb000",
+    "error": "#ff7a7a",
+    "focus": "#ffd60a",
+    "scrollbar": "#9a9a9a"
+  }
+}

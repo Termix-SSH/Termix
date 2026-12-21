@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
+  pluginsBooted: vi.fn(() => new Promise<void>(() => {})),
   getSSHHosts: vi.fn(),
   getSSHFolders: vi.fn(),
   invalidateHosts: vi.fn(),
@@ -14,7 +15,7 @@ vi.mock("@/lib/embedded-server-status", () => ({
   waitForEmbeddedPlugins: m.waitForEmbeddedPlugins,
 }));
 vi.mock("@/plugin-host/loader", () => ({
-  pluginsBooted: () => Promise.resolve(),
+  pluginsBooted: m.pluginsBooted,
   startPluginRuntime: () => Promise.resolve(),
   stopPluginRuntime: () => Promise.resolve(),
 }));
@@ -62,6 +63,11 @@ describe("app session", () => {
     expect(await loadApp()).toEqual({ layout: "x" });
     expect(m.getSSHHosts).toHaveBeenCalledTimes(1);
     expect(m.getSSHFolders).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens while community plugin frames are starting", async () => {
+    expect(await loadApp()).toEqual({ layout: "x" });
+    expect(m.pluginsBooted).not.toHaveBeenCalled();
   });
 
   it("still opens when the early host read fails", async () => {

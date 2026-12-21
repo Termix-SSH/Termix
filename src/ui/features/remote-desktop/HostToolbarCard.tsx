@@ -1,12 +1,12 @@
 import { Button, IconButton } from "@/components/button";
 import { ArrowDownIcon, ArrowUpIcon, HistoryIcon } from "@/components/icons";
-import { ListRow, PanelList } from "@/components/list-kit";
+import { List, ListRow } from "@/components/list";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import {
   HostDefaultBadge,
   DefaultsOnly as HostDefaultField,
 } from "@/lib/host-defaults-context";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { useTranslation } from "@/app-api";
 import type { RemoteDesktopForm, RemoteFormSetField } from "./remote-form";
 import { useToolbarItems } from "./toolbar-items";
@@ -66,7 +66,7 @@ export function HostToolbarCard({
             description={t("settings.host.toolbarPosition.description")}
             defaultKey="toolbarPosition"
           >
-            <Select2
+            <Select
               value={form.toolbarPosition}
               onChange={(event) =>
                 setField(
@@ -81,14 +81,14 @@ export function HostToolbarCard({
               <option value="bottom">
                 {t("settings.host.toolbarPosition.bottom")}
               </option>
-            </Select2>
+            </Select>
           </SettingRow>
           <SettingRow
             label={t("settings.host.toolbarLabels.label")}
             description={t("settings.host.toolbarLabels.description")}
             defaultKey="toolbarLabels"
           >
-            <Select2
+            <Select
               value={form.toolbarLabels}
               onChange={(event) =>
                 setField(
@@ -103,7 +103,7 @@ export function HostToolbarCard({
               <option value="icons">
                 {t("settings.host.toolbarLabels.icons")}
               </option>
-            </Select2>
+            </Select>
           </SettingRow>
           <HostDefaultField settingKey="toolbarButtons">
             <div className="flex flex-col gap-2">
@@ -137,7 +137,7 @@ export function HostToolbarCard({
                   {t("settings.host.toolbarButtons.reset")}
                 </Button>
               </div>
-              <PanelList>
+              <List fill>
                 {ordered.map((item, index) => {
                   const Icon = item.icon;
                   const visible = !hidden.has(item.id);
@@ -175,7 +175,7 @@ export function HostToolbarCard({
                     />
                   );
                 })}
-              </PanelList>
+              </List>
             </div>
           </HostDefaultField>
         </>

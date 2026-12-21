@@ -22,7 +22,6 @@ import { DocsLink } from "@/components/docs-link";
 import {
   ActiveFilters,
   CardHead,
-  DescriptionCell,
   FilterRail,
   FilteredLayout,
   Group,
@@ -84,13 +83,15 @@ export function BrowseSection({
   const scroller = useRef<HTMLDivElement>(null);
   const showInstalled = installedChoice === "show";
   const showUnsupported = unsupportedChoice === "show";
-  const registries = manager.registries;
+  const registries = manager.registries.filter((r) => r.id !== "official");
+  const [oldOnly, setOldOnly] = useState(false);
   const unsupportedCount = plugins.filter(
     (p) => p.unsupported && !p.installed,
   ).length;
 
   const searched = plugins.filter(
     (p) =>
+      (!oldOnly || p.maintained === false) &&
       (showInstalled || !p.installed) &&
       (showUnsupported || !p.unsupported || p.installed) &&
       matchesQuery(p, query),
@@ -103,7 +104,14 @@ export function BrowseSection({
   ];
   const unmaintainedCount = rows.filter((p) => p.maintained === false).length;
   const [page, setPage] = usePage(
-    JSON.stringify([query, facets, sort, showInstalled, showUnsupported]),
+    JSON.stringify([
+      query,
+      facets,
+      sort,
+      showInstalled,
+      showUnsupported,
+      oldOnly,
+    ]),
   );
   const paged = pageOf(rows, page, Number(pageSize));
   const pagedMaintained = paged.items.filter((p) => p.maintained !== false);
@@ -135,13 +143,6 @@ export function BrowseSection({
       cell: (p) => (
         <NameCell manager={manager} plugin={p} muted={p.unsupported} />
       ),
-    },
-    {
-      key: "description",
-      header: t("plugins.manager.table.description"),
-      width: "minmax(0,2fr)",
-      hideBelow: "md",
-      cell: (p) => <DescriptionCell plugin={p} />,
     },
     {
       key: "category",
@@ -196,6 +197,13 @@ export function BrowseSection({
             checked={showInstalled}
             onChange={(v) => setInstalledChoice(v ? "show" : "hide")}
           />
+          {plugins.some((p) => p.maintained === false) && (
+            <RailToggle
+              label={t("plugins.manager.groups.unmaintained")}
+              checked={oldOnly}
+              onChange={setOldOnly}
+            />
+          )}
           {unsupportedCount > 0 && (
             <RailToggle
               label={t("plugins.manager.showUnsupported", {
@@ -217,7 +225,7 @@ export function BrowseSection({
             placeholder={t("plugins.manager.searchPlugins")}
           >
             {filtersButton}
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex flex-wrap items-center gap-2">
               <SortSelect value={sort} onChange={setSort} />
               {layoutControls}
             </div>
@@ -351,12 +359,12 @@ export function BrowseAction({
   const busy = manager.busy.has(plugin.id) || manager.busy.has("*");
   return (
     <div
-      className="flex shrink-0 items-center justify-end gap-2"
+      className="flex flex-wrap items-center justify-end gap-2"
       onClick={stop}
     >
       <DocsLink href={plugin.docs} variant="icon" className="size-6" />
       {plugin.installed ? (
-        <span className="flex shrink-0 items-center gap-1 text-small font-strong text-accent">
+        <span className="flex shrink-0 items-center gap-1 text-small font-strong text-link">
           <CheckIcon className="size-3" />
           {t("plugins.manager.installedBadge")}
         </span>
@@ -375,7 +383,7 @@ export function BrowseAction({
           size="xs"
           disabled={busy || manager.managedByServer || !plugin.latestVersion}
           onClick={() => manager.requestInstall(plugin)}
-          className="text-accent hover:text-accent"
+          className="text-link hover:text-link"
         >
           {t("plugins.manager.install")}
         </Button>

@@ -9,6 +9,10 @@ import {
   UI_PREFERENCES_VERSION,
 } from "@/types/ui-preferences";
 import { LEGACY_SEEN } from "@/types/onboarding";
+import {
+  decodeOverviewLine,
+  sanitizeOverviewLayouts,
+} from "@/types/overview-layout";
 
 describe("defaultUiPreferences", () => {
   it("starts every user on balanced with no overrides", () => {
@@ -231,5 +235,37 @@ describe("areas that moved into plugins", () => {
         fileManager: { viewMode: "list" },
       }),
     ).toEqual({});
+  });
+});
+
+describe("overview layouts", () => {
+  it("keeps valid lines and host layouts and drops the rest", () => {
+    const prefs = sanitizeUiPreferences({
+      overview: {
+        layout: ["status|0|0|4|200", "status|4|0|4|200", "x y|0|0|4|200"],
+        hosts: { "9": [], abc: ["notes|0|0|4|300"], "10": "nope" },
+      },
+    });
+    expect(prefs.overview).toEqual({
+      layout: ["status|0|0|4|200"],
+      hosts: { "9": [] },
+    });
+  });
+
+  it("clamps sizes into the grid", () => {
+    expect(decodeOverviewLine("cpu|11|-5|20|1")).toEqual({
+      id: "cpu",
+      x: 0,
+      y: 0,
+      w: 12,
+      h: 48,
+    });
+    expect(decodeOverviewLine("cpu|1|2|3")).toBeNull();
+  });
+
+  it("drops an empty or broken overview block", () => {
+    expect(sanitizeOverviewLayouts({})).toBeUndefined();
+    expect(sanitizeOverviewLayouts([])).toBeUndefined();
+    expect(sanitizeUiPreferences({ overview: null }).overview).toBeUndefined();
   });
 });

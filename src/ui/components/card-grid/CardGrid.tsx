@@ -1,11 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { TileGrid } from "@/components/tile-grid/TileGrid";
-import {
-  TilePicker,
-  type TilePickerEntry,
-} from "@/components/tile-grid/TilePicker";
-import type { TileSlot } from "@/components/tile-grid/layout";
+import { AddButton } from "@/components/button";
+import { cn } from "@/lib/utils";
+import { GridCanvas } from "./grid";
+import { CardPicker, type CardPickerEntry } from "./CardPicker";
+import type { TileSlot } from "./layout";
 
 interface CardGridProps {
   slots: TileSlot[];
@@ -15,8 +14,8 @@ interface CardGridProps {
   /** A move, resize or removal. */
   onChange: (slots: TileSlot[]) => void;
   /** What the picker lists while editing. Without it there is no picker. */
-  pickerEntries?: TilePickerEntry[];
-  onAdd?: (entry: TilePickerEntry) => void;
+  pickerEntries?: CardPickerEntry[];
+  onAdd?: (entry: CardPickerEntry) => void;
   /** Draws the settings pane for a card; without it cards have no settings button. */
   renderSettings?: (id: string, close: () => void) => ReactNode;
   /** Shown while editing an empty grid. */
@@ -24,16 +23,18 @@ interface CardGridProps {
   /** Text of the button that brings a closed picker back. */
   addLabel?: string;
   minHeight?: number;
-  gap?: number;
   /** Extra CSS, for cards that need their own rules at a pinned height. */
   styles?: string;
+  /** The scrolled area, for pages that size cards to the view. */
+  scrollRef?: Ref<HTMLDivElement>;
   className?: string;
 }
 
 /**
- * The card grid core pages share: drag and resize cards on the 12 column tile
- * grid, add them from a picker beside it and edit one card's settings in a
- * pane. Each page keeps its own saved layout format and maps it to tiles.
+ * The one card grid: drag and resize cards on the 12 column grid, add them
+ * from a list that runs the full height beside it and edit one card's
+ * settings in a pane. The grid scrolls on its own, so the list stays put.
+ * Each page keeps its own saved layout format and maps it to tiles.
  */
 export function CardGrid({
   slots,
@@ -47,8 +48,8 @@ export function CardGrid({
   empty,
   addLabel,
   minHeight,
-  gap,
   styles,
+  scrollRef,
   className,
 }: CardGridProps) {
   const { t } = useTranslation();
@@ -61,10 +62,16 @@ export function CardGrid({
       : null;
 
   return (
-    <div className={className ?? "flex min-h-0 gap-0"}>
+    <div
+      data-slot="card-grid"
+      className={cn("flex min-h-0 min-w-0 flex-1", className)}
+    >
       {styles && <style>{styles}</style>}
-      <div className="min-w-0 flex-1">
-        <TileGrid
+      <div
+        ref={scrollRef}
+        className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-3"
+      >
+        <GridCanvas
           slots={slots}
           editMode={editMode}
           renderTile={renderCard}
@@ -72,22 +79,18 @@ export function CardGrid({
           onChange={onChange}
           onSettings={renderSettings ? setSettingsFor : undefined}
           minHeight={minHeight}
-          gap={gap}
           empty={empty}
         />
         {editMode && hasPicker && !pickerOpen && (
-          <button
-            type="button"
+          <AddButton
+            className="mt-3"
+            label={addLabel ?? t("tileGrid.addTiles")}
             onClick={() => setPickerOpen(true)}
-            className="mt-3 border border-dashed border-line px-2 py-1 text-small text-fg-dim hover:text-fg"
-          >
-            {addLabel ?? t("tileGrid.addTiles")}
-          </button>
+          />
         )}
       </div>
       {editMode && hasPicker && pickerOpen && (
-        <TilePicker
-          className="sticky top-0 max-h-[80vh]"
+        <CardPicker
           entries={pickerEntries}
           onAdd={onAdd}
           onClose={() => setPickerOpen(false)}

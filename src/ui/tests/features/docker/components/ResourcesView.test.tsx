@@ -92,5 +92,8 @@ describe("ResourcesView", () => {
         image: "alpine:3.20",
       }),
     );
+    await waitFor(() =>
+      expect(window.history.state?.termixSubPage).toBeUndefined(),
+    );
   });
 });

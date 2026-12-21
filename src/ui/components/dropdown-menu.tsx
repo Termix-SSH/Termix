@@ -54,7 +54,9 @@ function DropdownMenuContent({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   return (
-    <DropdownMenuPrimitive.Portal>
+    <DropdownMenuPrimitive.Portal
+      container={globalThis.document?.fullscreenElement as HTMLElement | null}
+    >
       <DropdownMenuPrimitive.Content
         ref={useForeignOccluder(ref)}
         data-slot="dropdown-menu-content"
@@ -114,12 +116,12 @@ function DropdownMenuCheckboxItem({
       checked={checked}
       {...props}
     >
+      {children}
       <span className={menuIndicatorClass}>
         <DropdownMenuPrimitive.ItemIndicator>
           <CheckIcon />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
-      {children}
     </DropdownMenuPrimitive.CheckboxItem>
   );
 }
@@ -150,12 +152,12 @@ function DropdownMenuRadioItem({
       className={cn(menuCheckItemClass, className)}
       {...props}
     >
+      {children}
       <span className={menuIndicatorClass}>
         <DropdownMenuPrimitive.ItemIndicator>
           <CheckIcon />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
-      {children}
     </DropdownMenuPrimitive.RadioItem>
   );
 }
@@ -239,7 +241,9 @@ function DropdownMenuSubContent({
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
   // Portaled, or the parent menu's scroll area clips the submenu away.
   return (
-    <DropdownMenuPrimitive.Portal>
+    <DropdownMenuPrimitive.Portal
+      container={globalThis.document?.fullscreenElement as HTMLElement | null}
+    >
       <DropdownMenuPrimitive.SubContent
         ref={useForeignOccluder(ref)}
         data-slot="dropdown-menu-sub-content"

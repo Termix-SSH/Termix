@@ -1,9 +1,8 @@
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { type DeviceLogin } from "@/main-axios";
 import { useTranslation } from "@/app-api";
 import { useEffect, useState } from "react";
 
-import { kit } from "@/components/kit-looks";
 /** A shared host's or folder's login kept on this desktop. */
 export function useDeviceLogin(
   enabled: boolean,
@@ -59,11 +58,11 @@ export function DeviceLoginField({
       <label htmlFor={id} className="text-small font-strong text-fg-dim">
         {t("sharing.deviceLogin.label")}
       </label>
-      <Select2
+      <Select
         id={id}
         value={login.value}
         onChange={(event) => login.setValue(event.target.value)}
-        className={`flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`}
+        className="w-full"
       >
         <option value="">{t("sharing.deviceLogin.none")}</option>
         {login.credentials.map((credential) => (
@@ -73,7 +72,7 @@ export function DeviceLoginField({
               : credential.name}
           </option>
         ))}
-      </Select2>
+      </Select>
       <p className="text-small text-fg-dim">
         {t(
           login.credentials.length === 0

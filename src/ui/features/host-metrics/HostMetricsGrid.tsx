@@ -1,16 +1,17 @@
 import { useMemo, type ReactNode } from "react";
-import { CardGrid } from "@/components/card-grid";
-import { appendTile, type TileSlot } from "@/components/tile-grid";
-import { type GridCardCatalogEntry } from "@/components/card-grid/types";
-import { useTranslation } from "@/app-api";
-import { CardSettingsView } from "./card-settings";
 import {
+  CardGrid,
+  appendTile,
   clampColumns,
   columnsFromSpan,
   placeSlots,
-  slotsFromBoxes,
-  type PlacedSlot,
-} from "./grid-layout";
+  slotsFromPlaced,
+  type GridCardCatalogEntry,
+  type PlacedSlot as GridPlacedSlot,
+  type TileSlot,
+} from "@/components/card-grid";
+import { useTranslation } from "@/app-api";
+import { CardSettingsView } from "./card-settings";
 import {
   GRID_COLUMNS,
   type HostMetricsCardId,
@@ -18,23 +19,19 @@ import {
 } from "../../../types/host-metrics/host-metrics.js";
 
 type Slot = HostMetricsLayout["slots"][number];
+type PlacedSlot = GridPlacedSlot<Slot>;
 
-// Cards keep their own log and chart rules when the grid pins their height.
+// At a pinned height a card's body fills the card and its log takes the rest.
 const styles = `
-.tg-card[data-fixed-height="true"] > .tg-content > div > div:last-child {
+.tg-card[data-fixed-height="true"] > .tg-content > [data-slot=card] > [data-slot=card-body] {
   max-height: none !important;
-  overflow: auto;
 }
 .tg-card[data-fixed-height="true"] [data-host-metrics-log] {
   max-height: none;
   min-height: 0;
   flex: 1 1 0%;
 }
-.tg-card[data-fixed-height="true"] > .tg-content > div > div:last-child:has(> [data-host-metrics-log]) {
-  display: flex;
-  flex-direction: column;
-}
-.tg-card[data-fixed-height="true"] > .tg-content > div > div:last-child:has(> [data-host-metrics-log]) > :not([data-host-metrics-log]) {
+.tg-card[data-fixed-height="true"] > .tg-content > [data-slot=card] > [data-slot=card-body]:has(> [data-host-metrics-log]) > :not([data-host-metrics-log]) {
   flex-shrink: 0;
 }
 `;
@@ -87,19 +84,7 @@ export function HostMetricsGrid({
         height: tile.h ?? null,
       } as PlacedSlot);
     }
-    onChange({
-      columns: layout.columns,
-      slots: slotsFromBoxes(
-        kept,
-        kept.map((slot) => ({
-          id: slot.id,
-          x: slot.x,
-          y: slot.y,
-          w: slot.w,
-          h: 0,
-        })),
-      ),
-    });
+    onChange({ columns: layout.columns, slots: slotsFromPlaced(kept) });
   };
 
   const add = (entry: GridCardCatalogEntry) => {
@@ -132,19 +117,7 @@ export function HostMetricsGrid({
         y: slot.y,
       };
     });
-    onChange({
-      columns: layout.columns,
-      slots: slotsFromBoxes(
-        next,
-        next.map((slot) => ({
-          id: slot.id,
-          x: slot.x,
-          y: slot.y,
-          w: slot.w,
-          h: 0,
-        })),
-      ),
-    });
+    onChange({ columns: layout.columns, slots: slotsFromPlaced(next) });
   };
 
   const present = new Set<string>(placed.map((slot) => slot.id));

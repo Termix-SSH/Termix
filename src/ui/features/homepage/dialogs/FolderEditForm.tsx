@@ -25,7 +25,7 @@ export function FolderEditForm({
             type="color"
             value={config.color || accent}
             onChange={(e) => onChange({ ...config, color: e.target.value })}
-            className={`w-control h-control cursor-pointer ${kit.lineBox}`}
+            className={`w-control h-control cursor-pointer rounded-control ${kit.lineBox}`}
           />
           <Input
             value={config.color ?? ""}

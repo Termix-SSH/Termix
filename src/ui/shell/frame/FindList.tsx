@@ -59,7 +59,11 @@ export function FindList({
   const { t } = useTranslation();
   let at = -1;
   return (
-    <div role="listbox" className={cn("flex flex-col", className)}>
+    <div
+      role="listbox"
+      aria-label={t("frame.find.title")}
+      className={cn("flex flex-col", className)}
+    >
       {sections.map((section) => (
         <div key={section.id} role="group" aria-label={section.label}>
           <div className="px-3 pt-2 pb-1 text-small text-fg-dim">

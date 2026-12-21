@@ -12,5 +12,6 @@ export function fixedShortcuts(): Array<{ keys: string[]; labelKey: string }> {
     { keys: tabJumpHotkeyKeys(), labelKey: "jumpTab" },
     { keys: ["Ctrl", "Shift", "E"], labelKey: "previousView" },
     { keys: ["Ctrl", "Shift", "F"], labelKey: "fullscreen" },
+    { keys: ["Ctrl", "Shift", "L"], labelKey: "sideList" },
   ];
 }

@@ -8,7 +8,6 @@ vi.mock("react-i18next", () => ({
 
 import {
   Facts,
-  PanelSearch,
   PanelShell,
   PanelToolbar,
   Segmented,
@@ -17,30 +16,8 @@ import {
   ViewToggle,
   gridSizeStyle,
 } from "@/components/panel-layout";
-import { TileColumn } from "@/components/tile-grid/TileColumn";
-import { TileStack } from "@/components/tile-grid/TileStack";
 
 afterEach(cleanup);
-
-describe("PanelSearch", () => {
-  it("clears with the button and with Esc", () => {
-    const onChange = vi.fn();
-    const { rerender } = render(
-      <PanelSearch value="web" onChange={onChange} />,
-    );
-    fireEvent.click(screen.getByLabelText("panel.clearSearch"));
-    expect(onChange).toHaveBeenLastCalledWith("");
-
-    rerender(<PanelSearch value="db" onChange={onChange} />);
-    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });
-    expect(onChange).toHaveBeenCalledTimes(2);
-  });
-
-  it("hides the clear button while empty", () => {
-    render(<PanelSearch value="" onChange={() => {}} />);
-    expect(screen.queryByLabelText("panel.clearSearch")).toBeNull();
-  });
-});
 
 describe("PanelToolbar", () => {
   it("puts search, the panel's buttons and an icon add button on one row", () => {
@@ -59,13 +36,33 @@ describe("PanelToolbar", () => {
     const add = screen.getByLabelText("New snippet");
     expect(add.textContent).toBe("");
     const row = screen
-      .getByRole("textbox")
-      .closest(".relative")!.parentElement!;
+      .getByRole("searchbox")
+      .closest("[data-slot=search-box]")!.parentElement!;
     expect(row.contains(screen.getByText("sort"))).toBe(true);
     expect(row.contains(add)).toBe(true);
     expect(row.contains(screen.getByText("target"))).toBe(false);
     fireEvent.click(add);
     expect(onAdd).toHaveBeenCalledOnce();
+  });
+
+  it("puts a full page's labeled add button first", () => {
+    render(
+      <PanelToolbar
+        search=""
+        onSearchChange={() => {}}
+        onAdd={() => {}}
+        addLabel="New macro"
+        addText
+      />,
+    );
+    const add = screen.getByRole("button", { name: "New macro" });
+    expect(add.textContent).toBe("New macro");
+    const box = screen
+      .getByRole("searchbox")
+      .closest("[data-slot=search-box]")!;
+    expect(
+      add.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("leaves out the add button without onAdd", () => {
@@ -247,30 +244,6 @@ describe("toolbar sizing", () => {
       />,
     );
     expect(screen.getByRole("radiogroup").className).toContain("w-fit");
-  });
-
-  it("clips the last tile line when a footer is pinned", () => {
-    const { container } = render(
-      <PanelShell title="Form" footer={<span>save</span>}>
-        <TileColumn>
-          <div>field</div>
-        </TileColumn>
-      </PanelShell>,
-    );
-    expect(container.querySelector(".overlap-b")).toBeTruthy();
-  });
-});
-
-describe("ToolbarBand in a tile stack", () => {
-  it("leaves the line under it to the stack", () => {
-    render(
-      <TileStack>
-        <ToolbarBand>inside</ToolbarBand>
-      </TileStack>,
-    );
-    expect(screen.getByText("inside").parentElement!.className).toContain(
-      "[&>[data-slot=toolbar-band]]:border-b-0",
-    );
   });
 });
 

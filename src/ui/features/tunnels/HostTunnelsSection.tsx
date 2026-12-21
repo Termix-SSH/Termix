@@ -1,7 +1,8 @@
+import { DocsLink } from "@/components/docs-link";
 import { useTranslation, type HostEditorSectionProps } from "@/app-api";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { ArrowSwitchIcon } from "@/components/icons";
-import { docsUrl } from "@/lib/docs";
+import { useToolSwitchShown } from "@/hosts/editor/tool-switch-context";
 
 type PluginSettingsForm = Record<string, Record<string, unknown>>;
 
@@ -15,6 +16,7 @@ export function HostTunnelsSection({
   updateForm,
 }: HostEditorSectionProps) {
   const { t } = useTranslation();
+  const switchShown = useToolSwitchShown("tunnels", "enableTunnel");
   const settings = ((form?.pluginSettings as PluginSettingsForm | undefined)
     ?.tunnels ?? {}) as Record<string, unknown>;
 
@@ -30,33 +32,29 @@ export function HostTunnelsSection({
       };
     });
 
+  if (switchShown) return null;
   return (
     <SectionCard
       title={t("hosts.tunnelSettings")}
       icon={<ArrowSwitchIcon className="size-icon" />}
     >
       <div className="flex flex-col gap-4 py-3">
-        <SettingRow
-          label={t("hosts.enableTunneling")}
-          description={
-            <>
-              {t("hosts.enableTunnelingDesc")}{" "}
-              <a
-                href={docsUrl("tunnelsGuide")}
-                target="_blank"
-                rel="noreferrer"
-                className="text-accent hover:underline"
-              >
-                {t("hosts.docsLink")}
-              </a>
-            </>
-          }
-        >
-          <FakeSwitch
-            checked={settings.enableTunnel === true}
-            onChange={setEnabled}
-          />
-        </SettingRow>
+        {!switchShown && (
+          <SettingRow
+            label={t("hosts.enableTunneling")}
+            description={
+              <>
+                {t("hosts.enableTunnelingDesc")}{" "}
+                <DocsLink core="tunnelsGuide">{t("hosts.docsLink")}</DocsLink>
+              </>
+            }
+          >
+            <FakeSwitch
+              checked={settings.enableTunnel === true}
+              onChange={setEnabled}
+            />
+          </SettingRow>
+        )}
         <p className="text-small text-fg-dim">{t("hosts.tunnelsMoved")}</p>
       </div>
     </SectionCard>

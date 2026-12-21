@@ -7,7 +7,7 @@ import {
   useTranslation,
   type DashboardCardProps,
 } from "@/app-api";
-import { ListBadge, ListRow, PanelList } from "@/components/list-kit";
+import { List, ListBadge, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { DeviceDesktopIcon } from "@/components/icons";
 
@@ -52,7 +52,8 @@ export function RemoteSessionsCard({ isVisible }: DashboardCardProps) {
   }
 
   return (
-    <PanelList
+    <List
+      fill
       empty={<p className="p-3 text-small text-fg-dim">{t("card.empty")}</p>}
     >
       {rows.map((row, index) => {
@@ -72,6 +73,6 @@ export function RemoteSessionsCard({ isVisible }: DashboardCardProps) {
           />
         );
       })}
-    </PanelList>
+    </List>
   );
 }

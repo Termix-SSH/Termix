@@ -30,8 +30,17 @@ const SETTINGS_PLACES = [
 const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 async function openSettings(h) {
-  if (h.phone) await h.morePage("Settings");
-  else
+  if (h.phone) {
+    // A phone opens Settings from the account menu.
+    await h.page
+      .locator("header")
+      .getByRole("button", { name: /account|test/i })
+      .last()
+      .click();
+    await h.page
+      .getByRole("menuitem", { name: "Settings", exact: true })
+      .click();
+  } else
     await h.page.locator("aside button[aria-label=Settings]").first().click();
   await h.page.waitForTimeout(1200);
 }
@@ -67,20 +76,16 @@ export const SCREENS = [
   },
   {
     id: "all-hosts",
-    run: async (h) => {
-      if (h.phone) return h.morePage("All hosts");
-      await h.click("All hosts");
-    },
+    run: (h) => h.morePage("Hosts"),
   },
   { id: "tunnels", run: (h) => h.morePage("Tunnels") },
   { id: "snippets", run: (h) => h.morePage("Snippets") },
   { id: "credentials", run: (h) => h.morePage("Credentials") },
   { id: "connections", run: (h) => h.morePage("Connections") },
-  { id: "quick-connect", run: (h) => h.morePage("Quick Connect") },
+  { id: "quick-connect", run: (h) => h.morePage("Quick connect") },
   { id: "macros", run: (h) => h.morePage("Macros") },
   { id: "sftp", run: (h) => h.morePage("SFTP") },
   { id: "history", run: (h) => h.morePage("History") },
-  { id: "homepage", run: (h) => h.morePage("Homepage") },
   {
     id: "more-pages-menu",
     run: async (h) => {
@@ -151,7 +156,7 @@ export const SCREENS = [
     run: async (h) => {
       await openSettings(h);
       await h.page
-        .getByRole("listbox")
+        .getByRole("group", { name: "Places", exact: true })
         .getByText(place, { exact: true })
         .first()
         .click();
@@ -193,7 +198,7 @@ export const SCREENS = [
     id: "host-stats",
     run: async (h) => {
       await h.openHost();
-      await h.tool("Host Metrics");
+      await h.tool("Host metrics");
     },
     wait: 2500,
   },

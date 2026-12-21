@@ -85,10 +85,11 @@ export function frameRoute(
   capabilities?: readonly string[],
 ): { kind: "own" | "core" | "refused"; path: string } {
   const { path, query } = pathOf(url);
-  const own = new RegExp(
-    `^/plugin-(api|assets|ws)/${pluginId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(/|$)`,
-  );
-  if (own.test(path)) return { kind: "own", path };
+  const own = ["api", "assets", "ws"].some((kind) => {
+    const prefix = `/plugin-${kind}/${pluginId}`;
+    return path === prefix || path.startsWith(`${prefix}/`);
+  });
+  if (own) return { kind: "own", path };
   const check = checkCoreRequest(
     pluginId,
     method,

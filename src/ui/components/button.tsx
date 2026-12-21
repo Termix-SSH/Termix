@@ -5,6 +5,8 @@ import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { Spinner, useDelayedBusy } from "@/components/spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
+import { PlusIcon } from "@/components/icons";
+import { useTranslation } from "react-i18next";
 
 /**
  * Normal: a label with a line around it, on the hover color. Primary: the
@@ -135,5 +137,174 @@ function IconButton({
   );
 }
 
+/**
+ * The one add button, always the same plus icon. Normal: icon and text, for
+ * action rows. Compact: icon only with a tooltip, for card headers, side
+ * lists and other tight headers.
+ */
+function AddButton({
+  label,
+  compact,
+  ...props
+}: Omit<ButtonProps, "size" | "children" | "aria-label"> & {
+  label?: string;
+  compact?: boolean;
+}) {
+  const { t } = useTranslation();
+  const text = label ?? t("common.add");
+  if (compact) {
+    return (
+      <IconButton data-add-button="" label={text} {...props}>
+        <PlusIcon />
+      </IconButton>
+    );
+  }
+  return (
+    <Button data-add-button="" {...props}>
+      <PlusIcon />
+      <span>{text}</span>
+    </Button>
+  );
+}
+
+type GroupItem<T extends string> = {
+  value: T;
+  label: string;
+  icon?: React.ReactNode;
+  /** Show only the icon; the label becomes the tooltip. */
+  iconOnly?: boolean;
+  count?: number;
+  title?: string;
+  disabled?: boolean;
+};
+
+/**
+ * Buttons joined into one rounded box with one line between items. With
+ * `items` it is a one choice control (a segmented control); with children
+ * it joins action buttons, like a split button.
+ */
+type ChoiceGroupProps<T extends string> = {
+  value: T;
+  onChange: (next: T) => void;
+  items: readonly GroupItem<NoInfer<T>>[];
+  label?: string;
+  disabled?: boolean;
+  className?: string;
+  /** Switches views (tabs) instead of picking a value. Same look. */
+  tabs?: boolean;
+};
+
+function ButtonGroup<T extends string>(
+  props:
+    | {
+        value: T;
+        onChange: (next: T) => void;
+        items: readonly GroupItem<NoInfer<T>>[];
+        label?: string;
+        disabled?: boolean;
+        className?: string;
+        tabs?: boolean;
+        children?: never;
+      }
+    | {
+        label?: string;
+        className?: string;
+        children: React.ReactNode;
+        items?: never;
+      },
+) {
+  if (!props.items) {
+    return (
+      <div
+        role="group"
+        aria-label={props.label}
+        data-slot="button-group"
+        className={cn(
+          "inline-flex w-fit max-w-full shrink-0 items-stretch overflow-x-auto scrollbar-none [&>*]:rounded-none [&>*:first-child]:rounded-l-control [&>*:last-child]:rounded-r-control [&>*:not(:first-child)]:border-l-0",
+          props.className,
+        )}
+      >
+        {props.children}
+      </div>
+    );
+  }
+  const { value, onChange, items, label, disabled, className, tabs } =
+    props as ChoiceGroupProps<T>;
+  const move = (event: React.KeyboardEvent, index: number) => {
+    const step =
+      event.key === "ArrowRight" || event.key === "ArrowDown"
+        ? 1
+        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+          ? -1
+          : 0;
+    if (!step) return;
+    event.preventDefault();
+    for (let i = 1; i <= items.length; i++) {
+      const next = items[(index + step * i + items.length) % items.length];
+      if (next.disabled) continue;
+      onChange(next.value);
+      const group = (event.currentTarget as HTMLElement).parentElement;
+      group
+        ?.querySelector<HTMLElement>(`[data-value="${CSS.escape(next.value)}"]`)
+        ?.focus();
+      return;
+    }
+  };
+  return (
+    <div
+      role={tabs ? "tablist" : "radiogroup"}
+      aria-label={label}
+      data-slot="button-group"
+      className={cn(
+        "inline-flex h-control w-fit max-w-full shrink-0 items-stretch overflow-x-auto scrollbar-none rounded-control line-box bg-hover pointer-coarse:min-h-touch",
+        className,
+      )}
+    >
+      {items.map((item, index) => {
+        const active = item.value === value;
+        const text = item.title ?? item.label;
+        const button = (
+          <button
+            key={item.value}
+            type="button"
+            role={tabs ? "tab" : "radio"}
+            aria-checked={tabs ? undefined : active}
+            aria-selected={tabs ? active : undefined}
+            data-state={active ? "active" : "inactive"}
+            aria-label={item.iconOnly ? item.label : undefined}
+            title={item.iconOnly ? undefined : item.title}
+            data-value={item.value}
+            tabIndex={active ? 0 : -1}
+            disabled={disabled || item.disabled}
+            onClick={() => onChange(item.value)}
+            onKeyDown={(event) => move(event, index)}
+            className={cn(
+              "inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap text-normal outline-none focus-visible:bg-hover focus-visible:text-fg disabled:text-fg-dim [&_svg]:size-icon [&_svg]:shrink-0",
+              item.iconOnly ? "aspect-square" : "px-3",
+              index > 0 && "line-l",
+              active
+                ? "bg-selected text-selected-fg"
+                : "text-fg-dim hover:bg-primary hover:text-fg",
+            )}
+          >
+            {item.icon}
+            {!item.iconOnly && <span>{item.label}</span>}
+            {item.count !== undefined && (
+              <span className="text-small tabular-nums">{item.count}</span>
+            )}
+          </button>
+        );
+        if (!item.iconOnly) return button;
+        return (
+          <Tooltip key={item.value}>
+            <TooltipTrigger asChild>{button}</TooltipTrigger>
+            <TooltipContent>{text}</TooltipContent>
+          </Tooltip>
+        );
+      })}
+    </div>
+  );
+}
+
 // eslint-disable-next-line react-refresh/only-export-components
-export { Button, IconButton, buttonVariants };
+export { AddButton, Button, ButtonGroup, IconButton, buttonVariants };

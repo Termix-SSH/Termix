@@ -4,7 +4,6 @@ import {
   DownloadIcon,
   FilterIcon,
   GearIcon,
-  HomeIcon,
   KeyIcon,
   PersonIcon,
   PlusIcon,
@@ -12,25 +11,23 @@ import {
   SyncIcon,
   TerminalIcon,
 } from "@/components/icons";
-import { Button, IconButton } from "@/components/button";
-import { Card } from "@/components/card";
+import { ActionBandForm } from "@/components/action-band";
+import { AddButton, Button, IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorLine, FormRow, SectionHeading } from "@/components/form-row";
 import { Input } from "@/components/input";
 import {
-  CardGrid,
-  CardsLayout,
   FullLayout,
   ListDetailLayout,
   ShortFormLayout,
   SideList,
   TableLayout,
 } from "@/components/layouts/layouts";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
-import { Meter } from "@/components/meter";
 import { SearchBox } from "@/components/search-box";
 import { Switch } from "@/components/switch";
+import { CardsSample } from "./card-sections";
 import {
   HostTable,
   Section,
@@ -44,7 +41,7 @@ export type LayoutState = "full" | "empty" | "loading" | "error";
 function Frame({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="flex min-h-0 flex-col overflow-hidden line-box"
+      className="flex min-h-0 flex-col overflow-hidden rounded-card line-box"
       style={{ height: "calc(var(--tmx-row) * 15)" }}
     >
       {children}
@@ -121,6 +118,8 @@ function FullSample({
 
 function TableSample({ state }: { state: LayoutState }) {
   const [filter, setFilter] = React.useState("");
+  const [moving, setMoving] = React.useState(true);
+  const [folder, setFolder] = React.useState("");
   const tableState =
     state === "full"
       ? undefined
@@ -128,10 +127,30 @@ function TableSample({ state }: { state: LayoutState }) {
           state,
           "hosts",
           null,
-          <EmptyState icon={ServerIcon} title="No hosts yet" />,
+          <EmptyState
+            icon={ServerIcon}
+            title="No hosts yet"
+            action={<AddButton label="Add host" />}
+          />,
         );
   return (
     <TableLayout
+      band={
+        moving && (
+          <ActionBandForm
+            label="Move 1 host to folder"
+            value={folder}
+            onChange={setFolder}
+            suggestions={["Production", "Staging"]}
+            placeholder="No folder"
+            onSave={() => {
+              toast(`Moved to ${folder || "no folder"}`);
+              setMoving(false);
+            }}
+            onCancel={() => setMoving(false)}
+          />
+        )
+      }
       actions={
         <>
           <Button variant="primary">
@@ -140,8 +159,9 @@ function TableSample({ state }: { state: LayoutState }) {
           </Button>
           <Button>
             <DownloadIcon />
-            Import
+            Import and export
           </Button>
+          <Button onClick={() => setMoving(true)}>Move to folder</Button>
         </>
       }
       end={
@@ -177,6 +197,7 @@ function ListDetailSample({ state }: { state: LayoutState }) {
         ).map((entry) => (
           <ListRow
             key={entry.id}
+            navigation
             icon={entry.icon}
             title={entry.label}
             selected={entry.id === chosen}
@@ -227,45 +248,6 @@ function ListDetailSample({ state }: { state: LayoutState }) {
   );
 }
 
-function CardsSample({ state }: { state: LayoutState }) {
-  const cards = [
-    { name: "CPU", percent: 23 },
-    { name: "Memory", percent: 71 },
-    { name: "Disk", percent: 94 },
-    { name: "Swap", percent: 4 },
-  ];
-  return (
-    <CardsLayout
-      actions={
-        <Button variant="primary">
-          <PlusIcon />
-          Add widget
-        </Button>
-      }
-      end={
-        <IconButton label="Refresh">
-          <SyncIcon />
-        </IconButton>
-      }
-    >
-      {stateBody(
-        state,
-        "stats",
-        <CardGrid>
-          {cards.map((card) => (
-            <Card key={card.name} className="flex flex-col gap-2">
-              <span className="font-strong">{card.name}</span>
-              <span className="text-title">{card.percent}%</span>
-              <Meter percent={card.percent} label={card.name} />
-            </Card>
-          ))}
-        </CardGrid>,
-        <EmptyState icon={HomeIcon} title="No widgets yet" />,
-      )}
-    </CardsLayout>
-  );
-}
-
 function ShortFormSample({ state }: { state: LayoutState }) {
   return (
     <ShortFormLayout
@@ -310,6 +292,11 @@ export function LayoutSections({
           <TableSample state={state} />
         </Frame>
       </Section>
+      <Section id="layout-table-phone" title="Layout b. Table, phone rows">
+        <div className="flex h-side-list w-form-width max-w-full flex-col overflow-hidden rounded-card line-box">
+          <HostTable count={8} tall />
+        </div>
+      </Section>
       <Section id="layout-list-detail" title="Layout c. List and detail">
         <Frame>
           <ListDetailSample state={state} />
@@ -317,7 +304,7 @@ export function LayoutSections({
       </Section>
       <Section id="layout-cards" title="Layout d. Cards">
         <Frame>
-          <CardsSample state={state} />
+          <CardsSample state={state} open={open} />
         </Frame>
       </Section>
       <Section id="layout-short-form" title="Layout e. Short form">

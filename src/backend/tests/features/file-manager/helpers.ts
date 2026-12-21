@@ -9,6 +9,7 @@ import {
   type TestDb,
 } from "../../../plugins/sdk/testing.js";
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
+import type { PluginSshHost } from "../../../plugins/sdk/backend.js";
 import { manifest as manifestJson } from "../../../features/file-manager/manifest.js";
 import { migrations } from "../../../features/file-manager/migrations.js";
 
@@ -35,6 +36,8 @@ export const manifest = manifestJson as unknown as PluginManifest;
 
 export interface TestServer {
   db: TestDb;
+  /** For raw requests the JSON helper can't make. */
+  baseUrl: string;
   mock: MockPluginContext;
   request: (
     method: string,
@@ -52,7 +55,13 @@ export interface TestServer {
  * from the request, everything else left to the plugin.
  */
 export async function startServer(
-  options: { permissions?: string[]; users?: string[] } = {},
+  options: {
+    permissions?: string[];
+    users?: string[];
+    sshHosts?: PluginSshHost[];
+    /** Replaces ctx.ssh.connect, for tests that dial a real server. */
+    sshConnect?: MockPluginContext["ctx"]["ssh"]["connect"];
+  } = {},
 ): Promise<TestServer> {
   const db = await createFeatureDb();
   for (const user of options.users ?? ["user-1", "user-2"]) {
@@ -70,7 +79,12 @@ export async function startServer(
     db: db.database,
     router: () => (router = express.Router()),
     permissions: options.permissions ?? ["file-manager.use"],
+    sshHosts: options.sshHosts,
   });
+
+  if (options.sshConnect) {
+    Object.assign(mock.ctx.ssh, { connect: options.sshConnect });
+  }
 
   const { activate } =
     await import("../../../features/file-manager/activate.js");
@@ -90,6 +104,7 @@ export async function startServer(
 
   return {
     db,
+    baseUrl: `http://127.0.0.1:${port}`,
     mock,
     async request(method, path, { user = "user-1", body: given } = {}) {
       const body = method === "GET" ? undefined : given;

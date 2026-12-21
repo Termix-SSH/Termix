@@ -4,7 +4,7 @@ import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { ChevronDownIcon, ChevronRightIcon, XIcon } from "@/components/icons";
 import { ErrorLine, FormRow } from "@/components/form-row";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/button";
@@ -293,14 +293,14 @@ export function LinkServerDialog({
                 <span className="text-small text-fg-dim">
                   {t("sync.wizard.savedServers")}
                 </span>
-                <div role="listbox" aria-label={t("sync.wizard.savedServers")}>
+                <div role="group" aria-label={t("sync.wizard.savedServers")}>
                   {savedUrls.map((url) => (
                     <ListRow
                       key={url}
                       title={<span className="font-mono">{url}</span>}
                       selected={target.serverUrl === url}
                       onSelect={() => setTarget({ ...target, serverUrl: url })}
-                      actions={[
+                      menu={[
                         {
                           id: "forget",
                           label: t("sync.wizard.removeServer"),
@@ -447,7 +447,8 @@ export function LinkServerDialog({
     >
       {!wide && (
         <p className="text-small text-fg-dim">
-          {description} {step === "server" && <DocsLink core="desktopSync" />}
+          {description}{" "}
+          {step === "server" && <DocsLink core="desktopSync" variant="text" />}
         </p>
       )}
       {content}

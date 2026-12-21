@@ -14,6 +14,11 @@ describe("cn", () => {
     expect(cn("font-normal font-strong")).toBe("font-strong");
   });
 
+  it("lets a token width replace w-full", () => {
+    expect(cn("w-full", "w-compact-list")).toBe("w-compact-list");
+    expect(cn("w-full", "w-short-field")).toBe("w-short-field");
+  });
+
   it("lets border-0 undo the one line utilities", () => {
     expect(cn("line-box bg-content", "border-0")).toBe("bg-content border-0");
     expect(cn("line-t", "border-t-0")).toBe("border-t-0");

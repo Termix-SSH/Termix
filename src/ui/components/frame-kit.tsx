@@ -1,5 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { XIcon } from "@/components/icons";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 
 /**
  * The parts the app frame is made of: sidebar rows, the buttons in the tool
@@ -39,10 +41,14 @@ export const NavRow = React.forwardRef<HTMLDivElement, NavRowProps>(
     },
     ref,
   ) {
+    const labelId = React.useId();
+    // A button may not hold other buttons, so a row with end buttons is a
+    // group named by its label. Enter and Space still open it.
     return (
       <div
         ref={ref}
-        role="button"
+        role={end ? "group" : "button"}
+        aria-labelledby={end ? labelId : undefined}
         tabIndex={0}
         title={title}
         aria-current={selected ? "page" : undefined}
@@ -70,7 +76,9 @@ export const NavRow = React.forwardRef<HTMLDivElement, NavRowProps>(
         {...props}
       >
         {icon}
-        <span className="min-w-0 flex-1 truncate">{label}</span>
+        <span id={labelId} className="min-w-0 flex-1 truncate">
+          {label}
+        </span>
         {end}
       </div>
     );
@@ -117,37 +125,232 @@ export function RowEndButton({
   );
 }
 
-/** A tool in the host tool row. The one in front has the accent mark. */
-export const ToolTab = React.forwardRef<
-  HTMLButtonElement,
-  React.ButtonHTMLAttributes<HTMLButtonElement> & {
-    icon?: React.ReactNode;
-    active?: boolean;
-  }
->(function ToolTab(
-  { icon, active = false, className, children, ...props },
-  ref,
-) {
+/**
+ * The label twice: the bold copy is hidden and only holds the width, so a
+ * tab never grows when it turns bold.
+ */
+function SteadyLabel({ children }: { children: React.ReactNode }) {
   return (
-    <button
-      ref={ref}
-      type="button"
-      role="tab"
-      aria-selected={active}
-      data-slot="tool-tab"
-      data-state={active ? "active" : "inactive"}
-      className={cn(
-        "inline-flex h-full shrink-0 items-center gap-2 px-3 text-normal text-fg-dim outline-none hover:bg-hover hover:text-fg focus-visible:bg-hover [&_svg]:size-icon [&_svg]:shrink-0",
-        active && "tab-mark text-fg",
-        className,
-      )}
-      {...props}
-    >
-      {icon}
-      {children}
-    </button>
+    <span className="grid min-w-0">
+      <span className="col-start-1 row-start-1 truncate">{children}</span>
+      <span
+        aria-hidden
+        className="invisible col-start-1 row-start-1 truncate font-strong"
+      >
+        {children}
+      </span>
+    </span>
   );
-});
+}
+
+type ToolTabProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  icon?: React.ReactNode;
+  active?: boolean;
+  /** Shows a close button, for tools opened a second time. */
+  onClose?: () => void;
+  closeLabel?: string;
+  /** Only the icon, with the label as its tooltip, for a pane's own row. */
+  compact?: boolean;
+  /** Full width, for the tool list beside the page. */
+  stacked?: boolean;
+};
+
+/**
+ * A tool in the host tool row: a rounded pill, filled and bold when it is
+ * the one in front. Put the tabs in a tablist. The compact one is a square
+ * icon pill for tight rows like a split pane's header.
+ */
+export const ToolTab = React.forwardRef<HTMLButtonElement, ToolTabProps>(
+  function ToolTab(
+    {
+      icon,
+      active = false,
+      onClose,
+      closeLabel,
+      compact = false,
+      stacked = false,
+      className,
+      children,
+      ...props
+    },
+    ref,
+  ) {
+    if (compact) {
+      return (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              ref={ref}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              aria-label={typeof children === "string" ? children : undefined}
+              className={cn(
+                "inline-flex size-control shrink-0 items-center justify-center rounded-control outline-none focus-visible:bg-hover pointer-coarse:size-touch [&_svg]:size-icon [&_svg]:shrink-0",
+                active
+                  ? "bg-hover text-fg"
+                  : "text-fg-dim hover:bg-hover hover:text-fg",
+                className,
+              )}
+              {...props}
+              data-slot="tool-tab"
+              data-compact=""
+              data-active={active || undefined}
+            >
+              {icon}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>{children}</TooltipContent>
+        </Tooltip>
+      );
+    }
+    const pill = cn(
+      "inline-flex h-control shrink-0 items-center rounded-control text-normal pointer-coarse:min-h-touch",
+      stacked && "w-full",
+      active
+        ? "bg-hover font-strong text-fg"
+        : "text-fg-dim hover:bg-hover hover:text-fg",
+    );
+    const button = (
+      <button
+        ref={ref}
+        type="button"
+        role="tab"
+        aria-selected={active}
+        className={cn(
+          "inline-flex h-full min-w-0 items-center gap-2 rounded-control outline-none focus-visible:bg-hover [&_svg]:size-icon [&_svg]:shrink-0",
+          onClose ? "pl-3 pr-1" : cn(pill, "px-3"),
+          stacked && "justify-start",
+          stacked && onClose && "flex-1",
+          className,
+        )}
+        {...props}
+        aria-keyshortcuts={onClose ? "Delete" : props["aria-keyshortcuts"]}
+        onKeyDown={(event) => {
+          props.onKeyDown?.(event);
+          if (onClose && event.key === "Delete" && !event.defaultPrevented) {
+            event.preventDefault();
+            onClose();
+          }
+        }}
+        // After the props, so a menu trigger around it keeps these.
+        data-slot="tool-tab"
+        data-active={active || undefined}
+      >
+        {icon}
+        <SteadyLabel>{children}</SteadyLabel>
+      </button>
+    );
+    if (!onClose) return button;
+    return (
+      <span
+        data-slot="tool-tab-group"
+        data-active={active || undefined}
+        className={cn(pill, "pr-2")}
+      >
+        {button}
+        {/* A tab list may only hold tabs, so screen readers and the
+            keyboard close the tab with Delete instead. */}
+        <RowEndButton
+          always
+          label={closeLabel ?? ""}
+          onClick={onClose}
+          aria-hidden
+          tabIndex={-1}
+        >
+          <XIcon />
+        </RowEndButton>
+      </span>
+    );
+  },
+);
+
+type BarTabProps = Omit<React.HTMLAttributes<HTMLDivElement>, "title"> & {
+  icon: React.ReactNode;
+  label?: React.ReactNode;
+  /** Full label for the tooltip when it is cut off. */
+  title?: string;
+  active?: boolean;
+  /** Small buttons before the close button. */
+  tools?: React.ReactNode;
+  onClose?: () => void;
+  closeLabel?: string;
+  labelStyle?: React.CSSProperties;
+  /** The bar sits under the page, so the tab hangs from its top line. */
+  bottom?: boolean;
+};
+
+/**
+ * A tab in the window tab bar. The one in front has the page color, rounded
+ * top corners and the accent along its top. Every close button sits at the
+ * same place at the tab's end.
+ */
+export const BarTab = React.forwardRef<HTMLDivElement, BarTabProps>(
+  function BarTab(
+    {
+      icon,
+      label,
+      title,
+      active = false,
+      tools,
+      onClose,
+      closeLabel,
+      labelStyle,
+      bottom = false,
+      className,
+      children,
+      ...props
+    },
+    ref,
+  ) {
+    return (
+      <div
+        ref={ref}
+        role="tab"
+        tabIndex={active ? 0 : -1}
+        aria-selected={active}
+        className={cn(
+          "group/tab relative flex min-w-0 max-w-tab shrink-0 cursor-default select-none items-center gap-2 self-stretch px-3 text-normal outline-none focus-visible:bg-hover md:max-w-none [&>svg]:size-icon [&>svg]:shrink-0",
+          bottom ? "mb-1 rounded-b-control" : "mt-1 rounded-t-control",
+          active
+            ? cn(
+                bottom ? "tab-mark-bottom" : "tab-mark-top",
+                "bg-content text-fg",
+              )
+            : "text-fg-dim hover:bg-hover hover:text-fg",
+          onClose && "pr-2",
+          className,
+        )}
+        {...props}
+        data-slot="bar-tab"
+        data-active={active || undefined}
+      >
+        {icon}
+        {label !== undefined && (
+          <span className="min-w-0 truncate" style={labelStyle} title={title}>
+            {label}
+          </span>
+        )}
+        {children}
+        {(tools || onClose) && (
+          <span className="flex shrink-0 items-center gap-1">
+            {tools}
+            {onClose && (
+              <RowEndButton
+                always
+                label={closeLabel ?? ""}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={onClose}
+              >
+                <XIcon />
+              </RowEndButton>
+            )}
+          </span>
+        )}
+      </div>
+    );
+  },
+);
 
 /** A button in the bottom bar. Only buttons change color on hover. */
 export const BarButton = React.forwardRef<
@@ -185,7 +388,7 @@ export function OverlayBox({
 }) {
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-overlay px-4 pt-tab-bar"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -195,7 +398,7 @@ export function OverlayBox({
         aria-label={label}
         data-area="float"
         className={cn(
-          "mt-tab-bar flex max-h-dialog w-full max-w-dialog flex-col overflow-hidden rounded-card line-box bg-frame text-fg shadow-dialog",
+          "flex max-h-dialog w-full max-w-dialog flex-col overflow-hidden rounded-card line-box bg-frame text-fg shadow-dialog",
           className,
         )}
         {...props}

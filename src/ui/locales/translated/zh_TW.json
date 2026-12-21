@@ -988,7 +988,7 @@
       "noFactor": "您尚未設定第二因素。請前往「設定」新增一個，然後再試一次。",
       "failed": "驗證失敗。請再試一次。"
     },
-    "tagline": "自架式、基於外掛的伺服器管理。",
+    "tagline": "透過網頁、桌面和手機連線並管理您的伺服器。",
     "loginTitle": "歡迎回來",
     "registerTitle": "建立帳號",
     "forgotPassword": "忘記密碼？",
@@ -1269,8 +1269,6 @@
     "allowRegistrationDesc": "允許新使用者使用使用者名稱和密碼自行註冊",
     "apiKeyDeleteFailed": "刪除 API 金鑰失敗",
     "apiKeyNoExpiry": "永不過期",
-    "apiKeysCliHint": "在 Termix CLI 中使用 API 金鑰，即可從終端機管理伺服器",
-    "apiKeysCliLink": "查看 CLI 說明文件",
     "apiKeysDocsLink": "查看說明文件",
     "approveUser": "核准",
     "assignRoleFailed": "指派角色失敗",
@@ -1760,7 +1758,7 @@
       },
       "operations:provide": {
         "title": "提供操作",
-        "consequence": "其操作可由獲授權的使用者從自動化、CLI、手機應用程式及其他地方執行。"
+        "consequence": "其操作可由獲授權的使用者從自動化流程、手機應用程式及其他位置執行。"
       },
       "operations:invoke": {
         "title": "執行其他外掛的操作",
@@ -2307,7 +2305,7 @@
       "allPluginsBeta": "所有外掛使用測試版",
       "allPluginsStable": "所有外掛回到穩定版",
       "backToStable": "回到穩定版",
-      "betaIntro": "測試版是下一版 Termix 的早期建構版本。當有新功能可供試用時，它們會在週二和週五發布。測試版可能會有錯誤，您的回饋能讓穩定版變得更好。",
+      "betaIntro": "Beta 版是下一版 Termix 的早期建構版本。當有新功能可供試用時，它們會在週二發布。這些版本可能含有錯誤，而您的回饋正是讓穩定版更完善的關鍵。",
       "betaProgram": "測試版計畫",
       "copied": "已複製",
       "copy": "複製",
@@ -2333,7 +2331,9 @@
       "termixBetasHint": "告訴我新的測試版，而不只是穩定版。",
       "thisVersion": "目前版本",
       "waitingForStable": "已回到穩定版。在穩定版更新之前，將停留在 {{version}}。",
-      "allPlugins": "插件測試版更新"
+      "allPlugins": "插件測試版更新",
+      "askTitle": "這個 Beta 版使用起來如何？",
+      "askBody": "您已使用這個 Beta 版幾天了。如果有任何功能異常或體驗不佳，請在穩定版發布前告訴我們。"
     },
     "account": {
       "changePassword": "變更密碼",
@@ -8034,9 +8034,6 @@
             "twoFaOn": "開啟",
             "twoFaOff": "關閉",
             "versionLabel": "版本",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "從您自己的 Shell 開啟終端機、執行指令並移動檔案。",
-            "cliLearnMore": "了解更多",
             "deleteAccount": "刪除帳戶",
             "deleteAccountDescription": "永久刪除您的帳戶",
             "deleteButton": "刪除",
@@ -8188,7 +8185,7 @@
         "openCredentialList": "憑證清單設定",
         "updates": {
           "betaProgram": "測試版計畫",
-          "betaIntro": "測試版是下一版 Termix 的早期建構版本。當有新功能可供試用時，它們會在週二和週五發布。測試版可能會有錯誤，您的回饋能讓穩定版變得更好。",
+          "betaIntro": "Beta 版是下一版 Termix 的早期建構版本。當有新功能可供試用時，它們會在週二發布。這些版本可能含有錯誤，而您的回饋正是讓穩定版更完善的關鍵。",
           "termixBetas": "Termix 測試版",
           "termixBetasHint": "告訴我新的測試版，而不只是穩定版。",
           "runningBetaBuild": "您正在執行測試版建構。若要離開，請切換回穩定版映像檔或安裝程式。",
@@ -8820,6 +8817,7 @@
     "allHosts": "所有主機",
     "overview": "總覽",
     "moreTools": "更多工具",
+    "tools": "工具",
     "snippets": "程式碼片段",
     "duplicateTab": "複製分頁",
     "pin": "固定至側邊欄",
@@ -8858,6 +8856,7 @@
     "hosts_other": "{{count}} 個主機",
     "offline_other": "，{{count}} 個離線",
     "connections_other": "{{count}} 個已連線主機",
+    "connectionsTitle": "已開啟的連線",
     "tunnels_other": "{{count}} 個活躍隧道",
     "layout": {
       "title": "版面配置",

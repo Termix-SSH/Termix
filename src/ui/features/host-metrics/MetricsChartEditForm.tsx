@@ -1,4 +1,4 @@
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { Checkbox } from "@/components/checkbox";
 import { useHosts, useTranslation } from "@/app-api";
 import type {
@@ -42,12 +42,11 @@ export function MetricsChartEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homeWidgets.host")}
         </label>
-        <Select2
+        <Select
           value={config.hostId}
           onChange={(e) =>
             onChange({ ...config, hostId: Number(e.target.value) })
           }
-          className={`h-control text-small px-2 text-fg ${kit.content} ${kit.lineBox}`}
         >
           <option value={0}>{t("homeWidgets.selectHost")}</option>
           {hosts.map((h) => (
@@ -55,7 +54,7 @@ export function MetricsChartEditForm({
               {h.name}
             </option>
           ))}
-        </Select2>
+        </Select>
       </div>
 
       <div className="flex flex-col gap-1">

@@ -1,32 +1,43 @@
+import { useRef, useEffect, useState, type ReactNode } from "react";
+import { IconButton } from "@/components/button";
+import { BarTab, RowEndButton } from "@/components/frame-kit";
 import {
-  useRef,
-  useEffect,
-  useLayoutEffect,
-  useState,
-  useCallback,
-} from "react";
-import { Button } from "@/components/button";
-import { Separator } from "@/components/separator";
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuTrigger,
+} from "@/components/context-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
+import {
+  ChevronDownIcon,
+  ChevronUpIcon,
+  KebabHorizontalIcon,
+  ScreenFullIcon,
+  ScreenNormalIcon,
+  SidebarCollapseIcon,
+  SyncIcon,
+  XIcon,
+} from "@/components/icons";
 import { tabIcon } from "@/shell/tabUtils";
 import { isSessionTabType } from "@/shell/tab-registry";
 import { isElectron } from "@/lib/electron";
-import { type Host, type Tab, type TabType } from "@/types/ui-types";
+import { cn } from "@/lib/utils";
+import { kit } from "@/components/kit-looks";
+import { fieldClass } from "@/components/control-styles";
+import { type Tab } from "@/types/ui-types";
 import { ActionSlot, ComponentSlot } from "@/shell/ActionSlot";
 import { useTabHandlesVersion } from "@/shell/tab-handles";
 import {
   canJoinSplit,
   isSplitTab,
-  type SplitSummary,
   type TabSplitAction,
 } from "@/shell/split/split-tabs";
-import { MAX_PANES } from "@/shell/split/split-tree";
 import { SplitLayoutMenu } from "@/shell/split/SplitLayoutMenu";
+import { TabMenuItems } from "@/shell/frame/TabMenu";
 import {
   beginSplitDrag,
   endSplitDrag,
@@ -34,87 +45,84 @@ import {
   moveSplitDrag,
 } from "@/shell/split/split-drag";
 import { useTranslation } from "@/app-api";
-import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
+import { PluginIcon } from "../plugin-icon";
 import { TabBarActions } from "./TabBarActions";
+import { tabTitleMaxPx, useTabTitleWidth } from "./tab-title-width";
 
 /** Plugins add buttons to the right of the tab bar here, beside split view. */
 const TAB_BAR_ACTIONS_SLOT = "tabbar.actions";
-const TAB_BAR_BUTTON = "h-full w-touch rounded-none";
-import {
-  ChevronDownIcon,
-  ChevronUpIcon,
-  ColumnsIcon,
-  KebabHorizontalIcon,
-  PencilIcon,
-  PlusIcon,
-  RowsIcon,
-  ScreenFullIcon,
-  ScreenNormalIcon,
-  SidebarCollapseIcon,
-  SyncIcon,
-  UnfoldIcon,
-  XIcon,
-} from "@/components/icons";
-import { PluginIcon } from "../plugin-icon";
-import { tabTitleMaxPx, useTabTitleWidth } from "./tab-title-width";
-
-import { kit } from "@/components/kit-looks";
 /** How far below the bar a dragged tab has to go before it drags into the view. */
 const DRAG_OUT_DISTANCE = 16;
 
-/**
- * Caps a tab's width on narrow screens so one long hostname can't make the
- * strip pan just to read it or reach its buttons. 100cqw is the scroll strip's
- * visible width (it is the @container), not its scrolled content, so a percent
- * width would not work here. Desktop tabs keep their natural width.
- */
-const TAB_MAX_WIDTH = "max-w-tab md:max-w-none";
-
-/**
- * Tabs holding a live connection that can be refreshed: the registered
- * session tabs.
- */
-function isConnectionTab(type: TabType): boolean {
-  return isSessionTabType(type);
+/** Whether a pointer left the bar toward the page, above or below it. */
+function outOfBar(y: number, bar: DOMRect, bottom: boolean): boolean {
+  return bottom
+    ? y < bar.top - DRAG_OUT_DISTANCE
+    : y > bar.bottom + DRAG_OUT_DISTANCE;
 }
 
+/** The tab's number for the Alt+number keys, when numbers are on. */
+function tabNumber(tabs: Tab[], index: number): number {
+  return tabs.slice(0, index).filter((t) => t.type !== "dashboard").length + 1;
+}
+
+/** A tab's right click menu: the same one the host tool row offers. */
+function WithMenu({
+  tab,
+  onRename,
+  children,
+}: {
+  tab: Tab;
+  onRename?: () => void;
+  children: ReactNode;
+}) {
+  if (tab.type === "dashboard") return <>{children}</>;
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
+      <ContextMenuContent>
+        <TabMenuItems tab={tab} menu="context" onRename={onRename} />
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}
+
+/**
+ * The window tab bar, when Layout has it on. The tab in front has rounded
+ * top corners, the page color and the accent along its top, and sits over
+ * the one line under the bar. Every tab has its icon and its close button
+ * at the same place at its end.
+ */
 export function TabBar({
   tabs,
   activeTabId,
-  splits,
   activeSplitFull,
   onSetActiveTab,
   onCloseTab,
   onRefreshTab,
-  onReconnectDisconnected,
   onReorderTabs,
   onSplitAction,
   onRenameTab,
-  hosts,
-  onEditHost,
   isAppFullscreen,
   onToggleAppFullscreen,
   rightDockOpen,
   onToggleRightDock,
   showTabNumbers,
   targetTab,
+  bottom = false,
 }: {
+  /** The bar sits under the page: tabs hang down, the line goes on top. */
+  bottom?: boolean;
   tabs: Tab[];
   activeTabId: string;
-  /** Every split tab and its panes, for the "Add to split" entries. */
-  splits: SplitSummary[];
   /** The active tab is a split with no room for another pane. */
   activeSplitFull: boolean;
   onSetActiveTab: (id: string) => void;
   onCloseTab: (id: string) => void;
   onRefreshTab: (id: string) => void;
-  onReconnectDisconnected?: () => void;
   onReorderTabs: (tabs: Tab[]) => void;
   onSplitAction: (action: TabSplitAction) => void;
   onRenameTab?: (tabId: string, newLabel: string) => void;
-  /** Saved hosts, so a tab offers Edit host only while its host still exists. */
-  hosts?: Host[];
-  onEditHost?: (host: Host) => void;
   isAppFullscreen: boolean;
   onToggleAppFullscreen: () => void;
   rightDockOpen?: boolean;
@@ -131,10 +139,6 @@ export function TabBar({
   const [dragTargetIndex, setDragTargetIndex] = useState<number | null>(null);
   const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
   const [draggingOut, setDraggingOut] = useState(false);
-  const [contextTabId, setContextTabId] = useState<string | null>(null);
-  const [contextPos, setContextPos] = useState<{ x: number; y: number } | null>(
-    null,
-  );
   const [renamingTabId, setRenamingTabId] = useState<string | null>(null);
   const titleMaxPx = tabTitleMaxPx(useTabTitleWidth());
   const titleStyle = titleMaxPx ? { maxWidth: titleMaxPx } : undefined;
@@ -155,56 +159,10 @@ export function TabBar({
     x: number;
     y: number;
   } | null>(null);
-  const dragTargetRef = useRef<number | null>(null);
-  const didDrag = useRef(false);
-  // Hand-rolled instead of a Framer layoutId: a shared layoutId matched
-  // multiple tabs sharing the same indicator element across re-renders, and
-  // reordering tabs (which doesn't change which tab is active) could make it
-  // measure the wrong tab's rect or animate a spurious slide. Measuring the
-  // active tab's own DOM node directly is always correct.
-  const [indicatorRect, setIndicatorRect] = useState<{
-    left: number;
-    width: number;
-  } | null>(null);
-  const skipIndicatorAnimRef = useRef(false);
-
   const activeIsSplit = isSplitTab(tabs.find((tab) => tab.id === activeTabId));
 
-  const measureIndicator = useCallback(() => {
-    const el = activeTabId ? tabEls.current.get(activeTabId) : null;
-    if (!el) {
-      setIndicatorRect(null);
-      return;
-    }
-    setIndicatorRect({ left: el.offsetLeft, width: el.offsetWidth });
-  }, [activeTabId]);
-
-  // useLayoutEffect so the indicator is measured for the new tab order before
-  // paint -- with useEffect there was a frame right after a drag-drop reorder
-  // where the indicator (which stays hidden during the drag) reappeared at
-  // its pre-reorder position before this caught up, flashing at the old spot.
-  useLayoutEffect(() => {
-    measureIndicator();
-  }, [measureIndicator, tabs, dragTargetIndex]);
-
-  useEffect(() => {
-    const el = tabBarRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measureIndicator);
-    observer.observe(el);
-    // Tabs can grow on their own (a share button showing up late).
-    tabEls.current.forEach((tabEl) => observer.observe(tabEl));
-    return () => observer.disconnect();
-  }, [measureIndicator, tabs]);
-
-  useEffect(() => {
-    if (!skipIndicatorAnimRef.current) return;
-    const id = requestAnimationFrame(() => {
-      skipIndicatorAnimRef.current = false;
-    });
-    return () => cancelAnimationFrame(id);
-  }, [indicatorRect]);
-
+  const dragTargetRef = useRef<number | null>(null);
+  const didDrag = useRef(false);
   useEffect(() => {
     const el = tabBarRef.current;
     if (!el) return;
@@ -228,12 +186,9 @@ export function TabBar({
 
       const barRect = tabBarRef.current.getBoundingClientRect();
 
-      // Dragged down out of the bar: the tab heads for the view to be split.
+      // Dragged out of the bar: the tab heads for the view to be split.
       const dragged = tabs.find((t) => t.id === d.id);
-      if (
-        canJoinSplit(dragged) &&
-        e.clientY > barRect.bottom + DRAG_OUT_DISTANCE
-      ) {
+      if (canJoinSplit(dragged) && outOfBar(e.clientY, barRect, bottom)) {
         didDrag.current = true;
         if (isSplitDragging()) moveSplitDrag(e.clientX, e.clientY);
         else
@@ -291,7 +246,6 @@ export function TabBar({
       if (commit && !droppedOut && to !== index) {
         const next = [...tabs];
         if (next[0].id !== id) next.splice(to, 0, next.splice(index, 1)[0]);
-        skipIndicatorAnimRef.current = true;
         onReorderTabs(next);
       }
       dragData.current = null;
@@ -328,19 +282,7 @@ export function TabBar({
       window.removeEventListener("pointercancel", onPointerCancel);
       window.removeEventListener("lostpointercapture", onPointerCancel);
     };
-  }, [dragTabId, tabs, onReorderTabs]);
-
-  useEffect(() => {
-    if (!contextTabId) return;
-    function onDown(e: MouseEvent) {
-      if (!(e.target as HTMLElement).closest("[data-context-menu]")) {
-        setContextTabId(null);
-        setContextPos(null);
-      }
-    }
-    window.addEventListener("mousedown", onDown);
-    return () => window.removeEventListener("mousedown", onDown);
-  }, [contextTabId]);
+  }, [dragTabId, tabs, onReorderTabs, bottom]);
 
   useEffect(() => {
     if (renamingTabId) {
@@ -357,29 +299,85 @@ export function TabBar({
 
   const dragIdx = tabs.findIndex((t) => t.id === dragTabId);
   const target = dragTargetIndex ?? dragIdx;
+  const startRename = (tab: Tab) => {
+    setRenameValue(tab.customLabel || tab.label);
+    setRenamingTabId(tab.id);
+  };
+
+  const iconOf = (tab: Tab, index: number) => (
+    <>
+      {showTabNumbers && tab.type !== "dashboard" && (
+        <span className="shrink-0 text-small tabular-nums text-fg-dim">
+          {tabNumber(tabs, index)}
+        </span>
+      )}
+      {tabIcon(tab.type)}
+    </>
+  );
+
+  const toolsOf = (tab: Tab) => (
+    // Every tab keeps the room, so tabs never change width on hover.
+    <span
+      className={cn(
+        "flex items-center gap-1",
+        tab.id !== activeTabId &&
+          "opacity-0 group-hover/tab:opacity-100 group-focus-within/tab:opacity-100 pointer-coarse:opacity-100",
+      )}
+    >
+      {isSessionTabType(tab.type) && (
+        <RowEndButton
+          always
+          label={t("nav.refreshTab")}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => onRefreshTab(tab.id)}
+        >
+          <SyncIcon />
+        </RowEndButton>
+      )}
+      {/* Plugins add small buttons here, invoked with the tab's surface handle. */}
+      <ActionSlot
+        slotId="tab.inline"
+        when={{ tab, handle: tab.terminalRef?.current }}
+        context={() => [tab.terminalRef?.current, tab]}
+        renderItem={(contribution, invoke) => (
+          <RowEndButton
+            always
+            label={t(contribution.titleKey)}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={invoke}
+          >
+            {contribution.icon && <PluginIcon icon={contribution.icon} />}
+          </RowEndButton>
+        )}
+      />
+    </span>
+  );
 
   return (
-    <div className="flex flex-col shrink-0 min-w-0">
+    <div className="flex min-w-0 shrink-0 flex-col">
       <div
-        className={`flex items-end min-w-0 ${kit.frame} ${open ? `h-touch ${kit.lineBottom}` : "h-0 overflow-hidden"}`}
+        className={cn(
+          "flex min-w-0 items-stretch",
+          kit.frame,
+          open
+            ? cn("h-touch", bottom ? kit.lineTop : kit.lineBottom)
+            : "h-0 overflow-hidden",
+        )}
       >
         <div
           ref={tabBarRef}
-          className="@container relative flex h-full flex-1 min-w-0 overflow-x-auto scrollbar-none pl-0"
-        >
-          {indicatorRect && !dragTabId && (
-            <span
-              data-tab-indicator={activeTabId}
-              className={`pointer-events-none absolute bottom-0 h-1 z-10 ${kit.accentFill}`}
-              style={{
-                left: indicatorRect.left,
-                width: indicatorRect.width,
-              }}
-            />
+          role="tablist"
+          aria-label={t("nav.allTabs")}
+          className={cn(
+            "@container relative flex min-w-0 flex-1 items-stretch gap-1 overflow-x-auto px-1 scrollbar-none",
+            bottom ? "overlap-t" : "overlap-b",
           )}
+        >
           {tabs.map((tab, index) => {
             const active = tab.id === activeTabId;
             const isDragging = dragTabId === tab.id;
+            const dashboard = tab.type === "dashboard";
+            const renaming = !dashboard && renamingTabId === tab.id;
             let translateX = 0;
             if (
               dragTabId &&
@@ -397,178 +395,97 @@ export function TabBar({
             }
 
             return (
-              <div
+              <WithMenu
                 key={tab.id}
-                ref={(el) => {
-                  if (el) tabEls.current.set(tab.id, el);
-                  else tabEls.current.delete(tab.id);
-                }}
-                onClick={() =>
-                  !dragTabId && !didDrag.current && onSetActiveTab(tab.id)
-                }
-                onMouseDown={(e) => {
-                  if (e.button === 1 && tab.type !== "dashboard") {
-                    e.preventDefault();
-                    onCloseTab(tab.id);
+                tab={tab}
+                onRename={onRenameTab ? () => startRename(tab) : undefined}
+              >
+                <BarTab
+                  ref={(el) => {
+                    if (el) tabEls.current.set(tab.id, el);
+                    else tabEls.current.delete(tab.id);
+                  }}
+                  icon={iconOf(tab, index)}
+                  label={dashboard || renaming ? undefined : tab.label}
+                  labelStyle={titleStyle}
+                  title={dashboard ? t("nav.dashboard") : tab.label}
+                  aria-label={dashboard ? t("nav.dashboard") : undefined}
+                  active={active}
+                  bottom={bottom}
+                  tools={dashboard || renaming ? undefined : toolsOf(tab)}
+                  onClose={
+                    dashboard || renaming ? undefined : () => onCloseTab(tab.id)
                   }
-                }}
-                onContextMenu={(e) => {
-                  if (tab.type === "dashboard") return;
-                  e.preventDefault();
-                  setContextTabId(tab.id);
-                  setContextPos({ x: e.clientX, y: e.clientY });
-                }}
-                onPointerDown={(e) => {
-                  if (e.button !== 0 || tab.type === "dashboard") return;
-                  e.preventDefault();
-                  const el = tabEls.current.get(tab.id);
-                  if (!el || !tabBarRef.current) return;
-                  const rect = el.getBoundingClientRect();
-                  const barRect = tabBarRef.current.getBoundingClientRect();
-                  dragData.current = {
-                    id: tab.id,
-                    index,
-                    startX: e.clientX,
-                    startY: e.clientY,
-                    offsetX: e.clientX - rect.left,
-                    width: rect.width,
-                    barTop: barRect.top,
-                    barHeight: barRect.height,
-                    x: rect.left,
-                    y: barRect.top,
-                  };
-                  setDragTabId(tab.id);
-                  setDragTargetIndex(index);
-                  setDragPos({ x: rect.left, y: barRect.top });
-                  (e.currentTarget as HTMLElement).setPointerCapture(
-                    e.pointerId,
-                  );
-                }}
-                style={{
-                  // Only set a transform while a drag is actually shifting
-                  // tabs around. Leaving a permanent translateX(0) on every
-                  // tab gives each one its own transform node, which opts it
-                  // out of the pixel snapping a plain box gets when painted.
-                  // The 1px seam then lands on a fractional device pixel at
-                  // non-100% zoom and anti-aliases down to nothing, so two
-                  // tabs look merged into one.
-                  transform:
-                    dragTabId && !isDragging
-                      ? `translateX(${translateX}px)`
-                      : undefined,
-                  opacity: isDragging ? 0 : 1,
-                  cursor:
-                    tab.type === "dashboard"
+                  closeLabel={t("nav.close")}
+                  onClick={() =>
+                    !dragTabId && !didDrag.current && onSetActiveTab(tab.id)
+                  }
+                  onMouseDown={(e) => {
+                    if (e.button === 1 && !dashboard) {
+                      e.preventDefault();
+                      onCloseTab(tab.id);
+                    }
+                  }}
+                  onPointerDown={(e) => {
+                    if (e.button !== 0 || dashboard || renaming) return;
+                    e.preventDefault();
+                    const el = tabEls.current.get(tab.id);
+                    if (!el || !tabBarRef.current) return;
+                    const rect = el.getBoundingClientRect();
+                    const barRect = tabBarRef.current.getBoundingClientRect();
+                    dragData.current = {
+                      id: tab.id,
+                      index,
+                      startX: e.clientX,
+                      startY: e.clientY,
+                      offsetX: e.clientX - rect.left,
+                      width: rect.width,
+                      barTop: barRect.top,
+                      barHeight: barRect.height,
+                      x: rect.left,
+                      y: barRect.top,
+                    };
+                    setDragTabId(tab.id);
+                    setDragTargetIndex(index);
+                    setDragPos({ x: rect.left, y: barRect.top });
+                    (e.currentTarget as HTMLElement).setPointerCapture(
+                      e.pointerId,
+                    );
+                  }}
+                  style={{
+                    // A transform only while a drag shifts tabs: a lasting
+                    // translateX(0) opts each tab out of pixel snapping.
+                    transform:
+                      dragTabId && !isDragging
+                        ? `translateX(${translateX}px)`
+                        : undefined,
+                    opacity: isDragging ? 0 : 1,
+                    cursor: dashboard
                       ? "pointer"
                       : isDragging
                         ? "grabbing"
                         : "grab",
-                  userSelect: "none",
-                }}
-                className={`group/tab relative flex items-center gap-2 shrink-0 text-normal ${kit.lineRight} ${index === 0 && tab.type !== "dashboard" ? kit.lineLeft : ""}
-                ${
-                  tab.type === "dashboard"
-                    ? `px-2 md:px-3 ${active ? `text-fg ${kit.content}` : `text-fg-dim hover:text-fg ${kit.hoverContent}`}`
-                    : `${TAB_MAX_WIDTH} px-2 md:px-4 font-strong ${active ? `text-fg ${kit.content}` : `text-fg-dim hover:text-fg ${kit.hoverContent}`}`
-                }`}
-              >
-                {showTabNumbers && tab.type !== "dashboard" && (
-                  <span className="shrink-0 text-small tabular-nums text-fg-dim">
-                    {tabs.slice(0, index).filter((t) => t.type !== "dashboard")
-                      .length + 1}
-                  </span>
-                )}
-                {tabIcon(tab.type)}
-                {tab.type !== "dashboard" && renamingTabId === tab.id ? (
-                  <input
-                    ref={renameInputRef}
-                    value={renameValue}
-                    onChange={(e) => setRenameValue(e.target.value)}
-                    onBlur={commitRename}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") commitRename();
-                      else if (e.key === "Escape") setRenamingTabId(null);
-                    }}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={(e) => e.stopPropagation()}
-                    className={`bg-transparent outline-none text-normal w-compact-list min-w-0 ${kit.pickedBottom}`}
-                    style={{ fontWeight: "inherit" }}
-                  />
-                ) : (
-                  tab.type !== "dashboard" && (
-                    <span
-                      className="min-w-0 truncate"
-                      style={titleStyle}
-                      title={tab.label}
-                    >
-                      {tab.label}
-                    </span>
-                  )
-                )}
-                {tab.type !== "dashboard" && renamingTabId !== tab.id && (
-                  <div
-                    // Every tab keeps the room, so tabs never change width.
-                    className={`flex shrink-0 items-center gap-1 ml-1 ${active ? "opacity-100" : "opacity-0 group-hover/tab:opacity-100 group-focus-within/tab:opacity-100"}`}
-                  >
-                    {isConnectionTab(tab.type) && (
-                      <button
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onRefreshTab(tab.id);
-                        }}
-                        type="button"
-                        title={t("nav.refreshTab")}
-                        aria-label={t("nav.refreshTab")}
-                        className={`flex items-center justify-center size-icon md:size-4 rounded-control text-fg-dim hover:text-fg ${kit.hover}`}
-                      >
-                        <SyncIcon className="size-3" />
-                      </button>
-                    )}
-                    {/* Plugins add small buttons here, invoked with the tab's surface handle. */}
-                    <ActionSlot
-                      slotId="tab.inline"
-                      when={{ tab, handle: tab.terminalRef?.current }}
-                      context={() => [tab.terminalRef?.current, tab]}
-                      renderItem={(contribution, invoke) => (
-                        <button
-                          onPointerDown={(e) => e.stopPropagation()}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            invoke();
-                          }}
-                          type="button"
-                          title={t(contribution.titleKey)}
-                          aria-label={t(contribution.titleKey)}
-                          className={`flex items-center justify-center size-icon md:size-4 rounded-control text-fg-dim hover:text-fg ${kit.hover}`}
-                        >
-                          {contribution.icon && (
-                            <PluginIcon
-                              icon={contribution.icon}
-                              className="size-3"
-                            />
-                          )}
-                        </button>
-                      )}
-                    />
-                    <button
-                      type="button"
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onCloseTab(tab.id);
+                  }}
+                  className={dashboard ? "px-3" : "max-w-tab md:max-w-none"}
+                >
+                  {renaming && (
+                    <input
+                      ref={renameInputRef}
+                      value={renameValue}
+                      aria-label={t("nav.renameTab")}
+                      onChange={(e) => setRenameValue(e.target.value)}
+                      onBlur={commitRename}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") commitRename();
+                        else if (e.key === "Escape") setRenamingTabId(null);
                       }}
-                      title={t("nav.close")}
-                      aria-label={t("nav.close")}
-                      // A small mark with a bigger hover box, and a click area
-                      // that reaches into the tab's padding.
-                      className={`relative flex items-center justify-center size-icon rounded-control text-fg-dim hover:text-fg before:absolute before:-inset-y-2 before:-right-3 before:content-[''] ${kit.hover}`}
-                    >
-                      <XIcon className="size-3" />
-                    </button>
-                  </div>
-                )}
-              </div>
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => e.stopPropagation()}
+                      className={cn(fieldClass, "h-6 w-compact-list px-1")}
+                    />
+                  )}
+                </BarTab>
+              </WithMenu>
             );
           })}
 
@@ -577,30 +494,27 @@ export function TabBar({
             !draggingOut &&
             (() => {
               const tab = tabs.find((t) => t.id === dragTabId)!;
-              const active = tab.id === activeTabId;
-              const dragTabWidth = tabEls.current.get(dragTabId)?.offsetWidth;
-              const dragTabHeight = tabEls.current.get(dragTabId)?.offsetHeight;
+              const el = tabEls.current.get(dragTabId);
               return (
                 <div
+                  aria-hidden
                   style={{
                     position: "fixed",
                     left: dragPos.x,
                     top: dragPos.y,
-                    width:
-                      dragTabWidth !== undefined ? dragTabWidth + 2 : undefined,
-                    height:
-                      dragTabHeight !== undefined
-                        ? dragTabHeight + 1
-                        : undefined,
+                    width: el?.offsetWidth,
+                    height: el?.offsetHeight,
                     pointerEvents: "none",
                     zIndex: 9999,
-                    opacity: 0.85,
                   }}
-                  className={`flex items-center gap-2 shrink-0 text-normal ${kit.floatShadow} ${kit.lineLeft} ${kit.lineRight} ${kit.lineBottom} ${
-                    tab.type === "dashboard"
-                      ? `px-3 ${active ? `text-fg ${kit.content} ${kit.pickedBottom}` : `text-fg-dim ${kit.frame}`}`
-                      : `px-4 font-strong ${active ? `text-fg ${kit.content} ${kit.pickedBottom}` : `text-fg-dim ${kit.frame}`}`
-                  }`}
+                  className={cn(
+                    "flex items-center gap-2 px-3 text-normal text-fg [&>svg]:size-icon",
+                    bottom
+                      ? "mb-1 rounded-b-control"
+                      : "mt-1 rounded-t-control",
+                    kit.content,
+                    kit.floatShadow,
+                  )}
                 >
                   {tabIcon(tab.type)}
                   {tab.type !== "dashboard" && (
@@ -614,73 +528,59 @@ export function TabBar({
         </div>
 
         <div
-          className={`flex items-center h-full shrink-0 ${open ? "" : "invisible"}`}
+          className={cn(
+            "flex shrink-0 items-center gap-1 px-1",
+            !open && "invisible",
+          )}
         >
-          <Separator orientation="vertical" />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-full w-touch rounded-none text-fg-dim hover:text-fg"
-                title={t("nav.allTabs")}
-                aria-label={t("nav.allTabs")}
-              >
-                <ChevronDownIcon className="size-4" />
-              </Button>
+              <IconButton label={t("nav.allTabs")}>
+                {bottom ? <ChevronUpIcon /> : <ChevronDownIcon />}
+              </IconButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              sideOffset={1}
-              className={`w-list clip-menu-top p-0 ${kit.noLineTop}`}
+              side={bottom ? "top" : "bottom"}
+              className="w-list"
             >
               {tabs.map((tab, index) => (
-                <div
+                <DropdownMenuItem
                   key={tab.id}
-                  onClick={() => onSetActiveTab(tab.id)}
-                  className={`flex items-center justify-between px-2 py-2 text-small cursor-default hover:text-fg ${kit.hover} ${tab.id === activeTabId ? "text-fg" : "text-fg-dim"}`}
-                >
-                  <div className="flex items-center gap-2 flex-1 min-w-0">
-                    {showTabNumbers && tab.type !== "dashboard" && (
-                      <span className="shrink-0 text-small tabular-nums text-fg-dim">
-                        {tabs
-                          .slice(0, index)
-                          .filter((t) => t.type !== "dashboard").length + 1}
-                      </span>
-                    )}
-                    {tabIcon(tab.type)}
-                    <span
-                      className="truncate"
-                      title={tab.type === "dashboard" ? undefined : tab.label}
-                    >
-                      {tab.type === "dashboard"
-                        ? t("nav.dashboard")
-                        : tab.label}
-                    </span>
-                  </div>
-                  {tab.type !== "dashboard" && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onCloseTab(tab.id);
-                      }}
-                      title={t("nav.close")}
-                      aria-label={t("nav.close")}
-                      className="shrink-0 ml-2 text-fg-dim hover:text-fg"
-                    >
-                      <XIcon className="size-3" />
-                    </button>
+                  onSelect={() => onSetActiveTab(tab.id)}
+                  className={cn(
+                    "group",
+                    tab.id !== activeTabId && "text-fg-dim",
                   )}
-                </div>
+                  title={tab.type === "dashboard" ? undefined : tab.label}
+                >
+                  {tabIcon(tab.type)}
+                  {showTabNumbers && tab.type !== "dashboard" && (
+                    <span className="shrink-0 tabular-nums text-fg-dim">
+                      {tabNumber(tabs, index)}
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1 truncate">
+                    {tab.type === "dashboard" ? t("nav.dashboard") : tab.label}
+                  </span>
+                  {tab.type !== "dashboard" && (
+                    <RowEndButton
+                      always
+                      label={t("nav.close")}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={() => onCloseTab(tab.id)}
+                    >
+                      <XIcon />
+                    </RowEndButton>
+                  )}
+                </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-          <Separator orientation="vertical" />
           <TabBarActions>
             <ComponentSlot
               slotId={TAB_BAR_ACTIONS_SLOT}
-              props={{ targetTab, className: TAB_BAR_BUTTON }}
+              props={{ targetTab }}
             />
           </TabBarActions>
           <SplitLayoutMenu
@@ -689,40 +589,34 @@ export function TabBar({
             onSplit={(edge) => onSplitAction({ kind: "splitActive", edge })}
             onPreset={(presetId) => onSplitAction({ kind: "preset", presetId })}
           />
-          <Separator orientation="vertical" />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className={`h-full w-touch rounded-none ${rightDockOpen ? "text-accent" : "text-fg-dim hover:text-fg"}`}
-                title={t("nav.viewMenu")}
-                aria-label={t("nav.viewMenu")}
+              <IconButton
+                label={t("nav.viewMenu")}
+                className={
+                  rightDockOpen ? "text-link hover:text-link" : undefined
+                }
               >
-                <KebabHorizontalIcon className="size-4" />
-              </Button>
+                <KebabHorizontalIcon />
+              </IconButton>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="text-small min-w-menu">
+            <DropdownMenuContent align="end" className="min-w-menu">
               {onToggleRightDock && (
-                <DropdownMenuItem onClick={onToggleRightDock}>
-                  <SidebarCollapseIcon className="size-icon mr-2" />
+                <DropdownMenuItem onSelect={onToggleRightDock}>
+                  <SidebarCollapseIcon />
                   {t("nav.toggleRightDock")}
                 </DropdownMenuItem>
               )}
               {!isElectron() && (
-                <DropdownMenuItem onClick={onToggleAppFullscreen}>
-                  {isAppFullscreen ? (
-                    <ScreenNormalIcon className="size-icon mr-2" />
-                  ) : (
-                    <ScreenFullIcon className="size-icon mr-2" />
-                  )}
+                <DropdownMenuItem onSelect={onToggleAppFullscreen}>
+                  {isAppFullscreen ? <ScreenNormalIcon /> : <ScreenFullIcon />}
                   {isAppFullscreen
                     ? t("nav.exitFullscreen")
                     : t("nav.enterFullscreen")}
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem onClick={() => setOpen((o) => !o)}>
-                <ChevronUpIcon className="size-icon mr-2" />
+              <DropdownMenuItem onSelect={() => setOpen((o) => !o)}>
+                {bottom ? <ChevronDownIcon /> : <ChevronUpIcon />}
                 {t("nav.hideTabBar")}
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -735,237 +629,16 @@ export function TabBar({
           onClick={() => setOpen(true)}
           title={t("nav.showTabBar")}
           aria-label={t("nav.showTabBar")}
-          className={`flex items-center justify-center w-full h-6 text-fg-dim hover:text-accent shrink-0 ${kit.frame} ${kit.lineBottom} ${kit.hoverSelected}`}
+          className={cn(
+            "flex h-6 w-full shrink-0 items-center justify-center text-fg-dim hover:text-fg [&_svg]:size-icon",
+            kit.frame,
+            bottom ? kit.lineTop : kit.lineBottom,
+            kit.hover,
+          )}
         >
-          <ChevronDownIcon className="size-icon" />
+          {bottom ? <ChevronUpIcon /> : <ChevronDownIcon />}
         </button>
       )}
-
-      {/* Right-click context menu */}
-      {contextTabId &&
-        contextPos &&
-        (() => {
-          const ctxTab = tabs.find((t) => t.id === contextTabId);
-          if (!ctxTab) return null;
-          const joinable = canJoinSplit(ctxTab);
-          const savedHost = hosts?.find((h) => h.id === ctxTab.host?.id);
-          const editableHost =
-            savedHost && canOpenHostEditor(savedHost) ? savedHost : undefined;
-          const itemClass = `flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg disabled:opacity-50 disabled:pointer-events-none ${kit.hover}`;
-          const runSplit = (action: TabSplitAction) => {
-            onSplitAction(action);
-            setContextTabId(null);
-          };
-          const menuTop = Math.min(contextPos.y, window.innerHeight - 160);
-          const menuLeft = Math.min(contextPos.x, window.innerWidth - 240);
-          return (
-            <div
-              data-context-menu
-              onContextMenu={(event) => {
-                event.preventDefault();
-                setContextTabId(null);
-                setContextPos(null);
-              }}
-              style={{
-                position: "fixed",
-                left: Math.max(4, menuLeft),
-                top: Math.max(4, menuTop),
-                maxHeight: window.innerHeight - Math.max(4, menuTop) - 8,
-                zIndex: 10000,
-              }}
-              className={`py-1 min-w-menu max-w-sidebar overflow-y-auto ${kit.float}`}
-            >
-              <div className="px-2 py-1 text-small font-strong text-fg-dim truncate max-w-menu">
-                {ctxTab.label}
-              </div>
-              <div className={`h-1 my-1 ${kit.lineFill}`} />
-              {isConnectionTab(ctxTab.type) && (
-                <button
-                  className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg ${kit.hover}`}
-                  onClick={() => {
-                    onRefreshTab(contextTabId);
-                    setContextTabId(null);
-                  }}
-                >
-                  <SyncIcon className="size-3" />
-                  {t("nav.refreshTab")}
-                </button>
-              )}
-              {onReconnectDisconnected && (
-                <button
-                  className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg ${kit.hover}`}
-                  onClick={() => {
-                    onReconnectDisconnected();
-                    setContextTabId(null);
-                  }}
-                >
-                  <SyncIcon className="size-3" />
-                  {t("nav.reconnectDisconnectedTerminals")}
-                </button>
-              )}
-              {editableHost && onEditHost && (
-                <button
-                  className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg ${kit.hover}`}
-                  onClick={() => {
-                    onEditHost(editableHost);
-                    setContextTabId(null);
-                  }}
-                >
-                  <PencilIcon className="size-3" />
-                  {t("hosts.editHostAction")}
-                </button>
-              )}
-              {/* Plugins add entries here, invoked with the tab's surface handle. */}
-              <ActionSlot
-                slotId="tab.menu"
-                when={{ tab: ctxTab, handle: ctxTab.terminalRef?.current }}
-                context={() => [ctxTab.terminalRef?.current, ctxTab]}
-                renderItem={(contribution, invoke) => (
-                  <button
-                    className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg ${kit.hover}`}
-                    onClick={() => {
-                      invoke();
-                      setContextTabId(null);
-                    }}
-                  >
-                    {contribution.icon && (
-                      <PluginIcon icon={contribution.icon} className="size-3" />
-                    )}
-                    {t(contribution.titleKey)}
-                  </button>
-                )}
-              />
-              <button
-                className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg ${kit.hover}`}
-                onClick={() => {
-                  setRenameValue(ctxTab.label);
-                  setRenamingTabId(contextTabId);
-                  setContextTabId(null);
-                  setContextPos(null);
-                }}
-              >
-                <PencilIcon className="size-3" />
-                {t("nav.renameTab")}
-              </button>
-              {isSplitTab(ctxTab) && (
-                <>
-                  <div className={`h-1 my-1 ${kit.lineFill}`} />
-                  <button
-                    className={itemClass}
-                    onClick={() =>
-                      runSplit({ kind: "unsplit", splitTabId: ctxTab.id })
-                    }
-                  >
-                    <UnfoldIcon className="size-3" />
-                    {t("splitScreen.unsplit")}
-                  </button>
-                </>
-              )}
-              {joinable && (
-                <>
-                  <div className={`h-1 my-1 ${kit.lineFill}`} />
-                  <button
-                    className={itemClass}
-                    onClick={() =>
-                      runSplit({
-                        kind: "split",
-                        tabId: ctxTab.id,
-                        edge: "right",
-                      })
-                    }
-                  >
-                    <ColumnsIcon className="size-3" />
-                    {t("splitScreen.splitRight")}
-                  </button>
-                  <button
-                    className={itemClass}
-                    onClick={() =>
-                      runSplit({
-                        kind: "split",
-                        tabId: ctxTab.id,
-                        edge: "bottom",
-                      })
-                    }
-                  >
-                    <RowsIcon className="size-3" />
-                    {t("splitScreen.splitDown")}
-                  </button>
-                  {splits.map((split) => (
-                    <div key={split.id} className="flex flex-col">
-                      <div className={`h-1 my-1 ${kit.lineFill}`} />
-                      <div className="px-2 py-0 text-small font-strong text-fg-dim truncate">
-                        {t("splitScreen.addToSplit", { split: split.label })}
-                      </div>
-                      {split.panes.map((pane) => (
-                        <button
-                          key={pane.id}
-                          className={`${itemClass} pl-4`}
-                          onClick={() =>
-                            runSplit({
-                              kind: "addToPane",
-                              tabId: ctxTab.id,
-                              splitTabId: split.id,
-                              paneId: pane.id,
-                            })
-                          }
-                        >
-                          <span
-                            className={`truncate ${pane.label ? "" : "text-fg-dim"}`}
-                          >
-                            {pane.label
-                              ? t("splitScreen.paneItem", {
-                                  index: pane.index,
-                                  label: pane.label,
-                                })
-                              : t("splitScreen.paneEmptyItem", {
-                                  index: pane.index,
-                                })}
-                          </span>
-                        </button>
-                      ))}
-                      {(["right", "bottom"] as const).map((edge) => (
-                        <button
-                          key={edge}
-                          className={`${itemClass} pl-4`}
-                          disabled={split.full}
-                          title={
-                            split.full
-                              ? t("splitScreen.maxPanes", { count: MAX_PANES })
-                              : undefined
-                          }
-                          onClick={() =>
-                            runSplit({
-                              kind: "addPane",
-                              tabId: ctxTab.id,
-                              splitTabId: split.id,
-                              edge,
-                            })
-                          }
-                        >
-                          <PlusIcon className="size-3" />
-                          {edge === "right"
-                            ? t("splitScreen.newPaneRight")
-                            : t("splitScreen.newPaneBelow")}
-                        </button>
-                      ))}
-                    </div>
-                  ))}
-                </>
-              )}
-              <div className={`h-1 my-1 ${kit.lineFill}`} />
-              <button
-                className={`flex items-center gap-2 w-full px-3 py-1 text-small text-left hover:text-fg text-error ${kit.hover}`}
-                onClick={() => {
-                  onCloseTab(contextTabId);
-                  setContextTabId(null);
-                }}
-              >
-                <XIcon className="size-3" />
-                {t("nav.close")}
-              </button>
-            </div>
-          );
-        })()}
     </div>
   );
 }

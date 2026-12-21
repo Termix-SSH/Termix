@@ -1,8 +1,8 @@
 import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
-import { Button } from "@/components/button";
+import { AddButton, IconButton } from "@/components/button";
 
-import { PlusIcon, TrashIcon } from "@/components/icons";
+import { TrashIcon } from "@/components/icons";
 import type {
   BookmarkListConfig,
   BookmarkLink,
@@ -45,22 +45,16 @@ export function BookmarkListEditForm({
             placeholder="https://..."
             className="h-control text-small flex-1"
           />
-          <button
-            onClick={() => removeLink(i)}
-            className="p-1 text-fg-dim hover:text-error"
-          >
-            <TrashIcon size={12} />
-          </button>
+          <IconButton label={t("common.remove")} onClick={() => removeLink(i)}>
+            <TrashIcon />
+          </IconButton>
         </div>
       ))}
-      <Button
-        variant="outline"
-        size="sm"
+      <AddButton
         onClick={addLink}
-        className="mt-1 h-control text-small gap-1"
-      >
-        <PlusIcon size={12} /> {t("homepage.addLink")}
-      </Button>
+        className="mt-1"
+        label={t("homepage.addLink")}
+      />
     </div>
   );
 }

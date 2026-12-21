@@ -432,6 +432,18 @@ export function createPluginApp(
           connectionOriginNoteKey: protocol.connectionOriginNoteKey
             ? key(protocol.connectionOriginNoteKey)
             : undefined,
+          quickConnect: protocol.quickConnect && {
+            ...protocol.quickConnect,
+            fields: protocol.quickConnect.fields?.map((field) => ({
+              ...field,
+              labelKey: key(field.labelKey),
+              hintKey: field.hintKey ? key(field.hintKey) : undefined,
+              options: field.options?.map((option) => ({
+                ...option,
+                labelKey: key(option.labelKey),
+              })),
+            })),
+          },
         }),
       );
     },

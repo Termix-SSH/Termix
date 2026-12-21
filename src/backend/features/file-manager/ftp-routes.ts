@@ -16,6 +16,8 @@ interface FtpSettings {
   port: number;
   secure: FtpSecure;
   allowSelfSigned: boolean;
+  /** The typed name for the TLS check, when the dial address is an IP. */
+  serverName?: string;
 }
 
 function permissionsOf(info: FileInfo): string {
@@ -96,7 +98,7 @@ function ftpFs(client: FtpClient): RemoteFs {
   };
 }
 
-const ftpProtocol: RemoteProtocol<FtpSettings> = {
+export const ftpProtocol: RemoteProtocol<FtpSettings> = {
   id: "ftp",
   label: "FTP",
   async readSettings(ctx, hostId) {
@@ -110,6 +112,15 @@ const ftpProtocol: RemoteProtocol<FtpSettings> = {
       port: Number(port) > 0 ? Number(port) : 21,
       secure: secure === "explicit" || secure === "implicit" ? secure : "none",
       allowSelfSigned: self === true,
+    };
+  },
+  quickSettings(fields, port, serverName) {
+    const secure = fields.secure;
+    return {
+      port: port ?? 21,
+      secure: secure === "explicit" || secure === "implicit" ? secure : "none",
+      allowSelfSigned: fields.allowSelfSigned === "true",
+      serverName,
     };
   },
   port: (settings) => settings.port,
@@ -135,7 +146,12 @@ const ftpProtocol: RemoteProtocol<FtpSettings> = {
         secureOptions:
           settings.secure === "none"
             ? undefined
-            : { rejectUnauthorized: !settings.allowSelfSigned },
+            : {
+                rejectUnauthorized: !settings.allowSelfSigned,
+                ...(settings.serverName
+                  ? { servername: settings.serverName }
+                  : {}),
+              },
       });
     } catch (error) {
       client.close();

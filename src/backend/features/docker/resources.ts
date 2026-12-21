@@ -4,6 +4,7 @@ import type {
   PluginOperationContext,
 } from "../../plugins/sdk/backend.js";
 import { containerCommand } from "./container-runtime.js";
+import { asDockerJob } from "./jobs.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
 import {
   CONTAINER_ID_RE,
@@ -575,11 +576,32 @@ export function registerResourceRoutes(
     const session = sessionOf(req, res);
     if (!session) return;
     try {
-      const outcome = await ctx.operations.run(actionId, {
-        hostId: session.hostId,
-        input: pickInput(req.body),
-        confirmed: true,
-      });
+      const input = pickInput(req.body);
+      const run = () =>
+        ctx.operations.run(actionId, {
+          hostId: session.hostId,
+          input,
+          confirmed: true,
+        });
+      // A pull can take minutes, so it shows in the bottom bar as a job.
+      const outcome =
+        req.params.action === "pull-image"
+          ? await asDockerJob(
+              session,
+              "docker-pull",
+              {
+                key: "jobs.title.dockerPull",
+                params: { name: String(input.image ?? "") },
+              },
+              async () => {
+                const result = await run();
+                if (result.status !== "success") {
+                  throw new Error(result.error ?? result.status);
+                }
+                return result;
+              },
+            )
+          : await run();
       if (outcome.status !== "success") {
         throw new Error(outcome.error ?? outcome.status);
       }

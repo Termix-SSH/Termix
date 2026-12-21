@@ -18,7 +18,6 @@ import {
   uploadSSHFile,
   writeSSHFile,
 } from "./api/ssh-file-operations-api";
-import { FileWindow } from "./components/FileWindow.tsx";
 import { base64ToBytes, formatFileSize } from "./file-manager-utils.ts";
 import {
   markFilePreviewUsed,
@@ -40,14 +39,13 @@ export function useFilesOpenFiles(
   bookmarksActions: ReturnType<typeof useFilesBookmarks>,
   directoryActions: ReturnType<typeof useFilesDirectory>,
   sessionActions: ReturnType<typeof useFilesSession>,
+  openDocument: (file: FileItem) => void,
 ) {
   const {
     sshSessionId,
     initialFilePath,
     setCurrentPath,
     currentHost,
-    openWindow,
-    openEditorMaximized,
     t,
     confirm,
     directoryPrefetchRef,
@@ -55,7 +53,7 @@ export function useFilesOpenFiles(
     openExternallyTypes,
     isVisible,
   } = stateActions;
-  const { handleFileNotFound, recordRecentFile } = bookmarksActions;
+  const { recordRecentFile } = bookmarksActions;
   const { navigateTo } = directoryActions;
   const { ensureSSHConnection } = sessionActions;
 
@@ -79,8 +77,8 @@ export function useFilesOpenFiles(
       type: "file",
     };
 
-    openFileWindow(file, sshSessionId);
-  }, [sshSessionId, initialFilePath, openEditorMaximized]);
+    openDocument(file);
+  }, [sshSessionId, initialFilePath]);
 
   const handleSymlinkClick = async (file: FileItem) => {
     if (!currentHost || !sshSessionId) {
@@ -123,10 +121,7 @@ export function useFilesOpenFiles(
       if (symlinkInfo.type === "directory") {
         navigateTo(symlinkInfo.target);
       } else if (symlinkInfo.type === "file") {
-        openFileWindow(
-          { ...file, type: "file", path: symlinkInfo.target },
-          currentSessionId,
-        );
+        openDocument({ ...file, type: "file", path: symlinkInfo.target });
       }
     } catch (error: unknown) {
       const httpError = asHttpError(error);
@@ -137,45 +132,6 @@ export function useFilesOpenFiles(
       );
     }
   };
-
-  function openFileWindow(file: FileItem, sessionId: string) {
-    if (stateActions.onOpenFileTab) {
-      stateActions.onOpenFileTab(file);
-      return;
-    }
-    const windowCount = Date.now() % 10;
-    const baseOffsetX = 120 + windowCount * 30;
-    const baseOffsetY = 120 + windowCount * 30;
-
-    const maxOffsetX = Math.max(0, window.innerWidth - 800 - 100);
-    const maxOffsetY = Math.max(0, window.innerHeight - 600 - 100);
-
-    const offsetX = Math.min(baseOffsetX, maxOffsetX);
-    const offsetY = Math.min(baseOffsetY, maxOffsetY);
-
-    const createWindowComponent = (windowId: string) => (
-      <FileWindow
-        windowId={windowId}
-        file={file}
-        sshSessionId={sessionId}
-        sshHost={currentHost}
-        initialX={offsetX}
-        initialY={offsetY}
-        onFileNotFound={handleFileNotFound}
-      />
-    );
-
-    openWindow({
-      title: file.name,
-      x: offsetX,
-      y: offsetY,
-      width: 800,
-      height: 600,
-      isMaximized: openEditorMaximized,
-      isMinimized: false,
-      component: createWindowComponent,
-    });
-  }
 
   async function confirmLargeFileOpen(file: FileItem) {
     if (!file.size || file.size <= LARGE_FILE_WARNING_SIZE) return true;
@@ -364,7 +320,7 @@ export function useFilesOpenFiles(
         : "file-content:small",
     );
     await recordRecentFile(file);
-    openFileWindow(file, sshSessionId);
+    openDocument(file);
   }
 
   const prefetchFileIntent = useCallback(

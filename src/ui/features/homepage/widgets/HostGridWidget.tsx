@@ -28,7 +28,7 @@ function HostGridRow({
   const status = useHostStatus(Number(host.id));
   return (
     <div
-      className={`flex items-center gap-1 p-1 overflow-hidden ${kit.hoverFill} ${kit.lineBox}`}
+      className={`flex items-center gap-1 p-1 overflow-hidden rounded-control ${kit.hoverFill} ${kit.lineBox}`}
     >
       <HostDot status={status?.status ?? "unknown"} />
       <div className="flex flex-col min-w-0">

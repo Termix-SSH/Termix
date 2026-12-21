@@ -2,8 +2,8 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ShortFormLayout } from "@/components/layouts/layouts";
 import { Pane } from "@/components/pane";
-import { Select2 } from "@/components/select2";
-import { ReportLink } from "@/diagnostics/ReportLink";
+import { Select } from "@/components/select";
+import { BrandLogo } from "@/components/brand-logo";
 import { useBranding } from "@/contexts/BrandingContext";
 import {
   changeAppLanguage,
@@ -23,7 +23,7 @@ function LanguagePicker() {
       .catch(() => {});
   };
   return (
-    <Select2
+    <Select
       value={language}
       onChange={(e) => change(e.target.value)}
       aria-label={t("common.language")}
@@ -36,13 +36,14 @@ function LanguagePicker() {
           {lang.label}
         </option>
       ))}
-    </Select2>
+    </Select>
   );
 }
 
 /**
  * The one centered column every login screen uses: the brand and a title
- * on top, the form, and the language and a report link at the bottom.
+ * on top, the form, and the language at the bottom. Diagnostics stay one
+ * shortcut away (Ctrl+Alt+Shift+D) or at /?diagnostics.
  */
 export function LoginFrame({
   title,
@@ -53,24 +54,15 @@ export function LoginFrame({
   description?: ReactNode;
   children: ReactNode;
 }) {
-  const { t } = useTranslation();
   const branding = useBranding();
   return (
     <Pane as="main" className="fixed inset-0 flex">
       <ShortFormLayout
         header={
           <header className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              {branding.logo && (
-                <img
-                  src={branding.logo}
-                  alt=""
-                  className="size-control object-contain"
-                />
-              )}
-              <span className="text-normal font-strong">
-                {branding.appName}
-              </span>
+            <div className="flex items-center gap-3">
+              <BrandLogo className="size-touch" />
+              <span className="text-large font-strong">{branding.appName}</span>
             </div>
             <div className="flex flex-col gap-1">
               <h1 className="text-title font-strong">{title}</h1>
@@ -81,15 +73,8 @@ export function LoginFrame({
           </header>
         }
         footer={
-          <Pane
-            edge="top"
-            className="flex w-full flex-wrap items-center justify-between gap-2 pt-3"
-          >
+          <Pane edge="top" className="flex w-full items-center pt-3">
             <LanguagePicker />
-            <ReportLink
-              label={t("diagnostics.troubleSigningIn")}
-              className="text-small text-fg-dim hover:text-fg hover:underline"
-            />
           </Pane>
         }
       >

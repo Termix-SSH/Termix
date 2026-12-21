@@ -96,14 +96,13 @@ describe("remote login directory", () => {
     });
   });
   it("checks ownership before discovering the home directory", async () => {
-    // placeholder-anchor
     const { res, list } = setup("/home/alice", false);
     await list(".");
     expect(res.status).toHaveBeenCalledWith(403);
     expect(getSessionSftp).not.toHaveBeenCalled();
   });
   it("uses the existing shell fallback when a handle read fails", async () => {
-    const { sftp, json, list } = setup("/home/alice");
+    const { sftp, res, json, list } = setup("/home/alice");
     sftp.readdir.mockImplementation((_handle, _options, done) =>
       done(new Error("read failed")),
     );
@@ -114,21 +113,19 @@ describe("remote login directory", () => {
       done(new Error("fallback reached"), undefined as never);
     });
     await list("/data");
-    await vi.waitFor(() =>
-      expect(json).toHaveBeenCalledWith({ error: "fallback reached" }),
-    );
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(json).toHaveBeenCalledExactlyOnceWith({});
     expect(execChannel).toHaveBeenCalledTimes(1);
     expect(sftp.close).toHaveBeenCalledTimes(1);
   });
   it("lists with ls in SCP legacy mode without trying SFTP", async () => {
-    const { sftp, json, list } = setup("/home/alice", true, true);
+    const { sftp, res, json, list } = setup("/home/alice", true, true);
     vi.mocked(execChannel).mockImplementation((_session, _command, done) => {
       done(new Error("fallback reached"), undefined as never);
     });
     await list("/tmp");
-    await vi.waitFor(() =>
-      expect(json).toHaveBeenCalledWith({ error: "fallback reached" }),
-    );
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(json).toHaveBeenCalledExactlyOnceWith({});
     expect(sftp.opendir).not.toHaveBeenCalled();
   });
   it("keeps the session when only the SFTP channel failed", async () => {

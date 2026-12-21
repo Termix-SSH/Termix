@@ -1,674 +1,348 @@
-import { useSettings, useTranslation } from "@/app-api";
-import { Button } from "@/components/button";
-import { Checkbox } from "@/components/checkbox";
-import { Input } from "@/components/input";
-import { Label } from "@/components/label";
-import { PanelShell } from "@/components/panel-layout";
-import { PanePrompt, useConfirm } from "@/components/surface/surface-scope";
-import { ArrowSwitchIcon } from "@/components/icons";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-} from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { getSSHHosts } from "./api/hosts";
-import {
-  browseSSHDirectory,
-  changeSSHPermissions,
-  createSSHFolder,
-  deleteSSHItem,
-  renameSSHItem,
-} from "./api/ssh-file-operations-api";
-import {
-  addTransferRecent,
-  transferToHost,
-  type TransferProgressResponse,
-} from "./api/transfer-api";
-import { PermissionsDialog } from "./components/PermissionsDialog";
+import { useHosts, useTranslation } from "@/app-api";
+import { hostToSSHHost } from "@/lib/host-to-ssh-host";
+import { ButtonGroup } from "@/components/button";
+import { ActionRow } from "@/components/pane";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { addTransferRecent } from "./api/transfer-api";
+import { NameConflictDialog } from "./components/NameConflictDialog";
+import type { FilesPaneLink, FilesPaneState } from "./file-manager-types";
 import { canBrowseFiles } from "./host-settings";
-import type { SSHHost } from "./host-types";
-import { waitForTransfer } from "./lib/file-jobs";
+import type { FileItem, SSHHost } from "./host-types";
+import { isLocalFileBrowserAvailable } from "./lib/local-files";
+import type { ConflictChoice, NameConflict } from "./lib/name-conflicts";
 import {
-  hasSameHostTransferConflict,
-  joinRemotePath,
-  normalizeRemoteDir,
-} from "./sftp-transfer-utils";
+  canMove,
+  copyBetweenPanes,
+  parseSourceValue,
+  sourceValue,
+  transferRoute,
+  type PaneEnd,
+  type SideId,
+  type SideSource,
+} from "./lib/pane-transfer";
+import { paneCopyApi } from "./lib/pane-copy-api";
+import { TransferSide } from "./TransferSide";
 
-import {
-  ContextMenuButton,
-  defaultRemotePane,
-  RemotePane,
-  type BrowserEntry,
-  type ContextMenuState,
-  type NameDialogState,
-  type PaneId,
-  type PermissionsTarget,
-  type RemotePaneState,
-} from "./TransferBrowserPane";
-import { kit } from "@/components/kit-looks";
-export function SftpTransferTab() {
-  const confirmBeforeTrash =
-    useSettings("user").values.confirmBeforeTrash !== false;
-  const { t } = useTranslation();
-  const [hosts, setHosts] = useState<SSHHost[]>([]);
-  const [hostsLoading, setHostsLoading] = useState(false);
-  const [sourcePane, setSourcePaneState] = useState(defaultRemotePane);
-  const [destPane, setDestPaneState] = useState(defaultRemotePane);
-  const [move, setMove] = useState(false);
-  const [transferring, setTransferring] = useState(false);
-  const [dragActive, setDragActive] = useState(false);
-  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
-  const [nameDialog, setNameDialog] = useState<NameDialogState | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<ContextMenuState | null>(
-    null,
-  );
-  const [permissionsTarget, setPermissionsTarget] =
-    useState<PermissionsTarget | null>(null);
+const SIDES_STORAGE_KEY = "termix:sftp:sides";
+const OTHER: Record<SideId, SideId> = { left: "right", right: "left" };
 
-  const setSourcePane = useCallback(
-    (updater: (pane: RemotePaneState) => RemotePaneState) =>
-      setSourcePaneState(updater),
-    [],
-  );
-  const setDestPane = useCallback(
-    (updater: (pane: RemotePaneState) => RemotePaneState) =>
-      setDestPaneState(updater),
-    [],
-  );
+type Sources = Record<SideId, SideSource | null>;
 
-  useEffect(() => {
-    setHostsLoading(true);
-    getSSHHosts()
-      .then((data) => setHosts(data.filter((host) => canBrowseFiles(host))))
-      .catch(() => setHosts([]))
-      .finally(() => setHostsLoading(false));
-  }, []);
-
-  useEffect(() => {
-    if (!contextMenu) return;
-    const close = () => setContextMenu(null);
-    window.addEventListener("click", close);
-    window.addEventListener("keydown", close);
-    return () => {
-      window.removeEventListener("click", close);
-      window.removeEventListener("keydown", close);
+function readSides(): Sources {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SIDES_STORAGE_KEY) ?? "{}");
+    return {
+      left: parseSourceValue(String(raw?.left ?? "")),
+      right: parseSourceValue(String(raw?.right ?? "")),
     };
-  }, [contextMenu]);
+  } catch {
+    return { left: null, right: null };
+  }
+}
 
-  const sourceSelectionCount = sourcePane.selectedPaths.size;
+interface LocalState {
+  path: string | null;
+  selected: string[];
+}
 
-  const getPane = (paneId: PaneId): RemotePaneState =>
-    paneId === "source" ? sourcePane : destPane;
+/**
+ * Two sides next to each other, each showing a host's files or this
+ * computer's, with copy and move between them. Copies run as jobs in the
+ * bottom bar. On a phone one side shows at a time.
+ */
+export function SftpTransferTab() {
+  const { t } = useTranslation();
+  const mobile = useIsMobile();
+  const localAvailable = isLocalFileBrowserAvailable();
+  const { hosts: records } = useHosts();
+  const hosts = useMemo(
+    () =>
+      records
+        .filter((record) => canBrowseFiles(record))
+        .map((record) => hostToSSHHost(record as never) as SSHHost),
+    [records],
+  );
+  const [sources, setSources] = useState<Sources>(readSides);
+  const [shown, setShown] = useState<SideId>("left");
+  const [panes, setPanes] = useState<Record<SideId, FilesPaneState | null>>({
+    left: null,
+    right: null,
+  });
+  const [local, setLocal] = useState<LocalState>({ path: null, selected: [] });
+  const [localRefresh, setLocalRefresh] = useState(0);
+  const [conflict, setConflict] = useState<NameConflict | null>(null);
+  const answer = useRef<((choice: ConflictChoice | null) => void) | null>(null);
+  const planning = useRef(false);
 
-  const getContextPaths = (menu: ContextMenuState): string[] => {
-    if (!menu.entry) return [];
-    const selectedPaths = getPane(menu.paneId).selectedPaths;
-    if (selectedPaths.has(menu.entry.path) && selectedPaths.size > 0) {
-      return [...selectedPaths];
-    }
-    return [menu.entry.path];
-  };
+  // A saved side whose host is gone, or this computer on the web, is dropped.
+  const valid = useCallback(
+    (source: SideSource | null): SideSource | null => {
+      if (!source) return null;
+      if (source.kind === "local") return localAvailable ? source : null;
+      return hosts.some((host) => Number(host.id) === source.hostId)
+        ? source
+        : null;
+    },
+    [hosts, localAvailable],
+  );
+  const sides: Sources = useMemo(
+    () => ({ left: valid(sources.left), right: valid(sources.right) }),
+    [sources, valid],
+  );
 
-  const getContextEntries = (menu: ContextMenuState): BrowserEntry[] => {
-    const paths = new Set(getContextPaths(menu));
-    return getPane(menu.paneId).entries.filter((entry) =>
-      paths.has(entry.path),
-    );
-  };
-
-  const refreshRemotePane = async (paneId: PaneId) => {
-    const pane = getPane(paneId);
-    const setPane = paneId === "source" ? setSourcePane : setDestPane;
-    if (!pane.sessionId) return;
-    setPane((current) => ({ ...current, loading: true, error: null }));
-    const refreshed = await browseSSHDirectory(pane.sessionId, pane.path);
-    if (refreshed.status !== "ok") {
-      setPane((current) => ({
-        ...current,
-        loading: false,
-        error: t("sftpTransfer.failedToRefresh"),
-      }));
-      return;
-    }
-    const base = normalizeRemoteDir(refreshed.path || pane.path);
-    setPane((current) => ({
-      ...current,
-      path: base,
-      entries: refreshed.files
-        .filter((entry) => entry.name !== "." && entry.name !== "..")
-        .map((entry) => ({
-          ...entry,
-          type: entry.type,
-          modified: entry.modified,
-          modifiedTimestamp: entry.modifiedTimestamp,
-          path: joinRemotePath(base, entry.name),
-        })),
-      selectedPaths: new Set(),
-      loading: false,
-    }));
-  };
-
-  const openPaneContextMenu = (
-    event: MouseEvent<HTMLDivElement>,
-    paneId: PaneId,
-  ) => {
-    event.preventDefault();
-    setContextMenu({ x: event.clientX, y: event.clientY, paneId });
-  };
-
-  const openEntryContextMenu = (
-    event: MouseEvent<HTMLDivElement>,
-    paneId: PaneId,
-    entry: BrowserEntry,
-  ) => {
-    event.preventDefault();
-    event.stopPropagation();
-    if (!getPane(paneId).selectedPaths.has(entry.path)) {
-      const setPane = paneId === "source" ? setSourcePane : setDestPane;
-      setPane((current) => ({
-        ...current,
-        selectedPaths: new Set([entry.path]),
-      }));
-    }
-    setContextMenu({ x: event.clientX, y: event.clientY, paneId, entry });
-  };
-
-  const runTransfer = async ({
-    paths,
-    destinationPath,
-    sourceSessionId,
-    sourceHostId,
-    destinationSessionId,
-    destinationHostId,
-    move: moveFiles,
-    refreshTarget,
-    sourceRefreshTarget,
-  }: {
-    paths: string[];
-    destinationPath: string;
-    sourceSessionId: string | null;
-    sourceHostId: string;
-    destinationSessionId: string | null;
-    destinationHostId: string;
-    move: boolean;
-    refreshTarget?: PaneId;
-    sourceRefreshTarget?: PaneId;
-  }) => {
-    if (!sourceSessionId || !destinationSessionId || paths.length === 0) {
-      return;
-    }
-    const destDir = normalizeRemoteDir(destinationPath);
-    if (
-      sourceHostId === destinationHostId &&
-      hasSameHostTransferConflict(paths, destDir)
-    ) {
-      toast.error(t("sftpTransfer.destinationInsideSource"));
-      return;
-    }
-
-    let destTarget = destDir;
-    if (paths.length === 1) {
-      const sourceEntries =
-        sourcePane.sessionId === sourceSessionId
-          ? sourcePane.entries
-          : destPane.sessionId === sourceSessionId
-            ? destPane.entries
-            : [];
-      const entry = sourceEntries.find((e) => e.path === paths[0]);
-      if (entry && entry.type === "file") {
-        destTarget = joinRemotePath(destDir, entry.name);
-      }
-    }
-
-    setTransferring(true);
-    try {
-      const { transferId } = await transferToHost(
-        sourceSessionId,
-        paths,
-        destinationSessionId,
-        destTarget,
-        moveFiles,
-        "auto",
+  const pick = (side: SideId, source: SideSource) => {
+    setPanes((current) => ({ ...current, [side]: null }));
+    if (source.kind === "local") setLocal({ path: null, selected: [] });
+    setSources((current) => {
+      const next = { ...current, [side]: source };
+      localStorage.setItem(
+        SIDES_STORAGE_KEY,
+        JSON.stringify({
+          left: sourceValue(next.left),
+          right: sourceValue(next.right),
+        }),
       );
-      const finalStatus: TransferProgressResponse =
-        await waitForTransfer(transferId);
+      return next;
+    });
+  };
 
-      if (
-        finalStatus.status === "success" ||
-        finalStatus.status === "partial"
-      ) {
+  const end = (side: SideId): PaneEnd => {
+    const source = sides[side];
+    if (source?.kind === "local") return { kind: "local", path: local.path };
+    const pane = panes[side];
+    if (source?.kind === "host" && pane && pane.hostId === source.hostId) {
+      return {
+        kind: "host",
+        hostId: pane.hostId,
+        sessionId: pane.sessionId,
+        path: pane.path,
+      };
+    }
+    return { kind: "none" };
+  };
+
+  const nameOf = (side: SideId): string => {
+    const source = sides[side];
+    if (!source) return t(`sftpTransfer.side.${side}`);
+    if (source.kind === "local") return t("sftpTransfer.thisComputer");
+    const host = hosts.find((item) => Number(item.id) === source.hostId);
+    return host ? host.name || host.ip : t(`sftpTransfer.side.${side}`);
+  };
+
+  const ask = (next: NameConflict) =>
+    new Promise<ConflictChoice | null>((resolve) => {
+      answer.current = resolve;
+      setConflict(next);
+    });
+
+  const refreshHost = (hostId: number, path: string) =>
+    window.dispatchEvent(
+      new CustomEvent("file-manager:refresh", { detail: { hostId, path } }),
+    );
+
+  /** Sends items from one side to the other side's folder (or `dir`). */
+  const transfer = async (
+    from: SideId,
+    items: FileItem[],
+    move: boolean,
+    dir?: string,
+  ) => {
+    const to = OTHER[from];
+    const source = end(from);
+    const target = end(to);
+    const route = transferRoute(source, target);
+    if (route === "none" || items.length === 0) return;
+    if (route === "upload" && target.kind === "host") {
+      panes[to]?.uploadLocal(
+        items.map((item) => item.path),
+        dir ? { name: dir, path: dir, type: "directory" } : undefined,
+      );
+      return;
+    }
+    if (route === "download" && target.kind === "local" && target.path) {
+      panes[from]?.downloadToLocal(
+        items.map((item) => item.path),
+        dir ?? target.path,
+      );
+      return;
+    }
+    if (source.kind !== "host" || target.kind !== "host") return;
+    if (planning.current) {
+      toast.info(t("fileManager.conflictBusy"));
+      return;
+    }
+    planning.current = true;
+    try {
+      const result = await copyBetweenPanes(paneCopyApi, {
+        from: { sessionId: source.sessionId! },
+        to: { sessionId: target.sessionId!, dir: dir ?? target.path },
+        items,
+        move: move && canMove(route),
+        ask,
+        onPlanned: () => {
+          planning.current = false;
+        },
+      });
+      if (result === "inside-source") {
+        toast.error(t("sftpTransfer.destinationInsideSource"));
+      } else if (result === "type-mismatch") {
+        toast.error(t("fileManager.conflictTypeMismatch"));
+      } else if (result === "failed" && route === "same-host") {
+        toast.error(t("sftpTransfer.actionFailed"));
+      }
+      const wrote = result === "done" || result === "partial";
+      if (route === "between-hosts" && wrote && dir === undefined) {
         void addTransferRecent(
-          Number(sourceHostId),
-          Number(destinationHostId),
-          destDir,
-          destDir,
-        );
-        if (refreshTarget) void refreshRemotePane(refreshTarget);
-        if (moveFiles && sourceRefreshTarget) {
-          void refreshRemotePane(sourceRefreshTarget);
-        }
+          source.hostId,
+          target.hostId,
+          target.path,
+          target.path,
+        ).catch(() => undefined);
+      }
+      if (wrote || result === "failed") {
+        refreshHost(target.hostId, dir ?? target.path);
+        if (move) refreshHost(source.hostId, source.path);
       }
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : t("transfer.transferError"),
       );
     } finally {
-      setTransferring(false);
+      planning.current = false;
     }
   };
 
-  const transferSelection = async (
-    paths = [...sourcePane.selectedPaths],
-    destinationPath = destPane.path,
-    sourceSessionId = sourcePane.sessionId,
-    sourceHostId = sourcePane.hostId,
-  ) => {
-    await runTransfer({
-      paths,
-      destinationPath,
-      sourceSessionId,
-      sourceHostId,
-      destinationSessionId: destPane.sessionId,
-      destinationHostId: destPane.hostId,
-      move,
-      refreshTarget: "dest",
-      sourceRefreshTarget: "source",
-    });
-  };
-
-  const dragSourceRef = useRef<{
-    paths: string[];
-    hostId: string;
-    sessionId: string;
-    paneId: PaneId;
-  }>({ paths: [], hostId: "", sessionId: "", paneId: "source" });
-
-  const startRemoteDrag = (
-    paneId: PaneId,
-    paths: string[],
-    pane: RemotePaneState,
-  ) => {
-    if (!pane.sessionId) return;
-    setDragActive(true);
-    dragSourceRef.current = {
-      paths,
-      hostId: pane.hostId,
-      sessionId: pane.sessionId,
-      paneId,
-    };
-  };
-
-  const handleDestinationDrop = (destinationPath: string) => {
-    if (!dragActive || transferring) return;
-    setDragActive(false);
-    const { paths, hostId, sessionId, paneId } = dragSourceRef.current;
-    void runTransfer({
-      paths,
-      destinationPath,
-      sourceSessionId: sessionId,
-      sourceHostId: hostId,
-      destinationSessionId: destPane.sessionId,
-      destinationHostId: destPane.hostId,
-      move,
-      refreshTarget: "dest",
-      sourceRefreshTarget: paneId,
-    });
-  };
-
-  const handleCopyToTarget = async (menu: ContextMenuState) => {
-    const paths = getContextPaths(menu);
-    setContextMenu(null);
-    if (paths.length === 0) return;
-
-    if (menu.paneId === "source") {
-      await runTransfer({
-        paths,
-        destinationPath: destPane.path,
-        sourceSessionId: sourcePane.sessionId,
-        sourceHostId: sourcePane.hostId,
-        destinationSessionId: destPane.sessionId,
-        destinationHostId: destPane.hostId,
-        move: false,
-        refreshTarget: "dest",
-      });
-      return;
+  const selection = (side: SideId): FileItem[] => {
+    const source = sides[side];
+    if (source?.kind === "local") {
+      return local.selected.map((path) => ({
+        name: path.split(/[\\/]/).filter(Boolean).pop() ?? path,
+        path,
+        type: "file",
+      }));
     }
-
-    await runTransfer({
-      paths,
-      destinationPath: sourcePane.path,
-      sourceSessionId: destPane.sessionId,
-      sourceHostId: destPane.hostId,
-      destinationSessionId: sourcePane.sessionId,
-      destinationHostId: sourcePane.hostId,
-      move: false,
-      refreshTarget: "source",
-    });
+    return panes[side]?.selected ?? [];
   };
 
-  const handleRefreshPane = async (paneId: PaneId) => {
-    setContextMenu(null);
-    await refreshRemotePane(paneId);
+  const links = useLinks(
+    setPanes,
+    (side, files, folder) => {
+      const from = OTHER[side];
+      if (end(from).kind !== "host") return;
+      void transfer(from, files, false, folder?.path);
+    },
+    () => setLocalRefresh((value) => value + 1),
+  );
+  // Drops and menus read the latest state through this ref.
+  const latest = useRef({ transfer, nameOf });
+  latest.current = { transfer, nameOf };
+
+  const renderSide = (side: SideId) => {
+    const other = OTHER[side];
+    const route = transferRoute(end(side), end(other));
+    const items = selection(side);
+    const otherPane = panes[other];
+    return (
+      <TransferSide
+        key={side}
+        side={side}
+        hosts={hosts}
+        source={sides[side]}
+        onSource={(source) => pick(side, source)}
+        localAvailable={localAvailable}
+        localChoice={sides[other]?.kind !== "local"}
+        peerName={nameOf(other)}
+        sendCount={route === "none" ? 0 : items.length}
+        canMove={canMove(route)}
+        onSend={(move) => void transfer(side, items, move)}
+        link={{
+          ...links[side],
+          peerName: route === "none" ? undefined : nameOf(other),
+          onSend: (files, move) =>
+            void latest.current.transfer(side, files, move),
+        }}
+        local={{
+          refreshToken: localRefresh,
+          onPath: (path) => setLocal((current) => ({ ...current, path })),
+          onSelection: (paths) =>
+            setLocal((current) => ({ ...current, selected: paths })),
+          onRemoteDrop: (paths, dir) => otherPane?.downloadToLocal(paths, dir),
+          onUpload:
+            otherPane?.sessionId && route === "upload"
+              ? (paths) => otherPane.uploadLocal(paths)
+              : undefined,
+        }}
+        hidden={mobile && shown !== side}
+        edge={mobile ? "top" : side === "right" ? "left" : "none"}
+      />
+    );
   };
-
-  const handleNameDialogSubmit = async () => {
-    if (!nameDialog) return;
-    const value = nameDialog.value.trim();
-    if (!value) return;
-
-    const pane = getPane(nameDialog.paneId);
-    if (!pane.sessionId) return;
-
-    try {
-      if (nameDialog.kind === "mkdir") {
-        await createSSHFolder(pane.sessionId, pane.path, value);
-        await refreshRemotePane(nameDialog.paneId);
-        toast.success(t("sftpTransfer.folderCreated"));
-      } else if (nameDialog.entry) {
-        await renameSSHItem(pane.sessionId, nameDialog.entry.path, value);
-        await refreshRemotePane(nameDialog.paneId);
-        toast.success(t("sftpTransfer.itemRenamed"));
-      }
-      setNameDialog(null);
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : t("sftpTransfer.actionFailed"),
-      );
-    }
-  };
-
-  const confirm = useConfirm();
-  useEffect(() => {
-    if (!deleteTarget) return;
-    const target = deleteTarget;
-    void confirm({
-      title: t("sftpTransfer.deleteSelectedItems"),
-      description: t("sftpTransfer.deleteConfirm", {
-        count: getContextEntries(target).length,
-      }),
-      confirmLabel: t("sftpTransfer.delete"),
-    }).then((ok) => {
-      if (ok) void handleDeleteConfirmed(target);
-      else setDeleteTarget(null);
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deleteTarget]);
-
-  const handleDeleteConfirmed = async (target = deleteTarget) => {
-    if (!target) return;
-    const entries = getContextEntries(target);
-    const paneId = target.paneId;
-    setDeleteTarget(null);
-    if (entries.length === 0) return;
-
-    const pane = getPane(paneId);
-    if (!pane.sessionId) return;
-
-    try {
-      for (const entry of entries) {
-        await deleteSSHItem(
-          pane.sessionId,
-          entry.path,
-          entry.type === "directory",
-        );
-      }
-      await refreshRemotePane(paneId);
-      toast.success(t("sftpTransfer.itemsDeleted", { count: entries.length }));
-    } catch (error) {
-      // Some items may already be gone, so show what is left.
-      void refreshRemotePane(paneId);
-      toast.error(
-        error instanceof Error ? error.message : t("sftpTransfer.deleteFailed"),
-      );
-    }
-  };
-
-  const handlePermissionsSave = async (
-    entry: BrowserEntry,
-    permissions: string,
-  ) => {
-    if (!permissionsTarget) return;
-    const pane = getPane(permissionsTarget.paneId);
-    if (!pane.sessionId)
-      throw new Error(t("sftpTransfer.noRemoteSessionConnected"));
-    await changeSSHPermissions(pane.sessionId, entry.path, permissions);
-    await refreshRemotePane(permissionsTarget.paneId);
-    toast.success(t("sftpTransfer.permissionsUpdated"));
-  };
-
-  const canTransfer =
-    sourcePane.selectedPaths.size > 0 &&
-    !!sourcePane.sessionId &&
-    !!destPane.sessionId &&
-    !transferring;
-
-  const contextEntries = contextMenu ? getContextEntries(contextMenu) : [];
-  const contextPaths = contextMenu ? getContextPaths(contextMenu) : [];
-  const singleContextEntry =
-    contextEntries.length === 1 ? contextEntries[0] : contextMenu?.entry;
-  const contextPane = contextMenu ? getPane(contextMenu.paneId) : null;
-  const otherPane = contextMenu
-    ? getPane(contextMenu.paneId === "source" ? "dest" : "source")
-    : null;
-  const canCopyContext =
-    !!contextMenu?.entry &&
-    contextPaths.length > 0 &&
-    !transferring &&
-    !!contextPane?.sessionId &&
-    !!otherPane?.sessionId;
-  const canMutateContextPane = !!contextPane?.sessionId;
-  const permissionsDialogFile = permissionsTarget
-    ? {
-        ...permissionsTarget.entry,
-        type:
-          permissionsTarget.entry.type === "other"
-            ? "file"
-            : permissionsTarget.entry.type,
-      }
-    : null;
 
   return (
-    <PanelShell
-      icon={<ArrowSwitchIcon className="size-4" />}
-      title={t("sftpTransfer.title")}
-      status={
-        hostsLoading
-          ? t("sftpTransfer.loadingHosts")
-          : t("sftpTransfer.itemsSelected", { count: sourceSelectionCount })
-      }
-      actions={
-        <>
-          <Label className="flex items-center gap-2 px-2 text-small">
-            <Checkbox
-              checked={move}
-              onCheckedChange={(checked) => setMove(checked === true)}
-            />
-            {t("sftpTransfer.move")}
-          </Label>
-          <Button
-            variant="ghost"
-            className="text-accent hover:text-accent"
-            disabled={!canTransfer}
-            onClick={() => void transferSelection()}
-          >
-            <ArrowSwitchIcon className="size-4" />
-            {move ? t("sftpTransfer.move") : t("sftpTransfer.copy")}
-          </Button>
-        </>
-      }
-      scroll={false}
-    >
-      <p
-        className={`shrink-0 px-3 py-2 text-small text-fg-dim ${kit.lineBottom}`}
-      >
-        {t("sftpTransfer.description")}
-      </p>
-
-      <main
-        className={`grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-2 ${kit.linesBetweenWide}`}
-      >
-        <RemotePane
-          title={t("sftpTransfer.sourceServer")}
-          hosts={hosts}
-          pane={sourcePane}
-          setPane={setSourcePane}
-          dragActive={false}
-          onDragStart={(paths, pane) => startRemoteDrag("source", paths, pane)}
-          onDragEnd={() => setDragActive(false)}
-          onPaneContextMenu={(event) => openPaneContextMenu(event, "source")}
-          onEntryContextMenu={(event, entry) =>
-            openEntryContextMenu(event, "source", entry)
-          }
-          t={t}
-        />
-        <RemotePane
-          title={t("sftpTransfer.destinationServer")}
-          hosts={hosts}
-          pane={destPane}
-          setPane={setDestPane}
-          dragActive={dragActive}
-          onDragStart={(paths, pane) => startRemoteDrag("dest", paths, pane)}
-          onDragEnd={() => setDragActive(false)}
-          onDropPayload={handleDestinationDrop}
-          onPaneContextMenu={(event) => openPaneContextMenu(event, "dest")}
-          onEntryContextMenu={(event, entry) =>
-            openEntryContextMenu(event, "dest", entry)
-          }
-          t={t}
-        />
-      </main>
-
-      {contextMenu && (
-        <div
-          className={`fixed z-50 min-w-menu py-1 text-fg ${kit.float}`}
-          style={{ left: contextMenu.x, top: contextMenu.y }}
-          onContextMenu={(event) => event.preventDefault()}
-        >
-          {contextMenu.entry ? (
-            <>
-              <ContextMenuButton
-                disabled={!canCopyContext}
-                onClick={() => void handleCopyToTarget(contextMenu)}
-              >
-                {t("sftpTransfer.copyToTarget")}
-              </ContextMenuButton>
-              <ContextMenuButton
-                disabled={contextEntries.length !== 1 || !canMutateContextPane}
-                onClick={() => {
-                  if (!singleContextEntry) return;
-                  setContextMenu(null);
-                  setNameDialog({
-                    kind: "rename",
-                    paneId: contextMenu.paneId,
-                    entry: singleContextEntry,
-                    value: singleContextEntry.name,
-                  });
-                }}
-              >
-                {t("sftpTransfer.rename")}
-              </ContextMenuButton>
-              <ContextMenuButton
-                disabled={!canMutateContextPane || contextEntries.length === 0}
-                onClick={() => {
-                  if (confirmBeforeTrash) setDeleteTarget(contextMenu);
-                  else void handleDeleteConfirmed(contextMenu);
-                  setContextMenu(null);
-                }}
-              >
-                {t("sftpTransfer.delete")}
-              </ContextMenuButton>
-              <ContextMenuButton
-                disabled={contextEntries.length !== 1 || !canMutateContextPane}
-                onClick={() => {
-                  if (!singleContextEntry) return;
-                  setContextMenu(null);
-                  setPermissionsTarget({
-                    paneId: contextMenu.paneId,
-                    entry: singleContextEntry,
-                  });
-                }}
-              >
-                {t("sftpTransfer.editPermissions")}
-              </ContextMenuButton>
-            </>
-          ) : (
-            <>
-              <ContextMenuButton
-                disabled={!contextPane?.sessionId}
-                onClick={() => void handleRefreshPane(contextMenu.paneId)}
-              >
-                {t("sftpTransfer.refresh")}
-              </ContextMenuButton>
-              <ContextMenuButton
-                disabled={!canMutateContextPane}
-                onClick={() => {
-                  setNameDialog({
-                    kind: "mkdir",
-                    paneId: contextMenu.paneId,
-                    value: "",
-                  });
-                  setContextMenu(null);
-                }}
-              >
-                {t("sftpTransfer.createNewFolder")}
-              </ContextMenuButton>
-            </>
-          )}
-        </div>
+    <div className="flex h-full min-h-0 flex-col">
+      {mobile && (
+        <ActionRow>
+          <ButtonGroup<SideId>
+            label={t("sftpTransfer.showSide")}
+            value={shown}
+            onChange={setShown}
+            className="min-w-0"
+            items={(["left", "right"] as SideId[]).map((side) => ({
+              value: side,
+              label: nameOf(side),
+            }))}
+          />
+        </ActionRow>
       )}
-
-      <PanePrompt
-        open={!!nameDialog}
-        title={
-          nameDialog?.kind === "mkdir"
-            ? t("sftpTransfer.createNewFolder")
-            : t("sftpTransfer.rename")
-        }
-        onCancel={() => setNameDialog(null)}
-        actions={
-          <>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setNameDialog(null)}
-            >
-              {t("sftpTransfer.cancel")}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className={`text-accent ${kit.pickedColor} ${kit.hoverSelected}`}
-              onClick={() => void handleNameDialogSubmit()}
-            >
-              {t("sftpTransfer.save")}
-            </Button>
-          </>
+      <div
+        className={
+          mobile
+            ? "flex min-h-0 flex-1 flex-col"
+            : "grid min-h-0 flex-1 grid-cols-2"
         }
       >
-        <Input
-          autoFocus
-          value={nameDialog?.value || ""}
-          onChange={(event) =>
-            setNameDialog((current) =>
-              current ? { ...current, value: event.target.value } : current,
-            )
-          }
-          onKeyDown={(event) => {
-            if (event.key === "Enter") void handleNameDialogSubmit();
+        {renderSide("left")}
+        {renderSide("right")}
+      </div>
+      {conflict && (
+        <NameConflictDialog
+          key={`${conflict.name}:${conflict.remaining}`}
+          conflict={conflict}
+          onResolve={(choice) => {
+            const resolve = answer.current;
+            answer.current = null;
+            setConflict(null);
+            resolve?.(choice);
           }}
-          className="h-control text-small"
         />
-      </PanePrompt>
-
-      <PermissionsDialog
-        file={permissionsDialogFile}
-        open={!!permissionsTarget}
-        onOpenChange={(open) => !open && setPermissionsTarget(null)}
-        onSave={handlePermissionsSave}
-      />
-    </PanelShell>
+      )}
+    </div>
   );
+}
+
+/** One stable link per side, so the Files views don't report in a loop. */
+function useLinks(
+  setPanes: React.Dispatch<
+    React.SetStateAction<Record<SideId, FilesPaneState | null>>
+  >,
+  onDrop: (side: SideId, files: FileItem[], folder?: FileItem) => void,
+  onLocalChanged: () => void,
+): Record<SideId, FilesPaneLink> {
+  const drop = useRef(onDrop);
+  drop.current = onDrop;
+  const changed = useRef(onLocalChanged);
+  changed.current = onLocalChanged;
+  return useMemo(() => {
+    const make = (side: SideId): FilesPaneLink => ({
+      onState: (state) =>
+        setPanes((current) => ({ ...current, [side]: state })),
+      onDropFromPane: (_sessionId, files, folder) =>
+        drop.current(side, files, folder),
+      // Downloads into this computer's side show up there when they end.
+      onLocalChanged: () => changed.current(),
+    });
+    return { left: make("left"), right: make("right") };
+  }, [setPanes]);
 }

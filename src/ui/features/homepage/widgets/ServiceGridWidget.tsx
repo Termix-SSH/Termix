@@ -12,6 +12,7 @@ import { WidgetTitle } from "@/lib/widget-title";
 import { useRemoteImage } from "@/lib/remote-image";
 
 import { kit } from "@/components/kit-looks";
+import { accentMark } from "./accent-mark";
 import { tokenColor } from "@/theme/token-color";
 function getAccentColor(): string {
   return tokenColor("accent");
@@ -52,11 +53,8 @@ function ServiceTile({
 
   const content = (
     <div
-      className={`group flex flex-col items-center justify-center gap-1 p-1 w-full h-full overflow-hidden ${kit.lineBox} ${kit.hover}`}
-      style={{
-        borderTopColor: `${accent}60`,
-        background: "var(--tmx-content)",
-      }}
+      className={`group flex flex-col items-center justify-center gap-1 p-1 w-full h-full overflow-hidden rounded-control ${kit.content} ${kit.lineBox} ${kit.hover}`}
+      style={accentMark(accent)}
     >
       {imageSrc && !imgFailed ? (
         <img

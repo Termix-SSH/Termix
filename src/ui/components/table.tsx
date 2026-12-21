@@ -13,6 +13,7 @@ import {
   type RowAction,
 } from "@/components/row-actions";
 import { cn } from "@/lib/utils";
+import { useInCard } from "@/components/card";
 
 export interface TableColumn<T> {
   id: string;
@@ -28,6 +29,8 @@ export interface TableColumn<T> {
   mono?: boolean;
   /** Secondary text in the dim color. */
   dim?: boolean;
+  /** Full text for the tooltip when the cell is cut. Text cells get it on their own. */
+  title?: (row: T) => string | undefined;
 }
 
 export interface TableSort {
@@ -74,6 +77,8 @@ export function Table<T>({
   onVisibleRowsChange,
   onRowOpen,
   openOnClick = false,
+  tall = false,
+  presorted = false,
   state,
   className,
 }: {
@@ -93,6 +98,10 @@ export function Table<T>({
   /** Double click or Enter. */
   openOnClick?: boolean;
   onRowOpen?: (row: T) => void;
+  /** Rows a touch target high, for two lines of text on a phone. */
+  tall?: boolean;
+  /** The rows already come in the chosen order; the head only reports clicks. */
+  presorted?: boolean;
   /** Shown under the head in place of rows: empty, loading or an error. */
   state?: React.ReactNode;
   className?: string;
@@ -105,12 +114,14 @@ export function Table<T>({
   const [focusIndex, setFocusIndex] = React.useState(0);
   const anchor = React.useRef<number | null>(null);
   const selectable = !!selected && !!onSelectedChange;
+  // In a card the card draws the box and the color, and its line ends the rows.
+  const inCard = useInCard();
 
   const sorted = React.useMemo(() => {
     const column = sort && columns.find((entry) => entry.id === sort.column);
     const value = column?.sortValue;
     const ordered =
-      sort && value
+      sort && value && !presorted
         ? [...rows].sort(
             (a, b) =>
               compare(value(a), value(b)) * (sort.direction === "asc" ? 1 : -1),
@@ -127,11 +138,18 @@ export function Table<T>({
     return [...groups.keys()]
       .sort((a, b) => compare(a, b))
       .flatMap((key) => groups.get(key)!);
-  }, [rows, columns, sort, groupBy]);
+  }, [rows, columns, sort, groupBy, presorted]);
 
   const virtual = sorted.length > VIRTUAL_FROM;
   // Read once per render: reading styles per row cost 2 style reads x 500 rows.
-  const rowPx = virtual ? remToPx(scrollRef.current, "--tmx-row", 30) + 1 : 0;
+  const rowPx = virtual
+    ? remToPx(
+        scrollRef.current,
+        tall ? "--tmx-touch" : "--tmx-row",
+        tall ? 44 : 30,
+      ) + 1
+    : 0;
+  const rowHeight = tall ? "h-touch" : "h-row";
   const virtualizer = useVirtualizer({
     count: virtual ? sorted.length : 0,
     getScrollElement: () => scrollRef.current,
@@ -189,6 +207,29 @@ export function Table<T>({
   };
 
   const keys = React.useMemo(() => sorted.map(rowKey), [sorted, rowKey]);
+  const groupKeys = React.useMemo(() => {
+    const map = new Map<string, string[]>();
+    if (!groupBy) return map;
+    sorted.forEach((row, index) => {
+      const name = groupBy(row);
+      const list = map.get(name);
+      if (list) list.push(keys[index]);
+      else map.set(name, [keys[index]]);
+    });
+    return map;
+  }, [sorted, keys, groupBy]);
+
+  const toggleGroup = (name: string) => {
+    if (!selectable) return;
+    const members = groupKeys.get(name) ?? [];
+    const next = new Set(selected);
+    const all = members.every((key) => next.has(key));
+    for (const key of members) {
+      if (all) next.delete(key);
+      else next.add(key);
+    }
+    onSelectedChange!(next);
+  };
 
   const select = (
     index: number,
@@ -310,14 +351,14 @@ export function Table<T>({
       ref={scrollRef}
       data-slot="table"
       className={cn(
-        "relative min-h-0 flex-1 overflow-auto bg-content",
+        "relative min-h-0 flex-1 overflow-auto",
+        inCard ? "bg-frame" : "bg-content",
         className,
       )}
     >
       <table
         aria-label={label}
         aria-rowcount={sorted.length + 1}
-        aria-multiselectable={selectable || undefined}
         className="w-full table-fixed border-separate border-spacing-0 text-normal text-fg"
         style={{
           minWidth: extraCols
@@ -342,10 +383,15 @@ export function Table<T>({
             <col className="w-action-row pointer-coarse:w-touch" />
           )}
         </colgroup>
-        <thead className="sticky top-0 z-10 bg-content">
+        <thead
+          className={cn(
+            "sticky top-0 z-10",
+            inCard ? "bg-frame" : "bg-content",
+          )}
+        >
           <tr className="h-table-head">
             {selectable && (
-              <th className="line-b px-3 text-left">
+              <th className="line-b px-3 text-left align-middle">
                 <Checkbox
                   aria-label={t("common.selectAll", {
                     defaultValue: "Select all",
@@ -391,6 +437,8 @@ export function Table<T>({
                       {active === "asc" && <TriangleUpIcon />}
                       {active === "desc" && <TriangleDownIcon />}
                     </button>
+                  ) : column.header === "" ? (
+                    <span className="sr-only">{t("common.actions")}</span>
                   ) : (
                     <span className="block truncate">{column.header}</span>
                   )}
@@ -403,8 +451,10 @@ export function Table<T>({
                       })}
                       data-motion=""
                       onPointerDown={(event) => startResize(event, column)}
-                      className="absolute inset-y-0 -right-1 z-10 w-2 cursor-col-resize touch-none"
-                    />
+                      className="absolute inset-y-0 -right-1 z-10 flex w-2 cursor-col-resize touch-none justify-center"
+                    >
+                      <span aria-hidden className="h-full line-l" />
+                    </span>
                   )}
                 </th>
               );
@@ -427,21 +477,63 @@ export function Table<T>({
           const beginsGroup =
             groupBy &&
             (index === 0 || groupBy(row) !== groupBy(sorted[index - 1]));
-          const line = index > 0 && !beginsGroup ? "line-t" : "";
+          const line = cn(
+            index > 0 && !beginsGroup && "line-t",
+            index === sorted.length - 1 && !inCard && "line-b",
+          );
+          const groupName = beginsGroup && groupBy ? groupBy(row) : null;
+          const members =
+            groupName === null ? [] : (groupKeys.get(groupName) ?? []);
+          const groupAll =
+            selectable &&
+            members.length > 0 &&
+            members.every((member) => selected!.has(member));
+          const groupSome =
+            selectable && members.some((member) => selected!.has(member));
           return (
             <tbody
               key={key}
               data-index={index}
               ref={virtual ? virtualizer.measureElement : undefined}
             >
-              {beginsGroup && groupBy && (
-                <tr className="h-row bg-content">
+              {groupName !== null && (
+                <tr
+                  data-slot="table-group"
+                  className={cn("h-row", inCard ? "bg-frame" : "bg-content")}
+                >
+                  {selectable && (
+                    <td className={cn(index > 0 && "line-t", "line-b px-3")}>
+                      <div className="flex h-row items-center">
+                        <Checkbox
+                          aria-label={t("common.selectGroup", {
+                            name: groupName,
+                          })}
+                          checked={
+                            groupAll
+                              ? true
+                              : groupSome
+                                ? "indeterminate"
+                                : false
+                          }
+                          onCheckedChange={() => toggleGroup(groupName)}
+                        />
+                      </div>
+                    </td>
+                  )}
                   <th
                     scope="rowgroup"
-                    colSpan={colSpan}
-                    className="line-b px-3 text-left"
+                    colSpan={colSpan - (selectable ? 1 : 0)}
+                    className={cn(
+                      index > 0 && "line-t",
+                      "line-b px-3 text-left font-strong",
+                    )}
                   >
-                    {groupBy(row)}
+                    <div className="flex h-row min-w-0 items-center gap-2">
+                      <span className="truncate">{groupName}</span>
+                      <span className="shrink-0 font-normal text-fg-dim tabular-nums">
+                        {members.length}
+                      </span>
+                    </div>
                   </th>
                 </tr>
               )}
@@ -469,35 +561,59 @@ export function Table<T>({
                     if (selectable && !isSelected) select(index);
                   }}
                   onKeyDown={(event) => onRowKeyDown(event, index)}
-                  className="group h-row cursor-default outline-none hover:bg-hover focus-visible:bg-hover data-selected:bg-selected data-selected:text-selected-fg"
+                  className={cn(
+                    "group cursor-default outline-none hover:bg-hover focus-visible:bg-hover data-selected:bg-selected data-selected:text-selected-fg",
+                    rowHeight,
+                  )}
                 >
                   {selectable && (
-                    <td className={cn(line, "px-3")}>
-                      <Checkbox
-                        aria-label={t("common.selectRow", {
-                          defaultValue: "Select row",
-                        })}
-                        checked={isSelected}
-                        onClick={(event) => event.stopPropagation()}
-                        onCheckedChange={() => toggleOne(index)}
-                      />
+                    <td className={cn(line, "px-3 align-middle")}>
+                      <div className={cn("flex items-center", rowHeight)}>
+                        <Checkbox
+                          aria-label={t("common.selectRow", {
+                            defaultValue: "Select row",
+                          })}
+                          checked={isSelected}
+                          onClick={(event) => event.stopPropagation()}
+                          onCheckedChange={() => toggleOne(index)}
+                        />
+                      </div>
                     </td>
                   )}
-                  {columns.map((column) => (
-                    <td
-                      key={column.id}
-                      className={cn(
-                        line,
-                        "overflow-hidden text-ellipsis whitespace-nowrap px-3",
-                        column.align === "end" && "text-right",
-                        column.mono && "font-mono",
-                        column.dim &&
-                          "text-fg-dim group-data-selected:text-selected-fg",
-                      )}
-                    >
-                      {column.cell(row)}
-                    </td>
-                  ))}
+                  {columns.map((column) => {
+                    const content = column.cell(row);
+                    const tip =
+                      column.title?.(row) ??
+                      (typeof content === "string" ||
+                      typeof content === "number"
+                        ? String(content)
+                        : undefined);
+                    return (
+                      <td
+                        key={column.id}
+                        className={cn(
+                          line,
+                          "overflow-hidden text-ellipsis whitespace-nowrap px-3",
+                          column.align === "end" && "text-right",
+                          column.mono && "font-mono",
+                          column.dim &&
+                            "text-fg-dim group-data-selected:text-selected-fg",
+                        )}
+                      >
+                        <div
+                          className={cn(
+                            "flex min-w-0 items-center overflow-hidden",
+                            rowHeight,
+                            column.align === "end" && "justify-end",
+                          )}
+                        >
+                          <div className="min-w-0 flex-1 truncate" title={tip}>
+                            {content}
+                          </div>
+                        </div>
+                      </td>
+                    );
+                  })}
                   {(rowActions || onRowMenu) && (
                     <td
                       className={cn(
@@ -505,21 +621,28 @@ export function Table<T>({
                         "px-1 text-right pointer-coarse:px-0",
                       )}
                     >
-                      {onRowMenu && (
-                        <IconButton
-                          label={t("common.moreActions")}
-                          onDoubleClick={(event) => event.stopPropagation()}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            const rect =
-                              event.currentTarget.getBoundingClientRect();
-                            onRowMenu(row, { x: rect.left, y: rect.bottom });
-                          }}
-                        >
-                          <KebabHorizontalIcon />
-                        </IconButton>
-                      )}
-                      {actions && <RowMenuButton actions={actions} />}
+                      <div
+                        className={cn(
+                          "flex items-center justify-end",
+                          rowHeight,
+                        )}
+                      >
+                        {onRowMenu && (
+                          <IconButton
+                            label={t("common.moreActions")}
+                            onDoubleClick={(event) => event.stopPropagation()}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              const rect =
+                                event.currentTarget.getBoundingClientRect();
+                              onRowMenu(row, { x: rect.left, y: rect.bottom });
+                            }}
+                          >
+                            <KebabHorizontalIcon />
+                          </IconButton>
+                        )}
+                        {actions && <RowMenuButton actions={actions} />}
+                      </div>
                     </td>
                   )}
                 </tr>

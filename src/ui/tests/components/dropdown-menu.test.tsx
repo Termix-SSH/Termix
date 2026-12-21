@@ -13,6 +13,27 @@ import {
 afterEach(cleanup);
 
 describe("DropdownMenuSubContent", () => {
+  it("keeps the open menu inside the full screen pane", () => {
+    const pane = document.body.appendChild(document.createElement("section"));
+    Object.defineProperty(document, "fullscreenElement", {
+      configurable: true,
+      value: pane,
+    });
+    try {
+      render(
+        <DropdownMenu open>
+          <DropdownMenuTrigger>Display</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>Scale</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>,
+      );
+      expect(pane.contains(screen.getByText("Scale"))).toBe(true);
+    } finally {
+      Reflect.deleteProperty(document, "fullscreenElement");
+      pane.remove();
+    }
+  });
   it("renders outside the parent menu so its scroll area can't clip it", () => {
     render(
       <DropdownMenu open>

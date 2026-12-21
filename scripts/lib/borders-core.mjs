@@ -6,7 +6,9 @@
  *
  * The rules are in PLAN design rules.md and src/ui/components/README.md:
  * one line color and width, drawn once where two areas meet, two
- * backgrounds (frame and content) plus floats, no line-like shadows.
+ * backgrounds (frame and content) plus floats, no line-like shadows, round
+ * corners on every boxed part, float and filled control, fields that stand
+ * out from what is under them, and menu labels that line up.
  */
 
 /** Runs in the page. Reads every drawn line, background and area. */
@@ -57,6 +59,8 @@ export function extractBoxes() {
     "overlay",
     "scrollbar",
     "line",
+    "field",
+    "group",
   ];
   const tokens = {
     lineWidth: parseFloat(getComputedStyle(probe).borderTopWidth),
@@ -144,17 +148,24 @@ export function extractBoxes() {
   const covers = [...document.querySelectorAll("[data-overlay]")]
     .filter((el) => !el.closest(".hidden") && el.getClientRects().length)
     .map((el) => ({ el, rect: el.getBoundingClientRect() }));
-  const covered = (el, rect) =>
-    covers.some(
+  const covered = (el, rect) => {
+    // Only the part a scroll box shows can poke out from under a view.
+    const clip = scrollOf(el)?.rect;
+    const left = clip ? Math.max(rect.left, clip.left) : rect.left;
+    const right = clip ? Math.min(rect.right, clip.right) : rect.right;
+    const top = clip ? Math.max(rect.top, clip.top) : rect.top;
+    const bottom = clip ? Math.min(rect.bottom, clip.bottom) : rect.bottom;
+    return covers.some(
       (c) =>
         !c.el.contains(el) &&
         !el.contains(c.el) &&
         c.el.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING &&
-        rect.left >= c.rect.left - 1 &&
-        rect.right <= c.rect.right + 1 &&
-        rect.top >= c.rect.top - 1 &&
-        rect.bottom <= c.rect.bottom + 1,
+        left >= c.rect.left - 1 &&
+        right <= c.rect.right + 1 &&
+        top >= c.rect.top - 1 &&
+        bottom <= c.rect.bottom + 1,
     );
+  };
 
   const boxes = [];
   const all = document.body.querySelectorAll("*");
@@ -222,9 +233,31 @@ export function extractBoxes() {
         });
       }
     }
+    const radius = ["top-left", "top-right", "bottom-right", "bottom-left"].map(
+      (corner) =>
+        parseFloat(style.getPropertyValue(`border-${corner}-radius`)) || 0,
+    );
+    const parentRect = el.parentElement?.getBoundingClientRect();
+    // A row or band as wide as its parent is part of an edge to edge pane.
+    const fillsWidth =
+      !!parentRect &&
+      rect.left <= parentRect.left + 1 &&
+      rect.right >= parentRect.right - 1;
+    const fillsParent =
+      fillsWidth &&
+      rect.top <= parentRect.top + 1 &&
+      rect.bottom >= parentRect.bottom - 1;
     boxes.push({
       id: boxes.length,
       desc: describe(el),
+      radius,
+      control: el.matches(
+        "button, input:not([type=checkbox]):not([type=radio]), select, textarea, [role=button], [role=combobox], [role=switch], [role=slider]",
+      ),
+      fillsWidth,
+      fillsParent,
+      // Items of a joined button group: the group has the round ends.
+      inGroup: !!el.parentElement?.matches("[data-slot=button-group]"),
       rect: {
         left: rect.left,
         top: rect.top,
@@ -241,12 +274,71 @@ export function extractBoxes() {
       borders,
       shadows,
       scroll: scrollOf(el),
+      stickyHead: !!el.closest("thead.sticky, [role=row].sticky"),
       skipBg: !!el.closest(
         "[data-check-bg=skip], img, video, input[type=color]",
       ),
     });
   }
-  return { tokens, boxes, viewport };
+
+  const bgUnder = (el) => {
+    for (let at = el.parentElement; at; at = at.parentElement) {
+      const c = rgba(getComputedStyle(at).backgroundColor);
+      if (c[3] > 0) return c;
+    }
+    return null;
+  };
+  const shown = (el) =>
+    el.getClientRects().length > 0 &&
+    (!el.checkVisibility ||
+      el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) &&
+    !el.closest("[data-check-borders=skip], .xterm");
+
+  // A field's box is the input, or the bordered wrapper of a see-through one.
+  const fields = [];
+  for (const el of document.querySelectorAll(
+    "input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]):not([type=file]), textarea, select, [role=combobox]",
+  )) {
+    if (!shown(el)) continue;
+    let target = el;
+    for (let i = 0; i < 3 && target; i++) {
+      const style = getComputedStyle(target);
+      const boxed =
+        parseFloat(style.borderTopWidth) > 0 &&
+        parseFloat(style.borderLeftWidth) > 0;
+      if (rgba(style.backgroundColor)[3] > 0 || boxed) break;
+      target = target.parentElement;
+    }
+    if (!target) continue;
+    const bg = rgba(getComputedStyle(target).backgroundColor);
+    fields.push({
+      desc: describe(target),
+      bg: bg[3] > 0 ? bg : bgUnder(target),
+      under: bgUnder(target),
+    });
+  }
+
+  // Where each menu item's label starts, to see that labels line up.
+  const menus = [];
+  for (const menu of document.querySelectorAll("[role=menu]")) {
+    if (!shown(menu)) continue;
+    const starts = [];
+    for (const item of menu.querySelectorAll(
+      "[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]",
+    )) {
+      if (item.closest("[role=menu]") !== menu) continue;
+      const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode();
+      while (node && !node.textContent.trim()) node = walker.nextNode();
+      if (!node) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const r = range.getBoundingClientRect();
+      if (r.width > 0) starts.push(Math.round(r.left));
+    }
+    menus.push({ desc: describe(menu), starts });
+  }
+  return { tokens, boxes, viewport, fields, menus };
 }
 
 const near = (a, b, tolerance) => Math.abs(a - b) <= tolerance;
@@ -307,6 +399,15 @@ function byChance(a, b) {
     [b, a],
   ]) {
     const s = inner.box.scroll;
+    if (
+      inner.o === "h" &&
+      s?.y &&
+      !s.atStartY &&
+      s.id === outer.box.scroll?.id &&
+      outer.box.stickyHead &&
+      !inner.box.stickyHead
+    )
+      return true;
     if (!s || s.id === outer.box.scroll?.id) continue;
     const h = inner.o === "h";
     if (!(h ? s.y : s.x)) continue;
@@ -349,7 +450,7 @@ function covered(from, to, spans) {
  * Kinds: line-color, line-width, line-shadow, shadow, double-line,
  * corner-gap, background, area-background, missing-line, float-line.
  */
-export function analyzeBoxes({ tokens, boxes }) {
+export function analyzeBoxes({ tokens, boxes, fields = [], menus = [] }) {
   const faults = [];
   const add = (kind, message) => faults.push({ kind, message });
   const lineColors = [tokens.line, tokens.focus, tokens.error, tokens.accent];
@@ -371,7 +472,11 @@ export function analyzeBoxes({ tokens, boxes }) {
     "link",
     "scrollbar",
     "overlay",
-  ].map((name) => tokens[name]);
+    "field",
+    "group",
+  ]
+    .map((name) => tokens[name])
+    .filter((c) => c && c[3] > 0);
   const width = tokens.lineWidth;
 
   for (const box of boxes) {
@@ -415,6 +520,20 @@ export function analyzeBoxes({ tokens, boxes }) {
         );
       }
     }
+    const square = box.radius && box.radius.some((r) => r < 0.5);
+    if (square && !box.fillsParent && !box.inGroup) {
+      const sides = new Set(box.borders.map((b) => b.side));
+      const closed = sides.size === 4;
+      const float = box.layer === "float" && box.area === "float";
+      const filled =
+        box.control && box.bg[3] > 0 && !box.fillsWidth && !box.skipBg;
+      if (closed || float || filled) {
+        add(
+          "square-corner",
+          `${box.desc}: ${float ? "a float" : closed ? "a boxed part" : "a control"} with square corners, use the corner tokens`,
+        );
+      }
+    }
     if (box.area && box.areaBg) {
       const want = box.area === "content" ? tokens.content : tokens.frame;
       if (!sameColor(want, box.areaBg)) {
@@ -453,6 +572,10 @@ export function analyzeBoxes({ tokens, boxes }) {
       if (v.box === h.box || v.box.layer !== h.box.layer) continue;
       // Lines in different scroll boxes only meet by chance.
       if ((v.box.scroll?.id ?? -1) !== (h.box.scroll?.id ?? -1)) continue;
+      // So do a sticky header and what scrolls under it.
+      const s = v.box.scroll;
+      if (s?.y && !s.atStartY && !!v.box.stickyHead !== !!h.box.stickyHead)
+        continue;
       // A vertical line that stops just short of a horizontal one.
       if (v.pos >= h.from - 0.5 && v.pos + v.width <= h.to + 0.5) {
         const above = v.from - (h.pos + h.width);
@@ -536,6 +659,25 @@ export function analyzeBoxes({ tokens, boxes }) {
           );
         }
       }
+    }
+  }
+
+  for (const field of fields) {
+    if (field.bg && field.under && sameColor(field.bg, field.under)) {
+      add(
+        "field-background",
+        `${field.desc}: a field on the same color as the area under it, use the field token`,
+      );
+    }
+  }
+
+  for (const menu of menus) {
+    if (menu.starts.length < 2) continue;
+    if (Math.max(...menu.starts) - Math.min(...menu.starts) > 2) {
+      add(
+        "menu-align",
+        `${menu.desc}: item labels start at ${[...new Set(menu.starts)].join(", ")}px, keep an icon column for every item`,
+      );
     }
   }
 

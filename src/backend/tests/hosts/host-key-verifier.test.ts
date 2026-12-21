@@ -98,6 +98,14 @@ describe("quick connect host keys", () => {
   it("refuses when there is no socket to ask on", async () => {
     expect(await verifyUnsaved(null)).toBe(false);
   });
+
+  it("lets Files use a key the user accepted in a terminal", async () => {
+    await verifyUnsaved(socketAnswering("accept").socket);
+
+    expect(await verifyUnsaved(null)).toBe(true);
+    expect(await verifyUnsaved(null, "new-key")).toBe(false);
+    expect(await verifyUnsaved(null, "quick-key", "other")).toBe(false);
+  });
 });
 
 const pinned = {

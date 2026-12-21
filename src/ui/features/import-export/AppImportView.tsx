@@ -5,12 +5,14 @@ import {
   DeviceDesktopIcon,
   FileDirectoryIcon,
   ServerIcon,
+  SlidersIcon,
   UploadIcon,
 } from "@/components/icons";
 import { toast } from "sonner";
 import { useTranslation, type PluginApiClient } from "@/app-api";
 import { Button } from "@/components/button";
-import { FormFooter, ListRow, PanelList } from "@/components/list-kit";
+import { List, ListRow } from "@/components/list";
+import { FormFooter, FormRow } from "@/components/form-row";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Input } from "@/components/input";
 import { LoadingState } from "@/components/loading-state";
@@ -138,7 +140,6 @@ export function AppImportView({
 
   return (
     <InlineView
-      stacked
       open
       onOpenChange={(open) => !open && onClose()}
       icon={<UploadIcon className="size-icon" />}
@@ -158,96 +159,113 @@ export function AppImportView({
         />
       }
     >
-      <SectionCard title={t("appImport.source")} icon={<UploadIcon />}>
-        <div className="flex flex-col gap-3 py-2">
-          <SelectField
-            label={t("appImport.app")}
-            value={format}
-            onChange={(value) => {
-              const next = value as AppFormat | "auto";
-              setFormat(next);
-              void loadPreview(files, next);
-            }}
-            options={[
-              { value: "auto", label: t("appImport.apps.auto") },
-              ...APP_FORMATS.map((value) => ({
-                value,
-                label: t(`appImport.apps.${value}`),
-              })),
-            ]}
-          />
-          <p className="text-small text-fg-dim">
-            {t(`appImport.hints.${format}`)}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" onClick={() => fileInput.current?.click()}>
-              <UploadIcon className="size-icon" />
+      <SectionCard
+        title={t("appImport.source")}
+        icon={<UploadIcon />}
+        help={{ core: "importExport" }}
+      >
+        <SelectField
+          label={t("appImport.app")}
+          hint={t(`appImport.hints.${format}`)}
+          value={format}
+          onChange={(value) => {
+            const next = value as AppFormat | "auto";
+            setFormat(next);
+            void loadPreview(files, next);
+          }}
+          options={[
+            { value: "auto", label: t("appImport.apps.auto") },
+            ...APP_FORMATS.map((value) => ({
+              value,
+              label: t(`appImport.apps.${value}`),
+            })),
+          ]}
+        />
+        <FormRow label={t("appImport.files")}>
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <Button onClick={() => fileInput.current?.click()}>
+              <UploadIcon />
               {t("appImport.pickFiles")}
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => folderInput.current?.click()}
-            >
-              <FileDirectoryIcon className="size-icon" />
+            <Button onClick={() => folderInput.current?.click()}>
+              <FileDirectoryIcon />
               {t("appImport.pickFolder")}
             </Button>
             {files.length > 0 && (
-              <span className="text-small text-fg-dim truncate">
+              <span className="min-w-0 truncate text-normal text-fg-dim">
                 {files.length === 1
                   ? files[0].name
                   : t("appImport.filesPicked", { count: files.length })}
               </span>
             )}
           </div>
-          <input
-            ref={fileInput}
-            type="file"
-            multiple
-            accept=".csv,.mxtsessions,.mobaconf,.ini,.reg,.xml,.txt"
-            className="hidden"
-            onChange={(e) => void pick(e)}
-          />
-          <input
-            ref={folderInput}
-            type="file"
-            className="hidden"
-            {...({ webkitdirectory: "" } as object)}
-            onChange={(e) => void pick(e)}
-          />
-          {needsPassword && (
-            <div className="flex items-end gap-2">
-              <div className="flex-1 flex flex-col gap-1">
-                <label
-                  className="text-normal font-strong"
-                  htmlFor="app-import-password"
-                >
-                  {t("appImport.masterPassword")}
-                </label>
-                <Input
-                  id="app-import-password"
-                  type="password"
-                  autoComplete="off"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-                <p className="text-small text-fg-dim">
-                  {t("appImport.masterPasswordHint")}
-                </p>
-              </div>
-              <Button
-                size="sm"
-                disabled={!password}
-                onClick={() => void loadPreview(files)}
-              >
+        </FormRow>
+        <input
+          ref={fileInput}
+          type="file"
+          multiple
+          accept=".csv,.mxtsessions,.mobaconf,.ini,.reg,.xml,.txt"
+          className="hidden"
+          onChange={(e) => void pick(e)}
+        />
+        <input
+          ref={folderInput}
+          type="file"
+          className="hidden"
+          {...({ webkitdirectory: "" } as object)}
+          onChange={(e) => void pick(e)}
+        />
+        {needsPassword && (
+          <FormRow
+            label={t("appImport.masterPassword")}
+            htmlFor="app-import-password"
+            hint={t("appImport.masterPasswordHint")}
+          >
+            <form
+              className="flex items-center gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (password) void loadPreview(files);
+              }}
+            >
+              <Input
+                id="app-import-password"
+                type="password"
+                autoComplete="off"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <Button type="submit" disabled={!password}>
                 {t("appImport.unlock")}
               </Button>
-            </div>
-          )}
-        </div>
+            </form>
+          </FormRow>
+        )}
       </SectionCard>
 
       {loading && <LoadingState compact />}
+
+      {preview && (
+        <SectionCard title={t("appImport.options")} icon={<SlidersIcon />}>
+          {missingUser > 0 && (
+            <TextField
+              label={t("appImport.defaultUsername")}
+              hint={t("appImport.defaultUsernameHint", {
+                count: missingUser,
+              })}
+              value={defaultUsername}
+              placeholder="root"
+              onChange={setDefaultUsername}
+            />
+          )}
+          <SwitchRow
+            label={t("appImport.overwrite")}
+            description={t("appImport.overwriteHint")}
+            checked={overwrite}
+            onChange={setOverwrite}
+          />
+        </SectionCard>
+      )}
 
       {preview && (
         <SectionCard
@@ -256,56 +274,38 @@ export function AppImportView({
             app: t(`appImport.apps.${preview.format}`),
           })}
           icon={<ServerIcon />}
+          bodyClassName="gap-0 p-0"
         >
-          <div className="flex flex-col gap-3 py-2">
-            {missingUser > 0 && (
-              <TextField
-                label={t("appImport.defaultUsername")}
-                hint={t("appImport.defaultUsernameHint", {
-                  count: missingUser,
-                })}
-                value={defaultUsername}
-                placeholder="root"
-                onChange={setDefaultUsername}
+          <List
+            empty={
+              <p className="px-3 py-2 text-normal text-fg-dim">
+                {t("hosts.importNoHosts")}
+              </p>
+            }
+          >
+            {preview.hosts.map((host, index) => (
+              <ListRow
+                key={`${host.folder.join("/")}/${host.name}/${index}`}
+                icon={
+                  host.connectionType === "rdp" ||
+                  host.connectionType === "vnc" ? (
+                    <DeviceDesktopIcon className="size-icon" />
+                  ) : (
+                    <ServerIcon className="size-icon" />
+                  )
+                }
+                title={host.name}
+                meta={[
+                  `${host.username ? `${host.username}@` : ""}${host.ip}:${host.port}`,
+                  host.connectionType.toUpperCase(),
+                  host.folder.join(" / "),
+                  host.hasPassword ? t("appImport.withPassword") : "",
+                ]
+                  .filter(Boolean)
+                  .join(" | ")}
               />
-            )}
-            <SwitchRow
-              label={t("appImport.overwrite")}
-              description={t("appImport.overwriteHint")}
-              checked={overwrite}
-              onChange={setOverwrite}
-            />
-            <PanelList
-              empty={
-                <p className="px-3 py-2 text-small text-fg-dim">
-                  {t("hosts.importNoHosts")}
-                </p>
-              }
-            >
-              {preview.hosts.map((host, index) => (
-                <ListRow
-                  key={`${host.folder.join("/")}/${host.name}/${index}`}
-                  icon={
-                    host.connectionType === "rdp" ||
-                    host.connectionType === "vnc" ? (
-                      <DeviceDesktopIcon className="size-icon" />
-                    ) : (
-                      <ServerIcon className="size-icon" />
-                    )
-                  }
-                  title={host.name}
-                  meta={[
-                    `${host.username ? `${host.username}@` : ""}${host.ip}:${host.port}`,
-                    host.connectionType.toUpperCase(),
-                    host.folder.join(" / "),
-                    host.hasPassword ? t("appImport.withPassword") : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" | ")}
-                />
-              ))}
-            </PanelList>
-          </div>
+            ))}
+          </List>
         </SectionCard>
       )}
 
@@ -313,8 +313,9 @@ export function AppImportView({
         <SectionCard
           title={t("appImport.notImported", { count: preview.skipped.length })}
           icon={<AlertIcon />}
+          bodyClassName="gap-0 p-0"
         >
-          <PanelList>
+          <List>
             {preview.skipped.map((entry, index) => (
               <ListRow
                 key={`${entry.name}/${index}`}
@@ -322,7 +323,7 @@ export function AppImportView({
                 meta={skipText(entry)}
               />
             ))}
-          </PanelList>
+          </List>
         </SectionCard>
       )}
 
@@ -330,12 +331,17 @@ export function AppImportView({
         <SectionCard
           title={t("appImport.errors", { count: errors.length })}
           icon={<AlertIcon />}
+          bodyClassName="gap-0 p-0"
         >
-          <ul className="py-2 text-small text-error flex flex-col gap-1">
+          <List>
             {errors.map((error, index) => (
-              <li key={index}>{error}</li>
+              <ListRow
+                key={index}
+                icon={<AlertIcon className="size-icon text-error" />}
+                title={error}
+              />
             ))}
-          </ul>
+          </List>
         </SectionCard>
       )}
     </InlineView>

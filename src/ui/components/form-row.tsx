@@ -1,5 +1,8 @@
 import * as React from "react";
-import { AlertIcon } from "@/components/icons";
+import { useTranslation } from "react-i18next";
+import { AlertIcon, TrashIcon } from "@/components/icons";
+import { Button } from "@/components/button";
+import { Pane } from "@/components/pane";
 import { cn } from "@/lib/utils";
 
 /** A short line in the error color, under the thing it is about. */
@@ -25,8 +28,11 @@ export function ErrorLine({
   );
 }
 
+/** Inside a narrow short form, labels sit above their fields. */
+export const FormStackContext = React.createContext(false);
+
 /**
- * One setting in a form: the label right aligned in a left column, the
+ * One setting in a form: the label in a left column, the
  * control at the right. On a phone the label sits above the control.
  */
 export function FormRow({
@@ -45,19 +51,46 @@ export function FormRow({
   className?: string;
   children: React.ReactNode;
 }) {
+  const autoId = React.useId();
+  const stacked = React.useContext(FormStackContext);
+  // With one control and no htmlFor, the label names that control.
+  const single =
+    !htmlFor &&
+    React.isValidElement<{ id?: string }>(children) &&
+    children.type !== React.Fragment &&
+    !children.props.id;
+  const control = single
+    ? React.cloneElement(children as React.ReactElement<{ id?: string }>, {
+        id: autoId,
+      })
+    : children;
   // Rows stack when the form is narrow, like in a side list, not only on
   // small screens.
   return (
     <div data-slot="form-row" className={cn("@container", className)}>
-      <div className="flex flex-col gap-1 @md:flex-row @md:gap-3">
+      <div
+        className={cn(
+          "flex flex-col gap-1",
+          !stacked && "@md:flex-row @md:gap-3",
+        )}
+      >
         <label
-          htmlFor={htmlFor}
-          className="text-normal text-fg @md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:justify-end @md:text-right"
+          htmlFor={single ? autoId : htmlFor}
+          className={cn(
+            "text-normal text-fg",
+            !stacked &&
+              "@md:flex @md:min-h-control @md:w-form-label @md:shrink-0 @md:items-center @md:self-start @md:text-fg-dim",
+          )}
         >
           {label}
         </label>
-        <div className="flex min-w-0 flex-1 flex-col gap-1 @md:max-w-form-width">
-          {children}
+        <div
+          className={cn(
+            "flex min-w-0 flex-1 flex-col gap-1 [&>[data-slot=button]]:self-start",
+            !stacked && "@md:max-w-form-width",
+          )}
+        >
+          {control}
           {hint && !error && (
             <span className="text-small text-fg-dim">{hint}</span>
           )}
@@ -76,13 +109,18 @@ export function FormActions({
   className?: string;
   children: React.ReactNode;
 }) {
+  const stacked = React.useContext(FormStackContext);
   return (
     <div data-slot="form-actions" className={cn("@container", className)}>
-      <div className="flex flex-col @md:flex-row @md:gap-3">
-        <span
-          aria-hidden
-          className="hidden @md:block @md:w-form-label @md:shrink-0"
-        />
+      <div
+        className={cn("flex flex-col", !stacked && "@md:flex-row @md:gap-3")}
+      >
+        {!stacked && (
+          <span
+            aria-hidden
+            className="hidden @md:block @md:w-form-label @md:shrink-0"
+          />
+        )}
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 @md:max-w-form-width">
           {children}
         </div>
@@ -125,5 +163,101 @@ export function SectionHeading({
         <div className="flex shrink-0 items-center gap-2">{actions}</div>
       )}
     </div>
+  );
+}
+
+/** The one Save bar, for a PanelShell or InlineView footer. */
+export function FormFooter({
+  onCancel,
+  onSave,
+  saveLabel,
+  cancelLabel,
+  saving,
+  dirty,
+  status,
+  disabled,
+  onDelete,
+  deleteLabel,
+  extra,
+  saveType = "button",
+  form,
+}: {
+  onCancel?: () => void;
+  onSave?: () => void;
+  saveLabel?: string;
+  cancelLabel?: string;
+  saving?: boolean;
+  /** Shows the unsaved changes note. */
+  dirty?: boolean;
+  /** Replaces the unsaved note, like an error count. */
+  status?: React.ReactNode;
+  disabled?: boolean;
+  onDelete?: () => void;
+  deleteLabel?: string;
+  /** More buttons, placed before Save. */
+  extra?: React.ReactNode;
+  saveType?: "button" | "submit";
+  /** Id of the form a submit Save belongs to. */
+  form?: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex w-full min-w-0 items-center gap-2">
+      {onDelete && (
+        <Button variant="danger" onClick={onDelete} disabled={saving}>
+          <TrashIcon />
+          {deleteLabel ?? t("common.delete")}
+        </Button>
+      )}
+      <div className="min-w-0 flex-1 truncate text-small">
+        {status ??
+          (dirty && (
+            <span className="text-warn">{t("common.unsavedChanges")}</span>
+          ))}
+      </div>
+      {onCancel && (
+        <Button variant="ghost" onClick={onCancel} disabled={saving}>
+          {cancelLabel ?? t("common.cancel")}
+        </Button>
+      )}
+      {extra}
+      {(onSave || saveType === "submit") && (
+        <Button
+          type={saveType}
+          form={form}
+          variant="primary"
+          onClick={onSave}
+          disabled={disabled || saving}
+        >
+          {saving ? t("common.saving") : (saveLabel ?? t("common.save"))}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Save and Cancel pinned to the bottom of a long form while it scrolls.
+ * Put it last in the scrolling box.
+ */
+export function StickyFooter({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Pane
+      as="footer"
+      edge="top"
+      data-slot="sticky-footer"
+      className={cn(
+        "sticky bottom-0 z-10 flex shrink-0 items-center gap-2 px-3 py-2",
+        className,
+      )}
+    >
+      {children}
+    </Pane>
   );
 }

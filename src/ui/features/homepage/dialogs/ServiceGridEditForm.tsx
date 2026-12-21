@@ -1,7 +1,7 @@
 import { useTranslation } from "@/app-api";
-import { PlusIcon, TrashIcon } from "@/components/icons";
+import { TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { Button } from "@/components/button";
+import { AddButton, ButtonGroup, IconButton } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 
 import type {
@@ -10,7 +10,6 @@ import type {
   WidgetEditFormProps,
 } from "../types.js";
 
-import { kit } from "@/components/kit-looks";
 export function ServiceGridEditForm({
   config,
   onChange,
@@ -46,22 +45,19 @@ export function ServiceGridEditForm({
               placeholder="https://..."
               className="h-control text-small flex-1"
             />
-            <button
+            <IconButton
+              label={t("common.remove")}
               onClick={() => removeItem(i)}
-              className="p-1 text-fg-dim hover:text-error"
             >
-              <TrashIcon size={12} />
-            </button>
+              <TrashIcon />
+            </IconButton>
           </div>
         ))}
-        <Button
-          variant="outline"
-          size="sm"
+        <AddButton
           onClick={addItem}
-          className="mt-1 h-control text-small gap-1"
-        >
-          <PlusIcon size={12} /> {t("homepage.addService")}
-        </Button>
+          className="mt-1"
+          label={t("homepage.addService")}
+        />
       </div>
 
       <div className="flex gap-3">
@@ -69,35 +65,33 @@ export function ServiceGridEditForm({
           <label className="text-small font-strong text-fg-dim">
             {t("homepage.columns")}
           </label>
-          <div className="flex gap-1">
-            {([2, 3, 4] as const).map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => onChange({ ...config, columns: c })}
-                className={`px-3 py-0 text-small ${kit.lineBox} ${columns === c ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
+          <ButtonGroup<"2" | "3" | "4">
+            label={t("homepage.columns")}
+            value={String(columns) as "2" | "3" | "4"}
+            onChange={(next) =>
+              onChange({ ...config, columns: Number(next) as 2 | 3 | 4 })
+            }
+            items={[
+              { value: "2", label: "2" },
+              { value: "3", label: "3" },
+              { value: "4", label: "4" },
+            ]}
+          />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-small font-strong text-fg-dim">
             {t("homepage.iconSize")}
           </label>
-          <div className="flex gap-1">
-            {(["sm", "md", "lg"] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => onChange({ ...config, iconSize: s })}
-                className={`px-2 py-0 text-small ${kit.lineBox} ${iconSize === s ? `text-accent-fg ${kit.accentFill} ${kit.pickedColor}` : `text-fg-dim ${kit.lineColor}`}`}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
+          <ButtonGroup<"sm" | "md" | "lg">
+            label={t("homepage.iconSize")}
+            value={iconSize}
+            onChange={(next) => onChange({ ...config, iconSize: next })}
+            items={[
+              { value: "sm", label: t("homepage.sizeSmall") },
+              { value: "md", label: t("homepage.sizeMedium") },
+              { value: "lg", label: t("homepage.sizeLarge") },
+            ]}
+          />
         </div>
       </div>
 

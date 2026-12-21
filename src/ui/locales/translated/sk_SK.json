@@ -1033,7 +1033,7 @@
       "noFactor": "Nemáte nastavený žiadny druhý faktor. Pridajte ho v Nastaveniach a skúste to znova.",
       "failed": "To nefungovalo. Skúste to znova."
     },
-    "tagline": "Serverové riadenie so základom pluginov a self-hosted.",
+    "tagline": "Pripájajte sa k vlastným serverom a spravujte ich z webu, počítača alebo telefónu.",
     "loginTitle": "Vitajte späť",
     "registerTitle": "Vytvoriť účet",
     "forgotPassword": "Zabudli ste heslo?",
@@ -1341,8 +1341,6 @@
     "allowRegistrationDesc": "Umožniť novým používateľom samostatnú registráciu pomocou používateľského mena a hesla",
     "apiKeyDeleteFailed": "Nepodarilo sa odstrániť API kľúč",
     "apiKeyNoExpiry": "Bez expirácie",
-    "apiKeysCliHint": "Použite API kľúč s Termix CLI na správu serverov z vášho terminálu.",
-    "apiKeysCliLink": "Zobraziť dokumentáciu CLI",
     "apiKeysDocsLink": "Zobraziť dokumentáciu",
     "approveUser": "Schváliť",
     "assignRoleFailed": "Nepodarilo sa priradiť rolu",
@@ -1838,7 +1836,7 @@
       },
       "operations:provide": {
         "title": "Ponúkať akcie",
-        "consequence": "Jeho akcie môžu spúšťať automatizácie, príkazový riadok, mobilná aplikácia a ďalšie miesta, a to používateľmi, ktorí majú povolenie na ich použitie."
+        "consequence": "Jeho akcie môžu spúšťať oprávnení používatelia z automatizácií, mobilnej aplikácie a ďalších miest."
       },
       "operations:invoke": {
         "title": "Spúšťať akcie iných pluginov",
@@ -2466,7 +2464,7 @@
       "allPluginsBeta": "Používať bety pre všetky pluginy",
       "allPluginsStable": "Všetky pluginy späť na stabilnú verziu",
       "backToStable": "Späť na stabilnú verziu",
-      "betaIntro": "Bety sú predbežné verzie ďalšej verzie Termix. Vychádzajú v utorok a v piatok, keď je čo nové vyskúšať. Môžu obsahovať chyby a vaša spätná väzba pomáha zlepšiť stabilnú verziu.",
+      "betaIntro": "Beta verzie sú skoré zostavy ďalšej verzie Termixu. Vychádzajú v utorok, keď je čo nové na vyskúšanie. Môžu obsahovať chyby a vaša spätná väzba pomáha zlepšiť stabilnú verziu.",
       "betaProgram": "Beta program",
       "copied": "Skopírované",
       "copy": "Kopírovať",
@@ -2492,7 +2490,9 @@
       "termixBetasHint": "Upozorňuj ma na nové bety, nielen na stabilné verzie.",
       "thisVersion": "Táto verzia",
       "waitingForStable": "Späť na stabilnú verziu. Zostáva na {{version}} kým nebude stabilná verzia novšia.",
-      "allPlugins": "Beta aktualizácie pluginov"
+      "allPlugins": "Beta aktualizácie pluginov",
+      "askTitle": "Ako sa vám táto beta verzia darí?",
+      "askBody": "Túto beta verziu používate už niekoľko dní. Ak sa niečo pokazilo alebo sa vám to nepáčilo, dajte nám vedieť pred vydaním stabilnej verzie."
     },
     "account": {
       "changePassword": "Zmeniť heslo",
@@ -8463,9 +8463,6 @@
             "twoFaOn": "Zapnuté",
             "twoFaOff": "Vypnuté",
             "versionLabel": "Verzia",
-            "cliTitle": "Termix CLI",
-            "cliDescription": "Otvárajte terminály, spúšťajte príkazy a presúvajte súbory priamo z vášho shellu.",
-            "cliLearnMore": "Zistiť viac",
             "deleteAccount": "Odstrániť účet",
             "deleteAccountDescription": "Trvalo odstrániť váš účet",
             "deleteButton": "Odstrániť",
@@ -8620,7 +8617,7 @@
         "openCredentialList": "Nastavenia zoznamu poverení",
         "updates": {
           "betaProgram": "Beta program",
-          "betaIntro": "Bety sú predbežné verzie ďalšej verzie Termix. Vychádzajú v utorok a v piatok, keď je čo nové vyskúšať. Môžu obsahovať chyby a vaša spätná väzba pomáha zlepšiť stabilnú verziu.",
+          "betaIntro": "Beta verzie sú skoré zostavy ďalšej verzie Termixu. Vychádzajú v utorok, keď je čo nové na vyskúšanie. Môžu obsahovať chyby a vaša spätná väzba pomáha zlepšiť stabilnú verziu.",
           "termixBetas": "Termix bety",
           "termixBetasHint": "Upozorňuj ma na nové bety, nielen na stabilné verzie.",
           "runningBetaBuild": "Používate beta verziu. Ak chcete prejsť na stabilnú verziu, prepnete späť na stabilný obraz alebo inštalátor.",
@@ -9285,6 +9282,7 @@
     "allHosts": "Všetky hosty",
     "overview": "Prehľad",
     "moreTools": "Viac nástrojov",
+    "tools": "Nástroje",
     "snippets": "Útržky",
     "duplicateTab": "Duplikovať kartu",
     "pin": "Pripnúť na bočný panel",
@@ -9332,6 +9330,7 @@
     "connections_few": "{{count}} pripojení hostitelia",
     "connections_many": "{{count}} pripojených hostiteľov",
     "connections_other": "{{count}} pripojených hostiteľov",
+    "connectionsTitle": "Otvorené pripojenia",
     "tunnels_one": "{{count}} aktívny tunel",
     "tunnels_few": "{{count}} aktívne tunely",
     "tunnels_many": "{{count}} aktívnych tunelov",

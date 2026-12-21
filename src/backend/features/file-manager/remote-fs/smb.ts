@@ -202,6 +202,13 @@ export const smbProtocol: RemoteProtocol<SmbSettings> = {
         String((await get<string>("smbDomain")) ?? "").trim() || "WORKGROUP",
     };
   },
+  quickSettings(fields, port) {
+    return {
+      port: port ?? 445,
+      share: String(fields.share ?? "").trim(),
+      domain: String(fields.domain ?? "").trim() || "WORKGROUP",
+    };
+  },
   port: (settings) => settings.port,
   async connect(target, settings) {
     if (!SHARE.test(settings.share)) {

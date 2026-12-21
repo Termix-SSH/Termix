@@ -28,6 +28,18 @@ vi.mock("@/plugin-host/plugin-store", () => ({
         },
       ],
       [
+        "classic-layout",
+        {
+          summary: {
+            id: "classic-layout",
+            enabled: true,
+            frontend: true,
+            builtIn: true,
+          },
+          frontend: "active",
+        },
+      ],
+      [
         "off",
         {
           summary: { id: "off", enabled: false, frontend: true },

@@ -142,6 +142,7 @@ describe("ftp routes", () => {
   it("rejects a wrong password", async () => {
     const res = await call("POST", "/connect", { sessionId: "bad", hostId: 8 });
     expect(res.status).toBe(502);
+    expect(res.body).toEqual({});
   });
 
   it("needs a connection before any file call", async () => {

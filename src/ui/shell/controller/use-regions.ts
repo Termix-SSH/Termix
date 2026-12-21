@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { EditingWidth } from "@/components/surface/surface-scope";
 import { remScale } from "@/lib/rem";
+import { beginLayoutDrag, endLayoutDrag } from "@/lib/layout-drag";
 import { rightDockableIds } from "@/sidebar/rail-items";
 import type { ShellRegions } from "./types";
 
@@ -32,6 +33,7 @@ function startDockDrag(
 ): (commit?: boolean) => void {
   e.preventDefault();
   setDragging(true);
+  beginLayoutDrag();
   const startX = e.clientX;
   // Widths are kept in Normal-size pixels, so a drag is scaled back.
   const scale = remScale();
@@ -53,6 +55,7 @@ function startDockDrag(
     window.removeEventListener("mousemove", onMove);
     window.removeEventListener("mouseup", onEnd);
     window.removeEventListener("blur", onEnd);
+    endLayoutDrag();
     onDone();
     if (commit) {
       setWidth(clampWidth(startW + (sign * (clientX - startX)) / scale));

@@ -5,7 +5,6 @@ import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
 import { FakeSwitch } from "@/components/section-card";
 import { PANEL } from "@/components/panel-layout";
-import { TileStack } from "@/components/tile-grid/TileStack";
 import { PluginIconBox } from "./plugin-bits";
 import { type PluginEntry } from "./plugin-model";
 import { type PluginsManager } from "./use-plugins-manager";
@@ -45,7 +44,7 @@ export function UpdatesSection({
   }
 
   return (
-    <TileStack>
+    <div className={`flex flex-col ${kit.lineBottom} ${kit.linesBetween}`}>
       {plain.length > 0 && (
         <div className="flex items-center gap-3 px-3 py-2">
           <span className="flex-1 text-small text-fg-dim">
@@ -56,7 +55,7 @@ export function UpdatesSection({
           <Button
             variant="outline"
             size="sm"
-            className={`gap-1 text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+            className={`gap-1 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
             disabled={manager.busy.size > 0 || manager.managedByServer}
             onClick={() => void manager.updateAll()}
           >
@@ -73,7 +72,7 @@ export function UpdatesSection({
           onOpen={() => onOpen(p.id)}
         />
       ))}
-    </TileStack>
+    </div>
   );
 }
 
@@ -100,7 +99,7 @@ export function UpdateRow({
             <button
               type="button"
               onClick={onOpen}
-              className="truncate text-normal font-strong hover:text-accent"
+              className="truncate text-normal font-strong hover:text-link"
             >
               {plugin.name}
             </button>
@@ -125,7 +124,7 @@ export function UpdateRow({
               href={notes.releaseNotesUrl}
               target="_blank"
               rel="noreferrer"
-              className="w-fit text-small text-fg-dim hover:text-accent"
+              className="w-fit text-small text-fg-dim hover:text-link"
             >
               {t("plugins.manager.releaseNotes")}
             </a>
@@ -152,7 +151,7 @@ export function UpdateRow({
               size="xs"
               disabled={busy || manager.managedByServer}
               onClick={() => void manager.requestUpdate(plugin)}
-              className={`text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+              className={`text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
             >
               {gated
                 ? t("plugins.manager.review")

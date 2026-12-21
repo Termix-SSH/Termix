@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { Table } from "@/components/table";
 
 vi.mock("react-i18next", () => ({
@@ -26,7 +26,7 @@ it("runs a list row menu action without selecting the row", async () => {
     <ListRow
       title="web-1"
       onSelect={onSelect}
-      actions={[{ id: "delete", label: "Delete", onSelect: remove }]}
+      menu={[{ id: "delete", label: "Delete", onSelect: remove }]}
     />,
   );
   await pick("Delete");

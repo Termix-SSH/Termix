@@ -137,7 +137,9 @@ describe("snippets page", () => {
     const api = fakeApi([]);
     await renderPanel(api);
     await screen.findAllByText(locales.emptyTitle);
-    fireEvent.click(screen.getByRole("button", { name: locales.newSnippet }));
+    fireEvent.click(
+      screen.getAllByRole("button", { name: locales.newSnippet })[0],
+    );
     fireEvent.change(screen.getByPlaceholderText(locales.namePlaceholder), {
       target: { value: "Uptime" },
     });
@@ -492,7 +494,7 @@ describe("snippet actions", () => {
   it("are always in reach on each row", async () => {
     await renderPanel(fakeApi([snippet({})]));
     const row = (await screen.findByText("List files")).closest(
-      "[role=treeitem]",
+      "[data-slot=list-row]",
     ) as HTMLElement;
     expect(row.querySelector("[aria-label='More actions']")).toBeTruthy();
   });

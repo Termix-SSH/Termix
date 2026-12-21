@@ -83,7 +83,7 @@ export function SplitDropOverlay({
           }}
         >
           <span
-            className={`px-2 py-1 text-small font-strong text-accent ${kit.hoverFill}`}
+            className={`px-2 py-1 text-small font-strong text-link ${kit.hoverFill}`}
           >
             {hover.target === "center"
               ? t("splitScreen.dropHere")

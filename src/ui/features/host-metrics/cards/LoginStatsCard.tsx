@@ -1,5 +1,5 @@
 import { useCardSettings } from "../card-settings";
-import { MetricCard } from "@/components/metric-card";
+import { Card } from "@/components/card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { PersonIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
@@ -23,10 +23,10 @@ export function LoginStatsCard({ metrics }: { metrics: ServerMetrics | null }) {
     .slice(0, 10);
 
   return (
-    <MetricCard
+    <Card
       title={t("hostMetrics.loginStats")}
       icon={<PersonIcon className="size-icon" />}
-      scroll
+      maxBodyHeight={360}
     >
       {allLogins.length === 0 ? (
         <span className="py-2 text-small italic text-fg-dim">
@@ -68,6 +68,6 @@ export function LoginStatsCard({ metrics }: { metrics: ServerMetrics | null }) {
           ))}
         </div>
       )}
-    </MetricCard>
+    </Card>
   );
 }

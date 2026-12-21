@@ -2,16 +2,10 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Badge } from "@/components/badge";
-import { Button, IconButton } from "@/components/button";
-import {
-  GearIcon,
-  PersonIcon,
-  PlusIcon,
-  SyncIcon,
-  TrashIcon,
-} from "@/components/icons";
+import { Button, IconButton, AddButton } from "@/components/button";
+import { GearIcon, PersonIcon, SyncIcon, TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { ListRow } from "@/components/list-row";
+import { ListRow } from "@/components/list";
 import { PasswordInput } from "@/components/password-input";
 import { SearchBox } from "@/components/search-box";
 import { ToolbarSelect } from "@/components/panel-layout";
@@ -92,11 +86,13 @@ export function UserList({
   canManage,
   onOpen,
   version,
+  children,
 }: {
   canManage: boolean;
   onOpen: (user: AdminUser) => void;
   /** Bumped by the parent to load again after a change elsewhere. */
   version: number;
+  children?: React.ReactNode;
 }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
@@ -161,10 +157,11 @@ export function UserList({
     >
       <div className="flex flex-wrap items-center gap-2">
         {canManage && (
-          <Button variant="primary" onClick={() => setCreating(true)}>
-            <PlusIcon />
-            {t("admin.createUser")}
-          </Button>
+          <AddButton
+            variant="primary"
+            onClick={() => setCreating(true)}
+            label={t("admin.createUser")}
+          />
         )}
         <div className="min-w-0 flex-1">
           <SearchBox
@@ -201,9 +198,10 @@ export function UserList({
       {users.length === 0 && (
         <Muted>{search ? t("admin.noUsersMatch") : t("admin.noUsers")}</Muted>
       )}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {users.map((user) => (
           <ListRow
+            boxed
             key={user.id}
             icon={<PersonIcon />}
             title={user.displayName || user.username}
@@ -224,7 +222,7 @@ export function UserList({
                 <Badge>{t(authLabel(user))}</Badge>
               </>
             }
-            actions={[
+            menu={[
               {
                 id: "manage",
                 label: t("admin.manageUserData"),
@@ -251,6 +249,7 @@ export function UserList({
         pages={Math.max(1, Math.ceil(total / PAGE_SIZE))}
         onPage={setPage}
       />
+      {children}
     </SettingRow>
   );
 }

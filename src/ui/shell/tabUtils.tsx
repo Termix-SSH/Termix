@@ -1,11 +1,12 @@
 /* eslint-disable react-refresh/only-export-components */
 import {
+  AppsIcon,
   GearIcon,
   PlugIcon,
   ServerIcon,
-  SidebarExpandIcon,
+  SplitViewIcon,
 } from "@/components/icons";
-import { lazy, memo, Suspense } from "react";
+import { lazy, memo, Suspense, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import type { Tab, TabType } from "@/types/ui-types";
 import { trackTabHandle } from "@/shell/tab-handles";
@@ -17,7 +18,9 @@ import {
   type TabShellCallbacks,
   type TabTypeDef,
 } from "./tab-registry";
-import { listRegisteredRailItems } from "@/sidebar/rail-items";
+import { listRegisteredRailItems, RAIL_ITEMS } from "@/sidebar/rail-items";
+import { pluginIcon } from "@/features/classic-layout/plugin-icon";
+import { pageIcon } from "./frame/pages";
 import { getPanel, type PanelDef } from "./panel-registry";
 import { TerminalSideList } from "./TerminalSideList";
 import {
@@ -86,20 +89,27 @@ function PanelTabFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** A tab's icon: the page's own icon, else its tab type's or rail item's. */
+export function tabIconComponent(
+  type: TabType,
+): ComponentType<{ className?: string }> {
+  if (type === "user-profile" || type === "admin-settings") return GearIcon;
+  if (type === "split-screen") return SplitViewIcon;
+  if (type === "plugins") return PlugIcon;
+  const page = pageIcon(type);
+  if (page) return page;
+  const def = getTabType(type)?.icon;
+  if (def) return def;
+  const rail = [...RAIL_ITEMS, ...listRegisteredRailItems()].find(
+    (item) => item.id === type,
+  );
+  return rail?.icon ? pluginIcon(rail.icon) : AppsIcon;
+}
+
+/** Every tab has an icon, so none sits bare in the tab bar. */
 export function tabIcon(type: TabType) {
-  switch (type) {
-    case "user-profile":
-    case "admin-settings":
-      return <GearIcon className="size-icon" />;
-    case "split-screen":
-      return <SidebarExpandIcon className="size-icon" />;
-    case "plugins":
-      return <PlugIcon className="size-icon" />;
-    default: {
-      const Icon = getTabType(type)?.icon;
-      return Icon ? <Icon className="size-icon" /> : null;
-    }
-  }
+  const Icon = tabIconComponent(type);
+  return <Icon className="size-icon" />;
 }
 
 /**

@@ -1,3 +1,4 @@
+import { Button, ButtonGroup } from "@/components/button";
 import type { ReactNode } from "react";
 import {
   HOST_PROTOCOL_SECRET_KEPT,
@@ -8,10 +9,9 @@ import {
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
-import { Select2 } from "@/components/select2";
+import { Select } from "@/components/select";
 import { GlobeIcon, ShieldIcon } from "@/components/icons";
 
-import { kit } from "@/components/kit-looks";
 const PLUGIN_ID = "file-manager";
 
 type Bag = Record<string, Record<string, unknown>>;
@@ -26,8 +26,6 @@ const EMPTY: HostProtocolAuthForm = {
 };
 
 const LABEL = "text-small font-strong text-fg-dim";
-const SELECT = `flex h-control w-full px-3 py-1 text-small outline-none ${kit.content} ${kit.lineBox} ${kit.focusRing}`;
-
 /** This plugin's settings on the host form, and a setter for one key. */
 function useHostSettings(props: HostEditorSectionProps) {
   const mine =
@@ -84,28 +82,21 @@ function ProtocolLogin({
       icon={<ShieldIcon className="size-icon" />}
     >
       <div className="flex flex-col gap-4 py-3">
-        <div className="flex gap-2">
+        <ButtonGroup>
           {(["direct", "credential", "none"] as const).map((m) => (
-            <button
+            <Button
               key={m}
-              type="button"
               aria-pressed={login.authType === m}
               onClick={() => setLogin({ authType: m })}
-              className={`px-3 py-1 text-small font-strong ${kit.lineBox} ${
-                login.authType === m
-                  ? `text-accent ${kit.selected} ${kit.pickedColor}`
-                  : `text-fg-dim hover:text-fg ${kit.lineColor}`
-              }`}
             >
               {t(`ftp.auth.${m}`)}
-            </button>
+            </Button>
           ))}
-        </div>
+        </ButtonGroup>
         {login.authType === "credential" ? (
-          <Select2
+          <Select
             value={login.credentialId}
             onChange={(e) => setLogin({ credentialId: e.target.value })}
-            className={SELECT}
           >
             <option value="">{t("ftp.selectCredential")}</option>
             {credentials.map((c) => (
@@ -113,7 +104,7 @@ function ProtocolLogin({
                 {c.username ? `${c.name} (${c.username})` : c.name}
               </option>
             ))}
-          </Select2>
+          </Select>
         ) : login.authType === "none" ? (
           <p className="text-small text-fg-dim">{t(anonymousNoteKey)}</p>
         ) : (

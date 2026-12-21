@@ -1,7 +1,7 @@
 import { useTranslation } from "@/app-api";
-import { PlusIcon, TrashIcon } from "@/components/icons";
+import { TrashIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import { Button } from "@/components/button";
+import { AddButton, IconButton } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 
 import type {
@@ -45,22 +45,16 @@ export function PingStatusEditForm({
               placeholder="https://..."
               className="h-control text-small flex-1"
             />
-            <button
-              onClick={() => removeUrl(i)}
-              className="p-1 text-fg-dim hover:text-error"
-            >
-              <TrashIcon size={12} />
-            </button>
+            <IconButton label={t("common.remove")} onClick={() => removeUrl(i)}>
+              <TrashIcon />
+            </IconButton>
           </div>
         ))}
-        <Button
-          variant="outline"
-          size="sm"
+        <AddButton
           onClick={addUrl}
-          className="mt-1 h-control text-small gap-1"
-        >
-          <PlusIcon size={12} /> {t("homepage.addPingUrl")}
-        </Button>
+          className="mt-1"
+          label={t("homepage.addPingUrl")}
+        />
       </div>
 
       <div className="flex flex-col gap-1">

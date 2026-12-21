@@ -77,7 +77,7 @@ export function CommandAutocomplete({
   return (
     <div
       ref={containerRef}
-      className={`fixed z-[9999] min-w-menu max-w-dialog flex flex-col ${kit.float}`}
+      className={`fixed z-[9999] min-w-menu max-w-dialog flex flex-col overflow-hidden rounded-card ${kit.float}`}
       style={{
         top: `${position.top}px`,
         left: `${position.left}px`,

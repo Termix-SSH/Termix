@@ -12,7 +12,7 @@
  *
  * The API key must belong to the walking user: the walk sets that user's
  * theme for each look and puts the old one back at the end. --plugins adds
- * every page under More pages > Plugin pages. --axe runs that axe-core file
+ * every page under the Pages menu > Plugin pages. --axe runs that axe-core file
  * on each screen. Text drawn over other text is an "overlap" fault. Writes report.json and
  * report.md to --out. Exit 1 when any screen has a fault or a page error.
  */
@@ -21,7 +21,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { analyzeBoxes, extractBoxes } from "./lib/borders-core.mjs";
-import { extractTextBoxes, findOverlaps } from "./lib/overlap-core.mjs";
+import { findOverlaps, textBoxesScript } from "./lib/overlap-core.mjs";
 import { SCREENS } from "./ui-walk/screens.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -130,17 +130,10 @@ function helpers(page, phone) {
       await page.locator("aside").first().waitFor();
     },
     async moreMenu() {
-      if (phone)
-        await page
-          .locator("header")
-          .getByRole("button", { name: "More pages" })
-          .click();
-      else
-        await page
-          .locator("aside")
-          .getByText("More pages", { exact: true })
-          .first()
-          .click();
+      await page
+        .getByRole("button", { name: "Pages", exact: true })
+        .first()
+        .click();
     },
     async find(query, option) {
       await h.sidebar();
@@ -171,6 +164,12 @@ function helpers(page, phone) {
       await box.click();
       await box.fill(name);
       await settle(page, 400);
+      const exact = page.getByText(name, { exact: true });
+      // Touch shows every row's tray, so use the tray of this host's row.
+      const row = page
+        .locator("aside [data-host-id]")
+        .filter({ has: exact })
+        .first();
       await page
         .locator("aside")
         .getByText(name, { exact: true })
@@ -178,8 +177,7 @@ function helpers(page, phone) {
         .click();
       // On touch a host with several protocols opens its tray first.
       if (phone && (await page.locator("aside").first().isVisible()))
-        await page
-          .locator("aside")
+        await row
           .getByTitle(/^(Terminal|RDP)$/)
           .first()
           .click();
@@ -255,7 +253,7 @@ async function walkOne(browser, state, look, sizeText, screen) {
   let faults = [];
   try {
     faults = analyzeBoxes(await page.evaluate(extractBoxes));
-    faults.push(...findOverlaps(await page.evaluate(extractTextBoxes)));
+    faults.push(...findOverlaps(await page.evaluate(textBoxesScript)));
   } catch (e) {
     faults = [{ kind: "checker", message: String(e.message || e) }];
   }
@@ -264,14 +262,20 @@ async function walkOne(browser, state, look, sizeText, screen) {
     try {
       await page.addScriptTag({ path: AXE });
       a11y = await page.evaluate(async () =>
+        // Terminal surfaces draw the user's terminal theme, not ours.
         (
-          await window.axe.run(document, { resultTypes: ["violations"] })
+          await window.axe.run(
+            { exclude: [["[data-check-bg=skip]"]] },
+            { resultTypes: ["violations"] },
+          )
         ).violations.map((v) => ({
           id: v.id,
           impact: v.impact,
           help: v.help,
           nodes: v.nodes.length,
           targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
+          why: v.nodes[0]?.failureSummary?.slice(0, 300),
+          html: v.nodes[0]?.html?.slice(0, 300),
         })),
       );
     } catch (e) {
@@ -313,7 +317,7 @@ async function pluginScreens(browser, state) {
   const page = await context.newPage();
   const h = helpers(page, false);
   await h.home();
-  await page.getByText("More pages").first().click();
+  await h.moreMenu();
   await settle(page, 300);
   const names = await page.evaluate(() => {
     const float = document.querySelector("[data-area=float]");
@@ -335,11 +339,20 @@ async function main() {
   if (!KEY) throw new Error("set TERMIX_API_KEY to the walking user's key");
   fs.mkdirSync(OUT, { recursive: true });
   const before = await api("GET", "/user-preferences/look");
-  const browser = await chromium.launch();
-  const state = await login(browser, parseSize("1440x900"));
+  // The Lab maps its test host names through AUDIT_BROWSER_ARGS.
+  const browser = await chromium.launch({
+    args: JSON.parse(process.env.AUDIT_BROWSER_ARGS ?? "[]"),
+  });
+  let state;
   let screens = SCREENS;
-  if (flag("--plugins"))
-    screens = screens.concat(await pluginScreens(browser, state));
+  try {
+    state = await login(browser, parseSize("1440x900"));
+    if (flag("--plugins"))
+      screens = screens.concat(await pluginScreens(browser, state));
+  } catch (error) {
+    await browser.close();
+    throw error;
+  }
   if (ONLY) {
     const want = ONLY.split(",");
     screens = screens.filter((s) => want.some((w) => s.id.startsWith(w)));

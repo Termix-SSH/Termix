@@ -4,7 +4,7 @@
 # that moment, so a rebuild of the same commit gets the same packages.
 # The builders only produce JS, so they run on the build machine's own arch
 # once instead of under QEMU per target. Rolldown hangs under arm64 emulation.
-FROM --platform=$BUILDPLATFORM node:26-slim@sha256:733cc443cf6497f7bbaa3e522c0367f36a806b53713eae68cbc28bfbc5e8849b AS deps
+FROM --platform=$BUILDPLATFORM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS deps
 WORKDIR /app
 
 ARG SOURCE_DATE_EPOCH
@@ -38,12 +38,10 @@ COPY . .
 RUN find public/fonts -name "*.ttf" ! -name "*Regular.ttf" ! -name "*Bold.ttf" ! -name "*Italic.ttf" -delete
 
 # The full build also writes the backend, which the image takes from the
-# backend stage, so only the web files are kept here. PdfPreview bundles
-# pdf.worker.min.mjs via Vite, so public/pdf.worker.min.js and .icns are
-# unneeded in the container. No source maps ship.
+# backend stage, so only the web files are kept here. No source maps ship.
 RUN npm cache clean --force && \
     TERMIX_RUNTIME_BASE_PATH=true NODE_OPTIONS="--max-old-space-size=3072" npm run build && \
-    rm -rf dist/backend dist/plugins dist/pdf.worker.min.js dist/icons/*.icns && \
+    rm -rf dist/backend dist/plugins && \
     find dist -name "*.map" -delete && \
     find dist/assets -type f \( -name "*.js" -o -name "*.css" -o -name "*.mjs" \) -exec gzip -n -9 {} +
 
@@ -60,7 +58,7 @@ RUN npm run sbom && rm -rf dist/backend/backend/tests && \
     find dist/backend packages/plugin-sdk/dist \( -name "*.map" -o -name "*.d.ts" \) -delete
 
 # Stage 4: Production dependencies only
-FROM node:26-slim@sha256:733cc443cf6497f7bbaa3e522c0367f36a806b53713eae68cbc28bfbc5e8849b AS production-deps
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS production-deps
 WORKDIR /app
 
 ARG SOURCE_DATE_EPOCH

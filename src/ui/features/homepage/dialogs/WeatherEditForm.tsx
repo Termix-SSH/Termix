@@ -1,10 +1,10 @@
+import { ButtonGroup } from "@/components/button";
 import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import { Switch } from "@/components/switch";
 
 import type { WeatherConfig, WidgetEditFormProps } from "../types.js";
 
-import { kit } from "@/components/kit-looks";
 export function WeatherEditForm({
   config,
   onChange,
@@ -27,22 +27,15 @@ export function WeatherEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.temperatureUnit")}
         </label>
-        <div className={`flex gap-0 ${kit.lineBox}`}>
-          {(["C", "F"] as const).map((u) => (
-            <button
-              key={u}
-              type="button"
-              onClick={() => onChange({ ...config, unit: u })}
-              className={`flex-1 h-control text-small ${
-                config.unit === u
-                  ? `text-accent ${kit.selected}`
-                  : `text-fg-dim hover:text-fg ${kit.hover}`
-              }`}
-            >
-              °{u}
-            </button>
-          ))}
-        </div>
+        <ButtonGroup<"C" | "F">
+          label={t("homepage.temperatureUnit")}
+          value={config.unit}
+          onChange={(next) => onChange({ ...config, unit: next })}
+          items={[
+            { value: "C", label: "°C" },
+            { value: "F", label: "°F" },
+          ]}
+        />
       </div>
       <div className="flex items-center justify-between">
         <label className="text-small font-strong text-fg">

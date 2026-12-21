@@ -7,7 +7,8 @@ import {
 } from "@/app-api";
 import { Button } from "@/components/button";
 
-import { kit } from "@/components/kit-looks";
+import { CodePreview } from "@/components/pane";
+import { FormRow } from "@/components/form-row";
 export interface TelemetryStatus {
   enabled: boolean;
   locked: boolean;
@@ -54,46 +55,42 @@ export function StatusSetting({ running }: SettingsComponentProps) {
   const muted = "text-small text-fg-dim";
 
   return (
-    <div className={`flex flex-col gap-2 p-2 ${kit.hoverFill} ${kit.lineBox}`}>
-      <span className="text-small font-strong">{t("status.title")}</span>
-      {status && (
-        <>
-          <span className={muted}>{summary}</span>
-          <span className={muted}>
-            {status.lastSentAt
-              ? t("status.lastSent", {
-                  date: new Date(status.lastSentAt).toLocaleString(),
-                })
-              : t("status.neverSent")}
-          </span>
-          {status.lastError && (
-            <span className="text-small text-error">
-              {t("status.lastError", { error: status.lastError })}
+    <FormRow label={t("status.title")}>
+      <div className="flex flex-col gap-2">
+        {status && (
+          <>
+            <span className={muted}>{summary}</span>
+            <span className={muted}>
+              {status.lastSentAt
+                ? t("status.lastSent", {
+                    date: new Date(status.lastSentAt).toLocaleString(),
+                  })
+                : t("status.neverSent")}
             </span>
-          )}
-        </>
-      )}
-      <div>
-        <Button
-          type="button"
-          variant="outline"
-          className="rounded-none"
-          disabled={!running}
-          onClick={() => void togglePreview()}
-        >
-          {preview === null ? t("status.preview") : t("status.hidePreview")}
-        </Button>
-      </div>
-      {preview !== null && (
-        <>
-          <span className={muted}>{t("status.previewDescription")}</span>
-          <pre
-            className={`max-h-[60vh] overflow-auto p-2 text-small ${kit.hoverFill} ${kit.lineBox}`}
+            {status.lastError && (
+              <span className="text-small text-error">
+                {t("status.lastError", { error: status.lastError })}
+              </span>
+            )}
+          </>
+        )}
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!running}
+            onClick={() => void togglePreview()}
           >
-            {JSON.stringify(preview, null, 2)}
-          </pre>
-        </>
-      )}
-    </div>
+            {preview === null ? t("status.preview") : t("status.hidePreview")}
+          </Button>
+        </div>
+        {preview !== null && (
+          <>
+            <span className={muted}>{t("status.previewDescription")}</span>
+            <CodePreview>{JSON.stringify(preview, null, 2)}</CodePreview>
+          </>
+        )}
+      </div>
+    </FormRow>
   );
 }

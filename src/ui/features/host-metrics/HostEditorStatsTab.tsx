@@ -1,4 +1,4 @@
-import { Button } from "@/components/button";
+import { AddButton } from "@/components/button";
 import {
   HostDefaultBadge,
   useIsDefaultsEditor,
@@ -10,7 +10,6 @@ import { useTranslation, type HostEditorSectionProps } from "@/app-api";
 import {
   DashboardIcon,
   DatabaseIcon,
-  PlusIcon,
   ServerIcon,
   TrashIcon,
 } from "@/components/icons";
@@ -18,6 +17,7 @@ import {
 import { readHostMetricsSettings } from "../../../types/host-metrics/stats-widgets.js";
 
 import { kit } from "@/components/kit-looks";
+import { useToolSwitchShown } from "@/hosts/editor/tool-switch-context";
 const PLUGIN_ID = "host-metrics";
 
 type PluginSettingsBag = Record<string, Record<string, unknown>>;
@@ -29,6 +29,7 @@ type PluginSettingsBag = Record<string, Record<string, unknown>>;
  */
 export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
   const { t } = useTranslation();
+  const switchShown = useToolSwitchShown("host-metrics", "metricsEnabled");
   const [newMount, setNewMount] = useState("");
   const [newMonitoredPath, setNewMonitoredPath] = useState("");
   const [newMonitoredLabel, setNewMonitoredLabel] = useState("");
@@ -81,16 +82,24 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
         icon={<ServerIcon className="size-icon" />}
       >
         <div className="flex flex-col gap-0 py-1">
-          <SettingRow
-            label={t("hosts.enableMetricsLabel")}
-            description={t("hosts.enableMetricsDesc")}
-            defaultKey="metricsEnabled"
-          >
-            <FakeSwitch
-              checked={settings.metricsEnabled}
-              onChange={(v) => patch({ metricsEnabled: v })}
-            />
-          </SettingRow>
+          {switchShown ? (
+            !settings.metricsEnabled && (
+              <p className="text-normal text-fg-dim">
+                {t("hostEditor.toolOff")}
+              </p>
+            )
+          ) : (
+            <SettingRow
+              label={t("hosts.enableMetricsLabel")}
+              description={t("hosts.enableMetricsDesc")}
+              defaultKey="metricsEnabled"
+            >
+              <FakeSwitch
+                checked={settings.metricsEnabled}
+                onChange={(v) => patch({ metricsEnabled: v })}
+              />
+            </SettingRow>
+          )}
           {settings.metricsEnabled && (
             <SettingRow
               label={t("hosts.useGlobalMetrics")}
@@ -168,15 +177,11 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                 }
               }}
             />
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-control px-2 text-small"
+            <AddButton
+              className="px-2"
               onClick={addMonitoredMount}
-            >
-              <PlusIcon className="mr-1 size-3" />{" "}
-              {t("hosts.addMonitoredMount")}
-            </Button>
+              label={t("hosts.addMonitoredMount")}
+            />
           </div>
           {monitoredMounts.map((entry) => (
             <div
@@ -192,7 +197,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                 </span>
               )}
               <button
-                className="text-fg-dim opacity-0 hover:text-error group-hover:opacity-100"
+                className="text-fg-dim hover:text-error"
                 onClick={() =>
                   patch({
                     monitoredMounts: monitoredMounts.filter(
@@ -229,14 +234,11 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                 }
               }}
             />
-            <Button
-              variant="outline"
-              size="sm"
-              className={`h-control text-small px-2 text-accent ${kit.pickedColor}`}
+            <AddButton
+              className="px-2"
               onClick={addExcludedMount}
-            >
-              <PlusIcon className="size-3 mr-1" /> {t("hosts.addExcludedMount")}
-            </Button>
+              label={t("hosts.addExcludedMount")}
+            />
           </div>
           {excludedMounts.length === 0 && (
             <div className="flex flex-col items-center justify-center py-4 text-fg-dim gap-1">
@@ -255,7 +257,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                 {mount}
               </span>
               <button
-                className="text-fg-dim hover:text-error opacity-0 group-hover:opacity-100"
+                className="text-fg-dim hover:text-error"
                 onClick={() =>
                   patch({
                     excludedMounts: excludedMounts.filter(

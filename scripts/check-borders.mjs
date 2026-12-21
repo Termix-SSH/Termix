@@ -5,7 +5,9 @@
  * is not the line token or a state, another line width, two lines within
  * 3 px, a line stopping short of a corner, an area on the wrong background,
  * two neighboring areas with no line between them, a float without its box
- * line, and shadows used as lines or outside menus and dialogs.
+ * line, shadows used as lines or outside menus and dialogs, square corners
+ * on a boxed part, a float or a filled control, a field on its own
+ * background color, and menu labels that don't line up.
  *
  *   node scripts/check-borders.mjs --url <url> [--size 1440x900] [--zoom 1.25]
  *   node scripts/check-borders.mjs --gallery http://localhost:5173
@@ -145,8 +147,15 @@ const GALLERY_OPENS = [
   "tooltip",
   "toast",
   "side",
+  "edit",
 ];
 const GALLERY_SIZES = ["1440x900", "1024x700", "390x844"];
+// The built-in theme presets, by their file names.
+const PRESETS = fs
+  .readdirSync(path.join(here, "../src/ui/theme/presets"))
+  .filter((name) => name.endsWith(".json"))
+  .map((name) => name.slice(0, -5))
+  .sort();
 
 /** Every look, size and open part of the gallery, plus zoom and states. */
 function galleryRuns(base) {
@@ -189,6 +198,16 @@ function galleryRuns(base) {
       }
     }
   }
+  for (const preset of PRESETS) {
+    for (const size of ["1440x900", "390x844"]) {
+      runs.push({
+        label: `preset ${preset} ${size}`,
+        url: url(`look=${preset}`),
+        size: parseSize(size),
+        scroll: true,
+      });
+    }
+  }
   for (const density of ["compact", "roomy"]) {
     runs.push({
       label: `dark 1440x900 density=${density}`,
@@ -206,6 +225,9 @@ async function selfTest(browser) {
     "black-line.html": "line-color",
     "double-line.html": "double-line",
     "missing-line.html": "missing-line",
+    "square-box.html": "square-corner",
+    "flat-field.html": "field-background",
+    "menu-align.html": "menu-align",
   };
   let ok = true;
   for (const [file, kind] of Object.entries(expect)) {

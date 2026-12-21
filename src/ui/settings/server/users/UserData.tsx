@@ -1,18 +1,16 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Button, IconButton } from "@/components/button";
+import { IconButton, AddButton } from "@/components/button";
 import {
   KeyIcon,
   PencilIcon,
-  PlusIcon,
   ServerIcon,
   SyncIcon,
   TerminalIcon,
   TrashIcon,
 } from "@/components/icons";
-import { ListRow } from "@/components/list-row";
-import { BackButton } from "@/components/panel-layout";
+import { ListRow } from "@/components/list";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
   adminDeleteUserCredential,
@@ -77,15 +75,11 @@ export function UserData({
   if (editor) {
     const close = () => setEditor(null);
     return (
-      <div className="flex flex-col gap-3">
-        <div className="flex h-control items-center gap-2">
-          <BackButton onClick={close} />
-          <span className="text-normal font-strong">
-            {t("admin.manageEditorBack", { username: user.username })}
-          </span>
-        </div>
+      <>
         {editor.kind === "host" ? (
           <HostEditView
+            title={t("admin.managingUserData", { username: user.username })}
+            subPage
             key={editor.host ? editor.host.id : "new-host"}
             host={editor.host}
             hosts={hosts}
@@ -94,10 +88,12 @@ export function UserData({
               close();
               void loadHosts();
             }}
-            onDiscard={close}
+            onCancel={close}
           />
         ) : (
           <CredentialForm
+            title={t("admin.managingUserData", { username: user.username })}
+            subPage
             key={editor.credential ? editor.credential.id : "new-credential"}
             credential={editor.credential}
             folders={[
@@ -115,7 +111,7 @@ export function UserData({
             }}
           />
         )}
-      </div>
+      </>
     );
   }
 
@@ -159,7 +155,7 @@ export function UserData({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Button
+        <AddButton
           variant="primary"
           onClick={() =>
             setEditor(
@@ -168,12 +164,12 @@ export function UserData({
                 : { kind: "credential", credential: null },
             )
           }
-        >
-          <PlusIcon />
-          {isHosts
-            ? t("admin.addHostForUser")
-            : t("admin.addCredentialForUser")}
-        </Button>
+          label={
+            isHosts
+              ? t("admin.addHostForUser")
+              : t("admin.addCredentialForUser")
+          }
+        />
         <span className="flex-1 text-small text-fg-dim">
           {isHosts
             ? t("admin.hostsCount", { count: hosts.length })
@@ -189,16 +185,17 @@ export function UserData({
       {loaded && !isHosts && credentials.length === 0 && (
         <Muted>{t("admin.noCredentialsForUser")}</Muted>
       )}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-2">
         {isHosts
           ? hosts.map((host) => (
               <ListRow
+                boxed
                 key={host.id}
                 icon={<ServerIcon />}
                 title={host.name || host.ip}
                 detail={`${host.username ? `${host.username}@` : ""}${host.ip}:${host.port}`}
                 onOpen={() => setEditor({ kind: "host", host })}
-                actions={[
+                menu={[
                   ...(onOpenHostTab
                     ? [
                         {
@@ -227,12 +224,13 @@ export function UserData({
             ))
           : credentials.map((credential) => (
               <ListRow
+                boxed
                 key={credential.id}
                 icon={<KeyIcon />}
                 title={credential.name}
                 detail={credential.username}
                 onOpen={() => setEditor({ kind: "credential", credential })}
-                actions={[
+                menu={[
                   {
                     id: "edit",
                     label: t("common.edit"),

@@ -4,7 +4,6 @@ import {
   DatabaseIcon,
   DeviceDesktopIcon,
   FileDirectoryIcon,
-  GearIcon,
   MailIcon,
   InfoIcon,
   KeyIcon,
@@ -59,6 +58,7 @@ export interface PlacedFields {
   advanced?: string[];
   /** The heading above them, when the place has more than one block. */
   headingKey?: string;
+  docs?: DocsPage;
 }
 
 export interface PlaceDef {
@@ -136,10 +136,11 @@ export const PLACES: PlaceDef[] = [
     docs: "appearance",
     entries: entries(
       "look",
-      "theme ownTheme density fontSize language statusColors serverDefault@ serverThemes@ appName@! tagline@! logo@!",
+      "theme accent ownTheme density fontSize language statusColors serverDefault@ serverThemes@ appName@! tagline@! logo@!",
       {
+        accent: "accent.label|accent.hint",
         density: "themeEditor.density",
-        ownTheme: "settings.look.ownTheme|settings.look.editorHint",
+        ownTheme: "settings.look.ownTheme|settings.look.ownThemeHint",
       },
     ),
   },
@@ -151,7 +152,7 @@ export const PLACES: PlaceDef[] = [
     docs: "interfaceSettings",
     entries: entries(
       "layout",
-      "tabBar toolRow sidebarSide pageList pinnedPages bottomBar firstPage firstTool " +
+      "tabBar toolRow sidebarSide bottomBar firstPage firstTool " +
         "pages! preset! osLogos! pluginBadges! hostMenuButton! openInTree! confirmTabClose! showTabNumbers! tabTitleWidth! " +
         "everyoneDefaults@ everyonePreset@ everyoneLock@ everyonePages@",
       {
@@ -160,8 +161,6 @@ export const PLACES: PlaceDef[] = [
         tabBar: frame("tabBar"),
         toolRow: frame("toolRow"),
         sidebarSide: frame("sidebarSide"),
-        pageList: frame("pageList"),
-        pinnedPages: frame("pinnedPages"),
         bottomBar: frame("bottomBar"),
         firstTool: frame("firstTool"),
         osLogos: frame("osLogos"),
@@ -188,7 +187,7 @@ export const PLACES: PlaceDef[] = [
     entries: entries(
       "hosts",
       "density tags click clickOpens toolsMode doubleClick " +
-        "address! username! port! pin! shared! badges! striped! folderPaths! closeOnOpen! actions! barActions!",
+        "address! username! port! pin! shared! badges! striped! folderPaths! closeOnOpen!",
       {
         density: "hosts.displayDensity",
         click: "hostTools.existingTabBehavior|hosts.hostClickBehaviorDesc",
@@ -204,8 +203,6 @@ export const PLACES: PlaceDef[] = [
         striped: hostRow("stripedRows"),
         folderPaths: hostRow("showFolderPaths"),
         closeOnOpen: hostRow("closeOnOpen"),
-        actions: hostRow("actionsVisibility"),
-        barActions: "hosts.connectBarTitle|hosts.connectBarDesc",
       },
     ),
   },
@@ -228,7 +225,6 @@ export const PLACES: PlaceDef[] = [
         advanced: [
           "foldersCollapsed",
           "showCommands",
-          "alwaysShowActions",
           "companionAutoOpen",
           "companionSide",
           "companionSize",
@@ -313,7 +309,7 @@ export const PLACES: PlaceDef[] = [
     docs: "users",
     entries: entries(
       "users",
-      "list invites roles accessReview adminHostAccess@!",
+      "list invites roles accessReview adminHostAccess@",
       {
         list: "admin.sectionUsers",
         invites: "admin.sectionInvites|admin.invitesDescription",
@@ -350,6 +346,7 @@ export const PLACES: PlaceDef[] = [
         feature: "sso",
         scope: "admin",
         headingKey: "settings.login.sso",
+        docs: "singleSignOn",
         advanced: ["silentLoginDefault", "allowSelfLink"],
       },
       {
@@ -365,7 +362,7 @@ export const PLACES: PlaceDef[] = [
     group: "server",
     icon: MailIcon,
     audience: "admin",
-    entries: entries("email", "privateHosts!", {
+    entries: entries("email", "privateHosts", {
       privateHosts:
         "admin.notificationPrivateEndpoints|admin.notificationPrivateEndpointsDesc",
     }),
@@ -393,6 +390,13 @@ export const PLACES: PlaceDef[] = [
           "admin.credentialStorage|admin.credentialStorageDesc",
       },
     ),
+    fields: [
+      {
+        feature: "homepage",
+        scope: "admin",
+        headingKey: "settings.security.dashboardAccess",
+      },
+    ],
   },
   {
     id: "connections",
@@ -452,12 +456,6 @@ export const PLACES: PlaceDef[] = [
         scope: "admin",
         headingKey: "settings.connections.status",
         advanced: ["intervalSeconds"],
-      },
-      {
-        feature: "homepage",
-        scope: "admin",
-        headingKey: "settings.connections.dashboard",
-        advanced: ["privateEndpoints", "privateCertificateAuthority"],
       },
     ],
   },
@@ -523,8 +521,6 @@ export const PLACES: PlaceDef[] = [
     ),
   },
 ];
-
-export const PLUGIN_PLACE_ICON = GearIcon;
 
 export function getPlace(id: string): PlaceDef | undefined {
   return PLACES.find((place) => place.id === id);

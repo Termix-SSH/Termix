@@ -6,6 +6,12 @@ vi.mock("@/main-axios", () => ({
 }));
 
 import { useShellKeybindings } from "@/shell/controller/use-shell-keybindings";
+import {
+  getCompanionState,
+  registerCompanionDef,
+  resetCompanions,
+  resetCompanionStates,
+} from "@/shell/terminal-side-list";
 
 afterEach(cleanup);
 
@@ -52,6 +58,57 @@ describe("useShellKeybindings", () => {
     window.dispatchEvent(ctrlShiftE());
     expect(setOpen).toHaveBeenCalledWith(true);
     expect(setActiveTabId).not.toHaveBeenCalled();
+  });
+
+  describe("Ctrl+Shift+L", () => {
+    afterEach(() => {
+      resetCompanions();
+      resetCompanionStates();
+    });
+
+    function setupSideList(type: string) {
+      registerCompanionDef({ id: "history", component: () => null });
+      renderHook(() =>
+        useShellKeybindings({
+          tabsState: {
+            tabsRef: { current: [{ id: "t1", type, host: { id: 1 } }] },
+            activeTabIdRef: { current: "t1" },
+            setActiveTabId: vi.fn(),
+            closeActiveTabRef: { current: () => {} },
+            tabHistory: { recent: vi.fn() },
+          },
+          regions: regions(),
+          palette: { setOpen: vi.fn() },
+          splitActionsRef: { current: null },
+          toggleFullscreen: () => {},
+        } as never),
+      );
+    }
+    const ctrlShiftL = () =>
+      new KeyboardEvent("keydown", {
+        code: "KeyL",
+        ctrlKey: true,
+        shiftKey: true,
+        cancelable: true,
+      });
+
+    it("opens and closes the side list of the active terminal", () => {
+      setupSideList("terminal");
+      const first = ctrlShiftL();
+      window.dispatchEvent(first);
+      expect(first.defaultPrevented).toBe(true);
+      expect(getCompanionState("t1").openId).toBe("history");
+      window.dispatchEvent(ctrlShiftL());
+      expect(getCompanionState("t1").openId).toBeNull();
+    });
+
+    it("leaves the key alone outside a terminal", () => {
+      setupSideList("files");
+      const event = ctrlShiftL();
+      window.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+      expect(getCompanionState("t1").openId).toBeNull();
+    });
   });
 
   describe("Ctrl+W in the desktop app", () => {

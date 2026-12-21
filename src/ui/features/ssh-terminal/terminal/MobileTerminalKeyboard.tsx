@@ -215,7 +215,7 @@ function QuickKeysSheet({
         <SheetFooter className="pt-0">
           <Button
             variant="outline"
-            className={`w-full text-accent hover:text-accent dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+            className={`w-full text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
             onClick={() => onOpenChange(false)}
           >
             {t("mobileKeyboard.done")}
