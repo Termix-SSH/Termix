@@ -34,6 +34,7 @@ import { readAwakeState, writeAwakeState } from "./awake-store.js";
 import { unregisterPluginHttp } from "../http.js";
 import type { SqlDialect } from "./sql-guard.js";
 import { explainStartError } from "./unreadable.js";
+import { runWithoutActor } from "../actor.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -430,7 +431,7 @@ class PluginProcess {
     if (this.state === "ready") return Promise.resolve(true);
     if (this.state === "failed") return Promise.resolve(false);
     if (this.starting) return this.starting;
-    this.starting = (async () => {
+    const start = async () => {
       // A request that came in while it stopped starts it once it is down.
       if (this.stopDone) await this.stopDone;
       if (this.exitDone) await this.exitDone;
@@ -455,7 +456,8 @@ class PluginProcess {
       } finally {
         this.starting = null;
       }
-    })();
+    };
+    this.starting = runWithoutActor(start);
     return this.starting;
   }
 
