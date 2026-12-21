@@ -4,7 +4,6 @@ import {
   DatabaseIcon,
   DeviceDesktopIcon,
   FileDirectoryIcon,
-  GearIcon,
   MailIcon,
   InfoIcon,
   KeyIcon,
@@ -522,8 +521,6 @@ export const PLACES: PlaceDef[] = [
     ),
   },
 ];
-
-export const PLUGIN_PLACE_ICON = GearIcon;
 
 export function getPlace(id: string): PlaceDef | undefined {
   return PLACES.find((place) => place.id === id);

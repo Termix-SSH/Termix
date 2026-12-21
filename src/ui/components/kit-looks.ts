@@ -79,5 +79,3 @@ export const kit = {
   ariaSelectedHover: "aria-selected:bg-hover",
   dataSelected: "data-selected:bg-selected",
 } as const;
-
-export type KitLook = keyof typeof kit;

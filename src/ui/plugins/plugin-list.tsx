@@ -234,14 +234,6 @@ export function NameCell({
   );
 }
 
-export function DescriptionCell({ plugin }: { plugin: PluginEntry }) {
-  return (
-    <span className="text-fg-dim" title={plugin.description}>
-      {plugin.description}
-    </span>
-  );
-}
-
 export function FacetGroup<T extends string>({
   title,
   allLabel,
