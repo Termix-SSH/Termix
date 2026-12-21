@@ -474,6 +474,8 @@ export function CredentialForm({
                 onClick={async () => {
                   if (await copyToClipboard(form.publicKey)) {
                     toast.success(t("hosts.publicKeyCopied"));
+                  } else {
+                    toast.error(t("common.copyFailed"));
                   }
                 }}
               >

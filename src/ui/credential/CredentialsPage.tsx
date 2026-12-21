@@ -227,6 +227,11 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
   const edit = (credential: Credential | null) =>
     setEditing({ credential, forHost: null, round: Date.now() });
 
+  const copy = async (text: string, message: string) => {
+    if (await copyToClipboard(text)) toast.success(message);
+    else toast.error(t("common.copyFailed"));
+  };
+
   const actionsFor = (item: Credential): RowAction[] => {
     const canEdit = !item.isShared || item.permissionLevel === "manage";
     const own = !item.isShared;
@@ -239,28 +244,23 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
         onSelect: () => edit(item),
       });
     }
-    if (item.publicKey) {
+    const { publicKey } = item;
+    if (publicKey) {
       actions.push({
         id: "copy-public",
         label: t("credentials.copyPublicKey"),
         icon: <CopyIcon />,
-        onSelect: () => {
-          void copyToClipboard(item.publicKey ?? "").then((ok) => {
-            if (ok) toast.success(t("hosts.publicKeyCopied"));
-          });
-        },
+        onSelect: () => void copy(publicKey, t("hosts.publicKeyCopied")),
       });
       actions.push({
         id: "copy-deploy",
         label: t("credentials.copyDeployCommand"),
         icon: <TerminalIcon />,
-        onSelect: () => {
-          void copyToClipboard(deployKeyCommand(item.publicKey ?? "")).then(
-            (ok) => {
-              if (ok) toast.success(t("credentials.deployCommandCopied"));
-            },
-          );
-        },
+        onSelect: () =>
+          void copy(
+            deployKeyCommand(publicKey),
+            t("credentials.deployCommandCopied"),
+          ),
       });
     }
     if (canEdit) {
