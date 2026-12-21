@@ -8863,6 +8863,21 @@
         "name": "Avaleht",
         "description": "Lohista ja lase minna vidinatega leht teie serverite ja teenuste jaoks, koos teenuse linkidega juhtpaneelile."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Ühendu hostidega Warpgate SSH bastionipäeva kaudu."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "See peab olema Unixi kasutaja, kellele on tailneti SSH ACL-is antud Tailscale'i identiteet, mitte tingimata root."
+      }
     }
   },
   "jobs": {

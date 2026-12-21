@@ -8863,6 +8863,21 @@
         "name": "Αρχική σελίδα",
         "description": "Μια σελίδα widgets με σύρσιμο και απόθεση για τους διακομιστές και τις υπηρεσίες σας, καθώς και συνδέσμους υπηρεσιών για το πίνακα ελέγχου."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Συνδεθείτε σε hosts μέσω ενός SSH bastion Warpgate."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Πρέπει να είναι ένας χρήστης Unix στον οποίο έχει χορηγηθεί η ταυτότητα Tailscale στο SSH ACL του tailnet, όχι απαραίτητα ο root."
+      }
     }
   },
   "jobs": {

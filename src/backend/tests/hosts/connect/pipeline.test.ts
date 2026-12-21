@@ -81,6 +81,7 @@ import {
   getProfileDefaults,
 } from "../../../hosts/connect/build-connect-config.js";
 import {
+  CHECK_IN_TERMINAL,
   connectHost,
   getConnectionPoolKey,
   SshConnectError,
@@ -633,6 +634,53 @@ describe("connectHost", () => {
         purpose: "tmux",
       }).catch((error) => error.code),
     ).resolves.toBe("signin-required");
+    dispose();
+  });
+
+  it("fails at once when a host asks for a browser check outside a terminal", async () => {
+    const dispose = registerSshAuthProvider({
+      type: "checked",
+      pluginId: "fixture-plugin",
+      labelKey: "fixture.label",
+      prepare: async () => ({ status: "ready" }),
+      onBanner: (message) =>
+        message.includes("visit") ? { action: "hold" } : undefined,
+    });
+    FakeSshClient.nextBehaviour = ["hang"];
+    const attempt = connectHost(host({ authType: "checked" }), {
+      userId: "user-1",
+      purpose: "fleet",
+    }).catch((error) => error);
+    await settle(() => expect(FakeSshClient.instances[0]).toBeTruthy());
+    const client = FakeSshClient.instances[0];
+    client.emit("banner", "Welcome\n");
+    client.emit("banner", "To authenticate, visit: https://x.example/a/1");
+    const error = await attempt;
+    expect(error).toBeInstanceOf(SshConnectError);
+    expect(error.message).toBe(CHECK_IN_TERMINAL);
+    expect(client.ended).toBe(true);
+    dispose();
+  });
+
+  it("uses the error a provider gives for a failed login", async () => {
+    const dispose = registerSshAuthProvider({
+      type: "explained",
+      pluginId: "fixture-plugin",
+      labelKey: "fixture.label",
+      prepare: async () => ({ status: "ready" }),
+      onAuthFailed: () => ({
+        status: "error",
+        code: "failed",
+        message: "Turn on the thing first",
+      }),
+    });
+    FakeSshClient.nextBehaviour = ["auth-fail"];
+    const error = await connectHost(host({ authType: "explained" }), {
+      userId: "user-1",
+      purpose: "fleet",
+    }).catch((e) => e);
+    expect(error).toBeInstanceOf(SshConnectError);
+    expect(error.message).toBe("Turn on the thing first");
     dispose();
   });
 

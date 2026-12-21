@@ -28,9 +28,11 @@ import { manifest as sync } from "./sync/manifest.js";
 import { migrations as syncMigrations } from "./sync/migrations.js";
 import { manifest as sshTerminal } from "./ssh-terminal/manifest.js";
 import { migrations as sshTerminalMigrations } from "./ssh-terminal/migrations.js";
+import { manifest as tailscale } from "./tailscale/manifest.js";
 import { manifest as telemetry } from "./telemetry/manifest.js";
 import { manifest as totp } from "./totp/manifest.js";
 import { migrations as totpMigrations } from "./totp/migrations.js";
+import { manifest as warpgate } from "./warpgate/manifest.js";
 import { manifest as webauthn } from "./webauthn/manifest.js";
 import { migrations as webauthnMigrations } from "./webauthn/migrations.js";
 
@@ -105,6 +107,10 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     keepsPluginOff: true,
   },
   {
+    manifest: tailscale,
+    load: () => import("./tailscale/index.js"),
+  },
+  {
     manifest: telemetry,
     load: () => import("./telemetry/index.js"),
     keepsPluginOff: true,
@@ -118,6 +124,10 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     manifest: tunnels,
     migrations: tunnelsMigrations,
     load: () => import("./tunnels/index.js"),
+  },
+  {
+    manifest: warpgate,
+    load: () => import("./warpgate/index.js"),
   },
   {
     manifest: webauthn,

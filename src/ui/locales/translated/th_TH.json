@@ -8719,6 +8719,21 @@
         "name": "หน้าแรก",
         "description": "หน้าวิดเจ็ตแบบลากและวางสำหรับเซิร์ฟเวอร์และบริการของคุณ พร้อมลิงก์บริการสำหรับแดชบอร์ด"
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "เชื่อมต่อกับโฮสต์ผ่าน Warpgate SSH bastion"
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "นี่ต้องเป็นผู้ใช้ Unix ที่ตัวตน Tailscale ของคุณได้รับอนุญาตใน SSH ACL ของ tailnet ไม่จำเป็นต้องเป็น root"
+      }
     }
   },
   "jobs": {

@@ -8863,6 +8863,21 @@
         "name": "होमपेज",
         "description": "अपने सर्वर और सेवाओं के लिए एक ड्रैग-एंड-ड्रॉप विजेट पेज, साथ ही डैशबोर्ड के लिए सेवा लिंक।"
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Warpgate SSH बैस्टियन के माध्यम से होस्ट से कनेक्ट करें।"
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "यह एक Unix उपयोगकर्ता होना चाहिए जिसके लिए आपके Tailscale पहचान को टेलनेट के SSH ACL में अनुमति दी गई है, जरूरी नहीं कि root हो।"
+      }
     }
   },
   "jobs": {

@@ -8719,6 +8719,21 @@
         "name": "Trang chủ",
         "description": "Trang widget kéo và thả cho các máy chủ và dịch vụ của bạn, cùng với các liên kết dịch vụ cho bảng điều khiển."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Kết nối đến các host thông qua máy chủ bastion SSH Warpgate."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Đây phải là một người dùng Unix mà danh tính Tailscale của bạn được cấp quyền trong ACL SSH của tailnet, không nhất thiết phải là root."
+      }
     }
   },
   "jobs": {

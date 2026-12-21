@@ -9007,6 +9007,21 @@
         "name": "Pàgina d'inici",
         "description": "Una pàgina de widgets arrossega i deixa anar per als teus servidors i serveis, juntament amb enllaços de serveis per al tauler de control."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Connecta't als amfitrions a través d'un bastió SSH Warpgate."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Això ha de ser un usuari Unix al qual s'ha concedit la identitat de Tailscale a l'ACL d'SSH del tailnet, no necessàriament root."
+      }
     }
   },
   "jobs": {

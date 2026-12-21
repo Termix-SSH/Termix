@@ -4,11 +4,13 @@ import { fixture } from "./session-fixture";
 import {
   answerHostKey,
   cancelAuthPrompt,
+  cancelBrowserCheck,
   cancelBrowserSignIn,
   cancelMfa,
   cancelTmuxPicker,
   continueBrowserSignIn,
   newTmuxSession,
+  openBrowserCheck,
   openBrowserSignIn,
   pickTmuxSession,
   submitAuth,
@@ -114,6 +116,33 @@ describe("sign in prompts", () => {
     continueBrowserSignIn(session);
     expect(sent(socket)).toEqual([{ type: "opkssh_auth_continue", data: {} }]);
     expect(session.state.browserSignIn).toBeNull();
+  });
+
+  it("opens the check link, then waits, or cancels the check", () => {
+    const { session, socket, close } = fixture();
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    openBrowserCheck(session);
+    expect(open).not.toHaveBeenCalled();
+    session.set({
+      browserCheck: {
+        type: "tailscale",
+        url: "https://login.tailscale.com/a/abc",
+        message: "",
+        waiting: false,
+      },
+    });
+    openBrowserCheck(session);
+    expect(open).toHaveBeenCalledWith(
+      "https://login.tailscale.com/a/abc",
+      "_blank",
+      "noopener,noreferrer",
+    );
+    expect(session.state.browserCheck?.waiting).toBe(true);
+    cancelBrowserCheck(session);
+    expect(session.state.browserCheck).toBeNull();
+    expect(session.shouldNotReconnect).toBe(true);
+    expect(socket.close).toHaveBeenCalled();
+    expect(close).toHaveBeenCalledOnce();
   });
 
   it("reconnects with a password, key or passphrase", () => {

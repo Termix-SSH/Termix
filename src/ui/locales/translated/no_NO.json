@@ -8863,6 +8863,21 @@
         "name": "Startside",
         "description": "En dra-og-slipp-widgetside for serverne og tjenestene dine, pluss tjenestelenker for dashbordet."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Koble til vertsmaskiner gjennom en Warpgate SSH-bastion."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Dette må være en Unix-bruker som Tailscale-identiteten din har tilgang til i tailnetets SSH-tilgangskontroll (ACL), ikke nødvendigvis root."
+      }
     }
   },
   "jobs": {

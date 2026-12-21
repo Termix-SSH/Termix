@@ -9007,6 +9007,21 @@
         "name": "Página Inicial",
         "description": "Uma página de widgets com arrastar e largar para os seus servidores e serviços, além de links de serviços para o painel."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Ligar a hosts através de um bastião SSH Warpgate."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Isto deve ser um utilizador Unix ao qual a sua identidade Tailscale tem permissão na ACL SSH da tailnet, não necessariamente root."
+      }
     }
   },
   "jobs": {

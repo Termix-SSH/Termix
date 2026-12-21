@@ -8863,6 +8863,21 @@
         "name": "Начална страница",
         "description": "Страница с виджети, които можете да влачите и пускате, за вашите сървъри и услуги, както и връзки към услугите за таблото."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Свързване с хостове чрез Warpgate SSH бастион."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Това трябва да бъде Unix потребител, на когото е предоставен достъп чрез вашата Tailscale идентичност в SSH ACL на tailnet, не непременно root."
+      }
     }
   },
   "jobs": {

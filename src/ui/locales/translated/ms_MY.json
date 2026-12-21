@@ -8719,6 +8719,21 @@
         "name": "Halaman Utama",
         "description": "Halaman widget seret dan lepas untuk pelayan dan perkhidmatan anda, serta pautan perkhidmatan untuk papan pemuka."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Sambungkan ke hos melalui bastion SSH Warpgate."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Ini mestilah pengguna Unix yang identiti Tailscale anda diberi akses dalam ACL SSH tailnet, tidak semestinya root."
+      }
     }
   },
   "jobs": {

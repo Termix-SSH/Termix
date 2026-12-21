@@ -11,6 +11,7 @@ import {
 } from "../../../../../types/ssh-terminal/password-prompt";
 import { reportPasswordPrompt } from "../../terminal-tools/broadcast/broadcast-store";
 import { invokeAction, patchOpenTab } from "@/app-api";
+import { safeSignInUrl } from "../terminal-helpers";
 
 // The socket protocol is shared with Mobile; keep every field as it is.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -21,6 +22,10 @@ const PUSH_PROMPT =
 const MFA_TIMEOUT_MS = 180000;
 const PUSH_TIMEOUT_MS = 300000;
 const BROWSER_SIGN_IN_TIMEOUT_MS = 300000;
+/** As long as the server holds a connection for a browser check. */
+export const BROWSER_CHECK_TIMEOUT_MS = 30 * 60 * 1000;
+const CHECK_REQUIRED = "_check_required";
+const CHECK_COMPLETED = "_check_completed";
 
 /** Closes the MFA prompt and stops its timer. */
 export function dismissMfaPrompt(s: TerminalSession): void {
@@ -33,6 +38,38 @@ export function clearBrowserSignIn(s: TerminalSession): void {
   if (s.browserSignInTimer) clearTimeout(s.browserSignInTimer);
   s.browserSignInTimer = null;
   s.set({ browserSignIn: null });
+}
+
+export function clearBrowserCheck(s: TerminalSession): void {
+  if (s.browserCheckTimer) clearTimeout(s.browserCheckTimer);
+  s.browserCheckTimer = null;
+  if (s.state.browserCheck) s.set({ browserCheck: null });
+}
+
+/**
+ * `<type>_check_required`: the server holds the handshake until the user
+ * passes a check in a browser, then sends `<type>_check_completed`.
+ */
+function onBrowserCheck(s: TerminalSession, msg: Msg, type: string): void {
+  const current = s.state.browserCheck;
+  s.set({
+    browserCheck: {
+      type,
+      url: safeSignInUrl(msg.url) ?? "",
+      message: typeof msg.message === "string" ? msg.message : "",
+      waiting: current?.type === type ? current.waiting : false,
+    },
+  });
+  // The connect timeout waits while the check is up.
+  s.clearConnectTimer();
+  if (s.browserCheckTimer) clearTimeout(s.browserCheckTimer);
+  s.browserCheckTimer = setTimeout(() => {
+    s.browserCheckTimer = null;
+    s.set({ browserCheck: null, isConnecting: false });
+    s.setError(s.t("sshAuth.browserCheckTimeout"));
+    s.shouldNotReconnect = true;
+    s.ws?.close();
+  }, BROWSER_CHECK_TIMEOUT_MS);
 }
 
 function showMfa(
@@ -78,6 +115,7 @@ function onError(s: TerminalSession, msg: Msg): void {
   const message: string = msg.message || s.t("terminal.unknownError");
   const lower = message.toLowerCase();
   dismissMfaPrompt(s);
+  clearBrowserCheck(s);
   s.log({ type: "error", stage: "connection", message });
   if (
     lower.includes("connection") ||
@@ -117,6 +155,7 @@ function onError(s: TerminalSession, msg: Msg): void {
 
 function onConnected(s: TerminalSession, msg: Msg, ws: WebSocket): void {
   dismissMfaPrompt(s);
+  clearBrowserCheck(s);
   s.connectedAt = Date.now();
   if (s.keepScrollback) {
     s.keepScrollback = false;
@@ -178,6 +217,7 @@ async function runPostConnect(
 }
 
 function onDisconnected(s: TerminalSession, msg: Msg): void {
+  clearBrowserCheck(s);
   s.wasDisconnectedBySSH = true;
   s.shouldNotReconnect = true;
   s.set({ isConnected: false, isConnecting: false });
@@ -487,11 +527,17 @@ export function handleSocketMessage(
       }
       return;
   }
-  if (
-    msg.kind === "browser" &&
-    typeof type === "string" &&
-    type.endsWith("_auth_required")
-  ) {
+  if (typeof type !== "string") return;
+  if (msg.kind === "browser" && type.endsWith("_auth_required")) {
     onBrowserSignIn(s, msg);
+    return;
+  }
+  if (type.endsWith(CHECK_REQUIRED) && type.length > CHECK_REQUIRED.length) {
+    onBrowserCheck(s, msg, type.slice(0, -CHECK_REQUIRED.length));
+    return;
+  }
+  if (type.endsWith(CHECK_COMPLETED)) {
+    const checked = type.slice(0, -CHECK_COMPLETED.length);
+    if (s.state.browserCheck?.type === checked) clearBrowserCheck(s);
   }
 }

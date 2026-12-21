@@ -9151,6 +9151,21 @@
         "name": "Pradinis puslapis",
         "description": "Įtraukimo ir paleidimo valdymo skydelis jūsų serveriams ir paslaugoms, taip pat paslaugų nuorodos pagrindiniam skydeliui."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Prisijunkite prie serverių per Warpgate SSH bastioną."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Tai turi būti Unix vartotojas, kuriam jūsų Tailscale tapatybė suteikta tailnet SSH ACL, ne būtinai root."
+      }
     }
   },
   "jobs": {

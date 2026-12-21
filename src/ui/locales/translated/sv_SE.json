@@ -8863,6 +8863,21 @@
         "name": "Startsida",
         "description": "En widget-sida med dra-och-släpp för dina servrar och tjänster, samt länkar till tjänsterna på instrumentpanelen."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Anslut till värdar via en Warpgate SSH-bastion."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Detta måste vara en Unix-användare som din Tailscale-identitet har tillstånd för i tailnetets SSH-ACL, inte nödvändigtvis root."
+      }
     }
   },
   "jobs": {

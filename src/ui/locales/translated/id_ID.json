@@ -8719,6 +8719,21 @@
         "name": "Beranda",
         "description": "Halaman widget drag-and-drop untuk server dan layanan Anda, serta tautan layanan untuk dasbor."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Sambungkan ke host melalui bastion SSH Warpgate."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Ini harus menjadi pengguna Unix yang identitas Tailscale Anda diberi izin dalam ACL SSH tailnet, belum tentu root."
+      }
     }
   },
   "jobs": {

@@ -7291,5 +7291,10 @@
   "hostEditor.group.network": "09558d49e224",
   "hostEditor.group.sharing": "78779badeac1",
   "sharing.deviceLogin.keepOnDevice": "3284f9f38c3b",
-  "sharing.deviceLogin.keepOnDeviceDesc": "c6fdb61dcc7d"
+  "sharing.deviceLogin.keepOnDeviceDesc": "c6fdb61dcc7d",
+  "features.warpgate.plugin.name": "d7b87201c6b9",
+  "features.warpgate.plugin.description": "3a9bc92b5e94",
+  "features.tailscale.plugin.name": "619c010a490e",
+  "features.tailscale.hosts.filterAuthTailscale": "619c010a490e",
+  "features.tailscale.hosts.tailscaleUsernameHint": "81afb5d75da2"
 }

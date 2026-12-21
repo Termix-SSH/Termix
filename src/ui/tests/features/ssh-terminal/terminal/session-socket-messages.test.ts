@@ -23,6 +23,8 @@ vi.mock(
 
 import { fixture } from "./session-fixture";
 import {
+  BROWSER_CHECK_TIMEOUT_MS,
+  clearBrowserCheck,
   clearBrowserSignIn,
   dismissMfaPrompt,
   handleSocketMessage,
@@ -309,6 +311,75 @@ describe("sign in prompts", () => {
     clearBrowserSignIn(s);
     f.message("other_auth_required", {});
     expect(s.state.browserSignIn).toBeNull();
+  });
+
+  it("shows a check mode banner with the login link until it completes", () => {
+    const f = setup();
+    const s = f.session;
+    const clear = vi.spyOn(s, "clearConnectTimer");
+    const url = "https://login.tailscale.com/a/abc123";
+    f.message("tailscale_check_required", {
+      hostId: 9,
+      url,
+      message: `To authenticate, visit:\n${url}`,
+    });
+    expect(s.state.browserCheck).toEqual({
+      type: "tailscale",
+      url,
+      message: `To authenticate, visit:\n${url}`,
+      waiting: false,
+    });
+    // The connect timeout is held while the banner is up.
+    expect(clear).toHaveBeenCalled();
+    f.message("other_check_completed", {});
+    expect(s.state.browserCheck).not.toBeNull();
+    f.message("tailscale_check_completed", { hostId: 9 });
+    expect(s.state.browserCheck).toBeNull();
+    expect(s.browserCheckTimer).toBeNull();
+  });
+
+  it("keeps the waiting state on a repeat and drops unsafe links", () => {
+    const f = setup();
+    const s = f.session;
+    f.message("tailscale_check_required", { url: "https://x.example/a" });
+    s.set({ browserCheck: { ...s.state.browserCheck!, waiting: true } });
+    f.message("tailscale_check_required", { url: "javascript:alert(1)" });
+    expect(s.state.browserCheck).toEqual({
+      type: "tailscale",
+      url: "",
+      message: "",
+      waiting: true,
+    });
+    f.message("_check_required", {});
+    expect(s.state.browserCheck?.type).toBe("tailscale");
+  });
+
+  it("clears the banner when the connection ends or fails", () => {
+    const f = setup();
+    const s = f.session;
+    for (const [type, extra] of [
+      ["connected", {}],
+      ["error", { message: "boom" }],
+      ["disconnected", {}],
+    ] as const) {
+      f.message("tailscale_check_required", { url: "https://x.example/a" });
+      f.message(type, extra);
+      expect(s.state.browserCheck).toBeNull();
+    }
+    clearBrowserCheck(s);
+    expect(s.state.browserCheck).toBeNull();
+  });
+
+  it("gives up after the check timeout", () => {
+    vi.useFakeTimers();
+    const f = setup();
+    const s = f.session;
+    f.message("tailscale_check_required", { url: "https://x.example/a" });
+    vi.advanceTimersByTime(BROWSER_CHECK_TIMEOUT_MS + 1);
+    expect(s.state.browserCheck).toBeNull();
+    expect(s.state.connectionError).toBe("sshAuth.browserCheckTimeout");
+    expect(s.shouldNotReconnect).toBe(true);
+    expect(f.socket.close).toHaveBeenCalled();
   });
 
   it("asks for keys, passphrases and host keys", () => {

@@ -1027,7 +1027,12 @@
     "connectionLogEmpty": "No connection logs yet",
     "connectionLogWaiting": "Waiting for connection logs...",
     "connectionLogCopied": "Connection logs copied to clipboard",
-    "connectionLogCopyFailed": "Failed to copy logs to clipboard"
+    "connectionLogCopyFailed": "Failed to copy logs to clipboard",
+    "browserCheckRequired": "Browser check required",
+    "browserCheckDescription": "This host wants you to sign in again in your browser before it connects.",
+    "browserCheckOpen": "Open login link",
+    "browserCheckWaiting": "Waiting for the check in your browser",
+    "browserCheckTimeout": "The browser check timed out. Try again."
   },
   "cardGrid": {
     "dragToMove": "Drag to move",
@@ -9054,6 +9059,30 @@
         "name": "Homepage",
         "description": "A drag and drop widget page for your servers and services, plus service links for the dashboard."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Connect to hosts through a Warpgate SSH bastion."
+      },
+      "settings": {
+        "host": {
+          "useWarpgate": {
+            "label": "Warpgate bastion",
+            "description": "Sends the saved password to Warpgate for you, so only its browser approval is left."
+          }
+        }
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale",
+        "description": "Connect with Tailscale SSH, with no credentials stored."
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "This must be a Unix user your Tailscale identity is granted in the tailnet's SSH ACL, not necessarily root."
+      }
     }
   },
   "jobs": {
@@ -9353,7 +9382,9 @@
     "iconAutomatic": "Automatic",
     "iconAutomaticHint": "Shows the logo of the OS the host reports.",
     "chooseIcon": "Choose icon",
-    "moreSettings": "Advanced settings"
+    "moreSettings": "Advanced settings",
+    "warpgate": "Warpgate bastion",
+    "warpgateHint": "Sends the saved password to Warpgate for you, so only its browser approval is left."
   },
   "sharing": {
     "deviceLogin": {

@@ -9151,6 +9151,21 @@
         "name": "Домашняя страница",
         "description": "Страница виджетов с перетаскиванием для ваших серверов и сервисов, а также ссылки на сервисы для панели управления."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Подключение к хостам через SSH-бастион Warpgate."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Это должен быть пользователь Unix, которому предоставлен доступ в SSH ACL tailnet вашего профиля Tailscale. Не обязательно root."
+      }
     }
   },
   "jobs": {

@@ -8863,6 +8863,21 @@
         "name": "Tuisblad",
         "description": "’n Sleep-en-dal-widgetbladsy vir jou bedieners en dienste, plus diensskakels vir die dashboard."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Skakel aan met gasheërs deur ’n Warpgate SSH-bastion."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Dit moet 'n Unix-gebruiker wees waaraan jou Tailscale-identiteit toegelating in die tailnet se SSH ACL verleen is, nie noodwendig root nie."
+      }
     }
   },
   "jobs": {

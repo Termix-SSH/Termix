@@ -8863,6 +8863,21 @@
         "name": "Etusivu",
         "description": "Vedä ja pudota -widget-sivu palvelimillesi ja palveluihisi sekä palvelulinkit kojelaudalle."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Yhdistä isäntiin Warpgate-SSH-bastionin kautta."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Tämän on oltava Unix-käyttäjä, jolle tailnetin SSH ACL:ssä on myönnetty Tailscale-identiteetti. Ei välttämättä root."
+      }
     }
   },
   "jobs": {

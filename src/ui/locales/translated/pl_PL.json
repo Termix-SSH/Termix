@@ -9151,6 +9151,21 @@
         "name": "Strona główna",
         "description": "Strona widżetów z opcją przeciągania i upuszczania dla Twoich serwerów i usług, a także linki do usług na panelu głównym."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Łączy się z hostami przez bastion SSH Warpgate."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Musi to być użytkownik Unix, któremu twoja tożsamość Tailscale ma przyznany dostęp w ACL SSH tailnetu, niekoniecznie root."
+      }
     }
   },
   "jobs": {

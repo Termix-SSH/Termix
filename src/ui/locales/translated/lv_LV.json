@@ -9007,6 +9007,21 @@
         "name": "Sākumlapa",
         "description": "Velk un nometīšanas logrīku lapa jūsu serveriem un pakalpojumiem, kā arī pakalpojumu saites informācijas panelim."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Savienojieties ar mezgliem, izmantojot Warpgate SSH bastionu."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Šim ir jābūt Unix lietotājam, kuram jūsu Tailscale identitātei ir piekļuve tailnet SSH ACL, ne obligāti root."
+      }
     }
   },
   "jobs": {

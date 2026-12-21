@@ -9007,6 +9007,21 @@
         "name": "דף הבית",
         "description": "דף וידג'טים עם גרירה ושחרירה לשרתים והשירותים שלך, לצד קישורי שירותים ללוח הבקרה."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "התחבר למארחים דרך שרת ביניים (bastion) SSH של Warpgate."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "זה חייב להיות משתמש Unix שהזהות שלך ב-Tailscale מורשית לו ב-SSH ACL של ה-tailnet, לא בהכרח root."
+      }
     }
   },
   "jobs": {

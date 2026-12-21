@@ -9151,6 +9151,21 @@
         "name": "Domača stran",
         "description": "Vleknite in spustite stran z vidžeti za vaše strežnike in storitve ter povezave do storitev za nadzorno ploščo."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Povežite se s strežniki prek SSH bastiona Warpgate."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "To mora biti Unix uporabnik, ki mu je v SSH ACL tailneta dodeljena vaša identiteta Tailscale, ne nujno root."
+      }
     }
   },
   "jobs": {

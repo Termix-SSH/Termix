@@ -9007,6 +9007,21 @@
         "name": "Početna stranica",
         "description": "Stranica s widgetima koje možete povući i ispustiti za vaše poslužitelje i usluge, uz poveznice na usluge za nadzornu ploču."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Povežite se s hostovima putem Warpgate SSH bastiona."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Ovo mora biti Unix korisnik kojem je vaš Tailscale identitet dodijeljen u SSH ACL-u tailneta, ne nužno root."
+      }
     }
   },
   "jobs": {

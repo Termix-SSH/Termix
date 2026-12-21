@@ -8863,6 +8863,21 @@
         "name": "Startpagina",
         "description": "Een widgetpagina met drag-and-drop voor uw servers en services, plus servicelinks voor het dashboard."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Verbind met hosts via een Warpgate SSH-bastion."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Dit moet een Unix-gebruiker zijn waaraan je Tailscale-identiteit toegang is verleend in de SSH-ACL van het tailnet, niet per se root."
+      }
     }
   },
   "jobs": {

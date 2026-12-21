@@ -48,6 +48,9 @@ export class SshConnectError extends Error {
   }
 }
 
+export const CHECK_IN_TERMINAL =
+  "This host needs a browser check before it connects. Open a terminal to it, finish the check, then try again.";
+
 export class SshHostNotFoundError extends Error {
   constructor(readonly hostId: number) {
     super("Host not found or access denied");
@@ -227,14 +230,19 @@ export async function connectHost(
       );
       if (authFailed && provider?.onAuthFailed) {
         try {
-          void Promise.resolve(
-            provider.onAuthFailed(host, env, {
-              error,
-              retries: 0,
-              canRetry: false,
-              methodNotAvailable: false,
-            }),
-          ).catch(() => undefined);
+          const answer = provider.onAuthFailed(host, env, {
+            error,
+            retries: 0,
+            canRetry: false,
+            methodNotAvailable: false,
+          });
+          if (answer instanceof Promise) {
+            void answer.catch(() => undefined);
+          } else if (answer?.status === "error") {
+            // The provider knows why, so its message beats ssh2's.
+            reject(new SshConnectError(answer));
+            return;
+          }
         } catch {
           // cleanup hooks never mask the connect error
         }
@@ -245,6 +253,31 @@ export async function connectHost(
     client.on("close", () => {
       jumpClient?.end();
     });
+
+    // A server holding the handshake for a browser check (Tailscale SSH
+    // check mode) needs a person at a terminal, so fail now instead of
+    // waiting for the timeout.
+    if (provider?.onBanner) {
+      const onBanner = provider.onBanner;
+      client.on("banner", (banner: string) => {
+        void Promise.resolve()
+          .then(() => onBanner(banner, host, env))
+          .catch(() => undefined)
+          .then((decision) => {
+            if (decision?.action !== "hold" || settled) return;
+            settled = true;
+            clearTimeout(timeout);
+            dispose();
+            reject(
+              new SshConnectError({
+                status: "error",
+                code: "failed",
+                message: CHECK_IN_TERMINAL,
+              }),
+            );
+          });
+      });
+    }
 
     client.on("keyboard-interactive", keyboardInteractive);
     try {

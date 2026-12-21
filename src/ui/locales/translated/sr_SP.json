@@ -9007,6 +9007,21 @@
         "name": "Почетна страница",
         "description": "Видџет страница за сервере и услуге са превлачењем, као и везе за услуге на табла."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Повежите се са хостовима преко Warpgate SSH бастиона."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Ово мора бити Unix корисник коме је ваша Tailscale идентичност додељена у SSH ACL tailnet-а, не нужно root."
+      }
     }
   },
   "jobs": {

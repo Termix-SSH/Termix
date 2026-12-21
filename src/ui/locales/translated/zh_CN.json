@@ -8719,6 +8719,21 @@
         "name": "主页",
         "description": "为服务器和服务提供拖放式组件页面，并为仪表盘提供服务链接。"
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "通过 Warpgate SSH 堡垒机连接主机。"
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "这必须是 Tailnet SSH ACL 中授予您 Tailscale 身份的 Unix 用户，不一定是 root。"
+      }
     }
   },
   "jobs": {

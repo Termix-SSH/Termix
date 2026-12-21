@@ -9439,6 +9439,21 @@
         "name": "الصفحة الرئيسية",
         "description": "صفحة أدوات قابلة للسحب والإفلات لخوادمك وخدماتك، بالإضافة إلى روابط الخدمات للوحة التحكم."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "الاتصال بالمضيفين عبر Bastion SSH الخاص بـ Warpgate."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "يجب أن يكون هذا مستخدمًا في نظام Unix مُمنوحًا له صلاحية في قائمة التحكم في الوصول (ACL) لـ SSH على الشبكة الداخلية، وليس بالضرورة المستخدم الجذر (root)."
+      }
     }
   },
   "jobs": {

@@ -3,6 +3,7 @@ import { TOTPDialog } from "@/ssh/dialogs/TOTPDialog";
 import { SSHAuthDialog } from "@/ssh/dialogs/SSHAuthDialog";
 import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
 import { BrowserSignInDialog } from "@/ssh/dialogs/BrowserSignInDialog";
+import { BrowserCheckDialog } from "@/ssh/dialogs/BrowserCheckDialog";
 import { HostKeyVerificationDialog } from "@/ssh/dialogs/HostKeyVerificationDialog";
 import { PanePrompt } from "@/components/surface/surface-scope";
 import { Button } from "@/components/button";
@@ -224,6 +225,7 @@ export function SessionPrompts({
     authDialog: s.authDialog,
     passphrase: s.passphrase,
     browserSignIn: s.browserSignIn,
+    browserCheck: s.browserCheck,
     hostKey: s.hostKey,
     tmuxPicker: s.tmuxPicker,
   }));
@@ -285,6 +287,16 @@ export function SessionPrompts({
           onContinue={() => prompts.continueBrowserSignIn(session)}
           onCancel={() => prompts.cancelBrowserSignIn(session)}
           onOpenUrl={() => prompts.openBrowserSignIn(session)}
+          backgroundColor={backgroundColor}
+        />
+      )}
+      {st.browserCheck && (
+        <BrowserCheckDialog
+          message={st.browserCheck.message}
+          url={st.browserCheck.url}
+          waiting={st.browserCheck.waiting}
+          onOpenUrl={() => prompts.openBrowserCheck(session)}
+          onCancel={() => prompts.cancelBrowserCheck(session)}
           backgroundColor={backgroundColor}
         />
       )}

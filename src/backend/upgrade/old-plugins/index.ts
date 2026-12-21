@@ -11,7 +11,12 @@ import { getBuiltInFeature } from "../../features/list.js";
 import { PROVENANCE_SUFFIX } from "../../plugins/registry-index.js";
 import { LAST_VERSION_KEY, startCopyCleanup } from "../before-upgrade.js";
 import { findOfflineFile } from "./offline.js";
-import { readRecord, updateRecord, type OldPluginEntry } from "./record.js";
+import {
+  readRecord,
+  updateRecord,
+  type OldPluginEntry,
+  type OldPluginsRecord,
+} from "./record.js";
 import { dataDir, startOldPluginRestore } from "./restore.js";
 
 /** Removes the plugin copies of features built in now. Leaves their data. */
@@ -33,6 +38,31 @@ export function removeBuiltInCopies(ids: string[]): string[] {
     }
   }
   return removed;
+}
+
+/**
+ * A plugin brought back by an earlier build that is built in now: the
+ * built-in runs, so its plugin copy goes and it moves to the built-in list.
+ */
+async function builtInSinceRestore(
+  record: OldPluginsRecord,
+): Promise<OldPluginsRecord | null> {
+  const ids = Object.keys(record.plugins).filter((id) => getBuiltInFeature(id));
+  if (ids.length === 0) return null;
+  const removed = removeBuiltInCopies(ids);
+  if (removed.length > 0) {
+    systemLogger.info(
+      `Removed restored plugin copies of features built into Termix now: ${removed.join(", ")}`,
+      { operation: "old_plugins_tidy" },
+    );
+  }
+  return updateRecord((current) => {
+    for (const id of ids) {
+      delete current.plugins[id];
+      if (!current.builtIn.includes(id)) current.builtIn.push(id);
+    }
+    current.builtIn.sort();
+  });
 }
 
 async function sendNotice(entries: OldPluginEntry[]): Promise<void> {
@@ -67,8 +97,9 @@ export async function afterGoodStart(): Promise<void> {
     }
     startCopyCleanup(dataDir());
 
-    const record = await readRecord();
+    let record = await readRecord();
     if (!record) return;
+    record = (await builtInSinceRestore(record)) ?? record;
     if (!record.builtInFilesRemoved) {
       const removed = removeBuiltInCopies(record.builtIn);
       if (removed.length > 0) {

@@ -96,6 +96,7 @@ export class TerminalSession {
   connectTimer: Timer | null = null;
   mfaTimer: Timer | null = null;
   browserSignInTimer: Timer | null = null;
+  browserCheckTimer: Timer | null = null;
   pingTimer: ReturnType<typeof setInterval> | null = null;
   notifyTimer: Timer | null = null;
   pongReceived = true;
@@ -314,6 +315,7 @@ export class TerminalSession {
       "connectTimer",
       "mfaTimer",
       "browserSignInTimer",
+      "browserCheckTimer",
       "notifyTimer",
     ] as const) {
       const timer = this[key];

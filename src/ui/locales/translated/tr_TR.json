@@ -8863,6 +8863,21 @@
         "name": "Ana Sayfa",
         "description": "Sunucularınız ve hizmetleriniz için sürükle ve bırak widget sayfası, ayrıca kontrol paneli için hizmet bağlantıları."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Warpgate SSH bastion aracılığıyla ana makinelere bağlanın."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Bu, tailnet'in SSH ACL'sinde Tailscale kimliğinize verilen bir Unix kullanıcısı olmalıdır, mutlaka root olmak zorunda değildir."
+      }
     }
   },
   "jobs": {

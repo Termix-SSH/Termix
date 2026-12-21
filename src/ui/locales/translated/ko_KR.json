@@ -8719,6 +8719,21 @@
         "name": "홈페이지",
         "description": "서버 및 서비스용 드래그 앤 드롭 위젯 페이지와 대시보드용 서비스 링크를 제공합니다."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Warpgate SSH 배스션을 통해 호스트에 연결합니다."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "이는 테일넷의 SSH ACL에서 Tailscale ID에 부여된 Unix 사용자여야 하며, 반드시 root일 필요는 없습니다."
+      }
     }
   },
   "jobs": {

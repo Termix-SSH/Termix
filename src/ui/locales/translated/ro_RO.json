@@ -9007,6 +9007,21 @@
         "name": "Pagina principală",
         "description": "O pagină de widget-uri cu funcție de drag and drop pentru serverele și serviciile tale, plus link-uri către servicii pentru dashboard."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Conectează-te la gazde prin intermediul unui bastion SSH Warpgate."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Acesta trebuie să fie un utilizator Unix căruia identitatea dvs. Tailscale i se acordă acces în ACL-ul SSH al tailnetului, nu neapărat root."
+      }
     }
   },
   "jobs": {

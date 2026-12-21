@@ -9151,6 +9151,21 @@
         "name": "Domovská stránka",
         "description": "Stránka s widgety pro přetažení pro vaše servery a služby, včetně odkazů na služby pro přehled."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Připojte se k hostitelům prostřednictvím SSH bastionu Warpgate."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Toto musí být Unixový uživatel, kterému je vaše Tailscale identita udělena v SSH ACL tailnetu, nutně ne root."
+      }
     }
   },
   "jobs": {

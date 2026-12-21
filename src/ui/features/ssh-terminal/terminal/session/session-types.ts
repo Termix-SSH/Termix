@@ -95,6 +95,13 @@ export interface SessionState {
     url: string;
     code: string;
   } | null;
+  /** The server holds the connection for a check in a browser. */
+  browserCheck: {
+    type: string;
+    url: string;
+    message: string;
+    waiting: boolean;
+  } | null;
   hostKey: HostKeyPrompt | null;
   tmuxPicker: TmuxSessionInfo[] | null;
   isTmuxAttached: boolean;
@@ -143,6 +150,7 @@ export const INITIAL_STATE: SessionState = {
   passphrase: false,
   askingUsername: false,
   browserSignIn: null,
+  browserCheck: null,
   hostKey: null,
   tmuxPicker: null,
   isTmuxAttached: false,

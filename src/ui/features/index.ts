@@ -16,12 +16,14 @@ const FEATURE_FRONTENDS: Record<string, () => Promise<FrontendModule>> = {
   "ssh-terminal": () => import("./ssh-terminal"),
   sso: () => import("./sso"),
   sync: () => import("./sync"),
+  tailscale: () => import("./tailscale"),
   "remote-desktop": () => import("./remote-desktop"),
   "host-status": () => import("./host-status"),
   "import-export": () => import("./import-export"),
   telemetry: () => import("./telemetry"),
   tunnels: () => import("./tunnels"),
   totp: () => import("./totp"),
+  warpgate: () => import("./warpgate"),
   webauthn: () => import("./webauthn"),
 };
 

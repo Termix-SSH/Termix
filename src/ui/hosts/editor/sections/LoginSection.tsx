@@ -18,6 +18,7 @@ import { HostOnly } from "@/lib/host-defaults-context";
 import { PluginComponent } from "@/plugin-host/component-registry";
 import { useSshAuthEditors } from "@/plugin-host/auth-registry";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
+import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { SshAuthProviderFields } from "@/features/classic-layout/sidebar/SshAuthProviderFields";
 import {
   adminCreateUserCredential,
@@ -37,6 +38,9 @@ import {
 } from "../quick-created-credential";
 
 const CORE_METHODS = ["password", "key", "credential", "agent", "none"];
+
+/** The built-in feature that keeps the Warpgate switch in its host settings. */
+const WARPGATE = "warpgate";
 
 const KEY_TYPES = [
   "auto",
@@ -108,6 +112,23 @@ export function LoginSection({
   const { t } = useTranslation();
   const { form, setField, setForm, setDirty, defaultsMode, lockLogin } = state;
   const ids = useId();
+  const warpgateShown = useInstalledPlugins().some(
+    (plugin) => plugin.id === WARPGATE && plugin.enabled,
+  );
+  const warpgateOn = form.pluginSettings?.[WARPGATE]?.useWarpgate === true;
+  const setWarpgate = (on: boolean) =>
+    state.updateForm((current) => {
+      const all = (current.pluginSettings ?? {}) as Record<
+        string,
+        Record<string, unknown>
+      >;
+      return {
+        pluginSettings: {
+          ...all,
+          [WARPGATE]: { ...(all[WARPGATE] ?? {}), useWarpgate: on },
+        },
+      };
+    });
   const editors = useSshAuthEditors();
   const providers = useSshAuthProviders();
   const [externalUser, setExternalUser] = useState(false);
@@ -359,7 +380,9 @@ export function LoginSection({
             ? t("hosts.externalUsernameHint")
             : activeEditor?.hintKey
               ? t(activeEditor.hintKey)
-              : undefined
+              : current?.pluginId !== "core" && current?.descriptionKey
+                ? t(current.descriptionKey)
+                : undefined
         }
       >
         <Input
@@ -639,6 +662,16 @@ export function LoginSection({
             checked={form.forceKeyboardInteractive}
             onChange={(on) => setField("forceKeyboardInteractive", on)}
           />
+          {warpgateShown && (
+            <HostOnly>
+              <SwitchField
+                label={t("hostEditor.warpgate")}
+                hint={t("hostEditor.warpgateHint")}
+                checked={warpgateOn}
+                onChange={setWarpgate}
+              />
+            </HostOnly>
+          )}
           <HostOnly>
             <FormRow
               label={t("hosts.sudoPasswordLabel")}

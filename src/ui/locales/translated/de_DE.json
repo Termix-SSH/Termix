@@ -8863,6 +8863,21 @@
         "name": "Startseite",
         "description": "Eine Drag-and-Drop-Widget-Seite für Ihre Server und Dienste sowie Dienstschnelllinks für das Dashboard."
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "Verbinden Sie sich mit Hosts über einen Warpgate-SSH-Bastion."
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "Dies muss ein Unix-Benutzer sein, dem Ihre Tailscale-Identität in der SSH-ACL des Tailnets Zugriff gewährt wurde, nicht unbedingt root."
+      }
     }
   },
   "jobs": {

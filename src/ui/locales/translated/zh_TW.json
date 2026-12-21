@@ -8719,6 +8719,21 @@
         "name": "首頁",
         "description": "為伺服器和服務提供拖放式小工具頁面，並為儀表板提供服務連結。"
       }
+    },
+    "warpgate": {
+      "plugin": {
+        "name": "Warpgate",
+        "description": "透過 Warpgate SSH 跳板機連線主機。"
+      }
+    },
+    "tailscale": {
+      "plugin": {
+        "name": "Tailscale"
+      },
+      "hosts": {
+        "filterAuthTailscale": "Tailscale",
+        "tailscaleUsernameHint": "這必須是您在 Tailnet SSH ACL 中獲授權的 Unix 使用者，不一定是 root。"
+      }
     }
   },
   "jobs": {
