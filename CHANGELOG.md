@@ -266,6 +266,7 @@
 
 - Layout and Overview changes made just before a reload are no longer lost
 - Switching back to a terminal no longer shows old frames or a half drawn line until the window is resized
+- GitHub update checks work through an outbound proxy
 - The bottom bar no longer says disconnected for a few seconds after a terminal connects
 - Reloading no longer piles up old tabs with nothing running under Background on the Connections page
 - Credential search works with credentials that have no username
