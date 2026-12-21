@@ -53,14 +53,17 @@ const Toaster = ({ ...props }: ToasterProps) => {
   );
 };
 
-/** The toast box for `toast.custom`, which gets no styling of its own. */
+/**
+ * The body of a `toast.custom`. Sonner puts the toast classes, and so the box,
+ * on every toast, so this adds no box of its own.
+ */
 function ToastCard({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex flex-col gap-2", TOAST_BOX, className)}
+      className={cn("flex min-w-0 flex-1 flex-col gap-2", className)}
       {...props}
     />
   );
