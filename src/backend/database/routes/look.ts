@@ -18,8 +18,15 @@ import {
 import {
   isDensity,
   parseThemeFile,
+  sanitizeCommunityChoice,
+  type CommunityChoice,
   type ThemeFile,
 } from "../../../ui/theme/theme-file.js";
+import {
+  getCommunityTheme,
+  importThemeFromUrl,
+  listCommunityThemes,
+} from "../../plugins/theme-gallery.js";
 
 /** The admin's default theme, in the settings table. */
 const THEME_SETTING = "ui.theme";
@@ -146,6 +153,10 @@ async function audit(
  *                 own:
  *                   type: object
  *                   nullable: true
+ *                 community:
+ *                   type: object
+ *                   nullable: true
+ *                   description: The community theme the user applied, with its id.
  *                 density:
  *                   type: string
  *                   enum: [compact, normal, roomy]
@@ -167,6 +178,7 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
       defaults: await adminDefaults(),
       themes: await serverThemes(),
       own: look.theme ?? null,
+      community: look.community ?? null,
       density: look.density ?? "normal",
       safeMode: safeModeOn(),
     });
@@ -183,8 +195,8 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
  * @openapi
  * /user-preferences/look/own:
  *   put:
- *     summary: Save the user's own theme and density
- *     description: The theme file is cleaned the same way as an import; values that can't be used are dropped. Null clears the own theme. Follows the user to their other devices.
+ *     summary: Save the user's own theme, community theme and density
+ *     description: Theme files are cleaned the same way as an import; values that can't be used are dropped. Null clears the own theme or the community theme. Follows the user to their other devices.
  *     tags:
  *       - User Preferences
  *     requestBody:
@@ -196,6 +208,14 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
  *               theme:
  *                 type: object
  *                 nullable: true
+ *               community:
+ *                 type: object
+ *                 nullable: true
+ *                 properties:
+ *                   id:
+ *                     type: string
+ *                   theme:
+ *                     type: object
  *               density:
  *                 type: string
  *                 enum: [compact, normal, roomy]
@@ -211,7 +231,11 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
  */
 router.put("/own", authenticateJWT, async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;
-  const body = (req.body ?? {}) as { theme?: unknown; density?: unknown };
+  const body = (req.body ?? {}) as {
+    theme?: unknown;
+    community?: unknown;
+    density?: unknown;
+  };
   if (body.density !== undefined && !isDensity(body.density))
     return res.status(400).json({ error: "Not a density" });
   const density = isDensity(body.density) ? body.density : undefined;
@@ -223,6 +247,13 @@ router.put("/own", authenticateJWT, async (req: Request, res: Response) => {
       return res.status(400).json({ error: parsed.error });
     theme = parsed.theme;
   }
+  let community: CommunityChoice | null | undefined;
+  if (body.community === null) community = null;
+  else if (body.community !== undefined) {
+    community = sanitizeCommunityChoice(body.community);
+    if (!community)
+      return res.status(400).json({ error: "Not a community theme" });
+  }
   try {
     const repository = createCurrentUiPreferenceRepository();
     const row = await repository.findByUserId(userId);
@@ -232,11 +263,14 @@ router.put("/own", authenticateJWT, async (req: Request, res: Response) => {
     const look = { ...(stored.look ?? {}) };
     if (theme === null) delete look.theme;
     else if (theme) look.theme = theme;
+    if (community === null) delete look.community;
+    else if (community) look.community = community;
     if (density) look.density = density;
     const next = sanitizeUiPreferences({ ...stored, look });
     await repository.upsert(userId, JSON.stringify(next));
     res.json({
       own: next.look?.theme ?? null,
+      community: next.look?.community ?? null,
       density: next.look?.density ?? "normal",
     });
   } catch (error) {
@@ -440,5 +474,129 @@ router.delete(
     }
   },
 );
+
+/**
+ * @openapi
+ * /user-preferences/look/community:
+ *   get:
+ *     summary: List the community themes
+ *     description: The themes in Termix-Registry's themes folder, kept for a few minutes.
+ *     tags:
+ *       - User Preferences
+ *     responses:
+ *       200:
+ *         description: The listed themes.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 themes:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: string
+ *                       name:
+ *                         type: string
+ *                       author:
+ *                         type: string
+ *                       base:
+ *                         type: string
+ *                         enum: [dark, light]
+ *                       preview:
+ *                         type: object
+ *                       sha256:
+ *                         type: string
+ *       401:
+ *         description: Not signed in.
+ *       502:
+ *         description: The registry can't be reached.
+ */
+router.get(
+  "/community",
+  authenticateJWT,
+  async (_req: Request, res: Response) => {
+    try {
+      res.json({ themes: await listCommunityThemes() });
+    } catch {
+      res.status(502).json({ error: "Community themes can't be reached" });
+    }
+  },
+);
+
+/**
+ * @openapi
+ * /user-preferences/look/community/{id}:
+ *   get:
+ *     summary: Get one community theme
+ *     description: The theme file, checked against the themes index and cleaned like an import.
+ *     tags:
+ *       - User Preferences
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: The theme file.
+ *       401:
+ *         description: Not signed in.
+ *       404:
+ *         description: No such theme.
+ *       502:
+ *         description: The theme can't be read from the registry.
+ */
+router.get(
+  "/community/:id",
+  authenticateJWT,
+  async (req: Request, res: Response) => {
+    try {
+      const theme = await getCommunityTheme(String(req.params.id));
+      if (!theme) return res.status(404).json({ error: "No such theme" });
+      res.json({ theme });
+    } catch {
+      res.status(502).json({ error: "Community themes can't be reached" });
+    }
+  },
+);
+
+/**
+ * @openapi
+ * /user-preferences/look/import:
+ *   post:
+ *     summary: Read a theme file from a URL
+ *     description: Fetches a public http or https address, at most 32 KB, and cleans it like an imported file. Nothing is saved. Rate limited.
+ *     tags:
+ *       - User Preferences
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               url:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: The cleaned theme file.
+ *       400:
+ *         description: Not an address, it could not be read, or it is not a theme file. The error field says which.
+ *       401:
+ *         description: Not signed in.
+ *       429:
+ *         description: Too many imports.
+ */
+router.post("/import", authenticateJWT, async (req: Request, res: Response) => {
+  const url = ((req.body ?? {}) as { url?: unknown }).url;
+  if (typeof url !== "string" || url.length > 2000)
+    return res.status(400).json({ error: "bad-url" });
+  const result = await importThemeFromUrl(url);
+  if (result.ok === false) return res.status(400).json({ error: result.error });
+  res.json({ theme: result.theme });
+});
 
 export default router;

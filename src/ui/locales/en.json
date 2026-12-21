@@ -1693,8 +1693,13 @@
       "not-json": "The file is not a theme file",
       "not-object": "The file is not a theme file",
       "bad-format": "The file is not a theme file",
-      "newer-format": "The file is from a newer Termix"
+      "newer-format": "The file is from a newer Termix",
+      "bad-url": "Enter a public http or https address",
+      "fetch-failed": "The address could not be read"
     },
+    "importUrl": "Import from URL",
+    "importUrlLabel": "Theme file address",
+    "importUrlGo": "Import",
     "groups": {
       "colors": "Colors",
       "lines": "Lines",
@@ -2427,6 +2432,17 @@
     "framesFailed_other": "{{count}} plugins couldn't load, so their parts are hidden: {{names}}",
     "framesFailedReload": "Reload"
   },
+  "communityThemes": {
+    "title": "Community themes",
+    "hint": "Themes shared by other people, reviewed in Termix-Registry.",
+    "search": "Search themes",
+    "apply": "Apply",
+    "applied": "Applied",
+    "useAsOwn": "Use as my own theme",
+    "copied": "{{name}} is now your own theme",
+    "none": "No themes found.",
+    "unreachable": "Community themes can't be reached."
+  },
   "settings": {
     "secretSet": "Set",
     "secretNotSet": "Not set",
@@ -2686,6 +2702,7 @@
       "groupBuiltIn": "Built in",
       "groupYours": "Yours",
       "groupShared": "Shared",
+      "groupCommunity": "Community",
       "makeOwn": "Make your own theme from this one",
       "editOwn": "Edit your theme",
       "replaceOwnConfirm": "Replace {{name}} with this theme?",

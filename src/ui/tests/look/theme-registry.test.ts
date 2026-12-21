@@ -138,3 +138,17 @@ describe("theme registry", () => {
     expect(fs.existsSync(path.join(ROOT, "src/ui/look/themes"))).toBe(false);
   });
 });
+
+describe("the community theme", () => {
+  const look = {
+    themeId: "community",
+    defaults: { theme: null },
+    community: { id: "evergreen", theme: own },
+  } as LookResponse;
+
+  it("is listed from its stored copy and drawn like any theme", () => {
+    expect(effectiveThemeId("community", look)).toBe("community");
+    expect(resolveTheme("community", look).tokens).toEqual(own.tokens);
+    expect(effectiveThemeId("community", null)).toBe("system");
+  });
+});

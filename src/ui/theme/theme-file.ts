@@ -273,10 +273,29 @@ export function isDensity(value: unknown): value is Density {
   return value === "compact" || value === "normal" || value === "roomy";
 }
 
-/** What a user keeps for the look on the server: density and own theme. */
+/** A gallery theme as the user applied it, so it works without the registry. */
+export interface CommunityChoice {
+  id: string;
+  theme: ThemeFile;
+}
+
+export function sanitizeCommunityChoice(
+  input: unknown,
+): CommunityChoice | undefined {
+  if (!input || typeof input !== "object" || Array.isArray(input))
+    return undefined;
+  const { id, theme } = input as Record<string, unknown>;
+  if (typeof id !== "string" || !/^[a-z0-9][a-z0-9-]{1,39}$/.test(id))
+    return undefined;
+  const parsed = parseThemeFile(theme);
+  return parsed.ok ? { id, theme: parsed.theme } : undefined;
+}
+
+/** What a user keeps for the look on the server. */
 export interface UserLook {
   density?: Density;
   theme?: ThemeFile;
+  community?: CommunityChoice;
 }
 
 export function sanitizeUserLook(input: unknown): UserLook | undefined {
@@ -290,5 +309,7 @@ export function sanitizeUserLook(input: unknown): UserLook | undefined {
     const parsed = parseThemeFile(obj.theme);
     if (parsed.ok) out.theme = parsed.theme;
   }
-  return out.density || out.theme ? out : undefined;
+  const community = sanitizeCommunityChoice(obj.community);
+  if (community) out.community = community;
+  return out.density || out.theme || out.community ? out : undefined;
 }

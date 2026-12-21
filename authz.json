@@ -1216,6 +1216,18 @@
     "PUT /user-preferences": {
       "access": "user"
     },
+    "GET /user-preferences/look/community": {
+      "access": "user"
+    },
+    "GET /user-preferences/look/community/:id": {
+      "access": "user",
+      "params": {
+        "id": "=authz-theme"
+      }
+    },
+    "POST /user-preferences/look/import": {
+      "access": "user"
+    },
     "GET /user-preferences/look": {
       "access": "user",
       "allow": ["setup"]

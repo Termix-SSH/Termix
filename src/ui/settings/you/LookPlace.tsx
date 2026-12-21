@@ -9,6 +9,7 @@ import type { FontSizeId } from "@/types/ui-types";
 import { useHostSidebarPreferences } from "@/features/classic-layout/sidebar/tree/hooks/useHostSidebarPreferences";
 import { ThemeSettings, ServerThemeSettings } from "./ThemeSettings";
 import { Branding } from "./Branding";
+import { CommunityThemes } from "./CommunityThemes";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
 import { savePrefs, useSettings } from "../context";
 
@@ -56,6 +57,7 @@ export default function LookPlace() {
           />
         </SettingRow>
       </Block>
+      <CommunityThemes />
       <Block title={t("settings.look.text")}>
         <SettingRow id="look.fontSize" label={t("settings.look.fontSize")}>
           <ToolbarSelect

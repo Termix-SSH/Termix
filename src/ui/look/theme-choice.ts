@@ -126,6 +126,15 @@ export async function chooseOwnLook(patch: {
   patchResponse({ own: saved.own, density: saved.density });
 }
 
+/** Keeps the applied community theme on the account. */
+export async function chooseCommunityTheme(
+  id: string,
+  theme: ThemeFile,
+): Promise<void> {
+  const saved = await saveOwnLook({ community: { id, theme } });
+  patchResponse({ community: saved.community });
+}
+
 /** Admin only: adds or replaces a theme everyone can pick. */
 export async function addServerTheme(
   id: string,

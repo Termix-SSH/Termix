@@ -16,7 +16,10 @@ const m = vi.hoisted(() => ({
   current: "dark",
   isAdmin: true,
   toast: { success: vi.fn(), error: vi.fn() },
+  fromUrl: vi.fn(),
 }));
+
+vi.mock("@/api/look-api", () => ({ fetchThemeFromUrl: m.fromUrl }));
 
 vi.mock("sonner", () => ({ toast: m.toast }));
 vi.mock("@/look/theme-choice", () => ({
@@ -400,5 +403,80 @@ describe("ServerThemeSettings shared list", () => {
     m.response = { defaults: { theme: null } };
     rerender(<ServerThemeSettings />);
     expect(screen.getByText("settings.look.noServerThemes")).toBeTruthy();
+  });
+});
+
+describe("Import from URL", () => {
+  const open = () => {
+    fireEvent.click(
+      screen.getByRole("button", { name: "themeEditor.importUrl" }),
+    );
+    const field = screen.getByLabelText("themeEditor.importUrlLabel");
+    fireEvent.change(field, {
+      target: { value: " https://example.com/t.json " },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "themeEditor.importUrlGo" }),
+    );
+    return field;
+  };
+
+  beforeEach(() => {
+    m.response = null;
+    m.chooseOwn.mockClear();
+    m.fromUrl.mockReset();
+  });
+
+  it("saves the fetched theme as the own theme", async () => {
+    m.fromUrl.mockResolvedValue({
+      format: 1,
+      name: "Far",
+      base: "light",
+      tokens: { accent: "#ff0000", bad: "url(x)" },
+    });
+    render(<ThemeSettings />);
+    open();
+    await waitFor(() =>
+      expect(m.chooseOwn).toHaveBeenCalledWith({
+        theme: {
+          format: 1,
+          name: "Far",
+          base: "light",
+          tokens: { accent: "#ff0000" },
+        },
+      }),
+    );
+    expect(m.fromUrl).toHaveBeenCalledWith("https://example.com/t.json");
+    await waitFor(() =>
+      expect(screen.queryByLabelText("themeEditor.importUrlLabel")).toBeNull(),
+    );
+  });
+
+  it("shows why it failed and keeps the field", async () => {
+    m.fromUrl.mockRejectedValueOnce({
+      response: { data: { error: "too-big" } },
+    });
+    m.fromUrl.mockRejectedValueOnce(new Error("offline"));
+    m.fromUrl.mockResolvedValueOnce({ format: 9 });
+    render(<ThemeSettings />);
+    open();
+    expect(
+      await screen.findByText("themeEditor.importError.too-big"),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "themeEditor.importUrlGo" }),
+    );
+    expect(
+      await screen.findByText("themeEditor.importError.fetch-failed"),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "themeEditor.importUrlGo" }),
+    );
+    expect(
+      await screen.findByText("themeEditor.importError.newer-format"),
+    ).toBeTruthy();
+    expect(m.chooseOwn).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
+    expect(screen.queryByLabelText("themeEditor.importUrlLabel")).toBeNull();
   });
 });

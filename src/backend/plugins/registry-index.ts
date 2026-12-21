@@ -488,7 +488,7 @@ export function setRegistryFetchTimeouts(
 }
 
 /** Follows redirects by hand so each hop still gets the outbound checks. */
-async function fetchFollowing(
+export async function fetchFollowing(
   url: string,
   timeoutMs = fetchTimeouts.index,
 ): Promise<Response> {
@@ -519,7 +519,10 @@ async function fetchFollowing(
   throw new Error(`too many redirects fetching ${url}`);
 }
 
-async function readLimited(response: Response, limit: number): Promise<Buffer> {
+export async function readLimited(
+  response: Response,
+  limit: number,
+): Promise<Buffer> {
   const declared = Number(response.headers.get("content-length") ?? 0);
   if (declared > limit) throw new Error("download is larger than allowed");
   if (!response.body) return Buffer.alloc(0);

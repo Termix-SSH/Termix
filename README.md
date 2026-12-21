@@ -96,7 +96,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Sign in with a password, a passkey, SSO (OpenID Connect, SAML, GitHub, Google) and two step codes
 - Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT and mRemoteNG, and backups to S3
 - Sync between the desktop app and one or more servers, with an offline copy
-- A dashboard you can arrange, dark and light themes, and about 30 languages
+- A dashboard you can arrange, dark, light and community themes, and about 30 languages
 - SQLite, PostgreSQL or MySQL
 
 <br />

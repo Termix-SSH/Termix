@@ -11,9 +11,11 @@ import {
 import { ToolbarSelect } from "@/components/panel-layout";
 import { Select, type SelectOption } from "@/components/select";
 import { ThemeEditor } from "@/components/theme-editor";
+import { Input } from "@/components/input";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import {
   DeviceDesktopIcon,
+  LinkIcon,
   PaintbrushIcon,
   PencilIcon,
   PeopleIcon,
@@ -30,6 +32,7 @@ import {
   useLookState,
 } from "@/look/theme-choice";
 import {
+  COMMUNITY_THEME,
   OWN_THEME,
   SYSTEM_THEME,
   effectiveThemeId,
@@ -49,8 +52,18 @@ import {
   type ThemeFile,
 } from "@/theme/theme-file";
 import { TOKENS_BY_NAME, type Density } from "@/theme/tokens";
+import { fetchThemeFromUrl } from "@/api/look-api";
 import { SettingRow } from "../parts";
 import { useSettings } from "../context";
+
+const IMPORT_ERRORS = [
+  "too-big",
+  "not-json",
+  "not-object",
+  "bad-format",
+  "newer-format",
+  "bad-url",
+];
 
 /** server-<slug> from a theme name, as the server wants it. */
 export function serverThemeId(name: string): string {
@@ -87,7 +100,9 @@ function useThemeOptions(themes: ThemeDef[]): SelectOption[] {
       ? t("settings.look.groupBuiltIn")
       : theme.id === OWN_THEME
         ? t("settings.look.groupYours")
-        : t("settings.look.groupShared");
+        : theme.id === COMMUNITY_THEME
+          ? t("settings.look.groupCommunity")
+          : t("settings.look.groupShared");
   return [
     {
       value: SYSTEM_THEME,
@@ -123,6 +138,9 @@ export function ThemeSettings() {
   );
   const [importError, setImportError] = React.useState<string | null>(null);
   const fileRef = React.useRef<HTMLInputElement>(null);
+  /** The address being typed, or null while that field is closed. */
+  const [url, setUrl] = React.useState<string | null>(null);
+  const [fetching, setFetching] = React.useState(false);
   const own = look?.own ?? null;
   const shown = effectiveThemeId(current);
   const options = useThemeOptions(themes);
@@ -171,9 +189,40 @@ export function ThemeSettings() {
       setImportError(t(`themeEditor.importError.${parsed.error}`));
       return;
     }
+    await takeImport(parsed.theme);
+  };
+
+  const takeImport = async (theme: ThemeFile) => {
     setImportError(null);
-    if (await saveOwn(parsed.theme))
-      toast.success(t("settings.look.imported", { name: parsed.theme.name }));
+    if (!(await saveOwn(theme))) return false;
+    toast.success(t("settings.look.imported", { name: theme.name }));
+    return true;
+  };
+
+  const importUrl = async () => {
+    const address = url?.trim();
+    if (!address || fetching) return;
+    setImportError(null);
+    setFetching(true);
+    try {
+      const fetched = await fetchThemeFromUrl(address);
+      // The same reader as a file, whatever the server sent.
+      const parsed = parseThemeFile(fetched);
+      if (parsed.ok === false) {
+        setImportError(t(`themeEditor.importError.${parsed.error}`));
+      } else if (await takeImport(parsed.theme)) {
+        setUrl(null);
+      }
+    } catch (error) {
+      const code = (error as { response?: { data?: { error?: string } } })
+        .response?.data?.error;
+      // Anything else, like a rate limit, reads as not reachable.
+      const known =
+        code && IMPORT_ERRORS.includes(code) ? code : "fetch-failed";
+      setImportError(t(`themeEditor.importError.${known}`));
+    } finally {
+      setFetching(false);
+    }
   };
 
   const remove = async () => {
@@ -283,6 +332,12 @@ export function ThemeSettings() {
                 icon: <UploadIcon />,
                 onSelect: () => fileRef.current?.click(),
               },
+              {
+                id: "import-url",
+                label: t("themeEditor.importUrl"),
+                icon: <LinkIcon />,
+                onSelect: () => setUrl(""),
+              },
               ...(isAdmin
                 ? [
                     {
@@ -309,7 +364,43 @@ export function ThemeSettings() {
               <UploadIcon />
               {t("themeEditor.import")}
             </Button>
+            <Button onClick={() => setUrl("")}>
+              <LinkIcon />
+              {t("themeEditor.importUrl")}
+            </Button>
           </div>
+        )}
+        {url !== null && (
+          <form
+            className="mt-2 flex flex-wrap items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void importUrl();
+            }}
+          >
+            <Input
+              type="url"
+              autoFocus
+              value={url}
+              onChange={(event) => setUrl(event.target.value)}
+              placeholder="https://example.com/theme.json"
+              aria-label={t("themeEditor.importUrlLabel")}
+              className="w-auto min-w-0 flex-1"
+            />
+            <Button type="submit" disabled={fetching || !url.trim()}>
+              {t("themeEditor.importUrlGo")}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setUrl(null);
+                setImportError(null);
+              }}
+            >
+              {t("common.cancel")}
+            </Button>
+          </form>
         )}
         <input
           ref={fileRef}
@@ -372,7 +463,10 @@ export function ServerThemeSettings() {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const look = useLookState().response;
-  const themes = useThemes().filter((theme) => theme.id !== OWN_THEME);
+  // Only themes everyone on the server has can be the default.
+  const themes = useThemes().filter(
+    (theme) => theme.id !== OWN_THEME && theme.id !== COMMUNITY_THEME,
+  );
   if (!look) return null;
   const shared = look.themes ?? [];
 

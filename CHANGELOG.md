@@ -38,6 +38,7 @@
 - Browse has a Turn on link for community plugins while they are off
 - Pick an accent color in Look from a few swatches or any color. It colors controls, the sidebar logo and the browser tab icon, and a color picked in 26.12 comes back
 - Pick an interface font in Look: the theme font, a common font or any installed font by name. It changes the interface only, not the terminal, syncs with your profile, and a font picked in 26.12 comes back
+- Community themes are in Look: browse themes shared through Termix-Registry, apply one or copy it into your own theme, and import a theme file from a URL
 - A page, card or panel of a plugin made for an older Termix says it needs an update, with a button to its page on the Plugins page
 - A plugin page that never starts says it is not responding, with a Reload button
 - Add and edit host are one form: Save and connect, Save, Test and Cancel on top, connection and authentication at the left, enabled tools and general options at the right, and every other setting under Advanced settings. Paste a command like ssh user@host -p 2222 to fill it in
@@ -319,7 +320,7 @@
 - The Buttons on host rows setting and its per host menu. Buttons picked before stay on their rows
 - Tunnel gateways. Owners see a notice on the Tunnels page
 - The terminal toolbar and its Files, Docker, Stats and Tunnels panels. Image upload and tmux detach are in the terminal menu
-- The Community layouts and themes setting. Layouts and themes from other authors always stay in their sandbox
+- The Community layouts and themes setting for theme plugins. Community themes are now plain theme files in Look
 - Layout and theme plugins. They are ignored when installed and show as off on the Plugins page, and the layout step is gone from onboarding
 - RustDesk and Moonlight connections. Hosts that had one keep their other connections and show a note instead
 - The Send now and New instance id buttons for usage statistics

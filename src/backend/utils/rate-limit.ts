@@ -243,6 +243,15 @@ export const CORE_RATE_LIMITS: RateLimitRule[] = [
     account: sessionAccount,
   },
   {
+    // Fetches an address the user typed.
+    name: "theme-import",
+    methods: ["POST"],
+    path: /^\/user-preferences\/look\/import$/,
+    perIp: { max: 60, windowMs: MINUTE },
+    perAccount: { max: 20, windowMs: MINUTE },
+    account: sessionAccount,
+  },
+  {
     // Diagnostics reports read a lot and the request check needs no login.
     name: "diagnostics",
     methods: ["GET"],

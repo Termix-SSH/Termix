@@ -10,6 +10,8 @@ import { getLookState, useLookState } from "./theme-choice";
 export const SYSTEM_THEME = "system";
 /** The user's own theme, made in the theme editor or imported. */
 export const OWN_THEME = "own";
+/** The community theme last applied from the registry. */
+export const COMMUNITY_THEME = "community";
 
 export interface ThemeSwatch {
   background: string;
@@ -90,10 +92,12 @@ function fromFile(id: string, theme: ThemeFile): ThemeDef {
   };
 }
 
-/** Built in themes, then the user's own, then the ones an admin added. */
+/** Built in themes, then the user's own and community, then shared ones. */
 export function listThemes(look: LookResponse | null): ThemeDef[] {
   const out = [...BUILTIN_THEMES];
   if (look?.own) out.push(fromFile(OWN_THEME, look.own));
+  if (look?.community)
+    out.push(fromFile(COMMUNITY_THEME, look.community.theme));
   for (const entry of look?.themes ?? [])
     out.push(fromFile(entry.id, entry.theme));
   return out;

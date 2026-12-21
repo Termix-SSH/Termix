@@ -62,6 +62,16 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     },
   }),
 }));
+const gallery = vi.hoisted(() => ({
+  list: vi.fn(),
+  get: vi.fn(),
+  import: vi.fn(),
+}));
+vi.mock("../../../plugins/theme-gallery.js", () => ({
+  listCommunityThemes: gallery.list,
+  getCommunityTheme: gallery.get,
+  importThemeFromUrl: gallery.import,
+}));
 const { default: lookRoutes } =
   await import("../../../database/routes/look.js");
 
@@ -110,6 +120,7 @@ describe("GET /user-preferences/look", () => {
       defaults: { theme: null },
       themes: [],
       own: null,
+      community: null,
       density: "normal",
       safeMode: false,
     });
@@ -124,6 +135,7 @@ describe("GET /user-preferences/look", () => {
       defaults: { theme: "gruvbox" },
       themes: [],
       own: null,
+      community: null,
       density: "normal",
       safeMode: true,
     });
@@ -296,5 +308,70 @@ describe("server themes", () => {
     expect(
       (await getLook()).body.themes.map((t: { id: string }) => t.id),
     ).toEqual(["server-ok"]);
+  });
+});
+
+describe("community themes", () => {
+  const community = { id: "evergreen", theme };
+
+  it("keeps the applied theme on the account and clears it with null", async () => {
+    const res = await send("PUT", "/own", {
+      community: {
+        id: "evergreen",
+        theme: { ...theme, tokens: { ...theme.tokens, bad: "url(x)" } },
+      },
+    });
+    expect(res.body.community).toEqual(community);
+    expect((await getLook()).body.community).toEqual(community);
+    await send("PUT", "/own", { density: "roomy" });
+    expect((await getLook()).body.community).toEqual(community);
+    await send("PUT", "/own", { community: null });
+    expect((await getLook()).body.community).toBeNull();
+  });
+
+  it("refuses something that is not a theme", async () => {
+    for (const bad of [
+      { id: "../x", theme },
+      { id: "evergreen", theme: "nope" },
+      "x",
+    ]) {
+      expect((await send("PUT", "/own", { community: bad })).status).toBe(400);
+    }
+  });
+
+  it("lists themes and gets one", async () => {
+    gallery.list.mockResolvedValue([{ id: "evergreen" }]);
+    gallery.get.mockResolvedValueOnce(theme).mockResolvedValueOnce(null);
+    expect((await send("GET", "/community")).body).toEqual({
+      themes: [{ id: "evergreen" }],
+    });
+    expect((await send("GET", "/community/evergreen")).body).toEqual({ theme });
+    expect((await send("GET", "/community/gone")).status).toBe(404);
+  });
+
+  it("answers 502 without details when the registry is down", async () => {
+    gallery.list.mockRejectedValue(new Error("10.0.0.1 refused"));
+    gallery.get.mockRejectedValue(new Error("10.0.0.1 refused"));
+    for (const path of ["/community", "/community/evergreen"]) {
+      const res = await send("GET", path);
+      expect(res).toEqual({
+        status: 502,
+        body: { error: "Community themes can't be reached" },
+      });
+    }
+  });
+
+  it("imports from a URL and passes the reason on", async () => {
+    gallery.import
+      .mockResolvedValueOnce({ ok: true, theme })
+      .mockResolvedValueOnce({ ok: false, error: "too-big" });
+    const url = "https://example.com/t.json";
+    expect((await send("POST", "/import", { url })).body).toEqual({ theme });
+    expect(await send("POST", "/import", { url })).toEqual({
+      status: 400,
+      body: { error: "too-big" },
+    });
+    expect((await send("POST", "/import", {})).body.error).toBe("bad-url");
+    expect(gallery.import).toHaveBeenCalledTimes(2);
   });
 });
