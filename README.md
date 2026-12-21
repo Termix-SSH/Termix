@@ -17,6 +17,7 @@
 </p>
 
 <p>
+  <a href="https://demo.termix.site/"><img alt="Try the demo" src="https://img.shields.io/badge/Try%20the%20demo-3574f0?style=for-the-badge&labelColor=1a1a1a" /></a>
   <a href="https://donate.termix.site/"><img alt="Donations this month" src="https://img.shields.io/badge/dynamic/json?style=for-the-badge&label=Donations%20this%20month&query=%24.fiatTotal&prefix=%24&url=https%3A%2F%2Ftermix.site%2Fdonation-snapshot.json&color=3574f0&labelColor=1a1a1a" /></a>
 </p>
 
@@ -31,9 +32,16 @@
 
 ## Overview
 
-Termix is a free, open source and self-hosted alternative to Termius. You add your hosts once and then you can open a terminal, move files around, use remote desktop, check on your Docker containers and see how everything is doing. It works in the browser, as a desktop app and on your phone.
+Termix is a free and open source server management app you host yourself. Think Termius, but it runs on your own server and costs nothing. You save your servers once and then do everything from one place:
 
-Want to try it before installing? Check out the [demo](https://demo.termix.site/). Any username and password works.
+- SSH into them, split the screen, and run the same command on a bunch of hosts at once
+- Browse, edit and move files, even straight from one server to another
+- Open remote desktop sessions over RDP or VNC right in the browser
+- Manage Docker containers and compose stacks
+- Set up SSH tunnels and keep an eye on CPU, memory and disk, with alerts when something goes down
+- Share hosts with your team, with users, roles and SSO
+
+Your passwords and keys are stored encrypted on your server. You can use it from any browser, the desktop app on Windows, macOS and Linux, or the iOS and Android app.
 
 <br />
 
