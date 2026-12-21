@@ -10,6 +10,7 @@ import axios, {
   type AxiosInstance,
   type AxiosResponse,
 } from "axios";
+import { isElectron } from "@/lib/electron";
 
 interface RemoteResponse {
   status: number;
@@ -45,6 +46,19 @@ function wireParams(params: unknown): Record<string, unknown> | undefined {
   return typeof params === "object"
     ? (params as Record<string, unknown>)
     : undefined;
+}
+
+/**
+ * The client for a resolved connection origin in a frame, for app.apiFor and
+ * usePluginApiFor alike: "remote" reaches the linked server in the desktop
+ * app, and anything else, or the web, is the plugin's own client.
+ */
+export function frameApiFor<T>(
+  origin: unknown,
+  api: T,
+  remoteApi: T | undefined,
+): T {
+  return origin === "remote" && remoteApi && isElectron() ? remoteApi : api;
 }
 
 export function createFrameRemoteApi(call: PortCall): AxiosInstance {
