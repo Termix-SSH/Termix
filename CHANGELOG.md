@@ -263,10 +263,10 @@
 - Host metrics card settings and layout templates use section cards with a label column and switches
 
 ### Fixed
-- GitHub update checks work through an outbound proxy
 
 - Layout and Overview changes made just before a reload are no longer lost
 - Switching back to a terminal no longer shows old frames or a half drawn line until the window is resized
+- GitHub update checks work through an outbound proxy
 - The bottom bar no longer says disconnected for a few seconds after a terminal connects
 - Reloading no longer piles up old tabs with nothing running under Background on the Connections page
 - Saving remote files to the desktop keeps empty files and accepts any file extension
