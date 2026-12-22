@@ -238,7 +238,7 @@ describe("smb client", () => {
     );
     expect(server!.logins).toEqual(["", "Guest"]);
     await server!.close();
-    const { fs } = await open({}, { username: "" });
+    const { fs } = await open({ namelessStatus: 0xc000000d }, { username: "" });
     expect(await fs.list("/")).toEqual([]);
   });
 

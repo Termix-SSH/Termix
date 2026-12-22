@@ -32,6 +32,7 @@ export const Status = {
   pending: 0x00000103,
   bufferOverflow: 0x80000005,
   noMoreFiles: 0x80000006,
+  invalidParameter: 0xc000000d,
   accessDenied: 0xc0000022,
   endOfFile: 0xc0000011,
   moreProcessing: 0xc0000016,

@@ -34,6 +34,8 @@ export interface SmbServerOptions {
   /** Sends the time, which makes the client sign its login. */
   sendTime?: boolean;
   guest?: boolean;
+  /** What a login without a name gets. */
+  namelessStatus?: number;
   /** Rows in one listing answer. */
   pageRows?: number;
   /** Changes a finished answer before it is signed. */
@@ -526,7 +528,12 @@ class Session {
     const name = user.toString("utf16le");
     this.server.logins.push(name);
     if (this.options.guest) return [0, reply(name ? 1 : 2, Buffer.alloc(0))];
-    if (!name) return [0xc000006d, reply(0, Buffer.alloc(0))];
+    if (!name) {
+      return [
+        this.options.namelessStatus ?? 0xc000006d,
+        reply(0, Buffer.alloc(0)),
+      ];
+    }
     const key = hmacMd5(
       md4(utf16("secret")),
       utf16(name.toUpperCase()),

@@ -564,7 +564,9 @@ export class SmbConnection {
       const refused =
         error instanceof SmbStatusError &&
         (error.status === Status.logonFailure ||
-          error.status === Status.accessDenied);
+          error.status === Status.accessDenied ||
+          // What Windows says to an empty name.
+          error.status === Status.invalidParameter);
       if (login.username || !refused) throw error;
       this.sessionId = 0n;
       await this.setUpSession({ ...login, username: "Guest" });
