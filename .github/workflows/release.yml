@@ -353,6 +353,9 @@ jobs:
         strip-ansi-cjs:strip-ansi
         wrap-ansi-cjs:wrap-ansi
         better-sqlite3:better-sqlite3-multiple-ciphers
+        typescript:@typescript/typescript6
+        @typescript/native:typescript
+        @typescript/old:typescript
 
   verify-beta:
     needs: [prep, translate, security-gate]
