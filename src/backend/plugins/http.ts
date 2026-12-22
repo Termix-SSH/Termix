@@ -384,6 +384,10 @@ export function createPluginRouter({
       );
       (req as Request & { termixPublicRoute?: boolean }).termixPublicRoute =
         true;
+      // A page a feature proxies: its requests go on as they came.
+      if (builtIn && publicRoute.endsWith("/*")) {
+        (req as Request & { termixRawBody?: boolean }).termixRawBody = true;
+      }
       next();
       return;
     }
@@ -395,8 +399,17 @@ export function createPluginRouter({
     // Both parsers ignore a body they do not claim, so multipart still reaches
     // multer untouched. database.ts skips its own global parser for
     // /plugin-api so this limit is the one that actually applies.
-    outer.use(express.json({ limit }));
-    outer.use(express.urlencoded({ limit, extended: true }));
+    const parsers = [
+      express.json({ limit }),
+      express.urlencoded({ limit, extended: true }),
+    ];
+    for (const parse of parsers) {
+      outer.use((req: Request, res: Response, next: NextFunction) => {
+        if ((req as Request & { termixRawBody?: boolean }).termixRawBody)
+          next();
+        else parse(req, res, next);
+      });
+    }
     // No body leaves req.body undefined in Express 5; give handlers {}.
     outer.use((req: Request, _res: Response, next: NextFunction) => {
       req.body ??= {};

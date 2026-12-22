@@ -315,6 +315,36 @@ describe("ctx.http authentication", () => {
     expect((await fetch(`${root}/chooserx/a`)).status).toBe(401);
   });
 
+  it("leaves a built-in feature's proxied page its raw body, and parses the rest", async () => {
+    const router = http.createPluginRouter({
+      manifest: manifest(),
+      options: { public: ["/page/*", "/hook"] },
+      reportError: () => {},
+      builtIn: true,
+    });
+    router.post("/page/a", async (req, res) => {
+      const chunks: Buffer[] = [];
+      for await (const chunk of req) chunks.push(chunk as Buffer);
+      res.json({ raw: Buffer.concat(chunks).toString() });
+    });
+    router.post("/hook", (req, res) => res.json({ parsed: req.body }));
+    router.post("/mine", (req, res) => res.json({ parsed: req.body }));
+
+    const base = await startServer();
+    const send = async (path: string, headers = {}) =>
+      (
+        await fetch(`${base}/plugin-api/sample-plugin${path}`, {
+          method: "POST",
+          headers: { "content-type": "application/json", ...headers },
+          body: '{ "a": 1 }',
+        })
+      ).json();
+
+    expect(await send("/page/a")).toEqual({ raw: '{ "a": 1 }' });
+    expect(await send("/hook")).toEqual({ parsed: { a: 1 } });
+    expect(await send("/mine", authed)).toEqual({ parsed: { a: 1 } });
+  });
+
   it("gives the plugin the user core authenticated, not one the caller named", async () => {
     const router = http.createPluginRouter({
       manifest: manifest(),
