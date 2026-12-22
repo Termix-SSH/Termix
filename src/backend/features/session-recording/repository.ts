@@ -8,10 +8,12 @@ import {
   isNull,
   lt,
   lte,
+  or,
   sql,
   type SQL,
 } from "drizzle-orm";
 import type { FeatureContext } from "../types.js";
+import type { RecordingSort } from "../../../types/session-recording/api.js";
 import { recordingAccess, sessionRecordings } from "./tables.js";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -58,6 +60,10 @@ export interface RecordingFilters {
   protocol?: string;
   from?: string;
   to?: string;
+  /** Part of a host name, a person or a type. */
+  search?: string;
+  sort?: RecordingSort;
+  ascending?: boolean;
   limit?: number;
   offset?: number;
 }
@@ -113,6 +119,33 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
     await db.persist();
   };
 
+  const matching = (filters: RecordingFilters): SQL | undefined => {
+    const where: Array<SQL | undefined> = [];
+    if (filters.userId) where.push(eq(table.userId, filters.userId));
+    if (filters.hostId) where.push(eq(table.hostId, filters.hostId));
+    if (filters.protocol) where.push(eq(table.protocol, filters.protocol));
+    if (filters.from) where.push(gte(table.startedAt, filters.from));
+    if (filters.to) where.push(lte(table.startedAt, filters.to));
+    if (filters.search) {
+      const text = filters.search.toLowerCase().replace(/[!%_]/g, "!$&");
+      const like = (column: unknown) =>
+        sql`lower(${column}) like ${`%${text}%`} escape '!'`;
+      where.push(
+        or(
+          like(table.target),
+          like(table.username),
+          like(table.protocol),
+          // Rows made before 27.1 don't say what they were connected to.
+          and(
+            isNull(table.target),
+            sql`${table.hostId} in (select id from ssh_data where ${like(sql`name`)})`,
+          ),
+        ),
+      );
+    }
+    return and(...where);
+  };
+
   return {
     hostNameOf,
     update,
@@ -149,20 +182,25 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
     },
 
     async list(filters: RecordingFilters): Promise<RecordingRow[]> {
-      const where: SQL[] = [];
-      if (filters.userId) where.push(eq(table.userId, filters.userId));
-      if (filters.hostId) where.push(eq(table.hostId, filters.hostId));
-      if (filters.protocol) where.push(eq(table.protocol, filters.protocol));
-      if (filters.from) where.push(gte(table.startedAt, filters.from));
-      if (filters.to) where.push(lte(table.startedAt, filters.to));
+      const column = table[filters.sort ?? "startedAt"];
+      const order = filters.ascending ? asc : desc;
       return db
         .client()
         .select()
         .from(table)
-        .where(and(...where))
-        .orderBy(desc(table.startedAt), desc(table.id))
+        .where(matching(filters))
+        .orderBy(order(column), desc(table.id))
         .limit(Math.min(Math.max(filters.limit ?? 200, 1), 1000))
         .offset(Math.max(filters.offset ?? 0, 0));
+    },
+
+    async count(filters: RecordingFilters): Promise<number> {
+      const rows = await db
+        .client()
+        .select({ total: sql<number>`count(*)` })
+        .from(table)
+        .where(matching(filters));
+      return Number(rows[0].total);
     },
 
     /** Rows still open: live ones, and what a crash left behind. */

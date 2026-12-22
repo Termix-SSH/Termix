@@ -415,6 +415,37 @@ describe("recording", () => {
     expect(recording.made).toHaveLength(1);
   });
 
+  it("adds a full picture now and then, to seek to", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const { workers } = await start();
+      const [worker] = workers;
+      const asked = () =>
+        worker.posted.filter((m) => m.t === "snapshot").length;
+      const draw = (size: number) =>
+        worker.emit("message", { t: "out", data: "x".repeat(size) });
+      const MB = 1024 * 1024;
+      draw(5 * MB);
+      expect(asked()).toBe(0);
+      vi.advanceTimersByTime(11_000);
+      draw(1);
+      draw(1);
+      expect(asked()).toBe(1);
+      worker.emit("message", { t: "snapshot", data: "y".repeat(MB) });
+      expect(recording.made[0].data.slice(5 * MB, 5 * MB + 22)).toBe(
+        "xx15.termix-keyframe;y",
+      );
+      // A screen that takes more space comes less often.
+      vi.advanceTimersByTime(11_000);
+      draw(5 * MB);
+      expect(asked()).toBe(1);
+      draw(3 * MB);
+      expect(asked()).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("keeps nothing when the session ends before its first picture", async () => {
     const { instance, workers } = await start({}, { on: false });
     const started = instance.setRecording("$c-1", "user 1", true);

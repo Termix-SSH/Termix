@@ -3,6 +3,10 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { NextFunction, Request, Response, Router } from "express";
 import type { FeatureContext } from "../types.js";
+import {
+  RECORDING_SORTS,
+  type RecordingSort,
+} from "../../../types/session-recording/api.js";
 import { recordingName, type AccessLog } from "./access.js";
 import { hashPlain, openPlain, type PlainRecording } from "./crypto.js";
 import { hostSetting, recordingPolicy } from "./policy.js";
@@ -13,7 +17,8 @@ import type {
   RecordingRow,
 } from "./repository.js";
 import { locate } from "./storage.js";
-import { castToText } from "./text.js";
+import { createIndexes } from "./seek.js";
+import { castToText, searchCast } from "./text.js";
 
 // Recordings are evidence about a host, so only admins delete them.
 const DELETE_PERMISSION = "admin.plugins.manage";
@@ -25,6 +30,8 @@ const FILE_TYPES: Record<string, { type: string; extension: string }> = {
     extension: "guac",
   },
 };
+const MAX_SEARCH = 200;
+const MAX_MATCHES = 1000;
 const TEXT = { type: "text/plain; charset=utf-8", extension: "txt" };
 
 const userIdOf = (req: Request) =>
@@ -116,6 +123,7 @@ export function registerRoutes(
   },
 ): void {
   const { repository, recorder, access } = deps;
+  const indexOf = createIndexes();
 
   const handle =
     (what: string, run: (req: Request, res: Response) => Promise<unknown>) =>
@@ -229,6 +237,16 @@ export function registerRoutes(
    *         name: to
    *         schema: { type: string, format: date-time }
    *       - in: query
+   *         name: search
+   *         description: Part of a host name, a person or a type.
+   *         schema: { type: string }
+   *       - in: query
+   *         name: sort
+   *         schema: { type: string, enum: [target, protocol, username, startedAt, duration, sizeBytes], default: startedAt }
+   *       - in: query
+   *         name: order
+   *         schema: { type: string, enum: [asc, desc], default: desc }
+   *       - in: query
    *         name: limit
    *         schema: { type: integer, default: 200, maximum: 1000 }
    *       - in: query
@@ -236,7 +254,7 @@ export function registerRoutes(
    *         schema: { type: integer, default: 0 }
    *     responses:
    *       200:
-   *         description: The recordings.
+   *         description: The recordings, and in total how many match.
    *       403:
    *         description: scope=all without the audit permission.
    */
@@ -252,11 +270,16 @@ export function registerRoutes(
         protocol: text(query.protocol),
         from: text(query.from),
         to: text(query.to),
+        search: text(query.search)?.trim().slice(0, MAX_SEARCH),
+        sort: RECORDING_SORTS.find((sort) => sort === query.sort) as
+          RecordingSort | undefined,
+        ascending: query.order === "asc",
         limit: positive(query.limit),
         offset: positive(query.offset),
       };
       const rows = await repository.list(filters);
       res.json({
+        total: await repository.count(filters),
         logs: await Promise.all(
           rows.map(async (row) => publicRow(await named(row))),
         ),
@@ -401,6 +424,94 @@ export function registerRoutes(
             : recording.read(range?.start, range?.end),
         ),
         res,
+      );
+    }),
+  );
+
+  /**
+   * @openapi
+   * /plugin-api/session-recording/{id}/index:
+   *   get:
+   *     summary: Get how long a recording is and where a player can start in it
+   *     tags:
+   *       - Session Recording
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema: { type: integer }
+   *     responses:
+   *       200:
+   *         description: durationMs, sizeBytes, and points with a time and a byte offset.
+   *       404:
+   *         description: No such recording, it is someone else's, or its file is gone.
+   */
+  router.get(
+    "/:id/index",
+    handle("read the recording", async (req, res) => {
+      const row = await allowed(req, res);
+      if (!row) return;
+      const recording = await open(row);
+      if (!recording) {
+        return res.status(404).json({ error: "The recording file is gone" });
+      }
+      res.setHeader("Cache-Control", "no-store");
+      res.json(await indexOf(row.id, row.format, recording));
+    }),
+  );
+
+  /**
+   * @openapi
+   * /plugin-api/session-recording/{id}/search:
+   *   get:
+   *     summary: Find text in a terminal recording
+   *     description: Upper and lower case count as the same. What full screen programs drew is left out.
+   *     tags:
+   *       - Session Recording
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema: { type: integer }
+   *       - in: query
+   *         name: q
+   *         required: true
+   *         schema: { type: string, maxLength: 200 }
+   *     responses:
+   *       200:
+   *         description: Up to 1000 matches, each with its line and its time in seconds. more says that there are others.
+   *       400:
+   *         description: No text to find, or not a terminal recording.
+   *       404:
+   *         description: No such recording, it is someone else's, or its file is gone.
+   */
+  router.get(
+    "/:id/search",
+    handle("search the recording", async (req, res) => {
+      const row = await allowed(req, res);
+      if (!row) return;
+      const query = text(req.query.q)?.slice(0, MAX_SEARCH);
+      if (!query?.trim()) {
+        return res.status(400).json({ error: "Enter the text to find" });
+      }
+      if (row.format !== "asciicast") {
+        return res
+          .status(400)
+          .json({ error: "Only terminal recordings have text" });
+      }
+      const recording = await open(row);
+      if (!recording) {
+        return res.status(404).json({ error: "The recording file is gone" });
+      }
+      await access.opened("viewed", row, req, false);
+      res.setHeader("Cache-Control", "no-store");
+      res.json(
+        await searchCast(
+          recording.read(),
+          query,
+          MAX_MATCHES,
+          () => res.destroyed,
+        ),
       );
     }),
   );

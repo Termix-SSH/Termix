@@ -120,6 +120,8 @@ describe("who sees a recording", () => {
       ["GET", `/${id}`],
       ["GET", `/${id}/content`],
       ["GET", `/${id}/content?format=text&purpose=download`],
+      ["GET", `/${id}/index`],
+      ["GET", `/${id}/search?q=file`],
       ["GET", `/${id}/access`],
       ["POST", `/${id}/verify`],
       ["PUT", `/${id}/hold`],
@@ -152,6 +154,46 @@ describe("who sees a recording", () => {
     expect(await list("&from=2026-11-15T00:00:00.000Z")).toEqual([b]);
     expect(await list("&limit=1&offset=1")).toEqual([a]);
     expect((await server.request("GET", `/${b}`)).status).toBe(200);
+  });
+
+  it("searches by host, person and type, and says how many match", async () => {
+    auditor();
+    const a = await record();
+    const b = await record({
+      target: "db_50%",
+      userId: "user-2",
+      protocol: "rdp",
+    });
+    const old = await record({ hostId: 1 });
+    change(old, "target", null);
+    const find = async (search: string, more = "") => {
+      const { body } = await server.request(
+        "GET",
+        `/?scope=all&search=${encodeURIComponent(search)}${more}`,
+      );
+      return [body.total, ...body.logs.map((log: { id: number }) => log.id)];
+    };
+    expect(await find("WEB")).toEqual([2, old, a]);
+    expect(await find("user-2")).toEqual([1, b]);
+    expect(await find("rdp")).toEqual([1, b]);
+    expect(await find("_50%")).toEqual([1, b]);
+    expect(await find("%")).toEqual([1, b]);
+    expect(await find("nothing")).toEqual([0]);
+    expect(await find("", "&limit=1")).toEqual([3, old]);
+  });
+
+  it("sorts by any column, and by time for one it doesn't know", async () => {
+    const a = await record({ target: "b" }, CAST + "\n".repeat(50));
+    const b = await record({ target: "a" });
+    const c = await record({ target: "c" });
+    const sorted = async (query: string) =>
+      (await server.request("GET", `/?${query}`)).body.logs.map(
+        (log: { id: number }) => log.id,
+      );
+    expect(await sorted("sort=target&order=asc")).toEqual([b, a, c]);
+    expect(await sorted("sort=target")).toEqual([c, a, b]);
+    expect((await sorted("sort=sizeBytes"))[0]).toBe(a);
+    expect(await sorted("sort=wrappedKey")).toEqual([c, b, a]);
   });
 
   it("needs the view permission, except to ask what applies", async () => {
@@ -303,6 +345,48 @@ describe("reading a recording", () => {
     expect(await times()).toBe(false);
     core.host(1, "includeOutputTimestamps", true);
     expect(await times()).toBe(true);
+  });
+});
+
+describe("seeking and finding", () => {
+  it("tells how long a recording is without counting a view", async () => {
+    const id = await record();
+    const { body } = await server.request("GET", `/${id}/index`);
+    expect(body).toEqual({
+      startMs: 0,
+      durationMs: 2000,
+      sizeBytes: CAST.length,
+      points: [],
+    });
+    expect(core.audits).toEqual([]);
+  });
+
+  it("finds text in a terminal, and counts that as a view", async () => {
+    const id = await record();
+    const { body } = await server.request("GET", `/${id}/search?q=FILE`);
+    expect(body).toEqual({ matches: [{ at: 2, line: "file" }], more: false });
+    expect(core.audits.map((a) => a.action)).toEqual(["recording_viewed"]);
+    const typed = await server.request("GET", `/${id}/search?q=pw`);
+    expect(typed.body.matches).toEqual([]);
+  });
+
+  it("needs a text to find and a terminal to find it in", async () => {
+    const id = await record();
+    expect((await server.request("GET", `/${id}/search?q=`)).status).toBe(400);
+    const desktop = await record(
+      { protocol: "rdp", format: "guacamole" },
+      "4.sync,1.1;",
+    );
+    expect((await server.request("GET", `/${desktop}/search?q=a`)).status).toBe(
+      400,
+    );
+  });
+
+  it("says when the file is gone", async () => {
+    const id = await record();
+    fs.rmSync(core.folder, { recursive: true });
+    expect((await server.request("GET", `/${id}/index`)).status).toBe(404);
+    expect((await server.request("GET", `/${id}/search?q=a`)).status).toBe(404);
   });
 });
 

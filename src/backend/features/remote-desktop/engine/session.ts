@@ -129,6 +129,8 @@ export class EngineSession {
         }
       }, KEY_FRAME_MS);
       this.keyFrames.unref?.();
+    } else if (options.recorder) {
+      options.recorder.screen = (done) => this.snapshot(done);
     }
   }
 

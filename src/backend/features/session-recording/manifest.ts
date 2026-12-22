@@ -17,14 +17,14 @@ export const manifest: PluginManifest = {
   docs: "https://docs.termix.site/plugins/session-recording",
   video: "https://www.youtube.com/watch?v=R2PFOM8eiQo",
   category: "Terminal",
-  icon: "ScrollText",
+  icon: "Video",
   features: [
     "Record terminal, serial and remote desktop sessions",
     "Turn it on per host, for every host, or by hand during a session",
     "Make recording required",
     "Recordings are encrypted on disk and checked for changes",
     "Old recordings are removed by age and by total size",
-    "Download a recording as a file or plain text",
+    "Play, search and export recordings as text, asciicast or video",
     "Auditors see every recording and who opened it",
   ],
   engine: {
@@ -47,6 +47,14 @@ export const manifest: PluginManifest = {
     events: ["user.deleted"],
   },
   contributes: {
+    tabs: [
+      {
+        id: "session-logs",
+        titleKey: "list.title",
+        icon: "Video",
+        openFrom: ["rail", "host-context-menu"],
+      },
+    ],
     permissions: [
       {
         name: "view",
@@ -142,7 +150,8 @@ export const manifest: PluginManifest = {
         },
       ],
       host: {
-        editorGroup: "ssh",
+        // Every session type can be recorded, not only SSH.
+        editorGroup: "top",
         editorOrder: 85,
         enableKey: "enableSessionRecording",
         enableLabelKey: "settings.host.enable.label",
@@ -161,6 +170,8 @@ export const manifest: PluginManifest = {
             labelKey: "settings.host.includeOutputTimestamps.label",
             descriptionKey: "settings.host.includeOutputTimestamps.description",
             default: false,
+            // The export menu offers text with and without times.
+            hidden: true,
           },
         ],
       },

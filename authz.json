@@ -4580,6 +4580,32 @@
       "allowed": "any",
       "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
     },
+    "GET /plugin-api/session-recording/:id/index": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "GET /plugin-api/session-recording/:id/search": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
     "GET /plugin-api/session-recording/:id/access": {
       "access": "user",
       "permission": "session-recording.view",

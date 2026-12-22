@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { castToText } from "../../../features/session-recording/text.js";
+import {
+  castToText,
+  searchCast,
+} from "../../../features/session-recording/text.js";
 
 type Event = [number, string, string];
 
@@ -105,5 +108,55 @@ describe("a terminal recording as text", () => {
       4096,
     );
     expect(out.split("\n")).toHaveLength(3001);
+  });
+});
+
+describe("finding text", () => {
+  const find = (events: Event[], query: string, limit = 10) => {
+    async function* chunks() {
+      for (const event of events)
+        yield Buffer.from(`${JSON.stringify(event)}\n`);
+    }
+    return searchCast(chunks(), query, limit);
+  };
+
+  it("jumps to where the line was finished", async () => {
+    expect(
+      await find(
+        [
+          [1, "o", "$ apt "],
+          [3, "o", "Install\r\n"],
+          [4, "i", "install"],
+          [9, "o", "Installed"],
+        ],
+        "install",
+      ),
+    ).toEqual({
+      matches: [
+        { at: 3, line: "$ apt Install" },
+        { at: 9, line: "Installed" },
+      ],
+      more: false,
+    });
+  });
+
+  it("stops at the limit and says that there is more", async () => {
+    const events = Array.from({ length: 9 }, (_, i): Event => [
+      i,
+      "o",
+      "yes\r\n",
+    ]);
+    const { matches, more } = await find(events, "yes", 3);
+    expect(matches.map((match) => match.at)).toEqual([0, 1, 2]);
+    expect(more).toBe(true);
+  });
+
+  it("shows the part of a very long line that matches", async () => {
+    const { matches } = await find(
+      [[0, "o", `${"a".repeat(2000)}needle${"b".repeat(2000)}`]],
+      "needle",
+    );
+    expect(matches[0].line).toContain("needle");
+    expect(matches[0].line.length).toBeLessThanOrEqual(300);
   });
 });

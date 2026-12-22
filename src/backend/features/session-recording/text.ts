@@ -1,4 +1,5 @@
 import { StringDecoder } from "node:string_decoder";
+import type { RecordingMatch } from "../../../types/session-recording/api.js";
 
 const ESC = "\x1b";
 /** A cursor move can't make a line longer than this. */
@@ -19,7 +20,14 @@ export class LineReader {
   private csi = "";
   private fullScreen = false;
 
-  constructor(private readonly onLine: (text: string, at: number) => void) {}
+  /** `at` is when the line's first character came, `endedAt` its last. */
+  constructor(
+    private readonly onLine: (
+      text: string,
+      at: number,
+      endedAt: number,
+    ) => void,
+  ) {}
 
   write(data: string, at: number): void {
     for (const char of data) this.step(char, at);
@@ -144,7 +152,7 @@ export class LineReader {
   }
 
   private newLine(at: number): void {
-    this.onLine(this.line.join("").trimEnd(), this.lineAt ?? at);
+    this.onLine(this.line.join("").trimEnd(), this.lineAt ?? at, at);
     this.line = [];
     this.column = 0;
     this.lineAt = null;
@@ -165,7 +173,7 @@ function isControl(char: string): boolean {
 type CastEvent = [time: number, type: string, data: string];
 
 /** The events of an asciicast, one at a time. Damaged lines are skipped. */
-async function* castEvents(
+export async function* castEvents(
   chunks: AsyncIterable<Buffer>,
 ): AsyncGenerator<CastEvent> {
   const decoder = new StringDecoder("utf8");
@@ -227,4 +235,36 @@ export async function* castToText(
   }
   reader.end(last);
   if (out) yield out;
+}
+
+const MAX_LINE_SHOWN = 300;
+
+/** The lines of a terminal recording that hold the text, in any case. */
+export async function searchCast(
+  chunks: AsyncIterable<Buffer>,
+  query: string,
+  limit: number,
+  stopped: () => boolean = () => false,
+): Promise<{ matches: RecordingMatch[]; more: boolean }> {
+  const wanted = query.toLowerCase();
+  const matches: RecordingMatch[] = [];
+  const reader = new LineReader((text, _at, endedAt) => {
+    if (matches.length > limit) return;
+    const found = text.toLowerCase().indexOf(wanted);
+    if (found < 0) return;
+    const start = Math.max(0, found - MAX_LINE_SHOWN / 2);
+    matches.push({
+      at: endedAt,
+      line: text.slice(start, start + MAX_LINE_SHOWN).trim(),
+    });
+  });
+  let last = 0;
+  for await (const [time, type, data] of castEvents(chunks)) {
+    if (stopped() || matches.length > limit) break;
+    if (type !== "o") continue;
+    last = time;
+    reader.write(data, time);
+  }
+  reader.end(last);
+  return { matches: matches.slice(0, limit), more: matches.length > limit };
 }

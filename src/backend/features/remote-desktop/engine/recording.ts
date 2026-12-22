@@ -1,3 +1,4 @@
+import { KEYFRAME_OPCODE } from "../../../../types/session-recording/guacamole.js";
 import { encode } from "./protocol.js";
 import {
   recordingPolicy,
@@ -13,6 +14,12 @@ import {
   failureReason,
   type CutShort,
 } from "../../session-recording/writer.js";
+
+/** A full picture this often lets a player seek without reading it all. */
+const KEYFRAME_BYTES = 4 * 1024 * 1024;
+const KEYFRAME_MS = 10_000;
+/** Full pictures stay a small part of the recording. */
+const KEYFRAME_SHARE = 8;
 
 /** Tells a browser whether the session is recorded. */
 export const RECORDING_OPCODE = "termix-recording";
@@ -44,7 +51,14 @@ export class DesktopRecorder {
   /** Recording is required and can't go on, so the session has to end. */
   onRefused: (message: string) => void = () => {};
 
+  /** Set for sessions that have no key frames of their own. */
+  screen: Snapshot | null = null;
+
   private live: LiveRecording | null = null;
+  private sinceKeyframe = 0;
+  private keyframeBytes = 0;
+  private keyframeAt = 0;
+  private asked = false;
   private wrote = false;
   private ended = false;
   private typedKeys = false;
@@ -77,6 +91,8 @@ export class DesktopRecorder {
   output(data: string): void {
     if (this.live && !this.leftOut("recording-exclude-output")) {
       this.write(data);
+      this.sinceKeyframe += data.length;
+      this.askKeyframe();
     }
   }
 
@@ -118,6 +134,29 @@ export class DesktopRecorder {
     return !this.state.required && this.options.settings[setting] === "true";
   }
 
+  private askKeyframe(): void {
+    if (
+      this.asked ||
+      !this.screen ||
+      this.sinceKeyframe <
+        Math.max(KEYFRAME_BYTES, this.keyframeBytes * KEYFRAME_SHARE) ||
+      Date.now() - this.keyframeAt < KEYFRAME_MS
+    ) {
+      return;
+    }
+    const recording = this.live;
+    this.asked = true;
+    const sent = this.screen((data) => {
+      this.asked = false;
+      if (data === null || this.live !== recording) return;
+      this.write(encode(KEYFRAME_OPCODE) + data);
+      this.sinceKeyframe = 0;
+      this.keyframeBytes = data.length;
+      this.keyframeAt = Date.now();
+    });
+    if (!sent) this.asked = false;
+  }
+
   private write(data: string): void {
     this.wrote = true;
     this.live?.write(data);
@@ -146,6 +185,8 @@ export class DesktopRecorder {
       return false;
     }
     this.wrote = false;
+    this.sinceKeyframe = 0;
+    this.keyframeAt = Date.now();
     const started = snapshot
       ? await new Promise<boolean>((resolve) => {
           const asked = snapshot((data) => {
