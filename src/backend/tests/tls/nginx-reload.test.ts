@@ -58,7 +58,11 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  process.env = { ...savedEnv };
+  // Child processes only see the real process.env, so it is never swapped out.
+  for (const key of Object.keys(process.env)) {
+    if (!(key in savedEnv)) delete process.env[key];
+  }
+  Object.assign(process.env, savedEnv);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
