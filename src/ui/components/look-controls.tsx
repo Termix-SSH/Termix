@@ -266,7 +266,7 @@ export function UiFontPicker({
         value={selected}
         aria-label={t("uiFont.label")}
         options={options}
-        className="w-auto min-w-0"
+        className="w-auto min-w-0 flex-1"
         onValueChange={(next) => {
           if (next === CUSTOM_PREFIX) {
             setCustomOn(true);

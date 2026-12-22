@@ -277,7 +277,7 @@ export function ThemeSettings() {
             onValueChange={chooseTheme}
             aria-label={t("settings.look.theme")}
             options={options}
-            className="w-auto min-w-0 flex-1"
+            className="w-auto min-w-form-label flex-1"
           />
           <Button onClick={startEditing}>
             <PaintbrushIcon />

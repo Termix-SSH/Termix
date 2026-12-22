@@ -163,7 +163,7 @@ export function UserList({
             label={t("admin.createUser")}
           />
         )}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-form-label flex-1">
           <SearchBox
             value={search}
             onChange={setSearch}

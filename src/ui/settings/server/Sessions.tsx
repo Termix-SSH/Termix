@@ -19,6 +19,9 @@ import {
   revokeSession,
 } from "@/api/user-management-api";
 import { Muted, SettingRow } from "../parts";
+import { parseServerTime } from "@/lib/server-time";
+
+const when = (value: string) => parseServerTime(value).toLocaleString();
 
 const PAGE_SIZE = 25;
 
@@ -99,8 +102,8 @@ export function Sessions({ userId }: { userId?: string }) {
             detail={
               <Facts>
                 {session.deviceInfo}
-                {t("admin.sessionActive", { time: session.lastActiveAt })}
-                {t("admin.sessionExpires", { time: session.expiresAt })}
+                {t("admin.sessionActive", { time: when(session.lastActiveAt) })}
+                {t("admin.sessionExpires", { time: when(session.expiresAt) })}
               </Facts>
             }
             end={

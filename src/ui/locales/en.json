@@ -3136,7 +3136,7 @@
           },
           "passkeysOnSsoPage": {
             "label": "Show passkeys on the single sign-on page",
-            "description": "Turn this off to hide the Passkeys button on the single sign-on page and keep it on the password page. Useful when your identity provider already handles passkeys. Needs Termix 26.11.1."
+            "description": "Turn this off to hide the Passkeys button on the single sign-on page and keep it on the password page. Useful when your identity provider already handles passkeys."
           }
         }
       }
@@ -5332,7 +5332,7 @@
         "admin": {
           "enabled": {
             "label": "Enable remote desktop",
-            "description": "Allow RDP, VNC and Telnet connections."
+            "description": "Allow RDP, VNC, Telnet, RustDesk and Moonlight connections."
           },
           "useGuacd": {
             "label": "Use an external guacd",
@@ -7784,7 +7784,7 @@
         "caCert": "Custom CA certificate",
         "caCertDesc": "Optional. PEM-encoded CA certificate for OIDC providers using a private or self-signed CA. Leave empty to use the system trust store.",
         "signOutAtProvider": "Sign out of the provider too",
-        "signOutAtProviderDesc": "When someone signs out of Termix, send them to the provider's sign out page so they are signed out there as well. Add this Termix address as an allowed sign out redirect at the provider. Needs Termix 26.11.3 and only works in the browser.",
+        "signOutAtProviderDesc": "When someone signs out of Termix, send them to the provider's sign out page so they are signed out there as well. Add this Termix address as an allowed sign out redirect at the provider. Only works in the browser.",
         "endSessionUrl": "Sign out URL",
         "endSessionUrlDesc": "Leave empty to use the end_session_endpoint the provider lists in its discovery document.",
         "samlMetadata": "IdP metadata URL",
@@ -7832,7 +7832,7 @@
         },
         "allowSelfLink": {
           "label": "Let users link their account",
-          "description": "Users can link a single sign-on account to their Termix account in Settings, Security. Off, only admins can link accounts."
+          "description": "Users can link a single sign-on account to their Termix account in Settings, Account. Off, only admins can link accounts."
         },
         "silentLoginDefault": {
           "label": "Sign in with SSO automatically",
