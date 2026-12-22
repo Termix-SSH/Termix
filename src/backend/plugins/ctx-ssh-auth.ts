@@ -32,6 +32,7 @@ import {
   recordFactorEnrollment,
   removeFactorEnrollment,
 } from "../auth/factor-enrollment.js";
+import { isAskUsername } from "../features/shared/ask-username.js";
 import type { DisposableBag } from "./disposables.js";
 import { redactHostSecrets } from "./ctx-hosts.js";
 import { issueUserToken } from "./ctx-users.js";
@@ -142,7 +143,8 @@ const OVERRIDE_FIELDS = [
 
 /**
  * A secret the plugin set on its copy (a password the user just typed) wins
- * over the stored one; everything else comes from what core resolved.
+ * over the stored one, and so does the name typed for a host saved as "$ask".
+ * Everything else comes from what core resolved.
  */
 function withOverrides(
   resolved: SshConnectHost,
@@ -150,11 +152,15 @@ function withOverrides(
 ): SshConnectHost {
   if (given === (resolved as unknown)) return resolved;
   const source = given as unknown as Record<string, unknown>;
+  const base =
+    isAskUsername(resolved.username) && given.username
+      ? { ...resolved, username: given.username }
+      : resolved;
   const set = OVERRIDE_FIELDS.filter(
     (field) => typeof source[field] === "string" && source[field] !== "",
   );
-  if (set.length === 0) return resolved;
-  const merged = { ...resolved } as unknown as Record<string, unknown>;
+  if (set.length === 0) return base;
+  const merged = { ...base } as unknown as Record<string, unknown>;
   for (const field of set) merged[field] = source[field];
   if (typeof source.authType === "string") merged.authType = source.authType;
   return merged as unknown as SshConnectHost;

@@ -287,6 +287,7 @@
 - Screen readers announce the alert count and the selected host list on the dashboard
 - Copy password on a host with SSH off copies the password saved for its other protocol
 - Mouse wheel scrolling works in tmux with mouse support off
+- Hosts saved with the username $ask log in as the name you type
 - Receiving a file with sz in a terminal saves the completed download
 - Scrolling a host list with hundreds of hosts no longer stutters
 - Plain HTTP pages no longer log a browser warning about the opener policy
