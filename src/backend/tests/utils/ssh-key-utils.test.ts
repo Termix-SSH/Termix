@@ -1,6 +1,5 @@
-import { generateKeyPairSync } from "node:crypto";
+import { createPublicKey, generateKeyPairSync } from "node:crypto";
 import ssh2 from "ssh2";
-import sshpk from "sshpk";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import {
@@ -13,8 +12,6 @@ import {
   isSecurityKeyFile,
   clearUnlockedKeyCache,
 } from "../../utils/ssh-key-utils.js";
-
-const { parsePrivateKey } = sshpk;
 
 // A real OpenSSH ed25519 keypair generated solely for these tests. It grants no
 // access to anything and exists only so the ssh2 parsing path is exercised for
@@ -184,8 +181,11 @@ describe("PKCS#8 runtime key normalization", () => {
       expect(parsed).not.toBeInstanceOf(Error);
       if (parsed instanceof Error) throw parsed;
       expect(
-        parsePrivateKey(prepared).toPublic().toBuffer("pkcs8").toString(),
-      ).toBe(publicKey.export({ type: "spki", format: "pem" }).toString());
+        createPublicKey(parsed.getPublicPEM()).export({
+          type: "spki",
+          format: "pem",
+        }),
+      ).toBe(publicKey.export({ type: "spki", format: "pem" }));
     },
   );
 
@@ -228,18 +228,40 @@ describe("PKCS#8 runtime key normalization", () => {
 });
 
 describe("encrypted OpenSSH keys", () => {
-  const key = sshpk.generatePrivateKey("ed25519");
-  const encrypted = key.toString("openssh", { passphrase: "pw" }).trim();
-
-  it("unlocks once and hands ssh2 a key that needs no passphrase", () => {
-    clearUnlockedKeyCache();
-    const first = preparePrivateKeyForSSH2(encrypted, "pw");
-    const parsed = ssh2.utils.parseKey(first);
-    expect(parsed).not.toBeInstanceOf(Error);
-    expect(parsePrivateKey(first.toString()).fingerprint().toString()).toBe(
-      key.fingerprint().toString(),
+  const generate = (type: string, options: object) =>
+    ssh2.utils.generateKeyPairSync(
+      type as "ed25519",
+      {
+        passphrase: "pw",
+        rounds: 1,
+        ...options,
+      } as never,
     );
-    expect(preparePrivateKeyForSSH2(encrypted, "pw").toString()).toBe(
+  const pair = generate("ed25519", { cipher: "aes256-ctr" });
+  const encrypted = pair.private.trim();
+
+  it.each([
+    ["ed25519", { cipher: "aes256-ctr" }],
+    ["ed25519", { cipher: "aes256-gcm@openssh.com" }],
+    ["rsa", { cipher: "aes256-cbc", bits: 2048 }],
+    ["ecdsa", { cipher: "aes256-ctr", bits: 256 }],
+    ["ecdsa", { cipher: "aes256-ctr", bits: 384 }],
+    ["ecdsa", { cipher: "aes256-ctr", bits: 521 }],
+  ])("unlocks %s with %o and keeps the same key", (type, options) => {
+    clearUnlockedKeyCache();
+    const made = generate(type, options);
+    const locked = made.private.trim();
+    const first = preparePrivateKeyForSSH2(locked, "pw");
+    const parsed = ssh2.utils.parseKey(first);
+    if (parsed instanceof Error) throw parsed;
+    expect(`${parsed.type} ${parsed.getPublicSSH().toString("base64")}`).toBe(
+      made.public.trim(),
+    );
+    const data = Buffer.from("sign me");
+    const publicKey = ssh2.utils.parseKey(made.public);
+    if (publicKey instanceof Error) throw publicKey;
+    expect(publicKey.verify(data, parsed.sign(data) as Buffer)).toBe(true);
+    expect(preparePrivateKeyForSSH2(locked, "pw").toString()).toBe(
       first.toString(),
     );
   });
