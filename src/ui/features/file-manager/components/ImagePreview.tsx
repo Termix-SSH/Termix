@@ -1,6 +1,4 @@
-import React, { useState } from "react";
-import { PhotoProvider, PhotoView } from "react-photo-view";
-import "react-photo-view/dist/react-photo-view.css";
+import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { AlertIcon, DownloadIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
@@ -15,6 +13,13 @@ interface ImagePreviewProps {
     width: number;
     height: number;
   }) => void;
+}
+
+interface Zoom {
+  width: number;
+  /** The point to look at, from 0 to 1. */
+  x: number;
+  y: number;
 }
 
 function getImageDataUrl(content: string, fileName: string): string {
@@ -46,10 +51,39 @@ export function ImagePreview({
   const { t } = useTranslation();
   const [imageLoadError, setImageLoadError] = useState(false);
   const [imageLoading, setImageLoading] = useState(true);
+  const [zoom, setZoom] = useState<Zoom | null>(null);
+  const pane = useRef<HTMLDivElement>(null);
   const imageUrl = getImageDataUrl(content, fileName);
 
+  // Keeps the clicked point where it was, as far as the pane can scroll.
+  useLayoutEffect(() => {
+    const view = pane.current;
+    if (!view || !zoom) return;
+    view.scrollLeft = view.scrollWidth * zoom.x - view.clientWidth / 2;
+    view.scrollTop = view.scrollHeight * zoom.y - view.clientHeight / 2;
+  }, [zoom]);
+
+  const toggleZoom = (event: MouseEvent<HTMLButtonElement>) => {
+    const image = event.currentTarget.querySelector("img");
+    if (zoom || !image) {
+      setZoom(null);
+      return;
+    }
+    const box = image.getBoundingClientRect();
+    // A key press has no position, so it zooms on the middle.
+    const byKey = event.detail === 0;
+    setZoom({
+      width: Math.max(image.naturalWidth, box.width * 2),
+      x: byKey ? 0.5 : (event.clientX - box.left) / box.width,
+      y: byKey ? 0.5 : (event.clientY - box.top) / box.height,
+    });
+  };
+
   return (
-    <div className="p-6 flex items-center justify-center h-full relative">
+    <div
+      ref={pane}
+      className={`h-full relative flex p-6 ${zoom ? "overflow-auto" : "items-center justify-center overflow-hidden"}`}
+    >
       {imageLoadError ? (
         <div className="text-center text-fg-dim">
           <AlertIcon className="size-preview-icon mx-auto mb-4 text-fg-dim" />
@@ -69,36 +103,46 @@ export function ImagePreview({
           )}
         </div>
       ) : (
-        <PhotoProvider maskOpacity={0.7}>
-          <PhotoView src={imageUrl}>
-            <img
-              src={imageUrl}
-              alt={fileName}
-              className="max-w-full max-h-full object-contain cursor-pointer"
-              style={{ maxHeight: "calc(100vh - var(--tmx-menu))" }}
-              onLoad={(e) => {
-                setImageLoading(false);
-                setImageLoadError(false);
+        <button
+          type="button"
+          aria-label={t(zoom ? "fileManager.zoomOut" : "fileManager.zoomIn")}
+          title={t(zoom ? "fileManager.zoomOut" : "fileManager.zoomIn")}
+          className={
+            zoom
+              ? "m-auto shrink-0 cursor-zoom-out"
+              : "flex max-w-full max-h-full min-h-0 items-center justify-center cursor-zoom-in"
+          }
+          onClick={toggleZoom}
+        >
+          <img
+            src={imageUrl}
+            alt={fileName}
+            className={
+              zoom ? "max-w-none" : "max-w-full max-h-full object-contain"
+            }
+            style={zoom ? { width: zoom.width } : undefined}
+            onLoad={(e) => {
+              setImageLoading(false);
+              setImageLoadError(false);
 
-                const img = e.currentTarget;
-                if (
-                  onMediaDimensionsChange &&
-                  img.naturalWidth &&
-                  img.naturalHeight
-                ) {
-                  onMediaDimensionsChange({
-                    width: img.naturalWidth,
-                    height: img.naturalHeight,
-                  });
-                }
-              }}
-              onError={() => {
-                setImageLoading(false);
-                setImageLoadError(true);
-              }}
-            />
-          </PhotoView>
-        </PhotoProvider>
+              const img = e.currentTarget;
+              if (
+                onMediaDimensionsChange &&
+                img.naturalWidth &&
+                img.naturalHeight
+              ) {
+                onMediaDimensionsChange({
+                  width: img.naturalWidth,
+                  height: img.naturalHeight,
+                });
+              }
+            }}
+            onError={() => {
+              setImageLoading(false);
+              setImageLoadError(true);
+            }}
+          />
+        </button>
       )}
 
       {imageLoading && !imageLoadError && (

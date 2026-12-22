@@ -197,7 +197,6 @@
     "react-i18next": "^17.1.13",
     "react-markdown": "^10.1.0",
     "react-pdf": "^11.1.0",
-    "react-photo-view": "^1.2.7",
     "react-syntax-highlighter": "^16.1.2",
     "react-xtermjs": "^1.0.10",
     "reflect-metadata": "^0.2.2",
@@ -213,8 +212,7 @@
     "vite-plugin-svgr": "^5.2.0",
     "vitest": "^5.1.2",
     "xml-crypto": "^6.4.0",
-    "yaml": "^2.9.1",
-    "zmodem.js": "^0.1.10"
+    "yaml": "^2.9.1"
   },
   "lint-staged": {
     "*.{ts,tsx}": [

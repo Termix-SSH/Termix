@@ -402,6 +402,7 @@ export function FileViewer({
             fallback={<PreviewFallback label={t("fileManager.loadingImage")} />}
           >
             <ImagePreview
+              key={file.path}
               content={content}
               fileName={file.name}
               onDownload={onDownload}
