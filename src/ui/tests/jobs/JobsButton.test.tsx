@@ -74,6 +74,17 @@ describe("jobs in the bottom bar", () => {
     expect(m.act).toHaveBeenCalledWith("a", "stop");
   });
 
+  it("shows all of the reason a job failed", () => {
+    const detail = { key: "why" };
+    m.jobs = [job("a", { state: "failed", detail }), job("b", { detail })];
+    render(<JobsButton />);
+    fireEvent.click(screen.getByRole("button"));
+    const cut = (text: string) =>
+      screen.getByText(text).classList.contains("truncate");
+    expect(cut("jobs.state.failed, why")).toBe(false);
+    expect(cut("jobs.state.running, why")).toBe(true);
+  });
+
   it("shows nothing when no job runs", () => {
     const { container } = render(<JobsButton />);
     expect(container.innerHTML).toBe("");

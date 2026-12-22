@@ -72,6 +72,7 @@ function JobsMenu({
             key={j.id}
             title={jobTitle(t, j)}
             detail={detail ? `${state}, ${detail}` : state}
+            wrapDetail={j.state === "failed"}
             progress={
               j.state === "running" && (
                 <JobProgress percent={j.percent} label={jobTitle(t, j)} />
