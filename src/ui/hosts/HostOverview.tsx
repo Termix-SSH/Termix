@@ -37,6 +37,7 @@ import {
   useOverviewData,
   useOverviewSample,
 } from "./overview/use-overview-data";
+import { requestSources } from "./sources/source-request";
 import { useOverviewLayout } from "./overview/use-overview-layout";
 import { overviewCardSize, tileCardId } from "./overview/overview-layout";
 
@@ -95,6 +96,11 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
           )
           .join(", ") ?? ""
       }
+      source={data.source}
+      onSource={(sourceId) => {
+        requestSources({ view: "edit", sourceId });
+        tabs.openSingleton("hosts");
+      }}
       onEdit={
         !editMode && canEditHost(host) && callbacks.editHost
           ? () => callbacks.editHost?.(id)

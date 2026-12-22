@@ -77,6 +77,9 @@ import {
 } from "./rustdesk-video.ts";
 import { useSessionFullscreen } from "./use-session-fullscreen.ts";
 
+/** Opens a display the server already connects. Called for every reconnect. */
+export type OpenScreen = () => Promise<{ token: string; sessionId?: string }>;
+
 interface GuacamoleAppProps {
   hostId?: string;
   tabId?: string;
@@ -84,6 +87,8 @@ interface GuacamoleAppProps {
   isVisible?: boolean;
   /** A quick-connect host: never saved, so the token is minted from its fields. */
   quickConnectHost?: GuacamoleQuickHost;
+  /** Another feature's screen, such as a VM console: it opens the session. */
+  openScreen?: OpenScreen;
   /** Opens the host editor from the connection screen. */
   onEditHost?: () => void;
 }
@@ -164,7 +169,15 @@ export interface GuacamoleAppHandle {
 
 const GuacamoleApp = React.forwardRef<GuacamoleAppHandle, GuacamoleAppProps>(
   function GuacamoleApp(
-    { hostId, tabId, protocol, isVisible = true, quickConnectHost, onEditHost },
+    {
+      hostId,
+      tabId,
+      protocol,
+      isVisible = true,
+      quickConnectHost,
+      openScreen,
+      onEditHost,
+    },
     ref,
   ) {
     const { t } = useTranslation();
@@ -206,6 +219,7 @@ const GuacamoleApp = React.forwardRef<GuacamoleAppHandle, GuacamoleAppProps>(
           tabId={tabId}
           protocol={protocol}
           isVisible={isVisible}
+          openScreen={openScreen}
           onEditHost={quickConnectHost ? undefined : onEditHost}
           ref={ref}
         />
@@ -221,6 +235,7 @@ interface GuacamoleAppInnerProps {
   tabId?: string;
   protocol?: Protocol;
   isVisible: boolean;
+  openScreen?: OpenScreen;
   onEditHost?: () => void;
 }
 
@@ -228,7 +243,16 @@ const GuacamoleAppInner = React.forwardRef<
   GuacamoleAppHandle,
   GuacamoleAppInnerProps
 >(function GuacamoleAppInner(
-  { hostId, hostConfig, hostName, tabId, protocol, isVisible, onEditHost },
+  {
+    hostId,
+    hostConfig,
+    hostName,
+    tabId,
+    protocol,
+    isVisible,
+    openScreen,
+    onEditHost,
+  },
   ref,
 ) {
   const { t } = useTranslation();
@@ -381,6 +405,16 @@ const GuacamoleAppInner = React.forwardRef<
     setError(null);
     setDisplays(null);
 
+    if (openScreen) {
+      const opened = await openScreen();
+      if (stale()) return false;
+      setSessionLookup(
+        opened.sessionId ? { id: opened.sessionId, origin: "local" } : null,
+      );
+      setToken({ value: opened.token, origin: "local" });
+      return true;
+    }
+
     // A session plays the video itself, so it needs a codec both sides know.
     const { password, code } = rustdeskLogin.current;
     const isRustdesk = resolvedProtocolForConnect === "rustdesk";
@@ -501,6 +535,7 @@ const GuacamoleAppInner = React.forwardRef<
     hostConfig,
     tabId,
     choices,
+    openScreen,
     addLog,
     t,
   ]);

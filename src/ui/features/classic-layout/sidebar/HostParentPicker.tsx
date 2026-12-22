@@ -41,12 +41,15 @@ export function HostParentPicker({
   onChange,
   hosts,
   excludeHostId,
+  emptyLabel,
 }: {
   value: string;
   onChange: (hostId: string) => void;
   hosts: Host[];
   /** The host being edited, if any -- excluded from the list along with its descendants. */
   excludeHostId?: string | null;
+  /** Shown while nothing is picked, for a field that is not about a parent. */
+  emptyLabel?: string;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -103,7 +106,7 @@ export function HostParentPicker({
               </span>
             ) : (
               <span className="flex-1 text-left text-fg-dim">
-                {t("hosts.parentHostPickerPlaceholder")}
+                {emptyLabel ?? t("hosts.parentHostPickerPlaceholder")}
               </span>
             )}
             {value && <span className="size-3 shrink-0" />}
@@ -148,7 +151,7 @@ export function HostParentPicker({
               className={cn(menuButtonClass, "text-fg-dim")}
             >
               <XIcon className="size-icon shrink-0" />
-              {t("hosts.parentHostPickerNone")}
+              {emptyLabel ?? t("hosts.parentHostPickerNone")}
             </button>
           )}
           {filtered.map((h) => (

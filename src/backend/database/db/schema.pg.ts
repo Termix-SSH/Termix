@@ -433,6 +433,89 @@ export const hostDefaults = pgTable(
   ],
 );
 
+/**
+ * A place hosts are imported from and kept in step with, like a Proxmox node.
+ * `type` names the source type a feature registers; `config` holds that
+ * type's own form fields and `secrets` its sealed ones, both as JSON.
+ */
+export const hostSources = pgTable(
+  "host_sources",
+  {
+    id: serial("id").primaryKey(),
+    userId: varchar("user_id", { length: 255 })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    name: text("name").notNull(),
+    config: text("config").notNull(),
+    secrets: text("secrets"),
+    // The login new hosts get. No username means the credential's own.
+    authType: text("auth_type").notNull(),
+    credentialId: integer("credential_id").references(() => sshCredentials.id, {
+      onDelete: "set null",
+    }),
+    username: text("username"),
+    folder: text("folder"),
+    placement: text("placement", {
+      enum: ["folder", "group", "parent"],
+    }).notNull(),
+    keepInSync: boolean("keep_in_sync").notNull(),
+    intervalMinutes: integer("interval_minutes").notNull(),
+    onGone: text("on_gone", { enum: ["keep", "tag", "delete"] }).notNull(),
+    // Sources with the same scope list the same machines, like two nodes of
+    // one cluster.
+    scope: text("scope"),
+    lastSyncAt: text("last_sync_at"),
+    lastStatus: text("last_status", { enum: ["ok", "error"] }),
+    // An i18n key with its values, as JSON.
+    lastError: text("last_error"),
+    failCount: integer("fail_count").notNull().default(0),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    index("idx_host_sources_user").on(table.userId),
+    index("idx_host_sources_credential").on(table.credentialId),
+  ],
+);
+
+/**
+ * One machine a source has seen. A row without a host is a machine that was
+ * not picked, or whose host was deleted, so a sync does not add it again;
+ * `waiting` means it was picked but has no address yet. `written` is what the
+ * last sync wrote, which is how a field edited by hand is told apart.
+ */
+export const hostSourceLinks = pgTable(
+  "host_source_links",
+  {
+    id: serial("id").primaryKey(),
+    sourceId: integer("source_id")
+      .notNull()
+      .references(() => hostSources.id, { onDelete: "cascade" }),
+    machineId: varchar("machine_id", { length: 255 }).notNull(),
+    hostId: integer("host_id").references(() => hosts.id, {
+      onDelete: "set null",
+    }),
+    waiting: boolean("waiting").notNull().default(false),
+    written: text("written"),
+    goneAt: text("gone_at"),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("idx_host_source_links_machine").on(
+      table.sourceId,
+      table.machineId,
+    ),
+    index("idx_host_source_links_host").on(table.hostId),
+  ],
+);
+
 export const hostAccess = pgTable(
   "host_access",
   {

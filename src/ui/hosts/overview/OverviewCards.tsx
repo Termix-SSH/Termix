@@ -19,6 +19,7 @@ import { invalidateHostsAndStatusCaches } from "@/lib/hosts-request-cache";
 import { sshHostApi } from "@/main-axios";
 import type { TabShellCallbacks } from "@/shell/tab-registry";
 import type { ServerMetrics } from "../../../types/host-metrics/metrics";
+import type { HostSourceLink } from "@/types/host-sources";
 import type { Host } from "@/types/ui-types";
 import type { OverviewEvent } from "./use-overview-data";
 
@@ -107,13 +108,18 @@ export function DetailsCard({
   credential,
   access,
   jumpNames,
+  source,
   onEdit,
+  onSource,
 }: {
   host: Host;
   credential: string;
   access: string[];
   jumpNames: string;
+  /** Where the host is kept in sync from. */
+  source: HostSourceLink | null;
   onEdit?: () => void;
+  onSource: (id: number) => void;
 }) {
   const { t } = useTranslation();
   const facts: Fact[] = [
@@ -134,6 +140,25 @@ export function DetailsCard({
       value:
         host.permissionLevel &&
         t("hosts.sharing.levels." + host.permissionLevel + ".label"),
+    },
+    {
+      label: t("hostSources.source"),
+      value: source && (
+        <span className="flex min-w-0 items-center gap-2">
+          <Button
+            variant="link"
+            className="min-w-0"
+            onClick={() => onSource(source.sourceId)}
+          >
+            <span className="truncate">{source.name}</span>
+          </Button>
+          {source.gone && (
+            <span className="shrink-0 text-fg-dim">
+              {t("hostSources.goneHost")}
+            </span>
+          )}
+        </span>
+      ),
     },
   ].filter((fact) => fact.value);
   return (

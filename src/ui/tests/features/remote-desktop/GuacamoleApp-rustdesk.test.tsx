@@ -224,3 +224,27 @@ describe("RustDesk sessions", () => {
     });
   });
 });
+
+it("shows a screen another feature opens, without a token of its own", async () => {
+  const openScreen = vi
+    .fn()
+    .mockResolvedValueOnce({ token: "tok", sessionId: "s1" })
+    .mockRejectedValueOnce(new Error("The guest is off"));
+  render(
+    <GuacamoleApp
+      hostId="0"
+      protocol="vnc"
+      quickConnectHost={{ name: "vm", ip: "pve1" }}
+      openScreen={openScreen}
+    />,
+  );
+  await screen.findByTestId("display");
+  expect(openScreen).toHaveBeenCalledTimes(1);
+  expect(state.token).not.toHaveBeenCalled();
+  expect(state.quickToken).not.toHaveBeenCalled();
+  // A reconnect asks for a new one, and shows why it can not.
+  await act(async () => {
+    await state.connect!().catch(() => {});
+  });
+  expect(await screen.findByText(/The guest is off/)).toBeTruthy();
+});

@@ -31,7 +31,7 @@ function link(name = "COM3") {
 
 function open(target = link()) {
   const events = { onOpen: vi.fn(), onData: vi.fn(), onClose: vi.fn() };
-  return { events, line: target.open(events), target };
+  return { events, line: target.open(events, { cols: 80, rows: 24 }), target };
 }
 
 const sent = () =>

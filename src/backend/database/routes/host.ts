@@ -63,6 +63,7 @@ import { registerHostFolderRoutes } from "./host-folder-routes.js";
 import { registerHostNetworkRoutes } from "./host-network-routes.js";
 import { registerHostBulkRoutes } from "./host-bulk-routes.js";
 import { registerHostDefaultsRoutes } from "./host-defaults-routes.js";
+import { registerHostSourceRoutes } from "./host-source-routes.js";
 import { registerHostTagRoutes } from "./host-tag-routes.js";
 import { registerHostStatusRoutes } from "./host-status-routes.js";
 import {
@@ -168,6 +169,13 @@ registerHostTagRoutes(
   authenticateJWT,
   permissionManager.requirePermission("admin.settings.manage"),
 );
+
+registerHostSourceRoutes(router, {
+  authenticateJWT,
+  requireViewPermission: hostGuards.view,
+  requireCreatePermission: hostGuards.create,
+  requireDataAccess,
+});
 
 registerHostStatusRoutes(router, {
   authenticateJWT,

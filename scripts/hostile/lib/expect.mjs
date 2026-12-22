@@ -347,6 +347,22 @@ export const IN_PROCESS = {
     file: "src/ui/tests/features/web-endpoint/frame-messages.test.ts",
     test: "ignores another window, and a page that has an origin",
   },
+  "proxmox.bad-guest": {
+    file: "src/backend/tests/features/proxmox/routes.test.ts",
+    test: "refuses a guest or action it does not know",
+  },
+  "proxmox.bad-node-name": {
+    file: "src/backend/tests/features/proxmox/console.test.ts",
+    test: "refuses a node or id that could break the command",
+  },
+  "proxmox.ticket-in-command": {
+    file: "src/backend/tests/features/proxmox/console.test.ts",
+    test: "reads the VNC ticket from stdin, never the command line",
+  },
+  "host-source.other-user": {
+    file: "src/backend/tests/database/routes/host-source-routes.test.ts",
+    test: "is only there for its owner",
+  },
   "settings.bad-server-theme": {
     file: "src/backend/tests/database/routes/look.test.ts",
     test: "refuse bad ids, bad files and more than 20",

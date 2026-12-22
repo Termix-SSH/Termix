@@ -2,6 +2,7 @@ import {
   cleanup,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
 } from "@testing-library/react";
@@ -23,6 +24,8 @@ const m = vi.hoisted(() => ({
   editHost: vi.fn(),
   confirm: vi.fn(async () => true),
   tiles: [] as unknown[],
+  openSingleton: vi.fn(),
+  source: vi.fn(async (): Promise<unknown> => null),
   access: vi.fn(async () => ({
     accessList: [{ username: "bob" }, { roleDisplayName: "Ops" }],
   })),
@@ -34,7 +37,7 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/shell/controller/ShellControllerProvider", () => ({
   useShellController: () => ({
     hosts: { list: m.list, reload: m.reload },
-    tabs: { open: m.open },
+    tabs: { open: m.open, openSingleton: m.openSingleton },
     callbacks: { editHost: m.editHost },
   }),
 }));
@@ -88,6 +91,7 @@ vi.mock("@/api/dashboard-api", () => ({
     { hostId: 2, type: "terminal", timestamp: "2026-12-01T11:00:00Z" },
   ],
 }));
+vi.mock("@/api/host-sources-api", () => ({ getSourceOfHost: m.source }));
 vi.mock("@/api/rbac-api", () => ({ getHostAccess: m.access }));
 vi.mock("@/api/credentials-api", () => ({
   getCredentials: async () => [{ id: 5, name: "deploy key" }],
@@ -98,6 +102,7 @@ vi.mock("@/sidebar/HostManagerData", () => ({
 vi.mock("@/jobs", () => ({ useAppJobs: () => [] }));
 
 import { HostOverview } from "@/hosts/HostOverview";
+import { useSourcesRequest } from "@/hosts/sources/source-request";
 
 const dockerTool = {
   id: "docker",
@@ -330,5 +335,28 @@ describe("HostOverview", () => {
   it("shows a lock note from a host lock plugin", () => {
     show({ lock: { pluginName: "Hosts Config", note: "from git" } } as never);
     expect(screen.getByText("Hosts Config | from git")).toBeTruthy();
+  });
+});
+
+describe("the source of a host", () => {
+  it("is shown with a link that opens it", async () => {
+    m.source.mockResolvedValueOnce({
+      sourceId: 3,
+      name: "Lab nodes",
+      type: "fake",
+      gone: true,
+    });
+    show();
+    fireEvent.click(await screen.findByText("Lab nodes"));
+    expect(screen.getByText("hostSources.goneHost")).toBeTruthy();
+    expect(m.openSingleton).toHaveBeenCalledWith("hosts");
+    const { result } = renderHook(() => useSourcesRequest());
+    expect(result.current).toEqual({ view: "edit", sourceId: 3 });
+  });
+
+  it("is not asked for on a shared host", async () => {
+    show({ isShared: true });
+    await waitFor(() => expect(m.calls.length).toBeGreaterThan(0));
+    expect(m.source).not.toHaveBeenCalled();
   });
 });

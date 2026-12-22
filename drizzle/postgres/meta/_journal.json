@@ -617,6 +617,13 @@
       "when": 1797854535687,
       "tag": "0087_abandoned_spirit",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1797926339720,
+      "tag": "0088_amused_microchip",
+      "breakpoints": true
     }
   ]
 }

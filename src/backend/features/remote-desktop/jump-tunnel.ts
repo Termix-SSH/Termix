@@ -1,4 +1,5 @@
 import net from "net";
+import type { Duplex } from "stream";
 import type { Client } from "ssh2";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { RemoteDesktopLogger } from "./log.js";
@@ -93,10 +94,36 @@ async function forwardThroughChain(
   const { client, dispose } = await ctx.ssh.jumpChain<Client>(
     request.jumpHosts,
   );
+  return listenForDisplay(log, {
+    bindHost: request.bindHost,
+    allowPeer: request.allowPeer,
+    dispose,
+    dial: () =>
+      new Promise((resolve, reject) =>
+        client.forwardOut(
+          "127.0.0.1",
+          0,
+          request.targetHost,
+          request.targetPort,
+          (error, stream) => (error ? reject(error) : resolve(stream)),
+        ),
+      ),
+  });
+}
 
+/** A local port where every connection gets a stream of its own from `dial`. */
+export async function listenForDisplay(
+  log: RemoteDesktopLogger,
+  options: {
+    bindHost: string;
+    allowPeer?: PeerCheck | null;
+    dial: () => Promise<Duplex>;
+    dispose: () => unknown;
+  },
+): Promise<JumpTunnel> {
   const sockets = new Set<net.Socket>();
   const server = net.createServer((socket) => {
-    if (request.allowPeer && !request.allowPeer(socket.remoteAddress)) {
+    if (options.allowPeer && !options.allowPeer(socket.remoteAddress)) {
       refusePeer(log, socket);
       return;
     }
@@ -104,20 +131,17 @@ async function forwardThroughChain(
     socket.once("close", () => sockets.delete(socket));
     // An unhandled socket error would take the whole backend down.
     socket.on("error", () => socket.destroy());
-    client.forwardOut(
-      "127.0.0.1",
-      0,
-      request.targetHost,
-      request.targetPort,
-      (error, stream) => {
-        if (error) {
-          socket.destroy();
+    options.dial().then(
+      (stream) => {
+        stream.on("error", () => socket.destroy());
+        if (socket.destroyed) {
+          stream.destroy();
           return;
         }
-        stream.on("error", () => socket.destroy());
         socket.once("close", () => stream.destroy());
         socket.pipe(stream).pipe(socket);
       },
+      () => socket.destroy(),
     );
   });
 
@@ -126,12 +150,12 @@ async function forwardThroughChain(
     port = await new Promise<number>((resolve, reject) => {
       server.once("error", reject);
       // listen-host-ok: an external guacd in another container dials in
-      server.listen(0, request.bindHost, () =>
+      server.listen(0, options.bindHost, () =>
         resolve((server.address() as net.AddressInfo).port),
       );
     });
   } catch (error) {
-    await dispose();
+    await options.dispose();
     throw error;
   }
 
@@ -140,7 +164,7 @@ async function forwardThroughChain(
     close: () => {
       for (const socket of sockets) socket.destroy();
       server.close();
-      void dispose();
+      void options.dispose();
     },
   };
 }

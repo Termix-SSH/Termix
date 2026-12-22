@@ -30,6 +30,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
   createCurrentSshCredentialUsageRepository: deletingRepo("usage"),
   createCurrentHostRepository: deletingRepo("hosts"),
   createCurrentCredentialRepository: deletingRepo("credentials"),
+  createCurrentHostSourceRepository: deletingRepo("host sources"),
 }));
 
 vi.mock("../../../plugins/activity-provider.js", () => ({
@@ -134,6 +135,7 @@ describe("resetUserPassword", () => {
       "activity:user-1",
       "hosts:user-1",
       "credentials:user-1",
+      "host sources:user-1",
     ]);
     expect(calls.dataWipedEvents).toEqual([{ userId: "user-1" }]);
     expect(calls.rotatedFor).toEqual(["user-1"]);

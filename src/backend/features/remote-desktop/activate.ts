@@ -29,7 +29,10 @@ import { createLogger } from "./log.js";
 import { PAGE_PATH } from "./moonlight/stream-page.js";
 import { migrateGuacdHosts } from "./guacd-host.js";
 import { registerOperations } from "./operations.js";
-import { createConsoleService } from "./console-service.js";
+import {
+  createConsoleService,
+  setRunningConsoleService,
+} from "./console-service.js";
 
 export async function activate(ctx: PluginContext) {
   const log = createLogger(ctx.log);
@@ -144,10 +147,17 @@ export async function activate(ctx: PluginContext) {
       ),
   });
 
-  ctx.services.provide(
-    "remote-desktop.console",
-    createConsoleService({ ctx, log, tokens, sessions, guacd, engineMode }),
-  );
+  const displays = createConsoleService({
+    ctx,
+    log,
+    tokens,
+    sessions,
+    guacd,
+    engineMode,
+  });
+  ctx.services.provide("remote-desktop.console", { open: displays.open });
+  setRunningConsoleService(displays);
+  ctx.disposables.add(() => setRunningConsoleService(null));
 
   // Both engines own their WebSocketServer, so they take the raw upgrade.
   // Public because a display authenticates with the encrypted, single-use

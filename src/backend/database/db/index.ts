@@ -1568,6 +1568,57 @@ const migrateSchema = () => {
   }
 
   try {
+    sqlite.exec(`
+      CREATE TABLE IF NOT EXISTS host_sources (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL,
+        type TEXT NOT NULL,
+        name TEXT NOT NULL,
+        config TEXT NOT NULL,
+        secrets TEXT,
+        auth_type TEXT NOT NULL,
+        credential_id INTEGER,
+        username TEXT,
+        folder TEXT,
+        placement TEXT NOT NULL,
+        keep_in_sync INTEGER NOT NULL,
+        interval_minutes INTEGER NOT NULL,
+        on_gone TEXT NOT NULL,
+        scope TEXT,
+        last_sync_at TEXT,
+        last_status TEXT,
+        last_error TEXT,
+        fail_count INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+        FOREIGN KEY (credential_id) REFERENCES ssh_credentials (id) ON DELETE SET NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_host_sources_user ON host_sources (user_id);
+      CREATE INDEX IF NOT EXISTS idx_host_sources_credential ON host_sources (credential_id);
+      CREATE TABLE IF NOT EXISTS host_source_links (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source_id INTEGER NOT NULL,
+        machine_id TEXT NOT NULL,
+        host_id INTEGER,
+        waiting INTEGER NOT NULL DEFAULT 0,
+        written TEXT,
+        gone_at TEXT,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (source_id) REFERENCES host_sources (id) ON DELETE CASCADE,
+        FOREIGN KEY (host_id) REFERENCES ssh_data (id) ON DELETE SET NULL
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_host_source_links_machine ON host_source_links (source_id, machine_id);
+      CREATE INDEX IF NOT EXISTS idx_host_source_links_host ON host_source_links (host_id);
+    `);
+  } catch (createError) {
+    databaseLogger.warn("Failed to create the host source tables", {
+      operation: "schema_migration",
+      error: createError,
+    });
+  }
+
+  try {
     if (getRawSettingValue("rbac_permission_levels_v2") === null) {
       sqlite.exec(
         "UPDATE host_access SET permission_level = 'connect' WHERE permission_level = 'view'",

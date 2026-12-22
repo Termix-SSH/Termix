@@ -218,6 +218,7 @@ function runBoot(env: Record<string, string>) {
     },
     "./plugins/index.js": { initializePlugins },
     "./upgrade/boot-migrations.js": { runPluginDataMigrations: async () => {} },
+    "./hosts/sources/schedule.js": { startHostSourceSchedule: noop },
     "./plugins/auto-update.js": { startPluginAutoUpdate: noop },
     "./plugins/revocations.js": { startTrustChecks: noop },
     "./updates/desktop-update-check.js": { startDesktopUpdateCheck: noop },

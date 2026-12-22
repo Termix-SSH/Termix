@@ -90,7 +90,14 @@ vi.mock("@/features/classic-layout/sidebar/HostShareModal", () => ({
   ),
 }));
 
+vi.mock("@/hosts/sources/SourcesView", () => ({
+  SourcesView: (props: { request: { view: string }; onClose: () => void }) => (
+    <button onClick={props.onClose}>sources {props.request.view}</button>
+  ),
+}));
+
 import { HostsPage } from "@/hosts/HostsPage";
+import { requestSources } from "@/hosts/sources/source-request";
 import { filterHosts, statSort } from "@/hosts/host-columns";
 import { registerHostStats } from "@/hosts/host-stats";
 import { clearShareRequest, requestShare } from "@/hosts/share-request";
@@ -339,4 +346,16 @@ describe("HostsPage", () => {
     expect(m.open).toHaveBeenCalledWith(m.list[0], "host-overview");
     expect(screen.getByText("root@10.0.0.4")).toBeTruthy();
   });
+});
+
+it("shows the sources from its import menu, and when another screen asks", async () => {
+  m.list = [host(1)];
+  render(<HostsPage />);
+  openMenu("hostsPage.importExport");
+  fireEvent.click(await screen.findByText("hostSources.title"));
+  fireEvent.click(await screen.findByText("sources list"));
+  expect(screen.getByText("host001")).toBeTruthy();
+  act(() => requestSources({ view: "edit", sourceId: 4 }));
+  fireEvent.click(await screen.findByText("sources edit"));
+  expect(screen.getByText("host001")).toBeTruthy();
 });

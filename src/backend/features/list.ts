@@ -25,6 +25,8 @@ import { migrations as ldapMigrations } from "./ldap/migrations.js";
 import { manifest as loginSecurity } from "./login-security/manifest.js";
 import { manifest as opkssh } from "./opkssh/manifest.js";
 import { migrations as opksshMigrations } from "./opkssh/migrations.js";
+import { manifest as proxmox } from "./proxmox/manifest.js";
+import { migrations as proxmoxMigrations } from "./proxmox/migrations.js";
 import { manifest as remoteDesktop } from "./remote-desktop/manifest.js";
 import { manifest as secretSources } from "./secret-sources/manifest.js";
 import { migrations as secretSourcesMigrations } from "./secret-sources/migrations.js";
@@ -114,6 +116,11 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     manifest: opkssh,
     migrations: opksshMigrations,
     load: () => import("./opkssh/index.js"),
+  },
+  {
+    manifest: proxmox,
+    migrations: proxmoxMigrations,
+    load: () => import("./proxmox/index.js"),
   },
   {
     manifest: remoteDesktop,

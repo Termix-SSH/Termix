@@ -343,14 +343,14 @@ describe("decideOldPlugins", () => {
       plugin("kerberos", {
         contributes: { auth: { sshAuthTypes: ["kerberos"] } },
       }),
-      plugin("proxmox"),
+      plugin("ansible"),
     ];
     h.rawRows = [
       { match: /auth_type/, rows: [{ t: "kerberos" }, { t: null }] },
       {
         match: /default_overrides/,
         rows: [
-          { o: JSON.stringify({ proxmox: ["node"], notes: [] }) },
+          { o: JSON.stringify({ ansible: ["node"], notes: [] }) },
           { o: "not json" },
         ],
       },
@@ -359,7 +359,7 @@ describe("decideOldPlugins", () => {
     expect(record.plugins.kerberos.reasons).toEqual([
       { kind: "hosts", detail: "kerberos" },
     ]);
-    expect(record.plugins.proxmox.reasons).toEqual([
+    expect(record.plugins.ansible.reasons).toEqual([
       { kind: "hosts", detail: "defaults" },
     ]);
   });

@@ -9929,6 +9929,111 @@
         "noPort": "No port was chosen",
         "noBackend": "The desktop app could not reach its serial service"
       }
+    },
+    "proxmox": {
+      "plugin": {
+        "name": "Proxmox",
+        "description": "Import Proxmox VE guests as hosts, start and stop them and open their console."
+      },
+      "guests": {
+        "title": "Guests"
+      },
+      "console": "Console",
+      "noHost": "Open this from a Proxmox host",
+      "searchGuests": "Search guests",
+      "refresh": "Refresh",
+      "retry": "Try again",
+      "loadFailed": "Could not read the guests",
+      "noGuests": "No VMs or containers",
+      "noMatch": "No guests match",
+      "columns": {
+        "name": "Name",
+        "id": "ID",
+        "type": "Type",
+        "state": "State",
+        "node": "Node",
+        "host": "Host"
+      },
+      "type": {
+        "qemu": "VM",
+        "lxc": "Container"
+      },
+      "state": {
+        "running": "Running",
+        "stopped": "Stopped",
+        "paused": "Paused",
+        "suspended": "Suspended",
+        "working": "Working"
+      },
+      "actions": {
+        "console": "Open console",
+        "serial": "Open serial console",
+        "openHost": "Open host",
+        "start": "Start",
+        "shutdown": "Shut down",
+        "reboot": "Reboot",
+        "stop": "Stop now"
+      },
+      "hostMenu": {
+        "start": "Start guest",
+        "stop": "Stop guest"
+      },
+      "confirmStop": {
+        "title": "Stop {{name}} now?",
+        "hint": "This is like pulling the plug. Unsaved work in the guest can be lost."
+      },
+      "import": {
+        "menuItem": "Import from Proxmox",
+        "action": "Import guests"
+      },
+      "job": {
+        "start": "Start {{name}}",
+        "shutdown": "Shut down {{name}}",
+        "reboot": "Reboot {{name}}",
+        "stop": "Stop {{name}}",
+        "failed": "Proxmox did not do it. The server log says why."
+      },
+      "errors": {
+        "connect": "Could not reach the Proxmox host. Check that its SSH login works.",
+        "hostKey": "The Proxmox host's key is not trusted yet, or it changed. Open a terminal to the host once to check it.",
+        "notProxmox": "This host does not run Proxmox VE",
+        "refused": "Proxmox refused. The host's login needs root or sudo.",
+        "unreadable": "Proxmox gave an answer Termix cannot read",
+        "noHost": "The Proxmox host is not in Termix any more",
+        "noAccess": "You need edit access to the Proxmox host",
+        "noGuest": "This guest is not on the Proxmox host any more",
+        "notRunning": "The guest is not running",
+        "needsRoot": "A console needs a root login, or sudo, on the Proxmox host",
+        "noScreen": "Remote Desktop is turned off, so a VM's screen cannot open",
+        "console": "The console did not open. The server log says why.",
+        "closed": "The console closed"
+      },
+      "source": {
+        "name": "Proxmox VE",
+        "node": "node",
+        "host": {
+          "label": "Proxmox host",
+          "hint": "A host in Termix that runs Proxmox VE. The whole cluster is read through it."
+        },
+        "prefixes": {
+          "label": "Preferred networks",
+          "hint": "Used when a guest has more than one address, like 10.0.0., 192.168."
+        }
+      },
+      "permissions": {
+        "guests": {
+          "title": "Manage Proxmox guests",
+          "description": "Start, stop and reboot VMs and containers on Proxmox nodes you can edit."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Proxmox VE",
+            "description": "This host is a Proxmox node. Adds Guests to its tools."
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -10254,5 +10359,99 @@
     "customName": "Font name",
     "customPlaceholder": "An installed font, like Fira Sans",
     "monospace": "Monospace"
+  },
+  "hostSources": {
+    "title": "Sources",
+    "add": "Add source",
+    "name": "Name",
+    "type": "Type",
+    "pickType": "Pick a type",
+    "pickHost": "Pick a host",
+    "hosts": "Hosts",
+    "lastSync": "Last sync",
+    "status": "Status",
+    "syncing": "Syncing",
+    "off": "Turned off",
+    "goneCount_one": "{{count}} machine is gone",
+    "goneCount_other": "{{count}} machines are gone",
+    "goneHost": "gone there",
+    "inSync": "In sync",
+    "ok": "Imported",
+    "never": "Not synced yet",
+    "syncNow": "Sync now",
+    "syncFailed": "Could not sync {{name}}",
+    "removeConfirm": "Remove {{name}}?",
+    "removeHint": "Its hosts stay in Termix and stop syncing.",
+    "removeFailed": "Could not remove {{name}}",
+    "loadFailed": "Could not load the sources",
+    "linked": "Sources run on your linked server. Open Termix there to change them.",
+    "none": "No sources yet",
+    "noneHint": "A source adds the machines it finds as hosts and can keep them in sync.",
+    "source": "Source",
+    "editTitle": "Edit {{name}}",
+    "importCount_one": "Import {{count}} machine",
+    "importCount_other": "Import {{count}} machines",
+    "checkFields": "Check the marked field",
+    "checkField": "Check this value",
+    "readFailed": "Could not read the machines",
+    "saveFailed": "Could not save the source",
+    "secretSaved": "Saved. Type a new one to change it.",
+    "found_one": "{{count}} machine found",
+    "found_other": "{{count}} machines found",
+    "machines": "Machines",
+    "read": "Find machines",
+    "readAgain": "Find again",
+    "readHint": "Fill in the source, then find its machines.",
+    "readHintSaved": "Find its machines to import more of them.",
+    "newHosts": "New hosts",
+    "login": "Login",
+    "loginNoneHint": "Each host asks for its login when you connect.",
+    "pickCredential": "Pick a credential",
+    "noCredentials": "You have no saved credentials yet. Add one on the Credentials page.",
+    "folderHint": "Empty uses {{folder}}",
+    "folderHintUnread": "Empty uses a folder named after the source",
+    "placement": {
+      "label": "Group by {{parent}}",
+      "folder": "No, keep them together",
+      "group": "A folder for each",
+      "parent": "Under the host of each"
+    },
+    "sync": "Sync",
+    "keepInSync": "Keep in sync",
+    "keepInSyncHint": "New machines are added, and names and addresses follow the source. Anything you change on a host yourself stays.",
+    "interval": "Check",
+    "everyHours_one": "Every hour",
+    "everyHours_other": "Every {{count}} hours",
+    "everyMinutes_one": "Every minute",
+    "everyMinutes_other": "Every {{count}} minutes",
+    "gone": {
+      "label": "When a machine is gone",
+      "keep": "Keep the host",
+      "tag": "Keep and tag it",
+      "delete": "Delete the host",
+      "deleteHint": "The host, its settings and its history are deleted for good."
+    },
+    "inOther": "In another source",
+    "linkedTo": "Host {{name}}",
+    "willLink": "Links to {{name}}",
+    "leftOut": "Left out before",
+    "noMatch": "Nothing matches",
+    "noMachines": "No machines found",
+    "pickAll": "All machines",
+    "pickedCount": "{{count}} of {{total}} picked",
+    "error": {
+      "typeOff": "This kind of source is turned off",
+      "notAllowed": "You may no longer use this kind of source",
+      "failed": "The sync did not finish. The server log says why."
+    },
+    "job": {
+      "importing": "Import from {{name}}",
+      "syncing": "Sync {{name}}",
+      "partial_one": "{{count}} machine could not be saved. The server log says why.",
+      "partial_other": "{{count}} machines could not be saved. The server log says why.",
+      "doneWaiting": "{{added}} added, {{waiting}} without an address left for the next sync",
+      "doneNotAdded": "{{updated}} updated, {{count}} new not added",
+      "done": "{{added}} added, {{updated}} updated, {{gone}} gone"
+    }
   }
 }

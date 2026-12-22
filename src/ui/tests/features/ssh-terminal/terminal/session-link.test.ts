@@ -12,7 +12,7 @@ vi.mock("@/lib/plugin-transport", async (importOriginal) => ({
 }));
 
 let events: TerminalLinkEvents;
-const line = { write: vi.fn(), close: vi.fn() };
+const line = { write: vi.fn(), resize: vi.fn(), close: vi.fn() };
 const open = vi.fn((next: TerminalLinkEvents) => {
   events = next;
   return line;
@@ -45,7 +45,10 @@ describe("a terminal over a link", () => {
   it("opens the link instead of a socket and never asks for a username", async () => {
     const { session, socket } = linked();
     await session.connectToHost(80, 24);
-    expect(open).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
+      cols: 80,
+      rows: 24,
+    });
     expect(pluginWsUrl).not.toHaveBeenCalled();
     expect(session.state.askingUsername).toBe(false);
     expect(session.state).toMatchObject({
@@ -61,7 +64,7 @@ describe("a terminal over a link", () => {
     });
   });
 
-  it("draws what comes in and sends only input", async () => {
+  it("draws what comes in and sends input and the size", async () => {
     const { session, term } = await connected();
     const seen = vi.fn();
     session.handle.subscribeOutput(seen);
@@ -74,7 +77,8 @@ describe("a terminal over a link", () => {
     );
     term.input("en\r");
     session.handle.sendInput("show ver\r");
-    session.send({ type: "resize", data: { cols: 1, rows: 1 } });
+    session.send({ type: "resize", data: { cols: 100, rows: 30 } });
+    expect(line.resize).toHaveBeenCalledWith(100, 30);
     session.send({ type: "input", data: 5 });
     expect(line.write.mock.calls).toEqual([["en\r"], ["show ver\r"]]);
   });

@@ -29,7 +29,7 @@ import { HostFeatureFields } from "@/settings/HostPluginSections";
 import { SectionCard } from "@/components/section-card";
 import { isElectron } from "@/lib/electron";
 import { toast } from "sonner";
-import type { GuacamoleAppHandle } from "./GuacamoleApp";
+import type { GuacamoleAppHandle, OpenScreen } from "./GuacamoleApp";
 import type { MoonlightAppHandle } from "./MoonlightApp";
 import { editHostAction } from "@/components/connection/connection-status";
 import { GuacdCheck } from "./GuacdCheck";
@@ -221,6 +221,41 @@ function RemoteDesktopTab({
             ? quickConnectGuacHost(record, tab.type as Protocol)
             : undefined
         }
+      />
+    </Suspense>
+  );
+}
+
+/**
+ * The session tab for a screen another feature opens, registered as
+ * "remote-desktop.screen". It has no host row, only a name and an address.
+ */
+function RemoteScreen({
+  name,
+  detail,
+  openScreen,
+  tabId,
+  isVisible,
+  handleRef,
+}: {
+  name: string;
+  detail: string;
+  openScreen: OpenScreen;
+  tabId: string;
+  isVisible: boolean;
+  handleRef?: Ref<GuacamoleAppHandle>;
+}) {
+  const [host] = useState(() => ({ name, ip: detail }));
+  return (
+    <Suspense fallback={null}>
+      <GuacamoleApp
+        ref={handleRef}
+        hostId="0"
+        tabId={tabId}
+        protocol="vnc"
+        isVisible={isVisible}
+        quickConnectHost={host}
+        openScreen={openScreen}
       />
     </Suspense>
   );
@@ -612,6 +647,10 @@ export function activate(app: TermixApp): void {
     >,
   });
   if (app.guest) return;
+  app.registerComponent(
+    "remote-desktop.screen",
+    RemoteScreen as unknown as ComponentType<Record<string, unknown>>,
+  );
 
   // The share button lives here, contributed by session sharing.
   app.declareActionSlot({

@@ -385,6 +385,78 @@
     "GET /host/policy": {
       "access": "user"
     },
+    "GET /host/sources": {
+      "access": "user",
+      "permission": "hosts.view"
+    },
+    "POST /host/sources": {
+      "access": "user",
+      "permission": "hosts.create"
+    },
+    "DELETE /host/sources/:id": {
+      "access": "user",
+      "permission": "hosts.create",
+      "resource": {
+        "kind": "own",
+        "fixture": "host.source"
+      },
+      "params": {
+        "id": "host.source"
+      },
+      "destructive": true
+    },
+    "PATCH /host/sources/:id": {
+      "access": "user",
+      "permission": "hosts.create",
+      "resource": {
+        "kind": "own",
+        "fixture": "host.source"
+      },
+      "params": {
+        "id": "host.source"
+      },
+      "body": {
+        "name": "authz",
+        "config": {
+          "hostId": "{{host}}"
+        }
+      }
+    },
+    "POST /host/sources/:id/sync": {
+      "access": "user",
+      "permission": "hosts.create",
+      "resource": {
+        "kind": "own",
+        "fixture": "host.source"
+      },
+      "params": {
+        "id": "host.source"
+      }
+    },
+    "GET /host/sources/of/:hostId": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Only looks through the caller's own sources, so any other host answers null"
+    },
+    "POST /host/sources/preview": {
+      "access": "user",
+      "permission": "hosts.create",
+      "resource": {
+        "kind": "own",
+        "fixture": "host.source",
+        "key": "id"
+      },
+      "body": {
+        "type": "proxmox",
+        "config": {
+          "hostId": "{{host}}"
+        }
+      }
+    },
+    "GET /host/sources/types": {
+      "access": "user",
+      "permission": "hosts.view"
+    },
     "POST /host/quick-connect": {
       "access": "user"
     },
@@ -4402,6 +4474,63 @@
       "access": "user",
       "permission": "classic-layout.interface-defaults",
       "destructive": true
+    },
+    "GET /plugin-api/proxmox/guests/:hostId/tree": {
+      "access": "user",
+      "permission": "proxmox.guests",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "hostId": "host"
+      },
+      "note": "The test host has no Proxmox, so an allowed caller gets a 502"
+    },
+    "POST /plugin-api/proxmox/guests/:hostId/:vmid/power/:action": {
+      "access": "user",
+      "permission": "proxmox.guests",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "params": {
+        "hostId": "host",
+        "vmid": 100,
+        "action": "=start"
+      }
+    },
+    "POST /plugin-api/proxmox/guests/:hostId/:vmid/screen": {
+      "access": "user",
+      "permission": "proxmox.guests",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "params": {
+        "hostId": "host",
+        "vmid": 100
+      }
+    },
+    "WS /plugin-ws/proxmox/console": {
+      "access": "user",
+      "permission": "proxmox.guests",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "send": [
+        {
+          "type": "connect",
+          "data": {
+            "hostId": "{{host}}",
+            "vmid": 100,
+            "kind": "shell"
+          }
+        }
+      ],
+      "refuseReply": "errors.noAccess",
+      "note": "Host access is checked on the first message"
     }
   },
   "seed": [
@@ -4599,6 +4728,21 @@
             }
           ]
         }
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/host/sources",
+      "body": {
+        "type": "proxmox",
+        "name": "authz-own-lab",
+        "config": {
+          "hostId": "{{host}}"
+        }
+      },
+      "capture": {
+        "host.source": "source.id"
       }
     }
   ]

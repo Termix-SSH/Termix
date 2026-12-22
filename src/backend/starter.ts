@@ -415,6 +415,10 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
         await import("./upgrade/boot-migrations.js");
       await runPluginDataMigrations();
 
+      const { startHostSourceSchedule } =
+        await import("./hosts/sources/schedule.js");
+      startHostSourceSchedule();
+
       const { startPluginAutoUpdate } =
         await import("./plugins/auto-update.js");
       startPluginAutoUpdate();

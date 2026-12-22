@@ -107,7 +107,7 @@ export async function connectToHost(
 ): Promise<void> {
   if (s.connecting || s.disposed) return;
   if (s.props.link) {
-    connectLink(s, s.props.link);
+    connectLink(s, s.props.link, { cols, rows });
     return;
   }
   const hc = s.props.hostConfig;

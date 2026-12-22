@@ -183,6 +183,26 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "0e783ebbc1a2e82f6a3d8a60be32a2b83b5fb2039ae781c7d60a2967a29d4ae8",
     },
   },
+  proxmox: {
+    sqlite: {
+      "0001_adopt_proxmox_stats":
+        "4de904372841fb8d4570e0c91e515e59be3b2d7d9b49f34e7b2fec1516b54077",
+      "0002_mysql_indexes":
+        "a39985cc16dd124935a0fa2d3f87b74113b05b74f5b1fb89147ac6e75735d263",
+    },
+    postgres: {
+      "0001_adopt_proxmox_stats":
+        "3b73ff0d140333b81eac3b0edd9c446acabf77fd2c18af10f6ed04c6d86b9ddb",
+      "0002_mysql_indexes":
+        "a39985cc16dd124935a0fa2d3f87b74113b05b74f5b1fb89147ac6e75735d263",
+    },
+    mysql: {
+      "0001_adopt_proxmox_stats":
+        "64396da1486ac1288c8addca305ad223408be90ebc8ce9dc2bd0f8322f1f214c",
+      "0002_mysql_indexes":
+        "601d5fe544e8ef6e4c6813a52d22987526dc3778c6fe731bd428d02b6d8ce276",
+    },
+  },
   sso: {
     sqlite: {
       "0001_adopt_sso_providers":

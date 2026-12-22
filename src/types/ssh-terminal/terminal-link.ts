@@ -10,6 +10,8 @@ export interface TerminalLinkEvents {
 
 export interface TerminalLinkConnection {
   write: (data: string) => void;
+  /** The screen has a new size. A plain line has no use for it. */
+  resize?: (cols: number, rows: number) => void;
   close: () => void;
 }
 
@@ -21,7 +23,10 @@ export interface TerminalLink {
   /** Shown under the name while connecting and in the error view. */
   detail: string;
   /** Called again for every reconnect, right from the click. */
-  open: (events: TerminalLinkEvents) => TerminalLinkConnection;
+  open: (
+    events: TerminalLinkEvents,
+    size: { cols: number; rows: number },
+  ) => TerminalLinkConnection;
   /** Extra entries for the terminal's tools menu. */
   tools?: () => Array<{
     key: string;

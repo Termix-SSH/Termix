@@ -56,7 +56,7 @@ function mount() {
   const shown = () => mocks.terminal.mock.lastCall![0];
   const link: TerminalLink = shown().link;
   const events = { onOpen: vi.fn(), onData: vi.fn(), onClose: vi.fn() };
-  return { shown, events, line: link.open(events) };
+  return { shown, events, line: link.open(events, { cols: 80, rows: 24 }) };
 }
 
 const sent = () =>

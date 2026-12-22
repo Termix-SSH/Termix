@@ -7,12 +7,14 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { createPluginApi } from "@/lib/plugin-transport";
 import { getRecentActivity } from "@/api/dashboard-api";
 import { getHostAccess } from "@/api/rbac-api";
+import { getSourceOfHost } from "@/api/host-sources-api";
 import { getCredentials } from "@/api/credentials-api";
 import { mapCredentials } from "@/sidebar/HostManagerData";
 import { activityTarget } from "@/lib/activity-types";
 import { canShareHost } from "@/hosts/editor/host-permissions";
 import { useAppJobs } from "@/jobs";
 import { jobTitle } from "@/jobs/job-text";
+import type { HostSourceLink } from "@/types/host-sources";
 import type { Host } from "@/types/ui-types";
 
 export interface OverviewEvent {
@@ -75,7 +77,22 @@ export function useOverviewData(host: Host, shareOpen: boolean) {
   const [credential, setCredential] = useState("");
   const [activity, setActivity] = useState<OverviewEvent[] | null>(null);
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
+  const [source, setSource] = useState<HostSourceLink | null>(null);
   const jobs = useAppJobs().filter((job) => job.hostIds.includes(id));
+
+  useEffect(() => {
+    let active = true;
+    // Sources are the owner's.
+    if (!host.isShared)
+      void getSourceOfHost(id)
+        .then((next) => {
+          if (active) setSource(next);
+        })
+        .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [id, host.isShared]);
 
   useEffect(() => {
     let active = true;
@@ -154,5 +171,5 @@ export function useOverviewData(host: Host, shareOpen: boolean) {
       .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
       .slice(0, 10);
 
-  return { access, credential, recent, mayShare };
+  return { access, credential, recent, mayShare, source };
 }

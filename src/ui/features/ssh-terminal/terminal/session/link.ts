@@ -1,6 +1,7 @@
 import type {
   TerminalLink,
   TerminalLinkConnection,
+  TerminalLinkEvents,
 } from "@/types/ssh-terminal/terminal-link";
 import type { TerminalSession } from "./terminal-session";
 import { handleSocketMessage } from "./socket-messages";
@@ -10,10 +11,14 @@ const NO_ACKS = { drawn: () => {}, dispose: () => {} };
 
 /**
  * Connects the terminal to a link. The session talks to a socket everywhere,
- * so the link stands in for one that only knows input; the rest of the SSH
+ * so the link stands in for one that knows input and size; the rest of the SSH
  * protocol has no meaning on a plain line.
  */
-export function connectLink(s: TerminalSession, link: TerminalLink): void {
+export function connectLink(
+  s: TerminalSession,
+  link: TerminalLink,
+  size: { cols: number; rows: number },
+): void {
   s.inputDisposable?.dispose();
   s.inputDisposable = null;
   s.ws?.close();
@@ -37,6 +42,9 @@ export function connectLink(s: TerminalSession, link: TerminalLink): void {
       const message = JSON.parse(raw) as { type: string; data?: unknown };
       if (message.type === "input" && typeof message.data === "string") {
         line?.write(message.data);
+      } else if (message.type === "resize") {
+        const { cols, rows } = message.data as { cols: number; rows: number };
+        line?.resize?.(cols, rows);
       }
     },
     close() {
@@ -69,7 +77,7 @@ export function connectLink(s: TerminalSession, link: TerminalLink): void {
     });
   };
 
-  line = link.open({
+  const events: TerminalLinkEvents = {
     onOpen() {
       if (state !== WebSocket.CONNECTING || !current()) return;
       state = WebSocket.OPEN;
@@ -82,5 +90,6 @@ export function connectLink(s: TerminalSession, link: TerminalLink): void {
       handleSocketMessage(s, { type: "data", data }, socket, NO_ACKS);
     },
     onClose,
-  });
+  };
+  line = link.open(events, size);
 }

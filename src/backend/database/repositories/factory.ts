@@ -22,6 +22,7 @@ import { PluginRepository } from "./plugin-repository.js";
 import { PluginStorageRepository } from "./plugin-storage-repository.js";
 import { PluginSettingsRepository } from "./plugin-settings-repository.js";
 import { HostDefaultsRepository } from "./host-defaults-repository.js";
+import { HostSourceRepository } from "./host-source-repository.js";
 import { PluginMigrationRepository } from "./plugin-migration-repository.js";
 import { PluginInstallCountRepository } from "./plugin-install-count-repository.js";
 import { PluginPermissionGrantRepository } from "./plugin-permission-grant-repository.js";
@@ -281,6 +282,13 @@ export function createCurrentHostDefaultsRepository(): HostDefaultsRepository {
   return new HostDefaultsRepository(
     createCurrentRepositoryContext(),
     createCurrentRepositoryWriteHook("host_defaults_repository_write"),
+  );
+}
+
+export function createCurrentHostSourceRepository(): HostSourceRepository {
+  return new HostSourceRepository(
+    createCurrentRepositoryContext(),
+    createCurrentRepositoryWriteHook("host_source_repository_write"),
   );
 }
 

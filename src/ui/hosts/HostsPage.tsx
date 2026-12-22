@@ -5,6 +5,7 @@ import {
   PeopleIcon,
   PlugIcon,
   ServerIcon,
+  SyncIcon,
   TagIcon,
   TrashIcon,
 } from "@/components/icons";
@@ -56,7 +57,15 @@ import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy
 import type { Host } from "@/types/ui-types";
 import { cn } from "@/lib/utils";
 import { clearShareRequest, useShareRequest } from "./share-request";
+import {
+  clearSourcesRequest,
+  requestSources,
+  useSourcesRequest,
+} from "./sources/source-request";
 
+const SourcesView = lazyPart(() =>
+  import("./sources/SourcesView").then((m) => m.SourcesView),
+);
 const HostShareModal = lazyPart(() =>
   import("@/features/classic-layout/sidebar/HostShareModal").then(
     (m) => m.HostShareModal,
@@ -301,9 +310,12 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     },
   ];
   const addHost = () => requestManage({ kind: "host", hostId: null });
+  const sources = useSourcesRequest();
   const folders = [
     ...new Set(hosts.list.map((h) => h.folder).filter(Boolean)),
   ].sort((a, b) => a.localeCompare(b));
+  if (sources)
+    return <SourcesView request={sources} onClose={clearSourcesRequest} />;
   return (
     <TableLayout
       actions={
@@ -342,6 +354,17 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
                 slotId="hosts.importMenu"
                 props={{ hosts: hosts.list }}
               />
+              {has("hosts.create") && (
+                <>
+                  <DropdownMenuSeparator className="first:hidden" />
+                  <DropdownMenuItem
+                    onSelect={() => requestSources({ view: "list" })}
+                  >
+                    <SyncIcon />
+                    {t("hostSources.title")}
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
           {chosen.length > 0 && (
