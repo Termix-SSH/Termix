@@ -351,6 +351,7 @@
 - In Docker, a new or renewed HTTPS certificate is used right away. The web page stopped answering until the container was restarted, and TRUSTED_PROXIES was forgotten
 - A certificate upload that fails halfway keeps the old certificate and key together
 - Desktop app: hosts that only offer the old diffie-hellman-group1-sha1 key exchange connect
+- SSH certificates made for an RSA key log in to hosts with OpenSSH 8.8 or newer
 
 ### Removed
 

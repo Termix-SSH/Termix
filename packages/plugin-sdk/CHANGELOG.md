@@ -22,6 +22,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 ### Fixed
 
 - `parseBoots` keeps the last entry time of each boot on current systemd
+- `applyCertificateAuth` signs RSA certificates with SHA-2, so they log in to OpenSSH 8.8 and newer
 
 ## 2.13.1
 
