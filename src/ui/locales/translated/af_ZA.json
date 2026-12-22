@@ -9224,6 +9224,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Ouditinstrumente",
+        "description": "Stuur die ouditlogboek na jou SIEM en eksporteer dit as CSV of NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Eksporteer die ouditlogboek",
+          "description": "Laai die ouditlogboek af as CSV of NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "Versamelaar-URL",
+            "description": "Elke ouditinskrywing word hier geplaas as een lyn JSON. Laat leeg om vorentoe stuur af te skakel."
+          },
+          "token": {
+            "label": "Draer-token",
+            "description": "Word saam met elke inskrywing in die Autorisasie-opskrif gestuur. Opsioneel."
+          },
+          "alertOnFailure": {
+            "label": "Waarskuwing wanneer vorentoevoering misluk",
+            "description": "Stuur 'n waarskuwing aan administrateurs wanneer die versamelaar ophou om inskrywings aanvaar, en weer wanneer dit werk."
+          }
+        }
+      },
+      "export": {
+        "title": "Eksporteer",
+        "csv": "Eksporteer CSV",
+        "ndjson": "Eksporteer NDJSON",
+        "error": "Kon nie die ouditlogboek eksporteer nie."
+      },
+      "forwarding": {
+        "token": "Draer-token",
+        "alertHint": "Stuur 'n waarskuwing aan administrateurs wanneer die versamelaar ophou om inskrywings aanvaar, en weer wanneer dit werk."
+      }
     }
   },
   "jobs": {

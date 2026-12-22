@@ -9079,6 +9079,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Alat Audit",
+        "description": "Kirim log audit ke SIEM Anda dan ekspor sebagai CSV atau NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Ekspor log audit",
+          "description": "Unduh log audit sebagai CSV atau NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "URL Pengumpul",
+            "description": "Setiap entri audit diposting di sini sebagai satu baris JSON. Kosongkan untuk menonaktifkan penerusan."
+          },
+          "token": {
+            "label": "Token Bearer",
+            "description": "Dikirim bersama setiap entri di header Authorization. Opsional."
+          },
+          "alertOnFailure": {
+            "label": "Peringatan saat forwarding gagal",
+            "description": "Kirim peringatan ke admin ketika collector berhenti menerima entri, dan lagi ketika sudah berfungsi."
+          }
+        }
+      },
+      "export": {
+        "title": "Ekspor",
+        "csv": "Ekspor CSV",
+        "ndjson": "Ekspor NDJSON",
+        "error": "Tidak dapat mengekspor log audit."
+      },
+      "forwarding": {
+        "token": "Token Bearer",
+        "alertHint": "Kirim peringatan ke admin ketika collector berhenti menerima entri, dan lagi ketika sudah berfungsi."
+      }
     }
   },
   "jobs": {

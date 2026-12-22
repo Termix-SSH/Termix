@@ -9223,6 +9223,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Granskningsverktyg",
+        "description": "Skicka granskningsloggen till ditt SIEM och exportera den som CSV eller NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Exportera granskningsloggen",
+          "description": "Ladda ner granskningsloggen som CSV eller NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "Samlings-URL",
+            "description": "Varje post i granskningsloggen skickas hit som en rad JSON. Lämna tomt för att stänga av vidarebefordran."
+          },
+          "token": {
+            "label": "Bärartoken",
+            "description": "Skickas med varje post i Authorization-huvudet. Valfritt."
+          },
+          "alertOnFailure": {
+            "label": "Varna när vidarebefordring misslyckas",
+            "description": "Skicka en varning till administratörer när insamlingen slutar acceptera poster, och igen när den fungerar igen."
+          }
+        }
+      },
+      "export": {
+        "title": "Exportera",
+        "csv": "Exportera CSV",
+        "ndjson": "Exportera NDJSON",
+        "error": "Kunde inte exportera granskningsloggen."
+      },
+      "forwarding": {
+        "token": "Bärartoken",
+        "alertHint": "Skicka en varning till administratörer när insamlingen slutar acceptera poster, och igen när den fungerar igen."
+      }
     }
   },
   "jobs": {

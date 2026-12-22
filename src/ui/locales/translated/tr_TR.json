@@ -9224,6 +9224,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Denetim Araçları",
+        "description": "Denetim günlüğünü SIEM'inize gönderin ve CSV veya NDJSON olarak dışa aktarın."
+      },
+      "permissions": {
+        "export": {
+          "title": "Denetim günlüğünü dışa aktar",
+          "description": "Denetim günlüğünü CSV veya NDJSON olarak indirin."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "Toplayıcı URL'si",
+            "description": "Her denetim girişi burada tek bir JSON satırı olarak gönderilir. İleri aktarmayı kapatmak için boş bırakın."
+          },
+          "token": {
+            "label": "Bearer belirteci",
+            "description": "Her girişle birlikte Authorization başlığında gönderilir. İsteğe bağlı."
+          },
+          "alertOnFailure": {
+            "label": "Yönlendirme başarısız olduğunda uyar",
+            "description": "Toplayıcı girişleri kabul etmeyi bıraktığında ve tekrar çalışmaya başladığında yöneticilere bir uyarı gönder."
+          }
+        }
+      },
+      "export": {
+        "title": "Dışa Aktar",
+        "csv": "CSV olarak dışa aktar",
+        "ndjson": "NDJSON olarak dışa aktar",
+        "error": "Denetim günlüğü dışa aktarılamadı."
+      },
+      "forwarding": {
+        "token": "Bearer belirteci",
+        "alertHint": "Toplayıcı girişleri kabul etmeyi bıraktığında ve tekrar çalışmaya başladığında yöneticilere bir uyarı gönder."
+      }
     }
   },
   "jobs": {

@@ -9224,6 +9224,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Tarkastustyökalut",
+        "description": "Lähetä tarkastusloki SIEM-järjestelmään ja vie se CSV- tai NDJSON-muodossa."
+      },
+      "permissions": {
+        "export": {
+          "title": "Vie tarkastusloki",
+          "description": "Lataa tarkastusloki CSV- tai NDJSON-muodossa."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "Kerääjän URL-osoite",
+            "description": "Jokainen tarkastuslokimerkintä lähetetään tähän osoitteeseen JSON-rivinä. Jätä tyhjäksi, jos et halua käyttää eteenpäinlähetyttä."
+          },
+          "token": {
+            "label": "Bearer-token",
+            "description": "Lähetetään jokaisen merkinnän mukana Authorization-otsakkeessa. Valinnainen."
+          },
+          "alertOnFailure": {
+            "label": "Ilmoita, kun välitys epäonnistuu",
+            "description": "Lähetä ilmoitus ylläpitäjille, kun kerääjä lopettaa merkintöjen vastaanottamisen, ja uudelleen, kun se toimii jälleen."
+          }
+        }
+      },
+      "export": {
+        "title": "Vie",
+        "csv": "Vie CSV",
+        "ndjson": "Vie NDJSON",
+        "error": "Tarkastuslokia ei voitu viedä."
+      },
+      "forwarding": {
+        "token": "Bearer-token",
+        "alertHint": "Lähetä ilmoitus ylläpitäjille, kun kerääjä lopettaa merkintöjen vastaanottamisen, ja uudelleen, kun se toimii jälleen."
+      }
     }
   },
   "jobs": {

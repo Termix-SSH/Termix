@@ -9368,6 +9368,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Ferramentas de Auditoria",
+        "description": "Envie o registo de auditoria para o seu SIEM e exporte-o como CSV ou NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Exportar o registo de auditoria",
+          "description": "Descarregar o registo de auditoria como CSV ou NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "URL do coletor",
+            "description": "Cada entrada de auditoria é enviada aqui como uma linha de JSON. Deixe em branco para desativar o encaminhamento."
+          },
+          "token": {
+            "label": "Token Bearer",
+            "description": "Enviado com cada entrada no cabeçalho Authorization. Opcional."
+          },
+          "alertOnFailure": {
+            "label": "Avisar quando o encaminhamento falhar",
+            "description": "Enviar um alerta aos administradores quando o coletor deixar de aceitar entradas e novamente quando voltar a funcionar."
+          }
+        }
+      },
+      "export": {
+        "title": "Exportar",
+        "csv": "Exportar CSV",
+        "ndjson": "Exportar NDJSON",
+        "error": "Não foi possível exportar o registo de auditoria."
+      },
+      "forwarding": {
+        "token": "Token Bearer",
+        "alertHint": "Enviar um alerta aos administradores quando o coletor deixar de aceitar entradas e novamente quando voltar a funcionar."
+      }
     }
   },
   "jobs": {

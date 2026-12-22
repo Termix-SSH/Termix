@@ -9080,6 +9080,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Audit Tools",
+        "description": "Gửi nhật ký kiểm toán đến SIEM của bạn và xuất nó dưới dạng CSV hoặc NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Xuất nhật ký kiểm toán",
+          "description": "Tải xuống nhật ký kiểm toán dưới dạng CSV hoặc NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "URL bộ thu thập",
+            "description": "Mỗi mục kiểm toán được gửi đến đây dưới dạng một dòng JSON. Để trống để tắt tính năng chuyển tiếp."
+          },
+          "token": {
+            "label": "Token Bearer",
+            "description": "Được gửi kèm với mỗi mục trong tiêu đề Authorization. Tùy chọn."
+          },
+          "alertOnFailure": {
+            "label": "Cảnh báo khi chuyển tiếp thất bại",
+            "description": "Gửi cảnh báo cho quản trị viên khi bộ thu thập ngừng chấp nhận mục nhập, và gửi lại khi nó hoạt động trở lại."
+          }
+        }
+      },
+      "export": {
+        "title": "Xuất",
+        "csv": "Xuất CSV",
+        "ndjson": "Xuất NDJSON",
+        "error": "Không thể xuất nhật ký kiểm toán."
+      },
+      "forwarding": {
+        "token": "Token Bearer",
+        "alertHint": "Gửi cảnh báo cho quản trị viên khi bộ thu thập ngừng chấp nhận mục nhập, và gửi lại khi nó hoạt động trở lại."
+      }
     }
   },
   "jobs": {

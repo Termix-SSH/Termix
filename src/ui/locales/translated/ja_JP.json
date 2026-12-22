@@ -9080,6 +9080,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "監査ツール",
+        "description": "監査ログを SIEM に送信し、CSV または NDJSON としてエクスポートします。"
+      },
+      "permissions": {
+        "export": {
+          "title": "監査ログをエクスポート",
+          "description": "監査ログを CSV または NDJSON としてダウンロードします。"
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "コレクターのURL",
+            "description": "すべての監査エントリが JSON の1行としてここに投稿されます。転送を無効にするには空白のままにしてください。"
+          },
+          "token": {
+            "label": "Bearer トークン",
+            "description": "Authorization ヘッダーの各エントリと共に送信されます。オプションです。"
+          },
+          "alertOnFailure": {
+            "label": "フォワーディングに失敗したときにアラートを表示",
+            "description": "コレクターがエントリの受け付けを停止した場合、および正常に動作し始めた場合に、管理者にアラートを送信します。"
+          }
+        }
+      },
+      "export": {
+        "title": "エクスポート",
+        "csv": "CSVをエクスポート",
+        "ndjson": "NDJSONをエクスポート",
+        "error": "監査ログをエクスポートできませんでした。"
+      },
+      "forwarding": {
+        "token": "Bearer トークン",
+        "alertHint": "コレクターがエントリの受け付けを停止した場合、および正常に動作し始めた場合に、管理者にアラートを送信します。"
+      }
     }
   },
   "jobs": {

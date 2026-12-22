@@ -9511,6 +9511,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Nástroje pro audit",
+        "description": "Odesílejte auditní protokol do vašeho SIEM systému a exportujte jej ve formátu CSV nebo NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Exportovat auditní protokol",
+          "description": "Stáhněte si auditní protokol ve formátu CSV nebo NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "URL sběrného bodu",
+            "description": "Každá položka auditního protokolu se sem odesílá jako jeden řádek JSON. Nechte prázdné pro vypnutí přeposílání."
+          },
+          "token": {
+            "label": "Bearer token",
+            "description": "Odesílán s každou položkou v hlavičce Authorization. Volitelné."
+          },
+          "alertOnFailure": {
+            "label": "Upozornit při selhání přeposílání",
+            "description": "Poslat upozornění administrátorům, když sběrač přestane přijímat záznamy, a znovu, když začne fungovat."
+          }
+        }
+      },
+      "export": {
+        "title": "Export",
+        "csv": "Exportovat CSV",
+        "ndjson": "Exportovat NDJSON",
+        "error": "Auditní protokol se nepodařilo exportovat."
+      },
+      "forwarding": {
+        "token": "Bearer token",
+        "alertHint": "Poslat upozornění administrátorům, když sběrač přestane přijímat záznamy, a znovu, když začne fungovat."
+      }
     }
   },
   "jobs": {

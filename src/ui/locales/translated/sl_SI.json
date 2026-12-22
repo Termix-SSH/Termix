@@ -9512,6 +9512,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Orodja za revizijo",
+        "description": "Pošljite dnevnik revizije v svoj SIEM in ga izvozite kot CSV ali NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Izvoz dnevnika revizije",
+          "description": "Prenesite dnevnik revizije kot CSV ali NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "URL zbirnika",
+            "description": "Vsak vnos revizije se sem pošlje kot ena vrstica JSON. Pustite prazno, da onemogočite posredovanje."
+          },
+          "token": {
+            "label": "Bearer žeton",
+            "description": "Pošlje se z vsakim vnosom v glavi Authorization. Neobvezno."
+          },
+          "alertOnFailure": {
+            "label": "Opozori, ko posredovanje ne uspe",
+            "description": "Pošljite opozorilo skrbnikom, ko zbirnik preneha sprejemati vnose, ter znova, ko ponovno deluje."
+          }
+        }
+      },
+      "export": {
+        "title": "Izvoz",
+        "csv": "Izvozi CSV",
+        "ndjson": "Izvozi NDJSON",
+        "error": "Dnevnika pregleda ni bilo mogoče izvoziti."
+      },
+      "forwarding": {
+        "token": "Bearer žeton",
+        "alertHint": "Pošljite opozorilo skrbnikom, ko zbirnik preneha sprejemati vnose, ter znova, ko ponovno deluje."
+      }
     }
   },
   "jobs": {

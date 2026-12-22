@@ -9080,6 +9080,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "审计工具",
+        "description": "将审计日志发送到您的 SIEM，并导出为 CSV 或 NDJSON 格式。"
+      },
+      "permissions": {
+        "export": {
+          "title": "导出审计日志",
+          "description": "将审计日志下载为 CSV 或 NDJSON 格式。"
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "收集器 URL",
+            "description": "每条审计记录都会以单行 JSON 格式发布到此地址。留空以关闭转发功能。"
+          },
+          "token": {
+            "label": "Bearer 令牌",
+            "description": "随每条记录通过 Authorization 请求头发送。可选。"
+          },
+          "alertOnFailure": {
+            "label": "转发失败时发送警报",
+            "description": "当收集器停止接收条目时向管理员发送警报，并在恢复工作时再次发送。"
+          }
+        }
+      },
+      "export": {
+        "title": "导出",
+        "csv": "导出 CSV",
+        "ndjson": "导出 NDJSON",
+        "error": "无法导出审计日志。"
+      },
+      "forwarding": {
+        "token": "Bearer 令牌",
+        "alertHint": "当收集器停止接收条目时向管理员发送警报，并在恢复工作时再次发送。"
+      }
     }
   },
   "jobs": {

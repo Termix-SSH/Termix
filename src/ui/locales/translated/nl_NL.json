@@ -9223,6 +9223,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Audittools",
+        "description": "Stuur het auditlogboek naar uw SIEM en exporteer het als CSV of NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Auditlogboek exporteren",
+          "description": "Download het auditlogboek als CSV of NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "Collector-URL",
+            "description": "Elke auditinvoer wordt hier als één regel JSON verzonden. Laat leeg om het doorsturen uit te schakelen."
+          },
+          "token": {
+            "label": "Bearertoken",
+            "description": "Wordt met elke invoer verzonden in de Authorization-header. Optioneel."
+          },
+          "alertOnFailure": {
+            "label": "Waarschuwen bij mislukken van forwarding",
+            "description": "Stuur een waarschuwing naar beheerders wanneer de collector het accepteren van items stopt, en opnieuw wanneer het weer werkt."
+          }
+        }
+      },
+      "export": {
+        "title": "Exporteren",
+        "csv": "CSV exporteren",
+        "ndjson": "NDJSON exporteren",
+        "error": "Het auditlogboek kan niet worden geëxporteerd."
+      },
+      "forwarding": {
+        "token": "Bearertoken",
+        "alertHint": "Stuur een waarschuwing naar beheerders wanneer de collector het accepteren van items stopt, en opnieuw wanneer het weer werkt."
+      }
     }
   },
   "jobs": {

@@ -9223,6 +9223,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Audit-Tools",
+        "description": "Sende das Audit-Protokoll an dein SIEM und exportiere es als CSV oder NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Audit-Protokoll exportieren",
+          "description": "Lade das Audit-Protokoll als CSV oder NDJSON herunter."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "Collector-URL",
+            "description": "Jeder Audit-Eintrag wird hier als eine Zeile JSON gesendet. Leer lassen, um das Weiterleiten zu deaktivieren."
+          },
+          "token": {
+            "label": "Bearer-Token",
+            "description": "Wird mit jedem Eintrag im Authorization-Header gesendet. Optional."
+          },
+          "alertOnFailure": {
+            "label": "Benachrichtigung bei Forwarding-Fehlern",
+            "description": "Sende eine Benachrichtigung an Administratoren, wenn der Collector keine Einträge mehr annimmt, und erneut, wenn er wieder funktioniert."
+          }
+        }
+      },
+      "export": {
+        "title": "Exportieren",
+        "csv": "CSV exportieren",
+        "ndjson": "NDJSON exportieren",
+        "error": "Das Audit-Protokoll konnte nicht exportiert werden."
+      },
+      "forwarding": {
+        "token": "Bearer-Token",
+        "alertHint": "Sende eine Benachrichtigung an Administratoren, wenn der Collector keine Einträge mehr annimmt, und erneut, wenn er wieder funktioniert."
+      }
     }
   },
   "jobs": {

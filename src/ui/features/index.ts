@@ -6,6 +6,7 @@ import type { FrontendModule } from "@/app-api";
  */
 const FEATURE_FRONTENDS: Record<string, () => Promise<FrontendModule>> = {
   alerts: () => import("./alerts"),
+  "audit-tools": () => import("./audit-tools"),
   "classic-layout": () => import("./classic-layout"),
   "classic-themes": () => import("./classic-themes"),
   docker: () => import("./docker"),

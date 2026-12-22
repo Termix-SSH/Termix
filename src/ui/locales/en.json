@@ -9557,6 +9557,96 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Audit Tools",
+        "description": "Send the audit log to your SIEM and export it as CSV or NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Export the audit log",
+          "description": "Download the audit log as CSV or NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "Collector URL",
+            "description": "Every audit entry is posted here as one line of JSON. Leave empty to turn forwarding off."
+          },
+          "token": {
+            "label": "Bearer token",
+            "description": "Sent with each entry in the Authorization header. Optional."
+          },
+          "alertOnFailure": {
+            "label": "Alert when forwarding fails",
+            "description": "Send an alert to admins when the collector stops accepting entries, and again when it works."
+          },
+          "allowPrivate": {
+            "label": "Allow a private address",
+            "description": "Lets the collector be on your own network. Cloud metadata addresses stay blocked."
+          }
+        }
+      },
+      "export": {
+        "title": "Export",
+        "csv": "Export CSV",
+        "ndjson": "Export NDJSON",
+        "error": "Could not export the audit log."
+      },
+      "check": {
+        "run": "Check log",
+        "ok": "Intact",
+        "broken": "Changed",
+        "failed": "Could not check the audit log.",
+        "checked_one": "{{count}} entry checked",
+        "checked_other": "{{count}} entries checked",
+        "older_one": "{{count}} older entry has no hash",
+        "older_other": "{{count}} older entries have no hash",
+        "download": "Download newest hash",
+        "downloadHint": "Keep it somewhere else. If the log is ever rewritten, the hash no longer matches.",
+        "problem": {
+          "row_changed": "Entry {{id}} was changed",
+          "row_missing": "An entry was removed or added at {{id}}",
+          "hash_removed": "Entry {{id}} lost its hash",
+          "head_mismatch": "The newest entries from {{id}} on were removed"
+        }
+      },
+      "forwarding": {
+        "title": "Audit log forwarding",
+        "hint": "Sends every new entry to an HTTP collector, like a SIEM, as one line of JSON.",
+        "url": "Collector address",
+        "token": "Bearer token",
+        "tokenHint": "Optional. Sent with each entry in the Authorization header.",
+        "alert": "Alert when it fails",
+        "alertHint": "Send an alert to admins when the collector stops accepting entries, and again when it works.",
+        "private": "Allow a private address",
+        "privateHint": "Lets the collector be on your own network. Cloud metadata addresses stay blocked.",
+        "test": "Send test",
+        "testOk": "The collector took the test entry",
+        "testFailed": "Could not send a test entry.",
+        "badUrl": "Enter an http or https address without a login in it.",
+        "badToken": "A token can't have spaces or special characters.",
+        "tokenAgain": "Type the token again, the saved one belongs to another server.",
+        "off": "Off until you save an address",
+        "on": "On",
+        "failing": "Not arriving",
+        "nothingYet": "Nothing sent yet",
+        "lastSent": "Last sent {{time}}",
+        "since": "Since {{time}}",
+        "fromEnv": "Address from AUDIT_LOG_FORWARD_URL",
+        "error": {
+          "denied": "The collector refused the token (HTTP {{status}})",
+          "status": "The collector answered with HTTP {{status}}",
+          "timeout": "The collector did not answer in time",
+          "not_found": "The collector's name was not found",
+          "unreachable": "The collector could not be reached",
+          "tls": "The collector's certificate is not trusted",
+          "private": "The address is private. Allow it under Advanced",
+          "invalid": "The address is not valid"
+        }
+      }
     }
   },
   "jobs": {

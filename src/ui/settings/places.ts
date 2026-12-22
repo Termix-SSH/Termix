@@ -402,9 +402,11 @@ export const PLACES: PlaceDef[] = [
     docs: "auditLog",
     entries: entries(
       "security",
-      "auditLog sessions apiKeys@ tls@ forceHttps@ trustHostKeys@ credentialStorage@ adminWait@!",
+      "auditLog auditForwarding@ sessions apiKeys@ tls@ forceHttps@ trustHostKeys@ credentialStorage@! adminWait@!",
       {
         auditLog: "admin.sectionAuditLog",
+        auditForwarding:
+          "features.audit-tools.forwarding.title|features.audit-tools.forwarding.hint",
         sessions: "admin.sectionSessions",
         apiKeys: "admin.sectionApiKeys",
         tls: "admin.sectionSsl",

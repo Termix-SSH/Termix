@@ -9223,6 +9223,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Revisjonsverktøy",
+        "description": "Send revisjonsloggen til SIEM-løsningen din og eksporter den som CSV eller NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Eksporter revisjonsloggen",
+          "description": "Last ned revisjonsloggen som CSV eller NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "Samler-URL",
+            "description": "Hver revisjonsoppføring sendes hit som én linje med JSON. La feltet være tomt for å slå av videresending."
+          },
+          "token": {
+            "label": "Bearer-token",
+            "description": "Sendes med hver oppføring i Authorization-overskriften. Valgfritt."
+          },
+          "alertOnFailure": {
+            "label": "Varsle når videresending mislykkes",
+            "description": "Send en varsling til administratorer når samleren slutter å akseptere oppføringer, og igjen når den fungerer."
+          }
+        }
+      },
+      "export": {
+        "title": "Eksporter",
+        "csv": "Eksporter CSV",
+        "ndjson": "Eksporter NDJSON",
+        "error": "Kunne ikke eksportere revisjonsloggen."
+      },
+      "forwarding": {
+        "token": "Bearer-token",
+        "alertHint": "Send en varsling til administratorer når samleren slutter å akseptere oppføringer, og igjen når den fungerer."
+      }
     }
   },
   "jobs": {

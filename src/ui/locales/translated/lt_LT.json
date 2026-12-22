@@ -9512,6 +9512,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Audito įrankiai",
+        "description": "Siųskite audito žurnalą į savo SIEM sistemą ir eksportuokite jį kaip CSV arba NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Eksportuoti audito žurnalą",
+          "description": "Atsisiųskite audito žurnalą CSV arba NDJSON formatu."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "Rinktuvo URL",
+            "description": "Kiekviena audito įrašo eilutė siunčiama čia kaip viena JSON eilutė. Palikite tuščią, kad išjungtumėte persiuntimą."
+          },
+          "token": {
+            "label": "Bearer žetonas",
+            "description": "Siunčiama su kiekvienu įrašu „Authorization“ antraštėje. Neprivaloma."
+          },
+          "alertOnFailure": {
+            "label": "Įspėti, kai nepavyksta nukreipti",
+            "description": "Siųsti pranešimą administratoriams, kai rinktuvas nustoja priimti įrašus, ir dar kartą, kai vėl veikia."
+          }
+        }
+      },
+      "export": {
+        "title": "Eksportuoti",
+        "csv": "Eksportuoti CSV",
+        "ndjson": "Eksportuoti NDJSON",
+        "error": "Nepavyko eksportuoti audito žurnalo."
+      },
+      "forwarding": {
+        "token": "Bearer žetonas",
+        "alertHint": "Siųsti pranešimą administratoriams, kai rinktuvas nustoja priimti įrašus, ir dar kartą, kai vėl veikia."
+      }
     }
   },
   "jobs": {

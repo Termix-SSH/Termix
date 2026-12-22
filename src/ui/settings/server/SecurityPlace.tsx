@@ -13,6 +13,7 @@ import { useSettings } from "../context";
 import { Advanced, Block, Muted, PlaceBody, ServerSwitch } from "../parts";
 import { PlaceFields } from "../PlaceFields";
 import { AdminWaitMinutes, WaitingChanges } from "./AdminWait";
+import { AuditForwarding } from "./AuditForwarding";
 import { AuditLog } from "./AuditLog";
 import { Sessions } from "./Sessions";
 import { ServerApiKeys } from "./ServerApiKeys";
@@ -63,6 +64,7 @@ export default function SecurityPlace() {
     <PlaceBody>
       {isAdmin && userId && <WaitingChanges userId={userId} />}
       {(isAdmin || has("admin.audit.view")) && <AuditLog />}
+      {isAdmin && <AuditForwarding />}
       {(isAdmin || has("admin.sessions.manage")) && <Sessions />}
       {isAdmin && (
         <>
@@ -79,15 +81,17 @@ export default function SecurityPlace() {
               }
               save={(on) => updateHostKeyPolicy(on)}
             />
-            <ServerSwitch
-              id="security.credentialStorage"
-              label={t("admin.credentialStorage")}
-              hint={t("admin.credentialStorageDesc")}
-              fallback
-              load={() => getCredentialStorage().then((state) => state.enabled)}
-              save={(on) => updateCredentialStorage(on)}
-            />
             <Advanced>
+              <ServerSwitch
+                id="security.credentialStorage"
+                label={t("admin.credentialStorage")}
+                hint={t("admin.credentialStorageDesc")}
+                fallback
+                load={() =>
+                  getCredentialStorage().then((state) => state.enabled)
+                }
+                save={(on) => updateCredentialStorage(on)}
+              />
               <AdminWaitMinutes />
             </Advanced>
           </Block>

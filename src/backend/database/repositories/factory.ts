@@ -269,6 +269,14 @@ export function createCurrentPluginStorageRepository(): PluginStorageRepository 
   );
 }
 
+/** For a value written all the time, like how far a job got. */
+export function createCurrentLazyPluginStorageRepository(): PluginStorageRepository {
+  return new PluginStorageRepository(
+    createCurrentRepositoryContext(),
+    createCurrentRepositoryLazyWriteHook("plugin_storage_repository_write"),
+  );
+}
+
 export function createCurrentHostDefaultsRepository(): HostDefaultsRepository {
   return new HostDefaultsRepository(
     createCurrentRepositoryContext(),

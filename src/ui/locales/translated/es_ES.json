@@ -9368,6 +9368,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Herramientas de auditoría",
+        "description": "Envía el registro de auditoría a tu SIEM y expórtalo como CSV o NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Exportar el registro de auditoría",
+          "description": "Descarga el registro de auditoría como CSV o NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "URL del recopilador",
+            "description": "Cada entrada de auditoría se envía aquí como una línea de JSON. Déjalo vacío para desactivar el reenvío."
+          },
+          "token": {
+            "label": "Token Bearer",
+            "description": "Se envía con cada entrada en el encabezado Authorization. Opcional."
+          },
+          "alertOnFailure": {
+            "label": "Avisar cuando falle el reenvío",
+            "description": "Enviar una notificación a los administradores cuando el recopilador deje de aceptar entradas y otra cuando vuelva a funcionar."
+          }
+        }
+      },
+      "export": {
+        "title": "Exportar",
+        "csv": "Exportar CSV",
+        "ndjson": "Exportar NDJSON",
+        "error": "No se ha podido exportar el registro de auditoría."
+      },
+      "forwarding": {
+        "token": "Token Bearer",
+        "alertHint": "Enviar una notificación a los administradores cuando el recopilador deje de aceptar entradas y otra cuando vuelva a funcionar."
+      }
     }
   },
   "jobs": {

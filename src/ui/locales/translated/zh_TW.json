@@ -9080,6 +9080,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "稽核工具",
+        "description": "將稽核日誌傳送至您的 SIEM，並匯出為 CSV 或 NDJSON 格式。"
+      },
+      "permissions": {
+        "export": {
+          "title": "匯出稽核日誌",
+          "description": "將稽核日誌下載為 CSV 或 NDJSON 格式。"
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "收集器 URL",
+            "description": "每筆稽核記錄都會以單行 JSON 格式發布至此。留空即可停用轉發功能。"
+          },
+          "token": {
+            "label": "Bearer 權杖",
+            "description": "會隨每筆記錄透過 Authorization 標頭傳送。此為選填。"
+          },
+          "alertOnFailure": {
+            "label": "轉發失敗時發出警示",
+            "description": "當收集器停止接受項目時，向管理員發送警示；當其恢復正常運作時，再次發送警示。"
+          }
+        }
+      },
+      "export": {
+        "title": "匯出",
+        "csv": "匯出 CSV",
+        "ndjson": "匯出 NDJSON",
+        "error": "無法匯出稽核日誌。"
+      },
+      "forwarding": {
+        "token": "Bearer 權杖",
+        "alertHint": "當收集器停止接受項目時，向管理員發送警示；當其恢復正常運作時，再次發送警示。"
+      }
     }
   },
   "jobs": {

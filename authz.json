@@ -3856,6 +3856,28 @@
       "access": "user",
       "permission": "sso.manage"
     },
+    "GET /plugin-api/audit-tools/export": {
+      "access": "user",
+      "permission": "audit-tools.export"
+    },
+    "GET /plugin-api/audit-tools/chain": {
+      "access": "user",
+      "permission": "audit-tools.export"
+    },
+    "POST /plugin-api/audit-tools/chain/verify": {
+      "access": "user",
+      "permission": "audit-tools.export"
+    },
+    "POST /plugin-api/audit-tools/chain/check-head": {
+      "access": "user",
+      "permission": "audit-tools.export"
+    },
+    "GET /plugin-api/audit-tools/forwarding": {
+      "access": "admin"
+    },
+    "POST /plugin-api/audit-tools/forwarding/test": {
+      "access": "admin"
+    },
     "GET /plugin-api/login-security/policy": {
       "access": "user"
     },

@@ -61,6 +61,7 @@
 - LDAP and Active Directory sign in on every install, set up in the same list as single sign-on under Server, Login. A test says whether the connection, TLS, the bind or the search failed, and StartTLS and your own CA certificate are supported. Existing directories and linked accounts keep working
 - SSH certificate login for HashiCorp Vault, OpenBao and step-ca on every install, with the certificate authority picked by a profile
 - Secret managers on every install: a password, key or username can be a reference that 1Password, Bitwarden, Vaultwarden, HashiCorp Vault, OpenBao, Infisical, KeePass, AWS Secrets Manager, Azure Key Vault or Google Cloud Secret Manager answers when you connect
+- Audit log forwarding and export on every install, in Settings under Security. Entries go to an HTTP collector as they happen and are kept and sent later when it was down, with a Send test button and the last error in plain words. Export as CSV or NDJSON follows the filters, and Check log looks for changed entries and downloads the newest hash. An existing setup goes on where it stopped
 
 ### Changed
 
@@ -321,6 +322,7 @@
 - Google Cloud Secret Manager sources sign in with the key file picked in their form instead of always failing
 - Secret source tokens saved by Termix 2.8 leave their old database column once they are moved, instead of failing to on every start
 - The From and To filters of the audit log include entries from the same day and use your own time zone
+- Audit entries missed earlier the same day are sent to the collector after a restart instead of being skipped
 - Audit entry times that plugins, exports and collectors get are right on servers that do not run in UTC
 
 ### Removed

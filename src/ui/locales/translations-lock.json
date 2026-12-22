@@ -7532,5 +7532,21 @@
   "features.login-security.settings.admin.connectFactorMinutes.description": "b52cc3fc2af7",
   "features.login-security.settings.host.requireConnectFactor.label": "5d67b06e1ae9",
   "features.login-security.settings.admin.secondFactor.label": "65845843f74d",
-  "auth.idle.signOut": "dc1649a16c14"
+  "auth.idle.signOut": "dc1649a16c14",
+  "features.audit-tools.plugin.name": "596029405d53",
+  "features.audit-tools.plugin.description": "c899aed1ba95",
+  "features.audit-tools.permissions.export.title": "160fc15da749",
+  "features.audit-tools.permissions.export.description": "6705947ef3a7",
+  "features.audit-tools.settings.admin.url.label": "1d6a39a75b2a",
+  "features.audit-tools.settings.admin.url.description": "77b6182e3747",
+  "features.audit-tools.settings.admin.token.label": "ffa64bcf396f",
+  "features.audit-tools.settings.admin.token.description": "bc305371763b",
+  "features.audit-tools.settings.admin.alertOnFailure.label": "7410f2266e2d",
+  "features.audit-tools.settings.admin.alertOnFailure.description": "90dace969846",
+  "features.audit-tools.export.title": "f3e4fadb9e37",
+  "features.audit-tools.export.csv": "5755f9ac0aa1",
+  "features.audit-tools.export.ndjson": "fc1a37db956c",
+  "features.audit-tools.export.error": "a8d5794683c0",
+  "features.audit-tools.forwarding.token": "ffa64bcf396f",
+  "features.audit-tools.forwarding.alertHint": "90dace969846"
 }

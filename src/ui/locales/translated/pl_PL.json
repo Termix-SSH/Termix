@@ -9512,6 +9512,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Narzędzia audytowe",
+        "description": "Wyślij dziennik audytu do swojego systemu SIEM i wyeksportuj go jako plik CSV lub NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Eksportuj dziennik audytu",
+          "description": "Pobierz dziennik audytu w formacie CSV lub NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "URL kolektora",
+            "description": "Każdy wpis z audytu jest przesyłany tutaj jako pojedynczy wiersz JSON. Zostaw puste, aby wyłączyć przesyłanie."
+          },
+          "token": {
+            "label": "Token Bearer",
+            "description": "Wysyłane z każdym wpisem w nagłówku Authorization. Opcjonalne."
+          },
+          "alertOnFailure": {
+            "label": "Powiadom, gdy przekierowanie nie powiedzie się",
+            "description": "Wyślij powiadomienie do administratorów, gdy kolektor przestanie akceptować wpisy, a następnie ponownie, gdy zacznie działać."
+          }
+        }
+      },
+      "export": {
+        "title": "Eksportuj",
+        "csv": "Eksportuj CSV",
+        "ndjson": "Eksportuj NDJSON",
+        "error": "Nie udało się wyeksportować dziennika audytu."
+      },
+      "forwarding": {
+        "token": "Token Bearer",
+        "alertHint": "Wyślij powiadomienie do administratorów, gdy kolektor przestanie akceptować wpisy, a następnie ponownie, gdy zacznie działać."
+      }
     }
   },
   "jobs": {

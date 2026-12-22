@@ -9367,6 +9367,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Instrumente de audit",
+        "description": "Trimite jurnalul de audit către SIEM-ul tău și exportă-l ca CSV sau NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Exportă jurnalul de audit",
+          "description": "Descarcă jurnalul de audit în format CSV sau NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "URL colector",
+            "description": "Fiecare intrare de audit este postată aici ca o linie JSON. Lăsați gol pentru a dezactiva redirecționarea."
+          },
+          "token": {
+            "label": "Token Bearer",
+            "description": "Trimis cu fiecare intrare în antetul Authorization. Opțional."
+          },
+          "alertOnFailure": {
+            "label": "Alertează când forward-ul eșuează",
+            "description": "Trimite o alertă administratorilor când colectorul încetează să accepte intrări și din nou când funcționează."
+          }
+        }
+      },
+      "export": {
+        "title": "Exportă",
+        "csv": "Exportă CSV",
+        "ndjson": "Exportă NDJSON",
+        "error": "Nu s-a putut exporta jurnalul de audit."
+      },
+      "forwarding": {
+        "token": "Token Bearer",
+        "alertHint": "Trimite o alertă administratorilor când colectorul încetează să accepte intrări și din nou când funcționează."
+      }
     }
   },
   "jobs": {

@@ -9368,6 +9368,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Eines d'auditoria",
+        "description": "Envieu el registre d'auditoria al vostre SIEM i exporteu-lo com a CSV o NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Exportar el registre d'auditoria",
+          "description": "Descarregueu el registre d'auditoria com a CSV o NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "URL del col·lector",
+            "description": "Cada entrada d'auditoria s'envia aquí com una línia de JSON. Deixeu-ho buit per desactivar la retransmissió."
+          },
+          "token": {
+            "label": "Token Bearer",
+            "description": "S'envia amb cada entrada a la capçalera Authorization. Opcional."
+          },
+          "alertOnFailure": {
+            "label": "Avisa quan el reenviament falli",
+            "description": "Envia una alerta als administradors quan el col·lector deixi d'acceptar entrades i de nou quan torni a funcionar."
+          }
+        }
+      },
+      "export": {
+        "title": "Exportar",
+        "csv": "Exportar CSV",
+        "ndjson": "Exportar NDJSON",
+        "error": "No s'ha pogut exportar el registre d'auditoria."
+      },
+      "forwarding": {
+        "token": "Token Bearer",
+        "alertHint": "Envia una alerta als administradors quan el col·lector deixi d'acceptar entrades i de nou quan torni a funcionar."
+      }
     }
   },
   "jobs": {

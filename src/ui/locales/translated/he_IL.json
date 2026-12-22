@@ -9368,6 +9368,44 @@
           }
         }
       }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "כלי ביקורת",
+        "description": "שלח את יומן הרישום לבדיקה (audit log) ל-SIEM שלך וייצא אותו כ-CSV או NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "ייצוא יומן ביקורת",
+          "description": "הורד את יומן הביקורת כקובץ CSV או NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "כתובת איסוף נתונים",
+            "description": "כל כניסה ביומן הביקורת נשלחת לכאן כשורה אחת של JSON. השאר ריק כדי לבטל את השידור."
+          },
+          "token": {
+            "label": "אסימון Bearer",
+            "description": "נשלח עם כל כניסה בכותרת Authorization. אופציונלי."
+          },
+          "alertOnFailure": {
+            "label": "התרע כאשר הפניה נכשלת",
+            "description": "שלח התראה למנהלים כאשר האוסף מפסיק לקבל רשומות, ושוב כאשר הוא חוזר לפעול."
+          }
+        }
+      },
+      "export": {
+        "title": "ייצוא",
+        "csv": "ייצוא CSV",
+        "ndjson": "ייצוא NDJSON",
+        "error": "לא ניתן לייצא את יומן הרישום."
+      },
+      "forwarding": {
+        "token": "אסימון Bearer",
+        "alertHint": "שלח התראה למנהלים כאשר האוסף מפסיק לקבל רשומות, ושוב כאשר הוא חוזר לפעול."
+      }
     }
   },
   "jobs": {

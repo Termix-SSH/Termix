@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import type { BuiltInFeature } from "./types.js";
 import { manifest as alerts } from "./alerts/manifest.js";
 import { migrations as alertsMigrations } from "./alerts/migrations.js";
+import { manifest as auditTools } from "./audit-tools/manifest.js";
 import { manifest as docker } from "./docker/manifest.js";
 import { manifest as classicLayout } from "./classic-layout/manifest.js";
 import { manifest as classicThemes } from "./classic-themes/manifest.js";
@@ -55,6 +56,11 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     manifest: alerts,
     migrations: alertsMigrations,
     load: () => import("./alerts/index.js"),
+  },
+  {
+    manifest: auditTools,
+    load: () => import("./audit-tools/index.js"),
+    keepsPluginOff: true,
   },
   {
     manifest: classicLayout,
