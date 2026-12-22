@@ -517,6 +517,47 @@ describe("the chooser proxy", () => {
     }
   });
 
+  it("passes a form on, keeps every cookie and follows no redirect", async () => {
+    let received = "";
+    const upstream = await listen((req, res) => {
+      if (req.url === "/moved") throw new Error("followed the redirect");
+      req.on("data", (chunk) => (received += chunk));
+      req.on("end", () => {
+        res.writeHead(302, {
+          location: "/moved",
+          "set-cookie": ["a=1; Path=/", "b=2; Path=/"],
+        });
+        res.end();
+      });
+    });
+    try {
+      server = await startServer();
+      const requestId = await chooserFor(upstream.port);
+      const response = await fetch(
+        `${server.feature.url}/chooser/${requestId}/form`,
+        {
+          method: "POST",
+          redirect: "manual",
+          headers: {
+            "content-type": "application/x-www-form-urlencoded",
+            "accept-encoding": "gzip",
+          },
+          body: "op=google&x=1",
+        },
+      );
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toContain(
+        `/chooser/${requestId}/moved`,
+      );
+      expect(received).toBe("op=google&x=1");
+      const cookies = response.headers.getSetCookie().join("\n");
+      expect(cookies).toContain("tmxp_opkssh_a=1");
+      expect(cookies).toContain("tmxp_opkssh_b=2");
+    } finally {
+      await upstream.close();
+    }
+  });
+
   it("answers a dead listener with a page that hides the error", async () => {
     const upstream = await listen((_req, res) => res.end());
     const { port } = upstream;
