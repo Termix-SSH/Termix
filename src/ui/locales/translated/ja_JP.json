@@ -1469,9 +1469,7 @@
     "signupApproval": "新しい SSO アカウントを承認する",
     "signupApprovalDesc": "SSO または LDAP を介して初めてサインインしたユーザーは、管理者がアカウントを承認するまで待機します。",
     "sslCertExpiresAt": "{{date}} に期限切れ",
-    "sslDescription": "Termix が HTTPS で提供する証明書です。ここで独自の証明書をアップロードするか、ACME 証明書セクションから Let's Encrypt で取得・更新してください。",
     "sslDocsLink": "SSL ドキュメントを表示",
-    "sslInfoNote": "証明書の発行またはアップロード後、Termix は既存の HTTP ポートに加えて、SSL_PORT（デフォルト 8443）で HTTPS を自動的に有効にします。そのポートがこのコンテナに公開/マッピングされており、アクセス可能であることを確認してください。",
     "sslIssuer": "発行者: {{issuer}}",
     "sslManualCert": "証明書 (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1484,7 +1482,6 @@
     "sslManualUploadLoading": "証明書をアップロード中...",
     "sslManualUploadSuccess": "証明書のアップロードとインストールが完了しました",
     "sslNames": "対象: {{names}}",
-    "sslNotRenewed": "この証明書の更新は行われません。有効期限は {{date}} です。ACME 証明書セクションで自動更新を有効にするか、それまでに新しい証明書をアップロードしてください。",
     "sslRenewedBy": "{{plugin}} によって自動更新されました",
     "sslSelfSigned": "Termix によって作成された自己署名証明書です。ブラウザで警告が表示されます。",
     "systemBadge": "システム",
@@ -9372,6 +9369,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Let's Encrypt または任意の ACME プロバイダーから Termix の HTTPS 証明書を取得し、自動的に更新します。"
+      },
+      "permissions": {
+        "manage": {
+          "description": "証明書のステータスを確認し、新しい証明書を今すぐリクエストできます。"
+        }
+      },
+      "domain": "ドメイン",
+      "email": "メール",
+      "token": "Cloudflare API トークン",
+      "provider": "認証局",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (ステージング)",
+        "custom": "カスタム ACME ディレクトリ"
+      },
+      "directory": "ACME ディレクトリ URL"
     }
   },
   "jobs": {

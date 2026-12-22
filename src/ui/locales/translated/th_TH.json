@@ -1469,9 +1469,7 @@
     "signupApproval": "อนุมัติบัญชี SSO ใหม่",
     "signupApprovalDesc": "ผู้ที่เข้าสู่ระบบผ่าน SSO หรือ LDAP เป็นครั้งแรกจะต้องรอให้ผู้ดูแลระบบอนุมัติบัญชีก่อน",
     "sslCertExpiresAt": "หมดอายุ {{date}}",
-    "sslDescription": "ใบรับรองที่ Termix ใช้ให้บริการผ่าน HTTPS อัปโหลดของคุณเองที่นี่ หรือขอและต่ออายุจาก Let's Encrypt ในส่วนใบรับรอง ACME",
     "sslDocsLink": "ดูเอกสาร SSL",
-    "sslInfoNote": "หลังจากออกหรืออัปโหลดใบรับรอง Termix จะเปิดใช้งาน HTTPS บน SSL_PORT (ค่าเริ่มต้น 8443) เพิ่มเติมจากพอร์ต HTTP ที่มีอยู่ ตรวจสอบให้แน่ใจว่าพอร์ตนี้ถูกเผยแพร่/แมปไปยังคอนเทนเนอร์นี้เพื่อให้เข้าถึงได้",
     "sslIssuer": "ออกโดย {{issuer}}",
     "sslManualCert": "ใบรับรอง (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1484,7 +1482,6 @@
     "sslManualUploadLoading": "กำลังอัปโหลดใบรับรอง...",
     "sslManualUploadSuccess": "อัปโหลดและติดตั้งใบรับรองเรียบร้อยแล้ว",
     "sslNames": "ครอบคลุม {{names}}",
-    "sslNotRenewed": "ไม่มีระบบใดต่ออายุใบรับรองนี้ ใบรับรองจะหมดอายุในวันที่ {{date}} เปิดใช้งานการต่ออายุอัตโนมัติในส่วนใบรับรอง ACME หรืออัปโหลดใบรับรองใหม่ก่อนวันหมดอายุ",
     "sslRenewedBy": "ต่ออายุอัตโนมัติโดย {{plugin}}",
     "sslSelfSigned": "ใบรับรองที่ลงนามด้วยตนเองโดย Termix เบราว์เซอร์จะแสดงคำเตือนเกี่ยวกับใบรับรองนี้",
     "systemBadge": "ระบบ",
@@ -9372,6 +9369,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "รับใบรับรอง HTTPS ของ Termix จาก Let's Encrypt หรือผู้ให้บริการ ACME อื่นๆ และต่ออายุให้โดยอัตโนมัติ"
+      },
+      "permissions": {
+        "manage": {
+          "description": "ดูสถานะใบรับรองและขอใบรับรองใหม่ได้ทันที"
+        }
+      },
+      "domain": "โดเมน",
+      "email": "อีเมล",
+      "token": "โทเค็น API ของ Cloudflare",
+      "provider": "ผู้ให้บริการใบรับรอง",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "ไดเรกทอรี ACME แบบกำหนดเอง"
+      },
+      "directory": "URL ไดเรกทอรี ACME"
     }
   },
   "jobs": {

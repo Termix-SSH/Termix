@@ -1517,9 +1517,7 @@
     "signupApproval": "Aprovar els nous comptes SSO",
     "signupApprovalDesc": "Quan algú s'identifica per primera vegada mitjançant SSO o LDAP, ha d'esperar que un administrador aprovi el compte.",
     "sslCertExpiresAt": "Caduca el {{date}}",
-    "sslDescription": "El certificat que Termix serveix a través d'HTTPS. Pujau el vostre propi aquí o obteneu-ne i renoveu-ne un de Let's Encrypt a la secció de certificats ACME.",
     "sslDocsLink": "Veure la documentació d'SSL",
-    "sslInfoNote": "Un cop emès o pujat un certificat, Termix activarà automàticament HTTPS al port SSL_PORT (per defecte 8443) a més del port HTTP existent. Assegureu-vos que aquest port està publicat o mapejat a aquest contenidor perquè sigui accessible.",
     "sslIssuer": "Emitit per {{issuer}}",
     "sslManualCert": "Certificat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1532,7 +1530,6 @@
     "sslManualUploadLoading": "Pujant el certificat...",
     "sslManualUploadSuccess": "Certificat pujat i instal·lat correctament",
     "sslNames": "Cobreix {{names}}",
-    "sslNotRenewed": "Res no renova aquest certificat. Venç el {{date}}. Activeu el renovament automàtic a la secció de certificats ACME o pugeu-ne un de nou abans d'aleshores.",
     "sslRenewedBy": "Renovat automàticament per {{plugin}}",
     "sslSelfSigned": "Certificat autofirmat creat per Termix. Els navegadors en donaran un avís.",
     "systemBadge": "SIS",
@@ -9660,6 +9657,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Obté el certificat HTTPS de Termix de Let's Encrypt o qualsevol proveïdor ACME i el renova automàticament."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Veure l'estat del certificat i sol·licitar-ne un de nou ara."
+        }
+      },
+      "domain": "Domini",
+      "email": "Correu electrònic",
+      "token": "Testimoni API de Cloudflare",
+      "provider": "Autoritat de certificació",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (proves)",
+        "custom": "Directori ACME personalitzat"
+      },
+      "directory": "URL del directori ACME"
     }
   },
   "jobs": {

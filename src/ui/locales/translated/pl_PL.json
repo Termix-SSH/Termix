@@ -1541,9 +1541,7 @@
     "signupApproval": "Zatwierdzaj nowe konta SSO",
     "signupApprovalDesc": "Osoba logująca się po raz pierwszy przez SSO lub LDAP musi czekać, aż administrator zatwierdzi jej konto.",
     "sslCertExpiresAt": "Wygasa {{date}}",
-    "sslDescription": "Certyfikat, którego Termix używa w połączeniach HTTPS. Prześlij własny certyfikat tutaj lub uzyskaj i odnawiaj go z Let's Encrypt w sekcji Certyfikaty ACME.",
     "sslDocsLink": "Zobacz dokumentację SSL",
-    "sslInfoNote": "Po wydaniu lub przesłaniu certyfikatu Termix automatycznie włączy HTTPS na porcie SSL_PORT (domyślnie 8443) oprócz istniejącego portu HTTP. Upewnij się, że ten port jest opublikowany/przypisany do tego kontenera, aby był dostępny.",
     "sslIssuer": "Wydane przez {{issuer}}",
     "sslManualCert": "Certyfikat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1556,7 +1554,6 @@
     "sslManualUploadLoading": "Przesyłanie certyfikatu...",
     "sslManualUploadSuccess": "Certyfikat został przesłany i zainstalowany pomyślnie",
     "sslNames": "Obejmuje {{names}}",
-    "sslNotRenewed": "Nic nie odnawia tego certyfikatu. Wygasa {{date}}. Włącz automatyczne odnawianie w sekcji Certyfikaty ACME lub prześlij nowy certyfikat przed tą datą.",
     "sslRenewedBy": "Automatycznie odnowione przez {{plugin}}",
     "sslSelfSigned": "Certyfikat samopodpisany wygenerowany przez Termix. Przeglądarki będą wyświetlać ostrzeżenia.",
     "systemBadge": "SYS",
@@ -9804,6 +9801,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Pobiera certyfikat HTTPS Termix z Let's Encrypt lub innego dostawcy ACME i automatycznie go odnawia."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Sprawdź status certyfikatu i wyślij żądanie nowego certyfikatu."
+        }
+      },
+      "domain": "Domena",
+      "email": "Adres e-mail",
+      "token": "Token API Cloudflare",
+      "provider": "Organizacja certyfikująca",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (testowe)",
+        "custom": "Własny katalog ACME"
+      },
+      "directory": "Adres URL katalogu ACME"
     }
   },
   "jobs": {

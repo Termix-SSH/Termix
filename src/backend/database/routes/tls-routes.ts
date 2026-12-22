@@ -10,6 +10,7 @@ import { TlsValidationError } from "../../tls/certificate.js";
 import {
   getTlsStatus,
   reloadTls,
+  stopTlsRenewal,
   writeTlsCertificate,
 } from "../../tls/tls-service.js";
 
@@ -30,7 +31,7 @@ export function registerTlsRoutes(
    * /users/tls-certificate:
    *   get:
    *     summary: Get the served TLS certificate (admin only)
-   *     description: Returns whether HTTPS is on, the certificate core serves, and the plugin that renews it, if any.
+   *     description: Returns whether HTTPS is on, the certificate core serves, the port HTTPS answers on, and what renews the certificate, if anything.
    *     tags:
    *       - Users
    *     responses:
@@ -59,7 +60,7 @@ export function registerTlsRoutes(
    * /users/tls-certificate:
    *   post:
    *     summary: Upload a TLS certificate and key (admin only)
-   *     description: Validates a PEM certificate chain and private key, installs them as the served certificate and reloads HTTPS without a restart.
+   *     description: Validates a PEM certificate chain and private key, installs them as the served certificate and reloads HTTPS without a restart. Turns automatic renewal off.
    *     tags:
    *       - Users
    *     requestBody:
@@ -107,6 +108,7 @@ export function registerTlsRoutes(
     try {
       const { certificate, privateKey } = req.body ?? {};
       const info = await writeTlsCertificate(certificate, privateKey);
+      await stopTlsRenewal();
       const reload = await reloadTls();
       await audit(true, { subject: info.subject, notAfter: info.notAfter });
       res.json({

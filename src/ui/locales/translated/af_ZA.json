@@ -1493,9 +1493,7 @@
     "signupApproval": "Keur nuwe SSO-rekeninge goed",
     "signupApprovalDesc": "Iemand wat vir die eerste keer deur SSO of LDAP aanmeld, wag tot 'n administrateur die rekening goedgekeur het.",
     "sslCertExpiresAt": "Verval op {{date}}",
-    "sslDescription": "Die sertifikaat wat Termix oor HTTPS bedien. Laai jou eie hier op, of kry en vernuwe een van Let's Encrypt in die ACME-sertifikate-afdeling.",
     "sslDocsLink": "Bekyk SSL-dokumentasie",
-    "sslInfoNote": "Nadat 'n sertifikaat uitgereik of opgelaai is, sal Termix outomaties HTTPS op SSL_PORT (standaard 8443) inskakel, in addisionele tot die bestaande HTTP-poort. Maak seker dat hierdie poort gepubliseer/gemapping is na hierdie houer sodat dit bereikbaar is.",
     "sslIssuer": "Uitgereik deur {{issuer}}",
     "sslManualCert": "Sertifikaat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1506,6 @@
     "sslManualUploadLoading": "Laai sertifikaat op...",
     "sslManualUploadSuccess": "Sertifikaat suksesvol opgelaai en geïnstalleer",
     "sslNames": "Bedek {{names}}",
-    "sslNotRenewed": "Niks hernu hierdie sertifikaat nie. Dit verval op {{date}}. Skakel outomatiese hernuwing in die ACME-sertifikate-seksie in, of laai een voor daardie tyd op.",
     "sslRenewedBy": "Outomaties hernu deur {{plugin}}",
     "sslSelfSigned": "Selfondertekende sertifikaat gemaak deur Termix. Blaaiers sal daaroor waarsku.",
     "systemBadge": "STEL",
@@ -9516,6 +9513,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Verkry die Termix HTTPS-sertifikaat van Let's Encrypt of enige ACME-verskaffer en vernuwe dit vir jou."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Sien die sertifikaatstatus en versoek nou 'n nuwe sertifikaat."
+        }
+      },
+      "domain": "Domein",
+      "email": "E-pos",
+      "token": "Cloudflare API-token",
+      "provider": "Sertifikaatowerheid",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "Aangepaste ACME-gids"
+      },
+      "directory": "ACME-gids-URL"
     }
   },
   "jobs": {

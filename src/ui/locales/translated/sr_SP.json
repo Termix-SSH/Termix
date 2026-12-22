@@ -1517,9 +1517,7 @@
     "signupApproval": "Одобри нове SSO налоге",
     "signupApprovalDesc": "Особа која се први пут пријављује преко SSO или LDAP чека док администратор не одобри налог.",
     "sslCertExpiresAt": "Истиче {{date}}",
-    "sslDescription": "Сертификат који Termix користи за HTTPS. Отпремите свој овде или добијте и обновите сертификат од Let's Encrypt у секцији ACME сертификати.",
     "sslDocsLink": "Погледај SSL документацију",
-    "sslInfoNote": "Након издавања или отпремања сертификата, Termix ће аутоматски омогућити HTTPS на SSL_PORT (подразумевано 8443) поред постојећег HTTP порта. Уверите се да је тај порт објављен/мапиран на овај контејнер како би био доступан.",
     "sslIssuer": "Издао {{issuer}}",
     "sslManualCert": "Сертификат (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1532,7 +1530,6 @@
     "sslManualUploadLoading": "Отпремање сертификата...",
     "sslManualUploadSuccess": "Сертификат је успешно отпремљен и инсталиран",
     "sslNames": "Покрива {{names}}",
-    "sslNotRenewed": "Ништа не обнавља овај сертификат. Истиче {{date}}. Укључите аутоматско обнављање у одељку ACME сертификати или отпремите нови пре тога.",
     "sslRenewedBy": "Аутоматски обновљено од стране {{plugin}}",
     "sslSelfSigned": "Самопотписани сертификат који је направио Termix. Прегледачи ће упозорити на њега.",
     "systemBadge": "СИСТ",
@@ -9660,6 +9657,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Преузима Termix HTTPS сертификат од Let's Encrypt или било ког ACME провајдера и обнавља га за вас."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Погледајте статус сертификата и затражите нови сертификат одмах."
+        }
+      },
+      "domain": "Домен",
+      "email": "Е-пошта",
+      "token": "Cloudflare API токен",
+      "provider": "Издавач сертификата",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "Прилагођена ACME директоријум"
+      },
+      "directory": "ACME URL директоријума"
     }
   },
   "jobs": {

@@ -409,7 +409,7 @@ export const PLACES: PlaceDef[] = [
           "features.audit-tools.forwarding.title|features.audit-tools.forwarding.hint",
         sessions: "admin.sectionSessions",
         apiKeys: "admin.sectionApiKeys",
-        tls: "admin.sectionSsl",
+        tls: "admin.sectionSsl|admin.sslDescription",
         forceHttps: "admin.forceHttps|admin.forceHttpsDesc",
         trustHostKeys: "admin.hostKeyTrust|admin.hostKeyTrustDesc",
         credentialStorage:

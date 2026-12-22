@@ -1493,9 +1493,7 @@
     "signupApproval": "Έγκριση νέων λογαριασμών SSO",
     "signupApprovalDesc": "Όταν κάποιος συνδεθεί μέσω SSO ή LDAP για πρώτη φορά, περιμένει μέχρι ένας διαχειριστής να εγκρίνει τον λογαριασμό.",
     "sslCertExpiresAt": "Λήγει {{date}}",
-    "sslDescription": "Το πιστοποιητικό που παρέχει το Termix μέσω HTTPS. Ανεβάστε το δικό σας εδώ, ή αποκτήστε και ανανεώστε ένα από το Let's Encrypt στην ενότητα Πιστοποιητικών ACME.",
     "sslDocsLink": "Προβολή τεκμηρίωσης SSL",
-    "sslInfoNote": "Μετά την έκδοση ή το ανέβασμα ενός πιστοποιητικού, το Termix θα ενεργοποιήσει αυτόματα το HTTPS στην SSL_PORT (προεπιλογή 8443) εκτός από την υπάρχουσα θύρα HTTP. Βεβαιωθείτε ότι αυτή η θύρα είναι δημοσιευμένη/αντιστοιχισμένη σε αυτό το container ώστε να είναι προσβάσιμη.",
     "sslIssuer": "Εκδόθηκε από τον {{issuer}}",
     "sslManualCert": "Πιστοποιητικό (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1506,6 @@
     "sslManualUploadLoading": "Ανέβασμα πιστοποιητικού...",
     "sslManualUploadSuccess": "Το πιστοποιητικό ανεβήκε και εγκαταστάθηκε επιτυχώς",
     "sslNames": "Καλύπτει τα {{names}}",
-    "sslNotRenewed": "Τίποτα δεν ανανεώνει αυτό το πιστοποιητικό. Λήγει στις {{date}}. Ενεργοποιήστε την αυτόματη ανανέωση στην ενότητα ACME Certificates ή ανεβάστε ένα νέο πριν από τότε.",
     "sslRenewedBy": "Ανανεώθηκε αυτόματα από το {{plugin}}",
     "sslSelfSigned": "Αυτουπογεγραμμένο πιστοποιητικό που δημιουργήθηκε από το Termix. Οι περιηγητές θα προειδοποιούν γι' αυτό.",
     "systemBadge": "ΣΥΣ",
@@ -9516,6 +9513,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Λαμβάνει το πιστοποιητικό HTTPS του Termix από το Let's Encrypt ή οποιοδήποτε πάροχο ACME και το ανανεώνει για εσάς."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Προβολή της κατάστασης του πιστοποιητικού και αίτηση για νέο πιστοποιητικό τώρα."
+        }
+      },
+      "domain": "Domain",
+      "email": "Email",
+      "token": "Token API Cloudflare",
+      "provider": "Αρχή πιστοποίησης",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "Προσαρμοσμένο κατάλογο ACME"
+      },
+      "directory": "URL καταλόγου ACME"
     }
   },
   "jobs": {

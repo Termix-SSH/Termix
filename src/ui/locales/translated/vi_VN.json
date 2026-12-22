@@ -1469,9 +1469,7 @@
     "signupApproval": "Phê duyệt tài khoản SSO mới",
     "signupApprovalDesc": "Người dùng đăng nhập qua SSO hoặc LDAP lần đầu sẽ phải chờ quản trị viên phê duyệt tài khoản.",
     "sslCertExpiresAt": "Hết hạn {{date}}",
-    "sslDescription": "Chứng chỉ mà Termix cung cấp qua HTTPS. Tải chứng chỉ của bạn lên đây, hoặc nhận và gia hạn từ Let's Encrypt trong phần Chứng chỉ ACME.",
     "sslDocsLink": "Xem tài liệu SSL",
-    "sslInfoNote": "Sau khi phát hành hoặc tải lên chứng chỉ, Termix sẽ tự động bật HTTPS trên SSL_PORT (mặc định là 8443) bên cạnh cổng HTTP hiện có. Hãy đảm bảo rằng cổng này được xuất/bản đồ hóa với container này để có thể truy cập được.",
     "sslIssuer": "Do {{issuer}} cấp",
     "sslManualCert": "Chứng chỉ (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1484,7 +1482,6 @@
     "sslManualUploadLoading": "Đang tải lên chứng chỉ...",
     "sslManualUploadSuccess": "Chứng chỉ đã được tải lên và cài đặt thành công",
     "sslNames": "Áp dụng cho {{names}}",
-    "sslNotRenewed": "Không có gì gia hạn chứng chỉ này. Nó sẽ hết hạn vào {{date}}. Hãy bật gia hạn tự động trong phần Chứng chỉ ACME, hoặc tải lên chứng chỉ mới trước thời điểm đó.",
     "sslRenewedBy": "Đã được {{plugin}} tự động gia hạn",
     "sslSelfSigned": "Chứng chỉ tự ký do Termix tạo. Trình duyệt sẽ cảnh báo về chứng chỉ này.",
     "systemBadge": "HỆ THỐNG",
@@ -9372,6 +9369,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Lấy chứng chỉ HTTPS cho Termix từ Let's Encrypt hoặc bất kỳ nhà cung cấp ACME nào và tự động gia hạn nó cho bạn."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Xem trạng thái chứng chỉ và yêu cầu chứng chỉ mới ngay."
+        }
+      },
+      "domain": "Tên miền",
+      "email": "Email",
+      "token": "Token API Cloudflare",
+      "provider": "Cơ quan cấp chứng chỉ",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "Danh mục ACME tùy chỉnh"
+      },
+      "directory": "URL danh mục ACME"
     }
   },
   "jobs": {

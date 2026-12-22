@@ -1544,8 +1544,7 @@
     "signupApproval": "Approve new SSO accounts",
     "signupApprovalDesc": "Someone signing in through SSO or LDAP for the first time waits until an admin approves the account.",
     "sslCertExpiresAt": "Expires {{date}}",
-    "sslDescription": "The certificate Termix serves over HTTPS. Upload your own here, or get and renew one from Let's Encrypt in the ACME Certificates section.",
-    "sslInfoNote": "After issuing or uploading a certificate, Termix will automatically enable HTTPS on SSL_PORT (default 8443) in addition to the existing HTTP port. Make sure that port is published/mapped to this container so it is reachable.",
+    "sslDescription": "The certificate Termix serves over HTTPS.",
     "sslIssuer": "Issued by {{issuer}}",
     "sslManualCert": "Certificate (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1558,7 +1557,7 @@
     "sslManualUploadLoading": "Uploading certificate...",
     "sslManualUploadSuccess": "Certificate uploaded and installed successfully",
     "sslNames": "Covers {{names}}",
-    "sslNotRenewed": "Nothing renews this certificate. It expires {{date}}. Turn on automatic renewal in the ACME Certificates section, or upload a new one before then.",
+    "sslNotRenewed": "Nothing renews this certificate. It expires {{date}}.",
     "sslRenewedBy": "Renewed automatically by {{plugin}}",
     "sslSelfSigned": "Self-signed certificate made by Termix. Browsers will warn about it.",
     "systemBadge": "System",
@@ -10414,6 +10413,84 @@
           "title": "Share sessions",
           "description": "Share live sessions by link or with other users, and open sessions shared with them."
         }
+      }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "name": "Automatic certificate",
+        "description": "Gets the Termix HTTPS certificate from Let's Encrypt or any ACME provider and renews it for you."
+      },
+      "permissions": {
+        "manage": {
+          "title": "Manage the automatic certificate",
+          "description": "See the certificate status and request a new certificate now."
+        }
+      },
+      "autoRenew": "Automatic",
+      "upload": "Upload your own",
+      "domain": "Domain",
+      "email": "Email",
+      "emailHint": "Optional. Only the certificate authority gets it.",
+      "check": "Prove the domain",
+      "checks": {
+        "http": "Port 80",
+        "cloudflare": "Cloudflare DNS"
+      },
+      "checkHint": {
+        "http": "Port 80 of the domain must reach Termix from the internet. Behind a reverse proxy that does HTTPS you don't need this.",
+        "cloudflare": "Nothing has to be reachable. Termix adds a DNS record for a moment."
+      },
+      "token": "Cloudflare API token",
+      "tokenHint": "Needs Zone:DNS:Edit for your domain.",
+      "provider": "Certificate authority",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "Custom ACME directory"
+      },
+      "stagingHint": "For testing. Browsers don't trust these certificates.",
+      "directory": "ACME directory URL",
+      "get": "Get certificate",
+      "getting": "Getting certificate...",
+      "turnOff": "Turn off",
+      "port": "Termix will then serve HTTPS on port {{port}} and can send browsers there. Make sure that port is open first.",
+      "proxyHasIt": "This page already uses HTTPS, so a reverse proxy likely has a certificate and you don't need one here.",
+      "renews": "Renews {{date}}",
+      "retry": "Tries again after {{time}}",
+      "uploadStops": "This turns automatic renewal off.",
+      "job": "Certificate for {{domain}}",
+      "loadFailed": "Could not load the certificate settings.",
+      "startFailed": "Could not start the request.",
+      "invalid": {
+        "domain": "Enter a domain name, like termix.example.com. A wildcard needs Cloudflare DNS.",
+        "email": "Enter an email address.",
+        "directoryUrl": "Enter an https address.",
+        "cloudflareToken": "A token can't have spaces or special characters.",
+        "challengeType": "Pick one."
+      },
+      "failure": {
+        "unreachable": "Port 80 of {{domain}} could not be reached from the internet. Check the firewall and port forwarding.",
+        "wrongAnswer": "Something other than Termix answered on port 80 of {{domain}}. Check where the domain points.",
+        "noDns": "{{domain}} has no DNS record that leads anywhere.",
+        "dnsCheck": "The DNS record for {{domain}} was not seen. Check that Cloudflare runs the DNS of this domain.",
+        "caa": "A CAA record of {{domain}} does not allow this certificate authority.",
+        "rejected": "The certificate authority does not give certificates for {{domain}}.",
+        "email": "The certificate authority did not accept the email address.",
+        "accountRequired": "This certificate authority needs an account made on its site, which Termix does not support.",
+        "rateLimited": "The certificate authority got too many requests for {{domain}}.",
+        "tooSoon": "Too many requests for this domain lately. Wait, so Let's Encrypt does not lock it out.",
+        "directory": "The certificate authority could not be reached.",
+        "directoryTls": "The certificate of the certificate authority itself is not trusted.",
+        "directoryPrivate": "The certificate authority sent Termix to a private address.",
+        "cloudflare": "Cloudflare could not add the DNS record.",
+        "cloudflareToken": "Cloudflare refused the token. It needs Zone:DNS:Edit for the domain.",
+        "cloudflareZone": "The Cloudflare token can't see {{domain}}.",
+        "dnsPlugin": "The DNS plugin is gone. Pick another way to prove the domain.",
+        "incomplete": "A setting is missing.",
+        "install": "The new certificate could not be saved. The old one is still used.",
+        "notServed": "The new certificate is saved, but not used yet. Restart Termix.",
+        "stopped": "Stopped, because automatic renewal was turned off.",
+        "other": "The request failed."
       }
     }
   },

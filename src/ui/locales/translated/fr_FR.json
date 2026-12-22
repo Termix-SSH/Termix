@@ -1517,9 +1517,7 @@
     "signupApproval": "Approuver les nouveaux comptes SSO",
     "signupApprovalDesc": "Lorsqu'une personne se connecte pour la première fois via SSO ou LDAP, elle doit attendre l'approbation d'un administrateur.",
     "sslCertExpiresAt": "Expire le {{date}}",
-    "sslDescription": "Le certificat que Termix sert via HTTPS. Téléversez le vôtre ici, ou en obtenez et renouvelez un depuis Let's Encrypt dans la section Certificats ACME.",
     "sslDocsLink": "Voir la documentation SSL",
-    "sslInfoNote": "Après l'émission ou le téléversement d'un certificat, Termix activera automatiquement HTTPS sur SSL_PORT (par défaut 8443) en plus du port HTTP existant. Assurez-vous que ce port est publié/mappé vers ce conteneur pour qu'il soit accessible.",
     "sslIssuer": "Émis par {{issuer}}",
     "sslManualCert": "Certificat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1532,7 +1530,6 @@
     "sslManualUploadLoading": "Téléversement du certificat...",
     "sslManualUploadSuccess": "Certificat téléversé et installé avec succès",
     "sslNames": "Couvre {{names}}",
-    "sslNotRenewed": "Rien ne renouvelle ce certificat. Il expire le {{date}}. Activez le renouvellement automatique dans la section Certificats ACME, ou téléchargez-en un nouveau avant cette date.",
     "sslRenewedBy": "Renouvelé automatiquement par {{plugin}}",
     "sslSelfSigned": "Certificat autosigné généré par Termix. Les navigateurs afficheront un avertissement.",
     "systemBadge": "SYS",
@@ -9660,6 +9657,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Obtient le certificat HTTPS de Termix auprès de Let's Encrypt ou de tout fournisseur ACME et le renouvelle pour vous."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Voir l'état du certificat et en demander un nouveau immédiatement."
+        }
+      },
+      "domain": "Nom de domaine",
+      "email": "E-mail",
+      "token": "Jeton API Cloudflare",
+      "provider": "Autorité de certification",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (test)",
+        "custom": "Répertoire ACME personnalisé"
+      },
+      "directory": "URL du répertoire ACME"
     }
   },
   "jobs": {

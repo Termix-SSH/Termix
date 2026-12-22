@@ -1493,9 +1493,7 @@
     "signupApproval": "Одобрение на нови SSO акаунти",
     "signupApprovalDesc": "Потребител, влизащ за първи път чрез SSO или LDAP, чака одобрение от администратор.",
     "sslCertExpiresAt": "Изтича на {{date}}",
-    "sslDescription": "Сертификатът, който Termix предоставя чрез HTTPS. Качете свой собствен тук или получете и подновете такъв от Let's Encrypt в секцията ACME сертификати.",
     "sslDocsLink": "Преглед на документацията за SSL",
-    "sslInfoNote": "След издаване или качване на сертификат, Termix автоматично ще активира HTTPS на SSL_PORT (по подразбиране 8443) в допълнение към съществуващия HTTP порт. Уверете се, че този порт е публикуван/мапиран към този контейнер, за да бъде достъпен.",
     "sslIssuer": "Издаден от {{issuer}}",
     "sslManualCert": "Сертификат (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1506,6 @@
     "sslManualUploadLoading": "Качване на сертификат...",
     "sslManualUploadSuccess": "Сертификатът е качен и инсталиран успешно",
     "sslNames": "Покрива {{names}}",
-    "sslNotRenewed": "Няма нищо, което да подновява този сертификат. Той изтича на {{date}}. Включете автоматичното подновяване в секцията ACME сертификати или качете нов преди това.",
     "sslRenewedBy": "Подновен автоматично от {{plugin}}",
     "sslSelfSigned": "Самоподписан сертификат, генериран от Termix. Браузърите ще предупреждават за него.",
     "systemBadge": "СИСТ",
@@ -9516,6 +9513,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Извлича HTTPS сертификата на Termix от Let's Encrypt или друг ACME доставчик и го подновява автоматично."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Преглед на статуса на сертификата и заявяване на нов сертификат."
+        }
+      },
+      "domain": "Домейн",
+      "email": "Имейл",
+      "token": "Cloudflare API токен",
+      "provider": "Сертификатен орган",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "Персонализиран ACME директорий"
+      },
+      "directory": "URL адрес на ACME директорий"
     }
   },
   "jobs": {

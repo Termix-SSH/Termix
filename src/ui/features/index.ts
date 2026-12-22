@@ -5,6 +5,7 @@ import type { FrontendModule } from "@/app-api";
  * loads on demand and registers through the same app the plugins get.
  */
 const FEATURE_FRONTENDS: Record<string, () => Promise<FrontendModule>> = {
+  "acme-ssl": () => import("./acme-ssl"),
   alerts: () => import("./alerts"),
   "audit-tools": () => import("./audit-tools"),
   "classic-layout": () => import("./classic-layout"),

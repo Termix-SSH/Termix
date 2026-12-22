@@ -1493,9 +1493,7 @@
     "signupApproval": "Hyväksy uudet SSO-tilit",
     "signupApprovalDesc": "Kun joku kirjautuu ensimmäistä kertaa SSO:n tai LDAP:n kautta, hän odottaa, kunnes ylläpitäjä hyväksyy tilin.",
     "sslCertExpiresAt": "Vanhenee {{date}}",
-    "sslDescription": "Varmenne, jonka Termix tarjoaa HTTPS-yhteydellä. Lataa oma varmennes tähän tai hanki ja uusi se Let's Encryptistä ACME-varmenteet-osiossa.",
     "sslDocsLink": "Näytä SSL-dokumentaatio",
-    "sslInfoNote": "Varmenneen myöntämisen tai lataamisen jälkeen Termix ottaa HTTPS:n käyttöön SSL_PORT-portissa (oletus 8443) olemassa olevan HTTP-portin lisäksi. Varmista, että tämä portti on julkaistu/määritetty tähän konttiin, jotta se on saavutettavissa.",
     "sslIssuer": "Myöntäjä: {{issuer}}",
     "sslManualCert": "Varmenne (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1506,6 @@
     "sslManualUploadLoading": "Varmennetta ladattava...",
     "sslManualUploadSuccess": "Varmenne ladattu ja asennettu onnistuneesti",
     "sslNames": "Kattaa {{names}}",
-    "sslNotRenewed": "Mitään ei uusi tätä sertifikaattia. Se vanhenee {{date}}. Ota automaattinen uusiminen käyttöön ACME-sertifikaattien osiosta tai lataa uusi sertifikaatti ennen sitä.",
     "sslRenewedBy": "Uusi automaattisesti {{plugin}}:n toimesta",
     "sslSelfSigned": "Termixin luoma itseallekirjoitettu sertifikaatti. Selaimet varoittavat siitä.",
     "systemBadge": "JÄRJ.",
@@ -9516,6 +9513,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Hankii Termixin HTTPS-varmenteen Let's Encryptistä tai muusta ACME-palveluntarjoajasta ja uusii sen puolestasi."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Näe sertifikaatin tila ja pyydä uusi sertifikaatti nyt."
+        }
+      },
+      "domain": "Verkkotunnus",
+      "email": "Sähköposti",
+      "token": "Cloudflare API -avain",
+      "provider": "Sertifikaatin myöntäjä",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (testiympäristö)",
+        "custom": "Mukautettu ACME-hakemisto"
+      },
+      "directory": "ACME-hakemiston URL-osoite"
     }
   },
   "jobs": {

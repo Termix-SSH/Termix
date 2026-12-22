@@ -1517,9 +1517,7 @@
     "signupApproval": "אישור חשבונות SSO חדשים",
     "signupApprovalDesc": "משתמש שנכנס לראשונה באמצעות SSO או LDAP מחכה עד שמנהל מאשר את החשבון.",
     "sslCertExpiresAt": "פג תוקף ב-{{date}}",
-    "sslDescription": "התעודה ש- Termix מספק דרך HTTPS. העלה את שלך כאן, או קבל וחידש אחת מ- Let's Encrypt בקטע תעודות ACME.",
     "sslDocsLink": "צפה בתיעוד SSL",
-    "sslInfoNote": "לאחר הנפקת או העלאת תעודה, Termix יאפשר באופן אוטומטי HTTPS ב- SSL_PORT (ברירת מחדל 8443) בנוסף ל- HTTP הקיים. ודא שהפורט הזה מפורסם/ממופה למיכל הזה כדי שיהיה ניתן להגיע אליו.",
     "sslIssuer": "נפד על ידי {{issuer}}",
     "sslManualCert": "תעודה (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1532,7 +1530,6 @@
     "sslManualUploadLoading": "מעלה תעודה...",
     "sslManualUploadSuccess": "התעודה הועלתה והותקנה בהצלחה",
     "sslNames": "מכסה את {{names}}",
-    "sslNotRenewed": "אין מה שמתחדש עבור תעודה זו. היא תפוג ב-{{date}}. הפעל חידוש אוטומטי בחלק של תעודות ACME, או העלה תעודה חדשה לפני כן.",
     "sslRenewedBy": "תואם באופן אוטומטי על ידי {{plugin}}",
     "sslSelfSigned": "תעודה חתומה עצמית שנוצרה על ידי Termix. דפדפנים יזהירו לגביה.",
     "systemBadge": "מערכת",
@@ -9660,6 +9657,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "משיג את תעודת ה-HTTPS של Termix מ-Let's Encrypt או מספק ACME אחר ומחדש אותה עבורך."
+      },
+      "permissions": {
+        "manage": {
+          "description": "צפייה במצב התעודה ובקשת תעודה חדשה כעת."
+        }
+      },
+      "domain": "דומיין",
+      "email": "דוא״ל",
+      "token": "אסימון API של Cloudflare",
+      "provider": "רשות אימות",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (סביבת ניסוי)",
+        "custom": "מקטלוג ACME מותאם אישית"
+      },
+      "directory": "כתובת URL של מקטלוג ACME"
     }
   },
   "jobs": {

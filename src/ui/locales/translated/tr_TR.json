@@ -1493,9 +1493,7 @@
     "signupApproval": "Yeni SSO hesaplarını onayla",
     "signupApprovalDesc": "SSO veya LDAP üzerinden ilk kez giriş yapan bir kişi, yönetici hesabı onaylayana kadar bekler.",
     "sslCertExpiresAt": "{{date}} tarihinde sona erecek",
-    "sslDescription": "Termix'in HTTPS üzerinden sunduğu sertifika. Kendi sertifikanızı buradan yükleyin veya ACME Sertifikaları bölümünden Let's Encrypt üzerinden bir tane alın ve yenileyin.",
     "sslDocsLink": "SSL belgelerini görüntüle",
-    "sslInfoNote": "Bir sertifika yayınladıktan veya yükledikten sonra, Termix mevcut HTTP portuna ek olarak SSL_PORT'ta (varsayılan 8443) HTTPS'yi otomatik olarak etkinleştirecektir. Bu portun bu konteynıra yayınlanmış/haritalanmış olduğundan emin olun.",
     "sslIssuer": "{{issuer}} tarafından düzenlendi",
     "sslManualCert": "Sertifika (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1506,6 @@
     "sslManualUploadLoading": "Sertifika yükleniyor...",
     "sslManualUploadSuccess": "Sertifika başarıyla yüklendi ve kuruldu",
     "sslNames": "{{names}} adlarını kapsar",
-    "sslNotRenewed": "Bu sertifikayı yenileyen bir şey yok. {{date}} tarihinde sona erecek. ACME Sertifikaları bölümünden otomatik yenilemeyi açın veya o tarihten önce yeni bir sertifika yükleyin.",
     "sslRenewedBy": "{{plugin}} tarafından otomatik olarak yenilendi",
     "sslSelfSigned": "Termix tarafından oluşturulan kendi kendine imzalı sertifika. Tarayıcılar bununla ilgili uyarı verecektir.",
     "systemBadge": "SİSTEM",
@@ -9516,6 +9513,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Termix HTTPS sertifikasını Let's Encrypt veya herhangi bir ACME sağlayıcısından alır ve sizin için yeniler."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Sertifika durumunu görüntüleyin ve hemen yeni bir sertifika isteyin."
+        }
+      },
+      "domain": "Alan adı",
+      "email": "E-posta",
+      "token": "Cloudflare API jetonu",
+      "provider": "Sertifika yetkilisi",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (geliştirme)",
+        "custom": "Özel ACME dizini"
+      },
+      "directory": "ACME dizin URL'si"
     }
   },
   "jobs": {

@@ -1541,9 +1541,7 @@
     "signupApproval": "Schvalovat nové účty SSO",
     "signupApprovalDesc": "Uživatel, který se poprvé přihlašuje prostřednictvím SSO nebo LDAP, čeká, dokud správce účet neschválí.",
     "sslCertExpiresAt": "Vyprší {{date}}",
-    "sslDescription": "Certifikát, který Termix poskytuje přes HTTPS. Nahrajte vlastní zde, nebo si vyžádejte a obnovte certifikát od Let's Encrypt v sekci ACME Certifikáty.",
     "sslDocsLink": "Zobrazit dokumentaci SSL",
-    "sslInfoNote": "Po vydání nebo nahrání certifikátu Termix automaticky povolí HTTPS na SSL_PORT (výchozí 8443) kromě stávajícího HTTP portu. Ujistěte se, že tento port je publikován/mapován na tento kontejner, aby byl dostupný.",
     "sslIssuer": "Vydáno {{issuer}}",
     "sslManualCert": "Certifikát (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1556,7 +1554,6 @@
     "sslManualUploadLoading": "Nahrávání certifikátu...",
     "sslManualUploadSuccess": "Certifikát byl úspěšně nahrán a nainstalován",
     "sslNames": "Pokrývá {{names}}",
-    "sslNotRenewed": "Tento certifikát se automaticky obnovuje. Vyprší {{date}}. Zapněte automatickou obnovu v sekci ACME Certifikáty nebo nahrajte nový certifikát před touto datem.",
     "sslRenewedBy": "Automaticky obnoven pluginem {{plugin}}",
     "sslSelfSigned": "Self-signed certifikát vygenerovaný Termixem. Prohlížeče budou upozorňovat na nebezpečí.",
     "systemBadge": "SYS",
@@ -9803,6 +9800,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Získá HTTPS certifikát pro Termix od Let's Encrypt nebo jiného poskytovatele ACME a automaticky ho obnoví."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Zobrazit stav certifikátu a vyžádat si nový certifikát nyní."
+        }
+      },
+      "domain": "Doména",
+      "email": "E-mail",
+      "token": "Token API Cloudflare",
+      "provider": "Certifikační autorita",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "Vlastní adresář ACME"
+      },
+      "directory": "URL adresáře ACME"
     }
   },
   "jobs": {

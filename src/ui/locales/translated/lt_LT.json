@@ -1541,9 +1541,7 @@
     "signupApproval": "Patvirtinti naujas SSO paskyras",
     "signupApprovalDesc": "Pirmą kartą prisijungiant per SSO arba LDAP, vartotojas laukia, kol administratorius patvirtins paskyrą.",
     "sslCertExpiresAt": "Baigs galioti {{date}}",
-    "sslDescription": "Sertifikatas, kurį Termix teikia per HTTPS. Įkelkite savo sertifikatą čia arba gaukite ir atnaujinkite jį iš „Let's Encrypt“ ACME sertifikatų skyriuje.",
     "sslDocsLink": "Peržiūrėti SSL dokumentaciją",
-    "sslInfoNote": "Išdavus arba įkėlus sertifikatą, Termix automatiškai įgalins HTTPS SSL_PORT (numatyta 8443) be esamos HTTP prievado. Įsitikinkite, kad ši prievadas yra paskelbtas/suderintas su šiuo konteineriu, kad būtų pasiekiamas.",
     "sslIssuer": "Išduota {{issuer}}",
     "sslManualCert": "Sertifikatas (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1556,7 +1554,6 @@
     "sslManualUploadLoading": "Įkeliamas sertifikatas...",
     "sslManualUploadSuccess": "Sertifikatas sėkmingai įkeltas ir įdiegtas",
     "sslNames": "Apima {{names}}",
-    "sslNotRenewed": "Šio sertifikato niekas atnaujina. Jis galioja iki {{date}}. Įjunkite automatinį atnaujinimą ACME sertifikatų skiltyje arba įkelkite naują sertifikatą iki tos datos.",
     "sslRenewedBy": "Automatiškai atnaujinta naudojant {{plugin}}",
     "sslSelfSigned": "Savasis sertifikatas, sukurtas Termix. Naršyklės apie jį įspės.",
     "systemBadge": "SIST",
@@ -9804,6 +9801,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Gauna Termix HTTPS sertifikatą iš „Let's Encrypt“ arba bet kurio ACME tiekėjo ir jį atnaujina."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Peržiūrėti sertifikato būseną ir prašyti naujo sertifikato dabar."
+        }
+      },
+      "domain": "Domenas",
+      "email": "El. paštas",
+      "token": "Cloudflare API žetonas",
+      "provider": "Sertifikavimo institucija",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (testavimo aplinka)",
+        "custom": "Nestandartinis ACME katalogas"
+      },
+      "directory": "ACME katalogo URL"
     }
   },
   "jobs": {

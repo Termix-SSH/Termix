@@ -1517,9 +1517,7 @@
     "signupApproval": "Apstiprināt jaunus SSO kontus",
     "signupApprovalDesc": "Kad kāds pirmo reizi pieslēdzas caur SSO vai LDAP, viņš gaida, līdz administrators apstiprina kontu.",
     "sslCertExpiresAt": "Beidzas {{date}}",
-    "sslDescription": "Sertifikāts, ko Termix izmanto HTTPS. Šeit varat augšupielādēt savu, vai iegūt un atjaunot no Let's Encrypt ACME sertifikātu sadaļā.",
     "sslDocsLink": "Apskatīt SSL dokumentāciju",
-    "sslInfoNote": "Pēc sertifikāta izdošanas vai augšupielādes Termix automātiski aktivizēs HTTPS uz SSL_PORT (noklusējums 8443) papildus esošajam HTTP portam. Pārliecinieties, ka šis ports ir publicēts/atspoguļots šim konteineram, lai tas būtu sasniedzams.",
     "sslIssuer": "Izsniedzis {{issuer}}",
     "sslManualCert": "Sertifikāts (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1532,7 +1530,6 @@
     "sslManualUploadLoading": "Augšupielādē sertifikātu...",
     "sslManualUploadSuccess": "Sertifikāts veiksmīgi augšupielādēts un instalēts",
     "sslNames": "Aptver {{names}}",
-    "sslNotRenewed": "Šo sertifikatu nekas neatjaunina. Tā derīguma termiņš beidzas {{date}}. Ieslēdziet automātisko atjaunošanu ACME sertifikātu sadaļā vai pirms tam augšupielādējiet jaunu sertifikātu.",
     "sslRenewedBy": "Automātiski atjaunots ar {{plugin}}",
     "sslSelfSigned": "Pašparakstīts sertifikāts, ko izveidoja Termix. Pārlūkprogrammas par to brīdinās.",
     "systemBadge": "SIST",
@@ -9660,6 +9657,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Iegūst Termix HTTPS sertifikātu no Let's Encrypt vai cita ACME pakalpojuma un automātiski to atjauno."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Apskatīt sertifikāta statusu un pieprasīt jaunu sertifikātu."
+        }
+      },
+      "domain": "Domēns",
+      "email": "E-pasts",
+      "token": "Cloudflare API tokens",
+      "provider": "Sertifikātu izdevējs",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "Pielāgots ACME direktorijs"
+      },
+      "directory": "ACME direktorija URL"
     }
   },
   "jobs": {

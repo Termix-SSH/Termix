@@ -1493,9 +1493,7 @@
     "signupApproval": "Godkjenn nye SSO-kontoer",
     "signupApprovalDesc": "Når noen logger inn via SSO eller LDAP for første gang, må de vente til en administrator godkjenner kontoen.",
     "sslCertExpiresAt": "Utløper {{date}}",
-    "sslDescription": "Sertifikatet Termix bruker for HTTPS. Last opp ditt eget her, eller hent og forny ett fra Let's Encrypt i delen ACME-sertifikater.",
     "sslDocsLink": "Se SSL-dokumentasjon",
-    "sslInfoNote": "Etter utstedelse eller opplasting av et sertifikat, vil Termix automatisk aktivere HTTPS på SSL_PORT (standard 8443) i tillegg til den eksisterende HTTP-porten. Sørg for at denne porten er publisert/kartlagt til denne containeren slik at den er tilgjengelig.",
     "sslIssuer": "Utgitt av {{issuer}}",
     "sslManualCert": "Sertifikat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1506,6 @@
     "sslManualUploadLoading": "Laster opp sertifikat...",
     "sslManualUploadSuccess": "Sertifikatet er lastet opp og installert",
     "sslNames": "Dekker {{names}}",
-    "sslNotRenewed": "Ingenting fornyer dette sertifikatet. Det utløper {{date}}. Slå på automatisk fornyelse i delen ACME-sertifikater, eller last opp et nytt sertifikat før da.",
     "sslRenewedBy": "Fornyet automatisk av {{plugin}}",
     "sslSelfSigned": "Selvsignert sertifikat laget av Termix. Nettlesere vil advare om dette.",
     "systemBadge": "SYS",
@@ -9515,6 +9512,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Henter Termix HTTPS-sertifikatet fra Let's Encrypt eller annen ACME-leverandør og fornyer det for deg."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Se sertifikatstatus og be om et nytt sertifikat nå."
+        }
+      },
+      "domain": "Domenenavn",
+      "email": "E-post",
+      "token": "Cloudflare API-token",
+      "provider": "Sertifikatautoritet",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "Egendefinert ACME-katalog"
+      },
+      "directory": "ACME-katalog-URL"
     }
   },
   "jobs": {

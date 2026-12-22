@@ -1469,9 +1469,7 @@
     "signupApproval": "审批新的 SSO 账户",
     "signupApprovalDesc": "首次通过 SSO 或 LDAP 登录的用户需等待管理员审批其账户。",
     "sslCertExpiresAt": "于 {{date}} 过期",
-    "sslDescription": "Termix 通过 HTTPS 提供的证书。您可以在此处上传自己的证书，或在 ACME 证书部分从 Let's Encrypt 获取和续期证书。",
     "sslDocsLink": "查看 SSL 文档",
-    "sslInfoNote": "颁发或上传证书后，Termix 将自动在 SSL_PORT（默认 8443）上启用 HTTPS，此外还有现有的 HTTP 端口。请确保该端口已发布/映射到此容器，以便可以访问。",
     "sslIssuer": "由 {{issuer}} 颁发",
     "sslManualCert": "证书 (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1484,7 +1482,6 @@
     "sslManualUploadLoading": "正在上传证书...",
     "sslManualUploadSuccess": "证书上传并安装成功",
     "sslNames": "涵盖 {{names}}",
-    "sslNotRenewed": "没有自动续期此证书。它将于 {{date}} 过期。请在 ACME 证书部分开启自动续期，或在此之前上传新证书。",
     "sslRenewedBy": "由 {{plugin}} 自动续期",
     "sslSelfSigned": "由 Termix 生成的自签名证书。浏览器会显示警告。",
     "systemBadge": "系统",
@@ -9372,6 +9369,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "从 Let's Encrypt 或任意 ACME 提供商获取 Termix 的 HTTPS 证书并自动续期。"
+      },
+      "permissions": {
+        "manage": {
+          "description": "查看证书状态并立即申请新证书。"
+        }
+      },
+      "domain": "域名",
+      "email": "电子邮件",
+      "token": "Cloudflare API 令牌",
+      "provider": "证书颁发机构",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt（测试环境）",
+        "custom": "自定义 ACME 目录"
+      },
+      "directory": "ACME 目录 URL"
     }
   },
   "jobs": {

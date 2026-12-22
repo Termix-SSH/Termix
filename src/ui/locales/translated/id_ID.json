@@ -1469,9 +1469,7 @@
     "signupApproval": "Setujui akun SSO baru",
     "signupApprovalDesc": "Seseorang yang masuk melalui SSO atau LDAP untuk pertama kali akan menunggu hingga admin menyetujui akun tersebut.",
     "sslCertExpiresAt": "Kedaluwarsa {{date}}",
-    "sslDescription": "Sertifikat yang digunakan Termix untuk HTTPS. Unggah sertifikat Anda sendiri di sini, atau dapatkan dan perbarui dari Let's Encrypt di bagian Sertifikat ACME.",
     "sslDocsLink": "Lihat dokumentasi SSL",
-    "sslInfoNote": "Setelah menerbitkan atau mengunggah sertifikat, Termix akan secara otomatis mengaktifkan HTTPS pada SSL_PORT (default 8443) selain port HTTP yang sudah ada. Pastikan port tersebut dipublikasikan/dipetakan ke kontainer ini agar dapat diakses.",
     "sslIssuer": "Diterbitkan oleh {{issuer}}",
     "sslManualCert": "Sertifikat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1484,7 +1482,6 @@
     "sslManualUploadLoading": "Mengunggah sertifikat...",
     "sslManualUploadSuccess": "Sertifikat berhasil diunggah dan dipasang",
     "sslNames": "Meliputi {{names}}",
-    "sslNotRenewed": "Tidak ada yang memperbarui sertifikat ini. Sertifikat ini kedaluwarsa pada {{date}}. Aktifkan perpanjangan otomatis di bagian Sertifikat ACME, atau unggah yang baru sebelum waktu itu.",
     "sslRenewedBy": "Diperbarui secara otomatis oleh {{plugin}}",
     "sslSelfSigned": "Sertifikat tanda tangan sendiri yang dibuat oleh Termix. Browser akan memperingatkan tentang hal ini.",
     "systemBadge": "SISTEM",
@@ -9371,6 +9368,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Mengambil sertifikat HTTPS Termix dari Let's Encrypt atau penyedia ACME lainnya dan memperbaruinya untuk Anda."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Lihat status sertifikat dan minta sertifikat baru sekarang."
+        }
+      },
+      "domain": "Domain",
+      "email": "Email",
+      "token": "Token API Cloudflare",
+      "provider": "Otoritas sertifikat",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "Direktori ACME kustom"
+      },
+      "directory": "URL direktori ACME"
     }
   },
   "jobs": {

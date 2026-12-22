@@ -1541,9 +1541,7 @@
     "signupApproval": "Підтверджувати нові облікові записи SSO",
     "signupApprovalDesc": "Користувач, який вперше входить через SSO або LDAP, чекає, поки адміністратор підтвердить обліковий запис.",
     "sslCertExpiresAt": "Закінчується {{date}}",
-    "sslDescription": "Сертифікат, який Termix використовує для HTTPS. Завантажте свій власний тут або отримайте та оновіть сертифікат від Let's Encrypt у розділі ACME Certificates.",
     "sslDocsLink": "Переглянути документацію SSL",
-    "sslInfoNote": "Після видачі або завантаження сертифіката Termix автоматично увімкне HTTPS на SSL_PORT (за замовчуванням 8443) крім існуючого HTTP-порту. Переконайтеся, що цей порт опубліковано/відображено для цього контейнера, щоб він був доступний.",
     "sslIssuer": "Видано {{issuer}}",
     "sslManualCert": "Сертифікат (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1556,7 +1554,6 @@
     "sslManualUploadLoading": "Завантаження сертифіката...",
     "sslManualUploadSuccess": "Сертифікат успішно завантажено та встановлено",
     "sslNames": "Покриває {{names}}",
-    "sslNotRenewed": "Цей сертифікат ніхто не оновлює. Він діє до {{date}}. Увімкніть автоматичне оновлення в розділі ACME Certificates або завантажте новий сертифікат до цього часу.",
     "sslRenewedBy": "Автоматично оновлено за допомогою {{plugin}}",
     "sslSelfSigned": "Сертифікат, підписаний самим собою, створений Termix. Браузери видаватимуть попередження.",
     "systemBadge": "СИСТ",
@@ -9804,6 +9801,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Отримує HTTPS-сертифікат Termix від Let's Encrypt або будь-якого іншого ACME-провайдера та автоматично оновлює його."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Переглянути статус сертифіката та запитувати новий сертифікат."
+        }
+      },
+      "domain": "Домен",
+      "email": "Електронна пошта",
+      "token": "Токен API Cloudflare",
+      "provider": "Центр сертифікації",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (тестовий)",
+        "custom": "Власний каталог ACME"
+      },
+      "directory": "URL-адреса каталогу ACME"
     }
   },
   "jobs": {

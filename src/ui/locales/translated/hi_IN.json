@@ -1493,9 +1493,7 @@
     "signupApproval": "नए SSO खातों की अनुमोदन करें",
     "signupApprovalDesc": "जब कोई पहली बार SSO या LDAP के माध्यम से साइन इन करता है, तो वह तब तक प्रतीक्षा करता है जब तक कि एक एडमिन खाते की अनुमोदन नहीं कर देता।",
     "sslCertExpiresAt": "{{date}} को समाप्त होता है",
-    "sslDescription": "वह प्रमाणपत्र जिसे Termix HTTPS के माध्यम से सर्व करता है। यहाँ अपना अपलोड करें, या ACME प्रमाणपत्र सेक्शन में Let's Encrypt से एक प्राप्त और नवीकृत करें।",
     "sslDocsLink": "SSL दस्तावेज़ देखें",
-    "sslInfoNote": "प्रमाणपत्र जारी करने या अपलोड करने के बाद, Termix मौजूदा HTTP पोर्ट के अतिरिक्त SSL_PORT (डिफ़ॉल्ट 8443) पर HTTPS को स्वचालित रूप से सक्षम कर देगा। सुनिश्चित करें कि यह पोर्ट इस कंटेनर के लिए प्रकाशित/मैप किया गया है ताकि यह पहुँच योग्य हो।",
     "sslIssuer": "{{issuer}} द्वारा जारी",
     "sslManualCert": "प्रमाणपत्र (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1506,6 @@
     "sslManualUploadLoading": "प्रमाणपत्र अपलोड हो रहा है...",
     "sslManualUploadSuccess": "प्रमाणपत्र सफलतापूर्वक अपलोड और इंस्टॉल हो गया",
     "sslNames": "{{names}} को कवर करता है",
-    "sslNotRenewed": "इस प्रमाणपत्र का नवीकरण कुछ भी नहीं करता है। इसकी समाप्ति {{date}} को होगी। ACME प्रमाणपत्र अनुभाग में स्वचालित नवीकरण चालू करें, या उससे पहले एक नया अपलोड करें।",
     "sslRenewedBy": "{{plugin}} द्वारा स्वचालित रूप से नवीकृत",
     "sslSelfSigned": "Termix द्वारा बनाया गया स्व-हस्ताक्षरित प्रमाणपत्र। ब्राउज़र इसके बारे में चेतावनी देंगे।",
     "systemBadge": "सिस्टम",
@@ -9516,6 +9513,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Let's Encrypt या किसी भी ACME प्रदाता से Termix HTTPS प्रमाणपत्र प्राप्त करता है और आपके लिए उसे नवीनीकृत करता है।"
+      },
+      "permissions": {
+        "manage": {
+          "description": "प्रमाणपत्र की स्थिति देखें और अभी एक नया प्रमाणपत्र अनुरोध करें।"
+        }
+      },
+      "domain": "डोमेन",
+      "email": "ईमेल",
+      "token": "Cloudflare API टोकन",
+      "provider": "प्रमाणपत्र प्राधिकरण",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (स्टेजिंग)",
+        "custom": "कस्टम ACME निर्देशिका"
+      },
+      "directory": "ACME निर्देशिका URL"
     }
   },
   "jobs": {

@@ -1541,9 +1541,7 @@
     "signupApproval": "Odobritev novih SSO računov",
     "signupApprovalDesc": "Nekdo, ki se prvič prijavi prek SSO ali LDAP, mora počakati, da administrator odobri račun.",
     "sslCertExpiresAt": "Poteka {{date}}",
-    "sslDescription": "Certifikat, ki ga Termix ponuja prek HTTPS. Naložite svoj tukaj ali pridobite in podaljšajte certifikat od Let's Encrypt v razdelku ACME Certificates.",
     "sslDocsLink": "Oglejte si dokumentacijo za SSL",
-    "sslInfoNote": "Po izdaji ali nalaganju certifikata bo Termix samodejno omogočil HTTPS na SSL_PORT (privzeto 8443) poleg obstoječega HTTP vrat. Prepričajte se, da je ta vrat objavljen/preslikan na ta kontejner, da je dosegljiv.",
     "sslIssuer": "Izdal {{issuer}}",
     "sslManualCert": "Certifikat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1556,7 +1554,6 @@
     "sslManualUploadLoading": "Nalaganje certifikata...",
     "sslManualUploadSuccess": "Certifikat je bil uspešno naložen in nameščen",
     "sslNames": "Pokriva {{names}}",
-    "sslNotRenewed": "To potrdilo se ne podaljšuje samodejno. Potekne {{date}}. Omogočite samodejno podaljševanje v razdelku ACME Certificates ali naložite novo potrdilo pred tem datumom.",
     "sslRenewedBy": "Samodejno podaljšano s strani {{plugin}}",
     "sslSelfSigned": "Samopodpisano potrdilo, ki ga je ustvaril Termix. Brskalniki bodo opozorili nanj.",
     "systemBadge": "SISTEM",
@@ -9804,6 +9801,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Pridobi Termix HTTPS certifikat od Let's Encrypt ali drugega ACME ponudnika in ga samodejno podaljša."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Pregled stanja certifikata in zahteva novega certifikata."
+        }
+      },
+      "domain": "Domena",
+      "email": "E-pošta",
+      "token": "Cloudflare API žeton",
+      "provider": "Izdajatelj certifikatov",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (testno)",
+        "custom": "Lastni ACME imenik"
+      },
+      "directory": "URL ACME imenika"
     }
   },
   "jobs": {

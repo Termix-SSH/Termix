@@ -1517,9 +1517,7 @@
     "signupApproval": "Aprobă noile conturi SSO",
     "signupApprovalDesc": "Cineva care se autentifică prin SSO sau LDAP pentru prima dată va aștepta până când un administrator aprobă contul.",
     "sslCertExpiresAt": "Expiră la {{date}}",
-    "sslDescription": "Certificatul pe care Termix îl servește prin HTTPS. Încarcă propriul tău aici sau obține și reînnoiește unul de la Let's Encrypt în secțiunea Certificate ACME.",
     "sslDocsLink": "Vezi documentația SSL",
-    "sslInfoNote": "După emiterea sau încărcarea unui certificat, Termix va activa automat HTTPS pe SSL_PORT (implicit 8443), în plus față de portul HTTP existent. Asigură-te că acest port este publicat/mapat către acest container pentru a fi accesibil.",
     "sslIssuer": "Emitent: {{issuer}}",
     "sslManualCert": "Certificat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1532,7 +1530,6 @@
     "sslManualUploadLoading": "Se încarcă certificatul...",
     "sslManualUploadSuccess": "Certificatul a fost încărcat și instalat cu succes",
     "sslNames": "Acoperă {{names}}",
-    "sslNotRenewed": "Nimic nu reînnoiește acest certificat. Expiră pe {{date}}. Activează reînnoirea automată în secțiunea ACME Certificates sau încarcă unul nou înainte de această dată.",
     "sslRenewedBy": "Reînnoit automat de {{plugin}}",
     "sslSelfSigned": "Certificat auto-semnat creat de Termix. Navigatoarele vor afișa avertismente.",
     "systemBadge": "SISTEM",
@@ -9659,6 +9656,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Obține certificatul HTTPS Termix de la Let's Encrypt sau de la orice furnizor ACME și îl reînnoiește automat."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Vizualizează starea certificatului și solicită un nou certificat acum."
+        }
+      },
+      "domain": "Domeniu",
+      "email": "Email",
+      "token": "Token API Cloudflare",
+      "provider": "Autoritate de certificare",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "Director ACME personalizat"
+      },
+      "directory": "URL director ACME"
     }
   },
   "jobs": {

@@ -1493,9 +1493,7 @@
     "signupApproval": "Kinnita uued SSO-kontod",
     "signupApprovalDesc": "Kui keegi logib esimest korda sisse SSO või LDAP kaudu, peab haldur konto kinnitama.",
     "sslCertExpiresAt": "Aegub {{date}}",
-    "sslDescription": "Sertifikaat, mida Termix HTTPS-i kaudu teenindab. Laadi siia oma sertifikaat või hanki ja uuenda sertifikaat Let's Encryptist ACME sertifikaatide sektsioonis.",
     "sslDocsLink": "Vaata SSL-dokumentatsiooni",
-    "sslInfoNote": "Pärast sertifikaadi väljastamist või üleslaadimist lubab Termix HTTPS-i automaatselt SSL_PORT-i (vaikeväärtus 8443) lisaks olemasolevale HTTP-pordile. Veendu, et see port on konteinerist välja viidud/mahendatud, et see oleks ligipääsetav.",
     "sslIssuer": "Välja andnud {{issuer}}",
     "sslManualCert": "Sertifikaat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1506,6 @@
     "sslManualUploadLoading": "Sertifikaadi üleslaadimine...",
     "sslManualUploadSuccess": "Sertifikaat laaditi üles ja paigaldati edukalt",
     "sslNames": "Kattev {{names}}",
-    "sslNotRenewed": "Ühtegi teenust ei uuenda seda sertifikaati. See aegub {{date}}. Lülita automaatne uuendamine sisse ACME sertifikaatide jaotisest või lae enne seda aega üles uus sertifikaat.",
     "sslRenewedBy": "Automaatselt uuendatud pluginaga {{plugin}}",
     "sslSelfSigned": "Termixi poolt loodud isesertifitseeritud sertifikaat. Brauserid hoiatavad selle eest.",
     "systemBadge": "SÜSTEEM",
@@ -9515,6 +9512,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Hankib Termixi HTTPS-sertifikaadi Let's Encryptilt või muult ACME-pakujalt ja uuendab seda sinu eest."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Vaadake sertifikaadi olekut ja taotlege uus sertifikaat kohe."
+        }
+      },
+      "domain": "Domeen",
+      "email": "E-post",
+      "token": "Cloudflare'i API-võti",
+      "provider": "Sertifitseerimisasutus",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (testkeskkond)",
+        "custom": "Kohandatud ACME-kataloog"
+      },
+      "directory": "ACME-kataloogi URL"
     }
   },
   "jobs": {

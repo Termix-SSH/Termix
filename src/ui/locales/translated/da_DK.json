@@ -1493,9 +1493,7 @@
     "signupApproval": "Godkend nye SSO-konti",
     "signupApprovalDesc": "Når nogen logger ind via SSO eller LDAP for første gang, skal en administrator godkende kontoen, før den kan bruges.",
     "sslCertExpiresAt": "Udløber {{date}}",
-    "sslDescription": "Certifikatet, som Termix serverer over HTTPS. Upload dit eget her, eller få og forny et fra Let's Encrypt i sektionen ACME-certifikater.",
     "sslDocsLink": "Se SSL-dokumentation",
-    "sslInfoNote": "Efter udstedelse eller upload af et certifikat aktiverer Termix automatisk HTTPS på SSL_PORT (standard 8443) ud over den eksisterende HTTP-port. Sørg for, at denne port er udgivet/mappet til denne container, så den er tilgængelig.",
     "sslIssuer": "Udstedt af {{issuer}}",
     "sslManualCert": "Certifikat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1506,6 @@
     "sslManualUploadLoading": "Uploader certifikat...",
     "sslManualUploadSuccess": "Certifikatet er uploadet og installeret korrekt",
     "sslNames": "Dækker {{names}}",
-    "sslNotRenewed": "Intet fornyer dette certifikat. Det udløber den {{date}}. Slå automatisk fornyelse til i afsnittet ACME-certifikater, eller upload et nyt certifikat før da.",
     "sslRenewedBy": "Fornyet automatisk af {{plugin}}",
     "sslSelfSigned": "Selvsigneret certifikat lavet af Termix. Browsere vil advare om det.",
     "systemBadge": "SYS",
@@ -9515,6 +9512,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Henter Termix' HTTPS-certifikat fra Let's Encrypt eller enhver anden ACME-leverandør og fornyer det for dig."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Se certifikatets status og anmod om et nyt certifikat nu."
+        }
+      },
+      "domain": "Domæne",
+      "email": "E-mail",
+      "token": "Cloudflare API-token",
+      "provider": "Certifikatautoritet",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "Tilpasset ACME-katalog"
+      },
+      "directory": "ACME-katalog-URL"
     }
   },
   "jobs": {

@@ -1493,9 +1493,7 @@
     "signupApproval": "Nieuwe SSO-accounts goedkeuren",
     "signupApprovalDesc": "Iemand die zich voor het eerst aanmeldt via SSO of LDAP, moet wachten tot een beheerder het account goedkeurt.",
     "sslCertExpiresAt": "Verloopt op {{date}}",
-    "sslDescription": "Het certificaat dat Termix via HTTPS serveert. Upload hier uw eigen certificaat, of verkrijg en vernieuw er een van Let's Encrypt in de sectie ACME-certificaten.",
     "sslDocsLink": "SSL-documentatie bekijken",
-    "sslInfoNote": "Na het uitgeven of uploaden van een certificaat schakelt Termix automatisch HTTPS in op SSL_PORT (standaard 8443) naast de bestaande HTTP-poort. Zorg ervoor dat deze poort is gepubliceerd/gemapped naar deze container zodat deze bereikbaar is.",
     "sslIssuer": "Uitgegeven door {{issuer}}",
     "sslManualCert": "Certificaat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1506,6 @@
     "sslManualUploadLoading": "Certificaat wordt geüpload...",
     "sslManualUploadSuccess": "Certificaat is succesvol geüpload en geïnstalleerd",
     "sslNames": "Geldig voor {{names}}",
-    "sslNotRenewed": "Er wordt niets dit certificaat vernieuwd. Het verloopt op {{date}}. Schakel automatische vernieuwing in bij ACME-certificaten, of upload een nieuw certificaat vóór die datum.",
     "sslRenewedBy": "Automatisch vernieuwd door {{plugin}}",
     "sslSelfSigned": "Zelfondertekend certificaat gemaakt door Termix. Browsers zullen hierover waarschuwen.",
     "systemBadge": "SYS",
@@ -9515,6 +9512,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Haalt het Termix HTTPS-certificaat op bij Let's Encrypt of een andere ACME-provider en vernieuwt het automatisch."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Bekijk de status van het certificaat en vraag nu een nieuw certificaat aan."
+        }
+      },
+      "domain": "Domein",
+      "email": "E-mailadres",
+      "token": "Cloudflare API-token",
+      "provider": "Certificaatautoriteit",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "Aangepaste ACME-directory"
+      },
+      "directory": "ACME-directory-URL"
     }
   },
   "jobs": {

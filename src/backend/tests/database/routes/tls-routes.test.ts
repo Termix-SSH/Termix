@@ -15,6 +15,7 @@ const state = vi.hoisted(() => ({
   admins: new Set<string>(["admin-1"]),
   writes: [] as Array<[unknown, unknown]>,
   reloads: 0,
+  renewalStops: 0,
   audits: [] as Array<{ action: string; success: boolean }>,
 }));
 
@@ -55,6 +56,9 @@ vi.mock("../../../tls/tls-service.js", async () => {
       }
       state.writes.push([cert, key]);
       return { subject: "CN=x", notAfter: "2030-01-01T00:00:00.000Z" };
+    },
+    stopTlsRenewal: async () => {
+      state.renewalStops++;
     },
     reloadTls: async () => {
       state.reloads++;
@@ -125,6 +129,7 @@ describe("TLS certificate routes", () => {
     expect(response.status).toBe(200);
     expect((await response.json()).reloadMessage).toBe("reloaded");
     expect(state.writes).toEqual([["CERT", "KEY"]]);
+    expect(state.renewalStops).toBe(1);
     expect(state.reloads).toBe(1);
     expect(state.audits).toEqual([
       { action: "tls_certificate_upload", success: true },

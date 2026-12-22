@@ -1493,9 +1493,7 @@
     "signupApproval": "Új SSO-fiókok jóváhagyása",
     "signupApprovalDesc": "Azok, akik először jelentkeznek be SSO vagy LDAP segítségével, addig várnak, amíg egy rendszergazda jóvá nem hagyja a fiókot.",
     "sslCertExpiresAt": "Lejárat: {{date}}",
-    "sslDescription": "A Termix által HTTPS-en keresztül kiszolgált tanúsítvány. Töltse fel sajátját ide, vagy szerezzen és újítson meg egyet a Let's Encrypt-től az ACME-tanúsítványok szakaszban.",
     "sslDocsLink": "SSL-dokumentáció megtekintése",
-    "sslInfoNote": "A tanúsítvány kibocsátása vagy feltöltése után a Termix automatikusan engedélyezi az HTTPS-t az SSL_PORT-on (alapértelmezetten 8443), a meglévő HTTP-port mellett. Győződjön meg arról, hogy ez a port ki van publikálva/térképezve erre a tárolóra, hogy elérhető legyen.",
     "sslIssuer": "Kibocsátó: {{issuer}}",
     "sslManualCert": "Tanúsítvány (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1506,6 @@
     "sslManualUploadLoading": "Tanúsítvány feltöltése...",
     "sslManualUploadSuccess": "A tanúsítvány sikeresen feltöltve és telepítve",
     "sslNames": "Érvényes a következő nevekhez: {{names}}",
-    "sslNotRenewed": "Ezt a tanúsítványt semmi nem újítja meg automatikusan. Lejárati dátuma: {{date}}. Kapcsold be az automatikus megújítást az ACME-tanúsítványok szakaszban, vagy tölts fel egy újat addig.",
     "sslRenewedBy": "Automatikusan megújítva a(z) {{plugin}} által",
     "sslSelfSigned": "Termix által létrehozott önállóan aláírt tanúsítvány. A böngészők figyelmeztetést fognak megjeleníteni róla.",
     "systemBadge": "RENDSZER",
@@ -9516,6 +9513,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Letölti a Termix HTTPS tanúsítványát a Let's Encrypttől vagy bármely ACME szolgáltatótól, és automatikusan megújítja azt."
+      },
+      "permissions": {
+        "manage": {
+          "description": "A tanúsítvány állapotának megtekintése és új tanúsítvány azonnali kérése."
+        }
+      },
+      "domain": "Domain név",
+      "email": "E-mail cím",
+      "token": "Cloudflare API-token",
+      "provider": "Tanúsítványkiadó hatóság",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "Egyedi ACME könyvtár"
+      },
+      "directory": "ACME könyvtár URL-je"
     }
   },
   "jobs": {

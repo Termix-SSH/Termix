@@ -6,6 +6,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { BuiltInFeature } from "./types.js";
+import { manifest as acmeSsl } from "./acme-ssl/manifest.js";
 import { manifest as alerts } from "./alerts/manifest.js";
 import { migrations as alertsMigrations } from "./alerts/migrations.js";
 import { manifest as auditTools } from "./audit-tools/manifest.js";
@@ -62,6 +63,11 @@ import { manifest as tunnels } from "./tunnels/manifest.js";
 import { migrations as tunnelsMigrations } from "./tunnels/migrations.js";
 
 export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
+  {
+    manifest: acmeSsl,
+    load: () => import("./acme-ssl/index.js"),
+    keepsPluginOff: true,
+  },
   // First, so no session starts before it can be recorded.
   {
     manifest: sessionRecording,

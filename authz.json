@@ -4025,6 +4025,14 @@
       "access": "user",
       "permission": "sso.manage"
     },
+    "GET /plugin-api/acme-ssl/status": {
+      "access": "user",
+      "permission": "acme-ssl.manage"
+    },
+    "POST /plugin-api/acme-ssl/request": {
+      "access": "user",
+      "permission": "acme-ssl.manage"
+    },
     "GET /plugin-api/audit-tools/export": {
       "access": "user",
       "permission": "audit-tools.export"

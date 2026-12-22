@@ -1469,9 +1469,7 @@
     "signupApproval": "Kelulusan akaun SSO baharu",
     "signupApprovalDesc": "Seseorang yang log masuk melalui SSO atau LDAP untuk pertama kali akan menunggu sehingga admin meluluskan akaun tersebut.",
     "sslCertExpiresAt": "Tamat tempoh {{date}}",
-    "sslDescription": "Sijil yang digunakan oleh Termix untuk HTTPS. Muat naik sijil anda sendiri di sini, atau dapatkan dan perbaharui sijil dari Let's Encrypt dalam bahagian Sijil ACME.",
     "sslDocsLink": "Lihat dokumen SSL",
-    "sslInfoNote": "Selepas mengeluarkan atau memuat naik sijil, Termix akan mengaktifkan HTTPS secara automatik pada SSL_PORT (lalai 8443) selain port HTTP sedia ada. Pastikan port tersebut diterbitkan/dipetakan ke dalam bekas ini supaya ia boleh dicapai.",
     "sslIssuer": "Diterbitkan oleh {{issuer}}",
     "sslManualCert": "Sijil (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1484,7 +1482,6 @@
     "sslManualUploadLoading": "Memuat naik sijil...",
     "sslManualUploadSuccess": "Sijil berjaya dimuat naik dan dipasang",
     "sslNames": "Meliputi {{names}}",
-    "sslNotRenewed": "Tiada yang memperbaharui sijil ini. Ia tamat tempoh pada {{date}}. Aktifkan pembaharuan automatik dalam bahagian Sijil ACME, atau muat naik sijil baharu sebelum tarikh tersebut.",
     "sslRenewedBy": "Diperbaharui secara automatik oleh {{plugin}}",
     "sslSelfSigned": "Sijil tandatangan sendiri yang dibuat oleh Termix. Pelayar akan memberi amaran mengenainya.",
     "systemBadge": "SISTEM",
@@ -9372,6 +9369,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Memperoleh sijil HTTPS Termix daripada Let's Encrypt atau mana-mana penyedia ACME dan memperbaharui ia untuk anda."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Lihat status sijil dan minta sijil baharu sekarang."
+        }
+      },
+      "domain": "Domain",
+      "email": "E-mel",
+      "token": "Token API Cloudflare",
+      "provider": "Pihak berkuasa sijil",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (pengujian)",
+        "custom": "Direktori ACME tersuai"
+      },
+      "directory": "URL direktori ACME"
     }
   },
   "jobs": {

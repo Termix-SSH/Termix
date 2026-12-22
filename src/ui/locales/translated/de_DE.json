@@ -1493,9 +1493,7 @@
     "signupApproval": "Neue SSO-Konten genehmigen",
     "signupApprovalDesc": "Wenn sich jemand zum ersten Mal über SSO oder LDAP anmeldet, muss das Konto zunächst von einem Administrator genehmigt werden.",
     "sslCertExpiresAt": "Läuft am {{date}} ab",
-    "sslDescription": "Das Zertifikat, das Termix über HTTPS bereitstellt. Laden Sie hier Ihr eigenes hoch oder beziehen und erneuern Sie eines von Let's Encrypt im Bereich ACME-Zertifikate.",
     "sslDocsLink": "SSL-Dokumentation anzeigen",
-    "sslInfoNote": "Nach dem Ausstellen oder Hochladen eines Zertifikats aktiviert Termix automatisch HTTPS auf SSL_PORT (Standard 8443) zusätzlich zum bestehenden HTTP-Port. Stellen Sie sicher, dass dieser Port für diesen Container veröffentlicht/mapped ist, damit er erreichbar ist.",
     "sslIssuer": "Ausgestellt von {{issuer}}",
     "sslManualCert": "Zertifikat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1506,6 @@
     "sslManualUploadLoading": "Zertifikat wird hochgeladen...",
     "sslManualUploadSuccess": "Zertifikat erfolgreich hochgeladen und installiert",
     "sslNames": "Gilt für {{names}}",
-    "sslNotRenewed": "Dieses Zertifikat wird nicht erneuert. Es läuft am {{date}} ab. Aktivieren Sie die automatische Erneuerung im Bereich ACME-Zertifikate oder laden Sie vorher ein neues Zertifikat hoch.",
     "sslRenewedBy": "Automatisch von {{plugin}} erneuert",
     "sslSelfSigned": "Selbstsigniertes Zertifikat von Termix. Browser werden eine Warnung anzeigen.",
     "systemBadge": "SYS",
@@ -9515,6 +9512,26 @@
           }
         }
       }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "description": "Holt das Termix-HTTPS-Zertifikat von Let's Encrypt oder einem anderen ACME-Anbieter und erneuert es automatisch für Sie."
+      },
+      "permissions": {
+        "manage": {
+          "description": "Zertifikatsstatus anzeigen und jetzt ein neues Zertifikat anfordern."
+        }
+      },
+      "domain": "Domain",
+      "email": "E-Mail",
+      "token": "Cloudflare-API-Token",
+      "provider": "Zertifizierungsstelle",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (Staging)",
+        "custom": "Benutzerdefiniertes ACME-Verzeichnis"
+      },
+      "directory": "ACME-Verzeichnis-URL"
     }
   },
   "jobs": {
