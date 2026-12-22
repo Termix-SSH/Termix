@@ -81,6 +81,24 @@ it("shows that a container's console is recorded", async () => {
   expect(screen.getByText(mark)).toBeTruthy();
 });
 
+it("records on the press of a button, while connected", async () => {
+  const socket = await open();
+  const button = (word: string) =>
+    screen.queryByRole("button", {
+      name: `features.session-recording.live.${word}`,
+    });
+  expect(button("start")).toBeNull();
+  socket.says({ type: "connected" });
+  fireEvent.click(button("start")!);
+  expect(JSON.parse(socket.send.mock.lastCall![0])).toEqual({
+    type: "set_recording",
+    data: { on: true },
+  });
+  socket.says({ type: "recording", active: true, required: false });
+  fireEvent.click(button("stop")!);
+  expect(JSON.parse(socket.send.mock.lastCall![0]).data.on).toBe(false);
+});
+
 it("says why it may not open and does not try again", async () => {
   const socket = await open();
   m.reset.mockClear();

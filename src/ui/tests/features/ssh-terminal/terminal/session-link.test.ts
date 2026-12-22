@@ -92,7 +92,7 @@ describe("a terminal over a link", () => {
     const { session } = await connected();
     events.onRecording({ active: true, required: true });
     expect(session.state.recording).toEqual({ active: true, required: true });
-    session.send({ type: "set_recording", on: false });
+    session.send({ type: "set_recording", data: { on: false } });
     expect(line.setRecording).toHaveBeenCalledWith(false);
     const old = events;
     session.reconnect();

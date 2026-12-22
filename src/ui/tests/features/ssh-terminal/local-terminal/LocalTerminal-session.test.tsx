@@ -10,6 +10,7 @@ import {
 } from "../../../../features/ssh-terminal/session-registry";
 
 const state = vi.hoisted(() => ({
+  menu: null as null | { record: { run: () => void } },
   ref: { current: null },
   available: true,
   data: undefined as undefined | ((data: string) => void),
@@ -71,7 +72,10 @@ vi.mock("../../../../features/ssh-terminal/terminal-api", () => ({
 vi.mock(
   "../../../../features/ssh-terminal/terminal-tools/TerminalContextMenu",
   () => ({
-    TerminalContextMenu: () => null,
+    TerminalContextMenu: ({ actions }: { actions: typeof state.menu }) => {
+      state.menu = actions;
+      return null;
+    },
   }),
 );
 import { LocalTerminal } from "../../../../features/ssh-terminal/local-terminal/LocalTerminal";
@@ -271,6 +275,10 @@ it("shows the recording and says why it was refused", async () => {
   expect(view.queryByText(mark)).toBeNull();
   socket.frame({ type: "recording", active: true, required: false });
   expect(view.getByText(mark)).toBeTruthy();
+  state.menu!.record.run();
+  expect(socket.send).toHaveBeenLastCalledWith(
+    JSON.stringify({ type: "set_recording", on: false }),
+  );
   socket.frame({ type: "recording", active: false, required: false });
   expect(view.queryByText(mark)).toBeNull();
   socket.frame({ type: "error", code: "RECORDING_REQUIRED", message: "no" });

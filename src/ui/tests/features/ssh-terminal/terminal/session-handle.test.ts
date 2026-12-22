@@ -114,6 +114,7 @@ function fakeSession(extra: Record<string, unknown> = {}) {
     connectTimeoutHolds: 0,
     currentHostConfig: { id: 4 },
     slotApi: null as unknown,
+    handle: { focus: vi.fn() },
     ...extra,
   };
   const s = session as unknown as TerminalSession;
@@ -176,6 +177,24 @@ describe("extraTools", () => {
     expect(extraTools(s)).toEqual([]);
   });
 
+  it.each([
+    [undefined, true],
+    [{ active: true, required: false }, false],
+  ])("records or stops, given %j", (recording, on) => {
+    vi.useFakeTimers();
+    const { session, s } = fakeSession({
+      state: { isConnected: true, isTmuxAttached: false, recording },
+    });
+    const tool = extraTools(s).find(({ key }) => key === "record")!;
+    tool.run();
+    expect(session.send).toHaveBeenCalledWith({
+      type: "set_recording",
+      data: { on },
+    });
+    vi.advanceTimersByTime(100);
+    expect(session.handle.focus).toHaveBeenCalled();
+  });
+
   it("runs each session tool", () => {
     const { session, s } = fakeSession({
       state: { isConnected: true, isTmuxAttached: true },
@@ -184,6 +203,7 @@ describe("extraTools", () => {
     expect(tools.map((tool) => tool.key)).toEqual([
       "zoomIn",
       "zoomOut",
+      "record",
       "sendFile",
       "uploadImage",
       "pasteImage",
@@ -360,7 +380,7 @@ describe("createSessionHandle", () => {
     handle.refresh();
     expect(session.hardRefresh).toHaveBeenCalledTimes(2);
     expect(handle.getApplicationCursorKeysMode()).toBe(true);
-    expect(handle.extraTools!()).toHaveLength(6);
+    expect(handle.extraTools!()).toHaveLength(7);
     expect(handle.getShareTarget!()).toMatchObject({ hostId: 4 });
     handle.openSidePanel!("notes");
     handle.openSidePanel!("notes", { b: 2 });

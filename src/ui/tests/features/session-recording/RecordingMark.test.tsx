@@ -1,5 +1,9 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const phone = vi.hoisted(() => ({ on: false }));
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => phone.on }));
+
 import { RecordingMark } from "@/features/session-recording/RecordingMark";
 import { setToolStatusOutlet } from "@/shell/frame/ToolStatus";
 
@@ -8,6 +12,7 @@ const MARK = "features.session-recording.live.on";
 
 afterEach(() => {
   cleanup();
+  phone.on = false;
   setToolStatusOutlet("t1", null);
 });
 
@@ -31,6 +36,12 @@ describe("the recording mark", () => {
     );
     expect(container.contains(screen.getByRole("status"))).toBe(true);
     expect(bar.textContent).toBe("");
+  });
+
+  it("is only a dot on a phone, that screen readers still read", () => {
+    phone.on = true;
+    const { container } = render(<RecordingMark recording={on} />);
+    expect(container.querySelector(".sr-only")?.textContent).toBeTruthy();
   });
 
   it("says when a recording stopped on its own, and nothing otherwise", () => {

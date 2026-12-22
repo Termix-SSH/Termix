@@ -29,6 +29,8 @@ export interface TerminalMenuActions {
   onFind?: () => void;
   onClear?: () => void;
   tools?: readonly ToolEntry[];
+  /** Where there is no tools menu to hold it. */
+  record?: Pick<ToolEntry, "icon" | "label" | "run">;
 }
 
 /** The terminal's own right click menu, opened where the pointer is. */
@@ -43,6 +45,7 @@ export function TerminalContextMenu({
 }) {
   const { t } = useTranslation();
   if (!at) return null;
+  const RecordIcon = actions.record?.icon;
   return (
     <DropdownMenu open onOpenChange={(open) => !open && onClose()}>
       <DropdownMenuTrigger asChild>
@@ -79,6 +82,15 @@ export function TerminalContextMenu({
             <TrashIcon className="size-icon" />
             {t("terminalTools.menu.clear")}
           </DropdownMenuItem>
+        )}
+        {actions.record && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={actions.record.run}>
+              {RecordIcon && <RecordIcon className="size-icon" />}
+              {actions.record.label}
+            </DropdownMenuItem>
+          </>
         )}
         {actions.tools && (
           <>

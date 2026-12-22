@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 /**
  * The name goes on each thumb, which is what a screen reader focuses.
  * `valueText` shows the value at the right end of the bar, on the same row.
+ * `marks` points out places on the bar, each from 0 to 1.
  */
 function Slider({
   className,
@@ -15,9 +16,11 @@ function Slider({
   max = 100,
   "aria-label": ariaLabel,
   valueText,
+  marks = [],
   ...props
 }: React.ComponentProps<typeof SliderPrimitive.Root> & {
   valueText?: React.ReactNode;
+  marks?: readonly number[];
 }) {
   const _values = React.useMemo(
     () =>
@@ -57,6 +60,15 @@ function Slider({
           )}
         />
       </SliderPrimitive.Track>
+      {marks.map((mark) => (
+        <span
+          key={mark}
+          aria-hidden
+          data-slot="slider-mark"
+          className="pointer-events-none absolute inset-y-2 w-1 bg-warn"
+          style={{ left: `${mark * 100}%` }}
+        />
+      ))}
       {Array.from({ length: _values.length }, (_, index) => (
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"

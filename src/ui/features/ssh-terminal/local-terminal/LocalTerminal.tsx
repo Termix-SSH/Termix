@@ -26,6 +26,7 @@ import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
 import { ToolbarSelect } from "@/components/panel-layout";
 import {
   readRecording,
+  recordControl,
   recordingRefusal,
 } from "@/features/session-recording/live";
 import { RecordingMark } from "@/features/session-recording/RecordingMark";
@@ -472,6 +473,9 @@ export function LocalTerminal({
               });
             },
             onSelectAll: () => terminal?.selectAll(),
+            record: recordControl(recording, (on) =>
+              sendFrame({ type: "set_recording", on }),
+            ),
           }}
         />
       </div>

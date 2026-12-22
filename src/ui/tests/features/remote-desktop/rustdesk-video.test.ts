@@ -94,6 +94,32 @@ describe("rustdeskVideoPlayer", () => {
     expect([...decoded[0].data]).toEqual([1, 2, 3]);
   });
 
+  it("counts the frames that are not drawn yet", () => {
+    const { decoders } = installDecoder();
+    const s = stream();
+    const canvas = document.createElement("canvas");
+    canvas.width = 0;
+    const player = rustdeskVideoPlayer(
+      s as never,
+      { ...layer, getCanvas: () => canvas } as never,
+      "video/x-termix-rustdesk;codec=vp9",
+      hooks(),
+    )!;
+    s.onblob!(blob(3, [1]));
+    s.onblob!(blob(2, [2]));
+    expect(player.waiting()).toBe(2);
+    const { init } = decoders[0] as unknown as {
+      init: { output: (frame: unknown) => void; error: () => void };
+    };
+    init.output({ displayWidth: 1, displayHeight: 1, close: () => {} });
+    expect(player.waiting()).toBe(1);
+    // A decoder that broke draws nothing more.
+    init.error();
+    expect(player.waiting()).toBe(0);
+    player.close();
+    expect(player.waiting()).toBe(0);
+  });
+
   it("reports a browser with no WebCodecs", () => {
     const on = hooks();
     const s = stream();

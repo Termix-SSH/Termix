@@ -27,6 +27,9 @@ const TOOL_NAMES: Record<string, string> = {
 };
 const ORDER = Object.keys(TOOL_NAMES);
 
+// Not something to open on a host, so its switch stays with its settings.
+const NOT_TOOLS = new Set(["session-recording"]);
+
 /** Every tool with an on and off switch for one host. */
 export function useToolSwitches(): ToolSwitch[] {
   const { t } = useTranslation();
@@ -35,7 +38,7 @@ export function useToolSwitches(): ToolSwitch[] {
     const list: ToolSwitch[] = [];
     for (const plugin of plugins) {
       const host = plugin.contributes?.settings?.host;
-      if (!host) continue;
+      if (!host || NOT_TOOLS.has(plugin.id)) continue;
       // Host Metrics keeps its switch as a plain field.
       const metrics =
         plugin.id === "host-metrics"

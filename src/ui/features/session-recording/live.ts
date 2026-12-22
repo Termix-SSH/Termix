@@ -1,3 +1,5 @@
+import { toast } from "sonner";
+import { DeviceCameraVideoIcon } from "@/components/icons";
 import i18n from "@/i18n/i18n";
 import type { SessionRecording } from "@/types/session-recording/live";
 
@@ -22,4 +24,25 @@ export function recordingRefusal(message: object): string | null {
   return (message as { code?: unknown }).code === "RECORDING_REQUIRED"
     ? refusedText()
     : null;
+}
+
+/** Starts or stops recording a session, for its tools and its menu. */
+export function recordControl(
+  recording: SessionRecording | null | undefined,
+  setOn: (on: boolean) => void,
+) {
+  const active = !!recording?.active;
+  const forced = active && !!recording?.required;
+  const word = forced ? "required" : active ? "stop" : "start";
+  return {
+    icon: DeviceCameraVideoIcon,
+    label: i18n.t(`features.session-recording.live.${word}`),
+    run: () => {
+      if (forced) {
+        toast.info(i18n.t("features.session-recording.live.requiredHint"));
+      } else {
+        setOn(!active);
+      }
+    },
+  };
 }

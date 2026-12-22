@@ -1,3 +1,4 @@
+import { recordControl } from "@/features/session-recording/live";
 import type { TerminalSession } from "./terminal-session";
 import type { TerminalHandle, TerminalToolView } from "../terminal-types";
 import type { TerminalOverlayProps, TerminalSlotApi } from "../terminal-slots";
@@ -111,20 +112,31 @@ function zoomTools(s: TerminalSession): ToolEntry[] {
 
 /** Session entries for the tools menu, only while connected to a host or line. */
 export function extraTools(s: TerminalSession): ToolEntry[] {
-  const { isConnected, isTmuxAttached } = s.state;
+  const { isConnected, isTmuxAttached, recording } = s.state;
   const { host, link } = s.props;
   if (!isConnected) return [];
+  const record: ToolEntry = {
+    key: "record",
+    group: "session",
+    ...recordControl(recording, (on) => {
+      void s.send({ type: "set_recording", data: { on } });
+      // The menu hands focus back to its button once it closes.
+      setTimeout(() => s.handle.focus(), 50);
+    }),
+  };
   if (link) {
     const own = link.tools?.() ?? [];
     return [
       ...own.map((tool): ToolEntry => ({ ...tool, group: "session" })),
       ...zoomTools(s),
+      record,
     ];
   }
   if (!host) return [];
   const t = s.t;
   const tools: ToolEntry[] = [
     ...zoomTools(s),
+    record,
     {
       key: "sendFile",
       group: "session",

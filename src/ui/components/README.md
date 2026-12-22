@@ -86,7 +86,8 @@ On top of those only: `SideList`, menus, small dialogs, confirms and toasts. No 
   search input. `ButtonGroup` (`button.tsx`) is both the segmented choice and the joined buttons.
 - `List`, `ListGroup` and `ListRow` (`list.tsx`) are the only list rows. `Table` is the only table.
 - `ConnectionScreen` (`connection/`) is the only connecting, failed and dropped screen for every tool.
-- `EmptyState` for every empty view, with one main action. `Slider` shows its value with `valueText`.
+- `EmptyState` for every empty view, with one main action. `Slider` shows its value with `valueText`,
+  and places on it with `marks`.
 - `ToolTab` is a tool pill, `BarTab` a window tab (`frame-kit.tsx`). `BarMenu` is every menu that opens up from the
   bottom bar. `Facts` and `StatStrip` show label and value pairs.
 

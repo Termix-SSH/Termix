@@ -58,4 +58,12 @@ describe("Slider", () => {
     expect(field.querySelector("output")?.textContent).toBe("8px");
     expect(screen.getByRole("slider", { name: "Padding" })).toBeTruthy();
   });
+
+  it("points out places on the bar", () => {
+    const { container } = render(<Slider value={[8]} marks={[0.25, 1]} />);
+    const marks = [
+      ...container.querySelectorAll<HTMLElement>('[data-slot="slider-mark"]'),
+    ];
+    expect(marks.map(({ style }) => style.left)).toEqual(["25%", "100%"]);
+  });
 });

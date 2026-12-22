@@ -42,7 +42,6 @@ export function connectLink(
       const message = JSON.parse(raw) as {
         type: string;
         data?: unknown;
-        on?: unknown;
       };
       if (message.type === "input" && typeof message.data === "string") {
         line?.write(message.data);
@@ -50,7 +49,7 @@ export function connectLink(
         const { cols, rows } = message.data as { cols: number; rows: number };
         line?.resize?.(cols, rows);
       } else if (message.type === "set_recording") {
-        line?.setRecording?.(message.on === true);
+        line?.setRecording?.((message.data as { on: boolean }).on);
       }
     },
     close() {

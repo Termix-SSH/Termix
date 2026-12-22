@@ -59,6 +59,8 @@ export interface RustdeskVideoHooks {
 
 export interface RustdeskVideoPlayer extends Guacamole.VideoPlayer {
   close(): void;
+  /** Frames sent to the decoder that are not drawn yet. */
+  waiting(): number;
 }
 
 /**
@@ -84,6 +86,8 @@ export function rustdeskVideoPlayer(
   let timestamp = 0;
   let closed = false;
   let failures = 0;
+  let sent = 0;
+  let drawn = 0;
   let decoder: VideoDecoder;
 
   const lost = () => {
@@ -94,6 +98,7 @@ export function rustdeskVideoPlayer(
     decoder = new VideoDecoder({
       output: (frame) => {
         failures = 0;
+        drawn++;
         if (context && canvas.width > 0 && canvas.height > 0) {
           context.drawImage(frame, 0, 0, canvas.width, canvas.height);
         }
@@ -103,6 +108,7 @@ export function rustdeskVideoPlayer(
       error: () => {
         if (closed) return;
         failures++;
+        drawn = sent;
         if (failures > MAX_FAILURES) {
           hooks.onUnsupported();
           return;
@@ -141,6 +147,7 @@ export function rustdeskVideoPlayer(
           data: frame,
         }),
       );
+      sent++;
     } catch {
       lost();
     }
@@ -152,7 +159,11 @@ export function rustdeskVideoPlayer(
   };
   stream.onend = close;
 
-  return { sync: () => {}, close };
+  return {
+    sync: () => {},
+    close,
+    waiting: () => (closed ? 0 : Math.max(0, sent - drawn)),
+  };
 }
 
 export interface RustdeskDisplays {

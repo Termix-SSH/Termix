@@ -30,6 +30,12 @@ declare module "guacamole-common-js" {
       onargv:
         ((stream: InputStream, mimetype: string, name: string) => void) | null;
       createArgumentValueStream(mimetype: string, name: string): OutputStream;
+      exportState(callback: (state: ClientState) => void): void;
+      importState(state: ClientState, callback?: () => void): void;
+    }
+
+    interface ClientState {
+      layers: Record<string, { width: number; height: number; url?: string }>;
     }
 
     class Layer {
@@ -74,6 +80,16 @@ declare module "guacamole-common-js" {
       getWidth(): number;
       getHeight(): number;
       scale(scale: number): void;
+      getDefaultLayer(): Layer;
+      getCursorLayer(): Layer;
+      cursorHotspotX: number;
+      cursorHotspotY: number;
+      cursorX: number;
+      cursorY: number;
+      /** Calls back once everything before it is drawn. */
+      flush(callback?: () => void): void;
+      /** Every visible layer on one canvas, without the pointer. */
+      flatten(): HTMLCanvasElement;
       onresize: (() => void) | null;
     }
 

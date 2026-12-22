@@ -11,6 +11,7 @@ import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
 import { isElectron } from "@/lib/electron";
 import {
   readRecording,
+  recordControl,
   recordingRefusal,
 } from "@/features/session-recording/live";
 import { RecordingMark } from "@/features/session-recording/RecordingMark";
@@ -530,6 +531,13 @@ function ConsoleTerminalInner({
     }
   };
 
+  const record = recordControl(recording, (on) =>
+    wsRef.current?.send(
+      JSON.stringify({ type: "set_recording", data: { on } }),
+    ),
+  );
+  const RecordIcon = record.icon;
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ActionRow
@@ -546,6 +554,15 @@ function ConsoleTerminalInner({
                 { value: "ash", label: t("docker.ash") },
               ]}
             />
+            {isConnected && (
+              <IconButton
+                label={record.label}
+                aria-pressed={!!recording?.active}
+                onClick={record.run}
+              >
+                <RecordIcon />
+              </IconButton>
+            )}
             <IconButton
               label={t("docker.copyConsole")}
               onClick={copyBuffer}
