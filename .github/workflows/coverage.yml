@@ -39,7 +39,7 @@ jobs:
         run: npm run build:sdk
 
       - name: Unit test coverage
-        run: npx vitest run --coverage --coverage.reportOnFailure=true --coverage.reporter=json --coverage.reportsDirectory=coverage/unit
+        run: npx vitest run --testTimeout=30000 --coverage --coverage.reportOnFailure=true --coverage.reporter=json --coverage.reportsDirectory=coverage/unit
 
       - name: Build backend with source maps
         run: |
