@@ -110,7 +110,7 @@ export function ImagePreview({
           className={
             zoom
               ? "m-auto shrink-0 cursor-zoom-out"
-              : "flex max-w-full max-h-full min-h-0 items-center justify-center cursor-zoom-in"
+              : "flex h-full max-w-full items-center justify-center cursor-zoom-in"
           }
           onClick={toggleZoom}
         >

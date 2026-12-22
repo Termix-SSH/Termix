@@ -296,6 +296,9 @@
 - Hosts that only offer the chacha20-poly1305 cipher connect from a server. The desktop app still can't use it
 - File uploads and downloads over SFTP are faster
 - Logging in with Pageant in the Windows desktop app needs PuTTY 0.77 or newer
+- Clicking an image in Files zooms in on that spot inside its pane, and clicking again fits it back
+- Logins, two-step codes, uploads and rz and sz transfers use fewer outside libraries. Everyone stays signed in and authenticator apps keep working
+- A file from sz can be up to 2 GB, and big ones use much less browser memory
 
 ### Fixed
 
@@ -352,6 +355,9 @@
 - A certificate upload that fails halfway keeps the old certificate and key together
 - Desktop app: hosts that only offer the old diffie-hellman-group1-sha1 key exchange connect
 - SSH certificates made for an RSA key log in to hosts with OpenSSH 8.8 or newer
+- Cancelling an sz download in the terminal stops it on the host too, and the rest of the file no longer fills the terminal
+- rz takes big files without holding all of them in browser memory
+- On a phone, the close button of an open file in Files stays on the screen
 
 ### Removed
 
