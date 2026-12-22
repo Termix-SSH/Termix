@@ -9614,6 +9614,51 @@
         "public": "Solo pubblico",
         "private": "Solo privato"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Condivisione sessioni"
+      },
+      "share": "Condividi",
+      "sharedWithYou": "Sessioni condivise con me",
+      "sharedBy": "Condiviso da {{username}}",
+      "open": "Apri",
+      "level": {
+        "read-only": "Sola visualizzazione"
+      },
+      "dialog": {
+        "title": "Condividi sessione",
+        "create": "Crea link",
+        "failed": "Impossibile creare la condivisione",
+        "link": "Link",
+        "someone": "Utente",
+        "copied": "Link copiato negli appunti",
+        "current": "Condivisioni attive",
+        "endFailed": "Impossibile revocare la condivisione"
+      },
+      "guest": {
+        "gone": "Questa sessione è terminata",
+        "busy": "Troppi tentativi, riprova tra poco",
+        "join": "Unisciti"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Consenti la condivisione delle sessioni"
+          },
+          "publicUrl": {
+            "label": "URL pubblico per i link degli ospiti",
+            "description": "L'indirizzo che gli ospiti aprono, quando è diverso da quello che usi tu, come un proxy pubblico davanti a un server su una VPN. Lascia vuoto per usare l'indirizzo corrente.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Consenti la condivisione delle sessioni",
+            "description": "Consenti la condivisione delle sessioni live su questo host tramite link o con altri utenti"
+          }
+        }
+      }
     }
   },
   "jobs": {

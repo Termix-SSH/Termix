@@ -53,6 +53,7 @@ import {
   KEY_ITEM_IDS,
   KEYSYM,
   NAV_KEYS,
+  SHARE_ITEM,
   useToolbarItems,
   type ToolbarItemInfo,
   type ToolbarProtocol,
@@ -91,7 +92,9 @@ interface GuacamoleToolbarProps {
   floating?: boolean;
   /** Ends the session and leaves a Reconnect card. */
   onDisconnect?: () => void;
-  /** Handed to "remote-desktop.toolbar" actions (the share button). */
+  /** Opens the Share dialog, when this session can be shared. */
+  onShare?: () => void;
+  /** Handed to "remote-desktop.toolbar" actions. */
   slotContext?: RemoteDesktopToolbarContext;
   /** What the session itself says about its recording. */
   recordingState?: SessionRecording | null;
@@ -173,6 +176,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   onToggleFullscreen,
   floating = false,
   onDisconnect,
+  onShare,
   slotContext,
   recordingState,
 }) => {
@@ -200,6 +204,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
     if (item.id === "viewOnly") return !!onToggleViewOnly;
     if (item.id === "paste") return !viewOnly;
     if (item.id === "record") return recording.available;
+    if (item.id === SHARE_ITEM) return !!onShare;
     if (item.id === "touchMode")
       return touchMode != null && !!onTouchModeChange;
     if (item.id === "softKeyboard") return touchMode != null;
@@ -221,6 +226,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
       touchMode,
       onTouchModeChange,
       recording.available,
+      onShare,
     ],
   );
 
@@ -326,6 +332,8 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
           checked: recording.recording,
           run: () => void toggleRecording(),
         });
+      case SHARE_ITEM:
+        return one({ run: onShare });
       case "touchMode": {
         const touch = touchMode === "touchscreen";
         return one({

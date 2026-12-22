@@ -1846,7 +1846,7 @@
     },
     "WS /plugin-ws/ssh-terminal/terminal": {
       "access": "user",
-      "note": "Share link guests arrive with a shareToken instead of a session; the run also checks a read only guest cannot type",
+      "note": "Share link guests arrive with a one time ticket instead of a session; the guest check shows what they can do with it",
       "allow": ["guest"]
     },
     "GET /plugin-api/file-manager/activeTransfers": {
@@ -4648,6 +4648,111 @@
     "WS /plugin-ws/session-recording/upload": {
       "access": "user",
       "note": "Records the caller's own session only"
+    },
+    "GET /plugin-api/session-sharing/resolve/:linkToken": {
+      "access": "public",
+      "params": {
+        "linkToken": "shareLink"
+      },
+      "note": "The link is the login. Says nothing about the host or its owner"
+    },
+    "POST /plugin-api/session-sharing/resolve/:linkToken": {
+      "access": "public",
+      "params": {
+        "linkToken": "shareLink"
+      },
+      "note": "Same as GET, with the link's password"
+    },
+    "POST /plugin-api/session-sharing/create": {
+      "access": "user",
+      "permission": "session-sharing.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "sessionId": "{{terminalSession}}",
+        "protocol": "ssh",
+        "shareType": "link"
+      },
+      "note": "Only whoever opened the session, access to its host is not enough"
+    },
+    "GET /plugin-api/session-sharing/active": {
+      "access": "user",
+      "permission": "session-sharing.use"
+    },
+    "GET /plugin-api/session-sharing/host/:hostId/active": {
+      "access": "user",
+      "permission": "session-sharing.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "hostId": "host"
+      },
+      "filtered": true,
+      "note": "Lists only shares the caller made"
+    },
+    "GET /plugin-api/session-sharing/shared-with-me": {
+      "access": "user",
+      "permission": "session-sharing.use"
+    },
+    "GET /plugin-api/session-sharing/public-url": {
+      "access": "user",
+      "permission": "session-sharing.use"
+    },
+    "GET /plugin-api/session-sharing/directory": {
+      "access": "user",
+      "permission": "session-sharing.use"
+    },
+    "POST /plugin-api/session-sharing/:shareId/join": {
+      "access": "user",
+      "permission": "session-sharing.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-sharing.given"
+      },
+      "params": {
+        "shareId": "session-sharing.given"
+      },
+      "expect": {
+        "owner": "refuse",
+        "admin": "refuse",
+        "other": "allow",
+        "key-ops-read": "refuse",
+        "key-ops-run": "refuse"
+      },
+      "note": "Shared with the other user, so nobody else gets in, not even its owner"
+    },
+    "DELETE /plugin-api/session-sharing/:shareId": {
+      "access": "user",
+      "permission": "session-sharing.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-sharing.item"
+      },
+      "params": {
+        "shareId": "session-sharing.item"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "The guest needs this share, so ending it is part of the guest check"
+    },
+    "POST /plugin-api/session-sharing/:shareId/end": {
+      "access": "user",
+      "permission": "session-sharing.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-sharing.item"
+      },
+      "params": {
+        "shareId": "session-sharing.item"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "Would close the session every guest check uses"
     }
   },
   "seed": [

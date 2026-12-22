@@ -26,6 +26,7 @@ import {
 import { hostHasMetrics } from "@/features/host-metrics/host-filter";
 import { usePermissions } from "@/hooks/use-permissions";
 import { Table, type TableColumn } from "@/components/table";
+import { SharedWithYou } from "@/features/session-sharing/SharedWithYou";
 import { TableLayout } from "@/components/layouts/layouts";
 import { SearchBox } from "@/components/search-box";
 import { AddButton, Button } from "@/components/button";
@@ -510,6 +511,17 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
         )
       }
     >
+      <SharedWithYou
+        onOpen={(share) =>
+          tabs.openSingleton(
+            "shared",
+            undefined,
+            undefined,
+            { shareId: share.shareId },
+            share.hostName,
+          )
+        }
+      />
       <Table
         columns={
           mobile

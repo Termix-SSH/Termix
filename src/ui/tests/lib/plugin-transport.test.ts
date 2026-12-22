@@ -138,6 +138,19 @@ describe("pluginWsUrl in the browser", () => {
     expect(target?.protocols).toEqual(["termix.jwt.ticket-1"]);
   });
 
+  it("asks for no ticket when the address carries its own", async () => {
+    localStorage.setItem("jwt", "mine");
+    try {
+      const target = await pluginWsUrl("ssh-terminal", "/terminal", {
+        login: false,
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(target?.protocols).toEqual([]);
+    } finally {
+      localStorage.removeItem("jwt");
+    }
+  });
+
   it("goes through the Vite proxy in dev on any port", async () => {
     vi.stubEnv("NODE_ENV", "development");
     try {

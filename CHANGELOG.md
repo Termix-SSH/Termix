@@ -73,6 +73,8 @@
 - Recordings opens every recording in one player: play, speed, skip idle time, full window and jumping to any moment, also in long ones. Terminal recordings can be searched, and a link can open one at a time. Find it in the page menu, or for one host under More tools
 - Recordings can be exported as text, text with times, asciicast, or a video for remote desktops, several at once
 - Every session has a Record control in its tools, with a mark in the bottom bar while it records
+- Session sharing is built into the app. Share a live terminal, RDP, VNC, Telnet or RustDesk session by link or with a Termix user, from Share in its tools. They can only watch unless you let them control it. Every share ends after a time you pick, one hour unless you change it, a link can have a password, and End cuts everyone off at once. You see how many are watching, and shares and joins are in the audit log
+- Sessions other people shared with you are listed on the Hosts page
 
 ### Changed
 
@@ -345,6 +347,7 @@
 - Layout and theme plugins. They are ignored when installed and show as off on the Plugins page, and the layout step is gone from onboarding
 - The Send now and New instance id buttons for usage statistics
 - The plugin picker in onboarding and the bundled plugin tiers. Plugins are added on the Plugins page
+- Meeting rooms from the Session Sharing plugin. Sharing a session with several people does the same job
 - The Manage tab. Hosts, credentials and host defaults each have their own page
 - Credential list settings and drag to reorder credentials. The Credentials page sorts by any column and always shows tags
 

@@ -15,8 +15,8 @@ export const HEALTH_CHECK_INTERVAL_MS = 60_000;
 
 export const MAX_SESSIONS_PER_USER = 10;
 
-// Shell output pauses while any viewer has this much unsent, and resumes once
-// every viewer is back under the low mark.
+// Shell output pauses while the owner has this much unsent, and resumes once
+// they are back under the low mark.
 export const SEND_HIGH_WATER_BYTES = 2 * 1024 * 1024;
 
 export const SEND_LOW_WATER_BYTES = 512 * 1024;
@@ -39,14 +39,27 @@ export interface FlowState {
 
 export interface SessionParticipant {
   ws: WebSocket;
-  userId: string | null; // null for anonymous link guests
   permissionLevel: "read-write" | "read-only";
+  /** False for someone watching through session sharing. */
   isOwner: boolean;
-  displayName?: string;
-  guestLabel?: string;
   tabInstanceId?: string;
-  joinedViaShareId?: string;
 }
+
+/** A viewer this far behind is dropped, it never slows the owner down. */
+export const VIEWER_MAX_UNSENT_BYTES = 8 * 1024 * 1024;
+
+/**
+ * What a viewer may be told. Anything else, error text above all, can say
+ * more about the server than the session on screen does.
+ */
+export const VIEWER_MESSAGE_TYPES = new Set([
+  "data",
+  "resized",
+  "recording",
+  "session_ended",
+  "disconnected",
+  "sessionTerminatedByOwner",
+]);
 
 export interface TerminalSession {
   id: string;
@@ -103,22 +116,17 @@ export const NON_OWNER_ALLOWED_MESSAGE_TYPES = new Set([
   "disconnect",
 ]);
 
-/**
- * Server-side gate for whether a participant may send a given WS message
- * type. The owner may send anything; non-owners are limited to input (if
- * read-write), ping, and disconnect. Pure function so read-only enforcement
- * is unit-testable without a real WebSocketServer.
- */
+/** The server side gate for what a viewer may send. The owner may send all. */
 export function isMessageAllowedForParticipant(
   participant: Pick<SessionParticipant, "isOwner" | "permissionLevel"> | null,
   messageType: string,
 ): boolean {
-  if (!participant || participant.isOwner) return true;
+  if (!participant) return false;
+  if (participant.isOwner) return true;
   if (!NON_OWNER_ALLOWED_MESSAGE_TYPES.has(messageType)) return false;
-  if (messageType === "input" && participant.permissionLevel === "read-only") {
-    return false;
-  }
-  return true;
+  return (
+    messageType !== "input" || participant.permissionLevel === "read-write"
+  );
 }
 
 export interface SessionManagerDeps {

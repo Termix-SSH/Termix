@@ -10,6 +10,7 @@ import {
   LockIcon,
   PasteIcon,
   SearchIcon,
+  ShareAndroidIcon,
   SignOutIcon,
   StopIcon,
   TypographyIcon,
@@ -18,6 +19,8 @@ import {
 import { useSlotContributions, type SlotContribution } from "@/app-api";
 import type { Protocol } from "./host-remote";
 
+/** The id the button had while a plugin added it, so saved bars keep it. */
+export const SHARE_ITEM = "session-sharing.share";
 export const REMOTE_DESKTOP_TOOLBAR_SLOT = "remote-desktop.toolbar";
 /** Panels other plugins dock beside the display, opened by a toolbar action. */
 export const REMOTE_DESKTOP_SIDE_PANEL_SLOT = "remote-desktop.sidePanel";
@@ -220,6 +223,14 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
     source: { kind: "builtin" },
   },
   {
+    id: SHARE_ITEM,
+    titleKey: "remoteDesktop.toolbar.items.share",
+    icon: ShareAndroidIcon,
+    hintKey: "remoteDesktop.toolbar.hints.share",
+    protocols: ["rdp", "vnc", "ard", "telnet", "rustdesk"],
+    source: { kind: "builtin" },
+  },
+  {
     id: "forceQuit",
     titleKey: "remoteDesktop.toolbar.items.forceQuit",
     icon: StopIcon,
@@ -272,8 +283,8 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
 ];
 
 /**
- * Every button the toolbar can show: its own, then what other plugins add
- * (the share button). The host editor lists the same set.
+ * Every button the toolbar can show: its own, then what other plugins add.
+ * The host editor lists the same set.
  */
 export function useToolbarItems(
   when?: Record<string, unknown>,

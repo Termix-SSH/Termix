@@ -120,6 +120,25 @@ describe("EngineCore", () => {
     expect(copied).toEqual([expect.objectContaining({ to: "owner" })]);
   });
 
+  it("copies the remote clipboard to the owner only", () => {
+    const { core, host, to } = setup();
+    core.handle({ t: "join", user: "viewer", owner: false, readOnly: false });
+    host().clipboard("secret");
+    expect(to("owner")).toContain("clipboard");
+    expect(to("viewer")).not.toContain("clipboard");
+  });
+
+  it("sends more of a download only when its owner asks", () => {
+    const { core, host, to } = setup();
+    core.handle({ t: "join", user: "viewer", owner: false, readOnly: false });
+    host().sendFile("a.bin", "x", new Uint8Array(20_000));
+    const before = to("owner");
+    input(core, "viewer", "ack", "1", "OK", "0");
+    expect(to("owner")).toBe(before);
+    input(core, "owner", "ack", "1", "OK", "0");
+    expect(to("owner").length).toBeGreaterThan(before.length);
+  });
+
   it("honors disable-paste and disable-copy", async () => {
     const { core, client, host, posted } = setup({
       "disable-paste": "true",

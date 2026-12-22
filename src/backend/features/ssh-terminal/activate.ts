@@ -1,5 +1,6 @@
 import type { Router } from "express";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
+import { admitViewer } from "../session-sharing/visits.js";
 import { recordTerminal } from "../session-recording/terminal.js";
 import { createTerminalLogger } from "./helpers.js";
 import { hostImportNormalizer, hostPayloadLegacy } from "./host-import.js";
@@ -14,13 +15,7 @@ import {
   DEFAULT_TIMEOUT_MINUTES,
   TerminalSessionManager,
 } from "./session-manager.js";
-import {
-  SESSION_GUESTS_KEY,
-  type SessionGuestsV1,
-  type SessionSharingV1,
-  type TerminalHistoryV1,
-  type TmuxSessionsV1,
-} from "./services.js";
+import { type TerminalHistoryV1, type TmuxSessionsV1 } from "./services.js";
 import { ADMIN_KEYS } from "./settings.js";
 import { commandHistory } from "./tables.js";
 import { createTerminalSocket } from "./terminal-socket.js";
@@ -85,13 +80,10 @@ export async function activate(ctx: PluginContext) {
     log,
     sessionManager,
     getTmux: () => optionalService<TmuxSessionsV1>(ctx, "tmux.sessions"),
-    getSharing: () =>
-      optionalService<SessionSharingV1>(ctx, "sessions.sharing"),
-    getGuests: async () =>
-      (await ctx.registry.consume<SessionGuestsV1>(SESSION_GUESTS_KEY)) ?? null,
+    admitViewer,
   });
 
-  // Public with optional auth: a share-link guest arrives with a share token
+  // Public with optional auth: a share-link guest arrives with a ticket
   // instead of a session, so that check happens where the token is understood.
   ctx.ws.route(
     "/terminal",

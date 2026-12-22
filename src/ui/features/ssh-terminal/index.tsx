@@ -81,7 +81,7 @@ import {
   HostTerminalSection,
   MacrosPanel,
   TerminalPreview,
-  GuestShareTerminal,
+  SharedTerminal,
   TerminalStandalone,
   LocalTerminalTab,
 } from "./terminal-views";
@@ -90,8 +90,6 @@ interface TerminalOpenOptions {
   /** Exact tmux session name to attach to in the newly opened tab. */
   tmuxSession?: string;
   path?: string;
-  joinSharedSessionId?: string;
-  joinShareId?: string;
   label?: string;
 }
 
@@ -101,15 +99,11 @@ interface TerminalOpenOptions {
  */
 export function activate(app: TermixApp): void {
   app.onDispose(installTerminalGlobalStyles());
-  // Guest pages only draw shared sessions, through session sharing's slot.
-  app.registerSlotContribution("session.terminalView", {
-    actionId: "ssh-terminal.guestView",
-    titleKey: "nav.terminal",
-    kind: "component",
-    component: GuestShareTerminal as unknown as ComponentType<
-      Record<string, unknown>
-    >,
-  });
+  // Guest pages only draw shared sessions.
+  app.registerComponent(
+    "ssh-terminal.shared",
+    SharedTerminal as unknown as ComponentType<Record<string, unknown>>,
+  );
   if (app.guest) return;
   app.registerTab(
     "terminal",
@@ -363,8 +357,8 @@ export function activate(app: TermixApp): void {
     fit: "overlay",
   });
 
-  // A terminal other code can embed (collab rooms, the homepage widget, the
-  // tmux monitor, the file manager's window) without importing this plugin.
+  // A terminal other code can embed (the homepage widget, the tmux monitor,
+  // the file manager's window) without importing this plugin.
   app.registerComponent(
     "terminal.view",
     TerminalView as unknown as ComponentType<Record<string, unknown>>,
@@ -387,8 +381,7 @@ export function activate(app: TermixApp): void {
     text: string,
     opts?: { run?: boolean },
   ) => sendToSession(sessionId, text, opts)) as never);
-  // Opens a new terminal tab on a host: at a path (the file manager), or
-  // joining someone else's shared session (the connections panel).
+  // Opens a new terminal tab on a host, at a path (the file manager).
   app.registerAction("terminal.open", ((
     host: Parameters<TermixApp["tabs"]["openTab"]>[0],
     options: TerminalOpenOptions = {},
@@ -399,12 +392,6 @@ export function activate(app: TermixApp): void {
       data: {
         ...(options.path ? { initialPath: options.path } : {}),
         ...(options.tmuxSession ? { tmuxSession: options.tmuxSession } : {}),
-        ...(options.joinSharedSessionId
-          ? {
-              joinSharedSessionId: options.joinSharedSessionId,
-              joinShareId: options.joinShareId ?? null,
-            }
-          : {}),
       },
     })) as never);
 

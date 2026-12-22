@@ -9327,6 +9327,51 @@
         "public": "공개만",
         "private": "비공개만"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "세션 공유"
+      },
+      "share": "공유",
+      "sharedWithYou": "나와 공유된 세션",
+      "sharedBy": "{{username}}님이 공유함",
+      "open": "열기",
+      "level": {
+        "read-only": "읽기 전용"
+      },
+      "dialog": {
+        "title": "세션 공유",
+        "create": "링크 생성",
+        "failed": "공유 생성에 실패했습니다.",
+        "link": "링크",
+        "someone": "사용자",
+        "copied": "링크가 클립보드에 복사되었습니다.",
+        "current": "활성 공유",
+        "endFailed": "공유 취소에 실패했습니다."
+      },
+      "guest": {
+        "gone": "이 세션은 종료되었습니다.",
+        "busy": "시도 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+        "join": "참여"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "세션 공유 허용"
+          },
+          "publicUrl": {
+            "label": "게스트 링크용 공개 URL",
+            "description": "사용자가 사용하는 주소와 다른 경우(예: VPN 서버 앞의 공개 프록시) 게스트가 여는 주소입니다. 현재 주소를 사용하려면 비워 두세요.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "세션 공유 허용",
+            "description": "이 호스트의 실시간 세션을 링크 또는 다른 사용자와 공유할 수 있도록 합니다"
+          }
+        }
+      }
     }
   },
   "jobs": {

@@ -131,8 +131,7 @@ async function setup(options: { tmux?: TmuxSessionsV1 } = {}) {
     log: quietLog as never,
     sessionManager,
     getTmux: async () => options.tmux ?? null,
-    getSharing: async () => null,
-    getGuests: async () => null,
+    admitViewer: async () => null,
   });
   return { terminal, sessionManager, ctx };
 }

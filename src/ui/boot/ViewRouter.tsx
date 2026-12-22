@@ -164,7 +164,7 @@ function FullscreenAppGate({ renderApp }: { renderApp: () => ReactNode }) {
 const GUEST_VIEW_WAIT_MS = 25_000;
 
 /**
- * An anonymous guest link (a shared session, a collab room). The view comes
+ * An anonymous guest link (a shared session). The view comes
  * from a guest plugin's standalone tab view, so the guest-capable plugins
  * load first, without a session.
  */

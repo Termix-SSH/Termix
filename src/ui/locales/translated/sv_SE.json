@@ -9470,6 +9470,51 @@
         "public": "Endast offentlig",
         "private": "Endast privat"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Delning av sessioner"
+      },
+      "share": "Dela",
+      "sharedWithYou": "Sessioner delade med mig",
+      "sharedBy": "Delad av {{username}}",
+      "open": "Öppna",
+      "level": {
+        "read-only": "Endast visning"
+      },
+      "dialog": {
+        "title": "Dela session",
+        "create": "Skapa länk",
+        "failed": "Misslyckades med att skapa delning",
+        "link": "Länk",
+        "someone": "Användare",
+        "copied": "Länk kopierad till urklipp",
+        "current": "Aktiva delningar",
+        "endFailed": "Misslyckades med att återkalla delning"
+      },
+      "guest": {
+        "gone": "Den här sessionen har avslutats",
+        "busy": "För många försök, vänligen försök igen om en stund",
+        "join": "Gå med"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Tillåt delning av sessioner"
+          },
+          "publicUrl": {
+            "label": "Offentlig URL för gästinbjudningar",
+            "description": "Adressen gäster öppnar, om den skiljer sig från den du använder, till exempel en offentlig proxy framför en server på en VPN. Lämna tomt för att använda den aktuella adressen.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Tillåt delning av sessioner",
+            "description": "Låt live-sessioner på denna värd delas via länk eller med andra användare"
+          }
+        }
+      }
     }
   },
   "jobs": {

@@ -65,12 +65,6 @@ export function createLiveSessions(
       }
       sessionManager.ownerEndSession(sessionId, reason);
     },
-    disconnectParticipants: (sessionId, shareId, options) =>
-      sessionManager.disconnectShareParticipants(sessionId, shareId, options),
-    listGuests: (sessionId, shareId) =>
-      sessionManager.listShareGuests(sessionId, shareId),
-    setRoomShareControl: (sessionId, shareId, controllerUserId) =>
-      sessionManager.setRoomShareControl(sessionId, shareId, controllerUserId),
     subscribe: async (sessionId, onData) => {
       const session = sessionManager.getSession(sessionId);
       if (!session) return () => {};

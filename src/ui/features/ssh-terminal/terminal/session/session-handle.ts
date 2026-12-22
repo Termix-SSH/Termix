@@ -1,4 +1,5 @@
 import { recordControl } from "@/features/session-recording/live";
+import { shareAction } from "@/features/session-sharing/sharing-store";
 import type { TerminalSession } from "./terminal-session";
 import type { TerminalHandle, TerminalToolView } from "../terminal-types";
 import type { TerminalOverlayProps, TerminalSlotApi } from "../terminal-slots";
@@ -134,9 +135,11 @@ export function extraTools(s: TerminalSession): ToolEntry[] {
   }
   if (!host) return [];
   const t = s.t;
+  const share = shareAction(s.slotApi.getShareTarget(), host);
   const tools: ToolEntry[] = [
     ...zoomTools(s),
     record,
+    ...(share ? [{ key: "share", group: "session" as const, ...share }] : []),
     {
       key: "sendFile",
       group: "session",
@@ -202,7 +205,6 @@ export function createSlotApi(s: TerminalSession): TerminalSlotApi {
       const hc = s.props.hostConfig;
       return s.state.isConnected &&
         !s.props.isQuickConnect &&
-        !hc.joinShareId &&
         typeof hc.id === "number" &&
         s.sessionId
         ? {

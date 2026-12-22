@@ -9758,6 +9758,51 @@
         "public": "Len verejné",
         "private": "Len súkromné"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Zdieľanie relácií"
+      },
+      "share": "Zdieľať",
+      "sharedWithYou": "Relácie zdieľané so mnou",
+      "sharedBy": "Zdieľané používateľom {{username}}",
+      "open": "Otvoriť",
+      "level": {
+        "read-only": "Iba na čítanie"
+      },
+      "dialog": {
+        "title": "Zdieľať reláciu",
+        "create": "Vytvoriť odkaz",
+        "failed": "Nepodarilo sa vytvoriť zdieľanie",
+        "link": "Odkaz",
+        "someone": "Používateľ",
+        "copied": "Odkaz skopírovaný do schránky",
+        "current": "Aktívne zdieľania",
+        "endFailed": "Nepodarilo sa zrušiť zdieľanie"
+      },
+      "guest": {
+        "gone": "Táto relácia sa skončila",
+        "busy": "Príliš veľa pokusov, skúste to prosím znova o chvíľu",
+        "join": "Pripojiť sa"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Povoliť zdieľanie relácií"
+          },
+          "publicUrl": {
+            "label": "Verejná URL pre odkazy pre hostí",
+            "description": "Adresa, ktorú otvoria hostia, ak sa líši od tej, ktorú používate vy, napríklad verejný proxy server pred serverom v sieti VPN. Ak chcete použiť aktuálnu adresu, nechajte prázdne.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Povoliť zdieľanie relácií",
+            "description": "Umožnite zdieľať živé relácie na tomto hostiteľovi prostredníctvom odkazu alebo s inými používateľmi"
+          }
+        }
+      }
     }
   },
   "jobs": {

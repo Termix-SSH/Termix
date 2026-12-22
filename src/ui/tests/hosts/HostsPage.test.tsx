@@ -66,6 +66,13 @@ vi.mock("@/main-axios", () => ({
 vi.mock("@/components/surface/surface-scope", () => ({
   useConfirm: () => async () => true,
 }));
+vi.mock("@/features/session-sharing/SharedWithYou", () => ({
+  SharedWithYou: ({ onOpen }: { onOpen: (share: object) => void }) => (
+    <button onClick={() => onOpen({ shareId: "s1", hostName: "web-01" })}>
+      shared session
+    </button>
+  ),
+}));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => m.mobile }));
 vi.mock("@/manage/manage-requests", () => ({ requestManage: vi.fn() }));
 vi.mock("@/sidebar/HostLeadingIcon", () => ({ HostLeadingIcon: () => null }));
@@ -358,4 +365,16 @@ it("shows the sources from its import menu, and when another screen asks", async
   act(() => requestSources({ view: "edit", sourceId: 4 }));
   fireEvent.click(await screen.findByText("sources edit"));
   expect(screen.getByText("host001")).toBeTruthy();
+});
+
+it("opens a session someone shared in its own tab", () => {
+  render(<HostsPage />);
+  fireEvent.click(screen.getByText("shared session"));
+  expect(m.openSingleton).toHaveBeenCalledWith(
+    "shared",
+    undefined,
+    undefined,
+    { shareId: "s1" },
+    "web-01",
+  );
 });

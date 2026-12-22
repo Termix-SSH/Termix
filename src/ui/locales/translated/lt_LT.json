@@ -9759,6 +9759,51 @@
         "public": "Tik viešas",
         "private": "Tik privatus"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Sesijų dalinimasis"
+      },
+      "share": "Bendrinti",
+      "sharedWithYou": "Man pasidalintos sesijos",
+      "sharedBy": "Pasidalinta vartotojo {{username}}",
+      "open": "Atidaryti",
+      "level": {
+        "read-only": "Tik peržiūra"
+      },
+      "dialog": {
+        "title": "Bendrinti sesiją",
+        "create": "Sukurti nuorodą",
+        "failed": "Nepavyko sukurti bendrinimo",
+        "link": "Nuoroda",
+        "someone": "Naudotojas",
+        "copied": "Nuoroda nukopijuota į iškarpinę",
+        "current": "Aktyvūs bendrinimai",
+        "endFailed": "Nepavyko atšaukti bendrinimo"
+      },
+      "guest": {
+        "gone": "Ši sesija baigėsi",
+        "busy": "Per daug bandymų, bandykite vėl po kurio laiko",
+        "join": "Prisijungti"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Leisti sesijų dalinimąsi"
+          },
+          "publicUrl": {
+            "label": "Viešas URL adresas svečių nuorodoms",
+            "description": "Adresas, kurį atidaro svečiai, kai jis skiriasi nuo jūsų naudojamo, pavyzdžiui, viešasis tarpinis serveris prieš VPN tinkle esantį serverį. Palikite tuščią, kad būtų naudojamas dabartinis adresas.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Leisti sesijų dalinimąsi",
+            "description": "Leisti dalintis šio hosto gyvomis sesijomis per nuorodą arba su kitais vartotojais"
+          }
+        }
+      }
     }
   },
   "jobs": {

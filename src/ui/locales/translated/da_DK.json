@@ -9470,6 +9470,51 @@
         "public": "Kun offentlig",
         "private": "Kun privat"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Deling af sessioner"
+      },
+      "share": "Del",
+      "sharedWithYou": "Sessioner delt med mig",
+      "sharedBy": "Delt af {{username}}",
+      "open": "Åbn",
+      "level": {
+        "read-only": "Kun visning"
+      },
+      "dialog": {
+        "title": "Del session",
+        "create": "Opret link",
+        "failed": "Kunne ikke oprette deling",
+        "link": "Link",
+        "someone": "Bruger",
+        "copied": "Link kopieret til udklipsholderen",
+        "current": "Aktive delinger",
+        "endFailed": "Kunne ikke tilbagekalde deling"
+      },
+      "guest": {
+        "gone": "Denne session er afsluttet",
+        "busy": "For mange forsøg, prøv igen om lidt",
+        "join": "Deltag"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Tillad deling af sessioner"
+          },
+          "publicUrl": {
+            "label": "Offentlig URL til gæstelinks",
+            "description": "Den adresse, gæster åbner, hvis den afviger fra den, du bruger, f.eks. en offentlig proxy foran en server på en VPN. Lad feltet være tomt for at bruge den nuværende adresse.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Tillad deling af sessioner",
+            "description": "Gør det muligt at dele live-sessioner på denne vært via link eller med andre brugere"
+          }
+        }
+      }
     }
   },
   "jobs": {

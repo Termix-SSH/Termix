@@ -98,6 +98,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Sign in with a password, a passkey, SSO (OpenID Connect, SAML, GitHub, Google), LDAP or Active Directory, and two step codes, with rules for idle time and two-step login
 - An audit log you can filter, export and send to a SIEM
 - Session recording for terminals, serial and remote desktops, with a searchable player and export to text, asciicast or video
+- Live session sharing by link or with a user, to watch or to control
 - Proxmox VE guests imported as hosts and kept in sync, with start, stop and console
 - Hosts imported from AWS, Azure, Google Cloud, Hetzner, DigitalOcean and other clouds and kept in sync
 - Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT and mRemoteNG, and backups to S3

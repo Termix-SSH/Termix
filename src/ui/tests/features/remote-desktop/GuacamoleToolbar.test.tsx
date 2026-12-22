@@ -64,6 +64,21 @@ describe("GuacamoleToolbar", () => {
     }
   });
 
+  it("has a Share button only for a session that can be shared", () => {
+    const onShare = vi.fn();
+    const ref = display();
+    const name = "remoteDesktop.toolbar.items.share";
+    const { getByRole, queryByRole, rerender } = render(
+      <GuacamoleToolbar displayRef={ref} protocol="rdp" />,
+    );
+    expect(queryByRole("button", { name })).toBeNull();
+    rerender(
+      <GuacamoleToolbar displayRef={ref} protocol="rdp" onShare={onShare} />,
+    );
+    fireEvent.click(getByRole("button", { name }));
+    expect(onShare).toHaveBeenCalled();
+  });
+
   it("sends system key shortcuts and Ctrl+Alt+Del", () => {
     const ref = display();
     const sendKey = ref.current!.sendKey as ReturnType<typeof vi.fn>;

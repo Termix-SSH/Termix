@@ -194,7 +194,8 @@ export class EngineCore implements RemoteHost {
 
   private join(user: string, owner: boolean, readOnly: boolean): void {
     this.users.set(user, { readOnly });
-    this.display.addUser(user);
+    // Only the owner's browser sets the pace, a slow viewer can't hold it back.
+    if (owner) this.display.addUser(user);
     if (this.audioStream) this.out.to(user, this.audioInstruction());
     if (owner) this.owner = user;
     if (this.isReady && !owner) {
@@ -249,8 +250,7 @@ export class EngineCore implements RemoteHost {
         this.openInbound(user, args[0], "clipboard");
         break;
       case "argv":
-        // Anyone watching may ask for a fresh picture.
-        if (user === this.owner || args[2] === REFRESH_ARGUMENT) {
+        if (user === this.owner) {
           this.openInbound(user, args[0], "argv", args[2] ?? "");
         }
         break;
@@ -270,7 +270,7 @@ export class EngineCore implements RemoteHost {
         this.endInbound(user, args[0]);
         break;
       case "ack":
-        this.ack(Number(args[0]), Number(args[2]));
+        this.ack(user, Number(args[0]), Number(args[2]));
         break;
       default:
         break;
@@ -328,12 +328,13 @@ export class EngineCore implements RemoteHost {
   }
 
   clipboard(text: string): void {
-    if (this.disableCopy) return;
+    if (this.disableCopy || !this.owner) return;
     text = normalizeLineEndings(
       text,
       this.settings?.get("normalize-clipboard") ?? "",
     );
-    // To each user, so it stays out of recordings: it can hold passwords.
+    // To the owner alone, so it stays out of recordings and away from viewers:
+    // it can hold passwords.
     const bytes = Buffer.from(text, "utf8");
     const stream = this.out.openStream();
     let data = encode("clipboard", stream, "text/plain");
@@ -342,7 +343,7 @@ export class EngineCore implements RemoteHost {
       data += encode("blob", stream, blob.toString("base64"));
     }
     data += encode("end", stream);
-    for (const user of this.users.keys()) this.out.to(user, data);
+    this.out.to(this.owner, data);
     this.out.closeStream(stream);
   }
 
@@ -352,7 +353,7 @@ export class EngineCore implements RemoteHost {
     this.downloads.set(stream, bufferFile(this.owner, Buffer.from(bytes)));
     this.out.to(this.owner, encode("file", stream, mimetype, name));
     // BlobReader acks each blob but not the stream itself.
-    this.ack(stream, Status.SUCCESS);
+    this.ack(this.owner, stream, Status.SUCCESS);
   }
 
   private audioInstruction(): string {
@@ -540,9 +541,9 @@ export class EngineCore implements RemoteHost {
   }
 
   /** The client took the last blob of a download (or opened it): send more. */
-  private ack(index: number, status: number): void {
+  private ack(user: string, index: number, status: number): void {
     const file = this.downloads.get(index);
-    if (!file) return;
+    if (file?.user !== user) return;
     let chunk: Buffer;
     try {
       chunk =

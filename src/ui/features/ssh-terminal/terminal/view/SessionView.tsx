@@ -6,6 +6,7 @@ import { ToolStatus } from "@/shell/frame/ToolStatus";
 import { DataSlot } from "@/components/data-view/DataSlot";
 import { useRemoteImage } from "@/lib/remote-image";
 import { RecordingMark } from "@/features/session-recording/RecordingMark";
+import { SessionSharing } from "@/features/session-sharing/SessionSharing";
 import { TabBarToolsButton } from "../../terminal-tools/TabBarToolsButton";
 import { useBroadcast } from "../../terminal-tools/broadcast/broadcast-store";
 import { dropHandlers } from "../session/uploads";
@@ -110,6 +111,11 @@ export function SessionView({
         {st.connected && (
           <RecordingMark recording={st.recording} tabId={tabId} />
         )}
+        <SessionSharing
+          target={st.connected ? session.slotApi.getShareTarget() : null}
+          host={host}
+          tabId={tabId}
+        />
       </div>
       {Panel && st.dock && (
         <Pane edge="left" className="flex w-side-list max-w-full flex-col">

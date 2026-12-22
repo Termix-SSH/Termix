@@ -67,6 +67,9 @@ const MoonlightApp = lazy(() => import("./MoonlightApp"));
 const GuacamoleDisplay = lazy(() =>
   import("./GuacamoleDisplay").then((m) => ({ default: m.GuacamoleDisplay })),
 );
+const SharedScreen = lazy(() =>
+  import("./SharedScreen").then((m) => ({ default: m.SharedScreen })),
+);
 const HostEditorRdpTab = lazy(() =>
   import("./HostEditorRdpTab").then((m) => ({
     default: m.HostEditorRdpTab,
@@ -291,7 +294,7 @@ function RemoteDesktopStandalone({ hostId, view }: StandaloneViewProps) {
   );
 }
 
-/** What collab rooms and shared-session links draw a stream with. */
+/** What another plugin draws a stream with. */
 function RemoteDisplay({
   token,
   connectionOrigin,
@@ -638,7 +641,11 @@ export function activate(app: TermixApp): void {
   app.onDispose(() => setRemoteDesktopApp(null));
   app.registerSettingsComponent("guacdCheck", GuacdCheck);
 
-  // Guest pages only draw shared streams.
+  // Guest pages only draw shared sessions.
+  app.registerComponent(
+    "remote-desktop.shared",
+    SharedScreen as unknown as ComponentType<Record<string, unknown>>,
+  );
   app.registerSlotContribution("session.remoteDisplay", {
     actionId: "remote-desktop.display",
     titleKey: "hosts.tabRdp",
@@ -653,7 +660,6 @@ export function activate(app: TermixApp): void {
     RemoteScreen as unknown as ComponentType<Record<string, unknown>>,
   );
 
-  // The share button lives here, contributed by session sharing.
   app.declareActionSlot({
     id: REMOTE_DESKTOP_TOOLBAR_SLOT,
     accepts: ["button"],
@@ -664,7 +670,7 @@ export function activate(app: TermixApp): void {
     fit: "fill",
   });
 
-  // Mints a token for presenting a host in a collab room.
+  // Mints a token for another plugin that draws a host's screen.
   app.registerAction(
     "session.remoteDisplay.token",
     async (hostId: number, origin: unknown, protocol: Protocol) => {

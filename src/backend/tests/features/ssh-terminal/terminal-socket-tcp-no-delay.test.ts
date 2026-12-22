@@ -59,8 +59,7 @@ function createTerminal() {
     log: log as never,
     sessionManager: sessionManager as never,
     getTmux: async () => null,
-    getSharing: async () => null,
-    getGuests: async () => null,
+    admitViewer: async () => null,
   });
 }
 

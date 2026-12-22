@@ -367,7 +367,7 @@ export async function fillSavedPassword(
   c: TerminalConnection,
   kind: "sudo" | "login",
 ): Promise<boolean> {
-  if (c.isJoiner || !c.currentSessionId) return false;
+  if (!c.currentSessionId) return false;
   const session = c.sessionManager.getSession(c.currentSessionId);
   if (!session || session.userId !== c.userId) return false;
   if (!isAtPasswordPrompt(stripAnsi(session.outputTail))) return false;

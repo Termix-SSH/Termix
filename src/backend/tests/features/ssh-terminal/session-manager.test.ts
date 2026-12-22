@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { WebSocket } from "ws";
 import {
   TerminalSessionManager,
   isMessageAllowedForParticipant,
@@ -227,10 +228,7 @@ describe("TerminalSessionManager - multiplayer participants", () => {
     session.cols = 132;
     session.rows = 40;
     const ws = makeFakeWs();
-    sessionManager.joinAsParticipant(id, ws, {
-      userId: "viewer",
-      permissionLevel: "read-only",
-    });
+    sessionManager.joinAsParticipant(id, ws, "read-only");
     expect(JSON.parse(vi.mocked(ws.send).mock.calls[0][0] as string)).toEqual({
       type: "resized",
       cols: 132,
@@ -244,19 +242,13 @@ describe("TerminalSessionManager - multiplayer participants", () => {
     const owner = makeFakeWs();
     const viewer = makeFakeWs();
     sessionManager.attachWs(id, "owner-1", owner);
-    sessionManager.joinAsParticipant(id, viewer, {
-      userId: "viewer",
-      permissionLevel: "read-only",
-    });
+    sessionManager.joinAsParticipant(id, viewer, "read-only");
     sessionManager.resizeSession(id, 100, 35);
     const message = JSON.stringify({ type: "resized", cols: 100, rows: 35 });
     expect(owner.send).toHaveBeenCalledWith(message);
     expect(viewer.send).toHaveBeenCalledWith(message);
     const newcomer = makeFakeWs();
-    sessionManager.joinAsParticipant(id, newcomer, {
-      userId: null,
-      permissionLevel: "read-only",
-    });
+    sessionManager.joinAsParticipant(id, newcomer, "read-only");
     expect(vi.mocked(newcomer.send).mock.calls[0][0]).toBe(message);
     sessionManager.destroySession(id);
   });
@@ -267,11 +259,7 @@ describe("TerminalSessionManager - multiplayer participants", () => {
     sessionManager.attachWs(id, "owner-1", ownerWs);
 
     const guestWs = makeFakeWs();
-    const session = sessionManager.joinAsParticipant(id, guestWs, {
-      userId: null,
-      permissionLevel: "read-only",
-      guestLabel: "Guest",
-    });
+    const session = sessionManager.joinAsParticipant(id, guestWs, "read-only");
 
     expect(session).not.toBeNull();
     expect(session!.participants.size).toBe(2);
@@ -280,8 +268,7 @@ describe("TerminalSessionManager - multiplayer participants", () => {
       ownerWs,
     );
     expect(ownerParticipant?.isOwner).toBe(true);
-    // The join is announced to everyone already in the session - and that is
-    // the only unsolicited message the owner receives.
+    // The join is the only unsolicited message the owner receives.
     expect(ownerWs.send).toHaveBeenCalledTimes(1);
     const announced = JSON.parse(
       (ownerWs.send as ReturnType<typeof vi.fn>).mock.calls[0][0] as string,
@@ -292,114 +279,13 @@ describe("TerminalSessionManager - multiplayer participants", () => {
     sessionManager.destroySession(id);
   });
 
-  it("keeps the roster from link guests and lists them per share", () => {
-    const id = createConnectedSession();
-    const ownerWs = makeFakeWs();
-    sessionManager.attachWs(id, "owner-1", ownerWs);
-
-    const guestWs = makeFakeWs();
-    sessionManager.joinAsParticipant(id, guestWs, {
-      userId: null,
-      permissionLevel: "read-only",
-      guestLabel: "Guest 1",
-      shareId: "share-a",
-    });
-    const memberWs = makeFakeWs();
-    sessionManager.joinAsParticipant(id, memberWs, {
-      userId: "alice",
-      permissionLevel: "read-only",
-      shareId: "share-a",
-    });
-
-    const sentTypes = (ws: ReturnType<typeof makeFakeWs>) =>
-      (ws.send as ReturnType<typeof vi.fn>).mock.calls.map(
-        (call) => JSON.parse(call[0] as string).type,
-      );
-    expect(sentTypes(guestWs)).not.toContain("participants");
-    expect(sentTypes(memberWs)).toContain("participants");
-    expect(sessionManager.listShareGuests(id, "share-a")).toEqual([
-      { label: "Guest 1" },
-    ]);
-    expect(sessionManager.listShareGuests(id, "share-b")).toEqual([]);
-
-    sessionManager.destroySession(id);
-  });
-
-  it("setRoomShareControl makes only the controller read-write and never touches the owner", () => {
-    const id = createConnectedSession();
-    const ownerWs = makeFakeWs();
-    sessionManager.attachWs(id, "owner-1", ownerWs);
-    const aliceWs = makeFakeWs();
-    const bobWs = makeFakeWs();
-    const session = sessionManager.joinAsParticipant(id, aliceWs, {
-      userId: "alice",
-      permissionLevel: "read-only",
-      shareId: "stage-share",
-    })!;
-    sessionManager.joinAsParticipant(id, bobWs, {
-      userId: "bob",
-      permissionLevel: "read-only",
-      shareId: "stage-share",
-    });
-
-    sessionManager.setRoomShareControl(id, "stage-share", "alice");
-    expect(
-      sessionManager.getParticipantForWs(session, aliceWs)?.permissionLevel,
-    ).toBe("read-write");
-    expect(
-      sessionManager.getParticipantForWs(session, bobWs)?.permissionLevel,
-    ).toBe("read-only");
-    expect(
-      sessionManager.getParticipantForWs(session, ownerWs)?.permissionLevel,
-    ).toBe("read-write");
-
-    sessionManager.setRoomShareControl(id, "stage-share", null);
-    expect(
-      sessionManager.getParticipantForWs(session, aliceWs)?.permissionLevel,
-    ).toBe("read-only");
-
-    sessionManager.destroySession(id);
-  });
-
-  it("disconnectShareParticipants revokes only the selected share participants", () => {
-    const id = createConnectedSession();
-    const ownerWs = makeFakeWs();
-    const aliceWs = makeFakeWs();
-    const guestWs = makeFakeWs();
-    sessionManager.attachWs(id, "owner-1", ownerWs);
-    const session = sessionManager.joinAsParticipant(id, aliceWs, {
-      userId: "alice",
-      permissionLevel: "read-only",
-      shareId: "stage-share",
-    })!;
-    sessionManager.joinAsParticipant(id, guestWs, {
-      userId: null,
-      permissionLevel: "read-only",
-      shareId: "stage-share",
-    });
-
-    expect(
-      sessionManager.disconnectShareParticipants(id, "stage-share", {
-        userId: "alice",
-        reason: "Removed",
-      }),
-    ).toBe(1);
-    expect(sessionManager.getParticipantForWs(session, aliceWs)).toBeNull();
-    expect(sessionManager.getParticipantForWs(session, guestWs)).not.toBeNull();
-    expect(sessionManager.getParticipantForWs(session, ownerWs)?.isOwner).toBe(
-      true,
-    );
-    expect(aliceWs.close).toHaveBeenCalledWith(1008, "Removed");
-
-    sessionManager.destroySession(id);
-  });
-
   it("joinAsParticipant returns null for a nonexistent or unconnected session", () => {
     expect(
-      sessionManager.joinAsParticipant("does-not-exist", makeFakeWs(), {
-        userId: null,
-        permissionLevel: "read-only",
-      }),
+      sessionManager.joinAsParticipant(
+        "does-not-exist",
+        makeFakeWs(),
+        "read-only",
+      ),
     ).toBeNull();
   });
 
@@ -410,14 +296,8 @@ describe("TerminalSessionManager - multiplayer participants", () => {
 
     const openGuestWs = makeFakeWs(WS_OPEN);
     const closedGuestWs = makeFakeWs(WS_CLOSED);
-    sessionManager.joinAsParticipant(id, openGuestWs, {
-      userId: null,
-      permissionLevel: "read-only",
-    });
-    sessionManager.joinAsParticipant(id, closedGuestWs, {
-      userId: null,
-      permissionLevel: "read-only",
-    });
+    sessionManager.joinAsParticipant(id, openGuestWs, "read-only");
+    sessionManager.joinAsParticipant(id, closedGuestWs, "read-only");
 
     sessionManager.broadcast(id, { type: "data", data: "hello" });
 
@@ -477,10 +357,7 @@ describe("TerminalSessionManager - multiplayer participants", () => {
     sessionManager.attachWs(id, "owner-1", ownerWs);
 
     const guestWs = makeFakeWs();
-    sessionManager.joinAsParticipant(id, guestWs, {
-      userId: null,
-      permissionLevel: "read-write",
-    });
+    sessionManager.joinAsParticipant(id, guestWs, "read-write");
 
     sessionManager.removeParticipant(id, guestWs);
 
@@ -523,15 +400,52 @@ describe("TerminalSessionManager - multiplayer participants", () => {
     sessionManager.attachWs(id, "owner-1", ownerWs);
 
     const guestWs = makeFakeWs();
-    sessionManager.joinAsParticipant(id, guestWs, {
-      userId: null,
-      permissionLevel: "read-only",
-    });
+    sessionManager.joinAsParticipant(id, guestWs, "read-only");
 
     sessionManager.destroySession(id);
 
     expect(guestWs.send).toHaveBeenCalled();
+    expect(guestWs.close).toHaveBeenCalled();
+    expect(ownerWs.close).not.toHaveBeenCalled();
     expect(sessionManager.getSession(id)).toBeNull();
+  });
+
+  it("tells viewers what is on screen and nothing else", () => {
+    const id = createConnectedSession();
+    const ownerWs = makeFakeWs();
+    sessionManager.attachWs(id, "owner-1", ownerWs);
+    const guestWs = makeFakeWs();
+    sessionManager.joinAsParticipant(id, guestWs, "read-write");
+    vi.mocked(guestWs.send).mockClear();
+
+    sessionManager.broadcast(id, { type: "error", message: "/etc/secret" });
+    sessionManager.broadcast(id, { type: "cwd", path: "/root" });
+    expect(guestWs.send).not.toHaveBeenCalled();
+    expect(ownerWs.send).toHaveBeenCalledTimes(3);
+    sessionManager.broadcast(id, { type: "data", data: "hi" });
+    expect(guestWs.send).toHaveBeenCalledOnce();
+    sessionManager.destroySession(id);
+  });
+
+  it("never lets a slow viewer hold the owner back", () => {
+    const id = createConnectedSession();
+    const ownerWs = makeFakeWs();
+    sessionManager.attachWs(id, "owner-1", ownerWs);
+    const guestWs = makeFakeWs() as unknown as WebSocket & {
+      bufferedAmount: number;
+    };
+    sessionManager.joinAsParticipant(id, guestWs, "read-only");
+    sessionManager.enableFlowControl(guestWs);
+    guestWs.bufferedAmount = 3 * 1024 * 1024;
+    const stream = { pause: vi.fn(), resume: vi.fn() };
+    sessionManager.broadcast(id, { type: "data", data: "x".repeat(2 << 20) });
+    sessionManager.applyBackpressure(id, stream as never);
+    expect(stream.pause).not.toHaveBeenCalled();
+
+    guestWs.bufferedAmount = 9 * 1024 * 1024;
+    sessionManager.broadcast(id, { type: "data", data: "x" });
+    expect(guestWs.terminate).toHaveBeenCalled();
+    sessionManager.destroySession(id);
   });
 
   it("ownerEndSession notifies non-owner participants and destroys the session", () => {
@@ -540,10 +454,7 @@ describe("TerminalSessionManager - multiplayer participants", () => {
     sessionManager.attachWs(id, "owner-1", ownerWs);
 
     const guestWs = makeFakeWs();
-    sessionManager.joinAsParticipant(id, guestWs, {
-      userId: null,
-      permissionLevel: "read-write",
-    });
+    sessionManager.joinAsParticipant(id, guestWs, "read-write");
 
     sessionManager.ownerEndSession(id, "owner ended the session");
 
@@ -558,8 +469,8 @@ describe("TerminalSessionManager - multiplayer participants", () => {
 });
 
 describe("isMessageAllowedForParticipant", () => {
-  it("allows any message type for the owner or when there is no participant", () => {
-    expect(isMessageAllowedForParticipant(null, "connectToHost")).toBe(true);
+  it("allows any message type for the owner and none without a participant", () => {
+    expect(isMessageAllowedForParticipant(null, "input")).toBe(false);
     expect(
       isMessageAllowedForParticipant(
         { isOwner: true, permissionLevel: "read-write" },
@@ -623,7 +534,7 @@ describe("isMessageAllowedForParticipant", () => {
 });
 
 describe("TerminalSessionManager - backpressure", () => {
-  it("pauses the shell while a viewer is backed up and resumes once it drains", () => {
+  it("pauses the shell while the owner is backed up and resumes once it drains", () => {
     vi.useFakeTimers();
     try {
       const id = sessionManager.createSession("bp-user", 1, "host", 80, 24);

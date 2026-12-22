@@ -136,7 +136,7 @@ describe(`${manifest.id} activate`, () => {
       type: "terminal",
       host,
       instanceId: "old-instance",
-      data: { initialPath: "/tmp", joinSharedSessionId: "shared-session" },
+      data: { initialPath: "/tmp", tmuxSession: "work" },
     });
     expect(rendered.shellCalls).toEqual([
       {

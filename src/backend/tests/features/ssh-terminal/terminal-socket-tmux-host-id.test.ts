@@ -78,8 +78,7 @@ async function connect(options: {
       broadcast: vi.fn(),
     } as never,
     getTmux: async () => tmux,
-    getSharing: async () => null,
-    getGuests: async () => null,
+    admitViewer: async () => null,
   });
 
   const ws = new FakeSocket();

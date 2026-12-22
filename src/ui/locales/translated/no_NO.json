@@ -9470,6 +9470,51 @@
         "public": "Kun offentlig",
         "private": "Kun privat"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Deling av økter"
+      },
+      "share": "Del",
+      "sharedWithYou": "Økter delt med meg",
+      "sharedBy": "Delt av {{username}}",
+      "open": "Åpne",
+      "level": {
+        "read-only": "Kun visning"
+      },
+      "dialog": {
+        "title": "Del økt",
+        "create": "Opprett lenke",
+        "failed": "Kunne ikke opprette deling",
+        "link": "Lenke",
+        "someone": "Bruker",
+        "copied": "Lenke kopiert til utklippstavlen",
+        "current": "Aktive delinger",
+        "endFailed": "Kunne ikke inndra deling"
+      },
+      "guest": {
+        "gone": "Denne økten er avsluttet",
+        "busy": "For mange forsøk, vennligst prøv igjen om litt",
+        "join": "Bli med"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Tillat deling av økter"
+          },
+          "publicUrl": {
+            "label": "Offentlig URL for gjestelinker",
+            "description": "Adressen gjester åpner, når den er forskjellig fra den du bruker, for eksempel en offentlig proxy foran en server på en VPN. La stå tomt for å bruke den nåværende adressen.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Tillat deling av økter",
+            "description": "La live-økter på denne verten deles via lenke eller med andre brukere"
+          }
+        }
+      }
     }
   },
   "jobs": {

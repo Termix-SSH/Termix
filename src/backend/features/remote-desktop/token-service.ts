@@ -87,8 +87,8 @@ export interface GuacamoleRecordingMetadata {
   startedAt: string;
 }
 
-/** The session share a join came through, so revoking it can kick the viewer. */
-export const SHARE_ID_SETTING = "termix-share-id";
+/** The one time ticket of someone joining through session sharing. */
+export const SHARE_TICKET_SETTING = "termix-share-ticket";
 /** "true" starts the owner's session view only. Only ever turned on. */
 export const VIEW_ONLY_SETTING = "termix-view-only";
 
@@ -231,7 +231,8 @@ export class GuacamoleTokenService {
   /**
    * verifyToken, but a host token opens one display only: it carries the
    * login, so a copy of the display URL must not open a second session.
-   * Join tokens carry no login and stay valid until they expire.
+   * Join tokens carry no login. One from session sharing holds a ticket that
+   * works once, any other stays valid until it expires.
    */
   consumeToken(token: string): GuacamoleToken | null {
     const decoded = this.verifyToken(token);
@@ -416,14 +417,14 @@ export class GuacamoleTokenService {
   createJoinToken(
     guacamoleConnectionId: string,
     readOnly: boolean,
-    shareId?: string,
+    ticket?: string,
   ): string {
     const token: GuacamoleToken = {
       connection: {
         join: guacamoleConnectionId,
         readOnly,
         // In settings, since guacamole-lite keeps only those for a join.
-        settings: shareId ? { [SHARE_ID_SETTING]: shareId } : {},
+        settings: ticket ? { [SHARE_TICKET_SETTING]: ticket } : {},
       },
     };
     return this.encryptToken(token);

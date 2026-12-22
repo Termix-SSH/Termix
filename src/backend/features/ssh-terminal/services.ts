@@ -2,11 +2,10 @@
  * The services this plugin provides and consumes.
  *
  * Provided: "sessions.live" as its "ssh" provider (live SSH sessions, for
- * session sharing and collab rooms; remote desktop provides the other session
- * types) and "terminal.history" (command history, for the AI assistant).
- * Consumed, both optional: "tmux.sessions" (tmux-monitor) and
- * "sessions.sharing" (session-sharing). The terminal keeps working without
- * them: no tmux attach, no shared joins.
+ * session sharing; remote desktop provides the other session types) and
+ * "terminal.history" (command history, for the AI assistant).
+ * Consumed, optional: "tmux.sessions" (tmux-monitor). The terminal keeps
+ * working without it, there is just no tmux attach.
  */
 
 export interface LiveSessionInfo {
@@ -36,23 +35,6 @@ export interface LiveSessionsV1 {
    * owner, or a caller with ssh-terminal.monitor.
    */
   ownerEndSession: (sessionId: string, reason: string) => Promise<void>;
-  /** Removes the participants that joined through one share. */
-  disconnectParticipants: (
-    sessionId: string,
-    shareId: string,
-    options: { reason: string; userId?: string | null },
-  ) => number;
-  /** The anonymous link guests watching through one share. */
-  listGuests: (
-    sessionId: string,
-    shareId: string,
-  ) => { label: string | null }[];
-  /** Hands input control of a room share to one member, or back to the owner. */
-  setRoomShareControl: (
-    sessionId: string,
-    shareId: string,
-    controllerUserId: string | null,
-  ) => void;
   /**
    * Output as it arrives. Returns the unsubscribe. The owner, or a caller
    * with ssh-terminal.monitor (read only). Rejects anyone else.
@@ -109,39 +91,3 @@ export interface TmuxSessionsV1 {
   /** Waits for a new session to exist and returns its confirmed name. */
   waitForSession: (client: unknown, name: string) => Promise<string>;
 }
-
-export interface SharedSessionRef {
-  id: string;
-  sessionId: string;
-  permissionLevel: "read-write" | "read-only";
-}
-
-/** For signed-in members; every call runs as the acting user. */
-export interface SessionSharingV1 {
-  /** A user share targeting the actor, or a room stage they are a member of. */
-  authorizeJoin: (
-    shareId: string,
-  ) => Promise<{ share: SharedSessionRef; displayName: string } | null>;
-  recordJoin: (shareId: string) => Promise<void>;
-  /** Joins the socket to a collab room's event fan-out. False when not a member. */
-  subscribeRoom: (roomId: string, socket: unknown) => Promise<boolean>;
-  unsubscribeRoom: (socket: unknown, roomId?: string) => Promise<void>;
-}
-
-/**
- * Guest joins through a share link or a room guest link. A guest has no user,
- * so the per-call RBAC check a service runs cannot apply: the token is the
- * authority. Published on ctx.registry as SESSION_GUESTS_KEY instead.
- */
-export interface SessionGuestsV1 {
-  resolve: (request: {
-    shareToken?: string;
-    roomGuestToken?: string;
-    clientIp: string;
-  }) => Promise<
-    { ok: true; share: SharedSessionRef } | { ok: false; reason: string }
-  >;
-  recordJoin: (shareId: string) => Promise<void>;
-}
-
-export const SESSION_GUESTS_KEY = "session-sharing.guests"; // plugin-id-ok: released guest token resolver

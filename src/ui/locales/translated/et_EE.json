@@ -9470,6 +9470,51 @@
         "public": "Ainult avalik",
         "private": "Ainult privaatne"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Seansside jagamine"
+      },
+      "share": "Jaga",
+      "sharedWithYou": "Minuga jagatud sessioonid",
+      "sharedBy": "Jagatud kasutaja {{username}} poolt",
+      "open": "Ava",
+      "level": {
+        "read-only": "Ainult vaatamine"
+      },
+      "dialog": {
+        "title": "Jaga sessiooni",
+        "create": "Loo link",
+        "failed": "Jagamise loomine ebaõnnestus",
+        "link": "Link",
+        "someone": "Kasutaja",
+        "copied": "Link kopeeritud lõikelauale",
+        "current": "Aktiivsed jagamised",
+        "endFailed": "Jagamise tühistamine ebaõnnestus"
+      },
+      "guest": {
+        "gone": "See sessioon on lõppenud",
+        "busy": "Liiga palju katseid, proovige uuesti peatselt",
+        "join": "Liitu"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Luba seansside jagamine"
+          },
+          "publicUrl": {
+            "label": "Külastajate linkide avalik URL",
+            "description": "Aadress, mida külastajad avavad, kui see erineb sinu kasutatavast aadressist, näiteks avalik proksy VPN-is asuva serveri ees. Jäta tühjaks, et kasutada praegust aadressi.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Luba seansside jagamine",
+            "description": "Luba selle hosti otseülekannete jagamine lingi kaudu või teiste kasutajatega"
+          }
+        }
+      }
     }
   },
   "jobs": {

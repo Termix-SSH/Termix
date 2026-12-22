@@ -9327,6 +9327,51 @@
         "public": "Chỉ công khai",
         "private": "Chỉ riêng tư"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Chia sẻ phiên"
+      },
+      "share": "Chia sẻ",
+      "sharedWithYou": "Các phiên làm việc được chia sẻ với tôi",
+      "sharedBy": "Được chia sẻ bởi {{username}}",
+      "open": "Mở",
+      "level": {
+        "read-only": "Chỉ xem"
+      },
+      "dialog": {
+        "title": "Chia sẻ phiên làm việc",
+        "create": "Tạo liên kết",
+        "failed": "Không thể tạo chia sẻ",
+        "link": "Liên kết",
+        "someone": "Người dùng",
+        "copied": "Đã sao chép liên kết vào clipboard",
+        "current": "Các chia sẻ đang hoạt động",
+        "endFailed": "Không thể thu hồi quyền chia sẻ"
+      },
+      "guest": {
+        "gone": "Phiên làm việc này đã kết thúc",
+        "busy": "Quá nhiều lần thử, vui lòng thử lại sau",
+        "join": "Tham gia"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Cho phép chia sẻ phiên"
+          },
+          "publicUrl": {
+            "label": "URL công khai cho liên kết khách",
+            "description": "Địa chỉ mà khách truy cập mở, khi khác với địa chỉ bạn đang dùng, chẳng hạn như một proxy công khai đặt trước máy chủ trên VPN. Để trống để sử dụng địa chỉ hiện tại.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Cho phép chia sẻ phiên",
+            "description": "Cho phép các phiên trực tiếp trên máy chủ này được chia sẻ qua liên kết hoặc với người dùng khác"
+          }
+        }
+      }
     }
   },
   "jobs": {

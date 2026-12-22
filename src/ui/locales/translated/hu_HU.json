@@ -9471,6 +9471,51 @@
         "public": "Csak nyilvános",
         "private": "Csak privát"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Munkamenet-megosztás"
+      },
+      "share": "Megosztás",
+      "sharedWithYou": "Velem megosztott munkamenetek",
+      "sharedBy": "{{username}} által megosztva",
+      "open": "Megnyitás",
+      "level": {
+        "read-only": "Csak megtekintés"
+      },
+      "dialog": {
+        "title": "Munkamenet megosztása",
+        "create": "Hivatkozás létrehozása",
+        "failed": "A megosztás létrehozása sikertelen",
+        "link": "Hivatkozás",
+        "someone": "Felhasználó",
+        "copied": "Hivatkozás vágólapra másolva",
+        "current": "Aktív megosztások",
+        "endFailed": "A megosztás visszavonása sikertelen"
+      },
+      "guest": {
+        "gone": "Ez a munkamenet véget ért",
+        "busy": "Túl sok próbálkozás, kérjük, próbálja újra később",
+        "join": "Csatlakozás"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Munkamenet-megosztás engedélyezése"
+          },
+          "publicUrl": {
+            "label": "Nyilvános URL a vendéglinkekhez",
+            "description": "A cím, amelyet a vendégek megnyitnak, ha eltér a saját használt címtől, például egy nyilvános proxy esetén, amely egy VPN-en lévő szerver előtt helyezkedik el. Hagyja üresen, ha a jelenlegi címet szeretné használni.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Munkamenet-megosztás engedélyezése",
+            "description": "Lehetővé teszi, hogy ezen a hoszton futó élő munkamenetek linkkel vagy más felhasználókkal megosszák őket"
+          }
+        }
+      }
     }
   },
   "jobs": {

@@ -290,7 +290,7 @@ describe("connectToHost", () => {
 });
 
 describe("the socket", () => {
-  it("attaches a restored or shared session", async () => {
+  it("attaches a restored session", async () => {
     const f = setup({ instanceId: "i1" });
     f.session.pendingRestoredSessionId = "saved";
     const ws = await connect(f);
@@ -300,14 +300,6 @@ describe("the socket", () => {
       data: { sessionId: "saved", tabInstanceId: "i1" },
     });
     expect(f.session.isAttachingSession).toBe(true);
-
-    const g = setup({ joinShareId: "sh1", instanceId: "i2" });
-    const gs = await connect(g);
-    gs.open();
-    expect(gs.sent[1]).toEqual({
-      type: "joinSharedSession",
-      data: { shareId: "sh1", tabInstanceId: "i2" },
-    });
   });
 
   it("passes messages, ignores stale sockets and reports errors", async () => {

@@ -329,6 +329,20 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "f85e92f91aef855d02e74e999023b636122378c43507acf9f4a4c4082c81d862",
     },
   },
+  "session-sharing": {
+    sqlite: {
+      "0001_adopt_session_sharing":
+        "67f3d40201b0787219d3847518b919bb946b6da4473c1df49b2440f9bb41c354",
+    },
+    postgres: {
+      "0001_adopt_session_sharing":
+        "aba839727ffb268a0769427f388b3b255bdd58cb9ccdf577270dd163701fc064",
+    },
+    mysql: {
+      "0001_adopt_session_sharing":
+        "7772fce7fdf43dbc2366e96f349350d573944c8cdda2a1679bd78cbfc18616c6",
+    },
+  },
   snippets: {
     sqlite: {
       "0001_adopt_snippets_tables":
@@ -442,6 +456,7 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
 /** Migrations core added after the plugin's last release, run once on upgrade. */
 const ADDED_IN_CORE: Record<string, string[]> = {
   "session-recording": ["0003_keep_without_host"],
+  "session-sharing": ["0002_link_password"],
   vault: ["0003_certificate_authorities"],
 };
 

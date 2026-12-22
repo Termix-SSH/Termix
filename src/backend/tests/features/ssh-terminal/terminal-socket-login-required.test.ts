@@ -68,8 +68,7 @@ describe("terminal socket with a shared host that has no login", () => {
         broadcast: vi.fn(),
       } as never,
       getTmux: async () => null,
-      getSharing: async () => null,
-      getGuests: async () => null,
+      admitViewer: async () => null,
     } as never);
 
     const ws = new FakeSocket();

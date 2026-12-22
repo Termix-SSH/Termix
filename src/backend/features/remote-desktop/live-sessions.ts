@@ -3,7 +3,7 @@ import type { GuacamoleTokenService } from "./token-service.js";
 import type { RemoteSession, RemoteSessions } from "./sessions.js";
 import type { RemoteProtocol } from "./host-settings.js";
 
-/** sessions.live v1, as the session-sharing plugin reads it. */
+/** sessions.live v1, as session sharing reads it. */
 interface LiveSessionInfo {
   id: string;
   userId: string;
@@ -26,18 +26,13 @@ interface RemoteLiveSessions {
   ownerEndSession: (sessionId: string, reason: string) => Promise<void>;
   /**
    * A join token. The owner may pick, a monitor always gets a read only
-   * one. Anyone else is refused.
+   * one. Anyone else is refused. Session sharing adds its one time ticket.
    */
   createViewerToken: (
     sessionId: string,
     readOnly: boolean,
-    shareId?: string,
+    ticket?: string,
   ) => Promise<string>;
-  disconnectParticipants: (
-    sessionId: string,
-    shareId: string,
-    options?: { reason?: string; userId?: string | null },
-  ) => number;
 }
 
 /**
@@ -52,7 +47,6 @@ export function createLiveSessions(
     isRecording?: (guacamoleConnectionId: string) => boolean;
     tokens: GuacamoleTokenService;
     endSession: (guacamoleConnectionId: string) => boolean;
-    disconnectShare: (guacamoleConnectionId: string, shareId: string) => number;
   },
 ): RemoteLiveSessions {
   const find = (sessionId: string) => {
@@ -115,7 +109,7 @@ export function createLiveSessions(
       deps.endSession(sessionId);
     },
 
-    async createViewerToken(sessionId, readOnly, shareId) {
+    async createViewerToken(sessionId, readOnly, ticket) {
       const session = find(sessionId);
       if (!session) {
         throw new Error(`No live ${protocol} session ${sessionId}`);
@@ -125,14 +119,8 @@ export function createLiveSessions(
       return deps.tokens.createJoinToken(
         sessionId,
         level === "monitor" ? true : readOnly,
-        level === "monitor" ? undefined : shareId,
+        level === "monitor" ? undefined : ticket,
       );
-    },
-
-    // A viewer has no Termix user here, so a whole share is closed at once.
-    disconnectParticipants(sessionId, shareId) {
-      if (!find(sessionId)) return 0;
-      return deps.disconnectShare(sessionId, shareId);
     },
   };
 }

@@ -9615,6 +9615,51 @@
         "public": "Apenas público",
         "private": "Apenas privado"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Partilha de Sessões"
+      },
+      "share": "Partilhar",
+      "sharedWithYou": "Sessões partilhadas comigo",
+      "sharedBy": "Partilhado por {{username}}",
+      "open": "Abrir",
+      "level": {
+        "read-only": "Apenas visualização"
+      },
+      "dialog": {
+        "title": "Partilhar sessão",
+        "create": "Criar link",
+        "failed": "Falha ao criar partilha",
+        "link": "Link",
+        "someone": "Utilizador",
+        "copied": "Link copiado para a área de transferência",
+        "current": "Partilhas ativas",
+        "endFailed": "Falha ao revogar partilha"
+      },
+      "guest": {
+        "gone": "Esta sessão terminou",
+        "busy": "Demasiadas tentativas, tente novamente em breve",
+        "join": "Entrar"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Permitir partilha de sessões"
+          },
+          "publicUrl": {
+            "label": "URL pública para ligações de convidados",
+            "description": "O endereço que os convidados abrem, quando é diferente do que você usa, como um proxy público à frente de um servidor numa VPN. Deixe vazio para usar o endereço atual.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Permitir partilha de sessões",
+            "description": "Permitir que sessões ativas neste host sejam partilhadas via link ou com outros utilizadores"
+          }
+        }
+      }
     }
   },
   "jobs": {

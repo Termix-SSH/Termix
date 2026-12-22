@@ -380,9 +380,6 @@ export function handleSocketMessage(
     case "fill_password_result":
       s.fillWaiters.shift()?.(msg.ok === true);
       return;
-    case "resized":
-      s.applySharedSize(msg);
-      return;
     case "data":
       onData(s, msg, acker);
       return;

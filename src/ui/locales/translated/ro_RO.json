@@ -9614,6 +9614,51 @@
         "public": "Doar public",
         "private": "Doar privat"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Partajarea sesiunilor"
+      },
+      "share": "Partajează",
+      "sharedWithYou": "Sesiuni partajate cu mine",
+      "sharedBy": "Partajat de {{username}}",
+      "open": "Deschide",
+      "level": {
+        "read-only": "Doar vizualizare"
+      },
+      "dialog": {
+        "title": "Partajează sesiunea",
+        "create": "Creează link",
+        "failed": "Crearea partajării a eșuat",
+        "link": "Link",
+        "someone": "Utilizator",
+        "copied": "Link copiat în clipboard",
+        "current": "Partajări active",
+        "endFailed": "Revocarea partajării a eșuat"
+      },
+      "guest": {
+        "gone": "Această sesiune s-a încheiat",
+        "busy": "Prea multe încercări, vă rugăm să încercați din nou peste puțin timp",
+        "join": "Alătură-te"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Permite partajarea sesiunilor"
+          },
+          "publicUrl": {
+            "label": "URL public pentru link-urile de oaspete",
+            "description": "Adresa pe care o deschid oaspeții, când diferă de cea pe care o folosești tu, de exemplu un proxy public în fața unui server de pe o rețea VPN. Lasă câmpul gol pentru a folosi adresa curentă.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Permite partajarea sesiunilor",
+            "description": "Permite sesiunilor live de pe acest host să fie partajate prin link sau cu alți utilizatori"
+          }
+        }
+      }
     }
   },
   "jobs": {

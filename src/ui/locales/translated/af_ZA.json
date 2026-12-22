@@ -9471,6 +9471,51 @@
         "public": "Slegs openbaar",
         "private": "Slegs privaat"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Sessiedeling"
+      },
+      "share": "Deel",
+      "sharedWithYou": "Sessies met my gedeel",
+      "sharedBy": "Gedeel deur {{username}}",
+      "open": "Maak oop",
+      "level": {
+        "read-only": "Slegs lees"
+      },
+      "dialog": {
+        "title": "Deel sessie",
+        "create": "Skep skakel",
+        "failed": "Kon nie deel skep nie",
+        "link": "Skakel",
+        "someone": "Gebruiker",
+        "copied": "Skakel na knipbord gekopieer",
+        "current": "Aktiewe dele",
+        "endFailed": "Kon nie deel herroep nie"
+      },
+      "guest": {
+        "gone": "Hierdie sessie het geëindig",
+        "busy": "Te veel pogings, probeer asseblief weer binnekort",
+        "join": "Sluit aan"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Laat sessiedeling toe"
+          },
+          "publicUrl": {
+            "label": "Openbare URL vir gasligte",
+            "description": "Die adres wat gaste oopmaak, wanneer dit verskil van die een wat jy gebruik, soos ’n openbare proxy voor ’n bediener op ’n VPN. Laat leeg om die huidige adres te gebruik.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Laat sessiedeling toe",
+            "description": "Laat lewende sessies op hierdie gasheer toe om via skakel of met ander gebruikers gedeel te word"
+          }
+        }
+      }
     }
   },
   "jobs": {

@@ -210,7 +210,11 @@ async function fetchSocketTicket(): Promise<string | null> {
 export async function pluginWsUrl(
   pluginId: string,
   path: string,
-  options: { origin?: ConnectionOrigin } = {},
+  options: {
+    origin?: ConnectionOrigin;
+    /** False when the address carries its own one time token. */
+    login?: boolean;
+  } = {},
 ): Promise<WebSocketConnectionTarget | null> {
   if (frameTransport) return frameTransport.wsUrl(pluginId, path, options);
   const suffix = path.startsWith("/") ? path : `/${path}`;
@@ -222,10 +226,14 @@ export async function pluginWsUrl(
       localPort: localBackendPort(),
       localPath: route,
       remotePath: route,
+      ...(options.login === false ? { includeJwt: false } : {}),
     });
   }
 
-  const token = (await fetchSocketTicket()) ?? localStorage.getItem("jwt");
+  const token =
+    options.login === false
+      ? null
+      : ((await fetchSocketTicket()) ?? localStorage.getItem("jwt"));
   const protocols = websocketAuthProtocols(token);
 
   // Dev without a configured API host goes through Vite's proxy, which is

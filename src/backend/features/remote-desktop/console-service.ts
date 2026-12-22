@@ -63,7 +63,7 @@ export function setRunningConsoleService(service: typeof running): void {
 /**
  * remote-desktop.console v1: a VNC display that only an SSH host can reach,
  * such as a VM console bound to the hypervisor's loopback. The caller draws
- * the token with the session.remoteDisplay slot.
+ * it with the "remote-desktop.screen" component.
  */
 export function createConsoleService(deps: ConsoleDeps) {
   const { ctx, log, tokens, sessions, guacd, engineMode } = deps;

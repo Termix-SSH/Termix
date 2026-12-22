@@ -261,15 +261,7 @@ export function onOpen(
   const restored = s.pendingRestoredSessionId ?? s.sessionId;
   s.pendingRestoredSessionId = null;
   const zmodem = s.env.user.zmodem;
-  if (hc.joinShareId) {
-    s.isAttachingSession = true;
-    ws.send(
-      JSON.stringify({
-        type: "joinSharedSession",
-        data: { shareId: hc.joinShareId, tabInstanceId: hc.instanceId },
-      }),
-    );
-  } else if (restored) {
+  if (restored) {
     s.sessionId = restored;
     s.isAttachingSession = true;
     ws.send(

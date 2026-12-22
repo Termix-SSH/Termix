@@ -9326,6 +9326,51 @@
         "public": "Hanya publik",
         "private": "Hanya privat"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Berbagi Sesi"
+      },
+      "share": "Bagikan",
+      "sharedWithYou": "Sesi yang dibagikan kepada saya",
+      "sharedBy": "Dibagikan oleh {{username}}",
+      "open": "Buka",
+      "level": {
+        "read-only": "Hanya lihat"
+      },
+      "dialog": {
+        "title": "Bagikan sesi",
+        "create": "Buat tautan",
+        "failed": "Gagal membuat berbagi",
+        "link": "Tautan",
+        "someone": "Pengguna",
+        "copied": "Tautan disalin ke papan klip",
+        "current": "Berbagi aktif",
+        "endFailed": "Gagal mencabut berbagi"
+      },
+      "guest": {
+        "gone": "Sesi ini telah berakhir",
+        "busy": "Terlalu banyak percobaan, silakan coba lagi nanti",
+        "join": "Bergabung"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Izinkan Berbagi Sesi"
+          },
+          "publicUrl": {
+            "label": "URL publik untuk tautan tamu",
+            "description": "Alamat yang dibuka tamu, jika berbeda dari yang Anda gunakan, seperti proxy publik di depan server pada VPN. Kosongkan untuk menggunakan alamat saat ini.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Izinkan Berbagi Sesi",
+            "description": "Izinkan sesi langsung pada host ini untuk dibagikan melalui tautan atau dengan pengguna lain"
+          }
+        }
+      }
     }
   },
   "jobs": {

@@ -14,11 +14,8 @@ import type {
   TerminalSession,
   TerminalSessionManager,
 } from "./session-manager.js";
-import type {
-  SessionGuestsV1,
-  SessionSharingV1,
-  TmuxSessionsV1,
-} from "./services.js";
+import type { ShareVisit } from "../session-sharing/visits.js";
+import type { TmuxSessionsV1 } from "./services.js";
 import type { TmuxSessionRef } from "./tmux-attach-plan.js";
 import type { StringDecoder } from "node:string_decoder";
 import type { ZmodemGate } from "./zmodem.js";
@@ -90,10 +87,8 @@ export interface TerminalSocketDeps {
   sessionManager: TerminalSessionManager;
   /** The optional tmux.sessions service, as the acting user. */
   getTmux: () => Promise<TmuxSessionsV1 | null>;
-  /** The optional sessions.sharing service, as the acting user. */
-  getSharing: () => Promise<SessionSharingV1 | null>;
-  /** Guest link resolution, published on ctx.registry by session sharing. */
-  getGuests: () => Promise<SessionGuestsV1 | null>;
+  /** Trades a shared session's ticket for a place in it. */
+  admitViewer: (ticket: string) => Promise<ShareVisit | null>;
   /** Hosts whose tunnel the registered transport opens, so it is not opened twice. */
   cloudflareClaims?: (hostId: number) => boolean;
 }
@@ -126,12 +121,9 @@ export interface TerminalConnection {
   req: IncomingMessage;
   sessionId: string | undefined;
   urlObj: URL;
-  shareToken: string | null;
-  roomGuestToken: string | null;
   userId: string;
   asSessionOwner: (run: () => Promise<void>) => Promise<void>;
   currentSessionId: string | null;
-  isJoiner: boolean;
   sshConn: SSHClientType | null;
   sshStream: ClientChannel | null;
   /** A delay check is on its way, so another waits. */
@@ -155,7 +147,6 @@ export interface TerminalConnection {
   >;
   wsAlive: boolean;
   wsPingInterval: NodeJS.Timeout;
-  roomSocket: { termixSocketKey: string; send: (payload: string) => void };
 }
 
 /** What one connectToHost attempt keeps while it runs. */

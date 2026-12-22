@@ -2,6 +2,7 @@
 import crypto from "node:crypto";
 import { call, must } from "./client.mjs";
 import { totpCode } from "./fake-ssh.mjs";
+import { guestIdentity, share } from "./guest.mjs";
 
 // Every name the owner creates starts with this, so a reply to another user
 // can be searched for anything of the owner's.
@@ -17,8 +18,9 @@ function jwtFrom(res) {
 
 /**
  * A session share guest: the owner opens a terminal on the fake SSH host and
- * shares it read only by link. The guest holds only the link token. Returns a
- * closer for the owner's socket, which must stay open while the guest is used.
+ * shares it view only, by link and with the "other" user. The guest holds only
+ * the link. Returns a closer for the owner's socket, which must stay open while
+ * the guest is used.
  */
 export async function seedGuest(base, world, log) {
   const { default: WebSocket } = await import("ws");
@@ -73,20 +75,15 @@ export async function seedGuest(base, world, log) {
     });
   });
   world.fixtures.terminalSession = sessionId;
-  const share = await must(base, {
-    method: "POST",
-    path: "/plugin-api/session-sharing/create",
-    identity: world.ids.owner,
-    body: {
-      hostId: world.fixtures.host,
-      sessionId,
-      protocol: "ssh",
-      shareType: "link",
-      permissionLevel: "read-only",
-    },
+  const link = await share(base, world, { shareType: "link" });
+  world.fixtures.shareLink = link.linkToken;
+  world.fixtures["session-sharing.item"] = link.shareId;
+  const given = await share(base, world, {
+    shareType: "user",
+    targetUserId: world.users.other,
   });
-  world.fixtures.shareLink = share.linkToken;
-  world.ids.guest = { id: "guest", query: { shareToken: share.linkToken } };
+  world.fixtures["session-sharing.given"] = given.shareId;
+  world.ids.guest = guestIdentity(base, link.linkToken);
   log?.("seeded a read only share guest");
   return () => ws.terminate();
 }

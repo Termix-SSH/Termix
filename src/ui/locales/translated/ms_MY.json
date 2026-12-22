@@ -9327,6 +9327,51 @@
         "public": "Awam sahaja",
         "private": "Peribadi sahaja"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Perkongsian Sesi"
+      },
+      "share": "Kongsi",
+      "sharedWithYou": "Sesi dikongsi dengan saya",
+      "sharedBy": "Dikongsi oleh {{username}}",
+      "open": "Buka",
+      "level": {
+        "read-only": "Lihat sahaja"
+      },
+      "dialog": {
+        "title": "Kongsi sesi",
+        "create": "Cipta pautan",
+        "failed": "Gagal mencipta perkongsian",
+        "link": "Pautan",
+        "someone": "Pengguna",
+        "copied": "Pautan disalin ke papan klip",
+        "current": "Perkongsian aktif",
+        "endFailed": "Gagal menarik balik perkongsian"
+      },
+      "guest": {
+        "gone": "Sesi ini telah tamat",
+        "busy": "Terlalu banyak percubaan, sila cuba lagi sebentar",
+        "join": "Sertai"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Benarkan Perkongsian Sesi"
+          },
+          "publicUrl": {
+            "label": "URL awam untuk pautan tetamu",
+            "description": "Alamat yang dibuka oleh tetamu, apabila ia berbeza daripada yang anda gunakan, seperti proksi awam di hadapan pelayan pada VPN. Biarkan kosong untuk menggunakan alamat semasa.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Benarkan Perkongsian Sesi",
+            "description": "Benarkan sesi langsung pada hos ini dikongsi melalui pautan atau dengan pengguna lain"
+          }
+        }
+      }
     }
   },
   "jobs": {

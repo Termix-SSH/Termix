@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => {
       connect: ReturnType<typeof vi.fn>;
       element: HTMLDivElement;
       onstatechange: ((state: number) => void) | null;
+      onclipboard?: unknown;
     },
     resizeCallback: null as null | (() => void),
     tunnel: null as null | {
@@ -96,6 +97,7 @@ import {
   GuacamoleDisplay,
   type GuacamoleDisplayHandle,
 } from "@/features/remote-desktop/GuacamoleDisplay";
+import { SharedScreen } from "@/features/remote-desktop/SharedScreen";
 
 class FakeResizeObserver {
   constructor(callback: () => void) {
@@ -345,5 +347,48 @@ describe("the recording instruction", () => {
       [{ active: true, required: true }],
       [{ active: false, required: false, cutShort: "diskFull" }],
     ]);
+  });
+});
+
+describe("someone else's session", () => {
+  const press = (element: HTMLElement) =>
+    act(() => {
+      for (const type of ["mousemove", "mousedown", "mouseup"])
+        element.dispatchEvent(
+          new MouseEvent(type, { bubbles: true, clientX: 200, clientY: 150 }),
+        );
+    });
+  async function join(control: boolean) {
+    const calls = { onReady: vi.fn(), onClosed: vi.fn(), onRecording: vi.fn() };
+    render(
+      <SharedScreen
+        token="one-time"
+        protocol="rdp"
+        control={control}
+        origin="local"
+        isVisible
+        {...calls}
+      />,
+    );
+    await vi.waitFor(() => expect(mocks.client?.connect).toHaveBeenCalled());
+    const client = mocks.client!;
+    act(() => client.onstatechange?.(3));
+    act(() => mocks.resizeCallback?.());
+    return { client, ...calls };
+  }
+
+  it("sends nothing at all when it may only watch", async () => {
+    const { client } = await join(false);
+    press(client.element);
+    expect(client.sendMouseState).not.toHaveBeenCalled();
+    expect(client.sendSize).not.toHaveBeenCalled();
+  });
+
+  it("clicks with control, and never touches the size or clipboard", async () => {
+    const { client } = await join(true);
+    press(client.element);
+    expect(client.sendMouseState).toHaveBeenCalled();
+    expect(client.sendSize).not.toHaveBeenCalled();
+    expect(client.onclipboard).toBeFalsy();
   });
 });

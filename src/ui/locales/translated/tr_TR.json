@@ -9471,6 +9471,51 @@
         "public": "Sadece genel",
         "private": "Sadece özel"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Oturum Paylaşımı"
+      },
+      "share": "Paylaş",
+      "sharedWithYou": "Benimle paylaşılan oturumlar",
+      "sharedBy": "{{username}} tarafından paylaşıldı",
+      "open": "Aç",
+      "level": {
+        "read-only": "Salt okunur"
+      },
+      "dialog": {
+        "title": "Oturumu paylaş",
+        "create": "Bağlantı oluştur",
+        "failed": "Paylaşım oluşturulamadı",
+        "link": "Bağlantı",
+        "someone": "Kullanıcı",
+        "copied": "Bağlantı panoya kopyalandı",
+        "current": "Aktif paylaşımlar",
+        "endFailed": "Paylaşım iptal edilemedi"
+      },
+      "guest": {
+        "gone": "Bu oturum sona erdi",
+        "busy": "Çok fazla deneme, lütfen kısa süre sonra tekrar deneyin",
+        "join": "Katıl"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Oturum Paylaşımına İzin Ver"
+          },
+          "publicUrl": {
+            "label": "Misafir bağlantıları için genel URL",
+            "description": "Misafirlerin açtığı adres, kullandığınız adresten farklıysa (örneğin bir VPN üzerindeki sunucunun önündeki genel bir proxy gibi). Geçerli adresi kullanmak için boş bırakın.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Oturum Paylaşımına İzin Ver",
+            "description": "Bu ana bilgisayardaki canlı oturumların bağlantı yoluyla veya diğer kullanıcılarla paylaşılmasına izin verin"
+          }
+        }
+      }
     }
   },
   "jobs": {

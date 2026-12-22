@@ -125,7 +125,6 @@ export class TerminalSession {
   lastSentSize: { cols: number; rows: number } | null = null;
   pendingSize: { cols: number; rows: number } | null = null;
   lastFittedSize: { cols: number; rows: number } | null = null;
-  sharedSize: { cols: number; rows: number } | null = null;
   isFitting = false;
   fontSize: number;
   customKeybindings: CustomKeybinding[] = [];
@@ -353,29 +352,8 @@ export class TerminalSession {
     }
   }
 
-  applySharedSize(msg: { cols?: unknown; rows?: unknown }): void {
-    if (!this.props.hostConfig.joinShareId || !this.term) return;
-    const { cols, rows } = msg;
-    if (
-      typeof cols !== "number" ||
-      typeof rows !== "number" ||
-      !Number.isInteger(cols) ||
-      !Number.isInteger(rows) ||
-      cols < 1 ||
-      rows < 1
-    )
-      return;
-    this.sharedSize = { cols, rows };
-    this.term.resize(cols, rows);
-  }
-
   fitTerminal(): void {
-    const size = this.sharedSize;
-    if (this.props.hostConfig.joinShareId && size) {
-      this.term?.resize(size.cols, size.rows);
-    } else {
-      this.fitAddon?.fit();
-    }
+    this.fitAddon?.fit();
   }
 
   /** Fits to the box and tells the server when the size changed. */
@@ -400,7 +378,6 @@ export class TerminalSession {
   }
 
   scheduleNotify(cols: number, rows: number): void {
-    if (this.props.hostConfig.joinShareId) return;
     if (!(cols > 0 && rows > 0)) return;
     this.pendingSize = { cols, rows };
     if (this.notifyTimer) clearTimeout(this.notifyTimer);

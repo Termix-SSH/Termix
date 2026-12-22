@@ -9327,6 +9327,51 @@
         "public": "仅使用公网地址",
         "private": "仅使用私网地址"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "会话共享"
+      },
+      "share": "共享",
+      "sharedWithYou": "与我共享的会话",
+      "sharedBy": "由 {{username}} 共享",
+      "open": "打开",
+      "level": {
+        "read-only": "仅查看"
+      },
+      "dialog": {
+        "title": "共享会话",
+        "create": "创建链接",
+        "failed": "创建共享失败",
+        "link": "链接",
+        "someone": "用户",
+        "copied": "链接已复制到剪贴板",
+        "current": "活跃共享",
+        "endFailed": "撤销共享失败"
+      },
+      "guest": {
+        "gone": "此会话已结束",
+        "busy": "尝试次数过多，请稍后再试",
+        "join": "加入"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "允许会话共享"
+          },
+          "publicUrl": {
+            "label": "访客链接的公开 URL",
+            "description": "当访客使用的地址与您使用的地址不同时（例如位于 VPN 服务器前的公共代理），请在此填写访客打开的地址。留空则使用当前地址。",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "允许会话共享",
+            "description": "允许通过链接或与其他用户共享此主机上的实时会话"
+          }
+        }
+      }
     }
   },
   "jobs": {

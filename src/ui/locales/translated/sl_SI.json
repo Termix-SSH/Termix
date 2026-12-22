@@ -9759,6 +9759,51 @@
         "public": "Samo javno",
         "private": "Samo zasebno"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Deljenje sej"
+      },
+      "share": "Skupna raba",
+      "sharedWithYou": "Seje, ki so mi bile omogočene v skupno rabo",
+      "sharedBy": "Delil/a {{username}}",
+      "open": "Odpri",
+      "level": {
+        "read-only": "Samo za ogled"
+      },
+      "dialog": {
+        "title": "Skupna raba seje",
+        "create": "Ustvari povezavo",
+        "failed": "Ustvarjanje skupne rabe ni uspelo",
+        "link": "Povezava",
+        "someone": "Uporabnik",
+        "copied": "Povezava je kopirana v odložišče",
+        "current": "Aktivne skupne rabe",
+        "endFailed": "Preklic skupne rabe ni uspel"
+      },
+      "guest": {
+        "gone": "Ta seja se je končala.",
+        "busy": "Preveč poskusov, poskusite znova čez kratek čas.",
+        "join": "Pridruži se"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Dovoli deljenje sej"
+          },
+          "publicUrl": {
+            "label": "Javni URL za povezave za goste",
+            "description": "Naslov, ki ga odprejo gostje, če se razlikuje od vašega, na primer javni proxy pred strežnikom v omrežju VPN. Pustite prazno, če želite uporabiti trenutni naslov.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Dovoli deljenje sej",
+            "description": "Dovoli deljenje sej v živo na tem gostitelju prek povezave ali z drugimi uporabniki"
+          }
+        }
+      }
     }
   },
   "jobs": {

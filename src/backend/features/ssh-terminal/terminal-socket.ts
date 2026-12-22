@@ -1,5 +1,4 @@
 import { AsyncResource } from "node:async_hooks";
-import { randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { WebSocket, type RawData } from "ws";
 import type { PluginWebSocketConnection } from "../../plugins/sdk/backend.js";
@@ -19,8 +18,8 @@ export type { TerminalSocketDeps } from "./terminal-connection.js";
  * Serves /plugin-ws/ssh-terminal/terminal.
  *
  * The route is public with optional auth: a signed-in user arrives with a
- * token core verifies, and a share-link or room guest arrives with a token of
- * its own that is resolved here. Socket and ssh2 listeners are bound with
+ * token core verifies, and someone watching a shared session arrives with a
+ * one time ticket instead. Socket and ssh2 listeners are bound with
  * AsyncResource so every ctx call inside them still runs as the socket's user.
  */
 export function createTerminalSocket(deps: TerminalSocketDeps) {
@@ -92,19 +91,9 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
     });
 
     c.urlObj = new URL(c.req.url || "", "http://localhost");
-    c.shareToken = c.urlObj.searchParams.get("shareToken");
-
-    if (c.shareToken) {
-      await handleGuestConnection(shared, c.ws, c.connection, {
-        shareToken: c.shareToken,
-      });
-      return;
-    }
-    c.roomGuestToken = c.urlObj.searchParams.get("roomGuestToken");
-    if (c.roomGuestToken) {
-      await handleGuestConnection(shared, c.ws, c.connection, {
-        roomGuestToken: c.roomGuestToken,
-      });
+    const ticket = c.urlObj.searchParams.get("shareToken");
+    if (ticket !== null) {
+      await handleGuestConnection(shared, c.ws, ticket);
       return;
     }
 
@@ -155,9 +144,6 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
     });
 
     c.currentSessionId = null;
-    // Set once this socket joins someone else's session. It never becomes the
-    // owner of anything after that, even with no participant row.
-    c.isJoiner = false;
     c.sshConn = null;
     c.sshStream = null;
     c.lastJumpClient = null;
@@ -208,15 +194,6 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
         c.ws.ping();
       }
     }, 30000);
-
-    // What session sharing's room hub gets: the socket itself can't cross
-    // to its process, so a stable key and a send function do.
-    c.roomSocket = {
-      termixSocketKey: randomUUID(),
-      send: (payload: string) => {
-        if (c.ws.readyState === WebSocket.OPEN) c.ws.send(payload);
-      },
-    };
 
     c.ws.on(
       "close",

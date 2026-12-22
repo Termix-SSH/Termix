@@ -35,6 +35,8 @@ import { migrations as secretSourcesMigrations } from "./secret-sources/migratio
 import { manifest as serial } from "./serial/manifest.js";
 import { manifest as sessionRecording } from "./session-recording/manifest.js";
 import { migrations as sessionRecordingMigrations } from "./session-recording/migrations.js";
+import { manifest as sessionSharing } from "./session-sharing/manifest.js";
+import { migrations as sessionSharingMigrations } from "./session-sharing/migrations.js";
 import { manifest as snippets } from "./snippets/manifest.js";
 import { migrations as snippetsMigrations } from "./snippets/migrations.js";
 import { manifest as sso } from "./sso/manifest.js";
@@ -150,6 +152,12 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   {
     manifest: serial,
     load: () => import("./serial/index.js"),
+  },
+  {
+    manifest: sessionSharing,
+    migrations: sessionSharingMigrations,
+    load: () => import("./session-sharing/index.js"),
+    keepsPluginOff: true,
   },
   {
     manifest: snippets,

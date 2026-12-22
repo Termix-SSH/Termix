@@ -9615,6 +9615,51 @@
         "public": "Public uniquement",
         "private": "Privé uniquement"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Partage de sessions"
+      },
+      "share": "Partager",
+      "sharedWithYou": "Sessions partagées avec moi",
+      "sharedBy": "Partagé par {{username}}",
+      "open": "Ouvrir",
+      "level": {
+        "read-only": "Lecture seule"
+      },
+      "dialog": {
+        "title": "Partager la session",
+        "create": "Créer un lien",
+        "failed": "Échec de la création du partage",
+        "link": "Lien",
+        "someone": "Utilisateur",
+        "copied": "Lien copié dans le presse-papiers",
+        "current": "Partages actifs",
+        "endFailed": "Échec de la révocation du partage"
+      },
+      "guest": {
+        "gone": "Cette session est terminée",
+        "busy": "Trop de tentatives, veuillez réessayer dans quelques instants",
+        "join": "Rejoindre"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Autoriser le partage de sessions"
+          },
+          "publicUrl": {
+            "label": "URL publique pour les liens invités",
+            "description": "L'adresse que les invités ouvrent, lorsqu'elle diffère de celle que vous utilisez, comme un proxy public devant un serveur sur un VPN. Laissez vide pour utiliser l'adresse actuelle.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Autoriser le partage de sessions",
+            "description": "Permettre le partage des sessions en direct sur cet hôte via un lien ou avec d'autres utilisateurs"
+          }
+        }
+      }
     }
   },
   "jobs": {

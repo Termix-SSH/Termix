@@ -14,6 +14,7 @@ import {
   setDriveRoot,
 } from "./engine/index.js";
 import { createDisplayGateway } from "./display-gateway.js";
+import { admitViewer } from "../session-sharing/visits.js";
 import { resolveGuacdOptions } from "./guacd-config.js";
 import { registerRoutes } from "./routes.js";
 import { createLiveSessions } from "./live-sessions.js";
@@ -92,8 +93,6 @@ export async function activate(ctx: PluginContext) {
   ctx.disposables.add(() => server.close());
   const endSession = (id: string) =>
     engine.endSession(id) || server.endSession(id);
-  const disconnectShare = (id: string, shareId: string) =>
-    engine.disconnectShare(id, shareId) + server.disconnectShare(id, shareId);
 
   ctx.settings.onChange("guacdUrl", (value) => {
     guacdUrl = typeof value === "string" ? value : "";
@@ -152,6 +151,7 @@ export async function activate(ctx: PluginContext) {
     mode: engineMode,
     builtin: engine,
     guacd: server,
+    admitViewer,
   });
   ctx.ws.upgrade(
     "/display",
@@ -173,7 +173,6 @@ export async function activate(ctx: PluginContext) {
         isRecording: (id) => engine.isRecordingSession(id),
         tokens,
         endSession,
-        disconnectShare,
       }),
       { name: protocol },
     );

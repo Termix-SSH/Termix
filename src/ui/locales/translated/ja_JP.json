@@ -9327,6 +9327,51 @@
         "public": "公開のみ",
         "private": "プライベートのみ"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "セッション共有"
+      },
+      "share": "共有",
+      "sharedWithYou": "私と共有されたセッション",
+      "sharedBy": "{{username}} によって共有",
+      "open": "開く",
+      "level": {
+        "read-only": "閲覧のみ"
+      },
+      "dialog": {
+        "title": "セッションの共有",
+        "create": "リンクを作成",
+        "failed": "共有の作成に失敗しました",
+        "link": "リンク",
+        "someone": "ユーザー",
+        "copied": "リンクがクリップボードにコピーされました",
+        "current": "アクティブな共有",
+        "endFailed": "共有の取り消しに失敗しました"
+      },
+      "guest": {
+        "gone": "このセッションは終了しました",
+        "busy": "試行回数が多すぎます。しばらくしてから再度お試しください",
+        "join": "参加"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "セッション共有を許可する"
+          },
+          "publicUrl": {
+            "label": "ゲストリンク用の公開URL",
+            "description": "VPN上のサーバーの前にある公開プロキシなど、あなたが使用するアドレスと異なる場合にゲストが開くアドレスです。現在のアドレスを使用する場合は空白のままにしてください。",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "セッション共有を許可する",
+            "description": "このホスト上のライブセッションを、リンクまたは他のユーザーと共有できるようにします"
+          }
+        }
+      }
     }
   },
   "jobs": {

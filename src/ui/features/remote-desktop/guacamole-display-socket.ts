@@ -29,8 +29,8 @@ export interface GuacamoleConnectionConfig {
   dpi?: number;
   /**
    * Which backend serves this session. Supplied by the owning app so the
-   * websocket dials the same backend that minted the token; omitted by
-   * shared/collab views, which follow the default for the connection type.
+   * websocket dials the same backend that minted the token; without
+   * one it follows the default for the connection type.
    */
   connectionOrigin?: ConnectionOrigin | null;
   [key: string]: unknown;
@@ -55,7 +55,10 @@ export async function displaySocket(
   // session, so both steps have to agree on the origin.
   const origin = await resolveConnectionOrigin(
     { connectionOrigin: config.connectionOrigin },
-    { defaultRemote: await remoteByDefault() },
+    {
+      // Asks the API, which a guest can't.
+      defaultRemote: config.connectionOrigin ? false : await remoteByDefault(),
+    },
   );
 
   if (config.token) {
@@ -108,7 +111,9 @@ export async function displaySocket(
     wsBase = target.url;
   } else {
     // Core knows the right address, including Vite's dev proxy.
-    const target = await pluginWsUrl("remote-desktop", "/display");
+    const target = await pluginWsUrl("remote-desktop", "/display", {
+      login: false,
+    });
     wsBase =
       target?.url ??
       buildGuacamoleWebSocketBaseUrl({

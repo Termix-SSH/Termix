@@ -50,4 +50,6 @@ export interface GuacamoleDisplayProps {
   onZoomChange?: (zoom: number) => void;
   /** The tunnel died after the session was up, or stayed silent after the page came back. */
   onLost?: () => void;
+  /** This is someone else's session, watched or also controlled. */
+  viewer?: "watch" | "control";
 }

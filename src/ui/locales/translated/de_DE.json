@@ -9470,6 +9470,51 @@
         "public": "Nur öffentlich",
         "private": "Nur privat"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Sitzungsfreigabe"
+      },
+      "share": "Teilen",
+      "sharedWithYou": "Mit mir geteilte Sitzungen",
+      "sharedBy": "Geteilt von {{username}}",
+      "open": "Öffnen",
+      "level": {
+        "read-only": "Nur lesen"
+      },
+      "dialog": {
+        "title": "Sitzung teilen",
+        "create": "Link erstellen",
+        "failed": "Fehler beim Erstellen der Freigabe",
+        "link": "Link",
+        "someone": "Benutzer",
+        "copied": "Link in die Zwischenablage kopiert",
+        "current": "Aktive Freigaben",
+        "endFailed": "Fehler beim Widerrufen der Freigabe"
+      },
+      "guest": {
+        "gone": "Diese Sitzung wurde beendet.",
+        "busy": "Zu viele Versuche. Bitte versuchen Sie es in Kürze erneut.",
+        "join": "Beitreten"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Sitzungsfreigabe erlauben"
+          },
+          "publicUrl": {
+            "label": "Öffentliche URL für Gast-Links",
+            "description": "Die Adresse, die Gäste öffnen, wenn sie sich von der von Ihnen verwendeten unterscheidet, z. B. ein öffentlicher Proxy vor einem Server in einem VPN. Leer lassen, um die aktuelle Adresse zu verwenden.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Sitzungsfreigabe erlauben",
+            "description": "Ermöglicht die Freigabe von Live-Sitzungen auf diesem Host über einen Link oder mit anderen Benutzern"
+          }
+        }
+      }
     }
   },
   "jobs": {

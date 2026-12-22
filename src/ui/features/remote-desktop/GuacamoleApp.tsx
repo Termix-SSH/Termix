@@ -77,6 +77,11 @@ import {
 } from "./rustdesk-video.ts";
 import { useSessionFullscreen } from "./use-session-fullscreen.ts";
 import { recordingFromToken } from "./session-actions";
+import { SessionSharing } from "@/features/session-sharing/SessionSharing";
+import {
+  shareAction,
+  useSharing,
+} from "@/features/session-sharing/sharing-store";
 import { recordingRefusal } from "@/features/session-recording/live";
 import { RecordingMark } from "@/features/session-recording/RecordingMark";
 import type { SessionRecording } from "@/types/session-recording/live";
@@ -377,6 +382,9 @@ const GuacamoleAppInner = React.forwardRef<
     sound: true,
   });
   const rootRef = useRef<HTMLElement>(null);
+  const savedHost = useHost(hostId ? String(hostId) : undefined);
+  // The Share button shows once the server said sharing is on.
+  useSharing();
   const screen = useSessionFullscreen(rootRef);
 
   // Assigned below, once handleReconnect exists; the shell's tab refresh calls it.
@@ -769,6 +777,20 @@ const GuacamoleAppInner = React.forwardRef<
   const configuredWidth = readConfiguredDimension(guacConfig.width);
   const configuredHeight = readConfiguredDimension(guacConfig.height);
 
+  // A console another feature opened has no host of its own to share.
+  const shareTarget =
+    isDisplayReady && guacamoleConnectionId && !openScreen
+      ? {
+          hostId,
+          sessionId: guacamoleConnectionId,
+          protocol: resolvedProtocol,
+          tabInstanceId: tabId,
+          origin:
+            sessionLookup?.origin === "remote"
+              ? ("remote" as const)
+              : ("local" as const),
+        }
+      : null;
   const toolbarSettings = hostConfig.toolbar ?? DEFAULT_TOOLBAR_SETTINGS;
   const showToolbar = hostConfig.showToolbar !== false;
   // In full screen the bar floats over the picture and shows only while the
@@ -799,6 +821,7 @@ const GuacamoleAppInner = React.forwardRef<
           settings={toolbarSettings}
           choices={choices}
           onChoicesChange={hostId === 0 ? undefined : setChoices}
+          onShare={shareAction(shareTarget, savedHost)?.run}
           fullscreen={screen.fullscreen}
           onToggleFullscreen={screen.toggle}
           slotContext={
@@ -873,6 +896,13 @@ const GuacamoleAppInner = React.forwardRef<
               barHidden={screen.fullscreen}
             />
           )}
+          <SessionSharing
+            target={shareTarget}
+            host={savedHost}
+            tabId={tabId}
+            barHidden={screen.fullscreen}
+            leaveFullscreen={screen.toggle}
+          />
           <GuacamoleDisplay
             key={token.value}
             ref={displayRef}

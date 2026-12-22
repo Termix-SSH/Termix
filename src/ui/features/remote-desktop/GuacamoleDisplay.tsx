@@ -107,6 +107,7 @@ export const GuacamoleDisplay = forwardRef<
     onStageChange,
     onZoomChange,
     onLost,
+    viewer,
   },
   ref,
 ) {
@@ -116,6 +117,8 @@ export const GuacamoleDisplay = forwardRef<
   const hasConfiguredSize =
     connectionConfig.width != null && connectionConfig.height != null;
   const followsContainer =
+    // Someone watching another person's session never resizes it.
+    !viewer &&
     !hasConfiguredSize &&
     // A RustDesk device keeps its own screen size.
     sessionProtocol !== "rustdesk" &&
@@ -498,16 +501,18 @@ export const GuacamoleDisplay = forwardRef<
     const displayElement = display.getElement();
     displayElementRef.current = displayElement;
 
-    const pasteCatcher = bindPasteCapture(
-      displayElement,
-      () => clientRef.current === client,
-      pasteLocal,
-    );
-
     if (displayRef.current) {
       displayRef.current.innerHTML = "";
       displayRef.current.appendChild(displayElement);
-      displayRef.current.appendChild(pasteCatcher.element);
+      // The clipboard stays with the owner of a shared session.
+      if (!viewer) {
+        const pasteCatcher = bindPasteCapture(
+          displayElement,
+          () => clientRef.current === client,
+          pasteLocal,
+        );
+        displayRef.current.appendChild(pasteCatcher.element);
+      }
     }
 
     unbindAudioRef.current?.();
@@ -550,51 +555,54 @@ export const GuacamoleDisplay = forwardRef<
       client.sendMouseState(adjustedState);
     };
 
-    unbindPointerRef.current?.();
-    const touchGate = createTouchGestureGate();
-    touchGateRef.current = touchGate;
-    unbindPointerRef.current = bindPointerInput(
-      displayElement,
-      touchMode,
-      sendMouseState,
-      touchGate,
-    );
+    // A view only guest has nothing to send.
+    if (viewer !== "watch") {
+      unbindPointerRef.current?.();
+      const touchGate = createTouchGestureGate();
+      touchGateRef.current = touchGate;
+      unbindPointerRef.current = bindPointerInput(
+        displayElement,
+        touchMode,
+        sendMouseState,
+        touchGate,
+      );
 
-    unwatchAltRef.current?.();
-    unwatchAltRef.current = watchRightAlt(displayElement, (keysym) => {
-      keyboardRef.current?.onkeydown?.(keysym);
-    });
-    const keyboard = new Guacamole.Keyboard(displayElement);
-    keyboardRef.current = keyboard;
+      unwatchAltRef.current?.();
+      unwatchAltRef.current = watchRightAlt(displayElement, (keysym) => {
+        keyboardRef.current?.onkeydown?.(keysym);
+      });
+      const keyboard = new Guacamole.Keyboard(displayElement);
+      keyboardRef.current = keyboard;
 
-    const handleDisplayFocus = () => {
-      hasKeyboardFocusRef.current = true;
+      const handleDisplayFocus = () => {
+        hasKeyboardFocusRef.current = true;
+        refreshKeyboardHandlers();
+      };
+
+      const handleDisplayBlur = () => {
+        hasKeyboardFocusRef.current = false;
+        refreshKeyboardHandlers();
+      };
+
+      // A real press on the display always takes focus, even from the soft
+      // keyboard (closing it); sendMouseState only refocuses when the soft
+      // keyboard is not focused. The emulators preventDefault touchstart, which
+      // also blocks the native focus, so focus explicitly. Capture phase, so
+      // this runs before the emulators.
+      const focusDisplayFromPress = () => {
+        displayElement.focus({ preventScroll: true });
+        handleDisplayFocus();
+      };
+
+      displayElement.addEventListener("focus", handleDisplayFocus);
+      displayElement.addEventListener("blur", handleDisplayBlur);
+      displayElement.addEventListener("mousedown", focusDisplayFromPress, true);
+      displayElement.addEventListener("touchstart", focusDisplayFromPress, {
+        capture: true,
+        passive: true,
+      });
       refreshKeyboardHandlers();
-    };
-
-    const handleDisplayBlur = () => {
-      hasKeyboardFocusRef.current = false;
-      refreshKeyboardHandlers();
-    };
-
-    // A real press on the display always takes focus, even from the soft
-    // keyboard (closing it); sendMouseState only refocuses when the soft
-    // keyboard is not focused. The emulators preventDefault touchstart, which
-    // also blocks the native focus, so focus explicitly. Capture phase, so
-    // this runs before the emulators.
-    const focusDisplayFromPress = () => {
-      displayElement.focus({ preventScroll: true });
-      handleDisplayFocus();
-    };
-
-    displayElement.addEventListener("focus", handleDisplayFocus);
-    displayElement.addEventListener("blur", handleDisplayBlur);
-    displayElement.addEventListener("mousedown", focusDisplayFromPress, true);
-    displayElement.addEventListener("touchstart", focusDisplayFromPress, {
-      capture: true,
-      passive: true,
-    });
-    refreshKeyboardHandlers();
+    }
 
     client.onstatechange = (state: number) => {
       if (!isMountedRef.current || clientRef.current !== client) return;
@@ -665,11 +673,12 @@ export const GuacamoleDisplay = forwardRef<
       };
     }
 
-    client.onclipboard = (stream, mimetype) =>
-      readRemoteText(stream, mimetype, (data) => {
-        clipboardSyncRef.current.note(data);
-        remoteClipboardRef.current?.copy(data);
-      });
+    if (!viewer)
+      client.onclipboard = (stream, mimetype) =>
+        readRemoteText(stream, mimetype, (data) => {
+          clipboardSyncRef.current.note(data);
+          remoteClipboardRef.current?.copy(data);
+        });
 
     client.onaudio = (stream: Guacamole.InputStream, mimetype: string) => {
       return Guacamole.AudioPlayer.getInstance(stream, mimetype);
@@ -735,6 +744,7 @@ export const GuacamoleDisplay = forwardRef<
     connectionConfig.type,
     connectionConfig.dpi,
     followsContainer,
+    viewer,
     touchMode,
     softKeys,
     t,
@@ -809,7 +819,8 @@ export const GuacamoleDisplay = forwardRef<
         ref={displayRef}
         className="relative flex min-h-full min-w-full items-center justify-center overflow-hidden"
         style={{
-          cursor: isReady ? "none" : "default",
+          // Without its own pointer to move, a watcher keeps the normal one.
+          cursor: isReady && viewer !== "watch" ? "none" : "default",
           visibility: isReady ? "visible" : "hidden",
         }}
       />

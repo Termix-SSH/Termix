@@ -9615,6 +9615,51 @@
         "public": "Samo javno",
         "private": "Samo privatno"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Dijeljenje sesija"
+      },
+      "share": "Dijeli",
+      "sharedWithYou": "Sesije dijeljene sa mnom",
+      "sharedBy": "Dijeljeno od {{username}}",
+      "open": "Otvori",
+      "level": {
+        "read-only": "Samo za pregled"
+      },
+      "dialog": {
+        "title": "Dijeli sesiju",
+        "create": "Stvori poveznicu",
+        "failed": "Stvaranje dijeljenja nije uspjelo",
+        "link": "Poveznica",
+        "someone": "Korisnik",
+        "copied": "Poveznica je kopirana u međuspremnik",
+        "current": "Aktivna dijeljenja",
+        "endFailed": "Opoziv dijeljenja nije uspio"
+      },
+      "guest": {
+        "gone": "Ova sesija je završena",
+        "busy": "Previše pokušaja, pokušajte ponovno za kratko vrijeme",
+        "join": "Pridruži se"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Dopusti dijeljenje sesija"
+          },
+          "publicUrl": {
+            "label": "Javni URL za gostujuće poveznice",
+            "description": "Adresu koju otvaraju gosti, ako se razlikuje od one koju vi koristite, na primjer javni proxy ispred poslužitelja na VPN-u. Ostavite prazno za korištenje trenutne adrese.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Dopusti dijeljenje sesija",
+            "description": "Omogući dijeljenje uživo sesija na ovom hostu putem poveznice ili s drugim korisnicima"
+          }
+        }
+      }
     }
   },
   "jobs": {

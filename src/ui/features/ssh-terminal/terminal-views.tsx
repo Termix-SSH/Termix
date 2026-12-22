@@ -35,9 +35,9 @@ export const TerminalPreview = lazy(() =>
   })),
 );
 const TerminalApp = lazy(() => import("./terminal/TerminalApp"));
-export const GuestShareTerminal = lazy(() =>
-  import("./terminal/GuestShareTerminal").then((m) => ({
-    default: m.GuestShareTerminal,
+export const SharedTerminal = lazy(() =>
+  import("./terminal/SharedTerminal").then((m) => ({
+    default: m.SharedTerminal,
   })),
 );
 

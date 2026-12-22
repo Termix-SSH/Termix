@@ -10,9 +10,8 @@ import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
  * Components a plugin offers other code by id, through app.registerComponent.
  *
  * The owner decides what the component is and the caller decides where it
- * goes: the ssh-terminal plugin offers "terminal.view", and the collab room,
- * the homepage SSH widget and the file manager render it without importing
- * the terminal. While the owner is off the id resolves to nothing and the
+ * goes: the ssh-terminal plugin offers "terminal.view", and the homepage SSH
+ * widget and the file manager render it without importing the terminal. While the owner is off the id resolves to nothing and the
  * caller's fallback shows instead.
  */
 

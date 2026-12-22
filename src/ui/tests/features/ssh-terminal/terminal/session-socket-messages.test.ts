@@ -421,11 +421,8 @@ describe("session messages", () => {
     f.message("fill_password_result", { ok: true });
   });
 
-  it("applies shared sizes and recording state", () => {
+  it("applies the recording state", () => {
     const f = setup();
-    const apply = vi.spyOn(f.session, "applySharedSize");
-    f.message("resized", { cols: 90, rows: 20 });
-    expect(apply).toHaveBeenCalled();
     f.message("recording", {});
     expect(f.session.state.recording?.active).toBe(true);
     f.message("recording", { active: false });

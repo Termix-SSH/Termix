@@ -9327,6 +9327,51 @@
         "public": "僅公開位址",
         "private": "僅私密位址"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "會話分享"
+      },
+      "share": "共用",
+      "sharedWithYou": "與我共用的工作階段",
+      "sharedBy": "由 {{username}} 分享",
+      "open": "開啟",
+      "level": {
+        "read-only": "唯讀"
+      },
+      "dialog": {
+        "title": "共用工作階段",
+        "create": "建立連結",
+        "failed": "建立共用失敗",
+        "link": "連結",
+        "someone": "使用者",
+        "copied": "連結已複製到剪貼簿",
+        "current": "活躍共用",
+        "endFailed": "撤銷共用失敗"
+      },
+      "guest": {
+        "gone": "此工作階段已結束",
+        "busy": "嘗試次數過多，請稍後再試",
+        "join": "加入"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "允許會話分享"
+          },
+          "publicUrl": {
+            "label": "訪客連結的公開網址",
+            "description": "當訪客使用的網址與您不同時（例如在 VPN 伺服器前方設置的公開代理），請在此輸入訪客開啟的位址。若留空，則使用目前的網址。",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "允許會話分享",
+            "description": "允許透過連結或與其他使用者分享此主機上的即時會話"
+          }
+        }
+      }
     }
   },
   "jobs": {

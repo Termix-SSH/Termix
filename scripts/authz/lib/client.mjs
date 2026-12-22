@@ -21,6 +21,7 @@ export async function call(
   base,
   { method = "GET", path, identity, body, query, headers },
 ) {
+  await identity?.renew?.(path);
   const url = withQuery(`${base}${path}`, {
     ...(identity?.query ?? {}),
     ...(query ?? {}),
@@ -86,10 +87,11 @@ export async function must(base, request) {
  * upgrade (status), closed right after open (code), or still open. Optional
  * probe messages are sent once open; replies are collected.
  */
-export function openSocket(
+export async function openSocket(
   base,
   { path, identity, query, send = [], waitMs = 1500 },
 ) {
+  await identity?.renew?.(path);
   const url = withQuery(`${base.replace(/^http/, "ws")}${path}`, {
     ...(identity?.query ?? {}),
     ...(query ?? {}),

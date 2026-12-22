@@ -4955,7 +4955,8 @@
             "paste": "Paste",
             "viewOnly": "View only",
             "keys": "Keys",
-            "monitors": "Monitors"
+            "monitors": "Monitors",
+            "share": "Share"
           },
           "hints": {
             "files": "Shows once the RDP drive is on",
@@ -4966,7 +4967,8 @@
             "softKeyboard": "Shows the on-screen keyboard on a phone or tablet",
             "viewOnly": "Stops sending your mouse and keyboard, so you can watch without changing anything.",
             "keys": "The system key, sticky Ctrl, Alt and Shift, function keys, Esc, Tab, Home, End, Page Up, Page Down and arrows",
-            "monitors": "Switch between the remote monitors"
+            "monitors": "Switch between the remote monitors",
+            "share": "Lets someone watch or control this session."
           },
           "option": "Option",
           "logoffConfirm": "Sign out of this Windows session? Unsaved work in it is lost.",
@@ -5516,7 +5518,7 @@
       "permissions": {
         "sessions": {
           "title": "Share remote desktop sessions",
-          "description": "Let session sharing and collab rooms show this user's RDP, VNC and Telnet sessions to others."
+          "description": "Let session sharing show this user's RDP, VNC and Telnet sessions to others."
         },
         "monitor": {
           "title": "Watch everyone's remote desktop sessions",
@@ -10327,6 +10329,90 @@
             "label": "Proxmox VE",
             "description": "This host is a Proxmox node. Adds Guests to its tools."
           }
+        }
+      }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Session sharing",
+        "description": "Share a live terminal or remote desktop session by link or with a Termix user."
+      },
+      "share": "Share",
+      "watching_one": "{{count}} watching",
+      "watching_other": "{{count}} watching",
+      "sharedWithYou": "Sessions shared with me",
+      "sharedBy": "Shared by {{username}}",
+      "open": "Open",
+      "level": {
+        "read-only": "View only",
+        "read-write": "Control"
+      },
+      "dialog": {
+        "title": "Share session",
+        "description": "They see this session live and nothing else.",
+        "who": "Who",
+        "anyone": "Anyone with the link",
+        "can": "Can",
+        "for": "For",
+        "controlHint": "They can type and click like you.",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
+        "hours_one": "{{count}} hour",
+        "hours_other": "{{count}} hours",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "password": "Password",
+        "optional": "Optional",
+        "passwordShort_one": "Use at least {{count}} character",
+        "passwordShort_other": "Use at least {{count}} characters",
+        "create": "Create link",
+        "shared": "Shared. They find it on their Hosts page.",
+        "failed": "Failed to create share",
+        "link": "Link",
+        "withPassword": "Link with password",
+        "someone": "User",
+        "once": "The link is only shown now.",
+        "copied": "Link copied to clipboard",
+        "copyFailed": "Could not copy the link",
+        "current": "Active shares",
+        "until": "until {{time}}",
+        "end": "End share for {{name}}",
+        "endFailed": "Failed to revoke share"
+      },
+      "guest": {
+        "title": "Shared session",
+        "gone": "This session has ended",
+        "goneHint": "The link is wrong, it expired or the owner ended it.",
+        "endedHint": "It expired or the owner ended it.",
+        "busy": "Too many attempts, please try again shortly",
+        "lost": "The connection dropped",
+        "passwordHint": "This session needs a password.",
+        "passwordWrong": "Wrong password",
+        "join": "Join"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Allow session sharing",
+            "description": "People can share their live sessions by link or with other users. Off ends every share."
+          },
+          "publicUrl": {
+            "label": "Public URL for guest links",
+            "description": "The address guests open, when it differs from the one you use, like a public proxy in front of a server on a VPN. Leave empty to use the current address.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Allow session sharing",
+            "description": "Let live sessions on this host be shared via link or with other users"
+          }
+        }
+      },
+      "permissions": {
+        "use": {
+          "title": "Share sessions",
+          "description": "Share live sessions by link or with other users, and open sessions shared with them."
         }
       }
     }

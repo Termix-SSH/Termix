@@ -13,6 +13,8 @@ import {
   FLOW_HIGH_WATER_CHARS,
   FLOW_LOW_WATER_CHARS,
   FLOW_STALL_MS,
+  VIEWER_MAX_UNSENT_BYTES,
+  VIEWER_MESSAGE_TYPES,
   type FlowState,
   type SessionParticipant,
   type TerminalSession,
@@ -81,8 +83,18 @@ export abstract class TerminalSessionStore {
         ? (message as { data?: unknown }).data
         : undefined;
     const drawn = typeof data === "string" ? data.length : 0;
+    const type = (message as { type?: unknown }).type;
+    const forViewers =
+      typeof type === "string" && VIEWER_MESSAGE_TYPES.has(type);
     for (const participant of session.participants.values()) {
       if (participant.ws.readyState !== WebSocket.OPEN) continue;
+      if (!participant.isOwner) {
+        if (!forViewers) continue;
+        if ((participant.ws.bufferedAmount ?? 0) > VIEWER_MAX_UNSENT_BYTES) {
+          participant.ws.terminate();
+          continue;
+        }
+      }
       if (include && !include(participant)) continue;
       try {
         participant.ws.send(payload);
@@ -120,35 +132,27 @@ export abstract class TerminalSessionStore {
     state.unacked += chars;
   }
 
-  /** The most output any acking tab of the session has not drawn yet. */
+  /** The output the owner's tab has not drawn yet, when it acks. */
   pendingDrawChars(sessionId: string): number {
-    const session = this.sessions.get(sessionId);
-    if (!session) return 0;
-    const now = Date.now();
-    let max = 0;
-    for (const participant of session.participants.values()) {
-      if (participant.ws.readyState !== WebSocket.OPEN) continue;
-      const state = this.flow.get(participant.ws);
-      if (!state || now - state.lastAckAt > FLOW_STALL_MS) continue;
-      max = Math.max(max, state.unacked);
-    }
-    return max;
+    const ws = this.openOwnerSocket(sessionId);
+    const state = ws && this.flow.get(ws);
+    if (!state || Date.now() - state.lastAckAt > FLOW_STALL_MS) return 0;
+    return state.unacked;
   }
 
-  /** The largest unsent backlog among a session's open sockets. */
+  /** The owner's unsent backlog. */
   pendingSendBytes(sessionId: string): number {
+    return this.openOwnerSocket(sessionId)?.bufferedAmount ?? 0;
+  }
+
+  private openOwnerSocket(sessionId: string): WebSocket | null {
     const session = this.sessions.get(sessionId);
-    if (!session) return 0;
-    let max = 0;
-    for (const participant of session.participants.values()) {
-      if (participant.ws.readyState !== WebSocket.OPEN) continue;
-      max = Math.max(max, participant.ws.bufferedAmount ?? 0);
-    }
-    return max;
+    const ws = session && this.getOwnerParticipant(session)?.ws;
+    return ws?.readyState === WebSocket.OPEN ? ws : null;
   }
 
   /**
-   * Pauses the shell while a viewer is backed up (unsent bytes, or output
+   * Pauses the shell while the owner is backed up (unsent bytes, or output
    * its terminal has not drawn yet), so fast output like `yes` or a big cat
    * cannot pile up in server or browser memory. Call after a broadcast.
    */

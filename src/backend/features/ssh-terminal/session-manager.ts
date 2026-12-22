@@ -6,6 +6,7 @@ import { REQUIRED_CODE } from "../session-recording/policy.js";
 import type { CutShort } from "../session-recording/writer.js";
 import {
   MAX_SESSIONS_PER_USER,
+  type SessionParticipant,
   type TerminalSession,
 } from "./session-types.js";
 import { TerminalSessionStore } from "./session-store.js";
@@ -320,7 +321,6 @@ export class TerminalSessionManager extends TerminalSessionStore {
     const participantId = randomUUID();
     session.participants.set(participantId, {
       ws,
-      userId,
       permissionLevel: "read-write",
       isOwner: true,
       tabInstanceId,
@@ -343,34 +343,21 @@ export class TerminalSessionManager extends TerminalSessionStore {
   }
 
   /**
-   * Adds a non-owner participant (in-app share join or anonymous link guest).
-   * Purely additive - never evicts the owner or any other participant.
+   * Adds someone watching a shared session. Purely additive, it never evicts
+   * the owner or anyone else.
    */
   joinAsParticipant(
     sessionId: string,
     ws: WebSocket,
-    opts: {
-      userId: string | null;
-      permissionLevel: "read-write" | "read-only";
-      displayName?: string;
-      guestLabel?: string;
-      tabInstanceId?: string;
-      shareId?: string;
-    },
+    permissionLevel: SessionParticipant["permissionLevel"],
   ): TerminalSession | null {
     const session = this.sessions.get(sessionId);
     if (!session || !session.isConnected) return null;
 
-    const participantId = randomUUID();
-    session.participants.set(participantId, {
+    session.participants.set(randomUUID(), {
       ws,
-      userId: opts.userId,
-      permissionLevel: opts.permissionLevel,
+      permissionLevel,
       isOwner: false,
-      displayName: opts.displayName,
-      guestLabel: opts.guestLabel,
-      tabInstanceId: opts.tabInstanceId,
-      joinedViaShareId: opts.shareId,
     });
     if (ws.readyState === WebSocket.OPEN) {
       ws.send(
@@ -386,123 +373,31 @@ export class TerminalSessionManager extends TerminalSessionStore {
     }
     this.broadcastParticipants(sessionId);
 
-    this.log.info("Participant joined shared session", {
+    this.log.info("Viewer joined shared session", {
       operation: "session_join_participant",
       sessionId,
-      userId: opts.userId,
-      permissionLevel: opts.permissionLevel,
-      shareId: opts.shareId,
+      permissionLevel,
     });
 
     return session;
   }
 
   /**
-   * Tells everyone in a shared session who is present. Sent on join and
-   * leave, and only while someone besides the owner is (or just was) in the
-   * room - a solo owner never receives presence traffic.
+   * Tells the owner who is watching. Sent on join and leave, and only while
+   * someone is, or just was. Viewers never get it.
    */
   private broadcastParticipants(sessionId: string, includeSolo = false): void {
     const session = this.sessions.get(sessionId);
     if (!session) return;
     const participants = Array.from(session.participants.values()).map(
-      (participant) => ({
-        isOwner: participant.isOwner,
-        permissionLevel: participant.permissionLevel,
-        label: participant.displayName ?? participant.guestLabel ?? null,
-      }),
+      ({ isOwner, permissionLevel }) => ({ isOwner, permissionLevel }),
     );
-    if (
-      !includeSolo &&
-      participants.every((participant) => participant.isOwner)
-    )
-      return;
-    // Link guests are anonymous viewers; they do not get the roster.
+    if (!includeSolo && participants.every(({ isOwner }) => isOwner)) return;
     this.broadcast(
       sessionId,
       { type: "participants", participants },
-      (participant) => participant.userId !== null,
+      ({ isOwner }) => isOwner,
     );
-  }
-
-  /** The anonymous link guests watching through one share. */
-  listShareGuests(
-    sessionId: string,
-    shareId: string,
-  ): { label: string | null }[] {
-    const session = this.sessions.get(sessionId);
-    if (!session) return [];
-    return Array.from(session.participants.values())
-      .filter(
-        (participant) =>
-          participant.userId === null &&
-          participant.joinedViaShareId === shareId,
-      )
-      .map((participant) => ({ label: participant.guestLabel ?? null }));
-  }
-
-  /**
-   * Grants stage control: participants joined via this share become
-   * read-write only while they are the controller. The owner is untouched.
-   */
-  setRoomShareControl(
-    sessionId: string,
-    shareId: string,
-    controllerUserId: string | null,
-  ): void {
-    const session = this.sessions.get(sessionId);
-    if (!session) return;
-    for (const participant of session.participants.values()) {
-      if (participant.isOwner || participant.joinedViaShareId !== shareId)
-        continue;
-      participant.permissionLevel =
-        controllerUserId && participant.userId === controllerUserId
-          ? "read-write"
-          : "read-only";
-    }
-  }
-
-  /**
-   * Disconnects non-owner participants that joined through one share.
-   * Supplying userId narrows the kick to that authenticated user; null targets
-   * anonymous guests. Omitting it revokes the share for every participant.
-   */
-  disconnectShareParticipants(
-    sessionId: string,
-    shareId: string,
-    options: { userId?: string | null; reason: string },
-  ): number {
-    const session = this.sessions.get(sessionId);
-    if (!session) return 0;
-    const filterByUser = Object.hasOwn(options, "userId");
-    let disconnected = 0;
-    for (const [id, participant] of session.participants.entries()) {
-      if (
-        participant.isOwner ||
-        participant.joinedViaShareId !== shareId ||
-        (filterByUser && participant.userId !== options.userId)
-      ) {
-        continue;
-      }
-      session.participants.delete(id);
-      disconnected += 1;
-      if (participant.ws.readyState === WebSocket.OPEN) {
-        try {
-          participant.ws.send(
-            JSON.stringify({
-              type: "sessionExpired",
-              sessionId,
-              message: options.reason,
-            }),
-          );
-          participant.ws.close(1008, options.reason);
-        } catch {
-          participant.ws.terminate();
-        }
-      }
-    }
-    if (disconnected > 0) this.broadcastParticipants(sessionId, true);
-    return disconnected;
   }
 
   /**
@@ -516,10 +411,9 @@ export class TerminalSessionManager extends TerminalSessionStore {
       if (participant.ws === ws && !participant.isOwner) {
         session.participants.delete(id);
         this.broadcastParticipants(sessionId, true);
-        this.log.info("Participant left shared session", {
+        this.log.info("Viewer left shared session", {
           operation: "session_leave_participant",
           sessionId,
-          userId: participant.userId,
         });
         return;
       }
@@ -611,6 +505,7 @@ export class TerminalSessionManager extends TerminalSessionStore {
             message: "Session has ended",
           }),
         );
+        participant.ws.close(1000, "Session has ended");
       } catch {
         /* ignore */
       }

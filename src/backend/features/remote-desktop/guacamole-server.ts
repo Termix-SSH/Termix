@@ -3,13 +3,13 @@ import type GuacamoleLite from "guacamole-lite";
 import type { IncomingMessage } from "http";
 import type { Duplex } from "stream";
 import {
-  SHARE_ID_SETTING,
   type GuacamoleRecordingMetadata,
   type GuacamoleToken,
   type GuacamoleTokenService,
   type TermixGuacMeta,
 } from "./token-service.js";
 import { DISPLAY_MAX_PAYLOAD, Status } from "./engine/protocol.js";
+import type { ShareVisit } from "../session-sharing/visits.js";
 import type { GuacdOptions } from "./guacd-config.js";
 import type { GuacdRecordings } from "./guacd-recordings.js";
 import { guardGuacdSocket } from "./guacd-input.js";
@@ -44,6 +44,7 @@ const clientOptions = (
     rdp: ["width", "height", "dpi"],
     vnc: ["width", "height"],
     telnet: ["width", "height"],
+    join: [] as string[],
   },
   connectionDefaultSettings: {
     rdp: {
@@ -94,13 +95,12 @@ interface GuacamoleServer {
     socket: Duplex,
     head: Buffer,
     token: GuacamoleToken,
+    visit?: ShareVisit | null,
   ) => void;
   /** Rebuilds the server so a changed guacd address takes effect. */
   restart: () => void;
   /** Closes a session and everyone watching it. */
   endSession: (guacamoleConnectionId: string) => boolean;
-  /** Closes the viewers that joined a session through one share. */
-  disconnectShare: (guacamoleConnectionId: string, shareId: string) => number;
   close: () => void;
 }
 
@@ -195,7 +195,7 @@ export function createGuacamoleServer(
   };
 
   return {
-    handleUpgrade(request, socket, head, token) {
+    handleUpgrade(request, socket, head, token, visit = null) {
       server ??= build();
       // The display gateway already checked and spent the token.
       const wss = (
@@ -216,11 +216,11 @@ export function createGuacamoleServer(
         return;
       }
       const join = token.connection.join;
-      const readOnly = !!join && token.connection.readOnly !== false;
+      const readOnly = visit?.readOnly ?? token.connection.readOnly !== false;
       wss.handleUpgrade(request, socket, head, (ws) => {
         guardGuacdSocket(
           ws as Parameters<typeof guardGuacdSocket>[0],
-          readOnly,
+          join ? { readOnly, visit } : null,
         );
         wss.emit("connection", ws, request);
       });
@@ -250,27 +250,6 @@ export function createGuacamoleServer(
         }
       }
       return closed;
-    },
-
-    disconnectShare(guacamoleConnectionId, shareId) {
-      const active = (
-        server as unknown as {
-          activeConnections?: Map<unknown, ClientConnection>;
-        } | null
-      )?.activeConnections;
-      let count = 0;
-      for (const connection of [...(active?.values() ?? [])]) {
-        const settings = connection.connectionSettings?.connection as
-          Record<string, unknown> | undefined;
-        if (
-          settings?.join === guacamoleConnectionId &&
-          settings[SHARE_ID_SETTING] === shareId
-        ) {
-          connection.close?.();
-          count++;
-        }
-      }
-      return count;
     },
 
     close: closeServer,

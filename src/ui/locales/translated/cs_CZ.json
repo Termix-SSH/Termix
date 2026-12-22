@@ -9758,6 +9758,51 @@
         "public": "Pouze veřejné",
         "private": "Pouze soukromé"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Sdílení relací"
+      },
+      "share": "Sdílet",
+      "sharedWithYou": "Relace sdílené se mnou",
+      "sharedBy": "Sdíleno uživatelem {{username}}",
+      "open": "Otevřít",
+      "level": {
+        "read-only": "Pouze pro zobrazení"
+      },
+      "dialog": {
+        "title": "Sdílet relaci",
+        "create": "Vytvořit odkaz",
+        "failed": "Vytvoření sdílení selhalo",
+        "link": "Odkaz",
+        "someone": "Uživatel",
+        "copied": "Odkaz zkopírován do schránky",
+        "current": "Aktivní sdílení",
+        "endFailed": "Zrušení sdílení selhalo"
+      },
+      "guest": {
+        "gone": "Tato relace skončila",
+        "busy": "Příliš mnoho pokusů, zkuste to prosím znovu za chvíli",
+        "join": "Připojit se"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Povolit sdílení relací"
+          },
+          "publicUrl": {
+            "label": "Veřejná URL pro odkazy pro hosty",
+            "description": "Adresa, kterou otevřou hosté, pokud se liší od té, kterou používáte vy, například veřejný proxy server před serverem v VPN. Nechte prázdné pro použití aktuální adresy.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Povolit sdílení relací",
+            "description": "Umožňuje sdílet živé relace na tomto hostiteli prostřednictvím odkazu nebo s jinými uživateli"
+          }
+        }
+      }
     }
   },
   "jobs": {

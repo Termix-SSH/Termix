@@ -97,7 +97,6 @@ describe("sessions.live providers", () => {
       sessions,
       tokens,
       endSession: vi.fn(() => true),
-      disconnectShare: vi.fn(() => 0),
       ...extra,
     });
   };
@@ -173,16 +172,11 @@ describe("sessions.live providers", () => {
     expect(endSession).toHaveBeenCalledWith("g1");
   });
 
-  it("carries the share in a join token and closes that share's viewers", async () => {
-    const disconnectShare = vi.fn(() => 2);
-    const rdp = build("rdp", { disconnectShare });
+  it("carries a share's one time ticket in the join token", async () => {
     const token = tokens.decryptToken(
-      await rdp.createViewerToken("g1", true, "s1"),
+      await build("rdp").createViewerToken("g1", true, "t1"),
     );
-    expect(token?.connection.settings).toEqual({ "termix-share-id": "s1" });
-    expect(rdp.disconnectParticipants("g1", "s1")).toBe(2);
-    expect(disconnectShare).toHaveBeenCalledWith("g1", "s1");
-    expect(rdp.disconnectParticipants("nope", "s1")).toBe(0);
+    expect(token?.connection.settings).toEqual({ "termix-share-ticket": "t1" });
   });
 });
 

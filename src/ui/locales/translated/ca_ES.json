@@ -9615,6 +9615,51 @@
         "public": "Només públic",
         "private": "Només privat"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Compartició de sessions"
+      },
+      "share": "Compartir",
+      "sharedWithYou": "Sessions compartides amb mi",
+      "sharedBy": "Compartit per {{username}}",
+      "open": "Obrir",
+      "level": {
+        "read-only": "Només lectura"
+      },
+      "dialog": {
+        "title": "Compartir sessió",
+        "create": "Crear enllaç",
+        "failed": "No s'ha pogut crear la compartició",
+        "link": "Enllaç",
+        "someone": "Usuari",
+        "copied": "Enllaç copiat al porta-retalls",
+        "current": "Comparticions actives",
+        "endFailed": "No s'ha pogut revocar la compartició"
+      },
+      "guest": {
+        "gone": "Aquesta sessió ha finalitzat",
+        "busy": "Massa intents, si us plau, torneu-ho a provar d'aquí a poc",
+        "join": "Unir-se"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Permetre la compartició de sessions"
+          },
+          "publicUrl": {
+            "label": "URL pública per a enllaços d'invitats",
+            "description": "L'adreça que obren els convidats, quan és diferent de la que utilitzeu vosaltres, com ara un proxy públic davant d'un servidor en una VPN. Deixeu-lo buit per utilitzar l'adreça actual.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Permetre la compartició de sessions",
+            "description": "Permet que les sessions en directe d'aquest host es comparteixin mitjançant enllaç o amb altres usuaris"
+          }
+        }
+      }
     }
   },
   "jobs": {

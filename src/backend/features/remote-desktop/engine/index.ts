@@ -15,11 +15,8 @@ import {
   type EngineWorker,
   type UserSocket,
 } from "./session.js";
-import {
-  SHARE_ID_SETTING,
-  VIEW_ONLY_SETTING,
-  type GuacamoleToken,
-} from "../token-service.js";
+import { VIEW_ONLY_SETTING, type GuacamoleToken } from "../token-service.js";
+import type { ShareVisit } from "../../session-sharing/visits.js";
 import type { RemoteSessions } from "../sessions.js";
 import { errorMessage, type RemoteDesktopLogger } from "../log.js";
 
@@ -58,8 +55,8 @@ export function rdpDrivePath(
 }
 
 /**
- * A saved host's session id is known when its token is minted, so a collab
- * room can present it before the display connects.
+ * A saved host's session id is known when its token is minted, so its page
+ * can name the session before the display connects.
  */
 export function builtinSessionId(termixConnectId: string): string {
   return `$${termixConnectId}`;
@@ -129,19 +126,22 @@ export class BuiltinEngine {
     socket: Duplex,
     head: Buffer,
     token: GuacamoleToken,
+    visit: ShareVisit | null = null,
   ): void {
     this.wss.handleUpgrade(request, socket, head, (ws) => {
       // ws closes the socket itself after a bad or oversized frame.
       ws.on("error", () => {});
       const query = new URL(request.url ?? "/", "http://localhost")
         .searchParams;
-      this.open(token, query, ws as unknown as UserSocket).catch((error) => {
-        this.deps.log.error("Failed to open a remote desktop session", {
-          operation: "engine_open_error",
-          error: errorMessage(error),
-        });
-        refuse(ws as unknown as UserSocket, "Could not start the session");
-      });
+      this.open(token, query, ws as unknown as UserSocket, visit).catch(
+        (error) => {
+          this.deps.log.error("Failed to open a remote desktop session", {
+            operation: "engine_open_error",
+            error: errorMessage(error),
+          });
+          refuse(ws as unknown as UserSocket, "Could not start the session");
+        },
+      );
     });
   }
 
@@ -149,21 +149,20 @@ export class BuiltinEngine {
     token: GuacamoleToken,
     query: URLSearchParams,
     socket: UserSocket,
+    visit: ShareVisit | null = null,
   ): Promise<EngineSession | null> {
     const join = token.connection.join;
     if (join) {
       const session = this.live.get(join)?.session;
       if (!session) {
+        visit?.left();
         refuse(socket, "The session has ended", Status.RESOURCE_NOT_FOUND);
         return null;
       }
       session.attach(socket, {
         owner: false,
-        readOnly: token.connection.readOnly !== false,
-        shareId:
-          typeof token.connection.settings[SHARE_ID_SETTING] === "string"
-            ? (token.connection.settings[SHARE_ID_SETTING] as string)
-            : null,
+        readOnly: visit?.readOnly ?? token.connection.readOnly !== false,
+        visit,
       });
       return session;
     }
@@ -295,11 +294,6 @@ export class BuiltinEngine {
     if (!session) return false;
     session.end();
     return true;
-  }
-
-  /** Closes the viewers that joined through one share. */
-  disconnectShare(sessionId: string, shareId: string): number {
-    return this.live.get(sessionId)?.session.kickShare(shareId) ?? 0;
   }
 
   close(): void {

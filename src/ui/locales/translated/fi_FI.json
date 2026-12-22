@@ -9471,6 +9471,51 @@
         "public": "Vain julkinen",
         "private": "Vain yksityinen"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Istuntojen jakaminen"
+      },
+      "share": "Jaa",
+      "sharedWithYou": "Minulle jaetut istunnot",
+      "sharedBy": "Jakaja: {{username}}",
+      "open": "Avaa",
+      "level": {
+        "read-only": "Vain katselu"
+      },
+      "dialog": {
+        "title": "Jaa istunto",
+        "create": "Luo linkki",
+        "failed": "Jakamisen luonti epäonnistui",
+        "link": "Linkki",
+        "someone": "Käyttäjä",
+        "copied": "Linkki kopioitu leikepöydälle",
+        "current": "Aktiiviset jakamiset",
+        "endFailed": "Jakamisen peruutus epäonnistui"
+      },
+      "guest": {
+        "gone": "Tämä istunto on päättynyt",
+        "busy": "Liian monta yritystä, yritä uudelleen hetken kuluttua",
+        "join": "Liity"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Salli istuntojen jakaminen"
+          },
+          "publicUrl": {
+            "label": "Julkinen URL vierailijalinkkeihin",
+            "description": "Osoite, jonka vierailijat avaavat, jos se poikkeaa omasta käyttämästäsi osoitteesta, kuten julkinen välityspalvelin VPN-verkossa olevan palvelimen edessä. Jätä tyhjäksi käyttääksesi nykyistä osoitetta.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Salli istuntojen jakaminen",
+            "description": "Mahdollista tämän isännän reaaliaikaisten istuntojen jakaminen linkin tai muiden käyttäjien kanssa"
+          }
+        }
+      }
     }
   },
   "jobs": {

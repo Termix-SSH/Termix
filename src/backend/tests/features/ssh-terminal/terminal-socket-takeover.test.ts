@@ -43,8 +43,7 @@ function setup() {
     log: log as never,
     sessionManager,
     getTmux: async () => null,
-    getSharing: async () => null,
-    getGuests: async () => null,
+    admitViewer: async () => null,
   });
   return { terminal, sessionManager };
 }

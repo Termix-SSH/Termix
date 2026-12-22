@@ -24,7 +24,7 @@ import {
   seedGuest,
   seedWorld,
 } from "./lib/seed.mjs";
-import { openSocket } from "./lib/client.mjs";
+import { checkGuest } from "./lib/guest.mjs";
 import { coverage, loadTable, runMatrix, runSeed } from "./lib/matrix.mjs";
 import { scanCore } from "./lib/inventory.mjs";
 import { pluginSource } from "./lib/plugin-source.mjs";
@@ -261,24 +261,8 @@ async function main() {
 
     if (!flag("--seed-only"))
       failures = await runMatrix(server.base, tables, world, { only, log });
-    if (sharing && !flag("--seed-only")) {
-      // A read only guest can watch but never type into the owner's shell.
-      const marker = "authz-guest-typed";
-      await openSocket(server.base, {
-        path: "/plugin-ws/ssh-terminal/terminal",
-        identity: world.ids.guest,
-        send: [{ type: "input", data: `${marker}\r` }],
-        waitMs: 2000,
-      });
-      if (ssh.received.some((chunk) => chunk.includes(marker))) {
-        failures.push({
-          key: "WS /plugin-ws/ssh-terminal/terminal",
-          identity: "guest",
-          why: "a read only guest typed into the shell",
-          file: "guest check",
-        });
-      }
-    }
+    if (sharing && !flag("--seed-only"))
+      failures.push(...(await checkGuest(server.base, world, ssh)));
   } finally {
     closeGuest();
     await server?.stop().catch(() => {});

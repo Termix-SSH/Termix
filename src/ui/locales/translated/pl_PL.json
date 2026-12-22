@@ -9759,6 +9759,51 @@
         "public": "Tylko publiczne",
         "private": "Tylko prywatne"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Udostępnianie sesji"
+      },
+      "share": "Udostępnij",
+      "sharedWithYou": "Sesje udostępnione mi",
+      "sharedBy": "Udostępnione przez {{username}}",
+      "open": "Otwórz",
+      "level": {
+        "read-only": "Tylko do odczytu"
+      },
+      "dialog": {
+        "title": "Udostępnij sesję",
+        "create": "Utwórz link",
+        "failed": "Nie udało się utworzyć udostępnienia",
+        "link": "Link",
+        "someone": "Użytkownik",
+        "copied": "Link skopiowany do schowka",
+        "current": "Aktywne udostępnienia",
+        "endFailed": "Nie udało się cofnąć udostępnienia"
+      },
+      "guest": {
+        "gone": "Ta sesja została zakończona",
+        "busy": "Zbyt wiele prób, spróbuj ponownie za chwilę",
+        "join": "Dołącz"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Zezwalaj na udostępnianie sesji"
+          },
+          "publicUrl": {
+            "label": "Publiczny URL dla linków dla gości",
+            "description": "Adres, który otwierają goście, gdy różni się on od tego, którego Ty używasz, np. publiczny proxy przed serwerem w VPN. Pozostaw puste, aby użyć bieżącego adresu.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Zezwalaj na udostępnianie sesji",
+            "description": "Pozwól na udostępnianie sesji na żywo na tym hoście za pomocą linku lub innym użytkownikom"
+          }
+        }
+      }
     }
   },
   "jobs": {

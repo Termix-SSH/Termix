@@ -9470,6 +9470,51 @@
         "public": "Alleen openbaar",
         "private": "Alleen privé"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Sessiedeling"
+      },
+      "share": "Delen",
+      "sharedWithYou": "Sessies gedeeld met mij",
+      "sharedBy": "Gedeeld door {{username}}",
+      "open": "Openen",
+      "level": {
+        "read-only": "Alleen bekijken"
+      },
+      "dialog": {
+        "title": "Sessie delen",
+        "create": "Koppeling maken",
+        "failed": "Delen is mislukt",
+        "link": "Koppeling",
+        "someone": "Gebruiker",
+        "copied": "Koppeling naar klembord gekopieerd",
+        "current": "Actieve delen",
+        "endFailed": "Intrekken van delen is mislukt"
+      },
+      "guest": {
+        "gone": "Deze sessie is beëindigd",
+        "busy": "Te veel pogingen, probeer het over een moment opnieuw",
+        "join": "Joinen"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Sessiedeling toestaan"
+          },
+          "publicUrl": {
+            "label": "Openbare URL voor gastlinks",
+            "description": "Het adres dat gasten openen, wanneer dit afwijkt van het adres dat u gebruikt, zoals een openbare proxy voor een server op een VPN. Laat leeg om het huidige adres te gebruiken.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Sessiedeling toestaan",
+            "description": "Sta toe dat live sessies op deze host worden gedeeld via een link of met andere gebruikers"
+          }
+        }
+      }
     }
   },
   "jobs": {

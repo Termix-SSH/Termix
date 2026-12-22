@@ -9615,6 +9615,51 @@
         "public": "Tikai publiski",
         "private": "Tikai privāti"
       }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Sesiju kopīgošana"
+      },
+      "share": "Koplietot",
+      "sharedWithYou": "Ar mani koplietotās sesijas",
+      "sharedBy": "Kopīgojis {{username}}",
+      "open": "Atvērt",
+      "level": {
+        "read-only": "Tikai skatīšana"
+      },
+      "dialog": {
+        "title": "Koplietot sesiju",
+        "create": "Izveidot saiti",
+        "failed": "Neizdevās izveidot koplietošanu",
+        "link": "Saite",
+        "someone": "Lietotājs",
+        "copied": "Saite nokopēta starpliktuvē",
+        "current": "Aktīvās koplietošanas",
+        "endFailed": "Neizdevās atcelt koplietošanu"
+      },
+      "guest": {
+        "gone": "Šī sesija ir beigusies",
+        "busy": "Pārāk daudz mēģinājumu, lūdzu, mēģiniet vēlreiz pēc brīža",
+        "join": "Pievienoties"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Atļaut sesiju kopīgošanu"
+          },
+          "publicUrl": {
+            "label": "Publiskā URL adrese viesu saitēm",
+            "description": "Adrese, ko atver viesi, ja tā atšķiras no jūsu izmantotās, piemēram, publisks starpniekserveris pirms VPN tīklā esoša servera. Atstājiet tukšu, lai izmantotu pašreizējo adresi.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Atļaut sesiju kopīgošanu",
+            "description": "Ļauj šī hosta dzīvās sesijas kopīgot, izmantojot saiti, vai ar citiem lietotājiem"
+          }
+        }
+      }
     }
   },
   "jobs": {

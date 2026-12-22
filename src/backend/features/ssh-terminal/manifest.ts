@@ -117,11 +117,6 @@ export const manifest: PluginManifest = {
       versionRange: "^2.0.0",
       optional: true,
     },
-    {
-      service: "sessions.sharing",
-      versionRange: "^1.0.0",
-      optional: true,
-    },
   ],
   contributes: {
     guest: true,
@@ -233,7 +228,6 @@ export const manifest: PluginManifest = {
     uses: [
       "files.openEditor",
       "files.openHost",
-      "session.terminalView",
       "snippets.startupCommand", // plugin-id-ok: released startup command action
     ],
     operations: terminalOperations,
