@@ -18,11 +18,29 @@
     "unknown": "Okänt status",
     "containers": "Behållare",
     "noContainers": "Inga behållare",
+    "containersFailed": "Kunde inte läsa behållarna",
     "openDocker": "Öppna Docker",
+    "statusLabel": "Status",
+    "upFor": "Uppetid",
+    "loadLabel": "Belastning",
     "kernel": "Kärna",
     "tools": "Verktyg",
+    "noTools": "Inga verktyg för denna värd",
+    "noNotes": "Inga anteckningar än",
+    "liveGroup": "Live",
+    "onlyThisHost": "Endast denna värd",
+    "overviewEmpty": "Inga kort. Lägg till några med Redigera.",
+    "overviewResetShared": "Återställ översikten för alla värdar till standard?",
+    "overviewResetOwn": "Återställ denna värdens egna översikt till standard?",
+    "overviewUseShared": "Använd den delade översikten på denna värd?",
+    "overviewUseSharedHint": "Denna värdens egna layout tas bort.",
+    "overviewUseSharedConfirm": "Använd delad",
     "move": "Flytta till mapp",
     "addTag": "Lägg till tagg",
+    "moveCount_one": "Flytta {{count}} värd till mapp",
+    "moveCount_other": "Flytta {{count}} värdar till mapp",
+    "addTagCount_one": "Lägg till en tagg på {{count}} värd",
+    "addTagCount_other": "Lägg till en tagg på {{count}} värdar",
     "importExport": "Importera / Exportera",
     "saveFailed": "Kunde inte spara ändringar av värd",
     "deleteSelected": "Ta bort {{count}} markerade värdar?",
@@ -41,11 +59,7 @@
     "import": "Importera",
     "empty": "Inga värdar ännu",
     "noMatch": "Inga matchande värdar",
-    "selected": "Markerade ({{count}})",
-    "liveCards": "Livekort",
-    "liveCardsHint": "Statistik och andra kort som hämtar data från värden.",
-    "showLiveCards": "Visa livekort",
-    "showContainers": "Visa behållare"
+    "selected": "Markerade ({{count}})"
   },
   "connection": {
     "retryingIn": "Försöker igen om {{seconds}} s ({{attempt}}/{{max}})",
@@ -60,19 +74,39 @@
     "retry": "Försök igen",
     "cancel": "Avbryt",
     "editHost": "Redigera värd",
-    "log": "Logg"
+    "lost": "Anslutningen förlorad",
+    "logTitle": "Anslutningslogg",
+    "logWaiting": "Väntar på första loggraden",
+    "logCopied": "Anslutningsloggen kopierad",
+    "logCopyFailed": "Kunde inte kopiera anslutningsloggen",
+    "stage": {
+      "resolving": "Upplöser adress",
+      "waking": "Väcker värd",
+      "connecting": "Ansluter",
+      "signingIn": "Loggar in",
+      "opening": "Öppnar session"
+    },
+    "reason": {
+      "auth": "Inloggning misslyckades. Kontrollera användarnamn, lösenord eller nyckel.",
+      "refused": "Anslutning nekad. Kontrollera porten och att tjänsten körs.",
+      "timeout": "Tidsgräns överskriden. Kontrollera nätverket och att värd är uppe.",
+      "notFound": "Kunde inte hitta denna adress. Kontrollera värdnamnet.",
+      "unreachable": "Nätverket är inte nåbart. Kontrollera nätverket och routningen.",
+      "reset": "Anslutningen återställdes av nätverket eller värd.",
+      "algorithms": "Servern erbjuder inget algoritmer som Termix kan använda. För äldre servrar, aktivera Tillåt Legacy-algoritmer i värdinställningarna."
+    }
   },
   "credentials": {
     "folders": "Mappar",
     "folder": "Mapp",
     "password": "Lösenord",
     "key": "Nyckel",
-    "sshPrivateKey": "SSH-privatnyckel",
+    "sshPrivateKey": "SSH privat nyckel",
     "upload": "Ladda upp",
     "keyPassword": "Nyckellösenord",
     "sshKey": "SSH-nyckel",
-    "uploadPrivateKeyFile": "Ladda upp fil med privatnyckel",
-    "searchCredentials": "Sök bland inloggningsuppgifter...",
+    "uploadPrivateKeyFile": "Ladda upp privat nyckelfil",
+    "searchCredentials": "Sök efter inloggningsuppgifter",
     "addCredential": "Lägg till inloggningsuppgift",
     "caCertificate": "CA-certifikat (-cert.pub)",
     "caCertificateDescription": "Valfritt: Ladda upp eller klistra in filen för CA-signerat certifikat (t.ex. id_ed25519-cert.pub). Krävs när din SSH-server använder certifikatbaserad auktorisering.",
@@ -116,9 +150,12 @@
     "editCredentialAction": "Redigera inloggningsuppgift",
     "failedToCloneCredential": "Kunde inte klonera inloggningsuppgift",
     "failedToDeleteCredential": "Kunde inte ta bort inloggningsuppgift",
-    "keyBadge": "NYCKEL",
-    "passwordBadge": "LÖSEN",
+    "keyBadge": "Nyckel",
+    "passwordBadge": "Lösenord",
     "renameFolder": "Byt namn på mapp",
+    "renameFolderNamed": "Byt namn på mappen {{name}} till",
+    "moveCount_one": "Flytta {{count}} inloggningsuppgift till mapp",
+    "moveCount_other": "Flytta {{count}} inloggningsuppgifter till mapp",
     "deleteFolder": "Ta bort mapp",
     "deleteCredentialConfirm": "Ta bort inloggningsuppgiften \"{{name}}\"?",
     "deletedCredential": "Tog bort {{name}}",
@@ -209,7 +246,9 @@
       "certificate": "Certifikat"
     },
     "deployNewKey": "Värdens nyckel är inte betrodd ännu. Anslut till värden en gång för att verifiera den och försök sedan igen.",
-    "sectionGeneral": "Allmänt"
+    "sectionGeneral": "Allmänt",
+    "typedHere": "Skrivet här",
+    "referenceRequired": "Välj eller klistra in en hemlig referens"
   },
   "versionCheck": {
     "updateLinkLabel": "Uppdatering tillgänglig. Öppna versionsinformationen på GitHub"
@@ -268,13 +307,14 @@
     "sidebar": "Sidofält",
     "mobileSidebarDescription": "Visar det mobila sidofältet.",
     "toggleSidebar": "Växla sidofält",
-    "search": "Sök...",
+    "search": "Sök",
     "new": "Ny",
     "docs": "Dokumentation",
     "clear": "Rensa",
     "moreActions": "Fler åtgärder",
     "selectAll": "Markera alla",
     "selectRow": "Markera rad",
+    "selectGroup": "Markera alla i {{name}}",
     "resizeColumn": "Ändra kolumnbredd",
     "next": "Nästa",
     "previous": "Föregående",
@@ -286,7 +326,9 @@
     "hostTitle": "Lägg till din första värd",
     "hostText": "Lägg till en server du vill nå. Du kan lägga till fler senare.",
     "import": "Importera värdar",
-    "linkServer": "Länka en server",
+    "linkServer": "Länka en fjärrserver",
+    "startLabel": "Kom igång",
+    "addHost": "Lägg till en värd",
     "doneTitle": "Allt är klart",
     "doneText": "Termix är redo att användas.",
     "doneHint": "Din första värd finns i värdlistan.",
@@ -328,7 +370,9 @@
   "companion": {
     "close": "Stäng panel",
     "moveSide": "Flytta panel",
-    "resize": "Ändra storlek på panel"
+    "resize": "Ändra storlek på panel",
+    "resizeHint": "Dra för att ändra storlek. Dubbelklicka för att återställa.",
+    "switch": "Sidolista"
   },
   "nav": {
     "home": "Hem",
@@ -375,7 +419,7 @@
     "pin": "Fäst",
     "addHost": "Lägg till värd",
     "editHost": "Redigera värd",
-    "cloneHost": "Klon värd",
+    "cloneHost": "Klonera värd",
     "defaultPath": "Standard sökväg",
     "connection": "Anslutning",
     "upload": "Ladda upp",
@@ -384,17 +428,17 @@
     "passwordSaved": "Lösenord sparad, skriv för att ändra",
     "key": "Nyckel",
     "credential": "Inloggningsuppgift",
-    "sshPrivateKey": "SSH-privatnyckel",
+    "sshPrivateKey": "SSH privat nyckel",
     "keyType": "Nyckeltyp",
     "uploadFile": "Ladda upp fil",
     "tabGeneral": "Allmänt",
     "tabSsh": "SSH",
-    "tabStats": "Värdmetrics",
+    "tabStats": "Värdmetriker",
     "tabSharing": "Delning",
     "tabAuthentication": "Autentisering",
     "terminal": "Terminal",
     "tunnel": "Tunnel",
-    "serverStats": "Värdmetrics",
+    "serverStats": "Värdmetriker",
     "status": {
       "online": "Online",
       "offline": "Offline",
@@ -411,15 +455,15 @@
     "movedToFolder_other": "Flyttade {{count}} värdar till \"{{folder}}\"",
     "editHostTooltip": "Redigera värd",
     "behavior": "Beteende",
-    "scrollbackBuffer": "Scrollback-buffert",
-    "sshAgentForwarding": "SSH-agentframledning",
+    "scrollbackBuffer": "Rullningsbuffert",
+    "sshAgentForwarding": "SSH-agent vidarebefordran",
     "selectSnippet": "Välj kodsnutt",
-    "forceKeyboardInteractive": "Tvinga Keyboard-Interactive",
-    "overrideCredentialUsername": "Åsidosätt användarnamn för inloggningsuppgift",
+    "forceKeyboardInteractive": "Tvinga keyboard-interactive",
+    "overrideCredentialUsername": "Åsidosätt användarnamn för inloggningsuppgifter",
     "overrideCredentialUsernameDesc": "Använd användarnamnet som anges ovan istället för inloggningsuppgiftens användarnamn",
     "externalUsernameHint": "Använd $external.username för att fylla i namnet du loggade in med via SSO eller LDAP.",
     "jumpHostChain": "Hoppvärdskedja",
-    "portKnocking": "Port Knocking",
+    "portKnocking": "Port knocking",
     "addKnock": "Lägg till port",
     "addProxyNode": "Lägg till nod",
     "proxyNode": "Proxynod",
@@ -434,7 +478,7 @@
     "disconnect": "Koppla från",
     "start": "Starta",
     "enableStatusCheck": "Aktivera statuskontroll",
-    "enableMetrics": "Aktivera metrics",
+    "enableMetrics": "Aktivera metrik",
     "bulkUpdateFailed": "Massuppdatering misslyckades",
     "selectAll": "Markera alla",
     "deselectAll": "Avmarkera alla",
@@ -442,14 +486,14 @@
     "secureShell": "Secure Shell",
     "addressIp": "Adress / IP",
     "friendlyName": "Vänligt namn",
-    "folderAndAdvanced": "Mapp & Avancerat",
+    "folderAndAdvanced": "Mapp & avancerat",
     "showAdvancedSettings": "Visa avancerade inställningar",
     "hideAdvancedSettings": "Dölj avancerade inställningar",
     "privateNotes": "Privata anteckningar",
     "privateNotesPlaceholder": "Detaljer om denna server...",
     "pinToTop": "Fäst högst upp",
     "pinToTopDesc": "Visa alltid denna värd högst upp i listan",
-    "portKnockingSequence": "Port Knocking-sekvens",
+    "portKnockingSequence": "Port knocking-sekvens",
     "addKnockBtn": "Lägg till knock",
     "noPortKnocking": "Ingen port knocking konfigurerad.",
     "knockPort": "Knock-port",
@@ -469,18 +513,18 @@
     "proxySingleMode": "Enkel proxy",
     "proxyChainMode": "Proxykedja",
     "you": "Du",
-    "jumpHostChainLabel": "Jump Host-kedja",
-    "addJumpBtn": "Lägg till jump",
+    "jumpHostChainLabel": "Hoppvärdskedja",
+    "addJumpBtn": "Lägg till hopp",
     "noJumpHosts": "Inga jump hosts konfigurerade.",
     "selectAServer": "Välj en server...",
     "sshPort": "SSH-port",
     "authMethod": "Autentiseringsmetod",
     "authenticationMethod": "Autentiseringsmetod",
     "authenticationMethodDesc": "Välj den metod som Termix ska använda för att autentisera denna SSH-anslutning. Andra metoder försöker inte automatiskt.",
-    "storedCredential": "Sparad inloggningsuppgift",
+    "storedCredential": "Sparade inloggningsuppgifter",
     "selectACredential": "Välj en inloggningsuppgift...",
     "keyTypeLabel": "Nyckeltyp",
-    "keyTypeAuto": "Automatisk detektering",
+    "keyTypeAuto": "Autodetektera",
     "keyPasteTab": "Klistra in",
     "keyUploadTab": "Ladda upp",
     "keyFileLoaded": "Nyckelfil laddad",
@@ -494,22 +538,22 @@
     "agentLabel": "SSH-agent",
     "agentDesc": "Autentisera med en SSH-agent som körs på Termix-servern (Bitwarden, 1Password, gpg-agent, KeeAgent, ssh-agent). Agenten måste köras på den maskin där Termix är värd.",
     "agentAuthenticationDesc": "Använd nycklar från en SSH-agent för att autentisera denna anslutning. Lämna socket-sökvägen tom för att använda SSH_AUTH_SOCK.",
-    "agentSocketPathLabel": "Agentens socket-sökväg",
+    "agentSocketPathLabel": "Agent socket-sökväg",
     "agentSocketPathPlaceholder": "Lämna tom för att använda SSH_AUTH_SOCK",
     "agentSocketPathHint": "Lämna tom för automatisk detektering från miljövariabeln SSH_AUTH_SOCK, eller ange en anpassad socket-sökväg (t.ex. /run/user/1000/gnupg/S.gpg-agent.ssh).",
-    "agentIdentityLabel": "Agentens identitet (offentlig nyckel)",
+    "agentIdentityLabel": "Agent-identitet (offentlig nyckel)",
     "agentIdentityPlaceholder": "Lämna tom för att prova alla nycklar från agenten",
     "agentIdentityHint": "Klistra in en offentlig nyckel (t.ex. ssh-ed25519 AAAA...) för att endast erbjuda den nyckeln från agenten. Rekommenderas när agenten innehåller många nycklar, för att undvika att överskrida serverns MaxAuthTries.",
     "shareSshAuthLabel": "Dela SSH-autentisering",
     "shareSshAuthDesc": "Ge mottagare krypterade kopior av denna värdens SSH-autentisering. En mottagares personliga inloggningsuppgift har fortfarande företräde.",
-    "forceKeyboardInteractiveLabel": "Tvinga Keyboard Interactive",
+    "forceKeyboardInteractiveLabel": "Tvinga interaktiv tangentbord",
     "forceKeyboardInteractiveShortDesc": "Tvinga manuell lösenordsinmatning även om nycklar finns",
     "allowLegacyAlgorithmsLabel": "Tillåt äldre algoritmer",
     "allowLegacyAlgorithmsDesc": "Aktivera föråldrade SSH-algoritmer (ssh-dss, ssh-rsa, diffie-hellman-group1-sha1, hmac-md5, 3des-cbc) för anslutningar till äldre enheter som inte kan uppgraderas.",
     "insecure": "Osäker",
     "syntaxHighlightingCategories": "Markeringskategorier",
     "syntaxHighlightingCategoriesDesc": "Välj vilka typer av innehåll som ska färgmarkeras",
-    "sshAgentForwardingLabel": "SSH-agentframföring",
+    "sshAgentForwardingLabel": "SSH-agent vidarebefordran",
     "sshAgentForwardingShortDesc": "Tillåt att denna fjärrvärd använder din lokala SSH-agent för vidare anslutningar. Detta krävs inte för agentautentisering.",
     "sudoPasswordAutoFillShortDesc": "Fyll i sudo-lösenord automatiskt när det efterfrågas",
     "sudoPasswordLabel": "Sudo-lösenord",
@@ -518,12 +562,12 @@
     "addVariableBtn": "Lägg till variabel",
     "noEnvVars": "Inga miljövariabler konfigurerade.",
     "keepaliveIntervalLabel": "Keepalive-intervall (sekunder)",
-    "maxKeepaliveMisses": "Maximalt antal missade keepalive",
+    "maxKeepaliveMisses": "Max keepalive-fel",
     "sameHost": "Denna värd (direkt tunnel)",
     "statusChecksLabel": "Statuskontroller",
     "enableStatusChecks": "Aktivera statuskontroller",
     "enableStatusChecksDesc": "Kontrollera värdens tillgänglighet. Aktiva sessioner hoppar över extra kontroller. SSH-kontroller utan aktiv session kan utlösa aggressiva Fail2Ban-regler; inaktivera statuskontroller på sådana värdar.",
-    "useGlobalInterval": "Använd global intervall",
+    "useGlobalInterval": "Använd globalt intervall",
     "useGlobalIntervalDesc": "Åsidosätt med serverns globala intervall för statuskontroller",
     "checkIntervalS": "Kontrollintervall (s)",
     "checkIntervalDesc": "Sekunder mellan varje anslutningsping",
@@ -531,7 +575,7 @@
     "cpuUsageDesc": "CPU-procent, belastningsmedelvärden, sparkline-graf",
     "memoryLabel": "Minnesanvändning",
     "memoryDesc": "RAM-användning, swap, cachat minne",
-    "storageLabel": "Diskanvändning",
+    "storageLabel": "Diskutrymme",
     "storageDesc": "Diskanvändning per monteringspunkt",
     "networkLabel": "Nätverksgränssnitt",
     "networkDesc": "Lista över gränssnitt och bandbredd",
@@ -541,7 +585,7 @@
     "systemInfoDesc": "OS, kärna, värdnamn, arkitektur",
     "recentLoginsLabel": "Senaste inloggningarna",
     "recentLoginsDesc": "Lyckade och misslyckade inloggningshändelser",
-    "topProcessesLabel": "Toppprocesser",
+    "topProcessesLabel": "Topp-processer",
     "topProcessesDesc": "PID, CPU%, MEM%, kommando",
     "listeningPortsLabel": "Lyssnande portar",
     "listeningPortsDesc": "Öppna portar med process och status",
@@ -562,8 +606,8 @@
     "failedToSaveCredential": "Misslyckades med att spara inloggningsuppgift",
     "credentialNameRequired": "Ange ett namn för inloggningsuppgiften",
     "credentialAuthRequired": "Lägg till ett lösenord, en SSH-nyckel eller båda",
-    "createCredentialFromHostBtn": "Skapa inloggningsuppgift",
-    "createCredentialFromHostTitle": "Skapa inloggningsuppgift från värd",
+    "createCredentialFromHostBtn": "Skapa uppgiftsdata",
+    "createCredentialFromHostTitle": "Skapa uppgiftsdata från värd",
     "createCredentialFromHostDesc": "Skapa en återanvändbar, delbar inloggning som är förifylld med denna värdens nuvarande användarnamn, lösenord och/eller SSH-nyckel.",
     "backToHosts": "Tillbaka till värdar",
     "pinned": "Fäst",
@@ -571,8 +615,8 @@
     "tryDifferentTerm": "Försök med en annan sökterm",
     "addFirstHost": "Lägg till din första värd för att komma igång",
     "noCredentialsFound": "Inga inloggningsuppgifter hittades",
-    "addCredentialBtn": "Lägg till inloggningsuppgift",
-    "updateCredentialBtn": "Uppdatera inloggningsuppgift",
+    "addCredentialBtn": "Lägg till uppgiftsdata",
+    "updateCredentialBtn": "Uppdatera uppgiftsdata",
     "editCredentialAction": "Redigera inloggningsuppgift",
     "backToHost": "Tillbaka till värd",
     "saveCredentialAsNewBtn": "Spara som ny",
@@ -584,7 +628,7 @@
     "deleteSelected": "Ta bort",
     "exitSelection": "Avsluta markering",
     "collapseBtn": "Komprimera",
-    "importExportBtn": "Importera / Exportera",
+    "importExportBtn": "Importera och exportera",
     "hostStatusesRefreshed": "Värdstatus har uppdaterats",
     "failedToRefreshHosts": "Misslyckades med att uppdatera värdar",
     "movedHostTo": "Flyttade {{host}} till \"{{folder}}\"",
@@ -593,7 +637,7 @@
     "failedToDeleteFolder": "Misslyckades med att ta bort mapp",
     "deleteAllInFolder": "Vill du ta bort alla värdar i \"{{name}}\"? Detta kan inte ångras.",
     "folderPickerPlaceholder": "Ingen mapp",
-    "folderPickerSearch": "Sök eller skapa (använd / för undermappar)...",
+    "folderPickerSearch": "Sök eller skapa (använd / för undermappar)",
     "folderPickerNone": "Ingen mapp",
     "folderPickerCreate": "Skapa \"{{path}}\"",
     "folderPickerEmpty": "Inga matchande mappar",
@@ -601,7 +645,7 @@
     "useFolderInstead": "Använd mapp istället",
     "useParentHostInstead": "Använd överordnad värd istället",
     "parentHostPickerPlaceholder": "Ingen överordnad värd",
-    "parentHostPickerSearch": "Sök bland värdar...",
+    "parentHostPickerSearch": "Sök värdar",
     "parentHostPickerNone": "Ingen överordnad värd",
     "parentHostPickerEmpty": "Inga matchande värdar",
     "collapseSubHosts": "Komprimera underordnade värdar",
@@ -618,6 +662,7 @@
     "folderNestingHint": "Använd / för att separera nivåer och skapa undermappar.",
     "folderNameDuplicate": "En mapp med detta namn finns redan här.",
     "folderColor": "Färg",
+    "folderAccentColor": "Accentfärg",
     "folderIcon": "Ikon",
     "folderCredential": "Inloggningsuppgift",
     "folderCredentialNone": "Ingen inloggningsuppgift tilldelad",
@@ -627,7 +672,7 @@
     "createFolderButton": "Skapa mapp",
     "saveFolderButton": "Spara mapp",
     "cancel": "Avbryt",
-    "iconSearchPlaceholder": "Sök ikoner...",
+    "iconSearchPlaceholder": "Sök ikoner",
     "openAllSessions": "Öppna alla sessioner",
     "editFolder": "Redigera mapp",
     "deleteFolder": "Ta bort mapp",
@@ -700,7 +745,7 @@
     "remoteDesktopUrlCopied": "URL för fjärrskrivbord kopierat",
     "expandActions": "Expandera åtgärder",
     "collapseActions": "Komprimera åtgärder",
-    "cloneHostAction": "Klonade värd",
+    "cloneHostAction": "Klona värd",
     "copyAddress": "Kopiera adress",
     "copyLink": "Kopiera länk",
     "deleteCredentialConfirm": "Radera inloggningsuppgifter \"{{name}}\"?",
@@ -709,7 +754,7 @@
     "deleteHostsConfirm_other": "Ta bort {{count}} värdar? Detta kan inte ångras.",
     "movedToRoot": "Flyttad till roten",
     "addTagsPlaceholder": "Lägg till taggar...",
-    "authDetails": "Autentiseringsdetaljer",
+    "authDetails": "Autentiseringsuppgifter",
     "credType": "Typ",
     "generateKeyPairDesc": "Generera ett nytt nyckelpar, både privat och offentlig nyckel fylls i automatiskt.",
     "generatingKey": "Genererar...",
@@ -722,7 +767,7 @@
     "publicKeyCopied": "Offentlig nyckel kopierad",
     "keyPairGenerated": "{{label}} nyckelpar genererat",
     "failedToGenerateKeyPair": "Misslyckades med att generera nyckelpar",
-    "searchHostsPlaceholder": "Sök värdar, adresser, taggar…",
+    "searchHostsPlaceholder": "Sök värdar, adresser, taggar",
     "refreshBtn": "Uppdatera",
     "addTag": "Lägg till taggar...",
     "deleteConfirmBtn": "Radera",
@@ -730,7 +775,7 @@
     "enableAtLeastOneProtocol": "Aktivera minst ett protokoll ovan för att konfigurera autentisering och anslutningsinställningar.",
     "keyPassphrase": "Nyckelns lösenfras",
     "basicInformation": "Grundläggande information",
-    "authDetailsSection": "Autentiseringsdetaljer",
+    "authDetailsSection": "Autentiseringsuppgifter",
     "credTypeLabel": "Typ",
     "hostsTab": "Värdar",
     "credentialsTab": "Inloggningsuppgifter",
@@ -744,7 +789,7 @@
     "refreshBtn2": "Uppdatera",
     "exitSelectionTitle": "Avsluta markering",
     "addHostBtn2": "Lägg till värd",
-    "addCredentialBtn2": "Lägg till inloggningsuppgifter",
+    "addCredentialBtn2": "Lägg till uppgiftsdata",
     "checkingHostStatuses": "Kontrollerar värdstatusar...",
     "pinnedSection": "Fäst",
     "sampleDownloaded": "Exempelfil har laddats ner",
@@ -772,7 +817,7 @@
     "noHostsYetHint": "Lägg till en server för att öppna terminaler, bläddra i filer och se metrik.",
     "noHostsMatchSearch": "Inga värdar matchar din sökning",
     "noHostSelected": "Välj en värd för att öppna detta.",
-    "searchHosts": "Sök bland värdar...",
+    "searchHosts": "Sök värdar",
     "sortHosts": "Sortera värdar",
     "sortDefault": "Standardordning",
     "sortNameAsc": "Namn (A → Z)",
@@ -782,7 +827,7 @@
     "sortOnlineFirst": "Online först",
     "sortOfflineFirst": "Offline först",
     "sortManual": "Manuell (dra för att ändra ordning)",
-    "sortPinnedFirst": "Fästa först",
+    "sortPinnedFirst": "Fäst först",
     "filterHosts": "Filtrera värdar",
     "filterClearAll": "Rensa filter",
     "filterStatusGroup": "Status",
@@ -811,7 +856,7 @@
       "shareWithSection": "Dela med",
       "usersTab": "Användare",
       "rolesTab": "Roller",
-      "searchPlaceholder": "Sök efter användare eller roller...",
+      "searchPlaceholder": "Sök efter användare eller roller",
       "noMatches": "Inga träffar hittades",
       "permissionLevelLabel": "Behörighetsnivå",
       "levels": {
@@ -910,21 +955,7 @@
       "title": "Öppna {{name}}?",
       "description": "En länk bad Termix att ansluta till denna värd.",
       "confirm": "Anslut"
-    },
-    "connectBarTitle": "Anslutningsfält",
-    "connectBarDesc": "Välj vilka åtgärder som visas som knappar för en värd. Alla åtgärder finns kvar i värdens meny.",
-    "actionsVisibility": "Visning av värdåtgärder",
-    "actionsVisibilityDesc": "Välj när värdåtgärder expanderas. Välj klick för att återställa det tidigare beteendet med klick för att expandera.",
-    "actionsAlways": "Alltid synlig",
-    "actionsOnly": "Endast anslut, övrigt vid klick",
-    "actionsHover": "Visa vid hovring",
-    "actionsClick": "Klicka för att expandera/komprimera",
-    "webUiBindHostUnreachable": "Din webbläsare kan inte nå 127.0.0.1 på den dator som kör Termix, så denna slutpunkt kommer inte att laddas. Använd en adress som den datorn svarar på, till exempel 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "Från denna webbläsare skulle framåtportningen nås på samma värdnamn som Termix serveras från, så den tunnelade tjänsten skulle ta emot din Termix-session. Cookies ignorerar porten. Denna slutpunkt vägrar att öppnas här; den fungerar från Termix-skrivbordsappen, eller när Termix öppnas på localhost.",
-    "webUiErrorLabelRequired": "Slutpunkt {{row}} behöver en etikett.",
-    "webUiErrorLabelDuplicate": "Varje slutpunkt behöver ett unikt namn.",
-    "webUiErrorPortRange": "Slutpunkt {{row}} behöver en port mellan 1 och 65535.",
-    "webUiErrorPathInvalid": "Slutpunkt {{row}} har en ogiltig sökväg. Använd en sökväg som /admin."
+    }
   },
   "splitScreen": {
     "title": "Delad skärm",
@@ -958,6 +989,8 @@
     "dropHere": "Släpp för att visa här",
     "paneActions": "Fönsteråtgärder",
     "dividerHint": "Dra för att ändra storlek. Dubbelklicka för att jämna ut.",
+    "resize": "Ändra storlek på fönster",
+    "paneTools": "Verktyg i fönster {{index}}",
     "shortcuts": "Genvägar",
     "shortcutNavigate": "Flytta mellan fönster",
     "presets": {
@@ -991,7 +1024,12 @@
     "connectionLogEmpty": "Inga anslutningsloggar ännu",
     "connectionLogWaiting": "Väntar på anslutningsloggar...",
     "connectionLogCopied": "Anslutningsloggar kopierade till urklipp",
-    "connectionLogCopyFailed": "Misslyckades med att kopiera loggar till urklipp"
+    "connectionLogCopyFailed": "Misslyckades med att kopiera loggar till urklipp",
+    "browserCheckRequired": "Webbläsarkontroll krävs",
+    "browserCheckDescription": "Denna värd vill att du loggar in igen i din webbläsare innan den ansluter.",
+    "browserCheckOpen": "Öppna inloggningslänk",
+    "browserCheckWaiting": "Väntar på kontrollen i din webbläsare",
+    "browserCheckTimeout": "Webbläsarkontrollen löpte ut. Försök igen."
   },
   "cardGrid": {
     "dragToMove": "Dra för att flytta",
@@ -1011,9 +1049,10 @@
       "title": "Verifiera att det är du",
       "description": "Verifiera din andra faktor för att fortsätta.",
       "noFactor": "Du har ingen andra faktor konfigurerad. Lägg till en i Inställningar och försök igen.",
-      "failed": "Det fungerade inte. Försök igen."
+      "failed": "Det fungerade inte. Försök igen.",
+      "connect": "Verifiera din andra faktor för att ansluta till denna värd."
     },
-    "tagline": "Anslut till och hantera dina egna servrar från webbläsare, skrivbord och mobil.",
+    "tagline": "Anslut till och hantera dina servrar från webben, skrivbordet och mobilen.",
     "loginTitle": "Välkommen tillbaka",
     "registerTitle": "Skapa konto",
     "forgotPassword": "Glömt lösenord?",
@@ -1026,14 +1065,14 @@
     "sshAuthenticationRequired": "SSH-autentisering krävs",
     "sshNoKeyboardInteractive": "Tangentbordsinteraktiv autentisering är inte tillgänglig",
     "sshAuthenticationFailed": "Autentisering misslyckades",
-    "sshAuthenticationTimeout": "Autentiseringstid överskriden",
+    "sshAuthenticationTimeout": "Autentiseringstid löpte ut",
     "sshNoKeyboardInteractiveDescription": "Servern stöder inte tangentbordsinteraktiv autentisering. Ange ditt lösenord eller SSH-nyckel.",
     "sshAuthFailedDescription": "De angivna inloggningsuppgifterna var felaktiga. Försök igen med giltiga inloggningsuppgifter.",
     "sshTimeoutDescription": "Autentiseringsförsöket tog för lång tid. Försök igen.",
     "sshProvideCredentialsDescription": "Ange dina SSH-inloggningsuppgifter för att ansluta till denna server.",
     "sshPasswordDescription": "Ange lösenordet för denna SSH-anslutning.",
     "sshKeyPasswordDescription": "Om din SSH-nyckel är krypterad, ange lösenfrasen här.",
-    "passphraseRequired": "Lösenordsfras krävs",
+    "passphraseRequired": "Lösenfras krävs",
     "passphraseRequiredDescription": "SSH-nyckeln är krypterad. Ange lösenordsfrasen för att låsa upp den.",
     "external": "Extern",
     "loginWithExternal": "Logga in med extern leverantör",
@@ -1107,22 +1146,25 @@
     "recoveryCodeHint": "Tappat bort din enhet? Ange en återställningskod istället.",
     "resetCodeSent": "Om kontot finns skickas nu en återställningskod till serverloggen.",
     "idle": {
-      "signOut": "Logga ut"
+      "title": "Är du fortfarande där?",
+      "body": "Du loggas ut om {{seconds}} sekunder eftersom inget har hänt på ett tag.",
+      "signOut": "Logga ut",
+      "stay": "Stanna inloggad"
     }
   },
   "hostKey": {
     "verifyNewHost": "Verifiera SSH-värdnyckel",
-    "keyChangedWarning": "SSH-värdnyckel har ändrats",
+    "keyChangedWarning": "SSH-värdnyckeln har ändrats",
     "firstConnectionTitle": "Första gången du ansluter till detta värd",
     "firstConnectionDescription": "Autenticiteten för detta värd kan inte fastställas. Kontrollera att fingeravtrycket matchar det du förväntar dig.",
     "keyChangedDescription": "Värdnyckeln för denna server har ändrats sedan din senaste anslutning. Detta kan indikera ett säkerhetsproblem.",
     "previousKey": "Föregående nyckel",
-    "newFingerprint": "Nytt fingeravtryck",
+    "newFingerprint": "Ny fingeravtryck",
     "fingerprint": "Fingeravtryck",
     "verifyInstructions": "Om du litar på detta värd, klicka på Acceptera för att fortsätta och spara detta fingeravtryck för framtida anslutningar.",
     "securityWarning": "Säkerhetsvarning",
-    "acceptAndContinue": "Acceptera & Fortsätt",
-    "acceptNewKey": "Acceptera ny nyckel & Fortsätt"
+    "acceptAndContinue": "Acceptera & fortsätt",
+    "acceptNewKey": "Acceptera ny nyckel & fortsätt"
   },
   "errors": {
     "databaseConnection": "Termix-servern svarar inte",
@@ -1175,8 +1217,7 @@
     "credentialName": "t.ex. Produktions-SSH-nyckel",
     "hostAddress": "10.0.0.1 eller example.com",
     "optionalDetails": "Valfria detaljer...",
-    "sshUsername": "t.ex. root eller deploy",
-    "hostName": "t.ex. Webbserver Produktion"
+    "sshUsername": "t.ex. root eller deploy"
   },
   "dashboard": {
     "updateAvailable": "Uppdatering tillgänglig",
@@ -1220,21 +1261,22 @@
       "remove": "Ta bort"
     },
     "fleet": {
+      "activeTerminals": "Aktiva terminaler: {{total}}",
+      "terminals": "Terminaler",
+      "version": "Version",
       "uptime": "Upptid",
       "database": "Databas",
+      "ok": "Ok",
       "error": "Fel",
       "online": "Online",
       "offline": "Offline",
       "up": "Upp {{time}}",
       "databaseOk": "Databasen fungerar",
-      "databaseError": "Databasfel",
-      "cpuHot": "CPU-varmpunkter",
-      "memoryHot": "Minnesvarmpunkter",
-      "calm": "Ingen över 75 %"
+      "databaseError": "Databasfel"
     }
   },
   "dashboardTab": {
-    "stable": "STABIL",
+    "stable": "Stabil",
     "hostCount_one": "{{count}} värd",
     "hostCount_other": "{{count}} värdar",
     "clearActivityConfirm": "Vill du rensa din senaste aktivitet?",
@@ -1248,15 +1290,20 @@
   },
   "admin": {
     "usersCount_one": "{{count}} användare",
+    "usersCount_other": "{{count}} användare",
     "rolesCount_one": "{{count}} roll",
+    "rolesCount_other": "{{count}} roller",
     "apiKeysCount_one": "{{count}} nyckel",
+    "apiKeysCount_other": "{{count}} nycklar",
     "sessionsActive_one": "{{count}} aktiv",
+    "sessionsActive_other": "{{count}} aktiva",
     "hostsCount_one": "{{count}} värd",
     "hostsCount_other": "{{count}} värdar",
     "credentialsCount_one": "{{count}} inloggningsuppgift",
     "credentialsCount_other": "{{count}} inloggningsuppgifter",
     "rolePermissions": {
       "count_one": "{{count}} behörighet",
+      "count_other": "{{count}} behörigheter",
       "groups": {
         "hosts": "Värdar",
         "credentials": "Inloggningsuppgifter",
@@ -1267,8 +1314,7 @@
       "pluginDisabled": "Tillägg inaktiverat",
       "save": "Spara",
       "saveError": "Misslyckades med att spara rollbehörigheter",
-      "saved": "Rollbehörigheter sparade",
-      "count_other": "{{count}} behörigheter"
+      "saved": "Rollbehörigheter sparade"
     },
     "credentialStorageOff": "Sparande av lösenord och nycklar är inaktiverat på denna server. Lämna dem tomma så frågar Termix när du ansluter.",
     "hostTags": "Fördefinierade värdtaggar",
@@ -1293,7 +1339,7 @@
     "accountStatusTitle": "Kontostatus",
     "addCredentialForUser": "Lägg till inloggningsuppgift",
     "addHostForUser": "Lägg till värd",
-    "adminBadge": "ADMIN",
+    "adminBadge": "Admin",
     "adminHostBypass": "Administratörer kan öppna alla användares värdar",
     "adminHostBypassDesc": "När detta är inaktiverat ser administratörer endast värdar som är delade med dem och kan inte öppna andra användares data från användarsidan. Om du aktiverar detta väntar systemet på administratörens avkylningsperiod om sådan är inställd.",
     "allSessionsRevoked": "Alla sessioner återkallade",
@@ -1311,6 +1357,9 @@
     "auditLogEmpty": "Inga poster i revisionsloggen hittades",
     "auditLogFailed": "Misslyckades",
     "auditLogFilterAction": "Åtgärd",
+    "auditLogAnyAction": "Valfri åtgärd",
+    "auditLogAnyResource": "Valfri resurs",
+    "auditLogAnyStatus": "Valfritt status",
     "auditLogFilterFrom": "Från",
     "auditLogFilterResourceType": "Resurstyp",
     "auditLogFilterStatus": "Status",
@@ -1325,11 +1374,11 @@
     "changeHeld": "Denna ändring väntar {{minutes}} minuter så att andra administratörer kan se den.",
     "connectToHost": "Anslut",
     "createKey": "Skapa nyckel",
-    "createRole": "Skapa",
+    "createRole": "Lägg till roll",
     "createRoleFailed": "Misslyckades med att skapa roll",
     "createRoleRequired": "Namn och visningsnamn krävs",
     "createRoleSuccess": "Roll \"{{name}}\" skapad",
-    "createUser": "Skapa",
+    "createUser": "Lägg till användare",
     "createUserDesc": "Skapa ett nytt lokalt konto.",
     "createUserEnterUsername": "Ange användarnamn",
     "createUserFailed": "Misslyckades med att skapa användare",
@@ -1344,8 +1393,8 @@
     "credentialDeletedSuccess": "Inloggningsuppgift borttagen",
     "credentialStorage": "Tillåt sparande av lösenord och nycklar",
     "credentialStorageDesc": "När det är inaktiverat kan ingen spara lösenord eller privata nycklar på en värd eller ett inloggningsuppgift, och Termix ber om dem vid anslutning. Redan sparade inloggningsuppgifter finns kvar tills de tas bort.",
-    "customBadge": "ANPASSAD",
-    "dataLockedBadge": "LÅST",
+    "customBadge": "Anpassad",
+    "dataLockedBadge": "Låst",
     "dataLockedNotice": "{{username}}s data förblir låst tills de nästa gång loggar in. Deras värdar, inloggningsuppgifter och kommandon kan inte visas eller redigeras fram till dess.",
     "deleteCredentialConfirm": "Ta bort inloggningsuppgiften \"{{name}}\" som tillhör {{username}}?",
     "deleteHostConfirm": "Ta bort värd \"{{name}}\" som tillhör {{username}}?",
@@ -1423,6 +1472,7 @@
     "logLevel": "Loggnivå",
     "logLevelUpdateFailed": "Misslyckades med att uppdatera loggningsnivå",
     "manageApiKeys": "API-nycklar",
+    "managingUserData": "Hanterar {{username}}s data",
     "manageTabAccess": "Åtkomst",
     "manageTabAccount": "Konto",
     "manageTabCredentials": "Inloggningsuppgifter",
@@ -1467,13 +1517,13 @@
     "revokeSessionConfirm": "Logga ut denna session?",
     "revokeSessionFailed": "Kunde inte återkalla session",
     "revokeSessionsFailed": "Misslyckades med att återkalla sessioner",
-    "revokedBadge": "ÅTERDRAGEN",
+    "revokedBadge": "Återkallad",
     "roleDescription": "Beskrivning",
     "roleDisplayName": "Visningsnamn",
     "roleDisplayNamePlaceholder": "Utvecklare",
     "roleName": "Namn",
     "roleNamePlaceholder": "utvecklare",
-    "searchUsers": "Sök bland användare...",
+    "searchUsers": "Sök bland användare",
     "secondFactorAfterExternalLogin": "Be om en andra faktor efter extern inloggning (SSO, GitHub, Google, LDAP)",
     "secondFactorAfterExternalLoginDesc": "När det är inaktiverat begärs en registrerad andra faktor endast efter inloggning med lösenord och andra lokala metoder, som tidigare. När det är aktiverat begärs den efter varje inloggningsmetod, inklusive SSO och LDAP.",
     "secondFactorUnavailable": "Otillgänglig",
@@ -1499,6 +1549,7 @@
     "signupApproval": "Godkänn nya SSO-konton",
     "signupApprovalDesc": "När någon loggar in via SSO eller LDAP för första gången måste en administratör godkänna kontot innan det kan användas.",
     "sslCertExpiresAt": "Går ut {{date}}",
+    "sslDescription": "Certifikatet som Termix använder för HTTPS.",
     "sslIssuer": "Utfärdat av {{issuer}}",
     "sslManualCert": "Certifikat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1511,9 +1562,10 @@
     "sslManualUploadLoading": "Laddar upp certifikat...",
     "sslManualUploadSuccess": "Certifikatet har laddats upp och installerats",
     "sslNames": "Täcker {{names}}",
+    "sslNotRenewed": "Ingenting förnyar detta certifikat. Det löper ut den {{date}}.",
     "sslRenewedBy": "Förnyat automatiskt av {{plugin}}",
     "sslSelfSigned": "Självsignerat certifikat skapat av Termix. Webbläsare kommer att varna för det.",
-    "systemBadge": "SYS",
+    "systemBadge": "System",
     "unlinkAccount": "Koppla bort extern inloggning",
     "unlinkAccountDesc": "Ta bort extern inloggning för {{username}}. De kommer endast att kunna logga in med sitt lösenord.",
     "unlinkAccountFailed": "Misslyckades med att koppla bort extern inloggning",
@@ -1535,15 +1587,11 @@
     "userStatusFailed": "Kunde inte ändra kontot",
     "userStatusFilter": "Kontostatus",
     "userStatusPending": "Väntar på godkännande",
-    "youBadge": "DU",
+    "youBadge": "Du",
     "accessCount_one": "{{count}} delning",
     "accessCount_other": "{{count}} delningar",
-    "apiKeysCount_other": "{{count}} nycklar",
     "inviteExpiresIn_one": "Utgår om {{count}} dag",
     "inviteExpiresIn_other": "Utgår om {{count}} dagar",
-    "rolesCount_other": "{{count}} roller",
-    "sessionsActive_other": "{{count}} aktiva",
-    "usersCount_other": "{{count}} användare",
     "authTypeLocal": "Lokal",
     "authTypeDual": "Dubbelautentisering",
     "apiKeyScopeActionsRead": "Åtgärder, endast läs",
@@ -1559,11 +1607,7 @@
     "inviteState_used": "Använd upp",
     "accessKind_host": "Värd",
     "accessKind_folder": "Mapp",
-    "accessKind_credential": "Inloggningsuppgift",
-    "apiKeysDocsLink": "Visa dokumentation",
-    "auditLogFilterAll": "Alla",
-    "manageEditorBack": "Tillbaka till {{username}}s data",
-    "sslDocsLink": "Visa SSL-dokumentation"
+    "accessKind_credential": "Inloggningsuppgift"
   },
   "newUi": {
     "sidebar": {
@@ -1614,7 +1658,20 @@
     "defaultThemeHint": "Det tema som användare ser tills de väljer ett eget.",
     "theme": {
       "dark": "Mörkt",
-      "light": "Ljust"
+      "light": "Ljust",
+      "catppuccin": "Catppuccin",
+      "dracula": "Dracula",
+      "gruvbox": "Gruvbox",
+      "nord": "Nord",
+      "one-dark": "One Dark",
+      "solarized": "Solarized",
+      "tokyo-night": "Tokyo Night",
+      "high-contrast-dark": "Mörkt med hög kontrast",
+      "high-contrast-light": "Ljust med hög kontrast",
+      "colorblind-dark": "Mörkt för färgsvaga",
+      "colorblind-light": "Ljust för färgsvaga",
+      "original-dark": "Original mörkt",
+      "original-light": "Original ljust"
     }
   },
   "themeEditor": {
@@ -1637,15 +1694,20 @@
       "not-json": "Filen är inte en temafil",
       "not-object": "Filen är inte en temafil",
       "bad-format": "Filen är inte en temafil",
-      "newer-format": "Filen är från en nyare version av Termix"
+      "newer-format": "Filen är från en nyare version av Termix",
+      "bad-url": "Ange en offentlig http- eller https-adress",
+      "fetch-failed": "Adressen kunde inte läsas"
     },
+    "importUrl": "Importera från URL",
+    "importUrlLabel": "Adress till temafil",
+    "importUrlGo": "Importera",
     "groups": {
       "colors": "Färger",
       "lines": "Linjer",
       "corners": "Hörn",
       "spacing": "Avstånd",
       "sizes": "Storlekar",
-      "type": "Typ",
+      "type": "Typsnitt och text",
       "shadows": "Skuggor"
     },
     "tokens": {
@@ -1705,12 +1767,36 @@
       "weight-strong": "Stark vikt: huvudknappar, rubriker",
       "line-height": "Radhöjd",
       "shadow-menu": "Menyer, popovers och verktygstips",
-      "shadow-dialog": "Dialogrutor"
+      "shadow-dialog": "Dialogrutor",
+      "field": "Inmatningsfält, rullgardinsmenyer och textområden",
+      "group": "Mappfält och rader med randig bakgrund"
     },
+    "title": "Temaredigerare",
     "theme": "Tema",
     "preview": "Förhandsgranska",
+    "search": "Sök i inställningar",
+    "noMatch": "Inga matchande inställningar",
     "changed": "Ändrat",
-    "reset": "Återställ"
+    "changedCount_one": "{{count}} inställning ändrad",
+    "changedCount_other": "{{count}} inställningar ändrade",
+    "resetToken": "Återställ {{name}}",
+    "lowContrastCount_one": "{{count}} färgkombination är svår att läsa",
+    "lowContrastCount_other": "{{count}} färgkombinationer är svåra att läsa",
+    "sample": {
+      "main": "Spara",
+      "normal": "Avbryt",
+      "danger": "Ta bort",
+      "field": "Ett textfält",
+      "on": "Påslaget",
+      "link": "En länk",
+      "row": "En rad i listan",
+      "selected": "En markerad rad",
+      "ok": "Kör",
+      "warn": "Långsam",
+      "error": "Stoppad",
+      "meter": "Diskanvändning",
+      "dim": "Dämpad text för tips"
+    }
   },
   "plugins": {
     "capabilities": {
@@ -1925,8 +2011,7 @@
         "installed": "Installerade",
         "browse": "Bläddra",
         "updates": "Uppdateringar",
-        "registries": "Register",
-        "afterUpdate": "Efter uppdateringen"
+        "registries": "Register"
       },
       "status": {
         "summary": "{{installed}} installerade, {{running}} körs",
@@ -2140,6 +2225,14 @@
       "addsToTermix": "Lägger till i Termix",
       "addsToTermixHint": "Avinstallera och alla dessa försvinner.",
       "noServerAccess": "Ingen åtkomst till dina servrar",
+      "recoveryBadge": {
+        "back": "Återställd vid uppgradering",
+        "off": "Avstängd vid uppgradering",
+        "failed": "Återställning misslyckades",
+        "waiting": "Väntar på återställning",
+        "retired": "Pensionerad vid uppgradering"
+      },
+      "recoverySummary": "Efter uppdateringen | {{restored}} återställdes, {{failed}} misslyckades",
       "searchInstalled": "Sök bland installerade",
       "searchPlugins": "Sök bland plugins",
       "nothingMatches": "Inget matchar detta.",
@@ -2170,6 +2263,7 @@
         "communityHint": "Tillägg skapade av andra personer. Varje version kontrolleras av en person och av automatiserade kontroller innan den listas.",
         "communityConfirmTitle": "Vill du aktivera community-tillägg?",
         "communityConfirmBody": "Community-tillägg skapas av andra personer, inte av Termix-teamet. Varje version kontrolleras av en person och av automatiserade kontroller innan den listas, men misstag kan fortfarande smyga igenom. Installera bara tillägg du litar på och kontrollera vad varje tillägg begär.",
+        "keepOff": "Behåll avstängt",
         "communityConfirm": "Aktivera",
         "communityBadge": "Community",
         "communityBadgeHint": "Från community-registret. Skapad av andra personer och granskad innan den lades till.",
@@ -2285,6 +2379,8 @@
         "stopsWhenIdle": "Stannar när den är inaktiv"
       },
       "afterUpdate": {
+        "title": "Efter uppdateringen",
+        "retirementIntro": "Vi pensionerar officiella plugins för att fokusera på att göra Termix mer pålitlig. Här är vad som ändrades för dina plugins.",
         "failed": "Kunde inte återställas",
         "failedHint": "Försök igen när orsaken nedan har åtgärdats.",
         "waiting": "Återställer",
@@ -2310,9 +2406,7 @@
         "pickFile": "Välj fil",
         "fileTaken_one": "Filen har {{count}} plugin. Återställer det som väntar.",
         "fileTaken_other": "Filen har {{count}} plugins. Återställer det som väntar.",
-        "fileFailed": "Kunde inte använda filen: {{error}}",
-        "intro": "Termix {{version}} levererades med plugins. Denna version levererar inga. De du använde kommer tillbaka automatiskt, de övriga förblir inaktiva. Inget raderades.",
-        "introNoVersion": "Äldre versioner av Termix levererades med plugins. Denna version levererar inga. De du använde kommer tillbaka automatiskt, de övriga förblir inaktiva. Inget raderades."
+        "fileFailed": "Kunde inte använda filen: {{error}}"
       },
       "unmaintained": {
         "explain": "Termix-teamet arbetar inte längre med dessa plugins. De installeras och körs fortfarande, men får inga nya funktioner. Någon från communityt kan ta över ett.",
@@ -2340,7 +2434,15 @@
     "framesFailedReload": "Ladda om"
   },
   "communityThemes": {
-    "applied": "Tillämpad"
+    "title": "Community-teman",
+    "hint": "Teman delade av andra användare, granskade i Termix-Registry.",
+    "search": "Sök efter teman",
+    "apply": "Tillämpa",
+    "applied": "Tillämpad",
+    "useAsOwn": "Använd som mitt eget tema",
+    "copied": "{{name}} är nu ditt eget tema",
+    "none": "Inga teman hittades.",
+    "unreachable": "Community-teman kan inte nås."
   },
   "settings": {
     "secretSet": "Angiven",
@@ -2503,7 +2605,8 @@
         "previousTab": "Föregående flik",
         "jumpTab": "Hoppa till flik",
         "previousView": "Tillbaka till föregående sidovyn",
-        "fullscreen": "Växla till helskärm"
+        "fullscreen": "Växla till helskärm",
+        "sideList": "Öppna eller stäng terminalens sidolista"
       },
       "intro": "Bind tangenter till åtgärder i terminalen och appen, eller ändra de inbyggda genvägarna.",
       "keys": "Tangentkombination",
@@ -2536,23 +2639,22 @@
       "showTabNumbers": "Visa fliknummer",
       "showTabNumbersHint": "Visa ett nummer på varje flik för att underlätta distinktionen mellan dem",
       "firstLastTabs": "Återställ öppna flikar",
-      "firstPage": "Startsida",
-      "firstPageHint": "Välj vad som öppnas efter inloggning.",
+      "firstPage": "Öppna till",
+      "firstPageHint": "Sidan som visas efter att du har loggat in.",
       "tabs": "Flikar",
-      "window": "Fönster",
-      "firstDashboard": "Instrumentpanel"
+      "window": "Fönster"
     },
     "sync": {
       "manage": "Hantera synkronisering",
-      "reset": "Återställ till standard",
+      "reset": "Återställ till standardvärden",
       "resetDone": "Inställningar har återställts till standard.",
       "storageCloud": "Databas",
       "storageLocal": "Webbläsare",
-      "storageMode": "Lagring av preferenser",
+      "storageMode": "Lagring av inställningar",
       "storageModeHint": "Webbläsaren sparar inställningar endast i denna webbläsare. Databasen synkroniserar med servern och laddas på alla enheter.",
       "accounts": "Konton",
       "accountsHint": "Hantera dina synkroniseringskonton och webbplatser.",
-      "open": "Öppna Synkronisering",
+      "open": "Öppna synkronisering",
       "resetConfirm": "Återställ de sparade inställningarna för denna enhet?",
       "resetLocal": "Återställ lokala inställningar",
       "resetLocalHint": "Återställ standardinställningarna för denna enhet."
@@ -2598,10 +2700,15 @@
       "fontMd": "Medium",
       "fontLg": "Stor",
       "fontXl": "Extra stor",
+      "groupBuiltIn": "Inbyggda",
+      "groupYours": "Dina",
+      "groupShared": "Delade",
+      "groupCommunity": "Community",
+      "makeOwn": "Skapa ditt eget tema baserat på detta",
+      "editOwn": "Redigera ditt tema",
+      "replaceOwnConfirm": "Vill du ersätta {{name}} med detta tema?",
       "replace": "Ersätt",
-      "copy": "Skapa en kopia",
-      "copyFrom": "Kopiera från",
-      "editorHint": "Kopiera ett tema för att redigera dess färger och storlekar."
+      "saveOwn": "Spara som ditt tema"
     },
     "hosts": {
       "tags": "Visa värdtaggar",
@@ -2629,11 +2736,16 @@
       "docker": "Docker",
       "hostDefaults": "Standard för värdar",
       "hostDefaultsHint": "Ställ in standardanslutningsalternativ för värdar.",
+      "opkssh": "OPKSSH",
       "remoteDesktop": "Fjärrskrivbord",
       "stats": "Värdmätningar",
       "status": "Värdstatus",
       "terminal": "Terminal",
-      "tunnels": "Tunnlar"
+      "tunnels": "Tunnlar",
+      "sshCertificates": "SSH-certifikat",
+      "secretSources": "Källor för hemligheter",
+      "webPages": "Webbsidor",
+      "tailscale": "Tailscale och Headscale"
     },
     "data": {
       "backup": "Personliga säkerhetskopior",
@@ -2691,9 +2803,18 @@
     "results": "Sökresultat",
     "saveFailed": "Kunde inte spara ändringarna.",
     "security": {
+      "dashboardAccess": "Nätverksåtkomst för dashboard-widget",
       "server": "Server",
+      "waiting": "Väntande ändringar",
+      "waitingMeta": "Begärd av {{name}} | träder i kraft {{time}}",
+      "approve": "Godkänn",
+      "approveChange": "Vill du tillämpa denna ändring nu?",
       "cancelChange": "Vill du avbryta denna ändring?",
-      "adminWaitForced": "Inställt på servern med {{name}}."
+      "cancelChangeButton": "Avbryt ändring",
+      "adminWait": "Vänta innan riskfyllda admin-ändringar, i minuter",
+      "adminWaitHint": "En ny admin, att stänga av inloggning med lösenord och liknande ändringar väntar denna tid. De andra administratörerna får en varning och kan godkänna eller avbryta. 0 stänger av funktionen. Kräver två eller fler administratörer.",
+      "adminWaitForced": "Inställt på servern med {{name}}.",
+      "adminWaitSaved": "Sparad"
     },
     "terminal": {
       "remoteDesktop": "Fjärrskrivbord",
@@ -2809,8 +2930,7 @@
     "ipFamilyPreferIpv4": "Föredra IPv4",
     "ipFamilyPreferIpv6": "Föredra IPv6",
     "ipFamilyIpv4": "Endast IPv4",
-    "ipFamilyIpv6": "Endast IPv6",
-    "moreOptions": "Fler alternativ"
+    "ipFamilyIpv6": "Endast IPv6"
   },
   "rbac": {
     "roles": {
@@ -2844,7 +2964,8 @@
       "session": "Sessioner"
     },
     "reset": "Återställ",
-    "done": "Klar"
+    "done": "Klar",
+    "filterKind": "Typ"
   },
   "diagnostics": {
     "title": "Diagnostik",
@@ -2958,8 +3079,8 @@
         "disableTitle": "Inaktivera 2FA",
         "disabledSuccess": "Tvåfaktorsautentisering inaktiverad",
         "disableFailed": "Misslyckades att inaktivera 2FA",
-        "backupTitle": "Reservkoder",
-        "downloadBackup": "Ladda ner reservkoder",
+        "backupTitle": "Säkerhetskoder",
+        "downloadBackup": "Ladda ner säkerhetskoder",
         "done": "Klar"
       },
       "plugin": {
@@ -3015,7 +3136,7 @@
           },
           "passkeysOnSsoPage": {
             "label": "Visa passkeys på sidan för enkel inloggning",
-            "description": "Stäng av detta för att dölja knappen Passkeys på sidan för enkel inloggning och behålla den på lösenordssidan. Användbart när din identitetsleverantör redan hanterar passkeys. Kräver Termix 26.11.1."
+            "description": "Stäng av detta för att dölja knappen Passkeys på sidan för enkel inloggning och behålla den på lösenordssidan. Användbart när din identitetsleverantör redan hanterar passkeys."
           }
         }
       }
@@ -3078,12 +3199,12 @@
         "cloudflareTunnelTitle": "Cloudflare Tunnel (Zero Trust)",
         "enableCloudflareTunnel": "Aktivera Cloudflare Tunnel",
         "enableCloudflareTunnelDesc": "Dirigera SSH-trafik genom Cloudflare Zero Trust (WSS) med värdens huvudadress istället för direkta TCP-anslutningar.",
-        "cloudflareTunnelHostname": "Tunnelvärdnamn",
+        "cloudflareTunnelHostname": "Tunnel-värdnamn",
         "cloudflareTunnelPort": "Tunnelport",
         "cloudflareTunnelPortDesc": "Edge HTTPS/WSS-port på Cloudflare (standard är 443).",
-        "cloudflareTunnelClientId": "Service Token Client ID",
+        "cloudflareTunnelClientId": "Klient-ID för tjänsttoken",
         "cloudflareTunnelClientIdDesc": "Valfritt CF-Access-Client-Id-huvud. Krävs endast om Cloudflare Access Zero Trust-policy kräver Service Tokens.",
-        "cloudflareTunnelClientSecret": "Service Token Client Secret",
+        "cloudflareTunnelClientSecret": "Klienthemlighet för tjänsttoken",
         "cloudflareTunnelClientSecretDesc": "Valfritt CF-Access-Client-Secret-huvud för Cloudflare Access-autentisering.",
         "clipboardHttpWarning": "Kunde inte läsa urklipp. Vissa webbläsare begränsar åtkomst till urklipp utanför HTTPS. Försök med Ctrl+V istället, eller kör Termix över HTTPS.",
         "connecting": "Ansluter...",
@@ -3103,12 +3224,12 @@
         "reconnected": "Återansluten",
         "reconnecting": "Återansluter... ({{attempt}}/{{max}})",
         "autoReconnecting": "Anslutningen tappades, återansluter...",
-        "searchCaseSensitive": "Skiftlägeskänsligt",
+        "searchCaseSensitive": "Matcha stor-/småskrift",
         "searchClose": "Stäng (Escape)",
-        "searchNext": "Nästa träff (Enter)",
+        "searchNext": "Nästa träff (Retur)",
         "searchNoResults": "Inga resultat",
         "searchPlaceholder": "Sök",
-        "searchPrevious": "Föregående träff (Shift+Enter)",
+        "searchPrevious": "Föregående träff (Skift+Retur)",
         "searchRegex": "Använd reguljärt uttryck",
         "searchResultCount": "{{index}} av {{count}}",
         "searchWholeWord": "Matcha hela ordet",
@@ -3185,12 +3306,7 @@
         "find": "Sök",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL",
-        "connectionLost": "Anslutningen tappades",
-        "editHost": "Redigera värd",
-        "connectingTo": "Ansluter till {{target}}",
-        "connectionFailed": "Kunde inte ansluta",
-        "log": "Logg"
+        "wsl": "WSL"
       },
       "terminalToolbar": {
         "detachTmux": "Koppla bort tmux",
@@ -3204,12 +3320,15 @@
         "tools": "Verktyg"
       },
       "history": {
+        "title": "Kommandohistorik",
         "host": "Värd",
         "pickHost": "Välj en värd",
+        "noHost": "Ingen värd vald",
+        "noHostHint": "Välj en värd för att se kommandon som körts i dess terminaler.",
         "noTerminalSelected": "Ingen terminal vald",
         "noTerminalSelectedHint": "Öppna en SSH-terminalflik för att visa dess kommandohistorik",
-        "searchPlaceholder": "Sök i historik...",
-        "clearAll": "Rensa alla",
+        "searchPlaceholder": "Sök i historik",
+        "clearAll": "Rensa allt",
         "noHistoryEntries": "Inga historikposter",
         "trackingDisabled": "Historikspårning är inaktiverad",
         "trackingDisabledHint": "Aktivera Kommandohistorik i denna värdens SSH-terminalflik.",
@@ -3260,13 +3379,13 @@
       "settings": {
         "admin": {
           "group": {
-            "touch": "Pekning",
+            "touch": "Pekinsmatning",
             "images": "Bildlagring",
             "sessions": "Sessioner",
             "x11": "X11-forwarding"
           },
           "sessionTimeoutMinutes": {
-            "label": "Terminalsessions livslängd",
+            "label": "Terminalsessionens uthållighet",
             "description": "Hur länge en frånkopplad terminal hålls igång på servern innan den stängs. Min 1, max 1440 minuter. För sessioner som måste överleva denna tid, aktivera Auto-Tmux på värdservern."
           },
           "commandHistoryEnabled": {
@@ -3368,11 +3487,11 @@
           },
           "cloudflareTunnelClientId": {
             "label": "CF-Access-Client-Id",
-            "description": "Cloudflare Access Service Token Client ID"
+            "description": "Klient-ID för Cloudflare Access tjänsttoken"
           },
           "cloudflareTunnelClientSecret": {
             "label": "CF-Access-Client-Secret",
-            "description": "Cloudflare Access Service Token Client Secret"
+            "description": "Klienthemlighet för Cloudflare Access tjänsttoken"
           },
           "enableTerminal": {
             "label": "Aktivera terminal",
@@ -3500,7 +3619,7 @@
         },
         "user": {
           "commandAutocomplete": {
-            "label": "Kommandofullständighet",
+            "label": "Kommandofullständning",
             "description": "Tryck på Tab när du skriver ett kommandonamn för att välja bland kommandon du kört tidigare. Filnamn och argument slutförs fortfarande i skalet."
           },
           "customThemes": {
@@ -3549,7 +3668,7 @@
       "permissions": {
         "sessions": {
           "title": "Använd live-terminalsessioner",
-          "description": "Låter andra funktioner, såsom delning och inspelning av sessioner, komma åt dina live-terminalsessioner."
+          "description": "Låter andra funktioner, som sessionsdelning, nå dina aktiva terminalsessioner."
         },
         "history": {
           "title": "Läs kommandohistorik",
@@ -3557,7 +3676,7 @@
         },
         "monitor": {
           "title": "Övervaka alla sessioner",
-          "description": "Tillåter andra funktioner, som sessioninspelning, att lista, övervaka och avsluta live-terminalsessioner för alla användare."
+          "description": "Låter andra funktioner lista, övervaka och avsluta alla användares aktiva terminalsessioner."
         }
       },
       "hosts": {
@@ -3567,11 +3686,11 @@
         "backgroundImageDesc": "Valfri URL för en bakgrundsbild i terminalen",
         "backgroundImageLabel": "URL för bakgrundsbild",
         "backgroundImageOpacityLabel": "Opacitet för bakgrundsbild",
-        "backspaceMode": "Läge för backsteg",
+        "backspaceMode": "Backspaceläge",
         "backspaceModeControlH": "Control-H (BS)",
-        "backspaceModeLabel": "Läge för backsteg",
+        "backspaceModeLabel": "Backspaceläge",
         "backspaceModeNormal": "Normalt (DEL)",
-        "behaviorAndAdvanced": "Beteende & Avancerat",
+        "behaviorAndAdvanced": "Beteende & avancerat",
         "bellStyle": "Klockstil",
         "bellStyleBoth": "Båda",
         "bellStyleLabel": "Klockstil",
@@ -3579,13 +3698,13 @@
         "bellStyleSound": "Ljud",
         "bellStyleVisual": "Visuell",
         "colorTheme": "Färgtema",
-        "cursorBlink": "Blinkande markör",
-        "cursorBlinking": "Blinkande markör",
+        "cursorBlink": "Markörens blinkning",
+        "cursorBlinking": "Markörens blinkning",
         "cursorBlinkingDesc": "Aktivera blinkande animation för terminalmarkören",
-        "cursorStyle": "Markörsstil",
+        "cursorStyle": "Markörstil",
         "cursorStyleBar": "Streck",
         "cursorStyleBlock": "Block",
-        "cursorStyleLabel": "Markörsstil",
+        "cursorStyleLabel": "Markörstil",
         "cursorStyleUnderline": "Understruken",
         "customThemeAnsiColors": "ANSI-färger",
         "customThemeBackground": "Bakgrund",
@@ -3601,7 +3720,7 @@
         "customThemeBrightYellow": "Ljus gul",
         "customThemeColors": "Anpassade färger",
         "customThemeCursor": "Markör",
-        "customThemeCursorAccent": "Markörsaccent",
+        "customThemeCursorAccent": "Markörfärg",
         "customThemeCyan": "Cyan",
         "customThemeForeground": "Förgrund",
         "customThemeGreen": "Grön",
@@ -3634,8 +3753,8 @@
         "fontSize": "Teckenstorlek",
         "fontSizeLabel": "Teckenstorlek",
         "hostNotFound": "Värdmaskinen hittades inte",
-        "letterSpacing": "Bokstavsmellanrum",
-        "letterSpacingPx": "Bokstavsmellanrum (px)",
+        "letterSpacing": "Bokstavsavstånd",
+        "letterSpacingPx": "Bokstavsavstånd (px)",
         "paddingPx": "Marginal (px)",
         "lineHeight": "Radhöjd",
         "lineHeightLabel": "Radhöjd",
@@ -3647,13 +3766,13 @@
         "loadingHost": "Laddar värdmaskin...",
         "localEchoAuto": "Automatisk",
         "localEchoDesc": "Förutsäga säkra skrivbara tangenttryckningar lokalt vid långsamma anslutningar. Lösenordsfrågor och kontrollinmatning återges aldrig.",
-        "localEchoLabel": "Lokal återgivning",
+        "localEchoLabel": "Lokal ek",
         "localEchoOff": "Av",
         "localEchoOn": "Alltid på",
         "macOptionIsMetaLabel": "Option-tangenten skickar Meta",
         "macOptionIsMetaShortDesc": "Inaktivera för att skriva specialtecken (som @ eller |) med Option/Alt-tangenten på macOS istället för att skicka Meta",
-        "moshCommand": "MOSH-kommando",
-        "moshCommandLabel": "MOSH-kommando",
+        "moshCommand": "Mosh-kommando",
+        "moshCommandLabel": "Mosh-kommando",
         "noSavedThemes": "Inga sparade teman än",
         "none": "Ingen",
         "passwordPromptAutoFillDesc": "Erbjud att fylla i det sparade lösenordet när terminalen frågar efter ett. Stäng av för att aldrig automatiskt fylla i något lösenord för denna värd.",
@@ -3670,7 +3789,7 @@
         "saveGlobalThemeNamePrompt": "Ange ett namn för detta tema",
         "saveGlobalThemeSuccess": "Temat har sparats",
         "savedThemesLabel": "Sparade teman",
-        "scrollbackBufferLabel": "Rullningsbuffert",
+        "scrollbackBufferLabel": "Scrollbuffert",
         "scrollbackMaxLines": "Maximalt antal rader som behålls i historiken",
         "sudoPasswordAutoFill": "Automatisk ifyllning av sudo-lösenord",
         "sudoPasswordAutoFillDesc": "Lagra ett sudo-lösenord så att värdmetriker, terminalfrågor och andra kan köra privilegierade kommandon automatiskt.",
@@ -3693,9 +3812,9 @@
         "syntaxHighlightingLabel": "Syntaxmarkering",
         "terminalAppearance": "Terminalens utseende",
         "theme": "Tema",
-        "themePreview": "Temaförhandsgranskning",
+        "themePreview": "Temaförhandsvisning",
         "useSSHTitleDesc": "Uppdatera fliktiteln från skalprogrammets fliktitel istället för värdnamnet",
-        "useSSHTitleLabel": "Använd SSH-fliktitel",
+        "useSSHTitleLabel": "Använd SSH-fönstertitel",
         "proxmoxLastSyncStatus": {
           "success": "Lyckades"
         },
@@ -3769,7 +3888,7 @@
         "failed": "Makrot misslyckades",
         "timedOut": "Tidsgränsen överskreds medan väntan på {{pattern}} pågick",
         "needTerminal": "Öppna och anslut en terminal först",
-        "noSteps": "Detta makro har inga steg ännu. Lägg till ett nedan.",
+        "noSteps": "Lägg till ett steg för att skicka tangenttryckningar, vänta på text, pausa eller gren.",
         "addStep": "Lägg till steg",
         "removeStep": "Ta bort steg",
         "confirmRunTitle": "Kör denna makro?",
@@ -3830,7 +3949,9 @@
         "seconds": "sekunder",
         "search": "Sök makron",
         "settingsTitle": "Makroinställningar",
-        "details": "Detaljer"
+        "details": "Detaljer",
+        "steps": "Steg",
+        "noStepsTitle": "Inga steg ännu"
       },
       "errors": {
         "remoteServerRequired": "En fjärrserver krävs. Anslut en fjärrserver i Inställningar för att använda den här anslutningstypen."
@@ -4011,7 +4132,7 @@
       "settings": {
         "host": {
           "enable": {
-            "label": "Aktivera filhanteraren",
+            "label": "Aktivera filhanterare",
             "description": "Bläddra och redigera filer på denna värd via SFTP."
           },
           "defaultPath": {
@@ -4019,7 +4140,7 @@
             "description": "Mappen som en ny filflik öppnas i. Lämna den tom, eller ange /, för att öppna hemmappen."
           },
           "scpLegacy": {
-            "label": "SCP Legacy-läge"
+            "label": "SCP-legacy-läge"
           },
           "enableFtp": {
             "label": "Aktivera FTP"
@@ -4084,6 +4205,7 @@
         "label": "Filhanterare"
       },
       "fileManager": {
+        "openFiles": "Öppna filer",
         "nameConflictTitle": "Objektet finns redan",
         "nameConflictDescription": "Ett objekt med namnet \"{{name}}\" finns redan i denna mapp.",
         "nameConflictHint": "Ersättning kan inte ångras. Uppladdade och kopierade mappar slås samman och ersätter filer inuti. Att flytta till en befintlig mapp eller ersätta en annan objekttyp nekas; välj Behåll båda istället.",
@@ -4101,7 +4223,7 @@
         "downloadToLocalFolder": "Ladda ner till lokal mapp",
         "downloadFolderAsArchive": "Ladda ner som arkiv",
         "folderDownloadNeedsArchiver": "Nedladdning av en mapp kräver zip eller tar på värdservern. Installera ett av dem och försök igen.",
-        "extractArchive": "Paketa ut arkiv",
+        "extractArchive": "Paketera arkiv",
         "extractingArchive": "Paketer ut {{name}}...",
         "archiveExtractedSuccessfully": "{{name}} har packats ut",
         "extractFailed": "Misslyckades med att packa ut",
@@ -4226,7 +4348,7 @@
         "columnsHint": "Högerklicka för att välja kolumner",
         "emptyFolder": "Den här mappen är tom",
         "noSearchResults": "Inga resultat hittades för \"{{query}}\"",
-        "searchFiles": "Sök efter filer...",
+        "searchFiles": "Sök filer",
         "upload": "Ladda upp",
         "lockChanges": "Lås ändringar",
         "unlockChanges": "Lås upp ändringar",
@@ -4300,6 +4422,7 @@
         "movingToTrash": "Flyttar till papperskorgen: {{done}} / {{total}}. Vänta tills det är klart innan du klistrar in eller laddar upp.",
         "trash": "Papperskorg",
         "trashDescription": "Raderade objekt behålls i {{days}} dag(ar) på denna värd.",
+        "trashDeletedAt": "Borttagen den",
         "trashLoadFailed": "Kunde inte ladda Papperskorgen",
         "trashEmpty": "Papperskorgen är tom",
         "trashRestore": "Återställ",
@@ -4309,7 +4432,7 @@
         "trashDeleteConfirm": "Vill du ta bort {{name}} permanent? Detta kan inte ångras.",
         "trashPermanentlyDeleted": "Tog bort {{name}} permanent",
         "trashDeleteFailed": "Kunde inte ta bort objektet permanent",
-        "trashEmptyAction": "Töm Papperskorgen",
+        "trashEmptyAction": "Töm papperskorgen",
         "trashEmptyConfirm": "Vill du ta bort alla objekt i Papperskorgen permanent? Detta kan inte ångras.",
         "trashEmptied": "Papperskorgen tömd",
         "trashRetention": "Automatisk rensning efter (dagar)",
@@ -4320,10 +4443,10 @@
         "pinned": "Fäst",
         "folderShortcuts": "Mappgenvägar",
         "failedToReconnectSSH": "Kunde inte återansluta SSH-sessionen",
-        "openTerminalHere": "Öppna Terminal Här",
+        "openTerminalHere": "Öppna terminal här",
         "run": "Kör",
-        "openTerminalInFolder": "Öppna Terminal i Denna Mapp",
-        "openTerminalInFileLocation": "Öppna Terminal vid Filens Plats",
+        "openTerminalInFolder": "Öppna terminal i denna mapp",
+        "openTerminalInFileLocation": "Öppna terminal vid filens plats",
         "runningFile": "Kör | {{file}}",
         "onlyRunExecutableFiles": "Kan endast köra körbara filer",
         "directories": "Kataloger",
@@ -4363,9 +4486,9 @@
         "confirm": "Bekräfta",
         "find": "Sök...",
         "replace": "Ersätt",
-        "downloadInstead": "Ladda Ner Istället",
+        "downloadInstead": "Ladda ner istället",
         "keyboardShortcuts": "Tangentbordsgenvägar",
-        "searchAndReplace": "Sök & Ersätt",
+        "searchAndReplace": "Sök och ersätt",
         "editing": "Redigerar",
         "search": "Sök",
         "findNext": "Hitta nästa",
@@ -4425,7 +4548,7 @@
         "compare": "Jämför",
         "sideBySide": "Sida vid sida",
         "inline": "Inline",
-        "fileComparison": "Filjämförelse: {{file1}} vs {{file2}}",
+        "fileComparison": "Filjämförelse: {{file1}} mot {{file2}}",
         "fileTooLarge": "Filen är för stor (> 10 MB) och kan inte öppnas som text av säkerhetsskäl.",
         "sshConnectionFailed": "SSH-anslutningen misslyckades. Kontrollera din anslutning till {{name}} ({{ip}}:{{port}})",
         "loadFileFailed": "Misslyckades med att ladda fil: {{error}}",
@@ -4459,7 +4582,7 @@
         "failedToChangePermissions": "Misslyckades med att ändra behörigheter",
         "name": "Namn",
         "sortByName": "Namn",
-        "sortByDate": "Ändrat datum",
+        "sortByDate": "Ändringsdatum",
         "sortBySize": "Storlek",
         "ascending": "Stigande",
         "descending": "Fallande",
@@ -4475,7 +4598,7 @@
         "notAvailable": "N/A",
         "used": "Använt",
         "of": "av",
-        "toggleSidebar": "Visa/dölj sidofält",
+        "toggleSidebar": "Växla sidofält",
         "cannotLoadPdf": "Kan inte ladda PDF",
         "pdfLoadError": "Ett fel uppstod vid laddning av denna PDF-fil.",
         "loadingPdf": "Laddar PDF-visare...",
@@ -4537,47 +4660,25 @@
         "title": "SFTP",
         "move": "Flytta",
         "copy": "Kopiera",
+        "copyTo": "Kopiera till {{name}}",
         "moveTo": "Flytta till {{name}}",
+        "copyHint_one": "Kopiera {{count}} objekt till {{name}}",
+        "copyHint_other": "Kopiera {{count}} objekt till {{name}}",
+        "moveHint_one": "Flytta {{count}} objekt till {{name}}",
+        "moveHint_other": "Flytta {{count}} objekt till {{name}}",
         "sendLabel": "Skicka till {{name}}",
+        "source": "Visa filer från",
+        "chooseSource": "Välj en värd",
+        "chooseSourceHint": "Välj vad denna sida visar. Dra filer till den andra sidan, eller markera dem och använd Kopiera eller Flytta.",
+        "thisComputer": "Den här datorn",
         "hosts": "Värdar",
+        "showSide": "Visad sida",
+        "side": {
+          "left": "Vänster sida",
+          "right": "Höger sida"
+        },
         "actionFailed": "Åtgärden misslyckades",
-        "destinationInsideSource": "Målet kan inte ligga inuti den valda källsökvägen.",
-        "description": "Överför filer mellan två SSH-värdar.",
-        "sourceServer": "Källserver",
-        "destinationServer": "Målserver",
-        "selectHost": "Välj värd",
-        "noHostSelected": "Ingen värd vald",
-        "upload": "Ladda upp",
-        "itemsSelected_one": "{{count}} objekt valt",
-        "itemsSelected_other": "{{count}} objekt valda",
-        "ready": "Redo",
-        "loadingHosts": "Laddar värdar...",
-        "name": "Namn",
-        "modified": "Ändrad",
-        "size": "Storlek",
-        "noFiles": "Inga filer",
-        "open": "Öppna",
-        "up": "Upp",
-        "refresh": "Uppdatera",
-        "copyToTarget": "Kopiera till målmapp",
-        "rename": "Byt namn",
-        "delete": "Ta bort",
-        "editPermissions": "Redigera behörigheter",
-        "createNewFolder": "Skapa ny mapp",
-        "deleteSelectedItems": "Ta bort valda objekt",
-        "deleteConfirm_one": "Ta bort det valda objektet?",
-        "deleteConfirm_other": "Ta bort de {{count}} valda objekten?",
-        "cancel": "Avbryt",
-        "save": "Spara",
-        "folderCreated": "Mappen skapad",
-        "itemRenamed": "Objektet bytte namn",
-        "itemsDeleted_one": "{{count}} objekt borttaget",
-        "itemsDeleted_other": "{{count}} objekt borttagna",
-        "deleteFailed": "Borttagning misslyckades",
-        "permissionsUpdated": "Behörigheterna uppdaterade",
-        "noRemoteSessionConnected": "Ingen fjärrsession ansluten",
-        "failedToListFiles": "Misslyckades att lista filer",
-        "failedToRefresh": "Misslyckades att uppdatera"
+        "destinationInsideSource": "Målet kan inte ligga inuti den valda källsökvägen."
       },
       "hosts": {
         "fileManager": "Filhanterare",
@@ -4773,6 +4874,7 @@
         "negotiating": "Förhandlar {{type}}-handshake...",
         "reconnectingAfterLost": "Anslutningen droppade medan fliken var dold. Återansluter...",
         "connectionLost": "Anslutningen droppade och kunde inte återställas. Anslut igen för att försöka på nytt.",
+        "disconnected": "Du avslutade denna session.",
         "sessionReady": "{{type}}-sessionen är klar",
         "connectionError": "Anslutningsfel",
         "clipboardWaiting": "Text kopierad i sessionen. Klicka eller tryck på en tangent här för att placera den i urklipp. Öppna Termix över HTTPS för att kopiera direkt.",
@@ -4810,7 +4912,7 @@
           "superKey": "Super-tangent",
           "super": "Super",
           "cmdL": "Cmd+L (Lås skärmen)",
-          "cmdKey": "Command-tangent",
+          "cmdKey": "Kommandotangent",
           "cmd": "Cmd",
           "ctrl": "Ctrl",
           "alt": "Alt",
@@ -4823,7 +4925,7 @@
           "home": "Home",
           "end": "End",
           "pageUp": "Page Up",
-          "pageDown": "Page Down",
+          "pageDown": "Sida ner",
           "arrowUp": "Pil upp",
           "arrowDown": "Pil ner",
           "arrowLeft": "Pil vänster",
@@ -4831,6 +4933,7 @@
           "fnToggle": "Funktionstangenter",
           "zoomIn": "Zooma in",
           "zoomOut": "Zooma ut",
+          "resetZoomFrom": "{{zoom}} | Återställ zoom",
           "fitToScreen": "Anpassa till skärm",
           "switchToTrackpad": "Byt till pekplattsläge (dra för att flytta markören, tryck för att klicka)",
           "switchToTouch": "Byt till pekläge (tryck direkt där du vill klicka)",
@@ -4861,20 +4964,21 @@
             "touchMode": "Endast på pekskärmar",
             "modifiers": "Ctrl, Alt, Shift och systemtangenten hålls intryckta tills nästa tangent trycks",
             "logoff": "Loggar ut från Windows genom att köra logoff från Kör-rutan. Sessionen måste vara öppen och visa skrivbordet.",
-            "record": "Startar eller stoppar inspelning av denna session. Kräver tillägget Session Recording och den inbyggda motorn.",
+            "record": "Startar eller stoppar inspelning av denna session.",
             "softKeyboard": "Visar skärmtangentbordet på en telefon eller surfplatta",
             "viewOnly": "Slutar skicka din mus och tangentbord, så att du kan titta utan att ändra något.",
             "keys": "Systemtangenter, klistrig Ctrl, Alt och Shift, funktionstangenter, Esc, Tab, Hem, Slut, Bild upp, Bild ner och piltangenter",
-            "monitors": "Byt mellan de fjärrskärmarna"
+            "monitors": "Byt mellan de fjärrskärmarna",
+            "share": "Låter någon titta på eller styra denna session."
           },
           "option": "Alternativ",
           "logoffConfirm": "Vill du logga ut från denna Windows-session? Osparat arbete i den går förlorat.",
           "recordStart": "Starta inspelning",
           "recordStop": "Stoppa inspelning",
           "recordStarted": "Inspelning startad",
-          "recordStopped": "Inspelning sparad till Session Recording",
+          "recordStopped": "Inspelning sparad",
           "recordFailed": "Kunde inte ändra inspelningen",
-          "recordRequired": "En administratör har gjort inspelning obligatorisk på denna värd",
+          "recordRequired": "En administratör kräver inspelning, så den kan inte stoppas",
           "recordRequiredLabel": "Inspelning (obligatoriskt)",
           "showKeyboard": "Visa tangentbord",
           "pasteUnavailable": "Kunde inte läsa ur urklipp. Fokusera sessionen och tryck på din genväg för att klistra in.",
@@ -4890,8 +4994,7 @@
           "fullScreen": "Helskärm",
           "exitFullScreen": "Lämna helskärm",
           "disconnect": "Koppla från",
-          "monitor": "Skärm {{number}}",
-          "resetZoom": "Återställ zoom"
+          "monitor": "Skärm {{number}}"
         },
         "disabled": "Fjärrskrivbord är inaktiverat. En administratör kan aktivera det i Inställningar.",
         "rustdesk": {
@@ -4902,7 +5005,8 @@
           "codeTitle": "Tvåfaktorskod",
           "codeDescription": "Den fjärran enheten kräver koden från dess autentiseringsapp.",
           "codeWrong": "Den koden accepterades inte. Försök igen.",
-          "code": "Kod"
+          "code": "Kod",
+          "videoNeedsHttps": "Webbläsare spelar bara upp RustDesk-video över HTTPS. Öppna Termix med en https-adress, eller använd skrivbordsappen"
         }
       },
       "hosts": {
@@ -4943,9 +5047,9 @@
           "dpi": "DPI",
           "clientName": "Klientnamn",
           "initialProgram": "Startprogram",
-          "serverLayout": "Serverlayout",
+          "serverLayout": "Tangentbordslayout på servern",
           "timezone": "Tidszon",
-          "loadBalanceInfo": "Lastbalanseringsinfo / Cookie",
+          "loadBalanceInfo": "Lastbalanseringsinfo / cookie",
           "kdcUrl": "Kerberos KDC-adress",
           "kdcUrlDesc": "Domänkontrollant för Kerberos-inloggning, för konton i Skyddade användare. Kräver den inbyggda motorn, värdens DNS-namn och fältet domän ifyllt. Lämna tomt för NTLM.",
           "loadBalanceInfoDesc": "RD Connection Broker-cookie för lastbalansering av RDS-farm (t.ex. tsv://MS Terminal Services Plugin.1.CollectionName)",
@@ -4968,7 +5072,7 @@
           "remoteAppProgram": "RemoteApp-program",
           "workingDirectory": "Arbetskatalog",
           "arguments": "Argument",
-          "normalizeLineEndings": "Normalisera radändelser",
+          "normalizeLineEndings": "Normalisera radslut",
           "driveName": "Enhetsnamn",
           "ignoreCertificate": "Ignorera certifikat",
           "ignoreCertificateDesc": "Tillåt anslutningar till värdar med självsignerade certifikat",
@@ -4982,19 +5086,19 @@
           "wallpaperDesc": "Visa skrivbordets bakgrundsbild (inaktivering förbättrar prestandan)",
           "theming": "Teman",
           "themingDesc": "Aktivera visuella teman och stilar",
-          "fontSmoothing": "Teckensnittsjustering",
+          "fontSmoothing": "Teckensnittsglättning",
           "fontSmoothingDesc": "Aktivera ClearType-teckensnittsrendering",
           "fullWindowDrag": "Dra hela fönstret",
           "fullWindowDragDesc": "Visa fönsterinnehåll under dra-åtgärder",
           "desktopComposition": "Skrivbordskomposition",
           "desktopCompositionDesc": "Aktivera Aero-glas-effekter",
-          "menuAnimations": "Menyanimationer",
+          "menuAnimations": "Menyanimeringar",
           "menuAnimationsDesc": "Aktivera bleknings- och glidanimationer för menyer",
           "disableBitmapCaching": "Inaktivera bitmappscachelagring",
           "disableBitmapCachingDesc": "Stäng av bitmappscache (kan hjälpa mot visuella fel) | Endast med extern guacd",
           "disableOffscreenCaching": "Inaktivera cachelagring utanför skärmen",
           "disableOffscreenCachingDesc": "Stäng av cache för avskärmad rendering | Endast med extern guacd",
-          "disableGlyphCaching": "Inaktivera glyphcachelagring",
+          "disableGlyphCaching": "Inaktivera teckencachelagring",
           "disableGlyphCachingDesc": "Stäng av teckencache | Endast med extern guacd",
           "enableGfx": "Aktivera GFX",
           "enableGfxDesc": "Använd RemoteFX-grafikpipeline | Endast med extern guacd",
@@ -5006,7 +5110,7 @@
           "disableDownloadDesc": "Förhindra nedladdning av filer från den fjärranslutna sessionen",
           "disableUpload": "Inaktivera uppladdning",
           "disableUploadDesc": "Förhindra uppladdning av filer till den fjärranslutna sessionen",
-          "enableTouch": "Aktivera pekinspelning",
+          "enableTouch": "Aktivera pekskärm",
           "enableTouchDesc": "Aktivera vidarebefordring av pekinsmatning | Endast med extern guacd",
           "consoleSession": "Konsolsession",
           "consoleSessionDesc": "Anslut till konsolen (session 0) istället för en ny session",
@@ -5031,7 +5135,7 @@
           "readOnlyDesc": "Visa den fjärrskärm utan att skicka någon indata",
           "telnetPort": "Telnet-port",
           "terminalType": "Terminaltyp",
-          "fontName": "Typsnitt",
+          "fontName": "Teckensnittsnamn",
           "fontNameDesc": "Endast med extern guacd. Den inbyggda motorerna använder sin egen monospaced typsnitt.",
           "fontSize": "Teckenstorlek",
           "colorScheme": "Färgschema",
@@ -5042,7 +5146,7 @@
           "options": {
             "any": "Valfri",
             "auto": "Automatiskt",
-            "nlaExtended": "NLA Extended",
+            "nlaExtended": "Utökat NLA",
             "color8": "8-bitars",
             "color16": "16-bitars",
             "color24": "24-bitars",
@@ -5064,14 +5168,7 @@
           "ardPort": "ARD-port",
           "ardPassword": "macOS-lösenord",
           "ardUsername": "macOS-användarnamn",
-          "ardLeaveBlank": "Lämna tomt för ett enbart VNC-lösenord",
-          "wakeOnLan": "Wake-on-LAN",
-          "macAddress": "MAC-adress",
-          "broadcastAddress": "Broadcast-adress",
-          "udpPort": "UDP-port",
-          "waitTimeS": "Väntetid (s)",
-          "sendWolPacket": "Skicka WOL-paket",
-          "sendWolPacketDesc": "Skicka ett magiskt paket för att starta denna värd innan anslutning"
+          "ardLeaveBlank": "Lämna tomt för ett enbart VNC-lösenord"
         },
         "remoteDesktop": "Fjärrskrivbord",
         "tabRdp": "RDP",
@@ -5093,6 +5190,7 @@
           "direct": "Direkt IP-åtkomst",
           "directDesc": "Anslut till värdadressen istället för att slå upp ett RustDesk-ID. Direkt IP-åtkomst måste vara aktiverat i RustDesk på den enheten.",
           "allowPlain": "Tillåt okrypterade sessioner",
+          "unencryptedNote": "RustDesk krypterar inte direkta IP-sessioner, så de avslås om detta inte är aktiverat. Använd det endast över ett nätverk du litar på, till exempel en VPN.",
           "port": "Port för direkt IP",
           "id": "RustDesk-ID",
           "idDesc": "ID:t som visas i RustDesk på den fjärran enheten.",
@@ -5103,7 +5201,9 @@
           "relayServer": "Reläserver",
           "relayServerPlaceholder": "Samma som ID-servern",
           "key": "Nyckel",
-          "keyDesc": "Den offentliga nyckeln för din RustDesk-server, från id_ed25519.pub."
+          "keyDesc": "Den offentliga nyckeln för din RustDesk-server, från id_ed25519.pub.",
+          "quickAddress": "RustDesk-ID eller adress",
+          "quickAddressHint": "En adress ansluter via direkt IP"
         },
         "moonlightDescription": "Strömning med låg latens från en Sunshine-dator",
         "moonlight": {
@@ -5139,8 +5239,23 @@
           "errorNotLinked": "Ingen PC är länkad. Välj en i värdredigeraren.",
           "errorNotPaired": "Den här PC:n är inte parad ännu. Para den i värdredigeraren.",
           "errorOffline": "PC:n är offline, eller så körs inte Sunshine.",
-          "errorNoApps": "Sunshine har inga appar att öppna på den här PC:n."
-        }
+          "errorNoApps": "Sunshine har inga appar att öppna på den här PC:n.",
+          "pcDesc": "Den Sunshine-dator som ska strömmas, från listan i Moonlight Web.",
+          "savedPc": "Sparad dator ({{id}})",
+          "savedApp": "Sparad app ({{id}})",
+          "newPc": "Inte i listan?",
+          "addPcDesc": "Lägger till {{address}} på port {{port}} för alla Moonlight Web-användare.",
+          "pairLabel": "Parning",
+          "portDesc": "Används när denna värd läggs till i Moonlight Web.",
+          "opening": "Öppnar {{app}}",
+          "ended": "Strömmen har avslutats.",
+          "frameTitle": "Moonlight-ström från {{host}}",
+          "errorBadLogin": "Moonlight Web avvisade inloggningen som är sparad i inställningarna för fjärrskrivbord.",
+          "errorUnreachable": "Moonlight Web svarade inte. Kontrollera att den körs och att adressen i inställningarna för fjärrskrivbord är korrekt.",
+          "errorNeedsAdmin": "Den sparade inloggningen för Moonlight Web måste vara administratör där.",
+          "errorRefused": "Moonlight Web avvisade begäran. Serverloggen innehåller mer information."
+        },
+        "connectionOriginMoonlightNote": "Moonlight-strömmar går via din länkade server som standard, eftersom Moonlight Web är konfigurerad där."
       },
       "onboarding": {
         "guacdTitle": "Ställ in fjärrskrivbord",
@@ -5165,7 +5280,7 @@
             "label": "Storleksändringsmetod",
             "description": "Hur den fjärrskärmen följer fönsterstorleken."
           },
-          "resizeDisplayUpdate": "Uppdatera visning",
+          "resizeDisplayUpdate": "Skärmuppdatering",
           "resizeReconnect": "Återanslut",
           "inherit": "Ärv",
           "on": "På",
@@ -5179,7 +5294,7 @@
             "description": "Visa skrivbordsbakgrund (inaktivering förbättrar prestandan)"
           },
           "enableFontSmoothing": {
-            "label": "Teckensnittsglättning",
+            "label": "Teckensmoothing",
             "description": "Aktivera ClearType-teckensnittsrendering"
           },
           "enableDesktopComposition": {
@@ -5217,7 +5332,7 @@
         "admin": {
           "enabled": {
             "label": "Aktivera fjärrskrivbord",
-            "description": "Tillåt RDP-, VNC- och Telnet-anslutningar."
+            "description": "Tillåt RDP-, VNC-, Telnet-, RustDesk- och Moonlight-anslutningar."
           },
           "useGuacd": {
             "label": "Använd en extern guacd",
@@ -5253,7 +5368,8 @@
           },
           "moonlightUrl": {
             "label": "Moonlight Web-adress",
-            "placeholder": "http://moonlight.example.com:8080"
+            "placeholder": "http://moonlight.example.com:8080",
+            "about": "Din egen Moonlight Web-server, för strömning från Sunshine-datorer. Alla som kan öppna fjärrskrivbordssessioner kan strömma vilken dator som helst som är parad där."
           },
           "moonlightPublicUrl": {
             "label": "Moonlight Web offentlig adress"
@@ -5396,11 +5512,11 @@
       "permissions": {
         "sessions": {
           "title": "Dela fjärrskrivbordssessioner",
-          "description": "Låt delning av sessioner och samarbetsrum visa denna användares RDP-, VNC- och Telnet-sessioner för andra."
+          "description": "Låt delning av sessioner visa denna användares RDP-, VNC- och Telnet-sessioner för andra."
         },
         "monitor": {
           "title": "Övervaka alla användares fjärrskrivbordsessioner",
-          "description": "Tillåter andra funktioner, som sessionsinspelning, att lista, övervaka och avsluta RDP-, VNC- och Telnet-sessioner för alla användare."
+          "description": "Låter andra funktioner lista, övervaka och avsluta RDP-, VNC- och Telnet-sessioner för alla användare."
         },
         "moonlight": {
           "title": "Konfigurera Moonlight-datorer",
@@ -5469,7 +5585,7 @@
         "confirmRemoveContainer": "Är du säker på att du vill ta bort containern \"{{name}}\"? Denna åtgärd kan inte ångras.",
         "runningContainerWarning": "Varning: Denna container körs för närvarande. Den stoppas först när den tas bort.",
         "loadingContainers": "Laddar containrar...",
-        "manager": "Dockerhanterare",
+        "manager": "Docker-hantering",
         "autoRefresh": "Automatisk uppdatering",
         "timestamps": "Tidsstämplar",
         "lines": "rader",
@@ -5491,12 +5607,18 @@
         "noLogsAvailable": "Inga loggar tillgängliga",
         "noContainersFound": "Inga containrar hittades",
         "noContainersFoundHint": "Inga Docker-containrar är tillgängliga på denna värd",
-        "searchPlaceholder": "Sök efter containrar...",
+        "searchPlaceholder": "Sök bland behållare",
         "allStatuses": "Alla statusar",
         "stateRunning": "Kör",
         "statePaused": "Pausad",
         "stateExited": "Avslutad",
         "stateRestarting": "Startar om",
+        "stateCreated": "Skapad",
+        "stateDead": "Död",
+        "stateRemoving": "Tar bort",
+        "stateHealthy": "Frisk",
+        "stateUnhealthy": "Osund",
+        "stateStarting": "Startar",
         "noContainersMatchFilters": "Inga containrar matchar dina filter",
         "noContainersMatchFiltersHint": "Försök justera din sökning eller dina filterkriterier",
         "failedToFetchStats": "Kunde inte hämta behållarstatistik",
@@ -5516,7 +5638,7 @@
         "read": "Läs",
         "write": "Skriv",
         "pids": "PIDs",
-        "containerInformation": "Behållarinformation",
+        "containerInformation": "Behållare",
         "name": "Namn",
         "id": "ID",
         "state": "Status",
@@ -5543,7 +5665,7 @@
         "clickToConnect": "Klicka på Anslut för att starta en skal-session",
         "connectingTo": "Ansluter till {{containerName}}...",
         "containerNotFound": "Behållaren hittades inte",
-        "backToList": "Tillbaka till lista",
+        "backToList": "Tillbaka",
         "logs": "Loggar",
         "stats": "Statistik",
         "consoleTab": "Konsol",
@@ -5561,7 +5683,7 @@
           "manage": "Stackar",
           "new": "Ny stack",
           "create": "Skapa stack",
-          "search": "Sök bland stackar...",
+          "search": "Sök bland stackar",
           "loading": "Laddar stackar...",
           "empty": "Inga stackar ännu. Stackar finns i {{root}} på denna värd, en mapp för varje.",
           "noMatches": "Inga stackar matchar.",
@@ -5665,7 +5787,7 @@
           "update": "Uppdatera behållare",
           "updateAll": "Uppdatera alla",
           "check": "Sök efter uppdateringar",
-          "available": "{{count}} uppdateringar tillgängliga. Kontrollera igen",
+          "available": "{{count}} uppdateringar tillgängliga",
           "found": "{{count}} bilder har uppdateringar",
           "none": "Alla bilder är uppdaterade",
           "checkFailed": "Kunde inte söka efter uppdateringar",
@@ -5674,7 +5796,7 @@
           "failed": "Kunde inte uppdatera {{name}}: {{error}}"
         },
         "resources": {
-          "search": "Sök...",
+          "search": "Sök",
           "loading": "Laddar...",
           "listFailed": "Kunde inte ladda listan",
           "actionFailed": "Åtgärden misslyckades",
@@ -5793,9 +5915,9 @@
           },
           "dockerSudo": {
             "label": "Kör Docker",
-            "description": "Hur Docker-kommandon körs på denna värd. Sudo med lösenord använder det sparade Sudo-lösenordet för denna värd.",
+            "description": "Hur Docker-kommandon körs på denna värd. Sudo med lösenord använder det sudo-lösenord som är sparat för denna värd.",
             "none": "Direkt",
-            "password": "Med sudo och det sparade Sudo-lösenordet",
+            "password": "Med sudo och det sparade sudo-lösenordet",
             "passwordless": "Med lösenordsfritt sudo"
           },
           "alertProblems": {
@@ -6172,7 +6294,7 @@
       "paletteHintRun": "Kör i den aktiva terminalfliken",
       "host": {
         "startupTitle": "Startkodsnutt",
-        "quickActionsTitle": "Snabbkommandon",
+        "quickActionsTitle": "Snabba åtgärder",
         "quickActionsDescription": "Snabbkommandon visas som knappar i verktygsfältet för servermetriker för att köra kommandon med ett klick.",
         "noQuickActions": "Inga snabbkommandon ännu.",
         "buttonLabel": "Knappetikett",
@@ -6265,9 +6387,7 @@
       "moveToNamedFolder": "Flytta till {{name}}",
       "page": {
         "library": "Snippets",
-        "pick": "Välj en snippet för att se den här",
-        "folderCount_one": "{{count}} snippet",
-        "folderCount_other": "{{count}} snippets"
+        "pick": "Välj en snippet för att se den här"
       },
       "runs": {
         "title": "Körningar",
@@ -6301,10 +6421,28 @@
       },
       "runsInTerminals_one": "Körs i {{count}} vald terminal",
       "runsInTerminals_other": "Körs i {{count}} valda terminaler",
+      "nameRequired": "Ge kodsnutten ett namn",
+      "contentRequired": "Lägg till kommandot eller anteckningstexten",
+      "fixErrors_one": "Åtgärda {{count}} problem innan du sparar",
+      "fixErrors_other": "Åtgärda {{count}} problem innan du sparar",
+      "snippetSection": "Kodsnutt",
       "shareTo": "Användare och roller",
       "picker": {
+        "count_one": "{{count}} av {{total}} vald",
+        "count_other": "{{count}} av {{total}} valda",
         "selectAll": "Markera alla",
-        "noMatches": "Inga värdar matchar"
+        "selectShown": "Visa valda",
+        "noMatches": "Inga värdar matchar",
+        "folder": "Alla värdar i {{name}}"
+      },
+      "summary": {
+        "title": "Sammanfattning",
+        "runs": "Kör detta kommando",
+        "on_one": "På {{count}} värd",
+        "on_other": "På {{count}} värdar",
+        "none": "Inga värdar valda ännu",
+        "more_one": "och {{count}} till",
+        "more_other": "och {{count}} till"
       }
     },
     "tunnels": {
@@ -6312,9 +6450,9 @@
         "addTunnelBtn": "Lägg till tunnel",
         "autoStartDesc": "Anslut automatiskt till denna tunnel när värdens laddas",
         "autoStartLabel": "Starta automatiskt",
-        "endpointHost": "Mål värd",
+        "endpointHost": "Slutpunktsvärd",
         "endpointHostPlaceholder": "Samma värd, SSH-värd eller nåbar värd/IP",
-        "endpointPort": "Mål port",
+        "endpointPort": "Slutpunktsport",
         "maxRetries": "Max antal försök",
         "retryIntervalS": "Försöksintervall (s)",
         "serverTunnelsSection": "Servertunnlar",
@@ -6330,7 +6468,7 @@
         "hostNotFound": "Värd hittades inte",
         "loadingHost": "Laddar värd...",
         "tunnelsMoved": "Lägg till och redigera värdens tunnlar i fliken Tunnlar.",
-        "enableTunneling": "Aktivera tunnlar",
+        "enableTunneling": "Aktivera tunnling",
         "enableTunnelingDesc": "Aktivera SSH-tunnlar för denna värd",
         "tunnelSettings": "Tunnelinställningar"
       },
@@ -6358,13 +6496,13 @@
         "c2sPresetDeleted": "Klienttunnelns förinställning borttagen",
         "c2sPresetLoadError": "Kunde inte ladda klienttunnelns förinställningar",
         "c2sPresetLoaded": "Klienttunnelns förinställning laddad lokalt",
-        "c2sPresetName": "Namn på förinställning",
+        "c2sPresetName": "Förinställningsnamn",
         "c2sPresetNamePlaceholder": "Namn på klientförinställning",
         "c2sPresetRenamed": "Klienttunnelns förinställning döpt om",
         "c2sPresetSaved": "Klienttunnelns förinställning sparad",
         "c2sPresetSyncNote": "Förinställningar är explicita ögonblicksbilder; att ladda en ersätter denna skrivbordsklients lokala lista över klienttunnlar.",
         "c2sPresetToLoad": "Förinställning att ladda",
-        "c2sTunnelPresets": "Förinställningar för klienttunnlar",
+        "c2sTunnelPresets": "Klienttunnel-förinställningar",
         "c2sTunnelPresetsUnavailable": "Förinställningar för klienttunnlar är endast tillgängliga i skrivbordsklienten.",
         "c2sPresetRenameError": "Kunde inte döpa om förinställningen",
         "c2sPresetDeleteError": "Kunde inte ta bort förinställningen",
@@ -6378,7 +6516,7 @@
         "autoNameClientDynamic": "SOCKS {{localPort}} via {{endpoint}}",
         "autoNameClientLocal": "Lokal {{localPort}} → {{endpoint}} {{remotePort}}",
         "autoNameClientRemote": "{{endpoint}} {{remotePort}} → lokal {{localPort}}",
-        "autoStart": "Autostart",
+        "autoStart": "Starta automatiskt",
         "cancel": "Avbryt",
         "canceling": "Avbryter...",
         "clientAutoStartDesc": "Startar när denna skrivbordsklient öppnas och förblir ansluten.",
@@ -6394,12 +6532,12 @@
         "createFirstTunnelMessage": "Du har inte skapat några SSH-tunnlar ännu. Konfigurera tunnelanslutningar i Host Manager för att komma igång.",
         "currentHostPort": "Aktuell värdport",
         "destination": "Destination",
-        "destinationAddress": "Destinationsadress",
-        "destinationPort": "Destinationsport",
+        "destinationAddress": "Måladress",
+        "destinationPort": "Målport",
         "disconnected": "Frånkopplad",
         "duplicateAutoStartBind": "Endast en autostart-klienttunnel kan använda {{bind}}.",
-        "endpointPort": "Endpointport",
-        "endpointSshHost": "Endpoint SSH-värd",
+        "endpointPort": "Slutpunktsport",
+        "endpointSshHost": "Slutpunkts-SSH-värd",
         "endpointSshHostPlaceholder": "Välj en konfigurerad värd",
         "endpointSshHostRequired": "Välj en endpoint SSH-värd för varje klienttunnel.",
         "error": "Fel",
@@ -6426,15 +6564,17 @@
         "localSaveError": "Misslyckades med att spara lokala klienttunnlar",
         "localSaved": "Klienttunnlar sparade",
         "manualControlError": "Misslyckades med att uppdatera tunnelstatus.",
+        "starting": "Startar",
+        "stopping": "Stänger av",
         "maxRetries": "Max antal försök",
         "mode": "Läge",
         "nextRetryIn": "Nästa försök om {{seconds}} sekunder",
         "noClientTunnels": "Inga klienttunnlar konfigurerade på detta skrivbord.",
         "noSshTunnels": "Inga SSH-tunnlar",
         "port": "Port",
-        "remoteBindAddress": "Remote bind-adress",
-        "remoteHost": "Remote Host",
-        "remotePort": "Remote Port",
+        "remoteBindAddress": "Fjärrbindningsadress",
+        "remoteHost": "Fjärrvärd",
+        "remotePort": "Fjärrport",
         "retryInterval": "Försöksintervall (sekunder)",
         "route": "Rutt:",
         "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS via {{endpoint}}",
@@ -6542,6 +6682,7 @@
         "stopFailed": "Kunde inte stoppa programmet.",
         "notConfigured": "Ingen X-server är inställd",
         "notConfiguredHint": "En administratör ställer in X-servern för X11-program i Inställningar, Tunnel, till exempel localhost:0 med VcXsrv eller XQuartz som körs bredvid skrivbordsappen.",
+        "startTitle": "Starta ett program",
         "host": "Värd",
         "pickHost": "Välj en värd",
         "command": "Kommando",
@@ -6628,7 +6769,9 @@
         "renameSet": "Byt namn",
         "noSets": "Inga sparade uppsättningar",
         "setCount_one": "{{count}} tunnel",
-        "setCount_other": "{{count}} tunnlar"
+        "setCount_other": "{{count}} tunnlar",
+        "sectionTunnel": "Tunnel",
+        "sectionRetry": "Start och försök"
       }
     },
     "alerts": {
@@ -6954,9 +7097,11 @@
           "port": "Port",
           "address": "Adress",
           "process": "Process",
-          "search": "Sök bland portar...",
+          "search": "Sök bland portar",
           "allProtocols": "Alla",
-          "noData": "Ingen data för lyssnande portar"
+          "noData": "Ingen data för lyssnande portar",
+          "noMatch": "Inga matchande portar",
+          "filter": "Protokoll"
         },
         "firewall": {
           "title": "Brandvägg",
@@ -7013,12 +7158,12 @@
         "grid": {
           "addCard": "Lägg till kort",
           "empty": "Inga kort ännu. Lägg till ett från listan.",
-          "cards": "Värdmetriker"
+          "cards": "Värdmetrics"
         },
         "undoLayout": "Ångra",
         "redoLayout": "Gör om",
         "transfer": {
-          "open": "Exportera / Importera",
+          "open": "Exportera / importera",
           "title": "Exportera och importera",
           "exportTitle": "Exportera",
           "exportHint": "Sparar dina layouter, hälsokontroller och mallar för instrumentpaneler som en fil. Värdar matchas efter adress och användare vid import.",
@@ -7036,6 +7181,9 @@
           "open": "Dashboardmallar",
           "emptyHint": "Spara nuvarande dashboardlayout ovan, välj sedan vilka värdar den ska tillämpas på.",
           "title": "Dashboardlayoutmallar",
+          "saveSection": "Spara som mall",
+          "applySection": "Tillämpa en mall",
+          "hostsSection": "Värdar",
           "name": "Mallnamn",
           "create": "Spara nuvarande layout som mall",
           "createHint": "Kopierar korten på detta dashboard ({{count}}), ordning, dimensioner, kolumner och visningsinställningar.",
@@ -7080,7 +7228,7 @@
         },
         "managers": {
           "healthCheck": "Hälsokontroller",
-          "diskBreakdown": "Diskfördelning",
+          "diskBreakdown": "Diskuppdelning",
           "topMemory": "Topp efter minne",
           "actionDone": "{{name}} uppdaterad",
           "actionFailed": "Åtgärden misslyckades",
@@ -7186,17 +7334,48 @@
         "hostPage": {
           "totp": "Öppna Värdmetriker en gång för att logga in på denna värd.",
           "failed": "Kunde inte läsa metrik från denna värd.",
+          "cpu": "CPU",
           "memory": "Minne",
+          "swap": "Swap",
+          "disk": "Disk",
           "network": "Nätverk",
           "uptime": "Upptid",
+          "system": "System",
           "processes": "Processer",
+          "ports": "Lyssnande portar",
           "temperature": "Temperatur",
-          "load": "Ladda {{load}}"
+          "logins": "SSH-inloggningar",
+          "ofTotal": "{{used}} av {{total}}",
+          "onMount": "{{used}} av {{total}} på {{mount}}",
+          "load": "Ladda {{load}}",
+          "upRate": "Upp {{rate}}",
+          "interfaces_one": "{{count}} gränssnitt uppe",
+          "interfaces_other": "{{count}} gränssnitt uppe"
         },
         "timeRange": "Tidsintervall",
+        "processesList": "Lista",
+        "processesView": "Processvy",
+        "processesPid": "PID",
+        "processesCpu": "CPU %",
+        "processesMem": "Minne %",
+        "processesSummary": "{{total}} processer | {{running}} körs",
         "process": {
+          "copyPid": "Kopiera process-ID",
+          "copyName": "Kopiera namn",
           "copied": "Kopierad",
-          "send": "Skicka"
+          "signal": {
+            "TERM": "Stoppa (TERM)",
+            "KILL": "Tvinga stopp (KILL)",
+            "HUP": "Hang up (HUP)",
+            "INT": "Avbryt (INT)",
+            "STOP": "Pausa (STOP)",
+            "CONT": "Återuppta (CONT)"
+          },
+          "confirmTitle": "Skicka {{signal}} till {{name}}?",
+          "confirmBody": "Process {{pid}} på denna värd får signalen {{signal}} som din inloggade användare.",
+          "send": "Skicka",
+          "sent": "Skickade {{signal}} till {{name}}",
+          "failed": "Kunde inte skicka signal till {{name}}"
         }
       },
       "metricsHistory": {
@@ -7205,13 +7384,13 @@
         "noData": "Ingen historikdata tillgänglig för detta tidsintervall."
       },
       "hosts": {
-        "tabHostMetrics": "Värdmetriker",
-        "metricsCollectionLabel": "Insamling av metriker",
-        "enableMetricsLabel": "Aktivera metriker",
+        "tabHostMetrics": "Värdmetrics",
+        "metricsCollectionLabel": "Mätdatainsamling",
+        "enableMetricsLabel": "Aktivera mätdata",
         "enableMetricsDesc": "Samla in CPU-, RAM-, disk- och andra metriker från detta värd",
-        "useGlobalMetrics": "Använd globalt intervall",
+        "useGlobalMetrics": "Använd global intervall",
         "useGlobalMetricsDesc": "Ersätt med serverns globala metrikintervall",
-        "metricsIntervalS": "Metrikintervall (s)",
+        "metricsIntervalS": "Mätdataintervall (s)",
         "metricsIntervalDesc2": "Sekunder mellan metrikfoton",
         "excludedMountsLabel": "Exkluderade monteringar",
         "defaultMountLabel": "Huvudmontering",
@@ -7233,7 +7412,7 @@
       },
       "homeWidgets": {
         "noData": "Ingen data tillgänglig",
-        "showCurrentValue": "Visa nuvarande värde",
+        "showCurrentValue": "Visa aktuellt värde",
         "chartMetric": "Mätvärde",
         "metricRange": "Intervall",
         "host": "Värd",
@@ -7268,7 +7447,7 @@
       },
       "permissions": {
         "use": {
-          "title": "Använd värdmätvärden",
+          "title": "Använd värdmetrics",
           "description": "Visa värdmetriker och använd värdhanterarna (processer, hälsokontroller och mer) på värdar du kan nå."
         }
       },
@@ -7344,7 +7523,7 @@
         }
       },
       "plugin": {
-        "name": "Värdmätvärden",
+        "name": "Värdmetrics",
         "description": "Live-statistik för CPU, minne, disk, nätverk och GPU, samt verktyg för att hantera dina värdar."
       },
       "card": {
@@ -7374,7 +7553,7 @@
         "importSkipExisting": "Importera (hoppa över befintliga)",
         "importSSHConfig": "Importera från SSH-konfiguration",
         "importOverwrite": "Importera (skriv över)",
-        "importExportBtn": "Importera / Exportera",
+        "importExportBtn": "Importera och exportera",
         "hostsExported": "Värdar exporterades korrekt",
         "export": {
           "menuItem": "Exportera...",
@@ -7382,7 +7561,7 @@
           "scope": "Omfattning",
           "scopeAll": "Alla",
           "scopeSelected": "Valda",
-          "searchHosts": "Sök värdar...",
+          "searchHosts": "Sök värdar",
           "include": "Inkludera",
           "groupConnection": "Anslutning",
           "groupCredentials": "Inloggningsuppgifter",
@@ -7487,6 +7666,7 @@
           "mremoteng": "Välj confCons.xml från mRemoteNG-mappen i AppData. Sparade lösenord följer med."
         },
         "files": "Filer",
+        "options": "Alternativ",
         "pickFiles": "Välj filer",
         "pickFolder": "Välj mapp",
         "filesPicked_one": "{{count}} fil",
@@ -7521,12 +7701,13 @@
         "file": "Fil",
         "pick": "Välj fil",
         "importing": "Importerar...",
+        "sample": "Exempel",
+        "sampleHint": "En liten fil i det format Termix läser, för att komma igång.",
         "moreErrors_one": "och {{count}} till problem",
         "moreErrors_other": "och {{count}} till problem",
         "jsonHint": "Välj en Termix JSON-fil. Värdar du redan har, med samma adress, port och användarnamn, hoppas över. Upp till 100 värdar åt gången.",
         "jsonOverwriteHint": "Välj en Termix JSON-fil. Värdar du redan har, med samma adress, port och användarnamn, uppdateras. Upp till 100 värdar åt gången.",
-        "sshHint": "Välj en OpenSSH-konfigurationsfil. Varje Host-post blir en värd.",
-        "cancel": "Avbryt"
+        "sshHint": "Välj en OpenSSH-konfigurationsfil. Varje Host-post blir en värd."
       }
     },
     "sso": {
@@ -7593,7 +7774,7 @@
         "userIdentifier": "Sökväg för användaridentifierare",
         "displayName": "Sökväg för användarnamn",
         "scopes": "Omfattningar",
-        "userinfoUrl": "Ersätt Userinfo-URL",
+        "userinfoUrl": "Ersätt userinfo-URL",
         "groupClaim": "Gruppclaim",
         "groupClaimDesc": "Valfritt. Sökvägen till claimen som innehåller användarens grupper. Standardvärdena är groups, roles och sedan group. Använd detta för leverantörer med en anpassad claim (t.ex. Zitadel).",
         "allowedUsers": "Tillåtna användare",
@@ -7603,31 +7784,31 @@
         "caCert": "Anpassat CA-certifikat",
         "caCertDesc": "Valfritt. PEM-kodat CA-certifikat för OIDC-leverantörer som använder en privat eller självsignerad CA. Lämna tomt för att använda systemets certifikatbutik.",
         "signOutAtProvider": "Logga även ut från leverantören",
-        "signOutAtProviderDesc": "När någon loggar ut från Termix, skicka dem till leverantörens utloggningsida så att de också loggas ut där. Lägg till denna Termix-adress som en tillåten omdirigering vid utloggning hos leverantören. Kräver Termix 26.11.3 och fungerar endast i webbläsaren.",
+        "signOutAtProviderDesc": "När någon loggar ut från Termix skickas de till leverantörens utloggnings sida så att de också loggas ut där. Lägg till denna Termix-adress som en tillåten omdirigering vid utloggning hos leverantören. Fungerar endast i webbläsaren.",
         "endSessionUrl": "Utloggnings-URL",
         "endSessionUrlDesc": "Lämna tomt för att använda end_session_endpoint som leverantören listar i sitt upptäcktsdokument.",
-        "samlMetadata": "IdP Metadata-URL",
+        "samlMetadata": "IdP-metadata-URL",
         "samlMetadataDesc": "Valfritt. Klistra in identitetsleverantörens metadata-URL och tryck på Fyll i från metadata.",
         "samlEntryPoint": "Inloggnings-URL",
         "samlEntryPointDesc": "Identitetsleverantörens SAML-inloggnings-URL för HTTP-Redirect-bindningen.",
-        "samlIdpIssuer": "IdP Entitets-ID",
+        "samlIdpIssuer": "IdP-enhets-ID",
         "samlIdpIssuerDesc": "Valfritt. Svar från andra utfärdare avvisas.",
-        "samlIdpCert": "IdP Signeringscertifikat",
+        "samlIdpCert": "IdP-signeringscertifikat",
         "samlIdpCertDesc": "PEM. Klistra in fler än ett under ett certifikatbyte.",
         "samlNameIdFormat": "NameID-format",
         "samlNameIdFormatDesc": "Valfritt. Lämna tomt för att låta identitetsleverantören välja.",
         "samlIdentifierAttr": "Attribut för användaridentifierare",
         "samlIdentifierAttrDesc": "Lämna tomt för att använda NameID.",
         "samlEmailAttr": "E-postattribut",
-        "samlNameAttr": "Användarnamnsattribut",
+        "samlNameAttr": "Attribut för användarnamn",
         "samlGroupsAttr": "Grupperattribut",
         "samlAttrDesc": "Lämna tomt för att försöka med vanliga namn. Separera flera med kommatecken.",
         "samlWantResponseSigned": "Hela svaret måste vara signerat",
         "samlWantResponseSignedDesc": "Avstängt, endast assertionen behöver vara signerad, vilket alla identitetsleverantörer gör.",
-        "samlSpKey": "Nyckel för att signera begäranden",
+        "samlSpKey": "Nyckel för begärandsignering",
         "samlSpKeyDesc": "Valfritt. En PEM-privatnyckel för att signera inloggningsbegäranden med, för leverantörer som kräver det.",
         "samlSpKeyKeep": "En nyckel är sparad. Lämna detta tomt för att behålla den.",
-        "samlSpCert": "Certifikat för att signera begäranden",
+        "samlSpCert": "Certifikat för begärandsignering",
         "samlSpCertDesc": "Certifikatet för nyckeln ovan. Det hamnar i metadata."
       },
       "links": {
@@ -7651,11 +7832,15 @@
         },
         "allowSelfLink": {
           "label": "Tillåt användare att koppla sitt konto",
-          "description": "Användare kan koppla ett konto för enkel inloggning till sitt Termix-konto i Inställningar, Säkerhet. Om det är avstängt kan endast administratörer koppla konton."
+          "description": "Användare kan länka ett single sign-on-konto till sitt Termix-konto under Inställningar, Konto. Om det är inaktiverat kan endast administratörer länka konton."
         },
         "silentLoginDefault": {
           "label": "Logga in automatiskt med SSO",
           "description": "Skicka besökare direkt till den första SSO-leverantören istället för att visa inloggningsformuläret. Miljövariabeln OIDC_SILENT_LOGIN_DEFAULT åsidosätter detta."
+        },
+        "providers": {
+          "label": "Inloggningsleverantörer",
+          "description": "OpenID Connect, SAML, GitHub, Google, LDAP och Active Directory."
         }
       },
       "plugin": {
@@ -7695,7 +7880,7 @@
         "hidePreview": "Dölj rapport"
       },
       "plugin": {
-        "name": "Användarstatistik",
+        "name": "Användningsstatistik",
         "description": "Skickar en liten anonym daglig rapport så att vi kan se hur Termix används."
       },
       "firstRun": {
@@ -7907,7 +8092,7 @@
           "pluginUserSettings": "Inställningar för tillägg",
           "sharedHosts": "Värdar delade med dig",
           "sharedCredentials": "Inloggningsuppgifter delade med dig",
-          "vaultProfiles": "Vault-profiler",
+          "vaultProfiles": "Certifikatprofiler",
           "snippetFolders": "Mappar för kodsnuttar",
           "snippets": "Kodsnuttar",
           "dashboardServiceLinks": "Länkar till tjänster",
@@ -8064,13 +8249,13 @@
         "viewMenu": "Visa"
       },
       "commandPalette": {
-        "searchPlaceholder": "Sök bland värdar, kommandon eller inställningar...",
+        "searchPlaceholder": "Sök efter värdar, kommandon eller inställningar",
         "quickActions": "Snabbåtgärder",
         "navigation": "Navigation",
         "orShortcut": "eller",
         "addNewHost": "Lägg till ny värd",
         "adminSettings": "Administratörsinställningar",
-        "addCredential": "Lägg till inloggningsuppgifter",
+        "addCredential": "Lägg till inloggningsuppgift",
         "recentActivity": "Senaste aktiviteten",
         "serversAndHosts": "Servrar & värdar",
         "noHostsFound": "Inga värdar hittades som matchar \"{{search}}\"",
@@ -8099,9 +8284,9 @@
         "show": "Visa",
         "sectionOpen": "Öppna",
         "sectionBackground": "Bakgrund",
-        "backgroundDesc": "Sessioner finns kvar i {{minutes}} minuter efter frånkoppling och kan återanslutas.",
+        "backgroundDesc": "Behålls {{minutes}} min efter stängning",
         "expiresIn": "Upphör om {{duration}}",
-        "search": "Sök bland anslutningar...",
+        "search": "Sök bland anslutningar",
         "noSearchResults": "Inga anslutningar matchar din sökning",
         "rename": "Byt namn på session",
         "forgetConfirm": "Avsluta bakgrundssessionen för {{name}}?",
@@ -8113,8 +8298,7 @@
         "credentialName": "t.ex. Produktions-SSH-nyckel",
         "optionalDetails": "Valfria detaljer...",
         "sshUsername": "t.ex. root eller deploy",
-        "hostAddress": "10.0.0.1 eller example.com",
-        "hostName": "t.ex. Webbserver Produktion"
+        "hostAddress": "10.0.0.1 eller example.com"
       },
       "dashboard": {
         "reportBug": "Rapportera ett fel",
@@ -8135,7 +8319,7 @@
         "manageUsersAndRoles": "Hantera användare och roller",
         "manageYourAccount": "Hantera ditt konto",
         "hostStatus": "Värdstatus",
-        "checking": "KONTROLLERAR",
+        "checking": "Kontrollerar",
         "commandPalette": "Kommandopalette",
         "done": "Klar",
         "hostsAvailable": "Tillgängliga värdar",
@@ -8154,24 +8338,24 @@
         "forceHttpsDesc": "Skicka vanlig HTTP till HTTPS och be webbläsare att stanna på HTTPS. Fungerar endast när Termix själv serverar HTTPS.",
         "forceHttpsNoTls": "HTTPS är inaktiverat i Termix, så inget omdirigeras. Aktivera ENABLE_SSL eller omdirigera i din omvänd proxy.",
         "forceHttpsFailed": "Kunde inte ändra HTTPS-inställningen",
-        "searchUsers": "Sök bland användare...",
+        "searchUsers": "Sök efter användare",
         "noUsers": "Inga användare",
         "noUsersMatch": "Inga användare matchar din sökning",
         "pageOf": "Sida {{page}} av {{total}}",
-        "createUser": "Skapa",
+        "createUser": "Lägg till användare",
         "newRole": "Ny roll",
         "roleName": "Namn",
         "roleDisplayName": "Visningsnamn",
         "roleDescription": "Beskrivning",
-        "createRole": "Skapa",
+        "createRole": "Lägg till roll",
         "creating": "Skapar...",
         "authTypeDual": "Dubbelautentisering",
         "authTypeExternal": "Extern",
         "authTypeLocal": "Lokal",
-        "adminBadge": "ADMIN",
-        "systemBadge": "SYS",
-        "customBadge": "ANPASSAD",
-        "youBadge": "DU",
+        "adminBadge": "Administratör",
+        "systemBadge": "System",
+        "customBadge": "Anpassad",
+        "youBadge": "Du",
         "sessionActive": "Aktiv: {{time}}",
         "sessionExpires": "Utl: {{time}}",
         "revokeAll": "Alla",
@@ -8244,16 +8428,12 @@
             "connectToAction": "Anslut till {{name}}",
             "sshProtocol": "SSH",
             "noTarget": "Inget installerat kan ansluta till denna värdtyp",
-            "loadingTargets": "Laddar anslutningsmetoder...",
-            "where": "Var",
-            "who": "Vem",
-            "hostLabel": "Värd",
-            "authLabel": "Autentisering"
+            "loadingTargets": "Laddar anslutningsmetoder..."
           },
           "keybindings": {
             "description": "Bind tangenter till åtgärder i terminalen och appen, eller ändra de inbyggda genvägarna.",
             "defaultsHeading": "Inbyggda genvägar",
-            "fixedHeading": "Appgenvägar",
+            "fixedHeading": "App-genvägar",
             "fixed": {
               "splitRight": "Dela åt höger",
               "splitDown": "Dela nedåt",
@@ -8294,9 +8474,9 @@
             "storageModeLocal": "Webbläsare",
             "storageModeCloud": "Databas",
             "storageModeDescription": "Webbläsaren sparar inställningar endast i denna webbläsare. Databasen synkroniserar med servern och laddas på alla enheter.",
-            "resetToDefaults": "Återställ till standard",
+            "resetToDefaults": "Återställ till standardvärden",
             "resetToDefaultsSuccess": "Inställningar har återställts till standard.",
-            "storageModeSwitch": "Lagring av preferenser",
+            "storageModeSwitch": "Lagring av inställningar",
             "sectionAccount": "Konto",
             "desktopProfileTitle": "Endast denna enhet",
             "desktopProfileDescription": "Denna profil finns på denna enhet och loggar in självständigt. Länka den till en Termix-server för att använda samma värdar och inställningar på alla enheter.",
@@ -8343,25 +8523,25 @@
             "confirmTabCloseDesc": "Fråga innan terminalflikar stängs",
             "showTabNumbers": "Visa fliknummer",
             "showTabNumbersDesc": "Visa ett nummer på varje flik för att underlätta distinktionen mellan dem",
-            "tabTitleWidth": "Fliktitelns bredd",
+            "tabTitleWidth": "Bredd på fliktitel",
             "tabTitleWidthDesc": "Långa fliktitlar avslutas med ... och visas i full längd vid hovring",
             "tabTitleWidth_small": "Liten",
             "tabTitleWidth_medium": "Medium",
             "tabTitleWidth_large": "Stor",
             "tabTitleWidth_none": "Ingen gräns",
-            "settingsAppRail": "App-lista",
+            "settingsAppRail": "Appfält",
             "sidebarSettingsMoved": "Inställningarna för visning av värdlistan har flyttats till panelen Anpassa lista, som öppnas från verktygsfältet för Värdar.",
             "showHostTags": "Visa värdtaggar",
             "showHostTagsDesc": "Visa taggar i värdlistan",
             "statusColors": "Verkliga statusfärger",
             "statusColorsDesc": "Använd grönt/rött för online/offline-status istället för accentfärgen",
-            "pinAppRail": "Fäst app-lista",
+            "pinAppRail": "Fäst appfält",
             "pinAppRailDesc": "Håll den vänstra app-listan alltid utökad istället för att utöka vid hovring",
-            "expandAppRailOnHover": "Utöka app-lista vid hovring",
+            "expandAppRailOnHover": "Utöka appfält vid hovring",
             "expandAppRailOnHoverDesc": "Tillåt att den vänstra app-listan utökas när pekaren flyttas över den",
             "appRailHoverPushesContent": "Flytta innehåll vid utökning",
             "appRailHoverPushesContentDesc": "Gör plats för det utökade fältet istället för att öppna det över sidan. Öppna sessioner, som fjärrskrivbord, ändrar storlek varje gång",
-            "showPinAppRailButton": "Visa knapp för att fästa app-lista",
+            "showPinAppRailButton": "Visa knapp för att fästa appfält",
             "showPinAppRailButtonDesc": "Visa en knapp i app-listan för att fästa den öppen. Avstängd som standard.",
             "settingsNavigation": "Navigation",
             "navigationTabsDesc": "Välj vilka flikar som visas i app-listan",
@@ -8387,6 +8567,7 @@
             "apiKeyCreatedWarning": "Nyckel skapad. Kopiera den nu, den visas inte igen.",
             "copyApiKey": "Kopiera API-nyckel",
             "copiedToClipboard": "Kopierat till urklipp",
+            "apiKeyCount_one": "{{count}} nyckel",
             "apiKeyCount_other": "{{count}} nycklar",
             "newKey": "Ny nyckel",
             "noApiKeys": "Inga API-nycklar ännu.",
@@ -8447,8 +8628,7 @@
             "profileSaveFailed": "Kunde inte spara",
             "keepWebLogins": "Behåll inloggningar på webbplatser efter omstart",
             "keepWebLoginsDesc": "Webbsidor som visas i appen förblir inloggade efter att Termix startas om, tills webbplatsen avslutar sessionen. Utloggning från Termix rensar dessa. Cookies är krypterade, medan annan webbplatsdata sparas i appens datamapp.",
-            "keepWebLoginsUnavailable": "Den här enheten har inget skyddat lagring, så inloggningar på webbplatser behålls endast tills Termix stängs.",
-            "apiKeyCount_one": "{{count}} nyckel"
+            "keepWebLoginsUnavailable": "Den här enheten har inget skyddat lagring, så inloggningar på webbplatser behålls endast tills Termix stängs."
           }
         }
       },
@@ -8625,8 +8805,7 @@
         "ipFamilyPreferIpv6": "Föredra IPv6",
         "ipFamilyIpv4": "Endast IPv4",
         "ipFamilyIpv6": "Endast IPv6",
-        "ipFamilyDesc": "Vilken adress som ska användas när värdnamnet har både IPv4- och IPv6-adresser. Används inte via en jump host eller proxy.",
-        "moreOptions": "Fler alternativ"
+        "ipFamilyDesc": "Vilken adress som ska användas när värdnamnet har både IPv4- och IPv6-adresser. Används inte via en jump host eller proxy."
       },
       "permissions": {
         "branding": {
@@ -8668,15 +8847,12 @@
         "hostClickSettings": "När du klickar på en värd",
         "existingTabBehavior": "När en flik redan är öppen",
         "connectFromDesktop": "Anslut från (skrivbord)",
-        "folderNestingHint": "Mapp/Undermapp",
+        "folderNestingHint": "Mapp/undermapp",
         "clickOpensDesc": "Vad ett klick på en värd gör. Välj något annat för en specifik värd från dess meny.",
         "clickAuto": "Första sättet att ansluta",
         "useDefaultNamed": "Standard ({{name}})",
         "moreTools": "Fler verktyg",
-        "more": "Fler",
-        "rowButtons": "Knappar på värdens rader",
-        "useDefaultButtons": "Använd standardknapparna",
-        "perHostHint": "För att ändra dem för en specifik värd, använd Knappar på värdens rader i dess meny."
+        "more": "Fler"
       }
     },
     "classic-themes": {
@@ -8687,14 +8863,17 @@
     },
     "cloud-providers": {
       "plugin": {
-        "name": "Cloud-leverantörer"
+        "name": "Cloud-leverantörer",
+        "description": "Importera värdar från AWS, Azure, Google Cloud, DigitalOcean, Hetzner och andra molntjänster, och håll dem synkroniserade."
       },
       "permissions": {
         "view": {
-          "title": "Visa molnkonton"
+          "title": "Visa molnkonton",
+          "description": "Behållen från Cloud Providers-pluginet. Alla ser nu bara sina egna källor."
         },
         "manage": {
-          "title": "Hantera molnkonton"
+          "title": "Hantera molnkonton",
+          "description": "Lägg till molnkonton som värdkällor, importera deras maskiner och synkronisera dem."
         }
       },
       "providers": {
@@ -8712,19 +8891,44 @@
       "fields": {
         "accessKeyId": "Access key ID",
         "secretAccessKey": "Secret access key",
+        "sessionToken": "Sessionstoken",
+        "regions": "Regioner",
         "service": "Tjänst",
         "tenantId": "Tenant-ID",
         "clientId": "Klient-ID",
         "clientSecret": "Klienthemlighet",
         "subscriptionId": "Prenumerations-ID",
         "serviceAccount": "Nyckel för tjänstekonto (JSON)",
+        "projectId": "Projekt-ID",
         "token": "API-token",
         "tenancyId": "Tenancy-OCID",
         "userId": "Användar-OCID",
         "fingerprint": "API-nyckelns fingeravtryck",
         "privateKey": "Privat nyckel (PEM)",
+        "compartments": "Fack OCIDs",
         "secretKey": "Hemlig nyckel",
+        "zones": "Zoner",
+        "username": "API-användarnamn",
+        "password": "API-lösenord",
         "address": "Adress att använda"
+      },
+      "hints": {
+        "aws": "Använd en skrivskyddad IAM-nyckel. Den behöver behörigheterna ec2:DescribeInstances och ec2:DescribeRegions, samt lightsail:GetInstances för Lightsail.",
+        "regions": "Tomt läser alla regioner.",
+        "sessionToken": "Endast för tillfälliga nycklar.",
+        "azure": "Använd en appregistrering med endast rollen Läsare på prenumerationen.",
+        "gcp": "Klistra in nyckelfilen för ett tjänstekonto med endast rollen Compute Viewer.",
+        "project": "Tomt använder projektet i nyckelfilen.",
+        "digitalocean": "Använd en skrivskyddad token. Den behöver behörigheten droplet:read.",
+        "hetzner": "Använd en token med läsbehörighet. Den ser ett projekt.",
+        "linode": "Använd en token med skrivskyddad åtkomst till Linodes och inget annat.",
+        "vultr": "Vultr har inga skrivskyddade nycklar, så tillåt endast denna från adressen för din Termix-server.",
+        "oracle": "Använd API-nyckeln för en användare vars grupp endast får läsa instance-family och virtual-network-family.",
+        "privateKey": "En nyckel med ett lösenfras fungerar inte.",
+        "compartments": "Tomt läser endast den översta nivån av tenancy.",
+        "scaleway": "Använd en API-nyckel med endast behörigheten InstancesReadOnly.",
+        "zones": "Tomt läser varje zon i Paris, Amsterdam och Warszawa.",
+        "upcloud": "Använd ett underkonto med API-åtkomst som endast kan se dina servrar."
       },
       "services": {
         "ec2": "EC2",
@@ -8735,6 +8939,20 @@
         "public-first": "Offentlig, annars privat",
         "public": "Endast offentlig",
         "private": "Endast privat"
+      },
+      "errors": {
+        "refused": "Molntjänsten avvisade nyckeln. Den kan vara felaktig, utgången eller sakna läsrättigheter.",
+        "rateLimited": "Molntjänsten får för många förfrågningar just nu. Försök igen senare.",
+        "unreachable": "Kunde inte nå molntjänsten",
+        "status": "Molntjänsten svarade med fel {{status}}",
+        "badAnswer": "Molntjänsten gav ett svar som Termix inte kan läsa",
+        "tooMany": "Molntjänsten listar fler maskiner än vad en källa kan läsa",
+        "badRegion": "{{region}} är inte en region",
+        "badTenant": "Tenant-ID:t är inte giltigt",
+        "badServiceAccount": "Detta är inte en nyckelfil för ett tjänstekonto från Google",
+        "badPrivateKey": "Den privata nyckeln kan inte användas. Den måste vara en PEM-nyckel utan lösenfras.",
+        "noProject": "Nyckelfilen namnger inget projekt, så fyll i projekt-ID:t",
+        "zoneDown": "Google Cloud kunde inte läsa en av sina zoner. Försök igen senare."
       }
     },
     "homepage": {
@@ -8743,7 +8961,7 @@
       },
       "dashboard": {
         "serviceLinks": "Dina länkar",
-        "homepagePreview": "Förhandsgranskning av startsida"
+        "homepagePreview": "Förhandsvisning av startsida"
       },
       "dashboardTab": {
         "serviceLinksEmpty": "Inga länkar ännu. Lägg till de webbsidor du öppnar ofta.",
@@ -8766,8 +8984,8 @@
         "zoomIn": "Zooma in",
         "zoomOut": "Zooma ut",
         "noWidgets": "Öppna Anpassa för att lägga till din första widget",
-        "openFullView": "Öppna fullskärmsvy",
-        "previewTitle": "Förhandsgranskning av startsida",
+        "openFullView": "Öppna fullständig vy",
+        "previewTitle": "Förhandsvisning av startsida",
         "cancel": "Avbryt",
         "save": "Spara",
         "title_label": "Titel",
@@ -8803,7 +9021,7 @@
         "rssLoadError": "Kunde inte ladda flödet",
         "rssNoItems": "Inga objekt",
         "noHostSelected": "Ingen värd vald",
-        "displayedMetrics": "Visade mått",
+        "displayedMetrics": "Visade mätvärden",
         "metricCpu": "CPU",
         "metricMemory": "Minne",
         "metricDisk": "Disk",
@@ -8836,7 +9054,7 @@
         "layout": "Layout",
         "showStatus": "Visa status",
         "noActivity": "Ingen aktivitet",
-        "widgetPingStatusName": "Pingstatus",
+        "widgetPingStatusName": "Ping-status",
         "widgetRecentActivityName": "Senaste aktiviteten",
         "sshTerminalNoHost": "Ingen värd konfigurerad",
         "sshTerminalConnect": "Anslut",
@@ -8863,7 +9081,7 @@
         "targetDate": "Måldatum",
         "searchEngine": "Sökmotor",
         "customSearchUrl": "Anpassad sök-URL",
-        "searchPlaceholder": "Sök...",
+        "searchPlaceholder": "Sök",
         "searchGo": "Gå",
         "searchPlaceholderLabel": "Platshållartext",
         "searchPlaceholderHint": "Text som visas i sökfältet",
@@ -8873,7 +9091,7 @@
         "addSearchShortcut": "Lägg till genväg",
         "fontSize": "Teckenstorlek",
         "textAlign": "Textjustering",
-        "fontWeight": "Tecknstil",
+        "fontWeight": "Teckenvikt",
         "clearColor": "Rensa färg",
         "imageFit": "Bildanpassning",
         "imageLinkUrl": "Länk-URL",
@@ -8893,6 +9111,21 @@
         "addService": "Lägg till tjänst",
         "showLabels": "Visa etiketter",
         "iconSize": "Ikonstorlek",
+        "sizeSmall": "Liten",
+        "sizeMedium": "Medium",
+        "sizeLarge": "Stor",
+        "fitContain": "Innehåll",
+        "fitCover": "Täck",
+        "fitFill": "Fyll",
+        "displayValue": "Värde",
+        "displayTable": "Tabell",
+        "engineCustom": "Anpassad",
+        "alignLeft": "Vänster",
+        "alignCenter": "Centrerad",
+        "alignRight": "Höger",
+        "weightNormal": "Normal",
+        "weightSemibold": "Halvfet",
+        "weightBold": "Fet",
         "noDashboardLinks": "Inga dashboard-länkar konfigurerade",
         "noLimit": "Ingen gräns",
         "sectionHeading": "Sektionsrubrik",
@@ -8945,7 +9178,7 @@
             "description": "En rubrik för en grupp widgets"
           },
           "host_grid": {
-            "name": "Värdnät",
+            "name": "Värdrutnät",
             "description": "Översiktsnät med live-status för alla dina SSH-värdar"
           },
           "host_status": {
@@ -8965,7 +9198,7 @@
             "description": "Grupperade länkar organiserade i märkta sektioner"
           },
           "markdown_notes": {
-            "name": "Markdown-anteckningar",
+            "name": "Markdown-noteringar",
             "description": "Anteckningar med valfri Markdown-rendering och redigering på plats"
           },
           "notes": {
@@ -8993,11 +9226,11 @@
             "description": "Snabbsök med Google, DuckDuckGo, Bing eller en anpassad sökmotor"
           },
           "search_links": {
-            "name": "Sök-genvägar",
+            "name": "Sökgenier",
             "description": "Snabbknappar för att söka i olika motorer"
           },
           "service_grid": {
-            "name": "Tjänstenät",
+            "name": "Tjänsterutnät",
             "description": "Ett nät av tjänstekort med ikoner och länkar"
           },
           "service_link": {
@@ -9025,7 +9258,7 @@
             "description": "Live-väder för valfri plats"
           },
           "docker_widget": {
-            "name": "Docker-hanterare",
+            "name": "Dockerhanterare",
             "description": "Inbäddad Docker-containerhanterare för en konfigurerad värd"
           },
           "file_manager_widget": {
@@ -9037,7 +9270,7 @@
             "description": "Inbäddad SSH-tunnelhanterare för en konfigurerad värd"
           },
           "metrics_chart": {
-            "name": "Måttgraf",
+            "name": "Mätvärdesdiagram",
             "description": "Historisk graf för CPU, minne, disk eller nätverk för en värd"
           }
         },
@@ -9069,11 +9302,20 @@
       "plugin": {
         "name": "Warpgate",
         "description": "Anslut till värdar via en Warpgate SSH-bastion."
+      },
+      "settings": {
+        "host": {
+          "useWarpgate": {
+            "label": "Warpgate-bastion",
+            "description": "Skickar det sparade lösenordet till Warpgate åt dig, så att bara godkännandet i webbläsaren återstår."
+          }
+        }
       }
     },
     "tailscale": {
       "plugin": {
-        "name": "Tailscale"
+        "name": "Tailscale",
+        "description": "Anslut med Tailscale SSH och importera tailnet-enheter som värdar."
       },
       "hosts": {
         "filterAuthTailscale": "Tailscale",
@@ -9085,7 +9327,42 @@
       },
       "fields": {
         "apiKey": "API-nyckel",
-        "address": "Adress att använda"
+        "url": "Serveradress",
+        "address": "Adress att använda",
+        "ssh": "Tailscale SSH"
+      },
+      "hints": {
+        "apiKey": "En OAuth-klienthemlighet med endast behörigheten devices:core:read fortsätter att fungera. En API-åtkomsttoken upphör att gälla efter högst 90 dagar.",
+        "headscaleKey": "En API-nyckel för din Headscale-server. Den slutar fungera när den löper ut.",
+        "url": "Adressen dina enheter använder för att logga in.",
+        "address": "Ett MagicDNS-namn fungerar bara när Termix-servern använder MagicDNS.",
+        "ssh": "De andra enheterna använder inloggningsuppgifterna nedan."
+      },
+      "options": {
+        "address": {
+          "ip": "Tailscale-adress",
+          "name": "MagicDNS-namn"
+        },
+        "ssh": {
+          "auto": "Använd det på enheter där det är aktiverat",
+          "off": "Använd det inte"
+        }
+      },
+      "settings": {
+        "privateHosts": {
+          "label": "Tillåtna privata Headscale-servrar",
+          "description": "Privata eller loopback-värdnamn eller IP-adresser för Headscale-servrar som vem som helst kan lägga till som värdkälla. Administratörer kan redan lägga till sina egna. Separera poster med kommatecken eller nya rader."
+        }
+      },
+      "errors": {
+        "keyRefused": "Nyckeln avvisades. Den har löpt ut, återkallats eller är felaktig. Skapa en ny och ange den här.",
+        "noRights": "Nyckeln har inte behörighet att läsa enheter. Skapa en med läsplåtsåtkomst till enheter.",
+        "rateLimited": "För många förfrågningar just nu. Försök igen senare.",
+        "unreachable": "Kunde inte nå servern",
+        "private": "Denna server har en privat adress. En administratör måste tillåta den under Anslutningar i serverinställningarna.",
+        "badAddress": "Ange hela serveradressen, t.ex. https://headscale.example.com",
+        "status": "Servern svarade med fel {{status}}",
+        "badAnswer": "Servern gav ett svar som Termix inte kan läsa"
       }
     },
     "opkssh": {
@@ -9128,15 +9405,17 @@
     },
     "vault": {
       "editor": {
-        "profile": "Signeringsprofil",
-        "selectProfile": "Välj en signeringsprofil...",
-        "sharedProfile": "{{name}} (delad)"
+        "profile": "Certifikatprofil",
+        "selectProfile": "Välj en certifikatprofil",
+        "sharedProfile": "{{name}} (delad)",
+        "certHint": "Inställningarna kommer från certifikatprofilen. Du loggar in med OIDC när du ansluter. Inga hemligheter lagras.",
+        "unknownProfile": "Profil {{id}} (finns inte i din lista)"
       },
       "profiles": {
         "new": "Ny profil",
-        "manage": "Hantera signeringsprofiler",
-        "name": "Visningsnamn",
-        "provider": "Signerare",
+        "manage": "Hantera certifikatprofiler",
+        "name": "Namn",
+        "provider": "Typ",
         "providers": {
           "vault": "HashiCorp Vault",
           "openbao": "OpenBao",
@@ -9147,61 +9426,75 @@
         "oidcMount": "OIDC-autentiseringsmontering",
         "oidcRole": "OIDC-roll",
         "sshMount": "SSH-hemlighetsmontering",
-        "sshRole": "Roll för SSH-signering",
+        "sshRole": "SSH-signeringsroll",
         "validPrincipals": "Giltiga principaler",
-        "keyType": "Typ av tillfällig nyckel",
+        "keyType": "Nyckeltyp",
         "shareWithAll": "Dela med alla användare",
         "create": "Skapa profil",
-        "created": "Signeringsprofil skapad",
-        "saved": "Signeringsprofil sparad",
-        "deleted": "Signeringsprofil raderad",
-        "saveFailed": "Misslyckades med att spara signeringsprofilen",
-        "deleteFailed": "Misslyckades med att radera signeringsprofilen",
+        "created": "Certifikatprofil skapad",
+        "saved": "Certifikatprofil sparad",
+        "deleted": "Certifikatprofil raderad",
+        "saveFailed": "Misslyckades med att spara certifikatprofilen",
+        "deleteFailed": "Misslyckades med att radera certifikatprofilen",
         "save": "Spara profil",
         "validationError": "Namn, serveradress och roll för SSH-signerare krävs",
-        "none": "Inga signeringsprofiler ännu.",
+        "none": "Inga certifikatprofiler ännu",
         "sharedBadge": "delad",
         "edit": "Redigera",
         "delete": "Radera",
-        "deleteConfirm": "Vill du radera signeringsprofilen {{name}}?",
+        "deleteConfirm": "Radera certifikatprofilen {{name}}?",
         "caUrl": "CA-URL",
         "fingerprint": "Rotfingeravtryck (SHA-256)",
         "fingerprintHint": "Rotcertifikatets fingeravtryck, som visas av kommandot step ca bootstrap.",
         "provisioner": "Namn på OIDC-provisioner",
         "requireUsername": "Kräv värdens användarnamn i certifikatet",
         "requireUsernameHint": "Stäng av när ditt CA lägger till andra principaler i certifikatet och servern kartlägger dem till inloggningsnamnet, till exempel med AuthorizedPrincipalsFile.",
+        "title": "Certifikatprofiler",
+        "provisionerHint": "Namnet på CA:s OIDC-provisioner.",
+        "server": "Server",
+        "signing": "Signering",
         "editTitle": "Redigera {{name}}",
-        "required": "Obligatorisk"
+        "required": "Obligatorisk",
+        "validationErrorStepCa": "Namn, CA-URL, fingeravtryck och provisioner krävs",
+        "stopSharing": "Sluta dela",
+        "loadFailed": "Misslyckades med att läsa in certifikatprofiler"
       },
-      "hosts": {},
+      "hosts": {
+        "filterAuthSshCert": "SSH-certifikat"
+      },
       "dialog": {
         "title": "Autentisering krävs",
         "providerTitle": "Autentisering krävs för {{provider}}",
-        "description": "Slutför autentiseringen i din webbläsare för att fortsätta. Certifikatet förblir giltigt så länge din signerare tillåter det.",
-        "openBrowser": "Öppna webbläsare för autentisering",
+        "description": "Slutför autentiseringen i din webbläsare för att fortsätta. Certifikatet förblir giltigt så länge din signerare tillåter.",
+        "openBrowser": "Öppna webbläsare för att logga in",
         "waiting": "Väntar på autentisering i webbläsaren...",
         "failed": "Inloggningen misslyckades. Försök igen.",
         "authenticating": "Bearbetar autentisering..."
       },
       "permissions": {
         "use": {
-          "title": "Använd SSH-certifikatsignering",
-          "description": "Skapa signeringsprofiler och anslut till värdar som använder Vault eller OpenBao."
+          "title": "Använd SSH-certifikat",
+          "description": "Skapa certifikatprofiler och anslut till värdar som loggar in med Vault, OpenBao eller step-ca."
         },
         "share": {
-          "title": "Dela signeringsprofiler",
-          "description": "Markera en signeringsprofil som delad så att alla användare kan välja den."
+          "title": "Dela certifikatprofiler",
+          "description": "Markera en certifikatprofil som delad så att alla användare kan välja den."
         }
       },
       "settings": {
-        "redirectUri": {},
+        "redirectUri": {
+          "vaultLabel": "Omdirigerings-URI för Vault och OpenBao",
+          "vaultHint": "Lägg till detta i allowed_redirect_uris för varje Vault- eller OpenBao-OIDC-roll som Termix loggar in med.",
+          "stepCaLabel": "Omdirigerings-URI för Step CA",
+          "stepCaHint": "Tillåt detta hos identitetsleverantören bakom CA:s OIDC-provisioner."
+        },
         "privateHosts": {
           "label": "Tillåtna privata signeringsvärdar",
-          "description": "Privata eller loopback-värdnamn eller IP-adresser för Vault eller OpenBao som vilkensomhelst användares egen profil får använda. Delade profiler och profiler skapade av personer som har behörighet att dela får redan använda dem. Separera poster med kommatecken eller nya rader."
+          "description": "Privata eller loopback-värdnamn eller IP-adresser för Vault, OpenBao, step-ca eller identitetsleverantörer som vilkens som helst egen profil får använda. Delade profiler och profiler skapade av personer som kan dela kan redan nå sin egen server. Separera poster med kommatecken eller nya rader."
         },
         "host": {
           "profileId": {
-            "label": "Signeringsprofil"
+            "label": "Certifikatprofil"
           }
         }
       },
@@ -9324,12 +9617,21 @@
         "gcp-secret-manager": "Använd en service account key med rollen Secret Manager Secret Accessor. Lägg till /version för att binda till en specifik version, annars används den senaste. Referens:"
       },
       "picker": {
-        "open": "Välj från ett valv",
+        "open": "Bläddra",
         "search": "Sök efter objekt",
         "close": "Stäng",
         "loading": "Laddar objekt",
         "empty": "Inga objekt hittades",
-        "failed": "Kunde inte lista objekten. Kontrollera att valvet är upplåst."
+        "failed": "Kunde inte lista objekten",
+        "noSources": "Lägg till en hemlighetskälla för att bläddra i dess objekt, eller klistra in en referens.",
+        "denied": "Detta inloggning kan inte lista här. Ange en sökväg den kan läsa, t.ex. secret/myapp, eller klistra in referensen.",
+        "deniedAll": "Detta inloggning kan inte lista hemligheter. Ange eller klistra in referensen istället.",
+        "source": "Hemlighetskälla",
+        "path": "Startsökväg",
+        "pathPlaceholder": "Startsökväg, t.ex. secret/myapp",
+        "locked": "Ditt vault är låst.",
+        "truncated": "Endast de första 100 visas. Sök för att begränsa resultaten.",
+        "useUsername": "Använd dess användarnamn också"
       },
       "unlock": {
         "title": "Lås upp valv",
@@ -9357,18 +9659,28 @@
         "retry": "Upplåst. Anslut till värdet igen.",
         "none": "Inget valv att låsa upp",
         "noneHint": "Be en administratör att lägga till en Bitwarden- eller Vaultwarden-källa där varje användare loggar in.",
+        "method": "Inloggningsmetod",
         "failed": "Inloggningen misslyckades"
       },
       "name": "Namn",
+      "none": "Inga hemkällor ännu",
+      "loadFailed": "Kunde inte ladda hemkällorna",
+      "saveFailed": "Kunde inte spara hemkällan",
+      "deleteFailed": "Kunde inte ta bort hemkällan",
       "editTitle": "Redigera {{name}}",
+      "sourceSection": "Källa",
       "editor": {
+        "useAs": "Använd som",
         "password": "Lösenord",
-        "passphrase": "Nyckelns lösenfras (valfritt)"
+        "key": "SSH-nyckel",
+        "passphrase": "Nyckelns lösenfras (valfritt)",
+        "savedSecret": "Ett hem är sparat. En referens ersätter det."
       },
       "kdbxUrlLabel": "Filadress",
       "awsEndpointLabel": "Slutpunkt",
       "vaultUrlLabel": "Valv-URL",
-      "filePick": "Välj fil"
+      "filePick": "Välj fil",
+      "fileTooLarge": "Den här filen är för stor. Gränsen är 1 MB."
     },
     "ldap": {
       "loginWithLdap": "Logga in med LDAP",
@@ -9384,19 +9696,37 @@
         "namePlaceholder": "Företagets katalog",
         "sectionConnection": "Anslutning",
         "saved": "Sparad",
-        "saveFailed": "Misslyckades med att spara"
+        "saveFailed": "Misslyckades med att spara",
+        "ssoOff": "Enkel inloggning är avstängt. LDAP-kataloger fungerar fortfarande, var och en har sin egen strömbrytare."
       },
       "form": {
         "name": "Visningsnamn",
+        "nameHint": "Visas på inloggningsknappen.",
         "server": "LDAP-värd",
+        "security": "Kryptering",
+        "securityNone": "Ingen",
+        "securityNoneHint": "Lösenord skickas i klartext över nätverket. Använd detta endast på ett nätverk du litar på.",
         "bindDn": "Bindnings-DN",
+        "bindDnHint": "Det konto som Termix använder för att söka efter personer. Läsåtkomst räcker.",
         "bindPassword": "Bindningslösenord",
+        "sectionPeople": "Personer och grupper",
         "userSearchBase": "Bas för användarsökning",
+        "userSearchBaseHint": "Var i katalogen som ska sökas efter personer.",
         "adminGroup": "Administratörsgrupp",
+        "adminGroupHint": "Medlemmar är Termix-administratörer, efter gruppnamn eller fullständig DN. När detta är inställt avgör det vem som är administratör vid varje inloggning.",
         "groupSearchBase": "Bas för gruppssökning",
+        "groupSearchBaseHint": "Var i katalogen som ska sökas efter grupper. Krävs endast för en administratörsgrupp eller grupperoller.",
         "userSearchFilter": "Filter för användarsökning",
+        "userSearchFilterHint": "{{placeholder}} blir namnet som skrivs in på inloggningssidan.",
         "usernameAttribute": "Attribut för användarnamn",
-        "allowedUsers": "Tillåtna användare"
+        "usernameAttributeHint": "Värdet blir användarnamnet i Termix.",
+        "groupFilter": "Gruppfilter",
+        "groupFilterHint": "Hittar de grupper en person tillhör. {{placeholder}} blir deras DN.",
+        "allowedUsers": "Tillåtna användare",
+        "allowedUsersHint": "Ett användarnamn per rad. Lämna tomt för att släppa in alla som användarsökningen hittar.",
+        "needed": "Fyll i detta",
+        "groupBaseNeeded": "Krävs för att söka efter grupper",
+        "required": "Fyll i de markerade fälten"
       },
       "fields": {
         "port": "Port",
@@ -9411,7 +9741,13 @@
         "roleMapDesc": "En grupp:roll per rad. Gruppen kan anges som dess cn eller fullständiga DN. Användare får rollen vid inloggning medan de är med i gruppen och förlorar den när de lämnar. Kräver en sökbas för grupper."
       },
       "test": {
-        "connect": "Kunde inte ansluta"
+        "button": "Testa anslutning",
+        "passed": "Ansluten och användare hittade",
+        "failed": "Kunde inte köra testet",
+        "connect": "Kunde inte ansluta",
+        "tls": "Den säkra anslutningen misslyckades",
+        "bind": "Kunde inte logga in med bind-DN",
+        "search": "Sökningen misslyckades"
       },
       "plugin": {
         "name": "LDAP",
@@ -9420,7 +9756,8 @@
     },
     "login-security": {
       "plugin": {
-        "name": "Inloggnings säkerhet"
+        "name": "Inloggnings säkerhet",
+        "description": "Logga ut personer vid inaktivitet, stäng av kom ihåg mig och kräv tvåstegsinloggning."
       },
       "settings": {
         "admin": {
@@ -9431,6 +9768,10 @@
           "rememberDevice": {
             "label": "Tillåt \"Kom ihåg mig\"",
             "description": "När detta är avstängt döljs \"Kom ihåg mig\" vid inloggning och tidigare kom ihågda enheter ignoreras, så varje inloggning kräver andra faktorn."
+          },
+          "limitRemembered": {
+            "label": "Avsluta även kom ihåg-sessioner",
+            "description": "När det är avstängt kan personer som markerar kom ihåg mig vara inloggade i 30 dagar. När det är påstängt avslutas deras sessioner också efter sessionstidsgränsen."
           },
           "newDeviceNotice": {
             "label": "Varna vid ny enhet",
@@ -9445,6 +9786,7 @@
           },
           "connectFactor": {
             "label": "Be om en andra faktor innan anslutning",
+            "description": "Personer anger sin andra faktor när de öppnar en terminal, fjärrskrivbord, filer eller Docker på en värd. Mätdata och annan bakgrundsarbete frågas inte.",
             "off": "Av",
             "marked": "Värdar markerade för detta",
             "all": "Alla värdar"
@@ -9456,7 +9798,8 @@
         },
         "host": {
           "requireConnectFactor": {
-            "label": "Be om en andra faktor innan anslutning"
+            "label": "Be om en andra faktor innan anslutning",
+            "description": "Personer anger sin andra faktor innan de ansluter till denna värd."
           }
         },
         "user": {
@@ -9491,6 +9834,10 @@
           "alertOnFailure": {
             "label": "Varna när vidarebefordring misslyckas",
             "description": "Skicka en varning till administratörer när insamlingen slutar acceptera poster, och igen när den fungerar igen."
+          },
+          "allowPrivate": {
+            "label": "Tillåt en privat adress",
+            "description": "Låter insamlaren vara på ditt eget nätverk. Molnmetadataadresser blockeras fortfarande."
           }
         }
       },
@@ -9500,88 +9847,351 @@
         "ndjson": "Exportera NDJSON",
         "error": "Kunde inte exportera granskningsloggen."
       },
+      "check": {
+        "run": "Kontrollera logg",
+        "ok": "Intakt",
+        "broken": "Ändrad",
+        "failed": "Kunde inte kontrollera revisionsloggen.",
+        "checked_one": "{{count}} post kontrollerad",
+        "checked_other": "{{count}} poster kontrollerade",
+        "older_one": "{{count}} äldre post har ingen hash",
+        "older_other": "{{count}} äldre poster har ingen hash",
+        "download": "Ladda ner senaste hash",
+        "downloadHint": "Spara den någon annanstans. Om loggen någonsin skrivs om matchar inte hashen längre.",
+        "problem": {
+          "row_changed": "Post {{id}} ändrades",
+          "row_missing": "En post togs bort eller lades till vid {{id}}",
+          "hash_removed": "Post {{id}} förlorade sin hash",
+          "head_mismatch": "De senaste posterna från {{id}} och framåt togs bort"
+        }
+      },
       "forwarding": {
+        "title": "Vidarebefordring av revisionslogg",
+        "hint": "Skickar varje ny post till en HTTP-insamlare, som en SIEM, som en rad JSON.",
+        "url": "Insamlaradress",
         "token": "Bärartoken",
+        "tokenHint": "Valfritt. Skickas med varje post i Authorization-huvudet.",
+        "alert": "Varna vid misslyckande",
         "alertHint": "Skicka en varning till administratörer när insamlingen slutar acceptera poster, och igen när den fungerar igen.",
-        "on": "På"
+        "private": "Tillåt en privat adress",
+        "privateHint": "Låter samplaren finnas på ditt eget nätverk. Molnmetadataadresser förblir blockerade.",
+        "test": "Skicka test",
+        "testOk": "Samplaren tog emot testposten",
+        "testFailed": "Kunde inte skicka en testpost.",
+        "badUrl": "Ange en http- eller https-adress utan inloggningsuppgifter.",
+        "badToken": "En token kan inte innehålla mellanslag eller specialtecken.",
+        "tokenAgain": "Skriv in token igen, den sparade tillhör en annan server.",
+        "off": "Avstängd tills du sparar en adress",
+        "on": "På",
+        "failing": "Kommer inte fram",
+        "nothingYet": "Inget skickat ännu",
+        "lastSent": "Senast skickad {{time}}",
+        "since": "Sedan {{time}}",
+        "fromEnv": "Adress från AUDIT_LOG_FORWARD_URL",
+        "error": {
+          "denied": "Samplaren vägrade token (HTTP {{status}})",
+          "status": "Samplaren svarade med HTTP {{status}}",
+          "timeout": "Samplaren svarade inte i tid",
+          "not_found": "Samlarens namn hittades inte",
+          "unreachable": "Samplaren kunde inte nås",
+          "tls": "Samlarens certifikat är inte betrodd",
+          "private": "Adressen är privat. Tillåt den under Avancerat",
+          "invalid": "Adressen är inte giltig"
+        }
       }
     },
     "web-endpoint": {
+      "plugin": {
+        "name": "Webbsidor",
+        "description": "Öppna en sida som en värdserver, som en router, NAS eller iDRAC, i en flik via SSH."
+      },
+      "webPages": {
+        "title": "Webbsidor"
+      },
+      "permissions": {
+        "use": {
+          "title": "Öppna webbsidor",
+          "description": "Öppna webbsidorna för värdar du kan ansluta till."
+        }
+      },
       "settings": {
+        "host": {
+          "enable": {
+            "label": "Webbsidor",
+            "description": "Öppna denna värdens egna webbsidor i en flik."
+          }
+        },
         "admin": {
           "allowServerTargets": {
-            "label": "Låt Termix nå värdmaskiner direkt"
+            "label": "Låt Termix nå värdmaskiner direkt",
+            "description": "Sidor öppnas via SSH. Aktivera detta för värdar utan SSH, som brandväggar och iLO, så att denna server ansluter till dem direkt. Vem som helst som kan redigera en värd kan då peka den mot adresser som denna server kan nå."
           }
         }
       },
       "tab": {
         "noHost": "Inget värd valt",
+        "notFound": "Denna sida finns inte längre på värdservern",
+        "noPages": "Denna värd har inga webbsidor",
         "editHost": "Redigera värd",
+        "controls": "Sidkontroller",
         "back": "Tillbaka",
         "reload": "Ladda om",
+        "openWindow": "Öppna i ett nytt fönster",
+        "openAddress": "Öppna {{address}}",
+        "connecting": "Ansluter",
+        "loading": "Laddar sidan",
         "requestAccess": "Begär åtkomst",
-        "verifyAccess": "Verifiera att det är du"
+        "verifyAccess": "Verifiera att det är du",
+        "viewFailed": "Skrivbordsappen kunde inte visa sidan"
       },
       "refused": {
+        "serverTargetsOff": "Denna värd har ingen SSH, och denna server får inte ansluta till den direkt. En administratör kan tillåta detta i Inställningar under Anslutningar.",
+        "notSynced": "Denna värd finns inte på den länkade servern",
         "hostKeyNew": "Värdens SSH-nyckel är inte betrodd ännu. Öppna en terminal till denna värd en gång för att kontrollera och lita på den, och försök sedan igen här.",
         "hostKeyChanged": "Värdens SSH-nyckel har ändrats. Öppna en terminal till denna värd för att kontrollera och acceptera den nya nyckeln, och försök sedan igen här."
       },
+      "certificate": {
+        "untrusted": "Certifikatet för denna sida är inte betrodd",
+        "changed": "Certifikatet för denna sida har ändrats",
+        "details": "Utfärdat till {{subject}} av {{issuer}}, giltigt till {{date}}. Fingeravtryck {{fingerprint}}. Termix frågar igen när det ändras.",
+        "trust": "Lita på och öppna"
+      },
       "signIn": {
+        "title": "Logga in på {{page}}",
+        "description": "Sidan ber om inloggningsuppgifter. De sparas tills sidan stängs.",
         "username": "Användarnamn",
-        "password": "Lösenord"
+        "password": "Lösenord",
+        "refused": "Sidan accepterade inte dessa inloggningsuppgifter",
+        "submit": "Logga in"
+      },
+      "notice": {
+        "blocked": "Delar av denna sida kommer från andra webbplatser och är blockerade här. Om något saknas, öppna den i skrivbordsappen.",
+        "windowFailed": "Fönstret kunde inte öppnas"
+      },
+      "problem": {
+        "unreachable": "Sidan svarade inte",
+        "elsewhere": "Denna sida omdirigerades till en annan adress. Termix öppnar endast den sparade.",
+        "login-kind": "Denna sida använder en inloggningsmetod som inte fungerar i en webbläsarflik här. Öppna den i skrivbordsappen.",
+        "sameSite": "Din webbläsare når denna sida under samma namn som Termix, så den skulle få dina Termix-inloggningsuppgifter. Ställ in hur den ansluter via SSH i värdens inställningar.",
+        "mixed": "Webbläsare visar inte en http-sida inuti en https-sida. Öppna den i ett nytt fönster, eller ställ in hur den ansluter via SSH i värdens inställningar."
       },
       "form": {
+        "description": "Sidor som denna värdserver, som administrationsidan för en router eller NAS. De öppnas i en flik via värdens SSH-anslutning.",
+        "add": "Lägg till sida",
+        "remove": "Ta bort sida",
+        "newName": "Webbsida",
         "name": "Namn",
+        "scheme": "Protokoll",
+        "port": "Port",
         "path": "Sökväg",
+        "route": "Anslut",
         "routes": {
-          "auto": "Automatiskt"
-        }
+          "auto": "Automatiskt",
+          "ssh": "Via SSH",
+          "server": "Från Termix-servern",
+          "browser": "Från den här webbläsaren"
+        },
+        "routeHint": {
+          "auto": "Via SSH, eller från Termix-servern när värdens inte har SSH.",
+          "ssh": "Sidan öppnas på själva värden, så dess port kan hållas stängd för alla andra.",
+          "server": "Den här servern ansluter till värdens adress. En administratör måste godkänna det.",
+          "browser": "Sidan skickas inte via Termix, så den här enheten måste kunna nå värden. Vissa sidor vägrar laddas på det sättet."
+        },
+        "nameRequired": "Ange ett namn",
+        "nameTaken": "En annan sida har redan det namnet",
+        "portRange": "Använd en port mellan 1 och 65535",
+        "pathInvalid": "Använd en sökväg som /admin",
+        "hasErrors": "En webbsida behöver åtgärdas"
       }
     },
     "serial": {
+      "plugin": {
+        "name": "Serialkonsol",
+        "description": "Anslut till en router, switch eller kort via en seriell port."
+      },
+      "tab": "Seriell",
       "connection": "Anslutning",
       "connect": "Anslut",
+      "port": "Port",
+      "noPort": "Ingen port",
+      "noPorts": "Inga seriella portar hittades. Anslut enheten och uppdatera.",
+      "loadingPorts": "Söker efter portar",
       "refreshPorts": "Uppdatera portar",
+      "pickerHint": "Webbläsaren frågar vilken port som ska användas efter att du klickar på Anslut.",
+      "speed": "Hastighet",
+      "customSpeed": "Anpassad hastighet",
+      "badSpeed": "Ange ett heltal mellan 1 och {{max}}",
+      "dataBits": "Databit",
+      "stopBits": "Stopbit",
       "parity": {
-        "none": "Ingen"
+        "label": "Paritet",
+        "none": "Ingen",
+        "even": "Jämn",
+        "odd": "Udda"
       },
       "flowControl": {
-        "none": "Ingen"
+        "label": "Flödeskontroll",
+        "none": "Ingen",
+        "hardware": "Hårdvara (RTS/CTS)",
+        "software": "Mjukvara (XON/XOFF)"
+      },
+      "lineMenu": "Alternativ för seriell linje",
+      "sendBreak": "Skicka break",
+      "localEcho": "Lokal ek",
+      "lineEnding": {
+        "label": "Retur skickar",
+        "cr": "CR",
+        "lf": "LF",
+        "crlf": "CR och LF"
+      },
+      "problem": {
+        "insecure": "Webbläsare tillåter bara seriella portar på sidor som öppnas via HTTPS. Öppna Termix via HTTPS eller använd skrivbordsappen.",
+        "unsupported": "Den här webbläsaren kan inte öppna seriella portar. Använd Chrome, Edge, Firefox 151 eller nyare, eller skrivbordsappen."
+      },
+      "errors": {
+        "desktopOnly": "Servern öppnar inte sina egna seriella portar. Använd webbläsarens port eller skrivbordsappen.",
+        "badSettings": "Porten accepterar inte dessa inställningar",
+        "listFailed": "Kunde inte lista de seriella portarna",
+        "notFound": "Den här porten finns inte längre. Kontrollera att enheten är ansluten.",
+        "inUse": "Ett annat program eller flik använder den här porten",
+        "noAccess": "Din användare har kanske inte behörighet att öppna den här porten. På Linux, lägg till den i dialout-gruppen och logga in igen.",
+        "openFailed": "Porten öppnades inte. Ett annat program kanske använder den.",
+        "writeFailed": "Porten accepterade inte den senaste inmatningen",
+        "breakFailed": "Porten kunde inte skicka ett break",
+        "unplugged": "Enheten kopplades ur eller dess port stängdes",
+        "noPort": "Ingen port valdes",
+        "noBackend": "Skrivbordsappen kunde inte nå sin seriella tjänst",
+        "recordingUnknown": "Termix kunde inte kontrollera om den här sessionen måste spelas in. Försök igen när servern svarar."
       }
     },
     "session-recording": {
       "plugin": {
-        "name": "Sessionsinspelning"
+        "name": "Sessionsinspelning",
+        "description": "Spela in terminal- och fjärrskrivbordssessioner och spela upp dem senare."
       },
       "live": {
         "on": "Spelar in",
+        "stopped": "Inspelning stoppad",
+        "refused": "En administratör kräver inspelning, och den här sessionen kan inte spelas in.",
+        "start": "Spela in den här sessionen",
+        "stop": "Stoppa inspelning",
+        "required": "Inspelning krävs",
         "requiredHint": "En administratör har gjort inspelning obligatorisk på denna värd"
       },
       "list": {
         "title": "Inspeiningar",
         "host": "Värd",
         "type": "Typ",
+        "person": "Person",
         "started": "Startad",
+        "length": "Längd",
         "size": "Storlek",
+        "search": "Sök i inspelningar",
+        "anyType": "Alla typer",
+        "anyTime": "Alla tider",
+        "lastDays_one": "Senaste 24 timmarna",
+        "lastDays_other": "Senaste {{count}} dagarna",
         "everyone": "Alla",
+        "mine": "Endast mina",
+        "count_one": "{{count}} inspelning",
+        "count_other": "{{count}} inspelningar",
+        "allHosts": "Visa alla värdar",
+        "thisHost": "Denna värd",
+        "noHost": "Ingen värd",
+        "live": "Spelar in nu",
         "onHold": "På paus",
+        "play": "Spela",
         "holdOn": "Pausa",
         "holdOff": "Ta bort paus",
         "delete": "Ta bort",
-        "retry": "Försök igen"
+        "deleteCount": "Ta bort {{count}}",
+        "deleteOne": "Vill du ta bort inspelningen {{name}}?",
+        "deleteMany_one": "Vill du ta bort {{count}} inspelning?",
+        "deleteMany_other": "Vill du ta bort {{count}} inspelningar?",
+        "deleteKept_one": "{{count}} inspelning behölls. Den är pausad eller spelas fortfarande in.",
+        "deleteKept_other": "{{count}} inspelningar behölls. De är pausade eller spelas fortfarande in.",
+        "actionFailed": "Det fungerade inte. Försök igen.",
+        "loadFailed": "Kunde inte ladda inspelningarna",
+        "retry": "Försök igen",
+        "more": "Ladda mer",
+        "empty": "Inga inspelningar ännu",
+        "emptyHint": "Aktivera inspelning för en värd, eller starta den från menyn i en öppen session.",
+        "noMatches": "Inga inspelningar matchar"
+      },
+      "type": {
+        "local": "Lokal terminal",
+        "serial": "Serial"
       },
       "player": {
+        "play": "Spela",
         "pause": "Pausa",
+        "again": "Spela igen",
+        "position": "Position",
+        "speed": "Hastighet",
+        "skipIdle": "Hoppa över inaktiv tid",
+        "full": "Helt fönster",
+        "exitFull": "Lämna helt fönster",
+        "search": "Sök i inspelning",
+        "found_one": "{{count}} träff",
+        "found_other": "{{count}} träffar",
+        "foundMore": "Första {{count}} träffarna",
+        "searchFailed": "Sökningen misslyckades",
+        "nextMatch": "Nästa träff",
+        "previousMatch": "Föregående träff",
+        "copy": "Kopiera markeringen eller skärmen",
         "copied": "Kopierad",
         "copyLink": "Kopiera länk",
+        "copyLinkAt": "Kopiera länk vid {{time}}",
         "linkCopied": "Länk kopierad",
-        "verify": "Kontrollera efter ändringar"
+        "verify": "Kontrollera efter ändringar",
+        "access": "Vem öppnade den",
+        "cutShort": "Klipp av",
+        "missing": "Denna inspelning finns inte, eller så kan du inte se den",
+        "failed": "Kunde inte spela denna inspelning",
+        "unsupported": "Den här webbläsaren kan inte spela RustDesk-video. Öppna Termix via https i en aktuell webbläsare."
+      },
+      "cut": {
+        "diskFull": "Disken var full",
+        "tooSlow": "Disken var för långsam",
+        "failed": "Inspelningen kunde inte skrivas",
+        "stopped": "Termix stoppades",
+        "lost": "Sidan som spelade in den stängdes"
+      },
+      "verify": {
+        "ok": "Inspelningen har inte ändrats",
+        "changed": "Inspelningen har ändrats efter att den skapades",
+        "unknown": "Denna inspelning är för gammal för att kontrollera",
+        "missing": "Inspelningsfilen har försvunnit"
       },
       "access": {
-        "time": "När"
+        "action": "Vad",
+        "time": "När",
+        "viewed": "Visade den",
+        "downloaded": "Sparade den som en fil",
+        "verified": "Kontrollerade den för ändringar",
+        "hold-on": "Sätt på paus",
+        "hold-off": "Tog bort paus",
+        "nobody": "Ingen har öppnat den ännu"
       },
       "export": {
-        "title": "Exportera"
+        "title": "Exportera",
+        "as": "Exportera som {{format}}",
+        "count": "Exportera {{count}}",
+        "text": "Text",
+        "timedText": "Text med tidsstämplar",
+        "video": "Video (WebM)",
+        "raw": {
+          "terminal": "Asciicast",
+          "other": "Originalfil"
+        },
+        "noVideo": "Den här webbläsaren kan inte skapa video",
+        "noVideoHint": "Det krävs en aktuell webbläsare och att Termix öppnas via https. Du kan spara originalfilen istället.",
+        "job": "Exporterar {{name}}",
+        "jobMany_one": "Exporterar {{count}} inspelning",
+        "jobMany_other": "Exporterar {{count}} inspelningar",
+        "failed": "Exporten misslyckades",
+        "failedSome_one": "{{count}} inspelning kunde inte exporteras",
+        "failedSome_other": "{{count}} inspelningar kunde inte exporteras"
       },
       "permissions": {
         "view": {
@@ -9589,20 +10199,39 @@
           "description": "Se och spela upp dina egna sessionsinspelningar."
         },
         "audit": {
-          "title": "Granska alla sessioner"
+          "title": "Granska alla sessioner",
+          "description": "Se och spela upp alla inspelningar, se vem som öppnade varje inspelning och sätt inspelningar på paus."
         }
       },
       "settings": {
+        "title": "Sessionsinspelning",
         "admin": {
+          "recordAllHosts": {
+            "label": "Spela in alla värdar",
+            "description": "Spela in alla sessioner, även på värdar där inspelning är inaktiverad. Användare kan fortfarande stoppa en inspelning."
+          },
           "forceRecording": {
             "label": "Kräv inspelning",
+            "description": "Spela in alla sessioner även när en värd har inspelning inaktiverad. Användare kan inte stoppa en obligatorisk inspelning, och en session som inte kan spelas in öppnas inte.",
             "off": "Av",
             "privileged": "På privilegierade värdar",
             "all": "På alla värdar"
           },
+          "recordTypedKeys": {
+            "label": "Spela in tryckta tangenter",
+            "description": "Spara också vad som skrivs in, på alla värdar. Detta kan inkludera lösenord."
+          },
           "retentionDays": {
             "label": "Behållning (dagar)",
             "description": "Hur länge en sessionsinspelning sparas innan den raderas automatiskt."
+          },
+          "maxTotalSizeMb": {
+            "label": "Maximalt utrymme (MB)",
+            "description": "De äldsta inspelningarna raderas när alla inspelningar tillsammans blir större än detta. 0 innebär ingen gräns."
+          },
+          "folder": {
+            "label": "Mapp",
+            "description": "Var nya inspelningar sparas. Lämna tomt för att spara dem tillsammans med Termix-data."
           },
           "encryptRecordings": {
             "label": "Kryptera inspelningar",
@@ -9610,6 +10239,7 @@
           },
           "alertOnAccess": {
             "label": "Varna när en inspelning öppnas",
+            "description": "Skicka en varning till revisorer när någon tittar på eller laddar ner en inspelning.",
             "off": "Av",
             "others": "När det är någon annans session",
             "all": "Alltid"
@@ -9617,7 +10247,12 @@
         },
         "host": {
           "enable": {
-            "label": "Aktivera sessionsinspelning"
+            "label": "Aktivera sessionsinspelning",
+            "description": "Spela in sessioner på denna värd så att du kan spela upp eller ladda ner dem senare."
+          },
+          "recordTypedKeys": {
+            "label": "Spela in tryckta tangenter",
+            "description": "Spara också vad som skrivs in på denna värd. Detta kan inkludera lösenord."
           },
           "includeOutputTimestamps": {
             "label": "Tidsstämplar i textnedladdningar",
@@ -9631,69 +10266,173 @@
       }
     },
     "proxmox": {
+      "plugin": {
+        "name": "Proxmox",
+        "description": "Importera Proxmox VE-gäster som värdar, starta och stoppa dem och öppna deras konsol."
+      },
+      "guests": {
+        "title": "Gäster"
+      },
       "console": "Konsol",
+      "noHost": "Öppna detta från en Proxmox-värd",
+      "searchGuests": "Sök efter gäster",
       "refresh": "Uppdatera",
       "retry": "Försök igen",
+      "loadFailed": "Kunde inte läsa gästerna",
+      "noGuests": "Inga virtuella maskiner eller containrar",
+      "noMatch": "Inga gäster matchar",
       "columns": {
         "name": "Namn",
+        "id": "ID",
         "type": "Typ",
         "state": "Status",
         "node": "Nod",
         "host": "Värd"
       },
+      "type": {
+        "qemu": "VM",
+        "lxc": "Container"
+      },
       "state": {
         "running": "Körs",
         "stopped": "Stoppad",
         "paused": "Pausad",
+        "suspended": "Pausad",
         "working": "Arbetar"
       },
       "actions": {
+        "console": "Öppna konsol",
+        "serial": "Öppna seriell konsol",
+        "openHost": "Öppna värd",
         "start": "Starta",
-        "shutdown": "Stäng av"
+        "shutdown": "Stäng av",
+        "reboot": "Starta om",
+        "stop": "Stoppa nu"
+      },
+      "hostMenu": {
+        "start": "Starta gäst",
+        "stop": "Stoppa gäst"
+      },
+      "confirmStop": {
+        "title": "Stoppa {{name}} nu?",
+        "hint": "Detta är som att dra i strömkabeln. Osparat arbete i gästen kan gå förlorat."
       },
       "import": {
-        "menuItem": "Importera från Proxmox"
+        "menuItem": "Importera från Proxmox",
+        "action": "Importera gäster"
+      },
+      "job": {
+        "start": "Startar {{name}}",
+        "shutdown": "Stänger av {{name}}",
+        "reboot": "Startar om {{name}}",
+        "stop": "Stoppar {{name}}",
+        "failed": "Proxmox utförde inte åtgärden. Serverloggen förklarar varför."
+      },
+      "errors": {
+        "connect": "Kunde inte nå Proxmox-värden. Kontrollera att SSH-inloggningen fungerar.",
+        "hostKey": "Proxmox-värdens nyckel är inte betrodd ännu, eller så har den ändrats. Öppna en terminal till värden en gång för att verifiera den.",
+        "notProxmox": "Den här värdens kör inte Proxmox VE",
+        "refused": "Proxmox avvisade. Vårdens inloggning kräver root eller sudo.",
+        "unreadable": "Proxmox gav ett svar som Termix inte kan läsa",
+        "noHost": "Proxmox-värden finns inte längre i Termix",
+        "noAccess": "Du behöver redigeringsåtkomst till Proxmox-värden",
+        "noGuest": "Den här gästen finns inte längre på Proxmox-värden",
+        "notRunning": "Gästen körs inte",
+        "needsRoot": "En konsol kräver root-inloggning eller sudo på Proxmox-värden",
+        "noScreen": "Remote Desktop är avstängt, så en VM:s skärm kan inte öppnas",
+        "console": "Konsolen öppnades inte. Serverloggen förklarar varför.",
+        "closed": "Konsolen stängdes"
+      },
+      "source": {
+        "name": "Proxmox VE",
+        "node": "nod",
+        "host": {
+          "label": "Proxmox-värd",
+          "hint": "En värd i Termix som kör Proxmox VE. Hela klustret läses via den."
+        },
+        "prefixes": {
+          "label": "Föredragna nätverk",
+          "hint": "Används när en gäst har flera adresser, som 10.0.0., 192.168."
+        }
       },
       "permissions": {
         "guests": {
           "title": "Hantera Proxmox-gäster",
           "description": "Starta, stoppa och starta om virtuella maskiner och containrar på Proxmox-noder du kan redigera."
         }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Proxmox VE",
+            "description": "Den här värden är en Proxmox-nod. Lägger till gäster i dess verktyg."
+          }
+        }
       }
     },
     "session-sharing": {
       "plugin": {
-        "name": "Delning av sessioner"
+        "name": "Delning av sessioner",
+        "description": "Dela en live-terminal eller remote desktop-session via länk eller med en Termix-användare."
       },
       "share": "Dela",
+      "watching_one": "{{count}} tittar",
+      "watching_other": "{{count}} tittar",
       "sharedWithYou": "Sessioner delade med mig",
       "sharedBy": "Delad av {{username}}",
       "open": "Öppna",
       "level": {
-        "read-only": "Endast visning"
+        "read-only": "Endast visning",
+        "read-write": "Kontroll"
       },
       "dialog": {
         "title": "Dela session",
+        "description": "De ser den här sessionen live och inget annat.",
+        "who": "Vem",
+        "anyone": "Alla med länken",
+        "can": "Kan",
+        "for": "I",
+        "controlHint": "De kan skriva och klicka som du.",
+        "minutes_one": "{{count}} minut",
+        "minutes_other": "{{count}} minuter",
+        "hours_one": "{{count}} timme",
+        "hours_other": "{{count}} timmar",
+        "days_one": "{{count}} dag",
+        "days_other": "{{count}} dagar",
         "password": "Lösenord",
         "optional": "Valfritt",
+        "passwordShort_one": "Använd minst {{count}} tecken",
+        "passwordShort_other": "Använd minst {{count}} tecken",
         "create": "Skapa länk",
+        "shared": "Delad. De hittar den på sin Värden-sida.",
         "failed": "Misslyckades med att skapa delning",
         "link": "Länk",
+        "withPassword": "Länk med lösenord",
         "someone": "Användare",
+        "once": "Länken visas bara nu.",
         "copied": "Länk kopierad till urklipp",
         "copyFailed": "Kunde inte kopiera länken",
         "current": "Aktiva delningar",
+        "until": "tills {{time}}",
+        "end": "Sluta dela för {{name}}",
         "endFailed": "Misslyckades med att återkalla delning"
       },
       "guest": {
+        "title": "Delad session",
         "gone": "Den här sessionen har avslutats",
+        "goneHint": "Länken är felaktig, har löpt ut eller ägaren har avslutat den.",
+        "endedHint": "Den har löpt ut eller ägaren har avslutat den.",
         "busy": "För många försök, vänligen försök igen om en stund",
+        "lost": "Anslutningen tappades",
+        "passwordHint": "Den här sessionen kräver ett lösenord.",
+        "passwordWrong": "Fel lösenord",
         "join": "Gå med"
       },
       "settings": {
         "admin": {
           "globallyEnabled": {
-            "label": "Tillåt delning av sessioner"
+            "label": "Tillåt delning av sessioner",
+            "description": "Personer kan dela sina live-sessioner via länk eller med andra användare. Avstängt avslutar alla delningar."
           },
           "publicUrl": {
             "label": "Offentlig URL för gästinbjudningar",
@@ -9707,41 +10446,144 @@
             "description": "Låt live-sessioner på denna värd delas via länk eller med andra användare"
           }
         }
+      },
+      "permissions": {
+        "use": {
+          "title": "Dela sessioner",
+          "description": "Dela live-sessioner via länk eller med andra användare, och öppna sessioner som delats med dem."
+        }
       }
     },
     "acme-ssl": {
       "plugin": {
+        "name": "Automatiskt certifikat",
         "description": "Hämtar Termix HTTPS-certifikat från Let's Encrypt eller annan ACME-leverantör och förnyar det åt dig."
       },
       "permissions": {
         "manage": {
+          "title": "Hantera det automatiska certifikatet",
           "description": "Visa certifikatstatus och begär ett nytt certifikat nu."
         }
       },
+      "autoRenew": "Automatiskt",
+      "upload": "Ladda upp ditt eget",
       "domain": "Domän",
       "email": "E-post",
+      "emailHint": "Valfritt. Endast certifikatmyndigheten får det.",
+      "check": "Bevisa domänen",
+      "checks": {
+        "http": "Port 80",
+        "cloudflare": "Cloudflare DNS"
+      },
+      "checkHint": {
+        "http": "Port 80 på domänen måste nå Termix från internet. Bakom en reverse proxy som hanterar HTTPS behöver du inte detta.",
+        "cloudflare": "Inget behöver vara nåbart. Termix lägger till en DNS-post för en stund."
+      },
       "token": "Cloudflare API-token",
+      "tokenHint": "Kräver Zone:DNS:Edit för din domän.",
       "provider": "Certifikatutfärdare",
       "providers": {
         "letsencrypt": "Let's Encrypt",
         "staging": "Let's Encrypt (staging)",
         "custom": "Anpassad ACME-katalog"
       },
+      "stagingHint": "För testning. Webbläsare litar inte på dessa certifikat.",
       "directory": "ACME-katalogens URL",
-      "turnOff": "Inaktivera"
+      "get": "Hämta certifikat",
+      "getting": "Hämtar certifikat...",
+      "turnOff": "Inaktivera",
+      "port": "Termix kommer sedan att servera HTTPS på port {{port}} och kan skicka webbläsare dit. Se till att porten är öppen först.",
+      "proxyHasIt": "Denna sida använder redan HTTPS, så en omvänd proxy har troligen ett certifikat och du behöver inget här.",
+      "renews": "Förnyas {{date}}",
+      "retry": "Försöker igen efter {{time}}",
+      "uploadStops": "Detta stänger av automatisk förnyelse.",
+      "job": "Certifikat för {{domain}}",
+      "loadFailed": "Kunde inte läsa in certifikatinställningarna.",
+      "startFailed": "Kunde inte starta begäran.",
+      "invalid": {
+        "domain": "Ange ett domännamn, som termix.example.com. En jokerteknik kräver Cloudflare DNS.",
+        "email": "Ange en e-postadress.",
+        "directoryUrl": "Ange en https-adress.",
+        "cloudflareToken": "En token kan inte innehålla mellanslag eller specialtecken.",
+        "challengeType": "Välj ett."
+      },
+      "failure": {
+        "unreachable": "Port 80 på {{domain}} kunde inte nås från internet. Kontrollera brandväggen och portomdirigering.",
+        "wrongAnswer": "Något annat än Termix svarade på port 80 på {{domain}}. Kontrollera var domänen pekar.",
+        "noDns": "{{domain}} har ingen DNS-post som leder någonstans.",
+        "dnsCheck": "DNS-posten för {{domain}} sågs inte. Kontrollera att Cloudflare kör DNS för denna domän.",
+        "caa": "En CAA-post för {{domain}} tillåter inte denna certifikatutfärdare.",
+        "rejected": "Certifikatutfärdaren utfärdar inte certifikat för {{domain}}.",
+        "email": "Certifikatutfärdaren accepterade inte e-postadressen.",
+        "accountRequired": "Denna certifikatutfärdare kräver ett konto skapat på dess webbplats, vilket Termix inte stöder.",
+        "rateLimited": "Certifikatutfärdaren fick för många begäranden för {{domain}}.",
+        "tooSoon": "För många begäranden för denna domän nyligen. Vänta så låser inte Let's Encrypt ut den.",
+        "directory": "Certifikatutfärdaren kunde inte nås.",
+        "directoryTls": "Certifikatutfärdarens eget certifikat är inte betrodd.",
+        "directoryPrivate": "Certifikatutfärdaren skickade Termix till en privat adress.",
+        "cloudflare": "Cloudflare kunde inte lägga till DNS-posten.",
+        "cloudflareToken": "Cloudflare vägrade token. Den behöver Zone:DNS:Edit för domänen.",
+        "cloudflareZone": "Cloudflare-token kan inte se {{domain}}.",
+        "dnsPlugin": "DNS-pluginet är borta. Välj ett annat sätt att bevisa domänen.",
+        "incomplete": "En inställning saknas.",
+        "install": "Det nya certifikatet kunde inte sparas. Det gamla används fortfarande.",
+        "notServed": "Det nya certifikatet är sparat, men används inte ännu. Starta om Termix.",
+        "stopped": "Avbruten, eftersom automatisk förnyelse stängdes av.",
+        "other": "Begäran misslyckades."
+      }
     },
     "wake-on-lan": {
+      "plugin": {
+        "name": "Wake-on-LAN",
+        "description": "Starta en värd över nätverket."
+      },
+      "permissions": {
+        "send": {
+          "title": "Väck värdar",
+          "description": "Skicka ett väckningspaket till värdar de kan ansluta till."
+        }
+      },
       "wake": "Väck",
+      "sending": "Väcker {{name}}",
+      "job": {
+        "title": "Väck {{name}}",
+        "waiting": "Väntar på att den ska starta",
+        "up": "Den är uppe",
+        "notUp": "Den startade inte. Kontrollera att Wake-on-LAN är på i dess BIOS och att paketet kan nå dess nätverk."
+      },
+      "errors": {
+        "noMac": "Denna värd har ingen MAC-adress",
+        "noAccess": "Du behöver åtkomst till denna värd för att väcka den",
+        "relayGone": "Värden den väcks genom är borta, eller så har du ingen åtkomst till den",
+        "relayFailed": "Värden den väcks genom kunde inte skicka paketet",
+        "relayTools": "Värden den väcks genom behöver python3 eller perl",
+        "failed": "Väckningspaketet kunde inte skickas"
+      },
       "form": {
-        "server": "Termix-servern"
+        "server": "Termix-servern",
+        "goneHost": "En värd du inte kan se",
+        "badMac": "Inte en MAC-adress",
+        "badBroadcast": "Inte en IPv4-adress"
       },
       "settings": {
         "host": {
           "macAddress": {
-            "label": "MAC-adress"
+            "label": "MAC-adress",
+            "description": "Låter Termix väcka denna värd. Fylls i automatiskt när du öppnar en terminal till den."
           },
           "broadcastAddress": {
             "label": "Broadcast-adress"
+          },
+          "wakeThrough": {
+            "label": "Väck genom",
+            "description": "Välj en SSH-värd på samma nätverk när Termix inte kan nå det nätverket själv, som från Docker."
+          },
+          "wakeOnConnect": {
+            "label": "Väck innan anslutning",
+            "description": "När det är avstängt väcker terminalen och fjärrskrivbordet den och väntar."
+          },
+          "port": {
+            "label": "UDP-port"
           }
         }
       }
@@ -9767,6 +10609,7 @@
       "action": "{{name}}",
       "hidden": "En jobb på en värd du inte längre har",
       "dockerUpdate": "Uppdaterar {{name}}",
+      "dockerPull": "Hämtar {{name}}",
       "stack": {
         "deploy": "Implementerar {{name}}",
         "redeploy": "Implementerar {{name}} igen",
@@ -9851,25 +10694,37 @@
   },
   "frame": {
     "spaceFree": "{{size}} ledigt",
-    "allHosts": "Alla värdar",
+    "allHosts": "Värdar",
     "overview": "Översikt",
     "moreTools": "Fler verktyg",
     "tools": "Verktyg",
     "snippets": "Snippets",
     "duplicateTab": "Duplicera flik",
+    "newToolTab": "Ny {{tool}}-flik",
+    "closeTool": "Stäng verktyg",
+    "openSessions": "Öppna sessioner",
     "pin": "Fäst i sidofältet",
     "unpin": "Lossa",
+    "pagesMenu": "Sidor",
+    "findPage": "Hitta en sida",
+    "noPages": "Inga sidor matchar",
+    "resizePinned": "Ändra storlek på fästa sidor",
+    "accountMenu": "Kontomeny för {{name}}",
     "pluginPages": "Plugin-sidor",
     "findAnything": "Hitta något",
-    "addHost": "Ny värd",
+    "addHost": "Lägg till värd",
     "hideSidebar": "Dölj sidofält",
     "showSidebar": "Visa sidofält",
     "resizeSidebar": "Ändra storlek på sidofält",
     "closeHost": "Stäng värd",
     "hostMenu": "Värdmeny",
     "connected": "ansluten",
+    "connecting": "ansluter",
     "disconnected": "frånkopplad",
     "address": "Adress",
+    "since": "Ansluten sedan",
+    "delayLabel": "Fördröjning",
+    "openTunnels": "Öppna tunnlar",
     "copyAddress": "Kopiera adress",
     "reconnect": "Återanslut",
     "disconnect": "Koppla från",
@@ -9904,10 +10759,16 @@
       "reset": "Återställ till standard",
       "placement": "Placering",
       "tabBar": "Flikfält",
-      "tabBarDesc": "Visa öppna sidor och värdar överst.",
+      "tabBarDesc": "Öppna sidor och värdar som flikar ovanför eller under sidan.",
+      "tabBar_off": "Av",
+      "tabBar_top": "Överst",
+      "tabBar_bottom": "Nederst",
       "preview": "Förhandsgranska",
+      "previewLabel": "Sidopanel {{sidebar}}, flikfält {{tabBar}}, värdverktyg {{tools}}, nedre fält {{bottomBar}}",
       "toolRow": "Värdverktyg",
-      "toolRowDesc": "Placera verktyg ovanför eller bredvid den aktiva värdens innehåll.",
+      "toolRowDesc": "Verktyg för den aktuella värden, som en rad ovanför eller en lista bredvid.",
+      "toolRow_top": "Övre rad",
+      "toolRow_left": "Vänster lista",
       "sidebarSide": "Sidofältets position",
       "sidebarSideDesc": "Välj vilken sida som ska innehålla värdträdet.",
       "left": "Vänster",
@@ -9918,31 +10779,26 @@
       "show": "Synlighet",
       "pinnedPages": "Fästade sidor",
       "openInTree": "Öppna objekt",
-      "openInTreeDesc": "Markera öppna värdar och lista öppna sidor.",
+      "openInTreeDesc": "Markera värdar som har öppna flikar.",
       "bottomBar": "Nedre fält",
-      "bottomBarDesc": "Visa anslutningar och bakgrundsjobb.",
+      "bottomBarDesc": "Anslutning, jobb och tunnlar. Visas endast när ett jobb körs. När det är avstängt visas körande jobb längst ner i sidopanelen.",
+      "bottomBar_always": "Alltid",
+      "bottomBar_busy": "När upptagen",
+      "bottomBar_off": "Av",
       "osLogos": "OS-logotyper",
       "osLogosDesc": "Visa varje värdens operativsystem.",
       "pluginBadges": "Plugin-meriter",
       "pluginBadgesDesc": "Visa plugin-indikatorer på värdraderna.",
       "hostMenuButton": "Knapp för värdmeny",
       "hostMenuButtonDesc": "En knapp på varje värdrad som öppnar samma meny som högerklick.",
-      "phoneNote": "Telefoner använder den fullskärmsbaserade värdlistan.",
-      "toolRowTop": "Övre rad",
-      "toolRowLeft": "Vänster lista",
-      "pageList": "Sidor",
-      "pageListDesc": "Välj hur sidor visas ovanför värdarna.",
-      "pageListList": "Sidlista",
-      "pageListButton": "Knapp för fler sidor",
-      "pinnedPagesDesc": "Visa de sidor du har fäst."
+      "phoneNote": "Mobiltelefoner använder en fast layout: värdlistan fyller skärmen, värdverktygen sitter högst upp och jobben längst ner. Dessa inställningar gäller för bredare skärmar."
     },
     "delayMs": "{{ms}} ms",
     "updateReady": "Uppdatering redo",
     "whatsNew": "Vad är nytt",
     "sync": "Synkronisera",
-    "morePages": "Fler sidor",
-    "connectedSince": "Ansluten sedan {{time}}",
-    "delay": "Fördröj {{ms}} ms"
+    "sideList": "Sidolista",
+    "sideListHint": "Historik, makron och kommandon bredvid terminalen (Ctrl+Shift+L)"
   },
   "hostTools": {
     "connectFromDesktop": "Anslut från (skrivbord)",
@@ -9954,8 +10810,7 @@
     "modeDesc": "Var Docker, Filer och andra verktygsknappar öppnas. Värdensidan håller alla verktyg för en värd i en flik. Med Endast värdensida har värdar inga anslutningsknappar och ett klick öppnar värdens sida.",
     "modeOnly": "Endast värdens sida",
     "modePage": "Värdens sida",
-    "modeTab": "Egen flik",
-    "perHostHint": "För att ändra dem för en specifik värd, använd Knappar på värdens rader i dess meny."
+    "modeTab": "Egen flik"
   },
   "hostEditor": {
     "tabTitle": "Redigera värd",
@@ -10002,15 +10857,39 @@
       "docker": "Docker",
       "stats": "Statistik",
       "tunnels": "Tunnlar",
-      "network": "Jump hosts och proxy",
+      "network": "Nätverk",
       "sharing": "Delning"
     },
+    "whereItIs": "Anslutning",
+    "sshCommand": "SSH-kommando",
+    "sshCommandBad": "Det ser inte ut som ett ssh-kommando.",
+    "sshCommandPlaceholder": "ssh användare@värd -p 22",
+    "address": "IP eller värdnamn",
+    "name": "Vänskapligt namn",
+    "namePlaceholder": "Samma som IP eller värdnamn",
+    "connectWith": "Protokoll",
+    "moreTypes": "Fler protokoll",
+    "signIn": "Autentisering",
+    "signInWith": "Autentiseringsmetod",
+    "moreSignIn": "Avancerad autentisering",
+    "toolsOnHost": "Aktiverade verktyg",
+    "toolOff": "Detta verktyg är inaktiverat för denna värd. Aktivera det under Aktiverade verktyg.",
+    "extras": "Allmänt",
+    "goThrough": "Jump hosts",
+    "goThroughOrder": "Ansluter genom jump hosts från topp till botten.",
+    "goThroughNothing": "Ingen",
+    "addHop": "Lägg till jump host",
+    "shareWith": "Delning",
+    "notes": "Privata anteckningar",
     "pinToTop": "Fäst högst upp",
-    "hasErrors": "Har problem",
-    "nameOptional": "Namn (valfritt)",
-    "parts": "Värdinställningar",
-    "type": "Typ",
-    "types": "Anslutningstyper"
+    "icon": "Ikon",
+    "iconAutomatic": "Automatisk",
+    "iconAutomaticHint": "Visar logotypen för det operativsystem som värden rapporterar.",
+    "chooseIcon": "Välj ikon",
+    "moreSettings": "Avancerade inställningar",
+    "warpgate": "Warpgate bastion",
+    "warpgateHint": "Skickar det sparade lösenordet till Warpgate åt dig, så att endast godkännande i webbläsaren återstår.",
+    "secretManager": "Hemligförvaringshanterare"
   },
   "sharing": {
     "deviceLogin": {
@@ -10018,28 +10897,114 @@
       "keepOnDeviceDesc": "Lösenordet eller nyckeln synkroniseras aldrig med servern. Använd den som en enhetsinloggning på delade värdar."
     }
   },
+  "accent": {
+    "label": "Accentfärg",
+    "hint": "Färgsätter den aktiva flikmarkören, kryssrutor, förloppsindikatorer, logotypen och ikonen för webbläsarfliken.",
+    "themeDefault": "Temats standard",
+    "swatch": "{{color}}",
+    "custom": "Anpassad färg"
+  },
   "uiFont": {
     "label": "Gränssnittstypsnitt",
     "hint": "Ändrar typsnittet i applikationens gränssnitt. Terminalprofiler behåller sina egna typsnittsinställningar.",
-    "custom": "Anpassad"
+    "themeDefault": "Systemets standard",
+    "custom": "Anpassad",
+    "customName": "Typsnittets namn",
+    "customPlaceholder": "Ett installerat typsnitt, t.ex. Fira Sans",
+    "monospace": "Fast bredd"
   },
   "hostSources": {
+    "title": "Källor",
+    "add": "Lägg till källa",
     "name": "Namn",
     "type": "Typ",
+    "pickType": "Välj en typ",
     "pickHost": "Välj en värd",
     "hosts": "Värdar",
+    "lastSync": "Senaste synkroniseringen",
+    "status": "Status",
     "syncing": "Synkroniserar",
+    "off": "Avstängd",
+    "goneCount_one": "{{count}} maskin har försvunnit",
+    "goneCount_other": "{{count}} maskiner har försvunnit",
+    "goneHost": "försvunnen där",
+    "inSync": "Synkroniserad",
+    "ok": "Importerad",
     "never": "Inte synkroniserad ännu",
     "syncNow": "Synkronisera nu",
+    "syncFailed": "Kunde inte synkronisera {{name}}",
+    "removeConfirm": "Ta bort {{name}}?",
+    "removeHint": "Dess värdar behålls i Termix och slutar synkroniseras.",
+    "removeFailed": "Kunde inte ta bort {{name}}",
+    "loadFailed": "Kunde inte ladda källorna",
+    "linked": "Källorna körs på din länkade server. Öppna Termix där för att ändra dem.",
+    "none": "Inga källor ännu",
+    "noneHint": "En källa lägger till de maskiner den hittar som värdar och kan hålla dem synkroniserade.",
     "source": "Källa",
     "editTitle": "Redigera {{name}}",
+    "importCount_one": "Importera {{count}} maskin",
+    "importCount_other": "Importera {{count}} maskiner",
+    "checkFields": "Kontrollera det markerade fältet",
+    "checkField": "Kontrollera detta värde",
+    "readFailed": "Kunde inte läsa maskinerna",
+    "saveFailed": "Kunde inte spara källan",
+    "secretSaved": "Sparad. Skriv in en ny för att ändra den.",
+    "found_one": "{{count}} maskin hittad",
+    "found_other": "{{count}} maskiner hittade",
+    "machines": "Maskiner",
+    "read": "Hitta maskiner",
+    "readAgain": "Hitta igen",
+    "readHint": "Fyll i källan och hitta sedan dess maskiner.",
+    "readHintSaved": "Hitta dess maskiner för att importera fler.",
+    "newHosts": "Nya värdar",
     "login": "Logga in",
-    "sync": "Synkronisera",
-    "gone": {
-      "keep": "Behåll värdens",
-      "delete": "Ta bort värden"
+    "loginNoneHint": "Varje värd frågar efter inloggningsuppgifter när du ansluter.",
+    "pickCredential": "Välj en inloggningsuppgift",
+    "noCredentials": "Du har inga sparade inloggningsuppgifter ännu. Lägg till en på sidan Inloggningsuppgifter.",
+    "folderHint": "Tomt använder {{folder}}",
+    "folderHintUnread": "Tomt använder en mapp med källans namn",
+    "placement": {
+      "label": "Gruppera efter {{parent}}",
+      "folder": "Nej, håll dem tillsammans",
+      "group": "En mapp för varje",
+      "parent": "Under varje värd"
     },
+    "sync": "Synkronisera",
+    "keepInSync": "Håll synkroniserad",
+    "keepInSyncHint": "Nya maskiner läggs till, och namn och adresser följer källan. Allt du ändrar på en värd själv behålls.",
+    "interval": "Kontrollera",
+    "everyHours_one": "Varje timme",
+    "everyHours_other": "Var {{count}} timme",
+    "everyMinutes_one": "Varje minut",
+    "everyMinutes_other": "Var {{count}} minut",
+    "gone": {
+      "label": "När en maskin har försvunnit",
+      "keep": "Behåll värdens",
+      "tag": "Behåll och märk den",
+      "delete": "Ta bort värden",
+      "deleteHint": "Värden, dess inställningar och dess historik raderas permanent."
+    },
+    "inOther": "I en annan källa",
+    "linkedTo": "Värd {{name}}",
     "willLink": "Länkar till {{name}}",
-    "noMatch": "Inget matchar"
+    "leftOut": "Utelämnad tidigare",
+    "noMatch": "Inget matchar",
+    "noMachines": "Inga maskiner hittades",
+    "pickAll": "Alla maskiner",
+    "pickedCount": "{{count}} av {{total}} valda",
+    "error": {
+      "typeOff": "Den här typen av källa är inaktiverad",
+      "notAllowed": "Du kan inte längre använda den här typen av källa",
+      "failed": "Synkroniseringen slutfördes inte. Serverloggen förklarar varför."
+    },
+    "job": {
+      "importing": "Importera från {{name}}",
+      "syncing": "Synkronisera {{name}}",
+      "partial_one": "{{count}} maskin kunde inte sparas. Serverloggen förklarar varför.",
+      "partial_other": "{{count}} maskiner kunde inte sparas. Serverloggen förklarar varför.",
+      "doneWaiting": "{{added}} tillagda, {{waiting}} utan adress väntar på nästa synkronisering",
+      "doneNotAdded": "{{updated}} uppdaterade, {{count}} nya inte tillagda",
+      "done": "{{added}} tillagda, {{updated}} uppdaterade, {{gone}} borttagna"
+    }
   }
 }
