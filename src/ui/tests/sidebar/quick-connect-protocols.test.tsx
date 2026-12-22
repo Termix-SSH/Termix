@@ -101,12 +101,14 @@ describe("Quick Connect protocols", () => {
     expect(types).not.toContain("terminal");
   });
 
-  it("asks for the SMB share and keeps typed fields in the login", () => {
+  it("offers the SMB share and keeps typed fields in the login", () => {
     const smb = listHostProtocols().find((entry) => entry.id === "smb");
     expect(smb?.quickConnect?.showDomain).toBe(true);
     expect(smb?.quickConnect?.fields).toEqual([
-      expect.objectContaining({ key: "share", required: true }),
+      expect.objectContaining({ key: "share" }),
     ]);
+    // Left empty, the files tab lists the shares.
+    expect(smb?.quickConnect?.fields?.[0].required).toBeFalsy();
     const host = quickHost("smb", { share: "termixrw" });
     expect(host.quickConnectLogin?.fields).toEqual({ share: "termixrw" });
   });
