@@ -25,25 +25,29 @@ const apiProxy = Object.fromEntries(
       ws: true,
       rewrite: (requestPath: string) =>
         requestPath.replace(new RegExp(`^/__termix_api/${port}`), ""),
-      // A plugin frame's CSP names the address the browser used, which the
-      // backend can't see behind this proxy.
+      // The backend builds browser URLs (frame CSP, sign-in callbacks) from
+      // these, since changeOrigin hides the address the browser used.
       configure: (proxy: {
         on: (
-          event: "proxyReq",
+          event: "proxyReq" | "proxyReqWs",
           handler: (
             proxyReq: { setHeader: (name: string, value: string) => void },
-            req: { url?: string; headers: Record<string, unknown> },
+            req: { headers: Record<string, unknown> },
           ) => void,
         ) => void;
       }) => {
-        proxy.on("proxyReq", (proxyReq, req) => {
-          if (!req.url?.includes("/plugin-assets/")) return;
+        const forward = (
+          proxyReq: { setHeader: (name: string, value: string) => void },
+          req: { headers: Record<string, unknown> },
+        ) => {
           const host = req.headers.host;
           if (typeof host === "string") {
             proxyReq.setHeader("X-Forwarded-Host", host);
           }
           proxyReq.setHeader("X-Forwarded-Prefix", `/__termix_api/${port}`);
-        });
+        };
+        proxy.on("proxyReq", forward);
+        proxy.on("proxyReqWs", forward);
       },
     },
   ]),
@@ -172,6 +176,9 @@ export default defineConfig({
       : false,
     port: 5173,
     host: "localhost",
+    // tailscale serve gives the dev UI an https address, which browser video
+    // decoding (RustDesk) needs.
+    allowedHosts: [".ts.net"],
     proxy: apiProxy,
   },
 });

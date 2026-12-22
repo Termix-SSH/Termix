@@ -446,14 +446,9 @@ export function isDev(): boolean {
     return false;
   }
 
-  return (
-    process.env.NODE_ENV === "development" &&
-    (window.location.port === "3000" ||
-      window.location.port === "5173" ||
-      window.location.port === "" ||
-      window.location.hostname === "localhost" ||
-      window.location.hostname === "127.0.0.1")
-  );
+  // Any address: Vite moves port when 5173 is taken, and tailscale serve or
+  // a tunnel puts the dev server on another one.
+  return process.env.NODE_ENV === "development";
 }
 
 export const apiHost =

@@ -295,6 +295,7 @@
 
 ### Fixed
 
+- OpenBao, step-ca and OPKSSH sign-in links send the browser back to the address Termix was opened on, including a base path
 - With an idle limit on, sessions no longer end up to a minute early
 - Layout and Overview changes made just before a reload are no longer lost
 - Switching back to a terminal no longer shows old frames or a half drawn line until the window is resized

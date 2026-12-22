@@ -255,14 +255,14 @@ async function handlePluginUpgrade(
     return true;
   }
 
-  const { getClientIp, getRequestOrigin } =
+  const { getClientIp, getRequestBaseUrlWithForceHTTPS } =
     await import("../utils/request-origin.js");
   const { DataCrypto } = await import("../utils/data-crypto.js");
   const connection = {
     userId,
     request,
     clientIp: getClientIp(request as never),
-    requestOrigin: getRequestOrigin(request as never),
+    requestOrigin: getRequestBaseUrlWithForceHTTPS(request as never),
     ...(apiKeyId ? { apiKeyId } : {}),
     isDataUnlocked: () => !!userId && !!DataCrypto.getUserDataKey(userId),
   };
