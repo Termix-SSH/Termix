@@ -1,6 +1,6 @@
 import { getErrorMessage } from "./error-message.js";
 import { adminHostBypassEnabled } from "../auth/user-access-settings.js";
-import jwt from "jsonwebtoken";
+import { readToken, signToken, verifyToken } from "./jwt.js";
 import crypto from "crypto";
 import { UserKeyManager } from "./user-keys.js";
 import {
@@ -471,23 +471,23 @@ class AuthManager {
       expiresIn = `${Math.floor(options.maxAgeSeconds)}s`;
     }
 
+    const expirationMs = this.parseExpiresIn(expiresIn);
+    const expiresInSeconds = expirationMs / 1000;
+
     const payload: JWTPayload = { userId };
     if (options.pendingTOTP) {
-      return jwt.sign({ ...payload, pendingTOTP: true }, jwtSecret, {
-        expiresIn,
-        jwtid: nanoid(),
-      } as jwt.SignOptions);
+      return signToken({ ...payload, pendingTOTP: true }, jwtSecret, {
+        expiresInSeconds,
+        id: nanoid(),
+      });
     }
 
     if (options.deviceType && options.deviceInfo) {
       const sessionId = nanoid();
       payload.sessionId = sessionId;
 
-      const token = jwt.sign(payload, jwtSecret, {
-        expiresIn,
-      } as jwt.SignOptions);
+      const token = await signToken(payload, jwtSecret, { expiresInSeconds });
 
-      const expirationMs = this.parseExpiresIn(expiresIn);
       const now = new Date();
       const expiresAt = new Date(now.getTime() + expirationMs).toISOString();
       const createdAt = now.toISOString();
@@ -519,7 +519,7 @@ class AuthManager {
       return token;
     }
 
-    return jwt.sign(payload, jwtSecret, { expiresIn } as jwt.SignOptions);
+    return signToken(payload, jwtSecret, { expiresInSeconds });
   }
 
   private parseExpiresIn(expiresIn: string): number {
@@ -555,9 +555,9 @@ class AuthManager {
   ): Promise<string> {
     const payload: JWTPayload = { userId, sessionId, purpose: "ws" };
     if (apiKeyId) payload.apiKeyId = apiKeyId;
-    return jwt.sign(payload, await this.systemCrypto.getJWTSecret(), {
-      expiresIn: 60,
-    } as jwt.SignOptions);
+    return signToken(payload, await this.systemCrypto.getJWTSecret(), {
+      expiresInSeconds: 60,
+    });
   }
 
   /**
@@ -575,9 +575,11 @@ class AuthManager {
       purpose: "plugin-frame",
       pluginId,
     };
-    const token = jwt.sign(payload, await this.systemCrypto.getJWTSecret(), {
-      expiresIn: PLUGIN_FRAME_TOKEN_SECONDS,
-    } as jwt.SignOptions);
+    const token = await signToken(
+      payload,
+      await this.systemCrypto.getJWTSecret(),
+      { expiresInSeconds: PLUGIN_FRAME_TOKEN_SECONDS },
+    );
     return { token, expiresIn: PLUGIN_FRAME_TOKEN_SECONDS };
   }
 
@@ -595,7 +597,7 @@ class AuthManager {
       purpose: `socket ${keyId.slice(0, 8)}`,
       ttlSeconds: 120,
     });
-    const sessionId = (jwt.decode(token) as JWTPayload).sessionId!;
+    const sessionId = readToken<JWTPayload>(token).sessionId!;
     return this.issueSocketTicket(userId, sessionId, keyId);
   }
 
@@ -609,10 +611,10 @@ class AuthManager {
     options: { pluginId: string; purpose: string; ttlSeconds: number },
   ): Promise<{ token: string; expiresAt: string }> {
     const sessionId = nanoid();
-    const token = jwt.sign(
+    const token = await signToken(
       { userId, sessionId } satisfies JWTPayload,
       await this.systemCrypto.getJWTSecret(),
-      { expiresIn: options.ttlSeconds },
+      { expiresInSeconds: options.ttlSeconds },
     );
     const now = new Date();
     const expiresAt = new Date(
@@ -638,9 +640,7 @@ class AuthManager {
     try {
       const jwtSecret = await this.systemCrypto.getJWTSecret();
 
-      const payload = jwt.verify(token, jwtSecret, {
-        algorithms: ["HS256"],
-      }) as JWTPayload;
+      const payload = await verifyToken<JWTPayload>(token, jwtSecret);
       if (
         payload.purpose !== undefined &&
         !(payload.purpose === "ws" && options.allowSocketTicket) &&
@@ -746,9 +746,11 @@ class AuthManager {
 
     const payload: JWTPayload = { userId, sessionId };
 
-    const token = jwt.sign(payload, await this.systemCrypto.getJWTSecret(), {
-      expiresIn: Math.ceil(maxAge / 1000),
-    } as jwt.SignOptions);
+    const token = await signToken(
+      payload,
+      await this.systemCrypto.getJWTSecret(),
+      { expiresInSeconds: Math.ceil(maxAge / 1000) },
+    );
 
     await createCurrentSessionRepository().updateToken(sessionId, token);
 

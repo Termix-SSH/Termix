@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import jwt from "jsonwebtoken";
+import { jwt } from "../fixtures/legacy-jwt.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const jwtSecret = "a".repeat(64);

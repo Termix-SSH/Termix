@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
+import { signToken, verifyToken } from "./jwt.js";
 import { databaseLogger } from "./logger.js";
 
 /** Owner-only access for the secrets file. Not meaningful on Windows. */
@@ -338,12 +339,10 @@ class SystemCrypto {
         return false;
       }
 
-      const jwt = await import("jsonwebtoken");
-      const testPayload = { test: true, timestamp: Date.now() };
-      const token = jwt.default.sign(testPayload, secret, { expiresIn: "1s" });
-      const decoded = jwt.default.verify(token, secret);
-
-      return !!decoded;
+      const token = await signToken({ test: true }, secret, {
+        expiresInSeconds: 60,
+      });
+      return !!(await verifyToken(token, secret));
     } catch (error) {
       databaseLogger.error("JWT secret validation failed", error, {
         operation: "jwt_validation_failed",

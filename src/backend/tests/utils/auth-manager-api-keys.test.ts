@@ -4,7 +4,7 @@
  * expired, limited by their scopes and never allowed to impersonate.
  */
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import { jwt } from "../fixtures/legacy-jwt.js";
 import crypto from "crypto";
 import express from "express";
 import type { AddressInfo } from "net";

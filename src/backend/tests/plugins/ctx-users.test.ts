@@ -6,7 +6,7 @@
  */
 
 import crypto from "crypto";
-import jwt from "jsonwebtoken";
+import { jwt } from "../fixtures/legacy-jwt.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
