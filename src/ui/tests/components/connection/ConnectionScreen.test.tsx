@@ -11,6 +11,10 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
+vi.mock("@/features/wake-on-lan/WakeButton", () => ({
+  WakeButton: ({ hostId }: { hostId: number }) => <i>wake {hostId}</i>,
+}));
+
 import { ConnectionScreen } from "../../../components/connection/ConnectionScreen";
 import {
   ConnectionLogProvider,
@@ -302,5 +306,19 @@ describe("ConnectionScreen", () => {
       <ConnectionScreen status="connected" emptyState={<p>nothing here</p>} />,
     );
     expect(screen.getByText("nothing here")).toBeTruthy();
+  });
+
+  it("offers to wake a host that did not answer, not one that did", () => {
+    const show = (props: object) => {
+      cleanup();
+      render(<ConnectionScreen status="error" hostId={7} {...props} />);
+      return screen.queryByText("wake 7") !== null;
+    };
+    expect(show({ errorDetail: "connect ETIMEDOUT 10.0.0.1:22" })).toBe(true);
+    expect(show({ errorDetail: "connect EHOSTUNREACH" })).toBe(true);
+    expect(show({ errorDetail: "connect ECONNREFUSED" })).toBe(false);
+    expect(show({ errorDetail: "Authentication failed" })).toBe(false);
+    expect(show({ status: "connecting" })).toBe(false);
+    expect(show({ hostId: undefined })).toBe(false);
   });
 });

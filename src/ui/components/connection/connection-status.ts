@@ -4,11 +4,12 @@ export type ConnectionStatus =
   "connecting" | "connected" | "error" | "disconnected";
 
 export type ConnectionStageName =
-  "resolving" | "connecting" | "signingIn" | "opening";
+  "resolving" | "waking" | "connecting" | "signingIn" | "opening";
 
 /** Each tool logs its own stage names; these are the ones the screen knows. */
 const STAGES: Record<string, ConnectionStageName> = {
   dns: "resolving",
+  wake: "waking",
   tcp: "connecting",
   proxy: "connecting",
   jump: "connecting",

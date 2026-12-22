@@ -25,6 +25,10 @@ import { writeGuacdHost } from "../../../features/remote-desktop/guacd-host.js";
 import { activate } from "../../../features/remote-desktop/activate.js";
 import { GuacamoleTokenService } from "../../../features/remote-desktop/token-service.js";
 import { recording } from "../../fixtures/recording.js";
+import {
+  setWakeOnLan,
+  type WakeStep,
+} from "../../../features/wake-on-lan/waker.js";
 
 vi.mock("../../../features/session-recording/policy.js", async (original) =>
   (await import("../../fixtures/recording.js")).policyMock(await original()),
@@ -146,6 +150,70 @@ async function start(
 }
 
 const tokens = new GuacamoleTokenService();
+
+describe("waking a host before it connects", () => {
+  const ask = vi.fn<(...args: unknown[]) => Promise<WakeStep>>();
+  const connect = (extra: object = {}) =>
+    server!.request("POST", "/connect-host/7", { protocol: "rdp", ...extra });
+
+  beforeEach(async () => {
+    ask.mockReset();
+    setWakeOnLan({ beforeConnect: ask } as never);
+    server = await start({ protocolTargets: { "7:rdp": target() } });
+    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
+  });
+  afterEach(() => setWakeOnLan(null));
+
+  it("asks a client that can wait to come back", async () => {
+    ask.mockResolvedValueOnce({ waking: true, sent: true });
+    expect(await connect({ canWait: true })).toEqual({
+      status: 202,
+      body: { waking: true },
+    });
+    expect(ask).toHaveBeenCalledWith(
+      7,
+      expect.objectContaining({ port: 3389, checkable: true }),
+    );
+    ask.mockResolvedValueOnce({ waking: false });
+    const up = await connect({ canWait: true });
+    expect(up.status).toBe(200);
+    expect(up.body).not.toHaveProperty("wakeProblem");
+  });
+
+  it("holds a client that can't", async () => {
+    ask
+      .mockResolvedValueOnce({ waking: true, sent: true })
+      .mockResolvedValueOnce({ waking: false });
+    expect((await connect()).status).toBe(200);
+    expect(ask).toHaveBeenCalledTimes(2);
+  });
+
+  it("connects anyway and says why it could not wake it", async () => {
+    ask.mockResolvedValueOnce({ waking: false, problem: "It is gone" });
+    expect(await connect({ canWait: true })).toMatchObject({
+      status: 200,
+      body: { wakeProblem: "It is gone" },
+    });
+  });
+
+  it("does not wait for a host behind a gateway, or pass old settings on", async () => {
+    ask.mockResolvedValueOnce({ waking: false, sent: true });
+    await server!.mock.ctx.settings.setHost(7, "guacamoleConfig", {
+      "gateway-hostname": "gw.example.com",
+      "wol-send-packet": true,
+      "wol-mac-addr": "aa:bb:cc:dd:ee:ff",
+    });
+    const { body } = await connect();
+    expect(ask).toHaveBeenCalledWith(
+      7,
+      expect.objectContaining({ checkable: false }),
+    );
+    const settings = tokens.decryptToken(body.token)!.connection.settings;
+    expect(Object.keys(settings).filter((k) => k.startsWith("wol"))).toEqual(
+      [],
+    );
+  });
+});
 
 describe("POST /connect-host/:hostId", () => {
   it("mints a token from the resolved login and the host's own settings", async () => {

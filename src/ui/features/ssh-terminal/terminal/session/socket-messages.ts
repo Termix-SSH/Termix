@@ -8,6 +8,7 @@ import {
   recordingRefusal,
 } from "@/features/session-recording/live";
 import { shouldRunPostConnect } from "../post-connect";
+import { armConnectTimer } from "./connection";
 import { rememberTmuxSession } from "../tmux-reattach";
 import {
   isAtPasswordPrompt as isWaitingAtPasswordPrompt,
@@ -536,6 +537,11 @@ export function handleSocketMessage(
           message: msg.data.message,
           details: msg.data.details,
         });
+        // Waking the host takes minutes; the server says when it goes on.
+        if (msg.data.stage === "wake" && !s.state.isConnected) {
+          if (msg.data.details?.waiting) s.clearConnectTimer();
+          else armConnectTimer(s);
+        }
       }
       return;
   }

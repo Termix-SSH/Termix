@@ -451,6 +451,26 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "250aaf6d258b211d1c5efa98b9c1e52bda7b7e4b7b4b84f6eaabe92bea6cb450",
     },
   },
+  "wake-on-lan": {
+    sqlite: {
+      "0001_update":
+        "1c54d4ca73b39e57874a7051a1e197e7a65a054e26f2bd02247b6d315c088b86",
+      "0002_update":
+        "98103a1c84939a34da02e4a25e1f11504afb19e49f063ff414e0aa48d95d3f4c",
+    },
+    postgres: {
+      "0001_update":
+        "f0a142b1ba8ca8c9e0b0191ec89772bd135c473ac7f1c8d92a788ee1a84e3f63",
+      "0002_update":
+        "8e1c144e08b0389a1c43be4861d4544914eeaab295218e453de02933915a6418",
+    },
+    mysql: {
+      "0001_update":
+        "05e1ee86e951ba4d853b75c3b4e385da3f8a184d908ab49ff3b573223fa8aaca",
+      "0002_update":
+        "724eb38c19e7a8f8113143908a314375831cad4fec006119388290939f47ce96",
+    },
+  },
 };
 
 /** Migrations core added after the plugin's last release, run once on upgrade. */

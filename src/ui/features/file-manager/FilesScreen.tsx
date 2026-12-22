@@ -321,6 +321,7 @@ function FileManagerContent(props: FileManagerProps) {
             connectRetry.retryNow();
           }}
           onEditHost={props.onEditHost}
+          hostId={hostKeyChanged ? undefined : currentHost.id}
         />
       </div>
     );
@@ -828,6 +829,7 @@ function FileManagerContent(props: FileManagerProps) {
             );
           }}
           onEditHost={props.onEditHost}
+          hostId={currentHost.id}
         />
       )}
     </div>

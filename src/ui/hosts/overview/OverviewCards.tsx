@@ -8,6 +8,7 @@ import { Facts, StatStrip, type Fact } from "@/components/facts";
 import { StatusBadge, StatusDot, type StatusTone } from "@/components/status";
 import { List, ListRow } from "@/components/list";
 import { ServerIcon, PencilIcon } from "@/components/icons";
+import { WakeButton } from "@/features/wake-on-lan/WakeButton";
 import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
 import {
   runHostAction,
@@ -93,6 +94,11 @@ export function StatusCard({
         </div>
       </div>
       <StatStrip stats={stats} />
+      {status === "offline" && !keyChanged && (
+        <div>
+          <WakeButton hostId={host.id} />
+        </div>
+      )}
       {host.lock && (
         <p className="text-small text-fg-dim">
           {[host.lock.pluginName, host.lock.note].filter(Boolean).join(" | ")}

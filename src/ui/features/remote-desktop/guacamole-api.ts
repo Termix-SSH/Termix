@@ -101,7 +101,13 @@ interface GuacamoleTokenResponse {
   termixConnectId?: string;
   /** Set when guacd records it. */
   recorded?: boolean;
+  /** Not up yet: ask again. There is no token. */
+  waking?: boolean;
+  /** Why a host with Wake before connecting could not be woken. */
+  wakeProblem?: string;
 }
+
+const WAKE_POLL_MS = 3_000;
 
 function toGuacamoleParams(
   config: GuacamoleTokenRequest["guacamoleConfig"],
@@ -157,11 +163,6 @@ function toGuacamoleParams(
     recordingExcludeOutput: "recording-exclude-output",
     recordingExcludeMouse: "recording-exclude-mouse",
     recordingIncludeKeys: "recording-include-keys",
-    wolSendPacket: "wol-send-packet",
-    wolMacAddr: "wol-mac-addr",
-    wolBroadcastAddr: "wol-broadcast-addr",
-    wolUdpPort: "wol-udp-port",
-    wolWaitTime: "wol-wait-time",
   };
 
   for (const [key, value] of Object.entries(config)) {
@@ -227,6 +228,7 @@ export async function getGuacamoleTokenFromHost(
   tabInstanceId?: string,
   choices?: SessionChoices,
   rustdesk?: RustdeskRequest,
+  wake?: { onWaking: () => void; stale: () => boolean },
 ): Promise<GuacamoleTokenResponse> {
   try {
     // A locally-originated session is served by the embedded backend, which
@@ -239,27 +241,37 @@ export async function getGuacamoleTokenFromHost(
       throw new Error("The synced host does not exist on the remote server");
     }
     const targetHostId = remoteHostId ?? hostId;
-    const response = await guacamoleApi(origin).post<GuacamoleTokenResponse>(
-      `/connect-host/${targetHostId}`,
-      {
-        ...(protocol ? { protocol } : {}),
-        ...(tabInstanceId ? { tabInstanceId } : {}),
-        ...(promptedCredentials?.username
-          ? { promptedUsername: promptedCredentials.username }
-          : {}),
-        ...(promptedCredentials?.password
-          ? { promptedPassword: promptedCredentials.password }
-          : {}),
-        ...(promptedCredentials
-          ? { promptedDomain: promptedCredentials.domain ?? "" }
-          : {}),
-        ...(choices?.quality && choices.quality !== "auto"
-          ? { quality: choices.quality }
-          : {}),
-        ...(choices?.sound === false ? { sound: false } : {}),
-        ...rustdeskParams(rustdesk),
-      },
-    );
+    const ask = () =>
+      guacamoleApi(origin).post<GuacamoleTokenResponse>(
+        `/connect-host/${targetHostId}`,
+        {
+          canWait: true,
+          ...(protocol ? { protocol } : {}),
+          ...(tabInstanceId ? { tabInstanceId } : {}),
+          ...(promptedCredentials?.username
+            ? { promptedUsername: promptedCredentials.username }
+            : {}),
+          ...(promptedCredentials?.password
+            ? { promptedPassword: promptedCredentials.password }
+            : {}),
+          ...(promptedCredentials
+            ? { promptedDomain: promptedCredentials.domain ?? "" }
+            : {}),
+          ...(choices?.quality && choices.quality !== "auto"
+            ? { quality: choices.quality }
+            : {}),
+          ...(choices?.sound === false ? { sound: false } : {}),
+          ...rustdeskParams(rustdesk),
+        },
+      );
+    let response = await ask();
+    // The host is being woken; the server says when it is up or gives up.
+    while (response.data.waking && !wake?.stale()) {
+      wake?.onWaking();
+      await new Promise((resolve) => setTimeout(resolve, WAKE_POLL_MS));
+      if (wake?.stale()) break;
+      response = await ask();
+    }
     return response.data;
   } catch (error) {
     throw apiError(error, "get a connection token");

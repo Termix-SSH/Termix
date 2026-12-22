@@ -386,7 +386,7 @@ function HostEditBody({
             disabled={readOnly}
             initialGroup={initialGroup}
             render={(group) => {
-              const own = coreFields(group.id, state, hosts);
+              const own = coreFields(group.id, state, host, hosts);
               const list = group.sections.flatMap((section) => {
                 const inMain = mainSections.includes(section);
                 if (inMain && !SPLIT_SECTIONS.has(section.id)) return [];
@@ -449,6 +449,7 @@ const GROUP_ICONS: Record<string, React.ComponentType> = {
 function coreFields(
   id: string,
   state: HostFormState,
+  host: Host | null,
   hosts: Host[],
 ): React.ReactNode {
   const ssh = state.defaultsMode || state.protocols.enableSsh;
@@ -458,7 +459,7 @@ function coreFields(
     case "stats":
       return <StatusCheckFields state={state} />;
     case "network":
-      return <NetworkSection state={state} hosts={hosts} />;
+      return <NetworkSection state={state} host={host} hosts={hosts} />;
     default:
       return null;
   }

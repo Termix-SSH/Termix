@@ -93,6 +93,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Serial console to routers, switches and boards plugged into your computer
 - Docker containers, images, volumes, networks and stacks
 - SSH tunnels, host stats, online status and alerts
+- Wake-on-LAN from a host's menu or before connecting, also through another host
 - Saved credentials and keys, Tailscale SSH, OPKSSH, Warpgate and SSH certificate (Vault, OpenBao, step-ca) logins, and sharing hosts with users and roles
 - Logins read from 1Password, Bitwarden, KeePass, HashiCorp Vault, OpenBao, Infisical, AWS, Azure or Google Cloud when you connect
 - Sign in with a password, a passkey, SSO (OpenID Connect, SAML, GitHub, Google), LDAP or Active Directory, and two step codes, with rules for idle time and two-step login

@@ -285,6 +285,7 @@ function DockerScreenInner({
           nextRetryInMs={retry.nextRetryInMs}
           onManualRetry={retry.retryNow}
           onEditHost={onEditHost}
+          hostId={current.id}
           onClose={onClose ?? undefined}
         />
         {prompts}

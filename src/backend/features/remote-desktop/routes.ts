@@ -43,6 +43,7 @@ import { rustdeskSettings, typedRustdesk } from "./rustdesk-settings.js";
 import { registerMoonlightRoutes } from "./moonlight/routes.js";
 import { withSessionChoices } from "./session-choices.js";
 import { errorMessage, type RemoteDesktopLogger } from "./log.js";
+import { wakeOnLan, type WakeStep } from "../wake-on-lan/waker.js";
 import {
   builtinSessionId,
   type BuiltinEngine,
@@ -141,13 +142,35 @@ function cleanGuacConfig(
   // Includes guacd-hostname and guacd-port: a host's guacd address comes
   // from readGuacdHost, never from settings a host editor can write.
   for (const key of Object.keys(config)) {
-    if (isServerOwnedSetting(key)) delete config[key];
+    // Waking the host is the Wake-on-LAN feature's job now.
+    if (isServerOwnedSetting(key) || key.startsWith("wol-")) delete config[key];
   }
   if (config.dpi != null) {
     const dpi = parseInt(String(config.dpi), 10);
     config.dpi = Number.isFinite(dpi) && dpi > 0 ? dpi : undefined;
   }
   return config;
+}
+
+/** How long a client that can't ask again is kept waiting. */
+const HOLD_MS = 45_000;
+
+/**
+ * Wakes the host when it asks for it. Still waking means the client should
+ * ask again in a moment; one that can't is held here for a while instead.
+ */
+async function wakeFirst(
+  hostId: number,
+  options: { port: number; checkable: boolean; canWait: boolean },
+): Promise<WakeStep> {
+  const until = Date.now() + HOLD_MS;
+  for (;;) {
+    const step = await wakeOnLan()?.beforeConnect(hostId, options);
+    if (!step?.waking) return step ?? { waking: false };
+    if (options.canWait) return step;
+    if (Date.now() >= until) return { waking: false };
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+  }
 }
 
 /**
@@ -702,9 +725,14 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *               sound:
    *                 type: boolean
    *                 description: false turns RDP or RustDesk sound off for this session only.
+   *               canWait:
+   *                 type: boolean
+   *                 description: The client asks again after a 202. Without it the request is held for a while when the host is being woken.
    *     responses:
    *       200:
    *         description: The token and the id to look the session up by.
+   *       202:
+   *         description: The host was sent a wake packet and is not up yet. Ask again in a few seconds.
    *       400:
    *         description: Invalid host id, or the protocol is off for this host.
    *       403:
@@ -761,11 +789,12 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           hostId,
           settings.guacamoleConfig,
         );
+        const viaGateway =
+          protocol === "rdp" && !!guacConfig["gateway-hostname"];
         // The built-in engine has no RD Gateway yet, so a gateway host uses
         // a configured guacd instead.
         if (
-          protocol === "rdp" &&
-          guacConfig["gateway-hostname"] &&
+          viaGateway &&
           !hostUsesGuacd(deps.engineMode(), guacdOverrides) &&
           deps.guacdConfigured?.()
         ) {
@@ -798,6 +827,14 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
         // By ID the relay is dialed, never the device itself.
         const jumpHosts =
           isRustdesk && !settings.rustdeskDirect ? [] : target.host.jumpHosts;
+
+        const wake = await wakeFirst(hostId, {
+          port,
+          // A relay or a gateway answers in place of the host.
+          checkable: !(isRustdesk && !settings.rustdeskDirect) && !viaGateway,
+          canWait: body.canWait === true,
+        });
+        if (wake.waking) return res.status(202).json({ waking: true });
         const policy = await recordingPolicy(
           hostId,
           guacConfig["recording-include-keys"],
@@ -983,6 +1020,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
             ? null
             : builtinSessionId(termixConnectId),
           recorded: !!recording,
+          ...(wake.problem ? { wakeProblem: wake.problem } : {}),
         });
       } catch (error) {
         log.error("Failed to generate a connection token for a host", {

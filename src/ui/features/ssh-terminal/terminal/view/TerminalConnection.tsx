@@ -57,6 +57,7 @@ export function TerminalConnection({
       maxAttempts={MAX_RECONNECT_ATTEMPTS}
       onManualRetry={() => session.reconnect()}
       onEditHost={accessTab ? undefined : onEditHost}
+      hostId={accessTab ? undefined : id}
       onClose={onClose}
       extraActions={
         accessTab ? (

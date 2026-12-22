@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 
 const authApiMock = vi.hoisted(() => ({
   get: vi.fn(async () => ({ data: { guacd: { status: "disconnected" } } })),
@@ -96,6 +96,7 @@ describe("guacamole API origin", () => {
     );
 
     expect(remoteApiMock.post).toHaveBeenCalledWith("/connect-host/41", {
+      canWait: true,
       protocol: "rdp",
       promptedUsername: "admin",
       promptedPassword: "secret",
@@ -114,6 +115,7 @@ describe("guacamole API origin", () => {
     });
 
     expect(authApiMock.post).toHaveBeenCalledWith("/connect-host/9", {
+      canWait: true,
       protocol: "rdp",
       promptedUsername: "local-admin",
       promptedPassword: "secret",
@@ -129,6 +131,7 @@ describe("guacamole API origin", () => {
       sound: true,
     });
     expect(authApiMock.post).toHaveBeenLastCalledWith("/connect-host/9", {
+      canWait: true,
       protocol: "rdp",
       tabInstanceId: "t1",
     });
@@ -138,6 +141,7 @@ describe("guacamole API origin", () => {
       sound: false,
     });
     expect(authApiMock.post).toHaveBeenLastCalledWith("/connect-host/9", {
+      canWait: true,
       protocol: "rdp",
       tabInstanceId: "t1",
       quality: "low",
@@ -155,6 +159,7 @@ describe("guacamole API origin", () => {
 
     expect(token.token).toBe("local-token");
     expect(authApiMock.post).toHaveBeenCalledWith("/connect-host/9", {
+      canWait: true,
       protocol: "rdp",
     });
     expect(remoteApiMock.post).not.toHaveBeenCalled();
@@ -286,5 +291,58 @@ describe("the native RDP client", () => {
     });
     authApiMock.post.mockRejectedValueOnce(new Error("down"));
     await expect(openNativeRdp(request)).rejects.toThrow("down");
+  });
+});
+
+describe("a host that is being woken", () => {
+  const waking = { data: { waking: true } } as never;
+  beforeEach(() => {
+    isElectronMock.mockReturnValue(false);
+    vi.useFakeTimers();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("is asked again until it is up", async () => {
+    authApiMock.post.mockResolvedValueOnce(waking);
+    authApiMock.post.mockResolvedValueOnce(waking);
+    const onWaking = vi.fn();
+    const token = getGuacamoleTokenFromHost(
+      9,
+      "local",
+      "rdp",
+      undefined,
+      null,
+      undefined,
+      undefined,
+      undefined,
+      { onWaking, stale: () => false },
+    );
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect((await token).token).toBe("local-token");
+    expect(onWaking).toHaveBeenCalledTimes(2);
+    expect(authApiMock.post).toHaveBeenCalledTimes(3);
+    expect(authApiMock.post.mock.calls[0]).toEqual([
+      "/connect-host/9",
+      { canWait: true, protocol: "rdp" },
+    ]);
+  });
+
+  it("is left alone once the tab closed", async () => {
+    authApiMock.post.mockResolvedValueOnce(waking);
+    let stale = false;
+    const token = getGuacamoleTokenFromHost(
+      9,
+      "local",
+      "rdp",
+      undefined,
+      null,
+      undefined,
+      undefined,
+      undefined,
+      { onWaking: () => (stale = true), stale: () => stale },
+    );
+    await vi.advanceTimersByTimeAsync(3_000);
+    await token;
+    expect(authApiMock.post).toHaveBeenCalledTimes(1);
   });
 });

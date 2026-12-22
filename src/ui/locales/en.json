@@ -81,6 +81,7 @@
     "logCopyFailed": "Could not copy the connection log",
     "stage": {
       "resolving": "Resolving address",
+      "waking": "Waking the host",
       "connecting": "Connecting",
       "signingIn": "Signing in",
       "opening": "Opening session"
@@ -5032,7 +5033,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "Clipboard",
           "sessionRecording": "Session recording",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "VNC settings",
           "terminalSettings": "Terminal settings",
           "rdpPort": "RDP port",
@@ -5072,10 +5072,6 @@
           "workingDirectory": "Working directory",
           "arguments": "Arguments",
           "normalizeLineEndings": "Normalize line endings",
-          "macAddress": "MAC address",
-          "broadcastAddress": "Broadcast address",
-          "udpPort": "UDP port",
-          "waitTimeS": "Wait time (s)",
           "driveName": "Drive name",
           "ignoreCertificate": "Ignore certificate",
           "ignoreCertificateDesc": "Allow connections to hosts with self-signed certificates",
@@ -5117,8 +5113,6 @@
           "enableTouchDesc": "Enable touch input forwarding | Only with an external guacd",
           "consoleSession": "Console session",
           "consoleSessionDesc": "Connect to the console (session 0) instead of a new session",
-          "sendWolPacket": "Send WOL packet",
-          "sendWolPacketDesc": "Send a magic packet to wake this host before connecting",
           "disableCopy": "Disable copy",
           "disableCopyDesc": "Prevent copying text from the remote session",
           "disablePaste": "Disable paste",
@@ -10491,6 +10485,62 @@
         "notServed": "The new certificate is saved, but not used yet. Restart Termix.",
         "stopped": "Stopped, because automatic renewal was turned off.",
         "other": "The request failed."
+      }
+    },
+    "wake-on-lan": {
+      "plugin": {
+        "name": "Wake-on-LAN",
+        "description": "Turn on a host over the network."
+      },
+      "permissions": {
+        "send": {
+          "title": "Wake hosts",
+          "description": "Send a wake packet to hosts they can connect to."
+        }
+      },
+      "wake": "Wake",
+      "sending": "Waking {{name}}",
+      "job": {
+        "title": "Wake {{name}}",
+        "waiting": "Waiting for it to come up",
+        "up": "It is up",
+        "notUp": "It did not come up. Check that Wake-on-LAN is on in its BIOS and that the packet can reach its network."
+      },
+      "errors": {
+        "noMac": "This host has no MAC address",
+        "noAccess": "You need access to this host to wake it",
+        "relayGone": "The host it wakes through is gone, or you have no access to it",
+        "relayFailed": "The host it wakes through could not send the packet",
+        "relayTools": "The host it wakes through needs python3 or perl",
+        "failed": "The wake packet could not be sent"
+      },
+      "form": {
+        "server": "The Termix server",
+        "goneHost": "A host you can't see",
+        "badMac": "Not a MAC address",
+        "badBroadcast": "Not an IPv4 address"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "MAC address",
+            "description": "Lets Termix wake this host. Filled in on its own when you open a terminal to it."
+          },
+          "broadcastAddress": {
+            "label": "Broadcast address"
+          },
+          "wakeThrough": {
+            "label": "Wake through",
+            "description": "Pick an SSH host on the same network when Termix can't reach that network itself, like from Docker."
+          },
+          "wakeOnConnect": {
+            "label": "Wake before connecting",
+            "description": "When it is off, the terminal and remote desktop wake it and wait."
+          },
+          "port": {
+            "label": "UDP port"
+          }
+        }
       }
     }
   },

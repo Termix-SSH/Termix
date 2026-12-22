@@ -36,11 +36,9 @@ let latest: RemoteDesktopForm;
 function Harness({
   advanced = true,
   credentials,
-  host,
 }: {
   advanced?: boolean;
   credentials?: { id: string; name: string; username: string }[];
-  host?: { macAddress?: string | null } | null;
 }) {
   const [form, setForm] = useState<RemoteDesktopForm>(base);
   latest = form;
@@ -48,7 +46,6 @@ function Harness({
     <HostEditorRdpTab
       advanced={advanced}
       form={form}
-      host={host}
       credentials={credentials}
       setField={(key, value) => {
         fields(key, value);
@@ -81,7 +78,7 @@ function touchEverything() {
 
 describe("HostEditorRdpTab fields", () => {
   it("writes every advanced field it shows", () => {
-    render(<Harness host={{ macAddress: "aa:bb:cc:dd:ee:ff" }} />);
+    render(<Harness />);
     touchEverything();
     touchEverything();
     const keys = new Set(guac.mock.calls.map(([key]) => key));
@@ -97,9 +94,9 @@ describe("HostEditorRdpTab fields", () => {
       "gateway-hostname",
       "remote-app",
       "normalize-clipboard",
-      "wol-send-packet",
     ])
       expect(keys.has(key), key).toBe(true);
+    expect([...keys].filter((key) => key.startsWith("wol-"))).toEqual([]);
     expect(latest.rdpPort).toBe(5);
     expect(latest.rdpUser).toBe("x");
     expect(latest.domain).toBe("x");

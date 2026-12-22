@@ -26,7 +26,6 @@ export function HostEditorVncTab({
   form,
   setField,
   setGuacField,
-  host,
   hostId,
   credentials,
 }: {
@@ -38,7 +37,6 @@ export function HostEditorVncTab({
   form: HostEditorForm;
   setField: HostEditorSetField;
   setGuacField: GuacFieldSetter;
-  host?: { macAddress?: string | null } | null;
   hostId?: string;
   credentials?: { id: string; name: string; username: string }[];
 }) {
@@ -389,73 +387,6 @@ export function HostEditorVncTab({
                   onChange={(v) => setGuacField("recording-include-keys", v)}
                 />
               </SettingRow>
-            </div>
-          </SectionCard>
-
-          <SectionCard
-            title={t("hosts.guac.wakeOnLan")}
-            icon={null}
-            action={
-              <DocsLinkAction
-                href={docsUrl("remoteDesktopWakeOnLan")} // plugin-id-ok: docs page anchor
-                label={t("hosts.docsLink")}
-              />
-            }
-          >
-            <div className="flex flex-col gap-3">
-              <SettingRow
-                label={t("hosts.guac.sendWolPacket")}
-                description={t("hosts.guac.sendWolPacketDesc")}
-              >
-                <FakeSwitch
-                  checked={!!form.guacamoleConfig["wol-send-packet"]}
-                  onChange={(v) => setGuacField("wol-send-packet", v)}
-                />
-              </SettingRow>
-              <div className="flex flex-col gap-3">
-                <FormRow label={t("hosts.guac.macAddress")}>
-                  <Input
-                    placeholder="AA:BB:CC:DD:EE:FF"
-                    value={
-                      form.guacamoleConfig["wol-mac-addr"] ??
-                      host?.macAddress ??
-                      ""
-                    }
-                    onChange={(e) =>
-                      setGuacField("wol-mac-addr", e.target.value)
-                    }
-                  />
-                </FormRow>
-                <FormRow label={t("hosts.guac.broadcastAddress")}>
-                  <Input
-                    placeholder="255.255.255.255"
-                    value={form.guacamoleConfig["wol-broadcast-addr"] ?? ""}
-                    onChange={(e) =>
-                      setGuacField("wol-broadcast-addr", e.target.value)
-                    }
-                  />
-                </FormRow>
-                <FormRow label={t("hosts.guac.udpPort")}>
-                  <Input
-                    type="number"
-                    placeholder="9"
-                    value={form.guacamoleConfig["wol-udp-port"] ?? ""}
-                    onChange={(e) =>
-                      setGuacField("wol-udp-port", e.target.value)
-                    }
-                  />
-                </FormRow>
-                <FormRow label={t("hosts.guac.waitTimeS")}>
-                  <Input
-                    type="number"
-                    placeholder="0"
-                    value={form.guacamoleConfig["wol-wait-time"] ?? ""}
-                    onChange={(e) =>
-                      setGuacField("wol-wait-time", e.target.value)
-                    }
-                  />
-                </FormRow>
-              </div>
             </div>
           </SectionCard>
         </>

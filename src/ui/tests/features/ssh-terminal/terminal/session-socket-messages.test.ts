@@ -573,3 +573,19 @@ describe("tmux", () => {
     ).not.toThrow();
   });
 });
+
+it("stops its own timer while the server wakes the host", () => {
+  const { session, message } = setup();
+  const clear = vi.spyOn(session, "clearConnectTimer");
+  const wake = (waiting: boolean) =>
+    message("connection_log", {
+      data: { stage: "wake", message: "x", details: { waiting } },
+    });
+  session.set({ isConnected: false });
+  wake(true);
+  expect(clear).toHaveBeenCalled();
+  expect(session.connectTimer).toBeNull();
+  wake(false);
+  expect(session.connectTimer).not.toBeNull();
+  session.clearConnectTimer();
+});

@@ -12,7 +12,7 @@ import {
   type RemoteHost,
 } from "./remote.js";
 import type { Wasm } from "./wasm.js";
-import { normalizeLineEndings, sendMagicPacket } from "./wol.js";
+import { normalizeLineEndings } from "./line-endings.js";
 
 export type ClientFactory = (host: RemoteHost) => RemoteClient;
 
@@ -163,31 +163,6 @@ export class EngineCore implements RemoteHost {
       this.fail(`Unsupported protocol ${config.protocol}`, Status.UNSUPPORTED);
       return;
     }
-    if (this.settings.bool("wol-send-packet")) {
-      void this.wakeThenStart(factory);
-      return;
-    }
-    this.client = factory(this);
-    this.client.start();
-  }
-
-  /** Sends the magic packet, waits wol-wait-time seconds, then connects. */
-  private async wakeThenStart(factory: ClientFactory): Promise<void> {
-    const s = this.settings!;
-    try {
-      await sendMagicPacket(
-        s.get("wol-mac-addr"),
-        s.get("wol-broadcast-addr", "255.255.255.255"),
-        s.int("wol-udp-port", 9),
-      );
-    } catch (error) {
-      this.log("warn", "Could not send the Wake-on-LAN packet", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-    }
-    const wait = Math.min(600, Math.max(0, s.int("wol-wait-time", 0)));
-    if (wait) await new Promise((resolve) => setTimeout(resolve, wait * 1000));
-    if (this.stopped) return;
     this.client = factory(this);
     this.client.start();
   }

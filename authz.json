@@ -4483,6 +4483,18 @@
       "permission": "classic-layout.interface-defaults",
       "destructive": true
     },
+    "POST /plugin-api/wake-on-lan/host/:hostId/wake": {
+      "access": "user",
+      "permission": "wake-on-lan.send",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "hostId": "host"
+      },
+      "note": "The test host has no MAC address, so an allowed caller gets a 400"
+    },
     "GET /plugin-api/proxmox/guests/:hostId/tree": {
       "access": "user",
       "permission": "proxmox.guests",

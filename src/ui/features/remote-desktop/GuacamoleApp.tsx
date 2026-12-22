@@ -494,6 +494,19 @@ const GuacamoleAppInner = React.forwardRef<
         type: protocolLabel(resolvedProtocolForConnect),
       }),
     });
+    let waking = false;
+    const wake = {
+      stale,
+      onWaking: () => {
+        if (waking) return;
+        waking = true;
+        addLog({
+          type: "info",
+          stage: "wake",
+          message: t("connection.stage.waking"),
+        });
+      },
+    };
     // hostId 0 is a quick-connect host: nothing to look up, mint the token
     // straight from what the user typed. It cannot be shared or logged as
     // host activity because there is no host row.
@@ -524,9 +537,17 @@ const GuacamoleAppInner = React.forwardRef<
             tabId,
             choices,
             rustdesk,
+            wake,
           );
     if (stale()) return false;
     if (result) {
+      if (result.wakeProblem) {
+        addLog({
+          type: "warning",
+          stage: "guac_token",
+          message: result.wakeProblem,
+        });
+      }
       setSessionLookup(
         result.termixConnectId
           ? { id: result.termixConnectId, origin: resolvedOrigin }
@@ -750,6 +771,7 @@ const GuacamoleAppInner = React.forwardRef<
             handleReconnect();
           }}
           onEditHost={accessTab ? undefined : onEditHost}
+          hostId={accessTab ? undefined : hostId}
           onClose={closeTab}
           extraActions={
             accessTab ? (
@@ -886,6 +908,7 @@ const GuacamoleAppInner = React.forwardRef<
               errorDetail={connectionError}
               onManualRetry={handleReconnect}
               onEditHost={onEditHost}
+              hostId={hostId}
               onClose={closeTab}
             />
           )}

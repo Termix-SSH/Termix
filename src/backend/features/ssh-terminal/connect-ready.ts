@@ -16,6 +16,10 @@ import type {
   TerminalConnection,
 } from "./terminal-connection.js";
 import { onShellOpened } from "./connect-shell.js";
+import { learnMacAddress } from "../wake-on-lan/index.js";
+
+/** Late enough to stay out of the way of the shell starting. */
+const LEARN_MAC_MS = 5_000;
 
 export function onConnectionReady(c: TerminalConnection, a: ConnectAttempt) {
   // The tab closed during the handshake: nobody will attach, so
@@ -294,6 +298,16 @@ export function onConnectionReady(c: TerminalConnection, a: ConnectAttempt) {
       }),
     );
     a.conn.once("close", stopX11);
+  }
+
+  if (a.serverHostId != null) {
+    const { conn, serverHostId } = a;
+    const timer = setTimeout(
+      c.bind(() => void learnMacAddress(serverHostId, conn as never)),
+      LEARN_MAC_MS,
+    );
+    timer.unref?.();
+    conn.once("close", () => clearTimeout(timer));
   }
 
   const recorder = a.createdSession?.recorder;

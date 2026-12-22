@@ -76,6 +76,7 @@
 - Session sharing is built into the app. Share a live terminal, RDP, VNC, Telnet or RustDesk session by link or with a Termix user, from Share in its tools. They can only watch unless you let them control it. Every share ends after a time you pick, one hour unless you change it, a link can have a password, and End cuts everyone off at once. You see how many are watching, and shares and joins are in the audit log
 - Automatic HTTPS certificates are built into the app. Enter your domain under Settings, Security, and Termix gets one from Let's Encrypt or your own ACME server, through port 80 or Cloudflare DNS, renews it well before it ends and swaps it in without a restart. A failed request keeps the certificate you have and says why, and admins get an alert when a renewal fails. Certificates set up in 26.12 keep renewing, except ones proven through the DNS plugin, which ask for another way
 - Sessions other people shared with you are listed on the Hosts page
+- Wake-on-LAN is built into the app. Wake a host that is off from its menu or from its offline view, and a job in the bottom bar says when it is up. The packet goes out from the Termix server or through another SSH host on the same network, which Docker installs usually need. The host form has the MAC address, filled in on its own when you open a terminal, and a switch to wake the host before a terminal or remote desktop connects. MAC addresses and wake settings from 26.12 carry over
 
 ### Changed
 
@@ -289,6 +290,7 @@
 - Processes switch between a list and a tree from a button group. Network interfaces are a plain list
 - On medium width screens, small dashboard and Host metrics cards take half a row instead of a narrow quarter
 - Host metrics card settings and layout templates use section cards with a label column and switches
+- Waking a host before RDP or VNC uses the host's one MAC address and waits until the host answers instead of a fixed time, so Wait time is gone
 
 ### Fixed
 
@@ -353,6 +355,7 @@
 - Meeting rooms from the Session Sharing plugin. Sharing a session with several people does the same job
 - The Manage tab. Hosts, credentials and host defaults each have their own page
 - Credential list settings and drag to reorder credentials. The Credentials page sorts by any column and always shows tags
+- From the Wake-on-LAN plugin: the Power tab, wake and shutdown schedules, network scans, shutting hosts down and custom commands. Saved schedules stop running
 
 ## 26.12.1
 

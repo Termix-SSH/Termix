@@ -36,6 +36,7 @@ const FEATURE_FRONTENDS: Record<string, () => Promise<FrontendModule>> = {
   tunnels: () => import("./tunnels"),
   vault: () => import("./vault"),
   totp: () => import("./totp"),
+  "wake-on-lan": () => import("./wake-on-lan"),
   warpgate: () => import("./warpgate"),
   webauthn: () => import("./webauthn"),
   "web-endpoint": () => import("./web-endpoint"),

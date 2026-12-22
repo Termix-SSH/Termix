@@ -895,7 +895,7 @@ export const manifest: PluginManifest = {
         ],
       },
     },
-    uses: ["session.remoteDisplay", "wakeOnLan.macAddress"],
+    uses: ["session.remoteDisplay"],
     operations: {
       actions: [
         {

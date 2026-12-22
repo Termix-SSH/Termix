@@ -766,6 +766,7 @@ function HostMetricsInner({
               nextRetryInMs={metricsRetry.nextRetryInMs}
               onManualRetry={metricsRetry.retryNow}
               onEditHost={onEditHost}
+              hostId={currentHostConfig?.id}
             />
           )}
         </div>

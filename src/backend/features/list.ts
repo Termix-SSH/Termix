@@ -54,6 +54,8 @@ import { manifest as totp } from "./totp/manifest.js";
 import { migrations as totpMigrations } from "./totp/migrations.js";
 import { manifest as vault } from "./vault/manifest.js";
 import { migrations as vaultMigrations } from "./vault/migrations.js";
+import { manifest as wakeOnLan } from "./wake-on-lan/manifest.js";
+import { migrations as wakeOnLanMigrations } from "./wake-on-lan/migrations.js";
 import { manifest as warpgate } from "./warpgate/manifest.js";
 import { manifest as webEndpoint } from "./web-endpoint/manifest.js";
 import { manifest as webauthn } from "./webauthn/manifest.js";
@@ -215,6 +217,11 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     manifest: vault,
     migrations: vaultMigrations,
     load: () => import("./vault/index.js"),
+  },
+  {
+    manifest: wakeOnLan,
+    migrations: wakeOnLanMigrations,
+    load: () => import("./wake-on-lan/index.js"),
   },
   {
     manifest: warpgate,

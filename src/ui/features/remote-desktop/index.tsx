@@ -1,11 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useState,
-  type ComponentType,
-  type Ref,
-} from "react";
+import { lazy, Suspense, useState, type ComponentType, type Ref } from "react";
 import {
   BroadcastIcon,
   CommentDiscussionIcon,
@@ -16,7 +9,6 @@ import {
   PlayIcon,
 } from "@/components/icons";
 import {
-  invokeAction,
   useTranslation,
   type HostEditorSectionProps,
   type PluginHostRecord,
@@ -334,32 +326,6 @@ function SectionNotes() {
   );
 }
 
-/**
- * The Wake-on-LAN address a host keeps, the default for a session's wake
- * packet. Null while that plugin is off.
- */
-function useWakeOnLanMac(hostId: string | undefined): string | null {
-  const [mac, setMac] = useState<string | null>(null);
-  useEffect(() => {
-    let active = true;
-    if (!hostId) {
-      setMac(null);
-      return;
-    }
-    invokeAction("wakeOnLan.macAddress", hostId)
-      .then((value) => {
-        if (active) setMac(typeof value === "string" && value ? value : null);
-      })
-      .catch(() => {
-        if (active) setMac(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [hostId]);
-  return mac;
-}
-
 // Only on SDK 2.10.0 types; older cores leave it unset, which means all.
 function isAdvanced(props: HostEditorSectionProps): boolean {
   return (props as { advanced?: boolean }).advanced !== false;
@@ -372,7 +338,6 @@ function isBasic(props: HostEditorSectionProps): boolean {
 
 function RdpSection(props: HostEditorSectionProps) {
   const { form, setField, setGuacField } = remoteDesktopForm(props);
-  const macAddress = useWakeOnLanMac(props.host?.id);
   return (
     <>
       <HostEditorRdpTab
@@ -382,7 +347,6 @@ function RdpSection(props: HostEditorSectionProps) {
         setField={setField}
         setGuacField={setGuacField}
         hostId={props.host?.id}
-        host={{ macAddress }}
         credentials={props.credentials as never}
       />
       {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
@@ -393,7 +357,6 @@ function RdpSection(props: HostEditorSectionProps) {
 
 function VncSection(props: HostEditorSectionProps) {
   const { form, setField, setGuacField } = remoteDesktopForm(props);
-  const macAddress = useWakeOnLanMac(props.host?.id);
   return (
     <>
       <HostEditorVncTab
@@ -403,7 +366,6 @@ function VncSection(props: HostEditorSectionProps) {
         setField={setField}
         setGuacField={setGuacField}
         hostId={props.host?.id}
-        host={{ macAddress }}
         credentials={props.credentials as never}
       />
       {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
@@ -414,7 +376,6 @@ function VncSection(props: HostEditorSectionProps) {
 
 function ArdSection(props: HostEditorSectionProps) {
   const { form, setField, setGuacField } = remoteDesktopForm(props);
-  const macAddress = useWakeOnLanMac(props.host?.id);
   return (
     <>
       <HostEditorVncTab
@@ -425,7 +386,6 @@ function ArdSection(props: HostEditorSectionProps) {
         setField={setField}
         setGuacField={setGuacField}
         hostId={props.host?.id}
-        host={{ macAddress }}
         credentials={props.credentials as never}
       />
       {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}

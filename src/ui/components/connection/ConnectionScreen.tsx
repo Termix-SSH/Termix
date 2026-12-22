@@ -7,13 +7,23 @@ import { PencilIcon, SyncIcon } from "@/components/icons";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
 import { ConnectionLog } from "@/components/connection/ConnectionLog";
 import { useOptionalConnectionLog } from "@/ssh/connection-log/ConnectionLogContext";
+import { WakeButton } from "@/features/wake-on-lan/WakeButton";
 import { useSurfaceClose } from "@/components/surface/surface-scope";
 import {
   connectionReason,
   connectionReasonCode,
   connectionStage,
+  type ConnectionReasonCode,
   type ConnectionStatus,
 } from "@/components/connection/connection-status";
+
+/** Failures only a host that is up gives. */
+const ANSWERED = new Set<ConnectionReasonCode>([
+  "auth",
+  "refused",
+  "reset",
+  "algorithms",
+]);
 
 interface ConnectionUnavailable {
   title: string;
@@ -45,6 +55,8 @@ export interface ConnectionScreenProps {
   nextRetryInMs?: number | null;
   onManualRetry?: () => void;
   onEditHost?: () => void;
+  /** Offers Wake when the host did not answer and has a MAC address. */
+  hostId?: string | number;
   /** Headline when it was up and dropped, like connection.lost. */
   disconnectedMessage?: string;
   /** Overrides closing the tab this sits in. False hides the button. */
@@ -72,6 +84,7 @@ export function ConnectionScreen({
   nextRetryInMs = null,
   onManualRetry,
   onEditHost,
+  hostId,
   disconnectedMessage,
   onClose,
   extraActions,
@@ -206,6 +219,9 @@ export function ConnectionScreen({
                   <PencilIcon />
                   {t("connection.editHost")}
                 </Button>
+              )}
+              {failed && !!hostId && !(code && ANSWERED.has(code)) && (
+                <WakeButton hostId={hostId} />
               )}
               {stopped && extraActions}
               {close && (

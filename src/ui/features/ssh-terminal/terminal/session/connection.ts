@@ -219,18 +219,8 @@ export function listen(
   });
 }
 
-export function onOpen(
-  s: TerminalSession,
-  ws: WebSocket,
-  cols: number,
-  rows: number,
-  outbound: TerminalHostConfig,
-): void {
-  const term = s.term;
-  const hc = s.props.hostConfig;
-  // Before anything else, so the server counts every chunk it sends.
-  ws.send(JSON.stringify({ type: "flow_control" }));
-  s.output.reset();
+export function armConnectTimer(s: TerminalSession): void {
+  s.clearConnectTimer();
   s.connectTimer = setTimeout(() => {
     const st = s.state;
     if (
@@ -252,6 +242,21 @@ export function onOpen(
       }
     }
   }, CONNECT_TIMEOUT_MS);
+}
+
+export function onOpen(
+  s: TerminalSession,
+  ws: WebSocket,
+  cols: number,
+  rows: number,
+  outbound: TerminalHostConfig,
+): void {
+  const term = s.term;
+  const hc = s.props.hostConfig;
+  // Before anything else, so the server counts every chunk it sends.
+  ws.send(JSON.stringify({ type: "flow_control" }));
+  s.output.reset();
+  armConnectTimer(s);
   s.currentHostConfig = hc;
 
   // A restored tab attaches to its saved session once. After that, a
