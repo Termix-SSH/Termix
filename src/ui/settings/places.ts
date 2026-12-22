@@ -567,6 +567,12 @@ export const PLACES: PlaceDef[] = [
           "alertOnAccess",
         ],
       },
+      {
+        feature: "session-sharing",
+        scope: "admin",
+        headingKey: "features.session-sharing.plugin.name",
+        advanced: ["publicUrl"],
+      },
     ],
   },
   {
