@@ -253,7 +253,6 @@ export interface ConnectAttempt {
   viaType: string;
   hostDisplayName: string;
   tabInstanceId: string | undefined;
-  sessionLoggingEnabled: boolean;
   createdSession: TerminalSession | null;
   existingSession: TerminalSession | null;
   conn: SSHClientType | null;

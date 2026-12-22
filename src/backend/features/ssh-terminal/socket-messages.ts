@@ -116,6 +116,15 @@ export async function onSocketMessage(c: TerminalConnection, msg: RawData) {
         onInput(c, data);
         break;
 
+      case "set_recording":
+        if (c.currentSessionId) {
+          await c.sessionManager.setRecording(
+            c.currentSessionId,
+            (data as { on?: unknown } | null)?.on === true,
+          );
+        }
+        break;
+
       case "ping":
         onPing(c, data);
         break;

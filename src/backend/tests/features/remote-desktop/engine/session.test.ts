@@ -1,7 +1,4 @@
 import { EventEmitter } from "node:events";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   EngineSession,
@@ -47,7 +44,7 @@ class FakeWorker extends EventEmitter implements EngineWorker {
   }
 }
 
-function make(options: { recording?: string } = {}) {
+function make() {
   const worker = new FakeWorker();
   const onEnd = vi.fn();
   const session = new EngineSession({
@@ -55,14 +52,6 @@ function make(options: { recording?: string } = {}) {
     worker,
     log: () => {},
     onEnd,
-    recording: options.recording
-      ? {
-          file: options.recording,
-          excludeOutput: false,
-          excludeMouse: false,
-          includeKeys: true,
-        }
-      : null,
   });
   return { worker, session, onEnd };
 }
@@ -76,7 +65,7 @@ afterEach(() => {
 
 describe("EngineSession", () => {
   it("starts the worker and sends the connection id first", () => {
-    const { worker, session } = make({});
+    const { worker, session } = make();
     sessions.push(session);
     const owner = new FakeSocket();
     session.attach(owner, { owner: true, readOnly: false });
@@ -261,47 +250,5 @@ describe("EngineSession", () => {
     owner.client("zz.a;");
     expect(owner.sent.at(-1)).toContain("5.error");
     expect(owner.closed).not.toBeNull();
-  });
-
-  it("records broadcast output, mouse and keys", () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rec-"));
-    const file = path.join(dir, "a.guac");
-    const { worker, session } = make({ recording: file });
-    const owner = new FakeSocket();
-    const id = session.attach(owner, { owner: true, readOnly: false });
-    worker.reply({ t: "out", data: "4.size,1.0,2.10,2.10;" });
-    worker.reply({ t: "out", data: "private;", to: id });
-    owner.client("5.mouse,1.5,1.6,1.0;3.key,2.97,1.1;");
-    session.end();
-    const text = fs.readFileSync(file, "utf8");
-    expect(text.startsWith("4.size,1.0,2.10,2.10;")).toBe(true);
-    expect(text).not.toContain("private");
-    expect(text).toMatch(/5\.mouse,1\.5,1\.6,1\.0,\d+\.\d+;/);
-    expect(text).toMatch(/3\.key,2\.97,1\.1,\d+\.\d+;/);
-    fs.rmSync(dir, { recursive: true, force: true });
-  });
-
-  it("leaves mouse and keys out when told to", () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rec-"));
-    const file = path.join(dir, "b.guac");
-    const worker = new FakeWorker();
-    const session = new EngineSession({
-      config: { protocol: "rdp", settings: {} },
-      worker,
-      log: () => {},
-      recording: {
-        file,
-        excludeOutput: true,
-        excludeMouse: true,
-        includeKeys: false,
-      },
-    });
-    const owner = new FakeSocket();
-    session.attach(owner, { owner: true, readOnly: false });
-    worker.reply({ t: "out", data: "4.size,1.0,2.10,2.10;" });
-    owner.client("5.mouse,1.5,1.6,1.0;3.key,2.97,1.1;");
-    session.end();
-    expect(fs.readFileSync(file, "utf8")).toBe("");
-    fs.rmSync(dir, { recursive: true, force: true });
   });
 });

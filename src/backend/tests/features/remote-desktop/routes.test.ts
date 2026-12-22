@@ -1,7 +1,15 @@
 import http from "node:http";
 import net, { type AddressInfo } from "node:net";
 import express, { type Router } from "express";
-import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
 import { setRunningTunnelsAccess } from "../../../features/tunnels/service.js";
 import {
   createMockCtx,
@@ -13,8 +21,17 @@ import type {
 } from "../../../plugins/sdk/backend.js";
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/remote-desktop/manifest.js";
+import { writeGuacdHost } from "../../../features/remote-desktop/guacd-host.js";
 import { activate } from "../../../features/remote-desktop/activate.js";
 import { GuacamoleTokenService } from "../../../features/remote-desktop/token-service.js";
+import { recording } from "../../fixtures/recording.js";
+
+vi.mock("../../../features/session-recording/policy.js", async (original) =>
+  (await import("../../fixtures/recording.js")).policyMock(await original()),
+);
+vi.mock("../../../features/session-recording/recorder.js", async () =>
+  (await import("../../fixtures/recording.js")).recorderMock(),
+);
 
 const manifest = manifestJson as unknown as PluginManifest;
 
@@ -56,6 +73,8 @@ interface Server {
 }
 
 let server: Server | null = null;
+
+beforeEach(() => recording.reset());
 
 afterEach(async () => {
   delete process.env.REMOTE_DESKTOP_ENGINE;
@@ -398,26 +417,47 @@ describe("POST /connect-host/:hostId", () => {
     expect(status.body.enabled).toBe(false);
   });
 
-  it("records only when session recording is on for the host", async () => {
-    const enabledFor = async (hostId: number) => hostId === 7;
-    server = await start({
-      protocolTargets: { "7:rdp": target() },
-      services: {
-        "recordings.writer": {
-          enabledFor,
-          createFinished: async () => ({ id: 1 }),
-        },
-      },
-    });
+  it("leaves the recording to the built-in engine", async () => {
+    recording.policy.on = true;
+    server = await start({ protocolTargets: { "7:rdp": target() } });
     await server.mock.ctx.settings.setHost(7, "enableRdp", true);
     const response = await server.request("POST", "/connect-host/7", {
       protocol: "rdp",
     });
-    const token = tokens.decryptToken(response.body.token);
-    expect(token?.recording).toMatchObject({ hostId: 7, protocol: "rdp" });
-    expect(token?.connection.settings["recording-name"]).toEqual(
-      expect.any(String),
-    );
+    expect(response.body.recorded).toBe(false);
+    expect(tokens.decryptToken(response.body.token)?.recording).toBeUndefined();
+  });
+
+  it("tells guacd to record when it is on for the host", async () => {
+    process.env.REMOTE_DESKTOP_ENGINE = "guacd";
+    server = await start({ protocolTargets: { "7:rdp": target() } });
+    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
+    const connect = async () => {
+      const response = await server!.request("POST", "/connect-host/7", {
+        protocol: "rdp",
+      });
+      return {
+        recorded: response.body.recorded,
+        token: tokens.decryptToken(response.body.token)!,
+      };
+    };
+    const off = await connect();
+    expect(off.recorded).toBe(false);
+    expect(off.token.recording).toBeUndefined();
+
+    recording.policy.on = true;
+    const on = await connect();
+    expect(on.recorded).toBe(true);
+    expect(on.token.recording).toMatchObject({
+      hostId: 7,
+      protocol: "rdp",
+      target: "Win box",
+      required: false,
+    });
+    expect(on.token.connection.settings).toMatchObject({
+      "recording-name": on.token.recording!.path,
+      "recording-include-keys": false,
+    });
   });
 });
 
@@ -549,17 +589,10 @@ describe("RustDesk", () => {
 });
 
 describe("required recording and access policy", () => {
-  it("records a required host even when its switch is off", async () => {
-    server = await start({
-      protocolTargets: { "7:rdp": target() },
-      services: {
-        "recordings.writer": {
-          enabledFor: async () => false,
-          isForced: async () => true,
-          createFinished: async () => ({ id: 1 }),
-        },
-      },
-    });
+  it("keeps the whole screen of a required session on guacd", async () => {
+    process.env.REMOTE_DESKTOP_ENGINE = "guacd";
+    recording.require();
+    server = await start({ protocolTargets: { "7:rdp": target() } });
     await server.mock.ctx.settings.setHost(7, "enableRdp", true);
     await server.mock.ctx.settings.setHost(7, "guacamoleConfig", {
       "recording-exclude-output": true,
@@ -568,23 +601,15 @@ describe("required recording and access policy", () => {
       protocol: "rdp",
     });
     const token = tokens.decryptToken(response.body.token);
-    expect(token?.recording).toMatchObject({ hostId: 7 });
-    expect(token?.connection.settings["recording-exclude-output"]).not.toBe(
-      true,
-    );
+    expect(token?.recording).toMatchObject({ hostId: 7, required: true });
+    expect(token?.connection.settings["recording-exclude-output"]).toBe(false);
   });
 
-  it("keeps a required VNC session in the built-in engine", async () => {
+  it("keeps a recorded VNC session in the built-in engine", async () => {
     process.env.REMOTE_DESKTOP_ENGINE = "guacd";
+    recording.policy.on = true;
     server = await start({
       protocolTargets: { "7:vnc": target({ username: "" }) },
-      services: {
-        "recordings.writer": {
-          enabledFor: async () => true,
-          isForced: async () => true,
-          createFinished: async () => ({ id: 1 }),
-        },
-      },
     });
     await server.mock.ctx.settings.setHost(7, "enableVnc", true);
     const response = await server.request("POST", "/connect-host/7", {
@@ -592,9 +617,72 @@ describe("required recording and access policy", () => {
     });
     expect(response.status).toBe(200);
     expect(response.body.guacamoleConnectionId).toEqual(expect.any(String));
-    expect(tokens.decryptToken(response.body.token)?.recording).toMatchObject({
-      protocol: "vnc",
+    expect(tokens.decryptToken(response.body.token)?.connection.builtin).toBe(
+      true,
+    );
+  });
+
+  it("refuses a required VNC session on the host's own guacd", async () => {
+    recording.require();
+    server = await start({
+      protocolTargets: { "7:vnc": target({ username: "x" }) },
     });
+    await server.mock.ctx.settings.setHost(7, "enableVnc", true);
+    await writeGuacdHost(server.mock.ctx as PluginContext, 7, {
+      hostname: "guacd.lan",
+      port: null,
+    });
+    const connect = () =>
+      server!.request("POST", "/connect-host/7", { protocol: "vnc" });
+    expect(await connect()).toMatchObject({
+      status: 403,
+      body: { code: "RECORDING_REQUIRED" },
+    });
+    recording.policy.required = false;
+    expect(await connect()).toMatchObject({
+      status: 200,
+      body: { recorded: false },
+    });
+  });
+
+  it("refuses when the recording settings can't be read", async () => {
+    recording.policyFails = true;
+    server = await start({ protocolTargets: { "7:rdp": target() } });
+    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
+    const response = await server.request("POST", "/connect-host/7", {
+      protocol: "rdp",
+    });
+    expect(response.status).toBe(500);
+  });
+
+  it("records a quick connect on guacd, and VNC in the built-in engine", async () => {
+    process.env.REMOTE_DESKTOP_ENGINE = "guacd";
+    recording.policy.on = true;
+    server = await start();
+    const quick = async (type: string) => {
+      const { body } = await server!.request("POST", "/token", {
+        type,
+        hostname: "10.0.0.9",
+        "recording-name": "../../evil",
+      });
+      return { ...body, token: tokens.decryptToken(body.token)! };
+    };
+    const rdp = await quick("rdp");
+    expect(rdp.recorded).toBe(true);
+    expect(rdp.token.recording).toMatchObject({
+      hostId: null,
+      userId: "user-1",
+      target: "10.0.0.9:3389",
+    });
+    expect(rdp.token.connection.settings["recording-name"]).toBe(
+      rdp.token.recording.path,
+    );
+    const vnc = await quick("vnc");
+    expect(vnc.recorded).toBe(false);
+    expect(vnc.token.recording).toBeUndefined();
+    expect(vnc.token.connection.builtin).toBe(true);
+    const ard = await quick("ard");
+    expect(ard.token.protocol).toBe("ard");
   });
 
   it("answers 403 with the request tab when access is needed", async () => {
@@ -620,31 +708,6 @@ describe("required recording and access policy", () => {
       code: "access-required",
       requestTab: "access",
     });
-  });
-});
-
-describe("without session recording", () => {
-  it("connects when the recording service is gone", async () => {
-    server = await start({
-      protocolTargets: { "7:rdp": target() },
-      services: {
-        "recordings.writer": {
-          enabledFor: async () => {
-            throw new Error(
-              'Service "recordings.writer" is no longer provided',
-            );
-          },
-          createFinished: async () => ({ id: 1 }),
-        },
-      },
-    });
-    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
-    const response = await server.request("POST", "/connect-host/7", {
-      protocol: "rdp",
-    });
-    expect(response.status).toBe(200);
-    const token = tokens.decryptToken(response.body.token);
-    expect(token?.recording).toBeUndefined();
   });
 });
 
@@ -719,6 +782,22 @@ describe("the rest of the routes", () => {
       (await server.request("POST", "/native-rdp", { host: "10.0.0.7" }))
         .status,
     ).toBe(404);
+  });
+
+  it("keeps the native RDP client shut when recording is required", async () => {
+    recording.require();
+    server = await start();
+    server.mock.ctx.desktop.local.available = async () => true;
+    const open = vi.fn();
+    server.mock.ctx.desktop.local.fs.open = open;
+    const response = await server.request("POST", "/native-rdp", {
+      host: "10.0.0.7",
+      hostId: 7,
+    });
+    expect(response.status).toBe(403);
+    expect(response.body).toMatchObject({ code: "RECORDING_REQUIRED" });
+    expect(recording.asked).toEqual([[7]]);
+    expect(open).not.toHaveBeenCalled();
   });
 
   it("does not hand out another user's session id", async () => {
@@ -1044,27 +1123,16 @@ describe("built-in engine", () => {
     }
   });
 
-  it("records VNC sessions", async () => {
-    const createFinished = vi.fn();
+  it("dials a VNC host itself, without the macOS banner proxy", async () => {
     server = await start({
       protocolTargets: { "7:vnc": target({ username: "" }) },
-      services: {
-        "recordings.writer": {
-          enabledFor: async () => true,
-          createFinished,
-        },
-      },
     });
     await server.mock.ctx.settings.setHost(7, "enableVnc", true);
     const response = await server.request("POST", "/connect-host/7", {
       protocol: "vnc",
     });
-    const token = tokens.decryptToken(response.body.token);
-    expect(token?.recording).toMatchObject({ protocol: "vnc" });
-    // No macOS banner proxy: the engine dials the host itself.
-    expect(token?.connection.settings).toMatchObject({
-      hostname: "10.0.0.7",
-      port: 5900,
-    });
+    expect(
+      tokens.decryptToken(response.body.token)?.connection.settings,
+    ).toMatchObject({ hostname: "10.0.0.7", port: 5900 });
   });
 });

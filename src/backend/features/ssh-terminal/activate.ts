@@ -1,6 +1,6 @@
 import type { Router } from "express";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
-import { bindDetached } from "./detached.js";
+import { recordTerminal } from "../session-recording/terminal.js";
 import { createTerminalLogger } from "./helpers.js";
 import { hostImportNormalizer, hostPayloadLegacy } from "./host-import.js";
 import { createHistoryRepository } from "./history-repository.js";
@@ -16,7 +16,6 @@ import {
 } from "./session-manager.js";
 import {
   SESSION_GUESTS_KEY,
-  type RecordingsWriterV1,
   type SessionGuestsV1,
   type SessionSharingV1,
   type TerminalHistoryV1,
@@ -45,7 +44,6 @@ async function optionalService<T extends object>(
 }
 
 export async function activate(ctx: PluginContext) {
-  bindDetached();
   const log = createTerminalLogger(ctx.log);
   ctx.settings.onValidate("admin", validateAdminSettings);
   ctx.settings.onValidate("user", validateUserSettings);
@@ -76,8 +74,7 @@ export async function activate(ctx: PluginContext) {
   const sessionManager = new TerminalSessionManager({
     log,
     getTimeoutMinutes: () => timeoutMinutes,
-    getRecordings: () =>
-      optionalService<RecordingsWriterV1>(ctx, "recordings.writer"),
+    record: recordTerminal,
   });
   ctx.disposables.add(() => sessionManager.destroyAll());
 

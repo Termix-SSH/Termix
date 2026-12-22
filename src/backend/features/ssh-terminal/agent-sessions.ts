@@ -1,6 +1,7 @@
 import { StringDecoder } from "node:string_decoder";
 import type { Client, ClientChannel } from "ssh2";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
+import { RecordingRequiredError } from "../session-recording/policy.js";
 import type {
   TerminalSession,
   TerminalSessionManager,
@@ -70,6 +71,8 @@ export function createAgentSessions(
           COLS,
           ROWS,
         );
+        await sessions.getSession(id)?.recorder?.decided;
+        if (!sessions.getSession(id)) throw new RecordingRequiredError();
         sessions.setSSHState(
           id,
           connection.client,

@@ -295,6 +295,26 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "66a0619d5bfe61f65d26bd176599573d645c0bde97ca3466674b89ea3a75fff7",
     },
   },
+  "session-recording": {
+    sqlite: {
+      "0001_adopt_session_recordings":
+        "1662f4ca63d60b8bc5a08bc2f3f1b672c3fa7cfe2430c6b5067a35e93db2d4d9",
+      "0002_pam":
+        "fa2d77df600001704501a1f83172ca4c21984fcdf5c306a6bacc812b8e3015e6",
+    },
+    postgres: {
+      "0001_adopt_session_recordings":
+        "6ce6a9fdad5ed73cb011a094391591c2482af06e6c6f1c4afd46d48b90362dc5",
+      "0002_pam":
+        "147ac41b43b296bbfbe2758f20e291fad311852841cee8dba5d6bedcb85faa5f",
+    },
+    mysql: {
+      "0001_adopt_session_recordings":
+        "b262cf5e674102c5d5e791579472cd4e9fe0b40999225cd8201f6669cdb94917",
+      "0002_pam":
+        "f85e92f91aef855d02e74e999023b636122378c43507acf9f4a4c4082c81d862",
+    },
+  },
   snippets: {
     sqlite: {
       "0001_adopt_snippets_tables":
@@ -407,6 +427,7 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
 
 /** Migrations core added after the plugin's last release, run once on upgrade. */
 const ADDED_IN_CORE: Record<string, string[]> = {
+  "session-recording": ["0003_keep_without_host"],
   vault: ["0003_certificate_authorities"],
 };
 

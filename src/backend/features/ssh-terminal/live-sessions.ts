@@ -19,7 +19,7 @@ function toInfo(session: TerminalSession): LiveSessionInfo {
     tmuxSessionName: session.tmuxSessionName,
     cols: session.cols,
     rows: session.rows,
-    recording: session.recording,
+    recording: session.recorder?.state.recording === true,
   };
 }
 

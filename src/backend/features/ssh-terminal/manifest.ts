@@ -122,11 +122,6 @@ export const manifest: PluginManifest = {
       versionRange: "^1.0.0",
       optional: true,
     },
-    {
-      service: "recordings.writer",
-      versionRange: "^1.0.0",
-      optional: true,
-    },
   ],
   contributes: {
     guest: true,

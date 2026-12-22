@@ -113,6 +113,11 @@ describe("EngineCore", () => {
     expect(JSON.stringify(posted)).toContain(
       Buffer.from("c\r\nd").toString("base64"),
     );
+    // Never to everyone, which is what a recording keeps.
+    const copied = posted.filter(
+      (m) => m.t === "out" && m.data.includes("clipboard"),
+    );
+    expect(copied).toEqual([expect.objectContaining({ to: "owner" })]);
   });
 
   it("honors disable-paste and disable-copy", async () => {
@@ -270,22 +275,12 @@ describe("EngineCore", () => {
       session.attach(viewer, { owner: false, readOnly: true });
       expect(audioHeaders(owner)).toHaveLength(1);
       expect(audioHeaders(viewer)).toHaveLength(1);
-      const file = path.join(tmp(), "audio.guac");
-      expect(
-        await session.startRecording({
-          file,
-          excludeOutput: false,
-          excludeMouse: false,
-          includeKeys: false,
-        }),
-      ).toBe(true);
+      const snapshot = await new Promise<string>((done) =>
+        session.snapshot(done),
+      );
+      expect(snapshot).toContain("audio/L16;rate=44100,channels=2");
       expect(audioHeaders(owner)).toHaveLength(1);
       expect(audioHeaders(viewer)).toHaveLength(1);
-      session.stopRecording();
-      await new Promise((r) => setImmediate(r));
-      expect(fs.readFileSync(file, "utf8")).toContain(
-        "audio/L16;rate=44100,channels=2",
-      );
       viewer.emit("close");
       viewer.send.mockClear();
       const replacement = socket();

@@ -1,7 +1,7 @@
 import type { Request, Response, Router } from "express";
 import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { createPageTickets } from "../../../http/page-proxy/tickets.js";
-import type { RecordingsWriter } from "../guacamole-server.js";
+import { recordingPolicy } from "../../session-recording/policy.js";
 import { DEFAULT_MOONLIGHT_PORT, readHostSettings } from "../host-settings.js";
 import { errorMessage, type RemoteDesktopLogger } from "../log.js";
 import {
@@ -26,7 +26,6 @@ export interface MoonlightDeps {
   ctx: PluginContext;
   log: RemoteDesktopLogger;
   enabled: () => Promise<boolean>;
-  recordings: () => Promise<RecordingsWriter | null>;
   /** Checks access and connect policy, answering the request when refused. */
   resolveTarget: (res: Response, hostId: number) => Promise<unknown>;
   client?: MoonlightClient;
@@ -463,11 +462,7 @@ export function registerMoonlightRoutes(
             .json({ error: "Moonlight is off for this host" });
         }
         // The picture never passes through Termix, so it can't record it.
-        const recordings = await deps.recordings();
-        const forced =
-          !!recordings?.isForced &&
-          (await recordings.isForced(hostId).catch(() => false));
-        if (forced) {
+        if ((await recordingPolicy(hostId)).required) {
           return res.status(403).json({
             error: "Recording is required on this host",
             code: "recording-required",

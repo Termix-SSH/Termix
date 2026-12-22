@@ -15,6 +15,14 @@ import { setRunningConsoleService } from "../../../features/remote-desktop/conso
 import type { StreamDisplay } from "../../../features/remote-desktop/console-service.js";
 import { FakeClient } from "../docker/fake-ssh.js";
 import { setUp, USER } from "./support.js";
+import { recording } from "../../fixtures/recording.js";
+
+vi.mock("../../../features/session-recording/policy.js", async (original) =>
+  (await import("../../fixtures/recording.js")).policyMock(await original()),
+);
+vi.mock("../../../features/session-recording/recorder.js", async () =>
+  (await import("../../fixtures/recording.js")).recorderMock(),
+);
 
 const vm = { type: "qemu" as const, vmid: 200, node: "pve1" };
 const ct = { type: "lxc" as const, vmid: 101, node: "pve1" };
@@ -211,6 +219,7 @@ describe("a text console", () => {
     url = `ws://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });
   afterEach(() => {
+    recording.reset();
     stop();
     server.closeAllConnections();
     server.close();
@@ -269,6 +278,61 @@ describe("a text console", () => {
     await c.closed();
     expect(c.messages.at(-1)).toEqual({ type: "disconnected" });
     expect(t.dispose).toHaveBeenCalled();
+  });
+
+  it("records the console", async () => {
+    recording.policy = { on: true, required: false, typedKeys: false };
+    const c = open();
+    await c.connect({ vmid: 101, kind: "shell", cols: 100, rows: 30 });
+    await vi.waitFor(() =>
+      expect(c.messages).toContainEqual({ type: "connected" }),
+    );
+    expect(c.messages).toContainEqual({
+      type: "recording",
+      active: true,
+      required: false,
+    });
+    const [made] = recording.made;
+    expect(made.subject).toMatchObject({
+      hostId: t.node.id,
+      userId: USER,
+      protocol: "proxmox",
+    });
+    t.cluster.client.streams.at(-1)!.emit("data", Buffer.from("hello"));
+    c.send({ type: "input", data: "secret\r" });
+    c.send({ type: "resize", data: { cols: 90, rows: 20 } });
+    await vi.waitFor(() => expect(made.data).toContain('"r","90x20"'));
+    expect(made.data).toContain('"o","hello"');
+    expect(made.data).not.toContain("secret");
+    c.ws.close();
+    await vi.waitFor(() => expect(made.end).not.toBeNull());
+  });
+
+  it("stops the recording by hand", async () => {
+    recording.policy.on = true;
+    const c = open();
+    await c.connect({ vmid: 101, kind: "shell" });
+    await vi.waitFor(() =>
+      expect(c.messages).toContainEqual({ type: "connected" }),
+    );
+    c.send({ type: "set_recording", data: { on: false } });
+    await vi.waitFor(() =>
+      expect(c.messages.at(-1)).toMatchObject({ active: false }),
+    );
+  });
+
+  it("opens no console that can't be recorded and has to be", async () => {
+    recording.require();
+    recording.startFails = "diskFull";
+    const c = open();
+    await c.connect({ vmid: 101, kind: "shell" });
+    await c.closed();
+    expect(c.messages).toContainEqual({
+      type: "error",
+      code: "RECORDING_REQUIRED",
+      message: expect.any(String),
+    });
+    expect(t.cluster.client.commands).not.toContain("pct enter 101");
   });
 
   it("ends the login when the browser leaves", async () => {

@@ -31,6 +31,8 @@ import { manifest as remoteDesktop } from "./remote-desktop/manifest.js";
 import { manifest as secretSources } from "./secret-sources/manifest.js";
 import { migrations as secretSourcesMigrations } from "./secret-sources/migrations.js";
 import { manifest as serial } from "./serial/manifest.js";
+import { manifest as sessionRecording } from "./session-recording/manifest.js";
+import { migrations as sessionRecordingMigrations } from "./session-recording/migrations.js";
 import { manifest as snippets } from "./snippets/manifest.js";
 import { migrations as snippetsMigrations } from "./snippets/migrations.js";
 import { manifest as sso } from "./sso/manifest.js";
@@ -56,6 +58,13 @@ import { manifest as tunnels } from "./tunnels/manifest.js";
 import { migrations as tunnelsMigrations } from "./tunnels/migrations.js";
 
 export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
+  // First, so no session starts before it can be recorded.
+  {
+    manifest: sessionRecording,
+    migrations: sessionRecordingMigrations,
+    load: () => import("./session-recording/index.js"),
+    keepsPluginOff: true,
+  },
   {
     manifest: alerts,
     migrations: alertsMigrations,

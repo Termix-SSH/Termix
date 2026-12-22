@@ -10,6 +10,14 @@ import {
 } from "../../../../features/remote-desktop/moonlight/client.js";
 import { registerMoonlightRoutes } from "../../../../features/remote-desktop/moonlight/routes.js";
 import type { PairJobs } from "../../../../features/remote-desktop/moonlight/pairing.js";
+import { recording } from "../../../fixtures/recording.js";
+
+vi.mock("../../../../features/session-recording/policy.js", async (original) =>
+  (await import("../../../fixtures/recording.js")).policyMock(await original()),
+);
+vi.mock("../../../../features/session-recording/recorder.js", async () =>
+  (await import("../../../fixtures/recording.js")).recorderMock(),
+);
 
 const PC: MoonlightHost = {
   id: 5,
@@ -38,7 +46,6 @@ interface Options {
   pairJobs?: Partial<PairJobs>;
   admin?: Record<string, unknown>;
   host?: Record<string, unknown>;
-  forced?: boolean;
   enabled?: boolean;
   target?: unknown;
   denied?: string[];
@@ -48,6 +55,7 @@ let servers: http.Server[] = [];
 let disposers: Array<() => void> = [];
 
 afterEach(async () => {
+  recording.reset();
   for (const server of servers) {
     server.closeAllConnections();
     await new Promise((done) => server.close(done));
@@ -110,8 +118,6 @@ async function start(options: Options = {}) {
     ctx,
     log: { error: vi.fn(), warn: vi.fn() } as never,
     enabled: async () => options.enabled !== false,
-    recordings: async () =>
-      ({ isForced: async () => !!options.forced }) as never,
     resolveTarget: async () =>
       "target" in options ? options.target : { host: { id: 1 } },
     client,
@@ -190,7 +196,8 @@ describe("Moonlight launch", () => {
   });
 
   it("refuses when recording is required", async () => {
-    const { request, audit } = await start({ forced: true });
+    const { request, audit } = await start();
+    recording.require();
 
     const res = await request("POST", "/moonlight/launch/1");
 

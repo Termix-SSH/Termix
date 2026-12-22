@@ -114,9 +114,14 @@ export class EngineCore implements RemoteHost {
           this.port.post({
             t: "snapshot",
             data: this.isReady
-              ? this.display.snapshot() + this.audioInstruction()
+              ? this.display.snapshot() +
+                this.audioInstruction() +
+                (this.client?.joined?.() ?? "")
               : "",
           });
+          break;
+        case "refresh":
+          this.client?.argument?.(REFRESH_ARGUMENT, "");
           break;
         case "input":
           this.input(message.user, message.opcode, message.args);
@@ -195,7 +200,7 @@ export class EngineCore implements RemoteHost {
     if (this.isReady && !owner) {
       this.out.to(
         user,
-        this.display.snapshot() + (this.client?.joined?.(user) ?? ""),
+        this.display.snapshot() + (this.client?.joined?.() ?? ""),
       );
     }
     if (this.isReady && owner && this.drive) {
@@ -297,7 +302,7 @@ export class EngineCore implements RemoteHost {
       if (user !== this.owner) {
         this.out.to(
           user,
-          this.display.snapshot() + (this.client?.joined?.(user) ?? ""),
+          this.display.snapshot() + (this.client?.joined?.() ?? ""),
         );
       }
     }
@@ -328,10 +333,16 @@ export class EngineCore implements RemoteHost {
       text,
       this.settings?.get("normalize-clipboard") ?? "",
     );
+    // To each user, so it stays out of recordings: it can hold passwords.
+    const bytes = Buffer.from(text, "utf8");
     const stream = this.out.openStream();
-    this.out.send("clipboard", stream, "text/plain");
-    this.out.blobs(stream, Buffer.from(text, "utf8"));
-    this.out.send("end", stream);
+    let data = encode("clipboard", stream, "text/plain");
+    for (let at = 0; at < bytes.length; at += BLOB_SIZE) {
+      const blob = bytes.subarray(at, at + BLOB_SIZE);
+      data += encode("blob", stream, blob.toString("base64"));
+    }
+    data += encode("end", stream);
+    for (const user of this.users.keys()) this.out.to(user, data);
     this.out.closeStream(stream);
   }
 

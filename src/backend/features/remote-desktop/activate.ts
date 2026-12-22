@@ -3,12 +3,11 @@ import type { Router } from "express";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { GuacamoleTokenService } from "./token-service.js";
 import { RemoteSessions } from "./sessions.js";
+import { createGuacamoleServer } from "./guacamole-server.js";
 import {
-  createGuacamoleServer,
-  persistRecording,
-  recordingsDir,
-  type RecordingsWriter,
-} from "./guacamole-server.js";
+  createGuacdRecordings,
+  guacdRecordingsDir,
+} from "./guacd-recordings.js";
 import {
   BuiltinEngine,
   resolveEngineMode,
@@ -37,7 +36,8 @@ import {
 export async function activate(ctx: PluginContext) {
   const log = createLogger(ctx.log);
   // Drive folders stay where the plugin kept them.
-  setDriveRoot(path.join(await ctx.files.dataDir(), "rdp-drive"));
+  const dataDir = await ctx.files.dataDir();
+  setDriveRoot(path.join(dataDir, "rdp-drive"));
   const tokens = new GuacamoleTokenService(log);
   const sessions = new RemoteSessions();
   ctx.disposables.add(() => sessions.clear());
@@ -55,20 +55,6 @@ export async function activate(ctx: PluginContext) {
     useGuacd = value === true;
   });
 
-  // Optional: without session-recording nothing is recorded.
-  const recordings = async (): Promise<RecordingsWriter | null> => {
-    // A handle to a disabled provider still has its methods, but they throw.
-    if (!(await ctx.services.providers("recordings.writer")).includes("")) {
-      return null;
-    }
-    const service =
-      await ctx.services.get<Partial<RecordingsWriter>>("recordings.writer");
-    return typeof service.createFinished === "function" &&
-      typeof service.enabledFor === "function"
-      ? (service as RecordingsWriter)
-      : null;
-  };
-
   // guacamole-lite prints every new connection to stdout.
   const consoleLog = console.log;
   console.log = (...args: unknown[]) => {
@@ -83,14 +69,14 @@ export async function activate(ctx: PluginContext) {
     console.log = consoleLog;
   });
 
-  const asUser = <T>(userId: string, fn: () => Promise<T>) =>
-    ctx.asUser(userId, fn);
+  const recordingsDir = guacdRecordingsDir(dataDir);
+  const recordings = createGuacdRecordings({ log, dir: recordingsDir });
+  void recordings.recover();
+  ctx.disposables.add(() => recordings.close());
+
   const engine = new BuiltinEngine({
     log,
     sessions,
-    recordingsDir: () => recordingsDir(),
-    onRecording: ({ recording }) =>
-      persistRecording({ log, recordings, asUser }, recording),
     onOpen: (hostId) => ctx.hosts.trackSession(hostId),
   });
   ctx.disposables.add(() => engine.close());
@@ -101,7 +87,6 @@ export async function activate(ctx: PluginContext) {
     sessions,
     guacd,
     recordings,
-    asUser,
     onOpen: (hostId) => ctx.hosts.trackSession(hostId),
   });
   ctx.disposables.add(() => server.close());
@@ -135,7 +120,7 @@ export async function activate(ctx: PluginContext) {
     sessions,
     guacd,
     enabled,
-    recordings,
+    recordingsDir,
     engineMode,
     recordingControl: engine,
     guacdConfigured: () =>

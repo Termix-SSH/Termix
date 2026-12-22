@@ -20,6 +20,11 @@ import {
   parseWsMessage,
   toTerminalDimension,
 } from "../docker/helpers.js";
+import {
+  recordSocketTerminal,
+  setRecording,
+  type TerminalRecorder,
+} from "../session-recording/terminal.js";
 import { runningConsoleService } from "../remote-desktop/console-service.js";
 import {
   connectError,
@@ -250,9 +255,10 @@ export function registerConsole(ctx: PluginContext): void {
     }
 
     let stream: ClientChannel | null = null;
+    let recorder: TerminalRecorder | null = null;
     let dispose: (() => void) | null = null;
     let started = false;
-    const send = (message: Record<string, unknown>) => {
+    const send = (message: object) => {
       if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
     };
     const ping = setInterval(() => {
@@ -263,6 +269,8 @@ export function registerConsole(ctx: PluginContext): void {
       live.delete(end);
       stream?.end();
       stream = null;
+      void recorder?.end();
+      recorder = null;
       dispose?.();
       dispose = null;
     };
@@ -290,6 +298,19 @@ export function registerConsole(ctx: PluginContext): void {
           const opened = await openGuest(ctx, hostId, vmid, kind);
           dispose = opened.dispose;
           if (ws.readyState !== WebSocket.OPEN) return cleanup();
+          recorder = await recordSocketTerminal(
+            {
+              hostId,
+              target: opened.guest.name || String(vmid),
+              userId,
+              protocol: "proxmox",
+              ...size,
+            },
+            send,
+            end,
+          );
+          if (!recorder) return;
+          if (ws.readyState !== WebSocket.OPEN) return cleanup();
           const channel = await opened.exec(size);
           if (ws.readyState !== WebSocket.OPEN) {
             channel.end();
@@ -306,11 +327,13 @@ export function registerConsole(ctx: PluginContext): void {
           });
           // A character can be split over two chunks.
           const decoder = new StringDecoder("utf8");
-          channel.on("data", (chunk: Buffer) =>
-            send({ type: "output", data: decoder.write(chunk) }),
-          );
+          const output = (text: string) => {
+            recorder?.output(text);
+            send({ type: "output", data: text });
+          };
+          channel.on("data", (chunk: Buffer) => output(decoder.write(chunk)));
           channel.stderr.on("data", (chunk: Buffer) =>
-            send({ type: "output", data: chunk.toString() }),
+            output(chunk.toString()),
           );
           channel.on("error", end);
           channel.on("close", () => {
@@ -350,11 +373,18 @@ export function registerConsole(ctx: PluginContext): void {
           started = true;
           void start(asObject(data));
         } else if (type === "input" && typeof data === "string") {
-          stream?.write(data);
+          if (!stream) return;
+          recorder?.input(data);
+          stream.write(data);
         } else if (type === "resize") {
           const cols = toTerminalDimension(asObject(data).cols);
           const rows = toTerminalDimension(asObject(data).rows);
-          if (cols && rows) stream?.setWindow(rows, cols, rows, cols);
+          if (cols && rows) {
+            stream?.setWindow(rows, cols, rows, cols);
+            recorder?.resize(cols, rows);
+          }
+        } else if (type === "set_recording") {
+          void setRecording(recorder, asObject(data).on, send);
         }
       }),
     );

@@ -6,18 +6,22 @@ import {
 } from "../../hosts/typed-address.js";
 import { launchNativeRdp } from "./native-rdp.js";
 import net from "net";
-import path from "path";
 import type { Request, Response, Router } from "express";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   isServerOwnedSetting,
   VIEW_ONLY_SETTING,
+  type GuacamoleRecordingMetadata,
   type GuacamoleTokenService,
 } from "./token-service.js";
 import type { GuacdOptions } from "./guacd-config.js";
 import type { RemoteSessions } from "./sessions.js";
-import type { RecordingsWriter } from "./guacamole-server.js";
-import { recordingsDir } from "./guacamole-server.js";
+import {
+  recordingPolicy,
+  REQUIRED_CODE,
+  REQUIRED_MESSAGE,
+  type RecordingPolicy,
+} from "../session-recording/policy.js";
 import { withRecordingSettings } from "./recording-settings.js";
 import { withDriveSettings } from "./drive-settings.js";
 import { resolveJumpTunnelEndpoint } from "./jump-tunnel-endpoint.js";
@@ -60,7 +64,8 @@ interface RouteDeps {
   /** Whether an admin pointed Termix at a guacd (setting or GUACD_* env). */
   guacdConfigured?: () => boolean;
   enabled: () => Promise<boolean>;
-  recordings: () => Promise<RecordingsWriter | null>;
+  /** Where Termix reads what an external guacd records. */
+  recordingsDir: string;
   engineMode: () => EngineMode;
   /** Starts and stops recording a running built-in engine session. */
   recordingControl?: Pick<BuiltinEngine, "recordingState" | "setRecording">;
@@ -72,6 +77,36 @@ function hostUsesGuacd(
   overrides: { guacdHost?: string; guacdPort?: number },
 ): boolean {
   return mode === "guacd" || !!overrides.guacdHost || !!overrides.guacdPort;
+}
+
+const isVnc = (protocol: RemoteProtocol) =>
+  protocol === "vnc" || protocol === "ard";
+
+/** Tells an external guacd to record a session, and what to save it as. */
+function recordOnGuacd(
+  dir: string,
+  subject: Pick<
+    GuacamoleRecordingMetadata,
+    "hostId" | "target" | "userId" | "protocol"
+  >,
+  policy: RecordingPolicy,
+  guacConfig: Record<string, unknown>,
+): {
+  recording: GuacamoleRecordingMetadata;
+  settings: Record<string, unknown>;
+} {
+  const name = `${crypto.randomUUID()}.guac`;
+  const guacdPath = process.env.GUACD_RECORDING_PATH || dir;
+  return {
+    recording: {
+      ...subject,
+      required: policy.required,
+      path: name,
+      guacdPath,
+      startedAt: new Date().toISOString(),
+    },
+    settings: withRecordingSettings(guacConfig, guacdPath, name, policy),
+  };
 }
 
 function actor(ctx: PluginContext, res: Response): string | null {
@@ -172,7 +207,6 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     ctx,
     log,
     enabled: deps.enabled,
-    recordings: deps.recordings,
     resolveTarget: (res, hostId) =>
       resolveTarget(ctx, res, hostId, "moonlight"),
   });
@@ -240,8 +274,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *     summary: Whether a session can be recorded and is recording
    *     description: >
    *       For the user who opened the session. available is false when
-   *       Session Recording is off or the session does not run in the
-   *       built-in engine.
+   *       the session does not run in the built-in engine.
    *     tags:
    *       - Remote Desktop
    *     parameters:
@@ -284,7 +317,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *       403:
    *         description: Not the session owner.
    *       404:
-   *         description: No such session in the built-in engine, or Session Recording is off.
+   *         description: No such session in the built-in engine.
    *       409:
    *         description: Recording is required on this host, so it can't be stopped.
    */
@@ -293,20 +326,18 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     async (req: Request, res: Response) => {
       const userId = actor(ctx, res);
       if (!userId) return;
-      const control = deps.recordingControl;
-      const writer = await deps.recordings();
-      const state =
-        control && writer
-          ? control.recordingState(String(req.params.sessionId), userId)
-          : null;
-      if (!state || !("recording" in state)) {
+      const state = deps.recordingControl?.recordingState(
+        String(req.params.sessionId),
+        userId,
+      );
+      if (!state?.ok) {
         return res.json({ available: false, recording: false, forced: false });
       }
-      const forced =
-        !!state.hostId &&
-        !!writer?.isForced &&
-        (await writer.isForced(state.hostId).catch(() => false));
-      res.json({ available: true, recording: state.recording, forced });
+      res.json({
+        available: true,
+        recording: state.recording,
+        forced: state.required,
+      });
     },
   );
 
@@ -320,25 +351,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
         return res.status(400).json({ error: "on must be true or false" });
       }
       const control = deps.recordingControl;
-      const writer = await deps.recordings();
-      if (!control || !writer) {
-        return res.status(404).json({ error: "Session Recording is off" });
-      }
-      if (!on && writer.isForced) {
-        const state = control.recordingState(
-          String(req.params.sessionId),
-          userId,
-        );
-        if (
-          state.ok &&
-          state.hostId &&
-          (await writer.isForced(state.hostId).catch(() => false))
-        ) {
-          return res
-            .status(409)
-            .json({ error: "Recording is required on this host" });
-        }
-      }
+      if (!control) return res.status(404).json({ error: "Session not found" });
       const result = await control.setRecording(
         String(req.params.sessionId),
         userId,
@@ -517,8 +530,9 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           pass = login.password;
         }
         const targetPort = Number(port) || DEFAULT_PORT[type];
-        const userId = ctx.currentActor();
-        if (type === "rdp" && userId) {
+        const userId = actor(ctx, res);
+        if (!userId) return;
+        if (type === "rdp") {
           for (const [key, value] of Object.entries(
             await readDisplayDefaults(ctx, userId),
           )) {
@@ -532,17 +546,43 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
         delete options[VIEW_ONLY_SETTING];
         if (
           viewOnly === true ||
-          (userId &&
-            (await ctx.settings.getUser<boolean>(
-              userId,
-              "quickConnectViewOnly",
-            )) === true)
+          (await ctx.settings.getUser<boolean>(
+            userId,
+            "quickConnectViewOnly",
+          )) === true
         ) {
           options[VIEW_ONLY_SETTING] = "true";
         }
 
+        // The built-in engine sorts out its own recordings.
+        let recording: GuacamoleRecordingMetadata | undefined;
+        let builtin = false;
+        if (deps.engineMode() === "guacd" && type !== "rustdesk") {
+          const policy = await recordingPolicy(
+            null,
+            options["recording-include-keys"],
+          );
+          // guacd is not set up to record VNC here, the built-in engine is.
+          builtin = policy.on && isVnc(type);
+          if (policy.on && !builtin) {
+            const guacd = recordOnGuacd(
+              deps.recordingsDir,
+              {
+                hostId: null,
+                target: `${host}:${targetPort}`,
+                userId,
+                protocol: type,
+              },
+              policy,
+              options,
+            );
+            recording = guacd.recording;
+            Object.assign(options, guacd.settings);
+          }
+        }
+
         let token: string;
-        const owner = userId ? { userId } : undefined;
+        const owner = { userId };
         if (rustdesk) {
           const viewOnly = options[VIEW_ONLY_SETTING];
           token = tokens.createRustdeskToken(
@@ -570,7 +610,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
               domain: domain ? String(domain) : undefined,
               ...options,
             },
-            undefined,
+            recording,
             undefined,
             owner,
           );
@@ -579,7 +619,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
             host,
             user || undefined,
             pass,
-            { port: targetPort, ...options },
+            { port: targetPort, ...options, builtin },
             undefined,
             undefined,
             owner,
@@ -589,7 +629,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
             host,
             user || undefined,
             pass,
-            { port: targetPort, ...options },
+            { port: targetPort, ...options, builtin },
             undefined,
             undefined,
             owner,
@@ -600,12 +640,12 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
             user,
             pass,
             { port: targetPort, ...options },
-            undefined,
+            recording,
             undefined,
             owner,
           );
         }
-        res.json({ token });
+        res.json({ token, recorded: !!recording });
       } catch (error) {
         log.error("Failed to generate a connection token", {
           operation: "guac_token_error",
@@ -758,27 +798,35 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
         // By ID the relay is dialed, never the device itself.
         const jumpHosts =
           isRustdesk && !settings.rustdeskDirect ? [] : target.host.jumpHosts;
-        const recordings = await deps.recordings();
-        // RustDesk video stays encoded, which a recording can not play.
-        const recordingForced =
-          !isRustdesk &&
-          !!recordings?.isForced &&
-          (await recordings.isForced(hostId).catch(() => false));
-        // guacd can't record VNC, so a required recording keeps VNC in the
-        // built-in engine unless the host names its own guacd.
+        const policy = await recordingPolicy(
+          hostId,
+          guacConfig["recording-include-keys"],
+        );
+        // guacd is not set up to record VNC here, so a recorded one stays in
+        // the built-in engine unless the host names its own guacd.
         const keepBuiltin =
-          recordingForced &&
-          (protocol === "vnc" || protocol === "ard") &&
+          policy.on &&
+          isVnc(protocol) &&
           !guacdOverrides.guacdHost &&
           !guacdOverrides.guacdPort;
         const viaGuacd =
           !isRustdesk &&
           !keepBuiltin &&
           hostUsesGuacd(deps.engineMode(), guacdOverrides);
+        if (policy.on && viaGuacd && isVnc(protocol)) {
+          if (policy.required) {
+            return res
+              .status(403)
+              .json({ error: REQUIRED_MESSAGE, code: REQUIRED_CODE });
+          }
+          log.warn("A VNC session on the host's own guacd is not recorded", {
+            operation: "guac_recording_not_possible",
+            hostId,
+          });
+        }
         // The built-in engine speaks Apple's login itself; only guacd needs
         // the macOS banner proxy.
-        const needsVncProxy =
-          viaGuacd && (protocol === "vnc" || protocol === "ard") && !username;
+        const needsVncProxy = viaGuacd && isVnc(protocol) && !username;
 
         // The built-in engine dials from this process, so loopback is enough.
         const guacdHost = guacdOverrides.guacdHost || deps.guacd().host;
@@ -832,36 +880,22 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
         }
         sessions.park(termixConnectId, cleanups);
 
-        // guacd never recorded VNC here; the built-in engine does.
-        const recordingEnabled =
-          !isRustdesk &&
-          ((protocol !== "vnc" && protocol !== "ard") || !viaGuacd) &&
-          !!recordings &&
-          (recordingForced ||
-            (await recordings.enabledFor(hostId).catch(() => false)));
-        const recordingName = `${crypto.randomUUID()}.guac`;
-        const guacdRecordingPath = viaGuacd
-          ? process.env.GUACD_RECORDING_PATH ||
-            process.env.GUACD_RECORDING_BACKEND_PATH ||
-            path.resolve(recordingsDir())
-          : path.resolve(recordingsDir());
-        const recording = recordingEnabled
-          ? {
+        // The built-in engine sorts out its own recordings.
+        let recording: GuacamoleRecordingMetadata | undefined;
+        if (policy.on && viaGuacd && !isVnc(protocol)) {
+          const guacd = recordOnGuacd(
+            deps.recordingsDir,
+            {
               hostId,
+              target: target.host.name || target.host.ip,
               userId,
               protocol,
-              path: recordingName,
-              guacdPath: guacdRecordingPath,
-              startedAt: new Date().toISOString(),
-            }
-          : undefined;
-        if (recordingEnabled) {
-          guacConfig = withRecordingSettings(
+            },
+            policy,
             guacConfig,
-            guacdRecordingPath,
-            recordingName,
-            recordingForced,
           );
+          recording = guacd.recording;
+          guacConfig = guacd.settings;
         }
 
         const termixMeta = {
@@ -896,8 +930,8 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
             hostname,
             username || undefined,
             password,
-            { port, ...guacConfig, ...guacdOverrides },
-            recording,
+            { port, ...guacConfig, ...guacdOverrides, builtin: keepBuiltin },
+            undefined,
             termixMeta,
           );
         } else if (protocol === "ard") {
@@ -905,8 +939,8 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
             hostname,
             username || undefined,
             password,
-            { port, ...guacConfig, ...guacdOverrides },
-            recording,
+            { port, ...guacConfig, ...guacdOverrides, builtin: keepBuiltin },
+            undefined,
             termixMeta,
           );
         } else if (isRustdesk) {
@@ -948,6 +982,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           guacamoleConnectionId: viaGuacd
             ? null
             : builtinSessionId(termixConnectId),
+          recorded: !!recording,
         });
       } catch (error) {
         log.error("Failed to generate a connection token for a host", {
@@ -1228,11 +1263,16 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *                 type: string
    *               domain:
    *                 type: string
+   *               hostId:
+   *                 type: integer
+   *                 description: The saved host, to see if it has to be recorded.
    *     responses:
    *       200:
    *         description: Whether the client opened.
    *       400:
    *         description: Missing host.
+   *       403:
+   *         description: An admin requires recording, which this client can't do.
    *       404:
    *         description: Not running in the desktop app.
    */
@@ -1252,6 +1292,14 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       return res.status(400).json({ error: "Missing host" });
     }
     try {
+      const hostId = Number.isInteger(body.hostId)
+        ? (body.hostId as number)
+        : null;
+      if ((await recordingPolicy(hostId)).required) {
+        return res
+          .status(403)
+          .json({ error: REQUIRED_MESSAGE, code: REQUIRED_CODE });
+      }
       await ctx.capabilities.require("desktop:local");
       const result = await launchNativeRdp(
         {

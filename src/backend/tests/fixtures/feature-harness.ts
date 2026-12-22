@@ -357,6 +357,7 @@ export async function startFeature(
   app.use((req, res, next) => {
     const user = req.header("x-test-user");
     if (!user) return next();
+    (req as typeof req & { userId?: string }).userId = user;
     runAsActor(user, "request", () => next());
   });
   app.use((req, res, next) =>

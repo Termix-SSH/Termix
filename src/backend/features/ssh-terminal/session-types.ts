@@ -2,7 +2,10 @@ import { type Client, type ClientChannel } from "ssh2";
 import { WebSocket } from "ws";
 import type { TerminalLogger } from "./helpers.js";
 import { type LivenessCheck, type LivenessTiming } from "./liveness.js";
-import type { RecordingSink, RecordingsWriterV1 } from "./services.js";
+import type {
+  recordTerminal,
+  TerminalRecorder,
+} from "../session-recording/terminal.js";
 
 export const MAX_BUFFER_BYTES = 512 * 1024;
 
@@ -11,13 +14,6 @@ export const DEFAULT_TIMEOUT_MINUTES = 30;
 export const HEALTH_CHECK_INTERVAL_MS = 60_000;
 
 export const MAX_SESSIONS_PER_USER = 10;
-
-// Coalesces recording writes: a chatty SSH stream can emit dozens of "data"
-// events per second, and appending to disk on every single one saturates the
-// libuv threadpool (default size 4), starving unrelated fs/DNS/crypto work
-// and stalling the WS ping/pong health check enough to look like connection
-// drops. Batch pending lines and flush on a short trailing edge instead.
-export const RECORDING_FLUSH_INTERVAL_MS = 300;
 
 // Shell output pauses while any viewer has this much unsent, and resumes once
 // every viewer is back under the low mark.
@@ -88,23 +84,14 @@ export interface TerminalSession {
   hostSyncId?: string | null;
   /** Output listeners from the sessions.live service. */
   dataListeners: Set<(data: string) => void>;
-  /** Resolves once the recordings service answered; null when off. */
-  recordingSink: Promise<RecordingSink | null> | null;
-  /** True once the recordings service started a recording. */
-  recording: boolean;
-  recordingHeader: string | null;
-  recordingBytes: number;
-  recordingWriteChain: Promise<void>;
-  recordingPersistChain: Promise<void>;
-  pendingRecordingData: string;
-  recordingFlushTimer: NodeJS.Timeout | null;
+  /** Null for a session that is never recorded. */
+  recorder: TerminalRecorder | null;
+  /** Recording is required and could not go on. */
+  refused: boolean;
   drainTimer: NodeJS.Timeout | null;
   tmuxSessionName: string | null;
   /** tmux's session_created for tmuxSessionName, when known; survives a rename. */
   tmuxSessionCreated: number | null;
-  sessionLoggingEnabled: boolean;
-  sessionStartedAt: number;
-  lastPersistedBytes: number;
   terminatedByOwner: boolean;
   terminationReason: string | null;
 }
@@ -138,8 +125,7 @@ export interface SessionManagerDeps {
   log: TerminalLogger;
   /** Minutes a detached session is kept; read on every detach. */
   getTimeoutMinutes: () => number;
-  /** The recordings.writer service, when a plugin provides it. */
-  getRecordings: () => Promise<RecordingsWriterV1 | null>;
+  record: typeof recordTerminal;
   /** Tests shorten the link checks. */
   livenessTiming?: LivenessTiming;
 }

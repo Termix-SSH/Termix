@@ -1,29 +1,21 @@
 /**
- * Merges Termix's recording bookkeeping into a host's guacd settings.
- *
- * Location and filename are not the host's to choose: recordings are indexed by
- * them for playback, and the backend refuses to read anything outside its
- * recordings directory. What a recording *contains* is a host-level decision, so
- * those flags are only defaulted, never overwritten, unless an admin made
- * recording required: then the whole screen and keys are always kept.
+ * Tells guacd to record. Where and under what name is never the host's to
+ * choose. What it leaves out is, unless an admin requires recording.
  */
 export function withRecordingSettings(
   guacConfig: Record<string, unknown>,
-  recordingPath: string,
-  recordingName: string,
-  forced = false,
+  dir: string,
+  name: string,
+  policy: { required: boolean; typedKeys: boolean },
 ): Record<string, unknown> {
   return {
     ...guacConfig,
-    "recording-path": recordingPath,
-    "recording-name": recordingName,
+    "recording-path": dir,
+    "recording-name": name,
     "create-recording-path": true,
-    "recording-exclude-output": forced
-      ? false
-      : (guacConfig["recording-exclude-output"] ?? false),
-    "recording-include-keys": forced
-      ? true
-      : (guacConfig["recording-include-keys"] ?? true),
-    ...(forced ? { "recording-exclude-mouse": false } : {}),
+    "recording-include-keys": policy.typedKeys,
+    ...(policy.required
+      ? { "recording-exclude-output": false, "recording-exclude-mouse": false }
+      : {}),
   };
 }

@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import express from "express";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createMockCtx,
   type MockPluginContext,
@@ -9,6 +9,14 @@ import type { PluginWebSocketConnection } from "../../../plugins/sdk/backend.js"
 import { activate } from "../../../features/docker/activate.js";
 import { manifest, sshHost } from "./server.js";
 import { FakeClient, FakeStream } from "./fake-ssh.js";
+import { recording } from "../../fixtures/recording.js";
+
+vi.mock("../../../features/session-recording/policy.js", async (original) =>
+  (await import("../../fixtures/recording.js")).policyMock(await original()),
+);
+vi.mock("../../../features/session-recording/recorder.js", async () =>
+  (await import("../../fixtures/recording.js")).recorderMock(),
+);
 
 /** A ws WebSocket as far as the console uses one. */
 class FakeSocket extends EventEmitter {
@@ -91,6 +99,7 @@ async function until(check: () => boolean) {
 let disposals: Array<() => void | Promise<void>> = [];
 
 afterEach(async () => {
+  recording.reset();
   for (const dispose of disposals.reverse()) await dispose();
   disposals = [];
 });
@@ -193,5 +202,66 @@ describe("docker console", () => {
     });
     await until(() => socket.sent.some((m) => m.type === "error"));
     expect(String(socket.sent[0].message)).toMatch(/not enabled/);
+  });
+
+  describe("recording", () => {
+    async function connect(client: FakeClient) {
+      const mock = await activated(client);
+      disposals.push(...mock.disposals);
+      const socket = await openConsole(mock);
+      socket.message({
+        type: "connect",
+        data: {
+          hostConfig: { id: 7, ip: "10.0.0.7" },
+          containerId: "abc123",
+          shell: "bash",
+          cols: 100,
+          rows: 30,
+        },
+      });
+      return socket;
+    }
+
+    it("records the console", async () => {
+      recording.policy = { on: true, required: false, typedKeys: true };
+      const { client, shells } = consoleClient();
+      const socket = await connect(client);
+      await until(() => socket.sent.some((m) => m.type === "connected"));
+      expect(socket.sent).toContainEqual({
+        type: "recording",
+        active: true,
+        required: false,
+      });
+      shells[0].emit("data", Buffer.from("hello"));
+      socket.message({ type: "input", data: "ls\n" });
+      socket.message({ type: "resize", data: { cols: 90, rows: 20 } });
+      const [made] = recording.made;
+      expect(recording.asked).toEqual([[7]]);
+      expect(made.subject).toMatchObject({
+        hostId: 7,
+        userId: "user-1",
+        protocol: "docker",
+        target: expect.stringMatching(/^abc123 on /),
+      });
+      expect(made.data).toContain('"o","hello"');
+      expect(made.data).toContain('"i","ls\\n"');
+      expect(made.data).toContain('"r","90x20"');
+      socket.message({ type: "set_recording", data: { on: false } });
+      await until(() => socket.sent.at(-1)?.active === false);
+      expect(made.end).not.toBeNull();
+    });
+
+    it("opens no console that can't be recorded and has to be", async () => {
+      recording.require();
+      recording.startFails = "diskFull";
+      const { client, shells } = consoleClient();
+      const socket = await connect(client);
+      await until(() => socket.sent.some((m) => m.type === "error"));
+      expect(socket.sent.find((m) => m.type === "error")).toMatchObject({
+        code: "RECORDING_REQUIRED",
+      });
+      await until(() => client.ended);
+      expect(shells).toEqual([]);
+    });
   });
 });

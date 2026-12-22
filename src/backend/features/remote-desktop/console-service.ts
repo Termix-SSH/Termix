@@ -6,6 +6,7 @@ import type { EngineMode } from "./engine/index.js";
 import { builtinSessionId } from "./engine/index.js";
 import { resolveJumpTunnelEndpoint } from "./jump-tunnel-endpoint.js";
 import { listenForDisplay, openJumpTunnel } from "./jump-tunnel.js";
+import { recordingPolicy } from "../session-recording/policy.js";
 import { tunnelPeerCheck, type PeerCheck } from "./tunnel-peers.js";
 import type { RemoteDesktopLogger } from "./log.js";
 import type { RemoteSessions } from "./sessions.js";
@@ -86,7 +87,9 @@ export function createConsoleService(deps: ConsoleDeps) {
   ): Promise<ConsoleTicket> => {
     const { hostId } = display;
     const host = await ctx.hosts.get(hostId);
-    const viaGuacd = engineMode() === "guacd";
+    // Through guacd it can't be recorded, so then it stays in Termix.
+    const recorded = (await recordingPolicy(hostId)).on;
+    const viaGuacd = engineMode() === "guacd" && !recorded;
     const endpoint = viaGuacd
       ? resolveJumpTunnelEndpoint(guacd().host)
       : { bindHost: "127.0.0.1", advertisedHost: "127.0.0.1" };
@@ -105,7 +108,7 @@ export function createConsoleService(deps: ConsoleDeps) {
       endpoint.advertisedHost,
       undefined,
       display.password,
-      { port: tunnel.port },
+      { port: tunnel.port, builtin: recorded },
       undefined,
       {
         termixConnectId,

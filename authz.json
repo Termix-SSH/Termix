@@ -4531,6 +4531,97 @@
       ],
       "refuseReply": "errors.noAccess",
       "note": "Host access is checked on the first message"
+    },
+    "GET /plugin-api/session-recording/policy": {
+      "access": "user",
+      "note": "Says whether a session with no host is recorded, nothing else"
+    },
+    "GET /plugin-api/session-recording": {
+      "access": "user",
+      "permission": "session-recording.view"
+    },
+    "GET /plugin-api/session-recording/:id": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "DELETE /plugin-api/session-recording/:id": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "GET /plugin-api/session-recording/:id/content": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "GET /plugin-api/session-recording/:id/access": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "POST /plugin-api/session-recording/:id/verify": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "PUT /plugin-api/session-recording/:id/hold": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "WS /plugin-ws/session-recording/upload": {
+      "access": "user",
+      "note": "Records the caller's own session only"
     }
   },
   "seed": [

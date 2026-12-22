@@ -1,6 +1,10 @@
 import { WebSocket } from "ws";
 import { type ClientChannel, type PseudoTtyOptions } from "ssh2";
 import { getErrorMessage } from "./helpers.js";
+import {
+  REQUIRED_CODE,
+  REQUIRED_MESSAGE,
+} from "../session-recording/policy.js";
 import { bridgeX11 } from "../shared/x11.js";
 import { stripTerminalQueries } from "./terminal-queries.js";
 
@@ -75,8 +79,6 @@ export function onConnectionReady(c: TerminalConnection, a: ConnectAttempt) {
 
   a.hostDisplayName = `${a.username}@${a.ip}:${a.port}`;
   a.tabInstanceId = a.hostConfig.instanceId;
-  // The recordings.writer provider decides per host and user.
-  a.sessionLoggingEnabled = true;
   c.currentSessionId = c.sessionManager.createSession(
     c.userId,
     a.id,
@@ -84,7 +86,13 @@ export function onConnectionReady(c: TerminalConnection, a: ConnectAttempt) {
     a.connectData.cols,
     a.connectData.rows,
     a.tabInstanceId,
-    a.sessionLoggingEnabled,
+    {
+      hostId: a.serverHostId ?? null,
+      target:
+        a.resolvedHostData?.userId === c.userId && a.resolvedHostData?.name
+          ? String(a.resolvedHostData.name)
+          : a.hostDisplayName,
+    },
   );
   a.createdSession = c.sessionManager.getSession(c.currentSessionId);
   if (a.createdSession && !a.createdSession.hostSyncId) {
@@ -288,6 +296,33 @@ export function onConnectionReady(c: TerminalConnection, a: ConnectAttempt) {
     a.conn.once("close", stopX11);
   }
 
+  const recorder = a.createdSession?.recorder;
+  if (recorder) {
+    void recorder.decided.then(c.bind(() => openShell(c, a)));
+  } else {
+    openShell(c, a);
+  }
+}
+
+/** Runs once it is known that the session is, or need not be, recorded. */
+function openShell(c: TerminalConnection, a: ConnectAttempt): void {
+  if (a.createdSession?.refused) {
+    clearTimeout(a.shellTimeout);
+    c.isShellInitializing = false;
+    c.currentSessionId = null;
+    c.ws.send(
+      JSON.stringify({
+        type: "error",
+        code: REQUIRED_CODE,
+        message: REQUIRED_MESSAGE,
+      }),
+    );
+    a.conn?.end();
+    cleanupAuthState(c, a.connectionTimeout);
+    return;
+  }
+  // Closed meanwhile, and cleaned up by whoever closed it.
+  if (!a.conn || !c.sshConn) return;
   a.conn.shell(
     {
       rows: a.connectData.rows,

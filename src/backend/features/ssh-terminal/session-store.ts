@@ -1,13 +1,12 @@
 import { type ClientChannel } from "ssh2";
 import { WebSocket } from "ws";
-import { runDetached } from "./detached.js";
 import type { TerminalLogger } from "./helpers.js";
 import { type LivenessTiming } from "./liveness.js";
+import { recordingMessage } from "../session-recording/terminal.js";
 import {
   MAX_BUFFER_BYTES,
   DEFAULT_TIMEOUT_MINUTES,
   HEALTH_CHECK_INTERVAL_MS,
-  RECORDING_FLUSH_INTERVAL_MS,
   SEND_HIGH_WATER_BYTES,
   SEND_LOW_WATER_BYTES,
   SEND_DRAIN_POLL_MS,
@@ -20,7 +19,7 @@ import {
   type SessionManagerDeps,
 } from "./session-types.js";
 
-/** Session state, output buffers, flow control and recording. */
+/** Session state, output buffers and flow control. */
 export abstract class TerminalSessionStore {
   protected sessions = new Map<string, TerminalSession>();
 
@@ -188,65 +187,10 @@ export abstract class TerminalSessionStore {
     return null;
   }
 
-  protected maybePersistLog(session: TerminalSession, force = false): void {
-    if (!session.sessionLoggingEnabled) return;
-    if (session.recordingFlushTimer) {
-      clearTimeout(session.recordingFlushTimer);
-      session.recordingFlushTimer = null;
-      this.flushRecording(session);
-    }
-    if (session.recordingBytes === 0) return;
-    if (!force && session.recordingBytes === session.lastPersistedBytes) return;
-    session.lastPersistedBytes = session.recordingBytes;
-    session.recordingPersistChain = session.recordingPersistChain
-      .then(() => this.persistSessionLog(session))
-      .catch((err) => {
-        this.log.warn("Failed to persist session log", {
-          operation: "session_log_persist_error",
-          sessionId: session.id,
-          error: err instanceof Error ? err.message : String(err),
-        });
-      });
-  }
-
-  protected async persistSessionLog(session: TerminalSession): Promise<void> {
-    if (!session.recordingSink) return;
-    await session.recordingWriteChain;
-    const sink = await session.recordingSink;
-    if (!sink) return;
-    const endedAt = Date.now();
-    const duration = Math.floor((endedAt - session.sessionStartedAt) / 1000);
-
-    try {
-      await runDetached(() =>
-        sink.persist({
-          endedAt,
-          durationSeconds: duration,
-          terminatedByOwner: session.terminatedByOwner,
-          terminationReason: session.terminationReason,
-        }),
-      );
-    } catch (err) {
-      this.log.warn("Failed to insert session recording row", {
-        operation: "session_recording_insert_error",
-        sessionId: session.id,
-        error: err instanceof Error ? err.message : String(err),
-      });
-    }
-
-    this.log.info("Session log persisted", {
-      operation: "session_log_persisted",
-      sessionId: session.id,
-      userId: session.userId,
-      hostId: session.hostId,
-      duration,
-      bytes: session.recordingBytes,
-    });
-  }
-
-  /** Tells participants the session is recorded, so the terminal shows it. */
+  /** Tells participants whether the session is recorded, so it shows. */
   sendRecordingNotice(session: TerminalSession, only?: WebSocket): void {
-    const message = JSON.stringify({ type: "recording", active: true });
+    if (!session.recorder) return;
+    const message = JSON.stringify(recordingMessage(session.recorder.state));
     for (const participant of session.participants.values()) {
       if (only && participant.ws !== only) continue;
       if (participant.ws.readyState !== WebSocket.OPEN) continue;
@@ -311,14 +255,14 @@ export abstract class TerminalSessionStore {
       }
     }
 
-    this.recordSessionEvent(session, "o", data);
+    session.recorder?.output(data);
   }
 
   bufferInput(sessionId: string, data: string): void {
     const session = this.sessions.get(sessionId);
     if (!session) return;
     session.liveness?.input();
-    this.recordSessionEvent(session, "i", data);
+    session.recorder?.input(data);
   }
 
   resizeSession(sessionId: string, cols: number, rows: number): void {
@@ -333,58 +277,7 @@ export abstract class TerminalSessionStore {
   bufferResize(sessionId: string, cols: number, rows: number): void {
     const session = this.sessions.get(sessionId);
     if (!session) return;
-    this.recordSessionEvent(session, "r", `${cols}x${rows}`);
-  }
-
-  protected recordSessionEvent(
-    session: TerminalSession,
-    type: "i" | "o" | "r",
-    data: string,
-  ): void {
-    if (!session.sessionLoggingEnabled || !session.recordingSink || !data)
-      return;
-    const elapsed = (Date.now() - session.sessionStartedAt) / 1000;
-    const line = `${JSON.stringify([elapsed, type, data])}\n`;
-    session.recordingBytes += Buffer.byteLength(line);
-    session.pendingRecordingData += line;
-
-    if (!session.recordingFlushTimer) {
-      session.recordingFlushTimer = setTimeout(() => {
-        session.recordingFlushTimer = null;
-        this.flushRecording(session);
-      }, RECORDING_FLUSH_INTERVAL_MS);
-    }
-  }
-
-  /**
-   * Coalesces buffered recording lines into one write, chained so they land
-   * in order. Never one write per chunk: that starved the libuv threadpool
-   * (issue #1049).
-   */
-  protected flushRecording(session: TerminalSession): void {
-    const pendingSink = session.recordingSink;
-    if (!pendingSink || !session.pendingRecordingData) return;
-    const chunk = session.pendingRecordingData;
-    session.pendingRecordingData = "";
-    const firstWrite = session.recordingBytes === Buffer.byteLength(chunk);
-
-    session.recordingWriteChain = session.recordingWriteChain
-      .then(async () => {
-        const sink = await pendingSink;
-        if (!sink) return;
-        await runDetached(() =>
-          sink.append(
-            firstWrite ? `${session.recordingHeader}${chunk}` : chunk,
-          ),
-        );
-      })
-      .catch((err) => {
-        this.log.warn("Failed to write session recording", {
-          operation: "session_recording_write_error",
-          sessionId: session.id,
-          error: err instanceof Error ? err.message : String(err),
-        });
-      });
+    session.recorder?.resize(cols, rows);
   }
 
   flushBuffer(session: TerminalSession): string | null {
@@ -412,5 +305,5 @@ export abstract class TerminalSessionStore {
   }
 
   protected abstract healthCheck(): void;
-  abstract destroySession(sessionId: string, reason?: string): void;
+  abstract destroySession(sessionId: string): void;
 }

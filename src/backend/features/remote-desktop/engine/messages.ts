@@ -17,6 +17,8 @@ export type ToWorker =
   | { t: "leave"; user: string }
   /** Asks for the current screen, to start a recording partway through. */
   | { t: "snapshot" }
+  /** Asks for a whole new picture, for a recording to seek to. */
+  | { t: "refresh" }
   | { t: "stop" };
 
 export type LogLevel = "debug" | "info" | "warn" | "error";

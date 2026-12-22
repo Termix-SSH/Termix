@@ -347,6 +347,34 @@ export const IN_PROCESS = {
     file: "src/ui/tests/features/web-endpoint/frame-messages.test.ts",
     test: "ignores another window, and a page that has an origin",
   },
+  "recording.other-person": {
+    file: "src/backend/tests/features/session-recording/routes.test.ts",
+    test: "keeps another person's recording away on every route",
+  },
+  "recording.other-file": {
+    file: "src/backend/tests/features/session-recording/routes.test.ts",
+    test: "never reads a file outside the recording folders",
+  },
+  "recording.folder-link": {
+    file: "src/backend/tests/features/session-recording/storage.test.ts",
+    test: "follows links before it decides",
+  },
+  "recording.folder-own-data": {
+    file: "src/backend/tests/features/session-recording/storage.test.ts",
+    test: "refuses Termix's own data and program folders, and what holds them",
+  },
+  "recording.stored-path": {
+    file: "src/backend/tests/features/session-recording/storage.test.ts",
+    test: "never leaves the folders recordings are kept in",
+  },
+  "recording.planted-link": {
+    file: "src/backend/tests/features/session-recording/writer.test.ts",
+    test: "never writes into a file or link that is already there",
+  },
+  "recording.upload-flood": {
+    file: "src/backend/tests/features/session-recording/upload.test.ts",
+    test: "closes on more than any serial port could send",
+  },
   "proxmox.bad-guest": {
     file: "src/backend/tests/features/proxmox/routes.test.ts",
     test: "refuses a guest or action it does not know",

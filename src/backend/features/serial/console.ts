@@ -1,8 +1,15 @@
 import { access } from "node:fs/promises";
+import { StringDecoder } from "node:string_decoder";
 import type { SerialPort } from "serialport";
 import type { WebSocket } from "ws";
 import type { PluginWebSocketConnection } from "../../plugins/sdk/backend.js";
 import { isEmbeddedBackend } from "../../utils/embedded-host.js";
+import { toTerminalDimension } from "../docker/helpers.js";
+import {
+  recordSocketTerminal,
+  setRecording,
+  type TerminalRecorder,
+} from "../session-recording/terminal.js";
 import type { FeatureLog } from "../types.js";
 import {
   readLineSettings,
@@ -83,13 +90,22 @@ function parseMessage(raw: unknown): { type: string; data: unknown } | null {
   }
 }
 
+/** What a recording is listed as: the device's name and where it is. */
+function portLabel(ports: SerialPortEntry[], path: string): string {
+  const name = ports.find((entry) => entry.path === path)?.name;
+  if (!name) return path;
+  return name.includes(path) ? name : `${name} (${path})`;
+}
+
 /**
  * One socket is at most one open port, and the port closes with the socket.
  *
- * Client sends: {type:"list"}, {type:"connect",data:{path,...line}},
- * {type:"input",data}, {type:"break"}
+ * Client sends: {type:"list"}, {type:"connect",data:{path,...line,cols,rows}},
+ * {type:"resize",data:{cols,rows}},
+ * {type:"input",data}, {type:"break"}, {type:"set_recording",on}
  * Server sends: {type:"ports",data}, {type:"connected"}, {type:"data",data},
- * {type:"disconnected"}, {type:"error",code}
+ * {type:"disconnected"}, {type:"error",code},
+ * {type:"recording",active,required,cutShort?}
  *
  * Bytes travel as latin1 strings, so the page decides how to decode them.
  */
@@ -115,7 +131,9 @@ export function createSerialConsole(log: FeatureLog) {
     }
 
     sockets.add(ws);
+    const { userId } = connection;
     let port: SerialPort | null = null;
+    let recorder: TerminalRecorder | null = null;
     let attempt = 0;
 
     const dropPort = () => {
@@ -123,13 +141,15 @@ export function createSerialConsole(log: FeatureLog) {
       const current = port;
       port = null;
       if (current?.isOpen) current.close();
+      void recorder?.end();
+      recorder = null;
     };
 
     async function connect(data: unknown): Promise<void> {
       dropPort();
       const mine = attempt;
       const line = readLineSettings(data);
-      const path = (data as { path?: unknown } | null)?.path;
+      const { path, ...size } = (data ?? {}) as Record<string, unknown>;
       if (!line || typeof path !== "string") return fail("badSettings");
 
       let known: SerialPortEntry[];
@@ -153,9 +173,28 @@ export function createSerialConsole(log: FeatureLog) {
         return;
       }
       if (mine !== attempt) return;
+
+      const recording = await recordSocketTerminal(
+        {
+          hostId: null,
+          target: portLabel(known, path),
+          userId,
+          protocol: "serial",
+          cols: toTerminalDimension(size.cols) || 80,
+          rows: toTerminalDimension(size.rows) || 24,
+        },
+        send,
+        dropPort,
+      );
+      if (!recording) return;
+      if (mine !== attempt) return void recording.end();
+      recorder = recording;
+      // The page shows it as UTF-8, and a character can be split in two.
+      const decoder = new StringDecoder("utf8");
       port = opened;
       opened.on("data", (chunk: Buffer) => {
         if (port === opened) {
+          recording.output(decoder.write(chunk));
           send({ type: "data", data: chunk.toString("latin1") });
         }
       });
@@ -165,6 +204,7 @@ export function createSerialConsole(log: FeatureLog) {
       opened.on("close", () => {
         if (port !== opened) return;
         port = null;
+        void recording.end();
         send({ type: "disconnected" });
       });
       opened.open((error) => {
@@ -172,6 +212,7 @@ export function createSerialConsole(log: FeatureLog) {
           log.warn(`Serial port did not open: ${error.message}`);
           if (port !== opened) return;
           port = null;
+          void recording.end();
           fail(openErrorCode(error));
           return;
         }
@@ -211,9 +252,17 @@ export function createSerialConsole(log: FeatureLog) {
         void connect(message.data);
       } else if (message.type === "input") {
         if (!port?.isOpen || typeof message.data !== "string") return;
-        port.write(Buffer.from(message.data, "latin1"), (error) => {
+        const bytes = Buffer.from(message.data, "latin1");
+        recorder?.input(bytes.toString("utf8"));
+        port.write(bytes, (error) => {
           if (error) fail("writeFailed");
         });
+      } else if (message.type === "resize") {
+        const { cols, rows } = (message.data ?? {}) as Record<string, unknown>;
+        const size = [toTerminalDimension(cols), toTerminalDimension(rows)];
+        if (size[0] && size[1]) recorder?.resize(size[0], size[1]);
+      } else if (message.type === "set_recording") {
+        void setRecording(recorder, (message as { on?: unknown }).on, send);
       } else if (message.type === "break") {
         sendBreak();
       }

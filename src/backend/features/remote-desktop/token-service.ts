@@ -23,6 +23,8 @@ export interface GuacamoleConnectionSettings {
   readOnly?: boolean;
   guacdHost?: string;
   guacdPort?: number;
+  /** Runs in Termix even when an admin picked guacd, so it can be recorded. */
+  builtin?: boolean;
   settings: {
     hostname?: string;
     port?: number;
@@ -55,18 +57,27 @@ export interface TermixGuacMeta {
   tabInstanceId: string | null;
 }
 
+type TokenOwner = Pick<GuacamoleToken, "userId" | "protocol">;
+
 export interface GuacamoleToken {
   connection: GuacamoleConnectionSettings;
   recording?: GuacamoleRecordingMetadata;
   termixMeta?: TermixGuacMeta;
   /** Who minted it, when no termixMeta says so (Quick Connect). */
   userId?: string;
+  /** What it really is, when the connection is plain "vnc" underneath. */
+  protocol?: "ard";
   /** When the token stops opening displays, in ms since the epoch. */
   exp?: number;
 }
 
+/** A recording guacd writes. The built-in engine records on its own. */
 export interface GuacamoleRecordingMetadata {
-  hostId: number;
+  /** Null for a Quick Connect. */
+  hostId: number | null;
+  target: string;
+  /** An admin requires it: no recording, no session. */
+  required: boolean;
   userId: string;
   protocol: "rdp" | "vnc" | "ard" | "telnet" | "rustdesk";
   path: string;
@@ -264,7 +275,7 @@ export class GuacamoleTokenService {
     } = {},
     recording?: GuacamoleRecordingMetadata,
     termixMeta?: TermixGuacMeta,
-    owner?: { userId: string },
+    owner?: TokenOwner,
   ): string {
     const { guacdHost, guacdPort, ...settingsOptions } = options;
     const token: GuacamoleToken = {
@@ -285,7 +296,7 @@ export class GuacamoleTokenService {
       },
       recording,
       termixMeta,
-      ...(owner && !termixMeta ? { userId: owner.userId } : {}),
+      ...(termixMeta ? {} : owner),
     };
     return this.encryptToken(token);
   }
@@ -297,17 +308,19 @@ export class GuacamoleTokenService {
     options: Partial<GuacamoleConnectionSettings["settings"]> & {
       guacdHost?: string;
       guacdPort?: number;
+      builtin?: boolean;
     } = {},
     recording?: GuacamoleRecordingMetadata,
     termixMeta?: TermixGuacMeta,
-    owner?: { userId: string },
+    owner?: TokenOwner,
   ): string {
-    const { guacdHost, guacdPort, ...settingsOptions } = options;
+    const { guacdHost, guacdPort, builtin, ...settingsOptions } = options;
     const token: GuacamoleToken = {
       connection: {
         type: "vnc",
         ...(guacdHost ? { guacdHost } : {}),
         ...(guacdPort ? { guacdPort } : {}),
+        ...(builtin ? { builtin } : {}),
         settings: {
           hostname,
           ...(username ? { username } : {}),
@@ -318,7 +331,7 @@ export class GuacamoleTokenService {
       },
       recording,
       termixMeta,
-      ...(owner && !termixMeta ? { userId: owner.userId } : {}),
+      ...(termixMeta ? {} : owner),
     };
     return this.encryptToken(token);
   }
@@ -335,10 +348,11 @@ export class GuacamoleTokenService {
     options: Partial<GuacamoleConnectionSettings["settings"]> & {
       guacdHost?: string;
       guacdPort?: number;
+      builtin?: boolean;
     } = {},
     recording?: GuacamoleRecordingMetadata,
     termixMeta?: TermixGuacMeta,
-    owner?: { userId: string },
+    owner?: TokenOwner,
   ): string {
     return this.createVncToken(
       hostname,
@@ -347,7 +361,7 @@ export class GuacamoleTokenService {
       { ...options, cursor: options.cursor === "remote" ? "remote" : "local" },
       recording,
       termixMeta,
-      owner,
+      owner && { ...owner, protocol: "ard" },
     );
   }
 
@@ -355,12 +369,12 @@ export class GuacamoleTokenService {
   createRustdeskToken(
     settings: GuacamoleConnectionSettings["settings"],
     termixMeta?: TermixGuacMeta,
-    owner?: { userId: string },
+    owner?: TokenOwner,
   ): string {
     return this.encryptToken({
       connection: { type: "rustdesk", settings },
       termixMeta,
-      ...(owner && !termixMeta ? { userId: owner.userId } : {}),
+      ...(termixMeta ? {} : owner),
     });
   }
 
@@ -374,7 +388,7 @@ export class GuacamoleTokenService {
     } = {},
     recording?: GuacamoleRecordingMetadata,
     termixMeta?: TermixGuacMeta,
-    owner?: { userId: string },
+    owner?: TokenOwner,
   ): string {
     const { guacdHost, guacdPort, ...settingsOptions } = options;
     const token: GuacamoleToken = {
@@ -392,7 +406,7 @@ export class GuacamoleTokenService {
       },
       recording,
       termixMeta,
-      ...(owner && !termixMeta ? { userId: owner.userId } : {}),
+      ...(termixMeta ? {} : owner),
     };
     return this.encryptToken(token);
   }

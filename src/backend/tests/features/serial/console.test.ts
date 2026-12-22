@@ -58,6 +58,14 @@ import {
   createSerialConsole,
   openErrorCode,
 } from "../../../features/serial/console.js";
+import { recording } from "../../fixtures/recording.js";
+
+vi.mock("../../../features/session-recording/policy.js", async (original) =>
+  (await import("../../fixtures/recording.js")).policyMock(await original()),
+);
+vi.mock("../../../features/session-recording/recorder.js", async () =>
+  (await import("../../fixtures/recording.js")).recorderMock(),
+);
 
 const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 const CONNECT = { path: "/dev/ttyUSB0", baudRate: 115200 };
@@ -81,6 +89,7 @@ async function connected() {
 }
 
 beforeEach(() => {
+  recording.reset();
   vi.stubEnv("ELECTRON_EMBEDDED", "true");
   consoles = createSerialConsole(log as never);
   fake.list
@@ -354,5 +363,68 @@ describe("a running session", () => {
     consoles.closeAll();
     expect(second.socket.closedWith).toBe(1001);
     expect(second.port.isOpen).toBe(false);
+  });
+});
+
+describe("recording", () => {
+  it("records the port", async () => {
+    recording.policy = { on: true, required: false, typedKeys: true };
+    const { socket, sent, port } = await connected();
+    expect(sent()).toContainEqual({
+      type: "recording",
+      active: true,
+      required: false,
+    });
+    const [made] = recording.made;
+    expect(recording.asked).toEqual([[null]]);
+    expect(made.subject).toMatchObject({
+      hostId: null,
+      userId: "u1",
+      protocol: "serial",
+      target: expect.stringContaining("ttyUSB0"),
+    });
+    const letter = Buffer.from("\u00e9");
+    port.emit("data", letter.subarray(0, 1));
+    port.emit("data", letter.subarray(1));
+    socket.message("input", Buffer.from("\u00e9").toString("latin1"));
+    socket.message("resize", { cols: 132, rows: 43 });
+    socket.message("resize", { cols: 0 });
+    expect(made.data).toContain('"o","\u00e9"');
+    expect(made.data).toContain('"i","\u00e9"');
+    expect(made.data).toContain('"r","132x43"');
+    socket.close();
+    await vi.waitFor(() => expect(made.end).not.toBeNull());
+  });
+
+  it("starts and stops by hand", async () => {
+    const { socket, sent, port } = await connected();
+    expect(recording.made).toEqual([]);
+    const say = (on: boolean) =>
+      socket.emit("message", JSON.stringify({ type: "set_recording", on }));
+    say(true);
+    await vi.waitFor(() => expect(sent().at(-1)?.active).toBe(true));
+    port.emit("data", Buffer.from("x"));
+    say(false);
+    await vi.waitFor(() => expect(sent().at(-1)?.active).toBe(false));
+    expect(recording.made[0].end).not.toBeNull();
+  });
+
+  it("opens no port that can't be recorded and has to be", async () => {
+    recording.require();
+    recording.startFails = "diskFull";
+    const { socket, sent } = open();
+    socket.message("connect", CONNECT);
+    await vi.waitFor(() =>
+      expect(sent().at(-1)).toMatchObject({ code: "RECORDING_REQUIRED" }),
+    );
+    expect(fake.ports.some((port) => port.isOpen)).toBe(false);
+  });
+
+  it("closes the port when a required recording breaks off", async () => {
+    recording.require();
+    const { sent, port } = await connected();
+    recording.made[0].cut("diskFull");
+    expect(sent().at(-1)).toMatchObject({ code: "RECORDING_REQUIRED" });
+    expect(port.isOpen).toBe(false);
   });
 });

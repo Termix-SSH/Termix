@@ -122,13 +122,6 @@ export const manifest: PluginManifest = {
       permission: "remote-desktop.sessions",
     },
   ],
-  requires: [
-    {
-      service: "recordings.writer",
-      versionRange: "^1.1.0",
-      optional: true,
-    },
-  ],
   contributes: {
     tabs: [
       {

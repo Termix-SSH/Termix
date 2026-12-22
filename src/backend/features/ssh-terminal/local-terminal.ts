@@ -1,8 +1,14 @@
+import { hostname } from "node:os";
 import type {
   PluginContext,
   PluginLocalPty,
   PluginWebSocketConnection,
 } from "../../plugins/sdk/backend.js";
+import {
+  recordSocketTerminal,
+  setRecording,
+  type TerminalRecorder,
+} from "../session-recording/terminal.js";
 
 interface Socket {
   readyState: number;
@@ -24,9 +30,10 @@ function clampSize(value: unknown, min: number, max: number, fallback: number) {
  * One socket is one local shell. The shell dies with the socket, and only the
  * user who opened the socket can reach it.
  *
- * Client sends: {type:"ready"}, {type:"input",data}, {type:"resize",cols,rows}
+ * Client sends: {type:"ready"}, {type:"input",data}, {type:"resize",cols,rows},
+ * {type:"set_recording",on}
  * Server sends: {type:"started",shell}, {type:"data",data}, {type:"exit",exitCode},
- * {type:"error",message}
+ * {type:"error",message,code?}, {type:"recording",active,required,cutShort?}
  */
 export function createLocalTerminalSocket(ctx: PluginContext) {
   const sockets = new Set<Socket>();
@@ -39,7 +46,7 @@ export function createLocalTerminalSocket(ctx: PluginContext) {
     sockets.add(ws);
     ws.on("close", (() => sockets.delete(ws)) as never);
 
-    const send = (payload: Record<string, unknown>) => {
+    const send = (payload: object) => {
       if (ws.readyState === OPEN) ws.send(JSON.stringify(payload));
     };
 
@@ -61,6 +68,22 @@ export function createLocalTerminalSocket(ctx: PluginContext) {
     const rows = clampSize(params.get("rows"), 1, 300, 24);
     const shell = params.get("shell") ?? undefined;
 
+    let recorder: TerminalRecorder | null = null;
+    ws.on("close", (() => void recorder?.end()) as never);
+    recorder = await recordSocketTerminal(
+      {
+        hostId: null,
+        target: hostname(),
+        userId: connection.userId,
+        protocol: "local",
+        cols,
+        rows,
+      },
+      send,
+      () => ws.close(1008, "Recording required"),
+    );
+    if (!recorder) return;
+
     let pty: PluginLocalPty;
     try {
       pty = await ctx.desktop.local.pty.spawn({ cols, rows, shell });
@@ -72,10 +95,16 @@ export function createLocalTerminalSocket(ctx: PluginContext) {
       ws.close(1011, "Could not start");
       return;
     }
+    if (ws.readyState !== OPEN) {
+      pty.kill();
+      void recorder.end();
+      return;
+    }
 
     let ready = false;
     let buffered = "";
     const stopData = pty.onData((data) => {
+      recorder.output(data);
       if (!ready) {
         buffered = (buffered + data).slice(-MAX_BUFFERED);
         return;
@@ -105,9 +134,16 @@ export function createLocalTerminalSocket(ctx: PluginContext) {
         typeof message.data === "string" &&
         message.data.length <= MAX_WRITE
       ) {
+        recorder.input(message.data);
         pty.write(message.data);
       } else if (message.type === "resize") {
-        pty.resize(Number(message.cols), Number(message.rows));
+        const size = [Number(message.cols), Number(message.rows)] as const;
+        pty.resize(...size);
+        if (size.every((n) => Number.isInteger(n) && n > 0)) {
+          recorder.resize(...size);
+        }
+      } else if (message.type === "set_recording") {
+        void setRecording(recorder, message.on, send);
       }
     }) as never);
 

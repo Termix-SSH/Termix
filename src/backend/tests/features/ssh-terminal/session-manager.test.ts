@@ -1,31 +1,23 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   TerminalSessionManager,
   isMessageAllowedForParticipant,
 } from "../../../features/ssh-terminal/session-manager.js";
-import type { RecordingSink } from "../../../features/ssh-terminal/services.js";
-import { AsyncLocalStorage } from "node:async_hooks";
-import {
-  bindDetached,
-  resetDetachedForTests,
-} from "../../../features/ssh-terminal/detached.js";
+import { recordTerminal } from "../../../features/session-recording/terminal.js";
+import { recording } from "../../fixtures/recording.js";
 
-// A recordings.writer provider that keeps what it was given.
-const appends = vi.fn<(chunk: string) => Promise<void>>();
-const persists = vi.fn<RecordingSink["persist"]>();
-const discards = vi.fn();
-const opens = vi.fn();
+vi.mock("../../../features/session-recording/policy.js", async (original) =>
+  (await import("../../fixtures/recording.js")).policyMock(await original()),
+);
+vi.mock("../../../features/session-recording/recorder.js", async () =>
+  (await import("../../fixtures/recording.js")).recorderMock(),
+);
 
 const log = { info: vi.fn(), success: vi.fn(), warn: vi.fn(), error: vi.fn() };
 const sessionManager = new TerminalSessionManager({
   log,
   getTimeoutMinutes: () => 30,
-  getRecordings: async () => ({
-    open: async (meta) => {
-      opens(meta);
-      return { append: appends, persist: persists, discard: discards };
-    },
-  }),
+  record: recordTerminal,
 });
 
 // Minimal fake WebSocket - only the surface session-manager touches.
@@ -40,53 +32,23 @@ function makeFakeWs(readyState = 1 /* OPEN */) {
 const WS_OPEN = 1;
 const WS_CLOSED = 3;
 
-describe("TerminalSessionManager - session logging", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    appends.mockResolvedValue(undefined);
-    persists.mockResolvedValue(undefined);
-  });
+beforeEach(() => recording.reset());
 
-  it("createSession stores sessionLoggingEnabled=true by default", () => {
+const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+
+describe("recording a terminal session", () => {
+  it("records nothing unless it is on", async () => {
     const id = sessionManager.createSession("u1", 1, "host", 80, 24);
-    const session = sessionManager.getSession(id);
-    expect(session?.sessionLoggingEnabled).toBe(true);
-    sessionManager.destroySession(id);
-  });
-
-  it("createSession stores sessionLoggingEnabled=false when passed", () => {
-    const id = sessionManager.createSession(
-      "u1",
-      1,
-      "host",
-      80,
-      24,
-      undefined,
-      false,
-    );
-    const session = sessionManager.getSession(id);
-    expect(session?.sessionLoggingEnabled).toBe(false);
-    sessionManager.destroySession(id);
-  });
-
-  it("does not record when sessionLoggingEnabled=false", async () => {
-    const id = sessionManager.createSession(
-      "u1",
-      1,
-      "host",
-      80,
-      24,
-      undefined,
-      false,
-    );
     sessionManager.bufferOutput(id, "some output");
+    await settle();
     sessionManager.destroySession(id);
-    await new Promise((r) => setTimeout(r, 20));
-    expect(opens).not.toHaveBeenCalled();
-    expect(appends).not.toHaveBeenCalled();
+    await settle();
+    expect(recording.asked).toEqual([[1]]);
+    expect(recording.made).toEqual([]);
   });
 
-  it("hands the recording to the recordings service in one batch, then persists it", async () => {
+  it("never asks for a session that must not be recorded", async () => {
+    recording.require();
     const id = sessionManager.createSession(
       "u1",
       1,
@@ -94,90 +56,97 @@ describe("TerminalSessionManager - session logging", () => {
       80,
       24,
       undefined,
-      true,
+      false,
     );
-    sessionManager.bufferOutput(id, "terminal output data");
-    sessionManager.bufferOutput(id, "more output");
-    sessionManager.bufferInput(id, "ls\r");
+    await settle();
+    expect(recording.asked).toEqual([]);
     sessionManager.destroySession(id);
-    await new Promise((r) => setTimeout(r, 20));
-    // One write for the whole burst, never one per chunk (issue #1049).
-    expect(appends).toHaveBeenCalledOnce();
-    const chunk = appends.mock.calls[0][0];
-    expect(chunk.split("\n")[0]).toContain('"version":2');
-    expect(chunk).toContain("terminal output data");
-    expect(chunk).toContain("more output");
-    expect(persists).toHaveBeenCalledOnce();
-    expect(opens).toHaveBeenCalledWith(
-      expect.objectContaining({ hostId: 1, userId: "u1", protocol: "ssh" }),
-    );
   });
 
-  it("writes the recording outside the socket's call context, which ends when the socket closes", async () => {
-    // Stands in for the plugin process keeping each socket's token.
-    const token = new AsyncLocalStorage<string>();
-    bindDetached();
-    const seen: Array<string | undefined> = [];
-    appends.mockImplementation(async () => {
-      seen.push(token.getStore());
-    });
-    persists.mockImplementation(async () => {
-      seen.push(token.getStore());
-    });
-    try {
-      await token.run("socket-token", async () => {
-        const id = sessionManager.createSession(
-          "u1",
-          1,
-          "host",
-          80,
-          24,
-          undefined,
-          true,
-        );
-        await new Promise((r) => setTimeout(r, 0));
-        sessionManager.bufferOutput(id, "output while detached");
-        sessionManager.destroySession(id);
-        await new Promise((r) => setTimeout(r, 20));
+  it("keeps output from the first byte, and typed keys only when chosen", async () => {
+    for (const typedKeys of [false, true]) {
+      recording.reset();
+      recording.policy = { on: true, required: false, typedKeys };
+      const id = sessionManager.createSession("u1", 1, "host", 80, 24);
+      sessionManager.bufferOutput(id, "before it is known");
+      await settle();
+      sessionManager.bufferOutput(id, "more output");
+      sessionManager.bufferInput(id, "secret\r");
+      sessionManager.destroySession(id);
+      await settle();
+      const [made] = recording.made;
+      expect(made.subject).toMatchObject({
+        hostId: 1,
+        target: "host",
+        userId: "u1",
+        protocol: "ssh",
+        format: "asciicast",
       });
-      expect(seen).toEqual([undefined, undefined]);
-    } finally {
-      resetDetachedForTests();
+      const lines = made.data.trim().split("\n");
+      expect(JSON.parse(lines[0])).toMatchObject({ version: 2, width: 80 });
+      expect(lines.slice(1).map((line) => JSON.parse(line).slice(1))).toEqual([
+        ["o", "before it is known"],
+        ["o", "more output"],
+        ...(typedKeys ? [["i", "secret\r"]] : []),
+      ]);
+      expect(made.end).not.toBeNull();
     }
   });
 
-  it("does not write log file when buffer is empty", async () => {
-    const id = sessionManager.createSession(
-      "u1",
-      1,
-      "host",
-      80,
-      24,
-      undefined,
-      true,
+  it("keeps no empty recording", async () => {
+    recording.policy.on = true;
+    const id = sessionManager.createSession("u1", 1, "host", 80, 24);
+    await settle();
+    sessionManager.destroySession(id);
+    await settle();
+    expect(recording.made[0].discarded).toBe(true);
+  });
+
+  it("ends a required session that can't be recorded any more", async () => {
+    recording.require();
+    const id = sessionManager.createSession("u1", 1, "host", 80, 24);
+    const ws = makeFakeWs();
+    sessionManager.getSession(id)!.isConnected = true;
+    sessionManager.attachWs(id, "u1", ws);
+    await settle();
+    recording.made[0].cut("diskFull");
+    expect(sessionManager.getSession(id)).toBeNull();
+    const sent = vi
+      .mocked(ws.send)
+      .mock.calls.map(([raw]) => JSON.parse(String(raw)));
+    expect(sent).toContainEqual(
+      expect.objectContaining({ type: "error", code: "RECORDING_REQUIRED" }),
+    );
+  });
+
+  it("starts and stops by hand, but never stops a required one", async () => {
+    const id = sessionManager.createSession("u1", 1, "host", 80, 24);
+    const ws = makeFakeWs();
+    sessionManager.getSession(id)!.isConnected = true;
+    sessionManager.attachWs(id, "u1", ws);
+    await settle();
+    await sessionManager.setRecording(id, true);
+    sessionManager.bufferOutput(id, "x");
+    expect(sessionManager.getSession(id)?.recorder?.state.recording).toBe(true);
+    await sessionManager.setRecording(id, false);
+    expect(recording.made[0].end).not.toBeNull();
+    expect(sessionManager.getSession(id)?.recorder?.state.recording).toBe(
+      false,
     );
     sessionManager.destroySession(id);
-    await new Promise((r) => setTimeout(r, 20));
-    expect(appends).not.toHaveBeenCalled();
-    expect(discards).toHaveBeenCalledOnce();
-  });
 
-  it("records nothing when no recordings service is running", async () => {
-    const withoutRecordings = new TerminalSessionManager({
-      log,
-      getTimeoutMinutes: () => 30,
-      getRecordings: async () => null,
-    });
-    const id = withoutRecordings.createSession("u1", 1, "host", 80, 24);
-    await new Promise((r) => setTimeout(r, 0));
-    expect(withoutRecordings.getSession(id)?.sessionLoggingEnabled).toBe(false);
-    withoutRecordings.bufferOutput(id, "output");
-    withoutRecordings.destroySession(id);
-    await new Promise((r) => setTimeout(r, 20));
-    expect(appends).not.toHaveBeenCalled();
-    withoutRecordings.destroyAll();
+    recording.require();
+    const forced = sessionManager.createSession("u1", 1, "host", 80, 24);
+    await settle();
+    await sessionManager.setRecording(forced, false);
+    expect(sessionManager.getSession(forced)?.recorder?.state.recording).toBe(
+      true,
+    );
+    sessionManager.destroySession(forced);
   });
+});
 
+describe("session output and participants", () => {
   it("bufferOutput trims old data when exceeding 512KB", () => {
     const id = sessionManager.createSession(
       "u1",
@@ -233,8 +202,6 @@ describe("TerminalSessionManager - session logging", () => {
 describe("TerminalSessionManager - multiplayer participants", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    appends.mockResolvedValue(undefined);
-    persists.mockResolvedValue(undefined);
   });
 
   function createConnectedSession(): string {

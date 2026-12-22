@@ -3,8 +3,22 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { build } from "esbuild";
+import { build, type Plugin } from "esbuild";
 import { expect, it } from "vitest";
+
+/** Recording needs a database, which this process has none of. */
+const withoutRecording: Plugin = {
+  name: "without-recording",
+  setup(build) {
+    build.onLoad({ filter: /session-recording\/terminal\.ts$/ }, () => ({
+      contents: `
+        const off = { output() {}, input() {}, resize() {}, end: async () => {} };
+        export const recordSocketTerminal = async () => off;
+        export const setRecording = async () => {};
+      `,
+    }));
+  },
+};
 
 /**
  * The real serialport library with a pty as the device. In its own process,
@@ -29,6 +43,7 @@ it.runIf(process.platform === "linux")(
         platform: "node",
         format: "esm",
         external: ["serialport", "node-pty"],
+        plugins: [withoutRecording],
       });
       // So the child finds the packages of this checkout.
       fs.symlinkSync(

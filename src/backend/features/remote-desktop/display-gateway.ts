@@ -23,7 +23,9 @@ export function usesBuiltinEngine(
   const join = token.connection.join;
   if (join) return isBuiltinSession(join);
   // guacd has no RustDesk, so it always runs here.
-  if (token.connection.type === "rustdesk") return true;
+  if (token.connection.type === "rustdesk" || token.connection.builtin) {
+    return true;
+  }
   return (
     mode === "builtin" &&
     !token.connection.guacdHost &&

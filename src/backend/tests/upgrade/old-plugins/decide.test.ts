@@ -365,13 +365,13 @@ describe("decideOldPlugins", () => {
   });
 
   it("counts only person rows in tables a plugin fills itself", async () => {
-    h.plugins = [plugin("session-recording")];
-    h.tables.set("session-recording", [
-      { name: "p_session_recording_rules", rows: 8 },
+    h.plugins = [plugin("operations-center")];
+    h.tables.set("operations-center", [
+      { name: "p_operations_center_rules", rows: 2 },
     ]);
-    h.rawRows = [{ match: /created_by/, rows: [{ count: 0 }] }];
+    h.rawRows = [{ match: /updated_by/, rows: [{ count: 0 }] }];
     expect(
-      (await decideOldPlugins([]))!.plugins["session-recording"].status,
+      (await decideOldPlugins([]))!.plugins["operations-center"].status,
     ).toBe("off");
   });
 
